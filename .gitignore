@@ -27,6 +27,7 @@ render.experimental.xml
 # Keystore files
 *.jks
 *.keystore
+keystore.properties
 
 # Google Services (e.g. APIs or Firebase)
 google-services.json
@@ -34,3 +35,12 @@ google-services.json
 # Android Profiling
 *.hprof
 
+# Secrets and environment files
+.env
+*.env
+secrets.properties
+*.pem
+*.p12
+
+# Claude Code local settings
+.claude/settings.local.json
