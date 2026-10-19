@@ -11,7 +11,7 @@ Android app for beekeeping (Kotlin/Gradle).
 - Show the red test run before implementing. A test that does not fail first does not count.
 - Business logic is tested with JVM unit tests. They must not require an emulator or a device.
 - Room queries and migrations are tested with Robolectric and an in-memory database, also without an emulator. Every migration needs a test against the old schema version.
-- Compose UI tests exist only for the MVP flows (record an inspection, create a colony, set a reminder). They are introduced together with the respective screen.
+- Compose UI tests exist only for the MVP flows (record an inspection, create a colony, set a reminder, print labels). They are introduced together with the respective screen.
 - Sync is tested against a fake file, not against real cloud storage.
 - Libraries: JUnit 5, MockK, Turbine, kotlinx-coroutines-test, Robolectric, Compose UI testing framework.
 - The build must pass with `./gradlew test` before a task counts as done.

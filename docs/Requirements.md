@@ -53,6 +53,7 @@ This document is the binding basis for all work in the repository. If code and t
 
 ## Hives and QR Codes
 - Every hive is identified by a QR code.
+- A colony (Volk) can move to another hive (Beute). The hive keeps its QR code; the colony is reassigned.
 - QR code content: hive number and UUID, separated by a delimiter. Format: `HD|<hive number>|<UUID>`, e.g. `HD|V-2026-014|3f2a…`. The format is defined centrally in the code and has unit tests for generating and parsing.
 - The UUID is decisive when scanning. The hive number serves as a human-readable check.
 - When a hive is created, the app generates the QR code automatically.
