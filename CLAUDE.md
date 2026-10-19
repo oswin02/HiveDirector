@@ -1,35 +1,35 @@
-# HiveDirector – Arbeitsregeln für Claude Code
+# HiveDirector – Working Rules for Claude Code
 
-Android-App für die Imkerei (Kotlin/Gradle).
+Android app for beekeeping (Kotlin/Gradle).
 
-## Kontext
-- Die verbindlichen Anforderungen stehen in `docs/Anforderungen.md`. Lies sie vor jeder Aufgabe, die Funktionen, Datenmodell, Sync oder Erinnerungen betrifft.
-- Bei Widersprüchen zwischen Code und Anforderungen die Anforderungen als Maßstab nehmen und den Konflikt benennen.
+## Context
+- The binding requirements are in `docs/Requirements.md`. Read them before any task that touches features, the data model, sync, or reminders.
+- If code and requirements contradict each other, treat the requirements as authoritative and point out the conflict.
 
-## Testgetriebene Entwicklung (TDD)
-- Jede Funktion startet mit einem fehlschlagenden Test (Rot), dann folgt die minimale Implementierung (Grün), danach das Aufräumen (Refactor).
-- Vor der Implementierung den roten Testlauf zeigen. Ein Test, der nicht zuerst fehlschlägt, zählt nicht.
-- Geschäftslogik wird mit JVM-Unit-Tests getestet. Sie dürfen keinen Emulator und kein Gerät brauchen.
-- Room-Abfragen und Migrationen werden mit Robolectric und einer In-Memory-Datenbank getestet, ebenfalls ohne Emulator. Jede Migration braucht einen Test gegen die alte Schema-Version.
-- Compose-UI-Tests gibt es nur für die MVP-Abläufe (Kontrolle erfassen, Volk anlegen, Erinnerung setzen). Sie werden zusammen mit dem jeweiligen Bildschirm eingeführt.
-- Sync wird gegen eine Dateiattrappe getestet, nicht gegen einen echten Cloud-Speicher.
-- Bibliotheken: JUnit 5, MockK, Turbine, kotlinx-coroutines-test, Robolectric, Compose-UI-Testrahmen.
-- Der Build muss mit `./gradlew test` grün laufen, bevor eine Aufgabe als fertig gilt.
+## Test-Driven Development (TDD)
+- Every feature starts with a failing test (red), followed by the minimal implementation (green), then cleanup (refactor).
+- Show the red test run before implementing. A test that does not fail first does not count.
+- Business logic is tested with JVM unit tests. They must not require an emulator or a device.
+- Room queries and migrations are tested with Robolectric and an in-memory database, also without an emulator. Every migration needs a test against the old schema version.
+- Compose UI tests exist only for the MVP flows (record an inspection, create a colony, set a reminder). They are introduced together with the respective screen.
+- Sync is tested against a fake file, not against real cloud storage.
+- Libraries: JUnit 5, MockK, Turbine, kotlinx-coroutines-test, Robolectric, Compose UI testing framework.
+- The build must pass with `./gradlew test` before a task counts as done.
 
-## Vorgehen
-- Vor jeder Änderung an Dateien einen kurzen Plan vorlegen und auf Freigabe warten.
-- Nach der Umsetzung kurz zusammenfassen, welche Dateien geändert wurden.
-- Keine Dateien löschen, ohne vorher ausdrücklich nachzufragen.
+## Workflow
+- Before any change to files, present a short plan and wait for approval.
+- After implementing, briefly summarize which files were changed.
+- Do not delete files without asking explicitly first.
 
 ## Git
-- Commits nur auf ausdrücklichen Wunsch erstellen.
-- Niemals pushen. Push macht der Nutzer selbst.
-- Commit-Nachrichten auf Deutsch oder Englisch, konsistent mit der bisherigen Historie.
+- Create commits only when explicitly asked.
+- Never push. The user pushes themselves.
+- Commit messages in English only.
 
-## Sensible Daten
-- Keystores, `google-services.json`, `local.properties`, `.env`, `secrets.properties` und Zertifikate (`*.pem`, `*.p12`) nicht lesen, nicht ausgeben und nicht in Commits aufnehmen.
-- API-Schlüssel, Passwörter und Tokens nie in Quellcode, Logs oder Beispielen hinterlassen. Stattdessen Platzhalter verwenden.
-- Falls ein Geheimnis versehentlich im Code auftaucht, nicht weiterverwenden und den Nutzer informieren.
+## Sensitive Data
+- Do not read, output, or commit keystores, `google-services.json`, `local.properties`, `.env`, `secrets.properties`, or certificates (`*.pem`, `*.p12`).
+- Never leave API keys, passwords, or tokens in source code, logs, or examples. Use placeholders instead.
+- If a secret accidentally shows up in the code, do not use it further and inform the user.
 
 ## Build
-- Build und Tests über `./gradlew` ausführen.
+- Run builds and tests via `./gradlew`.

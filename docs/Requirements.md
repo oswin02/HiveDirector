@@ -1,0 +1,73 @@
+# HiveDirector – Requirements
+
+As of: 2026-10-19. Source: agreed with the project owner.
+
+This document is the binding basis for all work in the repository. If code and this document contradict each other, the document applies until it is explicitly changed.
+
+## Technology
+- Platform: native Android, Kotlin
+- UI: Jetpack Compose
+- Minimum version: Android 12 (API 31)
+- Local storage: Room database on the device, works offline
+- Notifications: scheduled locally, without a server
+- App name: HiveDirector
+- Package name: de.oswaldpitscheider.hivedirector
+- Signing: own keystore; keys and passwords are kept outside the repo (passwords via gradle.properties in the home directory)
+
+## Test-Driven Development (TDD)
+- Strict cycle: red, green, refactor. Every feature starts with a failing test.
+- Business logic (merge, due dates, intervals, validation, QR format, label layout): JVM unit tests.
+- Room queries and migrations: Robolectric with an in-memory database. Every migration has a test against the old schema version.
+- Compose UI tests: only for the MVP flows (record an inspection, create a colony, set a reminder, print labels), introduced together with the respective screen.
+- Sync tests: against a fake file.
+- Libraries: JUnit 5, MockK, Turbine, kotlinx-coroutines-test, Robolectric, Compose UI testing framework.
+- A work step only counts as done when `./gradlew test` passes.
+
+## Data Storage and Sync
+- No custom backend. Sync runs via a JSON file in the user's cloud storage.
+- Sign-in: only the standard sign-in of the respective cloud storage, no custom accounts.
+- Format: JSON, human-readable and versionable.
+
+### Merge Rules
+- Every record has a fixed UUID, a modification timestamp (UTC), and a version counter that increases by one with every change.
+- The higher version wins. With equal versions, the later timestamp decides. With equal counter and timestamp, the device ID decides.
+- Conflict between deletion and modification: a modification after the deletion cancels the deletion. If the deletion is newer, the record stays deleted. In both cases the app shows a notice.
+- Tombstones (deleted records) are kept for 180 days and then removed permanently. A device that has not synced for more than 180 days gets a notice on its next sync that data may be missing.
+
+### Providers at Launch
+- Google Drive, accessed via the Storage Access Framework (SAF). No Drive API and no custom OAuth sign-in.
+- Local folder via SAF. This also covers Nextcloud and OneDrive apps that provide a folder.
+- Folder selection via the system dialog. The permission is persisted.
+- If the permission expires or the folder is moved, the app shows "Connection lost" and asks for a new folder. Local data remains unchanged.
+- Sync when the app is opened, after every change, and manually on request.
+
+### Later
+- Nextcloud / WebDAV directly
+- Dropbox and OneDrive with their own SDK integration
+
+## Reminders
+- Inspection intervals configurable per colony, with a default value for the season (e.g. 7 to 14 days). Values live in the settings, not hard-coded.
+- Due date: last inspection plus interval.
+- Treatments are recorded with date and withdrawal period. The user enters the withdrawal period from the product label; the app does not determine it.
+- From Android 12 on, the app needs the exact alarm permission. The app explains to the user why it is needed.
+
+## Hives and QR Codes
+- Every hive is identified by a QR code.
+- QR code content: hive number and UUID, separated by a delimiter. Format: `HD|<hive number>|<UUID>`, e.g. `HD|V-2026-014|3f2a…`. The format is defined centrally in the code and has unit tests for generating and parsing.
+- The UUID is decisive when scanning. The hive number serves as a human-readable check.
+- When a hive is created, the app generates the QR code automatically.
+- PDF export: A4 sheet with a grid. Number per page and label size are configurable to match standard label sheets.
+- Each label shows the QR code and the hive name.
+- Scanning at the hive: in-app scanner using CameraX and Google ML Kit Barcode Scanning. Scanning runs on the device. This requires the camera permission, which is explained on the first scan.
+- A scan opens the corresponding hive. If the code is unknown or belongs to a different format, the app shows a clear notice and does not create a record.
+
+## Feature Scope (MVP)
+1. Hive management: create colonies and hives, location, origin, status, QR code
+2. Hive inspections: date, colony strength, brood, queen, food stores, notes per inspection
+3. Honey harvest: harvest quantities per colony or extractor, date, batches
+4. Reminders: local notifications for upcoming inspections or treatments
+5. QR codes: generate, export as PDF label sheet, scan at the hive
+
+## Language
+- German and English from the start
+- More languages later: keep all text in resources, no hard-coded strings
