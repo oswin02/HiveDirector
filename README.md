@@ -1,0 +1,3 @@
+# HiveDirector
+
+Universal beekeeping application
