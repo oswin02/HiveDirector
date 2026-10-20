@@ -20,6 +20,7 @@ Android app for beekeeping (Kotlin/Gradle).
 - Before any change to files, present a short plan and wait for approval.
 - After implementing, briefly summarize which files were changed.
 - Do not delete files without asking explicitly first.
+- Keep a clean software architecture, do not shy refactoring to keep the repository clean.
 
 ## Git
 - Create commits only when explicitly asked.

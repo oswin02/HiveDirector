@@ -1,3 +1,88 @@
 # HiveDirector
 
-Universal beekeeping application
+Universal beekeeping app for Android: keep track of your hives, colonies, inspections, honey harvests and treatments, right at the apiary.
+
+> **Status:** early development. The project skeleton builds and runs, but the app has no features yet.
+
+## For users
+
+### What HiveDirector will do
+The first version (MVP) covers:
+
+- **Hive management:** create colonies and hives with location, origin and status.
+- **Inspections:** record colony strength, brood, queen, food stores and notes for each inspection.
+- **Honey harvest:** log quantities per colony or extractor, with date and batch.
+- **Reminders:** local notifications for the next inspection or treatment, with intervals you set per colony.
+- **QR codes:** every hive gets a QR code. Print label sheets as PDF (A4) and scan a hive's code to open it straight away.
+
+### Your data stays yours
+- Everything is stored on your phone and works offline.
+- No HiveDirector account and no HiveDirector server.
+- Optional sync uses a JSON file in your own cloud storage: Google Drive, or any folder app such as Nextcloud or OneDrive.
+
+### Requirements
+- Android 12 or newer
+- Languages: German and English
+
+### Installation
+There is no release yet.
+
+## For developers
+
+### Tech stack
+- Kotlin, Jetpack Compose
+- Hilt for dependency injection
+- Room for local storage (planned)
+- Multi-module Gradle build with convention plugins
+
+### Prerequisites
+- [Android Studio](https://developer.android.com/studio) (its bundled JDK is enough), or JDK 17 or newer
+- Android SDK platform 37
+
+### Building and testing
+Open the project in Android Studio, or use the Gradle wrapper:
+
+```bash
+./gradlew test            # run all unit tests (JVM and Robolectric, no emulator needed)
+./gradlew assembleDebug   # build the debug APK: app/build/outputs/apk/debug/
+```
+
+For command-line builds, point Gradle at a JDK and the Android SDK:
+
+```bash
+export JAVA_HOME=/path/to/jdk            # e.g. Android Studio's bundled jbr folder
+export ANDROID_HOME=$HOME/Android/Sdk
+```
+
+### Project structure
+| Path | Contents |
+|---|---|
+| `app/` | Android application: entry point, Hilt setup, screens |
+| `core/model/` | Pure Kotlin domain model, tested on the plain JVM |
+| `core/data/` | Local database and sync (Android library) |
+| `build-logic/` | Gradle convention plugins shared by all modules |
+| `gradle/libs.versions.toml` | All dependency and plugin versions |
+| `docs/Requirements.md` | Binding product and technical requirements |
+
+### Release signing
+Signing keys never go into the repository. To sign release builds, add these properties to `~/.gradle/gradle.properties` (the values below are placeholders):
+
+```properties
+HIVEDIRECTOR_KEYSTORE_FILE=/path/to/your-keystore.jks
+HIVEDIRECTOR_STORE_PASSWORD=<store-password>
+HIVEDIRECTOR_KEY_ALIAS=<key-alias>
+HIVEDIRECTOR_KEY_PASSWORD=<key-password>
+```
+
+Without them, `./gradlew assembleRelease` produces an unsigned APK.
+
+### Contributing
+- Read [`docs/Requirements.md`](docs/Requirements.md) first. If code and requirements disagree, the requirements win.
+- Work test-first: write a failing test (red), make it pass (green), then clean up (refactor).
+- `./gradlew test` must pass before a change counts as done.
+- Keep all user-facing text in string resources, in English (`values/`) and German (`values-de/`).
+- Write commit messages in English.
+- Working rules for AI-assisted development are in [`CLAUDE.md`](CLAUDE.md).
+
+## License
+HiveDirector is free software under the [GNU General Public License v3.0](LICENSE).
