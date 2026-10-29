@@ -20,6 +20,8 @@ Every synced record has these fields. They implement the merge rules from the re
 | `updatedBy` | UUID | Device ID of the device that made the last change |
 | `deletedAt` | Instant (UTC), nullable | Set when the record is deleted (tombstone) |
 
+`updatedAt` and `deletedAt` are truncated to milliseconds when they are set, matching the precision of the [sync format](../04-architecture/sync-format.md). This keeps a record unchanged after a round trip through the sync file.
+
 A record with `deletedAt` set is a tombstone. Tombstones are hidden in the UI and removed permanently 180 days after `deletedAt`.
 
 ## Value Conventions
