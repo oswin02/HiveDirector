@@ -14,6 +14,9 @@ Each file records one decision that shaped the project, with the alternatives th
 | [0005](0005-multi-module-clean-architecture.md) | Multi-module build with convention plugins and a pure Kotlin domain module | accepted |
 | [0006](0006-library-choices.md) | DataStore for settings, kotlinx-serialization for JSON, ZXing for QR images | accepted |
 | [0007](0007-feature-modules-from-the-start.md) | One module per feature from the first screen on | accepted |
+| [0008](0008-inspection-hive-by-date.md) | An inspection stores the hive of the placement on its date | accepted |
+| [0009](0009-withdrawal-from-treatment-end.md) | Withdrawal period counted from the optional end of the treatment | accepted |
+| [0010](0010-deleted-references-and-cascade-restore.md) | Hard and soft references; cascade restore when a deletion is cancelled | accepted |
 
 ## Writing a New Record
 - File name: `NNNN-short-title.md`, numbered in order. Numbers are never reused.

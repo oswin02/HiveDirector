@@ -19,17 +19,20 @@ Covers apiaries, hives, colonies and placements. Fields and rules: [data model](
 | HM-01 | An apiary can be created with a name only. Location text, coordinates and notes are optional. |
 | HM-02 | Latitude and longitude are either both set or both empty. Saving with only one of them is rejected with a message. |
 | HM-03 | Deleting an apiary keeps its hives and clears their `apiaryId`. |
+| HM-04 | Latitude must be between −90 and 90, longitude between −180 and 180. Other values are rejected with a message. |
 
 ### Hives
 | ID | Criterion |
 |---|---|
 | HM-10 | A hive can be created with a number only. Its status starts as `ACTIVE`. |
 | HM-11 | A hive number containing `\|` is rejected with a message. |
-| HM-12 | A hive number already used by another live (not deleted) hive on the device is rejected with a message. |
+| HM-12 | A hive number already used by another live (not deleted) hive on the device, ignoring case, is rejected with a message. |
 | HM-13 | Two live hives with the same number that arrive through sync are both kept and shown with a warning. |
 | HM-14 | When a hive is created, its QR code is available immediately (see [QR codes](qr-codes-and-labels.md)). |
 | HM-15 | The hive's display name is `name`, or `number` if `name` is empty. |
 | HM-16 | A hive with an open placement cannot be set to `RETIRED` or deleted. The app explains why. |
+| HM-17 | A hive number is trimmed and must have 1–32 characters. Other values are rejected with a message. |
+| HM-18 | Deleting a hive keeps its closed placements and the inspections that reference it. They show "deleted hive". |
 
 ### Colonies
 | ID | Criterion |
@@ -40,6 +43,8 @@ Covers apiaries, hives, colonies and placements. Fields and rules: [data model](
 | HM-23 | The queen marking colour is shown, calculated from `queenYear` (1/6 white, 2/7 yellow, 3/8 red, 4/9 green, 5/0 blue). Without `queenYear` no colour is shown. |
 | HM-24 | When a colony leaves `ACTIVE`, its open placement is closed with today's date. |
 | HM-25 | Deleting a colony also deletes its placements, inspections, treatments and reminders. Harvest entries stay and show "deleted colony". |
+| HM-26 | `queenYear` accepts 2000 to the current year or empty. Other values are rejected. |
+| HM-27 | The colony status can change between any two values, including back to `ACTIVE`. Returning to `ACTIVE` does not reopen a placement. |
 
 ### Placements
 | ID | Criterion |
@@ -50,6 +55,8 @@ Covers apiaries, hives, colonies and placements. Fields and rules: [data model](
 | HM-33 | The colony shows its current hive (the hive of the open placement) and its placement history. |
 | HM-34 | The hive shows its current colony, or that it is empty, and its placement history. Empty is calculated from placements, not stored. |
 | HM-35 | Two open placements for the same colony or hive arriving through sync are shown as a notice. The app does not resolve them automatically. |
+| HM-36 | A placement's start date is not in the future, and its end date is not before its start date. Other values are rejected. |
+| HM-37 | Only `ACTIVE` colonies can be placed in a hive. |
 
 ## Out of Scope
 - Map view of apiaries

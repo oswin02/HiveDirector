@@ -1,13 +1,13 @@
 # HiveDirector – Sync Format
 
-As of: 2026-10-20. Status: draft for review.
+As of: 2026-10-29. Status: binding.
 
 This document describes the JSON file that devices share through the user's cloud storage, and how a sync run works. The records inside the file are described in the [data model](../03-domain/data-model.md). The binding rules are in the [requirements](../01-product/requirements.md).
 
 ## The File
 - Name: `hivedirector-sync.json`, in the folder the user selected through the system dialog.
 - Encoding: UTF-8, pretty-printed with two-space indentation, so the file stays readable and diffs stay small.
-- Records in each array are sorted by `id`. Object keys are written in a fixed order. The same data always produces the same file.
+- Records in each array are sorted by `id`. Entries of `devices` are sorted by device ID. Object keys are written in a fixed order. The same data always produces the same file.
 - Field names are camelCase and match the data model.
 - Missing optional values are written as `null`, not left out.
 
@@ -97,6 +97,17 @@ The winner is taken over as a whole record. Fields are never mixed from both sid
 
 **Concurrent edit notice:** if, in case 1, both sides are live and both `local.version` and `remote.version` are higher than `syncedVersion` (or the record has no `syncedVersion` but exists on both sides with different content), both devices changed the record since the last sync. The winner is chosen as above, and the result includes a "change overwritten" notice naming the record. If only one side changed, there is no notice.
 
+### Cascade Restore
+A cascade deletion gives the parent and its children the same `deletedAt` (see [data model](../03-domain/data-model.md#deleting)). When rule 2 cancels the deletion of a parent, its children deleted in the same cascade come back too ([ADR 0010](../07-decisions/0010-deleted-references-and-cascade-restore.md)).
+
+After the per-record merge, for every parent whose deletion was cancelled, and for every child record that is live on one side and a tombstone on the other:
+
+- If the child's hard reference (taken from its live side) points to that parent, and the child's tombstone has the same `deletedAt` as the parent's cancelled tombstone, the live child wins.
+- The restored child gets `version` = the higher `version` of both sides + 1, `updatedAt` and `updatedBy` of the parent's winning record. This makes the restore a change later than the deletion, so every other device keeps it too, and the result stays the same no matter which side is local.
+- The parent's notice lists how many records were restored with it.
+
+Children deleted on their own (with a different `deletedAt`) stay deleted. A child that is a tombstone on both sides cannot be restored, because tombstones keep no content.
+
 After a successful sync, `syncedVersion` of every record is set to its merged `version`.
 
 Rules for the merge function:
@@ -107,7 +118,8 @@ Rules for the merge function:
 These produce notices but do not change data automatically:
 - Two open placements for the same colony or the same hive
 - Two live hives with the same `number`
-- Live records whose parent is deleted (e.g. an inspection of a deleted colony). They stay hidden in the UI and do not bring the parent back.
+- Live records whose parent (the target of a hard reference, see [data model](../03-domain/data-model.md#references)) is deleted, e.g. an inspection of a deleted colony. They stay hidden in the UI and do not bring the parent back.
+- Open placements in a deleted hive
 
 ## Tombstone Cleanup
 - During each sync, tombstones whose `deletedAt` is more than 180 days old are removed from the local database and from the file.
@@ -121,7 +133,7 @@ These produce notices but do not change data automatically:
    - `formatVersion` newer than the app supports: stop, ask the user to update the app, do not write.
    - Older `formatVersion`: upgrade the content in memory, step by step (1→2→3…).
 3. **Merge** local records with the file's records.
-4. **Save locally** in one database transaction.
+4. **Save locally** in one database transaction, including step 5.
 5. **Clean up** tombstones older than 180 days.
 6. **Write** the file with the merged state, the current `formatVersion`, and this device's `lastSyncAt`.
 7. **Verify** by reading the file back and comparing it with what was written. On a mismatch, show a notice. The next sync repairs it.
@@ -161,6 +173,9 @@ Merge (JVM unit tests):
 - Only one side changed since the last sync: no notice
 - Record only on one side is taken over
 - Merge is symmetric and idempotent
+- Cancelled deletion of a colony restores the children deleted in the same cascade, with a raised version
+- Children deleted on their own stay deleted when the parent's deletion is cancelled
+- A restored child wins on a third device that still has only the tombstone
 
 File (JVM unit tests):
 - Writing and reading again gives the same data

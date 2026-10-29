@@ -35,9 +35,6 @@ Questions about the extensions in the [backlog](backlog.md). They need answers o
 ### EXT-06 Photos per Inspection
 - How many photos per inspection, and are they synced or kept on the device only?
 
-## Review
-- **Data model and sync format** are still `draft`, while the feature specifications that build on them are `binding`. Review both and set them to `binding`, or adjust the feature specifications if anything changes.
-
 ## Resolved on 2026-10-29
 Kept for one round so the changes are easy to follow; remove at the next review.
 
@@ -62,3 +59,12 @@ Kept for one round so the changes are easy to follow; remove at the next review.
 | Hive status | `ACTIVE`/`RETIRED`; empty is calculated; no placement into `RETIRED` hives | HM-31, HM-34, [data model](../03-domain/data-model.md#hive) |
 | Source of the 180-day check | `lastSyncAt` in the sync file | [sync format](../04-architecture/sync-format.md#tombstone-cleanup) |
 | App icon and colours | Dynamic colour with honey-yellow fallback; icon in M9 | [screens and navigation](../05-ui/screens-and-navigation.md#principles) |
+| Review of data model and sync format | Both set to `binding` | [data model](../03-domain/data-model.md), [sync format](../04-architecture/sync-format.md) |
+| Hive of an inspection | Hive of the placement on the inspection date | IN-06, [ADR 0008](../07-decisions/0008-inspection-hive-by-date.md) |
+| Start of the withdrawal period | Optional treatment end date; counted from it if set | RM-12, RM-15, [ADR 0009](../07-decisions/0009-withdrawal-from-treatment-end.md) |
+| Which reference is the "parent" | Hard and soft references; only hard references cascade and hide | [data model](../03-domain/data-model.md#references), [ADR 0010](../07-decisions/0010-deleted-references-and-cascade-restore.md) |
+| Cancelled deletion of a parent | Children deleted in the same cascade come back | SY-18, [ADR 0010](../07-decisions/0010-deleted-references-and-cascade-restore.md) |
+| Deleting a hive with history | Allowed without open placement; history shows "deleted hive" | HM-18 |
+| Placement rules | Only `ACTIVE` colonies; start not in the future; end not before start; status may return to `ACTIVE` | HM-27, HM-36, HM-37 |
+| Value ranges | `queenYear` 2000 to current year; coordinates ±90/±180; hive number 1–32 characters; treatment start not in the future | HM-04, HM-17, HM-26, RM-14 |
+| Uniqueness of hive numbers and batch codes | Ignoring case | HM-12, HV-02 |

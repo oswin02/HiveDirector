@@ -31,7 +31,7 @@ These lists are minimum coverage. They come from the specification documents.
 - QR code: generate and parse round trip; rejection of wrong prefix, wrong part count, invalid UUID, empty text (QR-01–03).
 - Label layout: positions for a known sheet, first free position, multi-page, layout that does not fit (QR-11–15).
 - Due dates: interval override, season default at period boundaries, no inspection yet, no placement, non-active colony (RM-01–04).
-- Withdrawal end: date plus days, zero days (RM-12).
+- Withdrawal end: start date plus days, end date plus days, zero days (RM-12).
 - Queen colour: one test per final digit (HM-23).
 - Placement: move in one transaction, second open placement rejected, closing on status change (HM-24, HM-30–32).
 - Deleting: cascades and tombstones as described in the [data model](../03-domain/data-model.md#deleting).

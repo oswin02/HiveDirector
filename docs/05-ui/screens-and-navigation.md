@@ -28,7 +28,7 @@ Bottom navigation with four top-level destinations, plus a floating scan button.
 | Colony edit | Colony list/detail | Create or edit a colony, optional direct placement | HM-20–22, HM-24 |
 | Move colony | Colony detail | Pick a free hive and a date | HM-30, HM-31 |
 | Inspection edit | Colony detail, scan | Date, scales, brood, queen, queen cells, food, notes | IN-01–07 |
-| Treatment edit | Colony detail | Date, product, dose, withdrawal days (empty), notes | RM-10, RM-11 |
+| Treatment edit | Colony detail | Start date, end date, product, dose, withdrawal days (empty), notes | RM-10, RM-11, RM-14, RM-15 |
 | Hive list | Tab | List, add hive, multi-select for labels | HM-10 |
 | Hive detail | Hive list, scan | QR code preview, current colony, placement history, status | HM-14–16, HM-34 |
 | Hive edit | Hive list/detail | Number, name, apiary, status, notes | HM-10–12 |

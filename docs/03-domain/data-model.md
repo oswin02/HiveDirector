@@ -1,6 +1,6 @@
 # HiveDirector – Data Model
 
-As of: 2026-10-20. Status: draft for review.
+As of: 2026-10-29. Status: binding.
 
 This document describes the domain model behind the MVP features in the [requirements](../01-product/requirements.md). If the two disagree, the requirements apply. The JSON representation used for sync is described in the [sync format](../04-architecture/sync-format.md).
 
@@ -38,21 +38,21 @@ A record with `deletedAt` set is a tombstone. Tombstones are hidden in the UI an
 |---|---|---|---|
 | `name` | String | yes | |
 | `locationText` | String | no | Address or description |
-| `latitude`, `longitude` | Double | no | Both set or both empty |
+| `latitude`, `longitude` | Double | no | Both set or both empty. Latitude −90 to 90, longitude −180 to 180. |
 | `notes` | String | no | |
 
 ### Hive
 | Field | Type | Required | Notes |
 |---|---|---|---|
-| `number` | String | yes | Human-readable, e.g. `V-2026-014`. Must not contain `\|`. |
+| `number` | String | yes | Human-readable, e.g. `V-2026-014`. 1–32 characters after trimming. Must not contain `\|`. |
 | `name` | String | no | Shown on the label next to the QR code. Falls back to `number`. |
 | `apiaryId` | UUID | no | |
 | `status` | HiveStatus | yes | `ACTIVE`, `RETIRED` |
 | `notes` | String | no | |
 
 - The QR code is not stored. It is generated from `number` and `id` in the format `HD|<number>|<id>` (see requirements).
-- `number` is unique among live hives on the device; saving a duplicate is rejected. Duplicates can still arise from sync. They are shown as a warning and never block scanning, because scanning uses the UUID.
-- A hive with an open placement cannot be set to `RETIRED` or deleted.
+- `number` is unique among live hives on the device, ignoring case; saving a duplicate is rejected. Duplicates can still arise from sync. They are shown as a warning and never block scanning, because scanning uses the UUID.
+- A hive with an open placement cannot be set to `RETIRED` or deleted. A hive with only closed placements can be deleted; its history stays (see [deleting](#deleting)).
 - Whether a hive is occupied or empty is not stored; it follows from its placements.
 - No colony can be placed in a `RETIRED` hive.
 
@@ -62,7 +62,7 @@ A record with `deletedAt` set is a tombstone. Tombstones are hidden in the UI an
 | `name` | String | yes | |
 | `origin` | ColonyOrigin | no | `SWARM`, `SPLIT`, `PURCHASED`, `PACKAGE`, `OTHER` |
 | `originNotes` | String | no | E.g. the mother colony or the seller |
-| `queenYear` | Int | no | Year the queen hatched |
+| `queenYear` | Int | no | Year the queen hatched. 2000 to the current year. |
 | `queenMarked` | Boolean | no | |
 | `queenNotes` | String | no | Breed, line, clipped wing |
 | `status` | ColonyStatus | yes | `ACTIVE`, `DEAD`, `MERGED`, `SOLD`, `ABSCONDED` |
@@ -71,6 +71,7 @@ A record with `deletedAt` set is a tombstone. Tombstones are hidden in the UI an
 
 - The queen marking colour follows from `queenYear` with the international colour code. It is calculated, not stored.
 - Only `ACTIVE` colonies get inspection reminders.
+- The status can change between any two values, including back to `ACTIVE`. Returning to `ACTIVE` does not reopen a placement.
 
 ### ColonyPlacement
 Records that a colony lives in a hive, and keeps the history when it moves.
@@ -79,19 +80,20 @@ Records that a colony lives in a hive, and keeps the history when it moves.
 |---|---|---|---|
 | `colonyId` | UUID | yes | |
 | `hiveId` | UUID | yes | |
-| `from` | LocalDate | yes | |
-| `to` | LocalDate | no | Empty while the colony is still in this hive |
+| `from` | LocalDate | yes | Not in the future |
+| `to` | LocalDate | no | Empty while the colony is still in this hive. Not before `from`. |
 
 - A colony has at most one open placement (without `to`). A hive has at most one open placement.
 - Moving a colony closes the old placement and opens a new one on the same day, in one transaction.
-- When a colony leaves the `ACTIVE` status, its open placement is closed.
+- Only `ACTIVE` colonies can be placed in a hive.
+- When a colony leaves the `ACTIVE` status, its open placement is closed with today's date.
 - If sync produces two open placements for the same colony or hive, the app shows a notice and asks the user to resolve it. It does not guess.
 
 ### Inspection
 | Field | Type | Required | Notes |
 |---|---|---|---|
 | `colonyId` | UUID | yes | |
-| `hiveId` | UUID | no | The hive at the time of the inspection, copied when saving |
+| `hiveId` | UUID | no | The hive of the colony's placement on the inspection `date`, determined when saving and again when the date changes. On a move day the new placement applies. Empty if the colony had no placement on that date. |
 | `date` | LocalDate | yes | Not in the future |
 | `strength` | Int 1–5 | no | Colony strength |
 | `broodFrames` | Int 0–30 | no | Number of frames with brood |
@@ -108,7 +110,8 @@ Records that a colony lives in a hive, and keeps the history when it moves.
 | Field | Type | Required | Notes |
 |---|---|---|---|
 | `colonyId` | UUID | yes | |
-| `date` | LocalDate | yes | Start of the treatment |
+| `date` | LocalDate | yes | Start of the treatment. Not in the future. |
+| `endDate` | LocalDate | no | Last day of the treatment, for treatments over several days. Not before `date`; may be in the future. |
 | `product` | String | yes | As written on the package |
 | `dose` | String | no | Free text, e.g. "50 ml" |
 | `withdrawalDays` | Int ≥ 0 | yes | Taken from the product label by the user. The app never suggests a value. |
@@ -117,7 +120,7 @@ Records that a colony lives in a hive, and keeps the history when it moves.
 ### HarvestBatch
 | Field | Type | Required | Notes |
 |---|---|---|---|
-| `code` | String | yes | Batch code printed on the jars, e.g. `2026-07-A`. Unique among live batches on the device; saving a duplicate is rejected. |
+| `code` | String | yes | Batch code printed on the jars, e.g. `2026-07-A`. Unique among live batches on the device, ignoring case; saving a duplicate is rejected. |
 | `date` | LocalDate | yes | Extraction date |
 | `extractorName` | String | no | |
 | `honeyType` | String | no | E.g. spring honey, forest honey |
@@ -152,20 +155,39 @@ These values are never stored, so they cannot conflict during sync. Each calcula
 | Current hive of a colony | The hive of its open placement |
 | Current colony of a hive / hive empty | The colony of its open placement; empty if there is none |
 | Next inspection due | Date of the latest inspection + `inspectionIntervalDays` of the colony, or the season default for today's date if empty. Without any inspection: the date of the colony's first placement + interval. |
-| End of withdrawal period | Treatment `date` + `withdrawalDays`. The app reminds the user on this date. |
+| End of withdrawal period | (`endDate`, or `date` if empty) + `withdrawalDays`. The app reminds the user on this date. |
 | Batch total | Sum of `amountGrams` of the batch's entries |
 | Queen marking colour | From `queenYear`: years ending in 1/6 white, 2/7 yellow, 3/8 red, 4/9 green, 5/0 blue |
 
+## References
+Every reference between records is either hard or soft. This decides what happens when the referenced record is deleted ([ADR 0010](../07-decisions/0010-deleted-references-and-cascade-restore.md)).
+
+| Reference | Kind | When the referenced record is deleted |
+|---|---|---|
+| `ColonyPlacement.colonyId` | hard | Deleted with it (cascade) |
+| `Inspection.colonyId` | hard | Deleted with it (cascade) |
+| `Treatment.colonyId` | hard | Deleted with it (cascade) |
+| `Reminder.colonyId` | hard | Deleted with it (cascade) |
+| `HarvestEntry.batchId` | hard | Deleted with it (cascade) |
+| `ColonyPlacement.hiveId` | soft | Kept; shown as "deleted hive" |
+| `Inspection.hiveId` | soft | Kept; shown as "deleted hive" |
+| `HarvestEntry.colonyId` | soft | Kept; shown as "deleted colony" and counted in totals |
+| `Hive.apiaryId` | soft | Cleared on local deletion; after sync, a reference to a deleted apiary is shown as "no apiary" |
+
+The parent of a record is the target of its hard reference.
+
 ## Deleting
 - Deleting means setting `deletedAt` and increasing `version`. The record stays as a tombstone.
+- A cascade gives the parent and all records deleted with it the same `deletedAt`. This is how a cascade is recognised later (see [sync format](../04-architecture/sync-format.md#cascade-restore)).
 - Deleting a colony also deletes its placements, inspections, treatments and reminders, each as its own tombstone. Harvest entries keep their `colonyId` and show "deleted colony", so harvest totals stay correct.
 - Deleting a harvest batch also deletes its entries.
 - Deleting an apiary removes the link from its hives (`apiaryId` becomes empty). The hives themselves are kept.
-- A hive can only be deleted when it has no open placement.
+- A hive can only be deleted when it has no open placement. Its closed placements and the inspections that reference it are kept and show "deleted hive".
 - A live record whose parent is deleted can only arise through sync. It stays hidden and is listed in the sync notice; it does not bring the parent back.
+- If a deletion of a parent is cancelled by a later change during sync, the records deleted in the same cascade come back with it (see [sync format](../04-architecture/sync-format.md#cascade-restore)).
 
 ## Device-Local Data (not synced)
-These live in the app's settings on each device, not in the sync file.
+These live on each device, in the app's settings or the local database, never in the sync file.
 
 | Setting | Notes |
 |---|---|
@@ -175,7 +197,7 @@ These live in the app's settings on each device, not in the sync file.
 | Label sheet layout | Columns, rows, label size, margins, gaps |
 | Sync folder | Persisted SAF folder URI |
 | Last successful sync | For the status display only. The 180-day notice uses this device's `lastSyncAt` in the sync file. |
-| Synced version per record | `syncedVersion`: the record's `version` after the last successful sync, stored next to each record. Used to detect concurrent edits (see [sync format](../04-architecture/sync-format.md#merge)). |
+| Synced version per record | `syncedVersion`: the record's `version` after the last successful sync. A column of each record in the local database, not a setting. Used to detect concurrent edits (see [sync format](../04-architecture/sync-format.md#merge)). |
 
 ## Open Questions
 Open points about the data model are collected in [open questions](../08-delivery/open-questions.md).

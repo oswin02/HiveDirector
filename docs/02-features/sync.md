@@ -22,14 +22,15 @@ This document describes sync from the user's point of view. The file layout, mer
 | SY-07 | If the sync file is damaged or not a HiveDirector file, the app shows "Sync file damaged" and does not write. Local data stays unchanged. |
 | SY-08 | If the sync file was written by a newer app version, the app asks the user to update and does not write. |
 | SY-09 | When a deletion is cancelled by a later change, or a change is lost to a later deletion, the user gets a notice naming the record. |
-| SY-10 | Two open placements for one colony or hive, duplicate hive numbers, and live records with a deleted parent are shown as notices. |
+| SY-10 | Two open placements for one colony or hive, open placements in a deleted hive, duplicate hive numbers, and live records with a deleted parent are shown as notices. |
 | SY-11 | If this device has not synced for more than 180 days, the user is told that data may be missing. The sync still runs. |
 | SY-12 | The sync screen shows the selected folder, the time of the last successful sync, and the current state (idle, running, error). |
 | SY-13 | The user can disconnect the sync folder. Local data stays. |
 | SY-14 | Settings that are device-local (see [data model](../03-domain/data-model.md#device-local-data-not-synced)) are never written to the sync file. |
-| SY-15 | A live record whose parent is deleted (e.g. an inspection added on one device after the colony was deleted on another) stays hidden and is listed in the sync notice. It does not bring the parent back. |
+| SY-15 | A live record whose parent (the target of a hard reference, see [data model](../03-domain/data-model.md#references)) is deleted (e.g. an inspection added on one device after the colony was deleted on another) stays hidden and is listed in the sync notice. It does not bring the parent back. |
 | SY-16 | Several people can use the same sync folder (shared through their cloud storage), each on their own devices. No HiveDirector account is involved. |
 | SY-17 | When both this device and another device changed the same record since this device's last sync, the merge keeps the winner and the user gets a notice "change overwritten" naming the record. |
+| SY-18 | When the deletion of a colony or harvest batch is cancelled by a later change, the records deleted together with it come back too. Records that were deleted on their own stay deleted. The notice says how many records were restored. |
 
 ## Out of Scope
 - Direct WebDAV, Dropbox or OneDrive SDK integration (later, see [requirements](../01-product/requirements.md#later))
