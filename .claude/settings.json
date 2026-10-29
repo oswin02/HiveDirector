@@ -6,6 +6,8 @@
       "Bash(git diff:*)",
       "Bash(git add:*)",
       "Bash(git commit:*)",
+      "Bash(tea issues:*)",
+      "Bash(tea labels:*)",
       "WebFetch",
       "WebSearch"
     ],
@@ -24,6 +26,7 @@
       "Read(./**/secrets.properties)",
       "Read(./**/*.pem)",
       "Read(./**/*.p12)",
+      "Read(~/.config/tea/**)",
       "Bash(git push:*)"
     ]
   }
