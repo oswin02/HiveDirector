@@ -28,6 +28,7 @@ Android app for beekeeping (Kotlin/Gradle).
 
 ## Git
 - Create commits only when explicitly asked.
+- Every commit that changes code references a GitHub issue (`Refs #n` or `Closes #n`, see below), so every change can be traced. If no issue covers the change, propose one and create it before committing.
 - Never push. The user pushes themselves.
 - Commit messages in English only.
 
