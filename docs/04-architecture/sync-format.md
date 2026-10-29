@@ -1,6 +1,6 @@
 # HiveDirector – Sync Format
 
-As of: 2026-10-29. Status: binding.
+As of: 2026-10-30. Status: binding.
 
 This document describes the JSON file that devices share through the user's cloud storage, and how a sync run works. The records inside the file are described in the [data model](../03-domain/data-model.md). The binding rules are in the [requirements](../01-product/requirements.md).
 
@@ -97,6 +97,27 @@ The winner is taken over as a whole record. Fields are never mixed from both sid
 
 **Concurrent edit notice:** if, in case 1, both sides are live and both `local.version` and `remote.version` are higher than `syncedVersion` (or the record has no `syncedVersion` but exists on both sides with different content), both devices changed the record since the last sync. The winner is chosen as above, and the result includes a "change overwritten" notice naming the record. If only one side changed, there is no notice.
 
+The merge of one record, as a diagram:
+
+```mermaid
+flowchart TD
+    start(["Record id"]) --> both{"On both sides?"}
+    both -- no --> take["Take it over as it is"]
+    both -- yes --> state{"Deleted?"}
+    state -- "both live or both deleted" --> ver{"Versions differ?"}
+    ver -- yes --> winV["Higher version wins"]
+    ver -- no --> ts{"updatedAt differs?"}
+    ts -- yes --> winT["Later updatedAt wins"]
+    ts -- no --> winD["Higher updatedBy wins"]
+    winV & winT & winD --> conc{"Both live and both sides<br/>changed since syncedVersion?"}
+    conc -- yes --> over["Notice: change overwritten"]
+    conc -- no --> quiet(["No notice"])
+    state -- "one deleted, one live" --> del{"Later updatedAt<br/>(equal: higher updatedBy)"}
+    del -- change --> live["Live record wins,<br/>deletion cancelled, notice"]
+    del -- deletion --> dead["Stays deleted, notice"]
+    live -.-> cascade["Cascade restore<br/>of its children"]
+```
+
 ### Cascade Restore
 A cascade deletion gives the parent and its children the same `deletedAt` (see [data model](../03-domain/data-model.md#deleting)). When rule 2 cancels the deletion of a parent, its children deleted in the same cascade come back too ([ADR 0010](../07-decisions/0010-deleted-references-and-cascade-restore.md)).
 
@@ -107,6 +128,24 @@ After the per-record merge, for every parent whose deletion was cancelled, and f
 - The parent's notice lists how many records were restored with it.
 
 Children deleted on their own (with a different `deletedAt`) stay deleted. A child that is a tombstone on both sides cannot be restored, because tombstones keep no content.
+
+Example with one colony C and one inspection I:
+
+```mermaid
+sequenceDiagram
+    participant A as Device A
+    participant F as Sync file
+    participant B as Device B
+    Note over A,B: C (version 2) and I (version 1) synced on both devices
+    A->>A: 10:00 delete C (cascade)<br/>C v3 and I v2 become tombstones, deletedAt 10:00
+    A->>F: Sync, file holds both tombstones
+    B->>B: 11:00 edit C while offline, C v3 live
+    B->>F: Sync
+    Note over B: Rule 2 for C: change 11:00 is later than deletion 10:00, C stays live
+    Note over B: Cascade restore for I: tombstone has the same deletedAt as C<br/>I live with v3, updatedAt 11:00, updatedBy B
+    B->>F: Write C and I live, notice "1 record restored"
+    F->>A: Next sync: C and I are later than the tombstones, both come back
+```
 
 After a successful sync, `syncedVersion` of every record is set to its merged `version`.
 
@@ -139,6 +178,26 @@ These produce notices but do not change data automatically:
 7. **Verify** by reading the file back and comparing it with what was written. On a mismatch, show a notice. The next sync repairs it.
 
 If the folder permission is gone or the folder was moved, the run stops at step 1 and the app shows "Connection lost" (see requirements).
+
+```mermaid
+flowchart TD
+    read["1. Read file through SAF<br/>(missing: start empty)"]
+    read -- folder gone --> lost(["Stop: Connection lost"])
+    read --> check{"2. format and<br/>formatVersion"}
+    check -- "not HiveDirector or broken JSON" --> damaged(["Stop: Sync file damaged, no write"])
+    check -- newer than the app --> update(["Stop: ask to update the app, no write"])
+    check -- older --> upgrade["Upgrade in memory, step by step"]
+    check -- current --> merge
+    upgrade --> merge["3. Merge local and file records"]
+    merge --> save
+    subgraph tx ["One database transaction"]
+        save["4. Save locally"] --> clean["5. Remove tombstones<br/>older than 180 days"]
+    end
+    clean --> write["6. Write file with lastSyncAt"]
+    write --> verify{"7. Read back:<br/>same as written?"}
+    verify -- yes --> ok(["Done"])
+    verify -- no --> mismatch(["Notice, next sync repairs it"])
+```
 
 ### Triggers
 - When the app is opened

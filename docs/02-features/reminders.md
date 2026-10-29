@@ -1,6 +1,6 @@
 # Feature – Reminders and Treatments
 
-As of: 2026-10-29. Status: binding. Derived from the requirements and the data model; criteria beyond them were confirmed by the project owner on 2026-10-29.
+As of: 2026-10-30. Status: binding. Derived from the requirements and the data model; criteria beyond them were confirmed by the project owner on 2026-10-29.
 
 Setting a reminder is an MVP flow with a Compose UI test (see [testing strategy](../06-quality/testing-strategy.md)). Fields: [data model](../03-domain/data-model.md#reminder). Calculations: [data model](../03-domain/data-model.md#calculated-values).
 
@@ -20,6 +20,23 @@ Setting a reminder is an MVP flow with a Compose UI test (see [testing strategy]
 | RM-03 | The season default is the one for today's date: e.g. 7 days from April to July, 14 days otherwise. At a season change, due dates of colonies without their own interval shift accordingly. Periods and days are editable in the settings, never hard-coded. |
 | RM-04 | Only `ACTIVE` colonies get inspection due dates and notifications. |
 | RM-05 | Inspection due dates are calculated, never stored, and are not part of the sync file. |
+
+How the next inspection due date is found:
+
+```mermaid
+flowchart TD
+    start(["Colony"]) --> active{"Status ACTIVE?"}
+    active -- no --> none(["No due date"])
+    active -- yes --> insp{"Any inspection?"}
+    insp -- yes --> base1["Base: date of the latest inspection"]
+    insp -- no --> plc{"Any placement?"}
+    plc -- no --> none
+    plc -- yes --> base2["Base: start of the first placement"]
+    base1 & base2 --> own{"inspectionIntervalDays set?"}
+    own -- yes --> i1["Interval: the colony's own"]
+    own -- no --> i2["Interval: season default for today"]
+    i1 & i2 --> due(["Due date: base + interval"])
+```
 
 ### Treatments
 | ID | Criterion |

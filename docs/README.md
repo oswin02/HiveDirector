@@ -1,6 +1,6 @@
 # HiveDirector – Documentation
 
-As of: 2026-10-29.
+As of: 2026-10-30.
 
 This folder defines the whole project. Code is an implementation of these documents. Someone with no access to the existing code, a person or an AI system, should be able to rebuild HiveDirector from this folder alone and end up with an equivalent app.
 
@@ -37,6 +37,7 @@ Code never overrides a document. If code and documents disagree, the documents a
   - `draft`: proposal, not yet agreed. Implement only after review, or follow it and record deviations.
 - Requirements and acceptance criteria carry stable IDs (e.g. `HM-03`). Tests reference these IDs in their name or a comment, so each criterion can be traced to its test.
 - IDs are never reused. A dropped criterion stays in the list, marked as removed.
+- Diagrams are Mermaid code blocks, so they render on GitHub and stay readable in diffs. They illustrate the text and add no rules of their own. If a diagram and the text disagree, the text applies and the diagram is fixed.
 - Open points belong in [open questions](08-delivery/open-questions.md), not scattered across documents.
 - Links between documents are relative, so they work on GitHub and locally.
 

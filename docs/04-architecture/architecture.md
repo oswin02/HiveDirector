@@ -1,6 +1,6 @@
 # HiveDirector – Architecture
 
-As of: 2026-10-29. Status: binding for goals, modules and dependency rules (decisions: [ADR 0005](../07-decisions/0005-multi-module-clean-architecture.md), [ADR 0007](../07-decisions/0007-feature-modules-from-the-start.md)). Layers and key components are a draft: names may change while building, the responsibilities may not.
+As of: 2026-10-30. Status: binding for goals, modules and dependency rules (decisions: [ADR 0005](../07-decisions/0005-multi-module-clean-architecture.md), [ADR 0007](../07-decisions/0007-feature-modules-from-the-start.md)). Layers and key components are a draft: names may change while building, the responsibilities may not.
 
 ## Goals
 - Business logic is plain Kotlin and testable on the JVM, without an emulator.
@@ -29,11 +29,14 @@ Namespace root: `de.oswaldpitscheider.hivedirector`. Module packages follow the 
 A feature module is created in the milestone that builds its first screen, not earlier.
 
 ### Dependency Rules
-```
-:app ──► :feature:* ──► :core:ui
-  │          │
-  │          └────────► :core:data ──api──► :core:model
-  └──────────────────────────────────────► :core:model
+```mermaid
+flowchart LR
+    app[":app"] --> features[":feature:*"]
+    app --> model[":core:model"]
+    features --> ui[":core:ui"]
+    features --> data[":core:data"]
+    data -- api --> model
+    ui --> model
 ```
 - `:core:model` depends on no other module and on no Android or AndroidX library. Allowed: Kotlin standard library, `kotlinx-coroutines-core`, `kotlinx-serialization-json`.
 - `:core:data` depends on `:core:model` and exposes it as `api`.

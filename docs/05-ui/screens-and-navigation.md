@@ -1,6 +1,6 @@
 # HiveDirector – Screens and Navigation
 
-As of: 2026-10-29. Status: binding for the principles and the navigation structure (agreed 2026-10-29). The screen list is guidance; details may be refined while each screen is built, and changes are recorded here.
+As of: 2026-10-30. Status: binding for the principles and the navigation structure (agreed 2026-10-29). The screen list is guidance; details may be refined while each screen is built, and changes are recorded here.
 
 ## Principles
 - Material 3 with dynamic colour (Material You), light and dark theme. Fallback seed colour where dynamic colour is unavailable: honey yellow.
@@ -19,6 +19,34 @@ Bottom navigation with four top-level destinations, plus a floating scan button.
 | Hives | Hive list | Hives with status and current colony; label printing starts here |
 | Due | Due overview | Inspections due, treatment withdrawal ends, custom reminders (RM-37) |
 | More | Menu | Apiaries, harvest, sync, settings, about |
+
+Main paths between screens. Edit screens are left out where they are reached only from their own list or detail.
+
+```mermaid
+flowchart LR
+    subgraph tabs ["Bottom navigation"]
+        colonies["Colonies"]
+        hives["Hives"]
+        due["Due"]
+        more["More"]
+    end
+    scan(("Scan button")) --> scanner["Scanner"]
+    notification(["Notification"]) --> cdetail
+    colonies --> cdetail["Colony detail"]
+    cdetail --> move["Move colony"]
+    cdetail --> insp["Inspection edit"]
+    cdetail --> treat["Treatment edit"]
+    cdetail --> redit["Reminder edit"]
+    scanner -- occupied hive --> cdetail
+    scanner -- any hive --> hdetail
+    hives --> hdetail["Hive detail"]
+    hives -- selection --> labels["Label export"]
+    due --> redit
+    more --> apiaries["Apiaries"]
+    more --> harvest["Harvest batches"]
+    more --> syncscreen["Sync"]
+    more --> settings["Settings"]
+```
 
 ## Screens
 | Screen | Reached from | Shows / does | Criteria |

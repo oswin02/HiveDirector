@@ -1,6 +1,6 @@
 # Feature – Hive Management
 
-As of: 2026-10-29. Status: binding. Derived from the requirements and the data model; criteria beyond them were confirmed by the project owner on 2026-10-29.
+As of: 2026-10-30. Status: binding. Derived from the requirements and the data model; criteria beyond them were confirmed by the project owner on 2026-10-29.
 
 Covers apiaries, hives, colonies and placements. Fields and rules: [data model](../03-domain/data-model.md). Terms: [glossary](../01-product/glossary.md).
 
@@ -57,6 +57,21 @@ Covers apiaries, hives, colonies and placements. Fields and rules: [data model](
 | HM-35 | Two open placements for the same colony or hive arriving through sync are shown as a notice. The app does not resolve them automatically. |
 | HM-36 | A placement's start date is not in the future, and its end date is not before its start date. Other values are rejected. |
 | HM-37 | Only `ACTIVE` colonies can be placed in a hive. |
+
+Moving a colony from hive H1 to hive H2:
+
+```mermaid
+sequenceDiagram
+    actor U as Beekeeper
+    participant App
+    participant DB as Database
+    U->>App: Move colony to H2 on date D
+    App->>App: Check colony is ACTIVE (HM-37)<br/>and H2 is not RETIRED and has no open placement (HM-31)
+    App->>DB: Begin transaction
+    App->>DB: Close placement in H1 with to = D
+    App->>DB: Open placement in H2 with from = D
+    App->>DB: Commit, both changes or neither (HM-30)
+```
 
 ## Out of Scope
 - Map view of apiaries

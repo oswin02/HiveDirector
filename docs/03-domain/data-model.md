@@ -1,6 +1,6 @@
 # HiveDirector – Data Model
 
-As of: 2026-10-29. Status: binding.
+As of: 2026-10-30. Status: binding.
 
 This document describes the domain model behind the MVP features in the [requirements](../01-product/requirements.md). If the two disagree, the requirements apply. The JSON representation used for sync is described in the [sync format](../04-architecture/sync-format.md).
 
@@ -34,6 +34,22 @@ A record with `deletedAt` set is a tombstone. Tombstones are hidden in the UI an
 - Most fields other than the identifying ones are optional, so a quick inspection at the hive can be saved with just a date.
 
 ## Entities
+
+### Overview
+Solid lines are hard references, dashed lines soft references (see [references](#references)). Common fields and calculated values are left out.
+
+```mermaid
+erDiagram
+    Apiary |o..o{ Hive : "apiaryId"
+    Hive ||..o{ ColonyPlacement : "hiveId"
+    Colony ||--o{ ColonyPlacement : "colonyId"
+    Colony ||--o{ Inspection : "colonyId"
+    Hive |o..o{ Inspection : "hiveId"
+    Colony ||--o{ Treatment : "colonyId"
+    Colony |o--o{ Reminder : "colonyId"
+    HarvestBatch ||--o{ HarvestEntry : "batchId"
+    Colony |o..o{ HarvestEntry : "colonyId"
+```
 
 ### Apiary
 | Field | Type | Required | Notes |

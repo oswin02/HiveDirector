@@ -1,6 +1,6 @@
 # HiveDirector – Roadmap
 
-As of: 2026-10-29. Status: draft.
+As of: 2026-10-30. Status: draft.
 
 The order in which the app is built, from an empty repository to the MVP. Each milestone ends with `./gradlew test` passing and with a passing test for every acceptance criterion assigned to it. Later milestones build on earlier ones; do not skip ahead.
 
@@ -16,6 +16,16 @@ The order in which the app is built, from an empty repository to the MVP. Each m
 | M7 | QR labels and scanner | Label layout, PDF export, settings for sheet layout, CameraX + ML Kit scanner, scan-to-inspect | QR-*, IN-08, IN-09, UI flow "print labels", UI flow "record an inspection" via scan | open |
 | M8 | Sync | Sync file codec, merge, sync runner, folder selection, triggers, notices, sync screen | SY-*, HM-13, HM-35, all tests in [sync format](../04-architecture/sync-format.md#tests) | open |
 | M9 | Release readiness | App icon, about screen with license, review of all German and English strings, signed release build, store listing | – | open |
+
+Green milestones are done. When a milestone's state changes in the table, change the `class` line too.
+
+```mermaid
+flowchart LR
+    M0["M0 Project skeleton"] --> M1["M1 Domain core"] --> M2["M2 Persistence"] --> M3["M3 App shell and<br/>hive management"]
+    M3 --> M4["M4 Inspections"] --> M5["M5 Treatments and<br/>reminders"] --> M6["M6 Honey harvest"] --> M7["M7 QR labels and<br/>scanner"] --> M8["M8 Sync"] --> M9["M9 Release readiness"]
+    classDef done fill:#c8e6c9,stroke:#2e7d32,color:#000
+    class M0 done
+```
 
 ## After the MVP
 Planned extensions are collected in the [backlog](backlog.md). Each gets its own milestone here once its specification is written.
