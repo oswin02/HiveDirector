@@ -13,7 +13,7 @@ Fields: [data model](../03-domain/data-model.md#harvestbatch).
 | ID | Criterion |
 |---|---|
 | HV-01 | A batch is created with a code and an extraction date. Extractor name, honey type and notes are optional. |
-| HV-02 | A batch code that already exists on the device is rejected with a message. |
+| HV-02 | A batch code already used by another live (not deleted) batch on the device is rejected with a message. |
 | HV-03 | An entry is added to a batch with an amount and, optionally, a colony. Without a colony, the amount counts for the whole extractor. |
 | HV-04 | The amount is entered in kg with up to three decimals and stored as whole grams. It must be greater than 0. |
 | HV-05 | A batch can mix entries with and without a colony. |

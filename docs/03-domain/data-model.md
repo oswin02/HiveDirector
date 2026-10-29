@@ -47,12 +47,14 @@ A record with `deletedAt` set is a tombstone. Tombstones are hidden in the UI an
 | `number` | String | yes | Human-readable, e.g. `V-2026-014`. Must not contain `\|`. |
 | `name` | String | no | Shown on the label next to the QR code. Falls back to `number`. |
 | `apiaryId` | UUID | no | |
-| `status` | HiveStatus | yes | `ACTIVE`, `EMPTY`, `RETIRED` |
+| `status` | HiveStatus | yes | `ACTIVE`, `RETIRED` |
 | `notes` | String | no | |
 
 - The QR code is not stored. It is generated from `number` and `id` in the format `HD|<number>|<id>` (see requirements).
 - `number` is unique among live hives on the device; saving a duplicate is rejected. Duplicates can still arise from sync. They are shown as a warning and never block scanning, because scanning uses the UUID.
 - A hive with an open placement cannot be set to `RETIRED` or deleted.
+- Whether a hive is occupied or empty is not stored; it follows from its placements.
+- No colony can be placed in a `RETIRED` hive.
 
 ### Colony
 | Field | Type | Required | Notes |
@@ -132,12 +134,11 @@ Records that a colony lives in a hive, and keeps the history when it moves.
 - A batch can mix entries with and without a colony.
 
 ### Reminder
-Stored reminders only. Inspection due dates are calculated (see below).
+User-created reminders only. Inspection due dates and ends of withdrawal periods are calculated, never stored (see below).
 
 | Field | Type | Required | Notes |
 |---|---|---|---|
 | `colonyId` | UUID | no | Empty for general reminders |
-| `type` | ReminderType | yes | `TREATMENT`, `CUSTOM` |
 | `dueDate` | LocalDate | yes | |
 | `title` | String | yes | |
 | `notes` | String | no | |
@@ -149,6 +150,7 @@ These values are never stored, so they cannot conflict during sync. Each calcula
 | Value | Rule |
 |---|---|
 | Current hive of a colony | The hive of its open placement |
+| Current colony of a hive / hive empty | The colony of its open placement; empty if there is none |
 | Next inspection due | Date of the latest inspection + `inspectionIntervalDays` of the colony, or the season default for today's date if empty. Without any inspection: the date of the colony's first placement + interval. |
 | End of withdrawal period | Treatment `date` + `withdrawalDays`. The app reminds the user on this date. |
 | Batch total | Sum of `amountGrams` of the batch's entries |
@@ -170,9 +172,10 @@ These live in the app's settings on each device, not in the sync file.
 | Device ID | Random UUID created on first launch |
 | Season default intervals | E.g. 7 days from April to July, 14 days otherwise. Editable. |
 | Reminder time of day | When due notifications are shown, e.g. 08:00 |
-| Label sheet layout | Columns, rows, label size, margins |
+| Label sheet layout | Columns, rows, label size, margins, gaps |
 | Sync folder | Persisted SAF folder URI |
-| Last successful sync | For the 180-day notice and the status display |
+| Last successful sync | For the status display only. The 180-day notice uses this device's `lastSyncAt` in the sync file. |
+| Synced version per record | `syncedVersion`: the record's `version` after the last successful sync, stored next to each record. Used to detect concurrent edits (see [sync format](../04-architecture/sync-format.md#merge)). |
 
 ## Open Questions
 Open points about the data model are collected in [open questions](../08-delivery/open-questions.md).

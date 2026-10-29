@@ -83,7 +83,9 @@ A deleted record keeps only its common fields. Its content is removed from the f
 - Reinstalling the app creates a new device ID. That is fine: the old ID simply stops appearing.
 
 ## Merge
-The merge is a pure function in `core/model`: `merge(local, remote) -> result + notices`. It has no Android dependencies and is covered by JVM unit tests.
+The merge is a pure function in `core/model`: `merge(local, remote, base) -> result + notices`. It has no Android dependencies and is covered by JVM unit tests.
+
+`base` is, per record, the `version` this device had after its last successful sync (`syncedVersion`). It is stored locally next to each record and is never written to the sync file. A record created locally and never synced has no `syncedVersion`.
 
 For each `id` that appears on both sides:
 
@@ -93,6 +95,10 @@ For each `id` that appears on both sides:
 
 The winner is taken over as a whole record. Fields are never mixed from both sides.
 
+**Concurrent edit notice:** if, in case 1, both sides are live and both `local.version` and `remote.version` are higher than `syncedVersion` (or the record has no `syncedVersion` but exists on both sides with different content), both devices changed the record since the last sync. The winner is chosen as above, and the result includes a "change overwritten" notice naming the record. If only one side changed, there is no notice.
+
+After a successful sync, `syncedVersion` of every record is set to its merged `version`.
+
 Rules for the merge function:
 - The result is the same regardless of which side is "local" and which is "remote" (apart from the notices).
 - Merging a result with either input again changes nothing.
@@ -101,11 +107,11 @@ Rules for the merge function:
 These produce notices but do not change data automatically:
 - Two open placements for the same colony or the same hive
 - Two live hives with the same `number`
-- Live records whose parent is deleted (e.g. an inspection of a deleted colony)
+- Live records whose parent is deleted (e.g. an inspection of a deleted colony). They stay hidden in the UI and do not bring the parent back.
 
 ## Tombstone Cleanup
 - During each sync, tombstones whose `deletedAt` is more than 180 days old are removed from the local database and from the file.
-- If this device's own `lastSyncAt` in `devices` is more than 180 days old, the app shows a notice that data may be missing. The sync still runs.
+- If this device's own `lastSyncAt` in `devices` of the sync file is more than 180 days old, the app shows a notice that data may be missing. The sync still runs.
 - A device that is not listed in `devices` yet (first sync) gets no notice.
 
 ## A Sync Run
@@ -151,6 +157,8 @@ Merge (JVM unit tests):
 - Equal version and timestamp: device ID decides
 - Deletion vs. later change: change wins, notice produced
 - Change vs. later deletion: stays deleted, notice produced
+- Both sides changed since the last sync: winner by version, "change overwritten" notice produced
+- Only one side changed since the last sync: no notice
 - Record only on one side is taken over
 - Merge is symmetric and idempotent
 

@@ -25,7 +25,7 @@ Covers apiaries, hives, colonies and placements. Fields and rules: [data model](
 |---|---|
 | HM-10 | A hive can be created with a number only. Its status starts as `ACTIVE`. |
 | HM-11 | A hive number containing `\|` is rejected with a message. |
-| HM-12 | A hive number that already exists on the device is rejected with a message. |
+| HM-12 | A hive number already used by another live (not deleted) hive on the device is rejected with a message. |
 | HM-13 | Two live hives with the same number that arrive through sync are both kept and shown with a warning. |
 | HM-14 | When a hive is created, its QR code is available immediately (see [QR codes](qr-codes-and-labels.md)). |
 | HM-15 | The hive's display name is `name`, or `number` if `name` is empty. |
@@ -45,10 +45,10 @@ Covers apiaries, hives, colonies and placements. Fields and rules: [data model](
 | ID | Criterion |
 |---|---|
 | HM-30 | Moving a colony closes the old placement and opens a new one on the same date, in one transaction. Either both changes are saved or neither. |
-| HM-31 | A colony cannot be placed in a hive that already has an open placement. |
+| HM-31 | A colony cannot be placed in a hive that already has an open placement or is `RETIRED`. |
 | HM-32 | A colony has at most one open placement. |
 | HM-33 | The colony shows its current hive (the hive of the open placement) and its placement history. |
-| HM-34 | The hive shows its current colony and its placement history. |
+| HM-34 | The hive shows its current colony, or that it is empty, and its placement history. Empty is calculated from placements, not stored. |
 | HM-35 | Two open placements for the same colony or hive arriving through sync are shown as a notice. The app does not resolve them automatically. |
 
 ## Out of Scope

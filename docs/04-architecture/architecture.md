@@ -13,7 +13,7 @@ As of: 2026-10-29. Status: binding for goals, modules and dependency rules (deci
 |---|---|---|---|---|
 | `:app` | `hivedirector.android.application`, `.android.compose`, `.hilt` | Android app | Entry point, Hilt setup, top-level navigation (bottom bar, scan button), wiring of feature routes | in place |
 | `:core:model` | `hivedirector.jvm.library` | Pure Kotlin/JVM | Domain entities and value types, validation, calculations, QR content format, label layout, merge, sync file codec, repository and service interfaces | in place (empty) |
-| `:core:data` | `hivedirector.android.library`, `.hilt` | Android library | Room database, DAOs, repository implementations, sync file access via SAF, sync runner, DataStore settings | in place (empty) |
+| `:core:data` | `hivedirector.android.library` (`.hilt` added with the first injected class) | Android library | Room database, DAOs, repository implementations, sync file access via SAF, sync runner, DataStore settings | in place (empty) |
 | `:core:ui` | `hivedirector.android.library`, `.android.compose` | Android library | Theme (dynamic colour, honey-yellow fallback), common components, QR code image (ZXing), string resources shared by several features | planned (M3) |
 | `:feature:hives` | library, compose, hilt | Feature | Apiaries, hives, colonies, placements | planned (M3) |
 | `:feature:inspections` | library, compose, hilt | Feature | Inspection edit and history | planned (M4) |
@@ -59,7 +59,7 @@ A feature module is created in the milestone that builds its first screen, not e
 | `QrImage` | core:ui | Renders QR content to an image with ZXing core |
 | `LabelLayout` | model | Calculates label rectangles on A4 pages from the sheet settings |
 | `DueDateCalculator` | model | Next inspection due, end of withdrawal period, season default for today |
-| `SyncMerge` | model | Pure `merge(local, remote) -> MergeResult(records, notices)` |
+| `SyncMerge` | model | Pure `merge(local, remote, base) -> MergeResult(records, notices)`; `base` holds the per-record `syncedVersion` |
 | `SyncFileCodec` | model | JSON ↔ sync snapshot with kotlinx-serialization, deterministic output, format version upgrades |
 | `SyncRunner` | data | Runs the sync steps from the [sync format](sync-format.md#a-sync-run), one at a time |
 | `SettingsRepository` | model (interface), data (impl, DataStore) | Device-local settings from the [data model](../03-domain/data-model.md#device-local-data-not-synced) |

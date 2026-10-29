@@ -6,6 +6,7 @@ This document describes sync from the user's point of view. The file layout, mer
 
 ## User Stories
 - As a beekeeper with a phone and a tablet, I see the same data on both devices.
+- As a beekeeping operation, several of us work with the same data, each on our own device.
 - As a beekeeper, I choose where my data is stored, without creating an account.
 - As a beekeeper, I am told when a sync changed something I need to know about.
 
@@ -27,6 +28,8 @@ This document describes sync from the user's point of view. The file layout, mer
 | SY-13 | The user can disconnect the sync folder. Local data stays. |
 | SY-14 | Settings that are device-local (see [data model](../03-domain/data-model.md#device-local-data-not-synced)) are never written to the sync file. |
 | SY-15 | A live record whose parent is deleted (e.g. an inspection added on one device after the colony was deleted on another) stays hidden and is listed in the sync notice. It does not bring the parent back. |
+| SY-16 | Several people can use the same sync folder (shared through their cloud storage), each on their own devices. No HiveDirector account is involved. |
+| SY-17 | When both this device and another device changed the same record since this device's last sync, the merge keeps the winner and the user gets a notice "change overwritten" naming the record. |
 
 ## Out of Scope
 - Direct WebDAV, Dropbox or OneDrive SDK integration (later, see [requirements](../01-product/requirements.md#later))

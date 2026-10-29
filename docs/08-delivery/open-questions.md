@@ -35,6 +35,9 @@ Questions about the extensions in the [backlog](backlog.md). They need answers o
 ### EXT-06 Photos per Inspection
 - How many photos per inspection, and are they synced or kept on the device only?
 
+## Review
+- **Data model and sync format** are still `draft`, while the feature specifications that build on them are `binding`. Review both and set them to `binding`, or adjust the feature specifications if anything changes.
+
 ## Resolved on 2026-10-29
 Kept for one round so the changes are easy to follow; remove at the next review.
 
@@ -53,4 +56,9 @@ Kept for one round so the changes are easy to follow; remove at the next review.
 | Rationale of ADRs 0001–0005 | Confirmed | [decision records](../07-decisions/README.md) |
 | Navigation structure | Bottom bar (Colonies, Hives, Due, More) plus scan button | [screens and navigation](../05-ui/screens-and-navigation.md) |
 | Quick presets for inspections | Not in the MVP | [vision](../01-product/vision.md#out-of-scope-for-the-mvp) |
+| Sharing data | Within one operation via a shared sync folder: MVP. Between operations: out of scope | [vision](../01-product/vision.md#out-of-scope-for-the-mvp), SY-16 |
+| Concurrent edits of one record | Merge rule unchanged, plus a "change overwritten" notice | SY-17, [sync format](../04-architecture/sync-format.md#merge), ADR 0003 |
+| Withdrawal end reminder | Calculated only; reminder type `TREATMENT` removed | RM-12, [data model](../03-domain/data-model.md#reminder) |
+| Hive status | `ACTIVE`/`RETIRED`; empty is calculated; no placement into `RETIRED` hives | HM-31, HM-34, [data model](../03-domain/data-model.md#hive) |
+| Source of the 180-day check | `lastSyncAt` in the sync file | [sync format](../04-architecture/sync-format.md#tombstone-cleanup) |
 | App icon and colours | Dynamic colour with honey-yellow fallback; icon in M9 | [screens and navigation](../05-ui/screens-and-navigation.md#principles) |

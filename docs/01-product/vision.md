@@ -18,7 +18,7 @@ These principles decide trade-offs that the detailed documents do not cover.
 2. **Your data stays yours.** No HiveDirector account, no HiveDirector server, no tracking. Data lives on the device and, if the user wants, in a file in their own cloud storage.
 3. **Fast at the hive.** Recording an inspection must be possible in a few taps. Almost every field is optional, so a quick note with just a date can be saved.
 4. **The physical hive is the anchor.** Each hive carries a QR code for life. Scanning it is the quickest way to the right colony.
-5. **No guessing on behalf of the user.** The app never invents medical or legal values (e.g. withdrawal periods) and never resolves data conflicts silently. It shows a notice and lets the user decide.
+5. **No guessing on behalf of the user.** The app never invents medical or legal values (e.g. withdrawal periods) and never resolves data conflicts silently. When a sync overwrites or cancels a change, it shows a notice; when data becomes inconsistent, it lets the user decide.
 6. **Readable data.** The sync file is human-readable JSON, so users and developers can inspect it and are not locked in.
 7. **Free software.** The app is licensed under the GNU GPL v3.0.
 
@@ -42,6 +42,6 @@ Planned extensions after the MVP are collected in the [backlog](../08-delivery/b
 - Merging cloud conflict copies of the sync file
 - Statistics and charts
 - Quick presets for inspections (e.g. "all normal")
-- Sharing data between different users or beekeeping associations
+- Sharing data between different beekeeping operations or associations. Sharing within one operation, by several people using the same sync folder, is part of the MVP.
 - iOS, web or desktop versions
 - Languages other than German and English

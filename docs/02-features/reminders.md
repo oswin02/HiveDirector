@@ -26,7 +26,7 @@ Setting a reminder is an MVP flow with a Compose UI test (see [testing strategy]
 |---|---|
 | RM-10 | A treatment is saved with colony, start date, product and withdrawal days. Dose and notes are optional. |
 | RM-11 | Withdrawal days must be entered by the user (0 or more). The field starts empty. The app never suggests or pre-fills a value. |
-| RM-12 | The end of the withdrawal period is the treatment date plus the withdrawal days. The app notifies the user on that date. |
+| RM-12 | The end of the withdrawal period is the treatment date plus the withdrawal days. It is calculated, never stored, and the app notifies the user on that date. Changing or deleting the treatment changes or removes the notification. |
 | RM-13 | The colony shows an active withdrawal period clearly until it has ended. |
 
 ### Custom Reminders
