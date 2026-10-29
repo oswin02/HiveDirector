@@ -1,0 +1,42 @@
+# Runs all JVM and Robolectric tests on every push to main and every pull request.
+# See docs/07-decisions/0012-github-actions-ci.md.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+
+      # The Gradle daemon is pinned to JDK 25 (gradle/gradle-daemon-jvm.properties).
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 25
+
+      # Caches Gradle and validates the wrapper.
+      - uses: gradle/actions/setup-gradle@v5
+
+      - name: Run tests
+        run: ./gradlew test
+
+      - name: Upload test reports
+        if: failure()
+        uses: actions/upload-artifact@v5
+        with:
+          name: test-reports
+          path: "**/build/reports/tests/"
+          retention-days: 7

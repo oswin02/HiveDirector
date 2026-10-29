@@ -68,6 +68,14 @@ The exact versions live in [`gradle/libs.versions.toml`](../../gradle/libs.versi
 
 Command-line builds need `JAVA_HOME` (JDK 17 or newer, e.g. Android Studio's bundled JBR) and `ANDROID_HOME` (Android SDK with platform 37).
 
+## Continuous Integration
+[`.github/workflows/ci.yml`](../../.github/workflows/ci.yml) runs `./gradlew test` on GitHub Actions for every push to `main` and every pull request ([ADR 0012](../07-decisions/0012-github-actions-ci.md)):
+
+- Ubuntu runner with its preinstalled Android SDK; no `local.properties` and no secrets.
+- JDK 25 (Temurin) for the pinned Gradle daemon JVM; bytecode still targets 17.
+- Gradle cache and wrapper validation through `gradle/actions/setup-gradle`.
+- Test reports uploaded as an artifact when the build fails.
+
 ## Release Signing
 Keys and passwords never go into the repository. The app module reads these properties from `~/.gradle/gradle.properties`:
 

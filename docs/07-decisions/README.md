@@ -18,6 +18,7 @@ Each file records one decision that shaped the project, with the alternatives th
 | [0009](0009-withdrawal-from-treatment-end.md) | Withdrawal period counted from the optional end of the treatment | accepted |
 | [0010](0010-deleted-references-and-cascade-restore.md) | Hard and soft references; cascade restore when a deletion is cancelled | accepted |
 | [0011](0011-github-instead-of-codeberg.md) | GitHub instead of Codeberg for repository and issues | accepted |
+| [0012](0012-github-actions-ci.md) | GitHub Actions runs `./gradlew test` on every push and pull request | accepted |
 
 ## Writing a New Record
 - File name: `NNNN-short-title.md`, numbered in order. Numbers are never reused.
