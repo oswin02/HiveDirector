@@ -1,0 +1,41 @@
+# Decision Records
+
+As of: 2026-10-29.
+
+Each file records one decision that shaped the project, with the alternatives that were rejected. They keep a rebuild from silently choosing differently.
+
+## Index
+| No. | Decision | Status |
+|---|---|---|
+| [0001](0001-no-backend-file-sync.md) | No backend; sync through a JSON file in the user's cloud storage | accepted |
+| [0002](0002-saf-instead-of-drive-api.md) | Storage Access Framework instead of the Google Drive API | accepted |
+| [0003](0003-merge-by-version-counter.md) | Record-level merge by version counter, timestamp and device ID | accepted |
+| [0004](0004-qr-code-format.md) | QR code content `HD\|<number>\|<uuid>` | accepted |
+| [0005](0005-multi-module-clean-architecture.md) | Multi-module build with convention plugins and a pure Kotlin domain module | accepted |
+| [0006](0006-library-choices.md) | DataStore for settings, kotlinx-serialization for JSON, ZXing for QR images | accepted |
+| [0007](0007-feature-modules-from-the-start.md) | One module per feature from the first screen on | accepted |
+
+## Writing a New Record
+- File name: `NNNN-short-title.md`, numbered in order. Numbers are never reused.
+- Status: `proposed`, `accepted`, `superseded by NNNN` or `rejected`.
+- An accepted record is not edited in substance. A changed decision gets a new record that supersedes the old one.
+
+Template:
+
+```markdown
+# NNNN – Title
+
+Date: YYYY-MM-DD. Status: proposed.
+
+## Context
+What problem or force makes a decision necessary.
+
+## Decision
+What we do.
+
+## Alternatives
+What else was considered and why it was not chosen.
+
+## Consequences
+What becomes easier, what becomes harder, what follows from it.
+```

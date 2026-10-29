@@ -1,0 +1,84 @@
+# HiveDirector – Tech Stack and Build
+
+As of: 2026-10-29. Status: binding for the parts in place; libraries marked *(planned)* are not added yet.
+
+The exact versions live in [`gradle/libs.versions.toml`](../../gradle/libs.versions.toml). This document says what is used and why, not which patch version. When rebuilding, take the newest stable versions and update this list if a major version changes.
+
+## Platform
+| Item | Value |
+|---|---|
+| App name | HiveDirector |
+| Application ID / namespace | `de.oswaldpitscheider.hivedirector` |
+| Min SDK | 31 (Android 12) |
+| Target and compile SDK | 37 |
+| Java/Kotlin bytecode target | 17 |
+| Gradle daemon JVM | 25 (toolchain pinned in `gradle/gradle-daemon-jvm.properties`) |
+| License | GPL-3.0 |
+
+## Libraries
+| Purpose | Library | Status |
+|---|---|---|
+| Language | Kotlin | in place |
+| UI | Jetpack Compose (BOM), Material 3, Activity Compose | in place |
+| Dependency injection | Hilt with KSP | in place |
+| Local database | Room with KSP, schema export | planned |
+| Navigation | Navigation Compose (type-safe routes) | planned |
+| Device-local settings | DataStore Preferences ([ADR 0006](../07-decisions/0006-library-choices.md)) | planned |
+| JSON | kotlinx-serialization-json ([ADR 0006](../07-decisions/0006-library-choices.md)) | planned |
+| Coroutines | kotlinx-coroutines | planned |
+| QR generation | ZXing core, used in `:core:ui` ([ADR 0006](../07-decisions/0006-library-choices.md)) | planned |
+| QR scanning | CameraX + Google ML Kit Barcode Scanning | planned (required) |
+| PDF | `android.graphics.pdf.PdfDocument` (platform API, no extra library) | planned |
+| Notifications | `AlarmManager` exact alarms + `NotificationManager` | planned (required: local, no server) |
+
+### Testing
+| Purpose | Library |
+|---|---|
+| Test framework | JUnit 5 (Jupiter); JUnit 4 vintage engine for Robolectric |
+| Mocking | MockK |
+| Flow testing | Turbine |
+| Coroutines | kotlinx-coroutines-test |
+| Android on the JVM | Robolectric, AndroidX Test core and ext-junit |
+| DI in tests | Hilt testing |
+| UI | Compose UI test (added with the first MVP screen) |
+
+## Build Structure
+- Multi-module Gradle build with Kotlin DSL and a version catalog (`gradle/libs.versions.toml`).
+- Typesafe project accessors are enabled (`projects.core.model`).
+- Shared configuration lives in convention plugins in the included build `build-logic/`:
+
+| Plugin ID | Applies |
+|---|---|
+| `hivedirector.android.application` | Android app plugin, SDK levels, Java 17, JUnit 5 + Robolectric test setup |
+| `hivedirector.android.library` | Android library plugin, same SDK and test setup |
+| `hivedirector.android.compose` | Compose compiler plugin, Compose BOM, UI, Material 3, tooling. Apply after one of the two above. |
+| `hivedirector.jvm.library` | Kotlin/JVM plugin, Java 17, JUnit 5 test setup |
+| `hivedirector.hilt` | KSP, Hilt, Hilt testing |
+
+- SDK and JVM levels are defined once in `ProjectConfig` in `build-logic`.
+- All Android test tasks run on the JUnit Platform; Robolectric gets `--add-exports`/`--add-opens` for `java.base/jdk.internal.access`.
+- `gradle.properties`: configuration cache and build cache on, non-transitive R classes, memory sized for an 8 GB machine. No secrets.
+
+## Commands
+```bash
+./gradlew test            # all JVM and Robolectric tests; must pass before any work counts as done
+./gradlew assembleDebug   # debug APK in app/build/outputs/apk/debug/
+./gradlew assembleRelease # release APK, signed only if the signing properties exist
+```
+
+Command-line builds need `JAVA_HOME` (JDK 17 or newer, e.g. Android Studio's bundled JBR) and `ANDROID_HOME` (Android SDK with platform 37).
+
+## Release Signing
+Keys and passwords never go into the repository. The app module reads these properties from `~/.gradle/gradle.properties`:
+
+```properties
+HIVEDIRECTOR_KEYSTORE_FILE=/path/to/your-keystore.jks
+HIVEDIRECTOR_STORE_PASSWORD=<store-password>
+HIVEDIRECTOR_KEY_ALIAS=<key-alias>
+HIVEDIRECTOR_KEY_PASSWORD=<key-password>
+```
+
+Without them, the release build is unsigned. Minification is off for now.
+
+## Files That Never Go Into the Repository
+Keystores (`*.jks`, `*.keystore`), `keystore.properties`, `local.properties`, `google-services.json`, `.env`, `secrets.properties`, `*.pem`, `*.p12`. All are listed in `.gitignore`.

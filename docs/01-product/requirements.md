@@ -1,6 +1,6 @@
 # HiveDirector – Requirements
 
-As of: 2026-10-19. Source: agreed with the project owner.
+As of: 2026-10-19. Status: binding. Source: agreed with the project owner.
 
 This document is the binding basis for all work in the repository. If code and this document contradict each other, the document applies until it is explicitly changed.
 
@@ -15,6 +15,8 @@ This document is the binding basis for all work in the repository. If code and t
 - Signing: own keystore; keys and passwords are kept outside the repo (passwords via gradle.properties in the home directory)
 
 ## Test-Driven Development (TDD)
+How these rules are applied per layer is described in the [testing strategy](../06-quality/testing-strategy.md).
+
 - Strict cycle: red, green, refactor. Every feature starts with a failing test.
 - Business logic (merge, due dates, intervals, validation, QR format, label layout): JVM unit tests.
 - Room queries and migrations: Robolectric with an in-memory database. Every migration has a test against the old schema version.
@@ -44,6 +46,7 @@ This document is the binding basis for all work in the repository. If code and t
 ### Later
 - Nextcloud / WebDAV directly
 - Dropbox and OneDrive with their own SDK integration
+- Further extensions after the MVP are collected in the [backlog](../08-delivery/backlog.md).
 
 ## Reminders
 - Inspection intervals configurable per colony, with a default value for the season (e.g. 7 to 14 days). Values live in the settings, not hard-coded.
@@ -72,3 +75,10 @@ This document is the binding basis for all work in the repository. If code and t
 ## Language
 - German and English from the start
 - More languages later: keep all text in resources, no hard-coded strings
+
+## Related Documents
+- [Vision](vision.md) and [Glossary](glossary.md)
+- [Feature specifications](../02-features/): user stories and acceptance criteria per MVP feature
+- [Data Model](../03-domain/data-model.md): entities, fields and calculated values
+- [Sync Format](../04-architecture/sync-format.md): JSON file layout and the sync run
+- [Architecture](../04-architecture/architecture.md): modules, layers and dependency rules

@@ -1,0 +1,21 @@
+# HiveDirector – Roadmap
+
+As of: 2026-10-29. Status: draft.
+
+The order in which the app is built, from an empty repository to the MVP. Each milestone ends with `./gradlew test` passing and with a passing test for every acceptance criterion assigned to it. Later milestones build on earlier ones; do not skip ahead.
+
+| # | Milestone | Contents | Criteria | State |
+|---|---|---|---|---|
+| M0 | Project skeleton | Gradle multi-module build, convention plugins, version catalog, Hilt app, empty Compose activity with a Robolectric smoke test, strings in English and German, release signing from home properties | [tech stack](../04-architecture/tech-stack-and-build.md) | done |
+| M1 | Domain core | `RecordMeta`, `Clock`, `IdGenerator`; all entities and enums from the [data model](../03-domain/data-model.md); validation; calculated values (queen colour, due dates, withdrawal end, batch total); `QrCode` | HM-02, HM-11, HM-22, HM-23, IN-02–07, HV-04, HV-06, RM-01–05, RM-11, RM-12, QR-01–04 | open |
+| M2 | Persistence | Room database with schema export, DAOs, repository implementations, transactions for placements, deletion with cascades and tombstones, device-local settings, device ID | HM-03, HM-12, HM-16, HM-24, HM-25, HM-30–32, HV-08, HV-09 | open |
+| M3 | App shell and hive management | `:core:ui` (theme, common components), navigation, bottom bar in `:app`; `:feature:hives` with apiaries, hives, colonies, placements (lists, detail, edit, move) | HM-*, UI flow "create a colony" | open |
+| M4 | Inspections | Inspection edit and history | IN-*, UI flow "record an inspection" (without scan) | open |
+| M5 | Treatments and reminders | Treatments, custom reminders, due overview, notification scheduling, permissions, reboot handling, settings for intervals and time | RM-*, UI flow "set a reminder" | open |
+| M6 | Honey harvest | Batches and entries | HV-* | open |
+| M7 | QR labels and scanner | Label layout, PDF export, settings for sheet layout, CameraX + ML Kit scanner, scan-to-inspect | QR-*, IN-08, IN-09, UI flow "print labels", UI flow "record an inspection" via scan | open |
+| M8 | Sync | Sync file codec, merge, sync runner, folder selection, triggers, notices, sync screen | SY-*, all tests in [sync format](../04-architecture/sync-format.md#tests) | open |
+| M9 | Release readiness | App icon, about screen with license, review of all German and English strings, signed release build, store listing | – | open |
+
+## After the MVP
+Planned extensions are collected in the [backlog](backlog.md). Each gets its own milestone here once its specification is written.

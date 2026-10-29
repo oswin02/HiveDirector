@@ -3,8 +3,12 @@
 Android app for beekeeping (Kotlin/Gradle).
 
 ## Context
-- The binding requirements are in `docs/Requirements.md`. Read them before any task that touches features, the data model, sync, or reminders.
-- If code and requirements contradict each other, treat the requirements as authoritative and point out the conflict.
+- The project is fully specified in `docs/`. Start with `docs/README.md` (reading order, precedence, conventions).
+- The binding requirements are in `docs/01-product/requirements.md`. Read them and the relevant feature spec in `docs/02-features/` before any task that touches features, the data model, sync, or reminders.
+- If code and documents contradict each other, treat the documents as authoritative and point out the conflict.
+- Documents change first, code second: update the spec (and add a decision record in `docs/07-decisions/` for real alternatives) before implementing a change.
+- Tests reference the acceptance criterion IDs (e.g. `HM-11`) from the feature specs.
+- Put new open points in `docs/08-delivery/open-questions.md`.
 
 ## Test-Driven Development (TDD)
 - Every feature starts with a failing test (red), followed by the minimal implementation (green), then cleanup (refactor).

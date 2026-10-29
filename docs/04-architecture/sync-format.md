@@ -1,0 +1,169 @@
+# HiveDirector – Sync Format
+
+As of: 2026-10-20. Status: draft for review.
+
+This document describes the JSON file that devices share through the user's cloud storage, and how a sync run works. The records inside the file are described in the [data model](../03-domain/data-model.md). The binding rules are in the [requirements](../01-product/requirements.md).
+
+## The File
+- Name: `hivedirector-sync.json`, in the folder the user selected through the system dialog.
+- Encoding: UTF-8, pretty-printed with two-space indentation, so the file stays readable and diffs stay small.
+- Records in each array are sorted by `id`. Object keys are written in a fixed order. The same data always produces the same file.
+- Field names are camelCase and match the data model.
+- Missing optional values are written as `null`, not left out.
+
+### Value Formats
+| Kind | JSON | Example |
+|---|---|---|
+| UUID | String, lower case | `"3f2a9c1e-…"` |
+| Instant | String, ISO-8601, UTC, millisecond precision | `"2026-10-20T07:15:30.123Z"` |
+| LocalDate | String, ISO-8601 | `"2026-10-20"` |
+| Enum | String code | `"ACTIVE"` |
+| Grams, scales, days | Integer | `12500` |
+
+## Structure
+```json
+{
+  "format": "hivedirector-sync",
+  "formatVersion": 1,
+  "writtenAt": "2026-10-20T07:15:30.123Z",
+  "writtenBy": "0b6e1f2a-5c1d-4d8e-9a77-2f3c4b5d6e7f",
+  "devices": {
+    "0b6e1f2a-5c1d-4d8e-9a77-2f3c4b5d6e7f": { "lastSyncAt": "2026-10-20T07:15:30.123Z" }
+  },
+  "apiaries": [],
+  "hives": [],
+  "colonies": [],
+  "colonyPlacements": [],
+  "inspections": [],
+  "treatments": [],
+  "harvestBatches": [],
+  "harvestEntries": [],
+  "reminders": []
+}
+```
+
+| Field | Meaning |
+|---|---|
+| `format` | Always `hivedirector-sync`. A file without it is not a HiveDirector file. |
+| `formatVersion` | Integer, increased with every change to this format |
+| `writtenAt`, `writtenBy` | Last writer, for display and debugging only. Not used by the merge. |
+| `devices` | Last successful sync per device. Used for the 180-day notice. |
+
+### A Live Record
+```json
+{
+  "id": "3f2a9c1e-7b4d-4e2a-9f10-6c8d2b1a0e55",
+  "version": 3,
+  "updatedAt": "2026-10-19T16:02:11.000Z",
+  "updatedBy": "0b6e1f2a-5c1d-4d8e-9a77-2f3c4b5d6e7f",
+  "deletedAt": null,
+  "number": "V-2026-014",
+  "name": "Linden 3",
+  "apiaryId": "a1c4…",
+  "status": "ACTIVE",
+  "notes": null
+}
+```
+
+### A Tombstone
+A deleted record keeps only its common fields. Its content is removed from the file.
+```json
+{
+  "id": "9d0e…",
+  "version": 4,
+  "updatedAt": "2026-10-20T06:00:00.000Z",
+  "updatedBy": "0b6e…",
+  "deletedAt": "2026-10-20T06:00:00.000Z"
+}
+```
+
+## Device ID
+- A random UUID, created on the first launch and stored in the app's settings.
+- Not derived from hardware or account data.
+- Reinstalling the app creates a new device ID. That is fine: the old ID simply stops appearing.
+
+## Merge
+The merge is a pure function in `core/model`: `merge(local, remote) -> result + notices`. It has no Android dependencies and is covered by JVM unit tests.
+
+For each `id` that appears on both sides:
+
+1. **Both live, or both deleted:** the higher `version` wins. With equal versions, the later `updatedAt` wins. With equal timestamps, the higher `updatedBy` (compared as a string) wins.
+2. **One side deleted, the other live:** `updatedAt` decides, as the requirements ask for a time comparison here. If the change is later than the deletion, the live record wins and the deletion is cancelled. If the deletion is later, the record stays deleted. With equal timestamps, `updatedBy` decides. In both cases the result includes a notice for the user.
+3. A record that exists on only one side is taken over as it is.
+
+The winner is taken over as a whole record. Fields are never mixed from both sides.
+
+Rules for the merge function:
+- The result is the same regardless of which side is "local" and which is "remote" (apart from the notices).
+- Merging a result with either input again changes nothing.
+
+### Checks After the Merge
+These produce notices but do not change data automatically:
+- Two open placements for the same colony or the same hive
+- Two live hives with the same `number`
+- Live records whose parent is deleted (e.g. an inspection of a deleted colony)
+
+## Tombstone Cleanup
+- During each sync, tombstones whose `deletedAt` is more than 180 days old are removed from the local database and from the file.
+- If this device's own `lastSyncAt` in `devices` is more than 180 days old, the app shows a notice that data may be missing. The sync still runs.
+- A device that is not listed in `devices` yet (first sync) gets no notice.
+
+## A Sync Run
+1. **Read** the file through SAF. If it does not exist, start from an empty file.
+2. **Check** `format` and `formatVersion`:
+   - Not a HiveDirector file, or unreadable JSON: stop, show "Sync file damaged", do not write. Local data stays unchanged.
+   - `formatVersion` newer than the app supports: stop, ask the user to update the app, do not write.
+   - Older `formatVersion`: upgrade the content in memory, step by step (1→2→3…).
+3. **Merge** local records with the file's records.
+4. **Save locally** in one database transaction.
+5. **Clean up** tombstones older than 180 days.
+6. **Write** the file with the merged state, the current `formatVersion`, and this device's `lastSyncAt`.
+7. **Verify** by reading the file back and comparing it with what was written. On a mismatch, show a notice. The next sync repairs it.
+
+If the folder permission is gone or the folder was moved, the run stops at step 1 and the app shows "Connection lost" (see requirements).
+
+### Triggers
+- When the app is opened
+- After every local change, debounced by a few seconds so a series of edits produces one sync
+- Manually from the sync screen
+
+Only one sync runs at a time. A trigger during a running sync schedules one more run afterwards.
+
+### Concurrent Writes
+SAF gives no file locking. Two devices can write at nearly the same time:
+- If one overwrites the other's file, nothing is lost: the overwritten device still has its changes locally and pushes them on its next sync.
+- Some cloud apps create conflict copies (e.g. `hivedirector-sync (1).json`). The app reads only the main file. Merging conflict copies is a later improvement.
+
+## Format Versions
+- Every change to this format increases `formatVersion` and adds one upgrade step with a unit test, like a Room migration.
+- After an upgrade, the file is written at the new version. Devices with an older app can then no longer write until they are updated, and they say so.
+
+| Version | Change |
+|---|---|
+| 1 | First version |
+
+## Tests
+Run against a fake file, never against real cloud storage.
+
+Merge (JVM unit tests):
+- Higher version wins
+- Equal version: later timestamp wins
+- Equal version and timestamp: device ID decides
+- Deletion vs. later change: change wins, notice produced
+- Change vs. later deletion: stays deleted, notice produced
+- Record only on one side is taken over
+- Merge is symmetric and idempotent
+
+File (JVM unit tests):
+- Writing and reading again gives the same data
+- Same data gives byte-identical output
+- Example files for each format version are upgraded correctly
+- Unknown `format`, broken JSON and newer `formatVersion` are rejected without writing
+- Tombstones keep only common fields
+
+Sync run (Robolectric with in-memory database and fake file):
+- First sync with no file creates it
+- Two devices sharing one fake file end up with the same data
+- Tombstones older than 180 days are removed on both sides
+- 180-day notice for a device that has not synced for too long
+- Lost folder permission leaves local data unchanged

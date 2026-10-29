@@ -62,7 +62,7 @@ export ANDROID_HOME=$HOME/Android/Sdk
 | `core/data/` | Local database and sync (Android library) |
 | `build-logic/` | Gradle convention plugins shared by all modules |
 | `gradle/libs.versions.toml` | All dependency and plugin versions |
-| `docs/Requirements.md` | Binding product and technical requirements |
+| `docs/` | Full project specification: requirements, features, data model, architecture, decisions, roadmap ([start here](docs/README.md)) |
 
 ### Release signing
 Signing keys never go into the repository. To sign release builds, add these properties to `~/.gradle/gradle.properties` (the values below are placeholders):
@@ -77,7 +77,7 @@ HIVEDIRECTOR_KEY_PASSWORD=<key-password>
 Without them, `./gradlew assembleRelease` produces an unsigned APK.
 
 ### Contributing
-- Read [`docs/Requirements.md`](docs/Requirements.md) first. If code and requirements disagree, the requirements win.
+- Read [`docs/README.md`](docs/README.md) first. The documents in `docs/` define the project; if code and documents disagree, the documents win.
 - Work test-first: write a failing test (red), make it pass (green), then clean up (refactor).
 - `./gradlew test` must pass before a change counts as done.
 - Keep all user-facing text in string resources, in English (`values/`) and German (`values-de/`).

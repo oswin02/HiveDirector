@@ -1,0 +1,56 @@
+# HiveDirector – Open Questions
+
+As of: 2026-10-29.
+
+All open points in one place. When a question is answered, move the answer into the right document (and a decision record if there were real alternatives), then delete the question here.
+
+## After the MVP
+Questions about the extensions in the [backlog](backlog.md). They need answers only when the extension is taken up.
+
+### Shared Foundations
+- **Attachments (EXT-03, EXT-06):** Store photos and PDFs as files in a subfolder next to the sync file, referenced by UUID and hash? Size limits and image compression?
+- **Person:** Should a device remember "this is me" to pre-fill the person in new records?
+
+### EXT-01 Time Tracking
+- Which activity types? Fixed list or user-defined?
+- Is a start/stop timer needed, or is entering a duration enough?
+
+### EXT-02 Vehicle Logbook
+- Only distances, or also costs and purpose for tax purposes?
+- Does it have to meet the formal requirements of an official logbook (e.g. for tax authorities), or is it for internal use only?
+
+### EXT-03 Treatment Register
+- Does the register have to follow an officially required format (e.g. for veterinary inspections in Italy/South Tyrol), or is it for own documentation only?
+- Should text from receipts be read automatically (OCR), or is attaching the image enough?
+
+### EXT-04 Calendar
+- Does the calendar replace, extend or only display the reminders and the due overview from the MVP?
+- Export to the system calendar (e.g. iCal file) needed?
+
+### EXT-05 Growing Degree Sum
+- Is the assumed calculation (January × 0.5, February × 0.75, from March × 1, threshold 200 °C) the one you want?
+- Data source: open weather data of the Autonomous Province of Bolzano – South Tyrol? Which stations?
+- How often should data be fetched, and is a comparison with previous years needed?
+
+### EXT-06 Photos per Inspection
+- How many photos per inspection, and are they synced or kept on the device only?
+
+## Resolved on 2026-10-29
+Kept for one round so the changes are easy to follow; remove at the next review.
+
+| Question | Answer | Recorded in |
+|---|---|---|
+| Records with a deleted parent | Stay hidden, listed in the sync notice; parent is not restored | [data model](../03-domain/data-model.md#deleting), SY-15 |
+| Duplicate hive numbers and batch codes | Saving is rejected | HM-12, HV-02, [data model](../03-domain/data-model.md) |
+| Warning when harvesting within the withdrawal period | No | HV-10 (removed) |
+| Inspections only for `ACTIVE` colonies | No | IN-13 (removed) |
+| First free label position | Yes | QR-12 |
+| Hint when scanned number differs | Yes | QR-23 |
+| Season default determined by | Today's date | RM-03, [data model](../03-domain/data-model.md#calculated-values) |
+| Notification permission and rescheduling after reboot | Yes | RM-33, RM-34 |
+| Settings storage, JSON library, QR generation | DataStore, kotlinx-serialization, ZXing | [ADR 0006](../07-decisions/0006-library-choices.md) |
+| When to create feature modules | From the first screen on | [ADR 0007](../07-decisions/0007-feature-modules-from-the-start.md) |
+| Rationale of ADRs 0001–0005 | Confirmed | [decision records](../07-decisions/README.md) |
+| Navigation structure | Bottom bar (Colonies, Hives, Due, More) plus scan button | [screens and navigation](../05-ui/screens-and-navigation.md) |
+| Quick presets for inspections | Not in the MVP | [vision](../01-product/vision.md#out-of-scope-for-the-mvp) |
+| App icon and colours | Dynamic colour with honey-yellow fallback; icon in M9 | [screens and navigation](../05-ui/screens-and-navigation.md#principles) |

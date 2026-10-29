@@ -1,0 +1,42 @@
+# HiveDirector – Testing Strategy
+
+As of: 2026-10-29. Status: binding for the rules taken from the [requirements](../01-product/requirements.md#test-driven-development-tdd); the rest is draft.
+
+## Workflow
+- Strict test-driven development: red, green, refactor.
+- A test that did not fail first does not count.
+- Every acceptance criterion in [`02-features/`](../02-features/) gets at least one test that names its ID, e.g. `` fun `HM-11 hive number with pipe is rejected`() `` or a comment `// HM-11`.
+- A work step is done only when `./gradlew test` passes.
+- No test needs an emulator or a device.
+
+## Test Types per Layer
+| What | Where | How |
+|---|---|---|
+| Business logic: validation, due dates, intervals, queen colour, QR format, label layout, merge, sync file codec | `:core:model` `src/test` | JUnit 5 on the plain JVM. Time via a fixed `Clock`, IDs via a fake `IdGenerator`. |
+| Room queries, transactions, cascades | `:core:data` `src/test` | Robolectric with an in-memory Room database |
+| Room migrations | `:core:data` `src/test` | Robolectric with `MigrationTestHelper` against the exported schema of the old version. One test per migration. |
+| Sync run | `:core:data` `src/test` | Robolectric, in-memory database, fake sync file (in memory). Never real cloud storage. |
+| ViewModels | `:feature:*` `src/test` | JUnit 5, MockK or fakes for repositories, Turbine for `StateFlow`, `kotlinx-coroutines-test` |
+| MVP flows | `:feature:*` `src/test` (cross-feature flows in `:app` `src/test`) | Compose UI tests on Robolectric, introduced together with the screen: create a colony, record an inspection, set a reminder, print labels |
+| Platform wrappers (alarms, PDF, scanner) | owning `:feature:*` `src/test` | Robolectric where possible; the logic they call is already covered in `:core:model` |
+
+## Test Doubles
+- Prefer hand-written fakes for repositories, `Clock`, `IdGenerator` and the sync file. Use MockK where a fake would be larger than the test.
+- Fakes live next to the tests that use them. When two modules need the same fake, move it to a `testFixtures` source set or a `:core:testing` module.
+
+## Mandatory Test Lists
+These lists are minimum coverage. They come from the specification documents.
+
+- Merge, sync file and sync run: see [sync format – tests](../04-architecture/sync-format.md#tests).
+- QR code: generate and parse round trip; rejection of wrong prefix, wrong part count, invalid UUID, empty text (QR-01–03).
+- Label layout: positions for a known sheet, first free position, multi-page, layout that does not fit (QR-11–15).
+- Due dates: interval override, season default at period boundaries, no inspection yet, no placement, non-active colony (RM-01–04).
+- Withdrawal end: date plus days, zero days (RM-12).
+- Queen colour: one test per final digit (HM-23).
+- Placement: move in one transaction, second open placement rejected, closing on status change (HM-24, HM-30–32).
+- Deleting: cascades and tombstones as described in the [data model](../03-domain/data-model.md#deleting).
+
+## Naming and Layout
+- Test classes mirror the class under test: `QrCodeTest` for `QrCode`.
+- Test names are sentences in backticks and start with the criterion ID where one exists.
+- One behaviour per test. Arrange, act, assert, separated by blank lines.

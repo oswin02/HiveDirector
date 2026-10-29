@@ -1,0 +1,52 @@
+# Feature – Reminders and Treatments
+
+As of: 2026-10-29. Status: binding. Derived from the requirements and the data model; criteria beyond them were confirmed by the project owner on 2026-10-29.
+
+Setting a reminder is an MVP flow with a Compose UI test (see [testing strategy](../06-quality/testing-strategy.md)). Fields: [data model](../03-domain/data-model.md#reminder). Calculations: [data model](../03-domain/data-model.md#calculated-values).
+
+## User Stories
+- As a beekeeper, I am notified when a colony is due for its next inspection.
+- As a beekeeper, I set my own inspection interval per colony and a default per season.
+- As a beekeeper, I record a treatment with its withdrawal period and am reminded when the period ends.
+- As a beekeeper, I create my own reminders, e.g. "add honey super".
+
+## Acceptance Criteria
+
+### Inspection Due Dates
+| ID | Criterion |
+|---|---|
+| RM-01 | The next inspection due date is the date of the latest inspection plus the colony's `inspectionIntervalDays`, or the season default if empty. |
+| RM-02 | Without any inspection, the due date is the date of the colony's first placement plus the interval. Without a placement, there is no due date. |
+| RM-03 | The season default is the one for today's date: e.g. 7 days from April to July, 14 days otherwise. At a season change, due dates of colonies without their own interval shift accordingly. Periods and days are editable in the settings, never hard-coded. |
+| RM-04 | Only `ACTIVE` colonies get inspection due dates and notifications. |
+| RM-05 | Inspection due dates are calculated, never stored, and are not part of the sync file. |
+
+### Treatments
+| ID | Criterion |
+|---|---|
+| RM-10 | A treatment is saved with colony, start date, product and withdrawal days. Dose and notes are optional. |
+| RM-11 | Withdrawal days must be entered by the user (0 or more). The field starts empty. The app never suggests or pre-fills a value. |
+| RM-12 | The end of the withdrawal period is the treatment date plus the withdrawal days. The app notifies the user on that date. |
+| RM-13 | The colony shows an active withdrawal period clearly until it has ended. |
+
+### Custom Reminders
+| ID | Criterion |
+|---|---|
+| RM-20 | A custom reminder is saved with a title and a due date. Colony and notes are optional. |
+| RM-21 | A reminder can be marked as done. Done reminders no longer notify and are listed separately. |
+
+### Notifications
+| ID | Criterion |
+|---|---|
+| RM-30 | Notifications are scheduled locally on the device, without a server. |
+| RM-31 | Due notifications are shown at the time of day set in the settings (default 08:00). |
+| RM-32 | The app requests the exact alarm permission and first explains why it is needed. Without the permission, the app still works and shows due items inside the app. |
+| RM-33 | On Android 13 and newer, the app requests the notification permission and first explains why it is needed. |
+| RM-34 | After a device restart, a time change or an app update, all pending notifications are scheduled again. |
+| RM-35 | After every local change and every sync, notifications are rescheduled from the current data. |
+| RM-36 | Tapping a notification opens the related colony or reminder. |
+| RM-37 | The app shows an overview of everything due, sorted by date, with overdue items first. |
+
+## Out of Scope
+- Weather-based reminders
+- A treatment product database
