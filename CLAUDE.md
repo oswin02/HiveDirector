@@ -31,6 +31,30 @@ Android app for beekeeping (Kotlin/Gradle).
 - Never push. The user pushes themselves.
 - Commit messages in English only.
 
+## Codeberg Issues
+The repository is `oswin/HiveDirector` on Codeberg. Use the `tea` CLI (already logged in). `docs/` stays authoritative; milestones and issues on Codeberg mirror the [roadmap](docs/08-delivery/roadmap.md) and the acceptance criteria. Milestone `Mn` = roadmap milestone `Mn`. Issues list their criteria as a checklist.
+
+Keep existing issues in sync, without asking:
+- Name the issue a task belongs to before starting it.
+- When a criterion's test turns green, tick its checkbox in the issue (`tea issues edit <n> --description-file`).
+- Commit messages reference the issue: `Refs #n` for partial work, `Closes #n` when all its criteria are done. Forgejo closes the issue when the user pushes.
+- When a milestone is done (all its issues closed, `./gradlew test` passes): set its state in the roadmap to `done`, and close the Codeberg milestone after the user has pushed.
+- When criteria are added, changed or removed in `docs/`, update the checklists of the affected issues in the same task.
+- Run `python3 tools/codeberg-check.py` at the end of every issue and every milestone, and fix or report every mismatch.
+
+Propose new issues (title, labels, milestone) and create them only after approval, when work comes up that no issue covers:
+- A bug found but not fixed in the current task: `type/bug`.
+- A refactoring or technical debt beyond the current task: `type/refactor`.
+- A gap or contradiction in the documents: `type/docs`. The open point itself still goes into `docs/08-delivery/open-questions.md`; the issue links to it.
+- New criteria that fit no existing issue: `type/feature` in the matching milestone.
+- An issue that turns out too large: propose how to split it.
+
+Propose new milestones only together with a roadmap entry (documents first):
+- When a backlog extension is taken up: specification, roadmap milestone `M10`+, Codeberg milestone with issues; the `EXT-` issue moves into it.
+- When a coherent block of work outside the roadmap comes up (e.g. a release after the MVP).
+
+Never create, comment on or close issues or milestones outside these rules without asking.
+
 ## Sensitive Data
 - Do not read, output, or commit keystores, `google-services.json`, `local.properties`, `.env`, `secrets.properties`, or certificates (`*.pem`, `*.p12`).
 - Never leave API keys, passwords, or tokens in source code, logs, or examples. Use placeholders instead.

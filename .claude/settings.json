@@ -8,6 +8,8 @@
       "Bash(git commit:*)",
       "Bash(tea issues:*)",
       "Bash(tea labels:*)",
+      "Bash(tea milestones:*)",
+      "Bash(python3 tools/codeberg-check.py:*)",
       "WebFetch",
       "WebSearch"
     ],
