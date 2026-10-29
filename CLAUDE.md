@@ -31,16 +31,16 @@ Android app for beekeeping (Kotlin/Gradle).
 - Never push. The user pushes themselves.
 - Commit messages in English only.
 
-## Codeberg Issues
-The repository is `oswin/HiveDirector` on Codeberg. Use the `tea` CLI (already logged in). `docs/` stays authoritative; milestones and issues on Codeberg mirror the [roadmap](docs/08-delivery/roadmap.md) and the acceptance criteria. Milestone `Mn` = roadmap milestone `Mn`. Issues list their criteria as a checklist.
+## GitHub Issues
+The repository is the private GitHub repository that `origin` points to ([ADR 0011](docs/07-decisions/0011-github-instead-of-codeberg.md)). Use the `gh` CLI (already logged in). `docs/` stays authoritative; milestones and issues on GitHub mirror the [roadmap](docs/08-delivery/roadmap.md) and the acceptance criteria. Milestone `Mn` = roadmap milestone `Mn`. Issues list their criteria as a checklist.
 
 Keep existing issues in sync, without asking:
 - Name the issue a task belongs to before starting it.
-- When a criterion's test turns green, tick its checkbox in the issue (`tea issues edit <n> --description-file`).
-- Commit messages reference the issue: `Refs #n` for partial work, `Closes #n` when all its criteria are done. Forgejo closes the issue when the user pushes.
-- When a milestone is done (all its issues closed, `./gradlew test` passes): set its state in the roadmap to `done`, and close the Codeberg milestone after the user has pushed.
+- When a criterion's test turns green, tick its checkbox in the issue (`gh issue edit <n> --body-file <file>`).
+- Commit messages reference the issue: `Refs #n` for partial work, `Closes #n` when all its criteria are done. GitHub closes the issue when the user pushes.
+- When a milestone is done (all its issues closed, `./gradlew test` passes): set its state in the roadmap to `done`, and close the GitHub milestone after the user has pushed (`gh api -X PATCH repos/{owner}/{repo}/milestones/<number> -f state=closed`).
 - When criteria are added, changed or removed in `docs/`, update the checklists of the affected issues in the same task.
-- Run `python3 tools/codeberg-check.py` at the end of every issue and every milestone, and fix or report every mismatch.
+- Run `python3 tools/issue-check.py` at the end of every issue and every milestone, and fix or report every mismatch.
 
 Propose new issues (title, labels, milestone) and create them only after approval, when work comes up that no issue covers:
 - A bug found but not fixed in the current task: `type/bug`.
@@ -50,7 +50,7 @@ Propose new issues (title, labels, milestone) and create them only after approva
 - An issue that turns out too large: propose how to split it.
 
 Propose new milestones only together with a roadmap entry (documents first):
-- When a backlog extension is taken up: specification, roadmap milestone `M10`+, Codeberg milestone with issues; the `EXT-` issue moves into it.
+- When a backlog extension is taken up: specification, roadmap milestone `M10`+, GitHub milestone with issues; the `EXT-` issue moves into it.
 - When a coherent block of work outside the roadmap comes up (e.g. a release after the MVP).
 
 Never create, comment on or close issues or milestones outside these rules without asking.

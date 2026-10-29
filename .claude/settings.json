@@ -6,10 +6,10 @@
       "Bash(git diff:*)",
       "Bash(git add:*)",
       "Bash(git commit:*)",
-      "Bash(tea issues:*)",
-      "Bash(tea labels:*)",
-      "Bash(tea milestones:*)",
-      "Bash(python3 tools/codeberg-check.py:*)",
+      "Bash(gh issue:*)",
+      "Bash(gh label:*)",
+      "Bash(gh api repos/{owner}/{repo}/milestones:*)",
+      "Bash(python3 tools/issue-check.py:*)",
       "WebFetch",
       "WebSearch"
     ],
@@ -28,7 +28,8 @@
       "Read(./**/secrets.properties)",
       "Read(./**/*.pem)",
       "Read(./**/*.p12)",
-      "Read(~/.config/tea/**)",
+      "Read(~/.config/gh/**)",
+      "Bash(gh auth token:*)",
       "Bash(git push:*)"
     ]
   }

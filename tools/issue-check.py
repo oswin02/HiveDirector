@@ -1,13 +1,14 @@
 #!/usr/bin/env python3
-"""Check that Codeberg issues and milestones match the documents.
+"""Check that GitHub issues and milestones match the documents.
 
 Read-only. Compares:
   1. Acceptance criteria in docs/02-features with the checklists in the issues
-  2. Milestone states in docs/08-delivery/roadmap.md with the Codeberg milestones
+  2. Milestone states in docs/08-delivery/roadmap.md with the GitHub milestones
   3. Ticked criteria with tests that name the criterion ID
 
-Run from the repository root:  python3 tools/codeberg-check.py
-Needs the `tea` CLI, logged in to Codeberg. Exit code 1 if anything is out of sync.
+Run from the repository root:  python3 tools/issue-check.py
+Needs the `gh` CLI, logged in to GitHub. The repository is the one `origin` points to.
+Exit code 1 if anything is out of sync.
 """
 import glob
 import json
@@ -16,21 +17,33 @@ import re
 import subprocess
 import sys
 
-REPO = "oswin/HiveDirector"
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CRITERION_ROW = re.compile(r"^\|\s*([A-Z]{2}-\d{2})\s*\|\s*(.*?)\s*\|\s*$")
 CHECKLIST_ITEM = re.compile(r"^- \[( |x|X)\] \*\*([A-Z]{2}-\d{2})\*\* – (.*)$")
 ROADMAP_ROW = re.compile(r"^\|\s*(M\d+)\s*\|.*\|\s*(open|done)\s*\|\s*$")
 
 
-def tea(*args):
-    result = subprocess.run(
-        ["tea", *args, "--repo", REPO, "-o", "json"],
-        capture_output=True, text=True, cwd=ROOT,
-    )
+def gh(*args):
+    result = subprocess.run(["gh", *args], capture_output=True, text=True, cwd=ROOT)
     if result.returncode != 0:
-        sys.exit(f"tea {' '.join(args)} failed:\n{result.stderr or result.stdout}")
+        sys.exit(f"gh {' '.join(args)} failed:\n{result.stderr or result.stdout}")
     return json.loads(result.stdout or "[]")
+
+
+def github_issues():
+    """Issues with number, state ("open"/"closed"), title, body and milestone title."""
+    issues = gh("issue", "list", "--state", "all", "--limit", "500",
+                "--json", "number,state,title,body,milestone")
+    for issue in issues:
+        issue["state"] = issue["state"].lower()
+        issue["milestone"] = (issue.get("milestone") or {}).get("title")
+    return issues
+
+
+def github_milestones():
+    """Roadmap key (e.g. "M1") -> milestone with title and state ("open"/"closed")."""
+    milestones = gh("api", "--paginate", "repos/{owner}/{repo}/milestones?state=all&per_page=100")
+    return {m["title"].split()[0]: m for m in milestones}
 
 
 def spec_criteria():
@@ -71,14 +84,13 @@ def main():
     states = roadmap_states()
     tested = ids_in_tests()
 
-    issues = tea("issues", "list", "--state", "all", "--limit", "200",
-                 "-f", "index,state,title,body,milestone")
-    milestones = {m["title"].split()[0]: m for m in tea("milestones", "list", "--state", "all", "-f", "title,state")}
+    issues = github_issues()
+    milestones = github_milestones()
 
     # 1 + 3: criteria in issues
     seen = set()
     for issue in issues:
-        ref = f"#{issue['index']} {issue['title']}"
+        ref = f"#{issue['number']} {issue['title']}"
         unticked = []
         for line in (issue.get("body") or "").splitlines():
             match = CHECKLIST_ITEM.match(line.strip())
@@ -103,7 +115,7 @@ def main():
     for key, state in states.items():
         milestone = milestones.get(key)
         if milestone is None:
-            problems.append(f"Roadmap {key} has no Codeberg milestone")
+            problems.append(f"Roadmap {key} has no GitHub milestone")
             continue
         expected = "closed" if state == "done" else "open"
         if milestone["state"] != expected:
@@ -112,7 +124,7 @@ def main():
         if state == "done" and open_issues:
             problems.append(f"Roadmap {key} is done, but {len(open_issues)} of its issues are open")
     for key in sorted(set(milestones) - set(states)):
-        problems.append(f"Codeberg milestone {milestones[key]['title']} is not in the roadmap")
+        problems.append(f"GitHub milestone {milestones[key]['title']} is not in the roadmap")
 
     if problems:
         print("Out of sync:")
