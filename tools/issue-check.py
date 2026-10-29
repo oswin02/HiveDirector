@@ -7,7 +7,7 @@ Read-only. Compares:
   3. Ticked criteria with tests that name the criterion ID
 
 Run from the repository root:  python3 tools/issue-check.py
-Needs the `gh` CLI, logged in to GitHub. The repository is the one `origin` points to.
+Needs the `gh` CLI, logged in to GitHub. The repository is the one the `github` remote points to.
 Exit code 1 if anything is out of sync.
 """
 import glob

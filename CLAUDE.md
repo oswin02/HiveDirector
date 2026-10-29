@@ -32,7 +32,7 @@ Android app for beekeeping (Kotlin/Gradle).
 - Commit messages in English only.
 
 ## GitHub Issues
-The repository is the private GitHub repository that `origin` points to ([ADR 0011](docs/07-decisions/0011-github-instead-of-codeberg.md)). Use the `gh` CLI (already logged in). `docs/` stays authoritative; milestones and issues on GitHub mirror the [roadmap](docs/08-delivery/roadmap.md) and the acceptance criteria. Milestone `Mn` = roadmap milestone `Mn`. Issues list their criteria as a checklist.
+The repository is the private GitHub repository `oswin02/HiveDirector`, remote `github` ([ADR 0011](docs/07-decisions/0011-github-instead-of-codeberg.md)). Use the `gh` CLI (already logged in). `docs/` stays authoritative; milestones and issues on GitHub mirror the [roadmap](docs/08-delivery/roadmap.md) and the acceptance criteria. Milestone `Mn` = roadmap milestone `Mn`. Issues list their criteria as a checklist.
 
 Keep existing issues in sync, without asking:
 - Name the issue a task belongs to before starting it.
