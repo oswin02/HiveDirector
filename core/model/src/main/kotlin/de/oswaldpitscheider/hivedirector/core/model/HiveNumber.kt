@@ -1,0 +1,18 @@
+package de.oswaldpitscheider.hivedirector.core.model
+
+/** Human-readable hive number, e.g. `V-2026-014`. Part of the QR code, so it must not contain `|`. */
+@JvmInline
+value class HiveNumber(val value: String) {
+    init {
+        require(isValid(value)) { "Invalid hive number: '$value'" }
+    }
+
+    companion object {
+        const val MAX_LENGTH = 32
+        const val FORBIDDEN_CHAR = '|'
+
+        /** True for an already trimmed value with 1 to [MAX_LENGTH] characters and without [FORBIDDEN_CHAR]. */
+        fun isValid(value: String): Boolean =
+            value.length in 1..MAX_LENGTH && value == value.trim() && FORBIDDEN_CHAR !in value
+    }
+}
