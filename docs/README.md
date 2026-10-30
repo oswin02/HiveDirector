@@ -1,6 +1,6 @@
 # HiveDirector – Documentation
 
-As of: 2026-10-30.
+As of: 2026-10-30. Status: binding.
 
 This folder defines the whole project. Code is an implementation of these documents. Someone with no access to the existing code, a person or an AI system, should be able to rebuild HiveDirector from this folder alone and end up with an equivalent app.
 
@@ -23,10 +23,12 @@ When documents disagree, the higher one in this list wins. The conflict must the
 
 1. [Requirements](01-product/requirements.md)
 2. [Decision records](07-decisions/README.md)
-3. Feature specifications, [data model](03-domain/data-model.md), [sync format](04-architecture/sync-format.md)
+3. Feature specifications, [glossary](01-product/glossary.md), [data model](03-domain/data-model.md), [sync format](04-architecture/sync-format.md)
 4. [Architecture](04-architecture/architecture.md), [testing strategy](06-quality/testing-strategy.md), [tech stack](04-architecture/tech-stack-and-build.md)
 5. [Screens and navigation](05-ui/screens-and-navigation.md)
 6. Code
+
+[Vision](01-product/vision.md), [roadmap](08-delivery/roadmap.md), [backlog](08-delivery/backlog.md) and [open questions](08-delivery/open-questions.md) describe goals, plans and open points. Where they disagree with a document in this list, the list applies.
 
 Code never overrides a document. If code and documents disagree, the documents apply until they are explicitly changed.
 
@@ -35,6 +37,7 @@ Code never overrides a document. If code and documents disagree, the documents a
 - Every document starts with a title, an `As of:` date and a `Status:`.
   - `binding`: agreed with the project owner. Implement exactly as written.
   - `draft`: proposal, not yet agreed. Implement only after review, or follow it and record deviations.
+  - Decision records follow their own template, with `Date:` and the statuses listed in the [decision records](07-decisions/README.md).
 - Requirements and acceptance criteria carry stable IDs (e.g. `HM-03`). Tests reference these IDs in their name or a comment, so each criterion can be traced to its test.
 - IDs are never reused. A dropped criterion stays in the list, marked as removed.
 - Diagrams are Mermaid code blocks, so they render on GitHub and stay readable in diffs. They illustrate the text and add no rules of their own. If a diagram and the text disagree, the text applies and the diagram is fixed.

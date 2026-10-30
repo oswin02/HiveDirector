@@ -38,10 +38,11 @@ flowchart LR
     cdetail --> treat["Treatment edit"]
     cdetail --> redit["Reminder edit"]
     scanner -- occupied hive --> cdetail
-    scanner -- any hive --> hdetail
+    scanner -- empty hive --> hdetail
     hives --> hdetail["Hive detail"]
     hives -- selection --> labels["Label export"]
     due --> redit
+    notification --> redit
     more --> apiaries["Apiaries"]
     more --> harvest["Harvest batches"]
     more --> syncscreen["Sync"]
@@ -52,21 +53,21 @@ flowchart LR
 | Screen | Reached from | Shows / does | Criteria |
 |---|---|---|---|
 | Colony list | Tab | List, filter by status, add colony | HM-20 |
-| Colony detail | Colony list, scan, notification | Current hive, queen info and colour, next due, active withdrawal period, inspection history, treatments, harvest; actions: inspect, move, treat, change status | HM-23, HM-33, IN-10, RM-13, HV-07 |
-| Colony edit | Colony list/detail | Create or edit a colony, optional direct placement | HM-20–22, HM-24 |
+| Colony detail | Colony list, scan (occupied hive), notification | Current hive, queen info and colour, next due, active withdrawal period, inspection history, treatments, harvest; actions: inspect, move, treat, change status | HM-23, HM-33, IN-10, RM-13, RM-36, HV-07, QR-22 |
+| Colony edit | Colony list/detail | Create or edit a colony, optional direct placement | HM-20–22, HM-24, HM-26, HM-27 |
 | Move colony | Colony detail | Pick a free hive and a date | HM-30, HM-31 |
-| Inspection edit | Colony detail, scan | Date, scales, brood, queen, queen cells, food, notes | IN-01–07 |
+| Inspection edit | Colony detail | Date, scales, brood, queen, queen cells, food, notes | IN-01–07 |
 | Treatment edit | Colony detail | Start date, end date, product, dose, withdrawal days (empty), notes | RM-10, RM-11, RM-14, RM-15 |
 | Hive list | Tab | List, add hive, multi-select for labels | HM-10 |
-| Hive detail | Hive list, scan | QR code preview, current colony, placement history, status | HM-14–16, HM-34 |
-| Hive edit | Hive list/detail | Number, name, apiary, status, notes | HM-10–12 |
+| Hive detail | Hive list, scan (empty hive) | QR code preview, current colony, placement history, status | HM-14–16, HM-18, HM-34, IN-09 |
+| Hive edit | Hive list/detail | Number, name, apiary, status, notes | HM-10–12, HM-17 |
 | Label export | Hive list (selection) | Sheet layout preview, first free position, export PDF | QR-10–16 |
 | Scanner | Scan button | Camera preview, permission explanation, result handling | QR-20–24, IN-08, IN-09 |
 | Due overview | Tab | Due and overdue items, mark reminder done, add reminder | RM-20, RM-21, RM-37 |
-| Reminder edit | Due overview, colony detail | Title, date, colony, notes | RM-20 |
-| Apiary list / edit | More | Apiaries with location | HM-01–03 |
+| Reminder edit | Due overview, colony detail, notification | Title, date, colony, notes | RM-20, RM-36 |
+| Apiary list / edit | More | Apiaries with location | HM-01–04 |
 | Harvest batch list | More | Batches with total | HV-06 |
-| Harvest batch detail / edit | Batch list | Code, date, extractor, honey type, entries | HV-01–05 |
+| Harvest batch detail / edit | Batch list | Code, date, extractor, honey type, entries | HV-01–05, HV-08, HV-09 |
 | Sync | More | Folder, last sync, state, sync now, disconnect, notices | SY-02, SY-12, SY-13 |
 | Settings | More | Season intervals, reminder time, label sheet layout, permissions | RM-03, RM-31, QR-11 |
 

@@ -12,7 +12,7 @@ As of: 2026-10-30. Status: binding for goals, modules and dependency rules (deci
 | Module | Gradle plugins | Kind | Contents | State |
 |---|---|---|---|---|
 | `:app` | `hivedirector.android.application`, `.android.compose`, `.hilt` | Android app | Entry point, Hilt setup, top-level navigation (bottom bar, scan button), wiring of feature routes | in place |
-| `:core:model` | `hivedirector.jvm.library` | Pure Kotlin/JVM | Domain entities and value types, validation, calculations, QR content format, label layout, merge, sync file codec, repository and service interfaces | in place (empty) |
+| `:core:model` | `hivedirector.jvm.library` | Pure Kotlin/JVM | Domain entities and value types, validation, calculations, QR content format, label layout, merge, sync file codec, repository and service interfaces | in place |
 | `:core:data` | `hivedirector.android.library` (`.hilt` added with the first injected class) | Android library | Room database, DAOs, repository implementations, sync file access via SAF, sync runner, DataStore settings | in place (empty) |
 | `:core:ui` | `hivedirector.android.library`, `.android.compose` | Android library | Theme (dynamic colour, honey-yellow fallback), common components, QR code image (ZXing), string resources shared by several features | planned (M3) |
 | `:feature:hives` | library, compose, hilt | Feature | Apiaries, hives, colonies, placements | planned (M3) |

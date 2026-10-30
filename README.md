@@ -13,7 +13,7 @@ The first version (MVP) covers:
 - **Inspections:** record colony strength, brood, queen, food stores and notes for each inspection.
 - **Honey harvest:** log quantities per colony or extractor, with date and batch.
 - **Reminders:** local notifications for the next inspection or treatment, with intervals you set per colony.
-- **QR codes:** every hive gets a QR code. Print label sheets as PDF (A4) and scan a hive's code to open it straight away.
+- **QR codes:** every hive gets a QR code. Print label sheets as PDF (A4) and scan a hive's code to open its colony straight away.
 
 ### Your data stays yours
 - Everything is stored on your phone and works offline.

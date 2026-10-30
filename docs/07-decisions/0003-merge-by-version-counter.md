@@ -20,6 +20,6 @@ The full algorithm is in the [sync format](../04-architecture/sync-format.md#mer
 - **CRDTs:** robust, but heavy for this data and hard to keep readable in JSON. Rejected.
 
 ## Consequences
-- When two devices edit the same record between two syncs, one edit is lost. The user gets a "change overwritten" notice, so the loss is never silent. This is acceptable because such concurrent edits are expected to be rare, even with several people and devices. If they turn out to be frequent in practice, this decision must be revisited (e.g. field-level merge or a conflict notice).
+- When two devices edit the same record between two syncs, one edit is lost. The user gets a "change overwritten" notice, so the loss is never silent. This is acceptable because such concurrent edits are expected to be rare, even with several people and devices. If they turn out to be frequent in practice, this decision must be revisited (e.g. field-level merge).
 - Values derived from several records (due dates, totals, current hive) are calculated, never stored, so they cannot conflict.
 - Invariants across records (one open placement per colony) can be broken by a merge; the app detects this and asks the user.

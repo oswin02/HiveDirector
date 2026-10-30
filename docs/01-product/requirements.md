@@ -1,6 +1,6 @@
 # HiveDirector – Requirements
 
-As of: 2026-10-19. Status: binding. Source: agreed with the project owner.
+As of: 2026-10-30. Status: binding. Source: agreed with the project owner.
 
 This document is the binding basis for all work in the repository. If code and this document contradict each other, the document applies until it is explicitly changed.
 
@@ -63,7 +63,7 @@ How these rules are applied per layer is described in the [testing strategy](../
 - PDF export: A4 sheet with a grid. Number per page and label size are configurable to match standard label sheets.
 - Each label shows the QR code and the hive name.
 - Scanning at the hive: in-app scanner using CameraX and Google ML Kit Barcode Scanning. Scanning runs on the device. This requires the camera permission, which is explained on the first scan.
-- A scan opens the corresponding hive. If the code is unknown or belongs to a different format, the app shows a clear notice and does not create a record.
+- A scan opens the colony living in the scanned hive, or the hive itself if no colony lives in it ([ADR 0015](../07-decisions/0015-scan-opens-colony.md)). If the code is unknown or belongs to a different format, the app shows a clear notice and does not create a record.
 
 ## Feature Scope (MVP)
 1. Hive management: create colonies and hives, location, origin, status, QR code

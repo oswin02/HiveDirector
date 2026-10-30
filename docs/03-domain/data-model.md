@@ -32,6 +32,7 @@ A record with `deletedAt` set is a tombstone. Tombstones are hidden in the UI an
 - **Scales** (colony strength, food stores) are integers from 1 (very weak or very low) to 5 (very strong or plenty). A missing value means "not assessed".
 - **Enums** are stored by a stable code (`ACTIVE`, `SWARM`, …). Codes are never renamed. New codes may be added.
 - **Text** fields are trimmed. An empty string is stored as `null`.
+- **Field names** in this document are the names in the sync file. A Kotlin property whose type already carries the unit may leave out the unit suffix, e.g. `amount: Grams` for `amountGrams`. The sync file codec maps it to the name given here.
 - Most fields other than the identifying ones are optional, so a quick inspection at the hive can be saved with just a date.
 
 ## Entities

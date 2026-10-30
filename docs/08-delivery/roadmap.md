@@ -10,7 +10,7 @@ The order in which the app is built, from an empty repository to the MVP. Each m
 | M1 | Domain core | `RecordMeta`, `Clock`, `IdGenerator`; all entities and enums from the [data model](../03-domain/data-model.md); validation; calculated values (queen colour, due dates, withdrawal end, batch total); `QrCode` | HM-02, HM-04, HM-11, HM-17, HM-22, HM-23, HM-26, HM-36, IN-02–05, IN-07, HV-04, HV-06, RM-01–05, RM-11, RM-12, RM-14, RM-15, QR-01–04 | open |
 | M2 | Persistence | Room database with schema export, DAOs, repository implementations, transactions for placements, deletion with cascades and tombstones, device-local settings, device ID | HM-03, HM-12, HM-16, HM-18, HM-24, HM-25, HM-27, HM-30–32, HM-37, HV-08, HV-09 | open |
 | M3 | App shell and hive management | `:core:ui` (theme, common components), navigation, bottom bar in `:app`; `:feature:hives` with apiaries, hives, colonies, placements (lists, detail, edit, move) | HM-* except HM-13 and HM-35, UI flow "create a colony" | open |
-| M4 | Inspections | Inspection edit and history | IN-*, UI flow "record an inspection" (without scan) | open |
+| M4 | Inspections | Inspection edit and history | IN-* except IN-08 and IN-09, UI flow "record an inspection" (without scan) | open |
 | M5 | Treatments and reminders | Treatments, custom reminders, due overview, notification scheduling, permissions, reboot handling, settings for intervals and time | RM-*, UI flow "set a reminder" | open |
 | M6 | Honey harvest | Batches and entries | HV-* | open |
 | M7 | QR labels and scanner | Label layout, PDF export, settings for sheet layout, CameraX + ML Kit scanner, scan-to-inspect | QR-*, IN-08, IN-09, UI flow "print labels", UI flow "record an inspection" via scan | open |

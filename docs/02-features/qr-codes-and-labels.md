@@ -1,8 +1,8 @@
 # Feature – QR Codes and Labels
 
-As of: 2026-10-29. Status: binding. Derived from the requirements and the data model; criteria beyond them were confirmed by the project owner on 2026-10-29.
+As of: 2026-10-30. Status: binding. Derived from the requirements and the data model; criteria beyond them were confirmed by the project owner on 2026-10-29.
 
-Printing labels is an MVP flow with a Compose UI test (see [testing strategy](../06-quality/testing-strategy.md)). Format decision: [ADR 0004](../07-decisions/0004-qr-code-format.md).
+Printing labels is an MVP flow with a Compose UI test (see [testing strategy](../06-quality/testing-strategy.md)). Format decision: [ADR 0004](../07-decisions/0004-qr-code-format.md). Scan target: [ADR 0015](../07-decisions/0015-scan-opens-colony.md).
 
 ## User Stories
 - As a beekeeper, I print a sheet of QR labels for my hives on a standard A4 label sheet.
@@ -34,8 +34,8 @@ Printing labels is an MVP flow with a Compose UI test (see [testing strategy](..
 |---|---|
 | QR-20 | The in-app scanner uses CameraX and Google ML Kit Barcode Scanning. Scanning runs on the device. |
 | QR-21 | Before the first scan, the app explains why it needs the camera permission. Without it, the scanner shows how to grant it. |
-| QR-22 | A valid code of a known hive opens that hive. The UUID decides which hive is opened. |
-| QR-23 | If the hive number in the code differs from the stored number, the hive is still opened and a hint shows both numbers. |
+| QR-22 | A valid code of a known hive with exactly one open placement opens the colony living in it. Otherwise it opens the hive. The UUID decides which hive is meant. *Changed 2026-10-30:* previously always the hive ([ADR 0015](../07-decisions/0015-scan-opens-colony.md)). |
+| QR-23 | If the hive number in the code differs from the stored number, the scan is still handled as in QR-22 and a hint shows both numbers. |
 | QR-24 | An unknown UUID, a deleted hive, or a code in another format shows a clear notice. No record is created. |
 
 ## Out of Scope

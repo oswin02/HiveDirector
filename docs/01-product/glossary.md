@@ -1,6 +1,6 @@
 # HiveDirector – Glossary
 
-As of: 2026-10-29. Status: binding.
+As of: 2026-10-30. Status: binding.
 
 English terms are used in code, documents and the English UI. German terms are used in the German UI.
 
@@ -27,6 +27,11 @@ English terms are used in code, documents and the English UI. German terms are u
 |---|---|
 | Record | One stored instance of an entity, identified by its UUID |
 | Tombstone | A deleted record that is kept with only its common fields, so the deletion can be synced |
+| Hard reference | A reference to the record's parent. Deleting the parent deletes the record too (cascade). |
+| Soft reference | A reference that survives the deletion of its target; the app shows "deleted …" or "no apiary" |
+| Parent | The target of a record's hard reference |
+| Cascade | Deleting a parent together with the records that hard-reference it, all with the same `deletedAt` |
+| Synced version | `syncedVersion`: a record's `version` after this device's last successful sync. Kept locally, never synced; used to detect concurrent edits. |
 | Device ID | Random UUID per app installation, used to break ties in the merge |
 | Sync file | `hivedirector-sync.json` in the folder the user selected |
 | SAF | Android Storage Access Framework: lets the user pick a folder; the app gets persisted access to it |
