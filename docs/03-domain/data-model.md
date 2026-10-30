@@ -27,6 +27,7 @@ A record with `deletedAt` set is a tombstone. Tombstones are hidden in the UI an
 ## Value Conventions
 - **Dates** without a time of day (inspection date, harvest date) are `LocalDate`.
 - **Points in time** (`updatedAt`, `deletedAt`) are UTC `Instant`.
+- **Today** is the local date of the device, in its current time zone. Rules such as "not in the future" compare against it.
 - **Weights** are whole grams (`Int`). The UI shows kg.
 - **Scales** (colony strength, food stores) are integers from 1 (very weak or very low) to 5 (very strong or plenty). A missing value means "not assessed".
 - **Enums** are stored by a stable code (`ACTIVE`, `SWARM`, …). Codes are never renamed. New codes may be added.

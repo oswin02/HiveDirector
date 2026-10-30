@@ -1,0 +1,57 @@
+package de.oswaldpitscheider.hivedirector.core.model.validation
+
+import de.oswaldpitscheider.hivedirector.core.model.Inspection
+import de.oswaldpitscheider.hivedirector.core.model.QueenCells
+import de.oswaldpitscheider.hivedirector.core.model.RecordMeta
+import de.oswaldpitscheider.hivedirector.core.model.Scale1to5
+import java.time.LocalDate
+import java.util.UUID
+
+private val BROOD_FRAMES = 0..30
+
+/** Raw form values of an [Inspection]. [hiveId] is determined from the placements when saving (IN-06). */
+data class InspectionInput(
+    val colonyId: UUID,
+    val date: LocalDate,
+    val hiveId: UUID? = null,
+    val strength: Int? = null,
+    val broodFrames: Int? = null,
+    val eggsSeen: Boolean? = null,
+    val openBroodSeen: Boolean? = null,
+    val cappedBroodSeen: Boolean? = null,
+    val queenSeen: Boolean? = null,
+    val queenCells: QueenCells? = null,
+    val queenlessSuspected: Boolean? = null,
+    val foodStores: Int? = null,
+    val notes: String? = null,
+) {
+    fun toEntity(meta: RecordMeta, today: LocalDate): Validated<Inspection> = validate {
+        check(!date.isAfter(today), ValidationError.DATE_IN_FUTURE) // IN-02
+        check(strength.isEmptyOrIn(Scale1to5.RANGE), ValidationError.STRENGTH_OUT_OF_RANGE) // IN-03
+        check(foodStores.isEmptyOrIn(Scale1to5.RANGE), ValidationError.FOOD_STORES_OUT_OF_RANGE) // IN-03
+        check(broodFrames.isEmptyOrIn(BROOD_FRAMES), ValidationError.BROOD_FRAMES_OUT_OF_RANGE) // IN-04
+        thenBuild {
+            Inspection(
+                meta = meta,
+                colonyId = colonyId,
+                hiveId = hiveId,
+                date = date,
+                strength = strength?.let(::Scale1to5),
+                broodFrames = broodFrames,
+                eggsSeen = eggsSeen,
+                openBroodSeen = openBroodSeen,
+                cappedBroodSeen = cappedBroodSeen,
+                queenSeen = queenSeen,
+                queenCells = queenCells,
+                queenlessSuspected = queenlessSuspected,
+                foodStores = foodStores?.let(::Scale1to5),
+                notes = normalizeText(notes),
+            )
+        }
+    }
+
+    companion object {
+        /** A new inspection starts with today's date (IN-02). */
+        fun new(colonyId: UUID, today: LocalDate): InspectionInput = InspectionInput(colonyId = colonyId, date = today)
+    }
+}

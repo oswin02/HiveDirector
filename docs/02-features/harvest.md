@@ -23,6 +23,8 @@ Fields: [data model](../03-domain/data-model.md#harvestbatch).
 | HV-09 | Entries of a deleted colony stay in the batch, are shown as "deleted colony", and count towards the total. |
 | HV-10 | *Removed 2026-10-29:* no warning when harvesting from a colony within its withdrawal period. |
 
+For HV-04, both a comma and a point are accepted as decimal separator (`12,5` and `12.5`), whatever the app language. Thousands separators are not accepted.
+
 ## Out of Scope
 - Jar labels with batch code
 - Stock management of jars and sales
