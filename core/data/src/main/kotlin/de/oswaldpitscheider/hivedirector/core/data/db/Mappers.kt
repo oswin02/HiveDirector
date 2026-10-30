@@ -23,7 +23,7 @@ import de.oswaldpitscheider.hivedirector.core.model.Treatment
 private fun RecordMeta.toColumns(syncedVersion: Int?) =
     MetaColumns(id, version, updatedAt, updatedBy, deletedAt, syncedVersion)
 
-private fun MetaColumns.toDomain() = RecordMeta(id, version, updatedAt, updatedBy, deletedAt)
+internal fun MetaColumns.toDomain() = RecordMeta(id, version, updatedAt, updatedBy, deletedAt)
 
 /** Codes in the database are written by this app, so an unknown one is a programming error. */
 private fun <T> decode(code: String, kind: String, fromCode: (String) -> T?): T =

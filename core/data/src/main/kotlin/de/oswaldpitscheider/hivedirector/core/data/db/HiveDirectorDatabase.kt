@@ -22,6 +22,10 @@ import androidx.room.migration.Migration
 )
 @TypeConverters(Converters::class)
 abstract class HiveDirectorDatabase : RoomDatabase() {
+    abstract fun apiaryDao(): ApiaryDao
+
+    abstract fun hiveDao(): HiveDao
+
     companion object {
         const val VERSION = 1
 

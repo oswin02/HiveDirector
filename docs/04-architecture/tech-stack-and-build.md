@@ -25,7 +25,7 @@ The exact versions live in [`gradle/libs.versions.toml`](../../gradle/libs.versi
 | Navigation | Navigation Compose (type-safe routes) | planned |
 | Device-local settings | DataStore Preferences ([ADR 0006](../07-decisions/0006-library-choices.md)) | planned |
 | JSON | kotlinx-serialization-json ([ADR 0006](../07-decisions/0006-library-choices.md)) | planned |
-| Coroutines | kotlinx-coroutines | planned |
+| Coroutines | kotlinx-coroutines | in place |
 | QR generation | ZXing core, used in `:core:ui` ([ADR 0006](../07-decisions/0006-library-choices.md)) | planned |
 | QR scanning | CameraX + Google ML Kit Barcode Scanning | planned (required) |
 | PDF | `android.graphics.pdf.PdfDocument` (platform API, no extra library) | planned |

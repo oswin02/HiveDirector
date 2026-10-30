@@ -9,6 +9,10 @@ enum class ValidationError {
     HIVE_NUMBER_MISSING,
     HIVE_NUMBER_TOO_LONG,
     HIVE_NUMBER_CONTAINS_PIPE,
+    /** HM-12: another live hive on this device has the same number, ignoring case. */
+    HIVE_NUMBER_TAKEN,
+    /** HM-16: the hive has an open placement, so it cannot be retired or deleted. */
+    HIVE_OCCUPIED,
     INSPECTION_INTERVAL_OUT_OF_RANGE,
     QUEEN_YEAR_OUT_OF_RANGE,
     DATE_IN_FUTURE,
