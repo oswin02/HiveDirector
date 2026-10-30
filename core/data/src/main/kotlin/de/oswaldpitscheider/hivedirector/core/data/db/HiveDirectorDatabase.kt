@@ -36,6 +36,10 @@ abstract class HiveDirectorDatabase : RoomDatabase() {
 
     abstract fun reminderDao(): ReminderDao
 
+    abstract fun harvestBatchDao(): HarvestBatchDao
+
+    abstract fun harvestEntryDao(): HarvestEntryDao
+
     companion object {
         const val VERSION = 1
 

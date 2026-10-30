@@ -59,20 +59,17 @@ class RoomHiveRepository(
         }
     }
 
-    /** Validates [input], then the rules that need the database. Runs inside the caller's transaction. */
+    /** Validates [input] together with the rules that need the database. Runs inside the caller's transaction. */
     private suspend fun save(input: HiveInput, meta: RecordMeta, previous: Hive?, write: suspend (Hive) -> Unit): WriteResult<Hive> {
-        val hive = when (val validated = input.toEntity(meta)) {
-            is Validated.Invalid -> return WriteResult.Rejected(validated.errors)
-            is Validated.Valid -> validated.value
-        }
-        val errors = buildSet {
-            if (numberTaken(hive)) add(ValidationError.HIVE_NUMBER_TAKEN) // HM-12
-            val retiring = hive.status == HiveStatus.RETIRED && previous?.status != HiveStatus.RETIRED
-            if (retiring && previous != null && hives.hasOpenPlacement(hive.meta.id)) add(ValidationError.HIVE_OCCUPIED) // HM-16
-        }
-        if (errors.isNotEmpty()) return WriteResult.Rejected(errors)
-        write(hive)
-        return WriteResult.Saved(hive)
+        val validated = input.toEntity(meta)
+        val hive = (validated as? Validated.Valid)?.value
+        val taken = hive != null && numberTaken(hive) // HM-12
+        val retiring = input.status == HiveStatus.RETIRED && previous != null && previous.status != HiveStatus.RETIRED
+        val occupied = retiring && hives.hasOpenPlacement(meta.id) // HM-16
+        return validated.withRules {
+            if (taken) add(ValidationError.HIVE_NUMBER_TAKEN)
+            if (occupied) add(ValidationError.HIVE_OCCUPIED)
+        }.saveWith { write(it) }
     }
 
     /** Compared in Kotlin, because SQLite ignores case for ASCII letters only. */

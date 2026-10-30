@@ -26,6 +26,9 @@ interface ColonyPlacementDao {
     @Query("SELECT * FROM colony_placement WHERE colonyId = :colonyId AND toDate IS NULL AND deletedAt IS NULL")
     suspend fun findOpenOfColony(colonyId: UUID): List<ColonyPlacementEntity>
 
+    @Query("SELECT * FROM colony_placement WHERE colonyId = :colonyId AND deletedAt IS NULL")
+    suspend fun findLiveOfColony(colonyId: UUID): List<ColonyPlacementEntity>
+
     @Insert
     suspend fun insert(placement: ColonyPlacementEntity)
 

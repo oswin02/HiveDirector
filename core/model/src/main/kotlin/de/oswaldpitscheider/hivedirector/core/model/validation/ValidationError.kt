@@ -23,6 +23,12 @@ enum class ValidationError {
     COLONY_ALREADY_PLACED,
     /** A move needs an open placement to close. */
     COLONY_NOT_PLACED,
+    /** The referenced colony does not exist or is deleted. */
+    COLONY_NOT_FOUND,
+    /** The referenced harvest batch does not exist or is deleted. */
+    BATCH_NOT_FOUND,
+    /** HV-02: another live batch on this device has the same code, ignoring case. */
+    BATCH_CODE_TAKEN,
     INSPECTION_INTERVAL_OUT_OF_RANGE,
     QUEEN_YEAR_OUT_OF_RANGE,
     DATE_IN_FUTURE,

@@ -27,19 +27,19 @@ class InspectionInputTest {
 
     @Test
     fun `IN-02 today and earlier dates are accepted`() {
-        input.toEntity(testMeta(), TODAY).valid()
-        input.copy(date = TODAY.minusDays(3)).toEntity(testMeta(), TODAY).valid()
+        input.toEntity(testMeta(), TODAY, hiveId = null).valid()
+        input.copy(date = TODAY.minusDays(3)).toEntity(testMeta(), TODAY, hiveId = null).valid()
     }
 
     @Test
     fun `IN-02 a date in the future is rejected`() {
-        input.copy(date = TODAY.plusDays(1)).toEntity(testMeta(), TODAY).assertRejectedWithExactly(DATE_IN_FUTURE)
+        input.copy(date = TODAY.plusDays(1)).toEntity(testMeta(), TODAY, hiveId = null).assertRejectedWithExactly(DATE_IN_FUTURE)
     }
 
     @ParameterizedTest
     @ValueSource(ints = [1, 3, 5])
     fun `IN-03 strength and food stores accept 1 to 5`(value: Int) {
-        val inspection = input.copy(strength = value, foodStores = value).toEntity(testMeta(), TODAY).valid()
+        val inspection = input.copy(strength = value, foodStores = value).toEntity(testMeta(), TODAY, hiveId = null).valid()
 
         assertEquals(Scale1to5(value), inspection.strength)
         assertEquals(Scale1to5(value), inspection.foodStores)
@@ -47,7 +47,7 @@ class InspectionInputTest {
 
     @Test
     fun `IN-03 empty strength and food stores mean not assessed`() {
-        val inspection = input.toEntity(testMeta(), TODAY).valid()
+        val inspection = input.toEntity(testMeta(), TODAY, hiveId = null).valid()
 
         assertNull(inspection.strength)
         assertNull(inspection.foodStores)
@@ -56,42 +56,42 @@ class InspectionInputTest {
     @ParameterizedTest
     @ValueSource(ints = [0, 6])
     fun `IN-03 strength outside 1 to 5 is rejected`(value: Int) {
-        input.copy(strength = value).toEntity(testMeta(), TODAY).assertRejectedWithExactly(STRENGTH_OUT_OF_RANGE)
+        input.copy(strength = value).toEntity(testMeta(), TODAY, hiveId = null).assertRejectedWithExactly(STRENGTH_OUT_OF_RANGE)
     }
 
     @ParameterizedTest
     @ValueSource(ints = [0, 6])
     fun `IN-03 food stores outside 1 to 5 are rejected`(value: Int) {
-        input.copy(foodStores = value).toEntity(testMeta(), TODAY).assertRejectedWithExactly(FOOD_STORES_OUT_OF_RANGE)
+        input.copy(foodStores = value).toEntity(testMeta(), TODAY, hiveId = null).assertRejectedWithExactly(FOOD_STORES_OUT_OF_RANGE)
     }
 
     @ParameterizedTest
     @ValueSource(ints = [0, 12, 30])
     fun `IN-04 brood frames accept 0 to 30`(frames: Int) {
-        assertEquals(frames, input.copy(broodFrames = frames).toEntity(testMeta(), TODAY).valid().broodFrames)
+        assertEquals(frames, input.copy(broodFrames = frames).toEntity(testMeta(), TODAY, hiveId = null).valid().broodFrames)
     }
 
     @Test
     fun `IN-04 empty brood frames are accepted`() {
-        assertNull(input.toEntity(testMeta(), TODAY).valid().broodFrames)
+        assertNull(input.toEntity(testMeta(), TODAY, hiveId = null).valid().broodFrames)
     }
 
     @ParameterizedTest
     @ValueSource(ints = [-1, 31])
     fun `IN-04 brood frames outside 0 to 30 are rejected`(frames: Int) {
-        input.copy(broodFrames = frames).toEntity(testMeta(), TODAY).assertRejectedWithExactly(BROOD_FRAMES_OUT_OF_RANGE)
+        input.copy(broodFrames = frames).toEntity(testMeta(), TODAY, hiveId = null).assertRejectedWithExactly(BROOD_FRAMES_OUT_OF_RANGE)
     }
 
     @Test
     fun `IN-05 every queen cells value or empty is accepted`() {
         (QueenCells.entries + null).forEach { cells ->
-            assertEquals(cells, input.copy(queenCells = cells).toEntity(testMeta(), TODAY).valid().queenCells)
+            assertEquals(cells, input.copy(queenCells = cells).toEntity(testMeta(), TODAY, hiveId = null).valid().queenCells)
         }
     }
 
     @Test
     fun `IN-07 notes are trimmed and empty notes become null`() {
-        assertEquals("calm", input.copy(notes = "  calm ").toEntity(testMeta(), TODAY).valid().notes)
-        assertNull(input.copy(notes = "   ").toEntity(testMeta(), TODAY).valid().notes)
+        assertEquals("calm", input.copy(notes = "  calm ").toEntity(testMeta(), TODAY, hiveId = null).valid().notes)
+        assertNull(input.copy(notes = "   ").toEntity(testMeta(), TODAY, hiveId = null).valid().notes)
     }
 }

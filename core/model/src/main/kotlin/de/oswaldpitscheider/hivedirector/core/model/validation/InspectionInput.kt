@@ -9,11 +9,10 @@ import java.util.UUID
 
 private val BROOD_FRAMES = 0..30
 
-/** Raw form values of an [Inspection]. [hiveId] is determined from the placements when saving (IN-06). */
+/** Raw form values of an [Inspection]. The hive is not entered: the repository determines it from the placements (IN-06). */
 data class InspectionInput(
     val colonyId: UUID,
     val date: LocalDate,
-    val hiveId: UUID? = null,
     val strength: Int? = null,
     val broodFrames: Int? = null,
     val eggsSeen: Boolean? = null,
@@ -25,7 +24,8 @@ data class InspectionInput(
     val foodStores: Int? = null,
     val notes: String? = null,
 ) {
-    fun toEntity(meta: RecordMeta, today: LocalDate): Validated<Inspection> = validate {
+    /** [hiveId] is the hive of the colony's placement on [date] (IN-06). */
+    fun toEntity(meta: RecordMeta, today: LocalDate, hiveId: UUID?): Validated<Inspection> = validate {
         check(!date.isAfter(today), ValidationError.DATE_IN_FUTURE) // IN-02
         check(strength.isEmptyOrIn(Scale1to5.RANGE), ValidationError.STRENGTH_OUT_OF_RANGE) // IN-03
         check(foodStores.isEmptyOrIn(Scale1to5.RANGE), ValidationError.FOOD_STORES_OUT_OF_RANGE) // IN-03

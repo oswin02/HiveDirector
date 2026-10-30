@@ -11,7 +11,6 @@ import de.oswaldpitscheider.hivedirector.core.model.IdGenerator
 import de.oswaldpitscheider.hivedirector.core.model.repository.ApiaryRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.WriteResult
 import de.oswaldpitscheider.hivedirector.core.model.validation.ApiaryInput
-import de.oswaldpitscheider.hivedirector.core.model.validation.Validated
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import java.util.UUID
@@ -31,26 +30,14 @@ class RoomApiaryRepository(
 
     override suspend fun create(input: ApiaryInput): WriteResult<Apiary> {
         val stamp = stamp(clock, devices)
-        return when (val apiary = input.toEntity(stamp.newMeta(ids))) {
-            is Validated.Invalid -> WriteResult.Rejected(apiary.errors)
-            is Validated.Valid -> {
-                apiaries.insert(apiary.value.toEntity(syncedVersion = null))
-                WriteResult.Saved(apiary.value)
-            }
-        }
+        return input.toEntity(stamp.newMeta(ids)).saveWith { apiaries.insert(it.toEntity(syncedVersion = null)) }
     }
 
     override suspend fun update(id: UUID, input: ApiaryInput): WriteResult<Apiary> {
         val stamp = stamp(clock, devices)
         return db.withTransaction {
             val row = apiaries.findLive(id) ?: return@withTransaction WriteResult.NotFound
-            when (val apiary = input.toEntity(stamp.touch(row.meta.toDomain()))) {
-                is Validated.Invalid -> WriteResult.Rejected(apiary.errors)
-                is Validated.Valid -> {
-                    apiaries.update(apiary.value.toEntity(row.meta.syncedVersion))
-                    WriteResult.Saved(apiary.value)
-                }
-            }
+            input.toEntity(stamp.touch(row.meta.toDomain())).saveWith { apiaries.update(it.toEntity(row.meta.syncedVersion)) }
         }
     }
 
