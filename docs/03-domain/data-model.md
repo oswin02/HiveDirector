@@ -174,6 +174,8 @@ These values are never stored, so they cannot conflict during sync. Each calcula
 |---|---|
 | Current hive of a colony | The hive of its open placement |
 | Current colony of a hive / hive empty | The colony of its open placement; empty if there is none |
+| Hive of a colony on a date | The hive of the placement with `from` ≤ date ≤ `to` (or `to` empty). On a move day the placement with the later `from` applies. Empty if there is none. |
+| Season default for a date | The interval of the season period whose start day is the latest on or before the date, counted back over the year end |
 | Next inspection due | Date of the latest inspection + `inspectionIntervalDays` of the colony, or the season default for today's date if empty. Without any inspection: the date of the colony's first placement + interval. |
 | End of withdrawal period | (`endDate`, or `date` if empty) + `withdrawalDays`. The app reminds the user on this date. |
 | Batch total | Sum of `amountGrams` of the batch's entries |
@@ -212,7 +214,7 @@ These live on each device, in the app's settings or the local database, never in
 | Setting | Notes |
 |---|---|
 | Device ID | Random UUID created on first launch |
-| Season default intervals | E.g. 7 days from April to July, 14 days otherwise. Editable. |
+| Season default intervals | Periods, each with a start day (day and month) and an interval of 1–60 days. A period applies until the day before the next start day; the last one runs over the year end. 1 to 12 periods with different start days, never 29 February. Default: from 1 April 7 days, from 1 August 14 days. Editable ([ADR 0016](../07-decisions/0016-season-periods-by-start-date.md)). |
 | Reminder time of day | When due notifications are shown, e.g. 08:00 |
 | Label sheet layout | Columns, rows, label size, margins, gaps |
 | Sync folder | Persisted SAF folder URI |

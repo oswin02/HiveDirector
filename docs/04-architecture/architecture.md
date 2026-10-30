@@ -62,6 +62,8 @@ flowchart LR
 | `QrImage` | core:ui | Renders QR content to an image with ZXing core |
 | `LabelLayout` | model | Calculates label rectangles on A4 pages from the sheet settings |
 | `DueDateCalculator` | model | Next inspection due, end of withdrawal period, season default for today |
+| `SeasonIntervals` | model | Season default intervals as periods by start day ([ADR 0016](../07-decisions/0016-season-periods-by-start-date.md)) |
+| `Placements`, `QueenColour`, `HarvestTotals` | model | Current hive and colony, hive on a date, queen marking colour, batch total |
 | `SyncMerge` | model | Pure `merge(local, remote, base) -> MergeResult(records, notices)`; `base` holds the per-record `syncedVersion` |
 | `SyncFileCodec` | model | JSON ↔ sync snapshot with kotlinx-serialization, deterministic output, format version upgrades |
 | `SyncRunner` | data | Runs the sync steps from the [sync format](sync-format.md#a-sync-run), one at a time |
