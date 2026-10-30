@@ -1,0 +1,90 @@
+package de.oswaldpitscheider.hivedirector.core.data.db
+
+import de.oswaldpitscheider.hivedirector.core.model.Apiary
+import de.oswaldpitscheider.hivedirector.core.model.Colony
+import de.oswaldpitscheider.hivedirector.core.model.ColonyOrigin
+import de.oswaldpitscheider.hivedirector.core.model.ColonyPlacement
+import de.oswaldpitscheider.hivedirector.core.model.ColonyStatus
+import de.oswaldpitscheider.hivedirector.core.model.Grams
+import de.oswaldpitscheider.hivedirector.core.model.HarvestBatch
+import de.oswaldpitscheider.hivedirector.core.model.HarvestEntry
+import de.oswaldpitscheider.hivedirector.core.model.Hive
+import de.oswaldpitscheider.hivedirector.core.model.HiveNumber
+import de.oswaldpitscheider.hivedirector.core.model.HiveStatus
+import de.oswaldpitscheider.hivedirector.core.model.Inspection
+import de.oswaldpitscheider.hivedirector.core.model.QueenCells
+import de.oswaldpitscheider.hivedirector.core.model.RecordMeta
+import de.oswaldpitscheider.hivedirector.core.model.Reminder
+import de.oswaldpitscheider.hivedirector.core.model.Scale1to5
+import de.oswaldpitscheider.hivedirector.core.model.Treatment
+
+// Domain record ↔ table row. syncedVersion is device-local and exists only in the row.
+
+private fun RecordMeta.toColumns(syncedVersion: Int?) =
+    MetaColumns(id, version, updatedAt, updatedBy, deletedAt, syncedVersion)
+
+private fun MetaColumns.toDomain() = RecordMeta(id, version, updatedAt, updatedBy, deletedAt)
+
+/** Codes in the database are written by this app, so an unknown one is a programming error. */
+private fun <T> decode(code: String, kind: String, fromCode: (String) -> T?): T =
+    checkNotNull(fromCode(code)) { "Unknown $kind code in the database: '$code'" }
+
+fun Apiary.toEntity(syncedVersion: Int?) =
+    ApiaryEntity(meta.toColumns(syncedVersion), name, locationText, latitude, longitude, notes)
+
+fun ApiaryEntity.toDomain() = Apiary(meta.toDomain(), name, locationText, latitude, longitude, notes)
+
+fun Hive.toEntity(syncedVersion: Int?) =
+    HiveEntity(meta.toColumns(syncedVersion), number.value, name, apiaryId, status.code, notes)
+
+fun HiveEntity.toDomain() = Hive(
+    meta.toDomain(), HiveNumber(number), name, apiaryId, decode(status, "hive status", HiveStatus::fromCode), notes,
+)
+
+fun Colony.toEntity(syncedVersion: Int?) = ColonyEntity(
+    meta.toColumns(syncedVersion), name, origin?.code, originNotes, queenYear, queenMarked, queenNotes,
+    status.code, inspectionIntervalDays, notes,
+)
+
+fun ColonyEntity.toDomain() = Colony(
+    meta.toDomain(), name, origin?.let { decode(it, "colony origin", ColonyOrigin::fromCode) }, originNotes,
+    queenYear, queenMarked, queenNotes, decode(status, "colony status", ColonyStatus::fromCode),
+    inspectionIntervalDays, notes,
+)
+
+fun ColonyPlacement.toEntity(syncedVersion: Int?) =
+    ColonyPlacementEntity(meta.toColumns(syncedVersion), colonyId, hiveId, from, to)
+
+fun ColonyPlacementEntity.toDomain() = ColonyPlacement(meta.toDomain(), colonyId, hiveId, fromDate, toDate)
+
+fun Inspection.toEntity(syncedVersion: Int?) = InspectionEntity(
+    meta.toColumns(syncedVersion), colonyId, hiveId, date, strength?.value, broodFrames, eggsSeen, openBroodSeen,
+    cappedBroodSeen, queenSeen, queenCells?.code, queenlessSuspected, foodStores?.value, notes,
+)
+
+fun InspectionEntity.toDomain() = Inspection(
+    meta.toDomain(), colonyId, hiveId, date, strength?.let(::Scale1to5), broodFrames, eggsSeen, openBroodSeen,
+    cappedBroodSeen, queenSeen, queenCells?.let { decode(it, "queen cells", QueenCells::fromCode) },
+    queenlessSuspected, foodStores?.let(::Scale1to5), notes,
+)
+
+fun Treatment.toEntity(syncedVersion: Int?) =
+    TreatmentEntity(meta.toColumns(syncedVersion), colonyId, date, endDate, product, dose, withdrawalDays, notes)
+
+fun TreatmentEntity.toDomain() =
+    Treatment(meta.toDomain(), colonyId, date, endDate, product, dose, withdrawalDays, notes)
+
+fun HarvestBatch.toEntity(syncedVersion: Int?) =
+    HarvestBatchEntity(meta.toColumns(syncedVersion), code, date, extractorName, honeyType, notes)
+
+fun HarvestBatchEntity.toDomain() = HarvestBatch(meta.toDomain(), code, date, extractorName, honeyType, notes)
+
+fun HarvestEntry.toEntity(syncedVersion: Int?) =
+    HarvestEntryEntity(meta.toColumns(syncedVersion), batchId, colonyId, amount.value)
+
+fun HarvestEntryEntity.toDomain() = HarvestEntry(meta.toDomain(), batchId, colonyId, Grams(amountGrams))
+
+fun Reminder.toEntity(syncedVersion: Int?) =
+    ReminderEntity(meta.toColumns(syncedVersion), colonyId, dueDate, title, notes, doneAt)
+
+fun ReminderEntity.toDomain() = Reminder(meta.toDomain(), colonyId, dueDate, title, notes, doneAt)

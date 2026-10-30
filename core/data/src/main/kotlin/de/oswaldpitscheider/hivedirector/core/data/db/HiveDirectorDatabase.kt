@@ -1,0 +1,31 @@
+package de.oswaldpitscheider.hivedirector.core.data.db
+
+import androidx.room.Database
+import androidx.room.RoomDatabase
+import androidx.room.TypeConverters
+import androidx.room.migration.Migration
+
+@Database(
+    entities = [
+        ApiaryEntity::class,
+        HiveEntity::class,
+        ColonyEntity::class,
+        ColonyPlacementEntity::class,
+        InspectionEntity::class,
+        TreatmentEntity::class,
+        HarvestBatchEntity::class,
+        HarvestEntryEntity::class,
+        ReminderEntity::class,
+    ],
+    version = HiveDirectorDatabase.VERSION,
+    exportSchema = true,
+)
+@TypeConverters(Converters::class)
+abstract class HiveDirectorDatabase : RoomDatabase() {
+    companion object {
+        const val VERSION = 1
+
+        /** Every schema change adds its migration here, with a test in MigrationTest. */
+        val MIGRATIONS: Array<Migration> = emptyArray()
+    }
+}

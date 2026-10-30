@@ -21,7 +21,7 @@ The exact versions live in [`gradle/libs.versions.toml`](../../gradle/libs.versi
 | Language | Kotlin | in place |
 | UI | Jetpack Compose (BOM), Material 3, Activity Compose | in place |
 | Dependency injection | Hilt with KSP | in place |
-| Local database | Room with KSP, schema export | planned |
+| Local database | Room with KSP and the Room Gradle plugin, schema exported to `core/data/schemas/` | in place |
 | Navigation | Navigation Compose (type-safe routes) | planned |
 | Device-local settings | DataStore Preferences ([ADR 0006](../07-decisions/0006-library-choices.md)) | planned |
 | JSON | kotlinx-serialization-json ([ADR 0006](../07-decisions/0006-library-choices.md)) | planned |
@@ -40,6 +40,7 @@ The exact versions live in [`gradle/libs.versions.toml`](../../gradle/libs.versi
 | Coroutines | kotlinx-coroutines-test |
 | Android on the JVM | Robolectric, AndroidX Test core and ext-junit |
 | DI in tests | Hilt testing |
+| Room migrations | Room testing (`MigrationTestHelper`) on Robolectric |
 | UI | Compose UI test (added with the first MVP screen) |
 
 ## Build Structure

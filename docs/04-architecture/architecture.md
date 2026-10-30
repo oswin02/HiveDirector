@@ -13,7 +13,7 @@ As of: 2026-10-30. Status: binding for goals, modules and dependency rules (deci
 |---|---|---|---|---|
 | `:app` | `hivedirector.android.application`, `.android.compose`, `.hilt` | Android app | Entry point, Hilt setup, top-level navigation (bottom bar, scan button), wiring of feature routes | in place |
 | `:core:model` | `hivedirector.jvm.library` | Pure Kotlin/JVM | Domain entities and value types, validation, calculations, QR content format, label layout, merge, sync file codec, repository and service interfaces | in place |
-| `:core:data` | `hivedirector.android.library` (`.hilt` added with the first injected class) | Android library | Room database, DAOs, repository implementations, sync file access via SAF, sync runner, DataStore settings | in place (empty) |
+| `:core:data` | `hivedirector.android.library` (`.hilt` added with the first injected class) | Android library | Room database, DAOs, repository implementations, sync file access via SAF, sync runner, DataStore settings | in place |
 | `:core:ui` | `hivedirector.android.library`, `.android.compose` | Android library | Theme (dynamic colour, honey-yellow fallback), common components, QR code image (ZXing), string resources shared by several features | planned (M3) |
 | `:feature:hives` | library, compose, hilt | Feature | Apiaries, hives, colonies, placements | planned (M3) |
 | `:feature:inspections` | library, compose, hilt | Feature | Inspection edit and history | planned (M4) |
@@ -78,4 +78,4 @@ flowchart LR
 - **Strings:** All user-facing text lives in string resources (`values/` English, `values-de/` German) of the module that shows it. Domain code returns codes or typed results, never display text.
 - **Dates:** `java.time` (`LocalDate`, `Instant`), see [value conventions](../03-domain/data-model.md#value-conventions).
 - **Logging:** No personal data or file contents in logs.
-- **Database:** Room with exported schemas checked into the repo. Every schema change gets a migration and a migration test (see [testing strategy](../06-quality/testing-strategy.md)).
+- **Database:** Room with exported schemas checked into the repo. Every schema change gets a migration and a migration test (see [testing strategy](../06-quality/testing-strategy.md)). No SQL foreign keys; every reference column has an index, and repositories enforce the reference rules ([ADR 0017](../07-decisions/0017-no-sql-foreign-keys.md)). Columns: UUIDs as text, `LocalDate` as ISO text (`2026-06-15`), `Instant` as epoch milliseconds, enums by their stable code, weights in grams. Each table has the common fields plus a nullable `syncedVersion`.

@@ -23,6 +23,7 @@ Each file records one decision that shaped the project, with the alternatives th
 | [0014](0014-release-notes-from-changelog.md) | Release notes from `CHANGELOG.md`, written for users, in German and English | accepted |
 | [0015](0015-scan-opens-colony.md) | A scan of an occupied hive opens its colony, an empty hive opens the hive | accepted |
 | [0016](0016-season-periods-by-start-date.md) | Season default intervals as periods defined by their start dates | accepted |
+| [0017](0017-no-sql-foreign-keys.md) | No SQL foreign keys in the local database; repositories enforce references | accepted |
 
 ## Writing a New Record
 - File name: `NNNN-short-title.md`, numbered in order. Numbers are never reused.

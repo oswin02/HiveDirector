@@ -1,0 +1,112 @@
+package de.oswaldpitscheider.hivedirector.core.data.db
+
+import androidx.room.Embedded
+import androidx.room.Entity
+import androidx.room.Index
+import java.time.Instant
+import java.time.LocalDate
+import java.util.UUID
+
+// One table per synced record type. No foreign keys (ADR 0017); reference columns are indexed.
+// Enums are stored by their stable code, weights in grams, scales as numbers.
+
+@Entity(tableName = "apiary", primaryKeys = ["id"])
+data class ApiaryEntity(
+    @Embedded val meta: MetaColumns,
+    val name: String,
+    val locationText: String?,
+    val latitude: Double?,
+    val longitude: Double?,
+    val notes: String?,
+)
+
+@Entity(tableName = "hive", primaryKeys = ["id"], indices = [Index("apiaryId")])
+data class HiveEntity(
+    @Embedded val meta: MetaColumns,
+    val number: String,
+    val name: String?,
+    val apiaryId: UUID?,
+    val status: String,
+    val notes: String?,
+)
+
+@Entity(tableName = "colony", primaryKeys = ["id"])
+data class ColonyEntity(
+    @Embedded val meta: MetaColumns,
+    val name: String,
+    val origin: String?,
+    val originNotes: String?,
+    val queenYear: Int?,
+    val queenMarked: Boolean?,
+    val queenNotes: String?,
+    val status: String,
+    val inspectionIntervalDays: Int?,
+    val notes: String?,
+)
+
+@Entity(tableName = "colony_placement", primaryKeys = ["id"], indices = [Index("colonyId"), Index("hiveId")])
+data class ColonyPlacementEntity(
+    @Embedded val meta: MetaColumns,
+    val colonyId: UUID,
+    val hiveId: UUID,
+    val fromDate: LocalDate,
+    val toDate: LocalDate?,
+)
+
+@Entity(tableName = "inspection", primaryKeys = ["id"], indices = [Index("colonyId"), Index("hiveId")])
+data class InspectionEntity(
+    @Embedded val meta: MetaColumns,
+    val colonyId: UUID,
+    val hiveId: UUID?,
+    val date: LocalDate,
+    val strength: Int?,
+    val broodFrames: Int?,
+    val eggsSeen: Boolean?,
+    val openBroodSeen: Boolean?,
+    val cappedBroodSeen: Boolean?,
+    val queenSeen: Boolean?,
+    val queenCells: String?,
+    val queenlessSuspected: Boolean?,
+    val foodStores: Int?,
+    val notes: String?,
+)
+
+@Entity(tableName = "treatment", primaryKeys = ["id"], indices = [Index("colonyId")])
+data class TreatmentEntity(
+    @Embedded val meta: MetaColumns,
+    val colonyId: UUID,
+    val date: LocalDate,
+    val endDate: LocalDate?,
+    val product: String,
+    val dose: String?,
+    val withdrawalDays: Int,
+    val notes: String?,
+)
+
+@Entity(tableName = "harvest_batch", primaryKeys = ["id"])
+data class HarvestBatchEntity(
+    @Embedded val meta: MetaColumns,
+    val code: String,
+    val date: LocalDate,
+    val extractorName: String?,
+    val honeyType: String?,
+    val notes: String?,
+)
+
+@Entity(tableName = "harvest_entry", primaryKeys = ["id"], indices = [Index("batchId"), Index("colonyId")])
+data class HarvestEntryEntity(
+    @Embedded val meta: MetaColumns,
+    val batchId: UUID,
+    val colonyId: UUID?,
+    val amountGrams: Int,
+)
+
+@Entity(tableName = "reminder", primaryKeys = ["id"], indices = [Index("colonyId")])
+data class ReminderEntity(
+    @Embedded val meta: MetaColumns,
+    val colonyId: UUID?,
+    val dueDate: LocalDate,
+    val title: String,
+    val notes: String?,
+    val doneAt: Instant?,
+)
