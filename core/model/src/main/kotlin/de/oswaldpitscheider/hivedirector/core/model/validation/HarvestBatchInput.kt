@@ -13,12 +13,11 @@ data class HarvestBatchInput(
     val notes: String? = null,
 ) {
     fun toEntity(meta: RecordMeta): Validated<HarvestBatch> = validate {
-        val code = normalizeText(code)
-        check(code != null, ValidationError.BATCH_CODE_MISSING)
+        val code = required(normalizeText(code), ValidationError.BATCH_CODE_MISSING)
         thenBuild {
             HarvestBatch(
                 meta = meta,
-                code = code!!,
+                code = code.value,
                 date = date,
                 extractorName = normalizeText(extractorName),
                 honeyType = normalizeText(honeyType),

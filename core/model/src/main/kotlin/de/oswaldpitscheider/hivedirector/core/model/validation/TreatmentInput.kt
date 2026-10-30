@@ -16,10 +16,9 @@ data class TreatmentInput(
     val notes: String? = null,
 ) {
     fun toEntity(meta: RecordMeta, today: LocalDate): Validated<Treatment> = validate {
-        val product = normalizeText(product)
-        check(product != null, ValidationError.PRODUCT_MISSING)
-        check(withdrawalDays != null, ValidationError.WITHDRAWAL_DAYS_MISSING) // RM-11
+        val product = required(normalizeText(product), ValidationError.PRODUCT_MISSING)
         check(withdrawalDays == null || withdrawalDays >= 0, ValidationError.WITHDRAWAL_DAYS_NEGATIVE) // RM-11
+        val withdrawalDays = required(withdrawalDays, ValidationError.WITHDRAWAL_DAYS_MISSING) // RM-11
         check(!date.isAfter(today), ValidationError.DATE_IN_FUTURE) // RM-14
         check(endDate == null || !endDate.isBefore(date), ValidationError.END_BEFORE_START) // RM-15
         thenBuild {
@@ -28,9 +27,9 @@ data class TreatmentInput(
                 colonyId = colonyId,
                 date = date,
                 endDate = endDate,
-                product = product!!,
+                product = product.value,
                 dose = normalizeText(dose),
-                withdrawalDays = withdrawalDays!!,
+                withdrawalDays = withdrawalDays.value,
                 notes = normalizeText(notes),
             )
         }

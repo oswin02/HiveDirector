@@ -10,8 +10,8 @@ data class HarvestEntryInput(
     val colonyId: UUID? = null,
     val amountKg: String = "",
 ) {
-    fun toEntity(meta: RecordMeta): Validated<HarvestEntry> = when (val amount = parseKilograms(amountKg)) {
-        is Validated.Invalid -> amount
-        is Validated.Valid -> Validated.Valid(HarvestEntry(meta = meta, batchId = batchId, colonyId = colonyId, amount = amount.value))
+    fun toEntity(meta: RecordMeta): Validated<HarvestEntry> = validate {
+        val amount = accept(parseKilograms(amountKg))
+        thenBuild { HarvestEntry(meta = meta, batchId = batchId, colonyId = colonyId, amount = amount.value) }
     }
 }

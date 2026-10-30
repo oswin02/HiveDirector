@@ -22,14 +22,13 @@ data class ColonyInput(
     val notes: String? = null,
 ) {
     fun toEntity(meta: RecordMeta, today: LocalDate): Validated<Colony> = validate {
-        val name = normalizeText(name)
-        check(name != null, ValidationError.NAME_MISSING)
+        val name = required(normalizeText(name), ValidationError.NAME_MISSING)
         check(inspectionIntervalDays.isEmptyOrIn(INSPECTION_INTERVAL_DAYS), ValidationError.INSPECTION_INTERVAL_OUT_OF_RANGE) // HM-22
         check(queenYear.isEmptyOrIn(FIRST_QUEEN_YEAR..today.year), ValidationError.QUEEN_YEAR_OUT_OF_RANGE) // HM-26
         thenBuild {
             Colony(
                 meta = meta,
-                name = name!!,
+                name = name.value,
                 origin = origin,
                 originNotes = normalizeText(originNotes),
                 queenYear = queenYear,

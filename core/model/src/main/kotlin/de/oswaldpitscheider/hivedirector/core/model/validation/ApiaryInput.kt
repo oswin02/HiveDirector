@@ -15,15 +15,14 @@ data class ApiaryInput(
     val notes: String? = null,
 ) {
     fun toEntity(meta: RecordMeta): Validated<Apiary> = validate {
-        val name = normalizeText(name)
-        check(name != null, ValidationError.NAME_MISSING)
+        val name = required(normalizeText(name), ValidationError.NAME_MISSING)
         check((latitude == null) == (longitude == null), ValidationError.COORDINATES_INCOMPLETE) // HM-02
         check(latitude == null || latitude in LATITUDE_RANGE, ValidationError.LATITUDE_OUT_OF_RANGE) // HM-04
         check(longitude == null || longitude in LONGITUDE_RANGE, ValidationError.LONGITUDE_OUT_OF_RANGE) // HM-04
         thenBuild {
             Apiary(
                 meta = meta,
-                name = name!!,
+                name = name.value,
                 locationText = normalizeText(locationText),
                 latitude = latitude,
                 longitude = longitude,

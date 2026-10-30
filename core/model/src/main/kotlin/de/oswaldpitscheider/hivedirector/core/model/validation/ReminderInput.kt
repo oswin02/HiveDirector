@@ -15,10 +15,9 @@ data class ReminderInput(
     val doneAt: Instant? = null,
 ) {
     fun toEntity(meta: RecordMeta): Validated<Reminder> = validate {
-        val title = normalizeText(title)
-        check(title != null, ValidationError.TITLE_MISSING)
+        val title = required(normalizeText(title), ValidationError.TITLE_MISSING)
         thenBuild {
-            Reminder(meta = meta, colonyId = colonyId, dueDate = dueDate, title = title!!, notes = normalizeText(notes), doneAt = doneAt)
+            Reminder(meta = meta, colonyId = colonyId, dueDate = dueDate, title = title.value, notes = normalizeText(notes), doneAt = doneAt)
         }
     }
 }
