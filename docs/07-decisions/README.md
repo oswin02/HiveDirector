@@ -1,6 +1,6 @@
 # Decision Records
 
-As of: 2026-10-29.
+As of: 2026-10-30.
 
 Each file records one decision that shaped the project, with the alternatives that were rejected. They keep a rebuild from silently choosing differently.
 
@@ -20,6 +20,7 @@ Each file records one decision that shaped the project, with the alternatives th
 | [0011](0011-github-instead-of-codeberg.md) | GitHub instead of Codeberg for repository and issues | accepted |
 | [0012](0012-github-actions-ci.md) | GitHub Actions runs `./gradlew test` on every push and pull request | accepted |
 | [0013](0013-release-apk-from-ci.md) | Signed release APK built by GitHub Actions on `vX.Y.Z` tags | accepted |
+| [0014](0014-release-notes-from-changelog.md) | Release notes from `CHANGELOG.md`, written for users, in German and English | accepted |
 
 ## Writing a New Record
 - File name: `NNNN-short-title.md`, numbered in order. Numbers are never reused.

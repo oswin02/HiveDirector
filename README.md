@@ -25,7 +25,10 @@ The first version (MVP) covers:
 - Languages: German and English
 
 ### Installation
-There is no release yet.
+There is no public release yet.
+
+### What's new
+The [changelog](CHANGELOG.md) lists the changes of every version, in German and English.
 
 ## For developers
 
@@ -62,6 +65,8 @@ export ANDROID_HOME=$HOME/Android/Sdk
 | `core/data/` | Local database and sync (Android library) |
 | `build-logic/` | Gradle convention plugins shared by all modules |
 | `gradle/libs.versions.toml` | All dependency and plugin versions |
+| `tools/` | Helper scripts: issue check, release notes |
+| `CHANGELOG.md` | Changes per version for users, in German and English; source of the release notes |
 | `docs/` | Full project specification: requirements, features, data model, architecture, decisions, roadmap ([start here](docs/README.md)) |
 
 ### Release signing

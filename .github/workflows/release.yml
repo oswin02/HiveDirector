@@ -1,5 +1,6 @@
 # Builds a signed release APK for a tag vX.Y.Z and attaches it to a GitHub release.
-# See docs/07-decisions/0013-release-apk-from-ci.md and docs/04-architecture/tech-stack-and-build.md.
+# See docs/07-decisions/0013-release-apk-from-ci.md, 0014-release-notes-from-changelog.md
+# and docs/04-architecture/tech-stack-and-build.md.
 name: Release
 
 on:
@@ -32,6 +33,15 @@ jobs:
           echo "code=$((major * 10000 + minor * 100 + patch))" >> "$GITHUB_OUTPUT"
 
       - uses: actions/checkout@v5
+
+      # Fails before anything is built if CHANGELOG.md has no complete section for this version.
+      # See docs/07-decisions/0014-release-notes-from-changelog.md.
+      - name: Take release notes from CHANGELOG.md
+        env:
+          VERSION: ${{ steps.version.outputs.name }}
+        run: |
+          python3 -m unittest discover -s tools
+          python3 tools/release-notes.py "$VERSION" > "$RUNNER_TEMP/release-notes.md"
 
       # The Gradle daemon is pinned to JDK 25 (gradle/gradle-daemon-jvm.properties).
       - uses: actions/setup-java@v5
@@ -82,7 +92,7 @@ jobs:
           TAG: ${{ github.ref_name }}
           VERSION: ${{ steps.version.outputs.name }}
         run: |
-          gh release create "$TAG" --title "HiveDirector $VERSION" --generate-notes --verify-tag \
+          gh release create "$TAG" --title "HiveDirector $VERSION" --notes-file "$RUNNER_TEMP/release-notes.md" --verify-tag \
             "dist/HiveDirector-$VERSION.apk" "dist/HiveDirector-$VERSION.apk.sha256"
 
       - name: Remove keystore

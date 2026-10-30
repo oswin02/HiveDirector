@@ -26,6 +26,11 @@ Android app for beekeeping (Kotlin/Gradle).
 - Do not delete files without asking explicitly first.
 - Keep a clean software architecture, do not shy refactoring to keep the repository clean.
 
+## Changelog
+- Every change users can notice adds entries under `## [Unreleased]` in `CHANGELOG.md` in the same task, in the `### Deutsch` and the `### English` part ([ADR 0014](docs/07-decisions/0014-release-notes-from-changelog.md)).
+- Write for beekeepers: what they see or can do, no module names, class names or issue numbers. No entries for build, CI, refactoring, tests or documents.
+- When the user asks for a release `vX.Y.Z`: rename `[Unreleased]` to `[X.Y.Z] – YYYY-MM-DD`, add a new empty `[Unreleased]`, check with `python3 tools/release-notes.py X.Y.Z`, and commit. The user tags and pushes.
+
 ## Git
 - Create commits only when explicitly asked.
 - Every commit that changes code references a GitHub issue (`Refs #n` or `Closes #n`, see below), so every change can be traced. If no issue covers the change, propose one and create it before committing.

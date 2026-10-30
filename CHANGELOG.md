@@ -1,0 +1,30 @@
+# Changelog
+
+What is new in each version of HiveDirector, for the people who use the app. Each version is described in German first, then in English. The section of a version becomes the notes of its GitHub release.
+
+Was es in jeder Version von HiveDirector Neues gibt, für alle, die die App verwenden. Jede Version ist zuerst auf Deutsch, dann auf Englisch beschrieben.
+
+<!--
+How to write entries (docs/04-architecture/tech-stack-and-build.md#release-notes):
+- Add every user-visible change under [Unreleased], in both the Deutsch and the English part.
+- Groups: #### Neu / #### New, #### Verbessert / #### Improved, #### Behoben / #### Fixed. Leave out empty groups.
+- Say what users see or can do. No module names, class names or issue numbers.
+- No entries for build, CI, refactoring, tests or documents.
+- Before tagging vX.Y.Z: rename [Unreleased] to [X.Y.Z] – YYYY-MM-DD and add a new empty [Unreleased] above it.
+-->
+
+## [Unreleased]
+
+## [0.1.0] – 2026-10-30
+
+### Deutsch
+
+#### Neu
+- Erste Testversion zum direkten Installieren auf Android 12 oder neuer. Die App startet und zeigt ihren Namen, hat aber noch keine Funktionen.
+- Die App ist für Deutsch und Englisch vorbereitet und folgt der Sprache des Geräts.
+
+### English
+
+#### New
+- First test version for direct installation on Android 12 or newer. The app starts and shows its name, but has no features yet.
+- The app is prepared for German and English and follows the language of the device.

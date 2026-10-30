@@ -1,6 +1,6 @@
 # HiveDirector – Tech Stack and Build
 
-As of: 2026-10-29. Status: binding for the parts in place; libraries marked *(planned)* are not added yet.
+As of: 2026-10-30. Status: binding for the parts in place; libraries marked *(planned)* are not added yet.
 
 The exact versions live in [`gradle/libs.versions.toml`](../../gradle/libs.versions.toml). This document says what is used and why, not which patch version. When rebuilding, take the newest stable versions and update this list if a major version changes.
 
@@ -74,6 +74,7 @@ Command-line builds need `JAVA_HOME` (JDK 17 or newer, e.g. Android Studio's bun
 - Ubuntu runner with its preinstalled Android SDK; no `local.properties` and no secrets.
 - JDK 25 (Temurin) for the pinned Gradle daemon JVM; bytecode still targets 17.
 - Gradle cache and wrapper validation through `gradle/actions/setup-gradle`.
+- Tests of the helper scripts in `tools/` with `python3 -m unittest discover -s tools`.
 - Test reports uploaded as an artifact when the build fails.
 
 ## Release Signing
@@ -95,10 +96,11 @@ Without them, the release build is unsigned. Minification is off for now.
 [`.github/workflows/release.yml`](../../.github/workflows/release.yml) builds a signed APK when a tag `vX.Y.Z` is pushed ([ADR 0013](../07-decisions/0013-release-apk-from-ci.md)):
 
 1. Checks the tag format and derives `versionName = X.Y.Z` and `versionCode = X * 10000 + Y * 100 + Z`.
-2. Runs `./gradlew test`.
-3. Builds `assembleRelease` with the signing values from the repository secrets below, passed as `ORG_GRADLE_PROJECT_*` environment variables.
-4. Fails unless `apksigner verify` accepts the APK.
-5. Creates a GitHub release with `HiveDirector-X.Y.Z.apk` and `HiveDirector-X.Y.Z.apk.sha256`.
+2. Takes the release notes for `X.Y.Z` from `CHANGELOG.md` with `tools/release-notes.py`; fails if they are missing (see below).
+3. Runs `./gradlew test`.
+4. Builds `assembleRelease` with the signing values from the repository secrets below, passed as `ORG_GRADLE_PROJECT_*` environment variables.
+5. Fails unless `apksigner verify` accepts the APK.
+6. Creates a GitHub release with these notes, `HiveDirector-X.Y.Z.apk` and `HiveDirector-X.Y.Z.apk.sha256`.
 
 | Repository secret | Content |
 |---|---|
@@ -108,6 +110,14 @@ Without them, the release build is unsigned. Minification is off for now.
 | `HIVEDIRECTOR_KEY_PASSWORD` | Key password |
 
 The owner sets the secrets with `gh secret set <NAME>` (for the keystore: `base64 -w0 <keystore> | gh secret set HIVEDIRECTOR_KEYSTORE_BASE64`). A release is made with `git tag vX.Y.Z` and `git push github vX.Y.Z`.
+
+### Release Notes
+The notes of a release come from [`CHANGELOG.md`](../../CHANGELOG.md) and are written for the user of the app, in German and English ([ADR 0014](../07-decisions/0014-release-notes-from-changelog.md)):
+
+- Every user-visible change adds its entries under `## [Unreleased]`, in the `### Deutsch` and the `### English` part, grouped under `#### Neu` / `#### New`, `#### Verbessert` / `#### Improved` and `#### Behoben` / `#### Fixed`.
+- Entries say what users see or can do, without module names, class names or issue numbers. Build, CI, refactoring, tests and documents get no entry.
+- Before tagging, rename `[Unreleased]` to `[X.Y.Z] – YYYY-MM-DD`, add a new empty `[Unreleased]` above it and commit.
+- `python3 tools/release-notes.py X.Y.Z` prints the notes as the release will show them. It fails if the section is missing, lacks a language or has no entry. Its tests run with `python3 -m unittest discover -s tools`.
 
 ## Files That Never Go Into the Repository
 Keystores (`*.jks`, `*.keystore`), `keystore.properties`, `local.properties`, `google-services.json`, `.env`, `secrets.properties`, `*.pem`, `*.p12`. All are listed in `.gitignore`.
