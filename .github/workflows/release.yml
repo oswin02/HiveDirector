@@ -1,0 +1,90 @@
+# Builds a signed release APK for a tag vX.Y.Z and attaches it to a GitHub release.
+# See docs/07-decisions/0013-release-apk-from-ci.md and docs/04-architecture/tech-stack-and-build.md.
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Derive version from tag
+        id: version
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          if [[ ! "$TAG" =~ ^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]?)\.(0|[1-9][0-9]?)$ ]]; then
+            echo "::error::Tag '$TAG' must have the form vX.Y.Z with Y and Z below 100."
+            exit 1
+          fi
+          major=${BASH_REMATCH[1]} minor=${BASH_REMATCH[2]} patch=${BASH_REMATCH[3]}
+          echo "name=$major.$minor.$patch" >> "$GITHUB_OUTPUT"
+          echo "code=$((major * 10000 + minor * 100 + patch))" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/checkout@v5
+
+      # The Gradle daemon is pinned to JDK 25 (gradle/gradle-daemon-jvm.properties).
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 25
+
+      - uses: gradle/actions/setup-gradle@v5
+
+      - name: Run tests
+        run: ./gradlew test
+
+      - name: Restore keystore
+        env:
+          KEYSTORE_BASE64: ${{ secrets.HIVEDIRECTOR_KEYSTORE_BASE64 }}
+        run: |
+          if [ -z "$KEYSTORE_BASE64" ]; then
+            echo "::error::Secret HIVEDIRECTOR_KEYSTORE_BASE64 is not set."
+            exit 1
+          fi
+          echo "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/release.jks"
+
+      - name: Build release APK
+        env:
+          ORG_GRADLE_PROJECT_HIVEDIRECTOR_KEYSTORE_FILE: ${{ runner.temp }}/release.jks
+          ORG_GRADLE_PROJECT_HIVEDIRECTOR_STORE_PASSWORD: ${{ secrets.HIVEDIRECTOR_STORE_PASSWORD }}
+          ORG_GRADLE_PROJECT_HIVEDIRECTOR_KEY_ALIAS: ${{ secrets.HIVEDIRECTOR_KEY_ALIAS }}
+          ORG_GRADLE_PROJECT_HIVEDIRECTOR_KEY_PASSWORD: ${{ secrets.HIVEDIRECTOR_KEY_PASSWORD }}
+          ORG_GRADLE_PROJECT_HIVEDIRECTOR_VERSION_NAME: ${{ steps.version.outputs.name }}
+          ORG_GRADLE_PROJECT_HIVEDIRECTOR_VERSION_CODE: ${{ steps.version.outputs.code }}
+        run: ./gradlew assembleRelease
+
+      # Without signing values the build silently produces app-release-unsigned.apk; this step fails then.
+      - name: Verify signature and prepare files
+        env:
+          VERSION: ${{ steps.version.outputs.name }}
+        run: |
+          apk=app/build/outputs/apk/release/app-release.apk
+          build_tools=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -n 1)
+          "$build_tools/apksigner" verify --print-certs "$apk"
+          mkdir -p dist
+          cp "$apk" "dist/HiveDirector-$VERSION.apk"
+          (cd dist && sha256sum "HiveDirector-$VERSION.apk" > "HiveDirector-$VERSION.apk.sha256")
+
+      - name: Create GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+          VERSION: ${{ steps.version.outputs.name }}
+        run: |
+          gh release create "$TAG" --title "HiveDirector $VERSION" --generate-notes --verify-tag \
+            "dist/HiveDirector-$VERSION.apk" "dist/HiveDirector-$VERSION.apk.sha256"
+
+      - name: Remove keystore
+        if: always()
+        run: rm -f "$RUNNER_TEMP/release.jks"

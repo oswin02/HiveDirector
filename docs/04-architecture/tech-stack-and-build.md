@@ -88,5 +88,26 @@ HIVEDIRECTOR_KEY_PASSWORD=<key-password>
 
 Without them, the release build is unsigned. Minification is off for now.
 
+### Version
+`versionName` and `versionCode` default to the values in `app/build.gradle.kts`. The optional properties `HIVEDIRECTOR_VERSION_NAME` and `HIVEDIRECTOR_VERSION_CODE` override them; the release workflow sets them from the tag.
+
+### Release from CI
+[`.github/workflows/release.yml`](../../.github/workflows/release.yml) builds a signed APK when a tag `vX.Y.Z` is pushed ([ADR 0013](../07-decisions/0013-release-apk-from-ci.md)):
+
+1. Checks the tag format and derives `versionName = X.Y.Z` and `versionCode = X * 10000 + Y * 100 + Z`.
+2. Runs `./gradlew test`.
+3. Builds `assembleRelease` with the signing values from the repository secrets below, passed as `ORG_GRADLE_PROJECT_*` environment variables.
+4. Fails unless `apksigner verify` accepts the APK.
+5. Creates a GitHub release with `HiveDirector-X.Y.Z.apk` and `HiveDirector-X.Y.Z.apk.sha256`.
+
+| Repository secret | Content |
+|---|---|
+| `HIVEDIRECTOR_KEYSTORE_BASE64` | The keystore file, base64-encoded |
+| `HIVEDIRECTOR_STORE_PASSWORD` | Keystore password |
+| `HIVEDIRECTOR_KEY_ALIAS` | Key alias |
+| `HIVEDIRECTOR_KEY_PASSWORD` | Key password |
+
+The owner sets the secrets with `gh secret set <NAME>` (for the keystore: `base64 -w0 <keystore> | gh secret set HIVEDIRECTOR_KEYSTORE_BASE64`). A release is made with `git tag vX.Y.Z` and `git push github vX.Y.Z`.
+
 ## Files That Never Go Into the Repository
 Keystores (`*.jks`, `*.keystore`), `keystore.properties`, `local.properties`, `google-services.json`, `.env`, `secrets.properties`, `*.pem`, `*.p12`. All are listed in `.gitignore`.

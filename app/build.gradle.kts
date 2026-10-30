@@ -13,8 +13,9 @@ android {
 
     defaultConfig {
         applicationId = "de.oswaldpitscheider.hivedirector"
-        versionCode = 1
-        versionName = "0.1.0"
+        // The release workflow sets both from the tag vX.Y.Z (docs/07-decisions/0013-release-apk-from-ci.md).
+        versionCode = providers.gradleProperty("HIVEDIRECTOR_VERSION_CODE").orNull?.toInt() ?: 1
+        versionName = providers.gradleProperty("HIVEDIRECTOR_VERSION_NAME").orNull ?: "0.1.0"
     }
 
     signingConfigs {
