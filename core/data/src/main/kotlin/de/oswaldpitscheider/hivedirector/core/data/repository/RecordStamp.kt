@@ -5,10 +5,19 @@ import de.oswaldpitscheider.hivedirector.core.model.DeviceIdProvider
 import de.oswaldpitscheider.hivedirector.core.model.IdGenerator
 import de.oswaldpitscheider.hivedirector.core.model.RecordMeta
 import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneId
+import java.time.temporal.ChronoUnit
 import java.util.UUID
 
 /** Who changes records, and when. Every write takes one stamp, so all records of one change share it. */
-internal class RecordStamp(val at: Instant, val by: UUID) {
+internal class RecordStamp(at: Instant, val by: UUID) {
+    /** Truncated like [RecordMeta] does, so bulk updates in SQL store the same value. */
+    val at: Instant = at.truncatedTo(ChronoUnit.MILLIS)
+
+    /** The device's local date at [at]. */
+    fun today(zone: ZoneId): LocalDate = LocalDate.ofInstant(at, zone)
+
     fun newMeta(ids: IdGenerator): RecordMeta = RecordMeta.create(ids.newId(), at, by)
 
     fun touch(meta: RecordMeta): RecordMeta = meta.touch(at, by)

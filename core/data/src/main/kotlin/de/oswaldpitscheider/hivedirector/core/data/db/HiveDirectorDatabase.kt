@@ -26,6 +26,16 @@ abstract class HiveDirectorDatabase : RoomDatabase() {
 
     abstract fun hiveDao(): HiveDao
 
+    abstract fun colonyDao(): ColonyDao
+
+    abstract fun colonyPlacementDao(): ColonyPlacementDao
+
+    abstract fun inspectionDao(): InspectionDao
+
+    abstract fun treatmentDao(): TreatmentDao
+
+    abstract fun reminderDao(): ReminderDao
+
     companion object {
         const val VERSION = 1
 

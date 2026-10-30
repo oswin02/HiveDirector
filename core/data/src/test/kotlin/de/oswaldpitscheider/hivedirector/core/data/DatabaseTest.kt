@@ -22,7 +22,10 @@ abstract class DatabaseTest {
     protected var now: Instant = Instant.parse("2026-06-15T08:00:00Z")
     protected val clock = Clock { now }
     private var nextId = 1L
-    protected val ids = IdGenerator { UUID(0L, nextId++) }
+
+    /** When set, the next new record gets this id, e.g. to force a failing insert. */
+    protected var forcedNextId: UUID? = null
+    protected val ids = IdGenerator { forcedNextId?.also { forcedNextId = null } ?: UUID(0L, nextId++) }
     protected val device: UUID = UUID.fromString("0b6e1f2a-5c1d-4d8e-9a77-2f3c4b5d6e7f")
     protected val devices = DeviceIdProvider { device }
 
@@ -56,6 +59,28 @@ abstract class DatabaseTest {
             put("colonyId", colonyId.toString())
             put("hiveId", hiveId?.toString())
             put("date", date.toString())
+        }
+
+    protected fun insertTreatment(colonyId: UUID, date: LocalDate): UUID =
+        insert("treatment") {
+            put("colonyId", colonyId.toString())
+            put("date", date.toString())
+            put("product", "Oxalsäure")
+            put("withdrawalDays", 0)
+        }
+
+    protected fun insertReminder(colonyId: UUID?, dueDate: LocalDate): UUID =
+        insert("reminder") {
+            put("colonyId", colonyId?.toString())
+            put("dueDate", dueDate.toString())
+            put("title", "Honigraum aufsetzen")
+        }
+
+    protected fun insertHarvestEntry(batchId: UUID, colonyId: UUID?, grams: Int): UUID =
+        insert("harvest_entry") {
+            put("batchId", batchId.toString())
+            put("colonyId", colonyId?.toString())
+            put("amountGrams", grams)
         }
 
     /** One column of one row, read directly. */

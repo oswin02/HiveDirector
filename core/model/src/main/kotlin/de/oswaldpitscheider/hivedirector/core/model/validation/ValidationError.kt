@@ -11,8 +11,18 @@ enum class ValidationError {
     HIVE_NUMBER_CONTAINS_PIPE,
     /** HM-12: another live hive on this device has the same number, ignoring case. */
     HIVE_NUMBER_TAKEN,
-    /** HM-16: the hive has an open placement, so it cannot be retired or deleted. */
+    /** HM-16: the hive has an open placement, so it cannot be retired or deleted. HM-31: no colony can be placed in it. */
     HIVE_OCCUPIED,
+    /** HM-31: no colony can be placed in a retired hive. */
+    HIVE_RETIRED,
+    /** The hive does not exist or is deleted. */
+    HIVE_NOT_FOUND,
+    /** HM-37: only active colonies can be placed in a hive. */
+    COLONY_NOT_ACTIVE,
+    /** HM-32: the colony already has an open placement. */
+    COLONY_ALREADY_PLACED,
+    /** A move needs an open placement to close. */
+    COLONY_NOT_PLACED,
     INSPECTION_INTERVAL_OUT_OF_RANGE,
     QUEEN_YEAR_OUT_OF_RANGE,
     DATE_IN_FUTURE,
