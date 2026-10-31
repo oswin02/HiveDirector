@@ -15,8 +15,9 @@ As of: 2026-10-31. Status: binding for goals, modules and dependency rules (deci
 | `:core:model` | `hivedirector.jvm.library` | Pure Kotlin/JVM | Domain entities and value types, validation, calculations, QR content format, label layout, merge, sync file codec, repository and service interfaces | in place |
 | `:core:data` | `hivedirector.android.library`, `.hilt` | Android library | Room database, DAOs, repository implementations, sync file access via SAF, sync runner, DataStore settings | in place |
 | `:core:ui` | `hivedirector.android.library`, `.android.compose` | Android library | Theme (dynamic colour, honey-yellow fallback), common components, QR code image (ZXing), string resources shared by several features | in place |
+| `:core:testing` | `hivedirector.jvm.library` | Pure Kotlin/JVM, test code only | Fakes of the repository interfaces, test data and the main dispatcher extension shared by the tests of several modules; used as `testImplementation` only | in place |
 | `:feature:hives` | library, compose, hilt | Feature | Apiaries, hives, colonies, placements | in place |
-| `:feature:inspections` | library, compose, hilt | Feature | Inspection edit and history | planned (M4) |
+| `:feature:inspections` | library, compose, hilt | Feature | Inspection edit, and the inspection section of the colony detail (next due date, history) | in place |
 | `:feature:reminders` | library, compose, hilt | Feature | Treatments, custom reminders, due overview, notification scheduling, boot receiver | planned (M5) |
 | `:feature:harvest` | library, compose, hilt | Feature | Harvest batches and entries | planned (M6) |
 | `:feature:labels` | library, compose, hilt | Feature | Label sheet export (PDF) | planned (M7) |
@@ -39,10 +40,11 @@ flowchart LR
     ui --> model
 ```
 - `:core:model` depends on no other module and on no Android or AndroidX library. Allowed: Kotlin standard library, `kotlinx-coroutines-core`, `kotlinx-serialization-json`.
+- `:core:testing` depends on `:core:model` only, plus the test libraries. Other modules use it only as `testImplementation`.
 - `:core:data` depends on `:core:model` and exposes it as `api`.
 - `:core:ui` depends on `:core:model` only (for display of domain types), never on `:core:data`.
 - Feature modules depend on `:core:ui` and `:core:data` (for Hilt bindings) and use repositories only through the interfaces from `:core:model`.
-- **Feature modules never depend on each other.** Navigation between features goes through route definitions that `:app` wires together. A feature exposes its entry routes as a small public API (route objects implementing `NavKey` plus an entry builder such as `fun EntryProviderScope<NavKey>.hivesEntries(...)`). `:app` owns the back stack ([ADR 0018](../07-decisions/0018-navigation-3.md)).
+- **Feature modules never depend on each other.** Navigation between features goes through route definitions that `:app` wires together. Where a screen shows a part owned by another feature, it takes a composable slot that `:app` fills, e.g. the colony detail of `:feature:hives` shows the inspection section of `:feature:inspections`. A feature exposes its entry routes as a small public API (route objects implementing `NavKey` plus an entry builder such as `fun EntryProviderScope<NavKey>.hivesEntries(...)`). `:app` owns the back stack ([ADR 0018](../07-decisions/0018-navigation-3.md)).
 - `:app` depends on all feature modules and contains no screens of its own besides the scaffold.
 
 ## Layers

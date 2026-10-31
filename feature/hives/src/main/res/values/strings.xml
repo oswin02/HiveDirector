@@ -75,8 +75,6 @@
     <string name="hives_deleted_hive">Deleted hive</string>
     <string name="hives_colony_delete_title">Delete colony?</string>
     <string name="hives_colony_delete_text">Its placements, inspections, treatments and reminders are deleted too. Harvest entries are kept.</string>
-    <string name="hives_yes">Yes</string>
-    <string name="hives_no">No</string>
     <string name="hives_queen_white">White</string>
     <string name="hives_queen_yellow">Yellow</string>
     <string name="hives_queen_red">Red</string>
@@ -102,7 +100,6 @@
     <string name="hives_move_target">New hive</string>
     <string name="hives_move_date">Date</string>
     <string name="hives_move_no_free">There is no free hive.</string>
-    <string name="hives_error_date_future">The date must not be in the future.</string>
     <string name="hives_error_date_before_move_in">The colony only moved into its current hive after this date.</string>
     <string name="hives_error_overlap">The hive or the colony was elsewhere on this date. Choose a later date.</string>
 </resources>

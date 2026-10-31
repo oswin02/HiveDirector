@@ -1,14 +1,14 @@
 package de.oswaldpitscheider.hivedirector.feature.hives.hive
 
-import de.oswaldpitscheider.hivedirector.feature.hives.FakeColonyRepository
-import de.oswaldpitscheider.hivedirector.feature.hives.FakeHiveRepository
+import de.oswaldpitscheider.hivedirector.core.testing.FakeColonyRepository
+import de.oswaldpitscheider.hivedirector.core.testing.FakeHiveRepository
 import app.cash.turbine.test
 import de.oswaldpitscheider.hivedirector.core.model.HiveStatus
 import de.oswaldpitscheider.hivedirector.core.ui.state.ScreenState
-import de.oswaldpitscheider.hivedirector.feature.hives.MainDispatcherExtension
-import de.oswaldpitscheider.hivedirector.feature.hives.colony
-import de.oswaldpitscheider.hivedirector.feature.hives.hive
-import de.oswaldpitscheider.hivedirector.feature.hives.placement
+import de.oswaldpitscheider.hivedirector.core.testing.MainDispatcherExtension
+import de.oswaldpitscheider.hivedirector.core.testing.colony
+import de.oswaldpitscheider.hivedirector.core.testing.hive
+import de.oswaldpitscheider.hivedirector.core.testing.placement
 import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test

@@ -16,6 +16,20 @@ How to write entries (docs/04-architecture/tech-stack-and-build.md#release-notes
 
 ## [Unreleased]
 
+### Deutsch
+
+#### Neu
+- Durchsichten erfassen: auf der Seite eines Volks „Durchsicht erfassen“ tippen. Nur das Datum ist nötig, es steht schon auf heute. Volksstärke und Futtervorrat von 1 bis 5, Waben mit Brut, Stifte, offene und verdeckelte Brut, Königin gesehen, Weiselzellen, Verdacht auf Weisellosigkeit und Notizen sind freiwillig. Was du nicht angeschaut hast, bleibt einfach leer.
+- Die Seite eines Volks zeigt alle Durchsichten, die neueste zuerst, mit den wichtigsten Werten. Ein Tipp öffnet eine Durchsicht zum Ändern oder Löschen.
+- Die Seite eines Volks zeigt, wann die nächste Durchsicht fällig ist, und ob sie überfällig ist. Das Datum passt sich an, sobald du eine Durchsicht erfasst, änderst oder löschst.
+
+### English
+
+#### New
+- Record inspections: tap "Record inspection" on a colony's page. Only the date is needed, and it is already set to today. Colony strength and food stores from 1 to 5, frames with brood, eggs, open and capped brood, queen seen, queen cells, queenless suspected and notes are optional. Whatever you did not look at simply stays empty.
+- A colony's page lists all its inspections, newest first, with the key values. Tap one to change or delete it.
+- A colony's page shows when the next inspection is due, and whether it is overdue. The date updates as soon as you record, change or delete an inspection.
+
 ## [0.2.0] – 2026-10-31
 
 ### Deutsch

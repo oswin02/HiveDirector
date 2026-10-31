@@ -90,7 +90,9 @@ export ANDROID_HOME=$HOME/Android/Sdk
 | `core/model/` | Pure Kotlin domain model, tested on the plain JVM |
 | `core/data/` | Local database, device settings and later sync (Android library) |
 | `core/ui/` | Theme, shared components, QR code image |
+| `core/testing/` | Fakes and test data shared by the tests of several modules |
 | `feature/hives/` | Screens for apiaries, hives, colonies and moving colonies |
+| `feature/inspections/` | Inspection screen, and the next due date and inspection history on the colony page |
 | `build-logic/` | Gradle convention plugins shared by all modules |
 | `gradle/libs.versions.toml` | All dependency and plugin versions |
 | `tools/` | Helper scripts: issue check, release notes |

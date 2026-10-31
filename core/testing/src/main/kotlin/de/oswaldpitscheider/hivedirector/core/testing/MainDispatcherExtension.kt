@@ -1,4 +1,4 @@
-package de.oswaldpitscheider.hivedirector.feature.hives
+package de.oswaldpitscheider.hivedirector.core.testing
 
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi

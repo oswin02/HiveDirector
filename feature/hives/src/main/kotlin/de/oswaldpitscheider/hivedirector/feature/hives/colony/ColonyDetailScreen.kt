@@ -33,9 +33,11 @@ import de.oswaldpitscheider.hivedirector.feature.hives.placementPeriod
 import java.util.UUID
 import de.oswaldpitscheider.hivedirector.core.ui.R as UiR
 
+/** [inspections] is the inspection section of another feature, placed below the colony's facts. */
 @Composable
 internal fun ColonyDetailScreen(
     id: UUID,
+    inspections: @Composable () -> Unit,
     onOpenHive: (UUID) -> Unit,
     onMove: () -> Unit,
     onEdit: () -> Unit,
@@ -51,7 +53,7 @@ internal fun ColonyDetailScreen(
     val title = (state.content as? ScreenState.Content)?.value?.name.orEmpty()
     Scaffold(topBar = { AppTopBar(title, onBack = onClose) }) { padding ->
         StateContent(state.content, Modifier.padding(padding)) { colony ->
-            ColonyDetailContent(colony, onOpenHive = onOpenHive, onMove = onMove, onEdit = onEdit, onDelete = viewModel::requestDelete)
+            ColonyDetailContent(colony, inspections = inspections, onOpenHive = onOpenHive, onMove = onMove, onEdit = onEdit, onDelete = viewModel::requestDelete)
         }
     }
 
@@ -69,6 +71,7 @@ internal fun ColonyDetailScreen(
 @Composable
 private fun ColonyDetailContent(
     colony: ColonyDetail,
+    inspections: @Composable () -> Unit,
     onOpenHive: (UUID) -> Unit,
     onMove: () -> Unit,
     onEdit: () -> Unit,
@@ -95,7 +98,7 @@ private fun ColonyDetailContent(
             )
         }
         colony.queenMarked?.let {
-            FactItem(stringResource(R.string.hives_colony_queen_marked), stringResource(if (it) R.string.hives_yes else R.string.hives_no))
+            FactItem(stringResource(R.string.hives_colony_queen_marked), stringResource(if (it) UiR.string.core_ui_yes else UiR.string.core_ui_no))
         }
         colony.queenNotes?.let { FactItem(stringResource(R.string.hives_colony_queen_notes), it) }
         colony.origin?.let { origin ->
@@ -107,6 +110,8 @@ private fun ColonyDetailContent(
             colony.inspectionIntervalDays?.toString() ?: stringResource(R.string.hives_colony_interval_default),
         )
         colony.notes?.let { FactItem(stringResource(R.string.hives_colony_notes), it) }
+
+        inspections()
 
         if (colony.history.isNotEmpty()) {
             Text(

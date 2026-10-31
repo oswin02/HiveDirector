@@ -35,7 +35,7 @@ The exact versions live in [`gradle/libs.versions.toml`](../../gradle/libs.versi
 ### Testing
 | Purpose | Library |
 |---|---|
-| Test framework | JUnit 5 (Jupiter); JUnit 4 vintage engine for Robolectric |
+| Test framework | JUnit 6 (Jupiter); JUnit 4 vintage engine for Robolectric |
 | Mocking | MockK |
 | Flow testing | Turbine |
 | Coroutines | kotlinx-coroutines-test |
@@ -52,10 +52,10 @@ The exact versions live in [`gradle/libs.versions.toml`](../../gradle/libs.versi
 
 | Plugin ID | Applies |
 |---|---|
-| `hivedirector.android.application` | Android app plugin, SDK levels, Java 17, JUnit 5 + Robolectric test setup |
+| `hivedirector.android.application` | Android app plugin, SDK levels, Java 17, JUnit 6 + Robolectric test setup |
 | `hivedirector.android.library` | Android library plugin, same SDK and test setup |
 | `hivedirector.android.compose` | Compose compiler plugin, Compose BOM, UI, Material 3, tooling. Apply after one of the two above. |
-| `hivedirector.jvm.library` | Kotlin/JVM plugin, Java 17, JUnit 5 test setup |
+| `hivedirector.jvm.library` | Kotlin/JVM plugin, Java 17, JUnit 6 test setup |
 | `hivedirector.hilt` | KSP, Hilt, Hilt testing |
 
 - SDK and JVM levels are defined once in `ProjectConfig` in `build-logic`.
@@ -72,13 +72,14 @@ The exact versions live in [`gradle/libs.versions.toml`](../../gradle/libs.versi
 Command-line builds need `JAVA_HOME` (JDK 17 or newer, e.g. Android Studio's bundled JBR) and `ANDROID_HOME` (Android SDK with platform 37).
 
 ## Continuous Integration
-[`.github/workflows/ci.yml`](../../.github/workflows/ci.yml) runs `./gradlew test` on GitHub Actions for every push to `main` and every pull request ([ADR 0012](../07-decisions/0012-github-actions-ci.md)):
+[`.github/workflows/ci.yml`](../../.github/workflows/ci.yml) runs `./gradlew test` and `./gradlew lintDebug` on GitHub Actions for every push to `main` and every pull request ([ADR 0012](../07-decisions/0012-github-actions-ci.md)):
 
 - Ubuntu runner with its preinstalled Android SDK; no `local.properties` and no secrets.
 - JDK 25 (Temurin) for the pinned Gradle daemon JVM; bytecode still targets 17.
 - Gradle cache and wrapper validation through `gradle/actions/setup-gradle`.
+- Android lint with `./gradlew lintDebug --continue`: an error fails the build, warnings do not. It catches calls to APIs missing on the minimum Android version, which the tests on newer API levels do not.
 - Tests of the helper scripts in `tools/` with `python3 -m unittest discover -s tools`.
-- Test reports uploaded as an artifact when the build fails.
+- Test and lint reports uploaded as an artifact when the build fails.
 
 ## Release Signing
 Keys and passwords never go into the repository. The app module reads these properties from `~/.gradle/gradle.properties`:

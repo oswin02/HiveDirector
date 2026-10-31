@@ -1,0 +1,90 @@
+package de.oswaldpitscheider.hivedirector.feature.inspections.history
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import dagger.assisted.Assisted
+import dagger.assisted.AssistedFactory
+import dagger.assisted.AssistedInject
+import dagger.hilt.android.lifecycle.HiltViewModel
+import de.oswaldpitscheider.hivedirector.core.model.Clock
+import de.oswaldpitscheider.hivedirector.core.model.Inspection
+import de.oswaldpitscheider.hivedirector.core.model.QueenCells
+import de.oswaldpitscheider.hivedirector.core.model.TimeZoneProvider
+import de.oswaldpitscheider.hivedirector.core.model.calculation.DueDateCalculator
+import de.oswaldpitscheider.hivedirector.core.model.repository.ColonyRepository
+import de.oswaldpitscheider.hivedirector.core.model.repository.InspectionRepository
+import de.oswaldpitscheider.hivedirector.core.model.repository.SettingsRepository
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.stateIn
+import java.time.LocalDate
+import java.util.UUID
+
+/** One inspection in the colony's history with its key values (IN-10). */
+data class InspectionRow(
+    val id: UUID,
+    val date: LocalDate,
+    val strength: Int?,
+    val foodStores: Int?,
+    val broodFrames: Int?,
+    val queenSeen: Boolean?,
+    val queenCells: QueenCells?,
+    val queenlessSuspected: Boolean?,
+)
+
+data class ColonyInspectionsState(
+    val loading: Boolean = true,
+    /** IN-12, RM-01–04: calculated from the current inspections; null if the colony gets none. */
+    val nextDue: LocalDate? = null,
+    val overdue: Boolean = false,
+    /** Newest first (IN-10). */
+    val rows: List<InspectionRow> = emptyList(),
+)
+
+/** The inspection section of the colony detail: next due date and history. */
+@HiltViewModel(assistedFactory = ColonyInspectionsViewModel.Factory::class)
+class ColonyInspectionsViewModel @AssistedInject constructor(
+    @Assisted private val colonyId: UUID,
+    inspections: InspectionRepository,
+    colonies: ColonyRepository,
+    settings: SettingsRepository,
+    clock: Clock,
+    zones: TimeZoneProvider,
+) : ViewModel() {
+
+    @AssistedFactory
+    interface Factory {
+        fun create(colonyId: UUID): ColonyInspectionsViewModel
+    }
+
+    private val today = clock.now().atZone(zones.zone()).toLocalDate()
+
+    // Eagerly: the section stays current while the colony detail is on the back stack, e.g. after an edit.
+    val state: StateFlow<ColonyInspectionsState> = combine(
+        colonies.observe(colonyId),
+        colonies.observePlacements(colonyId),
+        inspections.observeOfColony(colonyId),
+        settings.seasonIntervals,
+    ) { colony, placements, list, seasons ->
+        // IN-12: every save, edit or delete changes the inspections, so the due date is calculated anew.
+        val nextDue = colony?.let { DueDateCalculator.nextInspectionDue(it, list, placements, seasons, today) }
+        ColonyInspectionsState(
+            loading = false,
+            nextDue = nextDue,
+            overdue = nextDue != null && nextDue < today,
+            rows = list.sortedByDescending { it.date }.map { it.toRow() },
+        )
+    }.stateIn(viewModelScope, SharingStarted.Eagerly, ColonyInspectionsState())
+}
+
+private fun Inspection.toRow() = InspectionRow(
+    id = meta.id,
+    date = date,
+    strength = strength?.value,
+    foodStores = foodStores?.value,
+    broodFrames = broodFrames,
+    queenSeen = queenSeen,
+    queenCells = queenCells,
+    queenlessSuspected = queenlessSuspected,
+)

@@ -4,9 +4,10 @@ import androidx.activity.ComponentActivity
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.AndroidComposeTestRule
-import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.github.takahirom.roborazzi.captureRoboImage
 import dagger.hilt.android.testing.HiltAndroidRule
@@ -14,14 +15,17 @@ import dagger.hilt.android.testing.HiltAndroidTest
 import dagger.hilt.android.testing.HiltTestApplication
 import de.oswaldpitscheider.hivedirector.core.model.ColonyOrigin
 import de.oswaldpitscheider.hivedirector.core.model.HiveStatus
+import de.oswaldpitscheider.hivedirector.core.model.QueenCells
 import de.oswaldpitscheider.hivedirector.core.model.repository.ColonyRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.Placing
 import de.oswaldpitscheider.hivedirector.core.model.validation.ColonyInput
 import de.oswaldpitscheider.hivedirector.core.model.repository.ApiaryRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.HiveRepository
+import de.oswaldpitscheider.hivedirector.core.model.repository.InspectionRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.WriteResult
 import de.oswaldpitscheider.hivedirector.core.model.validation.ApiaryInput
 import de.oswaldpitscheider.hivedirector.core.model.validation.HiveInput
+import de.oswaldpitscheider.hivedirector.core.model.validation.InspectionInput
 import kotlinx.coroutines.runBlocking
 import org.junit.Before
 import org.junit.Rule
@@ -30,7 +34,9 @@ import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import java.io.File
+import java.time.LocalDate
 import javax.inject.Inject
+import de.oswaldpitscheider.hivedirector.feature.inspections.R as InspectionsR
 
 /**
  * Renders the README screenshots (ADR 0020). `./gradlew test` only renders the screens;
@@ -58,6 +64,9 @@ class ScreenshotTest {
     @Inject
     lateinit var colonies: ColonyRepository
 
+    @Inject
+    lateinit var inspections: InspectionRepository
+
     @Before
     fun setUp() {
         hiltRule.inject()
@@ -84,6 +93,7 @@ class ScreenshotTest {
             ColonyInput(name = "Akazie", queenYear = 2026, origin = ColonyOrigin.SWARM),
             ColonyInput(name = "Waldhonig", queenYear = 2024),
         ),
+        inspectionNotes = "Sanftmütig, viel Pollen eingetragen",
     )
 
     @Test
@@ -105,21 +115,47 @@ class ScreenshotTest {
             ColonyInput(name = "Acacia", queenYear = 2026, origin = ColonyOrigin.SWARM),
             ColonyInput(name = "Forest honey", queenYear = 2024),
         ),
+        inspectionNotes = "Calm, bringing in lots of pollen",
     )
 
     /**
      * Fills the app with [sample] apiaries, [hiveSample] hives (all in the first apiary) and [colonySample]
-     * colonies (the first ones placed in the active hives, the last one without a hive), then captures the screens.
+     * colonies (the first ones placed in the active hives, the last one without a hive) and two inspections of the
+     * first colony, the latest with [inspectionNotes], then captures the screens.
      */
-    private fun tour(locale: String, sample: List<ApiaryInput>, hiveSample: List<HiveInput>, colonySample: List<ColonyInput>) {
+    private fun tour(
+        locale: String,
+        sample: List<ApiaryInput>,
+        hiveSample: List<HiveInput>,
+        colonySample: List<ColonyInput>,
+        inspectionNotes: String,
+    ) {
         runBlocking {
             val home = sample.map { apiaries.create(it) }.first() as WriteResult.Saved
             val activeHives = hiveSample
                 .map { hives.create(it.copy(apiaryId = home.value.meta.id)) as WriteResult.Saved }
                 .filter { it.value.status == HiveStatus.ACTIVE }
-            colonySample.forEachIndexed { index, colony ->
-                colonies.create(colony, activeHives.getOrNull(index)?.let { Placing(it.value.meta.id) })
+            val created = colonySample.mapIndexed { index, colony ->
+                colonies.create(colony, activeHives.getOrNull(index)?.let { Placing(it.value.meta.id) }) as WriteResult.Saved
             }
+            val today = LocalDate.now()
+            val first = created.first().value.meta.id
+            inspections.create(InspectionInput(first, today.minusDays(12), strength = 3, broodFrames = 5, queenSeen = false, foodStores = 2))
+            inspections.create(
+                InspectionInput(
+                    colonyId = first,
+                    date = today.minusDays(4),
+                    strength = 4,
+                    broodFrames = 7,
+                    eggsSeen = true,
+                    openBroodSeen = true,
+                    cappedBroodSeen = true,
+                    queenSeen = true,
+                    queenCells = QueenCells.PLAY_CUPS,
+                    foodStores = 3,
+                    notes = inspectionNotes,
+                ),
+            )
         }
         val first = sample.first().name!!
 
@@ -151,6 +187,11 @@ class ScreenshotTest {
         composeRule.onNode(hasText(firstColony)).performClick()
         composeRule.waitForText(colonySample.first().originNotes!!)
         capture(locale, "7-colony-detail")
+
+        val latest = composeRule.activity.getString(InspectionsR.string.inspections_summary_strength, 4)
+        composeRule.onNode(hasText(latest, substring = true)).performScrollTo().performClick()
+        composeRule.waitForText(inspectionNotes)
+        capture(locale, "8-inspection-edit")
     }
 
     private fun clickText(resId: Int) {

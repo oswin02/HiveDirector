@@ -12,18 +12,18 @@ As of: 2026-10-31. Status: binding for the rules taken from the [requirements](.
 ## Test Types per Layer
 | What | Where | How |
 |---|---|---|
-| Business logic: validation, due dates, intervals, queen colour, QR format, label layout, merge, sync file codec | `:core:model` `src/test` | JUnit 5 on the plain JVM. Time via a fixed `Clock`, IDs via a fake `IdGenerator`. |
+| Business logic: validation, due dates, intervals, queen colour, QR format, label layout, merge, sync file codec | `:core:model` `src/test` | JUnit 6 on the plain JVM. Time via a fixed `Clock`, IDs via a fake `IdGenerator`. |
 | Room queries, transactions, cascades | `:core:data` `src/test` | Robolectric with an in-memory Room database |
 | Room migrations | `:core:data` `src/test` | Robolectric with `MigrationTestHelper` against the exported schema of the old version. One test per migration. |
 | Sync run | `:core:data` `src/test` | Robolectric, in-memory database, fake sync file (in memory). Never real cloud storage. |
-| ViewModels | `:feature:*` `src/test` | JUnit 5, MockK or fakes for repositories, Turbine for `StateFlow`, `kotlinx-coroutines-test` |
+| ViewModels | `:feature:*` `src/test` | JUnit 6, MockK or fakes for repositories, Turbine for `StateFlow`, `kotlinx-coroutines-test` |
 | MVP flows | `:feature:*` `src/test` (cross-feature flows in `:app` `src/test`) | Compose UI tests on Robolectric, introduced together with the screen: create a colony, record an inspection, set a reminder, print labels |
 | Screenshots for the README | `:app` `src/test` (`ScreenshotTest`) | Roborazzi on Robolectric: the real app with fixed sample data, German and English. `./gradlew test` only renders; `./gradlew recordScreenshots` writes `docs/screenshots/` before every tag ([ADR 0020](../07-decisions/0020-screenshots-per-release.md)) |
 | Platform wrappers (alarms, PDF, scanner) | owning `:feature:*` `src/test` | Robolectric where possible; the logic they call is already covered in `:core:model` |
 
 ## Test Doubles
 - Prefer hand-written fakes for repositories, `Clock`, `IdGenerator` and the sync file. Use MockK where a fake would be larger than the test.
-- Fakes live next to the tests that use them. When two modules need the same fake, move it to a `testFixtures` source set or a `:core:testing` module.
+- Fakes live next to the tests that use them. When two modules need the same fake, it moves to `:core:testing` (repository fakes, test data, `MainDispatcherExtension`).
 
 ## Mandatory Test Lists
 These lists are minimum coverage. They come from the specification documents.

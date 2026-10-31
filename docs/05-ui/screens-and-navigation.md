@@ -58,10 +58,10 @@ flowchart LR
 | Screen | Reached from | Shows / does | Criteria |
 |---|---|---|---|
 | Colony list | Tab | List grouped by apiary, filter active/all, queen colour, add colony | HM-20, HM-23 |
-| Colony detail | Colony list, scan (occupied hive), notification | Current hive, queen info and colour, next due, active withdrawal period, inspection history, treatments, harvest; actions: inspect, move, treat, edit, delete | HM-18, HM-23, HM-25, HM-33, IN-10, RM-13, RM-36, HV-07, QR-22 |
+| Colony detail | Colony list, scan (occupied hive), notification | Current hive, queen info and colour, next due, active withdrawal period, inspection history, treatments, harvest; actions: inspect, move, treat, edit, delete | HM-18, HM-23, HM-25, HM-33, IN-10, IN-12, RM-13, RM-36, HV-07, QR-22 |
 | Colony edit | Colony list/detail | Create or edit a colony, optional direct placement | HM-20–22, HM-24, HM-26, HM-27 |
 | Move colony | Colony detail | Pick a free hive and a date; places a colony without a hive | HM-30–32, HM-36–38 |
-| Inspection edit | Colony detail | Date, scales, brood, queen, queen cells, food, notes | IN-01–07 |
+| Inspection edit | Colony detail (inspect, or an entry of the history) | Date, scales, brood, queen, queen cells, food, notes; delete for an existing inspection | IN-01–07, IN-11 |
 | Treatment edit | Colony detail | Start date, end date, product, dose, withdrawal days (empty), notes | RM-10, RM-11, RM-14, RM-15 |
 | Hive list | Tab | List with status and current colony, add hive, multi-select for labels (M7) | HM-10, HM-15, HM-34 |
 | Hive detail | Hive list, scan (empty hive) | QR code preview, current colony, placement history, status | HM-14–16, HM-18, HM-34, IN-09 |

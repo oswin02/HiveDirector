@@ -1,0 +1,89 @@
+package de.oswaldpitscheider.hivedirector.feature.inspections.history
+
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Button
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.ListItem
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import de.oswaldpitscheider.hivedirector.core.model.QueenCells
+import de.oswaldpitscheider.hivedirector.core.ui.component.FactItem
+import de.oswaldpitscheider.hivedirector.core.ui.component.rememberDateFormatter
+import de.oswaldpitscheider.hivedirector.feature.inspections.R
+import de.oswaldpitscheider.hivedirector.feature.inspections.label
+import java.util.UUID
+
+/** Next inspection due date, the action to record one, and the history (IN-10, IN-12). Shown on the colony detail. */
+@Composable
+fun ColonyInspections(
+    colonyId: UUID,
+    onAdd: () -> Unit,
+    onOpen: (UUID) -> Unit,
+    viewModel: ColonyInspectionsViewModel = hiltViewModel<ColonyInspectionsViewModel, ColonyInspectionsViewModel.Factory>(
+        key = "inspections/$colonyId",
+        creationCallback = { it.create(colonyId) },
+    ),
+) {
+    val state by viewModel.state.collectAsStateWithLifecycle()
+    if (state.loading) return
+    val dates = rememberDateFormatter()
+    Column {
+        state.nextDue?.let { due ->
+            val text = dates.format(due)
+            FactItem(
+                label = stringResource(R.string.inspections_next_due),
+                value = if (state.overdue) stringResource(R.string.inspections_overdue, text) else text,
+            )
+        }
+        Text(
+            stringResource(R.string.inspections_history),
+            style = MaterialTheme.typography.titleMedium,
+            modifier = Modifier.padding(top = 16.dp),
+        )
+        Button(onClick = onAdd, modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp)) {
+            Text(stringResource(R.string.inspections_add))
+        }
+        if (state.rows.isEmpty()) {
+            Text(
+                stringResource(R.string.inspections_history_empty),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        state.rows.forEach { row ->
+            val summary = summary(row)
+            ListItem(
+                headlineContent = { Text(dates.format(row.date)) },
+                supportingContent = summary.takeIf { it.isNotEmpty() }?.let { { Text(it) } },
+                modifier = Modifier.clickable { onOpen(row.id) },
+            )
+            HorizontalDivider()
+        }
+    }
+}
+
+/** IN-10: the key values that were assessed, e.g. "Strength 4 · 6 brood frames · Queen seen". */
+@Composable
+private fun summary(row: InspectionRow): String = listOfNotNull(
+    row.strength?.let { stringResource(R.string.inspections_summary_strength, it) },
+    row.broodFrames?.let { pluralStringResource(R.plurals.inspections_summary_brood_frames, it, it) },
+    when (row.queenSeen) {
+        true -> stringResource(R.string.inspections_queen_seen)
+        false -> stringResource(R.string.inspections_summary_queen_not_seen)
+        null -> null
+    },
+    row.queenCells?.takeIf { it != QueenCells.NONE }?.let { stringResource(it.label()) },
+    row.queenlessSuspected?.takeIf { it }?.let { stringResource(R.string.inspections_summary_queenless) },
+    row.foodStores?.let { stringResource(R.string.inspections_summary_food, it) },
+).joinToString(" · ")

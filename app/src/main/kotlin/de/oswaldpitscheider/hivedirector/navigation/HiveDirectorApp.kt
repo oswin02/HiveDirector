@@ -24,6 +24,9 @@ import de.oswaldpitscheider.hivedirector.R
 import de.oswaldpitscheider.hivedirector.core.ui.state.EmptyMessage
 import de.oswaldpitscheider.hivedirector.feature.hives.ApiaryListRoute
 import de.oswaldpitscheider.hivedirector.feature.hives.hivesEntries
+import de.oswaldpitscheider.hivedirector.feature.inspections.InspectionEditRoute
+import de.oswaldpitscheider.hivedirector.feature.inspections.history.ColonyInspections
+import de.oswaldpitscheider.hivedirector.feature.inspections.inspectionsEntries
 import de.oswaldpitscheider.hivedirector.core.ui.R as UiR
 
 /** Bottom bar, scan button and the screen on top of the back stack. */
@@ -72,7 +75,18 @@ fun HiveDirectorApp(backStack: AppBackStack, onExit: () -> Unit) {
                 entry<DueRoute> { ComingLater(R.string.nav_due) }
                 entry<MoreRoute> { MoreScreen(onApiaries = { backStack.navigate(ApiaryListRoute) }) }
                 entry<ScannerRoute> { ComingLater(R.string.scanner_title) }
-                hivesEntries(navigate = backStack::navigate, back = { backStack.back() })
+                hivesEntries(
+                    navigate = backStack::navigate,
+                    back = { backStack.back() },
+                    colonyInspections = { colonyId ->
+                        ColonyInspections(
+                            colonyId = colonyId,
+                            onAdd = { backStack.navigate(InspectionEditRoute(colonyId, null)) },
+                            onOpen = { backStack.navigate(InspectionEditRoute(colonyId, it)) },
+                        )
+                    },
+                )
+                inspectionsEntries(back = { backStack.back() })
             },
         )
     }

@@ -1,4 +1,4 @@
-# Runs all JVM and Robolectric tests on every push to main and every pull request.
+# Runs all JVM and Robolectric tests and Android lint on every push to main and every pull request.
 # See docs/07-decisions/0012-github-actions-ci.md.
 name: CI
 
@@ -33,6 +33,11 @@ jobs:
       - name: Run tests
         run: ./gradlew test
 
+      # Tests run on newer API levels than the minimum, so only lint catches calls missing there (NewApi).
+      # Lint errors fail the build; warnings do not.
+      - name: Run Android lint
+        run: ./gradlew lintDebug --continue
+
       - name: Run tool tests
         run: python3 -m unittest discover -s tools
 
@@ -41,5 +46,7 @@ jobs:
         uses: actions/upload-artifact@v5
         with:
           name: test-reports
-          path: "**/build/reports/tests/"
+          path: |
+            **/build/reports/tests/
+            **/build/reports/lint-results-*.html
           retention-days: 7

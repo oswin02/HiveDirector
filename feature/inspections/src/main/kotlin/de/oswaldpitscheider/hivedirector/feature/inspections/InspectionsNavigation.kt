@@ -1,0 +1,14 @@
+package de.oswaldpitscheider.hivedirector.feature.inspections
+
+import androidx.navigation3.runtime.EntryProviderScope
+import androidx.navigation3.runtime.NavKey
+import de.oswaldpitscheider.hivedirector.feature.inspections.edit.InspectionEditScreen
+import java.util.UUID
+
+/** Inspection edit of a colony; a null [id] records a new inspection. */
+data class InspectionEditRoute(val colonyId: UUID, val id: UUID?) : NavKey
+
+/** Screens of this feature, wired into the app's navigation by `:app` (ADR 0018). */
+fun EntryProviderScope<NavKey>.inspectionsEntries(back: () -> Unit) {
+    entry<InspectionEditRoute> { route -> InspectionEditScreen(colonyId = route.colonyId, id = route.id, onClose = back) }
+}

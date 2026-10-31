@@ -1,4 +1,4 @@
-package de.oswaldpitscheider.hivedirector.feature.hives
+package de.oswaldpitscheider.hivedirector.core.testing
 
 import de.oswaldpitscheider.hivedirector.core.model.Colony
 import de.oswaldpitscheider.hivedirector.core.model.ColonyPlacement

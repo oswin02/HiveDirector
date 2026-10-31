@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- German translations. Every translatable string in values/strings.xml needs an entry here. -->
+<resources>
+    <string name="inspections_new">Neue Durchsicht</string>
+    <string name="inspections_edit">Durchsicht bearbeiten</string>
+    <string name="inspections_date">Datum</string>
+    <string name="inspections_strength">Volksstärke</string>
+    <string name="inspections_food_stores">Futtervorrat</string>
+    <string name="inspections_scale_hint">1 = sehr gering, 5 = sehr hoch. Nochmals tippen zum Entfernen.</string>
+    <string name="inspections_brood_frames">Waben mit Brut</string>
+    <string name="inspections_eggs_seen">Stifte gesehen</string>
+    <string name="inspections_open_brood_seen">Offene Brut gesehen</string>
+    <string name="inspections_capped_brood_seen">Verdeckelte Brut gesehen</string>
+    <string name="inspections_queen_seen">Königin gesehen</string>
+    <string name="inspections_queenless_suspected">Verdacht auf Weisellosigkeit</string>
+    <string name="inspections_queen_cells">Weiselzellen</string>
+    <string name="inspections_not_assessed">Nicht beurteilt</string>
+    <string name="inspections_queen_cells_none">Keine</string>
+    <string name="inspections_queen_cells_play_cups">Spielnäpfchen</string>
+    <string name="inspections_queen_cells_swarm">Schwarmzellen</string>
+    <string name="inspections_queen_cells_supersedure">Umweiselungszellen</string>
+    <string name="inspections_queen_cells_emergency">Nachschaffungszellen</string>
+    <string name="inspections_notes">Notizen</string>
+    <string name="inspections_delete_title">Durchsicht löschen?</string>
+    <string name="inspections_delete_text">Die Durchsicht wird aus dem Verlauf des Volks entfernt.</string>
+    <string name="inspections_error_scale_range">Bitte einen Wert von 1 bis 5 wählen.</string>
+    <string name="inspections_error_brood_frames_range">Bitte 0 bis 30 Waben eingeben.</string>
+    <string name="inspections_history">Durchsichten</string>
+    <string name="inspections_history_empty">Noch keine Durchsichten</string>
+    <string name="inspections_add">Durchsicht erfassen</string>
+    <string name="inspections_next_due">Nächste Durchsicht</string>
+    <string name="inspections_overdue">%1$s · überfällig</string>
+    <string name="inspections_summary_strength">Stärke %1$d</string>
+    <string name="inspections_summary_food">Futter %1$d</string>
+    <plurals name="inspections_summary_brood_frames">
+        <item quantity="one">%1$d Brutwabe</item>
+        <item quantity="other">%1$d Brutwaben</item>
+    </plurals>
+    <string name="inspections_summary_queen_not_seen">Königin nicht gesehen</string>
+    <string name="inspections_summary_queenless">Weisellos?</string>
+</resources>

@@ -1,22 +1,30 @@
-package de.oswaldpitscheider.hivedirector.feature.hives
+package de.oswaldpitscheider.hivedirector.core.testing
 
 import de.oswaldpitscheider.hivedirector.core.model.Apiary
+import de.oswaldpitscheider.hivedirector.core.model.Clock
 import de.oswaldpitscheider.hivedirector.core.model.Colony
 import de.oswaldpitscheider.hivedirector.core.model.ColonyPlacement
 import de.oswaldpitscheider.hivedirector.core.model.ColonyStatus
 import de.oswaldpitscheider.hivedirector.core.model.Hive
 import de.oswaldpitscheider.hivedirector.core.model.HiveNumber
 import de.oswaldpitscheider.hivedirector.core.model.HiveStatus
+import de.oswaldpitscheider.hivedirector.core.model.Inspection
 import de.oswaldpitscheider.hivedirector.core.model.RecordMeta
+import de.oswaldpitscheider.hivedirector.core.model.Scale1to5
+import de.oswaldpitscheider.hivedirector.core.model.TimeZoneProvider
 import java.time.Instant
 import java.time.LocalDate
+import java.time.ZoneOffset
 import java.util.UUID
 
 /** "Today" of the fake repositories. */
 val TODAY: LocalDate = LocalDate.parse("2026-10-31")
 
+/** The device that writes the records of the fake repositories. */
+val TEST_DEVICE: UUID = UUID(0, 1)
+
 fun testMeta(id: UUID = UUID.randomUUID()): RecordMeta =
-    RecordMeta.create(id, Instant.parse("2026-10-31T10:00:00Z"), UUID(0, 1))
+    RecordMeta.create(id, Instant.parse("2026-10-31T10:00:00Z"), TEST_DEVICE)
 
 fun apiary(name: String, locationText: String? = null): Apiary =
     Apiary(meta = testMeta(), name = name, locationText = locationText)
@@ -35,3 +43,16 @@ fun placement(colony: Colony, hive: Hive, from: String, to: String? = null): Col
         from = LocalDate.parse(from),
         to = to?.let(LocalDate::parse),
     )
+
+fun inspection(colony: Colony, date: String, strength: Int? = null): Inspection =
+    Inspection(
+        meta = testMeta(),
+        colonyId = colony.meta.id,
+        date = LocalDate.parse(date),
+        strength = strength?.let(::Scale1to5),
+    )
+
+/** A clock at 10:00 UTC on [TODAY]. */
+val TEST_CLOCK: Clock = Clock { TODAY.atTime(10, 0).toInstant(ZoneOffset.UTC) }
+
+val TEST_ZONE: TimeZoneProvider = TimeZoneProvider { ZoneOffset.UTC }

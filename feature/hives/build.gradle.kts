@@ -16,4 +16,6 @@ dependencies {
     api(libs.androidx.navigation3.runtime)
     implementation(libs.androidx.lifecycle.runtime.compose)
     implementation(libs.androidx.hilt.lifecycle.viewmodel.compose)
+
+    testImplementation(projects.core.testing)
 }

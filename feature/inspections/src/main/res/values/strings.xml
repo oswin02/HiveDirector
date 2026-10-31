@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="inspections_new">New inspection</string>
+    <string name="inspections_edit">Edit inspection</string>
+    <string name="inspections_date">Date</string>
+    <string name="inspections_strength">Colony strength</string>
+    <string name="inspections_food_stores">Food stores</string>
+    <string name="inspections_scale_hint">1 = very low, 5 = very high. Tap again to clear.</string>
+    <string name="inspections_brood_frames">Frames with brood</string>
+    <string name="inspections_eggs_seen">Eggs seen</string>
+    <string name="inspections_open_brood_seen">Open brood seen</string>
+    <string name="inspections_capped_brood_seen">Capped brood seen</string>
+    <string name="inspections_queen_seen">Queen seen</string>
+    <string name="inspections_queenless_suspected">Queenless suspected</string>
+    <string name="inspections_queen_cells">Queen cells</string>
+    <string name="inspections_not_assessed">Not assessed</string>
+    <string name="inspections_queen_cells_none">None</string>
+    <string name="inspections_queen_cells_play_cups">Play cups</string>
+    <string name="inspections_queen_cells_swarm">Swarm cells</string>
+    <string name="inspections_queen_cells_supersedure">Supersedure cells</string>
+    <string name="inspections_queen_cells_emergency">Emergency cells</string>
+    <string name="inspections_notes">Notes</string>
+    <string name="inspections_delete_title">Delete inspection?</string>
+    <string name="inspections_delete_text">The inspection is removed from the colony\'s history.</string>
+    <string name="inspections_error_scale_range">Choose a value from 1 to 5.</string>
+    <string name="inspections_error_brood_frames_range">Enter 0 to 30 frames.</string>
+    <string name="inspections_history">Inspections</string>
+    <string name="inspections_history_empty">No inspections yet</string>
+    <string name="inspections_add">Record inspection</string>
+    <string name="inspections_next_due">Next inspection</string>
+    <string name="inspections_overdue">%1$s · overdue</string>
+    <string name="inspections_summary_strength">Strength %1$d</string>
+    <string name="inspections_summary_food">Food %1$d</string>
+    <plurals name="inspections_summary_brood_frames">
+        <item quantity="one">%1$d brood frame</item>
+        <item quantity="other">%1$d brood frames</item>
+    </plurals>
+    <string name="inspections_summary_queen_not_seen">Queen not seen</string>
+    <string name="inspections_summary_queenless">Queenless?</string>
+</resources>

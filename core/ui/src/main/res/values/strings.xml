@@ -11,4 +11,7 @@
     <string name="core_ui_ok">OK</string>
     <string name="core_ui_error_generic">This cannot be saved like this.</string>
     <string name="core_ui_error_number_format">Not a valid number</string>
+    <string name="core_ui_yes">Yes</string>
+    <string name="core_ui_no">No</string>
+    <string name="core_ui_error_date_future">The date must not be in the future.</string>
 </resources>

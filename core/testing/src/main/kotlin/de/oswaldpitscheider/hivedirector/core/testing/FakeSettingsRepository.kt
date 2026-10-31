@@ -1,0 +1,34 @@
+package de.oswaldpitscheider.hivedirector.core.testing
+
+import de.oswaldpitscheider.hivedirector.core.model.calculation.SeasonIntervals
+import de.oswaldpitscheider.hivedirector.core.model.repository.SettingsRepository
+import kotlinx.coroutines.flow.MutableStateFlow
+import java.time.Instant
+import java.time.LocalTime
+
+/** In-memory device settings, starting with the defaults. */
+class FakeSettingsRepository : SettingsRepository {
+    override val seasonIntervals = MutableStateFlow(SeasonIntervals.DEFAULT)
+
+    override suspend fun setSeasonIntervals(value: SeasonIntervals) {
+        seasonIntervals.value = value
+    }
+
+    override val reminderTime = MutableStateFlow(LocalTime.of(8, 0))
+
+    override suspend fun setReminderTime(value: LocalTime) {
+        reminderTime.value = value
+    }
+
+    override val syncFolder = MutableStateFlow<String?>(null)
+
+    override suspend fun setSyncFolder(uri: String?) {
+        syncFolder.value = uri
+    }
+
+    override val lastSuccessfulSync = MutableStateFlow<Instant?>(null)
+
+    override suspend fun setLastSuccessfulSync(at: Instant) {
+        lastSuccessfulSync.value = at
+    }
+}

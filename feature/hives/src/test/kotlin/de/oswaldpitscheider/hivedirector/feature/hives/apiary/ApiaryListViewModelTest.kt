@@ -1,10 +1,10 @@
 package de.oswaldpitscheider.hivedirector.feature.hives.apiary
 
-import de.oswaldpitscheider.hivedirector.feature.hives.FakeApiaryRepository
+import de.oswaldpitscheider.hivedirector.core.testing.FakeApiaryRepository
 import app.cash.turbine.test
 import de.oswaldpitscheider.hivedirector.core.ui.state.ScreenState
-import de.oswaldpitscheider.hivedirector.feature.hives.MainDispatcherExtension
-import de.oswaldpitscheider.hivedirector.feature.hives.apiary
+import de.oswaldpitscheider.hivedirector.core.testing.MainDispatcherExtension
+import de.oswaldpitscheider.hivedirector.core.testing.apiary
 import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test

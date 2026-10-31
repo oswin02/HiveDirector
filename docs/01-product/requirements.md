@@ -1,6 +1,6 @@
 # HiveDirector – Requirements
 
-As of: 2026-10-30. Status: binding. Source: agreed with the project owner.
+As of: 2026-10-31. Status: binding. Source: agreed with the project owner.
 
 This document is the binding basis for all work in the repository. If code and this document contradict each other, the document applies until it is explicitly changed.
 
@@ -22,7 +22,7 @@ How these rules are applied per layer is described in the [testing strategy](../
 - Room queries and migrations: Robolectric with an in-memory database. Every migration has a test against the old schema version.
 - Compose UI tests: only for the MVP flows (record an inspection, create a colony, set a reminder, print labels), introduced together with the respective screen. The one exception is the screenshot test that renders the README screenshots for every release ([ADR 0020](../07-decisions/0020-screenshots-per-release.md)).
 - Sync tests: against a fake file.
-- Libraries: JUnit 5, MockK, Turbine, kotlinx-coroutines-test, Robolectric, Compose UI testing framework, Roborazzi (screenshots only).
+- Libraries: JUnit 6 (Jupiter), MockK, Turbine, kotlinx-coroutines-test, Robolectric, Compose UI testing framework, Roborazzi (screenshots only).
 - A work step only counts as done when `./gradlew test` passes.
 
 ## Data Storage and Sync

@@ -1,0 +1,112 @@
+package de.oswaldpitscheider.hivedirector.feature.inspections.history
+
+import de.oswaldpitscheider.hivedirector.core.model.ColonyStatus
+import de.oswaldpitscheider.hivedirector.core.model.QueenCells
+import de.oswaldpitscheider.hivedirector.core.model.repository.WriteResult
+import de.oswaldpitscheider.hivedirector.core.model.validation.InspectionInput
+import de.oswaldpitscheider.hivedirector.core.testing.FakeColonyRepository
+import de.oswaldpitscheider.hivedirector.core.testing.FakeInspectionRepository
+import de.oswaldpitscheider.hivedirector.core.testing.FakeSettingsRepository
+import de.oswaldpitscheider.hivedirector.core.testing.MainDispatcherExtension
+import de.oswaldpitscheider.hivedirector.core.testing.TEST_CLOCK
+import de.oswaldpitscheider.hivedirector.core.testing.TEST_ZONE
+import de.oswaldpitscheider.hivedirector.core.testing.colony
+import de.oswaldpitscheider.hivedirector.core.testing.hive
+import de.oswaldpitscheider.hivedirector.core.testing.inspection
+import de.oswaldpitscheider.hivedirector.core.testing.placement
+import kotlinx.coroutines.test.runTest
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertNull
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.extension.RegisterExtension
+import java.time.LocalDate
+
+class ColonyInspectionsViewModelTest {
+
+    @JvmField
+    @RegisterExtension
+    val main = MainDispatcherExtension()
+
+    private val inspections = FakeInspectionRepository()
+    private val colonies = FakeColonyRepository()
+    private val settings = FakeSettingsRepository()
+
+    // Today (31 October) the season default is 14 days.
+    private val linde = colony("Linde").also { colonies.colonies.value = listOf(it) }
+
+    private fun sectionOf() =
+        ColonyInspectionsViewModel(linde.meta.id, inspections, colonies, settings, TEST_CLOCK, TEST_ZONE)
+
+    @Test
+    fun `IN-10 the history lists inspections newest first with date and key values`() {
+        val older = inspection(linde, date = "2026-10-01", strength = 2)
+        val newer = inspection(linde, date = "2026-10-20").copy(
+            broodFrames = 6,
+            queenSeen = true,
+            queenCells = QueenCells.SWARM,
+        )
+        val other = inspection(colony("Akazie"), date = "2026-10-25")
+        inspections.inspections.value = listOf(older, other, newer)
+
+        val rows = sectionOf().state.value.rows
+
+        assertEquals(listOf(newer.meta.id, older.meta.id), rows.map { it.id })
+        assertEquals(
+            InspectionRow(newer.meta.id, LocalDate.parse("2026-10-20"), null, null, 6, true, QueenCells.SWARM, null),
+            rows.first(),
+        )
+        assertEquals(2, rows.last().strength)
+    }
+
+    @Test
+    fun `IN-12 the next due date is recalculated after saving, editing and deleting an inspection`() = runTest {
+        colonies.placements.value = listOf(placement(linde, hive("V-1"), from = "2026-09-01"))
+        val section = sectionOf()
+        // RM-02: without inspections, the first placement plus 14 days.
+        assertEquals(LocalDate.parse("2026-09-15"), section.state.value.nextDue)
+
+        val saved = inspections.create(InspectionInput(linde.meta.id, LocalDate.parse("2026-10-25")))
+        assertEquals(LocalDate.parse("2026-11-08"), section.state.value.nextDue)
+
+        val id = (saved as WriteResult.Saved).value.meta.id
+        inspections.update(id, InspectionInput(linde.meta.id, LocalDate.parse("2026-10-10")))
+        assertEquals(LocalDate.parse("2026-10-24"), section.state.value.nextDue)
+
+        inspections.delete(id)
+        assertEquals(LocalDate.parse("2026-09-15"), section.state.value.nextDue)
+    }
+
+    @Test
+    fun `IN-12 the next due date follows the colony's own interval`() {
+        inspections.inspections.value = listOf(inspection(linde, date = "2026-10-25"))
+        val section = sectionOf()
+
+        colonies.colonies.value = listOf(linde.copy(inspectionIntervalDays = 3))
+
+        assertEquals(LocalDate.parse("2026-10-28"), section.state.value.nextDue)
+    }
+
+    @Test
+    fun `a due date before today is shown as overdue`() {
+        inspections.inspections.value = listOf(inspection(linde, date = "2026-10-01"))
+
+        val state = sectionOf().state.value
+
+        assertEquals(LocalDate.parse("2026-10-15"), state.nextDue)
+        assertTrue(state.overdue)
+    }
+
+    @Test
+    fun `RM-04 a colony that is not active has no next due date`() {
+        colonies.colonies.value = listOf(linde.copy(status = ColonyStatus.SOLD))
+        inspections.inspections.value = listOf(inspection(linde, date = "2026-10-25"))
+
+        val state = sectionOf().state.value
+
+        assertFalse(state.loading)
+        assertNull(state.nextDue)
+        assertFalse(state.overdue)
+    }
+}
