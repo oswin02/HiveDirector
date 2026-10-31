@@ -18,6 +18,8 @@ zxing = "3.5.4"
 navigation3 = "1.2.0"
 lifecycle = "2.11.0"
 hiltLifecycle = "1.4.0"
+roborazzi = "1.77.0"
+espresso = "3.7.0"
 
 [libraries]
 # App
@@ -58,6 +60,10 @@ androidx-room-testing = { module = "androidx.room:room-testing", version.ref = "
 # Added to modules together with the first MVP screen
 androidx-compose-ui-test-junit4 = { module = "androidx.compose.ui:ui-test-junit4" }
 androidx-compose-ui-test-manifest = { module = "androidx.compose.ui:ui-test-manifest" }
+# Compose UI tests pull Espresso 3.5, which fails on current Android versions in Robolectric.
+androidx-test-espresso-core = { module = "androidx.test.espresso:espresso-core", version.ref = "espresso" }
+# README screenshots, :app only (ADR 0020)
+roborazzi = { module = "io.github.takahirom.roborazzi:roborazzi", version.ref = "roborazzi" }
 
 # Build logic (convention plugins)
 android-gradle-plugin = { module = "com.android.tools.build:gradle", version.ref = "agp" }
@@ -74,6 +80,7 @@ kotlin-compose = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "ko
 ksp = { id = "com.google.devtools.ksp", version.ref = "ksp" }
 hilt = { id = "com.google.dagger.hilt.android", version.ref = "hilt" }
 androidx-room = { id = "androidx.room", version.ref = "room" }
+roborazzi = { id = "io.github.takahirom.roborazzi", version.ref = "roborazzi" }
 
 # Convention plugins from build-logic
 hivedirector-android-application = { id = "hivedirector.android.application" }

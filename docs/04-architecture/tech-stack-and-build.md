@@ -42,6 +42,7 @@ The exact versions live in [`gradle/libs.versions.toml`](../../gradle/libs.versi
 | DI in tests | Hilt testing |
 | Room migrations | Room testing (`MigrationTestHelper`) on Robolectric |
 | UI | Compose UI test (added with the first MVP screen) |
+| Screenshots | Roborazzi on Robolectric, `:app` only ([ADR 0020](../07-decisions/0020-screenshots-per-release.md)) |
 
 ## Build Structure
 - Multi-module Gradle build with Kotlin DSL and a version catalog (`gradle/libs.versions.toml`).
@@ -120,7 +121,7 @@ The notes of a release come from [`CHANGELOG.md`](../../CHANGELOG.md) and are wr
 
 - Every user-visible change adds its entries under `## [Unreleased]`, in the `### Deutsch` and the `### English` part, grouped under `#### Neu` / `#### New`, `#### Verbessert` / `#### Improved` and `#### Behoben` / `#### Fixed`.
 - Entries say what users see or can do, without module names, class names or issue numbers. Build, CI, refactoring, tests and documents get no entry.
-- Before tagging, rename `[Unreleased]` to `[X.Y.Z] – YYYY-MM-DD`, add a new empty `[Unreleased]` above it and commit. At the end of a milestone this happens in its closing commit, with the next minor version `0.Y.0`.
+- Before tagging, rename `[Unreleased]` to `[X.Y.Z] – YYYY-MM-DD`, add a new empty `[Unreleased]` above it, update the screenshots with `./gradlew recordScreenshots` ([ADR 0020](../07-decisions/0020-screenshots-per-release.md)) and commit both. At the end of a milestone this happens in its closing commit, with the next minor version `0.Y.0`.
 - `python3 tools/release-notes.py X.Y.Z` prints the notes as the release will show them. It fails if the section is missing, lacks a language or has no entry. Its tests run with `python3 -m unittest discover -s tools`.
 
 ## Files That Never Go Into the Repository

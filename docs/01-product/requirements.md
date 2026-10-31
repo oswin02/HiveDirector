@@ -20,9 +20,9 @@ How these rules are applied per layer is described in the [testing strategy](../
 - Strict cycle: red, green, refactor. Every feature starts with a failing test.
 - Business logic (merge, due dates, intervals, validation, QR format, label layout): JVM unit tests.
 - Room queries and migrations: Robolectric with an in-memory database. Every migration has a test against the old schema version.
-- Compose UI tests: only for the MVP flows (record an inspection, create a colony, set a reminder, print labels), introduced together with the respective screen.
+- Compose UI tests: only for the MVP flows (record an inspection, create a colony, set a reminder, print labels), introduced together with the respective screen. The one exception is the screenshot test that renders the README screenshots for every release ([ADR 0020](../07-decisions/0020-screenshots-per-release.md)).
 - Sync tests: against a fake file.
-- Libraries: JUnit 5, MockK, Turbine, kotlinx-coroutines-test, Robolectric, Compose UI testing framework.
+- Libraries: JUnit 5, MockK, Turbine, kotlinx-coroutines-test, Robolectric, Compose UI testing framework, Roborazzi (screenshots only).
 - A work step only counts as done when `./gradlew test` passes.
 
 ## Data Storage and Sync

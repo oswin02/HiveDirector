@@ -9,6 +9,7 @@ Three building blocks needed a library choice: storage for device-local settings
 - **Device-local settings:** DataStore Preferences in `:core:data`.
 - **JSON:** kotlinx-serialization-json in `:core:model`.
 - **QR images:** ZXing core in `:core:ui`. The QR *content* format stays in `:core:model` without any library ([0004](0004-qr-code-format.md)).
+- **Screenshots:** Roborazzi in the tests of `:app` (added 2026-10-31, [0020](0020-screenshots-per-release.md)).
 
 ## Alternatives
 - **Settings in a Room table:** one technology less, but mixes device-local data with synced data and their different rules. Rejected.

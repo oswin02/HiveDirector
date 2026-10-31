@@ -1,0 +1,114 @@
+package de.oswaldpitscheider.hivedirector
+
+import androidx.activity.ComponentActivity
+import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.junit4.AndroidComposeTestRule
+import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.performClick
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.github.takahirom.roborazzi.captureRoboImage
+import dagger.hilt.android.testing.HiltAndroidRule
+import dagger.hilt.android.testing.HiltAndroidTest
+import dagger.hilt.android.testing.HiltTestApplication
+import de.oswaldpitscheider.hivedirector.core.model.repository.ApiaryRepository
+import de.oswaldpitscheider.hivedirector.core.model.validation.ApiaryInput
+import kotlinx.coroutines.runBlocking
+import org.junit.Before
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+import java.io.File
+import javax.inject.Inject
+
+/**
+ * Renders the README screenshots (ADR 0020). `./gradlew test` only renders the screens;
+ * `./gradlew recordScreenshots` writes them to docs/screenshots/ before every tag.
+ * Add a step here when a new screen is worth showing.
+ */
+@HiltAndroidTest
+@RunWith(AndroidJUnit4::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(application = HiltTestApplication::class, qualifiers = "w411dp-h891dp-xxhdpi")
+class ScreenshotTest {
+
+    @get:Rule(order = 0)
+    val hiltRule = HiltAndroidRule(this)
+
+    @get:Rule(order = 1)
+    val composeRule = createAndroidComposeRule<MainActivity>()
+
+    @Inject
+    lateinit var apiaries: ApiaryRepository
+
+    @Before
+    fun setUp() {
+        hiltRule.inject()
+        // Unit tests only run on the debug build; the README shows the name of the released app.
+        composeRule.runOnUiThread { composeRule.activity.title = RELEASE_APP_NAME }
+    }
+
+    @Test
+    @Config(qualifiers = "+de")
+    fun german() = tour(
+        "de",
+        listOf(
+            ApiaryInput(name = "Obstwiese", locationText = "Hinter dem Hof, am Bach", latitude = 46.7152, longitude = 11.6562),
+            ApiaryInput(name = "Waldrand", locationText = "Forstweg, nach der Schranke"),
+            ApiaryInput(name = "Almwiese", locationText = "Bei der Hütte, 1600 m", notes = "Nur Juni bis August"),
+        ),
+    )
+
+    @Test
+    @Config(qualifiers = "+en")
+    fun english() = tour(
+        "en",
+        listOf(
+            ApiaryInput(name = "Orchard", locationText = "Behind the farm, by the stream", latitude = 46.7152, longitude = 11.6562),
+            ApiaryInput(name = "Forest edge", locationText = "Forest road, past the gate"),
+            ApiaryInput(name = "Mountain meadow", locationText = "Near the hut, 1600 m", notes = "June to August only"),
+        ),
+    )
+
+    /** Fills the app with [sample] apiaries and captures the screens in navigation order. */
+    private fun tour(locale: String, sample: List<ApiaryInput>) {
+        runBlocking { sample.forEach { apiaries.create(it) } }
+        val first = sample.first().name!!
+
+        clickText(R.string.nav_more)
+        capture(locale, "1-more")
+
+        clickText(R.string.more_apiaries)
+        composeRule.waitForText(first)
+        capture(locale, "2-apiaries")
+
+        composeRule.onNode(hasText(first)).performClick()
+        composeRule.waitForText(sample.first().locationText!!)
+        capture(locale, "3-apiary-edit")
+    }
+
+    private fun clickText(resId: Int) {
+        composeRule.onNode(hasText(composeRule.activity.getString(resId))).performClick()
+        composeRule.waitForIdle()
+    }
+
+    private fun capture(locale: String, name: String) {
+        composeRule.onRoot().captureRoboImage(File(screenshotDir, "$locale-$name.png").path)
+    }
+
+    private companion object {
+        const val RELEASE_APP_NAME = "HiveDirector"
+
+        // Set by app/build.gradle.kts; points to docs/screenshots/.
+        val screenshotDir = File(System.getProperty("hivedirector.screenshotDir") ?: "build/screenshots")
+    }
+}
+
+@OptIn(ExperimentalTestApi::class)
+private fun AndroidComposeTestRule<*, out ComponentActivity>.waitForText(text: String) {
+    // Room delivers on its own executor, which the Compose idling does not track.
+    waitUntilAtLeastOneExists(hasText(text, substring = true), timeoutMillis = 5_000)
+}

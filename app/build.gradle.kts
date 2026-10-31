@@ -2,6 +2,7 @@ plugins {
     alias(libs.plugins.hivedirector.android.application)
     alias(libs.plugins.hivedirector.android.compose)
     alias(libs.plugins.hivedirector.hilt)
+    alias(libs.plugins.roborazzi)
 }
 
 // Release signing is read from ~/.gradle/gradle.properties and never stored in the repo.
@@ -50,4 +51,20 @@ dependencies {
     implementation(libs.androidx.navigation3.runtime)
     implementation(libs.androidx.navigation3.ui)
     implementation(libs.androidx.lifecycle.viewmodel.navigation3)
+
+    testImplementation(libs.androidx.compose.ui.test.junit4)
+    testImplementation(libs.androidx.test.espresso.core)
+    testImplementation(libs.roborazzi)
+}
+
+// README screenshots (docs/07-decisions/0020-screenshots-per-release.md): `test` only renders them,
+// `recordScreenshots` writes them to docs/screenshots/ before every tag.
+val screenshotDir = rootProject.layout.projectDirectory.dir("docs/screenshots").asFile
+tasks.withType<Test>().configureEach {
+    systemProperty("hivedirector.screenshotDir", screenshotDir.path)
+}
+tasks.register("recordScreenshots") {
+    group = "verification"
+    description = "Writes the README screenshots to docs/screenshots/."
+    dependsOn("recordRoborazziDebug")
 }

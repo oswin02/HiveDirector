@@ -15,6 +15,22 @@ The first version (MVP) covers:
 - **Reminders:** local notifications for the next inspection or treatment, with intervals you set per colony.
 - **QR codes:** every hive gets a QR code. Print label sheets as PDF (A4) and scan a hive's code to open its colony straight away.
 
+### Screenshots
+Updated with every release. More screens follow as they are built.
+
+| Apiaries | Edit an apiary | More |
+|---|---|---|
+| <img src="docs/screenshots/en-2-apiaries.png" width="240" alt="List of apiaries"> | <img src="docs/screenshots/en-3-apiary-edit.png" width="240" alt="Editing an apiary"> | <img src="docs/screenshots/en-1-more.png" width="240" alt="More tab"> |
+
+<details>
+<summary>Deutsch</summary>
+
+| Bienenstände | Bienenstand bearbeiten | Mehr |
+|---|---|---|
+| <img src="docs/screenshots/de-2-apiaries.png" width="240" alt="Liste der Bienenstände"> | <img src="docs/screenshots/de-3-apiary-edit.png" width="240" alt="Bienenstand bearbeiten"> | <img src="docs/screenshots/de-1-more.png" width="240" alt="Reiter Mehr"> |
+
+</details>
+
 ### Your data stays yours
 - Everything is stored on your phone and works offline.
 - No HiveDirector account and no HiveDirector server.
@@ -46,8 +62,9 @@ The [changelog](CHANGELOG.md) lists the changes of every version, in German and 
 Open the project in Android Studio, or use the Gradle wrapper:
 
 ```bash
-./gradlew test            # run all unit tests (JVM and Robolectric, no emulator needed)
-./gradlew assembleDebug   # build the debug APK: app/build/outputs/apk/debug/
+./gradlew test              # run all unit tests (JVM and Robolectric, no emulator needed)
+./gradlew recordScreenshots # update the README screenshots in docs/screenshots/ (before every release)
+./gradlew assembleDebug     # build the debug APK: app/build/outputs/apk/debug/
 ```
 
 For command-line builds, point Gradle at a JDK and the Android SDK:
