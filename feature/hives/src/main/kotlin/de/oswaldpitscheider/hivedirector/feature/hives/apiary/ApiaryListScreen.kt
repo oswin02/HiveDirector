@@ -17,7 +17,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import de.oswaldpitscheider.hivedirector.core.ui.component.BackTopBar
+import de.oswaldpitscheider.hivedirector.core.ui.component.AppTopBar
 import de.oswaldpitscheider.hivedirector.core.ui.state.EmptyMessage
 import de.oswaldpitscheider.hivedirector.core.ui.state.StateContent
 import de.oswaldpitscheider.hivedirector.feature.hives.R
@@ -33,7 +33,7 @@ internal fun ApiaryListScreen(
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     Scaffold(
-        topBar = { BackTopBar(stringResource(R.string.hives_apiaries), onBack) },
+        topBar = { AppTopBar(stringResource(R.string.hives_apiaries), onBack) },
         floatingActionButton = {
             FloatingActionButton(onClick = onAdd) {
                 Icon(painterResource(UiR.drawable.ic_add), stringResource(R.string.hives_apiary_add))

@@ -1,0 +1,46 @@
+package de.oswaldpitscheider.hivedirector.feature.hives.hive
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import dagger.hilt.android.lifecycle.HiltViewModel
+import de.oswaldpitscheider.hivedirector.core.model.HiveStatus
+import de.oswaldpitscheider.hivedirector.core.model.calculation.Placements
+import de.oswaldpitscheider.hivedirector.core.model.repository.ColonyRepository
+import de.oswaldpitscheider.hivedirector.core.model.repository.HiveRepository
+import de.oswaldpitscheider.hivedirector.core.ui.state.ScreenState
+import de.oswaldpitscheider.hivedirector.core.ui.state.toScreenState
+import de.oswaldpitscheider.hivedirector.feature.hives.STOP_TIMEOUT_MS
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.stateIn
+import java.util.UUID
+import javax.inject.Inject
+
+/** One row of the hive list (HM-15, HM-34). */
+data class HiveListItem(
+    val id: UUID,
+    val displayName: String,
+    /** Shown next to the display name when the hive has a name of its own. */
+    val number: String?,
+    val retired: Boolean,
+    /** The colony living in the hive, or null when it is empty. */
+    val colonyName: String?,
+)
+
+@HiltViewModel
+class HiveListViewModel @Inject constructor(hives: HiveRepository, colonies: ColonyRepository) : ViewModel() {
+    val state: StateFlow<ScreenState<List<HiveListItem>>> =
+        combine(hives.observeAll(), colonies.observeAll(), colonies.observeOpenPlacements()) { hiveList, colonyList, open ->
+            val colonyNames = colonyList.associate { it.meta.id to it.name }
+            hiveList.map { hive ->
+                HiveListItem(
+                    id = hive.meta.id,
+                    displayName = hive.displayName,
+                    number = hive.number.value.takeIf { it != hive.displayName },
+                    retired = hive.status == HiveStatus.RETIRED,
+                    colonyName = Placements.currentColony(hive.meta.id, open)?.let(colonyNames::get),
+                )
+            }.toScreenState()
+        }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), ScreenState.Loading)
+}

@@ -23,6 +23,7 @@ How to write entries (docs/04-architecture/tech-stack-and-build.md#release-notes
 - Scan-Knopf auf jeder Startseite, um eine Beute per QR-Code aufzurufen. Die Bereiche und der Scanner selbst kommen in späteren Versionen.
 - Die App passt ihre Farben an das Farbschema des Geräts an, hell und dunkel.
 - Bienenstände anlegen, ändern und löschen, unter Mehr. Beim Löschen bleiben die Beuten erhalten. Koordinaten dürfen mit Komma oder Punkt eingegeben werden.
+- Beuten anlegen, ändern und löschen, im Bereich Beuten. Jede Beute zeigt sofort ihren QR-Code, welches Volk gerade darin wohnt und wer früher darin gewohnt hat. Eine belegte Beute lässt sich nicht löschen oder ausmustern; die App sagt warum.
 
 #### Verbessert
 - Die App nutzt den ganzen Bildschirm, ohne die zusätzliche Titelleiste oben.
@@ -34,6 +35,7 @@ How to write entries (docs/04-architecture/tech-stack-and-build.md#release-notes
 - Scan button on every start page to open a hive by its QR code. The areas and the scanner itself come in later versions.
 - The app adapts its colours to the device's colour scheme, light and dark.
 - Create, change and delete apiaries, under More. Deleting an apiary keeps its hives. Coordinates may be entered with a comma or a point.
+- Create, change and delete hives, in the Hives area. Every hive shows its QR code right away, which colony lives in it now and which lived in it before. An occupied hive cannot be deleted or retired; the app explains why.
 
 #### Improved
 - The app uses the whole screen, without the extra title bar at the top.

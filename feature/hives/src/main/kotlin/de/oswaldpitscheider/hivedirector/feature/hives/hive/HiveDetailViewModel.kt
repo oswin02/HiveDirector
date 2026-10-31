@@ -1,0 +1,115 @@
+package de.oswaldpitscheider.hivedirector.feature.hives.hive
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import dagger.assisted.Assisted
+import dagger.assisted.AssistedFactory
+import dagger.assisted.AssistedInject
+import dagger.hilt.android.lifecycle.HiltViewModel
+import de.oswaldpitscheider.hivedirector.core.model.HiveStatus
+import de.oswaldpitscheider.hivedirector.core.model.QrCode
+import de.oswaldpitscheider.hivedirector.core.model.calculation.Placements
+import de.oswaldpitscheider.hivedirector.core.model.repository.ApiaryRepository
+import de.oswaldpitscheider.hivedirector.core.model.repository.ColonyRepository
+import de.oswaldpitscheider.hivedirector.core.model.repository.HiveRepository
+import de.oswaldpitscheider.hivedirector.core.model.repository.WriteResult
+import de.oswaldpitscheider.hivedirector.core.ui.state.ScreenState
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+import java.time.LocalDate
+import java.util.UUID
+
+/** One placement in the hive's history (HM-34). */
+data class PlacementRow(val colonyName: String?, val from: LocalDate, val to: LocalDate?)
+
+data class HiveDetail(
+    val displayName: String,
+    val number: String,
+    val apiaryName: String?,
+    val retired: Boolean,
+    val notes: String?,
+    /** HM-14: generated from number and id whenever shown, never stored. */
+    val qrContent: String,
+    /** HM-34: the colony living in the hive, or null when it is empty. */
+    val currentColony: String?,
+    val history: List<PlacementRow>,
+)
+
+data class HiveDetailState(
+    val content: ScreenState<HiveDetail> = ScreenState.Loading,
+    val confirmingDelete: Boolean = false,
+    /** HM-16: the hive is occupied, so the app explains why it cannot be deleted. */
+    val deleteBlocked: Boolean = false,
+    /** The hive was deleted or no longer exists. */
+    val closed: Boolean = false,
+)
+
+@HiltViewModel(assistedFactory = HiveDetailViewModel.Factory::class)
+class HiveDetailViewModel @AssistedInject constructor(
+    @Assisted private val id: UUID,
+    private val hives: HiveRepository,
+    colonies: ColonyRepository,
+    apiaries: ApiaryRepository,
+) : ViewModel() {
+
+    @AssistedFactory
+    interface Factory {
+        fun create(id: UUID): HiveDetailViewModel
+    }
+
+    private data class Dialogs(val confirmingDelete: Boolean = false, val deleteBlocked: Boolean = false)
+
+    private val dialogs = MutableStateFlow(Dialogs())
+
+    private val detail = combine(
+        hives.observe(id),
+        colonies.observeAll(),
+        colonies.observePlacementsOfHive(id),
+        apiaries.observeAll(),
+    ) { hive, colonyList, placements, apiaryList ->
+        if (hive == null) return@combine null
+        val colonyNames = colonyList.associate { it.meta.id to it.name }
+        HiveDetail(
+            displayName = hive.displayName,
+            number = hive.number.value,
+            apiaryName = apiaryList.find { it.meta.id == hive.apiaryId }?.name,
+            retired = hive.status == HiveStatus.RETIRED,
+            notes = hive.notes,
+            qrContent = QrCode.encode(hive),
+            currentColony = Placements.currentColony(id, placements)?.let(colonyNames::get),
+            history = placements.map { PlacementRow(colonyNames[it.colonyId], it.from, it.to) },
+        )
+    }
+
+    // Eagerly: the detail stays current while the screen is on the back stack, e.g. after editing.
+    val state: StateFlow<HiveDetailState> = combine(detail, dialogs) { detail, dialogs ->
+        HiveDetailState(
+            content = if (detail == null) ScreenState.Empty else ScreenState.Content(detail),
+            confirmingDelete = dialogs.confirmingDelete,
+            deleteBlocked = dialogs.deleteBlocked,
+            closed = detail == null,
+        )
+    }.stateIn(viewModelScope, SharingStarted.Eagerly, HiveDetailState())
+
+    fun requestDelete() {
+        val occupied = (state.value.content as? ScreenState.Content)?.value?.currentColony != null
+        dialogs.value = if (occupied) Dialogs(deleteBlocked = true) else Dialogs(confirmingDelete = true)
+    }
+
+    fun confirmDelete() {
+        viewModelScope.launch {
+            val result = hives.delete(id)
+            // Saved closes the screen through the detail flow; a rejection means the hive became occupied.
+            dialogs.update { Dialogs(deleteBlocked = result is WriteResult.Rejected) }
+        }
+    }
+
+    fun dismissDialog() {
+        dialogs.value = Dialogs()
+    }
+}

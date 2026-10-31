@@ -2,6 +2,7 @@ package de.oswaldpitscheider.hivedirector.feature.hives.apiary
 
 import de.oswaldpitscheider.hivedirector.core.model.Apiary
 import de.oswaldpitscheider.hivedirector.core.model.RecordMeta
+import de.oswaldpitscheider.hivedirector.feature.hives.testMeta
 import de.oswaldpitscheider.hivedirector.core.model.repository.ApiaryRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.WriteResult
 import de.oswaldpitscheider.hivedirector.core.model.validation.ApiaryInput
@@ -10,7 +11,6 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.map
-import java.time.Instant
 import java.util.UUID
 
 /** In-memory apiaries. Stays "not loaded" until [apiaries] is set, so tests can see the loading state. */
@@ -22,7 +22,7 @@ class FakeApiaryRepository : ApiaryRepository {
 
     override fun observe(id: UUID): Flow<Apiary?> = apiaries.filterNotNull().map { list -> list.find { it.meta.id == id } }
 
-    override suspend fun create(input: ApiaryInput): WriteResult<Apiary> = save(input, apiary(name = "").meta)
+    override suspend fun create(input: ApiaryInput): WriteResult<Apiary> = save(input, testMeta())
 
     override suspend fun update(id: UUID, input: ApiaryInput): WriteResult<Apiary> {
         val existing = apiaries.value.orEmpty().find { it.meta.id == id } ?: return WriteResult.NotFound
@@ -45,10 +45,3 @@ class FakeApiaryRepository : ApiaryRepository {
             }
         }
 }
-
-fun apiary(name: String, locationText: String? = null, id: UUID = UUID.randomUUID()): Apiary =
-    Apiary(
-        meta = RecordMeta.create(id, Instant.parse("2026-10-31T10:00:00Z"), UUID(0, 1)),
-        name = name,
-        locationText = locationText,
-    )

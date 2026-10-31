@@ -1,6 +1,7 @@
 package de.oswaldpitscheider.hivedirector.navigation
 
 import androidx.navigation3.runtime.NavKey
+import de.oswaldpitscheider.hivedirector.feature.hives.HiveListRoute
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
@@ -29,7 +30,7 @@ class AppBackStackTest {
     fun `selecting a tab shows its start screen`() {
         backStack.select(TopLevelDestination.HIVES)
 
-        assertEquals(NavigationState(TopLevelDestination.HIVES, listOf(HivesRoute)), backStack.state.value)
+        assertEquals(NavigationState(TopLevelDestination.HIVES, listOf(HiveListRoute)), backStack.state.value)
     }
 
     @Test
@@ -41,7 +42,7 @@ class AppBackStackTest {
         backStack.select(TopLevelDestination.COLONIES)
         assertEquals(listOf(ColoniesRoute, Detail("colony")), backStack.state.value.entries)
         backStack.select(TopLevelDestination.HIVES)
-        assertEquals(listOf(HivesRoute, Detail("hive")), backStack.state.value.entries)
+        assertEquals(listOf(HiveListRoute, Detail("hive")), backStack.state.value.entries)
     }
 
     @Test
@@ -91,9 +92,9 @@ class AppBackStackTest {
         backStack.select(TopLevelDestination.HIVES)
 
         backStack.navigate(ScannerRoute)
-        assertEquals(listOf(HivesRoute, ScannerRoute), backStack.state.value.entries)
+        assertEquals(listOf(HiveListRoute, ScannerRoute), backStack.state.value.entries)
         backStack.back()
-        assertEquals(listOf(HivesRoute), backStack.state.value.entries)
+        assertEquals(listOf(HiveListRoute), backStack.state.value.entries)
     }
 
     @Test

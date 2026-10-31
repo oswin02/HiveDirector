@@ -12,8 +12,12 @@ import com.github.takahirom.roborazzi.captureRoboImage
 import dagger.hilt.android.testing.HiltAndroidRule
 import dagger.hilt.android.testing.HiltAndroidTest
 import dagger.hilt.android.testing.HiltTestApplication
+import de.oswaldpitscheider.hivedirector.core.model.HiveStatus
 import de.oswaldpitscheider.hivedirector.core.model.repository.ApiaryRepository
+import de.oswaldpitscheider.hivedirector.core.model.repository.HiveRepository
+import de.oswaldpitscheider.hivedirector.core.model.repository.WriteResult
 import de.oswaldpitscheider.hivedirector.core.model.validation.ApiaryInput
+import de.oswaldpitscheider.hivedirector.core.model.validation.HiveInput
 import kotlinx.coroutines.runBlocking
 import org.junit.Before
 import org.junit.Rule
@@ -44,6 +48,9 @@ class ScreenshotTest {
     @Inject
     lateinit var apiaries: ApiaryRepository
 
+    @Inject
+    lateinit var hives: HiveRepository
+
     @Before
     fun setUp() {
         hiltRule.inject()
@@ -60,6 +67,11 @@ class ScreenshotTest {
             ApiaryInput(name = "Waldrand", locationText = "Forstweg, nach der Schranke"),
             ApiaryInput(name = "Almwiese", locationText = "Bei der Hütte, 1600 m", notes = "Nur Juni bis August"),
         ),
+        listOf(
+            HiveInput(number = "V-2026-01", name = "Große Blaue"),
+            HiveInput(number = "V-2026-02"),
+            HiveInput(number = "V-2019-07", name = "Alte Holzbeute", status = HiveStatus.RETIRED),
+        ),
     )
 
     @Test
@@ -71,11 +83,19 @@ class ScreenshotTest {
             ApiaryInput(name = "Forest edge", locationText = "Forest road, past the gate"),
             ApiaryInput(name = "Mountain meadow", locationText = "Near the hut, 1600 m", notes = "June to August only"),
         ),
+        listOf(
+            HiveInput(number = "V-2026-01", name = "Big blue"),
+            HiveInput(number = "V-2026-02"),
+            HiveInput(number = "V-2019-07", name = "Old wooden hive", status = HiveStatus.RETIRED),
+        ),
     )
 
-    /** Fills the app with [sample] apiaries and captures the screens in navigation order. */
-    private fun tour(locale: String, sample: List<ApiaryInput>) {
-        runBlocking { sample.forEach { apiaries.create(it) } }
+    /** Fills the app with [sample] apiaries and [hiveSample] (all in the first apiary) and captures the screens in navigation order. */
+    private fun tour(locale: String, sample: List<ApiaryInput>, hiveSample: List<HiveInput>) {
+        runBlocking {
+            val home = sample.map { apiaries.create(it) }.first() as WriteResult.Saved
+            hiveSample.forEach { hives.create(it.copy(apiaryId = home.value.meta.id)) }
+        }
         val first = sample.first().name!!
 
         clickText(R.string.nav_more)
@@ -88,6 +108,15 @@ class ScreenshotTest {
         composeRule.onNode(hasText(first)).performClick()
         composeRule.waitForText(sample.first().locationText!!)
         capture(locale, "3-apiary-edit")
+
+        val firstHive = hiveSample.first()
+        clickText(R.string.nav_hives)
+        composeRule.waitForText(firstHive.number)
+        capture(locale, "4-hives")
+
+        composeRule.onNode(hasText(firstHive.name!!, substring = true)).performClick()
+        composeRule.waitForText(first)
+        capture(locale, "5-hive-detail")
     }
 
     private fun clickText(resId: Int) {

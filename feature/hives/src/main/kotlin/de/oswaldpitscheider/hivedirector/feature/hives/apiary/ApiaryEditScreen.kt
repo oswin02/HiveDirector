@@ -10,7 +10,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -19,13 +18,12 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.input.ImeAction
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import de.oswaldpitscheider.hivedirector.core.model.validation.ValidationError
-import de.oswaldpitscheider.hivedirector.core.ui.component.BackTopBar
+import de.oswaldpitscheider.hivedirector.core.ui.component.AppTopBar
+import de.oswaldpitscheider.hivedirector.core.ui.component.FormTextField
 import de.oswaldpitscheider.hivedirector.core.ui.state.LoadingIndicator
 import de.oswaldpitscheider.hivedirector.feature.hives.R
 import java.util.UUID
@@ -44,7 +42,7 @@ internal fun ApiaryEditScreen(
     LaunchedEffect(state.closed) { if (state.closed) onClose() }
 
     val title = if (state.isNew) R.string.hives_apiary_new else R.string.hives_apiary_edit
-    Scaffold(topBar = { BackTopBar(stringResource(title), onClose) }) { padding ->
+    Scaffold(topBar = { AppTopBar(stringResource(title), onClose) }) { padding ->
         if (state.loading) {
             LoadingIndicator(Modifier.padding(padding))
             return@Scaffold
@@ -102,15 +100,12 @@ private fun FormField(
     singleLine: Boolean = true,
     onValueChange: (String) -> Unit,
 ) {
-    OutlinedTextField(
+    FormTextField(
+        label = stringResource(label),
         value = value,
         onValueChange = onValueChange,
-        label = { Text(stringResource(label)) },
-        isError = error != null,
-        supportingText = error?.let { { Text(stringResource(it.message())) } },
+        error = error?.let { stringResource(it.message()) },
         singleLine = singleLine,
-        keyboardOptions = KeyboardOptions(imeAction = if (singleLine) ImeAction.Next else ImeAction.Default),
-        modifier = Modifier.fillMaxWidth(),
     )
 }
 

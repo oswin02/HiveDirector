@@ -4,7 +4,18 @@ import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
 import de.oswaldpitscheider.hivedirector.feature.hives.apiary.ApiaryEditScreen
 import de.oswaldpitscheider.hivedirector.feature.hives.apiary.ApiaryListScreen
+import de.oswaldpitscheider.hivedirector.feature.hives.hive.HiveDetailScreen
+import de.oswaldpitscheider.hivedirector.feature.hives.hive.HiveEditScreen
+import de.oswaldpitscheider.hivedirector.feature.hives.hive.HiveListScreen
 import java.util.UUID
+
+/** Hive list, the start screen of the Hives tab. */
+data object HiveListRoute : NavKey
+
+data class HiveDetailRoute(val id: UUID) : NavKey
+
+/** Hive edit; a null [id] creates a new hive. */
+data class HiveEditRoute(val id: UUID?) : NavKey
 
 /** Apiary list, reached from More. */
 data object ApiaryListRoute : NavKey
@@ -14,6 +25,23 @@ data class ApiaryEditRoute(val id: UUID?) : NavKey
 
 /** Screens of this feature, wired into the app's navigation by `:app` (ADR 0018). */
 fun EntryProviderScope<NavKey>.hivesEntries(navigate: (NavKey) -> Unit, back: () -> Unit) {
+    entry<HiveListRoute> {
+        HiveListScreen(onAdd = { navigate(HiveEditRoute(null)) }, onOpen = { navigate(HiveDetailRoute(it)) })
+    }
+    entry<HiveDetailRoute> { route ->
+        HiveDetailScreen(id = route.id, onEdit = { navigate(HiveEditRoute(route.id)) }, onClose = back)
+    }
+    entry<HiveEditRoute> { route ->
+        HiveEditScreen(
+            id = route.id,
+            // A new hive opens its detail in place of the form, so back returns to the list.
+            onCreated = { created ->
+                back()
+                navigate(HiveDetailRoute(created))
+            },
+            onClose = back,
+        )
+    }
     entry<ApiaryListRoute> {
         ApiaryListScreen(
             onAdd = { navigate(ApiaryEditRoute(null)) },

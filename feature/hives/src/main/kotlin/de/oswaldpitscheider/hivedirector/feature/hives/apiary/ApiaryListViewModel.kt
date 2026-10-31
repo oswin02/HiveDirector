@@ -7,6 +7,7 @@ import de.oswaldpitscheider.hivedirector.core.model.Apiary
 import de.oswaldpitscheider.hivedirector.core.model.repository.ApiaryRepository
 import de.oswaldpitscheider.hivedirector.core.ui.state.ScreenState
 import de.oswaldpitscheider.hivedirector.core.ui.state.toScreenState
+import de.oswaldpitscheider.hivedirector.feature.hives.STOP_TIMEOUT_MS
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.map
@@ -19,6 +20,3 @@ class ApiaryListViewModel @Inject constructor(repository: ApiaryRepository) : Vi
         .map { it.toScreenState() }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), ScreenState.Loading)
 }
-
-/** Keeps flows alive across a rotation. */
-internal const val STOP_TIMEOUT_MS = 5_000L

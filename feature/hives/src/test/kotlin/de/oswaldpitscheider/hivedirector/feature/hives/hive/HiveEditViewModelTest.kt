@@ -1,0 +1,151 @@
+package de.oswaldpitscheider.hivedirector.feature.hives.hive
+
+import de.oswaldpitscheider.hivedirector.core.model.HiveStatus
+import de.oswaldpitscheider.hivedirector.core.model.validation.ValidationError
+import de.oswaldpitscheider.hivedirector.feature.hives.MainDispatcherExtension
+import de.oswaldpitscheider.hivedirector.feature.hives.apiary
+import de.oswaldpitscheider.hivedirector.feature.hives.apiary.FakeApiaryRepository
+import de.oswaldpitscheider.hivedirector.feature.hives.hive
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.extension.RegisterExtension
+import java.util.UUID
+
+class HiveEditViewModelTest {
+
+    @JvmField
+    @RegisterExtension
+    val main = MainDispatcherExtension()
+
+    private val hives = FakeHiveRepository().apply { hives.value = emptyList() }
+    private val apiaries = FakeApiaryRepository().apply { apiaries.value = emptyList() }
+
+    private fun newHive() = HiveEditViewModel(id = null, hives = hives, apiaries = apiaries)
+
+    private fun edit(id: UUID) = HiveEditViewModel(id = id, hives = hives, apiaries = apiaries)
+
+    private val saved get() = hives.hives.value.orEmpty()
+
+    @Test
+    fun `HM-10 a new hive with a number only is saved as active and opened`() {
+        val viewModel = newHive()
+
+        viewModel.update(HiveForm(number = "V-014"))
+        viewModel.save()
+
+        val hive = saved.single()
+        assertEquals("V-014", hive.number.value)
+        assertEquals(HiveStatus.ACTIVE, hive.status)
+        assertEquals(hive.meta.id, viewModel.state.value.createdId)
+        assertTrue(viewModel.state.value.closed)
+    }
+
+    @Test
+    fun `HM-11 a number with a pipe is rejected at the number field`() {
+        val viewModel = newHive()
+
+        viewModel.update(HiveForm(number = "V|014"))
+        viewModel.save()
+
+        assertEquals(mapOf(HiveField.NUMBER to ValidationError.HIVE_NUMBER_CONTAINS_PIPE), viewModel.state.value.errors)
+        assertTrue(saved.isEmpty())
+        assertFalse(viewModel.state.value.closed)
+    }
+
+    @Test
+    fun `HM-12 a number another hive uses, ignoring case, is rejected at the number field`() {
+        hives.hives.value = listOf(hive("V-014"))
+        val viewModel = newHive()
+
+        viewModel.update(HiveForm(number = "v-014"))
+        viewModel.save()
+
+        assertEquals(mapOf(HiveField.NUMBER to ValidationError.HIVE_NUMBER_TAKEN), viewModel.state.value.errors)
+        assertEquals(1, saved.size)
+    }
+
+    @Test
+    fun `HM-17 an empty number is rejected at the number field`() {
+        val viewModel = newHive()
+
+        viewModel.update(HiveForm(number = "   "))
+        viewModel.save()
+
+        assertEquals(mapOf(HiveField.NUMBER to ValidationError.HIVE_NUMBER_MISSING), viewModel.state.value.errors)
+    }
+
+    @Test
+    fun `HM-17 a number longer than 32 characters is rejected at the number field`() {
+        val viewModel = newHive()
+
+        viewModel.update(HiveForm(number = "V".repeat(33)))
+        viewModel.save()
+
+        assertEquals(mapOf(HiveField.NUMBER to ValidationError.HIVE_NUMBER_TOO_LONG), viewModel.state.value.errors)
+    }
+
+    @Test
+    fun `HM-17 the number is saved trimmed`() {
+        val viewModel = newHive()
+
+        viewModel.update(HiveForm(number = "  V-014 "))
+        viewModel.save()
+
+        assertEquals("V-014", saved.single().number.value)
+    }
+
+    @Test
+    fun `HM-16 retiring an occupied hive is rejected at the status field`() {
+        val v1 = hive("V-1")
+        hives.hives.value = listOf(v1)
+        hives.occupied += v1.meta.id
+        val viewModel = edit(v1.meta.id)
+
+        viewModel.update(viewModel.state.value.form.copy(status = HiveStatus.RETIRED))
+        viewModel.save()
+
+        assertEquals(mapOf(HiveField.STATUS to ValidationError.HIVE_OCCUPIED), viewModel.state.value.errors)
+        assertEquals(HiveStatus.ACTIVE, saved.single().status)
+    }
+
+    @Test
+    fun `an existing hive is shown in the form and can be changed`() {
+        val orchard = apiary("Obstwiese")
+        apiaries.apiaries.value = listOf(orchard)
+        val v1 = hive("V-1", name = "Big blue")
+        hives.hives.value = listOf(v1)
+        val viewModel = edit(v1.meta.id)
+
+        assertEquals(HiveForm(number = "V-1", name = "Big blue"), viewModel.state.value.form)
+        viewModel.update(viewModel.state.value.form.copy(apiaryId = orchard.meta.id, status = HiveStatus.RETIRED))
+        viewModel.save()
+
+        val hive = saved.single()
+        assertEquals(orchard.meta.id, hive.apiaryId)
+        assertEquals(HiveStatus.RETIRED, hive.status)
+        assertTrue(viewModel.state.value.closed)
+    }
+
+    @Test
+    fun `the apiaries are offered by name`() {
+        val forest = apiary("Waldrand")
+        val orchard = apiary("Obstwiese")
+        apiaries.apiaries.value = listOf(forest, orchard)
+
+        val viewModel = newHive()
+
+        assertEquals(
+            listOf(ApiaryOption(orchard.meta.id, "Obstwiese"), ApiaryOption(forest.meta.id, "Waldrand")),
+            viewModel.state.value.apiaries,
+        )
+    }
+
+    @Test
+    fun `a missing hive closes the screen`() {
+        val viewModel = edit(UUID.randomUUID())
+
+        assertTrue(viewModel.state.value.closed)
+    }
+}

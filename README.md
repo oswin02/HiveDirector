@@ -18,16 +18,24 @@ The first version (MVP) covers:
 ### Screenshots
 Updated with every release. More screens follow as they are built.
 
-| Apiaries | Edit an apiary | More |
+| Hives | Hive with QR code | Apiaries |
 |---|---|---|
-| <img src="docs/screenshots/en-2-apiaries.png" width="240" alt="List of apiaries"> | <img src="docs/screenshots/en-3-apiary-edit.png" width="240" alt="Editing an apiary"> | <img src="docs/screenshots/en-1-more.png" width="240" alt="More tab"> |
+| <img src="docs/screenshots/en-4-hives.png" width="240" alt="List of hives"> | <img src="docs/screenshots/en-5-hive-detail.png" width="240" alt="Hive with its QR code"> | <img src="docs/screenshots/en-2-apiaries.png" width="240" alt="List of apiaries"> |
+
+| Edit an apiary | More |
+|---|---|
+| <img src="docs/screenshots/en-3-apiary-edit.png" width="240" alt="Editing an apiary"> | <img src="docs/screenshots/en-1-more.png" width="240" alt="More tab"> |
 
 <details>
 <summary>Deutsch</summary>
 
-| Bienenstände | Bienenstand bearbeiten | Mehr |
+| Beuten | Beute mit QR-Code | Bienenstände |
 |---|---|---|
-| <img src="docs/screenshots/de-2-apiaries.png" width="240" alt="Liste der Bienenstände"> | <img src="docs/screenshots/de-3-apiary-edit.png" width="240" alt="Bienenstand bearbeiten"> | <img src="docs/screenshots/de-1-more.png" width="240" alt="Reiter Mehr"> |
+| <img src="docs/screenshots/de-4-hives.png" width="240" alt="Liste der Beuten"> | <img src="docs/screenshots/de-5-hive-detail.png" width="240" alt="Beute mit QR-Code"> | <img src="docs/screenshots/de-2-apiaries.png" width="240" alt="Liste der Bienenstände"> |
+
+| Bienenstand bearbeiten | Mehr |
+|---|---|
+| <img src="docs/screenshots/de-3-apiary-edit.png" width="240" alt="Bienenstand bearbeiten"> | <img src="docs/screenshots/de-1-more.png" width="240" alt="Reiter Mehr"> |
 
 </details>
 

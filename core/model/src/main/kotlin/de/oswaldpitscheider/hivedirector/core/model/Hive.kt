@@ -13,4 +13,7 @@ data class Hive(
     val notes: String? = null,
 ) : SyncedRecord {
     override val parentId: UUID? get() = null
+
+    /** HM-15: [name], or [number] if the name is empty. */
+    val displayName: String get() = name?.takeIf { it.isNotBlank() } ?: number.value
 }

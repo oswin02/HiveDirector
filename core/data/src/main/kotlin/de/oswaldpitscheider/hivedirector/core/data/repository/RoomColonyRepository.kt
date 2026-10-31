@@ -47,6 +47,9 @@ class RoomColonyRepository @Inject constructor(
     override fun observePlacementsOfHive(hiveId: UUID): Flow<List<ColonyPlacement>> =
         placements.observeLiveOfHive(hiveId).map { rows -> rows.map { it.toDomain() } }
 
+    override fun observeOpenPlacements(): Flow<List<ColonyPlacement>> =
+        placements.observeLiveOpen().map { rows -> rows.map { it.toDomain() } }
+
     override suspend fun create(input: ColonyInput, placing: Placing?): WriteResult<Colony> {
         val stamp = stamp(clock, devices)
         val today = stamp.today(zones.zone())

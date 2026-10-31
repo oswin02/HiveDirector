@@ -1,0 +1,68 @@
+package de.oswaldpitscheider.hivedirector.feature.hives.hive
+
+import app.cash.turbine.test
+import de.oswaldpitscheider.hivedirector.core.model.HiveStatus
+import de.oswaldpitscheider.hivedirector.core.ui.state.ScreenState
+import de.oswaldpitscheider.hivedirector.feature.hives.MainDispatcherExtension
+import de.oswaldpitscheider.hivedirector.feature.hives.colony
+import de.oswaldpitscheider.hivedirector.feature.hives.hive
+import de.oswaldpitscheider.hivedirector.feature.hives.placement
+import kotlinx.coroutines.test.runTest
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.extension.RegisterExtension
+
+class HiveListViewModelTest {
+
+    @JvmField
+    @RegisterExtension
+    val main = MainDispatcherExtension()
+
+    private val hives = FakeHiveRepository()
+    private val colonies = FakeColonyRepository()
+    private val viewModel = HiveListViewModel(hives, colonies)
+
+    @Test
+    fun `the list is loading until the hives are read`() = runTest {
+        viewModel.state.test {
+            assertEquals(ScreenState.Loading, awaitItem())
+        }
+    }
+
+    @Test
+    fun `without hives the list is empty`() = runTest {
+        viewModel.state.test {
+            skipItems(1)
+            hives.hives.value = emptyList()
+
+            assertEquals(ScreenState.Empty, awaitItem())
+        }
+    }
+
+    @Test
+    fun `HM-15 and HM-34 each hive shows its display name, status and current colony or that it is empty`() = runTest {
+        val v1 = hive("V-1", name = "Big blue")
+        val v2 = hive("V-2", status = HiveStatus.RETIRED)
+        val linde = colony("Linde")
+        colonies.colonies.value = listOf(linde)
+        colonies.placements.value = listOf(
+            placement(linde, v2, from = "2026-04-01", to = "2026-05-01"),
+            placement(linde, v1, from = "2026-05-01"),
+        )
+
+        viewModel.state.test {
+            skipItems(1)
+            hives.hives.value = listOf(v2, v1)
+
+            assertEquals(
+                ScreenState.Content(
+                    listOf(
+                        HiveListItem(v1.meta.id, displayName = "Big blue", number = "V-1", retired = false, colonyName = "Linde"),
+                        HiveListItem(v2.meta.id, displayName = "V-2", number = null, retired = true, colonyName = null),
+                    ),
+                ),
+                awaitItem(),
+            )
+        }
+    }
+}

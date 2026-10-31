@@ -20,6 +20,9 @@ interface ColonyRepository {
     /** The hive's placement history, newest first (HM-34). */
     fun observePlacementsOfHive(hiveId: UUID): Flow<List<ColonyPlacement>>
 
+    /** Every live open placement: which colony lives in which hive today (HM-34). */
+    fun observeOpenPlacements(): Flow<List<ColonyPlacement>>
+
     /** Creates the colony and, with [placing], places it in a hive in the same transaction (HM-21). */
     suspend fun create(input: ColonyInput, placing: Placing? = null): WriteResult<Colony>
 

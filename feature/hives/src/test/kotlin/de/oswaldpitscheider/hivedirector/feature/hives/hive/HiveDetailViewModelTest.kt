@@ -1,0 +1,150 @@
+package de.oswaldpitscheider.hivedirector.feature.hives.hive
+
+import de.oswaldpitscheider.hivedirector.core.model.HiveStatus
+import de.oswaldpitscheider.hivedirector.core.model.QrCode
+import de.oswaldpitscheider.hivedirector.core.model.repository.WriteResult
+import de.oswaldpitscheider.hivedirector.core.model.validation.HiveInput
+import de.oswaldpitscheider.hivedirector.core.ui.state.ScreenState
+import de.oswaldpitscheider.hivedirector.feature.hives.MainDispatcherExtension
+import de.oswaldpitscheider.hivedirector.feature.hives.apiary
+import de.oswaldpitscheider.hivedirector.feature.hives.apiary.FakeApiaryRepository
+import de.oswaldpitscheider.hivedirector.feature.hives.colony
+import de.oswaldpitscheider.hivedirector.feature.hives.hive
+import de.oswaldpitscheider.hivedirector.feature.hives.placement
+import kotlinx.coroutines.test.runTest
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertNull
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.extension.RegisterExtension
+import java.time.LocalDate
+import java.util.UUID
+
+class HiveDetailViewModelTest {
+
+    @JvmField
+    @RegisterExtension
+    val main = MainDispatcherExtension()
+
+    private val hives = FakeHiveRepository()
+    private val colonies = FakeColonyRepository()
+    private val apiaries = FakeApiaryRepository().apply { apiaries.value = emptyList() }
+
+    private fun detailOf(id: UUID) = HiveDetailViewModel(id, hives, colonies, apiaries)
+
+    private val HiveDetailViewModel.detail get() = (state.value.content as ScreenState.Content).value
+
+    @Test
+    fun `HM-14 a new hive shows its QR code right away`() = runTest {
+        hives.hives.value = emptyList()
+        val created = (hives.create(HiveInput(number = "V-014")) as WriteResult.Saved).value
+
+        val viewModel = detailOf(created.meta.id)
+
+        assertEquals(QrCode.encode(created), viewModel.detail.qrContent)
+    }
+
+    @Test
+    fun `HM-15 the detail shows the display name, number, apiary and status`() {
+        val orchard = apiary("Obstwiese")
+        apiaries.apiaries.value = listOf(orchard)
+        val v1 = hive("V-1", name = "Big blue", status = HiveStatus.RETIRED, apiaryId = orchard.meta.id)
+        hives.hives.value = listOf(v1)
+
+        val detail = detailOf(v1.meta.id).detail
+
+        assertEquals("Big blue", detail.displayName)
+        assertEquals("V-1", detail.number)
+        assertEquals("Obstwiese", detail.apiaryName)
+        assertTrue(detail.retired)
+    }
+
+    @Test
+    fun `HM-34 an empty hive says so and shows its placement history`() {
+        val v1 = hive("V-1")
+        val linde = colony("Linde")
+        hives.hives.value = listOf(v1)
+        colonies.colonies.value = listOf(linde)
+        colonies.placements.value = listOf(placement(linde, v1, from = "2026-04-01", to = "2026-06-15"))
+
+        val detail = detailOf(v1.meta.id).detail
+
+        assertNull(detail.currentColony)
+        assertEquals(
+            listOf(PlacementRow("Linde", LocalDate.parse("2026-04-01"), LocalDate.parse("2026-06-15"))),
+            detail.history,
+        )
+    }
+
+    @Test
+    fun `HM-34 an occupied hive shows its colony and the history newest first`() {
+        val v1 = hive("V-1")
+        val linde = colony("Linde")
+        val akazie = colony("Akazie")
+        hives.hives.value = listOf(v1)
+        colonies.colonies.value = listOf(linde, akazie)
+        colonies.placements.value = listOf(
+            placement(linde, v1, from = "2026-04-01", to = "2026-06-15"),
+            placement(akazie, v1, from = "2026-06-20"),
+        )
+
+        val detail = detailOf(v1.meta.id).detail
+
+        assertEquals("Akazie", detail.currentColony)
+        assertEquals(listOf("Akazie", "Linde"), detail.history.map { it.colonyName })
+    }
+
+    @Test
+    fun `HM-16 an occupied hive cannot be deleted and the app explains why`() {
+        val v1 = hive("V-1")
+        val linde = colony("Linde")
+        hives.hives.value = listOf(v1)
+        hives.occupied += v1.meta.id
+        colonies.colonies.value = listOf(linde)
+        colonies.placements.value = listOf(placement(linde, v1, from = "2026-04-01"))
+        val viewModel = detailOf(v1.meta.id)
+
+        viewModel.requestDelete()
+
+        assertTrue(viewModel.state.value.deleteBlocked)
+        assertFalse(viewModel.state.value.confirmingDelete)
+        assertTrue(hives.deleted.isEmpty())
+    }
+
+    @Test
+    fun `HM-18 an empty hive is deleted after confirmation and the screen closes`() {
+        val v1 = hive("V-1")
+        hives.hives.value = listOf(v1)
+        val viewModel = detailOf(v1.meta.id)
+
+        viewModel.requestDelete()
+        assertTrue(viewModel.state.value.confirmingDelete)
+        viewModel.confirmDelete()
+
+        assertEquals(listOf(v1.meta.id), hives.deleted)
+        assertTrue(viewModel.state.value.closed)
+    }
+
+    @Test
+    fun `a cancelled deletion keeps the hive`() {
+        val v1 = hive("V-1")
+        hives.hives.value = listOf(v1)
+        val viewModel = detailOf(v1.meta.id)
+
+        viewModel.requestDelete()
+        viewModel.dismissDialog()
+
+        assertFalse(viewModel.state.value.confirmingDelete)
+        assertTrue(hives.deleted.isEmpty())
+    }
+
+    @Test
+    fun `a missing hive closes the screen`() {
+        hives.hives.value = emptyList()
+
+        val viewModel = detailOf(UUID.randomUUID())
+
+        assertTrue(viewModel.state.value.closed)
+    }
+}

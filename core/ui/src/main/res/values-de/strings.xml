@@ -7,5 +7,7 @@
     <string name="core_ui_save">Speichern</string>
     <string name="core_ui_delete">Löschen</string>
     <string name="core_ui_cancel">Abbrechen</string>
+    <string name="core_ui_edit">Bearbeiten</string>
+    <string name="core_ui_ok">OK</string>
     <string name="core_ui_error_number_format">Keine gültige Zahl</string>
 </resources>

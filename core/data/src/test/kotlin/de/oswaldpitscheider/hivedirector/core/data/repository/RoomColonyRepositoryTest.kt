@@ -269,6 +269,22 @@ class RoomColonyRepositoryTest : DatabaseTest() {
     }
 
     @Test
+    fun `HM-34 the open placements tell which colony lives in which hive`() = runTest {
+        val h1 = hive("V-1")
+        val h2 = hive("V-2")
+        val h3 = hive("V-3")
+        val linde = colony("Linde", Placing(h1.meta.id, earlier))
+        colonies.move(linde.meta.id, h2.meta.id, earlier.plusDays(10))
+        val akazie = colony("Akazie", Placing(h1.meta.id, earlier.plusDays(20)))
+        val buche = colony("Buche", Placing(h3.meta.id, earlier))
+        colonies.delete(buche.meta.id)
+
+        val open = colonies.observeOpenPlacements().first().map { it.hiveId to it.colonyId }.toSet()
+
+        assertEquals(setOf(h1.meta.id to akazie.meta.id, h2.meta.id to linde.meta.id), open)
+    }
+
+    @Test
     fun `an unknown colony is reported as not found`() = runTest {
         val unknown = UUID.randomUUID()
         val h1 = hive("V-1")
