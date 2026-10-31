@@ -18,24 +18,24 @@ The first version (MVP) covers:
 ### Screenshots
 Updated with every release. More screens follow as they are built.
 
-| Colonies | Colony | Hives |
+| Colonies | Colony | Inspection |
 |---|---|---|
-| <img src="docs/screenshots/en-6-colonies.png" width="240" alt="Colonies grouped by apiary"> | <img src="docs/screenshots/en-7-colony-detail.png" width="240" alt="Colony with queen colour and hive history"> | <img src="docs/screenshots/en-4-hives.png" width="240" alt="List of hives"> |
+| <img src="docs/screenshots/en-6-colonies.png" width="240" alt="Colonies grouped by apiary"> | <img src="docs/screenshots/en-7-colony-detail.png" width="240" alt="Colony with queen colour, next inspection and inspection history"> | <img src="docs/screenshots/en-8-inspection-edit.png" width="240" alt="Recording an inspection"> |
 
-| Hive with QR code | Apiaries | Edit an apiary |
+| Hives | Hive with QR code | Apiaries |
 |---|---|---|
-| <img src="docs/screenshots/en-5-hive-detail.png" width="240" alt="Hive with its QR code"> | <img src="docs/screenshots/en-2-apiaries.png" width="240" alt="List of apiaries"> | <img src="docs/screenshots/en-3-apiary-edit.png" width="240" alt="Editing an apiary"> |
+| <img src="docs/screenshots/en-4-hives.png" width="240" alt="List of hives"> | <img src="docs/screenshots/en-5-hive-detail.png" width="240" alt="Hive with its QR code"> | <img src="docs/screenshots/en-2-apiaries.png" width="240" alt="List of apiaries"> |
 
 <details>
 <summary>Deutsch</summary>
 
-| Völker | Volk | Beuten |
+| Völker | Volk | Durchsicht |
 |---|---|---|
-| <img src="docs/screenshots/de-6-colonies.png" width="240" alt="Völker nach Bienenstand"> | <img src="docs/screenshots/de-7-colony-detail.png" width="240" alt="Volk mit Farbe der Königin und bisherigen Beuten"> | <img src="docs/screenshots/de-4-hives.png" width="240" alt="Liste der Beuten"> |
+| <img src="docs/screenshots/de-6-colonies.png" width="240" alt="Völker nach Bienenstand"> | <img src="docs/screenshots/de-7-colony-detail.png" width="240" alt="Volk mit Farbe der Königin, nächster Durchsicht und Durchsichten"> | <img src="docs/screenshots/de-8-inspection-edit.png" width="240" alt="Durchsicht erfassen"> |
 
-| Beute mit QR-Code | Bienenstände | Bienenstand bearbeiten |
+| Beuten | Beute mit QR-Code | Bienenstände |
 |---|---|---|
-| <img src="docs/screenshots/de-5-hive-detail.png" width="240" alt="Beute mit QR-Code"> | <img src="docs/screenshots/de-2-apiaries.png" width="240" alt="Liste der Bienenstände"> | <img src="docs/screenshots/de-3-apiary-edit.png" width="240" alt="Bienenstand bearbeiten"> |
+| <img src="docs/screenshots/de-4-hives.png" width="240" alt="Liste der Beuten"> | <img src="docs/screenshots/de-5-hive-detail.png" width="240" alt="Beute mit QR-Code"> | <img src="docs/screenshots/de-2-apiaries.png" width="240" alt="Liste der Bienenstände"> |
 
 </details>
 
