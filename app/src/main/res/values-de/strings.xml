@@ -1,4 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- German translations. Every translatable string in values/strings.xml needs an entry here. -->
 <resources>
+    <string name="nav_colonies">Völker</string>
+    <string name="nav_hives">Beuten</string>
+    <string name="nav_due">Fällig</string>
+    <string name="nav_more">Mehr</string>
+    <string name="scan_hive">Beute scannen</string>
+    <string name="scanner_title">Scanner</string>
+    <string name="coming_in_later_version">Das kommt in einer späteren Version.</string>
 </resources>

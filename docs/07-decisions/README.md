@@ -24,6 +24,7 @@ Each file records one decision that shaped the project, with the alternatives th
 | [0015](0015-scan-opens-colony.md) | A scan of an occupied hive opens its colony, an empty hive opens the hive | accepted |
 | [0016](0016-season-periods-by-start-date.md) | Season default intervals as periods defined by their start dates | accepted |
 | [0017](0017-no-sql-foreign-keys.md) | No SQL foreign keys in the local database; repositories enforce references | accepted |
+| [0018](0018-navigation-3.md) | Navigation 3 with an app-owned back stack | accepted |
 
 ## Writing a New Record
 - File name: `NNNN-short-title.md`, numbered in order. Numbers are never reused.

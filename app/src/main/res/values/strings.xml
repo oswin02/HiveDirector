@@ -1,4 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name" translatable="false">HiveDirector</string>
+    <string name="nav_colonies">Colonies</string>
+    <string name="nav_hives">Hives</string>
+    <string name="nav_due">Due</string>
+    <string name="nav_more">More</string>
+    <string name="scan_hive">Scan hive</string>
+    <string name="scanner_title">Scanner</string>
+    <string name="coming_in_later_version">This comes in a later version.</string>
 </resources>

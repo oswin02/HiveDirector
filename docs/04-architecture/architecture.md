@@ -42,7 +42,7 @@ flowchart LR
 - `:core:data` depends on `:core:model` and exposes it as `api`.
 - `:core:ui` depends on `:core:model` only (for display of domain types), never on `:core:data`.
 - Feature modules depend on `:core:ui` and `:core:data` (for Hilt bindings) and use repositories only through the interfaces from `:core:model`.
-- **Feature modules never depend on each other.** Navigation between features goes through route definitions that `:app` wires together. A feature exposes its entry routes as a small public API (e.g. `fun NavGraphBuilder.hivesGraph(...)` plus typed route objects).
+- **Feature modules never depend on each other.** Navigation between features goes through route definitions that `:app` wires together. A feature exposes its entry routes as a small public API (route objects implementing `NavKey` plus an entry builder such as `fun EntryProviderScope<NavKey>.hivesEntries(...)`). `:app` owns the back stack ([ADR 0018](../07-decisions/0018-navigation-3.md)).
 - `:app` depends on all feature modules and contains no screens of its own besides the scaffold.
 
 ## Layers

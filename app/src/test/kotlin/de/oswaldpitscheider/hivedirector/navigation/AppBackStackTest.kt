@@ -1,0 +1,109 @@
+package de.oswaldpitscheider.hivedirector.navigation
+
+import androidx.navigation3.runtime.NavKey
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Test
+
+// Screens and navigation: each tab keeps its history; back and the scan button as described there.
+class AppBackStackTest {
+
+    private data class Detail(val name: String) : NavKey
+
+    private val backStack = AppBackStack()
+
+    @Test
+    fun `the app starts on the colonies tab`() {
+        assertEquals(NavigationState(TopLevelDestination.COLONIES, listOf(ColoniesRoute)), backStack.state.value)
+    }
+
+    @Test
+    fun `navigating opens the screen in the current tab`() {
+        backStack.navigate(Detail("colony"))
+
+        assertEquals(listOf(ColoniesRoute, Detail("colony")), backStack.state.value.entries)
+    }
+
+    @Test
+    fun `selecting a tab shows its start screen`() {
+        backStack.select(TopLevelDestination.HIVES)
+
+        assertEquals(NavigationState(TopLevelDestination.HIVES, listOf(HivesRoute)), backStack.state.value)
+    }
+
+    @Test
+    fun `each tab keeps its history when switching tabs`() {
+        backStack.navigate(Detail("colony"))
+        backStack.select(TopLevelDestination.HIVES)
+        backStack.navigate(Detail("hive"))
+
+        backStack.select(TopLevelDestination.COLONIES)
+        assertEquals(listOf(ColoniesRoute, Detail("colony")), backStack.state.value.entries)
+        backStack.select(TopLevelDestination.HIVES)
+        assertEquals(listOf(HivesRoute, Detail("hive")), backStack.state.value.entries)
+    }
+
+    @Test
+    fun `tapping the active tab returns to its start screen`() {
+        backStack.navigate(Detail("colony"))
+        backStack.navigate(Detail("move"))
+
+        backStack.select(TopLevelDestination.COLONIES)
+
+        assertEquals(listOf(ColoniesRoute), backStack.state.value.entries)
+    }
+
+    @Test
+    fun `back closes the current screen`() {
+        backStack.navigate(Detail("colony"))
+
+        val handled = backStack.back()
+
+        assertTrue(handled)
+        assertEquals(listOf(ColoniesRoute), backStack.state.value.entries)
+    }
+
+    @Test
+    fun `back on the start screen of another tab goes to colonies with its history`() {
+        backStack.navigate(Detail("colony"))
+        backStack.select(TopLevelDestination.DUE)
+
+        val handled = backStack.back()
+
+        assertTrue(handled)
+        assertEquals(
+            NavigationState(TopLevelDestination.COLONIES, listOf(ColoniesRoute, Detail("colony"))),
+            backStack.state.value,
+        )
+    }
+
+    @Test
+    fun `back on the colonies start screen leaves the app`() {
+        val handled = backStack.back()
+
+        assertFalse(handled)
+        assertEquals(listOf(ColoniesRoute), backStack.state.value.entries)
+    }
+
+    @Test
+    fun `the scanner opens on top of the current screen and back returns there`() {
+        backStack.select(TopLevelDestination.HIVES)
+
+        backStack.navigate(ScannerRoute)
+        assertEquals(listOf(HivesRoute, ScannerRoute), backStack.state.value.entries)
+        backStack.back()
+        assertEquals(listOf(HivesRoute), backStack.state.value.entries)
+    }
+
+    @Test
+    fun `the scan button is shown on the start screens of the tabs only`() {
+        TopLevelDestination.entries.forEach { tab ->
+            backStack.select(tab)
+            assertTrue(backStack.state.value.showsScanButton, "$tab")
+        }
+
+        backStack.navigate(Detail("hive"))
+        assertFalse(backStack.state.value.showsScanButton)
+    }
+}

@@ -1,6 +1,6 @@
 # HiveDirector – Screens and Navigation
 
-As of: 2026-10-30. Status: binding for the principles and the navigation structure (agreed 2026-10-29). The screen list is guidance; details may be refined while each screen is built, and changes are recorded here.
+As of: 2026-10-31. Status: binding for the principles and the navigation structure (agreed 2026-10-29). The screen list is guidance; details may be refined while each screen is built, and changes are recorded here.
 
 ## Principles
 - Material 3 with dynamic colour (Material You), light and dark theme. Fallback seed colour where dynamic colour is unavailable: honey yellow.
@@ -19,6 +19,10 @@ Bottom navigation with four top-level destinations, plus a floating scan button.
 | Hives | Hive list | Hives with status and current colony; label printing starts here |
 | Due | Due overview | Inspections due, treatment withdrawal ends, custom reminders (RM-37) |
 | More | Menu | Apiaries, harvest, sync, settings, about |
+
+Each tab keeps its own history. Tapping the active tab returns to its start screen. Back on the start screen of another tab goes to Colonies; back on Colonies leaves the app. The scan button is shown on the start screens of the four tabs.
+
+Until the Due overview (M5) and the scanner (M7) are built, the Due tab and the scan button show a notice that the feature comes in a later version.
 
 Main paths between screens. Edit screens are left out where they are reached only from their own list or detail.
 

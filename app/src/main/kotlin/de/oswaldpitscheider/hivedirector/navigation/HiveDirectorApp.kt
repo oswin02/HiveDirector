@@ -1,0 +1,75 @@
+package de.oswaldpitscheider.hivedirector.navigation
+
+import androidx.activity.compose.BackHandler
+import androidx.annotation.StringRes
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material3.Icon
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.navigation3.runtime.entryProvider
+import androidx.navigation3.ui.NavDisplay
+import de.oswaldpitscheider.hivedirector.R
+import de.oswaldpitscheider.hivedirector.core.ui.state.EmptyMessage
+import de.oswaldpitscheider.hivedirector.core.ui.R as UiR
+
+/** Bottom bar, scan button and the screen on top of the back stack. */
+@Composable
+fun HiveDirectorApp(backStack: AppBackStack, onExit: () -> Unit) {
+    val state by backStack.state.collectAsState()
+
+    // NavDisplay handles back only while the tab has more than one screen.
+    BackHandler(enabled = state.entries.size == 1) {
+        if (!backStack.back()) onExit()
+    }
+
+    Scaffold(
+        bottomBar = {
+            NavigationBar {
+                TopLevelDestination.entries.forEach { tab ->
+                    NavigationBarItem(
+                        selected = tab == state.selected,
+                        onClick = { backStack.select(tab) },
+                        icon = { Icon(painterResource(tab.icon), contentDescription = null) },
+                        label = { Text(stringResource(tab.label)) },
+                    )
+                }
+            }
+        },
+        floatingActionButton = {
+            if (state.showsScanButton) {
+                FloatingActionButton(onClick = { backStack.navigate(ScannerRoute) }) {
+                    Icon(painterResource(UiR.drawable.ic_qr_code_scanner), stringResource(R.string.scan_hive))
+                }
+            }
+        },
+    ) { padding ->
+        NavDisplay(
+            backStack = state.entries,
+            modifier = Modifier.padding(padding),
+            onBack = { backStack.back() },
+            entryProvider = entryProvider {
+                // Placeholders until the feature screens exist: Colonies, Hives and More in M3,
+                // Due in M5, the scanner in M7.
+                entry<ColoniesRoute> { ComingLater(R.string.nav_colonies) }
+                entry<HivesRoute> { ComingLater(R.string.nav_hives) }
+                entry<DueRoute> { ComingLater(R.string.nav_due) }
+                entry<MoreRoute> { ComingLater(R.string.nav_more) }
+                entry<ScannerRoute> { ComingLater(R.string.scanner_title) }
+            },
+        )
+    }
+}
+
+@Composable
+private fun ComingLater(@StringRes title: Int) {
+    EmptyMessage("${stringResource(title)}\n${stringResource(R.string.coming_in_later_version)}")
+}

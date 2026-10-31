@@ -22,7 +22,7 @@ The exact versions live in [`gradle/libs.versions.toml`](../../gradle/libs.versi
 | UI | Jetpack Compose (BOM), Material 3, Activity Compose | in place |
 | Dependency injection | Hilt with KSP | in place |
 | Local database | Room with KSP and the Room Gradle plugin, schema exported to `core/data/schemas/` | in place |
-| Navigation | Navigation Compose (type-safe routes) | planned |
+| Navigation | Navigation 3 with an app-owned back stack ([ADR 0018](../07-decisions/0018-navigation-3.md)) | in place |
 | Device-local settings | DataStore Preferences ([ADR 0006](../07-decisions/0006-library-choices.md)) | in place |
 | JSON | kotlinx-serialization-json ([ADR 0006](../07-decisions/0006-library-choices.md)) | planned |
 | Coroutines | kotlinx-coroutines | in place |
