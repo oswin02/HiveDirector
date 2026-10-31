@@ -3,6 +3,7 @@ package de.oswaldpitscheider.hivedirector
 import androidx.activity.ComponentActivity
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.AndroidComposeTestRule
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
@@ -26,6 +27,9 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
+import java.time.LocalDate
+import java.time.format.DateTimeFormatter
+import java.time.format.FormatStyle
 import javax.inject.Inject
 import de.oswaldpitscheider.hivedirector.core.ui.R as UiR
 import de.oswaldpitscheider.hivedirector.feature.inspections.R as InspectionsR
@@ -71,6 +75,13 @@ class RecordInspectionFlowTest {
 
         // Strength 4; the date stays today (IN-02).
         composeRule.waitForText(text(InspectionsR.string.inspections_strength))
+        // Screen readers read the date field with its label and value, and can open the picker.
+        val today = DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM).format(LocalDate.now())
+        composeRule.onNode(
+            hasContentDescription(text(InspectionsR.string.inspections_date), substring = true) and
+                hasContentDescription(today, substring = true) and
+                hasClickAction(),
+        ).assertExists()
         // Strength comes before food stores, both offer 1 to 5.
         composeRule.onAllNodes(hasText("4") and hasClickAction()).onFirst().performClick()
         composeRule.onNode(hasText(text(UiR.string.core_ui_save))).performScrollTo().performClick()

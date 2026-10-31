@@ -10,6 +10,8 @@ As of: 2026-10-31. Status: binding for the principles and the navigation structu
 - All text from string resources (English and German).
 - Every screen handles three states: loading, content, empty. Errors are shown inline or as a snackbar, never as a crash.
 - Decimal fields (coordinates, weights) accept both `,` and `.` as decimal separator. Text that is not a number is rejected with a message at the field ("Not a valid number").
+- Whole-number fields (brood frames, intervals) open the number pad. Decimal fields keep the full keyboard, because not every number pad offers a minus sign and both separators. Years with few sensible values (the queen year) are picked from a list instead of typed.
+- Every field can be read by screen readers with its label and value, also fields that open a picker (dates).
 
 ## Navigation Structure
 Bottom navigation with four top-level destinations, plus a floating scan button.
@@ -59,7 +61,7 @@ flowchart LR
 |---|---|---|---|
 | Colony list | Tab | List grouped by apiary, filter active/all, queen colour, add colony | HM-20, HM-23 |
 | Colony detail | Colony list, scan (occupied hive), notification | Current hive, queen info and colour, next due, active withdrawal period, inspection history, treatments, harvest; actions: inspect, move, treat, edit, delete | HM-18, HM-23, HM-25, HM-33, IN-10, IN-12, RM-13, RM-36, HV-07, QR-22 |
-| Colony edit | Colony list/detail | Create or edit a colony, optional direct placement | HM-20–22, HM-24, HM-26, HM-27 |
+| Colony edit | Colony list/detail | Create or edit a colony, optional direct placement; queen year picked from a list (current year back to six years ago, each with its marking colour, plus an older stored year) | HM-20–23, HM-24, HM-26, HM-27 |
 | Move colony | Colony detail | Pick a free hive and a date; places a colony without a hive | HM-30–32, HM-36–38 |
 | Inspection edit | Colony detail (inspect, or an entry of the history) | Date, scales, brood, queen, queen cells, food, notes; delete for an existing inspection | IN-01–07, IN-11 |
 | Treatment edit | Colony detail | Start date, end date, product, dose, withdrawal days (empty), notes | RM-10, RM-11, RM-14, RM-15 |

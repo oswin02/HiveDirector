@@ -63,6 +63,7 @@
     <string name="hives_colony_leaves_hive">The colony moves out of its hive today.</string>
     <string name="hives_colony_queen">Queen</string>
     <string name="hives_colony_queen_year">Queen year</string>
+    <string name="hives_colony_queen_year_unknown">Not given</string>
     <string name="hives_colony_queen_marked">Queen marked</string>
     <string name="hives_colony_queen_notes">Queen notes</string>
     <string name="hives_colony_origin">Origin</string>

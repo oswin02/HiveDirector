@@ -23,12 +23,22 @@ How to write entries (docs/04-architecture/tech-stack-and-build.md#release-notes
 - Die Seite eines Volks zeigt alle Durchsichten, die neueste zuerst, mit den wichtigsten Werten. Ein Tipp öffnet eine Durchsicht zum Ändern oder Löschen.
 - Die Seite eines Volks zeigt, wann die nächste Durchsicht fällig ist, und ob sie überfällig ist. Das Datum passt sich an, sobald du eine Durchsicht erfasst, änderst oder löschst.
 
+#### Verbessert
+- Den Jahrgang der Königin wählst du jetzt aus einer Liste der letzten Jahre, jeweils mit der passenden Zeichenfarbe, statt ihn einzutippen.
+- Felder für ganze Zahlen, wie Brutwaben und Durchsichtsintervall, öffnen den Ziffernblock.
+- Bildschirmleser lesen das Datumsfeld beim Erfassen einer Durchsicht und beim Umsetzen eines Volks mit Bezeichnung und Datum vor.
+
 ### English
 
 #### New
 - Record inspections: tap "Record inspection" on a colony's page. Only the date is needed, and it is already set to today. Colony strength and food stores from 1 to 5, frames with brood, eggs, open and capped brood, queen seen, queen cells, queenless suspected and notes are optional. Whatever you did not look at simply stays empty.
 - A colony's page lists all its inspections, newest first, with the key values. Tap one to change or delete it.
 - A colony's page shows when the next inspection is due, and whether it is overdue. The date updates as soon as you record, change or delete an inspection.
+
+#### Improved
+- You now pick the queen's year from a list of recent years, each with its marking colour, instead of typing it.
+- Fields for whole numbers, such as brood frames and the inspection interval, open the number pad.
+- Screen readers read out the date field, with its label and date, when you record an inspection or move a colony.
 
 ## [0.2.0] – 2026-10-31
 

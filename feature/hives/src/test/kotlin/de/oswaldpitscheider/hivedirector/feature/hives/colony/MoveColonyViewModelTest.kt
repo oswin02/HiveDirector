@@ -2,9 +2,10 @@ package de.oswaldpitscheider.hivedirector.feature.hives.colony
 
 import de.oswaldpitscheider.hivedirector.core.model.ColonyStatus
 import de.oswaldpitscheider.hivedirector.core.model.HiveStatus
-import de.oswaldpitscheider.hivedirector.core.model.TimeZoneProvider
 import de.oswaldpitscheider.hivedirector.core.model.validation.ValidationError
 import de.oswaldpitscheider.hivedirector.core.testing.MainDispatcherExtension
+import de.oswaldpitscheider.hivedirector.core.testing.TEST_CLOCK
+import de.oswaldpitscheider.hivedirector.core.testing.TEST_ZONE
 import de.oswaldpitscheider.hivedirector.core.testing.TODAY
 import de.oswaldpitscheider.hivedirector.core.testing.colony
 import de.oswaldpitscheider.hivedirector.core.testing.hive
@@ -18,7 +19,6 @@ import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.extension.RegisterExtension
 import java.time.LocalDate
-import java.time.ZoneOffset
 import java.util.UUID
 
 class MoveColonyViewModelTest {
@@ -43,8 +43,8 @@ class MoveColonyViewModelTest {
         id = id,
         colonies = colonies,
         hives = hives,
-        clock = { TODAY.atTime(10, 0).toInstant(ZoneOffset.UTC) },
-        zones = TimeZoneProvider { ZoneOffset.UTC },
+        clock = TEST_CLOCK,
+        zones = TEST_ZONE,
     )
 
     private fun placed(from: String = "2026-04-01") {

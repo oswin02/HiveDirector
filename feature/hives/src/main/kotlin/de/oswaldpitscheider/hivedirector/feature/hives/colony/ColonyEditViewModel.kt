@@ -6,11 +6,14 @@ import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
 import dagger.hilt.android.lifecycle.HiltViewModel
+import de.oswaldpitscheider.hivedirector.core.model.Clock
 import de.oswaldpitscheider.hivedirector.core.model.Colony
 import de.oswaldpitscheider.hivedirector.core.model.ColonyOrigin
 import de.oswaldpitscheider.hivedirector.core.model.ColonyStatus
 import de.oswaldpitscheider.hivedirector.core.model.HiveStatus
+import de.oswaldpitscheider.hivedirector.core.model.TimeZoneProvider
 import de.oswaldpitscheider.hivedirector.core.model.calculation.Placements
+import de.oswaldpitscheider.hivedirector.core.model.calculation.QueenColour
 import de.oswaldpitscheider.hivedirector.core.model.repository.ColonyRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.HiveRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.Placing
@@ -33,7 +36,8 @@ data class ColonyForm(
     val name: String = "",
     val origin: ColonyOrigin? = null,
     val originNotes: String = "",
-    val queenYear: String = "",
+    /** HM-26: picked from [ColonyEditState.queenYears], or null when not given. */
+    val queenYear: Int? = null,
     val queenMarked: Boolean? = null,
     val queenNotes: String = "",
     val status: ColonyStatus = ColonyStatus.ACTIVE,
@@ -48,12 +52,17 @@ enum class ColonyField { NAME, QUEEN_YEAR, INTERVAL, HIVE }
 
 data class HiveOption(val id: UUID, val name: String)
 
+/** A queen year to pick, with its marking colour (HM-23). */
+data class QueenYearOption(val year: Int, val colour: QueenColour?)
+
 data class ColonyEditState(
     val isNew: Boolean,
     val loading: Boolean = false,
     val form: ColonyForm = ColonyForm(),
     /** HM-21: active hives without a colony, by number. */
     val freeHives: List<HiveOption> = emptyList(),
+    /** HM-26: the queen years to pick from, newest first. */
+    val queenYears: List<QueenYearOption> = emptyList(),
     val errors: Map<ColonyField, ValidationError> = emptyMap(),
     /** HM-24: the chosen status ends the colony's open placement when saved. */
     val leavesHive: Boolean = false,
@@ -69,6 +78,8 @@ class ColonyEditViewModel @AssistedInject constructor(
     @Assisted private val id: UUID?,
     private val colonies: ColonyRepository,
     hives: HiveRepository,
+    clock: Clock,
+    zones: TimeZoneProvider,
 ) : ViewModel() {
 
     @AssistedFactory
@@ -76,7 +87,11 @@ class ColonyEditViewModel @AssistedInject constructor(
         fun create(id: UUID?): ColonyEditViewModel
     }
 
-    private val _state = MutableStateFlow(ColonyEditState(isNew = id == null, loading = id != null))
+    private val thisYear = clock.now().atZone(zones.zone()).year
+
+    private val _state = MutableStateFlow(
+        ColonyEditState(isNew = id == null, loading = id != null, queenYears = queenYearOptions(thisYear, stored = null)),
+    )
     val state: StateFlow<ColonyEditState> = _state.asStateFlow()
 
     /** Whether the edited colony lives in a hive right now. */
@@ -95,7 +110,11 @@ class ColonyEditViewModel @AssistedInject constructor(
                 val colony = colonies.observe(id).first()
                 placed = Placements.currentHive(id, colonies.observePlacements(id).first()) != null
                 _state.update {
-                    if (colony == null) it.copy(loading = false, closed = true) else it.copy(loading = false, form = colony.toForm())
+                    if (colony == null) {
+                        it.copy(loading = false, closed = true)
+                    } else {
+                        it.copy(loading = false, form = colony.toForm(), queenYears = queenYearOptions(thisYear, colony.queenYear))
+                    }
                 }
             }
         }
@@ -107,10 +126,8 @@ class ColonyEditViewModel @AssistedInject constructor(
 
     fun save() {
         val form = _state.value.form
-        val queenYear = parseWholeNumber(form.queenYear)
         val interval = parseWholeNumber(form.inspectionIntervalDays)
         val formatErrors = buildMap {
-            if (queenYear is Validated.Invalid) put(ColonyField.QUEEN_YEAR, ValidationError.NUMBER_INVALID_FORMAT)
             if (interval is Validated.Invalid) put(ColonyField.INTERVAL, ValidationError.NUMBER_INVALID_FORMAT)
         }
         if (formatErrors.isNotEmpty()) {
@@ -121,7 +138,7 @@ class ColonyEditViewModel @AssistedInject constructor(
             name = form.name,
             origin = form.origin,
             originNotes = form.originNotes,
-            queenYear = (queenYear as Validated.Valid).value,
+            queenYear = form.queenYear,
             queenMarked = form.queenMarked,
             queenNotes = form.queenNotes,
             status = form.status,
@@ -149,11 +166,21 @@ class ColonyEditViewModel @AssistedInject constructor(
     }
 }
 
+/** Number of past years offered for the queen year besides the current one; queens rarely live longer. */
+private const val QUEEN_YEARS_BACK = 6
+
+/** HM-26: the current year back to [QUEEN_YEARS_BACK] years ago, newest first, plus an older [stored] year. */
+private fun queenYearOptions(thisYear: Int, stored: Int?): List<QueenYearOption> {
+    val recent = (thisYear downTo thisYear - QUEEN_YEARS_BACK).toList()
+    val years = if (stored != null && stored !in recent) recent + stored else recent
+    return years.map { QueenYearOption(it, QueenColour.forYear(it)) }
+}
+
 private fun Colony.toForm() = ColonyForm(
     name = name,
     origin = origin,
     originNotes = originNotes.orEmpty(),
-    queenYear = queenYear?.toString().orEmpty(),
+    queenYear = queenYear,
     queenMarked = queenMarked,
     queenNotes = queenNotes.orEmpty(),
     status = status,

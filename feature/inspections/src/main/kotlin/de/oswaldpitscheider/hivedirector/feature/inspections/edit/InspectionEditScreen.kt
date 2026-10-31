@@ -82,6 +82,7 @@ internal fun InspectionEditScreen(
                 value = form.broodFrames,
                 onValueChange = { update(form.copy(broodFrames = it)) },
                 error = state.errors[InspectionField.BROOD_FRAMES]?.let { stringResource(it.message()) },
+                wholeNumber = true,
             )
             YesNoField(stringResource(R.string.inspections_eggs_seen), form.eggsSeen) { update(form.copy(eggsSeen = it)) }
             YesNoField(stringResource(R.string.inspections_open_brood_seen), form.openBroodSeen) { update(form.copy(openBroodSeen = it)) }

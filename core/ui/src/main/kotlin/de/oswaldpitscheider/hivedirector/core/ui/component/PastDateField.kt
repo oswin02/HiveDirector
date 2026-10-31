@@ -19,6 +19,9 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import de.oswaldpitscheider.hivedirector.core.ui.R
 import java.time.Instant
 import java.time.LocalDate
@@ -36,9 +39,10 @@ fun rememberDateFormatter(): DateTimeFormatter = remember { DateTimeFormatter.of
 fun PastDateField(label: String, date: LocalDate, today: LocalDate, error: String?, onPick: (LocalDate) -> Unit) {
     var picking by rememberSaveable { mutableStateOf(false) }
     val formatter = rememberDateFormatter()
+    val text = formatter.format(date)
     Box {
         OutlinedTextField(
-            value = formatter.format(date),
+            value = text,
             onValueChange = {},
             readOnly = true,
             label = { Text(label) },
@@ -46,8 +50,14 @@ fun PastDateField(label: String, date: LocalDate, today: LocalDate, error: Strin
             supportingText = error?.let { { Text(it) } },
             modifier = Modifier.fillMaxWidth(),
         )
-        // The read-only field does not report clicks itself.
-        Box(Modifier.matchParentSize().clickable { picking = true })
+        // The read-only field does not report clicks itself. This tap area lies on top and hides the field
+        // from screen readers, so it says what the field shows.
+        Box(
+            Modifier
+                .matchParentSize()
+                .clickable(role = Role.Button) { picking = true }
+                .semantics { contentDescription = listOfNotNull(label, text, error).joinToString(", ") },
+        )
     }
     if (picking) {
         val lastDay = today.toEpochMillis()

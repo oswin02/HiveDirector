@@ -25,6 +25,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import de.oswaldpitscheider.hivedirector.core.model.ColonyOrigin
 import de.oswaldpitscheider.hivedirector.core.model.ColonyStatus
+import de.oswaldpitscheider.hivedirector.core.model.calculation.QueenColour
 import de.oswaldpitscheider.hivedirector.core.ui.component.AppTopBar
 import de.oswaldpitscheider.hivedirector.core.ui.component.DropdownField
 import de.oswaldpitscheider.hivedirector.core.ui.component.FormTextField
@@ -96,11 +97,17 @@ internal fun ColonyEditScreen(
                     )
                 }
             }
-            FormTextField(
+            // HM-26, HM-23: picked from a list, each year with its marking colour.
+            DropdownField(
                 label = stringResource(R.string.hives_colony_queen_year),
-                value = form.queenYear,
-                onValueChange = { update(form.copy(queenYear = it)) },
+                options = listOf<Pair<Int?, String>>(null to stringResource(R.string.hives_colony_queen_year_unknown)) +
+                    state.queenYears.map { option ->
+                        option.year to option.colour?.let { "${option.year} · ${stringResource(it.label())}" }.orEmpty()
+                    },
+                selected = form.queenYear,
+                onSelect = { update(form.copy(queenYear = it)) },
                 error = state.errors[ColonyField.QUEEN_YEAR]?.let { stringResource(it.message()) },
+                icon = { year -> QueenColour.forYear(year)?.let { colour -> { QueenDot(colour) } } },
             )
             Row(
                 verticalAlignment = Alignment.CenterVertically,
@@ -137,6 +144,7 @@ internal fun ColonyEditScreen(
                 value = form.inspectionIntervalDays,
                 onValueChange = { update(form.copy(inspectionIntervalDays = it)) },
                 error = state.errors[ColonyField.INTERVAL]?.let { stringResource(it.message()) },
+                wholeNumber = true,
             )
             FormTextField(
                 label = stringResource(R.string.hives_colony_notes),

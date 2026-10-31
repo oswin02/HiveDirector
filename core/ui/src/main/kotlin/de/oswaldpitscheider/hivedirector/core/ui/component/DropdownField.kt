@@ -15,7 +15,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 
-/** Full-width field that picks one of [options] (value to label); [error] is shown below. */
+/**
+ * Full-width field that picks one of [options] (value to label); [error] is shown below. [icon] may give
+ * a value a small picture in front of its label, e.g. a colour dot.
+ */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun <T> DropdownField(
@@ -24,6 +27,7 @@ fun <T> DropdownField(
     selected: T,
     onSelect: (T) -> Unit,
     error: String? = null,
+    icon: (T) -> (@Composable () -> Unit)? = { null },
 ) {
     var expanded by remember { mutableStateOf(false) }
     ExposedDropdownMenuBox(expanded = expanded, onExpandedChange = { expanded = it }) {
@@ -32,6 +36,7 @@ fun <T> DropdownField(
             onValueChange = {},
             readOnly = true,
             label = { Text(label) },
+            leadingIcon = icon(selected),
             isError = error != null,
             supportingText = error?.let { { Text(it) } },
             trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded) },
@@ -43,6 +48,7 @@ fun <T> DropdownField(
             options.forEach { (value, text) ->
                 DropdownMenuItem(
                     text = { Text(text) },
+                    leadingIcon = icon(value),
                     onClick = {
                         onSelect(value)
                         expanded = false

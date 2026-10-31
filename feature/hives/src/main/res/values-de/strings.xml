@@ -63,6 +63,7 @@
     <string name="hives_colony_leaves_hive">Das Volk zieht damit heute aus seiner Beute aus.</string>
     <string name="hives_colony_queen">Königin</string>
     <string name="hives_colony_queen_year">Jahrgang der Königin</string>
+    <string name="hives_colony_queen_year_unknown">Nicht angegeben</string>
     <string name="hives_colony_queen_marked">Königin gezeichnet</string>
     <string name="hives_colony_queen_notes">Notizen zur Königin</string>
     <string name="hives_colony_origin">Herkunft</string>

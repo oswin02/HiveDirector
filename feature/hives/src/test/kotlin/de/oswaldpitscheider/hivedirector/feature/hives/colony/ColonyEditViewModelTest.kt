@@ -3,8 +3,11 @@ package de.oswaldpitscheider.hivedirector.feature.hives.colony
 import de.oswaldpitscheider.hivedirector.core.model.ColonyOrigin
 import de.oswaldpitscheider.hivedirector.core.model.ColonyStatus
 import de.oswaldpitscheider.hivedirector.core.model.HiveStatus
+import de.oswaldpitscheider.hivedirector.core.model.calculation.QueenColour
 import de.oswaldpitscheider.hivedirector.core.model.validation.ValidationError
 import de.oswaldpitscheider.hivedirector.core.testing.MainDispatcherExtension
+import de.oswaldpitscheider.hivedirector.core.testing.TEST_CLOCK
+import de.oswaldpitscheider.hivedirector.core.testing.TEST_ZONE
 import de.oswaldpitscheider.hivedirector.core.testing.TODAY
 import de.oswaldpitscheider.hivedirector.core.testing.colony
 import de.oswaldpitscheider.hivedirector.core.testing.hive
@@ -28,9 +31,9 @@ class ColonyEditViewModelTest {
     private val colonies = FakeColonyRepository()
     private val hives = FakeHiveRepository().apply { hives.value = emptyList() }
 
-    private fun newColony() = ColonyEditViewModel(id = null, colonies = colonies, hives = hives)
+    private fun newColony() = ColonyEditViewModel(id = null, colonies = colonies, hives = hives, clock = TEST_CLOCK, zones = TEST_ZONE)
 
-    private fun edit(id: UUID) = ColonyEditViewModel(id = id, colonies = colonies, hives = hives)
+    private fun edit(id: UUID) = ColonyEditViewModel(id = id, colonies = colonies, hives = hives, clock = TEST_CLOCK, zones = TEST_ZONE)
 
     private val saved get() = colonies.colonies.value
 
@@ -114,7 +117,7 @@ class ColonyEditViewModelTest {
     fun `HM-26 a queen year after the current year is rejected at its field`() {
         val viewModel = newColony()
 
-        viewModel.update(ColonyForm(name = "Linde", queenYear = "2027"))
+        viewModel.update(ColonyForm(name = "Linde", queenYear = 2027))
         viewModel.save()
 
         assertEquals(mapOf(ColonyField.QUEEN_YEAR to ValidationError.QUEEN_YEAR_OUT_OF_RANGE), viewModel.state.value.errors)
@@ -124,10 +127,47 @@ class ColonyEditViewModelTest {
     fun `HM-26 a queen year before 2000 is rejected at its field`() {
         val viewModel = newColony()
 
-        viewModel.update(ColonyForm(name = "Linde", queenYear = "1999"))
+        viewModel.update(ColonyForm(name = "Linde", queenYear = 1999))
         viewModel.save()
 
         assertEquals(mapOf(ColonyField.QUEEN_YEAR to ValidationError.QUEEN_YEAR_OUT_OF_RANGE), viewModel.state.value.errors)
+    }
+
+    @Test
+    fun `HM-26 the queen year is picked from the current year back to six years ago, newest first`() {
+        // Today is 31 October 2026.
+        val years = newColony().state.value.queenYears
+
+        assertEquals((2026 downTo 2020).toList(), years.map { it.year })
+    }
+
+    @Test
+    fun `HM-26 an older queen year already stored stays in the list`() {
+        val alt = colony("Alt", queenYear = 2015)
+        colonies.colonies.value = listOf(alt)
+
+        val years = edit(alt.meta.id).state.value.queenYears
+
+        assertEquals((2026 downTo 2020).toList() + 2015, years.map { it.year })
+    }
+
+    @Test
+    fun `HM-23 every offered queen year shows its marking colour`() {
+        val years = newColony().state.value.queenYears.associate { it.year to it.colour }
+
+        assertEquals(QueenColour.BLUE, years[2025])
+        assertEquals(QueenColour.WHITE, years[2026])
+        assertEquals(QueenColour.GREEN, years[2024])
+    }
+
+    @Test
+    fun `HM-26 a picked queen year is saved`() {
+        val viewModel = newColony()
+
+        viewModel.update(ColonyForm(name = "Linde", queenYear = 2024))
+        viewModel.save()
+
+        assertEquals(2024, saved.single().queenYear)
     }
 
     @Test
@@ -137,7 +177,7 @@ class ColonyEditViewModelTest {
         val viewModel = edit(linde.meta.id)
 
         assertEquals(
-            ColonyForm(name = "Linde", origin = ColonyOrigin.SWARM, queenYear = "2025", inspectionIntervalDays = "9"),
+            ColonyForm(name = "Linde", origin = ColonyOrigin.SWARM, queenYear = 2025, inspectionIntervalDays = "9"),
             viewModel.state.value.form,
         )
         viewModel.update(viewModel.state.value.form.copy(name = "Linde Nord", queenMarked = true))
