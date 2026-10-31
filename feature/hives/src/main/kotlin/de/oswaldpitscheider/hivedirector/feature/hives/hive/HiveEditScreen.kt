@@ -8,13 +8,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ExposedDropdownMenuAnchorType
-import androidx.compose.material3.ExposedDropdownMenuBox
-import androidx.compose.material3.ExposedDropdownMenuDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
@@ -23,9 +18,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -34,6 +26,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import de.oswaldpitscheider.hivedirector.core.model.HiveStatus
 import de.oswaldpitscheider.hivedirector.core.model.validation.ValidationError
 import de.oswaldpitscheider.hivedirector.core.ui.component.AppTopBar
+import de.oswaldpitscheider.hivedirector.core.ui.component.DropdownField
 import de.oswaldpitscheider.hivedirector.core.ui.component.FormTextField
 import de.oswaldpitscheider.hivedirector.core.ui.state.LoadingIndicator
 import de.oswaldpitscheider.hivedirector.feature.hives.R
@@ -96,29 +89,15 @@ internal fun HiveEditScreen(
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun ApiaryPicker(apiaries: List<ApiaryOption>, selected: UUID?, onSelect: (UUID?) -> Unit) {
-    var expanded by remember { mutableStateOf(false) }
-    val none = stringResource(R.string.hives_hive_no_apiary)
-    ExposedDropdownMenuBox(expanded = expanded, onExpandedChange = { expanded = it }) {
-        OutlinedTextField(
-            value = apiaries.find { it.id == selected }?.name ?: none,
-            onValueChange = {},
-            readOnly = true,
-            label = { Text(stringResource(R.string.hives_hive_apiary)) },
-            trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded) },
-            modifier = Modifier
-                .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable)
-                .fillMaxWidth(),
-        )
-        ExposedDropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
-            DropdownMenuItem(text = { Text(none) }, onClick = { onSelect(null); expanded = false })
-            apiaries.forEach { apiary ->
-                DropdownMenuItem(text = { Text(apiary.name) }, onClick = { onSelect(apiary.id); expanded = false })
-            }
-        }
-    }
+    DropdownField(
+        label = stringResource(R.string.hives_hive_apiary),
+        options = listOf<Pair<UUID?, String>>(null to stringResource(R.string.hives_hive_no_apiary)) +
+            apiaries.map { it.id to it.name },
+        selected = selected,
+        onSelect = onSelect,
+    )
 }
 
 @OptIn(ExperimentalMaterial3Api::class)

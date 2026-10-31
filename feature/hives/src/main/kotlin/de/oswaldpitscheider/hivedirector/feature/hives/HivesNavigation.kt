@@ -4,10 +4,21 @@ import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
 import de.oswaldpitscheider.hivedirector.feature.hives.apiary.ApiaryEditScreen
 import de.oswaldpitscheider.hivedirector.feature.hives.apiary.ApiaryListScreen
+import de.oswaldpitscheider.hivedirector.feature.hives.colony.ColonyDetailScreen
+import de.oswaldpitscheider.hivedirector.feature.hives.colony.ColonyEditScreen
+import de.oswaldpitscheider.hivedirector.feature.hives.colony.ColonyListScreen
 import de.oswaldpitscheider.hivedirector.feature.hives.hive.HiveDetailScreen
 import de.oswaldpitscheider.hivedirector.feature.hives.hive.HiveEditScreen
 import de.oswaldpitscheider.hivedirector.feature.hives.hive.HiveListScreen
 import java.util.UUID
+
+/** Colony list, the start screen of the Colonies tab. */
+data object ColonyListRoute : NavKey
+
+data class ColonyDetailRoute(val id: UUID) : NavKey
+
+/** Colony edit; a null [id] creates a new colony. */
+data class ColonyEditRoute(val id: UUID?) : NavKey
 
 /** Hive list, the start screen of the Hives tab. */
 data object HiveListRoute : NavKey
@@ -25,11 +36,38 @@ data class ApiaryEditRoute(val id: UUID?) : NavKey
 
 /** Screens of this feature, wired into the app's navigation by `:app` (ADR 0018). */
 fun EntryProviderScope<NavKey>.hivesEntries(navigate: (NavKey) -> Unit, back: () -> Unit) {
+    entry<ColonyListRoute> {
+        ColonyListScreen(onAdd = { navigate(ColonyEditRoute(null)) }, onOpen = { navigate(ColonyDetailRoute(it)) })
+    }
+    entry<ColonyDetailRoute> { route ->
+        ColonyDetailScreen(
+            id = route.id,
+            onOpenHive = { navigate(HiveDetailRoute(it)) },
+            onEdit = { navigate(ColonyEditRoute(route.id)) },
+            onClose = back,
+        )
+    }
+    entry<ColonyEditRoute> { route ->
+        ColonyEditScreen(
+            id = route.id,
+            // A new colony opens its detail in place of the form, so back returns to the list.
+            onCreated = { created ->
+                back()
+                navigate(ColonyDetailRoute(created))
+            },
+            onClose = back,
+        )
+    }
     entry<HiveListRoute> {
         HiveListScreen(onAdd = { navigate(HiveEditRoute(null)) }, onOpen = { navigate(HiveDetailRoute(it)) })
     }
     entry<HiveDetailRoute> { route ->
-        HiveDetailScreen(id = route.id, onEdit = { navigate(HiveEditRoute(route.id)) }, onClose = back)
+        HiveDetailScreen(
+            id = route.id,
+            onOpenColony = { navigate(ColonyDetailRoute(it)) },
+            onEdit = { navigate(HiveEditRoute(route.id)) },
+            onClose = back,
+        )
     }
     entry<HiveEditRoute> { route ->
         HiveEditScreen(

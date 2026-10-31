@@ -12,7 +12,11 @@ import com.github.takahirom.roborazzi.captureRoboImage
 import dagger.hilt.android.testing.HiltAndroidRule
 import dagger.hilt.android.testing.HiltAndroidTest
 import dagger.hilt.android.testing.HiltTestApplication
+import de.oswaldpitscheider.hivedirector.core.model.ColonyOrigin
 import de.oswaldpitscheider.hivedirector.core.model.HiveStatus
+import de.oswaldpitscheider.hivedirector.core.model.repository.ColonyRepository
+import de.oswaldpitscheider.hivedirector.core.model.repository.Placing
+import de.oswaldpitscheider.hivedirector.core.model.validation.ColonyInput
 import de.oswaldpitscheider.hivedirector.core.model.repository.ApiaryRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.HiveRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.WriteResult
@@ -51,6 +55,9 @@ class ScreenshotTest {
     @Inject
     lateinit var hives: HiveRepository
 
+    @Inject
+    lateinit var colonies: ColonyRepository
+
     @Before
     fun setUp() {
         hiltRule.inject()
@@ -72,6 +79,11 @@ class ScreenshotTest {
             HiveInput(number = "V-2026-02"),
             HiveInput(number = "V-2019-07", name = "Alte Holzbeute", status = HiveStatus.RETIRED),
         ),
+        listOf(
+            ColonyInput(name = "Linde", queenYear = 2025, queenMarked = true, origin = ColonyOrigin.SPLIT, originNotes = "Aus Akazie"),
+            ColonyInput(name = "Akazie", queenYear = 2026, origin = ColonyOrigin.SWARM),
+            ColonyInput(name = "Waldhonig", queenYear = 2024),
+        ),
     )
 
     @Test
@@ -88,13 +100,26 @@ class ScreenshotTest {
             HiveInput(number = "V-2026-02"),
             HiveInput(number = "V-2019-07", name = "Old wooden hive", status = HiveStatus.RETIRED),
         ),
+        listOf(
+            ColonyInput(name = "Linden", queenYear = 2025, queenMarked = true, origin = ColonyOrigin.SPLIT, originNotes = "From Acacia"),
+            ColonyInput(name = "Acacia", queenYear = 2026, origin = ColonyOrigin.SWARM),
+            ColonyInput(name = "Forest honey", queenYear = 2024),
+        ),
     )
 
-    /** Fills the app with [sample] apiaries and [hiveSample] (all in the first apiary) and captures the screens in navigation order. */
-    private fun tour(locale: String, sample: List<ApiaryInput>, hiveSample: List<HiveInput>) {
+    /**
+     * Fills the app with [sample] apiaries, [hiveSample] hives (all in the first apiary) and [colonySample]
+     * colonies (the first ones placed in the active hives, the last one without a hive), then captures the screens.
+     */
+    private fun tour(locale: String, sample: List<ApiaryInput>, hiveSample: List<HiveInput>, colonySample: List<ColonyInput>) {
         runBlocking {
             val home = sample.map { apiaries.create(it) }.first() as WriteResult.Saved
-            hiveSample.forEach { hives.create(it.copy(apiaryId = home.value.meta.id)) }
+            val activeHives = hiveSample
+                .map { hives.create(it.copy(apiaryId = home.value.meta.id)) as WriteResult.Saved }
+                .filter { it.value.status == HiveStatus.ACTIVE }
+            colonySample.forEachIndexed { index, colony ->
+                colonies.create(colony, activeHives.getOrNull(index)?.let { Placing(it.value.meta.id) })
+            }
         }
         val first = sample.first().name!!
 
@@ -117,6 +142,15 @@ class ScreenshotTest {
         composeRule.onNode(hasText(firstHive.name!!, substring = true)).performClick()
         composeRule.waitForText(first)
         capture(locale, "5-hive-detail")
+
+        val firstColony = colonySample.first().name!!
+        clickText(R.string.nav_colonies)
+        composeRule.waitForText(firstColony)
+        capture(locale, "6-colonies")
+
+        composeRule.onNode(hasText(firstColony)).performClick()
+        composeRule.waitForText(colonySample.first().originNotes!!)
+        capture(locale, "7-colony-detail")
     }
 
     private fun clickText(resId: Int) {

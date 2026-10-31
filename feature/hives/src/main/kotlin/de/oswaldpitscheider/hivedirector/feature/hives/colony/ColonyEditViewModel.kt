@@ -1,0 +1,174 @@
+package de.oswaldpitscheider.hivedirector.feature.hives.colony
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import dagger.assisted.Assisted
+import dagger.assisted.AssistedFactory
+import dagger.assisted.AssistedInject
+import dagger.hilt.android.lifecycle.HiltViewModel
+import de.oswaldpitscheider.hivedirector.core.model.Colony
+import de.oswaldpitscheider.hivedirector.core.model.ColonyOrigin
+import de.oswaldpitscheider.hivedirector.core.model.ColonyStatus
+import de.oswaldpitscheider.hivedirector.core.model.HiveStatus
+import de.oswaldpitscheider.hivedirector.core.model.calculation.Placements
+import de.oswaldpitscheider.hivedirector.core.model.repository.ColonyRepository
+import de.oswaldpitscheider.hivedirector.core.model.repository.HiveRepository
+import de.oswaldpitscheider.hivedirector.core.model.repository.Placing
+import de.oswaldpitscheider.hivedirector.core.model.repository.WriteResult
+import de.oswaldpitscheider.hivedirector.core.model.validation.ColonyInput
+import de.oswaldpitscheider.hivedirector.core.model.validation.Validated
+import de.oswaldpitscheider.hivedirector.core.model.validation.ValidationError
+import de.oswaldpitscheider.hivedirector.core.model.validation.parseWholeNumber
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+import java.util.UUID
+
+/** The form fields as typed or picked. */
+data class ColonyForm(
+    val name: String = "",
+    val origin: ColonyOrigin? = null,
+    val originNotes: String = "",
+    val queenYear: String = "",
+    val queenMarked: Boolean? = null,
+    val queenNotes: String = "",
+    val status: ColonyStatus = ColonyStatus.ACTIVE,
+    val inspectionIntervalDays: String = "",
+    val notes: String = "",
+    /** HM-21: hive to place a new colony in, or null. */
+    val hiveId: UUID? = null,
+)
+
+/** Fields that can show an error message. */
+enum class ColonyField { NAME, QUEEN_YEAR, INTERVAL, HIVE }
+
+data class HiveOption(val id: UUID, val name: String)
+
+data class ColonyEditState(
+    val isNew: Boolean,
+    val loading: Boolean = false,
+    val form: ColonyForm = ColonyForm(),
+    /** HM-21: active hives without a colony, by number. */
+    val freeHives: List<HiveOption> = emptyList(),
+    val errors: Map<ColonyField, ValidationError> = emptyMap(),
+    /** HM-24: the chosen status ends the colony's open placement when saved. */
+    val leavesHive: Boolean = false,
+    /** Set when a new colony was saved, so its detail can open. */
+    val createdId: UUID? = null,
+    /** The screen should close: saved, or the colony no longer exists. */
+    val closed: Boolean = false,
+)
+
+/** Creates a colony when [id] is null, otherwise edits it (HM-20–22, HM-24, HM-26, HM-27). */
+@HiltViewModel(assistedFactory = ColonyEditViewModel.Factory::class)
+class ColonyEditViewModel @AssistedInject constructor(
+    @Assisted private val id: UUID?,
+    private val colonies: ColonyRepository,
+    hives: HiveRepository,
+) : ViewModel() {
+
+    @AssistedFactory
+    interface Factory {
+        fun create(id: UUID?): ColonyEditViewModel
+    }
+
+    private val _state = MutableStateFlow(ColonyEditState(isNew = id == null, loading = id != null))
+    val state: StateFlow<ColonyEditState> = _state.asStateFlow()
+
+    /** Whether the edited colony lives in a hive right now. */
+    private var placed = false
+
+    init {
+        viewModelScope.launch {
+            combine(hives.observeAll(), colonies.observeOpenPlacements()) { hiveList, open ->
+                hiveList
+                    .filter { it.status == HiveStatus.ACTIVE && Placements.currentColony(it.meta.id, open) == null }
+                    .map { HiveOption(it.meta.id, it.displayName) }
+            }.collect { free -> _state.update { it.copy(freeHives = free) } }
+        }
+        if (id != null) {
+            viewModelScope.launch {
+                val colony = colonies.observe(id).first()
+                placed = Placements.currentHive(id, colonies.observePlacements(id).first()) != null
+                _state.update {
+                    if (colony == null) it.copy(loading = false, closed = true) else it.copy(loading = false, form = colony.toForm())
+                }
+            }
+        }
+    }
+
+    fun update(form: ColonyForm) = _state.update {
+        it.copy(form = form, leavesHive = placed && form.status != ColonyStatus.ACTIVE)
+    }
+
+    fun save() {
+        val form = _state.value.form
+        val queenYear = parseWholeNumber(form.queenYear)
+        val interval = parseWholeNumber(form.inspectionIntervalDays)
+        val formatErrors = buildMap {
+            if (queenYear is Validated.Invalid) put(ColonyField.QUEEN_YEAR, ValidationError.NUMBER_INVALID_FORMAT)
+            if (interval is Validated.Invalid) put(ColonyField.INTERVAL, ValidationError.NUMBER_INVALID_FORMAT)
+        }
+        if (formatErrors.isNotEmpty()) {
+            _state.update { it.copy(errors = formatErrors) }
+            return
+        }
+        val input = ColonyInput(
+            name = form.name,
+            origin = form.origin,
+            originNotes = form.originNotes,
+            queenYear = (queenYear as Validated.Valid).value,
+            queenMarked = form.queenMarked,
+            queenNotes = form.queenNotes,
+            status = form.status,
+            inspectionIntervalDays = (interval as Validated.Valid).value,
+            notes = form.notes,
+        )
+        viewModelScope.launch {
+            val result = if (id == null) {
+                colonies.create(input, form.hiveId?.let { Placing(it) })
+            } else {
+                colonies.update(id, input)
+            }
+            _state.update {
+                when (result) {
+                    is WriteResult.Rejected -> it.copy(errors = result.errors.toFieldErrors())
+                    is WriteResult.Saved -> it.copy(
+                        errors = emptyMap(),
+                        createdId = if (id == null) result.value.meta.id else null,
+                        closed = true,
+                    )
+                    WriteResult.NotFound -> it.copy(closed = true)
+                }
+            }
+        }
+    }
+}
+
+private fun Colony.toForm() = ColonyForm(
+    name = name,
+    origin = origin,
+    originNotes = originNotes.orEmpty(),
+    queenYear = queenYear?.toString().orEmpty(),
+    queenMarked = queenMarked,
+    queenNotes = queenNotes.orEmpty(),
+    status = status,
+    inspectionIntervalDays = inspectionIntervalDays?.toString().orEmpty(),
+    notes = notes.orEmpty(),
+)
+
+private fun Set<ValidationError>.toFieldErrors(): Map<ColonyField, ValidationError> =
+    mapNotNull { error -> error.field()?.let { it to error } }.toMap()
+
+private fun ValidationError.field(): ColonyField? = when (this) {
+    ValidationError.NAME_MISSING -> ColonyField.NAME
+    ValidationError.QUEEN_YEAR_OUT_OF_RANGE -> ColonyField.QUEEN_YEAR
+    ValidationError.INSPECTION_INTERVAL_OUT_OF_RANGE -> ColonyField.INTERVAL
+    // HM-21: the chosen hive was taken or retired in the meantime.
+    ValidationError.HIVE_OCCUPIED, ValidationError.HIVE_RETIRED, ValidationError.HIVE_NOT_FOUND -> ColonyField.HIVE
+    else -> null
+}

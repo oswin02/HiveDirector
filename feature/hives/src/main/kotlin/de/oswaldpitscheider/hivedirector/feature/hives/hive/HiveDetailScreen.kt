@@ -1,5 +1,6 @@
 package de.oswaldpitscheider.hivedirector.feature.hives.hive
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -38,6 +39,7 @@ import de.oswaldpitscheider.hivedirector.core.ui.R as UiR
 @Composable
 internal fun HiveDetailScreen(
     id: UUID,
+    onOpenColony: (UUID) -> Unit,
     onEdit: () -> Unit,
     onClose: () -> Unit,
     viewModel: HiveDetailViewModel = hiltViewModel<HiveDetailViewModel, HiveDetailViewModel.Factory>(
@@ -51,7 +53,7 @@ internal fun HiveDetailScreen(
     val title = (state.content as? ScreenState.Content)?.value?.displayName.orEmpty()
     Scaffold(topBar = { AppTopBar(title, onBack = onClose) }) { padding ->
         StateContent(state.content, Modifier.padding(padding)) { hive ->
-            HiveDetailContent(hive, onEdit = onEdit, onDelete = viewModel::requestDelete)
+            HiveDetailContent(hive, onOpenColony = onOpenColony, onEdit = onEdit, onDelete = viewModel::requestDelete)
         }
     }
 
@@ -75,7 +77,7 @@ internal fun HiveDetailScreen(
 }
 
 @Composable
-private fun HiveDetailContent(hive: HiveDetail, onEdit: () -> Unit, onDelete: () -> Unit) {
+private fun HiveDetailContent(hive: HiveDetail, onOpenColony: (UUID) -> Unit, onEdit: () -> Unit, onDelete: () -> Unit) {
     val dates = remember { DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM) }
     Column(
         modifier = Modifier
@@ -96,7 +98,11 @@ private fun HiveDetailContent(hive: HiveDetail, onEdit: () -> Unit, onDelete: ()
             stringResource(R.string.hives_hive_status),
             stringResource(if (hive.retired) R.string.hives_status_retired else R.string.hives_status_active),
         )
-        Fact(stringResource(R.string.hives_hive_colony), hive.currentColony ?: stringResource(R.string.hives_hive_is_empty))
+        Fact(
+            label = stringResource(R.string.hives_hive_colony),
+            value = hive.currentColony ?: stringResource(R.string.hives_hive_is_empty),
+            onClick = hive.currentColonyId?.let { id -> { onOpenColony(id) } },
+        )
         hive.notes?.let { Fact(stringResource(R.string.hives_hive_notes), it) }
 
         Text(
@@ -130,6 +136,10 @@ private fun HiveDetailContent(hive: HiveDetail, onEdit: () -> Unit, onDelete: ()
 }
 
 @Composable
-private fun Fact(label: String, value: String) {
-    ListItem(overlineContent = { Text(label) }, headlineContent = { Text(value) })
+private fun Fact(label: String, value: String, onClick: (() -> Unit)? = null) {
+    ListItem(
+        overlineContent = { Text(label) },
+        headlineContent = { Text(value) },
+        modifier = if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier,
+    )
 }

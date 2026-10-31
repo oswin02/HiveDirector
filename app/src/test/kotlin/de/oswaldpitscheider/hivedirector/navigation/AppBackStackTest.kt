@@ -1,6 +1,7 @@
 package de.oswaldpitscheider.hivedirector.navigation
 
 import androidx.navigation3.runtime.NavKey
+import de.oswaldpitscheider.hivedirector.feature.hives.ColonyListRoute
 import de.oswaldpitscheider.hivedirector.feature.hives.HiveListRoute
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
@@ -16,14 +17,14 @@ class AppBackStackTest {
 
     @Test
     fun `the app starts on the colonies tab`() {
-        assertEquals(NavigationState(TopLevelDestination.COLONIES, listOf(ColoniesRoute)), backStack.state.value)
+        assertEquals(NavigationState(TopLevelDestination.COLONIES, listOf(ColonyListRoute)), backStack.state.value)
     }
 
     @Test
     fun `navigating opens the screen in the current tab`() {
         backStack.navigate(Detail("colony"))
 
-        assertEquals(listOf(ColoniesRoute, Detail("colony")), backStack.state.value.entries)
+        assertEquals(listOf(ColonyListRoute, Detail("colony")), backStack.state.value.entries)
     }
 
     @Test
@@ -40,7 +41,7 @@ class AppBackStackTest {
         backStack.navigate(Detail("hive"))
 
         backStack.select(TopLevelDestination.COLONIES)
-        assertEquals(listOf(ColoniesRoute, Detail("colony")), backStack.state.value.entries)
+        assertEquals(listOf(ColonyListRoute, Detail("colony")), backStack.state.value.entries)
         backStack.select(TopLevelDestination.HIVES)
         assertEquals(listOf(HiveListRoute, Detail("hive")), backStack.state.value.entries)
     }
@@ -52,7 +53,7 @@ class AppBackStackTest {
 
         backStack.select(TopLevelDestination.COLONIES)
 
-        assertEquals(listOf(ColoniesRoute), backStack.state.value.entries)
+        assertEquals(listOf(ColonyListRoute), backStack.state.value.entries)
     }
 
     @Test
@@ -62,7 +63,7 @@ class AppBackStackTest {
         val handled = backStack.back()
 
         assertTrue(handled)
-        assertEquals(listOf(ColoniesRoute), backStack.state.value.entries)
+        assertEquals(listOf(ColonyListRoute), backStack.state.value.entries)
     }
 
     @Test
@@ -74,7 +75,7 @@ class AppBackStackTest {
 
         assertTrue(handled)
         assertEquals(
-            NavigationState(TopLevelDestination.COLONIES, listOf(ColoniesRoute, Detail("colony"))),
+            NavigationState(TopLevelDestination.COLONIES, listOf(ColonyListRoute, Detail("colony"))),
             backStack.state.value,
         )
     }
@@ -84,7 +85,7 @@ class AppBackStackTest {
         val handled = backStack.back()
 
         assertFalse(handled)
-        assertEquals(listOf(ColoniesRoute), backStack.state.value.entries)
+        assertEquals(listOf(ColonyListRoute), backStack.state.value.entries)
     }
 
     @Test

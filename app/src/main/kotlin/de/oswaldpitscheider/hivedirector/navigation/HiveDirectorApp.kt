@@ -68,9 +68,7 @@ fun HiveDirectorApp(backStack: AppBackStack, onExit: () -> Unit) {
                 rememberViewModelStoreNavEntryDecorator(),
             ),
             entryProvider = entryProvider {
-                // Placeholders until the feature screens exist: Colonies in M3,
-                // Due in M5, the scanner in M7.
-                entry<ColoniesRoute> { ComingLater(R.string.nav_colonies) }
+                // Placeholders until the feature screens exist: Due in M5, the scanner in M7.
                 entry<DueRoute> { ComingLater(R.string.nav_due) }
                 entry<MoreRoute> { MoreScreen(onApiaries = { backStack.navigate(ApiaryListRoute) }) }
                 entry<ScannerRoute> { ComingLater(R.string.scanner_title) }

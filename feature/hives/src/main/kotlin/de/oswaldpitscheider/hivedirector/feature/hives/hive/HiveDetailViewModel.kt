@@ -36,6 +36,7 @@ data class HiveDetail(
     /** HM-14: generated from number and id whenever shown, never stored. */
     val qrContent: String,
     /** HM-34: the colony living in the hive, or null when it is empty. */
+    val currentColonyId: UUID?,
     val currentColony: String?,
     val history: List<PlacementRow>,
 )
@@ -81,6 +82,7 @@ class HiveDetailViewModel @AssistedInject constructor(
             retired = hive.status == HiveStatus.RETIRED,
             notes = hive.notes,
             qrContent = QrCode.encode(hive),
+            currentColonyId = Placements.currentColony(id, placements),
             currentColony = Placements.currentColony(id, placements)?.let(colonyNames::get),
             history = placements.map { PlacementRow(colonyNames[it.colonyId], it.from, it.to) },
         )
