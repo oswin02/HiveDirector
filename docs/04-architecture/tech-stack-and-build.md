@@ -22,7 +22,8 @@ The exact versions live in [`gradle/libs.versions.toml`](../../gradle/libs.versi
 | UI | Jetpack Compose (BOM), Material 3, Activity Compose | in place |
 | Dependency injection | Hilt with KSP | in place |
 | Local database | Room with KSP and the Room Gradle plugin, schema exported to `core/data/schemas/` | in place |
-| Navigation | Navigation 3 with an app-owned back stack ([ADR 0018](../07-decisions/0018-navigation-3.md)) | in place |
+| Navigation | Navigation 3 with an app-owned back stack ([ADR 0018](../07-decisions/0018-navigation-3.md)); Lifecycle ViewModel for Navigation 3 for one ViewModel store per screen | in place |
+| ViewModels in Compose | Hilt Lifecycle ViewModel Compose (`hiltViewModel`, assisted ids), Lifecycle Runtime Compose (`collectAsStateWithLifecycle`) | in place |
 | Device-local settings | DataStore Preferences ([ADR 0006](../07-decisions/0006-library-choices.md)) | in place |
 | JSON | kotlinx-serialization-json ([ADR 0006](../07-decisions/0006-library-choices.md)) | planned |
 | Coroutines | kotlinx-coroutines | in place |
@@ -41,7 +42,7 @@ The exact versions live in [`gradle/libs.versions.toml`](../../gradle/libs.versi
 | Android on the JVM | Robolectric, AndroidX Test core and ext-junit |
 | DI in tests | Hilt testing |
 | Room migrations | Room testing (`MigrationTestHelper`) on Robolectric |
-| UI | Compose UI test (added with the first MVP screen) |
+| UI | Compose UI test on Robolectric for the MVP flows; Espresso pinned to a version that runs on current Android in Robolectric |
 | Screenshots | Roborazzi on Robolectric, `:app` only ([ADR 0020](../07-decisions/0020-screenshots-per-release.md)) |
 
 ## Build Structure

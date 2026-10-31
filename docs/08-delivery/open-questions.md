@@ -8,6 +8,8 @@ All open points in one place. When a question is answered, move the answer into 
 - **Target store (M9):** Where is the app published: Google Play, F-Droid, or only as an APK? Affects the store listing, the release build and possibly the signing. Issue [#47](https://github.com/oswin02/HiveDirector/issues/47).
 - **Overlapping placements from sync (M8):** Local writes reject overlapping placements (HM-38, [ADR 0021](../07-decisions/0021-no-overlapping-placements.md)). Two devices can still create placements that overlap after a merge. Are they shown as a notice like two open placements (HM-35), and how is "hive on a date" (IN-06) decided for that period?
 
+- **Android backup (M9):** The manifest allows Android's automatic backup, which copies the app data, including the database, into the user's Google account backup. Is that wanted, given that data otherwise stays on the phone and in the user's own sync folder? Lint also asks for data extraction rules on Android 12 and newer. Issue [#59](https://github.com/oswin02/HiveDirector/issues/59).
+
 ## After the MVP
 Questions about the extensions in the [backlog](backlog.md). They need answers only when the extension is taken up.
 

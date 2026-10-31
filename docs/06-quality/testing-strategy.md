@@ -1,6 +1,6 @@
 # HiveDirector – Testing Strategy
 
-As of: 2026-10-29. Status: binding for the rules taken from the [requirements](../01-product/requirements.md#test-driven-development-tdd); the rest is draft.
+As of: 2026-10-31. Status: binding for the rules taken from the [requirements](../01-product/requirements.md#test-driven-development-tdd); the rest is draft.
 
 ## Workflow
 - Strict test-driven development: red, green, refactor.

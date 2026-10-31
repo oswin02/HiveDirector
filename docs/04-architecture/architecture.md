@@ -15,7 +15,7 @@ As of: 2026-10-31. Status: binding for goals, modules and dependency rules (deci
 | `:core:model` | `hivedirector.jvm.library` | Pure Kotlin/JVM | Domain entities and value types, validation, calculations, QR content format, label layout, merge, sync file codec, repository and service interfaces | in place |
 | `:core:data` | `hivedirector.android.library`, `.hilt` | Android library | Room database, DAOs, repository implementations, sync file access via SAF, sync runner, DataStore settings | in place |
 | `:core:ui` | `hivedirector.android.library`, `.android.compose` | Android library | Theme (dynamic colour, honey-yellow fallback), common components, QR code image (ZXing), string resources shared by several features | in place |
-| `:feature:hives` | library, compose, hilt | Feature | Apiaries, hives, colonies, placements | planned (M3) |
+| `:feature:hives` | library, compose, hilt | Feature | Apiaries, hives, colonies, placements | in place |
 | `:feature:inspections` | library, compose, hilt | Feature | Inspection edit and history | planned (M4) |
 | `:feature:reminders` | library, compose, hilt | Feature | Treatments, custom reminders, due overview, notification scheduling, boot receiver | planned (M5) |
 | `:feature:harvest` | library, compose, hilt | Feature | Harvest batches and entries | planned (M6) |

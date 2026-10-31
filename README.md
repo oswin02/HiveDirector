@@ -59,7 +59,8 @@ The [changelog](CHANGELOG.md) lists the changes of every version, in German and 
 ### Tech stack
 - Kotlin, Jetpack Compose
 - Hilt for dependency injection
-- Room for local storage (planned)
+- Room for local storage, DataStore for device settings
+- Navigation 3
 - Multi-module Gradle build with convention plugins
 
 ### Prerequisites
@@ -85,9 +86,11 @@ export ANDROID_HOME=$HOME/Android/Sdk
 ### Project structure
 | Path | Contents |
 |---|---|
-| `app/` | Android application: entry point, Hilt setup, screens |
+| `app/` | Android application: entry point, Hilt setup, bottom bar and navigation |
 | `core/model/` | Pure Kotlin domain model, tested on the plain JVM |
-| `core/data/` | Local database and sync (Android library) |
+| `core/data/` | Local database, device settings and later sync (Android library) |
+| `core/ui/` | Theme, shared components, QR code image |
+| `feature/hives/` | Screens for apiaries, hives, colonies and moving colonies |
 | `build-logic/` | Gradle convention plugins shared by all modules |
 | `gradle/libs.versions.toml` | All dependency and plugin versions |
 | `tools/` | Helper scripts: issue check, release notes |
