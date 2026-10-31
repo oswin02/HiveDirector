@@ -24,6 +24,9 @@ How to write entries (docs/04-architecture/tech-stack-and-build.md#release-notes
 - Die App passt ihre Farben an das Farbschema des Geräts an, hell und dunkel.
 - Bienenstände anlegen, ändern und löschen, unter Mehr. Beim Löschen bleiben die Beuten erhalten. Koordinaten dürfen mit Komma oder Punkt eingegeben werden.
 
+#### Verbessert
+- Die App nutzt den ganzen Bildschirm, ohne die zusätzliche Titelleiste oben.
+
 ### English
 
 #### New
@@ -31,6 +34,9 @@ How to write entries (docs/04-architecture/tech-stack-and-build.md#release-notes
 - Scan button on every start page to open a hive by its QR code. The areas and the scanner itself come in later versions.
 - The app adapts its colours to the device's colour scheme, light and dark.
 - Create, change and delete apiaries, under More. Deleting an apiary keeps its hives. Coordinates may be entered with a comma or a point.
+
+#### Improved
+- The app uses the whole screen, without the extra title bar at the top.
 
 ## [0.1.0] – 2026-10-30
 
