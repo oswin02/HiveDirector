@@ -22,7 +22,7 @@ import java.util.UUID
 class RoomReminderRepositoryTest : DatabaseTest() {
 
     private val reminders by lazy { RoomReminderRepository(db, clock, ids, devices) }
-    private val colonies by lazy { RoomColonyRepository(db, clock, ids, devices, ZoneOffset.UTC) }
+    private val colonies by lazy { RoomColonyRepository(db, clock, ids, devices, { ZoneOffset.UTC }) }
 
     private val today = LocalDate.of(2026, 6, 15)
 

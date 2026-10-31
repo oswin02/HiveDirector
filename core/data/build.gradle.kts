@@ -1,6 +1,6 @@
 plugins {
     alias(libs.plugins.hivedirector.android.library)
-    // Add alias(libs.plugins.hivedirector.hilt) together with the first injected class and its tests.
+    alias(libs.plugins.hivedirector.hilt)
     alias(libs.plugins.ksp)
     alias(libs.plugins.androidx.room)
 }
@@ -21,6 +21,7 @@ room {
 dependencies {
     api(projects.core.model)
     implementation(libs.androidx.room.runtime)
+    implementation(libs.androidx.datastore.preferences)
     ksp(libs.androidx.room.compiler)
     testImplementation(libs.androidx.room.testing)
 }

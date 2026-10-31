@@ -9,6 +9,7 @@ import de.oswaldpitscheider.hivedirector.core.model.DeviceIdProvider
 import de.oswaldpitscheider.hivedirector.core.model.IdGenerator
 import de.oswaldpitscheider.hivedirector.core.model.Inspection
 import de.oswaldpitscheider.hivedirector.core.model.RecordMeta
+import de.oswaldpitscheider.hivedirector.core.model.TimeZoneProvider
 import de.oswaldpitscheider.hivedirector.core.model.calculation.Placements
 import de.oswaldpitscheider.hivedirector.core.model.repository.InspectionRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.WriteResult
@@ -18,15 +19,15 @@ import de.oswaldpitscheider.hivedirector.core.model.validation.ValidationError
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import java.time.LocalDate
-import java.time.ZoneId
 import java.util.UUID
+import javax.inject.Inject
 
-class RoomInspectionRepository(
+class RoomInspectionRepository @Inject constructor(
     private val db: HiveDirectorDatabase,
     private val clock: Clock,
     private val ids: IdGenerator,
     private val devices: DeviceIdProvider,
-    private val zone: ZoneId,
+    private val zones: TimeZoneProvider,
 ) : InspectionRepository {
     private val inspections = db.inspectionDao()
 
@@ -38,7 +39,7 @@ class RoomInspectionRepository(
     override suspend fun create(input: InspectionInput): WriteResult<Inspection> {
         val stamp = stamp(clock, devices)
         return db.withTransaction {
-            validate(input, stamp.newMeta(ids), stamp.today(zone)).saveWith { inspections.insert(it.toEntity(syncedVersion = null)) }
+            validate(input, stamp.newMeta(ids), stamp.today(zones.zone())).saveWith { inspections.insert(it.toEntity(syncedVersion = null)) }
         }
     }
 
@@ -46,7 +47,7 @@ class RoomInspectionRepository(
         val stamp = stamp(clock, devices)
         return db.withTransaction {
             val row = inspections.findLive(id) ?: return@withTransaction WriteResult.NotFound
-            validate(input, stamp.touch(row.meta.toDomain()), stamp.today(zone))
+            validate(input, stamp.touch(row.meta.toDomain()), stamp.today(zones.zone()))
                 .saveWith { inspections.update(it.toEntity(row.meta.syncedVersion)) }
         }
     }

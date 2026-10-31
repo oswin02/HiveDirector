@@ -25,8 +25,8 @@ import java.util.UUID
 @RunWith(AndroidJUnit4::class)
 class RoomInspectionRepositoryTest : DatabaseTest() {
 
-    private val inspections by lazy { RoomInspectionRepository(db, clock, ids, devices, ZoneOffset.UTC) }
-    private val colonies by lazy { RoomColonyRepository(db, clock, ids, devices, ZoneOffset.UTC) }
+    private val inspections by lazy { RoomInspectionRepository(db, clock, ids, devices, { ZoneOffset.UTC }) }
+    private val colonies by lazy { RoomColonyRepository(db, clock, ids, devices, { ZoneOffset.UTC }) }
     private val hives by lazy { RoomHiveRepository(db, clock, ids, devices) }
 
     private val today = LocalDate.of(2026, 6, 15)

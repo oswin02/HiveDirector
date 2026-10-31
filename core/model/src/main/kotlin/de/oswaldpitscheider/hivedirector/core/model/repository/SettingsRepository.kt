@@ -1,0 +1,29 @@
+package de.oswaldpitscheider.hivedirector.core.model.repository
+
+import de.oswaldpitscheider.hivedirector.core.model.calculation.SeasonIntervals
+import kotlinx.coroutines.flow.Flow
+import java.time.Instant
+import java.time.LocalTime
+
+/** Device-local settings. They are never part of the sync file (data model, "Device-Local Data"). */
+interface SettingsRepository {
+    /** Season default inspection intervals; [SeasonIntervals.DEFAULT] until changed (RM-03). */
+    val seasonIntervals: Flow<SeasonIntervals>
+
+    suspend fun setSeasonIntervals(value: SeasonIntervals)
+
+    /** Time of day for due notifications; 08:00 until changed (RM-31). */
+    val reminderTime: Flow<LocalTime>
+
+    suspend fun setReminderTime(value: LocalTime)
+
+    /** Persisted SAF folder URI of the sync file; null until chosen. */
+    val syncFolder: Flow<String?>
+
+    suspend fun setSyncFolder(uri: String?)
+
+    /** End of the last successful sync on this device, for the status display; null before the first one. */
+    val lastSuccessfulSync: Flow<Instant?>
+
+    suspend fun setLastSuccessfulSync(at: Instant)
+}

@@ -13,7 +13,7 @@ As of: 2026-10-30. Status: binding for goals, modules and dependency rules (deci
 |---|---|---|---|---|
 | `:app` | `hivedirector.android.application`, `.android.compose`, `.hilt` | Android app | Entry point, Hilt setup, top-level navigation (bottom bar, scan button), wiring of feature routes | in place |
 | `:core:model` | `hivedirector.jvm.library` | Pure Kotlin/JVM | Domain entities and value types, validation, calculations, QR content format, label layout, merge, sync file codec, repository and service interfaces | in place |
-| `:core:data` | `hivedirector.android.library` (`.hilt` added with the first injected class) | Android library | Room database, DAOs, repository implementations, sync file access via SAF, sync runner, DataStore settings | in place |
+| `:core:data` | `hivedirector.android.library`, `.hilt` | Android library | Room database, DAOs, repository implementations, sync file access via SAF, sync runner, DataStore settings | in place |
 | `:core:ui` | `hivedirector.android.library`, `.android.compose` | Android library | Theme (dynamic colour, honey-yellow fallback), common components, QR code image (ZXing), string resources shared by several features | planned (M3) |
 | `:feature:hives` | library, compose, hilt | Feature | Apiaries, hives, colonies, placements | planned (M3) |
 | `:feature:inspections` | library, compose, hilt | Feature | Inspection edit and history | planned (M4) |
@@ -56,7 +56,7 @@ flowchart LR
 ## Key Components
 | Component | Module | Responsibility |
 |---|---|---|
-| `Clock`, `IdGenerator`, `DeviceIdProvider` | model (interface), data (impl) | Make time, UUIDs and device ID injectable and testable |
+| `Clock`, `IdGenerator`, `DeviceIdProvider`, `TimeZoneProvider` | model (interface), data (impl) | Make time, UUIDs, device ID and the current time zone injectable and testable |
 | `RecordMeta` | model | Common fields `id`, `version`, `updatedAt`, `updatedBy`, `deletedAt` and the rules to touch and delete a record |
 | `QrCode` | model | `encode(hive)` and `parse(text)` for the format `HD\|<number>\|<uuid>` |
 | `QrImage` | core:ui | Renders QR content to an image with ZXing core |

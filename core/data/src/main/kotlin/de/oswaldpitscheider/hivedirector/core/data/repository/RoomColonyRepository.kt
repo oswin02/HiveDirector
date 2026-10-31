@@ -12,6 +12,7 @@ import de.oswaldpitscheider.hivedirector.core.model.ColonyStatus
 import de.oswaldpitscheider.hivedirector.core.model.DeviceIdProvider
 import de.oswaldpitscheider.hivedirector.core.model.HiveStatus
 import de.oswaldpitscheider.hivedirector.core.model.IdGenerator
+import de.oswaldpitscheider.hivedirector.core.model.TimeZoneProvider
 import de.oswaldpitscheider.hivedirector.core.model.repository.ColonyRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.Placing
 import de.oswaldpitscheider.hivedirector.core.model.repository.WriteResult
@@ -22,15 +23,15 @@ import de.oswaldpitscheider.hivedirector.core.model.validation.ValidationError
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import java.time.LocalDate
-import java.time.ZoneId
 import java.util.UUID
+import javax.inject.Inject
 
-class RoomColonyRepository(
+class RoomColonyRepository @Inject constructor(
     private val db: HiveDirectorDatabase,
     private val clock: Clock,
     private val ids: IdGenerator,
     private val devices: DeviceIdProvider,
-    private val zone: ZoneId,
+    private val zones: TimeZoneProvider,
 ) : ColonyRepository {
     private val colonies = db.colonyDao()
     private val placements = db.colonyPlacementDao()
@@ -48,7 +49,7 @@ class RoomColonyRepository(
 
     override suspend fun create(input: ColonyInput, placing: Placing?): WriteResult<Colony> {
         val stamp = stamp(clock, devices)
-        val today = stamp.today(zone)
+        val today = stamp.today(zones.zone())
         return db.withTransaction {
             val colony = when (val validated = input.toEntity(stamp.newMeta(ids), today)) {
                 is Validated.Invalid -> return@withTransaction WriteResult.Rejected(validated.errors)
@@ -68,7 +69,7 @@ class RoomColonyRepository(
 
     override suspend fun update(id: UUID, input: ColonyInput): WriteResult<Colony> {
         val stamp = stamp(clock, devices)
-        val today = stamp.today(zone)
+        val today = stamp.today(zones.zone())
         return db.withTransaction {
             val row = colonies.findLive(id) ?: return@withTransaction WriteResult.NotFound
             val previous = row.toDomain()
@@ -103,7 +104,7 @@ class RoomColonyRepository(
 
     override suspend fun place(colonyId: UUID, placing: Placing): WriteResult<ColonyPlacement> {
         val stamp = stamp(clock, devices)
-        val today = stamp.today(zone)
+        val today = stamp.today(zones.zone())
         return db.withTransaction {
             val colony = colonies.findLive(colonyId)?.toDomain() ?: return@withTransaction WriteResult.NotFound
             val open = placements.findOpenOfColony(colonyId).firstOrNull()
@@ -119,7 +120,7 @@ class RoomColonyRepository(
 
     override suspend fun move(colonyId: UUID, toHiveId: UUID, on: LocalDate): WriteResult<ColonyPlacement> {
         val stamp = stamp(clock, devices)
-        val today = stamp.today(zone)
+        val today = stamp.today(zones.zone())
         return db.withTransaction {
             val colony = colonies.findLive(colonyId)?.toDomain() ?: return@withTransaction WriteResult.NotFound
             val open = placements.findOpenOfColony(colonyId).firstOrNull()

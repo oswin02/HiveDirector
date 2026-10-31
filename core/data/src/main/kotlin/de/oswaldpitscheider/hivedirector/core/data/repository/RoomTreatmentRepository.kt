@@ -8,6 +8,7 @@ import de.oswaldpitscheider.hivedirector.core.model.Clock
 import de.oswaldpitscheider.hivedirector.core.model.DeviceIdProvider
 import de.oswaldpitscheider.hivedirector.core.model.IdGenerator
 import de.oswaldpitscheider.hivedirector.core.model.RecordMeta
+import de.oswaldpitscheider.hivedirector.core.model.TimeZoneProvider
 import de.oswaldpitscheider.hivedirector.core.model.Treatment
 import de.oswaldpitscheider.hivedirector.core.model.repository.TreatmentRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.WriteResult
@@ -17,15 +18,15 @@ import de.oswaldpitscheider.hivedirector.core.model.validation.ValidationError
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import java.time.LocalDate
-import java.time.ZoneId
 import java.util.UUID
+import javax.inject.Inject
 
-class RoomTreatmentRepository(
+class RoomTreatmentRepository @Inject constructor(
     private val db: HiveDirectorDatabase,
     private val clock: Clock,
     private val ids: IdGenerator,
     private val devices: DeviceIdProvider,
-    private val zone: ZoneId,
+    private val zones: TimeZoneProvider,
 ) : TreatmentRepository {
     private val treatments = db.treatmentDao()
 
@@ -39,7 +40,7 @@ class RoomTreatmentRepository(
     override suspend fun create(input: TreatmentInput): WriteResult<Treatment> {
         val stamp = stamp(clock, devices)
         return db.withTransaction {
-            validate(input, stamp.newMeta(ids), stamp.today(zone)).saveWith { treatments.insert(it.toEntity(syncedVersion = null)) }
+            validate(input, stamp.newMeta(ids), stamp.today(zones.zone())).saveWith { treatments.insert(it.toEntity(syncedVersion = null)) }
         }
     }
 
@@ -47,7 +48,7 @@ class RoomTreatmentRepository(
         val stamp = stamp(clock, devices)
         return db.withTransaction {
             val row = treatments.findLive(id) ?: return@withTransaction WriteResult.NotFound
-            validate(input, stamp.touch(row.meta.toDomain()), stamp.today(zone))
+            validate(input, stamp.touch(row.meta.toDomain()), stamp.today(zones.zone()))
                 .saveWith { treatments.update(it.toEntity(row.meta.syncedVersion)) }
         }
     }

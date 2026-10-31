@@ -17,8 +17,9 @@ import de.oswaldpitscheider.hivedirector.core.model.validation.ValidationError
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import java.util.UUID
+import javax.inject.Inject
 
-class RoomReminderRepository(
+class RoomReminderRepository @Inject constructor(
     private val db: HiveDirectorDatabase,
     private val clock: Clock,
     private val ids: IdGenerator,

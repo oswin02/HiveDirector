@@ -27,7 +27,7 @@ import java.util.UUID
 @RunWith(AndroidJUnit4::class)
 class RoomColonyRepositoryTest : DatabaseTest() {
 
-    private val colonies by lazy { RoomColonyRepository(db, clock, ids, devices, ZoneOffset.UTC) }
+    private val colonies by lazy { RoomColonyRepository(db, clock, ids, devices, { ZoneOffset.UTC }) }
     private val hives by lazy { RoomHiveRepository(db, clock, ids, devices) }
 
     // now is 2026-06-15T08:00Z, so today is 2026-06-15 in UTC.

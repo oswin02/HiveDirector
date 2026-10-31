@@ -27,7 +27,7 @@ import java.util.UUID
 class RoomHarvestRepositoryTest : DatabaseTest() {
 
     private val harvest by lazy { RoomHarvestRepository(db, clock, ids, devices) }
-    private val colonies by lazy { RoomColonyRepository(db, clock, ids, devices, ZoneOffset.UTC) }
+    private val colonies by lazy { RoomColonyRepository(db, clock, ids, devices, { ZoneOffset.UTC }) }
 
     private val july1 = LocalDate.of(2026, 7, 1)
 

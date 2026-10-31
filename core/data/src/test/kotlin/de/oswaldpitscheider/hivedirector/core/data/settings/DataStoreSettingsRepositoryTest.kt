@@ -1,0 +1,112 @@
+package de.oswaldpitscheider.hivedirector.core.data.settings
+
+import androidx.datastore.preferences.core.PreferenceDataStoreFactory
+import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.stringPreferencesKey
+import de.oswaldpitscheider.hivedirector.core.model.calculation.SeasonIntervals
+import de.oswaldpitscheider.hivedirector.core.model.calculation.SeasonPeriod
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.runTest
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertNull
+import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.io.TempDir
+import java.io.File
+import java.time.Instant
+import java.time.LocalTime
+import java.time.MonthDay
+
+class DataStoreSettingsRepositoryTest {
+
+    @TempDir
+    lateinit var dir: File
+
+    private fun TestScope.store() =
+        PreferenceDataStoreFactory.create(scope = backgroundScope) { File(dir, "settings.preferences_pb") }
+
+    @Test
+    fun `RM-03 the season intervals are the default until changed, then the saved ones`() = runTest {
+        val dataStore = store()
+        val settings = DataStoreSettingsRepository(dataStore)
+        val custom = SeasonIntervals(listOf(SeasonPeriod(MonthDay.of(3, 15), 10), SeasonPeriod(MonthDay.of(9, 1), 21)))
+
+        assertEquals(SeasonIntervals.DEFAULT, settings.seasonIntervals.first())
+
+        settings.setSeasonIntervals(custom)
+
+        assertEquals(custom, settings.seasonIntervals.first())
+        assertEquals("03-15:10,09-01:21", dataStore.data.first()[stringPreferencesKey("seasonIntervals")])
+    }
+
+    @Test
+    fun `RM-03 unreadable season intervals fall back to the default`() = runTest {
+        val dataStore = store()
+        val settings = DataStoreSettingsRepository(dataStore)
+
+        for (broken in listOf("", "garbage", "04-01:0", "02-29:7", "13-01:7", "04-01:7,04-01:14")) {
+            dataStore.edit { it[stringPreferencesKey("seasonIntervals")] = broken }
+            assertEquals(SeasonIntervals.DEFAULT, settings.seasonIntervals.first(), broken)
+        }
+    }
+
+    @Test
+    fun `RM-31 the reminder time is 08 00 until changed`() = runTest {
+        val dataStore = store()
+        val settings = DataStoreSettingsRepository(dataStore)
+
+        assertEquals(LocalTime.of(8, 0), settings.reminderTime.first())
+
+        settings.setReminderTime(LocalTime.of(18, 30))
+
+        assertEquals(LocalTime.of(18, 30), settings.reminderTime.first())
+
+        dataStore.edit { it[stringPreferencesKey("reminderTime")] = "25:99" }
+
+        assertEquals(LocalTime.of(8, 0), settings.reminderTime.first())
+    }
+
+    @Test
+    fun `the sync folder is empty until chosen and can be cleared`() = runTest {
+        val settings = DataStoreSettingsRepository(store())
+
+        assertNull(settings.syncFolder.first())
+
+        settings.setSyncFolder("content://com.android.externalstorage.documents/tree/primary%3AHiveDirector")
+
+        assertEquals("content://com.android.externalstorage.documents/tree/primary%3AHiveDirector", settings.syncFolder.first())
+
+        settings.setSyncFolder(null)
+
+        assertNull(settings.syncFolder.first())
+    }
+
+    @Test
+    fun `the last successful sync is empty before the first one`() = runTest {
+        val settings = DataStoreSettingsRepository(store())
+        val at = Instant.parse("2026-06-15T08:30:00.123Z")
+
+        assertNull(settings.lastSuccessfulSync.first())
+
+        settings.setLastSuccessfulSync(at)
+
+        assertEquals(at, settings.lastSuccessfulSync.first())
+    }
+
+    @Test
+    fun `settings survive a restart of the store`() = runTest {
+        val firstJob = Job()
+        val first = CoroutineScope(firstJob + StandardTestDispatcher(testScheduler))
+        val before = DataStoreSettingsRepository(PreferenceDataStoreFactory.create(scope = first) { File(dir, "settings.preferences_pb") })
+        before.setReminderTime(LocalTime.of(7, 15))
+        firstJob.cancelAndJoin() // The file is released only when the first store has stopped.
+
+        val after = DataStoreSettingsRepository(store())
+
+        assertEquals(LocalTime.of(7, 15), after.reminderTime.first())
+    }
+}
