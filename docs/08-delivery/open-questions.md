@@ -1,11 +1,12 @@
 # HiveDirector – Open Questions
 
-As of: 2026-10-30. Status: draft.
+As of: 2026-10-31. Status: draft.
 
 All open points in one place. When a question is answered, move the answer into the right document (and a decision record if there were real alternatives), then delete the question here.
 
 ## MVP
 - **Target store (M9):** Where is the app published: Google Play, F-Droid, or only as an APK? Affects the store listing, the release build and possibly the signing. Issue [#47](https://github.com/oswin02/HiveDirector/issues/47).
+- **Overlapping placements (M3):** A placement can start in the past, and only today's state is checked (HM-31, HM-32). Should a placement be rejected when it overlaps an earlier placement of the same hive or the same colony? Otherwise the hive of a colony on a date is not unique. Issue [#50](https://github.com/oswin02/HiveDirector/issues/50).
 
 ## After the MVP
 Questions about the extensions in the [backlog](backlog.md). They need answers only when the extension is taken up.
