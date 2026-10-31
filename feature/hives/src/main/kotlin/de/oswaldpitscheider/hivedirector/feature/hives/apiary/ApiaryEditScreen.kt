@@ -26,6 +26,7 @@ import de.oswaldpitscheider.hivedirector.core.ui.component.AppTopBar
 import de.oswaldpitscheider.hivedirector.core.ui.component.FormTextField
 import de.oswaldpitscheider.hivedirector.core.ui.state.LoadingIndicator
 import de.oswaldpitscheider.hivedirector.feature.hives.R
+import de.oswaldpitscheider.hivedirector.feature.hives.message
 import java.util.UUID
 import de.oswaldpitscheider.hivedirector.core.ui.R as UiR
 
@@ -107,13 +108,4 @@ private fun FormField(
         error = error?.let { stringResource(it.message()) },
         singleLine = singleLine,
     )
-}
-
-@StringRes
-private fun ValidationError.message(): Int = when (this) {
-    ValidationError.NAME_MISSING -> R.string.hives_error_name_missing
-    ValidationError.COORDINATES_INCOMPLETE -> R.string.hives_error_coordinates_incomplete
-    ValidationError.LATITUDE_OUT_OF_RANGE -> R.string.hives_error_latitude_range
-    ValidationError.LONGITUDE_OUT_OF_RANGE -> R.string.hives_error_longitude_range
-    else -> UiR.string.core_ui_error_number_format
 }

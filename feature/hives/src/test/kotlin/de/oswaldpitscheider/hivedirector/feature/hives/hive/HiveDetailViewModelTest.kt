@@ -1,5 +1,7 @@
 package de.oswaldpitscheider.hivedirector.feature.hives.hive
 
+import de.oswaldpitscheider.hivedirector.feature.hives.FakeColonyRepository
+import de.oswaldpitscheider.hivedirector.feature.hives.FakeHiveRepository
 import de.oswaldpitscheider.hivedirector.core.model.HiveStatus
 import de.oswaldpitscheider.hivedirector.core.model.QrCode
 import de.oswaldpitscheider.hivedirector.core.model.repository.WriteResult
@@ -7,7 +9,7 @@ import de.oswaldpitscheider.hivedirector.core.model.validation.HiveInput
 import de.oswaldpitscheider.hivedirector.core.ui.state.ScreenState
 import de.oswaldpitscheider.hivedirector.feature.hives.MainDispatcherExtension
 import de.oswaldpitscheider.hivedirector.feature.hives.apiary
-import de.oswaldpitscheider.hivedirector.feature.hives.apiary.FakeApiaryRepository
+import de.oswaldpitscheider.hivedirector.feature.hives.FakeApiaryRepository
 import de.oswaldpitscheider.hivedirector.feature.hives.colony
 import de.oswaldpitscheider.hivedirector.feature.hives.hive
 import de.oswaldpitscheider.hivedirector.feature.hives.placement

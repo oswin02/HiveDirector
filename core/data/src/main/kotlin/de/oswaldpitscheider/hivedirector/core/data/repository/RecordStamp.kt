@@ -15,8 +15,8 @@ internal class RecordStamp(at: Instant, val by: UUID) {
     /** Truncated like [RecordMeta] does, so bulk updates in SQL store the same value. */
     val at: Instant = at.truncatedTo(ChronoUnit.MILLIS)
 
-    /** The device's local date at [at]. */
-    fun today(zone: ZoneId): LocalDate = LocalDate.ofInstant(at, zone)
+    /** The device's local date at [at]. Not `LocalDate.ofInstant`, which needs Android 14. */
+    fun today(zone: ZoneId): LocalDate = at.atZone(zone).toLocalDate()
 
     fun newMeta(ids: IdGenerator): RecordMeta = RecordMeta.create(ids.newId(), at, by)
 

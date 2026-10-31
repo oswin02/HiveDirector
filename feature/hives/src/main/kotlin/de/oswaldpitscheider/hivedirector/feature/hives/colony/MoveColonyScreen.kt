@@ -1,6 +1,5 @@
 package de.oswaldpitscheider.hivedirector.feature.hives.colony
 
-import androidx.annotation.StringRes
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -23,7 +22,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -31,17 +29,16 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import de.oswaldpitscheider.hivedirector.core.model.validation.ValidationError
 import de.oswaldpitscheider.hivedirector.core.ui.component.AppTopBar
 import de.oswaldpitscheider.hivedirector.core.ui.component.DropdownField
 import de.oswaldpitscheider.hivedirector.core.ui.state.EmptyMessage
 import de.oswaldpitscheider.hivedirector.core.ui.state.LoadingIndicator
 import de.oswaldpitscheider.hivedirector.feature.hives.R
+import de.oswaldpitscheider.hivedirector.feature.hives.message
+import de.oswaldpitscheider.hivedirector.feature.hives.rememberDateFormatter
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneOffset
-import java.time.format.DateTimeFormatter
-import java.time.format.FormatStyle
 import java.util.UUID
 import de.oswaldpitscheider.hivedirector.core.ui.R as UiR
 
@@ -101,7 +98,7 @@ internal fun MoveColonyScreen(
 @Composable
 private fun DateField(date: LocalDate, today: LocalDate, error: String?, onPick: (LocalDate) -> Unit) {
     var picking by rememberSaveable { mutableStateOf(false) }
-    val formatter = remember { DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM) }
+    val formatter = rememberDateFormatter()
     Box {
         OutlinedTextField(
             value = formatter.format(date),
@@ -143,12 +140,4 @@ private fun DateField(date: LocalDate, today: LocalDate, error: String?, onPick:
 // The date picker works with midnight UTC of the picked day.
 private fun LocalDate.toEpochMillis(): Long = atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli()
 
-private fun Long.toLocalDate(): LocalDate = LocalDate.ofInstant(Instant.ofEpochMilli(this), ZoneOffset.UTC)
-
-@StringRes
-private fun ValidationError.message(): Int = when (this) {
-    ValidationError.DATE_IN_FUTURE -> R.string.hives_error_date_future
-    ValidationError.END_BEFORE_START -> R.string.hives_error_date_before_move_in
-    ValidationError.PLACEMENT_OVERLAPS -> R.string.hives_error_overlap
-    else -> R.string.hives_error_hive_taken
-}
+private fun Long.toLocalDate(): LocalDate = Instant.ofEpochMilli(this).atZone(ZoneOffset.UTC).toLocalDate()

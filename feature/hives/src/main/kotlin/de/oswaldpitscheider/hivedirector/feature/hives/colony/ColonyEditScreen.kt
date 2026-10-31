@@ -1,6 +1,5 @@
 package de.oswaldpitscheider.hivedirector.feature.hives.colony
 
-import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -26,12 +25,12 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import de.oswaldpitscheider.hivedirector.core.model.ColonyOrigin
 import de.oswaldpitscheider.hivedirector.core.model.ColonyStatus
-import de.oswaldpitscheider.hivedirector.core.model.validation.ValidationError
 import de.oswaldpitscheider.hivedirector.core.ui.component.AppTopBar
 import de.oswaldpitscheider.hivedirector.core.ui.component.DropdownField
 import de.oswaldpitscheider.hivedirector.core.ui.component.FormTextField
 import de.oswaldpitscheider.hivedirector.core.ui.state.LoadingIndicator
 import de.oswaldpitscheider.hivedirector.feature.hives.R
+import de.oswaldpitscheider.hivedirector.feature.hives.message
 import java.util.UUID
 import de.oswaldpitscheider.hivedirector.core.ui.R as UiR
 
@@ -150,13 +149,4 @@ internal fun ColonyEditScreen(
             }
         }
     }
-}
-
-@StringRes
-private fun ValidationError.message(): Int = when (this) {
-    ValidationError.NAME_MISSING -> R.string.hives_error_name_missing
-    ValidationError.QUEEN_YEAR_OUT_OF_RANGE -> R.string.hives_error_queen_year_range
-    ValidationError.INSPECTION_INTERVAL_OUT_OF_RANGE -> R.string.hives_error_interval_range
-    ValidationError.HIVE_OCCUPIED, ValidationError.HIVE_RETIRED, ValidationError.HIVE_NOT_FOUND -> R.string.hives_error_hive_taken
-    else -> UiR.string.core_ui_error_number_format
 }

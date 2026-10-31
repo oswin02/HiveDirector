@@ -1,5 +1,6 @@
 package de.oswaldpitscheider.hivedirector.feature.hives.apiary
 
+import de.oswaldpitscheider.hivedirector.feature.hives.FakeApiaryRepository
 import app.cash.turbine.test
 import de.oswaldpitscheider.hivedirector.core.ui.state.ScreenState
 import de.oswaldpitscheider.hivedirector.feature.hives.MainDispatcherExtension

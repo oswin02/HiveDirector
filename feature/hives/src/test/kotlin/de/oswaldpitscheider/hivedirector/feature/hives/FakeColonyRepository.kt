@@ -1,12 +1,10 @@
-package de.oswaldpitscheider.hivedirector.feature.hives.hive
+package de.oswaldpitscheider.hivedirector.feature.hives
 
 import de.oswaldpitscheider.hivedirector.core.model.Colony
 import de.oswaldpitscheider.hivedirector.core.model.ColonyPlacement
 import de.oswaldpitscheider.hivedirector.core.model.ColonyStatus
 import de.oswaldpitscheider.hivedirector.core.model.validation.Validated
 import de.oswaldpitscheider.hivedirector.core.model.validation.ValidationError
-import de.oswaldpitscheider.hivedirector.feature.hives.TODAY
-import de.oswaldpitscheider.hivedirector.feature.hives.testMeta
 import de.oswaldpitscheider.hivedirector.core.model.repository.ColonyRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.Placing
 import de.oswaldpitscheider.hivedirector.core.model.repository.WriteResult

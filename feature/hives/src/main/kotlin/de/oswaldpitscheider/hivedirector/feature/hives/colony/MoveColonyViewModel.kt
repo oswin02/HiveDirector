@@ -63,7 +63,7 @@ class MoveColonyViewModel @AssistedInject constructor(
         fun create(id: UUID): MoveColonyViewModel
     }
 
-    private val _state = MutableStateFlow(MoveColonyState(date = LocalDate.ofInstant(clock.now(), zones.zone())))
+    private val _state = MutableStateFlow(MoveColonyState(date = clock.now().atZone(zones.zone()).toLocalDate()))
     val state: StateFlow<MoveColonyState> = _state.asStateFlow()
 
     /** Whether the colony has an open placement, so saving moves it instead of placing it. */

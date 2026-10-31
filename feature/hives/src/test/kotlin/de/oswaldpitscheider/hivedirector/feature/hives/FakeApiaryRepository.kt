@@ -1,8 +1,7 @@
-package de.oswaldpitscheider.hivedirector.feature.hives.apiary
+package de.oswaldpitscheider.hivedirector.feature.hives
 
 import de.oswaldpitscheider.hivedirector.core.model.Apiary
 import de.oswaldpitscheider.hivedirector.core.model.RecordMeta
-import de.oswaldpitscheider.hivedirector.feature.hives.testMeta
 import de.oswaldpitscheider.hivedirector.core.model.repository.ApiaryRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.WriteResult
 import de.oswaldpitscheider.hivedirector.core.model.validation.ApiaryInput

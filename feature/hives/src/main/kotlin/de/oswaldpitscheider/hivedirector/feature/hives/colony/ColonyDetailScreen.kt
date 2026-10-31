@@ -1,6 +1,5 @@
 package de.oswaldpitscheider.hivedirector.feature.hives.colony
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -19,7 +18,6 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -27,11 +25,11 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import de.oswaldpitscheider.hivedirector.core.model.ColonyStatus
 import de.oswaldpitscheider.hivedirector.core.ui.component.AppTopBar
+import de.oswaldpitscheider.hivedirector.core.ui.component.FactItem
 import de.oswaldpitscheider.hivedirector.core.ui.state.ScreenState
 import de.oswaldpitscheider.hivedirector.core.ui.state.StateContent
 import de.oswaldpitscheider.hivedirector.feature.hives.R
-import java.time.format.DateTimeFormatter
-import java.time.format.FormatStyle
+import de.oswaldpitscheider.hivedirector.feature.hives.placementPeriod
 import java.util.UUID
 import de.oswaldpitscheider.hivedirector.core.ui.R as UiR
 
@@ -76,40 +74,39 @@ private fun ColonyDetailContent(
     onEdit: () -> Unit,
     onDelete: () -> Unit,
 ) {
-    val dates = remember { DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM) }
     Column(
         modifier = Modifier
             .verticalScroll(rememberScrollState())
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
-        Fact(stringResource(R.string.hives_colony_status), stringResource(colony.status.label()))
-        Fact(
+        FactItem(stringResource(R.string.hives_colony_status), stringResource(colony.status.label()))
+        FactItem(
             label = stringResource(R.string.hives_colony_hive),
             value = colony.hiveName ?: stringResource(R.string.hives_colony_no_hive),
             onClick = colony.hiveId?.let { id -> { onOpenHive(id) } },
         )
         colony.queenYear?.let { year ->
             val colour = colony.queenColour
-            ListItem(
-                overlineContent = { Text(stringResource(R.string.hives_colony_queen)) },
-                headlineContent = { Text(if (colour == null) "$year" else "$year · ${stringResource(colour.label())}") },
-                trailingContent = colour?.let { { QueenDot(it) } },
+            FactItem(
+                label = stringResource(R.string.hives_colony_queen),
+                value = if (colour == null) "$year" else "$year · ${stringResource(colour.label())}",
+                trailing = colour?.let { { QueenDot(it) } },
             )
         }
         colony.queenMarked?.let {
-            Fact(stringResource(R.string.hives_colony_queen_marked), stringResource(if (it) R.string.hives_yes else R.string.hives_no))
+            FactItem(stringResource(R.string.hives_colony_queen_marked), stringResource(if (it) R.string.hives_yes else R.string.hives_no))
         }
-        colony.queenNotes?.let { Fact(stringResource(R.string.hives_colony_queen_notes), it) }
+        colony.queenNotes?.let { FactItem(stringResource(R.string.hives_colony_queen_notes), it) }
         colony.origin?.let { origin ->
             val notes = colony.originNotes?.let { " · $it" }.orEmpty()
-            Fact(stringResource(R.string.hives_colony_origin), stringResource(origin.label()) + notes)
+            FactItem(stringResource(R.string.hives_colony_origin), stringResource(origin.label()) + notes)
         }
-        Fact(
+        FactItem(
             stringResource(R.string.hives_colony_interval),
             colony.inspectionIntervalDays?.toString() ?: stringResource(R.string.hives_colony_interval_default),
         )
-        colony.notes?.let { Fact(stringResource(R.string.hives_colony_notes), it) }
+        colony.notes?.let { FactItem(stringResource(R.string.hives_colony_notes), it) }
 
         if (colony.history.isNotEmpty()) {
             Text(
@@ -119,11 +116,7 @@ private fun ColonyDetailContent(
             )
         }
         colony.history.forEach { row ->
-            val period = if (row.to == null) {
-                stringResource(R.string.hives_since, dates.format(row.from))
-            } else {
-                stringResource(R.string.hives_period, dates.format(row.from), dates.format(row.to))
-            }
+            val period = placementPeriod(row.from, row.to)
             ListItem(
                 headlineContent = { Text(row.hiveName ?: stringResource(R.string.hives_deleted_hive)) },
                 supportingContent = { Text(period) },
@@ -144,13 +137,4 @@ private fun ColonyDetailContent(
             Text(stringResource(UiR.string.core_ui_delete))
         }
     }
-}
-
-@Composable
-private fun Fact(label: String, value: String, onClick: (() -> Unit)? = null) {
-    ListItem(
-        overlineContent = { Text(label) },
-        headlineContent = { Text(value) },
-        modifier = if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier,
-    )
 }

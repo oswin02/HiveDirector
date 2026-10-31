@@ -1,6 +1,5 @@
 package de.oswaldpitscheider.hivedirector.feature.hives.hive
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -19,7 +18,6 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -27,12 +25,12 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import de.oswaldpitscheider.hivedirector.core.ui.component.AppTopBar
+import de.oswaldpitscheider.hivedirector.core.ui.component.FactItem
 import de.oswaldpitscheider.hivedirector.core.ui.qr.QrImage
 import de.oswaldpitscheider.hivedirector.core.ui.state.ScreenState
 import de.oswaldpitscheider.hivedirector.core.ui.state.StateContent
 import de.oswaldpitscheider.hivedirector.feature.hives.R
-import java.time.format.DateTimeFormatter
-import java.time.format.FormatStyle
+import de.oswaldpitscheider.hivedirector.feature.hives.placementPeriod
 import java.util.UUID
 import de.oswaldpitscheider.hivedirector.core.ui.R as UiR
 
@@ -78,7 +76,6 @@ internal fun HiveDetailScreen(
 
 @Composable
 private fun HiveDetailContent(hive: HiveDetail, onOpenColony: (UUID) -> Unit, onEdit: () -> Unit, onDelete: () -> Unit) {
-    val dates = remember { DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM) }
     Column(
         modifier = Modifier
             .verticalScroll(rememberScrollState())
@@ -92,18 +89,18 @@ private fun HiveDetailContent(hive: HiveDetail, onOpenColony: (UUID) -> Unit, on
                 .size(200.dp)
                 .align(Alignment.CenterHorizontally),
         )
-        Fact(stringResource(R.string.hives_hive_number), hive.number)
-        Fact(stringResource(R.string.hives_hive_apiary), hive.apiaryName ?: stringResource(R.string.hives_hive_no_apiary))
-        Fact(
+        FactItem(stringResource(R.string.hives_hive_number), hive.number)
+        FactItem(stringResource(R.string.hives_hive_apiary), hive.apiaryName ?: stringResource(R.string.hives_hive_no_apiary))
+        FactItem(
             stringResource(R.string.hives_hive_status),
             stringResource(if (hive.retired) R.string.hives_status_retired else R.string.hives_status_active),
         )
-        Fact(
+        FactItem(
             label = stringResource(R.string.hives_hive_colony),
             value = hive.currentColony ?: stringResource(R.string.hives_hive_is_empty),
             onClick = hive.currentColonyId?.let { id -> { onOpenColony(id) } },
         )
-        hive.notes?.let { Fact(stringResource(R.string.hives_hive_notes), it) }
+        hive.notes?.let { FactItem(stringResource(R.string.hives_hive_notes), it) }
 
         Text(
             stringResource(R.string.hives_hive_history),
@@ -114,11 +111,7 @@ private fun HiveDetailContent(hive: HiveDetail, onOpenColony: (UUID) -> Unit, on
             Text(stringResource(R.string.hives_hive_history_none))
         }
         hive.history.forEach { row ->
-            val period = if (row.to == null) {
-                stringResource(R.string.hives_since, dates.format(row.from))
-            } else {
-                stringResource(R.string.hives_period, dates.format(row.from), dates.format(row.to))
-            }
+            val period = placementPeriod(row.from, row.to)
             ListItem(
                 headlineContent = { Text(row.colonyName ?: stringResource(R.string.hives_deleted_colony)) },
                 supportingContent = { Text(period) },
@@ -133,13 +126,4 @@ private fun HiveDetailContent(hive: HiveDetail, onOpenColony: (UUID) -> Unit, on
             Text(stringResource(UiR.string.core_ui_delete))
         }
     }
-}
-
-@Composable
-private fun Fact(label: String, value: String, onClick: (() -> Unit)? = null) {
-    ListItem(
-        overlineContent = { Text(label) },
-        headlineContent = { Text(value) },
-        modifier = if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier,
-    )
 }

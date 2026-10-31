@@ -1,5 +1,7 @@
 package de.oswaldpitscheider.hivedirector.feature.hives.hive
 
+import de.oswaldpitscheider.hivedirector.feature.hives.FakeColonyRepository
+import de.oswaldpitscheider.hivedirector.feature.hives.FakeHiveRepository
 import app.cash.turbine.test
 import de.oswaldpitscheider.hivedirector.core.model.HiveStatus
 import de.oswaldpitscheider.hivedirector.core.ui.state.ScreenState

@@ -1,6 +1,5 @@
 package de.oswaldpitscheider.hivedirector.feature.hives.hive
 
-import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -30,6 +29,7 @@ import de.oswaldpitscheider.hivedirector.core.ui.component.DropdownField
 import de.oswaldpitscheider.hivedirector.core.ui.component.FormTextField
 import de.oswaldpitscheider.hivedirector.core.ui.state.LoadingIndicator
 import de.oswaldpitscheider.hivedirector.feature.hives.R
+import de.oswaldpitscheider.hivedirector.feature.hives.message
 import java.util.UUID
 import de.oswaldpitscheider.hivedirector.core.ui.R as UiR
 
@@ -116,20 +116,11 @@ private fun StatusPicker(selected: HiveStatus, error: ValidationError?, onSelect
         }
         if (error != null) {
             Text(
-                stringResource(error.message()),
+                stringResource(if (error == ValidationError.HIVE_OCCUPIED) R.string.hives_error_occupied else error.message()),
                 color = MaterialTheme.colorScheme.error,
                 style = MaterialTheme.typography.bodySmall,
                 modifier = Modifier.padding(start = 16.dp, top = 4.dp),
             )
         }
     }
-}
-
-@StringRes
-private fun ValidationError.message(): Int = when (this) {
-    ValidationError.HIVE_NUMBER_TOO_LONG -> R.string.hives_error_number_too_long
-    ValidationError.HIVE_NUMBER_CONTAINS_PIPE -> R.string.hives_error_number_pipe
-    ValidationError.HIVE_NUMBER_TAKEN -> R.string.hives_error_number_taken
-    ValidationError.HIVE_OCCUPIED -> R.string.hives_error_occupied
-    else -> R.string.hives_error_number_missing
 }

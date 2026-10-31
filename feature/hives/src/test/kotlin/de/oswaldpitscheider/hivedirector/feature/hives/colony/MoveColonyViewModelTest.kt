@@ -8,8 +8,8 @@ import de.oswaldpitscheider.hivedirector.feature.hives.MainDispatcherExtension
 import de.oswaldpitscheider.hivedirector.feature.hives.TODAY
 import de.oswaldpitscheider.hivedirector.feature.hives.colony
 import de.oswaldpitscheider.hivedirector.feature.hives.hive
-import de.oswaldpitscheider.hivedirector.feature.hives.hive.FakeColonyRepository
-import de.oswaldpitscheider.hivedirector.feature.hives.hive.FakeHiveRepository
+import de.oswaldpitscheider.hivedirector.feature.hives.FakeColonyRepository
+import de.oswaldpitscheider.hivedirector.feature.hives.FakeHiveRepository
 import de.oswaldpitscheider.hivedirector.feature.hives.placement
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse

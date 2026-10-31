@@ -1,5 +1,6 @@
 package de.oswaldpitscheider.hivedirector.feature.hives.apiary
 
+import de.oswaldpitscheider.hivedirector.feature.hives.FakeApiaryRepository
 import de.oswaldpitscheider.hivedirector.core.model.validation.ValidationError
 import de.oswaldpitscheider.hivedirector.feature.hives.MainDispatcherExtension
 import de.oswaldpitscheider.hivedirector.feature.hives.apiary

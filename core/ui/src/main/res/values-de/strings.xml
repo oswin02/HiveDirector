@@ -9,5 +9,6 @@
     <string name="core_ui_cancel">Abbrechen</string>
     <string name="core_ui_edit">Bearbeiten</string>
     <string name="core_ui_ok">OK</string>
+    <string name="core_ui_error_generic">So lässt sich das nicht speichern.</string>
     <string name="core_ui_error_number_format">Keine gültige Zahl</string>
 </resources>

@@ -1,10 +1,11 @@
 package de.oswaldpitscheider.hivedirector.feature.hives.hive
 
+import de.oswaldpitscheider.hivedirector.feature.hives.FakeHiveRepository
 import de.oswaldpitscheider.hivedirector.core.model.HiveStatus
 import de.oswaldpitscheider.hivedirector.core.model.validation.ValidationError
 import de.oswaldpitscheider.hivedirector.feature.hives.MainDispatcherExtension
 import de.oswaldpitscheider.hivedirector.feature.hives.apiary
-import de.oswaldpitscheider.hivedirector.feature.hives.apiary.FakeApiaryRepository
+import de.oswaldpitscheider.hivedirector.feature.hives.FakeApiaryRepository
 import de.oswaldpitscheider.hivedirector.feature.hives.hive
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
