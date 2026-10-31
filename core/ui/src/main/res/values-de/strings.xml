@@ -3,4 +3,9 @@
 <resources>
     <string name="core_ui_loading">Wird geladen …</string>
     <string name="core_ui_empty">Noch nichts da</string>
+    <string name="core_ui_back">Zurück</string>
+    <string name="core_ui_save">Speichern</string>
+    <string name="core_ui_delete">Löschen</string>
+    <string name="core_ui_cancel">Abbrechen</string>
+    <string name="core_ui_error_number_format">Keine gültige Zahl</string>
 </resources>

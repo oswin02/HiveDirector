@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Prefixed with hives_ to avoid clashes in merged resources. -->
+<resources>
+    <string name="hives_apiaries">Apiaries</string>
+    <string name="hives_apiaries_empty">No apiaries yet</string>
+    <string name="hives_apiary_add">Add apiary</string>
+    <string name="hives_apiary_new">New apiary</string>
+    <string name="hives_apiary_edit">Edit apiary</string>
+    <string name="hives_apiary_name">Name</string>
+    <string name="hives_apiary_location">Location</string>
+    <string name="hives_apiary_latitude">Latitude</string>
+    <string name="hives_apiary_longitude">Longitude</string>
+    <string name="hives_apiary_notes">Notes</string>
+    <string name="hives_apiary_delete_title">Delete apiary?</string>
+    <string name="hives_apiary_delete_text">The hives stay and are no longer assigned to an apiary.</string>
+    <string name="hives_error_name_missing">Please enter a name.</string>
+    <string name="hives_error_coordinates_incomplete">Enter latitude and longitude together.</string>
+    <string name="hives_error_latitude_range">Latitude must be between −90 and 90.</string>
+    <string name="hives_error_longitude_range">Longitude must be between −180 and 180.</string>
+</resources>

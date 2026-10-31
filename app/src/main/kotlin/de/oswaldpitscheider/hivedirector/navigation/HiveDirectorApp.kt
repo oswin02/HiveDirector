@@ -2,6 +2,7 @@ package de.oswaldpitscheider.hivedirector.navigation
 
 import androidx.activity.compose.BackHandler
 import androidx.annotation.StringRes
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
@@ -15,10 +16,14 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
 import androidx.navigation3.runtime.entryProvider
+import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
 import de.oswaldpitscheider.hivedirector.R
 import de.oswaldpitscheider.hivedirector.core.ui.state.EmptyMessage
+import de.oswaldpitscheider.hivedirector.feature.hives.ApiaryListRoute
+import de.oswaldpitscheider.hivedirector.feature.hives.hivesEntries
 import de.oswaldpitscheider.hivedirector.core.ui.R as UiR
 
 /** Bottom bar, scan button and the screen on top of the back stack. */
@@ -54,16 +59,23 @@ fun HiveDirectorApp(backStack: AppBackStack, onExit: () -> Unit) {
     ) { padding ->
         NavDisplay(
             backStack = state.entries,
-            modifier = Modifier.padding(padding),
+            // Screens with their own top bar must not add the system bar insets a second time.
+            modifier = Modifier.padding(padding).consumeWindowInsets(padding),
             onBack = { backStack.back() },
+            // Each screen keeps its own saved state and ViewModels while it is on the back stack.
+            entryDecorators = listOf(
+                rememberSaveableStateHolderNavEntryDecorator(),
+                rememberViewModelStoreNavEntryDecorator(),
+            ),
             entryProvider = entryProvider {
-                // Placeholders until the feature screens exist: Colonies, Hives and More in M3,
+                // Placeholders until the feature screens exist: Colonies and Hives in M3,
                 // Due in M5, the scanner in M7.
                 entry<ColoniesRoute> { ComingLater(R.string.nav_colonies) }
                 entry<HivesRoute> { ComingLater(R.string.nav_hives) }
                 entry<DueRoute> { ComingLater(R.string.nav_due) }
-                entry<MoreRoute> { ComingLater(R.string.nav_more) }
+                entry<MoreRoute> { MoreScreen(onApiaries = { backStack.navigate(ApiaryListRoute) }) }
                 entry<ScannerRoute> { ComingLater(R.string.scanner_title) }
+                hivesEntries(navigate = backStack::navigate, back = { backStack.back() })
             },
         )
     }

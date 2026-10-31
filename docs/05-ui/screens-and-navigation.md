@@ -9,6 +9,7 @@ As of: 2026-10-31. Status: binding for the principles and the navigation structu
 - The scanner is reachable from every top-level screen in one tap.
 - All text from string resources (English and German).
 - Every screen handles three states: loading, content, empty. Errors are shown inline or as a snackbar, never as a crash.
+- Decimal fields (coordinates, weights) accept both `,` and `.` as decimal separator. Text that is not a number is rejected with a message at the field ("Not a valid number").
 
 ## Navigation Structure
 Bottom navigation with four top-level destinations, plus a floating scan button.

@@ -45,4 +45,5 @@ enum class ValidationError {
     AMOUNT_NOT_POSITIVE,
     AMOUNT_TOO_LARGE,
     TITLE_MISSING,
+    NUMBER_INVALID_FORMAT,
 }

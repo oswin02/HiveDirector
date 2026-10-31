@@ -93,6 +93,9 @@ Without them, the release build is unsigned. Minification is off for now.
 ### Version
 `versionName` and `versionCode` default to the values in `app/build.gradle.kts`. The optional properties `HIVEDIRECTOR_VERSION_NAME` and `HIVEDIRECTOR_VERSION_CODE` override them; the release workflow sets them from the tag.
 
+### Debug Build
+Debug builds use the application ID `de.oswaldpitscheider.hivedirector.debug` and the name "HiveDirector Debug". They install next to a release build on the same device, with their own data, and never replace it.
+
 ### Release from CI
 [`.github/workflows/release.yml`](../../.github/workflows/release.yml) builds a signed APK when a tag `vX.Y.Z` is pushed ([ADR 0013](../07-decisions/0013-release-apk-from-ci.md)):
 

@@ -16,6 +16,8 @@ androidxTestCore = "1.7.0"
 androidxTestExtJunit = "1.3.0"
 zxing = "3.5.4"
 navigation3 = "1.2.0"
+lifecycle = "2.11.0"
+hiltLifecycle = "1.4.0"
 
 [libraries]
 # App
@@ -33,6 +35,9 @@ androidx-datastore-preferences = { module = "androidx.datastore:datastore-prefer
 
 androidx-navigation3-runtime = { module = "androidx.navigation3:navigation3-runtime", version.ref = "navigation3" }
 androidx-navigation3-ui = { module = "androidx.navigation3:navigation3-ui", version.ref = "navigation3" }
+androidx-lifecycle-viewmodel-navigation3 = { module = "androidx.lifecycle:lifecycle-viewmodel-navigation3", version.ref = "lifecycle" }
+androidx-lifecycle-runtime-compose = { module = "androidx.lifecycle:lifecycle-runtime-compose", version.ref = "lifecycle" }
+androidx-hilt-lifecycle-viewmodel-compose = { module = "androidx.hilt:hilt-lifecycle-viewmodel-compose", version.ref = "hiltLifecycle" }
 zxing-core = { module = "com.google.zxing:core", version.ref = "zxing" }
 
 kotlinx-coroutines-core = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-core", version.ref = "coroutines" }
