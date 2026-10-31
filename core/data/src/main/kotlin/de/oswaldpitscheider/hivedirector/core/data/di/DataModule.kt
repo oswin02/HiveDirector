@@ -2,7 +2,6 @@ package de.oswaldpitscheider.hivedirector.core.data.di
 
 import android.content.Context
 import androidx.datastore.core.DataStore
-import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.preferencesDataStoreFile
 import androidx.room.Room
@@ -24,6 +23,7 @@ import de.oswaldpitscheider.hivedirector.core.data.repository.RoomReminderReposi
 import de.oswaldpitscheider.hivedirector.core.data.repository.RoomTreatmentRepository
 import de.oswaldpitscheider.hivedirector.core.data.settings.DataStoreDeviceIdProvider
 import de.oswaldpitscheider.hivedirector.core.data.settings.DataStoreSettingsRepository
+import de.oswaldpitscheider.hivedirector.core.data.settings.settingsDataStore
 import de.oswaldpitscheider.hivedirector.core.model.Clock
 import de.oswaldpitscheider.hivedirector.core.model.DeviceIdProvider
 import de.oswaldpitscheider.hivedirector.core.model.IdGenerator
@@ -56,7 +56,7 @@ object DataModule {
     @Provides
     @Singleton
     fun settingsStore(@ApplicationContext context: Context): DataStore<Preferences> =
-        PreferenceDataStoreFactory.create { context.preferencesDataStoreFile(SETTINGS_NAME) }
+        settingsDataStore { context.preferencesDataStoreFile(SETTINGS_NAME) }
 
     @Provides
     fun clock(): Clock = SystemClock

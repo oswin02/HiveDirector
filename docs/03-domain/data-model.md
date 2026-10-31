@@ -222,5 +222,7 @@ These live on each device, in the app's settings or the local database, never in
 | Last successful sync | For the status display only. The 180-day notice uses this device's `lastSyncAt` in the sync file. |
 | Synced version per record | `syncedVersion`: the record's `version` after the last successful sync. A column of each record in the local database, not a setting. Used to detect concurrent edits (see [sync format](../04-architecture/sync-format.md#merge)). |
 
+If the settings file is damaged and cannot be read, it is replaced with empty settings. Every setting then falls back to its default, the device gets a new device ID (harmless, as after a reinstall, see [sync format](../04-architecture/sync-format.md#device-id)), and the sync folder has to be chosen again. Records in the database are not affected.
+
 ## Open Questions
 Open points about the data model are collected in [open questions](../08-delivery/open-questions.md).

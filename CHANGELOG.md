@@ -30,6 +30,9 @@ How to write entries (docs/04-architecture/tech-stack-and-build.md#release-notes
 #### Verbessert
 - Die App nutzt den ganzen Bildschirm, ohne die zusätzliche Titelleiste oben.
 
+#### Behoben
+- Sind die Einstellungen der App beschädigt, lässt sich trotzdem weiter speichern. Die Einstellungen beginnen dann wieder mit ihren Standardwerten; Bienenstände, Beuten und Völker bleiben erhalten.
+
 ### English
 
 #### New
@@ -43,6 +46,9 @@ How to write entries (docs/04-architecture/tech-stack-and-build.md#release-notes
 
 #### Improved
 - The app uses the whole screen, without the extra title bar at the top.
+
+#### Fixed
+- If the app's settings are damaged, saving still works. The settings start again from their defaults; apiaries, hives and colonies are kept.
 
 ## [0.1.0] – 2026-10-30
 
