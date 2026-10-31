@@ -1,6 +1,6 @@
 # HiveDirector – Architecture
 
-As of: 2026-10-30. Status: binding for goals, modules and dependency rules (decisions: [ADR 0005](../07-decisions/0005-multi-module-clean-architecture.md), [ADR 0007](../07-decisions/0007-feature-modules-from-the-start.md)). Layers and key components are a draft: names may change while building, the responsibilities may not.
+As of: 2026-10-31. Status: binding for goals, modules and dependency rules (decisions: [ADR 0005](../07-decisions/0005-multi-module-clean-architecture.md), [ADR 0007](../07-decisions/0007-feature-modules-from-the-start.md)). Layers and key components are a draft: names may change while building, the responsibilities may not.
 
 ## Goals
 - Business logic is plain Kotlin and testable on the JVM, without an emulator.
@@ -14,7 +14,7 @@ As of: 2026-10-30. Status: binding for goals, modules and dependency rules (deci
 | `:app` | `hivedirector.android.application`, `.android.compose`, `.hilt` | Android app | Entry point, Hilt setup, top-level navigation (bottom bar, scan button), wiring of feature routes | in place |
 | `:core:model` | `hivedirector.jvm.library` | Pure Kotlin/JVM | Domain entities and value types, validation, calculations, QR content format, label layout, merge, sync file codec, repository and service interfaces | in place |
 | `:core:data` | `hivedirector.android.library`, `.hilt` | Android library | Room database, DAOs, repository implementations, sync file access via SAF, sync runner, DataStore settings | in place |
-| `:core:ui` | `hivedirector.android.library`, `.android.compose` | Android library | Theme (dynamic colour, honey-yellow fallback), common components, QR code image (ZXing), string resources shared by several features | planned (M3) |
+| `:core:ui` | `hivedirector.android.library`, `.android.compose` | Android library | Theme (dynamic colour, honey-yellow fallback), common components, QR code image (ZXing), string resources shared by several features | in place |
 | `:feature:hives` | library, compose, hilt | Feature | Apiaries, hives, colonies, placements | planned (M3) |
 | `:feature:inspections` | library, compose, hilt | Feature | Inspection edit and history | planned (M4) |
 | `:feature:reminders` | library, compose, hilt | Feature | Treatments, custom reminders, due overview, notification scheduling, boot receiver | planned (M5) |
@@ -50,7 +50,7 @@ flowchart LR
 |---|---|---|---|
 | Domain | `:core:model` | Entities (immutable `data class`es), value types (`HiveNumber`, `Grams`, `Scale1to5`), enums with stable codes, validation, calculations, `QrCode`, `LabelLayout`, `SyncMerge`, `SyncFileCodec`, repository interfaces, use cases | No I/O, no Android, no `System.currentTimeMillis()`: time comes from an injected `Clock`, IDs from an injected `IdGenerator` |
 | Data | `:core:data` | Room entities and DAOs, mappers to domain types, repository implementations, SAF file access, `SyncRunner`, DataStore settings | Every write that touches more than one record runs in one transaction. Every change increases `version` and sets `updatedAt`/`updatedBy`. |
-| Presentation | `:feature:*`, `:core:ui` | Compose screens, ViewModels exposing `StateFlow<UiState>`, navigation graphs | No business rules in composables or ViewModels beyond mapping and input handling |
+| Presentation | `:feature:*`, `:core:ui` | Compose screens, ViewModels exposing `StateFlow<ScreenState<…>>` or a screen-specific `UiState`, navigation graphs | No business rules in composables or ViewModels beyond mapping and input handling |
 | Platform | the feature that needs it | Notification scheduling (`AlarmManager`) and boot receiver in `:feature:reminders`; CameraX + ML Kit in `:feature:scanner`; PDF rendering (`android.graphics.pdf.PdfDocument`) in `:feature:labels`; SAF folder picker in `:feature:sync` | Wrapped behind interfaces defined in `:core:model` where business logic calls them |
 
 ## Key Components
@@ -60,6 +60,7 @@ flowchart LR
 | `RecordMeta` | model | Common fields `id`, `version`, `updatedAt`, `updatedBy`, `deletedAt` and the rules to touch and delete a record |
 | `QrCode` | model | `encode(hive)` and `parse(text)` for the format `HD\|<number>\|<uuid>` |
 | `QrImage` | core:ui | Renders QR content to an image with ZXing core |
+| `ScreenState`, `StateContent` | core:ui | Loading, content and empty state of a screen, and the composable that shows each of them |
 | `LabelLayout` | model | Calculates label rectangles on A4 pages from the sheet settings |
 | `DueDateCalculator` | model | Next inspection due, end of withdrawal period, season default for today |
 | `SeasonIntervals` | model | Season default intervals as periods by start day ([ADR 0016](../07-decisions/0016-season-periods-by-start-date.md)) |

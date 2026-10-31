@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Strings shared by several features. Prefixed with core_ui_ to avoid clashes in merged resources. -->
+<resources>
+    <string name="core_ui_loading">Loading…</string>
+    <string name="core_ui_empty">Nothing here yet</string>
+</resources>
