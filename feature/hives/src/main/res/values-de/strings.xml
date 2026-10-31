@@ -95,4 +95,14 @@
     <string name="hives_error_interval_range">Zwischen 1 und 60 Tagen.</string>
     <string name="hives_error_queen_year_range">Zwischen 2000 und dem aktuellen Jahr.</string>
     <string name="hives_error_hive_taken">Diese Beute ist nicht mehr frei.</string>
+    <string name="hives_move">Umsetzen</string>
+    <string name="hives_place">In Beute setzen</string>
+    <string name="hives_move_title">Volk umsetzen</string>
+    <string name="hives_move_current">Wohnt zurzeit in %1$s</string>
+    <string name="hives_move_target">Neue Beute</string>
+    <string name="hives_move_date">Datum</string>
+    <string name="hives_move_no_free">Es gibt keine freie Beute.</string>
+    <string name="hives_error_date_future">Das Datum darf nicht in der Zukunft liegen.</string>
+    <string name="hives_error_date_before_move_in">Das Volk ist erst nach diesem Datum in seine jetzige Beute eingezogen.</string>
+    <string name="hives_error_overlap">Die Beute oder das Volk war an diesem Datum anders belegt. Wähle ein späteres Datum.</string>
 </resources>

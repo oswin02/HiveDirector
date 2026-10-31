@@ -25,6 +25,7 @@ How to write entries (docs/04-architecture/tech-stack-and-build.md#release-notes
 - Bienenstände anlegen, ändern und löschen, unter Mehr. Beim Löschen bleiben die Beuten erhalten. Koordinaten dürfen mit Komma oder Punkt eingegeben werden.
 - Beuten anlegen, ändern und löschen, im Bereich Beuten. Jede Beute zeigt sofort ihren QR-Code, welches Volk gerade darin wohnt und wer früher darin gewohnt hat. Eine belegte Beute lässt sich nicht löschen oder ausmustern; die App sagt warum.
 - Völker anlegen, ändern und löschen, im Bereich Völker. Ein neues Volk kann direkt in eine freie Beute einziehen. Die Liste ordnet die Völker nach Bienenstand und zeigt die Farbe der Königin; „Alle“ zeigt auch tote, vereinigte, verkaufte und abgegangene Völker. Jedes Volk zeigt seine Beute und in welchen Beuten es bisher gewohnt hat.
+- Völker umsetzen: neue Beute und Tag wählen, auch rückwirkend. Ein Volk ohne Beute lässt sich auf dieselbe Weise in eine Beute setzen. Die App verhindert, dass zur selben Zeit zwei Völker in einer Beute oder ein Volk in zwei Beuten steht.
 
 #### Verbessert
 - Die App nutzt den ganzen Bildschirm, ohne die zusätzliche Titelleiste oben.
@@ -38,6 +39,7 @@ How to write entries (docs/04-architecture/tech-stack-and-build.md#release-notes
 - Create, change and delete apiaries, under More. Deleting an apiary keeps its hives. Coordinates may be entered with a comma or a point.
 - Create, change and delete hives, in the Hives area. Every hive shows its QR code right away, which colony lives in it now and which lived in it before. An occupied hive cannot be deleted or retired; the app explains why.
 - Create, change and delete colonies, in the Colonies area. A new colony can move straight into a free hive. The list sorts colonies by apiary and shows the queen's colour; "All" also shows dead, merged, sold and absconded colonies. Every colony shows its hive and which hives it lived in before.
+- Move colonies: choose the new hive and the day, also in the past. A colony without a hive is put into one the same way. The app prevents two colonies in one hive, or one colony in two hives, at the same time.
 
 #### Improved
 - The app uses the whole screen, without the extra title bar at the top.

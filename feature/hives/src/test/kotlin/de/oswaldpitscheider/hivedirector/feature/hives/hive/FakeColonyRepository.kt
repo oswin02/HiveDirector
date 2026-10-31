@@ -76,7 +76,37 @@ class FakeColonyRepository : ColonyRepository {
         return WriteResult.Saved(Unit)
     }
 
-    override suspend fun place(colonyId: UUID, placing: Placing): WriteResult<ColonyPlacement> = error("not needed")
+    /** Hives that are retired, for HM-31. The hive fake is not consulted. */
+    val retiredHives = mutableSetOf<UUID>()
 
-    override suspend fun move(colonyId: UUID, toHiveId: UUID, on: LocalDate): WriteResult<ColonyPlacement> = error("not needed")
+    override suspend fun place(colonyId: UUID, placing: Placing): WriteResult<ColonyPlacement> {
+        if (open(colonyId) != null) return WriteResult.Rejected(setOf(ValidationError.COLONY_ALREADY_PLACED))
+        return openPlacement(colonyId, placing.hiveId, placing.from ?: TODAY, closing = null)
+    }
+
+    /** HM-30: closes the open placement and opens the new one on the same date. */
+    override suspend fun move(colonyId: UUID, toHiveId: UUID, on: LocalDate): WriteResult<ColonyPlacement> {
+        val current = open(colonyId) ?: return WriteResult.Rejected(setOf(ValidationError.COLONY_NOT_PLACED))
+        return openPlacement(colonyId, toHiveId, on, closing = current)
+    }
+
+    private fun open(colonyId: UUID) = placements.value.find { it.colonyId == colonyId && it.to == null }
+
+    /** The rules HM-31, HM-36, HM-37 and HM-38 as the repository applies them. */
+    private fun openPlacement(colonyId: UUID, hiveId: UUID, from: LocalDate, closing: ColonyPlacement?): WriteResult<ColonyPlacement> {
+        val colony = colonies.value.find { it.meta.id == colonyId } ?: return WriteResult.NotFound
+        val errors = buildSet {
+            if (colony.status != ColonyStatus.ACTIVE) add(ValidationError.COLONY_NOT_ACTIVE)
+            if (from > TODAY) add(ValidationError.DATE_IN_FUTURE)
+            if (closing != null && from < closing.from) add(ValidationError.END_BEFORE_START)
+            if (hiveId in retiredHives) add(ValidationError.HIVE_RETIRED)
+            if (placements.value.any { it.hiveId == hiveId && it.to == null }) add(ValidationError.HIVE_OCCUPIED)
+            val earlier = placements.value.filter { it.hiveId == hiveId || it.colonyId == colonyId }
+            if (earlier.any { it.to != null && it.to!! > from }) add(ValidationError.PLACEMENT_OVERLAPS)
+        }
+        if (errors.isNotEmpty()) return WriteResult.Rejected(errors)
+        val placement = ColonyPlacement(testMeta(), colonyId, hiveId, from)
+        placements.value = placements.value.map { if (it == closing) it.copy(to = from) else it } + placement
+        return WriteResult.Saved(placement)
+    }
 }

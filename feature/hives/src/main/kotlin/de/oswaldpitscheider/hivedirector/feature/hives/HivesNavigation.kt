@@ -7,6 +7,7 @@ import de.oswaldpitscheider.hivedirector.feature.hives.apiary.ApiaryListScreen
 import de.oswaldpitscheider.hivedirector.feature.hives.colony.ColonyDetailScreen
 import de.oswaldpitscheider.hivedirector.feature.hives.colony.ColonyEditScreen
 import de.oswaldpitscheider.hivedirector.feature.hives.colony.ColonyListScreen
+import de.oswaldpitscheider.hivedirector.feature.hives.colony.MoveColonyScreen
 import de.oswaldpitscheider.hivedirector.feature.hives.hive.HiveDetailScreen
 import de.oswaldpitscheider.hivedirector.feature.hives.hive.HiveEditScreen
 import de.oswaldpitscheider.hivedirector.feature.hives.hive.HiveListScreen
@@ -16,6 +17,9 @@ import java.util.UUID
 data object ColonyListRoute : NavKey
 
 data class ColonyDetailRoute(val id: UUID) : NavKey
+
+/** Moves a colony, or places one without a hive. */
+data class MoveColonyRoute(val id: UUID) : NavKey
 
 /** Colony edit; a null [id] creates a new colony. */
 data class ColonyEditRoute(val id: UUID?) : NavKey
@@ -43,10 +47,12 @@ fun EntryProviderScope<NavKey>.hivesEntries(navigate: (NavKey) -> Unit, back: ()
         ColonyDetailScreen(
             id = route.id,
             onOpenHive = { navigate(HiveDetailRoute(it)) },
+            onMove = { navigate(MoveColonyRoute(route.id)) },
             onEdit = { navigate(ColonyEditRoute(route.id)) },
             onClose = back,
         )
     }
+    entry<MoveColonyRoute> { route -> MoveColonyScreen(id = route.id, onClose = back) }
     entry<ColonyEditRoute> { route ->
         ColonyEditScreen(
             id = route.id,

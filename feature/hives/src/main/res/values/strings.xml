@@ -95,4 +95,14 @@
     <string name="hives_error_interval_range">Between 1 and 60 days.</string>
     <string name="hives_error_queen_year_range">Between 2000 and the current year.</string>
     <string name="hives_error_hive_taken">This hive is no longer free.</string>
+    <string name="hives_move">Move</string>
+    <string name="hives_place">Put into a hive</string>
+    <string name="hives_move_title">Move colony</string>
+    <string name="hives_move_current">Lives in %1$s now</string>
+    <string name="hives_move_target">New hive</string>
+    <string name="hives_move_date">Date</string>
+    <string name="hives_move_no_free">There is no free hive.</string>
+    <string name="hives_error_date_future">The date must not be in the future.</string>
+    <string name="hives_error_date_before_move_in">The colony only moved into its current hive after this date.</string>
+    <string name="hives_error_overlap">The hive or the colony was elsewhere on this date. Choose a later date.</string>
 </resources>

@@ -1,6 +1,6 @@
 # HiveDirector – Data Model
 
-As of: 2026-10-30. Status: binding.
+As of: 2026-10-31. Status: binding.
 
 This document describes the domain model behind the MVP features in the [requirements](../01-product/requirements.md). If the two disagree, the requirements apply. The JSON representation used for sync is described in the [sync format](../04-architecture/sync-format.md).
 
@@ -104,6 +104,7 @@ Records that a colony lives in a hive, and keeps the history when it moves.
 | `to` | LocalDate | no | Empty while the colony is still in this hive. Not before `from`. |
 
 - A colony has at most one open placement (without `to`). A hive has at most one open placement.
+- Placements of the same hive, or of the same colony, do not overlap; they share at most the move day ([ADR 0021](../07-decisions/0021-no-overlapping-placements.md)).
 - Moving a colony closes the old placement and opens a new one on the same day, in one transaction.
 - Only `ACTIVE` colonies can be placed in a hive.
 - When a colony leaves the `ACTIVE` status, its open placement is closed with today's date.

@@ -140,7 +140,7 @@ class RoomColonyRepository @Inject constructor(
     }
 
     /**
-     * Checks every rule for putting [colony] into a hive and builds the new placement (HM-31, HM-32, HM-36, HM-37).
+     * Checks every rule for putting [colony] into a hive and builds the new placement (HM-31, HM-32, HM-36–38).
      * With [expectPlaced], [openPlacement] is closed on the same date (a move); otherwise there must be none.
      */
     private suspend fun checkPlacing(
@@ -165,6 +165,10 @@ class RoomColonyRepository @Inject constructor(
             }
             !expectPlaced && openPlacement != null -> errors += ValidationError.COLONY_ALREADY_PLACED // HM-32
         }
+        // HM-38: closed placements of the hive and of the colony must have ended by the new start date.
+        // Open ones are covered by HM-31 and HM-32; the one a move closes ends on that date.
+        val earlier = placements.findLiveOfHive(placing.hiveId) + placements.findLiveOfColony(colony.meta.id)
+        if (earlier.any { it.toDate != null && it.toDate > from }) errors += ValidationError.PLACEMENT_OVERLAPS
         val hive = hives.findLive(placing.hiveId)
         when {
             hive == null -> errors += ValidationError.HIVE_NOT_FOUND

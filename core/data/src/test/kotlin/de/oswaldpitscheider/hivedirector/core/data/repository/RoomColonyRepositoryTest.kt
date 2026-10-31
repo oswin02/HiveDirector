@@ -285,6 +285,47 @@ class RoomColonyRepositoryTest : DatabaseTest() {
     }
 
     @Test
+    fun `HM-38 a colony cannot be placed in a hive for a period in which the hive held another colony`() = runTest {
+        val h1 = hive("V-1")
+        val h2 = hive("V-2")
+        val linde = colony("Linde", Placing(h1.meta.id, earlier))
+        colonies.move(linde.meta.id, h2.meta.id, earlier.plusDays(10))
+        val akazie = colony("Akazie")
+
+        assertEquals(rejected(ValidationError.PLACEMENT_OVERLAPS), colonies.place(akazie.meta.id, Placing(h1.meta.id, earlier.plusDays(5))))
+        assertEquals(
+            rejected(ValidationError.PLACEMENT_OVERLAPS),
+            colonies.create(ColonyInput("Raps"), Placing(h1.meta.id, earlier.minusDays(3))),
+        )
+        assertTrue(placements(akazie).isEmpty())
+    }
+
+    @Test
+    fun `HM-38 a colony cannot be placed for a period in which it lived in another hive`() = runTest {
+        val h1 = hive("V-1")
+        val h2 = hive("V-2")
+        val linde = colony("Linde", Placing(h1.meta.id, earlier))
+        // Leaving ACTIVE closes the placement today; returning does not reopen it (HM-24, HM-27).
+        colonies.update(linde.meta.id, ColonyInput("Linde", status = ColonyStatus.SOLD))
+        colonies.update(linde.meta.id, ColonyInput("Linde"))
+
+        assertEquals(rejected(ValidationError.PLACEMENT_OVERLAPS), colonies.place(linde.meta.id, Placing(h2.meta.id, earlier.plusDays(5))))
+    }
+
+    @Test
+    fun `HM-38 placements may share the move day`() = runTest {
+        val h1 = hive("V-1")
+        val h2 = hive("V-2")
+        val linde = colony("Linde", Placing(h1.meta.id, earlier))
+        colonies.move(linde.meta.id, h2.meta.id, earlier.plusDays(10))
+        val akazie = colony("Akazie")
+
+        val placed = colonies.place(akazie.meta.id, Placing(h1.meta.id, earlier.plusDays(10)))
+
+        assertTrue("$placed", placed is WriteResult.Saved)
+    }
+
+    @Test
     fun `an unknown colony is reported as not found`() = runTest {
         val unknown = UUID.randomUUID()
         val h1 = hive("V-1")

@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
@@ -24,6 +25,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import de.oswaldpitscheider.hivedirector.core.model.ColonyStatus
 import de.oswaldpitscheider.hivedirector.core.ui.component.AppTopBar
 import de.oswaldpitscheider.hivedirector.core.ui.state.ScreenState
 import de.oswaldpitscheider.hivedirector.core.ui.state.StateContent
@@ -37,6 +39,7 @@ import de.oswaldpitscheider.hivedirector.core.ui.R as UiR
 internal fun ColonyDetailScreen(
     id: UUID,
     onOpenHive: (UUID) -> Unit,
+    onMove: () -> Unit,
     onEdit: () -> Unit,
     onClose: () -> Unit,
     viewModel: ColonyDetailViewModel = hiltViewModel<ColonyDetailViewModel, ColonyDetailViewModel.Factory>(
@@ -50,7 +53,7 @@ internal fun ColonyDetailScreen(
     val title = (state.content as? ScreenState.Content)?.value?.name.orEmpty()
     Scaffold(topBar = { AppTopBar(title, onBack = onClose) }) { padding ->
         StateContent(state.content, Modifier.padding(padding)) { colony ->
-            ColonyDetailContent(colony, onOpenHive = onOpenHive, onEdit = onEdit, onDelete = viewModel::requestDelete)
+            ColonyDetailContent(colony, onOpenHive = onOpenHive, onMove = onMove, onEdit = onEdit, onDelete = viewModel::requestDelete)
         }
     }
 
@@ -66,7 +69,13 @@ internal fun ColonyDetailScreen(
 }
 
 @Composable
-private fun ColonyDetailContent(colony: ColonyDetail, onOpenHive: (UUID) -> Unit, onEdit: () -> Unit, onDelete: () -> Unit) {
+private fun ColonyDetailContent(
+    colony: ColonyDetail,
+    onOpenHive: (UUID) -> Unit,
+    onMove: () -> Unit,
+    onEdit: () -> Unit,
+    onDelete: () -> Unit,
+) {
     val dates = remember { DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM) }
     Column(
         modifier = Modifier
@@ -122,7 +131,13 @@ private fun ColonyDetailContent(colony: ColonyDetail, onOpenHive: (UUID) -> Unit
             HorizontalDivider()
         }
 
-        OutlinedButton(onClick = onEdit, modifier = Modifier.fillMaxWidth().padding(top = 16.dp)) {
+        // HM-37: only active colonies can be placed in a hive.
+        if (colony.status == ColonyStatus.ACTIVE) {
+            Button(onClick = onMove, modifier = Modifier.fillMaxWidth().padding(top = 16.dp)) {
+                Text(stringResource(if (colony.hiveId == null) R.string.hives_place else R.string.hives_move))
+            }
+        }
+        OutlinedButton(onClick = onEdit, modifier = Modifier.fillMaxWidth()) {
             Text(stringResource(UiR.string.core_ui_edit))
         }
         OutlinedButton(onClick = onDelete, modifier = Modifier.fillMaxWidth()) {

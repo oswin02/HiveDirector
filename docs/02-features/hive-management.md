@@ -1,6 +1,6 @@
 # Feature – Hive Management
 
-As of: 2026-10-30. Status: binding. Derived from the requirements and the data model; criteria beyond them were confirmed by the project owner on 2026-10-29.
+As of: 2026-10-31. Status: binding. Derived from the requirements and the data model; criteria beyond them were confirmed by the project owner on 2026-10-29.
 
 Covers apiaries, hives, colonies and placements. Fields and rules: [data model](../03-domain/data-model.md). Terms: [glossary](../01-product/glossary.md).
 
@@ -57,6 +57,7 @@ Covers apiaries, hives, colonies and placements. Fields and rules: [data model](
 | HM-35 | Two open placements for the same colony or hive arriving through sync are shown as a notice. The app does not resolve them automatically. |
 | HM-36 | A placement's start date is not in the future, and its end date is not before its start date. Other values are rejected. |
 | HM-37 | Only `ACTIVE` colonies can be placed in a hive. |
+| HM-38 | Placements of the same hive, or of the same colony, do not overlap. They may share only the move day, on which one ends and the next starts. A placement that would overlap is rejected with a message ([ADR 0021](../07-decisions/0021-no-overlapping-placements.md)). |
 
 Moving a colony from hive H1 to hive H2:
 
