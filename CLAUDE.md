@@ -29,12 +29,15 @@ Android app for beekeeping (Kotlin/Gradle).
 ## Changelog
 - Every change users can notice adds entries under `## [Unreleased]` in `CHANGELOG.md` in the same task, in the `### Deutsch` and the `### English` part ([ADR 0014](docs/07-decisions/0014-release-notes-from-changelog.md)).
 - Write for beekeepers: what they see or can do, no module names, class names or issue numbers. No entries for build, CI, refactoring, tests or documents.
-- When the user asks for a release `vX.Y.Z`: rename `[Unreleased]` to `[X.Y.Z] – YYYY-MM-DD`, add a new empty `[Unreleased]`, check with `python3 tools/release-notes.py X.Y.Z`, and commit. The user tags and pushes.
+- At the end of every milestone, release automatically ([ADR 0019](docs/07-decisions/0019-release-at-milestone-end.md)): if `[Unreleased]` has entries, rename it to `[0.Y.0] – YYYY-MM-DD` (next minor version), add a new empty `[Unreleased]`, check with `python3 tools/release-notes.py 0.Y.0`, commit, and create the annotated tag `git tag -a v0.Y.0 -m "HiveDirector 0.Y.0"`. Without entries, no tag.
+- When the user asks for a release `vX.Y.Z` in between: the same steps with that version, then tag. The user may also tag themselves.
+- The user pushes commit and tag with `git push github main --follow-tags`; that starts the release build.
 
 ## Git
 - Create commits only when explicitly asked.
 - Every commit that changes code references a GitHub issue (`Refs #n` or `Closes #n`, see below), so every change can be traced. If no issue covers the change, propose one and create it before committing.
 - Never push. The user pushes themselves.
+- Create tags only at the end of a milestone or when the user asks for a release (see Changelog). Never move or delete an existing tag.
 - Commit messages in English only.
 
 ## GitHub Issues
@@ -44,7 +47,7 @@ Keep existing issues in sync, without asking:
 - Name the issue a task belongs to before starting it.
 - When a criterion's test turns green, tick its checkbox in the issue (`gh issue edit <n> --body-file <file>`).
 - Commit messages reference the issue: `Refs #n` for partial work, `Closes #n` when all its criteria are done. GitHub closes the issue when the user pushes.
-- When a milestone is done (all its issues closed, `./gradlew test` passes): set its state in the roadmap to `done`, and close the GitHub milestone after the user has pushed (`gh api -X PATCH repos/{owner}/{repo}/milestones/<number> -f state=closed`).
+- When a milestone is done (all its issues closed, `./gradlew test` passes): set its state in the roadmap to `done`, make the release (see Changelog), and close the GitHub milestone after the user has pushed (`gh api -X PATCH repos/{owner}/{repo}/milestones/<number> -f state=closed`).
 - When criteria are added, changed or removed in `docs/`, update the checklists of the affected issues in the same task.
 - Run `python3 tools/issue-check.py` at the end of every issue and every milestone, and fix or report every mismatch.
 

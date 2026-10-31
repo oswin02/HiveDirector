@@ -11,6 +11,7 @@ How to write entries (docs/04-architecture/tech-stack-and-build.md#release-notes
 - Say what users see or can do. No module names, class names or issue numbers.
 - No entries for build, CI, refactoring, tests or documents.
 - Before tagging vX.Y.Z: rename [Unreleased] to [X.Y.Z] – YYYY-MM-DD and add a new empty [Unreleased] above it.
+- Every finished milestone with entries here becomes the next minor version 0.Y.0 (docs/07-decisions/0019-release-at-milestone-end.md).
 -->
 
 ## [Unreleased]

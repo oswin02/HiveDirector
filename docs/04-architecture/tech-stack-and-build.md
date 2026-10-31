@@ -110,14 +110,14 @@ Without them, the release build is unsigned. Minification is off for now.
 | `HIVEDIRECTOR_KEY_ALIAS` | Key alias |
 | `HIVEDIRECTOR_KEY_PASSWORD` | Key password |
 
-The owner sets the secrets with `gh secret set <NAME>` (for the keystore: `base64 -w0 <keystore> | gh secret set HIVEDIRECTOR_KEYSTORE_BASE64`). A release is made with `git tag vX.Y.Z` and `git push github vX.Y.Z`.
+The owner sets the secrets with `gh secret set <NAME>` (for the keystore: `base64 -w0 <keystore> | gh secret set HIVEDIRECTOR_KEYSTORE_BASE64`). A release is made at the end of every milestone with user-visible changes, otherwise on request ([ADR 0019](../07-decisions/0019-release-at-milestone-end.md)): `git tag -a vX.Y.Z -m "HiveDirector X.Y.Z"` and `git push github main --follow-tags`.
 
 ### Release Notes
 The notes of a release come from [`CHANGELOG.md`](../../CHANGELOG.md) and are written for the user of the app, in German and English ([ADR 0014](../07-decisions/0014-release-notes-from-changelog.md)):
 
 - Every user-visible change adds its entries under `## [Unreleased]`, in the `### Deutsch` and the `### English` part, grouped under `#### Neu` / `#### New`, `#### Verbessert` / `#### Improved` and `#### Behoben` / `#### Fixed`.
 - Entries say what users see or can do, without module names, class names or issue numbers. Build, CI, refactoring, tests and documents get no entry.
-- Before tagging, rename `[Unreleased]` to `[X.Y.Z] – YYYY-MM-DD`, add a new empty `[Unreleased]` above it and commit.
+- Before tagging, rename `[Unreleased]` to `[X.Y.Z] – YYYY-MM-DD`, add a new empty `[Unreleased]` above it and commit. At the end of a milestone this happens in its closing commit, with the next minor version `0.Y.0`.
 - `python3 tools/release-notes.py X.Y.Z` prints the notes as the release will show them. It fails if the section is missing, lacks a language or has no entry. Its tests run with `python3 -m unittest discover -s tools`.
 
 ## Files That Never Go Into the Repository

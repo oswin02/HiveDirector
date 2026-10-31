@@ -25,6 +25,7 @@ Each file records one decision that shaped the project, with the alternatives th
 | [0016](0016-season-periods-by-start-date.md) | Season default intervals as periods defined by their start dates | accepted |
 | [0017](0017-no-sql-foreign-keys.md) | No SQL foreign keys in the local database; repositories enforce references | accepted |
 | [0018](0018-navigation-3.md) | Navigation 3 with an app-owned back stack | accepted |
+| [0019](0019-release-at-milestone-end.md) | A release with tag `v0.Y.0` at the end of every milestone with user-visible changes; other releases on request | accepted |
 
 ## Writing a New Record
 - File name: `NNNN-short-title.md`, numbered in order. Numbers are never reused.
