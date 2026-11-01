@@ -18,6 +18,13 @@ interface HiveDao {
     @Query("SELECT * FROM hive WHERE id = :id AND deletedAt IS NULL")
     suspend fun findLive(id: UUID): HiveEntity?
 
+    /** Live or deleted. */
+    @Query("SELECT EXISTS(SELECT 1 FROM hive WHERE id = :id)")
+    suspend fun exists(id: UUID): Boolean
+
+    @Query("SELECT EXISTS(SELECT 1 FROM hive WHERE id = :id AND deletedAt IS NOT NULL)")
+    suspend fun isDeleted(id: UUID): Boolean
+
     @Query("SELECT * FROM hive WHERE deletedAt IS NULL")
     suspend fun findAllLive(): List<HiveEntity>
 

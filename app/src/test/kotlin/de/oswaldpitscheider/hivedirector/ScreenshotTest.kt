@@ -43,7 +43,9 @@ import org.robolectric.shadows.ShadowAlarmManager
 import java.io.File
 import java.time.LocalDate
 import javax.inject.Inject
+import de.oswaldpitscheider.hivedirector.feature.hives.R as HivesR
 import de.oswaldpitscheider.hivedirector.feature.inspections.R as InspectionsR
+import de.oswaldpitscheider.hivedirector.feature.labels.R as LabelsR
 
 /**
  * Renders the README screenshots (ADR 0020). `./gradlew test` only renders the screens;
@@ -255,6 +257,15 @@ class ScreenshotTest {
         composeRule.onNode(hasText(BATCH_CODE)).performClick()
         composeRule.waitForText(care.honeyType)
         capture(locale, "11-harvest-batch")
+
+        // The Hives tab still shows a hive from above; tapping it again returns to the list.
+        clickText(R.string.nav_hives)
+        clickText(R.string.nav_hives)
+        val inAdvance = composeRule.activity.getString(HivesR.string.hives_labels_in_advance)
+        composeRule.waitForText(inAdvance)
+        composeRule.onNode(hasText(inAdvance), useUnmergedTree = true).performClick()
+        composeRule.waitForText(composeRule.activity.getString(LabelsR.string.labels_share))
+        capture(locale, "12-labels-in-advance")
     }
 
     private fun clickText(resId: Int) {

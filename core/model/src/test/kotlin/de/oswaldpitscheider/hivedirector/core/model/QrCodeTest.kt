@@ -66,4 +66,11 @@ class QrCodeTest {
 
         assertEquals("HD|B-1|3f2a9c1e-7b4d-4c2a-9e1f-0a1b2c3d4e5f", QrCode.encode(renamed))
     }
+
+    @Test
+    fun `QR-19 labels in advance are encoded from a number and a new UUID like a hive`() {
+        val id = UUID.fromString("3f2a9c1e-0000-4000-8000-000000000001")
+
+        assertEquals("HD|V-007|$id", QrCode.encode(HiveNumber("V-007"), id))
+    }
 }

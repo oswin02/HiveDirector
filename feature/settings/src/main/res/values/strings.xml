@@ -16,4 +16,15 @@
     <string name="settings_error_start_taken">Another period starts on this day.</string>
     <string name="settings_error_start_invalid">A period cannot start on 29 February.</string>
     <string name="settings_permissions">Notifications</string>
+    <string name="settings_labels">QR labels</string>
+    <string name="settings_labels_hint">Labels on a plain A4 page, in mm; as many as fit. By default they lie edge to edge: cut them apart, spread them on the laminating pouch, laminate and cut them out with a foil margin.</string>
+    <string name="settings_labels_width">Label width</string>
+    <string name="settings_labels_height">Label height</string>
+    <string name="settings_labels_margin">Page margin</string>
+    <string name="settings_labels_gap">Gap</string>
+    <string name="settings_labels_grid">%1$d × %2$d = %3$d labels per page</string>
+    <string name="settings_labels_save">Save label page</string>
+    <string name="settings_error_labels_size">Enter 20 to 200 mm.</string>
+    <string name="settings_error_labels_space">Enter 0 to 50 mm.</string>
+    <string name="settings_error_labels_fit">Not even one label fits on an A4 page (210 × 297 mm).</string>
 </resources>

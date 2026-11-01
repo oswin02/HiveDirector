@@ -22,6 +22,7 @@ IDs (`EXT-NN`) are stable and never reused.
 | EXT-06 | Photos per inspection | Binary attachments in sync |
 | EXT-07 | Further sync providers: WebDAV/Nextcloud directly, Dropbox and OneDrive SDKs | See [requirements – later](../01-product/requirements.md#later) and [ADR 0002](../07-decisions/0002-saf-instead-of-drive-api.md) |
 | EXT-08 | Templates, batch scanning and quick actions | New synced record Template; uses the scanner (M7) |
+| EXT-09 | Hive types: Dadant, Zander, nucleus box, mating nuc and own types | New field or record for the hive type; filters and labels |
 
 ## Shared Foundations
 Several extensions need the same building blocks. Decide them once, before the first extension that needs them.
@@ -94,3 +95,13 @@ Several extensions need the same building blocks. Decide them once, before the f
 - Records created from a template are ordinary records; editing or deleting a template does not change them
 
 **Affects:** data model and sync format (Template), the scanner and scan result handling (M7, [ADR 0015](../07-decisions/0015-scan-opens-colony.md)), the colony detail, and the rule that the app never pre-fills withdrawal days (RM-11). Possibly a new feature module `:feature:templates`.
+
+## EXT-09 – Hive Types
+**Goal:** Every hive has a type, so the beekeeper sees at a glance what box a colony lives in.
+
+**Rough content:**
+- Predefined types such as Dadant, Zander, Deutsch Normalmaß, Langstroth, nucleus box (Ablegerkästchen) and mating nuc (Begattungskästchen)
+- Own types defined by the beekeeper, e.g. a local box size
+- Type shown on the hive and in the hive list, usable as a filter; possibly printed on the label
+
+**Affects:** data model and sync format (type on Hive; own types as a synced list or record), hive edit and list, possibly labels (M7).

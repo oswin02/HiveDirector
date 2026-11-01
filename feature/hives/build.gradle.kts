@@ -16,6 +16,8 @@ dependencies {
     api(libs.androidx.navigation3.runtime)
     implementation(libs.androidx.lifecycle.runtime.compose)
     implementation(libs.androidx.hilt.lifecycle.viewmodel.compose)
+    // Back leaves the selection of hives for labels first.
+    implementation(libs.androidx.activity.compose)
 
     testImplementation(projects.core.testing)
 }

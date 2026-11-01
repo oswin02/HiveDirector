@@ -51,6 +51,8 @@ dependencies {
     implementation(projects.feature.reminders)
     implementation(projects.feature.settings)
     implementation(projects.feature.harvest)
+    implementation(projects.feature.labels)
+    implementation(projects.feature.scanner)
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.navigation3.runtime)
     implementation(libs.androidx.navigation3.ui)

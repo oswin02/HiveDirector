@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="labels_title">Etiketten drucken</string>
+    <string name="labels_in_advance_title">Etiketten auf Vorrat</string>
+    <string name="labels_in_advance_hint">Für Beuten, die du noch nicht angelegt hast. Jedes Etikett bekommt einen eigenen Code; die Beute wird angelegt, wenn du ihr Etikett zum ersten Mal scannst.</string>
+    <string name="labels_prefix">Präfix</string>
+    <string name="labels_from">Von</string>
+    <string name="labels_to">Bis</string>
+    <string name="labels_skipped">Ausgelassen, weil schon eine Beute die Nummer hat: %1$s</string>
+    <plurals name="labels_summary">
+        <item quantity="one">%1$d Etikett auf %2$s</item>
+        <item quantity="other">%1$d Etiketten auf %2$s</item>
+    </plurals>
+    <plurals name="labels_pages">
+        <item quantity="one">%1$d Seite</item>
+        <item quantity="other">%1$d Seiten</item>
+    </plurals>
+    <string name="labels_cutting_hint">Schneide die Etiketten auseinander, lege sie mit Abstand auf die Laminierfolie, laminiere sie und schneide sie mit Folienrand aus.</string>
+    <string name="labels_share">PDF teilen</string>
+    <string name="labels_save">PDF speichern</string>
+    <string name="labels_file_name">HiveDirector-Etiketten.pdf</string>
+    <string name="labels_page_preview">Seite %1$d</string>
+    <string name="labels_error_range">Gib einen Bereich von einer kleineren zu einer größeren Zahl an.</string>
+    <string name="labels_error_range_large">Höchstens 200 Etiketten auf einmal.</string>
+    <string name="labels_error_number_pipe">Das Präfix darf kein | enthalten.</string>
+    <string name="labels_error_number_long">Die Nummern wären länger als 32 Zeichen.</string>
+    <string name="labels_error_failed">Das PDF konnte nicht geschrieben werden.</string>
+</resources>

@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="scanner_title">Beute scannen</string>
+    <string name="scanner_hint">Halte das QR-Etikett einer Beute in den Rahmen.</string>
+    <string name="scanner_camera_title">Kamera zum Scannen</string>
+    <string name="scanner_camera_why">Um das QR-Etikett einer Beute zu lesen, braucht HiveDirector die Kamera. Das Bild bleibt auf deinem Handy und wird nicht gespeichert.</string>
+    <string name="scanner_camera_allow">Kamera erlauben</string>
+    <string name="scanner_camera_denied">Die Kamera ist nicht erlaubt. Erlaube sie für HiveDirector in den App-Einstellungen unter Berechtigungen.</string>
+    <string name="scanner_camera_settings">App-Einstellungen öffnen</string>
+    <string name="scanner_notice_foreign">Das ist kein HiveDirector-Etikett.</string>
+    <string name="scanner_notice_deleted">Diese Beute wurde gelöscht.</string>
+    <string name="scanner_notice_taken">Die Nummer %1$s vom Etikett hat schon die Beute %2$s. Benenne diese Beute zuerst um oder lege das Etikett beiseite.</string>
+    <string name="scanner_notice_rejected">Die Beute konnte nicht angelegt werden.</string>
+    <string name="scanner_new_hive_title">Neue Beute %1$s?</string>
+    <string name="scanner_new_hive_text">Dieses Etikett wurde auf Vorrat gedruckt. Beute jetzt anlegen?</string>
+    <string name="scanner_new_hive_name">Name (optional)</string>
+    <string name="scanner_new_hive_apiary">Bienenstand</string>
+    <string name="scanner_new_hive_no_apiary">Kein Bienenstand</string>
+    <string name="scanner_new_hive_create">Beute anlegen</string>
+</resources>

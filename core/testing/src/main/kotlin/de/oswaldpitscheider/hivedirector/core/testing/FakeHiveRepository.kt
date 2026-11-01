@@ -27,7 +27,14 @@ class FakeHiveRepository : HiveRepository {
 
     override fun observe(id: UUID): Flow<Hive?> = hives.filterNotNull().map { list -> list.find { it.meta.id == id } }
 
-    override suspend fun create(input: HiveInput): WriteResult<Hive> = save(input, testMeta())
+    override suspend fun create(input: HiveInput, id: UUID?): WriteResult<Hive> {
+        if (id != null && (id in deleted || hives.value.orEmpty().any { it.meta.id == id })) {
+            return WriteResult.Rejected(setOf(ValidationError.HIVE_EXISTS))
+        }
+        return save(input, testMeta(id ?: UUID.randomUUID()))
+    }
+
+    override suspend fun isDeleted(id: UUID): Boolean = id in deleted
 
     override suspend fun update(id: UUID, input: HiveInput): WriteResult<Hive> {
         val existing = hives.value.orEmpty().find { it.meta.id == id } ?: return WriteResult.NotFound

@@ -10,6 +10,7 @@ import de.oswaldpitscheider.hivedirector.core.model.validation.ValidationError
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -57,6 +58,37 @@ class RoomHiveRepositoryTest : DatabaseTest() {
         assertEquals(now, updated.meta.updatedAt)
         assertEquals("Linde", updated.name)
         assertEquals("1", column("hive", hive.meta.id, "syncedVersion"))
+    }
+
+    @Test
+    fun `QR-25 a hive scanned from a label printed in advance keeps the UUID of the label`() = runTest {
+        val labelId = UUID.fromString("3f2a9c1e-7b4d-4c2a-9e1f-0a1b2c3d4e5f")
+
+        val hive = (hives.create(HiveInput("V-007", name = "Neu"), id = labelId) as WriteResult.Saved).value
+
+        assertEquals(labelId, hive.meta.id)
+        assertEquals(hive, hives.observe(labelId).first())
+    }
+
+    @Test
+    fun `QR-25 a hive is not created twice with the same UUID, and its number must be free`() = runTest {
+        val labelId = UUID.fromString("3f2a9c1e-7b4d-4c2a-9e1f-0a1b2c3d4e5f")
+        hives.create(HiveInput("V-007"), id = labelId)
+        create("V-008")
+
+        assertEquals(WriteResult.Rejected(setOf(ValidationError.HIVE_EXISTS)), hives.create(HiveInput("V-009"), id = labelId))
+        assertEquals(taken, hives.create(HiveInput("v-008"), id = UUID.randomUUID()))
+    }
+
+    @Test
+    fun `QR-24 a deleted hive is recognised by its UUID`() = runTest {
+        val hive = create("V-1")
+        val live = create("V-2")
+        hives.delete(hive.meta.id)
+
+        assertTrue(hives.isDeleted(hive.meta.id))
+        assertFalse(hives.isDeleted(live.meta.id))
+        assertFalse(hives.isDeleted(UUID.randomUUID()))
     }
 
     @Test

@@ -25,7 +25,7 @@ Bottom navigation with four top-level destinations, plus a floating scan button.
 
 Each tab keeps its own history. Tapping the active tab returns to its start screen. Back on the start screen of another tab goes to Colonies; back on Colonies leaves the app. The scan button is shown on the start screens of the four tabs.
 
-Until the scanner (M7) is built, the scan button shows a notice that the feature comes in a later version.
+After a scan, the scanner makes way for the screen the scan leads to, so back returns to the tab.
 
 Main paths between screens. Edit screens are left out where they are reached only from their own list or detail.
 
@@ -60,16 +60,16 @@ flowchart LR
 | Screen | Reached from | Shows / does | Criteria |
 |---|---|---|---|
 | Colony list | Tab | List grouped by apiary, filter active/all, queen colour, add colony | HM-20, HM-23 |
-| Colony detail | Colony list, scan (occupied hive), notification | Active withdrawal period at the top, current hive, queen info and colour, next due, inspection history, treatments, open reminders, harvest per batch and per year; actions: inspect, move, treat, add reminder, edit, delete | HM-18, HM-23, HM-25, HM-33, IN-10, IN-12, RM-13, RM-36, HV-07, QR-22 |
+| Colony detail | Colony list, scan (occupied hive), notification | Active withdrawal period at the top; after a scan "record inspection" at the top (IN-08) and a hint when the label shows an old number (QR-23); current hive, queen info and colour, next due, inspection history, treatments, open reminders, harvest per batch and per year; actions: inspect, move, treat, add reminder, edit, delete | HM-18, HM-23, HM-25, HM-33, IN-10, IN-12, RM-13, RM-36, HV-07, QR-22 |
 | Colony edit | Colony list/detail | Create or edit a colony, optional direct placement; queen year picked from a list (current year back to six years ago, each with its marking colour, plus an older stored year) | HM-20–23, HM-24, HM-26, HM-27 |
 | Move colony | Colony detail | Pick a free hive and a date; places a colony without a hive | HM-30–32, HM-36–38 |
 | Inspection edit | Colony detail (inspect, or an entry of the history) | Date, scales, brood, queen, queen cells, food, notes; delete for an existing inspection | IN-01–07, IN-11 |
 | Treatment edit | Colony detail (treat, or an entry of the treatments) | Start date, end date, product, dose, withdrawal days (empty, number pad), notes; delete for an existing treatment | RM-10–RM-12, RM-14, RM-15 |
-| Hive list | Tab | List with status and current colony, add hive, multi-select for labels (M7) | HM-10, HM-15, HM-34 |
-| Hive detail | Hive list, scan (empty hive) | QR code preview, current colony, placement history, status | HM-14–16, HM-18, HM-34, IN-09 |
+| Hive list | Tab | List with status and current colony, add hive, multi-select for labels, labels in advance | HM-10, HM-15, HM-34 |
+| Hive detail | Hive list, scan (empty hive) | QR code preview, current colony, placement history, status; after a scan a notice when no colony lives in it (IN-09) or the label shows an old number (QR-23) | HM-14–16, HM-18, HM-34, IN-09, QR-23 |
 | Hive edit | Hive list/detail | Number, name, apiary, status, notes | HM-10–12, HM-17 |
-| Label export | Hive list (selection) | Sheet layout preview, first free position, export PDF | QR-10–16 |
-| Scanner | Scan button | Camera preview, permission explanation, result handling | QR-20–24, IN-08, IN-09 |
+| Label export | Hive list (selection, or "labels in advance") | For labels in advance: prefix and number range; preview of the label pages, share or save the PDF | QR-10, QR-13, QR-15–17, QR-19 |
+| Scanner | Scan button | Camera preview, permission explanation; notices for foreign or deleted codes; for a label printed in advance the offer to create the hive | QR-20–25, IN-08, IN-09 |
 | Due overview | Tab | Due and overdue items, done reminders below; mark a reminder done or open again, add reminder; a hint when notifications are not allowed | RM-20, RM-21, RM-32, RM-37 |
 | Reminder edit | Due overview, colony detail, notification | Title, date (may be in the future), colony, notes; delete for an existing reminder | RM-20, RM-36 |
 | Apiary list / edit | More | Apiaries with location | HM-01–04 |
@@ -77,7 +77,7 @@ flowchart LR
 | Harvest batch detail | Batch list | Code, date, extractor, honey type, total, entries (per colony, whole extractor or deleted colony); add or edit an entry in a dialog with "save and next"; edit, delete | HV-03–06, HV-08, HV-09 |
 | Harvest batch edit | Batch list, batch detail | Code, extraction date (not in the future), extractor, honey type, notes | HV-01, HV-02, HV-11 |
 | Sync | More | Folder, last sync, state, sync now, disconnect, notices | SY-02, SY-12, SY-13 |
-| Settings | More | Season intervals, reminder time, permissions with explanation, label sheet layout (M7) | RM-03, RM-31, RM-32, RM-33, QR-11 |
+| Settings | More | Season intervals, reminder time, permissions with explanation, label page layout | RM-03, RM-31, RM-32, RM-33, QR-11 |
 
 ## MVP Flows (with Compose UI tests)
 1. **Create a colony:** Colonies tab → add → name → optional hive → save → colony detail.

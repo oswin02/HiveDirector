@@ -18,7 +18,10 @@ object QrCode {
 
     data object NotHiveDirectorCode : ParseResult
 
-    fun encode(hive: Hive): String = listOf(PREFIX, hive.number.value, hive.meta.id.toString()).joinToString(SEPARATOR.toString())
+    fun encode(hive: Hive): String = encode(hive.number, hive.meta.id)
+
+    /** Also for a label printed in advance, whose hive does not exist yet (QR-19, ADR 0024). */
+    fun encode(number: HiveNumber, hiveId: UUID): String = listOf(PREFIX, number.value, hiveId.toString()).joinToString(SEPARATOR.toString())
 
     fun parse(text: String): ParseResult {
         val parts = text.split(SEPARATOR)

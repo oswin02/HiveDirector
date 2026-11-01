@@ -8,6 +8,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Card
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
@@ -37,6 +39,8 @@ import de.oswaldpitscheider.hivedirector.core.ui.R as UiR
 @Composable
 internal fun HiveDetailScreen(
     id: UUID,
+    fromScan: Boolean,
+    printedNumber: String?,
     onOpenColony: (UUID) -> Unit,
     onEdit: () -> Unit,
     onClose: () -> Unit,
@@ -51,7 +55,7 @@ internal fun HiveDetailScreen(
     val title = (state.content as? ScreenState.Content)?.value?.displayName.orEmpty()
     Scaffold(topBar = { AppTopBar(title, onBack = onClose) }) { padding ->
         StateContent(state.content, Modifier.padding(padding)) { hive ->
-            HiveDetailContent(hive, onOpenColony = onOpenColony, onEdit = onEdit, onDelete = viewModel::requestDelete)
+            HiveDetailContent(hive, fromScan, printedNumber, onOpenColony = onOpenColony, onEdit = onEdit, onDelete = viewModel::requestDelete)
         }
     }
 
@@ -75,13 +79,23 @@ internal fun HiveDetailScreen(
 }
 
 @Composable
-private fun HiveDetailContent(hive: HiveDetail, onOpenColony: (UUID) -> Unit, onEdit: () -> Unit, onDelete: () -> Unit) {
+private fun HiveDetailContent(
+    hive: HiveDetail,
+    fromScan: Boolean,
+    printedNumber: String?,
+    onOpenColony: (UUID) -> Unit,
+    onEdit: () -> Unit,
+    onDelete: () -> Unit,
+) {
     Column(
         modifier = Modifier
             .verticalScroll(rememberScrollState())
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
+        // IN-09: a scanned hive without a colony says so; QR-23: a label with an old number.
+        if (fromScan && hive.currentColony == null) ScanHint(stringResource(R.string.hives_scan_no_colony))
+        printedNumber?.let { ScanHint(stringResource(R.string.hives_scan_number_differs, it)) }
         QrImage(
             content = hive.qrContent,
             contentDescription = stringResource(R.string.hives_qr_description, hive.number),
@@ -125,5 +139,16 @@ private fun HiveDetailContent(hive: HiveDetail, onOpenColony: (UUID) -> Unit, on
         OutlinedButton(onClick = onDelete, modifier = Modifier.fillMaxWidth()) {
             Text(stringResource(UiR.string.core_ui_delete))
         }
+    }
+}
+
+/** A short notice after a scan (IN-09, QR-23). */
+@Composable
+internal fun ScanHint(text: String) {
+    Card(
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer),
+        modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
+    ) {
+        Text(text, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(16.dp))
     }
 }

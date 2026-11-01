@@ -1,10 +1,11 @@
 package de.oswaldpitscheider.hivedirector.navigation
 
 import androidx.activity.compose.BackHandler
-import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.consumeWindowInsets
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Button
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.NavigationBar
@@ -23,15 +24,17 @@ import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
 import de.oswaldpitscheider.hivedirector.R
-import de.oswaldpitscheider.hivedirector.core.ui.state.EmptyMessage
 import de.oswaldpitscheider.hivedirector.feature.harvest.BatchDetailRoute
 import de.oswaldpitscheider.hivedirector.feature.harvest.BatchListRoute
 import de.oswaldpitscheider.hivedirector.feature.harvest.colony.ColonyHarvest
 import de.oswaldpitscheider.hivedirector.feature.harvest.harvestEntries
 import de.oswaldpitscheider.hivedirector.feature.hives.ApiaryListRoute
 import de.oswaldpitscheider.hivedirector.feature.hives.ColonyDetailRoute
+import de.oswaldpitscheider.hivedirector.feature.hives.HiveDetailRoute
 import de.oswaldpitscheider.hivedirector.feature.hives.hivesEntries
 import de.oswaldpitscheider.hivedirector.feature.inspections.InspectionEditRoute
+import de.oswaldpitscheider.hivedirector.feature.labels.LabelExportRoute
+import de.oswaldpitscheider.hivedirector.feature.labels.labelsEntries
 import de.oswaldpitscheider.hivedirector.feature.inspections.history.ColonyInspections
 import de.oswaldpitscheider.hivedirector.feature.inspections.inspectionsEntries
 import de.oswaldpitscheider.hivedirector.feature.reminders.ReminderEditRoute
@@ -40,10 +43,14 @@ import de.oswaldpitscheider.hivedirector.feature.reminders.colony.ColonyCare
 import de.oswaldpitscheider.hivedirector.feature.reminders.colony.ColonyWithdrawalNotice
 import de.oswaldpitscheider.hivedirector.feature.reminders.permission.NotificationPermissionStatus
 import de.oswaldpitscheider.hivedirector.feature.reminders.remindersEntries
+import de.oswaldpitscheider.hivedirector.feature.scanner.ScanNavigation
+import de.oswaldpitscheider.hivedirector.feature.scanner.ScannerRoute
+import de.oswaldpitscheider.hivedirector.feature.scanner.scannerEntries
 import de.oswaldpitscheider.hivedirector.feature.settings.SettingsRoute
 import de.oswaldpitscheider.hivedirector.feature.settings.settingsEntries
 import java.util.UUID
 import de.oswaldpitscheider.hivedirector.core.ui.R as UiR
+import de.oswaldpitscheider.hivedirector.feature.inspections.R as InspectionsR
 
 /** Bottom bar, scan button and the screen on top of the back stack. */
 @Composable
@@ -87,7 +94,6 @@ fun HiveDirectorApp(backStack: AppBackStack, onExit: () -> Unit) {
                 rememberViewModelStoreNavEntryDecorator(),
             ),
             entryProvider = entryProvider {
-                // Placeholder until the scanner exists in M7.
                 entry<MoreRoute> {
                     MoreScreen(
                         onApiaries = { backStack.navigate(ApiaryListRoute) },
@@ -95,11 +101,25 @@ fun HiveDirectorApp(backStack: AppBackStack, onExit: () -> Unit) {
                         onSettings = { backStack.navigate(SettingsRoute) },
                     )
                 }
-                entry<ScannerRoute> { ComingLater(R.string.scanner_title) }
+                scannerEntries(
+                    back = { backStack.back() },
+                    // The scanner makes way for the screen the scan leads to, so back returns to the tab.
+                    open = { target ->
+                        backStack.back()
+                        backStack.navigate(
+                            when (target) {
+                                is ScanNavigation.Colony -> ColonyDetailRoute(target.colonyId, fromScan = true, printedNumber = target.printedNumber)
+                                is ScanNavigation.Hive -> HiveDetailRoute(target.hiveId, fromScan = true, printedNumber = target.printedNumber)
+                            },
+                        )
+                    },
+                )
                 hivesEntries(
                     navigate = backStack::navigate,
                     back = { backStack.back() },
-                    colonyNotices = { colonyId -> ColonyWithdrawalNotice(colonyId) },
+                    printLabels = { backStack.navigate(LabelExportRoute(it)) },
+                    labelsInAdvance = { backStack.navigate(LabelExportRoute(null)) },
+                    colonyNotices = { colonyId, fromScan -> ColonyNotices(colonyId, fromScan, backStack::navigate) },
                     colonySections = { colonyId -> ColonySections(colonyId, backStack::navigate) },
                 )
                 inspectionsEntries(back = { backStack.back() })
@@ -110,8 +130,22 @@ fun HiveDirectorApp(backStack: AppBackStack, onExit: () -> Unit) {
                 )
                 settingsEntries(back = { backStack.back() }, permissions = { NotificationPermissionStatus() })
                 harvestEntries(navigate = backStack::navigate, back = { backStack.back() })
+                labelsEntries(back = { backStack.back() })
             },
         )
+    }
+}
+
+/** The top of the colony detail: an active withdrawal period, and after a scan the inspection in one tap (IN-08). */
+@Composable
+private fun ColonyNotices(colonyId: UUID, fromScan: Boolean, navigate: (NavKey) -> Unit) {
+    Column {
+        ColonyWithdrawalNotice(colonyId)
+        if (fromScan) {
+            Button(onClick = { navigate(InspectionEditRoute(colonyId, null)) }, modifier = Modifier.fillMaxWidth()) {
+                Text(stringResource(InspectionsR.string.inspections_add))
+            }
+        }
     }
 }
 
@@ -135,7 +169,3 @@ private fun ColonySections(colonyId: UUID, navigate: (NavKey) -> Unit) {
     }
 }
 
-@Composable
-private fun ComingLater(@StringRes title: Int) {
-    EmptyMessage("${stringResource(title)}\n${stringResource(R.string.coming_in_later_version)}")
-}

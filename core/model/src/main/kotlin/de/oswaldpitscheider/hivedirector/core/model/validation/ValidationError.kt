@@ -17,6 +17,8 @@ enum class ValidationError {
     HIVE_RETIRED,
     /** The hive does not exist or is deleted. */
     HIVE_NOT_FOUND,
+    /** QR-25: a hive with this UUID exists already, live or deleted. */
+    HIVE_EXISTS,
     /** HM-37: only active colonies can be placed in a hive. */
     COLONY_NOT_ACTIVE,
     /** HM-32: the colony already has an open placement. */
@@ -51,5 +53,16 @@ enum class ValidationError {
     AMOUNT_NOT_POSITIVE,
     AMOUNT_TOO_LARGE,
     TITLE_MISSING,
+    /** QR-11: label sides 20–200 mm, margin and gap 0–50 mm. */
+    LABEL_WIDTH_OUT_OF_RANGE,
+    LABEL_HEIGHT_OUT_OF_RANGE,
+    LABEL_MARGIN_OUT_OF_RANGE,
+    LABEL_GAP_OUT_OF_RANGE,
+    /** QR-14: not even one label fits on an A4 page. */
+    LABELS_DO_NOT_FIT,
+    /** QR-19: the range of numbers is empty, reversed or negative. */
+    LABEL_RANGE_INVALID,
+    /** QR-19: more labels than can be printed at once. */
+    LABEL_RANGE_TOO_LARGE,
     NUMBER_INVALID_FORMAT,
 }

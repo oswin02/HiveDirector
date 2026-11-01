@@ -1,5 +1,6 @@
 package de.oswaldpitscheider.hivedirector.feature.settings
 
+import de.oswaldpitscheider.hivedirector.core.model.calculation.LabelPage
 import de.oswaldpitscheider.hivedirector.core.model.calculation.SeasonIntervals
 import de.oswaldpitscheider.hivedirector.core.model.calculation.SeasonPeriod
 import de.oswaldpitscheider.hivedirector.core.model.validation.ValidationError
@@ -88,5 +89,38 @@ class SettingsViewModelTest {
 
         assertEquals(LocalTime.of(18, 30), settings.reminderTime.value)
         assertEquals(LocalTime.of(18, 30), vm.state.value.reminderTime)
+    }
+
+    @Test
+    fun `QR-11 the label page starts with the stored values and saves edited ones`() {
+        val vm = settingsOf()
+        assertEquals(LabelPageForm("60", "65", "10", "0"), vm.state.value.labelPage)
+        assertEquals(3 to 4, vm.state.value.labelGrid)
+
+        vm.updateLabelPage(vm.state.value.labelPage.copy(labelWidthMm = "90"))
+        // The grid follows the typed size before saving.
+        assertEquals(2 to 4, vm.state.value.labelGrid)
+        vm.saveLabelPage()
+
+        assertEquals(LabelPage(90, 65, 10, 0), settings.labelPage.value)
+        assertTrue(vm.state.value.labelPageSaved)
+    }
+
+    @Test
+    fun `QR-11 and QR-14 values out of range or a label larger than A4 are shown, nothing is saved`() {
+        val vm = settingsOf()
+        vm.updateLabelPage(vm.state.value.labelPage.copy(labelHeightMm = "10", gapMm = "x"))
+
+        vm.saveLabelPage()
+        assertEquals(ValidationError.NUMBER_INVALID_FORMAT, vm.state.value.labelPageErrors[LabelPageField.GAP])
+        vm.updateLabelPage(vm.state.value.labelPage.copy(gapMm = "0"))
+        vm.saveLabelPage()
+        assertEquals(ValidationError.LABEL_HEIGHT_OUT_OF_RANGE, vm.state.value.labelPageErrors[LabelPageField.HEIGHT])
+
+        vm.updateLabelPage(vm.state.value.labelPage.copy(labelHeightMm = "65", labelWidthMm = "195"))
+        assertEquals(null, vm.state.value.labelGrid)
+        vm.saveLabelPage()
+        assertEquals(ValidationError.LABELS_DO_NOT_FIT, vm.state.value.labelPageErrors[LabelPageField.PAGE])
+        assertEquals(LabelPage.DEFAULT, settings.labelPage.value)
     }
 }

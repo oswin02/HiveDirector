@@ -3,6 +3,7 @@ package de.oswaldpitscheider.hivedirector.core.data.settings
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
+import de.oswaldpitscheider.hivedirector.core.model.calculation.LabelPage
 import de.oswaldpitscheider.hivedirector.core.model.calculation.SeasonIntervals
 import de.oswaldpitscheider.hivedirector.core.model.calculation.SeasonPeriod
 import kotlinx.coroutines.CoroutineScope
@@ -51,6 +52,31 @@ class DataStoreSettingsRepositoryTest {
         for (broken in listOf("", "garbage", "04-01:0", "02-29:7", "13-01:7", "04-01:7,04-01:14")) {
             dataStore.edit { it[stringPreferencesKey("seasonIntervals")] = broken }
             assertEquals(SeasonIntervals.DEFAULT, settings.seasonIntervals.first(), broken)
+        }
+    }
+
+    @Test
+    fun `QR-11 the label page is the default until changed, then the saved one`() = runTest {
+        val dataStore = store()
+        val settings = DataStoreSettingsRepository(dataStore)
+        val custom = LabelPage(labelWidthMm = 80, labelHeightMm = 80, marginMm = 15, gapMm = 8)
+
+        assertEquals(LabelPage.DEFAULT, settings.labelPage.first())
+
+        settings.setLabelPage(custom)
+
+        assertEquals(custom, settings.labelPage.first())
+        assertEquals("80,80,15,8", dataStore.data.first()[stringPreferencesKey("labelPage")])
+    }
+
+    @Test
+    fun `QR-11 an unreadable label page falls back to the default`() = runTest {
+        val dataStore = store()
+        val settings = DataStoreSettingsRepository(dataStore)
+
+        for (broken in listOf("", "garbage", "60,65,10", "3,4,60,65,10,0", "19,65,10,0", "200,200,10,0")) {
+            dataStore.edit { it[stringPreferencesKey("labelPage")] = broken }
+            assertEquals(LabelPage.DEFAULT, settings.labelPage.first(), broken)
         }
     }
 

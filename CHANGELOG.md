@@ -16,6 +16,26 @@ How to write entries (docs/04-architecture/tech-stack-and-build.md#release-notes
 
 ## [Unreleased]
 
+### Deutsch
+
+#### Neu
+- QR-Etiketten drucken: In der Beutenliste lange auf eine Beute drücken, weitere antippen, dann „Etiketten drucken“. Die App erstellt ein PDF mit QR-Code und Namen jeder Beute zum Teilen oder Speichern.
+- Gedruckt wird auf normalem A4-Papier. Die Etiketten liegen Kante an Kante, ein Schnitt trennt zwei Nachbarn. Auseinanderschneiden, mit Abstand auf die Laminierfolie legen, laminieren und mit Folienrand ausschneiden, dann zum Beispiel mit Heftzwecken an der Beute befestigen.
+- Etiketten auf Vorrat: für Beuten, die es noch nicht gibt, z. B. V-001 bis V-024. Die Beute wird angelegt, wenn du ihr Etikett zum ersten Mal scannst. Ist die Nummer inzwischen vergeben, legt die App nichts an und sagt dir, welche Beute sie hat.
+- Etikettengröße, Seitenrand und Abstand stellst du in den Einstellungen ein. Die App setzt so viele Etiketten auf eine Seite, wie passen.
+- Beute scannen: Der Scan-Knopf öffnet die Kamera. Lebt ein Volk in der Beute, öffnet sich das Volk mit „Durchsicht erfassen“ ganz oben, sonst die Beute. Erkannt wird auf dem Handy, ohne Internet.
+- Bevor Android nach der Kamera fragt, erklärt die App, wozu sie sie braucht.
+
+### English
+
+#### New
+- Print QR labels: in the hive list, long-press a hive, tap more, then "Print labels". The app creates a PDF with the QR code and name of each hive to share or save.
+- The labels are printed on plain A4 paper, edge to edge, so one cut separates two neighbours. Cut them apart, spread them on the laminating pouch, laminate them and cut them out with a foil margin, then fix them to the hive, for example with thumbtacks.
+- Labels in advance: for hives that do not exist yet, e.g. V-001 to V-024. The hive is created when you scan its label for the first time. If the number has been taken meanwhile, the app creates nothing and tells you which hive has it.
+- Label size, page margin and gap are set in the settings. The app puts as many labels on a page as fit.
+- Scan a hive: the scan button opens the camera. If a colony lives in the hive, its page opens with "Record inspection" at the top, otherwise the hive opens. Codes are read on the phone, without internet.
+- Before Android asks for the camera, the app explains why it needs it.
+
 ## [0.5.0] – 2026-11-01
 
 ### Deutsch

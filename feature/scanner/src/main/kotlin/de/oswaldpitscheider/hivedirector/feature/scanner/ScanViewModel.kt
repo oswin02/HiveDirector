@@ -1,0 +1,120 @@
+package de.oswaldpitscheider.hivedirector.feature.scanner
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import dagger.hilt.android.lifecycle.HiltViewModel
+import de.oswaldpitscheider.hivedirector.core.model.QrCode
+import de.oswaldpitscheider.hivedirector.core.model.calculation.ScanOutcome
+import de.oswaldpitscheider.hivedirector.core.model.calculation.ScanResolver
+import de.oswaldpitscheider.hivedirector.core.model.repository.ApiaryRepository
+import de.oswaldpitscheider.hivedirector.core.model.repository.ColonyRepository
+import de.oswaldpitscheider.hivedirector.core.model.repository.HiveRepository
+import de.oswaldpitscheider.hivedirector.core.model.repository.WriteResult
+import de.oswaldpitscheider.hivedirector.core.model.validation.HiveInput
+import de.oswaldpitscheider.hivedirector.core.model.validation.ValidationError
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+import java.util.UUID
+import javax.inject.Inject
+
+/** Where a scan leads; `:app` maps it to the screens of other features. */
+sealed interface ScanNavigation {
+    /** [printedNumber] is the number on the label when it differs from the stored one (QR-23). */
+    data class Colony(val colonyId: UUID, val printedNumber: String?) : ScanNavigation
+
+    data class Hive(val hiveId: UUID, val printedNumber: String?) : ScanNavigation
+}
+
+/** A scan that leads nowhere; the scanner keeps running once it is dismissed (QR-24, QR-25). */
+sealed interface ScanNotice {
+    data object NotHiveDirectorCode : ScanNotice
+
+    data object DeletedHive : ScanNotice
+
+    /** [owner] is the display name of the hive that has the [number] already. */
+    data class NumberTaken(val number: String, val owner: String) : ScanNotice
+
+    data class Rejected(val error: ValidationError) : ScanNotice
+}
+
+/** The hive offered for a label printed in advance (QR-25); the number comes from the label. */
+data class NewHiveForm(val number: String, val name: String = "", val apiaryId: UUID? = null)
+
+data class ScanState(
+    val navigation: ScanNavigation? = null,
+    val notice: ScanNotice? = null,
+    val newHive: NewHiveForm? = null,
+    /** "No apiary" first, then the apiaries by name. */
+    val apiaries: List<Pair<UUID?, String>> = listOf(null to ""),
+) {
+    /** While something is shown, further codes in front of the camera are ignored. */
+    val busy: Boolean get() = navigation != null || notice != null || newHive != null
+}
+
+/** Handles scanned codes (QR-22–QR-25, IN-08, IN-09, ADR 0015, ADR 0024). */
+@HiltViewModel
+class ScanViewModel @Inject constructor(
+    private val hives: HiveRepository,
+    private val colonies: ColonyRepository,
+    private val apiaries: ApiaryRepository,
+) : ViewModel() {
+
+    private val _state = MutableStateFlow(ScanState())
+    val state: StateFlow<ScanState> = _state.asStateFlow()
+
+    private var newHiveId: UUID? = null
+
+    fun onCode(text: String) {
+        if (_state.value.busy) return
+        // Block further codes at once; the camera reports the same code many times a second.
+        _state.update { it.copy(notice = null) }
+        viewModelScope.launch {
+            val live = hives.observeAll().first()
+            val id = (QrCode.parse(text) as? QrCode.Valid)?.hiveId
+            val deleted = if (id != null && hives.isDeleted(id)) setOf(id) else emptySet()
+            val placements = colonies.observeOpenPlacements().first()
+            when (val outcome = ScanResolver.resolve(text, live, deleted, placements)) {
+                is ScanOutcome.OpenColony -> navigate(ScanNavigation.Colony(outcome.colonyId, outcome.printedNumber))
+                is ScanOutcome.OpenHive -> navigate(ScanNavigation.Hive(outcome.hiveId, outcome.printedNumber))
+                is ScanOutcome.CreateHive -> offer(outcome)
+                is ScanOutcome.NumberTaken -> notice(ScanNotice.NumberTaken(outcome.number.value, outcome.owner.displayName))
+                ScanOutcome.DeletedHive -> notice(ScanNotice.DeletedHive)
+                ScanOutcome.NotHiveDirectorCode -> notice(ScanNotice.NotHiveDirectorCode)
+            }
+        }
+    }
+
+    fun updateNewHive(form: NewHiveForm) = _state.update { it.copy(newHive = form) }
+
+    /** QR-25: the hive keeps the number and the UUID of its label. */
+    fun createHive() {
+        val form = _state.value.newHive ?: return
+        val id = newHiveId ?: return
+        viewModelScope.launch {
+            when (val result = hives.create(HiveInput(number = form.number, name = form.name, apiaryId = form.apiaryId), id)) {
+                is WriteResult.Saved -> _state.update { it.copy(newHive = null, navigation = ScanNavigation.Hive(id, printedNumber = null)) }
+                is WriteResult.Rejected -> _state.update { it.copy(newHive = null, notice = ScanNotice.Rejected(result.errors.first())) }
+                WriteResult.NotFound -> _state.update { it.copy(newHive = null) }
+            }
+        }
+    }
+
+    /** Closes a notice or the offer of a new hive; scanning goes on. */
+    fun dismiss() = _state.update { it.copy(notice = null, newHive = null) }
+
+    fun navigated() = _state.update { it.copy(navigation = null) }
+
+    private fun navigate(target: ScanNavigation) = _state.update { it.copy(navigation = target) }
+
+    private fun notice(notice: ScanNotice) = _state.update { it.copy(notice = notice) }
+
+    private suspend fun offer(outcome: ScanOutcome.CreateHive) {
+        newHiveId = outcome.hiveId
+        val options = apiaries.observeAll().first().sortedBy { it.name }.map { it.meta.id to it.name }
+        _state.update { it.copy(newHive = NewHiveForm(outcome.number.value), apiaries = listOf<Pair<UUID?, String>>(null to "") + options) }
+    }
+}

@@ -13,6 +13,7 @@ import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.extension.RegisterExtension
+import java.util.UUID
 
 class HiveListViewModelTest {
 
@@ -66,5 +67,30 @@ class HiveListViewModelTest {
                 awaitItem(),
             )
         }
+    }
+
+    @Test
+    fun `QR-10 hives are selected for labels by toggling them, and the selection can be cleared`() {
+        val first = UUID.randomUUID()
+        val second = UUID.randomUUID()
+
+        viewModel.toggleSelection(first)
+        viewModel.toggleSelection(second)
+        viewModel.toggleSelection(first)
+
+        assertEquals(listOf(second), viewModel.selection.value)
+
+        viewModel.clearSelection()
+
+        assertEquals(emptyList<UUID>(), viewModel.selection.value)
+    }
+
+    @Test
+    fun `QR-10 the selection keeps the order in which the hives were picked`() {
+        val ids = List(3) { UUID.randomUUID() }
+
+        ids.reversed().forEach(viewModel::toggleSelection)
+
+        assertEquals(ids.reversed(), viewModel.selection.value)
     }
 }

@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="scanner_title">Scan hive</string>
+    <string name="scanner_hint">Hold the QR label of a hive in the frame.</string>
+    <string name="scanner_camera_title">Camera for scanning</string>
+    <string name="scanner_camera_why">To read the QR label of a hive, HiveDirector needs the camera. The picture stays on your phone and is not stored.</string>
+    <string name="scanner_camera_allow">Allow camera</string>
+    <string name="scanner_camera_denied">The camera is not allowed. Allow it for HiveDirector under Permissions in the app settings.</string>
+    <string name="scanner_camera_settings">Open app settings</string>
+    <string name="scanner_notice_foreign">This is not a HiveDirector label.</string>
+    <string name="scanner_notice_deleted">This hive has been deleted.</string>
+    <string name="scanner_notice_taken">The number %1$s from the label already belongs to the hive %2$s. Rename that hive first or put this label aside.</string>
+    <string name="scanner_notice_rejected">The hive could not be created.</string>
+    <string name="scanner_new_hive_title">New hive %1$s?</string>
+    <string name="scanner_new_hive_text">This label was printed in advance. Create the hive now?</string>
+    <string name="scanner_new_hive_name">Name (optional)</string>
+    <string name="scanner_new_hive_apiary">Apiary</string>
+    <string name="scanner_new_hive_no_apiary">No apiary</string>
+    <string name="scanner_new_hive_create">Create hive</string>
+</resources>

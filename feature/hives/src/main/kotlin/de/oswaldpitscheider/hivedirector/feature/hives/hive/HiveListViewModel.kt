@@ -12,6 +12,9 @@ import de.oswaldpitscheider.hivedirector.core.ui.state.toScreenState
 import de.oswaldpitscheider.hivedirector.feature.hives.STOP_TIMEOUT_MS
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import java.util.UUID
@@ -43,4 +46,13 @@ class HiveListViewModel @Inject constructor(hives: HiveRepository, colonies: Col
                 )
             }.toScreenState()
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), ScreenState.Loading)
+
+    private val _selection = MutableStateFlow<List<UUID>>(emptyList())
+
+    /** Hives picked for printing labels (QR-10), in the order they were picked. */
+    val selection: StateFlow<List<UUID>> = _selection.asStateFlow()
+
+    fun toggleSelection(id: UUID) = _selection.update { if (id in it) it - id else it + id }
+
+    fun clearSelection() = _selection.update { emptyList() }
 }

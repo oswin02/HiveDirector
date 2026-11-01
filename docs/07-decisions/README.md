@@ -29,6 +29,8 @@ Each file records one decision that shaped the project, with the alternatives th
 | [0020](0020-screenshots-per-release.md) | Screenshots rendered with Roborazzi on Robolectric, committed under `docs/screenshots/` and shown in the README before every tag | accepted |
 | [0021](0021-no-overlapping-placements.md) | Placements of a hive or a colony do not overlap; they share at most the move day | accepted |
 | [0022](0022-one-daily-alarm.md) | One exact alarm on the next day with something due; one notification per due item | accepted |
+| [0023](0023-google-play.md) | Published on Google Play; the ML Kit barcode model is built into the app | accepted |
+| [0024](0024-labels-in-advance.md) | Labels printed in advance for new hive numbers; the hive is created at the first scan | accepted |
 
 ## Writing a New Record
 - File name: `NNNN-short-title.md`, numbered in order. Numbers are never reused.

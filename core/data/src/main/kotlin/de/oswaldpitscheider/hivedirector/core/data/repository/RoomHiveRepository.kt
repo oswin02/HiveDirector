@@ -32,12 +32,15 @@ class RoomHiveRepository @Inject constructor(
 
     override fun observe(id: UUID): Flow<Hive?> = hives.observeLive(id).map { it?.toDomain() }
 
-    override suspend fun create(input: HiveInput): WriteResult<Hive> {
+    override suspend fun create(input: HiveInput, id: UUID?): WriteResult<Hive> {
         val stamp = stamp(clock, devices)
         return db.withTransaction {
-            save(input, stamp.newMeta(ids), previous = null) { hives.insert(it.toEntity(syncedVersion = null)) }
+            if (id != null && hives.exists(id)) return@withTransaction WriteResult.Rejected(setOf(ValidationError.HIVE_EXISTS))
+            save(input, stamp.newMeta(ids, id), previous = null) { hives.insert(it.toEntity(syncedVersion = null)) }
         }
     }
+
+    override suspend fun isDeleted(id: UUID): Boolean = hives.isDeleted(id)
 
     override suspend fun update(id: UUID, input: HiveInput): WriteResult<Hive> {
         val stamp = stamp(clock, devices)

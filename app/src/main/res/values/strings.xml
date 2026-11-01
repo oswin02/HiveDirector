@@ -6,9 +6,7 @@
     <string name="nav_due">Due</string>
     <string name="nav_more">More</string>
     <string name="scan_hive">Scan hive</string>
-    <string name="scanner_title">Scanner</string>
     <string name="more_apiaries">Apiaries</string>
     <string name="more_harvest">Honey harvest</string>
     <string name="more_settings">Settings</string>
-    <string name="coming_in_later_version">This comes in a later version.</string>
 </resources>

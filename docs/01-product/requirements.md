@@ -1,6 +1,6 @@
 # HiveDirector – Requirements
 
-As of: 2026-10-31. Status: binding. Source: agreed with the project owner.
+As of: 2026-11-01. Status: binding. Source: agreed with the project owner.
 
 This document is the binding basis for all work in the repository. If code and this document contradict each other, the document applies until it is explicitly changed.
 
@@ -59,18 +59,18 @@ How these rules are applied per layer is described in the [testing strategy](../
 - A colony (Volk) can move to another hive (Beute). The hive keeps its QR code; the colony is reassigned.
 - QR code content: hive number and UUID, separated by a delimiter. Format: `HD|<hive number>|<UUID>`, e.g. `HD|V-2026-014|3f2a…`. The format is defined centrally in the code and has unit tests for generating and parsing.
 - The UUID is decisive when scanning. The hive number serves as a human-readable check.
-- When a hive is created, the app generates the QR code automatically.
-- PDF export: A4 sheet with a grid. Number per page and label size are configurable to match standard label sheets.
+- When a hive is created, the app generates the QR code automatically. A hive created from a label printed in advance keeps the UUID of that label.
+- PDF export: a grid of labels on a plain A4 page, as many as fit for the chosen label size. The labels are cut apart, laminated with a foil margin and fixed to the hive, e.g. with thumbtacks. Label size, number per page, margins and gaps are configurable.
 - Each label shows the QR code and the hive name.
 - Scanning at the hive: in-app scanner using CameraX and Google ML Kit Barcode Scanning. Scanning runs on the device. This requires the camera permission, which is explained on the first scan.
-- A scan opens the colony living in the scanned hive, or the hive itself if no colony lives in it ([ADR 0015](../07-decisions/0015-scan-opens-colony.md)). If the code is unknown or belongs to a different format, the app shows a clear notice and does not create a record.
+- A scan opens the colony living in the scanned hive, or the hive itself if no colony lives in it ([ADR 0015](../07-decisions/0015-scan-opens-colony.md)). Labels can be printed in advance for new hive numbers; scanning such a label creates the hive with the number and UUID from the code, unless the number is already taken ([ADR 0024](../07-decisions/0024-labels-in-advance.md)). A code of a deleted hive or in a different format shows a clear notice and creates no record.
 
 ## Feature Scope (MVP)
 1. Hive management: create colonies and hives, location, origin, status, QR code
 2. Hive inspections: date, colony strength, brood, queen, food stores, notes per inspection
 3. Honey harvest: harvest quantities per colony or extractor, date, batches
 4. Reminders: local notifications for upcoming inspections or treatments
-5. QR codes: generate, export as PDF label sheet, scan at the hive
+5. QR codes: generate, export as PDF label pages, scan at the hive
 
 ## Language
 - German and English from the start

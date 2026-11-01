@@ -18,7 +18,8 @@ internal class RecordStamp(at: Instant, val by: UUID) {
     /** The device's local date at [at]. Not `LocalDate.ofInstant`, which needs Android 14. */
     fun today(zone: ZoneId): LocalDate = at.atZone(zone).toLocalDate()
 
-    fun newMeta(ids: IdGenerator): RecordMeta = RecordMeta.create(ids.newId(), at, by)
+    /** [id] is given for a record whose UUID comes from outside, e.g. a label printed in advance (QR-25). */
+    fun newMeta(ids: IdGenerator, id: UUID? = null): RecordMeta = RecordMeta.create(id ?: ids.newId(), at, by)
 
     fun touch(meta: RecordMeta): RecordMeta = meta.touch(at, by)
 

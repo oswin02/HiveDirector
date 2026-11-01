@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="labels_title">Print labels</string>
+    <string name="labels_in_advance_title">Labels in advance</string>
+    <string name="labels_in_advance_hint">For hives you have not recorded yet. Each label gets its own code; the hive is created when you scan its label for the first time.</string>
+    <string name="labels_prefix">Prefix</string>
+    <string name="labels_from">From</string>
+    <string name="labels_to">To</string>
+    <string name="labels_skipped">Left out because a hive already has the number: %1$s</string>
+    <plurals name="labels_summary">
+        <item quantity="one">%1$d label on %2$s</item>
+        <item quantity="other">%1$d labels on %2$s</item>
+    </plurals>
+    <plurals name="labels_pages">
+        <item quantity="one">%1$d page</item>
+        <item quantity="other">%1$d pages</item>
+    </plurals>
+    <string name="labels_cutting_hint">Cut the labels apart, spread them on the laminating pouch with room around each, laminate them and cut them out with a foil margin.</string>
+    <string name="labels_share">Share PDF</string>
+    <string name="labels_save">Save PDF</string>
+    <string name="labels_file_name">HiveDirector-labels.pdf</string>
+    <string name="labels_page_preview">Page %1$d</string>
+    <string name="labels_error_range">Enter a range from a smaller to a larger number.</string>
+    <string name="labels_error_range_large">At most 200 labels at once.</string>
+    <string name="labels_error_number_pipe">The prefix must not contain |.</string>
+    <string name="labels_error_number_long">The numbers would be longer than 32 characters.</string>
+    <string name="labels_error_failed">The PDF could not be written.</string>
+</resources>

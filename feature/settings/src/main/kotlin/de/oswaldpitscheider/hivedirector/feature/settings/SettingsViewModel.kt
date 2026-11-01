@@ -3,8 +3,10 @@ package de.oswaldpitscheider.hivedirector.feature.settings
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import de.oswaldpitscheider.hivedirector.core.model.calculation.LabelPage
 import de.oswaldpitscheider.hivedirector.core.model.calculation.SeasonIntervals
 import de.oswaldpitscheider.hivedirector.core.model.repository.SettingsRepository
+import de.oswaldpitscheider.hivedirector.core.model.validation.LabelPageInput
 import de.oswaldpitscheider.hivedirector.core.model.validation.SeasonIntervalsInput
 import de.oswaldpitscheider.hivedirector.core.model.validation.SeasonPeriodInput
 import de.oswaldpitscheider.hivedirector.core.model.validation.Validated
@@ -23,6 +25,17 @@ import javax.inject.Inject
 /** One season period as shown in the form: start day and month, and the days as typed. */
 data class SeasonRow(val month: Int, val day: Int, val days: String)
 
+/** The label page as typed, all in whole mm (QR-11). */
+data class LabelPageForm(
+    val labelWidthMm: String,
+    val labelHeightMm: String,
+    val marginMm: String,
+    val gapMm: String,
+)
+
+/** Fields of the label page that show an error; [PAGE] is the whole grid not fitting on A4 (QR-14). */
+enum class LabelPageField { WIDTH, HEIGHT, MARGIN, GAP, PAGE }
+
 data class SettingsState(
     val loading: Boolean = true,
     val seasons: List<SeasonRow> = emptyList(),
@@ -31,12 +44,19 @@ data class SettingsState(
     /** The shown periods are the stored ones. */
     val seasonsSaved: Boolean = true,
     val reminderTime: LocalTime = LocalTime.of(8, 0),
+    val labelPage: LabelPageForm = LabelPage.DEFAULT.toForm(),
+    val labelPageErrors: Map<LabelPageField, ValidationError> = emptyMap(),
+    /** The shown label page is the stored one. */
+    val labelPageSaved: Boolean = true,
 ) {
+    /** Columns and rows for the typed label page (QR-11); null while it is not valid. */
+    val labelGrid: Pair<Int, Int>? get() = (labelPage.toInput()?.toLabelPage() as? Validated.Valid)?.value?.let { it.columns to it.rows }
+
     val canAddSeason: Boolean get() = seasons.size < SeasonIntervals.MAX_PERIODS
     val canRemoveSeason: Boolean get() = seasons.size > 1
 }
 
-/** Device settings: season default intervals (RM-03) and the time of day for notifications (RM-31). */
+/** Device settings: season default intervals (RM-03), the time of day for notifications (RM-31) and the label page (QR-11). */
 @HiltViewModel
 class SettingsViewModel @Inject constructor(private val settings: SettingsRepository) : ViewModel() {
 
@@ -46,7 +66,8 @@ class SettingsViewModel @Inject constructor(private val settings: SettingsReposi
     init {
         viewModelScope.launch {
             val seasons = settings.seasonIntervals.first().toRows()
-            _state.update { it.copy(loading = false, seasons = seasons) }
+            val labelPage = settings.labelPage.first().toForm()
+            _state.update { it.copy(loading = false, seasons = seasons, labelPage = labelPage) }
         }
         viewModelScope.launch {
             settings.reminderTime.collect { time -> _state.update { it.copy(reminderTime = time) } }
@@ -92,10 +113,53 @@ class SettingsViewModel @Inject constructor(private val settings: SettingsReposi
         }
     }
 
+    fun updateLabelPage(form: LabelPageForm) = _state.update { it.copy(labelPage = form, labelPageSaved = false) }
+
+    /** QR-11, QR-14: saved only when every value is in range and the grid fits on A4. */
+    fun saveLabelPage() {
+        val form = _state.value.labelPage
+        val fields = listOf(
+            LabelPageField.WIDTH to form.labelWidthMm,
+            LabelPageField.HEIGHT to form.labelHeightMm,
+            LabelPageField.MARGIN to form.marginMm,
+            LabelPageField.GAP to form.gapMm,
+        ).associate { (field, text) -> field to parseWholeNumber(text) }
+        val formatErrors = fields.filterValues { it is Validated.Invalid }.mapValues { ValidationError.NUMBER_INVALID_FORMAT }
+        if (formatErrors.isNotEmpty()) {
+            _state.update { it.copy(labelPageErrors = formatErrors) }
+            return
+        }
+        when (val result = form.toInput()!!.toLabelPage()) {
+            is Validated.Invalid -> _state.update { it.copy(labelPageErrors = result.errors.associateBy { error -> error.labelField() }) }
+            is Validated.Valid -> viewModelScope.launch {
+                settings.setLabelPage(result.value)
+                _state.update { it.copy(labelPage = result.value.toForm(), labelPageErrors = emptyMap(), labelPageSaved = true) }
+            }
+        }
+    }
+
     /** RM-31: applies at once; the notifications are rescheduled from the new time (RM-35). */
     fun setReminderTime(time: LocalTime) {
         viewModelScope.launch { settings.setReminderTime(time) }
     }
+}
+
+private fun LabelPage.toForm() = LabelPageForm("$labelWidthMm", "$labelHeightMm", "$marginMm", "$gapMm")
+
+/** The typed values as numbers; null while one is not a whole number. */
+private fun LabelPageForm.toInput(): LabelPageInput? {
+    val values = listOf(labelWidthMm, labelHeightMm, marginMm, gapMm).map { (parseWholeNumber(it) as? Validated.Valid)?.value to it }
+    if (values.any { (number, text) -> number == null && text.isNotBlank() }) return null
+    val (width, height, margin, gap) = values.map { it.first }
+    return LabelPageInput(width, height, margin, gap)
+}
+
+private fun ValidationError.labelField(): LabelPageField = when (this) {
+    ValidationError.LABEL_WIDTH_OUT_OF_RANGE -> LabelPageField.WIDTH
+    ValidationError.LABEL_HEIGHT_OUT_OF_RANGE -> LabelPageField.HEIGHT
+    ValidationError.LABEL_MARGIN_OUT_OF_RANGE -> LabelPageField.MARGIN
+    ValidationError.LABEL_GAP_OUT_OF_RANGE -> LabelPageField.GAP
+    else -> LabelPageField.PAGE
 }
 
 private fun SeasonIntervals.toRows(): List<SeasonRow> = periods.map { SeasonRow(it.start.monthValue, it.start.dayOfMonth, it.intervalDays.toString()) }

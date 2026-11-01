@@ -1,0 +1,111 @@
+package de.oswaldpitscheider.hivedirector.feature.scanner
+
+import de.oswaldpitscheider.hivedirector.core.model.HiveNumber
+import de.oswaldpitscheider.hivedirector.core.model.QrCode
+import de.oswaldpitscheider.hivedirector.core.testing.FakeApiaryRepository
+import de.oswaldpitscheider.hivedirector.core.testing.FakeColonyRepository
+import de.oswaldpitscheider.hivedirector.core.testing.FakeHiveRepository
+import de.oswaldpitscheider.hivedirector.core.testing.MainDispatcherExtension
+import de.oswaldpitscheider.hivedirector.core.testing.apiary
+import de.oswaldpitscheider.hivedirector.core.testing.colony
+import de.oswaldpitscheider.hivedirector.core.testing.hive
+import de.oswaldpitscheider.hivedirector.core.testing.placement
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertNull
+import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.extension.RegisterExtension
+import java.util.UUID
+
+class ScanViewModelTest {
+
+    @JvmField
+    @RegisterExtension
+    val main = MainDispatcherExtension()
+
+    private val hives = FakeHiveRepository()
+    private val colonies = FakeColonyRepository()
+    private val apiaries = FakeApiaryRepository()
+    private val blue = hive("V-1", name = "Große Blaue")
+    private val empty = hive("V-2")
+    private val linde = colony("Linde")
+    private val home = apiary("Obstwiese")
+
+    init {
+        hives.hives.value = listOf(blue, empty)
+        colonies.colonies.value = listOf(linde)
+        colonies.placements.value = listOf(placement(linde, blue, "2026-05-01"))
+        apiaries.apiaries.value = listOf(home)
+    }
+
+    private val scan = ScanViewModel(hives, colonies, apiaries)
+
+    @Test
+    fun `QR-22 and IN-08 a hive with a colony opens the colony for an inspection`() {
+        scan.onCode(QrCode.encode(blue))
+
+        assertEquals(ScanNavigation.Colony(linde.meta.id, printedNumber = null), scan.state.value.navigation)
+    }
+
+    @Test
+    fun `IN-09 a hive without a colony opens the hive`() {
+        scan.onCode(QrCode.encode(empty))
+
+        assertEquals(ScanNavigation.Hive(empty.meta.id, printedNumber = null), scan.state.value.navigation)
+    }
+
+    @Test
+    fun `QR-23 a differing number on the label is passed on`() {
+        scan.onCode(QrCode.encode(HiveNumber("V-OLD"), blue.meta.id))
+
+        assertEquals(ScanNavigation.Colony(linde.meta.id, printedNumber = "V-OLD"), scan.state.value.navigation)
+    }
+
+    @Test
+    fun `QR-24 a foreign code and a deleted hive show a notice and scanning goes on afterwards`() {
+        scan.onCode("https://example.org")
+        assertEquals(ScanNotice.NotHiveDirectorCode, scan.state.value.notice)
+
+        scan.onCode(QrCode.encode(blue))
+        assertNull(scan.state.value.navigation)
+
+        scan.dismiss()
+        val gone = UUID.randomUUID()
+        hives.deleted += gone
+        scan.onCode(QrCode.encode(HiveNumber("V-9"), gone))
+        assertEquals(ScanNotice.DeletedHive, scan.state.value.notice)
+    }
+
+    @Test
+    fun `QR-25 an unknown label offers the new hive, which is created with the UUID from the code`() {
+        val id = UUID.randomUUID()
+        scan.onCode(QrCode.encode(HiveNumber("V-007"), id))
+        assertEquals(NewHiveForm(number = "V-007"), scan.state.value.newHive)
+        assertEquals(listOf(null, home.meta.id), scan.state.value.apiaries.map { it.first })
+
+        scan.updateNewHive(NewHiveForm(number = "V-007", name = "Ableger", apiaryId = home.meta.id))
+        scan.createHive()
+
+        val created = hives.hives.value!!.single { it.meta.id == id }
+        assertEquals("V-007", created.number.value)
+        assertEquals("Ableger", created.name)
+        assertEquals(home.meta.id, created.apiaryId)
+        assertEquals(ScanNavigation.Hive(id, printedNumber = null), scan.state.value.navigation)
+    }
+
+    @Test
+    fun `QR-25 a label whose number is taken creates no hive and names the hive that has the number`() {
+        scan.onCode(QrCode.encode(HiveNumber("v-2"), UUID.randomUUID()))
+
+        assertEquals(ScanNotice.NumberTaken("v-2", "V-2"), scan.state.value.notice)
+        assertEquals(2, hives.hives.value!!.size)
+    }
+
+    @Test
+    fun `a navigation is handled once`() {
+        scan.onCode(QrCode.encode(blue))
+
+        scan.navigated()
+
+        assertNull(scan.state.value.navigation)
+    }
+}

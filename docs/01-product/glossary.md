@@ -1,6 +1,6 @@
 # HiveDirector – Glossary
 
-As of: 2026-10-30. Status: binding.
+As of: 2026-11-01. Status: binding.
 
 English terms are used in code, documents and the English UI. German terms are used in the German UI.
 
@@ -20,7 +20,7 @@ English terms are used in code, documents and the English UI. German terms are u
 | Reminder | Erinnerung | A stored, user-created reminder |
 | Queen marking colour | Zeichenfarbe | Colour dot on the queen, derived from the year she hatched |
 | Queen cells | Weiselzellen | Cells in which new queens are raised (play cups, swarm, supersedure, emergency cells) |
-| Label sheet | Etikettenbogen | A4 sheet of self-adhesive labels on which QR codes are printed |
+| Label page | Etikettenseite | Plain A4 page with a grid of QR labels, cut apart and laminated |
 
 ## Technical Terms
 | Term | Meaning |

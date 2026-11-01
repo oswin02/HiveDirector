@@ -8,6 +8,7 @@ internal object SettingsKeys {
     val DEVICE_ID = stringPreferencesKey("deviceId")
     val SEASON_INTERVALS = stringPreferencesKey("seasonIntervals")
     val REMINDER_TIME = stringPreferencesKey("reminderTime")
+    val LABEL_PAGE = stringPreferencesKey("labelPage")
     val SYNC_FOLDER = stringPreferencesKey("syncFolder")
     val LAST_SUCCESSFUL_SYNC = longPreferencesKey("lastSuccessfulSyncMillis")
 }

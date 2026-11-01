@@ -1,5 +1,6 @@
 package de.oswaldpitscheider.hivedirector.core.model.repository
 
+import de.oswaldpitscheider.hivedirector.core.model.calculation.LabelPage
 import de.oswaldpitscheider.hivedirector.core.model.calculation.SeasonIntervals
 import kotlinx.coroutines.flow.Flow
 import java.time.Instant
@@ -16,6 +17,11 @@ interface SettingsRepository {
     val reminderTime: Flow<LocalTime>
 
     suspend fun setReminderTime(value: LocalTime)
+
+    /** The grid of QR labels on an A4 page; [LabelPage.DEFAULT] until changed (QR-11). */
+    val labelPage: Flow<LabelPage>
+
+    suspend fun setLabelPage(value: LabelPage)
 
     /** Persisted SAF folder URI of the sync file; null until chosen. */
     val syncFolder: Flow<String?>

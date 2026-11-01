@@ -28,7 +28,7 @@ The exact versions live in [`gradle/libs.versions.toml`](../../gradle/libs.versi
 | JSON | kotlinx-serialization-json ([ADR 0006](../07-decisions/0006-library-choices.md)) | planned |
 | Coroutines | kotlinx-coroutines | in place |
 | QR generation | ZXing core, used in `:core:ui` ([ADR 0006](../07-decisions/0006-library-choices.md)) | in place |
-| QR scanning | CameraX + Google ML Kit Barcode Scanning | planned (required) |
+| QR scanning | CameraX + Google ML Kit Barcode Scanning, model built into the app ([ADR 0023](../07-decisions/0023-google-play.md)) | in place |
 | PDF | `android.graphics.pdf.PdfDocument` (platform API, no extra library) | planned |
 | Notifications | `AlarmManager` exact alarms + `NotificationManager` (one alarm per due day, [ADR 0022](../07-decisions/0022-one-daily-alarm.md)) | in place |
 

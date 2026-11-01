@@ -2,7 +2,7 @@
 
 Universal beekeeping app for Android: keep track of your hives, colonies, inspections, honey harvests and treatments, right at the apiary.
 
-> **Status:** early development. Colonies, hives, apiaries, inspections, treatments, reminders and the honey harvest work; QR labels and sync follow.
+> **Status:** early development. Colonies, hives, apiaries, inspections, treatments, reminders, the honey harvest, QR labels and the scanner work; sync follows.
 
 ## For users
 
@@ -13,7 +13,7 @@ The first version (MVP) covers:
 - **Inspections:** record colony strength, brood, queen, food stores and notes for each inspection.
 - **Honey harvest:** log quantities per colony or extractor, with date and batch.
 - **Reminders:** local notifications for the next inspection or treatment, with intervals you set per colony.
-- **QR codes:** every hive gets a QR code. Print label sheets as PDF (A4) and scan a hive's code to open its colony straight away.
+- **QR codes:** every hive gets a QR code. Print the labels as a PDF on plain A4 paper, also in advance for new hives, and scan a hive's code to open its colony straight away.
 
 ### Screenshots
 Updated with every release. More screens follow as they are built.
@@ -26,9 +26,9 @@ Updated with every release. More screens follow as they are built.
 |---|---|---|
 | <img src="docs/screenshots/en-9-due.png" width="240" alt="Everything due: reminders, inspections, end of a withdrawal period"> | <img src="docs/screenshots/en-10-treatment-edit.png" width="240" alt="Treatment with withdrawal period"> | <img src="docs/screenshots/en-5-hive-detail.png" width="240" alt="Hive with its QR code"> |
 
-| Honey harvest | Hives | Apiaries |
+| Honey harvest | Hives | Labels in advance |
 |---|---|---|
-| <img src="docs/screenshots/en-11-harvest-batch.png" width="240" alt="Harvest batch with total and entries per colony"> | <img src="docs/screenshots/en-4-hives.png" width="240" alt="List of hives"> | <img src="docs/screenshots/en-2-apiaries.png" width="240" alt="List of apiaries"> |
+| <img src="docs/screenshots/en-11-harvest-batch.png" width="240" alt="Harvest batch with total and entries per colony"> | <img src="docs/screenshots/en-4-hives.png" width="240" alt="List of hives"> | <img src="docs/screenshots/en-12-labels-in-advance.png" width="240" alt="Printing labels in advance for new hives"> |
 
 <details>
 <summary>Deutsch</summary>
@@ -41,9 +41,9 @@ Updated with every release. More screens follow as they are built.
 |---|---|---|
 | <img src="docs/screenshots/de-9-due.png" width="240" alt="Alles Fällige: Erinnerungen, Durchsichten, Ende einer Wartezeit"> | <img src="docs/screenshots/de-10-treatment-edit.png" width="240" alt="Behandlung mit Wartezeit"> | <img src="docs/screenshots/de-5-hive-detail.png" width="240" alt="Beute mit QR-Code"> |
 
-| Honigernte | Beuten | Bienenstände |
+| Honigernte | Beuten | Etiketten auf Vorrat |
 |---|---|---|
-| <img src="docs/screenshots/de-11-harvest-batch.png" width="240" alt="Charge mit Gesamtmenge und Einträgen je Volk"> | <img src="docs/screenshots/de-4-hives.png" width="240" alt="Liste der Beuten"> | <img src="docs/screenshots/de-2-apiaries.png" width="240" alt="Liste der Bienenstände"> |
+| <img src="docs/screenshots/de-11-harvest-batch.png" width="240" alt="Charge mit Gesamtmenge und Einträgen je Volk"> | <img src="docs/screenshots/de-4-hives.png" width="240" alt="Liste der Beuten"> | <img src="docs/screenshots/de-12-labels-in-advance.png" width="240" alt="Etiketten auf Vorrat für neue Beuten drucken"> |
 
 </details>
 
@@ -104,6 +104,8 @@ export ANDROID_HOME=$HOME/Android/Sdk
 | `feature/reminders/` | Treatments, reminders, the Due tab and the notifications |
 | `feature/settings/` | Settings: notification time, season intervals, permissions |
 | `feature/harvest/` | Honey harvest: batches, entries per colony, harvest on the colony page |
+| `feature/labels/` | QR labels as PDF, for selected hives or in advance |
+| `feature/scanner/` | In-app QR scanner and what a scan opens |
 | `build-logic/` | Gradle convention plugins shared by all modules |
 | `gradle/libs.versions.toml` | All dependency and plugin versions |
 | `tools/` | Helper scripts: issue check, release notes |

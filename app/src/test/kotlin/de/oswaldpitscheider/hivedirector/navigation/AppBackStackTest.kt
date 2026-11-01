@@ -3,6 +3,7 @@ package de.oswaldpitscheider.hivedirector.navigation
 import androidx.navigation3.runtime.NavKey
 import de.oswaldpitscheider.hivedirector.feature.hives.ColonyListRoute
 import de.oswaldpitscheider.hivedirector.feature.hives.HiveListRoute
+import de.oswaldpitscheider.hivedirector.feature.scanner.ScannerRoute
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue

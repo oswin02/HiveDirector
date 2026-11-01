@@ -1,6 +1,6 @@
 # HiveDirector – Data Model
 
-As of: 2026-10-31. Status: binding.
+As of: 2026-11-01. Status: binding.
 
 This document describes the domain model behind the MVP features in the [requirements](../01-product/requirements.md). If the two disagree, the requirements apply. The JSON representation used for sync is described in the [sync format](../04-architecture/sync-format.md).
 
@@ -217,7 +217,7 @@ These live on each device, in the app's settings or the local database, never in
 | Device ID | Random UUID created on first use and kept in the settings |
 | Season default intervals | Periods, each with a start day (day and month) and an interval of 1–60 days. A period applies until the day before the next start day; the last one runs over the year end. 1 to 12 periods with different start days, never 29 February. Default: from 1 April 7 days, from 1 August 14 days. Editable ([ADR 0016](../07-decisions/0016-season-periods-by-start-date.md)). Stored as text, e.g. `04-01:7,08-01:14`; an unreadable value falls back to the default. |
 | Reminder time of day | When due notifications are shown. Default 08:00 (RM-31). |
-| Label sheet layout | Columns, rows, label size, margins, gaps. Units, defaults and limits are specified with the label layout (M7). |
+| Label page layout | Label width and height, page margin and gap between labels, in whole mm. Columns and rows are not stored: as many labels as fit on A4 (210 × 297 mm). Default: labels 60 × 65 mm, margin 10 mm, gap 0 mm, which gives 3 × 4 labels edge to edge (QR-11, QR-17). Label sides 20–200 mm, margin and gap 0–50 mm; at least one label must fit (QR-14). |
 | Sync folder | Persisted SAF folder URI. Empty until chosen. |
 | Last successful sync | For the status display only. The 180-day notice uses this device's `lastSyncAt` in the sync file. |
 | Synced version per record | `syncedVersion`: the record's `version` after the last successful sync. A column of each record in the local database, not a setting. Used to detect concurrent edits (see [sync format](../04-architecture/sync-format.md#merge)). |

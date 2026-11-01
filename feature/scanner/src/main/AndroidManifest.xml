@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- QR-21: without this, Android neither asks for the camera nor lists it in the app permissions. -->
+    <uses-permission android:name="android.permission.CAMERA" />
+
+    <!-- Optional, so the app stays installable on devices without a camera. -->
+    <uses-feature android:name="android.hardware.camera" android:required="false" />
+</manifest>

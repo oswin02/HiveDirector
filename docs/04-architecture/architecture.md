@@ -20,10 +20,10 @@ As of: 2026-11-01. Status: binding for goals, modules and dependency rules (deci
 | `:feature:inspections` | library, compose, hilt | Feature | Inspection edit, and the inspection section of the colony detail (next due date, history) | in place |
 | `:feature:reminders` | library, compose, hilt | Feature | Treatments, custom reminders, due overview, notification scheduling, boot receiver, notification permissions | in place |
 | `:feature:harvest` | library, compose, hilt | Feature | Harvest batches and entries, and the harvest section of the colony detail | in place |
-| `:feature:labels` | library, compose, hilt | Feature | Label sheet export (PDF) | planned (M7) |
-| `:feature:scanner` | library, compose, hilt | Feature | CameraX + ML Kit scanner, scan result handling | planned (M7) |
+| `:feature:labels` | library, compose, hilt | Feature | Label page export (PDF) for selected hives and in advance | in place |
+| `:feature:scanner` | library, compose, hilt | Feature | CameraX + ML Kit scanner, camera permission, scan result handling, creating a hive from a label printed in advance | in place |
 | `:feature:sync` | library, compose, hilt | Feature | Sync screen, folder selection, notices | planned (M8) |
-| `:feature:settings` | library, compose, hilt | Feature | Season intervals, reminder time, permission status (filled in by `:feature:reminders`); label sheet layout from M7 | in place |
+| `:feature:settings` | library, compose, hilt | Feature | Season intervals, reminder time, permission status (filled in by `:feature:reminders`); label page layout | in place |
 
 Namespace root: `de.oswaldpitscheider.hivedirector`. Module packages follow the module path: `…hivedirector.core.model`, `…hivedirector.feature.hives`, and so on.
 
@@ -63,7 +63,7 @@ flowchart LR
 | `QrCode` | model | `encode(hive)` and `parse(text)` for the format `HD\|<number>\|<uuid>` |
 | `QrImage` | core:ui | Renders QR content to an image with ZXing core |
 | `ScreenState`, `StateContent` | core:ui | Loading, content and empty state of a screen, and the composable that shows each of them |
-| `LabelLayout` | model | Calculates label rectangles on A4 pages from the sheet settings |
+| `LabelLayout` | model | Calculates label rectangles on A4 pages from the label page settings |
 | `DueDateCalculator` | model | Next inspection due, end of withdrawal period, season default for today |
 | `SeasonIntervals` | model | Season default intervals as periods by start day ([ADR 0016](../07-decisions/0016-season-periods-by-start-date.md)) |
 | `Placements`, `QueenColour`, `HarvestTotals` | model | Current hive and colony, hive on a date, queen marking colour, batch total |
@@ -72,6 +72,7 @@ flowchart LR
 | `SyncRunner` | data | Runs the sync steps from the [sync format](sync-format.md#a-sync-run), one at a time |
 | `SettingsRepository` | model (interface), data (impl, DataStore) | Device-local settings from the [data model](../03-domain/data-model.md#device-local-data-not-synced) |
 | `ReminderScheduler` | model (interface), feature:reminders (impl) | Reschedules all notifications from current data: one exact alarm on the next day with something due ([ADR 0022](../07-decisions/0022-one-daily-alarm.md)). Called on every data change, by the alarm itself and after restart, time change and app update |
+| `ScanResolver` | model | What a scanned text leads to: colony, hive, new hive or notice (QR-22–QR-25) |
 | `DueItems`, `NotificationPlan` | model | Everything due (RM-37) and when the daily alarm rings (RM-31, RM-38, RM-39) |
 | Repositories | model (interface), data (impl) | One per aggregate: apiaries, hives, colonies with placements, inspections, treatments, harvest, reminders |
 

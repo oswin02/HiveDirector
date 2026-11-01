@@ -1,11 +1,12 @@
 # Feature – QR Codes and Labels
 
-As of: 2026-10-30. Status: binding. Derived from the requirements and the data model; criteria beyond them were confirmed by the project owner on 2026-10-29.
+As of: 2026-11-01. Status: binding. Derived from the requirements and the data model; criteria beyond them were confirmed by the project owner on 2026-10-29.
 
-Printing labels is an MVP flow with a Compose UI test (see [testing strategy](../06-quality/testing-strategy.md)). Format decision: [ADR 0004](../07-decisions/0004-qr-code-format.md). Scan target: [ADR 0015](../07-decisions/0015-scan-opens-colony.md).
+Printing labels is an MVP flow with a Compose UI test (see [testing strategy](../06-quality/testing-strategy.md)). Format decision: [ADR 0004](../07-decisions/0004-qr-code-format.md). Scan target: [ADR 0015](../07-decisions/0015-scan-opens-colony.md). Labels in advance: [ADR 0024](../07-decisions/0024-labels-in-advance.md).
 
 ## User Stories
-- As a beekeeper, I print a sheet of QR labels for my hives on a standard A4 label sheet.
+- As a beekeeper, I print QR labels for my hives on a plain A4 page, cut them apart, spread them on a laminating pouch with room for the foil margin and the thumbtacks, laminate them and cut them out.
+- As a beekeeper, I print a page of labels for hives I have not recorded yet, and record each hive when I first scan its label.
 - As a beekeeper, I scan the QR code on a hive and land directly on that hive and its colony.
 
 ## Acceptance Criteria
@@ -18,16 +19,18 @@ Printing labels is an MVP flow with a Compose UI test (see [testing strategy](..
 | QR-03 | Parsing accepts only content with the prefix `HD`, exactly three parts and a valid UUID. Everything else is reported as "not a HiveDirector code". |
 | QR-04 | The QR code is not stored. It is generated from the hive's number and UUID whenever needed. |
 
-### Label Sheet
+### Label Page
 | ID | Criterion |
 |---|---|
-| QR-10 | The user selects one or more hives and exports a PDF with an A4 grid of labels. |
-| QR-11 | Columns, rows, label size, margins and gaps are configurable in the settings and remembered on the device. |
-| QR-12 | The user can choose the first free label position, so partly used sheets can be reused. |
+| QR-10 | The user selects one or more hives and exports a PDF with a grid of labels on plain A4 pages. |
+| QR-11 | Label size, page margin and gap are configurable in the settings and remembered on the device. Columns and rows follow from them: as many labels as fit on an A4 page. Default: labels of 60 × 65 mm, margin 10 mm, gap 0 mm, which gives 3 × 4 labels. |
+| QR-12 | *Removed 2026-11-01:* no first free position; labels are printed on plain paper, not on label sheets. |
 | QR-13 | Each label shows the QR code and the hive's display name (name, or number if empty). |
-| QR-14 | The label layout (positions and sizes of all labels on the page) is calculated by a pure function with JVM unit tests. A layout that does not fit on A4 is rejected with a message. |
+| QR-14 | The label layout (number per row and column, positions and sizes of all labels on the page) is calculated by a pure function with JVM unit tests. Settings with which not even one label fits on A4 are rejected with a message. |
 | QR-15 | When more labels are selected than fit on one page, further pages are added. |
 | QR-16 | The PDF is shared through the Android share sheet or saved through the system file dialog. |
+| QR-17 | Each label has a thin cutting frame. By default the labels lie edge to edge, so one cut separates two neighbours; the foil margin and the room for thumbtacks come from spreading the cut labels on the laminating pouch. |
+| QR-19 | Labels can also be printed in advance for hives not recorded yet: the user enters a prefix and a range of numbers, e.g. `V-` from 1 to 24, and gets labels `V-001` to `V-024`, numbers with at least three digits. Each label gets a new random UUID; numbers of live hives are skipped. Nothing is stored. |
 
 ### Scanning
 | ID | Criterion |
@@ -36,7 +39,8 @@ Printing labels is an MVP flow with a Compose UI test (see [testing strategy](..
 | QR-21 | Before the first scan, the app explains why it needs the camera permission. Without it, the scanner shows how to grant it. |
 | QR-22 | A valid code of a known hive with exactly one open placement opens the colony living in it. Otherwise it opens the hive. The UUID decides which hive is meant. *Changed 2026-10-30:* previously always the hive ([ADR 0015](../07-decisions/0015-scan-opens-colony.md)). |
 | QR-23 | If the hive number in the code differs from the stored number, the scan is still handled as in QR-22 and a hint shows both numbers. |
-| QR-24 | An unknown UUID, a deleted hive, or a code in another format shows a clear notice. No record is created. |
+| QR-24 | A deleted hive or a code in another format shows a clear notice. No record is created. *Changed 2026-11-01:* an unknown UUID is handled by QR-25 ([ADR 0024](../07-decisions/0024-labels-in-advance.md)). |
+| QR-25 | A valid code whose UUID belongs to no hive offers to create the hive with the number and UUID from the code; name and apiary can be added. If a live hive already has that number, ignoring case, the hive is not created and the notice names that hive. |
 
 ## Out of Scope
 - Printing directly to a printer without PDF

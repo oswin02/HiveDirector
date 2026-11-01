@@ -6,9 +6,7 @@
     <string name="nav_due">Fällig</string>
     <string name="nav_more">Mehr</string>
     <string name="scan_hive">Beute scannen</string>
-    <string name="scanner_title">Scanner</string>
     <string name="more_apiaries">Bienenstände</string>
     <string name="more_harvest">Honigernte</string>
     <string name="more_settings">Einstellungen</string>
-    <string name="coming_in_later_version">Das kommt in einer späteren Version.</string>
 </resources>

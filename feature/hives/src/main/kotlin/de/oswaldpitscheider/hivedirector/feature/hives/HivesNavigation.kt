@@ -1,6 +1,7 @@
 package de.oswaldpitscheider.hivedirector.feature.hives
 
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.res.stringResource
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
 import de.oswaldpitscheider.hivedirector.feature.hives.apiary.ApiaryEditScreen
@@ -12,12 +13,17 @@ import de.oswaldpitscheider.hivedirector.feature.hives.colony.MoveColonyScreen
 import de.oswaldpitscheider.hivedirector.feature.hives.hive.HiveDetailScreen
 import de.oswaldpitscheider.hivedirector.feature.hives.hive.HiveEditScreen
 import de.oswaldpitscheider.hivedirector.feature.hives.hive.HiveListScreen
+import de.oswaldpitscheider.hivedirector.feature.hives.hive.ScanHint
 import java.util.UUID
 
 /** Colony list, the start screen of the Colonies tab. */
 data object ColonyListRoute : NavKey
 
-data class ColonyDetailRoute(val id: UUID) : NavKey
+/**
+ * Colony detail. [fromScan] opens it from a scan (IN-08); [printedNumber] is the number on the scanned label when
+ * it differs from the hive's (QR-23).
+ */
+data class ColonyDetailRoute(val id: UUID, val fromScan: Boolean = false, val printedNumber: String? = null) : NavKey
 
 /** Moves a colony, or places one without a hive. */
 data class MoveColonyRoute(val id: UUID) : NavKey
@@ -28,7 +34,8 @@ data class ColonyEditRoute(val id: UUID?) : NavKey
 /** Hive list, the start screen of the Hives tab. */
 data object HiveListRoute : NavKey
 
-data class HiveDetailRoute(val id: UUID) : NavKey
+/** Hive detail; [fromScan] and [printedNumber] as for [ColonyDetailRoute] (IN-09, QR-23). */
+data class HiveDetailRoute(val id: UUID, val fromScan: Boolean = false, val printedNumber: String? = null) : NavKey
 
 /** Hive edit; a null [id] creates a new hive. */
 data class HiveEditRoute(val id: UUID?) : NavKey
@@ -47,7 +54,9 @@ data class ApiaryEditRoute(val id: UUID?) : NavKey
 fun EntryProviderScope<NavKey>.hivesEntries(
     navigate: (NavKey) -> Unit,
     back: () -> Unit,
-    colonyNotices: @Composable (colonyId: UUID) -> Unit,
+    printLabels: (hiveIds: List<UUID>) -> Unit,
+    labelsInAdvance: () -> Unit,
+    colonyNotices: @Composable (colonyId: UUID, fromScan: Boolean) -> Unit,
     colonySections: @Composable (colonyId: UUID) -> Unit,
 ) {
     entry<ColonyListRoute> {
@@ -56,7 +65,10 @@ fun EntryProviderScope<NavKey>.hivesEntries(
     entry<ColonyDetailRoute> { route ->
         ColonyDetailScreen(
             id = route.id,
-            notices = { colonyNotices(route.id) },
+            notices = {
+                route.printedNumber?.let { ScanHint(stringResource(R.string.hives_scan_number_differs, it)) }
+                colonyNotices(route.id, route.fromScan)
+            },
             sections = { colonySections(route.id) },
             onOpenHive = { navigate(HiveDetailRoute(it)) },
             onMove = { navigate(MoveColonyRoute(route.id)) },
@@ -77,11 +89,18 @@ fun EntryProviderScope<NavKey>.hivesEntries(
         )
     }
     entry<HiveListRoute> {
-        HiveListScreen(onAdd = { navigate(HiveEditRoute(null)) }, onOpen = { navigate(HiveDetailRoute(it)) })
+        HiveListScreen(
+            onAdd = { navigate(HiveEditRoute(null)) },
+            onOpen = { navigate(HiveDetailRoute(it)) },
+            onPrintLabels = printLabels,
+            onLabelsInAdvance = labelsInAdvance,
+        )
     }
     entry<HiveDetailRoute> { route ->
         HiveDetailScreen(
             id = route.id,
+            fromScan = route.fromScan,
+            printedNumber = route.printedNumber,
             onOpenColony = { navigate(ColonyDetailRoute(it)) },
             onEdit = { navigate(HiveEditRoute(route.id)) },
             onClose = back,

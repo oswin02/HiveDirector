@@ -13,7 +13,11 @@ interface HiveRepository {
     fun observe(id: UUID): Flow<Hive?>
 
     /** Rejects a number used by another live hive, ignoring case (HM-12). */
-    suspend fun create(input: HiveInput): WriteResult<Hive>
+    /** [id] is the UUID of a label printed in advance (QR-25); a new one is made when it is null. */
+    suspend fun create(input: HiveInput, id: UUID? = null): WriteResult<Hive>
+
+    /** QR-24: true when a hive with this UUID existed and was deleted. */
+    suspend fun isDeleted(id: UUID): Boolean
 
     /** Rejects a taken number (HM-12) and retiring a hive with an open placement (HM-16). */
     suspend fun update(id: UUID, input: HiveInput): WriteResult<Hive>

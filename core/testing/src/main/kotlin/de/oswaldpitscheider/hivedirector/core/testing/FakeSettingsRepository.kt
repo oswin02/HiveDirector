@@ -1,5 +1,6 @@
 package de.oswaldpitscheider.hivedirector.core.testing
 
+import de.oswaldpitscheider.hivedirector.core.model.calculation.LabelPage
 import de.oswaldpitscheider.hivedirector.core.model.calculation.SeasonIntervals
 import de.oswaldpitscheider.hivedirector.core.model.repository.SettingsRepository
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -18,6 +19,12 @@ class FakeSettingsRepository : SettingsRepository {
 
     override suspend fun setReminderTime(value: LocalTime) {
         reminderTime.value = value
+    }
+
+    override val labelPage = MutableStateFlow(LabelPage.DEFAULT)
+
+    override suspend fun setLabelPage(value: LabelPage) {
+        labelPage.value = value
     }
 
     override val syncFolder = MutableStateFlow<String?>(null)

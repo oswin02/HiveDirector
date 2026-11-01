@@ -96,6 +96,9 @@ internal fun SettingsScreen(
             Button(onClick = viewModel::saveSeasons, enabled = !state.seasonsSaved, modifier = Modifier.fillMaxWidth()) {
                 Text(stringResource(if (state.seasonsSaved) R.string.settings_seasons_saved else R.string.settings_seasons_save))
             }
+            HorizontalDivider()
+
+            LabelPageSection(state, viewModel)
         }
     }
 
@@ -152,6 +155,48 @@ private fun SeasonPeriodRow(row: SeasonRow, error: ValidationError?, canRemove: 
     }
 }
 
+/** QR-11: the grid of QR labels on a plain A4 page, in whole mm. */
+@Composable
+private fun LabelPageSection(state: SettingsState, viewModel: SettingsViewModel) {
+    val form = state.labelPage
+    val errors = state.labelPageErrors.mapValues { stringResource(it.value.message()) }
+    SectionTitle(R.string.settings_labels)
+    Hint(stringResource(R.string.settings_labels_hint))
+    val update = viewModel::updateLabelPage
+    NumberPair(
+        R.string.settings_labels_width to Triple(form.labelWidthMm, errors[LabelPageField.WIDTH]) { v: String -> update(form.copy(labelWidthMm = v)) },
+        R.string.settings_labels_height to Triple(form.labelHeightMm, errors[LabelPageField.HEIGHT]) { v: String -> update(form.copy(labelHeightMm = v)) },
+    )
+    NumberPair(
+        R.string.settings_labels_margin to Triple(form.marginMm, errors[LabelPageField.MARGIN]) { v: String -> update(form.copy(marginMm = v)) },
+        R.string.settings_labels_gap to Triple(form.gapMm, errors[LabelPageField.GAP]) { v: String -> update(form.copy(gapMm = v)) },
+    )
+    // QR-11: as many labels as fit, shown while typing.
+    state.labelGrid?.let { (columns, rows) ->
+        Text(stringResource(R.string.settings_labels_grid, columns, rows, columns * rows), style = MaterialTheme.typography.bodyMedium)
+    }
+    errors[LabelPageField.PAGE]?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error) }
+    Button(onClick = viewModel::saveLabelPage, enabled = !state.labelPageSaved, modifier = Modifier.fillMaxWidth()) {
+        Text(stringResource(if (state.labelPageSaved) R.string.settings_seasons_saved else R.string.settings_labels_save))
+    }
+}
+
+/** Two whole-number fields side by side: label, then value, error and change. */
+@Composable
+private fun NumberPair(
+    first: Pair<Int, Triple<String, String?, (String) -> Unit>>,
+    second: Pair<Int, Triple<String, String?, (String) -> Unit>>,
+) {
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        listOf(first, second).forEach { (label, field) ->
+            val (value, error, onChange) = field
+            Column(Modifier.weight(1f)) {
+                FormTextField(label = stringResource(label), value = value, onValueChange = onChange, error = error, wholeNumber = true)
+            }
+        }
+    }
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun ReminderTimeDialog(initial: LocalTime, onPick: (LocalTime) -> Unit, onDismiss: () -> Unit) {
@@ -184,5 +229,8 @@ private fun ValidationError.message(): Int = when (this) {
     ValidationError.SEASON_START_INVALID -> R.string.settings_error_start_invalid
     ValidationError.INSPECTION_INTERVAL_OUT_OF_RANGE -> R.string.settings_error_interval
     ValidationError.NUMBER_INVALID_FORMAT -> UiR.string.core_ui_error_number_format
+    ValidationError.LABEL_WIDTH_OUT_OF_RANGE, ValidationError.LABEL_HEIGHT_OUT_OF_RANGE -> R.string.settings_error_labels_size
+    ValidationError.LABEL_MARGIN_OUT_OF_RANGE, ValidationError.LABEL_GAP_OUT_OF_RANGE -> R.string.settings_error_labels_space
+    ValidationError.LABELS_DO_NOT_FIT -> R.string.settings_error_labels_fit
     else -> UiR.string.core_ui_error_generic
 }
