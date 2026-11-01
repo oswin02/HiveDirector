@@ -14,7 +14,7 @@ The order in which the app is built, from an empty repository to the MVP. Each m
 | M5 | Treatments and reminders | Treatments, custom reminders, due overview, notification scheduling, permissions, reboot handling, settings for intervals and time | RM-*, UI flow "set a reminder" | done |
 | M6 | Honey harvest | Batches and entries | HV-* | done |
 | M7 | QR labels and scanner | Label layout, PDF export, settings for the label page, CameraX + ML Kit scanner, scan-to-inspect | QR-*, IN-08, IN-09, UI flow "print labels", UI flow "record an inspection" via scan | done |
-| M8 | Sync | Sync file codec, merge, sync runner, folder selection, triggers, notices, sync screen | SY-*, HM-13, HM-35, all tests in [sync format](../04-architecture/sync-format.md#tests) | open |
+| M8 | Sync | Sync file codec, merge, sync runner, folder selection, triggers, notices, sync screen | SY-*, HM-13, HM-35, all tests in [sync format](../04-architecture/sync-format.md#tests) | done |
 | M9 | Release readiness | App icon, about screen with license, review of all German and English strings, signed release build, store listing | – | open |
 
 Green milestones are done. When a milestone's state changes in the table, change the `class` line too.
