@@ -2,6 +2,8 @@ package de.oswaldpitscheider.hivedirector.theme
 
 import de.oswaldpitscheider.hivedirector.core.testing.FakeSettingsRepository
 import de.oswaldpitscheider.hivedirector.core.testing.MainDispatcherExtension
+import de.oswaldpitscheider.hivedirector.core.model.ThemeMode
+import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
@@ -23,5 +25,15 @@ class AppThemeViewModelTest {
         settings.wallpaperColours.value = true
 
         assertTrue(vm.wallpaperColours.value)
+    }
+
+    @Test
+    fun `LF-09 the app follows the chosen theme mode, like the system until chosen`() {
+        val vm = AppThemeViewModel(settings)
+        assertEquals(ThemeMode.SYSTEM, vm.themeMode.value)
+
+        settings.themeMode.value = ThemeMode.DARK
+
+        assertEquals(ThemeMode.DARK, vm.themeMode.value)
     }
 }

@@ -8,6 +8,7 @@ How the app looks and what it shows at a glance: its own honey colours, the quee
 - As a beekeeper, I recognise HiveDirector by its honey colours, whatever my wallpaper.
 - As a beekeeper, I see in the colony list which colony needs attention, without opening it.
 - As a beekeeper, I see at once what is overdue and what comes this week.
+- As a beekeeper, I choose a light or dark app, e.g. light in the bright apiary, whatever the phone uses.
 
 ## Acceptance Criteria
 | ID | Criterion |
@@ -20,8 +21,8 @@ How the app looks and what it shows at a glance: its own honey colours, the quee
 | LF-06 | The due overview groups the items into "Overdue" (before today), "This week" (today and the 6 days after) and "Later". Groups without items are not shown. Within a group the order of RM-37 stays. |
 | LF-07 | Every due item shows an icon for its kind (inspection, end of a withdrawal period, reminder) and its date as a chip with the short weekday, e.g. "Wed 11.11.", coloured by its group: error colours for overdue, primary container for this week, neutral for later. |
 | LF-08 | The colony detail starts with a header card: queen badge, name, hive and apiary, and the status as a chip. The facts below the header stand in two columns. |
+| LF-09 | Under "Appearance" in the settings, the beekeeper chooses "Like the system", "Light" or "Dark"; "Like the system" is the default and follows Android's dark theme. The choice applies at once to the whole app, the system bars included, and is a device setting carried by Android's backup. |
 
 ## Out of Scope
 - A choice between several colour themes
-- A light or dark switch inside the app; the app follows Android's setting
 - Changes to the other screens beyond the tinted top bar (LF-02)

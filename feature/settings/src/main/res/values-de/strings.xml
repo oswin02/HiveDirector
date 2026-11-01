@@ -33,4 +33,8 @@
     <string name="settings_appearance">Darstellung</string>
     <string name="settings_wallpaper_colours">Farben des Hintergrundbilds</string>
     <string name="settings_wallpaper_colours_hint">Aus: HiveDirector zeigt sich in Honigfarben. An: Die App übernimmt die Farben deines Hintergrundbilds.</string>
+    <string name="settings_theme_mode">Hell oder dunkel</string>
+    <string name="settings_theme_system">Wie das System</string>
+    <string name="settings_theme_light">Hell</string>
+    <string name="settings_theme_dark">Dunkel</string>
 </resources>

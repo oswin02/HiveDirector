@@ -3,6 +3,7 @@ package de.oswaldpitscheider.hivedirector.feature.settings
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import de.oswaldpitscheider.hivedirector.core.model.ThemeMode
 import de.oswaldpitscheider.hivedirector.core.model.calculation.LabelPage
 import de.oswaldpitscheider.hivedirector.core.model.calculation.SeasonIntervals
 import de.oswaldpitscheider.hivedirector.core.model.repository.SettingsRepository
@@ -50,6 +51,8 @@ data class SettingsState(
     val labelPageSaved: Boolean = true,
     /** LF-01: Android's dynamic colours instead of the honey colours. */
     val wallpaperColours: Boolean = false,
+    /** LF-09: light, dark or like the system. */
+    val themeMode: ThemeMode = ThemeMode.SYSTEM,
 ) {
     /** Columns and rows for the typed label page (QR-11); null while it is not valid. */
     val labelGrid: Pair<Int, Int>? get() = (labelPage.toInput()?.toLabelPage() as? Validated.Valid)?.value?.let { it.columns to it.rows }
@@ -73,6 +76,9 @@ class SettingsViewModel @Inject constructor(private val settings: SettingsReposi
         }
         viewModelScope.launch {
             settings.reminderTime.collect { time -> _state.update { it.copy(reminderTime = time) } }
+        }
+        viewModelScope.launch {
+            settings.themeMode.collect { mode -> _state.update { it.copy(themeMode = mode) } }
         }
         viewModelScope.launch {
             settings.wallpaperColours.collect { on -> _state.update { it.copy(wallpaperColours = on) } }
@@ -141,6 +147,11 @@ class SettingsViewModel @Inject constructor(private val settings: SettingsReposi
                 _state.update { it.copy(labelPage = result.value.toForm(), labelPageErrors = emptyMap(), labelPageSaved = true) }
             }
         }
+    }
+
+    /** LF-09: applies at once to the whole app. */
+    fun setThemeMode(mode: ThemeMode) {
+        viewModelScope.launch { settings.setThemeMode(mode) }
     }
 
     /** LF-01: applies at once, the whole app changes its colours. */

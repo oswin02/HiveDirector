@@ -16,6 +16,9 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -35,6 +38,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import de.oswaldpitscheider.hivedirector.core.model.ThemeMode
 import de.oswaldpitscheider.hivedirector.core.model.validation.ValidationError
 import de.oswaldpitscheider.hivedirector.core.ui.component.AppTopBar
 import de.oswaldpitscheider.hivedirector.core.ui.component.DropdownField
@@ -75,6 +79,8 @@ internal fun SettingsScreen(
                 Switch(checked = state.wallpaperColours, onCheckedChange = viewModel::setWallpaperColours)
             }
             Hint(stringResource(R.string.settings_wallpaper_colours_hint))
+            Text(stringResource(R.string.settings_theme_mode), style = MaterialTheme.typography.bodyLarge)
+            ThemeModeChoice(state.themeMode, viewModel::setThemeMode)
             HorizontalDivider()
 
             SectionTitle(R.string.settings_permissions)
@@ -221,6 +227,25 @@ private fun ReminderTimeDialog(initial: LocalTime, onPick: (LocalTime) -> Unit, 
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(UiR.string.core_ui_cancel)) } },
     )
+}
+
+/** LF-09: like the system, light or dark, as three connected buttons. */
+@Composable
+private fun ThemeModeChoice(selected: ThemeMode, onSelect: (ThemeMode) -> Unit) {
+    val modes = listOf(
+        ThemeMode.SYSTEM to R.string.settings_theme_system,
+        ThemeMode.LIGHT to R.string.settings_theme_light,
+        ThemeMode.DARK to R.string.settings_theme_dark,
+    )
+    SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
+        modes.forEachIndexed { index, (mode, label) ->
+            SegmentedButton(
+                selected = mode == selected,
+                onClick = { onSelect(mode) },
+                shape = SegmentedButtonDefaults.itemShape(index, modes.size),
+            ) { Text(stringResource(label)) }
+        }
+    }
 }
 
 @Composable

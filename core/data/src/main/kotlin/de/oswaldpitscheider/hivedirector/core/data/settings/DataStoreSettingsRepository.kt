@@ -3,6 +3,7 @@ package de.oswaldpitscheider.hivedirector.core.data.settings
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
+import de.oswaldpitscheider.hivedirector.core.model.ThemeMode
 import de.oswaldpitscheider.hivedirector.core.model.calculation.LabelPage
 import de.oswaldpitscheider.hivedirector.core.model.calculation.SeasonIntervals
 import de.oswaldpitscheider.hivedirector.core.model.repository.SettingsRepository
@@ -45,6 +46,14 @@ class DataStoreSettingsRepository(
 
     override suspend fun setLabelPage(value: LabelPage) {
         dataStore.edit { it[SettingsKeys.LABEL_PAGE] = LabelPageText.format(value) }
+    }
+
+    override val themeMode: Flow<ThemeMode> = dataStore.read { prefs ->
+        prefs[SettingsKeys.THEME_MODE]?.let { stored -> ThemeMode.entries.firstOrNull { it.name == stored } } ?: ThemeMode.SYSTEM
+    }
+
+    override suspend fun setThemeMode(mode: ThemeMode) {
+        dataStore.edit { it[SettingsKeys.THEME_MODE] = mode.name }
     }
 
     override val wallpaperColours: Flow<Boolean> = dataStore.read { it[SettingsKeys.WALLPAPER_COLOURS] ?: false }

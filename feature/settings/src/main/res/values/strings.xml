@@ -33,4 +33,8 @@
     <string name="settings_appearance">Appearance</string>
     <string name="settings_wallpaper_colours">Colours of the wallpaper</string>
     <string name="settings_wallpaper_colours_hint">Off: HiveDirector shows its honey colours. On: the app takes the colours of your wallpaper.</string>
+    <string name="settings_theme_mode">Light or dark</string>
+    <string name="settings_theme_system">Like the system</string>
+    <string name="settings_theme_light">Light</string>
+    <string name="settings_theme_dark">Dark</string>
 </resources>

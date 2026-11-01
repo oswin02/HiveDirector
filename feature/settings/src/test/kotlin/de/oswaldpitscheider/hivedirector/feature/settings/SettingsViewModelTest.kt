@@ -1,5 +1,6 @@
 package de.oswaldpitscheider.hivedirector.feature.settings
 
+import de.oswaldpitscheider.hivedirector.core.model.ThemeMode
 import de.oswaldpitscheider.hivedirector.core.model.calculation.LabelPage
 import de.oswaldpitscheider.hivedirector.core.model.calculation.SeasonIntervals
 import de.oswaldpitscheider.hivedirector.core.model.calculation.SeasonPeriod
@@ -23,6 +24,17 @@ class SettingsViewModelTest {
     private val settings = FakeSettingsRepository()
 
     private fun settingsOf() = SettingsViewModel(settings)
+
+    @Test
+    fun `LF-09 the theme mode choice shows the stored mode and saves a change`() {
+        val vm = settingsOf()
+        assertEquals(ThemeMode.SYSTEM, vm.state.value.themeMode)
+
+        vm.setThemeMode(ThemeMode.LIGHT)
+
+        assertEquals(ThemeMode.LIGHT, settings.themeMode.value)
+        assertEquals(ThemeMode.LIGHT, vm.state.value.themeMode)
+    }
 
     @Test
     fun `LF-01 the wallpaper colours switch shows the stored choice and saves a change`() {

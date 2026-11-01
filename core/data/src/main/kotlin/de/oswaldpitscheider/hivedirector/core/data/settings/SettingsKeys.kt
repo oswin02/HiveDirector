@@ -10,6 +10,7 @@ internal object SettingsKeys {
     val REMINDER_TIME = stringPreferencesKey("reminderTime")
     val LABEL_PAGE = stringPreferencesKey("labelPage")
     val WALLPAPER_COLOURS = booleanPreferencesKey("wallpaperColours")
+    val THEME_MODE = stringPreferencesKey("themeMode")
 }
 
 /** Keys in the device state, which Android's backup leaves out (SY-21). Renaming one loses the stored value. */

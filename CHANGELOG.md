@@ -24,6 +24,7 @@ How to write entries (docs/04-architecture/tech-stack-and-build.md#release-notes
 - „Fällig“ ordnet alles nach „Überfällig“, „Diese Woche“ und „Später“, mit einem Symbol je Art und dem Datum samt Wochentag.
 - Die Seite eines Volks beginnt mit Königin, Beute, Bienenstand und Status auf einen Blick; die Angaben darunter stehen in zwei Spalten.
 - „Mehr“ hat jetzt eine Titelleiste wie die anderen Bereiche.
+- Unter „Mehr“ → „Einstellungen“ wählst du, ob HiveDirector hell, dunkel oder wie das System aussieht – etwa hell in der Sonne am Bienenstand.
 
 #### Behoben
 - Im Querformat reicht die Titelleiste bis an den Rand, und die Liste unter „Mehr“ lässt sich scrollen, sodass alle Einträge erreichbar sind.
@@ -36,6 +37,7 @@ How to write entries (docs/04-architecture/tech-stack-and-build.md#release-notes
 - "Due" sorts everything into "Overdue", "This week" and "Later", with an icon per kind and the date with its weekday.
 - A colony's page starts with its queen, hive, apiary and status at a glance; the facts below stand in two columns.
 - "More" now has a title bar like the other tabs.
+- Under "More" → "Settings" you choose whether HiveDirector looks light, dark or like the system – light in the sun at the apiary, for example.
 
 #### Fixed
 - In landscape the title bar reaches the edge of the screen, and the list under "More" scrolls, so every entry can be reached.

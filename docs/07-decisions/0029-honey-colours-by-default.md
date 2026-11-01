@@ -16,3 +16,4 @@ The honey colour scheme, light and dark, is the default (LF-01). A switch in the
 - The README and store screenshots show the honey colours, which users now see as well.
 - The settings screen gets one more switch; the setting joins the device-local data.
 - Coloured notes (LF-05, LF-07) are checked against the honey scheme; under dynamic colours they use the same colour roles.
+- Added on 2026-11-01: a second choice next to it sets light, dark or like the system (LF-09), so the beekeeper can pick e.g. a light app in the bright apiary. Both choices combine: honey or wallpaper colours, each light or dark.

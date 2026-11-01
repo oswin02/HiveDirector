@@ -4,6 +4,7 @@ import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
+import de.oswaldpitscheider.hivedirector.core.model.ThemeMode
 import de.oswaldpitscheider.hivedirector.core.model.calculation.LabelPage
 import de.oswaldpitscheider.hivedirector.core.model.calculation.SeasonIntervals
 import de.oswaldpitscheider.hivedirector.core.model.calculation.SeasonPeriod
@@ -35,6 +36,21 @@ class DataStoreSettingsRepositoryTest {
 
     private fun TestScope.device() =
         PreferenceDataStoreFactory.create(scope = backgroundScope) { File(dir, "device.preferences_pb") }
+
+    @Test
+    fun `LF-09 the theme mode is like the system until chosen, and an unreadable value falls back to it`() = runTest {
+        val dataStore = store()
+        val settings = DataStoreSettingsRepository(dataStore, device())
+
+        assertEquals(ThemeMode.SYSTEM, settings.themeMode.first())
+
+        settings.setThemeMode(ThemeMode.DARK)
+        assertEquals(ThemeMode.DARK, settings.themeMode.first())
+        assertEquals("DARK", dataStore.data.first()[stringPreferencesKey("themeMode")])
+
+        dataStore.edit { it[stringPreferencesKey("themeMode")] = "PURPLE" }
+        assertEquals(ThemeMode.SYSTEM, settings.themeMode.first())
+    }
 
     @Test
     fun `LF-01 wallpaper colours are off until switched on, and kept in the settings store`() = runTest {

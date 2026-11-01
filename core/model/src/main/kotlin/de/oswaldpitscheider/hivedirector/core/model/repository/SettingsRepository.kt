@@ -1,5 +1,6 @@
 package de.oswaldpitscheider.hivedirector.core.model.repository
 
+import de.oswaldpitscheider.hivedirector.core.model.ThemeMode
 import de.oswaldpitscheider.hivedirector.core.model.calculation.LabelPage
 import de.oswaldpitscheider.hivedirector.core.model.calculation.SeasonIntervals
 import de.oswaldpitscheider.hivedirector.core.model.sync.SyncNotices
@@ -23,6 +24,11 @@ interface SettingsRepository {
     val labelPage: Flow<LabelPage>
 
     suspend fun setLabelPage(value: LabelPage)
+
+    /** Light, dark or like the system; like the system until chosen (LF-09). */
+    val themeMode: Flow<ThemeMode>
+
+    suspend fun setThemeMode(mode: ThemeMode)
 
     /** Android's dynamic colours instead of the honey colours; off until switched on (LF-01). */
     val wallpaperColours: Flow<Boolean>

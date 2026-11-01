@@ -2,10 +2,14 @@ package de.oswaldpitscheider.hivedirector
 
 import android.content.Intent
 import android.os.Bundle
+import android.graphics.Color
 import androidx.activity.ComponentActivity
+import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dagger.hilt.android.AndroidEntryPoint
@@ -28,7 +32,14 @@ class MainActivity : ComponentActivity() {
         if (savedInstanceState == null) openNotification(intent)
         setContent {
             val wallpaperColours by theme.wallpaperColours.collectAsStateWithLifecycle()
-            HiveDirectorTheme(dynamicColor = wallpaperColours) {
+            val themeMode by theme.themeMode.collectAsStateWithLifecycle()
+            val dark = themeMode.isDark(isSystemInDarkTheme())
+            // LF-09: the system bars follow the app's choice, not only Android's.
+            LaunchedEffect(dark) {
+                val bars = SystemBarStyle.auto(Color.TRANSPARENT, Color.TRANSPARENT) { dark }
+                enableEdgeToEdge(statusBarStyle = bars, navigationBarStyle = bars)
+            }
+            HiveDirectorTheme(darkTheme = dark, dynamicColor = wallpaperColours) {
                 HiveDirectorApp(backStack = navigation.backStack, onExit = ::finish)
             }
         }
