@@ -2,6 +2,7 @@ package de.oswaldpitscheider.hivedirector.navigation
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -95,10 +96,12 @@ fun HiveDirectorApp(backStack: AppBackStack, onExit: () -> Unit) {
             }
         },
     ) { padding ->
+        // Only the space of the bottom bar: each screen's own scaffold handles the status bar and the side
+        // insets, so its tinted top bar reaches both edges and the status bar (LF-02, #72).
+        val bottomBar = PaddingValues(bottom = padding.calculateBottomPadding())
         NavDisplay(
             backStack = state.entries,
-            // Screens with their own top bar must not add the system bar insets a second time.
-            modifier = Modifier.padding(padding).consumeWindowInsets(padding),
+            modifier = Modifier.padding(bottomBar).consumeWindowInsets(bottomBar),
             onBack = { backStack.back() },
             // Each screen keeps its own saved state and ViewModels while it is on the back stack.
             entryDecorators = listOf(

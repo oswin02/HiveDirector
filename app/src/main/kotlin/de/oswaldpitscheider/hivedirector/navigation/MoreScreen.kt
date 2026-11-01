@@ -2,14 +2,19 @@ package de.oswaldpitscheider.hivedirector.navigation
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Badge
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.ListItem
+import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import de.oswaldpitscheider.hivedirector.R
+import de.oswaldpitscheider.hivedirector.core.ui.component.AppTopBar
 
 /** Start screen of the More tab. */
 @Composable
@@ -21,13 +26,16 @@ internal fun MoreScreen(
     onAbout: () -> Unit,
     unreadSyncNotices: Boolean,
 ) {
-    Column {
-        Entry(R.string.more_apiaries, onApiaries)
-        Entry(R.string.more_harvest, onHarvest)
-        // SY-20: a dot while the last sync left notices the user has not seen.
-        Entry(R.string.more_sync, onSync, dot = unreadSyncNotices)
-        Entry(R.string.more_settings, onSettings)
-        Entry(R.string.more_about, onAbout)
+    Scaffold(topBar = { AppTopBar(stringResource(R.string.nav_more)) }) { padding ->
+        // Scrolls, so every entry stays reachable in landscape.
+        Column(Modifier.padding(padding).verticalScroll(rememberScrollState())) {
+            Entry(R.string.more_apiaries, onApiaries)
+            Entry(R.string.more_harvest, onHarvest)
+            // SY-20: a dot while the last sync left notices the user has not seen.
+            Entry(R.string.more_sync, onSync, dot = unreadSyncNotices)
+            Entry(R.string.more_settings, onSettings)
+            Entry(R.string.more_about, onAbout)
+        }
     }
 }
 

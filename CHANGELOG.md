@@ -23,6 +23,10 @@ How to write entries (docs/04-architecture/tech-stack-and-build.md#release-notes
 - Die Völkerliste zeigt jedes Volk als Karte: die Königin als farbiger Kreis mit ihrem Jahr, wann die letzte Durchsicht war, die Stärke und Hinweise auf eine laufende Wartezeit oder eine fällige Durchsicht.
 - „Fällig“ ordnet alles nach „Überfällig“, „Diese Woche“ und „Später“, mit einem Symbol je Art und dem Datum samt Wochentag.
 - Die Seite eines Volks beginnt mit Königin, Beute, Bienenstand und Status auf einen Blick; die Angaben darunter stehen in zwei Spalten.
+- „Mehr“ hat jetzt eine Titelleiste wie die anderen Bereiche.
+
+#### Behoben
+- Im Querformat reicht die Titelleiste bis an den Rand, und die Liste unter „Mehr“ lässt sich scrollen, sodass alle Einträge erreichbar sind.
 
 ### English
 
@@ -31,6 +35,10 @@ How to write entries (docs/04-architecture/tech-stack-and-build.md#release-notes
 - The colony list shows each colony as a card: the queen as a coloured circle with her year, when the latest inspection was, the strength, and notes on a running withdrawal period or a due inspection.
 - "Due" sorts everything into "Overdue", "This week" and "Later", with an icon per kind and the date with its weekday.
 - A colony's page starts with its queen, hive, apiary and status at a glance; the facts below stand in two columns.
+- "More" now has a title bar like the other tabs.
+
+#### Fixed
+- In landscape the title bar reaches the edge of the screen, and the list under "More" scrolls, so every entry can be reached.
 
 ## [0.8.0] – 2026-11-01
 
