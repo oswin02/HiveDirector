@@ -1,6 +1,6 @@
 # HiveDirector – Roadmap
 
-As of: 2026-10-31. Status: draft.
+As of: 2026-11-01. Status: draft.
 
 The order in which the app is built, from an empty repository to the MVP. Each milestone ends with `./gradlew test` passing, with a passing test for every acceptance criterion assigned to it, and with the milestone check from `CLAUDE.md` before its release. Later milestones build on earlier ones; do not skip ahead.
 
@@ -11,7 +11,7 @@ The order in which the app is built, from an empty repository to the MVP. Each m
 | M2 | Persistence | Room database with schema export, DAOs, repository implementations, transactions for placements, deletion with cascades and tombstones, device-local settings, device ID | HM-03, HM-12, HM-16, HM-18, HM-24, HM-25, HM-27, HM-30–32, HM-37, HV-08, HV-09 | done |
 | M3 | App shell and hive management | `:core:ui` (theme, common components), navigation, bottom bar in `:app`; `:feature:hives` with apiaries, hives, colonies, placements (lists, detail, edit, move) | HM-* except HM-13 and HM-35, UI flow "create a colony" | done |
 | M4 | Inspections | Inspection edit and history | IN-* except IN-08 and IN-09, UI flow "record an inspection" (without scan) | done |
-| M5 | Treatments and reminders | Treatments, custom reminders, due overview, notification scheduling, permissions, reboot handling, settings for intervals and time | RM-*, UI flow "set a reminder" | open |
+| M5 | Treatments and reminders | Treatments, custom reminders, due overview, notification scheduling, permissions, reboot handling, settings for intervals and time | RM-*, UI flow "set a reminder" | done |
 | M6 | Honey harvest | Batches and entries | HV-* | open |
 | M7 | QR labels and scanner | Label layout, PDF export, settings for sheet layout, CameraX + ML Kit scanner, scan-to-inspect | QR-*, IN-08, IN-09, UI flow "print labels", UI flow "record an inspection" via scan | open |
 | M8 | Sync | Sync file codec, merge, sync runner, folder selection, triggers, notices, sync screen | SY-*, HM-13, HM-35, all tests in [sync format](../04-architecture/sync-format.md#tests) | open |
