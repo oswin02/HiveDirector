@@ -1,0 +1,15 @@
+package de.oswaldpitscheider.hivedirector.core.model
+
+/** The same record with other common fields, e.g. the winner of a merge or a restored child. */
+@Suppress("UNCHECKED_CAST")
+fun <T : SyncedRecord> T.withMeta(meta: RecordMeta): T = when (this as SyncedRecord) {
+    is Apiary -> (this as Apiary).copy(meta = meta)
+    is Hive -> (this as Hive).copy(meta = meta)
+    is Colony -> (this as Colony).copy(meta = meta)
+    is ColonyPlacement -> (this as ColonyPlacement).copy(meta = meta)
+    is Inspection -> (this as Inspection).copy(meta = meta)
+    is Treatment -> (this as Treatment).copy(meta = meta)
+    is HarvestBatch -> (this as HarvestBatch).copy(meta = meta)
+    is HarvestEntry -> (this as HarvestEntry).copy(meta = meta)
+    is Reminder -> (this as Reminder).copy(meta = meta)
+} as T

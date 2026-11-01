@@ -1,0 +1,255 @@
+package de.oswaldpitscheider.hivedirector.core.data.sync
+
+import androidx.room.Room
+import androidx.test.core.app.ApplicationProvider
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import de.oswaldpitscheider.hivedirector.core.data.DatabaseTest
+import de.oswaldpitscheider.hivedirector.core.data.db.HiveDirectorDatabase
+import de.oswaldpitscheider.hivedirector.core.data.repository.RoomColonyRepository
+import de.oswaldpitscheider.hivedirector.core.model.Colony
+import de.oswaldpitscheider.hivedirector.core.model.DeviceIdProvider
+import de.oswaldpitscheider.hivedirector.core.model.repository.WriteResult
+import de.oswaldpitscheider.hivedirector.core.model.sync.SyncError
+import de.oswaldpitscheider.hivedirector.core.model.sync.SyncFileCodec
+import de.oswaldpitscheider.hivedirector.core.model.sync.SyncNotice
+import de.oswaldpitscheider.hivedirector.core.model.sync.SyncNotices
+import de.oswaldpitscheider.hivedirector.core.model.sync.SyncStatus
+import de.oswaldpitscheider.hivedirector.core.model.validation.ColonyInput
+import de.oswaldpitscheider.hivedirector.core.testing.FakeSettingsRepository
+import de.oswaldpitscheider.hivedirector.core.testing.FakeSyncFolder
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.test.runCurrent
+import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeout
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import org.junit.runner.RunWith
+import java.time.Duration
+import java.time.LocalTime
+import java.time.ZoneOffset
+import java.util.UUID
+
+// Sync format, "Tests – Sync run": Robolectric with in-memory databases and a fake file.
+@OptIn(ExperimentalCoroutinesApi::class)
+@RunWith(AndroidJUnit4::class)
+class SyncRunnerTest : DatabaseTest() {
+
+    private val folder = FakeSyncFolder()
+    private val uri = "content://folder"
+
+    /** One device: its own database, settings and device ID, sharing [folder] and the clock. */
+    private inner class Device(val db: HiveDirectorDatabase, id: UUID) {
+        private val deviceIds = DeviceIdProvider { id }
+        val settings = FakeSettingsRepository().apply { syncFolder.value = uri }
+        val colonies = RoomColonyRepository(db, clock, ids, deviceIds) { ZoneOffset.UTC }
+        val store = RoomSyncStore(db)
+        val runner = SyncRunner(store, folder, settings, clock, deviceIds)
+
+        suspend fun colony(name: String): Colony = (colonies.create(ColonyInput(name)) as WriteResult.Saved).value
+        suspend fun colonyNames() = colonies.observeAll().first().map { it.name }.sorted()
+        suspend fun unsynced() = store.observeUnsynced().first()
+    }
+
+    private val otherDb = Room.inMemoryDatabaseBuilder(ApplicationProvider.getApplicationContext(), HiveDirectorDatabase::class.java)
+        .allowMainThreadQueries().build()
+    private val a by lazy { Device(db, device) }
+    private val b by lazy { Device(otherDb, UUID.fromString("7c1d2e3f-4a5b-4c6d-8e9f-0a1b2c3d4e5f")) }
+
+    @After
+    fun closeOther() = otherDb.close()
+
+    @Test
+    fun `the first sync with no file creates it`() = runTest {
+        a.colony("Linde")
+
+        assertEquals(SyncStatus.Idle, a.runner.syncOnce())
+
+        assertTrue(folder.text!!.contains("\"Linde\""))
+        assertEquals(now, a.settings.lastSuccessfulSync.value)
+        assertEquals(SyncNotices.NONE, a.settings.syncNotices.value)
+    }
+
+    @Test
+    fun `SY-01 without a sync folder nothing is read or written`() = runTest {
+        a.settings.syncFolder.value = null
+
+        assertEquals(SyncStatus.Idle, a.runner.syncOnce())
+
+        assertEquals(0, folder.reads)
+        assertNull(a.settings.lastSuccessfulSync.value)
+    }
+
+    @Test
+    fun `SY-16 two devices sharing one file end up with the same data, without any account`() = runTest {
+        a.colony("Linde")
+        b.colony("Akazie")
+
+        a.runner.syncOnce()
+        b.runner.syncOnce()
+        a.runner.syncOnce()
+
+        assertEquals(listOf("Akazie", "Linde"), a.colonyNames())
+        assertEquals(listOf("Akazie", "Linde"), b.colonyNames())
+    }
+
+    @Test
+    fun `after a sync every record counts as synced, so the sync's own writes start no further sync`() = runTest {
+        a.colony("Linde")
+        assertEquals(1, a.unsynced())
+
+        a.runner.syncOnce()
+
+        assertEquals(0, a.unsynced())
+    }
+
+    @Test
+    fun `a deletion on one device reaches the other one`() = runTest {
+        val linde = a.colony("Linde")
+        a.runner.syncOnce()
+        b.runner.syncOnce()
+        later()
+
+        a.colonies.delete(linde.meta.id)
+        a.runner.syncOnce()
+        b.runner.syncOnce()
+
+        assertEquals(emptyList<String>(), b.colonyNames())
+    }
+
+    @Test
+    fun `SY-17 a concurrent edit gives a notice on the device that syncs it`() = runTest {
+        val linde = a.colony("Linde")
+        a.runner.syncOnce()
+        b.runner.syncOnce()
+        later()
+        b.colonies.update(linde.meta.id, ColonyInput("Linde B"))
+        later()
+        a.colonies.update(linde.meta.id, ColonyInput("Linde A"))
+        a.colonies.update(linde.meta.id, ColonyInput("Linde A2"))
+
+        b.runner.syncOnce()
+        a.runner.syncOnce()
+
+        assertEquals(listOf("Linde A2"), a.colonyNames())
+        assertTrue(a.settings.syncNotices.value.notices.single() is SyncNotice.ChangeOverwritten)
+        assertTrue(a.settings.syncNotices.value.unread)
+    }
+
+    @Test
+    fun `tombstones older than 180 days are removed on both sides`() = runTest {
+        val linde = a.colony("Linde")
+        a.colonies.delete(linde.meta.id)
+        a.runner.syncOnce()
+        assertTrue(folder.text!!.contains(linde.meta.id.toString()))
+
+        now += Duration.ofDays(181)
+        a.runner.syncOnce()
+
+        assertFalse(folder.text!!.contains(linde.meta.id.toString()))
+        assertEquals(0, db.openHelper.readableDatabase.query("SELECT COUNT(*) FROM colony").use { it.moveToFirst(); it.getInt(0) })
+    }
+
+    @Test
+    fun `SY-11 a device that has not synced for more than 180 days is told, and the sync still runs`() = runTest {
+        a.runner.syncOnce()
+        now += Duration.ofDays(181)
+        a.colony("Linde")
+
+        assertEquals(SyncStatus.Idle, a.runner.syncOnce())
+
+        assertEquals(listOf(SyncNotice.LongTimeNoSync), a.settings.syncNotices.value.notices)
+        assertTrue(folder.text!!.contains("\"Linde\""))
+    }
+
+    @Test
+    fun `SY-06 a lost folder permission leaves local data unchanged`() = runTest {
+        a.colony("Linde")
+        folder.lost = true
+
+        assertEquals(SyncStatus.Failed(SyncError.CONNECTION_LOST), a.runner.syncOnce())
+
+        assertEquals(1, a.unsynced())
+        assertEquals(listOf("Linde"), a.colonyNames())
+        assertNull(a.settings.lastSuccessfulSync.value)
+    }
+
+    @Test
+    fun `SY-07 a damaged file is not written, local data stays unchanged`() = runTest {
+        a.colony("Linde")
+        folder.text = "{ not a sync file"
+
+        assertEquals(SyncStatus.Failed(SyncError.FILE_DAMAGED), a.runner.syncOnce())
+
+        assertEquals("{ not a sync file", folder.text)
+        assertEquals(0, folder.writes)
+        assertEquals(1, a.unsynced())
+    }
+
+    @Test
+    fun `SY-08 a file of a newer app version is not written and asks for an update`() = runTest {
+        a.runner.syncOnce()
+        folder.text = folder.text!!.replace("\"formatVersion\": ${SyncFileCodec.FORMAT_VERSION}", "\"formatVersion\": 99")
+        val before = folder.text
+        a.colony("Linde")
+
+        assertEquals(SyncStatus.Failed(SyncError.UPDATE_NEEDED), a.runner.syncOnce())
+
+        assertEquals(before, folder.text)
+        assertEquals(1, a.unsynced())
+    }
+
+    @Test
+    fun `SY-14 the file holds no device-local data`() = runTest {
+        a.colony("Linde")
+        a.settings.reminderTime.value = LocalTime.of(6, 30)
+
+        a.runner.syncOnce()
+
+        val file = folder.text!!
+        listOf("syncedVersion", "reminderTime", "seasonIntervals", "labelPage", "syncFolder", "06:30").forEach {
+            assertFalse(it, file.contains(it))
+        }
+    }
+
+    @Test
+    fun `a file that reads back differently gives a notice`() = runTest {
+        folder.onWrite = { it.replace("\"Linde\"", "\"Linde (1)\"") }
+        a.colony("Linde")
+
+        a.runner.syncOnce()
+
+        assertEquals(listOf(SyncNotice.VerifyFailed), a.settings.syncNotices.value.notices)
+    }
+
+    @Test
+    fun `SY-05 only one sync runs at a time, and triggers during it schedule exactly one more`() = runTest {
+        a.runner.start(backgroundScope)
+        folder.gate = CompletableDeferred()
+
+        a.runner.requestSync()
+        runCurrent()
+        assertEquals(SyncStatus.Running, a.runner.status.value)
+        repeat(3) { a.runner.requestSync() }
+        runCurrent()
+        assertEquals(1, folder.reads)
+
+        folder.gate!!.complete(Unit)
+        // The database works on its own threads, so wait in real time.
+        withContext(Dispatchers.Default) {
+            withTimeout(10_000) { while (folder.reads < 4 || a.runner.status.value != SyncStatus.Idle) delay(10) }
+        }
+        delay(100)
+
+        // Two runs in all, each reads twice: the file, and the file again to check what was written.
+        assertEquals(4, folder.reads)
+    }
+}

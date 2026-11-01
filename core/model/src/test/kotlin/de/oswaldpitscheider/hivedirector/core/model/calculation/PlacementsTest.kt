@@ -65,6 +65,14 @@ class PlacementsTest {
     }
 
     @Test
+    fun `SY-19 when placements overlap after a sync, the one with the latest start applies`() {
+        val overlapping = listOf(placement(colony, hiveA, "2026-04-10", "2026-07-01"), placement(colony, hiveB, "2026-06-01"))
+
+        assertEquals(hiveA, Placements.hiveOn(colony, LocalDate.parse("2026-05-31"), overlapping))
+        assertEquals(hiveB, Placements.hiveOn(colony, LocalDate.parse("2026-06-15"), overlapping))
+    }
+
+    @Test
     fun `deleted placements are ignored`() {
         val deleted = placement(colony, hiveB, "2026-06-01").let {
             it.copy(meta = it.meta.delete(Instant.parse("2026-06-02T08:00:00Z"), TEST_DEVICE))

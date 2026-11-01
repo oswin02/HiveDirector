@@ -21,7 +21,7 @@ Bottom navigation with four top-level destinations, plus a floating scan button.
 | Colonies | Colony list | Main entry. Colonies grouped by apiary, with current hive, last inspection and next due date |
 | Hives | Hive list | Hives with status and current colony; label printing starts here |
 | Due | Due overview | Inspections due, treatment withdrawal ends, custom reminders (RM-37) |
-| More | Menu | Apiaries, harvest, sync, settings, about |
+| More | Menu | Apiaries, harvest, sync, settings, about; a dot on the tab and on the sync entry while there are unread sync notices (SY-20) |
 
 Each tab keeps its own history. Tapping the active tab returns to its start screen. Back on the start screen of another tab goes to Colonies; back on Colonies leaves the app. The scan button is shown on the start screens of the four tabs.
 
@@ -76,7 +76,7 @@ flowchart LR
 | Harvest batch list | More | Batches, newest first, with code, date and total; add batch | HV-06 |
 | Harvest batch detail | Batch list | Code, date, extractor, honey type, total, entries (per colony, whole extractor or deleted colony); add or edit an entry in a dialog with "save and next"; edit, delete | HV-03–06, HV-08, HV-09 |
 | Harvest batch edit | Batch list, batch detail | Code, extraction date (not in the future), extractor, honey type, notes | HV-01, HV-02, HV-11 |
-| Sync | More | Folder, last sync, state, sync now, disconnect, notices | SY-02, SY-12, SY-13 |
+| Sync | More | Folder, last sync, state (idle, running, error), sync now, choose or disconnect folder, notices of the last sync | SY-01, SY-02, SY-06–SY-13, SY-17–SY-20 |
 | Settings | More | Season intervals, reminder time, permissions with explanation, label page layout | RM-03, RM-31, RM-32, RM-33, QR-11 |
 
 ## MVP Flows (with Compose UI tests)

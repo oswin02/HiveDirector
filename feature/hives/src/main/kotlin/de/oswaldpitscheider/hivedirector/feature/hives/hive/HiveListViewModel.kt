@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import de.oswaldpitscheider.hivedirector.core.model.HiveStatus
+import de.oswaldpitscheider.hivedirector.core.model.calculation.HiveNumbers
 import de.oswaldpitscheider.hivedirector.core.model.calculation.Placements
 import de.oswaldpitscheider.hivedirector.core.model.repository.ColonyRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.HiveRepository
@@ -29,6 +30,8 @@ data class HiveListItem(
     val retired: Boolean,
     /** The colony living in the hive, or null when it is empty. */
     val colonyName: String?,
+    /** HM-13: another live hive has the same number, e.g. after a sync. */
+    val sharedNumber: Boolean = false,
 )
 
 @HiltViewModel
@@ -36,6 +39,7 @@ class HiveListViewModel @Inject constructor(hives: HiveRepository, colonies: Col
     val state: StateFlow<ScreenState<List<HiveListItem>>> =
         combine(hives.observeAll(), colonies.observeAll(), colonies.observeOpenPlacements()) { hiveList, colonyList, open ->
             val colonyNames = colonyList.associate { it.meta.id to it.name }
+            val shared = HiveNumbers.shared(hiveList)
             hiveList.map { hive ->
                 HiveListItem(
                     id = hive.meta.id,
@@ -43,6 +47,7 @@ class HiveListViewModel @Inject constructor(hives: HiveRepository, colonies: Col
                     number = hive.number.value.takeIf { it != hive.displayName },
                     retired = hive.status == HiveStatus.RETIRED,
                     colonyName = Placements.currentColony(hive.meta.id, open)?.let(colonyNames::get),
+                    sharedNumber = hive.meta.id in shared,
                 )
             }.toScreenState()
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), ScreenState.Loading)

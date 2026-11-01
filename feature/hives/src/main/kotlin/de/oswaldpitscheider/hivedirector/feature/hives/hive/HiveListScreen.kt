@@ -111,6 +111,9 @@ private fun AdvanceItem(onClick: () -> Unit) {
 
 @Composable
 private fun HiveListItem.subtitle(): String {
-    val occupant = colonyName ?: stringResource(R.string.hives_hive_is_empty)
-    return if (retired) "$occupant · ${stringResource(R.string.hives_status_retired)}" else occupant
+    return listOfNotNull(
+        colonyName ?: stringResource(R.string.hives_hive_is_empty),
+        stringResource(R.string.hives_status_retired).takeIf { retired },
+        stringResource(R.string.hives_number_shared_short).takeIf { sharedNumber },
+    ).joinToString(" · ")
 }

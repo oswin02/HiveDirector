@@ -1,6 +1,6 @@
 # Feature – Inspections
 
-As of: 2026-10-29. Status: binding. Derived from the requirements and the data model; criteria beyond them were confirmed by the project owner on 2026-10-29.
+As of: 2026-11-01. Status: binding. Derived from the requirements and the data model; criteria beyond them were confirmed by the project owner on 2026-10-29.
 
 Recording an inspection is an MVP flow with a Compose UI test (see [testing strategy](../06-quality/testing-strategy.md)). Fields: [data model](../03-domain/data-model.md#inspection).
 
@@ -17,7 +17,7 @@ Recording an inspection is an MVP flow with a Compose UI test (see [testing stra
 | IN-03 | `strength` and `foodStores` accept 1–5 or empty. Empty means "not assessed". |
 | IN-04 | `broodFrames` accepts 0–30 or empty. |
 | IN-05 | `queenCells` offers `NONE`, `PLAY_CUPS`, `SWARM`, `SUPERSEDURE`, `EMERGENCY` or empty. |
-| IN-06 | On save, `hiveId` is set to the hive of the colony's placement on the inspection date, or left empty if there was none. Changing the date determines it again. A later move of the colony does not change existing inspections. *Changed 2026-10-29:* previously the current hive at save time ([ADR 0008](../07-decisions/0008-inspection-hive-by-date.md)). |
+| IN-06 | On save, `hiveId` is set to the hive of the colony's placement on the inspection date, or left empty if there was none. Changing the date determines it again. A later move of the colony does not change existing inspections. If placements overlap after a sync (SY-19), the one with the latest start applies. *Changed 2026-10-29:* previously the current hive at save time ([ADR 0008](../07-decisions/0008-inspection-hive-by-date.md)). |
 | IN-07 | Text fields are trimmed. An empty text is stored as `null`. |
 | IN-08 | Scanning a hive with an occupied placement leads to a new inspection for its colony in at most one further tap. |
 | IN-09 | Scanning a hive without a colony opens the hive and says that no colony lives in it. |

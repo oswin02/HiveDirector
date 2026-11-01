@@ -5,6 +5,8 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Badge
+import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.Button
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
@@ -47,6 +49,9 @@ import de.oswaldpitscheider.hivedirector.feature.scanner.ScanNavigation
 import de.oswaldpitscheider.hivedirector.feature.scanner.ScannerRoute
 import de.oswaldpitscheider.hivedirector.feature.scanner.scannerEntries
 import de.oswaldpitscheider.hivedirector.feature.settings.SettingsRoute
+import de.oswaldpitscheider.hivedirector.feature.sync.SyncRoute
+import de.oswaldpitscheider.hivedirector.feature.sync.syncEntries
+import de.oswaldpitscheider.hivedirector.feature.sync.unreadSyncNotices
 import de.oswaldpitscheider.hivedirector.feature.settings.settingsEntries
 import java.util.UUID
 import de.oswaldpitscheider.hivedirector.core.ui.R as UiR
@@ -56,6 +61,7 @@ import de.oswaldpitscheider.hivedirector.feature.inspections.R as InspectionsR
 @Composable
 fun HiveDirectorApp(backStack: AppBackStack, onExit: () -> Unit) {
     val state by backStack.state.collectAsState()
+    val unreadSyncNotices = unreadSyncNotices()
 
     // NavDisplay handles back only while the tab has more than one screen.
     BackHandler(enabled = state.entries.size == 1) {
@@ -69,7 +75,11 @@ fun HiveDirectorApp(backStack: AppBackStack, onExit: () -> Unit) {
                     NavigationBarItem(
                         selected = tab == state.selected,
                         onClick = { backStack.select(tab) },
-                        icon = { Icon(painterResource(tab.icon), contentDescription = null) },
+                        icon = {
+                            BadgedBox(badge = { if (tab == TopLevelDestination.MORE && unreadSyncNotices) Badge() }) {
+                                Icon(painterResource(tab.icon), contentDescription = null)
+                            }
+                        },
                         label = { Text(stringResource(tab.label)) },
                     )
                 }
@@ -98,7 +108,9 @@ fun HiveDirectorApp(backStack: AppBackStack, onExit: () -> Unit) {
                     MoreScreen(
                         onApiaries = { backStack.navigate(ApiaryListRoute) },
                         onHarvest = { backStack.navigate(BatchListRoute) },
+                        onSync = { backStack.navigate(SyncRoute) },
                         onSettings = { backStack.navigate(SettingsRoute) },
+                        unreadSyncNotices = unreadSyncNotices,
                     )
                 }
                 scannerEntries(
@@ -131,6 +143,7 @@ fun HiveDirectorApp(backStack: AppBackStack, onExit: () -> Unit) {
                 settingsEntries(back = { backStack.back() }, permissions = { NotificationPermissionStatus() })
                 harvestEntries(navigate = backStack::navigate, back = { backStack.back() })
                 labelsEntries(back = { backStack.back() })
+                syncEntries(back = { backStack.back() })
             },
         )
     }

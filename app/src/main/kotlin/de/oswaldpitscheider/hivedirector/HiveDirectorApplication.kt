@@ -1,7 +1,11 @@
 package de.oswaldpitscheider.hivedirector
 
 import android.app.Application
+import androidx.lifecycle.DefaultLifecycleObserver
+import androidx.lifecycle.LifecycleOwner
+import androidx.lifecycle.ProcessLifecycleOwner
 import dagger.hilt.android.HiltAndroidApp
+import de.oswaldpitscheider.hivedirector.core.data.sync.SyncRunner
 import de.oswaldpitscheider.hivedirector.feature.reminders.notification.ReminderRescheduling
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -13,11 +17,21 @@ class HiveDirectorApplication : Application() {
     @Inject
     lateinit var reminderRescheduling: ReminderRescheduling
 
+    @Inject
+    lateinit var syncRunner: SyncRunner
+
     /** Lives as long as the process; the notifications follow every change of the data (RM-35). */
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
     override fun onCreate() {
         super.onCreate()
         reminderRescheduling.start(scope)
+        syncRunner.start(scope)
+        // SY-04: sync whenever the app is opened or comes back to the foreground.
+        ProcessLifecycleOwner.get().lifecycle.addObserver(
+            object : DefaultLifecycleObserver {
+                override fun onStart(owner: LifecycleOwner) = syncRunner.requestSync()
+            },
+        )
     }
 }

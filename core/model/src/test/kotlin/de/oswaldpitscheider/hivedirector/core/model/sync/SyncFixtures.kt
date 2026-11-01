@@ -1,0 +1,65 @@
+package de.oswaldpitscheider.hivedirector.core.model.sync
+
+import de.oswaldpitscheider.hivedirector.core.model.Apiary
+import de.oswaldpitscheider.hivedirector.core.model.Colony
+import de.oswaldpitscheider.hivedirector.core.model.ColonyOrigin
+import de.oswaldpitscheider.hivedirector.core.model.ColonyPlacement
+import de.oswaldpitscheider.hivedirector.core.model.ColonyStatus
+import de.oswaldpitscheider.hivedirector.core.model.Grams
+import de.oswaldpitscheider.hivedirector.core.model.HarvestBatch
+import de.oswaldpitscheider.hivedirector.core.model.HarvestEntry
+import de.oswaldpitscheider.hivedirector.core.model.Hive
+import de.oswaldpitscheider.hivedirector.core.model.HiveNumber
+import de.oswaldpitscheider.hivedirector.core.model.HiveStatus
+import de.oswaldpitscheider.hivedirector.core.model.Inspection
+import de.oswaldpitscheider.hivedirector.core.model.QueenCells
+import de.oswaldpitscheider.hivedirector.core.model.RecordMeta
+import de.oswaldpitscheider.hivedirector.core.model.Reminder
+import de.oswaldpitscheider.hivedirector.core.model.Scale1to5
+import de.oswaldpitscheider.hivedirector.core.model.Treatment
+import java.time.Instant
+import java.time.LocalDate
+import java.util.UUID
+
+/** Fixed records of every kind, matching the example file `sync/format-v1.json`. */
+object SyncFixtures {
+    val DEVICE_A: UUID = UUID.fromString("0b6e1f2a-5c1d-4d8e-9a77-2f3c4b5d6e7f")
+    val DEVICE_B: UUID = UUID.fromString("7c1d2e3f-4a5b-4c6d-8e9f-0a1b2c3d4e5f")
+    val AT: Instant = Instant.parse("2026-10-19T16:02:11.123Z")
+
+    fun id(n: Int): UUID = UUID.fromString("00000000-0000-4000-8000-%012d".format(n))
+
+    fun meta(n: Int, version: Int = 1, at: Instant = AT, by: UUID = DEVICE_A, deletedAt: Instant? = null) =
+        RecordMeta(id(n), version, at, by, deletedAt)
+
+    val apiary = Apiary(meta(1), "Linde", "Hang über dem Dorf", 46.6714, 11.1528, null)
+    val hive = Hive(meta(2), HiveNumber("V-2026-014"), "Linden 3", apiary.meta.id, HiveStatus.ACTIVE, null)
+    val colony = Colony(
+        meta(3), "Akazie", ColonyOrigin.SWARM, "Schwarm vom Nachbarn", 2025, true, "Carnica",
+        ColonyStatus.ACTIVE, 9, "sanft",
+    )
+    val placement = ColonyPlacement(meta(4), colony.meta.id, hive.meta.id, LocalDate.of(2026, 5, 1), null)
+    val inspection = Inspection(
+        meta(5), colony.meta.id, hive.meta.id, LocalDate.of(2026, 6, 1), Scale1to5(4), 7, true, true, false,
+        null, QueenCells.PLAY_CUPS, false, Scale1to5(3), null,
+    )
+    val treatment = Treatment(
+        meta(6), colony.meta.id, LocalDate.of(2026, 7, 20), LocalDate.of(2026, 7, 24), "Oxalsäure", "50 ml", 0, null,
+    )
+    val batch = HarvestBatch(meta(7), "2026-07-A", LocalDate.of(2026, 7, 1), "Anna", "Blüte", null)
+    val entry = HarvestEntry(meta(8), batch.meta.id, colony.meta.id, Grams(12_500))
+    val reminder = Reminder(meta(9), colony.meta.id, LocalDate.of(2026, 8, 1), "Honigraum", null, AT)
+
+    /** A tombstone as it arrives from the file: common fields only. */
+    val tombstone = SyncItem.Tombstone(RecordKind.HIVE, meta(10, version = 4, deletedAt = AT))
+
+    val allRecords = listOf(apiary, hive, colony, placement, inspection, treatment, batch, entry, reminder)
+
+    val file = SyncFile(
+        writtenAt = AT,
+        writtenBy = DEVICE_A,
+        devices = mapOf(DEVICE_A to AT, DEVICE_B to Instant.parse("2026-10-01T06:00:00Z")),
+        // In file order: by kind, then by id.
+        items = allRecords.map { SyncItem.Live(it) }.let { it.take(2) + tombstone + it.drop(2) },
+    )
+}

@@ -10,16 +10,16 @@ import java.util.UUID
 
 @Dao
 interface TreatmentDao {
-    @Query("SELECT * FROM treatment WHERE deletedAt IS NULL ORDER BY date DESC")
+    @Query("SELECT * FROM treatment WHERE " + VISIBLE_CHILD_OF_COLONY + " ORDER BY date DESC")
     fun observeLive(): Flow<List<TreatmentEntity>>
 
-    @Query("SELECT * FROM treatment WHERE colonyId = :colonyId AND deletedAt IS NULL ORDER BY date DESC, updatedAt DESC")
+    @Query("SELECT * FROM treatment WHERE colonyId = :colonyId AND " + VISIBLE_CHILD_OF_COLONY + " ORDER BY date DESC, updatedAt DESC")
     fun observeLiveOfColony(colonyId: UUID): Flow<List<TreatmentEntity>>
 
-    @Query("SELECT * FROM treatment WHERE id = :id AND deletedAt IS NULL")
+    @Query("SELECT * FROM treatment WHERE id = :id AND " + VISIBLE_CHILD_OF_COLONY)
     fun observeLive(id: UUID): Flow<TreatmentEntity?>
 
-    @Query("SELECT * FROM treatment WHERE id = :id AND deletedAt IS NULL")
+    @Query("SELECT * FROM treatment WHERE id = :id AND " + VISIBLE_CHILD_OF_COLONY)
     suspend fun findLive(id: UUID): TreatmentEntity?
 
     @Insert

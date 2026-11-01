@@ -12,30 +12,30 @@ import java.util.UUID
 interface ColonyPlacementDao {
     /** Newest first; on a move day the open (new) placement comes before the closed one. */
     @Query(
-        "SELECT * FROM colony_placement WHERE colonyId = :colonyId AND deletedAt IS NULL " +
+        "SELECT * FROM colony_placement WHERE colonyId = :colonyId AND " + VISIBLE_CHILD_OF_COLONY + " " +
             "ORDER BY fromDate DESC, toDate IS NULL DESC, toDate DESC",
     )
     fun observeLiveOfColony(colonyId: UUID): Flow<List<ColonyPlacementEntity>>
 
     @Query(
-        "SELECT * FROM colony_placement WHERE hiveId = :hiveId AND deletedAt IS NULL " +
+        "SELECT * FROM colony_placement WHERE hiveId = :hiveId AND " + VISIBLE_CHILD_OF_COLONY + " " +
             "ORDER BY fromDate DESC, toDate IS NULL DESC, toDate DESC",
     )
     fun observeLiveOfHive(hiveId: UUID): Flow<List<ColonyPlacementEntity>>
 
-    @Query("SELECT * FROM colony_placement WHERE deletedAt IS NULL")
+    @Query("SELECT * FROM colony_placement WHERE " + VISIBLE_CHILD_OF_COLONY)
     fun observeAllLive(): Flow<List<ColonyPlacementEntity>>
 
-    @Query("SELECT * FROM colony_placement WHERE toDate IS NULL AND deletedAt IS NULL")
+    @Query("SELECT * FROM colony_placement WHERE toDate IS NULL AND " + VISIBLE_CHILD_OF_COLONY)
     fun observeLiveOpen(): Flow<List<ColonyPlacementEntity>>
 
-    @Query("SELECT * FROM colony_placement WHERE colonyId = :colonyId AND toDate IS NULL AND deletedAt IS NULL")
+    @Query("SELECT * FROM colony_placement WHERE colonyId = :colonyId AND toDate IS NULL AND " + VISIBLE_CHILD_OF_COLONY)
     suspend fun findOpenOfColony(colonyId: UUID): List<ColonyPlacementEntity>
 
-    @Query("SELECT * FROM colony_placement WHERE hiveId = :hiveId AND deletedAt IS NULL")
+    @Query("SELECT * FROM colony_placement WHERE hiveId = :hiveId AND " + VISIBLE_CHILD_OF_COLONY)
     suspend fun findLiveOfHive(hiveId: UUID): List<ColonyPlacementEntity>
 
-    @Query("SELECT * FROM colony_placement WHERE colonyId = :colonyId AND deletedAt IS NULL")
+    @Query("SELECT * FROM colony_placement WHERE colonyId = :colonyId AND " + VISIBLE_CHILD_OF_COLONY)
     suspend fun findLiveOfColony(colonyId: UUID): List<ColonyPlacementEntity>
 
     @Insert

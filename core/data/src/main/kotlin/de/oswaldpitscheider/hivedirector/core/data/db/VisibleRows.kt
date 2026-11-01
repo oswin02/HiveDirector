@@ -1,0 +1,13 @@
+package de.oswaldpitscheider.hivedirector.core.data.db
+
+// SQL conditions for rows the app shows. A live record whose parent is deleted can only arrive
+// through sync; it stays hidden and does not bring the parent back (SY-15, ADR 0010).
+
+/** Live and its colony is live. For placements, inspections and treatments. */
+const val VISIBLE_CHILD_OF_COLONY = "deletedAt IS NULL AND colonyId IN (SELECT id FROM colony WHERE deletedAt IS NULL)"
+
+/** Live, and general or of a live colony. */
+const val VISIBLE_REMINDER = "deletedAt IS NULL AND (colonyId IS NULL OR colonyId IN (SELECT id FROM colony WHERE deletedAt IS NULL))"
+
+/** Live and its batch is live. */
+const val VISIBLE_HARVEST_ENTRY = "deletedAt IS NULL AND batchId IN (SELECT id FROM harvest_batch WHERE deletedAt IS NULL)"

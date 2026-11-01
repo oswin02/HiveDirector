@@ -12,6 +12,8 @@ import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
+import de.oswaldpitscheider.hivedirector.core.model.sync.SyncNotice
+import de.oswaldpitscheider.hivedirector.core.model.sync.SyncNotices
 import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNull
@@ -121,6 +123,18 @@ class DataStoreSettingsRepositoryTest {
         settings.setLastSuccessfulSync(at)
 
         assertEquals(at, settings.lastSuccessfulSync.first())
+    }
+
+    @Test
+    fun `SY-20 the notices of the last sync are kept until replaced`() = runTest {
+        val settings = DataStoreSettingsRepository(store())
+        val notices = SyncNotices(listOf(SyncNotice.LongTimeNoSync), unread = true)
+
+        assertEquals(SyncNotices.NONE, settings.syncNotices.first())
+
+        settings.setSyncNotices(notices)
+
+        assertEquals(notices, settings.syncNotices.first())
     }
 
     @Test

@@ -11,4 +11,5 @@ internal object SettingsKeys {
     val LABEL_PAGE = stringPreferencesKey("labelPage")
     val SYNC_FOLDER = stringPreferencesKey("syncFolder")
     val LAST_SUCCESSFUL_SYNC = longPreferencesKey("lastSuccessfulSyncMillis")
+    val SYNC_NOTICES = stringPreferencesKey("syncNotices")
 }

@@ -22,7 +22,7 @@ As of: 2026-11-01. Status: binding for goals, modules and dependency rules (deci
 | `:feature:harvest` | library, compose, hilt | Feature | Harvest batches and entries, and the harvest section of the colony detail | in place |
 | `:feature:labels` | library, compose, hilt | Feature | Label page export (PDF) for selected hives and in advance | in place |
 | `:feature:scanner` | library, compose, hilt | Feature | CameraX + ML Kit scanner, camera permission, scan result handling, creating a hive from a label printed in advance | in place |
-| `:feature:sync` | library, compose, hilt | Feature | Sync screen, folder selection, notices | planned (M8) |
+| `:feature:sync` | library, compose, hilt | Feature | Sync screen, folder selection with a lasting permission, notices, the dot on "More" | in place |
 | `:feature:settings` | library, compose, hilt | Feature | Season intervals, reminder time, permission status (filled in by `:feature:reminders`); label page layout | in place |
 
 Namespace root: `de.oswaldpitscheider.hivedirector`. Module packages follow the module path: `…hivedirector.core.model`, `…hivedirector.feature.hives`, and so on.

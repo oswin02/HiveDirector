@@ -70,6 +70,21 @@ class HiveListViewModelTest {
     }
 
     @Test
+    fun `HM-13 two hives with the same number from a sync are both listed with a warning`() = runTest {
+        val first = hive("V-1")
+        val twin = hive("v-1", name = "Twin")
+        val other = hive("V-2")
+
+        viewModel.state.test {
+            skipItems(1)
+            hives.hives.value = listOf(first, twin, other)
+
+            val shared = (awaitItem() as ScreenState.Content).value.associate { it.id to it.sharedNumber }
+            assertEquals(mapOf(first.meta.id to true, twin.meta.id to true, other.meta.id to false), shared)
+        }
+    }
+
+    @Test
     fun `QR-10 hives are selected for labels by toggling them, and the selection can be cleared`() {
         val first = UUID.randomUUID()
         val second = UUID.randomUUID()

@@ -16,6 +16,26 @@ How to write entries (docs/04-architecture/tech-stack-and-build.md#release-notes
 
 ## [Unreleased]
 
+### Deutsch
+
+#### Neu
+- Synchronisation: Unter „Mehr“ → „Synchronisation“ wählst du einen Ordner, z. B. in Google Drive, Nextcloud oder OneDrive. Alle Handys und Tablets, die denselben Ordner nutzen, sehen dieselben Daten, auch mehrere Imker eines Betriebs. Ein Konto ist nicht nötig, und ohne Ordner arbeitet die App wie bisher nur auf dem Handy.
+- Die App synchronisiert beim Öffnen, 5 Sekunden nach einer Änderung und auf Knopfdruck. Die Seite zeigt Ordner, letzte Synchronisation und Status.
+- Haben zwei Geräte denselben Eintrag geändert oder wurde ein Eintrag gelöscht und anderswo noch geändert, sagt dir die App, welcher Eintrag betroffen ist. Wird ein gelöschtes Volk oder eine gelöschte Charge anderswo noch geändert, kommen sie samt ihren Einträgen zurück.
+- Die Hinweise der letzten Synchronisation bleiben auf der Seite, bis die nächste sie ersetzt. Solange du sie nicht gelesen hast, zeigt „Mehr“ einen Punkt.
+- Zwei Beuten mit derselben Nummer, die über die Synchronisation entstehen, bleiben beide erhalten und zeigen eine Warnung.
+- Ist der Ordner nicht mehr erreichbar, die Sync-Datei beschädigt oder von einer neueren App-Version, sagt die App das und lässt deine Daten unverändert.
+
+### English
+
+#### New
+- Sync: under "More" → "Sync" you choose a folder, for example in Google Drive, Nextcloud or OneDrive. All phones and tablets that use the same folder see the same data, also several beekeepers of one operation. No account is needed, and without a folder the app works on the phone only, as before.
+- The app syncs when you open it, 5 seconds after a change and when you tap "Sync now". The page shows the folder, the last sync and the state.
+- When two devices changed the same record, or a record was deleted and changed elsewhere, the app tells you which record. A deleted colony or batch that was changed elsewhere comes back with its records.
+- The notices of the last sync stay on the page until the next sync replaces them. While you have not read them, "More" shows a dot.
+- Two hives with the same number that arise through sync are both kept and show a warning.
+- When the folder cannot be reached, the sync file is damaged or comes from a newer app version, the app says so and leaves your data unchanged.
+
 ## [0.6.0] – 2026-11-01
 
 ### Deutsch

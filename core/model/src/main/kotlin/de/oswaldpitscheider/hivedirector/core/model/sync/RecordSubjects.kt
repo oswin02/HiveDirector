@@ -1,0 +1,45 @@
+package de.oswaldpitscheider.hivedirector.core.model.sync
+
+import de.oswaldpitscheider.hivedirector.core.model.Apiary
+import de.oswaldpitscheider.hivedirector.core.model.Colony
+import de.oswaldpitscheider.hivedirector.core.model.ColonyPlacement
+import de.oswaldpitscheider.hivedirector.core.model.HarvestBatch
+import de.oswaldpitscheider.hivedirector.core.model.HarvestEntry
+import de.oswaldpitscheider.hivedirector.core.model.Hive
+import de.oswaldpitscheider.hivedirector.core.model.Inspection
+import de.oswaldpitscheider.hivedirector.core.model.Reminder
+import de.oswaldpitscheider.hivedirector.core.model.SyncedRecord
+import de.oswaldpitscheider.hivedirector.core.model.Treatment
+import java.util.UUID
+
+/** Names a record for a notice: its own name, or for a child the name of its colony or batch. */
+internal object RecordSubjects {
+    fun of(item: SyncItem, items: Map<UUID, SyncItem>): RecordSubject {
+        val record = (item as? SyncItem.Live)?.record
+        return RecordSubject(item.kind, item.meta.id, record?.let { nameOf(it, items) }, record?.let(::dateOf))
+    }
+
+    private fun nameOf(record: SyncedRecord, items: Map<UUID, SyncItem>): String? {
+        // Deleted records keep their content locally, so their names are still known.
+        fun named(id: UUID?): String? = (id?.let(items::get) as? SyncItem.Live)?.record?.let { nameOf(it, items) }
+        return when (record) {
+            is Apiary -> record.name
+            is Hive -> record.displayName
+            is Colony -> record.name
+            is HarvestBatch -> record.code
+            is Reminder -> record.title
+            is ColonyPlacement -> named(record.colonyId)
+            is Inspection -> named(record.colonyId)
+            is Treatment -> named(record.colonyId)
+            is HarvestEntry -> named(record.batchId)
+        }
+    }
+
+    private fun dateOf(record: SyncedRecord) = when (record) {
+        is Inspection -> record.date
+        is Treatment -> record.date
+        is ColonyPlacement -> record.from
+        is Reminder -> record.dueDate
+        else -> null
+    }
+}

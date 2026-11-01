@@ -1,0 +1,98 @@
+package de.oswaldpitscheider.hivedirector.core.model.sync
+
+import de.oswaldpitscheider.hivedirector.core.model.sync.SyncFixtures.AT
+import de.oswaldpitscheider.hivedirector.core.model.sync.SyncFixtures.file
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.jsonArray
+import kotlinx.serialization.json.jsonObject
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Test
+
+// Sync format, "Tests – File".
+class SyncFileCodecTest {
+
+    private fun example(version: Int): String =
+        checkNotNull(javaClass.getResource("/sync/format-v$version.json")).readText()
+
+    private fun json(text: String): JsonObject = Json.parseToJsonElement(text).jsonObject
+
+    @Test
+    fun `writing and reading again gives the same data`() {
+        assertEquals(SyncDecodeResult.Ok(file), SyncFileCodec.decode(SyncFileCodec.encode(file)))
+    }
+
+    @Test
+    fun `the same data gives byte-identical output, whatever the order of records and devices`() {
+        val shuffled = file.copy(items = file.items.reversed(), devices = file.devices.entries.reversed().associate { it.toPair() })
+
+        assertEquals(SyncFileCodec.encode(file), SyncFileCodec.encode(shuffled))
+    }
+
+    @Test
+    fun `the file is pretty-printed with two spaces, sorted by id, and missing values are null`() {
+        val text = SyncFileCodec.encode(file)
+        val apiary = json(text)["apiaries"]!!.jsonArray.single().jsonObject
+
+        assertTrue(text.startsWith("{\n  \"format\": \"hivedirector-sync\",\n  \"formatVersion\": 1,\n"))
+        assertEquals("null", apiary["notes"].toString())
+        assertEquals(
+            listOf("id", "version", "updatedAt", "updatedBy", "deletedAt", "name", "locationText", "latitude", "longitude", "notes"),
+            apiary.keys.toList(),
+        )
+        assertEquals("\"2026-10-19T16:02:11.123Z\"", apiary["updatedAt"].toString())
+    }
+
+    @Test
+    fun `the example file of format version 1 is read`() {
+        assertEquals(SyncDecodeResult.Ok(file), SyncFileCodec.decode(example(1)))
+    }
+
+    @Test
+    fun `the current format writes exactly the example file`() {
+        assertEquals(example(SyncFileCodec.FORMAT_VERSION), SyncFileCodec.encode(file))
+    }
+
+    @Test
+    fun `SY-07 broken JSON and an unknown format are rejected as damaged`() {
+        assertEquals(SyncDecodeResult.Damaged, SyncFileCodec.decode("{ not json"))
+        assertEquals(SyncDecodeResult.Damaged, SyncFileCodec.decode("""{"format": "other", "formatVersion": 1}"""))
+        assertEquals(SyncDecodeResult.Damaged, SyncFileCodec.decode("[]"))
+        assertEquals(SyncDecodeResult.Damaged, SyncFileCodec.decode(example(1).replace("\"V-2026-014\"", "42")))
+    }
+
+    @Test
+    fun `SY-08 a newer format version is rejected`() {
+        val newer = example(1).replace("\"formatVersion\": 1", "\"formatVersion\": 99")
+
+        assertEquals(SyncDecodeResult.TooNew(99), SyncFileCodec.decode(newer))
+    }
+
+    @Test
+    fun `tombstones keep only the common fields`() {
+        val deleted = SyncFixtures.hive.copy(meta = SyncFixtures.hive.meta.delete(AT, SyncFixtures.DEVICE_A))
+        val text = SyncFileCodec.encode(file.copy(items = listOf(SyncItem.Live(deleted))))
+        val hive = json(text)["hives"]!!.jsonArray.single().jsonObject
+
+        assertEquals(listOf("id", "version", "updatedAt", "updatedBy", "deletedAt"), hive.keys.toList())
+        val read = (SyncFileCodec.decode(text) as SyncDecodeResult.Ok).file.items.single()
+        assertEquals(SyncItem.Tombstone(RecordKind.HIVE, deleted.meta), read)
+    }
+
+    @Test
+    fun `SY-14 the file holds only the synced records and the device list, no device-local settings`() {
+        assertEquals(
+            listOf(
+                "format", "formatVersion", "writtenAt", "writtenBy", "devices", "apiaries", "hives", "colonies",
+                "colonyPlacements", "inspections", "treatments", "harvestBatches", "harvestEntries", "reminders",
+            ),
+            json(SyncFileCodec.encode(file)).keys.toList(),
+        )
+    }
+
+    @Test
+    fun `an empty file starts without records and devices`() {
+        assertEquals(SyncFile.EMPTY, (SyncFileCodec.decode(SyncFileCodec.encode(SyncFile.EMPTY)) as SyncDecodeResult.Ok).file)
+    }
+}

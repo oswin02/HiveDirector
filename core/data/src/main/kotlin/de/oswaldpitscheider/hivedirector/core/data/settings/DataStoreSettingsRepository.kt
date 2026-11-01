@@ -6,6 +6,8 @@ import androidx.datastore.preferences.core.edit
 import de.oswaldpitscheider.hivedirector.core.model.calculation.LabelPage
 import de.oswaldpitscheider.hivedirector.core.model.calculation.SeasonIntervals
 import de.oswaldpitscheider.hivedirector.core.model.repository.SettingsRepository
+import de.oswaldpitscheider.hivedirector.core.model.sync.SyncNoticeCodec
+import de.oswaldpitscheider.hivedirector.core.model.sync.SyncNotices
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
@@ -53,6 +55,14 @@ class DataStoreSettingsRepository(private val dataStore: DataStore<Preferences>)
 
     override suspend fun setLastSuccessfulSync(at: Instant) {
         dataStore.edit { it[SettingsKeys.LAST_SUCCESSFUL_SYNC] = at.toEpochMilli() }
+    }
+
+    override val syncNotices: Flow<SyncNotices> = setting { prefs ->
+        prefs[SettingsKeys.SYNC_NOTICES]?.let(SyncNoticeCodec::decode) ?: SyncNotices.NONE
+    }
+
+    override suspend fun setSyncNotices(value: SyncNotices) {
+        dataStore.edit { it[SettingsKeys.SYNC_NOTICES] = SyncNoticeCodec.encode(value) }
     }
 
     private fun <T> setting(read: (Preferences) -> T): Flow<T> = dataStore.data.map(read).distinctUntilChanged()

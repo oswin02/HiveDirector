@@ -1,0 +1,57 @@
+package de.oswaldpitscheider.hivedirector.feature.sync
+
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+import de.oswaldpitscheider.hivedirector.core.model.sync.RecordKind
+import de.oswaldpitscheider.hivedirector.core.model.sync.RecordSubject
+import de.oswaldpitscheider.hivedirector.core.model.sync.SyncNotice
+import de.oswaldpitscheider.hivedirector.core.ui.component.rememberDateFormatter
+
+/** The text of one notice, naming the record (SY-09, SY-10, SY-15, SY-17–SY-19). */
+@Composable
+internal fun noticeText(notice: SyncNotice): String = when (notice) {
+    is SyncNotice.DeletionCancelled -> {
+        val text = stringResource(R.string.sync_notice_deletion_cancelled, subject(notice.subject))
+        if (notice.restored == 0) {
+            text
+        } else {
+            text + " " + pluralStringResource(R.plurals.sync_notice_restored, notice.restored, notice.restored)
+        }
+    }
+    is SyncNotice.ChangeLostToDeletion -> stringResource(R.string.sync_notice_change_lost, subject(notice.subject))
+    is SyncNotice.ChangeOverwritten -> stringResource(R.string.sync_notice_change_overwritten, subject(notice.subject))
+    is SyncNotice.DuplicateHiveNumber -> stringResource(R.string.sync_notice_duplicate_number, notice.number, notice.hives.size)
+    is SyncNotice.TwoOpenPlacements -> stringResource(R.string.sync_notice_two_open, subject(notice.subject))
+    is SyncNotice.PlacementsOverlap -> stringResource(R.string.sync_notice_overlap, subject(notice.subject))
+    is SyncNotice.OpenPlacementInDeletedHive -> stringResource(R.string.sync_notice_deleted_hive, subject(notice.colony))
+    is SyncNotice.HiddenRecord -> stringResource(R.string.sync_notice_hidden, subject(notice.subject))
+    SyncNotice.LongTimeNoSync -> stringResource(R.string.sync_notice_long_time)
+    SyncNotice.VerifyFailed -> stringResource(R.string.sync_notice_verify_failed)
+}
+
+/** E.g. 'Colony "Linde"' or 'Inspection of 1 Jun 2026 (Linde)'. */
+@Composable
+private fun subject(subject: RecordSubject): String {
+    val kind = stringResource(kindLabel(subject.kind))
+    val date = subject.date?.format(rememberDateFormatter())
+    val name = subject.name
+    return when {
+        date != null && name != null -> stringResource(R.string.sync_subject_dated_named, kind, date, name)
+        date != null -> stringResource(R.string.sync_subject_dated, kind, date)
+        name != null -> stringResource(R.string.sync_subject_named, kind, name)
+        else -> kind
+    }
+}
+
+private fun kindLabel(kind: RecordKind): Int = when (kind) {
+    RecordKind.APIARY -> R.string.sync_kind_apiary
+    RecordKind.HIVE -> R.string.sync_kind_hive
+    RecordKind.COLONY -> R.string.sync_kind_colony
+    RecordKind.COLONY_PLACEMENT -> R.string.sync_kind_placement
+    RecordKind.INSPECTION -> R.string.sync_kind_inspection
+    RecordKind.TREATMENT -> R.string.sync_kind_treatment
+    RecordKind.HARVEST_BATCH -> R.string.sync_kind_batch
+    RecordKind.HARVEST_ENTRY -> R.string.sync_kind_harvest_entry
+    RecordKind.REMINDER -> R.string.sync_kind_reminder
+}

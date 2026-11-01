@@ -1,6 +1,6 @@
 # Feature – Sync
 
-As of: 2026-10-30. Status: binding. Derived from the requirements and the data model; criteria beyond them were confirmed by the project owner on 2026-10-29.
+As of: 2026-11-01. Status: binding. Derived from the requirements and the data model; criteria beyond them were confirmed by the project owner on 2026-10-29.
 
 This document describes sync from the user's point of view. The file layout, merge algorithm and sync run are in the [sync format](../04-architecture/sync-format.md). Decisions: [ADR 0001](../07-decisions/0001-no-backend-file-sync.md), [ADR 0002](../07-decisions/0002-saf-instead-of-drive-api.md), [ADR 0003](../07-decisions/0003-merge-by-version-counter.md).
 
@@ -35,7 +35,7 @@ flowchart LR
 | SY-01 | Sync is optional. Without a sync folder the app works fully offline. |
 | SY-02 | The user selects the sync folder through the system folder dialog. The permission is persisted across restarts. |
 | SY-03 | Any folder offered by the system dialog works, including Google Drive and folder providers of Nextcloud or OneDrive apps. |
-| SY-04 | Sync runs when the app is opened, a few seconds after the last local change, and when the user starts it manually. |
+| SY-04 | Sync runs when the app is opened, 5 seconds after the last local change, and when the user starts it manually. *Changed 2026-11-01:* previously "a few seconds". |
 | SY-05 | Only one sync runs at a time. A trigger during a running sync schedules exactly one more run afterwards. |
 | SY-06 | If the folder permission is gone or the folder was moved, the app shows "Connection lost" and asks for a new folder. Local data stays unchanged. |
 | SY-07 | If the sync file is damaged or not a HiveDirector file, the app shows "Sync file damaged" and does not write. Local data stays unchanged. |
@@ -50,6 +50,8 @@ flowchart LR
 | SY-16 | Several people can use the same sync folder (shared through their cloud storage), each on their own devices. No HiveDirector account is involved. |
 | SY-17 | When both this device and another device changed the same record since this device's last sync, the merge keeps the winner and the user gets a notice "change overwritten" naming the record. |
 | SY-18 | When the deletion of a colony or harvest batch is cancelled by a later change, the records deleted together with it come back too. Records that were deleted on their own stay deleted. The notice says how many records were restored. |
+| SY-19 | Placements of one colony or one hive whose periods overlap after a merge are shown as a notice. The app does not resolve them automatically; for "hive on a date" the placement with the latest start applies (IN-06). |
+| SY-20 | The notices of the last sync stay on the sync screen until the next sync replaces them, also after a restart. While there are unread notices, "More" and its sync entry show a dot. |
 
 ## Out of Scope
 - Direct WebDAV, Dropbox or OneDrive SDK integration (later, see [requirements](../01-product/requirements.md#later))

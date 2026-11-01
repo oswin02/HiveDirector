@@ -46,6 +46,7 @@ import javax.inject.Inject
 import de.oswaldpitscheider.hivedirector.feature.hives.R as HivesR
 import de.oswaldpitscheider.hivedirector.feature.inspections.R as InspectionsR
 import de.oswaldpitscheider.hivedirector.feature.labels.R as LabelsR
+import de.oswaldpitscheider.hivedirector.feature.sync.R as SyncR
 
 /**
  * Renders the README screenshots (ADR 0020). `./gradlew test` only renders the screens;
@@ -266,6 +267,13 @@ class ScreenshotTest {
         composeRule.onNode(hasText(inAdvance), useUnmergedTree = true).performClick()
         composeRule.waitForText(composeRule.activity.getString(LabelsR.string.labels_share))
         capture(locale, "12-labels-in-advance")
+
+        // The More tab still shows the batch from above; tapping it again returns to its menu.
+        clickText(R.string.nav_more)
+        clickText(R.string.nav_more)
+        clickText(R.string.more_sync)
+        composeRule.waitForText(composeRule.activity.getString(SyncR.string.sync_choose_folder))
+        capture(locale, "13-sync")
     }
 
     private fun clickText(resId: Int) {

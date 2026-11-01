@@ -1,0 +1,23 @@
+package de.oswaldpitscheider.hivedirector.core.model.sync
+
+/** The sync file in the folder the user chose (SAF on Android, a fake in tests). */
+interface SyncFolder {
+    /** Reads `hivedirector-sync.json` from the folder [uri]. */
+    suspend fun read(uri: String): FolderRead
+
+    /** Writes the file; false when the folder can no longer be reached (SY-06). */
+    suspend fun write(uri: String, text: String): Boolean
+
+    /** The folder's name for the sync screen, or null when it cannot be reached. */
+    suspend fun displayName(uri: String): String?
+}
+
+sealed interface FolderRead {
+    /** No sync file yet: the first sync creates it. */
+    data object Missing : FolderRead
+
+    data class Content(val text: String) : FolderRead
+
+    /** The permission is gone or the folder was moved (SY-06). */
+    data object Lost : FolderRead
+}

@@ -3,6 +3,7 @@ package de.oswaldpitscheider.hivedirector.core.testing
 import de.oswaldpitscheider.hivedirector.core.model.calculation.LabelPage
 import de.oswaldpitscheider.hivedirector.core.model.calculation.SeasonIntervals
 import de.oswaldpitscheider.hivedirector.core.model.repository.SettingsRepository
+import de.oswaldpitscheider.hivedirector.core.model.sync.SyncNotices
 import kotlinx.coroutines.flow.MutableStateFlow
 import java.time.Instant
 import java.time.LocalTime
@@ -37,5 +38,11 @@ class FakeSettingsRepository : SettingsRepository {
 
     override suspend fun setLastSuccessfulSync(at: Instant) {
         lastSuccessfulSync.value = at
+    }
+
+    override val syncNotices = MutableStateFlow(SyncNotices.NONE)
+
+    override suspend fun setSyncNotices(value: SyncNotices) {
+        syncNotices.value = value
     }
 }

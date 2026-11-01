@@ -22,8 +22,11 @@ dependencies {
     api(projects.core.model)
     implementation(libs.androidx.room.runtime)
     implementation(libs.androidx.datastore.preferences)
+    // The sync file in the folder the user chose (ADR 0002).
+    implementation(libs.androidx.documentfile)
     ksp(libs.androidx.room.compiler)
     testImplementation(libs.androidx.room.testing)
+    testImplementation(projects.core.testing)
 }
 
 // On a schema change, KSP exports the new schema; the test assets must be merged after that.

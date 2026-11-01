@@ -96,6 +96,8 @@ private fun HiveDetailContent(
         // IN-09: a scanned hive without a colony says so; QR-23: a label with an old number.
         if (fromScan && hive.currentColony == null) ScanHint(stringResource(R.string.hives_scan_no_colony))
         printedNumber?.let { ScanHint(stringResource(R.string.hives_scan_number_differs, it)) }
+        // HM-13: two hives with the same number can arrive through sync; both are kept.
+        if (hive.sharedNumber) ScanHint(stringResource(R.string.hives_number_shared))
         QrImage(
             content = hive.qrContent,
             contentDescription = stringResource(R.string.hives_qr_description, hive.number),
@@ -142,7 +144,7 @@ private fun HiveDetailContent(
     }
 }
 
-/** A short notice after a scan (IN-09, QR-23). */
+/** A short notice on the hive, e.g. after a scan (IN-09, QR-23) or for a shared number (HM-13). */
 @Composable
 internal fun ScanHint(text: String) {
     Card(

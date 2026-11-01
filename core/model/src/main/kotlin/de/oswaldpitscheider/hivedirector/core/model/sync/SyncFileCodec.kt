@@ -1,0 +1,289 @@
+package de.oswaldpitscheider.hivedirector.core.model.sync
+
+import de.oswaldpitscheider.hivedirector.core.model.Apiary
+import de.oswaldpitscheider.hivedirector.core.model.Colony
+import de.oswaldpitscheider.hivedirector.core.model.ColonyOrigin
+import de.oswaldpitscheider.hivedirector.core.model.ColonyPlacement
+import de.oswaldpitscheider.hivedirector.core.model.ColonyStatus
+import de.oswaldpitscheider.hivedirector.core.model.Grams
+import de.oswaldpitscheider.hivedirector.core.model.HarvestBatch
+import de.oswaldpitscheider.hivedirector.core.model.HarvestEntry
+import de.oswaldpitscheider.hivedirector.core.model.Hive
+import de.oswaldpitscheider.hivedirector.core.model.HiveNumber
+import de.oswaldpitscheider.hivedirector.core.model.HiveStatus
+import de.oswaldpitscheider.hivedirector.core.model.Inspection
+import de.oswaldpitscheider.hivedirector.core.model.QueenCells
+import de.oswaldpitscheider.hivedirector.core.model.RecordMeta
+import de.oswaldpitscheider.hivedirector.core.model.Reminder
+import de.oswaldpitscheider.hivedirector.core.model.Scale1to5
+import de.oswaldpitscheider.hivedirector.core.model.StableCode
+import de.oswaldpitscheider.hivedirector.core.model.SyncedRecord
+import de.oswaldpitscheider.hivedirector.core.model.Treatment
+import kotlinx.serialization.ExperimentalSerializationApi
+import kotlinx.serialization.SerializationException
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonNull
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.boolean
+import kotlinx.serialization.json.double
+import kotlinx.serialization.json.int
+import kotlinx.serialization.json.jsonArray
+import kotlinx.serialization.json.jsonObject
+import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneOffset
+import java.time.format.DateTimeFormatter
+import java.util.UUID
+
+/**
+ * Sync file ↔ JSON text, see docs/04-architecture/sync-format.md.
+ * The output is deterministic: fixed key order, records sorted by id, devices by device ID.
+ */
+object SyncFileCodec {
+    const val FORMAT = "hivedirector-sync"
+    const val FORMAT_VERSION = 1
+
+    /** Upgrade steps for older files: the step at key n turns version n into n + 1. */
+    private val upgrades: Map<Int, (JsonObject) -> JsonObject> = emptyMap()
+
+    @OptIn(ExperimentalSerializationApi::class)
+    private val json = Json {
+        prettyPrint = true
+        prettyPrintIndent = "  "
+    }
+
+    private val instantFormat = DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss.SSS'Z'").withZone(ZoneOffset.UTC)
+
+    fun encode(file: SyncFile): String {
+        val root = LinkedHashMap<String, JsonElement>()
+        root["format"] = JsonPrimitive(FORMAT)
+        root["formatVersion"] = JsonPrimitive(FORMAT_VERSION)
+        root["writtenAt"] = file.writtenAt.json()
+        root["writtenBy"] = file.writtenBy.json()
+        root["devices"] = JsonObject(
+            file.devices.entries.sortedBy { it.key.toString() }
+                .associate { (device, lastSync) -> device.toString() to JsonObject(mapOf("lastSyncAt" to lastSync.json())) },
+        )
+        RecordKind.entries.forEach { kind ->
+            root[kind.arrayName] = JsonArray(
+                file.items.filter { it.kind == kind }.sortedBy { it.meta.id.toString() }.map(::encodeItem),
+            )
+        }
+        return json.encodeToString(JsonObject.serializer(), JsonObject(root)) + "\n"
+    }
+
+    fun decode(text: String): SyncDecodeResult {
+        // The file comes from outside: anything that does not match the format makes it damaged.
+        val root = try {
+            Json.parseToJsonElement(text) as? JsonObject
+        } catch (_: SerializationException) {
+            null
+        } ?: return SyncDecodeResult.Damaged
+        if ((root["format"] as? JsonPrimitive)?.takeIf { it.isString }?.content != FORMAT) return SyncDecodeResult.Damaged
+        val version = (root["formatVersion"] as? JsonPrimitive)?.takeIf { !it.isString }?.content?.toIntOrNull()
+            ?: return SyncDecodeResult.Damaged
+        if (version > FORMAT_VERSION) return SyncDecodeResult.TooNew(version)
+        if (version < 1) return SyncDecodeResult.Damaged
+        return try {
+            val current = (version until FORMAT_VERSION).fold(root) { content, from -> upgrades.getValue(from)(content) }
+            SyncDecodeResult.Ok(read(current))
+        } catch (_: RuntimeException) {
+            SyncDecodeResult.Damaged
+        }
+    }
+
+    private fun read(root: JsonObject): SyncFile = SyncFile(
+        writtenAt = root.instantOrNull("writtenAt"),
+        writtenBy = root.uuidOrNull("writtenBy"),
+        devices = root.getValue("devices").jsonObject.entries.associate { (device, entry) ->
+            UUID.fromString(device) to entry.jsonObject.instant("lastSyncAt")
+        },
+        items = RecordKind.entries.flatMap { kind ->
+            root.getValue(kind.arrayName).jsonArray.map { decodeItem(kind, it.jsonObject) }
+        },
+    )
+
+    // --- Records ---
+
+    private fun encodeItem(item: SyncItem): JsonObject {
+        val meta = item.meta
+        val fields = linkedMapOf(
+            "id" to meta.id.json(),
+            "version" to JsonPrimitive(meta.version),
+            "updatedAt" to meta.updatedAt.json(),
+            "updatedBy" to meta.updatedBy.json(),
+            "deletedAt" to meta.deletedAt.json(),
+        )
+        // Tombstones keep only the common fields.
+        if (item is SyncItem.Live && !meta.isDeleted) fields += content(item.record)
+        return JsonObject(fields)
+    }
+
+    private fun content(record: SyncedRecord): List<Pair<String, JsonElement>> = when (record) {
+        is Apiary -> listOf(
+            "name" to record.name.json(),
+            "locationText" to record.locationText.json(),
+            "latitude" to JsonPrimitive(record.latitude),
+            "longitude" to JsonPrimitive(record.longitude),
+            "notes" to record.notes.json(),
+        )
+        is Hive -> listOf(
+            "number" to record.number.value.json(),
+            "name" to record.name.json(),
+            "apiaryId" to record.apiaryId.json(),
+            "status" to record.status.json(),
+            "notes" to record.notes.json(),
+        )
+        is Colony -> listOf(
+            "name" to record.name.json(),
+            "origin" to record.origin.json(),
+            "originNotes" to record.originNotes.json(),
+            "queenYear" to JsonPrimitive(record.queenYear),
+            "queenMarked" to JsonPrimitive(record.queenMarked),
+            "queenNotes" to record.queenNotes.json(),
+            "status" to record.status.json(),
+            "inspectionIntervalDays" to JsonPrimitive(record.inspectionIntervalDays),
+            "notes" to record.notes.json(),
+        )
+        is ColonyPlacement -> listOf(
+            "colonyId" to record.colonyId.json(),
+            "hiveId" to record.hiveId.json(),
+            "from" to record.from.json(),
+            "to" to record.to.json(),
+        )
+        is Inspection -> listOf(
+            "colonyId" to record.colonyId.json(),
+            "hiveId" to record.hiveId.json(),
+            "date" to record.date.json(),
+            "strength" to JsonPrimitive(record.strength?.value),
+            "broodFrames" to JsonPrimitive(record.broodFrames),
+            "eggsSeen" to JsonPrimitive(record.eggsSeen),
+            "openBroodSeen" to JsonPrimitive(record.openBroodSeen),
+            "cappedBroodSeen" to JsonPrimitive(record.cappedBroodSeen),
+            "queenSeen" to JsonPrimitive(record.queenSeen),
+            "queenCells" to record.queenCells.json(),
+            "queenlessSuspected" to JsonPrimitive(record.queenlessSuspected),
+            "foodStores" to JsonPrimitive(record.foodStores?.value),
+            "notes" to record.notes.json(),
+        )
+        is Treatment -> listOf(
+            "colonyId" to record.colonyId.json(),
+            "date" to record.date.json(),
+            "endDate" to record.endDate.json(),
+            "product" to record.product.json(),
+            "dose" to record.dose.json(),
+            "withdrawalDays" to JsonPrimitive(record.withdrawalDays),
+            "notes" to record.notes.json(),
+        )
+        is HarvestBatch -> listOf(
+            "code" to record.code.json(),
+            "date" to record.date.json(),
+            "extractorName" to record.extractorName.json(),
+            "honeyType" to record.honeyType.json(),
+            "notes" to record.notes.json(),
+        )
+        is HarvestEntry -> listOf(
+            "batchId" to record.batchId.json(),
+            "colonyId" to record.colonyId.json(),
+            "amountGrams" to JsonPrimitive(record.amount.value),
+        )
+        is Reminder -> listOf(
+            "colonyId" to record.colonyId.json(),
+            "dueDate" to record.dueDate.json(),
+            "title" to record.title.json(),
+            "notes" to record.notes.json(),
+            "doneAt" to record.doneAt.json(),
+        )
+    }
+
+    private fun decodeItem(kind: RecordKind, o: JsonObject): SyncItem {
+        val meta = RecordMeta(
+            id = o.uuid("id"),
+            version = o.int("version"),
+            updatedAt = o.instant("updatedAt"),
+            updatedBy = o.uuid("updatedBy"),
+            deletedAt = o.instantOrNull("deletedAt"),
+        )
+        if (meta.isDeleted) return SyncItem.Tombstone(kind, meta)
+        val record = when (kind) {
+            RecordKind.APIARY -> Apiary(
+                meta, o.string("name"), o.stringOrNull("locationText"), o.doubleOrNull("latitude"),
+                o.doubleOrNull("longitude"), o.stringOrNull("notes"),
+            )
+            RecordKind.HIVE -> Hive(
+                meta, HiveNumber(o.string("number")), o.stringOrNull("name"), o.uuidOrNull("apiaryId"),
+                o.code("status", HiveStatus::fromCode), o.stringOrNull("notes"),
+            )
+            RecordKind.COLONY -> Colony(
+                meta, o.string("name"), o.codeOrNull("origin", ColonyOrigin::fromCode), o.stringOrNull("originNotes"),
+                o.intOrNull("queenYear"), o.booleanOrNull("queenMarked"), o.stringOrNull("queenNotes"),
+                o.code("status", ColonyStatus::fromCode), o.intOrNull("inspectionIntervalDays"), o.stringOrNull("notes"),
+            )
+            RecordKind.COLONY_PLACEMENT -> ColonyPlacement(
+                meta, o.uuid("colonyId"), o.uuid("hiveId"), o.date("from"), o.dateOrNull("to"),
+            )
+            RecordKind.INSPECTION -> Inspection(
+                meta, o.uuid("colonyId"), o.uuidOrNull("hiveId"), o.date("date"), o.intOrNull("strength")?.let(::Scale1to5),
+                o.intOrNull("broodFrames"), o.booleanOrNull("eggsSeen"), o.booleanOrNull("openBroodSeen"),
+                o.booleanOrNull("cappedBroodSeen"), o.booleanOrNull("queenSeen"), o.codeOrNull("queenCells", QueenCells::fromCode),
+                o.booleanOrNull("queenlessSuspected"), o.intOrNull("foodStores")?.let(::Scale1to5), o.stringOrNull("notes"),
+            )
+            RecordKind.TREATMENT -> Treatment(
+                meta, o.uuid("colonyId"), o.date("date"), o.dateOrNull("endDate"), o.string("product"),
+                o.stringOrNull("dose"), o.int("withdrawalDays"), o.stringOrNull("notes"),
+            )
+            RecordKind.HARVEST_BATCH -> HarvestBatch(
+                meta, o.string("code"), o.date("date"), o.stringOrNull("extractorName"), o.stringOrNull("honeyType"),
+                o.stringOrNull("notes"),
+            )
+            RecordKind.HARVEST_ENTRY -> HarvestEntry(meta, o.uuid("batchId"), o.uuidOrNull("colonyId"), Grams(o.int("amountGrams")))
+            RecordKind.REMINDER -> Reminder(
+                meta, o.uuidOrNull("colonyId"), o.date("dueDate"), o.string("title"), o.stringOrNull("notes"),
+                o.instantOrNull("doneAt"),
+            )
+        }
+        return SyncItem.Live(record)
+    }
+
+    // --- Values. Every key must be present; null only where the field is optional. ---
+
+    private fun String?.json(): JsonElement = this?.let(::JsonPrimitive) ?: JsonNull
+    private fun UUID?.json(): JsonElement = this?.toString().json()
+    private fun Instant?.json(): JsonElement = this?.let(instantFormat::format).json()
+    private fun LocalDate?.json(): JsonElement = this?.toString().json()
+    private fun StableCode?.json(): JsonElement = this?.code.json()
+
+    /** The value of [key], or null for JSON null. A missing key is an error. */
+    private fun JsonObject.primitiveOrNull(key: String): JsonPrimitive? {
+        val element = getValue(key)
+        return if (element is JsonNull) null else element as JsonPrimitive
+    }
+
+    private fun JsonObject.stringOrNull(key: String): String? =
+        primitiveOrNull(key)?.also { require(it.isString) { "$key must be a string" } }?.content
+
+    private fun JsonObject.string(key: String): String = requireNotNull(stringOrNull(key)) { "$key is missing" }
+
+    private fun JsonObject.numberOrNull(key: String): JsonPrimitive? =
+        primitiveOrNull(key)?.also { require(!it.isString) { "$key must not be a string" } }
+
+    private fun JsonObject.intOrNull(key: String): Int? = numberOrNull(key)?.int
+    private fun JsonObject.int(key: String): Int = requireNotNull(intOrNull(key)) { "$key is missing" }
+    private fun JsonObject.doubleOrNull(key: String): Double? = numberOrNull(key)?.double
+    private fun JsonObject.booleanOrNull(key: String): Boolean? = numberOrNull(key)?.boolean
+    private fun JsonObject.uuidOrNull(key: String): UUID? = stringOrNull(key)?.let(UUID::fromString)
+    private fun JsonObject.uuid(key: String): UUID = UUID.fromString(string(key))
+    private fun JsonObject.instantOrNull(key: String): Instant? = stringOrNull(key)?.let(Instant::parse)
+    private fun JsonObject.instant(key: String): Instant = Instant.parse(string(key))
+    private fun JsonObject.dateOrNull(key: String): LocalDate? = stringOrNull(key)?.let(LocalDate::parse)
+    private fun JsonObject.date(key: String): LocalDate = LocalDate.parse(string(key))
+
+    private fun <E> JsonObject.codeOrNull(key: String, fromCode: (String) -> E?): E? =
+        stringOrNull(key)?.let { requireNotNull(fromCode(it)) { "Unknown code '$it' in $key" } }
+
+    private fun <E> JsonObject.code(key: String, fromCode: (String) -> E?): E =
+        requireNotNull(codeOrNull(key, fromCode)) { "$key is missing" }
+}

@@ -10,16 +10,16 @@ import java.util.UUID
 
 @Dao
 interface ReminderDao {
-    @Query("SELECT * FROM reminder WHERE doneAt IS NULL AND deletedAt IS NULL ORDER BY dueDate, title COLLATE NOCASE")
+    @Query("SELECT * FROM reminder WHERE doneAt IS NULL AND " + VISIBLE_REMINDER + " ORDER BY dueDate, title COLLATE NOCASE")
     fun observeOpen(): Flow<List<ReminderEntity>>
 
-    @Query("SELECT * FROM reminder WHERE doneAt IS NOT NULL AND deletedAt IS NULL ORDER BY doneAt DESC")
+    @Query("SELECT * FROM reminder WHERE doneAt IS NOT NULL AND " + VISIBLE_REMINDER + " ORDER BY doneAt DESC")
     fun observeDone(): Flow<List<ReminderEntity>>
 
-    @Query("SELECT * FROM reminder WHERE id = :id AND deletedAt IS NULL")
+    @Query("SELECT * FROM reminder WHERE id = :id AND " + VISIBLE_REMINDER)
     fun observeLive(id: UUID): Flow<ReminderEntity?>
 
-    @Query("SELECT * FROM reminder WHERE id = :id AND deletedAt IS NULL")
+    @Query("SELECT * FROM reminder WHERE id = :id AND " + VISIBLE_REMINDER)
     suspend fun findLive(id: UUID): ReminderEntity?
 
     @Insert

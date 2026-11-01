@@ -1,0 +1,108 @@
+package de.oswaldpitscheider.hivedirector.core.data.sync
+
+import de.oswaldpitscheider.hivedirector.core.model.Clock
+import de.oswaldpitscheider.hivedirector.core.model.DeviceIdProvider
+import de.oswaldpitscheider.hivedirector.core.model.repository.SettingsRepository
+import de.oswaldpitscheider.hivedirector.core.model.sync.FolderRead
+import de.oswaldpitscheider.hivedirector.core.model.sync.SyncChecks
+import de.oswaldpitscheider.hivedirector.core.model.sync.SyncDecodeResult
+import de.oswaldpitscheider.hivedirector.core.model.sync.SyncError
+import de.oswaldpitscheider.hivedirector.core.model.sync.SyncFile
+import de.oswaldpitscheider.hivedirector.core.model.sync.SyncFileCodec
+import de.oswaldpitscheider.hivedirector.core.model.sync.SyncFolder
+import de.oswaldpitscheider.hivedirector.core.model.sync.SyncMerge
+import de.oswaldpitscheider.hivedirector.core.model.sync.SyncNotice
+import de.oswaldpitscheider.hivedirector.core.model.sync.SyncNotices
+import de.oswaldpitscheider.hivedirector.core.model.sync.SyncService
+import de.oswaldpitscheider.hivedirector.core.model.sync.SyncStatus
+import de.oswaldpitscheider.hivedirector.core.model.sync.SyncTrigger
+import de.oswaldpitscheider.hivedirector.core.model.sync.asInFile
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
+import java.time.Duration
+import javax.inject.Inject
+import javax.inject.Singleton
+
+/** One sync run as in docs/04-architecture/sync-format.md ("A Sync Run"), one at a time. */
+@Singleton
+class SyncRunner @Inject constructor(
+    private val store: RoomSyncStore,
+    private val folder: SyncFolder,
+    private val settings: SettingsRepository,
+    private val clock: Clock,
+    private val devices: DeviceIdProvider,
+) : SyncService {
+    private val _status = MutableStateFlow<SyncStatus>(SyncStatus.Idle)
+    override val status: StateFlow<SyncStatus> = _status.asStateFlow()
+
+    // Conflated: requests during a run collapse into exactly one more run (SY-05).
+    private val requests = Channel<Unit>(Channel.CONFLATED)
+
+    override fun requestSync() {
+        requests.trySend(Unit)
+    }
+
+    /** Runs requested syncs, and starts one after local changes (SY-04). Call once, from the application. */
+    fun start(scope: CoroutineScope) {
+        scope.launch { for (request in requests) syncOnce() }
+        scope.launch { SyncTrigger.afterLocalChanges(store.observeUnsynced()).collect { requestSync() } }
+    }
+
+    /** One sync run. Returns the state it ends in. */
+    suspend fun syncOnce(): SyncStatus {
+        val uri = settings.syncFolder.first() ?: return SyncStatus.Idle.also { _status.value = it }
+        _status.value = SyncStatus.Running
+        val end = run(uri)
+        _status.value = end
+        return end
+    }
+
+    private suspend fun run(uri: String): SyncStatus {
+        // 1.-2. Read and check the file. Local data stays untouched until it is known to be usable.
+        val remote = when (val read = folder.read(uri)) {
+            FolderRead.Lost -> return SyncStatus.Failed(SyncError.CONNECTION_LOST)
+            FolderRead.Missing -> SyncFile.EMPTY
+            is FolderRead.Content -> when (val decoded = SyncFileCodec.decode(read.text)) {
+                is SyncDecodeResult.Ok -> decoded.file
+                SyncDecodeResult.Damaged -> return SyncStatus.Failed(SyncError.FILE_DAMAGED)
+                is SyncDecodeResult.TooNew -> return SyncStatus.Failed(SyncError.UPDATE_NEEDED)
+            }
+        }
+        val now = clock.now()
+        val device = devices.deviceId()
+        val cutoff = now.minus(TOMBSTONE_LIFETIME)
+
+        // 3.-5. Merge, then save locally and drop old tombstones in one transaction.
+        val local = store.read()
+        val merged = SyncMerge.merge(local.items, remote.items, local.base)
+        val kept = merged.items.filterNot { item -> item.meta.deletedAt?.isBefore(cutoff) == true }
+        store.save(kept, local.versions, cutoff)
+
+        // 6.-7. Write the file and read it back.
+        val text = SyncFileCodec.encode(
+            SyncFile(writtenAt = now, writtenBy = device, devices = remote.devices + (device to now), items = kept.map { it.asInFile() }),
+        )
+        if (!folder.write(uri, text)) return SyncStatus.Failed(SyncError.CONNECTION_LOST)
+        val verified = (folder.read(uri) as? FolderRead.Content)?.text == text
+
+        val notices = buildList {
+            if (remote.devices[device]?.isBefore(cutoff) == true) add(SyncNotice.LongTimeNoSync)
+            addAll(merged.notices)
+            addAll(SyncChecks.check(kept))
+            if (!verified) add(SyncNotice.VerifyFailed)
+        }
+        settings.setSyncNotices(SyncNotices(notices, unread = notices.isNotEmpty()))
+        settings.setLastSuccessfulSync(now)
+        return SyncStatus.Idle
+    }
+
+    companion object {
+        /** Tombstones are removed this long after their deletion; a device this long away is warned (SY-11). */
+        val TOMBSTONE_LIFETIME: Duration = Duration.ofDays(180)
+    }
+}

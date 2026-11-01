@@ -109,5 +109,7 @@
     <string name="hives_labels_in_advance">Etiketten auf Vorrat</string>
     <string name="hives_labels_in_advance_hint">Etiketten für neue Beuten drucken; jede Beute wird beim ersten Scan ihres Etiketts angelegt. Lange auf eine Beute drücken, um Etiketten für vorhandene zu drucken.</string>
     <string name="hives_scan_no_colony">In dieser Beute lebt kein Volk.</string>
+    <string name="hives_number_shared">Eine andere Beute hat dieselbe Nummer. Das kann passieren, wenn zwei Geräte synchronisieren. Gib einer der beiden eine neue Nummer.</string>
+    <string name="hives_number_shared_short">Nummer doppelt</string>
     <string name="hives_scan_number_differs">Auf dem Etikett steht die Nummer %1$s; die Beute hat inzwischen eine andere Nummer. Drucke bei Gelegenheit ein neues Etikett.</string>
 </resources>

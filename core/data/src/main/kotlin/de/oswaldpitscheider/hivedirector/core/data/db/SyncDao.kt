@@ -1,0 +1,109 @@
+package de.oswaldpitscheider.hivedirector.core.data.db
+
+import androidx.room.Dao
+import androidx.room.Query
+import androidx.room.Upsert
+import kotlinx.coroutines.flow.Flow
+import java.time.Instant
+
+/** Whole tables, tombstones included, for the sync run. The screens use the other DAOs. */
+@Dao
+interface SyncDao {
+    @Query("SELECT * FROM apiary")
+    suspend fun allApiaries(): List<ApiaryEntity>
+
+    @Upsert
+    suspend fun upsertApiaries(rows: List<ApiaryEntity>)
+
+    @Query("DELETE FROM apiary WHERE deletedAt IS NOT NULL AND deletedAt < :before")
+    suspend fun purgeApiaries(before: Instant)
+
+    @Query("SELECT * FROM hive")
+    suspend fun allHives(): List<HiveEntity>
+
+    @Upsert
+    suspend fun upsertHives(rows: List<HiveEntity>)
+
+    @Query("DELETE FROM hive WHERE deletedAt IS NOT NULL AND deletedAt < :before")
+    suspend fun purgeHives(before: Instant)
+
+    @Query("SELECT * FROM colony")
+    suspend fun allColonies(): List<ColonyEntity>
+
+    @Upsert
+    suspend fun upsertColonies(rows: List<ColonyEntity>)
+
+    @Query("DELETE FROM colony WHERE deletedAt IS NOT NULL AND deletedAt < :before")
+    suspend fun purgeColonies(before: Instant)
+
+    @Query("SELECT * FROM colony_placement")
+    suspend fun allPlacements(): List<ColonyPlacementEntity>
+
+    @Upsert
+    suspend fun upsertPlacements(rows: List<ColonyPlacementEntity>)
+
+    @Query("DELETE FROM colony_placement WHERE deletedAt IS NOT NULL AND deletedAt < :before")
+    suspend fun purgePlacements(before: Instant)
+
+    @Query("SELECT * FROM inspection")
+    suspend fun allInspections(): List<InspectionEntity>
+
+    @Upsert
+    suspend fun upsertInspections(rows: List<InspectionEntity>)
+
+    @Query("DELETE FROM inspection WHERE deletedAt IS NOT NULL AND deletedAt < :before")
+    suspend fun purgeInspections(before: Instant)
+
+    @Query("SELECT * FROM treatment")
+    suspend fun allTreatments(): List<TreatmentEntity>
+
+    @Upsert
+    suspend fun upsertTreatments(rows: List<TreatmentEntity>)
+
+    @Query("DELETE FROM treatment WHERE deletedAt IS NOT NULL AND deletedAt < :before")
+    suspend fun purgeTreatments(before: Instant)
+
+    @Query("SELECT * FROM harvest_batch")
+    suspend fun allHarvestBatches(): List<HarvestBatchEntity>
+
+    @Upsert
+    suspend fun upsertHarvestBatches(rows: List<HarvestBatchEntity>)
+
+    @Query("DELETE FROM harvest_batch WHERE deletedAt IS NOT NULL AND deletedAt < :before")
+    suspend fun purgeHarvestBatches(before: Instant)
+
+    @Query("SELECT * FROM harvest_entry")
+    suspend fun allHarvestEntries(): List<HarvestEntryEntity>
+
+    @Upsert
+    suspend fun upsertHarvestEntries(rows: List<HarvestEntryEntity>)
+
+    @Query("DELETE FROM harvest_entry WHERE deletedAt IS NOT NULL AND deletedAt < :before")
+    suspend fun purgeHarvestEntries(before: Instant)
+
+    @Query("SELECT * FROM reminder")
+    suspend fun allReminders(): List<ReminderEntity>
+
+    @Upsert
+    suspend fun upsertReminders(rows: List<ReminderEntity>)
+
+    @Query("DELETE FROM reminder WHERE deletedAt IS NOT NULL AND deletedAt < :before")
+    suspend fun purgeReminders(before: Instant)
+
+    /** Records changed since the last sync, or never synced (SY-04). */
+    @Query(
+        "SELECT " +
+            "(SELECT COUNT(*) FROM apiary WHERE " + UNSYNCED + ") + " +
+            "(SELECT COUNT(*) FROM hive WHERE " + UNSYNCED + ") + " +
+            "(SELECT COUNT(*) FROM colony WHERE " + UNSYNCED + ") + " +
+            "(SELECT COUNT(*) FROM colony_placement WHERE " + UNSYNCED + ") + " +
+            "(SELECT COUNT(*) FROM inspection WHERE " + UNSYNCED + ") + " +
+            "(SELECT COUNT(*) FROM treatment WHERE " + UNSYNCED + ") + " +
+            "(SELECT COUNT(*) FROM harvest_batch WHERE " + UNSYNCED + ") + " +
+            "(SELECT COUNT(*) FROM harvest_entry WHERE " + UNSYNCED + ") + " +
+            "(SELECT COUNT(*) FROM reminder WHERE " + UNSYNCED + ")",
+    )
+    fun observeUnsynced(): Flow<Int>
+}
+
+private const val UNSYNCED = "syncedVersion IS NULL OR syncedVersion != version"

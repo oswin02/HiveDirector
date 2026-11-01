@@ -109,5 +109,7 @@
     <string name="hives_labels_in_advance">Labels in advance</string>
     <string name="hives_labels_in_advance_hint">Print labels for new hives; each hive is created when its label is first scanned. Long-press a hive to print labels for existing ones.</string>
     <string name="hives_scan_no_colony">No colony lives in this hive.</string>
+    <string name="hives_number_shared">Another hive has the same number. This can happen when two devices sync. Give one of them a new number.</string>
+    <string name="hives_number_shared_short">Number used twice</string>
     <string name="hives_scan_number_differs">The label shows the number %1$s; the hive has another number by now. Print a new label when you can.</string>
 </resources>

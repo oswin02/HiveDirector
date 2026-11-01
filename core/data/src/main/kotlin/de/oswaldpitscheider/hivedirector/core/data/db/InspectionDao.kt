@@ -11,16 +11,16 @@ import java.util.UUID
 @Dao
 interface InspectionDao {
     /** Newest first (IN-10). */
-    @Query("SELECT * FROM inspection WHERE colonyId = :colonyId AND deletedAt IS NULL ORDER BY date DESC, updatedAt DESC")
+    @Query("SELECT * FROM inspection WHERE colonyId = :colonyId AND " + VISIBLE_CHILD_OF_COLONY + " ORDER BY date DESC, updatedAt DESC")
     fun observeLiveOfColony(colonyId: UUID): Flow<List<InspectionEntity>>
 
-    @Query("SELECT * FROM inspection WHERE deletedAt IS NULL")
+    @Query("SELECT * FROM inspection WHERE " + VISIBLE_CHILD_OF_COLONY)
     fun observeAllLive(): Flow<List<InspectionEntity>>
 
-    @Query("SELECT * FROM inspection WHERE id = :id AND deletedAt IS NULL")
+    @Query("SELECT * FROM inspection WHERE id = :id AND " + VISIBLE_CHILD_OF_COLONY)
     fun observeLive(id: UUID): Flow<InspectionEntity?>
 
-    @Query("SELECT * FROM inspection WHERE id = :id AND deletedAt IS NULL")
+    @Query("SELECT * FROM inspection WHERE id = :id AND " + VISIBLE_CHILD_OF_COLONY)
     suspend fun findLive(id: UUID): InspectionEntity?
 
     @Insert

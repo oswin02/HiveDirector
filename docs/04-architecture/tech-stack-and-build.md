@@ -25,11 +25,13 @@ The exact versions live in [`gradle/libs.versions.toml`](../../gradle/libs.versi
 | Navigation | Navigation 3 with an app-owned back stack ([ADR 0018](../07-decisions/0018-navigation-3.md)); Lifecycle ViewModel for Navigation 3 for one ViewModel store per screen | in place |
 | ViewModels in Compose | Hilt Lifecycle ViewModel Compose (`hiltViewModel`, assisted ids), Lifecycle Runtime Compose (`collectAsStateWithLifecycle`) | in place |
 | Device-local settings | DataStore Preferences ([ADR 0006](../07-decisions/0006-library-choices.md)) | in place |
-| JSON | kotlinx-serialization-json ([ADR 0006](../07-decisions/0006-library-choices.md)) | planned |
+| JSON | kotlinx-serialization-json, JSON elements only, without the compiler plugin ([ADR 0006](../07-decisions/0006-library-choices.md)) | in place |
+| Sync folder | AndroidX DocumentFile on the Storage Access Framework ([ADR 0002](../07-decisions/0002-saf-instead-of-drive-api.md)) | in place |
+| App in the foreground | Lifecycle Process (`ProcessLifecycleOwner`), starts a sync when the app is opened (SY-04) | in place |
 | Coroutines | kotlinx-coroutines | in place |
 | QR generation | ZXing core, used in `:core:ui` ([ADR 0006](../07-decisions/0006-library-choices.md)) | in place |
 | QR scanning | CameraX + Google ML Kit Barcode Scanning, model built into the app ([ADR 0023](../07-decisions/0023-google-play.md)) | in place |
-| PDF | `android.graphics.pdf.PdfDocument` (platform API, no extra library) | planned |
+| PDF | `android.graphics.pdf.PdfDocument` (platform API, no extra library) | in place |
 | Notifications | `AlarmManager` exact alarms + `NotificationManager` (one alarm per due day, [ADR 0022](../07-decisions/0022-one-daily-alarm.md)) | in place |
 
 ### Testing

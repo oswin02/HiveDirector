@@ -32,7 +32,7 @@ interface HiveDao {
     suspend fun findLiveByApiary(apiaryId: UUID): List<HiveEntity>
 
     /** True when a live placement without `toDate` puts a colony into the hive. */
-    @Query("SELECT EXISTS(SELECT 1 FROM colony_placement WHERE hiveId = :hiveId AND toDate IS NULL AND deletedAt IS NULL)")
+    @Query("SELECT EXISTS(SELECT 1 FROM colony_placement WHERE hiveId = :hiveId AND toDate IS NULL AND " + VISIBLE_CHILD_OF_COLONY + ")")
     suspend fun hasOpenPlacement(hiveId: UUID): Boolean
 
     @Insert

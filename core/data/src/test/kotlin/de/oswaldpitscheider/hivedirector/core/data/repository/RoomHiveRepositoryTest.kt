@@ -22,7 +22,7 @@ import java.util.UUID
 class RoomHiveRepositoryTest : DatabaseTest() {
 
     private val hives by lazy { RoomHiveRepository(db, clock, ids, devices) }
-    private val colony = UUID.fromString("00000000-0000-0000-0000-0000000000c1")
+    private val colony by lazy { insertColony() }
     private val day = LocalDate.of(2026, 5, 1)
 
     private suspend fun create(number: String): Hive = (hives.create(HiveInput(number)) as WriteResult.Saved).value

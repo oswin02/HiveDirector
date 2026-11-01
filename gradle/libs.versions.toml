@@ -11,6 +11,7 @@ junit = "6.1.3"
 mockk = "1.14.11"
 turbine = "1.2.1"
 coroutines = "1.11.0"
+serialization = "1.9.0"
 robolectric = "4.17"
 androidxTestCore = "1.7.0"
 androidxTestExtJunit = "1.3.0"
@@ -19,6 +20,7 @@ camerax = "1.6.2"
 mlkitBarcode = "17.3.0"
 navigation3 = "1.2.0"
 lifecycle = "2.11.0"
+documentfile = "1.1.0"
 hiltLifecycle = "1.4.0"
 roborazzi = "1.77.0"
 espresso = "3.7.0"
@@ -40,6 +42,8 @@ androidx-datastore-preferences = { module = "androidx.datastore:datastore-prefer
 androidx-navigation3-runtime = { module = "androidx.navigation3:navigation3-runtime", version.ref = "navigation3" }
 androidx-navigation3-ui = { module = "androidx.navigation3:navigation3-ui", version.ref = "navigation3" }
 androidx-lifecycle-viewmodel-navigation3 = { module = "androidx.lifecycle:lifecycle-viewmodel-navigation3", version.ref = "lifecycle" }
+androidx-lifecycle-process = { module = "androidx.lifecycle:lifecycle-process", version.ref = "lifecycle" }
+androidx-documentfile = { module = "androidx.documentfile:documentfile", version.ref = "documentfile" }
 androidx-lifecycle-runtime-compose = { module = "androidx.lifecycle:lifecycle-runtime-compose", version.ref = "lifecycle" }
 androidx-hilt-lifecycle-viewmodel-compose = { module = "androidx.hilt:hilt-lifecycle-viewmodel-compose", version.ref = "hiltLifecycle" }
 zxing-core = { module = "com.google.zxing:core", version.ref = "zxing" }
@@ -49,6 +53,7 @@ androidx-camera-mlkit-vision = { module = "androidx.camera:camera-mlkit-vision",
 # The barcode model built into the app, so scanning works offline and without Google Play services (ADR 0023).
 mlkit-barcode-scanning = { module = "com.google.mlkit:barcode-scanning", version.ref = "mlkitBarcode" }
 
+kotlinx-serialization-json = { module = "org.jetbrains.kotlinx:kotlinx-serialization-json", version.ref = "serialization" }
 kotlinx-coroutines-core = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-core", version.ref = "coroutines" }
 
 # Testing

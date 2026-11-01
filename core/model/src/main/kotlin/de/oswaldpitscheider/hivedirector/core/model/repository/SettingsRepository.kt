@@ -2,6 +2,7 @@ package de.oswaldpitscheider.hivedirector.core.model.repository
 
 import de.oswaldpitscheider.hivedirector.core.model.calculation.LabelPage
 import de.oswaldpitscheider.hivedirector.core.model.calculation.SeasonIntervals
+import de.oswaldpitscheider.hivedirector.core.model.sync.SyncNotices
 import kotlinx.coroutines.flow.Flow
 import java.time.Instant
 import java.time.LocalTime
@@ -32,4 +33,9 @@ interface SettingsRepository {
     val lastSuccessfulSync: Flow<Instant?>
 
     suspend fun setLastSuccessfulSync(at: Instant)
+
+    /** The notices of the last sync and whether the user has seen them (SY-20). */
+    val syncNotices: Flow<SyncNotices>
+
+    suspend fun setSyncNotices(value: SyncNotices)
 }

@@ -2,7 +2,7 @@
 
 Universal beekeeping app for Android: keep track of your hives, colonies, inspections, honey harvests and treatments, right at the apiary.
 
-> **Status:** early development. Colonies, hives, apiaries, inspections, treatments, reminders, the honey harvest, QR labels and the scanner work; sync follows.
+> **Status:** early development. Colonies, hives, apiaries, inspections, treatments, reminders, the honey harvest, QR labels, the scanner and sync work.
 
 ## For users
 
@@ -69,6 +69,8 @@ The [changelog](CHANGELOG.md) lists the changes of every version, in German and 
 - Hilt for dependency injection
 - Room for local storage, DataStore for device settings
 - Navigation 3
+- CameraX and ML Kit for the QR scanner
+- kotlinx-serialization for the sync file, Storage Access Framework for the sync folder
 - Multi-module Gradle build with convention plugins
 
 ### Prerequisites
@@ -96,7 +98,7 @@ export ANDROID_HOME=$HOME/Android/Sdk
 |---|---|
 | `app/` | Android application: entry point, Hilt setup, bottom bar and navigation |
 | `core/model/` | Pure Kotlin domain model, tested on the plain JVM |
-| `core/data/` | Local database, device settings and later sync (Android library) |
+| `core/data/` | Local database, device settings and the sync run (Android library) |
 | `core/ui/` | Theme, shared components, QR code image, amounts in kg |
 | `core/testing/` | Fakes and test data shared by the tests of several modules |
 | `feature/hives/` | Screens for apiaries, hives, colonies and moving colonies |
@@ -106,6 +108,7 @@ export ANDROID_HOME=$HOME/Android/Sdk
 | `feature/harvest/` | Honey harvest: batches, entries per colony, harvest on the colony page |
 | `feature/labels/` | QR labels as PDF, for selected hives or in advance |
 | `feature/scanner/` | In-app QR scanner and what a scan opens |
+| `feature/sync/` | Sync screen: folder, state, notices |
 | `build-logic/` | Gradle convention plugins shared by all modules |
 | `gradle/libs.versions.toml` | All dependency and plugin versions |
 | `tools/` | Helper scripts: issue check, release notes |

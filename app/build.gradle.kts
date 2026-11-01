@@ -53,10 +53,13 @@ dependencies {
     implementation(projects.feature.harvest)
     implementation(projects.feature.labels)
     implementation(projects.feature.scanner)
+    implementation(projects.feature.sync)
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.navigation3.runtime)
     implementation(libs.androidx.navigation3.ui)
     implementation(libs.androidx.lifecycle.viewmodel.navigation3)
+    // SY-04: a sync whenever the app comes to the foreground.
+    implementation(libs.androidx.lifecycle.process)
 
     testImplementation(libs.androidx.compose.ui.test.junit4)
     testImplementation(libs.androidx.test.espresso.core)

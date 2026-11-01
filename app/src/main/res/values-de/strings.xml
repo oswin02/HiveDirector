@@ -8,5 +8,6 @@
     <string name="scan_hive">Beute scannen</string>
     <string name="more_apiaries">Bienenstände</string>
     <string name="more_harvest">Honigernte</string>
+    <string name="more_sync">Synchronisation</string>
     <string name="more_settings">Einstellungen</string>
 </resources>

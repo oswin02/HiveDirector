@@ -45,6 +45,12 @@ abstract class DatabaseTest {
 
     // Rows of tables whose DAOs come later (#8, #9), written directly.
 
+    protected fun insertColony(name: String = "Linde"): UUID =
+        insert("colony") {
+            put("name", name)
+            put("status", "ACTIVE")
+        }
+
     protected fun insertPlacement(colonyId: UUID, hiveId: UUID, from: LocalDate, to: LocalDate? = null, deleted: Boolean = false): UUID =
         insert("colony_placement") {
             put("colonyId", colonyId.toString())

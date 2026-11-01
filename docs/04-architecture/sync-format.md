@@ -1,6 +1,6 @@
 # HiveDirector – Sync Format
 
-As of: 2026-10-30. Status: binding.
+As of: 2026-11-01. Status: binding.
 
 This document describes the JSON file that devices share through the user's cloud storage, and how a sync run works. The records inside the file are described in the [data model](../03-domain/data-model.md). The binding rules are in the [requirements](../01-product/requirements.md).
 
@@ -90,7 +90,7 @@ The merge is a pure function in `core/model`: `merge(local, remote, base) -> res
 For each `id` that appears on both sides:
 
 1. **Both live, or both deleted:** the higher `version` wins. With equal versions, the later `updatedAt` wins. With equal timestamps, the higher `updatedBy` (compared as a string) wins.
-2. **One side deleted, the other live:** `updatedAt` decides, as the requirements ask for a time comparison here. If the change is later than the deletion, the live record wins and the deletion is cancelled. If the deletion is later, the record stays deleted. With equal timestamps, `updatedBy` decides. In both cases the result includes a notice for the user.
+2. **One side deleted, the other live:** `updatedAt` decides, as the requirements ask for a time comparison here. If the change is later than the deletion, the live record wins and the deletion is cancelled. If the deletion is later, the record stays deleted. With equal timestamps, `updatedBy` decides. A cancelled deletion always gives a notice. A deletion that wins gives a notice only when the live side was changed since the last sync (`version` above `syncedVersion`, or never synced), because only then a change is lost (SY-09); otherwise it is an ordinary deletion reaching this device.
 3. A record that exists on only one side is taken over as it is.
 
 The winner is taken over as a whole record. Fields are never mixed from both sides.
@@ -125,7 +125,7 @@ After the per-record merge, for every parent whose deletion was cancelled, and f
 
 - If the child's hard reference (taken from its live side) points to that parent, and the child's tombstone has the same `deletedAt` as the parent's cancelled tombstone, the live child wins.
 - The restored child gets `version` = the higher `version` of both sides + 1, `updatedAt` and `updatedBy` of the parent's winning record. This makes the restore a change later than the deletion, so every other device keeps it too, and the result stays the same no matter which side is local.
-- The parent's notice lists how many records were restored with it.
+- The parent's notice lists how many records were restored with it. A child that another device already restored (it arrives live and later than its tombstone) counts towards the parent's notice and gets no notice of its own.
 
 Children deleted on their own (with a different `deletedAt`) stay deleted. A child that is a tombstone on both sides cannot be restored, because tombstones keep no content.
 
@@ -149,6 +149,8 @@ sequenceDiagram
 
 After a successful sync, `syncedVersion` of every record is set to its merged `version`.
 
+A tombstone that arrives from the file for a record this device never had is not stored locally, because a tombstone has no content to fill the record's columns. It is not lost: the merged state, including that tombstone, is written back to the file. A tombstone that wins over a local live record keeps the local content in the database, with the tombstone's common fields.
+
 Rules for the merge function:
 - The result is the same regardless of which side is "local" and which is "remote" (apart from the notices).
 - Merging a result with either input again changes nothing.
@@ -156,6 +158,7 @@ Rules for the merge function:
 ### Checks After the Merge
 These produce notices but do not change data automatically:
 - Two open placements for the same colony or the same hive
+- Placements of the same colony or the same hive whose periods overlap (SY-19); "hive on a date" then uses the placement with the latest start
 - Two live hives with the same `number`
 - Live records whose parent (the target of a hard reference, see [data model](../03-domain/data-model.md#references)) is deleted, e.g. an inspection of a deleted colony. They stay hidden in the UI and do not bring the parent back.
 - Open placements in a deleted hive
@@ -201,7 +204,7 @@ flowchart TD
 
 ### Triggers
 - When the app is opened
-- After every local change, debounced by a few seconds so a series of edits produces one sync
+- After every local change, debounced by 5 seconds so a series of edits produces one sync. Only changes not synced yet (`version` ≠ `syncedVersion`) count, so the sync's own writes do not start another run.
 - Manually from the sync screen
 
 Only one sync runs at a time. A trigger during a running sync schedules one more run afterwards.

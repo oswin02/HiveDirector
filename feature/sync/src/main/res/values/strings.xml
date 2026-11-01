@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sync_title">Sync</string>
+    <string name="sync_off_explanation">Sync is optional. Without a folder, the app works fully offline on this phone. Choose a folder, for example in Google Drive or Nextcloud, that your other devices or fellow beekeepers use too. No account is needed.</string>
+    <string name="sync_choose_folder">Choose folder</string>
+    <string name="sync_choose_other_folder">Choose another folder</string>
+    <string name="sync_folder">Folder</string>
+    <string name="sync_folder_unreachable">Not reachable</string>
+    <string name="sync_last">Last sync</string>
+    <string name="sync_last_never">Never</string>
+    <string name="sync_state">State</string>
+    <string name="sync_state_idle">Ready</string>
+    <string name="sync_state_running">Syncing…</string>
+    <string name="sync_state_error">Error</string>
+    <string name="sync_now">Sync now</string>
+    <string name="sync_disconnect">Disconnect folder</string>
+    <string name="sync_disconnect_title">Stop syncing?</string>
+    <string name="sync_disconnect_text">Your data stays on this phone. The sync file in the folder stays as well.</string>
+    <string name="sync_error_connection_lost">Connection lost. The folder cannot be reached any more. Choose it again. Your data on this phone is unchanged.</string>
+    <string name="sync_error_damaged">Sync file damaged. The app does not write to it. Your data on this phone is unchanged.</string>
+    <string name="sync_error_update">The sync file was written by a newer version of HiveDirector. Please update the app.</string>
+    <string name="sync_notices">Notices from the last sync</string>
+    <string name="sync_notice_deletion_cancelled">%1$s was deleted, but changed again afterwards, so it stays.</string>
+    <plurals name="sync_notice_restored">
+        <item quantity="one">%d record deleted with it is back too.</item>
+        <item quantity="other">%d records deleted with it are back too.</item>
+    </plurals>
+    <string name="sync_notice_change_lost">%1$s was deleted. A change to it was lost.</string>
+    <string name="sync_notice_change_overwritten">%1$s was changed on two devices at the same time. Only one of the two changes was kept.</string>
+    <string name="sync_notice_duplicate_number">%2$d hives have the number %1$s. Give one of them a new number.</string>
+    <string name="sync_notice_two_open">%1$s has two open placements. Please check and end one of them.</string>
+    <string name="sync_notice_overlap">The placements of %1$s overlap in time. Please check them.</string>
+    <string name="sync_notice_deleted_hive">%1$s lives in a deleted hive according to the data. Move it to another hive.</string>
+    <string name="sync_notice_hidden">%1$s belongs to a deleted record and is hidden.</string>
+    <string name="sync_notice_long_time">This phone has not synced for more than 180 days. Some data may be missing.</string>
+    <string name="sync_notice_verify_failed">The sync file was not saved exactly as written. The next sync fixes this.</string>
+    <string name="sync_subject_named">%1$s \"%2$s\"</string>
+    <string name="sync_subject_dated">%1$s of %2$s</string>
+    <string name="sync_subject_dated_named">%1$s of %2$s (%3$s)</string>
+    <string name="sync_kind_apiary">Apiary</string>
+    <string name="sync_kind_hive">Hive</string>
+    <string name="sync_kind_colony">Colony</string>
+    <string name="sync_kind_placement">Placement</string>
+    <string name="sync_kind_inspection">Inspection</string>
+    <string name="sync_kind_treatment">Treatment</string>
+    <string name="sync_kind_batch">Batch</string>
+    <string name="sync_kind_harvest_entry">Harvest entry</string>
+    <string name="sync_kind_reminder">Reminder</string>
+</resources>

@@ -8,5 +8,6 @@
     <string name="scan_hive">Scan hive</string>
     <string name="more_apiaries">Apiaries</string>
     <string name="more_harvest">Honey harvest</string>
+    <string name="more_sync">Sync</string>
     <string name="more_settings">Settings</string>
 </resources>

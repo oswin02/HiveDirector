@@ -8,6 +8,7 @@ import dagger.assisted.AssistedInject
 import dagger.hilt.android.lifecycle.HiltViewModel
 import de.oswaldpitscheider.hivedirector.core.model.HiveStatus
 import de.oswaldpitscheider.hivedirector.core.model.QrCode
+import de.oswaldpitscheider.hivedirector.core.model.calculation.HiveNumbers
 import de.oswaldpitscheider.hivedirector.core.model.calculation.Placements
 import de.oswaldpitscheider.hivedirector.core.model.repository.ApiaryRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.ColonyRepository
@@ -39,6 +40,8 @@ data class HiveDetail(
     val currentColonyId: UUID?,
     val currentColony: String?,
     val history: List<PlacementRow>,
+    /** HM-13: another live hive has the same number, e.g. after a sync. */
+    val sharedNumber: Boolean = false,
 )
 
 data class HiveDetailState(
@@ -72,7 +75,8 @@ class HiveDetailViewModel @AssistedInject constructor(
         colonies.observeAll(),
         colonies.observePlacementsOfHive(id),
         apiaries.observeAll(),
-    ) { hive, colonyList, placements, apiaryList ->
+        hives.observeAll(),
+    ) { hive, colonyList, placements, apiaryList, hiveList ->
         if (hive == null) return@combine null
         val colonyNames = colonyList.associate { it.meta.id to it.name }
         HiveDetail(
@@ -85,6 +89,7 @@ class HiveDetailViewModel @AssistedInject constructor(
             currentColonyId = Placements.currentColony(id, placements),
             currentColony = Placements.currentColony(id, placements)?.let(colonyNames::get),
             history = placements.map { PlacementRow(colonyNames[it.colonyId], it.from, it.to) },
+            sharedNumber = id in HiveNumbers.shared(hiveList),
         )
     }
 

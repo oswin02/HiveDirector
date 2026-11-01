@@ -63,6 +63,18 @@ class HiveDetailViewModelTest {
     }
 
     @Test
+    fun `HM-13 a hive whose number another hive shares after a sync shows a warning`() {
+        val v1 = hive("V-1")
+        hives.hives.value = listOf(v1, hive("v-1"))
+        colonies.colonies.value = emptyList()
+        colonies.placements.value = emptyList()
+
+        val viewModel = detailOf(v1.meta.id)
+
+        assertEquals(true, viewModel.detail.sharedNumber)
+    }
+
+    @Test
     fun `HM-34 an empty hive says so and shows its placement history`() {
         val v1 = hive("V-1")
         val linde = colony("Linde")
