@@ -105,3 +105,14 @@ Several extensions need the same building blocks. Decide them once, before the f
 - Type shown on the hive and in the hive list, usable as a filter; possibly printed on the label
 
 **Affects:** data model and sync format (type on Hive; own types as a synced list or record), hive edit and list, possibly labels (M7).
+
+## EXT-10 – Apiary Location and Navigation
+**Goal:** The beekeeper records where an apiary is without typing coordinates, and gets there with one tap.
+
+**Rough content:**
+- Take the current position from GPS as the apiary's coordinates, e.g. while standing at the apiary
+- Place the apiary on a map, or move its marker there
+- One tap starts navigation to the apiary in the map app the beekeeper prefers, through a standard geo link, so any installed map app can handle it
+- Possibly a map of all apiaries (out of scope for the MVP, see [hive management](../02-features/hive-management.md))
+
+**Affects:** apiary edit and detail (coordinates exist already, HM-01 to HM-04), location permission and its explanation, a map library or map tiles (network access, licence, possibly an API key), privacy note for the location.

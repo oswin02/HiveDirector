@@ -51,3 +51,9 @@ Questions about the extensions in the [backlog](backlog.md). They need answers o
 - Which types are predefined, and in which order?
 - Are own types a synced list shared by all devices, or entered as free text per hive?
 - Does the type appear on the QR label, and does it change anything else, e.g. the number of frames for brood frames (IN-04)?
+
+### EXT-10 Apiary Location and Navigation
+- Which map: an open map such as OpenStreetMap, or Google Maps with an API key?
+- Precise or approximate location permission, and is the position only taken on request?
+- Does the map need to work offline at remote apiaries?
+- Navigation: always ask Android which map app to use, or remember the beekeeper's choice?
