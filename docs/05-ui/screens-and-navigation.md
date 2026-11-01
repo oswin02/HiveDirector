@@ -21,7 +21,7 @@ Bottom navigation with four top-level destinations, plus a floating scan button.
 | Colonies | Colony list | Main entry. Colonies grouped by apiary, with current hive, last inspection and next due date |
 | Hives | Hive list | Hives with status and current colony; label printing starts here |
 | Due | Due overview | Inspections due, treatment withdrawal ends, custom reminders (RM-37) |
-| More | Menu | Apiaries, harvest, sync, settings, about; a dot on the tab and on the sync entry while there are unread sync notices (SY-20) |
+| More | Menu | Top bar (LF-02); apiaries, harvest, sync, settings, about, scrollable; a dot on the tab and on the sync entry while there are unread sync notices (SY-20) |
 
 Each tab keeps its own history. Tapping the active tab returns to its start screen. Back on the start screen of another tab goes to Colonies; back on Colonies leaves the app. The scan button is shown on the start screens of the four tabs.
 

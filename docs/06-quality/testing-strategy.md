@@ -18,6 +18,7 @@ As of: 2026-11-01. Status: binding for the rules taken from the [requirements](.
 | Sync run | `:core:data` `src/test` | Robolectric, in-memory database, fake sync file (in memory). Never real cloud storage. |
 | ViewModels | `:feature:*` `src/test` | JUnit 6, MockK or fakes for repositories, Turbine for `StateFlow`, `kotlinx-coroutines-test` |
 | MVP flows | `:feature:*` `src/test` (cross-feature flows in `:app` `src/test`) | Compose UI tests on Robolectric, introduced together with the screen: create a colony, record an inspection, set a reminder, print labels |
+| What a screen or component shows, where no ViewModel test can check it: colours, title bars, permission explanations | owning module `src/test` | Small Compose UI tests on Robolectric, e.g. `AppTopBarTest`, `QueenBadgeTest`, `PermissionExplanationTest` ([#74](https://github.com/oswin02/HiveDirector/issues/74)) |
 | Screenshots for the README and the store | `:app` `src/test` (`ScreenshotTest`) | Roborazzi on Robolectric: the real app with fixed sample data, German and English. `./gradlew test` only renders; `./gradlew recordScreenshots` writes `docs/screenshots/` before every tag ([ADR 0020](../07-decisions/0020-screenshots-per-release.md)) and copies the store selection at 1080 × 2160 pixels to `fastlane/metadata/android/<locale>/images/phoneScreenshots/` ([ADR 0028](../07-decisions/0028-play-upload-by-hand.md)) |
 | Platform wrappers (alarms, PDF, scanner) | owning `:feature:*` `src/test` | Robolectric where possible; the logic they call is already covered in `:core:model` |
 

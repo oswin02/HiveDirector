@@ -38,6 +38,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import de.oswaldpitscheider.hivedirector.core.ui.component.AppTopBar
 import de.oswaldpitscheider.hivedirector.core.ui.component.NoteChip
+import de.oswaldpitscheider.hivedirector.core.ui.component.colors
 import de.oswaldpitscheider.hivedirector.core.ui.component.rememberDateFormatter
 import de.oswaldpitscheider.hivedirector.core.ui.state.EmptyMessage
 import de.oswaldpitscheider.hivedirector.core.ui.state.LoadingIndicator
@@ -175,12 +176,7 @@ private fun DueItemCard(row: DueRow, group: DueGroup, date: String, onClick: () 
 @Composable
 private fun KindIcon(kind: DueKind, group: DueGroup) {
     val icon = if (kind == DueKind.INSPECTION) UiR.drawable.ic_emoji_nature else UiR.drawable.ic_hive
-    val scheme = MaterialTheme.colorScheme
-    val (container, content) = when (group) {
-        DueGroup.OVERDUE -> scheme.errorContainer to scheme.onErrorContainer
-        DueGroup.THIS_WEEK -> scheme.primaryContainer to scheme.onPrimaryContainer
-        DueGroup.LATER -> scheme.surfaceContainerHighest to scheme.onSurfaceVariant
-    }
+    val (container, content) = group.tone.colors()
     Box(Modifier.padding(6.dp).size(36.dp).background(container, CircleShape), contentAlignment = Alignment.Center) {
         Icon(painterResource(icon), null, tint = content, modifier = Modifier.size(20.dp))
     }

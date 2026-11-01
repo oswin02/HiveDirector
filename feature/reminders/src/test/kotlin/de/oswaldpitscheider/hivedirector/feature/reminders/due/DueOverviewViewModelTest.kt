@@ -49,12 +49,13 @@ class DueOverviewViewModelTest {
         treatments.treatments.value = listOf(treatment(linde, "2026-10-30", withdrawalDays = 10, product = "Oxalsäure"))
         reminders.reminders.value = listOf(reminder("Gläser", "2026-11-05"))
 
-        val rows = overview().state.value.due
+        val state = overview().state.value
+        val rows = state.due
 
         assertEquals(listOf(DueKind.INSPECTION, DueKind.REMINDER, DueKind.WITHDRAWAL), rows.map { it.kind })
         assertEquals(listOf("Linde", "Gläser", "Oxalsäure"), rows.map { it.title })
         assertEquals(listOf(LocalDate.parse("2026-10-27"), LocalDate.parse("2026-11-05"), LocalDate.parse("2026-11-09")), rows.map { it.date })
-        assertEquals(listOf(true, false, false), rows.map { it.overdue })
+        assertEquals(listOf(DueGroup.OVERDUE, DueGroup.THIS_WEEK, DueGroup.LATER), state.groups.map { it.group })
         assertEquals(listOf(linde.meta.id, null, linde.meta.id), rows.map { it.colonyId })
     }
 

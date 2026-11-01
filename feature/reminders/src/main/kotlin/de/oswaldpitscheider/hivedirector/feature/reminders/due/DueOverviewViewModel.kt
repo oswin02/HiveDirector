@@ -27,7 +27,6 @@ data class DueRow(
     val key: String,
     val kind: DueKind,
     val date: LocalDate,
-    val overdue: Boolean,
     val title: String,
     val colonyId: UUID?,
     val colonyName: String?,
@@ -58,7 +57,7 @@ class DueOverviewViewModel @Inject constructor(
     private val today = clock.now().atZone(zones.zone()).toLocalDate()
 
     val state: StateFlow<DueOverviewState> = combine(source.items(today), reminders.observeDone()) { items, done ->
-        val due = items.map { it.toRow(today) }
+        val due = items.map { it.toRow() }
         DueOverviewState(
             loading = false,
             due = due,
@@ -73,11 +72,8 @@ class DueOverviewViewModel @Inject constructor(
     }
 }
 
-private fun DueItem.toRow(today: LocalDate): DueRow {
-    val overdue = date < today
-    return when (this) {
-        is DueItem.InspectionDue -> DueRow("inspection/${colony.meta.id}", DueKind.INSPECTION, date, overdue, colony.name, colony.meta.id, colony.name)
-        is DueItem.WithdrawalEnds -> DueRow("treatment/${treatment.meta.id}", DueKind.WITHDRAWAL, date, overdue, treatment.product, treatment.colonyId, colony?.name)
-        is DueItem.ReminderDue -> DueRow("reminder/${reminder.meta.id}", DueKind.REMINDER, date, overdue, reminder.title, reminder.colonyId, colony?.name, reminder.meta.id)
-    }
+private fun DueItem.toRow(): DueRow = when (this) {
+    is DueItem.InspectionDue -> DueRow("inspection/${colony.meta.id}", DueKind.INSPECTION, date, colony.name, colony.meta.id, colony.name)
+    is DueItem.WithdrawalEnds -> DueRow("treatment/${treatment.meta.id}", DueKind.WITHDRAWAL, date, treatment.product, treatment.colonyId, colony?.name)
+    is DueItem.ReminderDue -> DueRow("reminder/${reminder.meta.id}", DueKind.REMINDER, date, reminder.title, reminder.colonyId, colony?.name, reminder.meta.id)
 }
