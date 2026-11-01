@@ -1,6 +1,6 @@
 # HiveDirector – Backlog After the MVP
 
-As of: 2026-10-29. Status: draft. Ideas agreed for after the MVP; nothing here is specified in detail yet.
+As of: 2026-11-01. Status: draft. Ideas agreed for after the MVP; nothing here is specified in detail yet.
 
 Extensions are built only after the MVP ([roadmap](roadmap.md) M0–M9) is done. When an extension is taken up:
 
@@ -21,6 +21,7 @@ IDs (`EXT-NN`) are stable and never reused.
 | EXT-05 | Growing degree sum (Grünland-Temperatursumme) for weather stations in South Tyrol | First feature with internet access; external data source |
 | EXT-06 | Photos per inspection | Binary attachments in sync |
 | EXT-07 | Further sync providers: WebDAV/Nextcloud directly, Dropbox and OneDrive SDKs | See [requirements – later](../01-product/requirements.md#later) and [ADR 0002](../07-decisions/0002-saf-instead-of-drive-api.md) |
+| EXT-08 | Templates, batch scanning and quick actions | New synced record Template; uses the scanner (M7) |
 
 ## Shared Foundations
 Several extensions need the same building blocks. Decide them once, before the first extension that needs them.
@@ -82,3 +83,14 @@ Several extensions need the same building blocks. Decide them once, before the f
 **Assumed calculation (to be confirmed):** sum of positive daily mean temperatures from 1 January; January values × 0.5, February × 0.75, from March × 1. A sum of 200 °C marks the start of the vegetation period.
 
 **Affects:** network access and internet permission, external data source, device-local cache (not synced), new feature module `:feature:weather`.
+
+## EXT-08 – Templates, Batch Scanning and Quick Actions
+**Goal:** Recurring work on many colonies takes few taps: a prepared action is applied to one colony after another by scanning their hives, and the frequent actions are one tap away on the colony page.
+
+**Rough content:**
+- Templates for recurring actions, e.g. a treatment ("oxalic acid trickled, 50 ml"), feeding ("5 l syrup"), a reminder ("add honey super in 7 days") or a short inspection with preset values
+- Batch scanning: pick a template, then scan hive after hive; each scan applies the action to the colony living in that hive, with feedback after every scan and a summary at the end
+- Quick actions: the frequent templates as buttons on the colony page, next to "Record inspection"; one tap creates the record
+- Records created from a template are ordinary records; editing or deleting a template does not change them
+
+**Affects:** data model and sync format (Template), the scanner and scan result handling (M7, [ADR 0015](../07-decisions/0015-scan-opens-colony.md)), the colony detail, and the rule that the app never pre-fills withdrawal days (RM-11). Possibly a new feature module `:feature:templates`.

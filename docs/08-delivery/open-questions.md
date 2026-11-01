@@ -1,6 +1,6 @@
 # HiveDirector – Open Questions
 
-As of: 2026-10-31. Status: draft.
+As of: 2026-11-01. Status: draft.
 
 All open points in one place. When a question is answered, move the answer into the right document (and a decision record if there were real alternatives), then delete the question here.
 
@@ -40,3 +40,10 @@ Questions about the extensions in the [backlog](backlog.md). They need answers o
 
 ### EXT-06 Photos per Inspection
 - How many photos per inspection, and are they synced or kept on the device only?
+
+### EXT-08 Templates, Batch Scanning and Quick Actions
+- Which kinds of actions do templates cover: treatment, feeding, reminder, short inspection, others?
+- May a treatment template store the withdrawal days? The app never suggests them (RM-11); a template would carry the beekeeper's own value from the label, but this needs a deliberate decision.
+- Is every scanned colony saved at once, or can the dose or date be corrected per colony before saving?
+- Can a whole batch be undone, e.g. after scanning the wrong hives?
+- How does a scan of an empty hive or a hive without an active colony behave in batch mode?
