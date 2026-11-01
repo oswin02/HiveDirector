@@ -2,7 +2,7 @@
 
 Universal beekeeping app for Android: keep track of your hives, colonies, inspections, honey harvests and treatments, right at the apiary.
 
-> **Status:** early development. The project skeleton builds and runs, but the app has no features yet.
+> **Status:** early development. Colonies, hives, apiaries, inspections, treatments and reminders work; honey harvest, QR labels and sync follow.
 
 ## For users
 
@@ -93,6 +93,8 @@ export ANDROID_HOME=$HOME/Android/Sdk
 | `core/testing/` | Fakes and test data shared by the tests of several modules |
 | `feature/hives/` | Screens for apiaries, hives, colonies and moving colonies |
 | `feature/inspections/` | Inspection screen, and the next due date and inspection history on the colony page |
+| `feature/reminders/` | Treatments, reminders, the Due tab and the notifications |
+| `feature/settings/` | Settings: notification time, season intervals, permissions |
 | `build-logic/` | Gradle convention plugins shared by all modules |
 | `gradle/libs.versions.toml` | All dependency and plugin versions |
 | `tools/` | Helper scripts: issue check, release notes |

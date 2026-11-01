@@ -52,6 +52,18 @@ class RoomInspectionRepositoryTest : DatabaseTest() {
     }
 
     @Test
+    fun `RM-37 all live inspections of all colonies are read for the due overview`() = runTest {
+        val linde = colony()
+        val akazie = colony()
+        val first = create(linde, may1)
+        val second = create(akazie, june1)
+        val deleted = create(akazie, today)
+        inspections.delete(deleted.meta.id)
+
+        assertEquals(setOf(first.meta.id, second.meta.id), inspections.observeAll().first().map { it.meta.id }.toSet())
+    }
+
+    @Test
     fun `invalid input is rejected`() = runTest {
         val colony = colony()
 

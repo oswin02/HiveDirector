@@ -108,4 +108,16 @@ class AppBackStackTest {
         backStack.navigate(Detail("hive"))
         assertFalse(backStack.state.value.showsScanButton)
     }
+
+    @Test
+    fun `RM-36 a notification opens its screen above the start screen of its tab`() {
+        backStack.select(TopLevelDestination.HIVES)
+        backStack.navigate(Detail("hive"))
+
+        backStack.open(TopLevelDestination.COLONIES, Detail("colony"))
+
+        assertEquals(NavigationState(TopLevelDestination.COLONIES, listOf(ColonyListRoute, Detail("colony"))), backStack.state.value)
+        assertTrue(backStack.back())
+        assertEquals(listOf(ColonyListRoute), backStack.state.value.entries)
+    }
 }

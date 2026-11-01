@@ -1,0 +1,92 @@
+package de.oswaldpitscheider.hivedirector.feature.settings
+
+import de.oswaldpitscheider.hivedirector.core.model.calculation.SeasonIntervals
+import de.oswaldpitscheider.hivedirector.core.model.calculation.SeasonPeriod
+import de.oswaldpitscheider.hivedirector.core.model.validation.ValidationError
+import de.oswaldpitscheider.hivedirector.core.testing.FakeSettingsRepository
+import de.oswaldpitscheider.hivedirector.core.testing.MainDispatcherExtension
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.extension.RegisterExtension
+import java.time.LocalTime
+import java.time.MonthDay
+
+class SettingsViewModelTest {
+
+    @JvmField
+    @RegisterExtension
+    val main = MainDispatcherExtension()
+
+    private val settings = FakeSettingsRepository()
+
+    private fun settingsOf() = SettingsViewModel(settings)
+
+    @Test
+    fun `RM-03 the season periods start with the stored ones`() {
+        val state = settingsOf().state.value
+
+        assertFalse(state.loading)
+        assertEquals(listOf(SeasonRow(4, 1, "7"), SeasonRow(8, 1, "14")), state.seasons)
+    }
+
+    @Test
+    fun `RM-03 edited periods and days are saved`() {
+        val vm = settingsOf()
+        vm.updateSeason(0, SeasonRow(3, 15, "10"))
+        vm.addSeason()
+        vm.updateSeason(2, SeasonRow(11, 1, "30"))
+
+        vm.saveSeasons()
+
+        assertEquals(
+            SeasonIntervals(
+                listOf(SeasonPeriod(MonthDay.of(3, 15), 10), SeasonPeriod(MonthDay.of(8, 1), 14), SeasonPeriod(MonthDay.of(11, 1), 30)),
+            ),
+            settings.seasonIntervals.value,
+        )
+        assertTrue(vm.state.value.seasonsSaved)
+        assertEquals(listOf(3, 8, 11), vm.state.value.seasons.map { it.month })
+    }
+
+    @Test
+    fun `RM-03 invalid rows are shown and nothing is saved`() {
+        val vm = settingsOf()
+        vm.updateSeason(0, SeasonRow(8, 1, "7"))
+        vm.updateSeason(1, SeasonRow(8, 1, "x"))
+
+        vm.saveSeasons()
+
+        assertEquals(mapOf(1 to ValidationError.NUMBER_INVALID_FORMAT), vm.state.value.seasonErrors)
+        vm.updateSeason(1, SeasonRow(8, 1, "14"))
+        vm.saveSeasons()
+        assertEquals(mapOf(1 to ValidationError.SEASON_START_TAKEN), vm.state.value.seasonErrors)
+        assertEquals(SeasonIntervals.DEFAULT, settings.seasonIntervals.value)
+    }
+
+    @Test
+    fun `RM-03 at least one and at most twelve periods`() {
+        val vm = settingsOf()
+        vm.removeSeason(0)
+        assertFalse(vm.state.value.canRemoveSeason)
+        vm.removeSeason(0)
+        assertEquals(1, vm.state.value.seasons.size)
+
+        repeat(15) { vm.addSeason() }
+
+        assertEquals(SeasonIntervals.MAX_PERIODS, vm.state.value.seasons.size)
+        assertFalse(vm.state.value.canAddSeason)
+    }
+
+    @Test
+    fun `RM-31 the reminder time starts at 08 00 and a picked time is saved`() {
+        val vm = settingsOf()
+        assertEquals(LocalTime.of(8, 0), vm.state.value.reminderTime)
+
+        vm.setReminderTime(LocalTime.of(18, 30))
+
+        assertEquals(LocalTime.of(18, 30), settings.reminderTime.value)
+        assertEquals(LocalTime.of(18, 30), vm.state.value.reminderTime)
+    }
+}

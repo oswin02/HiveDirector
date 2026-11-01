@@ -34,6 +34,12 @@ class AppBackStack {
         _state.value = stateOf(tab)
     }
 
+    /** Shows [key] above the start screen of [tab], e.g. from a notification (RM-36). */
+    fun open(tab: TopLevelDestination, key: NavKey) {
+        histories[tab] = listOf(tab.root, key)
+        _state.value = stateOf(tab)
+    }
+
     /** Returns false when there is nothing to go back to and the app should close. */
     fun back(): Boolean {
         val tab = _state.value.selected

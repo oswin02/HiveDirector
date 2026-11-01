@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_title">Settings</string>
+    <string name="settings_reminder_time">Time of notifications</string>
+    <string name="settings_reminder_time_hint">Due items are notified at this time on their day.</string>
+    <string name="settings_seasons">Inspection interval by season</string>
+    <string name="settings_seasons_hint">Used for colonies without their own interval. Each period applies from its start until the next one begins.</string>
+    <string name="settings_season_day">Day</string>
+    <string name="settings_season_month">From month</string>
+    <string name="settings_season_days">Days between inspections</string>
+    <string name="settings_season_add">Add period</string>
+    <string name="settings_season_remove">Remove period</string>
+    <string name="settings_seasons_save">Save intervals</string>
+    <string name="settings_seasons_saved">Saved</string>
+    <string name="settings_error_interval">Enter 1 to 60 days.</string>
+    <string name="settings_error_start_taken">Another period starts on this day.</string>
+    <string name="settings_error_start_invalid">A period cannot start on 29 February.</string>
+    <string name="settings_permissions">Notifications</string>
+</resources>

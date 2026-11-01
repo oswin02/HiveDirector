@@ -10,6 +10,9 @@ interface InspectionRepository {
     /** The colony's inspections, newest first (IN-10). */
     fun observeOfColony(colonyId: UUID): Flow<List<Inspection>>
 
+    /** All live inspections, e.g. for the due overview (RM-37). */
+    fun observeAll(): Flow<List<Inspection>>
+
     fun observe(id: UUID): Flow<Inspection?>
 
     /** Sets `hiveId` to the hive of the colony's placement on the inspection date (IN-06). */

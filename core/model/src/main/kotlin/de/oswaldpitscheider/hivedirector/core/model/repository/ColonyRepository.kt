@@ -21,6 +21,9 @@ interface ColonyRepository {
     fun observePlacementsOfHive(hiveId: UUID): Flow<List<ColonyPlacement>>
 
     /** Every live open placement: which colony lives in which hive today (HM-34). */
+    /** All live placements of all colonies, closed ones included, e.g. for due dates (RM-02). */
+    fun observeAllPlacements(): Flow<List<ColonyPlacement>>
+
     fun observeOpenPlacements(): Flow<List<ColonyPlacement>>
 
     /** Creates the colony and, with [placing], places it in a hive in the same transaction (HM-21). */

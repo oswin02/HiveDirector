@@ -16,6 +16,7 @@ import de.oswaldpitscheider.hivedirector.core.model.validation.Validated
 import de.oswaldpitscheider.hivedirector.core.model.validation.ValidationError
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
+import java.time.Instant
 import java.util.UUID
 import javax.inject.Inject
 
@@ -44,7 +45,8 @@ class RoomReminderRepository @Inject constructor(
         val stamp = stamp(clock, devices)
         return db.withTransaction {
             val row = reminders.findLive(id) ?: return@withTransaction WriteResult.NotFound
-            validate(input, stamp.touch(row.meta.toDomain()), previousColonyId = row.colonyId)
+            // The done state is kept; it changes only through setDone (RM-21).
+            validate(input, stamp.touch(row.meta.toDomain()), previousColonyId = row.colonyId, doneAt = row.doneAt)
                 .saveWith { reminders.update(it.toEntity(row.meta.syncedVersion)) }
         }
     }
@@ -72,10 +74,10 @@ class RoomReminderRepository @Inject constructor(
     }
 
     /** A new or changed colony must be live; an unchanged one is not checked again. */
-    private suspend fun validate(input: ReminderInput, meta: RecordMeta, previousColonyId: UUID?): Validated<Reminder> {
+    private suspend fun validate(input: ReminderInput, meta: RecordMeta, previousColonyId: UUID?, doneAt: Instant? = null): Validated<Reminder> {
         val colonyId = input.colonyId
         val colonyMissing = colonyId != null && colonyId != previousColonyId && db.colonyDao().findLive(colonyId) == null
-        return input.toEntity(meta).withRules {
+        return input.toEntity(meta, doneAt).withRules {
             if (colonyMissing) add(ValidationError.COLONY_NOT_FOUND)
         }
     }

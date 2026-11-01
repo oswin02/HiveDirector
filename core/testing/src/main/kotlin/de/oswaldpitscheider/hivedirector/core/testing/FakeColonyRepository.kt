@@ -31,6 +31,8 @@ class FakeColonyRepository : ColonyRepository {
     override fun observePlacementsOfHive(hiveId: UUID): Flow<List<ColonyPlacement>> =
         placements.map { list -> list.filter { it.hiveId == hiveId }.sortedByDescending { it.from } }
 
+    override fun observeAllPlacements(): Flow<List<ColonyPlacement>> = placements
+
     override fun observeOpenPlacements(): Flow<List<ColonyPlacement>> = placements.map { list -> list.filter { it.to == null } }
 
     /** HM-21: a placement only goes into a hive without an open placement. */

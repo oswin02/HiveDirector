@@ -8,7 +8,6 @@ import de.oswaldpitscheider.hivedirector.core.model.validation.Validated
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.map
-import java.time.Instant
 import java.util.UUID
 
 /**
@@ -20,6 +19,8 @@ class FakeInspectionRepository : InspectionRepository {
 
     override fun observeOfColony(colonyId: UUID): Flow<List<Inspection>> =
         inspections.map { list -> list.filter { it.colonyId == colonyId }.sortedByDescending { it.date } }
+
+    override fun observeAll(): Flow<List<Inspection>> = inspections
 
     override fun observe(id: UUID): Flow<Inspection?> = inspections.map { list -> list.find { it.meta.id == id } }
 
@@ -48,9 +49,5 @@ class FakeInspectionRepository : InspectionRepository {
         if (inspections.value.none { it.meta.id == id }) return WriteResult.NotFound
         inspections.value = inspections.value.filterNot { it.meta.id == id }
         return WriteResult.Saved(Unit)
-    }
-
-    private companion object {
-        val CHANGED_AT: Instant = Instant.parse("2026-10-31T12:00:00Z")
     }
 }

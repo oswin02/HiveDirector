@@ -19,7 +19,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import de.oswaldpitscheider.hivedirector.core.ui.component.AppTopBar
 import de.oswaldpitscheider.hivedirector.core.ui.component.DropdownField
-import de.oswaldpitscheider.hivedirector.core.ui.component.PastDateField
+import de.oswaldpitscheider.hivedirector.core.ui.component.DateField
 import de.oswaldpitscheider.hivedirector.core.ui.state.EmptyMessage
 import de.oswaldpitscheider.hivedirector.core.ui.state.LoadingIndicator
 import de.oswaldpitscheider.hivedirector.feature.hives.R
@@ -65,10 +65,10 @@ internal fun MoveColonyScreen(
                 onSelect = { it?.let(viewModel::selectHive) },
                 error = state.errors[MoveField.HIVE]?.let { stringResource(it.message()) },
             )
-            PastDateField(
+            DateField(
                 label = stringResource(R.string.hives_move_date),
                 date = state.date,
-                today = state.today,
+                latest = state.today,
                 error = state.errors[MoveField.DATE]?.let { stringResource(it.message()) },
                 onPick = viewModel::setDate,
             )

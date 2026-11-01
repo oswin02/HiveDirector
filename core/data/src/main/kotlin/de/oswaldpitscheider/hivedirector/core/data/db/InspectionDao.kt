@@ -14,6 +14,9 @@ interface InspectionDao {
     @Query("SELECT * FROM inspection WHERE colonyId = :colonyId AND deletedAt IS NULL ORDER BY date DESC, updatedAt DESC")
     fun observeLiveOfColony(colonyId: UUID): Flow<List<InspectionEntity>>
 
+    @Query("SELECT * FROM inspection WHERE deletedAt IS NULL")
+    fun observeAllLive(): Flow<List<InspectionEntity>>
+
     @Query("SELECT * FROM inspection WHERE id = :id AND deletedAt IS NULL")
     fun observeLive(id: UUID): Flow<InspectionEntity?>
 

@@ -2,6 +2,7 @@ package de.oswaldpitscheider.hivedirector.core.ui.component
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
@@ -33,13 +34,24 @@ import java.time.format.FormatStyle
 @Composable
 fun rememberDateFormatter(): DateTimeFormatter = remember { DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM) }
 
-/** A date picked from a calendar. Days after [today] cannot be picked (e.g. HM-36, IN-02). */
+/**
+ * A date picked from a calendar. Days after [latest] or before [earliest] cannot be picked (e.g. HM-36,
+ * IN-02, RM-14, RM-15). An empty [date] shows an empty field; with [onClear] the dialog offers to empty it.
+ */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun PastDateField(label: String, date: LocalDate, today: LocalDate, error: String?, onPick: (LocalDate) -> Unit) {
+fun DateField(
+    label: String,
+    date: LocalDate?,
+    error: String?,
+    onPick: (LocalDate) -> Unit,
+    latest: LocalDate? = null,
+    earliest: LocalDate? = null,
+    onClear: (() -> Unit)? = null,
+) {
     var picking by rememberSaveable { mutableStateOf(false) }
     val formatter = rememberDateFormatter()
-    val text = formatter.format(date)
+    val text = date?.let(formatter::format).orEmpty()
     Box {
         OutlinedTextField(
             value = text,
@@ -56,17 +68,20 @@ fun PastDateField(label: String, date: LocalDate, today: LocalDate, error: Strin
             Modifier
                 .matchParentSize()
                 .clickable(role = Role.Button) { picking = true }
-                .semantics { contentDescription = listOfNotNull(label, text, error).joinToString(", ") },
+                .semantics { contentDescription = listOfNotNull(label, text.ifEmpty { null }, error).joinToString(", ") },
         )
     }
     if (picking) {
-        val lastDay = today.toEpochMillis()
+        val last = latest?.toEpochMillis()
+        val first = earliest?.toEpochMillis()
         val pickerState = rememberDatePickerState(
-            initialSelectedDateMillis = date.toEpochMillis(),
+            initialSelectedDateMillis = (date ?: earliest ?: latest)?.toEpochMillis(),
             selectableDates = object : SelectableDates {
-                override fun isSelectableDate(utcTimeMillis: Long) = utcTimeMillis <= lastDay
+                override fun isSelectableDate(utcTimeMillis: Long) =
+                    (last == null || utcTimeMillis <= last) && (first == null || utcTimeMillis >= first)
 
-                override fun isSelectableYear(year: Int) = year <= today.year
+                override fun isSelectableYear(year: Int) =
+                    (latest == null || year <= latest.year) && (earliest == null || year >= earliest.year)
             },
         )
         DatePickerDialog(
@@ -78,7 +93,15 @@ fun PastDateField(label: String, date: LocalDate, today: LocalDate, error: Strin
                 }) { Text(stringResource(R.string.core_ui_ok)) }
             },
             dismissButton = {
-                TextButton(onClick = { picking = false }) { Text(stringResource(R.string.core_ui_cancel)) }
+                Row {
+                    if (onClear != null && date != null) {
+                        TextButton(onClick = {
+                            onClear()
+                            picking = false
+                        }) { Text(stringResource(R.string.core_ui_clear)) }
+                    }
+                    TextButton(onClick = { picking = false }) { Text(stringResource(R.string.core_ui_cancel)) }
+                }
             },
         ) { DatePicker(pickerState) }
     }

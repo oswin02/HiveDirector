@@ -1,0 +1,151 @@
+package de.oswaldpitscheider.hivedirector.feature.reminders.treatment
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import dagger.assisted.Assisted
+import dagger.assisted.AssistedFactory
+import dagger.assisted.AssistedInject
+import dagger.hilt.android.lifecycle.HiltViewModel
+import de.oswaldpitscheider.hivedirector.core.model.Clock
+import de.oswaldpitscheider.hivedirector.core.model.TimeZoneProvider
+import de.oswaldpitscheider.hivedirector.core.model.Treatment
+import de.oswaldpitscheider.hivedirector.core.model.repository.ColonyRepository
+import de.oswaldpitscheider.hivedirector.core.model.repository.TreatmentRepository
+import de.oswaldpitscheider.hivedirector.core.model.repository.WriteResult
+import de.oswaldpitscheider.hivedirector.core.model.validation.TreatmentInput
+import de.oswaldpitscheider.hivedirector.core.model.validation.Validated
+import de.oswaldpitscheider.hivedirector.core.model.validation.ValidationError
+import de.oswaldpitscheider.hivedirector.core.model.validation.parseWholeNumber
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+import java.time.LocalDate
+import java.util.UUID
+
+/** The form fields as typed or picked. The withdrawal days start empty (RM-11). */
+data class TreatmentForm(
+    val date: LocalDate,
+    val endDate: LocalDate? = null,
+    val product: String = "",
+    val dose: String = "",
+    val withdrawalDays: String = "",
+    val notes: String = "",
+)
+
+/** Fields that can show an error message. */
+enum class TreatmentField { DATE, END_DATE, PRODUCT, WITHDRAWAL_DAYS }
+
+data class TreatmentEditState(
+    val isNew: Boolean,
+    val today: LocalDate,
+    val form: TreatmentForm,
+    val loading: Boolean = false,
+    val colonyName: String = "",
+    val errors: Map<TreatmentField, ValidationError> = emptyMap(),
+    val confirmingDelete: Boolean = false,
+    /** The screen should close: saved, deleted, or the treatment no longer exists. */
+    val closed: Boolean = false,
+)
+
+/** Records a new treatment of [colonyId] when [id] is null, otherwise edits it (RM-10–RM-15). */
+@HiltViewModel(assistedFactory = TreatmentEditViewModel.Factory::class)
+class TreatmentEditViewModel @AssistedInject constructor(
+    @Assisted("colonyId") private val colonyId: UUID,
+    @Assisted("id") private val id: UUID?,
+    private val treatments: TreatmentRepository,
+    colonies: ColonyRepository,
+    clock: Clock,
+    zones: TimeZoneProvider,
+) : ViewModel() {
+
+    @AssistedFactory
+    interface Factory {
+        fun create(@Assisted("colonyId") colonyId: UUID, @Assisted("id") id: UUID?): TreatmentEditViewModel
+    }
+
+    private val today = clock.now().atZone(zones.zone()).toLocalDate()
+
+    private val _state = MutableStateFlow(
+        TreatmentEditState(isNew = id == null, today = today, form = TreatmentForm(date = today), loading = id != null),
+    )
+    val state: StateFlow<TreatmentEditState> = _state.asStateFlow()
+
+    init {
+        viewModelScope.launch {
+            colonies.observe(colonyId).first()?.let { colony -> _state.update { it.copy(colonyName = colony.name) } }
+        }
+        if (id != null) {
+            viewModelScope.launch {
+                val treatment = treatments.observe(id).first()
+                _state.update {
+                    if (treatment == null) it.copy(loading = false, closed = true) else it.copy(loading = false, form = treatment.toForm())
+                }
+            }
+        }
+    }
+
+    fun update(form: TreatmentForm) = _state.update { it.copy(form = form) }
+
+    fun save() {
+        val form = _state.value.form
+        val withdrawalDays = parseWholeNumber(form.withdrawalDays)
+        if (withdrawalDays is Validated.Invalid) {
+            _state.update { it.copy(errors = mapOf(TreatmentField.WITHDRAWAL_DAYS to ValidationError.NUMBER_INVALID_FORMAT)) }
+            return
+        }
+        val input = TreatmentInput(
+            colonyId = colonyId,
+            date = form.date,
+            endDate = form.endDate,
+            product = form.product,
+            dose = form.dose,
+            withdrawalDays = (withdrawalDays as Validated.Valid).value,
+            notes = form.notes,
+        )
+        viewModelScope.launch {
+            val result = if (id == null) treatments.create(input) else treatments.update(id, input)
+            _state.update {
+                when (result) {
+                    is WriteResult.Rejected -> it.copy(errors = result.errors.toFieldErrors())
+                    is WriteResult.Saved -> it.copy(errors = emptyMap(), closed = true)
+                    WriteResult.NotFound -> it.copy(closed = true)
+                }
+            }
+        }
+    }
+
+    fun requestDelete() = _state.update { it.copy(confirmingDelete = true) }
+
+    fun dismissDelete() = _state.update { it.copy(confirmingDelete = false) }
+
+    fun confirmDelete() {
+        val id = id ?: return
+        viewModelScope.launch {
+            treatments.delete(id)
+            _state.update { it.copy(confirmingDelete = false, closed = true) }
+        }
+    }
+}
+
+private fun Treatment.toForm() = TreatmentForm(
+    date = date,
+    endDate = endDate,
+    product = product,
+    dose = dose.orEmpty(),
+    withdrawalDays = withdrawalDays.toString(),
+    notes = notes.orEmpty(),
+)
+
+private fun Set<ValidationError>.toFieldErrors(): Map<TreatmentField, ValidationError> =
+    mapNotNull { error -> error.field()?.let { it to error } }.toMap()
+
+private fun ValidationError.field(): TreatmentField? = when (this) {
+    ValidationError.DATE_IN_FUTURE -> TreatmentField.DATE
+    ValidationError.END_BEFORE_START -> TreatmentField.END_DATE
+    ValidationError.PRODUCT_MISSING -> TreatmentField.PRODUCT
+    ValidationError.WITHDRAWAL_DAYS_MISSING, ValidationError.WITHDRAWAL_DAYS_NEGATIVE -> TreatmentField.WITHDRAWAL_DAYS
+    else -> null
+}

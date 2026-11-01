@@ -1,9 +1,7 @@
 package de.oswaldpitscheider.hivedirector
 
-import androidx.activity.ComponentActivity
-import androidx.compose.ui.test.ExperimentalTestApi
+import android.Manifest
 import androidx.compose.ui.test.hasText
-import androidx.compose.ui.test.junit4.AndroidComposeTestRule
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
@@ -16,23 +14,29 @@ import dagger.hilt.android.testing.HiltTestApplication
 import de.oswaldpitscheider.hivedirector.core.model.ColonyOrigin
 import de.oswaldpitscheider.hivedirector.core.model.HiveStatus
 import de.oswaldpitscheider.hivedirector.core.model.QueenCells
-import de.oswaldpitscheider.hivedirector.core.model.repository.ColonyRepository
-import de.oswaldpitscheider.hivedirector.core.model.repository.Placing
-import de.oswaldpitscheider.hivedirector.core.model.validation.ColonyInput
 import de.oswaldpitscheider.hivedirector.core.model.repository.ApiaryRepository
+import de.oswaldpitscheider.hivedirector.core.model.repository.ColonyRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.HiveRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.InspectionRepository
+import de.oswaldpitscheider.hivedirector.core.model.repository.Placing
+import de.oswaldpitscheider.hivedirector.core.model.repository.ReminderRepository
+import de.oswaldpitscheider.hivedirector.core.model.repository.TreatmentRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.WriteResult
 import de.oswaldpitscheider.hivedirector.core.model.validation.ApiaryInput
+import de.oswaldpitscheider.hivedirector.core.model.validation.ColonyInput
 import de.oswaldpitscheider.hivedirector.core.model.validation.HiveInput
 import de.oswaldpitscheider.hivedirector.core.model.validation.InspectionInput
+import de.oswaldpitscheider.hivedirector.core.model.validation.ReminderInput
+import de.oswaldpitscheider.hivedirector.core.model.validation.TreatmentInput
 import kotlinx.coroutines.runBlocking
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
+import org.robolectric.shadows.ShadowAlarmManager
 import java.io.File
 import java.time.LocalDate
 import javax.inject.Inject
@@ -67,11 +71,23 @@ class ScreenshotTest {
     @Inject
     lateinit var inspections: InspectionRepository
 
+    @Inject
+    lateinit var treatments: TreatmentRepository
+
+    @Inject
+    lateinit var reminders: ReminderRepository
+
+    /** Texts of the treatment and reminders in the sample, per language. */
+    private data class CareSample(val product: String, val dose: String, val colonyReminder: String, val generalReminder: String)
+
     @Before
     fun setUp() {
         hiltRule.inject()
         // Unit tests only run on the debug build; the README shows the name of the released app.
         composeRule.runOnUiThread { composeRule.activity.title = RELEASE_APP_NAME }
+        // The Due tab shows its list, as for users who allowed notifications.
+        shadowOf(composeRule.activity.application).grantPermissions(Manifest.permission.POST_NOTIFICATIONS)
+        ShadowAlarmManager.setCanScheduleExactAlarms(true)
     }
 
     @Test
@@ -94,6 +110,7 @@ class ScreenshotTest {
             ColonyInput(name = "Waldhonig", queenYear = 2024),
         ),
         inspectionNotes = "Sanftmütig, viel Pollen eingetragen",
+        care = CareSample("Oxalsäure", "50 ml träufeln", "Honigraum aufsetzen", "Gläser bestellen"),
     )
 
     @Test
@@ -116,12 +133,14 @@ class ScreenshotTest {
             ColonyInput(name = "Forest honey", queenYear = 2024),
         ),
         inspectionNotes = "Calm, bringing in lots of pollen",
+        care = CareSample("Oxalic acid", "50 ml trickled", "Add honey super", "Order jars"),
     )
 
     /**
      * Fills the app with [sample] apiaries, [hiveSample] hives (all in the first apiary) and [colonySample]
      * colonies (the first ones placed in the active hives, the last one without a hive) and two inspections of the
-     * first colony, the latest with [inspectionNotes], then captures the screens.
+     * first colony, the latest with [inspectionNotes], a running treatment of the first colony and two reminders
+     * from [care], then captures the screens.
      */
     private fun tour(
         locale: String,
@@ -129,6 +148,7 @@ class ScreenshotTest {
         hiveSample: List<HiveInput>,
         colonySample: List<ColonyInput>,
         inspectionNotes: String,
+        care: CareSample,
     ) {
         runBlocking {
             val home = sample.map { apiaries.create(it) }.first() as WriteResult.Saved
@@ -156,6 +176,9 @@ class ScreenshotTest {
                     notes = inspectionNotes,
                 ),
             )
+            treatments.create(TreatmentInput(first, today.minusDays(3), product = care.product, dose = care.dose, withdrawalDays = 14))
+            reminders.create(ReminderInput(created[1].value.meta.id, today.plusDays(2), care.colonyReminder))
+            reminders.create(ReminderInput(dueDate = today.plusDays(9), title = care.generalReminder))
         }
         val first = sample.first().name!!
 
@@ -189,9 +212,24 @@ class ScreenshotTest {
         capture(locale, "7-colony-detail")
 
         val latest = composeRule.activity.getString(InspectionsR.string.inspections_summary_strength, 4)
-        composeRule.onNode(hasText(latest, substring = true)).performScrollTo().performClick()
+        composeRule.waitForText(latest)
+        composeRule.onNode(hasText(latest, substring = true), useUnmergedTree = true).performScrollTo().performClick()
         composeRule.waitForText(inspectionNotes)
         capture(locale, "8-inspection-edit")
+
+        clickText(R.string.nav_due)
+        composeRule.waitForText(care.generalReminder)
+        capture(locale, "9-due")
+
+        // Tapping the active tab again returns to the colony list.
+        clickText(R.string.nav_colonies)
+        clickText(R.string.nav_colonies)
+        composeRule.waitForText(firstColony)
+        composeRule.onNode(hasText(firstColony)).performClick()
+        composeRule.waitForText(care.product)
+        composeRule.onNode(hasText(care.product), useUnmergedTree = true).performScrollTo().performClick()
+        composeRule.waitForText(care.dose)
+        capture(locale, "10-treatment-edit")
     }
 
     private fun clickText(resId: Int) {
@@ -209,10 +247,4 @@ class ScreenshotTest {
         // Set by app/build.gradle.kts; points to docs/screenshots/.
         val screenshotDir = File(System.getProperty("hivedirector.screenshotDir") ?: "build/screenshots")
     }
-}
-
-@OptIn(ExperimentalTestApi::class)
-private fun AndroidComposeTestRule<*, out ComponentActivity>.waitForText(text: String) {
-    // Room delivers on its own executor, which the Compose idling does not track.
-    waitUntilAtLeastOneExists(hasText(text, substring = true), timeoutMillis = 5_000)
 }

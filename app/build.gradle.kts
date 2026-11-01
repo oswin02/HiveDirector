@@ -48,6 +48,8 @@ dependencies {
     implementation(projects.core.ui)
     implementation(projects.feature.hives)
     implementation(projects.feature.inspections)
+    implementation(projects.feature.reminders)
+    implementation(projects.feature.settings)
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.navigation3.runtime)
     implementation(libs.androidx.navigation3.ui)

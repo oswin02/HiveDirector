@@ -1,6 +1,6 @@
 # HiveDirector – Screens and Navigation
 
-As of: 2026-10-31. Status: binding for the principles and the navigation structure (agreed 2026-10-29). The screen list is guidance; details may be refined while each screen is built, and changes are recorded here.
+As of: 2026-11-01. Status: binding for the principles and the navigation structure (agreed 2026-10-29). The screen list is guidance; details may be refined while each screen is built, and changes are recorded here.
 
 ## Principles
 - Material 3 with dynamic colour (Material You), light and dark theme. Fallback seed colour where dynamic colour is unavailable: honey yellow.
@@ -25,7 +25,7 @@ Bottom navigation with four top-level destinations, plus a floating scan button.
 
 Each tab keeps its own history. Tapping the active tab returns to its start screen. Back on the start screen of another tab goes to Colonies; back on Colonies leaves the app. The scan button is shown on the start screens of the four tabs.
 
-Until the Due overview (M5) and the scanner (M7) are built, the Due tab and the scan button show a notice that the feature comes in a later version.
+Until the scanner (M7) is built, the scan button shows a notice that the feature comes in a later version.
 
 Main paths between screens. Edit screens are left out where they are reached only from their own list or detail.
 
@@ -60,23 +60,23 @@ flowchart LR
 | Screen | Reached from | Shows / does | Criteria |
 |---|---|---|---|
 | Colony list | Tab | List grouped by apiary, filter active/all, queen colour, add colony | HM-20, HM-23 |
-| Colony detail | Colony list, scan (occupied hive), notification | Current hive, queen info and colour, next due, active withdrawal period, inspection history, treatments, harvest; actions: inspect, move, treat, edit, delete | HM-18, HM-23, HM-25, HM-33, IN-10, IN-12, RM-13, RM-36, HV-07, QR-22 |
+| Colony detail | Colony list, scan (occupied hive), notification | Active withdrawal period at the top, current hive, queen info and colour, next due, inspection history, treatments, open reminders, harvest; actions: inspect, move, treat, add reminder, edit, delete | HM-18, HM-23, HM-25, HM-33, IN-10, IN-12, RM-13, RM-36, HV-07, QR-22 |
 | Colony edit | Colony list/detail | Create or edit a colony, optional direct placement; queen year picked from a list (current year back to six years ago, each with its marking colour, plus an older stored year) | HM-20–23, HM-24, HM-26, HM-27 |
 | Move colony | Colony detail | Pick a free hive and a date; places a colony without a hive | HM-30–32, HM-36–38 |
 | Inspection edit | Colony detail (inspect, or an entry of the history) | Date, scales, brood, queen, queen cells, food, notes; delete for an existing inspection | IN-01–07, IN-11 |
-| Treatment edit | Colony detail | Start date, end date, product, dose, withdrawal days (empty), notes | RM-10, RM-11, RM-14, RM-15 |
+| Treatment edit | Colony detail (treat, or an entry of the treatments) | Start date, end date, product, dose, withdrawal days (empty, number pad), notes; delete for an existing treatment | RM-10–RM-12, RM-14, RM-15 |
 | Hive list | Tab | List with status and current colony, add hive, multi-select for labels (M7) | HM-10, HM-15, HM-34 |
 | Hive detail | Hive list, scan (empty hive) | QR code preview, current colony, placement history, status | HM-14–16, HM-18, HM-34, IN-09 |
 | Hive edit | Hive list/detail | Number, name, apiary, status, notes | HM-10–12, HM-17 |
 | Label export | Hive list (selection) | Sheet layout preview, first free position, export PDF | QR-10–16 |
 | Scanner | Scan button | Camera preview, permission explanation, result handling | QR-20–24, IN-08, IN-09 |
-| Due overview | Tab | Due and overdue items, mark reminder done, add reminder | RM-20, RM-21, RM-37 |
-| Reminder edit | Due overview, colony detail, notification | Title, date, colony, notes | RM-20, RM-36 |
+| Due overview | Tab | Due and overdue items, done reminders below; mark a reminder done or open again, add reminder; a hint when notifications are not allowed | RM-20, RM-21, RM-32, RM-37 |
+| Reminder edit | Due overview, colony detail, notification | Title, date (may be in the future), colony, notes; delete for an existing reminder | RM-20, RM-36 |
 | Apiary list / edit | More | Apiaries with location | HM-01–04 |
 | Harvest batch list | More | Batches with total | HV-06 |
 | Harvest batch detail / edit | Batch list | Code, date, extractor, honey type, entries | HV-01–05, HV-08, HV-09 |
 | Sync | More | Folder, last sync, state, sync now, disconnect, notices | SY-02, SY-12, SY-13 |
-| Settings | More | Season intervals, reminder time, label sheet layout, permissions | RM-03, RM-31, QR-11 |
+| Settings | More | Season intervals, reminder time, permissions with explanation, label sheet layout (M7) | RM-03, RM-31, RM-32, RM-33, QR-11 |
 
 ## MVP Flows (with Compose UI tests)
 1. **Create a colony:** Colonies tab → add → name → optional hive → save → colony detail.

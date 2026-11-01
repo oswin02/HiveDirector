@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Treatments -->
+    <string name="reminders_treatment_new">New treatment</string>
+    <string name="reminders_treatment_edit">Edit treatment</string>
+    <string name="reminders_treatment_start">Start date</string>
+    <string name="reminders_treatment_end">End date (optional)</string>
+    <string name="reminders_treatment_product">Product</string>
+    <string name="reminders_treatment_dose">Dose</string>
+    <string name="reminders_treatment_withdrawal_days">Withdrawal period in days</string>
+    <string name="reminders_treatment_withdrawal_hint">From the product label. Counted from the end date, or from the start date without one.</string>
+    <string name="reminders_treatment_notes">Notes</string>
+    <string name="reminders_treatment_delete_title">Delete treatment?</string>
+    <string name="reminders_treatment_delete_text">The treatment and its withdrawal period are removed.</string>
+    <string name="reminders_treatments">Treatments</string>
+    <string name="reminders_treatments_empty">No treatments yet</string>
+    <string name="reminders_treatment_add">Record treatment</string>
+    <string name="reminders_treatment_withdrawal_end">Withdrawal until %1$s</string>
+    <string name="reminders_withdrawal_active">Withdrawal period until %1$s</string>
+    <string name="reminders_withdrawal_active_hint">Do not harvest honey before this day.</string>
+    <string name="reminders_error_product_missing">Enter the product.</string>
+    <string name="reminders_error_withdrawal_missing">Enter the withdrawal period from the product label, 0 if there is none.</string>
+    <string name="reminders_error_withdrawal_negative">Enter 0 or more days.</string>
+    <string name="reminders_error_end_before_start">The end date must not be before the start date.</string>
+    <!-- Reminders -->
+    <string name="reminders_reminder_new">New reminder</string>
+    <string name="reminders_reminder_edit">Edit reminder</string>
+    <string name="reminders_reminder_title">Title</string>
+    <string name="reminders_reminder_date">Due date</string>
+    <string name="reminders_reminder_colony">Colony</string>
+    <string name="reminders_reminder_no_colony">No colony</string>
+    <string name="reminders_reminder_notes">Notes</string>
+    <string name="reminders_reminder_delete_title">Delete reminder?</string>
+    <string name="reminders_reminder_delete_text">The reminder is removed.</string>
+    <string name="reminders_reminder_add">Add reminder</string>
+    <string name="reminders_colony_reminders">Reminders</string>
+    <string name="reminders_error_title_missing">Enter a title.</string>
+    <string name="reminders_error_colony_missing">This colony no longer exists.</string>
+    <!-- Due overview -->
+    <string name="reminders_due_title">Due</string>
+    <string name="reminders_due_empty">Nothing due</string>
+    <string name="reminders_due_done">Done</string>
+    <string name="reminders_due_overdue">Overdue · %1$s</string>
+    <string name="reminders_due_inspection">Inspection of %1$s</string>
+    <string name="reminders_due_withdrawal">Withdrawal ends: %1$s</string>
+    <string name="reminders_mark_done">Mark as done</string>
+    <string name="reminders_mark_open">Mark as not done</string>
+    <!-- Notifications -->
+    <string name="reminders_channel_name">Due items</string>
+    <string name="reminders_channel_description">Inspections, ends of withdrawal periods and your reminders on their day</string>
+    <string name="reminders_notification_inspection">Inspection due</string>
+    <string name="reminders_notification_withdrawal">Withdrawal period ends</string>
+    <string name="reminders_notification_reminder">Reminder</string>
+    <!-- Permissions -->
+    <string name="reminders_permission_title">Notifications on the due day</string>
+    <string name="reminders_permission_notifications_text">HiveDirector shows a notification on the day an inspection, the end of a withdrawal period or a reminder is due. For this, Android asks you to allow notifications.</string>
+    <string name="reminders_permission_alarms_text">To show the notification at your chosen time, HiveDirector needs to set alarms. Allow “Alarms &amp; reminders” in the next screen. Without it, everything due still shows here.</string>
+    <string name="reminders_permission_allow_notifications">Allow notifications</string>
+    <string name="reminders_permission_allow_alarms">Allow alarms</string>
+    <string name="reminders_permission_notifications_status">Notifications</string>
+    <string name="reminders_permission_alarms_status">Alarms at the reminder time</string>
+    <string name="reminders_permission_allowed">Allowed</string>
+    <string name="reminders_permission_not_allowed">Not allowed</string>
+</resources>

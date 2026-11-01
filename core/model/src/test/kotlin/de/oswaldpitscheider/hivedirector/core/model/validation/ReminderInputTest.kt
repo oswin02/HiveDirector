@@ -5,7 +5,6 @@ import de.oswaldpitscheider.hivedirector.core.model.validation.ValidationError.T
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Test
-import java.time.Instant
 
 class ReminderInputTest {
 
@@ -23,9 +22,7 @@ class ReminderInputTest {
     }
 
     @Test
-    fun `done time is kept`() {
-        val doneAt = Instant.parse("2026-05-09T10:00:00Z")
-
-        assertEquals(doneAt, ReminderInput(dueDate = TODAY, title = "x", doneAt = doneAt).toEntity(testMeta()).valid().doneAt)
+    fun `RM-21 a reminder from the form is open`() {
+        assertNull(ReminderInput(dueDate = TODAY, title = "x").toEntity(testMeta()).valid().doneAt)
     }
 }

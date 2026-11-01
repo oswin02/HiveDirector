@@ -285,6 +285,20 @@ class RoomColonyRepositoryTest : DatabaseTest() {
     }
 
     @Test
+    fun `RM-37 all live placements, also closed ones, are read for the due overview`() = runTest {
+        val h1 = hive("V-1")
+        val h2 = hive("V-2")
+        val linde = colony("Linde", Placing(h1.meta.id, earlier))
+        colonies.move(linde.meta.id, h2.meta.id, earlier.plusDays(10))
+        val buche = colony("Buche", Placing(h1.meta.id, earlier.plusDays(10)))
+        colonies.delete(buche.meta.id)
+
+        val all = colonies.observeAllPlacements().first().map { it.hiveId to it.colonyId }.toSet()
+
+        assertEquals(setOf(h1.meta.id to linde.meta.id, h2.meta.id to linde.meta.id), all)
+    }
+
+    @Test
     fun `HM-38 a colony cannot be placed in a hive for a period in which the hive held another colony`() = runTest {
         val h1 = hive("V-1")
         val h2 = hive("V-2")

@@ -1,0 +1,188 @@
+package de.oswaldpitscheider.hivedirector.feature.settings
+
+import android.content.res.Configuration
+import androidx.annotation.StringRes
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.TimeInput
+import androidx.compose.material3.TimePicker
+import androidx.compose.material3.rememberTimePickerState
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import de.oswaldpitscheider.hivedirector.core.model.validation.ValidationError
+import de.oswaldpitscheider.hivedirector.core.ui.component.AppTopBar
+import de.oswaldpitscheider.hivedirector.core.ui.component.DropdownField
+import de.oswaldpitscheider.hivedirector.core.ui.component.FactItem
+import de.oswaldpitscheider.hivedirector.core.ui.component.FormTextField
+import de.oswaldpitscheider.hivedirector.core.ui.state.LoadingIndicator
+import java.time.LocalTime
+import java.time.Month
+import java.time.format.DateTimeFormatter
+import java.time.format.FormatStyle
+import java.time.format.TextStyle
+import de.oswaldpitscheider.hivedirector.core.ui.R as UiR
+
+/** Settings: notification time and permissions (RM-31, RM-32, RM-33), season intervals (RM-03). */
+@Composable
+internal fun SettingsScreen(
+    onClose: () -> Unit,
+    permissions: @Composable () -> Unit,
+    viewModel: SettingsViewModel = hiltViewModel(),
+) {
+    val state by viewModel.state.collectAsStateWithLifecycle()
+    var pickingTime by rememberSaveable { mutableStateOf(false) }
+    Scaffold(topBar = { AppTopBar(stringResource(R.string.settings_title), onBack = onClose) }) { padding ->
+        if (state.loading) {
+            LoadingIndicator(Modifier.padding(padding))
+            return@Scaffold
+        }
+        Column(
+            modifier = Modifier
+                .padding(padding)
+                .verticalScroll(rememberScrollState())
+                .padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            SectionTitle(R.string.settings_permissions)
+            FactItem(
+                label = stringResource(R.string.settings_reminder_time),
+                value = state.reminderTime.format(DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT)),
+                onClick = { pickingTime = true },
+            )
+            Hint(stringResource(R.string.settings_reminder_time_hint))
+            permissions()
+            HorizontalDivider()
+
+            SectionTitle(R.string.settings_seasons)
+            Hint(stringResource(R.string.settings_seasons_hint))
+            state.seasons.forEachIndexed { index, row ->
+                SeasonPeriodRow(
+                    row = row,
+                    error = state.seasonErrors[index],
+                    canRemove = state.canRemoveSeason,
+                    onChange = { viewModel.updateSeason(index, it) },
+                    onRemove = { viewModel.removeSeason(index) },
+                )
+            }
+            if (state.canAddSeason) {
+                OutlinedButton(onClick = viewModel::addSeason, modifier = Modifier.fillMaxWidth()) {
+                    Text(stringResource(R.string.settings_season_add))
+                }
+            }
+            Button(onClick = viewModel::saveSeasons, enabled = !state.seasonsSaved, modifier = Modifier.fillMaxWidth()) {
+                Text(stringResource(if (state.seasonsSaved) R.string.settings_seasons_saved else R.string.settings_seasons_save))
+            }
+        }
+    }
+
+    if (pickingTime) {
+        ReminderTimeDialog(
+            initial = state.reminderTime,
+            onPick = {
+                viewModel.setReminderTime(it)
+                pickingTime = false
+            },
+            onDismiss = { pickingTime = false },
+        )
+    }
+}
+
+@Composable
+private fun SeasonPeriodRow(row: SeasonRow, error: ValidationError?, canRemove: Boolean, onChange: (SeasonRow) -> Unit, onRemove: () -> Unit) {
+    val locale = LocalConfiguration.current.locales[0]
+    // 29 February cannot start a period (ADR 0016), so February offers 28 days.
+    val daysInMonth = Month.of(row.month).length(false)
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column(Modifier.weight(1f)) {
+                DropdownField(
+                    label = stringResource(R.string.settings_season_day),
+                    options = (1..daysInMonth).map { it to "$it." },
+                    selected = row.day,
+                    onSelect = { onChange(row.copy(day = it)) },
+                )
+            }
+            Column(Modifier.weight(2f)) {
+                DropdownField(
+                    label = stringResource(R.string.settings_season_month),
+                    options = Month.entries.map { it.value to it.getDisplayName(TextStyle.FULL_STANDALONE, locale) },
+                    selected = row.month,
+                    onSelect = { onChange(row.copy(month = it, day = row.day.coerceAtMost(Month.of(it).length(false)))) },
+                )
+            }
+        }
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                FormTextField(
+                    label = stringResource(R.string.settings_season_days),
+                    value = row.days,
+                    onValueChange = { onChange(row.copy(days = it)) },
+                    error = error?.let { stringResource(it.message()) },
+                    wholeNumber = true,
+                )
+            }
+            if (canRemove) {
+                TextButton(onClick = onRemove) { Text(stringResource(R.string.settings_season_remove)) }
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun ReminderTimeDialog(initial: LocalTime, onPick: (LocalTime) -> Unit, onDismiss: () -> Unit) {
+    val picker = rememberTimePickerState(initialHour = initial.hour, initialMinute = initial.minute)
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.settings_reminder_time)) },
+        // The clock face does not fit next to the title in landscape; there the hours and minutes are typed.
+        text = { if (LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE) TimeInput(picker) else TimePicker(picker) },
+        confirmButton = {
+            TextButton(onClick = { onPick(LocalTime.of(picker.hour, picker.minute)) }) { Text(stringResource(UiR.string.core_ui_ok)) }
+        },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(UiR.string.core_ui_cancel)) } },
+    )
+}
+
+@Composable
+private fun SectionTitle(@StringRes text: Int) {
+    Text(stringResource(text), style = MaterialTheme.typography.titleMedium)
+}
+
+@Composable
+private fun Hint(text: String) {
+    Text(text, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+}
+
+@StringRes
+private fun ValidationError.message(): Int = when (this) {
+    ValidationError.SEASON_START_TAKEN -> R.string.settings_error_start_taken
+    ValidationError.SEASON_START_INVALID -> R.string.settings_error_start_invalid
+    ValidationError.INSPECTION_INTERVAL_OUT_OF_RANGE -> R.string.settings_error_interval
+    ValidationError.NUMBER_INVALID_FORMAT -> UiR.string.core_ui_error_number_format
+    else -> UiR.string.core_ui_error_generic
+}

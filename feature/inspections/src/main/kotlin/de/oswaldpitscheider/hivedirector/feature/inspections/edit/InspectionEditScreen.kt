@@ -27,7 +27,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import de.oswaldpitscheider.hivedirector.core.ui.component.AppTopBar
 import de.oswaldpitscheider.hivedirector.core.ui.component.DropdownField
 import de.oswaldpitscheider.hivedirector.core.ui.component.FormTextField
-import de.oswaldpitscheider.hivedirector.core.ui.component.PastDateField
+import de.oswaldpitscheider.hivedirector.core.ui.component.DateField
 import de.oswaldpitscheider.hivedirector.core.ui.state.LoadingIndicator
 import de.oswaldpitscheider.hivedirector.feature.inspections.R
 import de.oswaldpitscheider.hivedirector.feature.inspections.label
@@ -64,10 +64,10 @@ internal fun InspectionEditScreen(
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Text(state.colonyName, style = MaterialTheme.typography.titleMedium)
-            PastDateField(
+            DateField(
                 label = stringResource(R.string.inspections_date),
                 date = form.date,
-                today = state.today,
+                latest = state.today,
                 error = state.errors[InspectionField.DATE]?.let { stringResource(it.message()) },
                 onPick = { update(form.copy(date = it)) },
             )

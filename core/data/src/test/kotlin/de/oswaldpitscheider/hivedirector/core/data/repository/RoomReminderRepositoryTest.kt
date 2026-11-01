@@ -72,6 +72,18 @@ class RoomReminderRepositoryTest : DatabaseTest() {
     }
 
     @Test
+    fun `RM-21 editing a done reminder keeps it done`() = runTest {
+        val reminder = create("Füttern")
+        val done = (reminders.setDone(reminder.meta.id, true) as WriteResult.Saved).value
+        later()
+
+        val edited = (reminders.update(reminder.meta.id, ReminderInput(dueDate = today, title = "Füttern!")) as WriteResult.Saved).value
+
+        assertEquals(done.doneAt, edited.doneAt)
+        assertEquals(listOf("Füttern!"), reminders.observeDone().first().map { it.title })
+    }
+
+    @Test
     fun `open reminders are sorted by due date`() = runTest {
         create("C", today.plusDays(3))
         create("A", today.minusDays(2))

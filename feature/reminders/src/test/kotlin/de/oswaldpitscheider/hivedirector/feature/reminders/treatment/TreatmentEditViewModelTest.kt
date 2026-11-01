@@ -1,0 +1,161 @@
+package de.oswaldpitscheider.hivedirector.feature.reminders.treatment
+
+import de.oswaldpitscheider.hivedirector.core.model.Treatment
+import de.oswaldpitscheider.hivedirector.core.model.validation.ValidationError
+import de.oswaldpitscheider.hivedirector.core.testing.FakeColonyRepository
+import de.oswaldpitscheider.hivedirector.core.testing.FakeTreatmentRepository
+import de.oswaldpitscheider.hivedirector.core.testing.MainDispatcherExtension
+import de.oswaldpitscheider.hivedirector.core.testing.TEST_CLOCK
+import de.oswaldpitscheider.hivedirector.core.testing.TEST_ZONE
+import de.oswaldpitscheider.hivedirector.core.testing.TODAY
+import de.oswaldpitscheider.hivedirector.core.testing.colony
+import de.oswaldpitscheider.hivedirector.core.testing.treatment
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertNull
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.extension.RegisterExtension
+import java.time.LocalDate
+import java.util.UUID
+
+class TreatmentEditViewModelTest {
+
+    @JvmField
+    @RegisterExtension
+    val main = MainDispatcherExtension()
+
+    private val treatments = FakeTreatmentRepository()
+    private val colonies = FakeColonyRepository()
+    private val linde = colony("Linde").also { colonies.colonies.value = listOf(it) }
+
+    private fun editOf(id: UUID? = null) = TreatmentEditViewModel(linde.meta.id, id, treatments, colonies, TEST_CLOCK, TEST_ZONE)
+
+    private fun TreatmentEditViewModel.change(block: TreatmentForm.() -> TreatmentForm) = update(state.value.form.block())
+
+    private val saved: Treatment get() = treatments.treatments.value.single()
+
+    @Test
+    fun `RM-10 a treatment is saved with start date, product and withdrawal days`() {
+        val edit = editOf()
+        edit.change { copy(product = "Oxalsäure", withdrawalDays = "0") }
+
+        edit.save()
+
+        assertTrue(edit.state.value.closed)
+        assertEquals(linde.meta.id, saved.colonyId)
+        assertEquals(TODAY, saved.date)
+        assertEquals("Oxalsäure", saved.product)
+        assertEquals(0, saved.withdrawalDays)
+        assertNull(saved.endDate)
+        assertNull(saved.dose)
+        assertNull(saved.notes)
+    }
+
+    @Test
+    fun `RM-10 end date, dose and notes are saved when given`() {
+        val edit = editOf()
+        edit.change {
+            copy(date = TODAY.minusDays(7), endDate = TODAY.plusDays(14), product = "Ameisensäure", dose = "60 %", withdrawalDays = "5", notes = "Nassenheider")
+        }
+
+        edit.save()
+
+        assertEquals(TODAY.plusDays(14), saved.endDate)
+        assertEquals("60 %", saved.dose)
+        assertEquals("Nassenheider", saved.notes)
+    }
+
+    @Test
+    fun `RM-10 a missing product is shown at the field`() {
+        val edit = editOf()
+        edit.change { copy(withdrawalDays = "0") }
+
+        edit.save()
+
+        assertEquals(ValidationError.PRODUCT_MISSING, edit.state.value.errors[TreatmentField.PRODUCT])
+        assertTrue(treatments.treatments.value.isEmpty())
+    }
+
+    @Test
+    fun `RM-11 the withdrawal days start empty and must be entered`() {
+        val edit = editOf()
+        assertEquals("", edit.state.value.form.withdrawalDays)
+        edit.change { copy(product = "Oxalsäure") }
+
+        edit.save()
+
+        assertFalse(edit.state.value.closed)
+        assertEquals(ValidationError.WITHDRAWAL_DAYS_MISSING, edit.state.value.errors[TreatmentField.WITHDRAWAL_DAYS])
+    }
+
+    @Test
+    fun `RM-11 withdrawal days that are not a whole number are rejected`() {
+        val edit = editOf()
+        edit.change { copy(product = "Oxalsäure", withdrawalDays = "2,5") }
+
+        edit.save()
+
+        assertEquals(ValidationError.NUMBER_INVALID_FORMAT, edit.state.value.errors[TreatmentField.WITHDRAWAL_DAYS])
+    }
+
+    @Test
+    fun `RM-14 a start date in the future is shown at the date`() {
+        val edit = editOf()
+        assertEquals(TODAY, edit.state.value.today)
+        edit.change { copy(date = TODAY.plusDays(1), product = "Oxalsäure", withdrawalDays = "0") }
+
+        edit.save()
+
+        assertEquals(ValidationError.DATE_IN_FUTURE, edit.state.value.errors[TreatmentField.DATE])
+    }
+
+    @Test
+    fun `RM-15 an end date before the start is shown at the end date, and it can be cleared`() {
+        val edit = editOf()
+        edit.change { copy(endDate = TODAY.minusDays(1), product = "Oxalsäure", withdrawalDays = "0") }
+
+        edit.save()
+        assertEquals(ValidationError.END_BEFORE_START, edit.state.value.errors[TreatmentField.END_DATE])
+
+        edit.change { copy(endDate = null) }
+        edit.save()
+        assertTrue(edit.state.value.closed)
+    }
+
+    @Test
+    fun `RM-12 editing loads the treatment and saves the change`() {
+        val existing = treatment(linde, "2026-10-01", withdrawalDays = 3, endDate = "2026-10-05")
+        treatments.treatments.value = listOf(existing)
+        val edit = editOf(existing.meta.id)
+
+        assertFalse(edit.state.value.isNew)
+        assertEquals(LocalDate.parse("2026-10-05"), edit.state.value.form.endDate)
+        assertEquals("3", edit.state.value.form.withdrawalDays)
+
+        edit.change { copy(withdrawalDays = "10") }
+        edit.save()
+
+        assertEquals(10, saved.withdrawalDays)
+        assertEquals(existing.meta.version + 1, saved.meta.version)
+    }
+
+    @Test
+    fun `RM-12 deleting asks first and then removes the treatment`() {
+        val existing = treatment(linde, "2026-10-01", withdrawalDays = 3)
+        treatments.treatments.value = listOf(existing)
+        val edit = editOf(existing.meta.id)
+
+        edit.requestDelete()
+        assertTrue(edit.state.value.confirmingDelete)
+        edit.confirmDelete()
+
+        assertTrue(treatments.treatments.value.isEmpty())
+        assertTrue(edit.state.value.closed)
+    }
+
+    @Test
+    fun `a treatment that no longer exists closes the screen`() {
+        assertTrue(editOf(UUID.randomUUID()).state.value.closed)
+    }
+}

@@ -28,6 +28,7 @@ Each file records one decision that shaped the project, with the alternatives th
 | [0019](0019-release-at-milestone-end.md) | A release with tag `v0.Y.0` at the end of every milestone with user-visible changes; other releases on request | accepted |
 | [0020](0020-screenshots-per-release.md) | Screenshots rendered with Roborazzi on Robolectric, committed under `docs/screenshots/` and shown in the README before every tag | accepted |
 | [0021](0021-no-overlapping-placements.md) | Placements of a hive or a colony do not overlap; they share at most the move day | accepted |
+| [0022](0022-one-daily-alarm.md) | One exact alarm on the next day with something due; one notification per due item | accepted |
 
 ## Writing a New Record
 - File name: `NNNN-short-title.md`, numbered in order. Numbers are never reused.

@@ -1,6 +1,6 @@
 # HiveDirector – Architecture
 
-As of: 2026-10-31. Status: binding for goals, modules and dependency rules (decisions: [ADR 0005](../07-decisions/0005-multi-module-clean-architecture.md), [ADR 0007](../07-decisions/0007-feature-modules-from-the-start.md)). Layers and key components are a draft: names may change while building, the responsibilities may not.
+As of: 2026-11-01. Status: binding for goals, modules and dependency rules (decisions: [ADR 0005](../07-decisions/0005-multi-module-clean-architecture.md), [ADR 0007](../07-decisions/0007-feature-modules-from-the-start.md)). Layers and key components are a draft: names may change while building, the responsibilities may not.
 
 ## Goals
 - Business logic is plain Kotlin and testable on the JVM, without an emulator.
@@ -18,12 +18,12 @@ As of: 2026-10-31. Status: binding for goals, modules and dependency rules (deci
 | `:core:testing` | `hivedirector.jvm.library` | Pure Kotlin/JVM, test code only | Fakes of the repository interfaces, test data and the main dispatcher extension shared by the tests of several modules; used as `testImplementation` only | in place |
 | `:feature:hives` | library, compose, hilt | Feature | Apiaries, hives, colonies, placements | in place |
 | `:feature:inspections` | library, compose, hilt | Feature | Inspection edit, and the inspection section of the colony detail (next due date, history) | in place |
-| `:feature:reminders` | library, compose, hilt | Feature | Treatments, custom reminders, due overview, notification scheduling, boot receiver | planned (M5) |
+| `:feature:reminders` | library, compose, hilt | Feature | Treatments, custom reminders, due overview, notification scheduling, boot receiver, notification permissions | in place |
 | `:feature:harvest` | library, compose, hilt | Feature | Harvest batches and entries | planned (M6) |
 | `:feature:labels` | library, compose, hilt | Feature | Label sheet export (PDF) | planned (M7) |
 | `:feature:scanner` | library, compose, hilt | Feature | CameraX + ML Kit scanner, scan result handling | planned (M7) |
 | `:feature:sync` | library, compose, hilt | Feature | Sync screen, folder selection, notices | planned (M8) |
-| `:feature:settings` | library, compose, hilt | Feature | Season intervals, reminder time, label sheet layout, permissions | planned (M5) |
+| `:feature:settings` | library, compose, hilt | Feature | Season intervals, reminder time, permission status (filled in by `:feature:reminders`); label sheet layout from M7 | in place |
 
 Namespace root: `de.oswaldpitscheider.hivedirector`. Module packages follow the module path: `…hivedirector.core.model`, `…hivedirector.feature.hives`, and so on.
 
@@ -44,7 +44,7 @@ flowchart LR
 - `:core:data` depends on `:core:model` and exposes it as `api`.
 - `:core:ui` depends on `:core:model` only (for display of domain types), never on `:core:data`.
 - Feature modules depend on `:core:ui` and `:core:data` (for Hilt bindings) and use repositories only through the interfaces from `:core:model`.
-- **Feature modules never depend on each other.** Navigation between features goes through route definitions that `:app` wires together. Where a screen shows a part owned by another feature, it takes a composable slot that `:app` fills, e.g. the colony detail of `:feature:hives` shows the inspection section of `:feature:inspections`. A feature exposes its entry routes as a small public API (route objects implementing `NavKey` plus an entry builder such as `fun EntryProviderScope<NavKey>.hivesEntries(...)`). `:app` owns the back stack ([ADR 0018](../07-decisions/0018-navigation-3.md)).
+- **Feature modules never depend on each other.** Navigation between features goes through route definitions that `:app` wires together. Where a screen shows a part owned by another feature, it takes a composable slot that `:app` fills, e.g. the colony detail of `:feature:hives` shows the inspection section of `:feature:inspections`, and the withdrawal notice (at the top), treatments and reminders of `:feature:reminders`. A feature exposes its entry routes as a small public API (route objects implementing `NavKey` plus an entry builder such as `fun EntryProviderScope<NavKey>.hivesEntries(...)`). `:app` owns the back stack ([ADR 0018](../07-decisions/0018-navigation-3.md)).
 - `:app` depends on all feature modules and contains no screens of its own besides the scaffold.
 
 ## Layers
@@ -71,7 +71,8 @@ flowchart LR
 | `SyncFileCodec` | model | JSON ↔ sync snapshot with kotlinx-serialization, deterministic output, format version upgrades |
 | `SyncRunner` | data | Runs the sync steps from the [sync format](sync-format.md#a-sync-run), one at a time |
 | `SettingsRepository` | model (interface), data (impl, DataStore) | Device-local settings from the [data model](../03-domain/data-model.md#device-local-data-not-synced) |
-| `ReminderScheduler` | model (interface), feature:reminders (impl) | Reschedules all notifications from current data |
+| `ReminderScheduler` | model (interface), feature:reminders (impl) | Reschedules all notifications from current data: one exact alarm on the next day with something due ([ADR 0022](../07-decisions/0022-one-daily-alarm.md)). Called on every data change, by the alarm itself and after restart, time change and app update |
+| `DueItems`, `NotificationPlan` | model | Everything due (RM-37) and when the daily alarm rings (RM-31, RM-38, RM-39) |
 | Repositories | model (interface), data (impl) | One per aggregate: apiaries, hives, colonies with placements, inspections, treatments, harvest, reminders |
 
 ## Cross-Cutting Rules

@@ -23,6 +23,9 @@ interface ColonyPlacementDao {
     )
     fun observeLiveOfHive(hiveId: UUID): Flow<List<ColonyPlacementEntity>>
 
+    @Query("SELECT * FROM colony_placement WHERE deletedAt IS NULL")
+    fun observeAllLive(): Flow<List<ColonyPlacementEntity>>
+
     @Query("SELECT * FROM colony_placement WHERE toDate IS NULL AND deletedAt IS NULL")
     fun observeLiveOpen(): Flow<List<ColonyPlacementEntity>>
 

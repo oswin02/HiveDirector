@@ -2,6 +2,7 @@ package de.oswaldpitscheider.hivedirector.navigation
 
 import de.oswaldpitscheider.hivedirector.feature.hives.ColonyListRoute
 import de.oswaldpitscheider.hivedirector.feature.hives.HiveListRoute
+import de.oswaldpitscheider.hivedirector.feature.reminders.DueOverviewRoute
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 
@@ -30,6 +31,6 @@ class TopLevelDestinationTest {
     fun `every tab has its own start screen`() {
         val roots = TopLevelDestination.entries.map { it.root }
 
-        assertEquals(listOf(ColonyListRoute, HiveListRoute, DueRoute, MoreRoute), roots)
+        assertEquals(listOf(ColonyListRoute, HiveListRoute, DueOverviewRoute, MoreRoute), roots)
     }
 }

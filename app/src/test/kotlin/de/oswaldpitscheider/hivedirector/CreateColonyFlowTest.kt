@@ -1,11 +1,8 @@
 package de.oswaldpitscheider.hivedirector
 
-import androidx.activity.ComponentActivity
-import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
-import androidx.compose.ui.test.junit4.AndroidComposeTestRule
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
@@ -64,10 +61,4 @@ class CreateColonyFlowTest {
     }
 
     private fun text(resId: Int) = composeRule.activity.getString(resId)
-}
-
-@OptIn(ExperimentalTestApi::class)
-private fun AndroidComposeTestRule<*, out ComponentActivity>.waitForText(text: String) {
-    // Room delivers on its own executor, which the Compose idling does not track.
-    waitUntilAtLeastOneExists(hasText(text, substring = true), timeoutMillis = 5_000)
 }

@@ -33,4 +33,11 @@ object DueDateCalculator {
     /** End of the withdrawal period (RM-12, ADR 0009): end date, or start date if empty, plus the withdrawal days. */
     fun withdrawalEnd(treatment: Treatment): LocalDate =
         (treatment.endDate ?: treatment.date).plusDays(treatment.withdrawalDays.toLong())
+
+    /**
+     * RM-13: the last day of the active withdrawal period of a colony's [treatments], i.e. the latest
+     * withdrawal end after [today]; null when none is active. On its end date the period has ended.
+     */
+    fun withdrawalActiveUntil(treatments: List<Treatment>, today: LocalDate): LocalDate? =
+        treatments.filter { !it.meta.isDeleted }.map(::withdrawalEnd).filter { it > today }.maxOrNull()
 }

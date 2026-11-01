@@ -40,13 +40,15 @@ data object ApiaryListRoute : NavKey
 data class ApiaryEditRoute(val id: UUID?) : NavKey
 
 /**
- * Screens of this feature, wired into the app's navigation by `:app` (ADR 0018). [colonyInspections] shows
- * the inspections of a colony on its detail; they belong to another feature.
+ * Screens of this feature, wired into the app's navigation by `:app` (ADR 0018). [colonyNotices] and
+ * [colonySections] show the parts of a colony's detail that belong to other features: notices at the top,
+ * sections such as inspections and treatments below the facts.
  */
 fun EntryProviderScope<NavKey>.hivesEntries(
     navigate: (NavKey) -> Unit,
     back: () -> Unit,
-    colonyInspections: @Composable (colonyId: UUID) -> Unit,
+    colonyNotices: @Composable (colonyId: UUID) -> Unit,
+    colonySections: @Composable (colonyId: UUID) -> Unit,
 ) {
     entry<ColonyListRoute> {
         ColonyListScreen(onAdd = { navigate(ColonyEditRoute(null)) }, onOpen = { navigate(ColonyDetailRoute(it)) })
@@ -54,7 +56,8 @@ fun EntryProviderScope<NavKey>.hivesEntries(
     entry<ColonyDetailRoute> { route ->
         ColonyDetailScreen(
             id = route.id,
-            inspections = { colonyInspections(route.id) },
+            notices = { colonyNotices(route.id) },
+            sections = { colonySections(route.id) },
             onOpenHive = { navigate(HiveDetailRoute(it)) },
             onMove = { navigate(MoveColonyRoute(route.id)) },
             onEdit = { navigate(ColonyEditRoute(route.id)) },

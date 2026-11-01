@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Behandlungen -->
+    <string name="reminders_treatment_new">Neue Behandlung</string>
+    <string name="reminders_treatment_edit">Behandlung bearbeiten</string>
+    <string name="reminders_treatment_start">Beginn</string>
+    <string name="reminders_treatment_end">Ende (optional)</string>
+    <string name="reminders_treatment_product">Mittel</string>
+    <string name="reminders_treatment_dose">Dosis</string>
+    <string name="reminders_treatment_withdrawal_days">Wartezeit in Tagen</string>
+    <string name="reminders_treatment_withdrawal_hint">Laut Packungsbeilage. Gezählt ab dem Ende, ohne Ende ab dem Beginn.</string>
+    <string name="reminders_treatment_notes">Notizen</string>
+    <string name="reminders_treatment_delete_title">Behandlung löschen?</string>
+    <string name="reminders_treatment_delete_text">Die Behandlung und ihre Wartezeit werden entfernt.</string>
+    <string name="reminders_treatments">Behandlungen</string>
+    <string name="reminders_treatments_empty">Noch keine Behandlungen</string>
+    <string name="reminders_treatment_add">Behandlung erfassen</string>
+    <string name="reminders_treatment_withdrawal_end">Wartezeit bis %1$s</string>
+    <string name="reminders_withdrawal_active">Wartezeit bis %1$s</string>
+    <string name="reminders_withdrawal_active_hint">Vor diesem Tag keinen Honig ernten.</string>
+    <string name="reminders_error_product_missing">Gib das Mittel an.</string>
+    <string name="reminders_error_withdrawal_missing">Gib die Wartezeit laut Packungsbeilage an, 0 wenn es keine gibt.</string>
+    <string name="reminders_error_withdrawal_negative">Gib 0 oder mehr Tage an.</string>
+    <string name="reminders_error_end_before_start">Das Ende darf nicht vor dem Beginn liegen.</string>
+    <!-- Erinnerungen -->
+    <string name="reminders_reminder_new">Neue Erinnerung</string>
+    <string name="reminders_reminder_edit">Erinnerung bearbeiten</string>
+    <string name="reminders_reminder_title">Titel</string>
+    <string name="reminders_reminder_date">Fällig am</string>
+    <string name="reminders_reminder_colony">Volk</string>
+    <string name="reminders_reminder_no_colony">Kein Volk</string>
+    <string name="reminders_reminder_notes">Notizen</string>
+    <string name="reminders_reminder_delete_title">Erinnerung löschen?</string>
+    <string name="reminders_reminder_delete_text">Die Erinnerung wird entfernt.</string>
+    <string name="reminders_reminder_add">Erinnerung hinzufügen</string>
+    <string name="reminders_colony_reminders">Erinnerungen</string>
+    <string name="reminders_error_title_missing">Gib einen Titel ein.</string>
+    <string name="reminders_error_colony_missing">Dieses Volk gibt es nicht mehr.</string>
+    <!-- Fällig -->
+    <string name="reminders_due_title">Fällig</string>
+    <string name="reminders_due_empty">Nichts fällig</string>
+    <string name="reminders_due_done">Erledigt</string>
+    <string name="reminders_due_overdue">Überfällig · %1$s</string>
+    <string name="reminders_due_inspection">Durchsicht von %1$s</string>
+    <string name="reminders_due_withdrawal">Wartezeit endet: %1$s</string>
+    <string name="reminders_mark_done">Als erledigt markieren</string>
+    <string name="reminders_mark_open">Als nicht erledigt markieren</string>
+    <!-- Benachrichtigungen -->
+    <string name="reminders_channel_name">Fälliges</string>
+    <string name="reminders_channel_description">Durchsichten, Ende von Wartezeiten und deine Erinnerungen an ihrem Tag</string>
+    <string name="reminders_notification_inspection">Durchsicht fällig</string>
+    <string name="reminders_notification_withdrawal">Wartezeit endet</string>
+    <string name="reminders_notification_reminder">Erinnerung</string>
+    <!-- Berechtigungen -->
+    <string name="reminders_permission_title">Benachrichtigung am Fälligkeitstag</string>
+    <string name="reminders_permission_notifications_text">HiveDirector zeigt eine Benachrichtigung an dem Tag, an dem eine Durchsicht, das Ende einer Wartezeit oder eine Erinnerung fällig ist. Dafür fragt Android, ob du Benachrichtigungen erlaubst.</string>
+    <string name="reminders_permission_alarms_text">Damit die Benachrichtigung zur gewählten Uhrzeit kommt, muss HiveDirector Wecker stellen dürfen. Erlaube im nächsten Bildschirm „Wecker und Erinnerungen“. Ohne diese Erlaubnis siehst du alles Fällige weiterhin hier.</string>
+    <string name="reminders_permission_allow_notifications">Benachrichtigungen erlauben</string>
+    <string name="reminders_permission_allow_alarms">Wecker erlauben</string>
+    <string name="reminders_permission_notifications_status">Benachrichtigungen</string>
+    <string name="reminders_permission_alarms_status">Wecker zur Erinnerungszeit</string>
+    <string name="reminders_permission_allowed">Erlaubt</string>
+    <string name="reminders_permission_not_allowed">Nicht erlaubt</string>
+</resources>

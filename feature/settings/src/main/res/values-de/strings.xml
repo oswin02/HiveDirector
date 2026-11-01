@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_title">Einstellungen</string>
+    <string name="settings_reminder_time">Uhrzeit der Benachrichtigungen</string>
+    <string name="settings_reminder_time_hint">Fälliges wird an seinem Tag zu dieser Uhrzeit gemeldet.</string>
+    <string name="settings_seasons">Durchsichtsintervall nach Saison</string>
+    <string name="settings_seasons_hint">Gilt für Völker ohne eigenes Intervall. Jeder Zeitraum gilt ab seinem Beginn, bis der nächste beginnt.</string>
+    <string name="settings_season_day">Tag</string>
+    <string name="settings_season_month">Ab Monat</string>
+    <string name="settings_season_days">Tage zwischen Durchsichten</string>
+    <string name="settings_season_add">Zeitraum hinzufügen</string>
+    <string name="settings_season_remove">Zeitraum entfernen</string>
+    <string name="settings_seasons_save">Intervalle speichern</string>
+    <string name="settings_seasons_saved">Gespeichert</string>
+    <string name="settings_error_interval">Gib 1 bis 60 Tage an.</string>
+    <string name="settings_error_start_taken">An diesem Tag beginnt schon ein anderer Zeitraum.</string>
+    <string name="settings_error_start_invalid">Ein Zeitraum kann nicht am 29. Februar beginnen.</string>
+    <string name="settings_permissions">Benachrichtigungen</string>
+</resources>

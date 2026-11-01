@@ -119,4 +119,14 @@ class DueDateCalculatorTest {
 
         assertTrue(fields.none { "withdrawalend" in it }, "Treatment fields: $fields")
     }
+
+    @Test
+    fun `RM-13 the withdrawal period is active until its end, the latest end counts`() {
+        val treatments = listOf(treatment("2026-08-01", withdrawalDays = 10), treatment("2026-08-05", withdrawalDays = 20))
+
+        assertEquals(LocalDate.parse("2026-08-25"), DueDateCalculator.withdrawalActiveUntil(treatments, LocalDate.parse("2026-08-12")))
+        assertEquals(LocalDate.parse("2026-08-25"), DueDateCalculator.withdrawalActiveUntil(treatments, LocalDate.parse("2026-08-24")))
+        assertNull(DueDateCalculator.withdrawalActiveUntil(treatments, LocalDate.parse("2026-08-25")))
+        assertNull(DueDateCalculator.withdrawalActiveUntil(emptyList(), summer))
+    }
 }

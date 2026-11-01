@@ -1,5 +1,6 @@
 package de.oswaldpitscheider.hivedirector
 
+import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -7,6 +8,7 @@ import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import dagger.hilt.android.AndroidEntryPoint
 import de.oswaldpitscheider.hivedirector.core.ui.theme.HiveDirectorTheme
+import de.oswaldpitscheider.hivedirector.feature.reminders.notification.NotificationTarget
 import de.oswaldpitscheider.hivedirector.navigation.AppNavigationViewModel
 import de.oswaldpitscheider.hivedirector.navigation.HiveDirectorApp
 
@@ -18,10 +20,22 @@ class MainActivity : ComponentActivity() {
         // Content draws behind the system bars; the scaffold pads for them.
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
+        // After a rotation the back stack already shows the notification's screen.
+        if (savedInstanceState == null) openNotification(intent)
         setContent {
             HiveDirectorTheme {
                 HiveDirectorApp(backStack = navigation.backStack, onExit = ::finish)
             }
         }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        openNotification(intent)
+    }
+
+    /** RM-36: a tapped notification opens its colony or reminder. */
+    private fun openNotification(intent: Intent?) {
+        NotificationTarget.from(intent)?.let(navigation::open)
     }
 }

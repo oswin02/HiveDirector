@@ -32,6 +32,10 @@ enum class ValidationError {
     /** HV-02: another live batch on this device has the same code, ignoring case. */
     BATCH_CODE_TAKEN,
     INSPECTION_INTERVAL_OUT_OF_RANGE,
+    /** RM-03: a season cannot start on 29 February (ADR 0016). */
+    SEASON_START_INVALID,
+    /** RM-03: another season period starts on the same day. */
+    SEASON_START_TAKEN,
     QUEEN_YEAR_OUT_OF_RANGE,
     DATE_IN_FUTURE,
     END_BEFORE_START,

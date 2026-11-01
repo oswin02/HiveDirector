@@ -33,11 +33,15 @@ import de.oswaldpitscheider.hivedirector.feature.hives.placementPeriod
 import java.util.UUID
 import de.oswaldpitscheider.hivedirector.core.ui.R as UiR
 
-/** [inspections] is the inspection section of another feature, placed below the colony's facts. */
+/**
+ * [notices] and [sections] are parts of other features: notices such as an active withdrawal period at the top,
+ * sections such as inspections and treatments below the colony's facts.
+ */
 @Composable
 internal fun ColonyDetailScreen(
     id: UUID,
-    inspections: @Composable () -> Unit,
+    notices: @Composable () -> Unit,
+    sections: @Composable () -> Unit,
     onOpenHive: (UUID) -> Unit,
     onMove: () -> Unit,
     onEdit: () -> Unit,
@@ -53,7 +57,7 @@ internal fun ColonyDetailScreen(
     val title = (state.content as? ScreenState.Content)?.value?.name.orEmpty()
     Scaffold(topBar = { AppTopBar(title, onBack = onClose) }) { padding ->
         StateContent(state.content, Modifier.padding(padding)) { colony ->
-            ColonyDetailContent(colony, inspections = inspections, onOpenHive = onOpenHive, onMove = onMove, onEdit = onEdit, onDelete = viewModel::requestDelete)
+            ColonyDetailContent(colony, notices = notices, sections = sections, onOpenHive = onOpenHive, onMove = onMove, onEdit = onEdit, onDelete = viewModel::requestDelete)
         }
     }
 
@@ -71,7 +75,8 @@ internal fun ColonyDetailScreen(
 @Composable
 private fun ColonyDetailContent(
     colony: ColonyDetail,
-    inspections: @Composable () -> Unit,
+    notices: @Composable () -> Unit,
+    sections: @Composable () -> Unit,
     onOpenHive: (UUID) -> Unit,
     onMove: () -> Unit,
     onEdit: () -> Unit,
@@ -83,6 +88,7 @@ private fun ColonyDetailContent(
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
+        notices()
         FactItem(stringResource(R.string.hives_colony_status), stringResource(colony.status.label()))
         FactItem(
             label = stringResource(R.string.hives_colony_hive),
@@ -111,7 +117,7 @@ private fun ColonyDetailContent(
         )
         colony.notes?.let { FactItem(stringResource(R.string.hives_colony_notes), it) }
 
-        inspections()
+        sections()
 
         if (colony.history.isNotEmpty()) {
             Text(

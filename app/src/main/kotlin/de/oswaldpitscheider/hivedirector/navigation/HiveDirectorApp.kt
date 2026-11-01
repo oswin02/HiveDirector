@@ -2,6 +2,7 @@ package de.oswaldpitscheider.hivedirector.navigation
 
 import androidx.activity.compose.BackHandler
 import androidx.annotation.StringRes
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.FloatingActionButton
@@ -17,16 +18,27 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
+import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
 import de.oswaldpitscheider.hivedirector.R
 import de.oswaldpitscheider.hivedirector.core.ui.state.EmptyMessage
 import de.oswaldpitscheider.hivedirector.feature.hives.ApiaryListRoute
+import de.oswaldpitscheider.hivedirector.feature.hives.ColonyDetailRoute
 import de.oswaldpitscheider.hivedirector.feature.hives.hivesEntries
 import de.oswaldpitscheider.hivedirector.feature.inspections.InspectionEditRoute
 import de.oswaldpitscheider.hivedirector.feature.inspections.history.ColonyInspections
 import de.oswaldpitscheider.hivedirector.feature.inspections.inspectionsEntries
+import de.oswaldpitscheider.hivedirector.feature.reminders.ReminderEditRoute
+import de.oswaldpitscheider.hivedirector.feature.reminders.TreatmentEditRoute
+import de.oswaldpitscheider.hivedirector.feature.reminders.colony.ColonyCare
+import de.oswaldpitscheider.hivedirector.feature.reminders.colony.ColonyWithdrawalNotice
+import de.oswaldpitscheider.hivedirector.feature.reminders.permission.NotificationPermissionStatus
+import de.oswaldpitscheider.hivedirector.feature.reminders.remindersEntries
+import de.oswaldpitscheider.hivedirector.feature.settings.SettingsRoute
+import de.oswaldpitscheider.hivedirector.feature.settings.settingsEntries
+import java.util.UUID
 import de.oswaldpitscheider.hivedirector.core.ui.R as UiR
 
 /** Bottom bar, scan button and the screen on top of the back stack. */
@@ -71,23 +83,44 @@ fun HiveDirectorApp(backStack: AppBackStack, onExit: () -> Unit) {
                 rememberViewModelStoreNavEntryDecorator(),
             ),
             entryProvider = entryProvider {
-                // Placeholders until the feature screens exist: Due in M5, the scanner in M7.
-                entry<DueRoute> { ComingLater(R.string.nav_due) }
-                entry<MoreRoute> { MoreScreen(onApiaries = { backStack.navigate(ApiaryListRoute) }) }
+                // Placeholder until the scanner exists in M7.
+                entry<MoreRoute> {
+                    MoreScreen(onApiaries = { backStack.navigate(ApiaryListRoute) }, onSettings = { backStack.navigate(SettingsRoute) })
+                }
                 entry<ScannerRoute> { ComingLater(R.string.scanner_title) }
                 hivesEntries(
                     navigate = backStack::navigate,
                     back = { backStack.back() },
-                    colonyInspections = { colonyId ->
-                        ColonyInspections(
-                            colonyId = colonyId,
-                            onAdd = { backStack.navigate(InspectionEditRoute(colonyId, null)) },
-                            onOpen = { backStack.navigate(InspectionEditRoute(colonyId, it)) },
-                        )
-                    },
+                    colonyNotices = { colonyId -> ColonyWithdrawalNotice(colonyId) },
+                    colonySections = { colonyId -> ColonySections(colonyId, backStack::navigate) },
                 )
                 inspectionsEntries(back = { backStack.back() })
+                remindersEntries(
+                    navigate = backStack::navigate,
+                    back = { backStack.back() },
+                    openColony = { backStack.navigate(ColonyDetailRoute(it)) },
+                )
+                settingsEntries(back = { backStack.back() }, permissions = { NotificationPermissionStatus() })
             },
+        )
+    }
+}
+
+/** The parts of the colony detail that belong to other features (architecture: slots filled by `:app`). */
+@Composable
+private fun ColonySections(colonyId: UUID, navigate: (NavKey) -> Unit) {
+    Column {
+        ColonyInspections(
+            colonyId = colonyId,
+            onAdd = { navigate(InspectionEditRoute(colonyId, null)) },
+            onOpen = { navigate(InspectionEditRoute(colonyId, it)) },
+        )
+        ColonyCare(
+            colonyId = colonyId,
+            onAddTreatment = { navigate(TreatmentEditRoute(colonyId, null)) },
+            onOpenTreatment = { navigate(TreatmentEditRoute(colonyId, it)) },
+            onAddReminder = { navigate(ReminderEditRoute(null, colonyId)) },
+            onOpenReminder = { navigate(ReminderEditRoute(it)) },
         )
     }
 }

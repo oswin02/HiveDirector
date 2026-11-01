@@ -10,8 +10,10 @@ import de.oswaldpitscheider.hivedirector.core.model.HiveNumber
 import de.oswaldpitscheider.hivedirector.core.model.HiveStatus
 import de.oswaldpitscheider.hivedirector.core.model.Inspection
 import de.oswaldpitscheider.hivedirector.core.model.RecordMeta
+import de.oswaldpitscheider.hivedirector.core.model.Reminder
 import de.oswaldpitscheider.hivedirector.core.model.Scale1to5
 import de.oswaldpitscheider.hivedirector.core.model.TimeZoneProvider
+import de.oswaldpitscheider.hivedirector.core.model.Treatment
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneOffset
@@ -22,6 +24,9 @@ val TODAY: LocalDate = LocalDate.parse("2026-10-31")
 
 /** The device that writes the records of the fake repositories. */
 val TEST_DEVICE: UUID = UUID(0, 1)
+
+/** When the fake repositories record a change. */
+val CHANGED_AT: Instant = Instant.parse("2026-10-31T12:00:00Z")
 
 fun testMeta(id: UUID = UUID.randomUUID()): RecordMeta =
     RecordMeta.create(id, Instant.parse("2026-10-31T10:00:00Z"), TEST_DEVICE)
@@ -51,6 +56,19 @@ fun inspection(colony: Colony, date: String, strength: Int? = null): Inspection 
         date = LocalDate.parse(date),
         strength = strength?.let(::Scale1to5),
     )
+
+fun treatment(colony: Colony, date: String, withdrawalDays: Int, endDate: String? = null, product: String = "Oxalsäure"): Treatment =
+    Treatment(
+        meta = testMeta(),
+        colonyId = colony.meta.id,
+        date = LocalDate.parse(date),
+        endDate = endDate?.let(LocalDate::parse),
+        product = product,
+        withdrawalDays = withdrawalDays,
+    )
+
+fun reminder(title: String, due: String, colony: Colony? = null, doneAt: Instant? = null): Reminder =
+    Reminder(meta = testMeta(), colonyId = colony?.meta?.id, dueDate = LocalDate.parse(due), title = title, doneAt = doneAt)
 
 /** A clock at 10:00 UTC on [TODAY]. */
 val TEST_CLOCK: Clock = Clock { TODAY.atTime(10, 0).toInstant(ZoneOffset.UTC) }

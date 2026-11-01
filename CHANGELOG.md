@@ -16,6 +16,28 @@ How to write entries (docs/04-architecture/tech-stack-and-build.md#release-notes
 
 ## [Unreleased]
 
+### Deutsch
+
+#### Neu
+- Behandlungen erfassen: auf der Seite eines Volks „Behandlung erfassen“ tippen. Beginn, Mittel und Wartezeit laut Packungsbeilage sind nötig, Ende, Dosis und Notizen freiwillig. Die Wartezeit ist leer, bis du sie selbst einträgst.
+- Solange eine Wartezeit läuft, zeigt die Seite des Volks deutlich „Wartezeit bis …“. Gezählt wird ab dem Ende der Behandlung, ohne Ende ab dem Beginn.
+- Eigene Erinnerungen, zum Beispiel „Honigraum aufsetzen“: mit Titel und Datum, auf Wunsch für ein Volk und mit Notizen. Abgehakte Erinnerungen stehen getrennt unter „Erledigt“ und lassen sich wieder öffnen.
+- Der Tab „Fällig“ zeigt alles, was ansteht: die nächste Durchsicht jedes aktiven Volks, das Ende von Wartezeiten und deine Erinnerungen, nach Datum sortiert, Überfälliges zuerst.
+- Benachrichtigungen: Am Tag, an dem etwas fällig ist, meldet die App jede Durchsicht, jedes Ende einer Wartezeit und jede Erinnerung einzeln, zur Uhrzeit aus den Einstellungen (anfangs 8:00). Ein Tipp öffnet das Volk oder die Erinnerung. Alles läuft auf dem Handy, ohne Server.
+- Bevor Android nach der Erlaubnis für Benachrichtigungen und Wecker fragt, erklärt die App, wozu sie sie braucht. Ohne Erlaubnis siehst du alles Fällige weiterhin im Tab „Fällig“.
+- Einstellungen unter „Mehr“: Uhrzeit der Benachrichtigungen, Durchsichtsintervall nach Saison mit frei wählbaren Zeiträumen und der Stand der Erlaubnisse.
+
+### English
+
+#### New
+- Record treatments: tap "Record treatment" on a colony's page. Start date, product and the withdrawal period from the product label are needed; end date, dose and notes are optional. The withdrawal period stays empty until you enter it yourself.
+- While a withdrawal period runs, the colony's page clearly shows "Withdrawal period until …". It is counted from the end of the treatment, or from its start without an end date.
+- Your own reminders, for example "Add honey super": with a title and a date, optionally for a colony and with notes. Ticked-off reminders are listed apart under "Done" and can be opened again.
+- The Due tab shows everything coming up: the next inspection of every active colony, the ends of withdrawal periods and your reminders, sorted by date, overdue first.
+- Notifications: on the day something is due, the app reports each inspection, each end of a withdrawal period and each reminder on its own, at the time from the settings (8:00 at first). A tap opens the colony or the reminder. Everything runs on the phone, without a server.
+- Before Android asks for permission to show notifications and set alarms, the app explains why it needs them. Without the permission, everything due still shows in the Due tab.
+- Settings under "More": time of notifications, inspection interval by season with periods of your choice, and the state of the permissions.
+
 ## [0.3.0] – 2026-10-31
 
 ### Deutsch
