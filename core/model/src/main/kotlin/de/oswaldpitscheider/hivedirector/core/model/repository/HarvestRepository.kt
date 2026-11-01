@@ -17,6 +17,9 @@ interface HarvestRepository {
     /** Entries of the batch, including entries of deleted colonies (HV-09). */
     fun observeEntries(batchId: UUID): Flow<List<HarvestEntry>>
 
+    /** All live entries of all batches, e.g. for the batch totals in the list (HV-06). */
+    fun observeAllEntries(): Flow<List<HarvestEntry>>
+
     /** Entries recorded for the colony, also after the colony was deleted. */
     fun observeEntriesOfColony(colonyId: UUID): Flow<List<HarvestEntry>>
 

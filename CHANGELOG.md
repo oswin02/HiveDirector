@@ -16,6 +16,20 @@ How to write entries (docs/04-architecture/tech-stack-and-build.md#release-notes
 
 ## [Unreleased]
 
+### Deutsch
+
+#### Neu
+- Honigernte unter „Mehr“: Jede Schleuderung ist eine Charge mit Chargennummer und Schleuderdatum, auf Wunsch mit Schleuder, Honigsorte und Notizen. Eine Chargennummer gibt es nur einmal. Die Liste zeigt die Chargen, die neueste zuerst, mit der Gesamtmenge.
+- In einer Charge trägst du die Mengen in kg ein, mit Komma oder Punkt, je Volk oder für die ganze Schleuder. Mit „Speichern und nächster“ erfasst du viele Völker hintereinander.
+- Die Seite eines Volks zeigt seine Honigernte pro Charge und pro Jahr.
+
+### English
+
+#### New
+- Honey harvest under "More": each extraction is a batch with a batch code and an extraction date, optionally with extractor, honey type and notes. Each batch code is used only once. The list shows the batches, newest first, with their total.
+- In a batch you enter the amounts in kg, with a comma or a point, per colony or for the whole extractor. "Save and next" lets you enter many colonies one after another.
+- A colony's page shows its honey harvest per batch and per year.
+
 ## [0.4.0] – 2026-11-01
 
 ### Deutsch

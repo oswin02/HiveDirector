@@ -10,6 +10,7 @@ import de.oswaldpitscheider.hivedirector.core.model.HarvestBatch
 import de.oswaldpitscheider.hivedirector.core.model.HarvestEntry
 import de.oswaldpitscheider.hivedirector.core.model.IdGenerator
 import de.oswaldpitscheider.hivedirector.core.model.RecordMeta
+import de.oswaldpitscheider.hivedirector.core.model.TimeZoneProvider
 import de.oswaldpitscheider.hivedirector.core.model.repository.HarvestRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.WriteResult
 import de.oswaldpitscheider.hivedirector.core.model.validation.HarvestBatchInput
@@ -19,6 +20,7 @@ import de.oswaldpitscheider.hivedirector.core.model.validation.ValidationError
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import java.util.UUID
+import java.time.LocalDate
 import javax.inject.Inject
 
 class RoomHarvestRepository @Inject constructor(
@@ -26,6 +28,7 @@ class RoomHarvestRepository @Inject constructor(
     private val clock: Clock,
     private val ids: IdGenerator,
     private val devices: DeviceIdProvider,
+    private val zones: TimeZoneProvider,
 ) : HarvestRepository {
     private val batches = db.harvestBatchDao()
     private val entries = db.harvestEntryDao()
@@ -37,13 +40,15 @@ class RoomHarvestRepository @Inject constructor(
     override fun observeEntries(batchId: UUID): Flow<List<HarvestEntry>> =
         entries.observeLiveOfBatch(batchId).map { rows -> rows.map { it.toDomain() } }
 
+    override fun observeAllEntries(): Flow<List<HarvestEntry>> = entries.observeAllLive().map { rows -> rows.map { it.toDomain() } }
+
     override fun observeEntriesOfColony(colonyId: UUID): Flow<List<HarvestEntry>> =
         entries.observeLiveOfColony(colonyId).map { rows -> rows.map { it.toDomain() } }
 
     override suspend fun createBatch(input: HarvestBatchInput): WriteResult<HarvestBatch> {
         val stamp = stamp(clock, devices)
         return db.withTransaction {
-            validate(input, stamp.newMeta(ids)).saveWith { batches.insert(it.toEntity(syncedVersion = null)) }
+            validate(input, stamp.newMeta(ids), stamp.today(zones.zone())).saveWith { batches.insert(it.toEntity(syncedVersion = null)) }
         }
     }
 
@@ -51,7 +56,7 @@ class RoomHarvestRepository @Inject constructor(
         val stamp = stamp(clock, devices)
         return db.withTransaction {
             val row = batches.findLive(id) ?: return@withTransaction WriteResult.NotFound
-            validate(input, stamp.touch(row.meta.toDomain())).saveWith { batches.update(it.toEntity(row.meta.syncedVersion)) }
+            validate(input, stamp.touch(row.meta.toDomain()), stamp.today(zones.zone())).saveWith { batches.update(it.toEntity(row.meta.syncedVersion)) }
         }
     }
 
@@ -93,9 +98,9 @@ class RoomHarvestRepository @Inject constructor(
         }
     }
 
-    private suspend fun validate(input: HarvestBatchInput, meta: RecordMeta): Validated<HarvestBatch> {
+    private suspend fun validate(input: HarvestBatchInput, meta: RecordMeta, today: LocalDate): Validated<HarvestBatch> {
         val others = batches.findAllLive().filter { it.meta.id != meta.id }
-        return input.toEntity(meta).withRules {
+        return input.toEntity(meta, today).withRules {
             // HV-02, compared in Kotlin because SQLite ignores case for ASCII letters only.
             val code = input.code?.trim()
             if (code != null && others.any { it.code.equals(code, ignoreCase = true) }) add(ValidationError.BATCH_CODE_TAKEN)

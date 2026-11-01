@@ -26,14 +26,14 @@ import java.util.UUID
 @RunWith(AndroidJUnit4::class)
 class RoomHarvestRepositoryTest : DatabaseTest() {
 
-    private val harvest by lazy { RoomHarvestRepository(db, clock, ids, devices) }
+    private val harvest by lazy { RoomHarvestRepository(db, clock, ids, devices, { ZoneOffset.UTC }) }
     private val colonies by lazy { RoomColonyRepository(db, clock, ids, devices, { ZoneOffset.UTC }) }
 
-    private val july1 = LocalDate.of(2026, 7, 1)
+    private val june1 = LocalDate.of(2026, 6, 1)
 
     private suspend fun colony(): Colony = (colonies.create(ColonyInput("Linde")) as WriteResult.Saved).value
 
-    private suspend fun batch(code: String, date: LocalDate = july1): HarvestBatch =
+    private suspend fun batch(code: String, date: LocalDate = june1): HarvestBatch =
         (harvest.createBatch(HarvestBatchInput(code, date)) as WriteResult.Saved).value
 
     private suspend fun entry(batch: HarvestBatch, kg: String, colony: Colony? = null): HarvestEntry =
@@ -43,7 +43,7 @@ class RoomHarvestRepositoryTest : DatabaseTest() {
 
     @Test
     fun `HV-01 batches are saved and listed newest extraction first`() = runTest {
-        batch("2026-06-A", july1.minusDays(30))
+        batch("2026-06-A", june1.minusDays(30))
         val newest = batch("2026-07-A")
 
         assertEquals(1, newest.meta.version)
@@ -57,13 +57,36 @@ class RoomHarvestRepositoryTest : DatabaseTest() {
         val first = batch("2026-07-A")
         val second = batch("2026-07-B")
 
-        assertEquals(taken, harvest.createBatch(HarvestBatchInput("2026-07-a", july1)))
-        assertEquals(taken, harvest.updateBatch(second.meta.id, HarvestBatchInput("2026-07-a", july1)))
-        assertTrue(harvest.updateBatch(first.meta.id, HarvestBatchInput("2026-07-a", july1)) is WriteResult.Saved)
+        assertEquals(taken, harvest.createBatch(HarvestBatchInput("2026-07-a", june1)))
+        assertEquals(taken, harvest.updateBatch(second.meta.id, HarvestBatchInput("2026-07-a", june1)))
+        assertTrue(harvest.updateBatch(first.meta.id, HarvestBatchInput("2026-07-a", june1)) is WriteResult.Saved)
 
         harvest.deleteBatch(first.meta.id)
 
-        assertTrue(harvest.createBatch(HarvestBatchInput("2026-07-A", july1)) is WriteResult.Saved)
+        assertTrue(harvest.createBatch(HarvestBatchInput("2026-07-A", june1)) is WriteResult.Saved)
+    }
+
+    @Test
+    fun `HV-11 a batch extracted in the future is rejected`() = runTest {
+        val tomorrow = now.atZone(ZoneOffset.UTC).toLocalDate().plusDays(1)
+
+        assertEquals(
+            WriteResult.Rejected(setOf(ValidationError.DATE_IN_FUTURE)),
+            harvest.createBatch(HarvestBatchInput(code = "2026-A", date = tomorrow)),
+        )
+    }
+
+    @Test
+    fun `HV-06 the live entries of all live batches are read at once for the batch totals`() = runTest {
+        val first = batch("2026-06-A")
+        val second = batch("2026-06-B")
+        val gone = batch("2026-06-C")
+        val a = entry(first, "10")
+        val b = entry(second, "2,5")
+        entry(gone, "7")
+        harvest.deleteBatch(gone.meta.id)
+
+        assertEquals(setOf(a.meta.id, b.meta.id), harvest.observeAllEntries().first().map { it.meta.id }.toSet())
     }
 
     @Test
@@ -151,7 +174,7 @@ class RoomHarvestRepositoryTest : DatabaseTest() {
         later()
 
         val updated = (harvest.updateEntry(entry.meta.id, HarvestEntryInput(batch.meta.id, amountKg = "2")) as WriteResult.Saved).value
-        val renamed = (harvest.updateBatch(batch.meta.id, HarvestBatchInput("2026-07-Z", july1, honeyType = "Blüte")) as WriteResult.Saved).value
+        val renamed = (harvest.updateBatch(batch.meta.id, HarvestBatchInput("2026-07-Z", june1, honeyType = "Blüte")) as WriteResult.Saved).value
 
         assertEquals(2, updated.meta.version)
         assertEquals("1", column("harvest_entry", entry.meta.id, "syncedVersion"))

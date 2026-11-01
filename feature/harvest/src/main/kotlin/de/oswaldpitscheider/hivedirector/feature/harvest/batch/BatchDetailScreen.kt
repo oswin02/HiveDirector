@@ -1,0 +1,151 @@
+package de.oswaldpitscheider.hivedirector.feature.harvest.batch
+
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.ListItem
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import de.oswaldpitscheider.hivedirector.core.ui.component.AppTopBar
+import de.oswaldpitscheider.hivedirector.core.ui.component.DropdownField
+import de.oswaldpitscheider.hivedirector.core.ui.component.FactItem
+import de.oswaldpitscheider.hivedirector.core.ui.component.FormTextField
+import de.oswaldpitscheider.hivedirector.core.ui.component.rememberDateFormatter
+import de.oswaldpitscheider.hivedirector.core.ui.state.LoadingIndicator
+import de.oswaldpitscheider.hivedirector.feature.harvest.R
+import de.oswaldpitscheider.hivedirector.feature.harvest.kilograms
+import de.oswaldpitscheider.hivedirector.feature.harvest.message
+import java.util.UUID
+import de.oswaldpitscheider.hivedirector.core.ui.R as UiR
+
+/** A batch with its total and entries (HV-03–HV-06, HV-09). */
+@Composable
+internal fun BatchDetailScreen(
+    id: UUID,
+    onEdit: () -> Unit,
+    onClose: () -> Unit,
+    viewModel: BatchDetailViewModel = hiltViewModel<BatchDetailViewModel, BatchDetailViewModel.Factory>(
+        key = "batch-detail/$id",
+        creationCallback = { it.create(id) },
+    ),
+) {
+    val state by viewModel.state.collectAsStateWithLifecycle()
+    LaunchedEffect(state.closed) { if (state.closed) onClose() }
+
+    val content = state.content
+    Scaffold(topBar = { AppTopBar(content?.batch?.code.orEmpty(), onBack = onClose) }) { padding ->
+        if (content == null) {
+            LoadingIndicator(Modifier.padding(padding))
+            return@Scaffold
+        }
+        val dates = rememberDateFormatter()
+        val batch = content.batch
+        Column(
+            modifier = Modifier
+                .padding(padding)
+                .verticalScroll(rememberScrollState())
+                .padding(16.dp),
+        ) {
+            FactItem(stringResource(R.string.harvest_total), kilograms(content.total))
+            FactItem(stringResource(R.string.harvest_batch_date), dates.format(batch.date))
+            batch.extractorName?.let { FactItem(stringResource(R.string.harvest_batch_extractor), it) }
+            batch.honeyType?.let { FactItem(stringResource(R.string.harvest_batch_honey_type), it) }
+            batch.notes?.let { FactItem(stringResource(R.string.harvest_batch_notes), it) }
+
+            Text(stringResource(R.string.harvest_entries), style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(top = 16.dp))
+            Button(onClick = viewModel::addEntry, modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp)) {
+                Text(stringResource(R.string.harvest_entry_add))
+            }
+            if (content.entries.isEmpty()) {
+                Text(
+                    stringResource(R.string.harvest_entries_empty),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            content.entries.forEach { row ->
+                ListItem(
+                    headlineContent = { Text(sourceLabel(row.source)) },
+                    trailingContent = { Text(kilograms(row.amount)) },
+                    modifier = Modifier.clickable { viewModel.openEntry(row.id) },
+                )
+                HorizontalDivider()
+            }
+            OutlinedButton(onClick = onEdit, modifier = Modifier.fillMaxWidth().padding(top = 16.dp)) {
+                Text(stringResource(UiR.string.core_ui_edit))
+            }
+        }
+    }
+
+    state.dialog?.let { dialog -> EntryDialog(dialog, viewModel) }
+}
+
+@Composable
+private fun sourceLabel(source: EntrySource): String = when (source) {
+    is EntrySource.Colony -> source.name
+    EntrySource.WholeExtractor -> stringResource(R.string.harvest_whole_extractor)
+    EntrySource.DeletedColony -> stringResource(R.string.harvest_deleted_colony)
+}
+
+/** Adds or changes one entry; "save and next" keeps it open for the next colony. */
+@Composable
+private fun EntryDialog(dialog: EntryDialog, viewModel: BatchDetailViewModel) {
+    val form = dialog.form
+    val whole = stringResource(R.string.harvest_whole_extractor)
+    val isNew = dialog.entryId == null
+    AlertDialog(
+        onDismissRequest = viewModel::dismissEntry,
+        title = { Text(stringResource(if (isNew) R.string.harvest_entry_new else R.string.harvest_entry_edit)) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                DropdownField(
+                    label = stringResource(R.string.harvest_entry_colony),
+                    options = dialog.colonies.map { (colonyId, name) -> colonyId to (if (colonyId == null) whole else name) },
+                    selected = form.colonyId,
+                    onSelect = { viewModel.updateEntry(form.copy(colonyId = it)) },
+                )
+                FormTextField(
+                    label = stringResource(R.string.harvest_entry_amount),
+                    value = form.amountKg,
+                    onValueChange = { viewModel.updateEntry(form.copy(amountKg = it)) },
+                    error = dialog.error?.let { stringResource(it.message()) },
+                )
+            }
+        },
+        confirmButton = {
+            Row {
+                if (isNew) {
+                    TextButton(onClick = { viewModel.saveEntry(next = true) }) { Text(stringResource(R.string.harvest_entry_save_next)) }
+                }
+                TextButton(onClick = { viewModel.saveEntry(next = false) }) { Text(stringResource(UiR.string.core_ui_save)) }
+            }
+        },
+        dismissButton = {
+            Row {
+                if (!isNew) {
+                    TextButton(onClick = viewModel::deleteEntry) { Text(stringResource(UiR.string.core_ui_delete)) }
+                }
+                TextButton(onClick = viewModel::dismissEntry) { Text(stringResource(UiR.string.core_ui_cancel)) }
+            }
+        },
+    )
+}

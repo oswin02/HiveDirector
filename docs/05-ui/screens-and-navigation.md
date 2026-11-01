@@ -60,7 +60,7 @@ flowchart LR
 | Screen | Reached from | Shows / does | Criteria |
 |---|---|---|---|
 | Colony list | Tab | List grouped by apiary, filter active/all, queen colour, add colony | HM-20, HM-23 |
-| Colony detail | Colony list, scan (occupied hive), notification | Active withdrawal period at the top, current hive, queen info and colour, next due, inspection history, treatments, open reminders, harvest; actions: inspect, move, treat, add reminder, edit, delete | HM-18, HM-23, HM-25, HM-33, IN-10, IN-12, RM-13, RM-36, HV-07, QR-22 |
+| Colony detail | Colony list, scan (occupied hive), notification | Active withdrawal period at the top, current hive, queen info and colour, next due, inspection history, treatments, open reminders, harvest per batch and per year; actions: inspect, move, treat, add reminder, edit, delete | HM-18, HM-23, HM-25, HM-33, IN-10, IN-12, RM-13, RM-36, HV-07, QR-22 |
 | Colony edit | Colony list/detail | Create or edit a colony, optional direct placement; queen year picked from a list (current year back to six years ago, each with its marking colour, plus an older stored year) | HM-20–23, HM-24, HM-26, HM-27 |
 | Move colony | Colony detail | Pick a free hive and a date; places a colony without a hive | HM-30–32, HM-36–38 |
 | Inspection edit | Colony detail (inspect, or an entry of the history) | Date, scales, brood, queen, queen cells, food, notes; delete for an existing inspection | IN-01–07, IN-11 |
@@ -73,8 +73,9 @@ flowchart LR
 | Due overview | Tab | Due and overdue items, done reminders below; mark a reminder done or open again, add reminder; a hint when notifications are not allowed | RM-20, RM-21, RM-32, RM-37 |
 | Reminder edit | Due overview, colony detail, notification | Title, date (may be in the future), colony, notes; delete for an existing reminder | RM-20, RM-36 |
 | Apiary list / edit | More | Apiaries with location | HM-01–04 |
-| Harvest batch list | More | Batches with total | HV-06 |
-| Harvest batch detail / edit | Batch list | Code, date, extractor, honey type, entries | HV-01–05, HV-08, HV-09 |
+| Harvest batch list | More | Batches, newest first, with code, date and total; add batch | HV-06 |
+| Harvest batch detail | Batch list | Code, date, extractor, honey type, total, entries (per colony, whole extractor or deleted colony); add or edit an entry in a dialog with "save and next"; edit, delete | HV-03–06, HV-08, HV-09 |
+| Harvest batch edit | Batch list, batch detail | Code, extraction date (not in the future), extractor, honey type, notes | HV-01, HV-02, HV-11 |
 | Sync | More | Folder, last sync, state, sync now, disconnect, notices | SY-02, SY-12, SY-13 |
 | Settings | More | Season intervals, reminder time, permissions with explanation, label sheet layout (M7) | RM-03, RM-31, RM-32, RM-33, QR-11 |
 

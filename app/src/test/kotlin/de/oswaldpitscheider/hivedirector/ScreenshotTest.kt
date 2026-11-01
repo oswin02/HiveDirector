@@ -16,6 +16,7 @@ import de.oswaldpitscheider.hivedirector.core.model.HiveStatus
 import de.oswaldpitscheider.hivedirector.core.model.QueenCells
 import de.oswaldpitscheider.hivedirector.core.model.repository.ApiaryRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.ColonyRepository
+import de.oswaldpitscheider.hivedirector.core.model.repository.HarvestRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.HiveRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.InspectionRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.Placing
@@ -24,6 +25,8 @@ import de.oswaldpitscheider.hivedirector.core.model.repository.TreatmentReposito
 import de.oswaldpitscheider.hivedirector.core.model.repository.WriteResult
 import de.oswaldpitscheider.hivedirector.core.model.validation.ApiaryInput
 import de.oswaldpitscheider.hivedirector.core.model.validation.ColonyInput
+import de.oswaldpitscheider.hivedirector.core.model.validation.HarvestBatchInput
+import de.oswaldpitscheider.hivedirector.core.model.validation.HarvestEntryInput
 import de.oswaldpitscheider.hivedirector.core.model.validation.HiveInput
 import de.oswaldpitscheider.hivedirector.core.model.validation.InspectionInput
 import de.oswaldpitscheider.hivedirector.core.model.validation.ReminderInput
@@ -77,8 +80,17 @@ class ScreenshotTest {
     @Inject
     lateinit var reminders: ReminderRepository
 
+    @Inject
+    lateinit var harvest: HarvestRepository
+
     /** Texts of the treatment and reminders in the sample, per language. */
-    private data class CareSample(val product: String, val dose: String, val colonyReminder: String, val generalReminder: String)
+    private data class CareSample(
+        val product: String,
+        val dose: String,
+        val colonyReminder: String,
+        val generalReminder: String,
+        val honeyType: String,
+    )
 
     @Before
     fun setUp() {
@@ -110,7 +122,7 @@ class ScreenshotTest {
             ColonyInput(name = "Waldhonig", queenYear = 2024),
         ),
         inspectionNotes = "Sanftmütig, viel Pollen eingetragen",
-        care = CareSample("Oxalsäure", "50 ml träufeln", "Honigraum aufsetzen", "Gläser bestellen"),
+        care = CareSample("Oxalsäure", "50 ml träufeln", "Honigraum aufsetzen", "Gläser bestellen", "Blütenhonig"),
     )
 
     @Test
@@ -133,7 +145,7 @@ class ScreenshotTest {
             ColonyInput(name = "Forest honey", queenYear = 2024),
         ),
         inspectionNotes = "Calm, bringing in lots of pollen",
-        care = CareSample("Oxalic acid", "50 ml trickled", "Add honey super", "Order jars"),
+        care = CareSample("Oxalic acid", "50 ml trickled", "Add honey super", "Order jars", "Blossom honey"),
     )
 
     /**
@@ -179,6 +191,10 @@ class ScreenshotTest {
             treatments.create(TreatmentInput(first, today.minusDays(3), product = care.product, dose = care.dose, withdrawalDays = 14))
             reminders.create(ReminderInput(created[1].value.meta.id, today.plusDays(2), care.colonyReminder))
             reminders.create(ReminderInput(dueDate = today.plusDays(9), title = care.generalReminder))
+            val batch = (harvest.createBatch(HarvestBatchInput(BATCH_CODE, today.minusDays(20), honeyType = care.honeyType)) as WriteResult.Saved).value
+            harvest.createEntry(HarvestEntryInput(batch.meta.id, first, "18,4"))
+            harvest.createEntry(HarvestEntryInput(batch.meta.id, created[1].value.meta.id, "12,75"))
+            harvest.createEntry(HarvestEntryInput(batch.meta.id, amountKg = "6,2"))
         }
         val first = sample.first().name!!
 
@@ -230,6 +246,15 @@ class ScreenshotTest {
         composeRule.onNode(hasText(care.product), useUnmergedTree = true).performScrollTo().performClick()
         composeRule.waitForText(care.dose)
         capture(locale, "10-treatment-edit")
+
+        // The More tab still shows the apiary from above; tapping it again returns to its menu.
+        clickText(R.string.nav_more)
+        clickText(R.string.nav_more)
+        clickText(R.string.more_harvest)
+        composeRule.waitForText(BATCH_CODE)
+        composeRule.onNode(hasText(BATCH_CODE)).performClick()
+        composeRule.waitForText(care.honeyType)
+        capture(locale, "11-harvest-batch")
     }
 
     private fun clickText(resId: Int) {
@@ -243,6 +268,7 @@ class ScreenshotTest {
 
     private companion object {
         const val RELEASE_APP_NAME = "HiveDirector"
+        const val BATCH_CODE = "2026-10-A"
 
         // Set by app/build.gradle.kts; points to docs/screenshots/.
         val screenshotDir = File(System.getProperty("hivedirector.screenshotDir") ?: "build/screenshots")

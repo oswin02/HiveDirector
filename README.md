@@ -2,7 +2,7 @@
 
 Universal beekeeping app for Android: keep track of your hives, colonies, inspections, honey harvests and treatments, right at the apiary.
 
-> **Status:** early development. Colonies, hives, apiaries, inspections, treatments and reminders work; honey harvest, QR labels and sync follow.
+> **Status:** early development. Colonies, hives, apiaries, inspections, treatments, reminders and the honey harvest work; QR labels and sync follow.
 
 ## For users
 
@@ -89,12 +89,13 @@ export ANDROID_HOME=$HOME/Android/Sdk
 | `app/` | Android application: entry point, Hilt setup, bottom bar and navigation |
 | `core/model/` | Pure Kotlin domain model, tested on the plain JVM |
 | `core/data/` | Local database, device settings and later sync (Android library) |
-| `core/ui/` | Theme, shared components, QR code image |
+| `core/ui/` | Theme, shared components, QR code image, amounts in kg |
 | `core/testing/` | Fakes and test data shared by the tests of several modules |
 | `feature/hives/` | Screens for apiaries, hives, colonies and moving colonies |
 | `feature/inspections/` | Inspection screen, and the next due date and inspection history on the colony page |
 | `feature/reminders/` | Treatments, reminders, the Due tab and the notifications |
 | `feature/settings/` | Settings: notification time, season intervals, permissions |
+| `feature/harvest/` | Honey harvest: batches, entries per colony, harvest on the colony page |
 | `build-logic/` | Gradle convention plugins shared by all modules |
 | `gradle/libs.versions.toml` | All dependency and plugin versions |
 | `tools/` | Helper scripts: issue check, release notes |
@@ -122,4 +123,4 @@ Without them, `./gradlew assembleRelease` produces an unsigned APK.
 - Working rules for AI-assisted development are in [`CLAUDE.md`](CLAUDE.md).
 
 ## License
-HiveDirector is free software under the [GNU General Public License v3.0](LICENSE).
+HiveDirector is proprietary software. All rights reserved. See the [LICENSE](LICENSE) file.

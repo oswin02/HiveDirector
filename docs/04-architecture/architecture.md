@@ -19,7 +19,7 @@ As of: 2026-11-01. Status: binding for goals, modules and dependency rules (deci
 | `:feature:hives` | library, compose, hilt | Feature | Apiaries, hives, colonies, placements | in place |
 | `:feature:inspections` | library, compose, hilt | Feature | Inspection edit, and the inspection section of the colony detail (next due date, history) | in place |
 | `:feature:reminders` | library, compose, hilt | Feature | Treatments, custom reminders, due overview, notification scheduling, boot receiver, notification permissions | in place |
-| `:feature:harvest` | library, compose, hilt | Feature | Harvest batches and entries | planned (M6) |
+| `:feature:harvest` | library, compose, hilt | Feature | Harvest batches and entries, and the harvest section of the colony detail | in place |
 | `:feature:labels` | library, compose, hilt | Feature | Label sheet export (PDF) | planned (M7) |
 | `:feature:scanner` | library, compose, hilt | Feature | CameraX + ML Kit scanner, scan result handling | planned (M7) |
 | `:feature:sync` | library, compose, hilt | Feature | Sync screen, folder selection, notices | planned (M8) |
@@ -44,7 +44,7 @@ flowchart LR
 - `:core:data` depends on `:core:model` and exposes it as `api`.
 - `:core:ui` depends on `:core:model` only (for display of domain types), never on `:core:data`.
 - Feature modules depend on `:core:ui` and `:core:data` (for Hilt bindings) and use repositories only through the interfaces from `:core:model`.
-- **Feature modules never depend on each other.** Navigation between features goes through route definitions that `:app` wires together. Where a screen shows a part owned by another feature, it takes a composable slot that `:app` fills, e.g. the colony detail of `:feature:hives` shows the inspection section of `:feature:inspections`, and the withdrawal notice (at the top), treatments and reminders of `:feature:reminders`. A feature exposes its entry routes as a small public API (route objects implementing `NavKey` plus an entry builder such as `fun EntryProviderScope<NavKey>.hivesEntries(...)`). `:app` owns the back stack ([ADR 0018](../07-decisions/0018-navigation-3.md)).
+- **Feature modules never depend on each other.** Navigation between features goes through route definitions that `:app` wires together. Where a screen shows a part owned by another feature, it takes a composable slot that `:app` fills, e.g. the colony detail of `:feature:hives` shows the inspection section of `:feature:inspections`, the withdrawal notice (at the top), treatments and reminders of `:feature:reminders`, and the harvest of `:feature:harvest`. A feature exposes its entry routes as a small public API (route objects implementing `NavKey` plus an entry builder such as `fun EntryProviderScope<NavKey>.hivesEntries(...)`). `:app` owns the back stack ([ADR 0018](../07-decisions/0018-navigation-3.md)).
 - `:app` depends on all feature modules and contains no screens of its own besides the scaffold.
 
 ## Layers

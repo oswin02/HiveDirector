@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="harvest_title">Honigernte</string>
+    <string name="harvest_batches_empty">Noch keine Chargen</string>
+    <string name="harvest_batch_add">Charge anlegen</string>
+    <string name="harvest_batch_new">Neue Charge</string>
+    <string name="harvest_batch_edit">Charge bearbeiten</string>
+    <string name="harvest_batch_code">Chargennummer</string>
+    <string name="harvest_batch_code_hint">Steht auf den Gläsern, z. B. 2026-07-A</string>
+    <string name="harvest_batch_date">Schleuderdatum</string>
+    <string name="harvest_batch_extractor">Schleuder</string>
+    <string name="harvest_batch_honey_type">Honigsorte</string>
+    <string name="harvest_batch_notes">Notizen</string>
+    <string name="harvest_batch_delete_title">Charge löschen?</string>
+    <string name="harvest_batch_delete_text">Die Charge und alle ihre Einträge werden entfernt.</string>
+    <string name="harvest_total">Gesamt</string>
+    <string name="harvest_kg">%1$s kg</string>
+    <string name="harvest_entries">Einträge</string>
+    <string name="harvest_entries_empty">Noch keine Einträge</string>
+    <string name="harvest_entry_add">Eintrag hinzufügen</string>
+    <string name="harvest_entry_new">Neuer Eintrag</string>
+    <string name="harvest_entry_edit">Eintrag bearbeiten</string>
+    <string name="harvest_entry_amount">Menge in kg</string>
+    <string name="harvest_entry_colony">Volk</string>
+    <string name="harvest_whole_extractor">Ganze Schleuder</string>
+    <string name="harvest_deleted_colony">Gelöschtes Volk</string>
+    <string name="harvest_entry_save_next">Speichern und nächster</string>
+    <string name="harvest_colony_section">Honigernte</string>
+    <string name="harvest_colony_year">Jahr %1$d</string>
+    <string name="harvest_error_code_missing">Gib eine Chargennummer ein.</string>
+    <string name="harvest_error_code_taken">Diese Chargennummer hat schon eine andere Charge.</string>
+    <string name="harvest_error_amount_format">Gib die Menge in kg an, z. B. 12,5.</string>
+    <string name="harvest_error_amount_decimals">Gib höchstens drei Nachkommastellen an.</string>
+    <string name="harvest_error_amount_positive">Die Menge muss größer als 0 sein.</string>
+    <string name="harvest_error_amount_large">Diese Menge ist zu groß.</string>
+</resources>

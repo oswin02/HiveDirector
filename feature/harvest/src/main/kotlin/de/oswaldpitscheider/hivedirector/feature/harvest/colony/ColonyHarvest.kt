@@ -1,0 +1,53 @@
+package de.oswaldpitscheider.hivedirector.feature.harvest.colony
+
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.ListItem
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import de.oswaldpitscheider.hivedirector.core.ui.component.FactItem
+import de.oswaldpitscheider.hivedirector.core.ui.component.rememberDateFormatter
+import de.oswaldpitscheider.hivedirector.feature.harvest.R
+import de.oswaldpitscheider.hivedirector.feature.harvest.kilograms
+import java.util.UUID
+
+/** The colony's harvest per batch and per year (HV-07); nothing while it has none. Shown on the colony detail. */
+@Composable
+fun ColonyHarvest(
+    colonyId: UUID,
+    onOpenBatch: (UUID) -> Unit,
+    viewModel: ColonyHarvestViewModel = hiltViewModel<ColonyHarvestViewModel, ColonyHarvestViewModel.Factory>(
+        key = "harvest/$colonyId",
+        creationCallback = { it.create(colonyId) },
+    ),
+) {
+    val state by viewModel.state.collectAsStateWithLifecycle()
+    if (state.batches.isEmpty()) return
+    val dates = rememberDateFormatter()
+    Column {
+        Text(
+            stringResource(R.string.harvest_colony_section),
+            style = MaterialTheme.typography.titleMedium,
+            modifier = Modifier.padding(top = 16.dp),
+        )
+        state.years.forEach { FactItem(stringResource(R.string.harvest_colony_year, it.year), kilograms(it.amount)) }
+        state.batches.forEach { row ->
+            ListItem(
+                headlineContent = { Text(row.code) },
+                supportingContent = { Text(dates.format(row.date)) },
+                trailingContent = { Text(kilograms(row.amount)) },
+                modifier = Modifier.clickable { onOpenBatch(row.batchId) },
+            )
+            HorizontalDivider()
+        }
+    }
+}

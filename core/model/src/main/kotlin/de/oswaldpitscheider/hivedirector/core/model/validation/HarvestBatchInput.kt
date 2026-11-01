@@ -12,8 +12,9 @@ data class HarvestBatchInput(
     val honeyType: String? = null,
     val notes: String? = null,
 ) {
-    fun toEntity(meta: RecordMeta): Validated<HarvestBatch> = validate {
+    fun toEntity(meta: RecordMeta, today: LocalDate): Validated<HarvestBatch> = validate {
         val code = required(normalizeText(code), ValidationError.BATCH_CODE_MISSING)
+        check(!date.isAfter(today), ValidationError.DATE_IN_FUTURE) // HV-11
         thenBuild {
             HarvestBatch(
                 meta = meta,

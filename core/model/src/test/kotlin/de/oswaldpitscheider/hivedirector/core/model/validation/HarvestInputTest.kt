@@ -7,6 +7,7 @@ import de.oswaldpitscheider.hivedirector.core.model.validation.ValidationError.A
 import de.oswaldpitscheider.hivedirector.core.model.validation.ValidationError.AMOUNT_TOO_LARGE
 import de.oswaldpitscheider.hivedirector.core.model.validation.ValidationError.AMOUNT_TOO_MANY_DECIMALS
 import de.oswaldpitscheider.hivedirector.core.model.validation.ValidationError.BATCH_CODE_MISSING
+import de.oswaldpitscheider.hivedirector.core.model.validation.ValidationError.DATE_IN_FUTURE
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Test
@@ -70,13 +71,19 @@ class HarvestInputTest {
 
     @Test
     fun `a blank batch code is rejected`() {
-        HarvestBatchInput(code = "  ", date = TODAY).toEntity(testMeta()).assertRejectedWithExactly(BATCH_CODE_MISSING)
+        HarvestBatchInput(code = "  ", date = TODAY).toEntity(testMeta(), TODAY).assertRejectedWithExactly(BATCH_CODE_MISSING)
+    }
+
+    @Test
+    fun `HV-11 an extraction date in the future is rejected, today is accepted`() {
+        HarvestBatchInput(code = "A", date = TODAY.plusDays(1)).toEntity(testMeta(), TODAY).assertRejectedWithExactly(DATE_IN_FUTURE)
+        HarvestBatchInput(code = "A", date = TODAY).toEntity(testMeta(), TODAY).valid()
     }
 
     @Test
     fun `batch text fields are trimmed and blank text becomes null`() {
         val batch = HarvestBatchInput(code = " 2026-07-A ", date = TODAY, honeyType = " Forest ", notes = " ")
-            .toEntity(testMeta()).valid()
+            .toEntity(testMeta(), TODAY).valid()
 
         assertEquals("2026-07-A", batch.code)
         assertEquals("Forest", batch.honeyType)

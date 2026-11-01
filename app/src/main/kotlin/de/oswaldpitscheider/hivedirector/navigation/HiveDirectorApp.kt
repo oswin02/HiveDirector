@@ -24,6 +24,10 @@ import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
 import de.oswaldpitscheider.hivedirector.R
 import de.oswaldpitscheider.hivedirector.core.ui.state.EmptyMessage
+import de.oswaldpitscheider.hivedirector.feature.harvest.BatchDetailRoute
+import de.oswaldpitscheider.hivedirector.feature.harvest.BatchListRoute
+import de.oswaldpitscheider.hivedirector.feature.harvest.colony.ColonyHarvest
+import de.oswaldpitscheider.hivedirector.feature.harvest.harvestEntries
 import de.oswaldpitscheider.hivedirector.feature.hives.ApiaryListRoute
 import de.oswaldpitscheider.hivedirector.feature.hives.ColonyDetailRoute
 import de.oswaldpitscheider.hivedirector.feature.hives.hivesEntries
@@ -85,7 +89,11 @@ fun HiveDirectorApp(backStack: AppBackStack, onExit: () -> Unit) {
             entryProvider = entryProvider {
                 // Placeholder until the scanner exists in M7.
                 entry<MoreRoute> {
-                    MoreScreen(onApiaries = { backStack.navigate(ApiaryListRoute) }, onSettings = { backStack.navigate(SettingsRoute) })
+                    MoreScreen(
+                        onApiaries = { backStack.navigate(ApiaryListRoute) },
+                        onHarvest = { backStack.navigate(BatchListRoute) },
+                        onSettings = { backStack.navigate(SettingsRoute) },
+                    )
                 }
                 entry<ScannerRoute> { ComingLater(R.string.scanner_title) }
                 hivesEntries(
@@ -101,6 +109,7 @@ fun HiveDirectorApp(backStack: AppBackStack, onExit: () -> Unit) {
                     openColony = { backStack.navigate(ColonyDetailRoute(it)) },
                 )
                 settingsEntries(back = { backStack.back() }, permissions = { NotificationPermissionStatus() })
+                harvestEntries(navigate = backStack::navigate, back = { backStack.back() })
             },
         )
     }
@@ -122,6 +131,7 @@ private fun ColonySections(colonyId: UUID, navigate: (NavKey) -> Unit) {
             onAddReminder = { navigate(ReminderEditRoute(null, colonyId)) },
             onOpenReminder = { navigate(ReminderEditRoute(it)) },
         )
+        ColonyHarvest(colonyId = colonyId, onOpenBatch = { navigate(BatchDetailRoute(it)) })
     }
 }
 

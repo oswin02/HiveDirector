@@ -14,6 +14,9 @@ interface HarvestEntryDao {
     @Query("SELECT * FROM harvest_entry WHERE batchId = :batchId AND deletedAt IS NULL ORDER BY rowid")
     fun observeLiveOfBatch(batchId: UUID): Flow<List<HarvestEntryEntity>>
 
+    @Query("SELECT * FROM harvest_entry WHERE deletedAt IS NULL ORDER BY rowid")
+    fun observeAllLive(): Flow<List<HarvestEntryEntity>>
+
     @Query("SELECT * FROM harvest_entry WHERE colonyId = :colonyId AND deletedAt IS NULL ORDER BY rowid")
     fun observeLiveOfColony(colonyId: UUID): Flow<List<HarvestEntryEntity>>
 

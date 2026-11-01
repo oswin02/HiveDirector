@@ -1,6 +1,6 @@
 # Feature – Honey Harvest
 
-As of: 2026-10-29. Status: binding. Derived from the requirements and the data model; criteria beyond them were confirmed by the project owner on 2026-10-29.
+As of: 2026-11-01. Status: binding. Derived from the requirements and the data model; criteria beyond them were confirmed by the project owner on 2026-10-29.
 
 Fields: [data model](../03-domain/data-model.md#harvestbatch).
 
@@ -22,6 +22,9 @@ Fields: [data model](../03-domain/data-model.md#harvestbatch).
 | HV-08 | Deleting a batch also deletes its entries. |
 | HV-09 | Entries of a deleted colony stay in the batch, are shown as "deleted colony", and count towards the total. |
 | HV-10 | *Removed 2026-10-29:* no warning when harvesting from a colony within its withdrawal period. |
+| HV-11 | The extraction date of a batch is not in the future. |
+
+After an extraction, the amounts of many colonies are entered one after another: the entry form opens as a dialog on the batch and offers "save and next", which keeps the dialog open for the next colony.
 
 For HV-04, both a comma and a point are accepted as decimal separator (`12,5` and `12.5`), whatever the app language. Thousands separators are not accepted.
 

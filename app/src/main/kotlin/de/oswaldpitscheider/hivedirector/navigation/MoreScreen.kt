@@ -10,13 +10,18 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import de.oswaldpitscheider.hivedirector.R
 
-/** Start screen of the More tab. Harvest, sync and about join with their milestones. */
+/** Start screen of the More tab. Sync and about join with their milestones. */
 @Composable
-internal fun MoreScreen(onApiaries: () -> Unit, onSettings: () -> Unit) {
+internal fun MoreScreen(onApiaries: () -> Unit, onHarvest: () -> Unit, onSettings: () -> Unit) {
     Column {
         ListItem(
             headlineContent = { Text(stringResource(R.string.more_apiaries)) },
             modifier = Modifier.clickable(onClick = onApiaries),
+        )
+        HorizontalDivider()
+        ListItem(
+            headlineContent = { Text(stringResource(R.string.more_harvest)) },
+            modifier = Modifier.clickable(onClick = onHarvest),
         )
         HorizontalDivider()
         ListItem(

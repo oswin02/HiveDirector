@@ -5,6 +5,9 @@ import de.oswaldpitscheider.hivedirector.core.model.Clock
 import de.oswaldpitscheider.hivedirector.core.model.Colony
 import de.oswaldpitscheider.hivedirector.core.model.ColonyPlacement
 import de.oswaldpitscheider.hivedirector.core.model.ColonyStatus
+import de.oswaldpitscheider.hivedirector.core.model.Grams
+import de.oswaldpitscheider.hivedirector.core.model.HarvestBatch
+import de.oswaldpitscheider.hivedirector.core.model.HarvestEntry
 import de.oswaldpitscheider.hivedirector.core.model.Hive
 import de.oswaldpitscheider.hivedirector.core.model.HiveNumber
 import de.oswaldpitscheider.hivedirector.core.model.HiveStatus
@@ -69,6 +72,11 @@ fun treatment(colony: Colony, date: String, withdrawalDays: Int, endDate: String
 
 fun reminder(title: String, due: String, colony: Colony? = null, doneAt: Instant? = null): Reminder =
     Reminder(meta = testMeta(), colonyId = colony?.meta?.id, dueDate = LocalDate.parse(due), title = title, doneAt = doneAt)
+
+fun batch(code: String, date: String): HarvestBatch = HarvestBatch(meta = testMeta(), code = code, date = LocalDate.parse(date))
+
+fun entry(batch: HarvestBatch, grams: Int, colony: Colony? = null): HarvestEntry =
+    HarvestEntry(meta = testMeta(), batchId = batch.meta.id, colonyId = colony?.meta?.id, amount = Grams(grams))
 
 /** A clock at 10:00 UTC on [TODAY]. */
 val TEST_CLOCK: Clock = Clock { TODAY.atTime(10, 0).toInstant(ZoneOffset.UTC) }
