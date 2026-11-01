@@ -16,7 +16,8 @@
     "ask": [
       "Bash(rm:*)",
       "Bash(rmdir:*)",
-      "Bash(unlink:*)"
+      "Bash(unlink:*)",
+      "Bash(git push:*)"
     ],
     "deny": [
       "Read(./local.properties)",
@@ -29,8 +30,7 @@
       "Read(./**/*.pem)",
       "Read(./**/*.p12)",
       "Read(~/.config/gh/**)",
-      "Bash(gh auth token:*)",
-      "Bash(git push:*)"
+      "Bash(gh auth token:*)"
     ]
   }
 }
