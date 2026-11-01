@@ -6,7 +6,9 @@ import de.oswaldpitscheider.hivedirector.core.ui.state.ScreenState
 import de.oswaldpitscheider.hivedirector.core.testing.MainDispatcherExtension
 import de.oswaldpitscheider.hivedirector.core.testing.colony
 import de.oswaldpitscheider.hivedirector.core.testing.hive
+import de.oswaldpitscheider.hivedirector.core.testing.FakeApiaryRepository
 import de.oswaldpitscheider.hivedirector.core.testing.FakeColonyRepository
+import de.oswaldpitscheider.hivedirector.core.testing.apiary
 import de.oswaldpitscheider.hivedirector.core.testing.FakeHiveRepository
 import de.oswaldpitscheider.hivedirector.core.testing.placement
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -27,7 +29,9 @@ class ColonyDetailViewModelTest {
     private val colonies = FakeColonyRepository()
     private val hives = FakeHiveRepository().apply { hives.value = emptyList() }
 
-    private fun detailOf(id: UUID) = ColonyDetailViewModel(id, colonies, hives)
+    private val apiaries = FakeApiaryRepository().apply { apiaries.value = emptyList() }
+
+    private fun detailOf(id: UUID) = ColonyDetailViewModel(id, colonies, hives, apiaries)
 
     private val ColonyDetailViewModel.detail get() = (state.value.content as ScreenState.Content).value
 
@@ -54,6 +58,19 @@ class ColonyDetailViewModelTest {
             ),
             detail.history,
         )
+    }
+
+    @Test
+    fun `LF-08 the header names the apiary of the current hive`() {
+        val orchard = apiary("Obstwiese")
+        apiaries.apiaries.value = listOf(orchard)
+        val v2 = hive("V-2", name = "Big blue", apiaryId = orchard.meta.id)
+        hives.hives.value = listOf(v2)
+        val linde = colony("Linde")
+        colonies.colonies.value = listOf(linde)
+        colonies.placements.value = listOf(placement(linde, v2, from = "2026-06-15"))
+
+        assertEquals("Obstwiese", detailOf(linde.meta.id).detail.apiaryName)
     }
 
     @Test

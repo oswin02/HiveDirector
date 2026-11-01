@@ -1,10 +1,21 @@
 package de.oswaldpitscheider.hivedirector.feature.reminders.due
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -15,7 +26,9 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
@@ -24,6 +37,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import de.oswaldpitscheider.hivedirector.core.ui.component.AppTopBar
+import de.oswaldpitscheider.hivedirector.core.ui.component.NoteChip
 import de.oswaldpitscheider.hivedirector.core.ui.component.rememberDateFormatter
 import de.oswaldpitscheider.hivedirector.core.ui.state.EmptyMessage
 import de.oswaldpitscheider.hivedirector.core.ui.state.LoadingIndicator
@@ -32,7 +46,7 @@ import de.oswaldpitscheider.hivedirector.feature.reminders.permission.Notificati
 import java.util.UUID
 import de.oswaldpitscheider.hivedirector.core.ui.R as UiR
 
-/** Start screen of the Due tab (RM-21, RM-37). */
+/** Start screen of the Due tab, grouped by urgency (RM-21, RM-37, LF-06, LF-07). */
 @Composable
 internal fun DueOverviewScreen(
     onAdd: () -> Unit,
@@ -55,20 +69,25 @@ internal fun DueOverviewScreen(
             return@Scaffold
         }
         val dates = rememberDateFormatter()
+        val locale = LocalConfiguration.current.locales[0]
         // The bottom padding keeps the last row clear of the scan button.
         LazyColumn(Modifier.padding(padding), contentPadding = PaddingValues(bottom = 88.dp)) {
             // RM-32, RM-33: explained before Android asks; without the permissions the list still works.
             item { NotificationPermissionCard(Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) }
             if (state.due.isEmpty()) item { EmptyMessage(stringResource(R.string.reminders_due_empty)) }
-            items(state.due, key = { it.key }) { row ->
-                DueItemRow(
-                    row = row,
-                    date = dates.format(row.date),
-                    onClick = {
-                        if (row.reminderId != null) onOpenReminder(row.reminderId) else row.colonyId?.let(onOpenColony)
-                    },
-                    onDone = row.reminderId?.let { id -> { viewModel.setDone(id, true) } },
-                )
+            state.groups.forEach { group ->
+                item(key = "group/${group.group}") { GroupHeader(group.group) }
+                items(group.rows, key = { it.key }) { row ->
+                    DueItemCard(
+                        row = row,
+                        group = group.group,
+                        date = dueChipDate(row.date, locale),
+                        onClick = {
+                            if (row.reminderId != null) onOpenReminder(row.reminderId) else row.colonyId?.let(onOpenColony)
+                        },
+                        onDone = row.reminderId?.let { id -> { viewModel.setDone(id, true) } },
+                    )
+                }
             }
             if (state.done.isNotEmpty()) {
                 item {
@@ -100,31 +119,69 @@ internal fun DueOverviewScreen(
     }
 }
 
+/** LF-06: the name of a group; overdue in the error colour. */
 @Composable
-private fun DueItemRow(row: DueRow, date: String, onClick: () -> Unit, onDone: (() -> Unit)?) {
+private fun GroupHeader(group: DueGroup) {
+    val (text, colour) = when (group) {
+        DueGroup.OVERDUE -> R.string.reminders_group_overdue to MaterialTheme.colorScheme.error
+        DueGroup.THIS_WEEK -> R.string.reminders_group_this_week to MaterialTheme.colorScheme.onSurfaceVariant
+        DueGroup.LATER -> R.string.reminders_group_later to MaterialTheme.colorScheme.onSurfaceVariant
+    }
+    Text(
+        stringResource(text),
+        style = MaterialTheme.typography.titleSmall,
+        color = colour,
+        modifier = Modifier.padding(start = 16.dp, top = 16.dp, bottom = 4.dp),
+    )
+}
+
+/**
+ * LF-07: one due item as a card with an icon for its kind and its date as a chip. A reminder has its
+ * "mark done" box in place of the icon (RM-21).
+ */
+@Composable
+private fun DueItemCard(row: DueRow, group: DueGroup, date: String, onClick: () -> Unit, onDone: (() -> Unit)?) {
     val headline = when (row.kind) {
         DueKind.INSPECTION -> stringResource(R.string.reminders_due_inspection, row.title)
         DueKind.WITHDRAWAL -> stringResource(R.string.reminders_due_withdrawal, row.title)
         DueKind.REMINDER -> row.title
     }
-    val day = if (row.overdue) stringResource(R.string.reminders_due_overdue, date) else date
     // The inspection names the colony in its headline already.
     val colony = row.colonyName?.takeIf { row.kind != DueKind.INSPECTION }
     val markDone = stringResource(R.string.reminders_mark_done)
-    ListItem(
-        leadingContent = onDone?.let {
-            {
+    Card(
+        onClick = onClick,
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
+    ) {
+        Row(Modifier.padding(horizontal = 12.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+            if (onDone != null) {
                 Checkbox(checked = false, onCheckedChange = { onDone() }, modifier = Modifier.semantics { contentDescription = markDone })
+            } else {
+                KindIcon(row.kind, group)
             }
-        },
-        headlineContent = { Text(headline) },
-        supportingContent = {
-            Text(
-                listOfNotNull(colony, day).joinToString(" · "),
-                color = if (row.overdue) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        },
-        modifier = Modifier.clickable(onClick = onClick),
-    )
-    HorizontalDivider()
+            Spacer(Modifier.width(8.dp))
+            Column(Modifier.weight(1f)) {
+                Text(headline, style = MaterialTheme.typography.bodyLarge)
+                colony?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+            }
+            Spacer(Modifier.width(8.dp))
+            NoteChip(date, group.tone)
+        }
+    }
+}
+
+/** LF-07: the kind of a due item: an inspection of a colony or the end of a withdrawal period. */
+@Composable
+private fun KindIcon(kind: DueKind, group: DueGroup) {
+    val icon = if (kind == DueKind.INSPECTION) UiR.drawable.ic_emoji_nature else UiR.drawable.ic_hive
+    val scheme = MaterialTheme.colorScheme
+    val (container, content) = when (group) {
+        DueGroup.OVERDUE -> scheme.errorContainer to scheme.onErrorContainer
+        DueGroup.THIS_WEEK -> scheme.primaryContainer to scheme.onPrimaryContainer
+        DueGroup.LATER -> scheme.surfaceContainerHighest to scheme.onSurfaceVariant
+    }
+    Box(Modifier.padding(6.dp).size(36.dp).background(container, CircleShape), contentAlignment = Alignment.Center) {
+        Icon(painterResource(icon), null, tint = content, modifier = Modifier.size(20.dp))
+    }
 }

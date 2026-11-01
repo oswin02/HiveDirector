@@ -25,6 +25,17 @@ class SettingsViewModelTest {
     private fun settingsOf() = SettingsViewModel(settings)
 
     @Test
+    fun `LF-01 the wallpaper colours switch shows the stored choice and saves a change`() {
+        val vm = settingsOf()
+        assertFalse(vm.state.value.wallpaperColours)
+
+        vm.setWallpaperColours(true)
+
+        assertTrue(settings.wallpaperColours.value)
+        assertTrue(vm.state.value.wallpaperColours)
+    }
+
+    @Test
     fun `RM-03 the season periods start with the stored ones`() {
         val state = settingsOf().state.value
 

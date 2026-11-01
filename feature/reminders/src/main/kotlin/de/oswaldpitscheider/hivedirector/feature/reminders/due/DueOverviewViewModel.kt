@@ -40,11 +40,13 @@ data class DueOverviewState(
     val loading: Boolean = true,
     /** By date, so overdue items come first (RM-37). */
     val due: List<DueRow> = emptyList(),
+    /** LF-06: [due] grouped into overdue, this week and later; groups without rows are left out. */
+    val groups: List<DueGroupRows> = emptyList(),
     /** Done reminders, listed separately (RM-21). */
     val done: List<DoneRow> = emptyList(),
 )
 
-/** The Due tab: everything due and the done reminders (RM-21, RM-37). */
+/** The Due tab: everything due, grouped by urgency, and the done reminders (RM-21, RM-37, LF-06). */
 @HiltViewModel
 class DueOverviewViewModel @Inject constructor(
     source: DueItemsSource,
@@ -56,9 +58,11 @@ class DueOverviewViewModel @Inject constructor(
     private val today = clock.now().atZone(zones.zone()).toLocalDate()
 
     val state: StateFlow<DueOverviewState> = combine(source.items(today), reminders.observeDone()) { items, done ->
+        val due = items.map { it.toRow(today) }
         DueOverviewState(
             loading = false,
-            due = items.map { it.toRow(today) },
+            due = due,
+            groups = due.groupBy { DueGroup.of(it.date, today) }.toSortedMap().map { (group, rows) -> DueGroupRows(group, rows) },
             done = done.map { DoneRow(it.meta.id, it.title, it.dueDate) },
         )
     }.stateIn(viewModelScope, SharingStarted.Eagerly, DueOverviewState())

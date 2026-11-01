@@ -3,12 +3,21 @@ package de.oswaldpitscheider.hivedirector.feature.hives.colony
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import de.oswaldpitscheider.hivedirector.core.model.Apiary
+import de.oswaldpitscheider.hivedirector.core.model.Clock
+import de.oswaldpitscheider.hivedirector.core.model.Colony
+import de.oswaldpitscheider.hivedirector.core.model.ColonyPlacement
 import de.oswaldpitscheider.hivedirector.core.model.ColonyStatus
+import de.oswaldpitscheider.hivedirector.core.model.Hive
+import de.oswaldpitscheider.hivedirector.core.model.TimeZoneProvider
 import de.oswaldpitscheider.hivedirector.core.model.calculation.Placements
-import de.oswaldpitscheider.hivedirector.core.model.calculation.QueenColour
+import de.oswaldpitscheider.hivedirector.core.model.calculation.ColonyGlances
 import de.oswaldpitscheider.hivedirector.core.model.repository.ApiaryRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.ColonyRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.HiveRepository
+import de.oswaldpitscheider.hivedirector.core.model.repository.InspectionRepository
+import de.oswaldpitscheider.hivedirector.core.model.repository.SettingsRepository
+import de.oswaldpitscheider.hivedirector.core.model.repository.TreatmentRepository
 import de.oswaldpitscheider.hivedirector.core.ui.state.ScreenState
 import de.oswaldpitscheider.hivedirector.core.ui.state.toScreenState
 import de.oswaldpitscheider.hivedirector.feature.hives.STOP_TIMEOUT_MS
@@ -29,8 +38,14 @@ data class ColonyListItem(
     /** Display name of the hive the colony lives in, or null. */
     val hiveName: String?,
     val status: ColonyStatus,
-    /** HM-23: marking colour of the queen, or null without a queen year. */
-    val queenColour: QueenColour?,
+    /** HM-23, LF-03: the queen year for the badge, or null. */
+    val queenYear: Int?,
+    /** LF-04: how long ago the latest inspection was. */
+    val inspectionAge: InspectionAge = InspectionAge(InspectionAge.Unit.NONE, 0),
+    /** LF-04: strength 1–5 of the latest inspection, or null when not assessed. */
+    val strength: Int? = null,
+    /** LF-05: withdrawal period and due inspection. */
+    val notes: List<ColonyNote> = emptyList(),
 )
 
 /** Colonies at one apiary; [apiaryName] is null for colonies without a hive or whose hive has no apiary. */
@@ -46,30 +61,56 @@ class ColonyListViewModel @Inject constructor(
     colonies: ColonyRepository,
     hives: HiveRepository,
     apiaries: ApiaryRepository,
+    inspections: InspectionRepository,
+    treatments: TreatmentRepository,
+    settings: SettingsRepository,
+    clock: Clock,
+    zones: TimeZoneProvider,
 ) : ViewModel() {
 
     private val filter = MutableStateFlow(ColonyFilter.ACTIVE)
 
-    private val groups = combine(
+    private val today = clock.now().atZone(zones.zone()).toLocalDate()
+
+    private val records = combine(
         colonies.observeAll(),
-        colonies.observeOpenPlacements(),
+        colonies.observeAllPlacements(),
         hives.observeAll(),
         apiaries.observeAll(),
-    ) { colonyList, open, hiveList, apiaryList ->
-        val hivesById = hiveList.associateBy { it.meta.id }
-        val apiaryNames = apiaryList.associate { it.meta.id to it.name }
-        colonyList.map { colony ->
+    ) { colonyList, placements, hiveList, apiaryList -> Records(colonyList, placements, hiveList, apiaryList) }
+
+    private val groups = combine(
+        records,
+        inspections.observeAll(),
+        treatments.observeAll(),
+        settings.seasonIntervals,
+    ) { records, inspectionList, treatmentList, seasons ->
+        val hivesById = records.hives.associateBy { it.meta.id }
+        val apiaryNames = records.apiaries.associate { it.meta.id to it.name }
+        val open = records.placements.filter { it.to == null }
+        records.colonies.map { colony ->
             val hive = Placements.currentHive(colony.meta.id, open)?.let(hivesById::get)
             val apiaryName = hive?.apiaryId?.let(apiaryNames::get)
+            val glance = ColonyGlances.of(colony, inspectionList, records.placements, treatmentList, seasons, today)
             apiaryName to ColonyListItem(
                 id = colony.meta.id,
                 name = colony.name,
                 hiveName = hive?.displayName,
                 status = colony.status,
-                queenColour = QueenColour.forYear(colony.queenYear),
+                queenYear = colony.queenYear,
+                inspectionAge = InspectionAge.of(glance.latestInspection, today),
+                strength = glance.latestStrength,
+                notes = ColonyNote.of(glance, colony.status, today),
             )
         }
     }
+
+    private data class Records(
+        val colonies: List<Colony>,
+        val placements: List<ColonyPlacement>,
+        val hives: List<Hive>,
+        val apiaries: List<Apiary>,
+    )
 
     val state: StateFlow<ColonyListState> = combine(groups, filter) { items, filter ->
         val shown = items.filter { (_, item) -> filter == ColonyFilter.ALL || item.status == ColonyStatus.ACTIVE }

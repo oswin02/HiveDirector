@@ -112,4 +112,28 @@
     <string name="hives_number_shared">Another hive has the same number. This can happen when two devices sync. Give one of them a new number.</string>
     <string name="hives_number_shared_short">Number used twice</string>
     <string name="hives_scan_number_differs">The label shows the number %1$s; the hive has another number by now. Print a new label when you can.</string>
+    <string name="hives_latest_inspection">Latest inspection</string>
+    <string name="hives_strength">Strength</string>
+    <string name="hives_inspection_none">No inspection yet</string>
+    <string name="hives_inspection_today">Today</string>
+    <string name="hives_inspection_yesterday">Yesterday</string>
+    <plurals name="hives_inspection_days_ago">
+        <item quantity="one">%d day ago</item>
+        <item quantity="other">%d days ago</item>
+    </plurals>
+    <plurals name="hives_inspection_weeks_ago">
+        <item quantity="one">%d week ago</item>
+        <item quantity="other">%d weeks ago</item>
+    </plurals>
+    <plurals name="hives_inspection_months_ago">
+        <item quantity="one">%d month ago</item>
+        <item quantity="other">%d months ago</item>
+    </plurals>
+    <string name="hives_note_withdrawal">Withdrawal period until %1$s</string>
+    <string name="hives_note_overdue">Inspection overdue</string>
+    <string name="hives_note_today">Inspection today</string>
+    <plurals name="hives_note_soon">
+        <item quantity="one">Inspection in %d day</item>
+        <item quantity="other">Inspection in %d days</item>
+    </plurals>
 </resources>

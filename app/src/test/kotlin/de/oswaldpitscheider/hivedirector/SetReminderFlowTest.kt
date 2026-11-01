@@ -17,6 +17,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
 import java.time.LocalDate
+import de.oswaldpitscheider.hivedirector.feature.reminders.due.dueChipDate
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 import de.oswaldpitscheider.hivedirector.core.ui.R as UiR
@@ -55,7 +56,8 @@ class SetReminderFlowTest {
         // The title field of the editor also shows the title, so wait until the editor has closed first.
         composeRule.waitUntil(timeoutMillis = 5_000) { composeRule.onAllNodes(hasSetTextAction()).fetchSemanticsNodes().isEmpty() }
         composeRule.waitForText("Gläser bestellen")
-        composeRule.onNode(hasText(today)).assertExists()
+        // LF-07: the due date shows as a chip with the short weekday.
+        composeRule.onNode(hasText(dueChipDate(LocalDate.now(), composeRule.activity.resources.configuration.locales[0]))).assertExists()
         composeRule.onNode(hasText(text(RemindersR.string.reminders_due_empty))).assertDoesNotExist()
     }
 

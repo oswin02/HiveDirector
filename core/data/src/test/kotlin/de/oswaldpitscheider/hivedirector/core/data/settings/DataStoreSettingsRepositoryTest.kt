@@ -1,6 +1,7 @@
 package de.oswaldpitscheider.hivedirector.core.data.settings
 
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
+import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import de.oswaldpitscheider.hivedirector.core.model.calculation.LabelPage
@@ -34,6 +35,21 @@ class DataStoreSettingsRepositoryTest {
 
     private fun TestScope.device() =
         PreferenceDataStoreFactory.create(scope = backgroundScope) { File(dir, "device.preferences_pb") }
+
+    @Test
+    fun `LF-01 wallpaper colours are off until switched on, and kept in the settings store`() = runTest {
+        val dataStore = store()
+        val device = device()
+        val settings = DataStoreSettingsRepository(dataStore, device)
+
+        assertEquals(false, settings.wallpaperColours.first())
+
+        settings.setWallpaperColours(true)
+
+        assertEquals(true, settings.wallpaperColours.first())
+        assertEquals(true, dataStore.data.first()[booleanPreferencesKey("wallpaperColours")])
+        assertNull(device.data.first()[booleanPreferencesKey("wallpaperColours")])
+    }
 
     @Test
     fun `RM-03 the season intervals are the default until changed, then the saved ones`() = runTest {

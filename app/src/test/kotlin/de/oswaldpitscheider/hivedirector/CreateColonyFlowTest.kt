@@ -13,6 +13,7 @@ import dagger.hilt.android.testing.HiltAndroidTest
 import dagger.hilt.android.testing.HiltTestApplication
 import de.oswaldpitscheider.hivedirector.core.model.repository.HiveRepository
 import de.oswaldpitscheider.hivedirector.core.model.validation.HiveInput
+import org.junit.Assert.assertEquals
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -53,9 +54,9 @@ class CreateColonyFlowTest {
         composeRule.onNode(hasText("Big blue")).performClick()
         composeRule.onNode(hasText(text(UiR.string.core_ui_save))).performScrollTo().performClick()
 
-        // The detail shows the colony's name as title and the hive it lives in.
+        // The detail shows the colony's name in the title and in the header (LF-08), and the hive it lives in.
         composeRule.waitForText(text(HivesR.string.hives_colony_history))
-        composeRule.onNode(hasText("Linde")).assertExists()
+        assertEquals(2, composeRule.onAllNodes(hasText("Linde")).fetchSemanticsNodes().size)
         composeRule.onNode(hasText(text(HivesR.string.hives_colony_hive)) and hasText("Big blue")).assertExists()
     }
 

@@ -16,6 +16,22 @@ How to write entries (docs/04-architecture/tech-stack-and-build.md#release-notes
 
 ## [Unreleased]
 
+### Deutsch
+
+#### Neu
+- HiveDirector zeigt sich in eigenen Honigfarben. Wer lieber die Farben des Hintergrundbilds hat, schaltet sie unter „Mehr“ → „Einstellungen“ ein.
+- Die Völkerliste zeigt jedes Volk als Karte: die Königin als farbiger Kreis mit ihrem Jahr, wann die letzte Durchsicht war, die Stärke und Hinweise auf eine laufende Wartezeit oder eine fällige Durchsicht.
+- „Fällig“ ordnet alles nach „Überfällig“, „Diese Woche“ und „Später“, mit einem Symbol je Art und dem Datum samt Wochentag.
+- Die Seite eines Volks beginnt mit Königin, Beute, Bienenstand und Status auf einen Blick; die Angaben darunter stehen in zwei Spalten.
+
+### English
+
+#### New
+- HiveDirector comes in its own honey colours. If you prefer the colours of your wallpaper, switch them on under "More" → "Settings".
+- The colony list shows each colony as a card: the queen as a coloured circle with her year, when the latest inspection was, the strength, and notes on a running withdrawal period or a due inspection.
+- "Due" sorts everything into "Overdue", "This week" and "Later", with an icon per kind and the date with its weekday.
+- A colony's page starts with its queen, hive, apiary and status at a glance; the facts below stand in two columns.
+
 ## [0.8.0] – 2026-11-01
 
 ### Deutsch

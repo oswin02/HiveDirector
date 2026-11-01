@@ -61,4 +61,7 @@
     <string name="reminders_permission_alarms_status">Wecker zur Erinnerungszeit</string>
     <string name="reminders_permission_allowed">Erlaubt</string>
     <string name="reminders_permission_not_allowed">Nicht erlaubt</string>
+    <string name="reminders_group_overdue">Überfällig</string>
+    <string name="reminders_group_this_week">Diese Woche</string>
+    <string name="reminders_group_later">Später</string>
 </resources>

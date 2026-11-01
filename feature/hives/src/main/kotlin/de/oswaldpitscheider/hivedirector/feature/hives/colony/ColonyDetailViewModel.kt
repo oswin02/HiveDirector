@@ -10,6 +10,7 @@ import de.oswaldpitscheider.hivedirector.core.model.ColonyOrigin
 import de.oswaldpitscheider.hivedirector.core.model.ColonyStatus
 import de.oswaldpitscheider.hivedirector.core.model.calculation.Placements
 import de.oswaldpitscheider.hivedirector.core.model.calculation.QueenColour
+import de.oswaldpitscheider.hivedirector.core.model.repository.ApiaryRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.ColonyRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.HiveRepository
 import de.oswaldpitscheider.hivedirector.core.ui.state.ScreenState
@@ -31,6 +32,8 @@ data class ColonyDetail(
     /** The hive of the open placement, or null (HM-33). */
     val hiveId: UUID?,
     val hiveName: String?,
+    /** LF-08: the apiary of the current hive, or null. */
+    val apiaryName: String?,
     val queenYear: Int?,
     /** HM-23: calculated from [queenYear], null without it. */
     val queenColour: QueenColour?,
@@ -55,6 +58,7 @@ class ColonyDetailViewModel @AssistedInject constructor(
     @Assisted private val id: UUID,
     private val colonies: ColonyRepository,
     hives: HiveRepository,
+    apiaries: ApiaryRepository,
 ) : ViewModel() {
 
     @AssistedFactory
@@ -64,15 +68,22 @@ class ColonyDetailViewModel @AssistedInject constructor(
 
     private val confirmingDelete = MutableStateFlow(false)
 
-    private val detail = combine(colonies.observe(id), colonies.observePlacements(id), hives.observeAll()) { colony, placements, hiveList ->
+    private val detail = combine(
+        colonies.observe(id),
+        colonies.observePlacements(id),
+        hives.observeAll(),
+        apiaries.observeAll(),
+    ) { colony, placements, hiveList, apiaryList ->
         if (colony == null) return@combine null
         val hiveNames = hiveList.associate { it.meta.id to it.displayName }
         val hiveId = Placements.currentHive(id, placements)
+        val apiaryId = hiveList.firstOrNull { it.meta.id == hiveId }?.apiaryId
         ColonyDetail(
             name = colony.name,
             status = colony.status,
             hiveId = hiveId,
             hiveName = hiveId?.let(hiveNames::get),
+            apiaryName = apiaryList.firstOrNull { it.meta.id == apiaryId }?.name,
             queenYear = colony.queenYear,
             queenColour = QueenColour.forYear(colony.queenYear),
             queenMarked = colony.queenMarked,

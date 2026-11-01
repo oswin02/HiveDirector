@@ -11,6 +11,7 @@ import androidx.compose.ui.Modifier
 fun FactItem(
     label: String,
     value: String,
+    modifier: Modifier = Modifier,
     onClick: (() -> Unit)? = null,
     trailing: (@Composable () -> Unit)? = null,
 ) {
@@ -18,6 +19,6 @@ fun FactItem(
         overlineContent = { Text(label) },
         headlineContent = { Text(value) },
         trailingContent = trailing,
-        modifier = if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier,
+        modifier = if (onClick != null) modifier.clickable(onClick = onClick) else modifier,
     )
 }

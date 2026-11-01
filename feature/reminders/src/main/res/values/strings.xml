@@ -61,4 +61,7 @@
     <string name="reminders_permission_alarms_status">Alarms at the reminder time</string>
     <string name="reminders_permission_allowed">Allowed</string>
     <string name="reminders_permission_not_allowed">Not allowed</string>
+    <string name="reminders_group_overdue">Overdue</string>
+    <string name="reminders_group_this_week">This week</string>
+    <string name="reminders_group_later">Later</string>
 </resources>

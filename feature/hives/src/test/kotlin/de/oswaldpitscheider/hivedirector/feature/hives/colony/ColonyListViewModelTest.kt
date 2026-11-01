@@ -2,7 +2,6 @@ package de.oswaldpitscheider.hivedirector.feature.hives.colony
 
 import app.cash.turbine.test
 import de.oswaldpitscheider.hivedirector.core.model.ColonyStatus
-import de.oswaldpitscheider.hivedirector.core.model.calculation.QueenColour
 import de.oswaldpitscheider.hivedirector.core.ui.state.ScreenState
 import de.oswaldpitscheider.hivedirector.core.testing.MainDispatcherExtension
 import de.oswaldpitscheider.hivedirector.core.testing.apiary
@@ -11,6 +10,14 @@ import de.oswaldpitscheider.hivedirector.core.testing.colony
 import de.oswaldpitscheider.hivedirector.core.testing.hive
 import de.oswaldpitscheider.hivedirector.core.testing.FakeColonyRepository
 import de.oswaldpitscheider.hivedirector.core.testing.FakeHiveRepository
+import de.oswaldpitscheider.hivedirector.core.testing.FakeInspectionRepository
+import de.oswaldpitscheider.hivedirector.core.testing.FakeSettingsRepository
+import de.oswaldpitscheider.hivedirector.core.testing.FakeTreatmentRepository
+import de.oswaldpitscheider.hivedirector.core.testing.TEST_CLOCK
+import de.oswaldpitscheider.hivedirector.core.testing.TEST_ZONE
+import de.oswaldpitscheider.hivedirector.core.testing.TODAY
+import de.oswaldpitscheider.hivedirector.core.testing.inspection
+import de.oswaldpitscheider.hivedirector.core.testing.treatment
 import de.oswaldpitscheider.hivedirector.core.testing.placement
 import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -26,7 +33,10 @@ class ColonyListViewModelTest {
     private val colonies = FakeColonyRepository()
     private val hives = FakeHiveRepository()
     private val apiaries = FakeApiaryRepository().apply { apiaries.value = emptyList() }
-    private val viewModel = ColonyListViewModel(colonies, hives, apiaries)
+    private val inspections = FakeInspectionRepository()
+    private val treatments = FakeTreatmentRepository()
+    private val settings = FakeSettingsRepository()
+    private val viewModel = ColonyListViewModel(colonies, hives, apiaries, inspections, treatments, settings, TEST_CLOCK, TEST_ZONE)
 
     @Test
     fun `the list is loading until the colonies and hives are read`() = runTest {
@@ -65,8 +75,9 @@ class ColonyListViewModelTest {
             assertEquals(
                 ScreenState.Content(
                     listOf(
-                        ColonyGroup("Obstwiese", listOf(item(linde, hiveName = "V-2"))),
-                        ColonyGroup("Waldrand", listOf(item(akazie, hiveName = "Big blue"))),
+                        // Placed on 1 April and never inspected, so their inspection is overdue (LF-05).
+                        ColonyGroup("Obstwiese", listOf(item(linde, hiveName = "V-2", notes = listOf(ColonyNote.InspectionOverdue)))),
+                        ColonyGroup("Waldrand", listOf(item(akazie, hiveName = "Big blue", notes = listOf(ColonyNote.InspectionOverdue)))),
                         ColonyGroup(null, listOf(item(raps, hiveName = null))),
                     ),
                 ),
@@ -76,7 +87,7 @@ class ColonyListViewModelTest {
     }
 
     @Test
-    fun `HM-23 each colony shows the marking colour of its queen`() = runTest {
+    fun `HM-23 LF-03 each colony carries its queen year for the badge`() = runTest {
         val linde = colony("Linde", queenYear = 2026)
         colonies.colonies.value = listOf(linde)
 
@@ -85,7 +96,7 @@ class ColonyListViewModelTest {
             hives.hives.value = emptyList()
 
             val item = (awaitItem().content as ScreenState.Content).value.single().colonies.single()
-            assertEquals(QueenColour.WHITE, item.queenColour)
+            assertEquals(2026, item.queenYear)
         }
     }
 
@@ -109,8 +120,27 @@ class ColonyListViewModelTest {
         }
     }
 
-    private fun item(colony: de.oswaldpitscheider.hivedirector.core.model.Colony, hiveName: String?) =
-        ColonyListItem(colony.meta.id, colony.name, hiveName, colony.status, queenColour = null)
+    @Test
+    fun `LF-04 LF-05 each colony carries the age and strength of its latest inspection and its notes`() = runTest {
+        val linde = colony("Linde")
+        colonies.colonies.value = listOf(linde)
+        inspections.inspections.value = listOf(inspection(linde, TODAY.minusDays(4).toString(), strength = 4))
+        treatments.treatments.value = listOf(treatment(linde, TODAY.minusDays(2).toString(), withdrawalDays = 14))
+
+        viewModel.state.test {
+            skipItems(1)
+            hives.hives.value = emptyList()
+
+            val item = (awaitItem().content as ScreenState.Content).value.single().colonies.single()
+            assertEquals(InspectionAge(InspectionAge.Unit.DAYS, 4), item.inspectionAge)
+            assertEquals(4, item.strength)
+            // Autumn interval 14 days: the next inspection is due in 10 days, not noted yet.
+            assertEquals(listOf(ColonyNote.Withdrawal(TODAY.plusDays(12))), item.notes)
+        }
+    }
+
+    private fun item(colony: de.oswaldpitscheider.hivedirector.core.model.Colony, hiveName: String?, notes: List<ColonyNote> = emptyList()) =
+        ColonyListItem(colony.meta.id, colony.name, hiveName, colony.status, queenYear = null, notes = notes)
 
     private fun ColonyListState.names() =
         (content as ScreenState.Content).value.flatMap { group -> group.colonies.map { it.name } }

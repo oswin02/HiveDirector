@@ -30,4 +30,7 @@
     <string name="settings_error_labels_size">Enter 20 to 200 mm.</string>
     <string name="settings_error_labels_space">Enter 0 to 50 mm.</string>
     <string name="settings_error_labels_fit">Not even one label fits on an A4 page (210 × 297 mm).</string>
+    <string name="settings_appearance">Appearance</string>
+    <string name="settings_wallpaper_colours">Colours of the wallpaper</string>
+    <string name="settings_wallpaper_colours_hint">Off: HiveDirector shows its honey colours. On: the app takes the colours of your wallpaper.</string>
 </resources>

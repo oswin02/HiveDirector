@@ -28,6 +28,12 @@ class FakeSettingsRepository : SettingsRepository {
         labelPage.value = value
     }
 
+    override val wallpaperColours = MutableStateFlow(false)
+
+    override suspend fun setWallpaperColours(on: Boolean) {
+        wallpaperColours.value = on
+    }
+
     override val syncFolder = MutableStateFlow<String?>(null)
 
     override suspend fun setSyncFolder(uri: String?) {

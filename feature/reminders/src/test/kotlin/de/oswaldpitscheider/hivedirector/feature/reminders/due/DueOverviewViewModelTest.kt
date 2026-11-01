@@ -59,6 +59,32 @@ class DueOverviewViewModelTest {
     }
 
     @Test
+    fun `LF-06 due items are grouped into overdue, this week and later, empty groups left out`() {
+        inspections.inspections.value = listOf(inspection(linde, "2026-10-20"))
+        treatments.treatments.value = listOf(treatment(linde, "2026-10-30", withdrawalDays = 10, product = "Oxalsäure"))
+        reminders.reminders.value = listOf(
+            reminder("Heute", "2026-10-31"),
+            reminder("Sechs Tage", "2026-11-06"),
+            reminder("Sieben Tage", "2026-11-07"),
+        )
+
+        val groups = overview().state.value.groups
+
+        assertEquals(listOf(DueGroup.OVERDUE, DueGroup.THIS_WEEK, DueGroup.LATER), groups.map { it.group })
+        assertEquals(
+            listOf(listOf("Linde"), listOf("Heute", "Sechs Tage"), listOf("Sieben Tage", "Oxalsäure")),
+            groups.map { group -> group.rows.map { it.title } },
+        )
+    }
+
+    @Test
+    fun `LF-06 without overdue items the overdue group is not shown`() {
+        reminders.reminders.value = listOf(reminder("Gläser", "2026-11-20"))
+
+        assertEquals(listOf(DueGroup.LATER), overview().state.value.groups.map { it.group })
+    }
+
+    @Test
     fun `RM-37 two treatments with the same product and end are two rows`() {
         treatments.treatments.value = listOf(
             treatment(linde, "2026-10-30", withdrawalDays = 10, product = "Oxalsäure"),

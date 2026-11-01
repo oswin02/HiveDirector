@@ -2,12 +2,17 @@ package de.oswaldpitscheider.hivedirector.feature.hives.colony
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
@@ -18,6 +23,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -26,6 +32,9 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import de.oswaldpitscheider.hivedirector.core.model.ColonyStatus
 import de.oswaldpitscheider.hivedirector.core.ui.component.AppTopBar
 import de.oswaldpitscheider.hivedirector.core.ui.component.FactItem
+import de.oswaldpitscheider.hivedirector.core.ui.component.NoteChip
+import de.oswaldpitscheider.hivedirector.core.ui.component.NoteTone
+import de.oswaldpitscheider.hivedirector.core.ui.component.QueenBadge
 import de.oswaldpitscheider.hivedirector.core.ui.state.ScreenState
 import de.oswaldpitscheider.hivedirector.core.ui.state.StateContent
 import de.oswaldpitscheider.hivedirector.feature.hives.R
@@ -88,33 +97,29 @@ private fun ColonyDetailContent(
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
+        ColonyHeader(colony)
         notices()
-        FactItem(stringResource(R.string.hives_colony_status), stringResource(colony.status.label()))
-        FactItem(
-            label = stringResource(R.string.hives_colony_hive),
-            value = colony.hiveName ?: stringResource(R.string.hives_colony_no_hive),
-            onClick = colony.hiveId?.let { id -> { onOpenHive(id) } },
-        )
-        colony.queenYear?.let { year ->
-            val colour = colony.queenColour
-            FactItem(
-                label = stringResource(R.string.hives_colony_queen),
-                value = if (colour == null) "$year" else "$year · ${stringResource(colour.label())}",
-                trailing = colour?.let { { QueenDot(it) } },
-            )
+        val facts = buildList {
+            add(Fact(stringResource(R.string.hives_colony_hive), colony.hiveName ?: stringResource(R.string.hives_colony_no_hive), colony.hiveId?.let { id -> { onOpenHive(id) } }))
+            colony.queenYear?.let { year ->
+                val colour = colony.queenColour
+                add(Fact(stringResource(R.string.hives_colony_queen), if (colour == null) "$year" else "$year · ${stringResource(colour.label())}"))
+            }
+            colony.queenMarked?.let {
+                add(Fact(stringResource(R.string.hives_colony_queen_marked), stringResource(if (it) UiR.string.core_ui_yes else UiR.string.core_ui_no)))
+            }
+            colony.origin?.let { add(Fact(stringResource(R.string.hives_colony_origin), stringResource(it.label()))) }
+            add(Fact(stringResource(R.string.hives_colony_interval), colony.inspectionIntervalDays?.toString() ?: stringResource(R.string.hives_colony_interval_default)))
         }
-        colony.queenMarked?.let {
-            FactItem(stringResource(R.string.hives_colony_queen_marked), stringResource(if (it) UiR.string.core_ui_yes else UiR.string.core_ui_no))
+        // LF-08: the short facts in two columns; long texts below them over the full width.
+        facts.chunked(2).forEach { pair ->
+            Row(Modifier.fillMaxWidth()) {
+                pair.forEach { fact -> FactItem(fact.label, fact.value, modifier = Modifier.weight(1f), onClick = fact.onClick) }
+                if (pair.size == 1) Spacer(Modifier.weight(1f))
+            }
         }
+        colony.originNotes?.let { FactItem(stringResource(R.string.hives_colony_origin_notes), it) }
         colony.queenNotes?.let { FactItem(stringResource(R.string.hives_colony_queen_notes), it) }
-        colony.origin?.let { origin ->
-            val notes = colony.originNotes?.let { " · $it" }.orEmpty()
-            FactItem(stringResource(R.string.hives_colony_origin), stringResource(origin.label()) + notes)
-        }
-        FactItem(
-            stringResource(R.string.hives_colony_interval),
-            colony.inspectionIntervalDays?.toString() ?: stringResource(R.string.hives_colony_interval_default),
-        )
         colony.notes?.let { FactItem(stringResource(R.string.hives_colony_notes), it) }
 
         sections()
@@ -146,6 +151,29 @@ private fun ColonyDetailContent(
         }
         OutlinedButton(onClick = onDelete, modifier = Modifier.fillMaxWidth()) {
             Text(stringResource(UiR.string.core_ui_delete))
+        }
+    }
+}
+
+private data class Fact(val label: String, val value: String, val onClick: (() -> Unit)? = null)
+
+/** LF-08: queen badge, name, hive and apiary, and the status as a chip. */
+@Composable
+private fun ColonyHeader(colony: ColonyDetail) {
+    Card(
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer),
+        modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp),
+    ) {
+        Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
+            QueenBadge(colony.queenYear, size = 52.dp)
+            Spacer(Modifier.width(14.dp))
+            Column(Modifier.weight(1f)) {
+                Text(colony.name, style = MaterialTheme.typography.headlineSmall, color = MaterialTheme.colorScheme.onPrimaryContainer)
+                val place = listOfNotNull(colony.hiveName ?: stringResource(R.string.hives_colony_no_hive), colony.apiaryName).joinToString(" · ")
+                Text(place, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onPrimaryContainer)
+            }
+            Spacer(Modifier.width(8.dp))
+            NoteChip(stringResource(colony.status.label()), if (colony.status == ColonyStatus.ACTIVE) NoteTone.NEUTRAL else NoteTone.ERROR)
         }
     }
 }

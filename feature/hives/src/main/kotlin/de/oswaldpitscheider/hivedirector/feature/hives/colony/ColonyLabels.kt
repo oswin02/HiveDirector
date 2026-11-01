@@ -9,11 +9,11 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import de.oswaldpitscheider.hivedirector.core.model.ColonyOrigin
 import de.oswaldpitscheider.hivedirector.core.model.ColonyStatus
 import de.oswaldpitscheider.hivedirector.core.model.calculation.QueenColour
+import de.oswaldpitscheider.hivedirector.core.ui.component.color
 import de.oswaldpitscheider.hivedirector.feature.hives.R
 
 @StringRes
@@ -41,15 +41,6 @@ internal fun QueenColour.label(): Int = when (this) {
     QueenColour.RED -> R.string.hives_queen_red
     QueenColour.GREEN -> R.string.hives_queen_green
     QueenColour.BLUE -> R.string.hives_queen_blue
-}
-
-/** The marking colour as on the queen's plate; fixed colours, independent of the theme. */
-private fun QueenColour.color(): Color = when (this) {
-    QueenColour.WHITE -> Color(0xFFFFFFFF)
-    QueenColour.YELLOW -> Color(0xFFFFD600)
-    QueenColour.RED -> Color(0xFFD50000)
-    QueenColour.GREEN -> Color(0xFF00A651)
-    QueenColour.BLUE -> Color(0xFF1565C0)
 }
 
 /** HM-23: a dot in the queen's marking colour, outlined so white shows on light backgrounds. */

@@ -24,6 +24,11 @@ interface SettingsRepository {
 
     suspend fun setLabelPage(value: LabelPage)
 
+    /** Android's dynamic colours instead of the honey colours; off until switched on (LF-01). */
+    val wallpaperColours: Flow<Boolean>
+
+    suspend fun setWallpaperColours(on: Boolean)
+
     /** Persisted SAF folder URI of the sync file; null until chosen. */
     val syncFolder: Flow<String?>
 

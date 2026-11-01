@@ -64,6 +64,7 @@ dependencies {
     // SY-04: a sync whenever the app comes to the foreground.
     implementation(libs.androidx.lifecycle.process)
 
+    testImplementation(projects.core.testing)
     testImplementation(libs.androidx.compose.ui.test.junit4)
     testImplementation(libs.androidx.test.espresso.core)
     testImplementation(libs.roborazzi)

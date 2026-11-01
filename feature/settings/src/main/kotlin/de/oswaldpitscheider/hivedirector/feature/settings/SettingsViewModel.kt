@@ -48,6 +48,8 @@ data class SettingsState(
     val labelPageErrors: Map<LabelPageField, ValidationError> = emptyMap(),
     /** The shown label page is the stored one. */
     val labelPageSaved: Boolean = true,
+    /** LF-01: Android's dynamic colours instead of the honey colours. */
+    val wallpaperColours: Boolean = false,
 ) {
     /** Columns and rows for the typed label page (QR-11); null while it is not valid. */
     val labelGrid: Pair<Int, Int>? get() = (labelPage.toInput()?.toLabelPage() as? Validated.Valid)?.value?.let { it.columns to it.rows }
@@ -56,7 +58,7 @@ data class SettingsState(
     val canRemoveSeason: Boolean get() = seasons.size > 1
 }
 
-/** Device settings: season default intervals (RM-03), the time of day for notifications (RM-31) and the label page (QR-11). */
+/** Device settings: season default intervals (RM-03), the time of day for notifications (RM-31), the label page (QR-11) and the colours (LF-01). */
 @HiltViewModel
 class SettingsViewModel @Inject constructor(private val settings: SettingsRepository) : ViewModel() {
 
@@ -71,6 +73,9 @@ class SettingsViewModel @Inject constructor(private val settings: SettingsReposi
         }
         viewModelScope.launch {
             settings.reminderTime.collect { time -> _state.update { it.copy(reminderTime = time) } }
+        }
+        viewModelScope.launch {
+            settings.wallpaperColours.collect { on -> _state.update { it.copy(wallpaperColours = on) } }
         }
     }
 
@@ -136,6 +141,11 @@ class SettingsViewModel @Inject constructor(private val settings: SettingsReposi
                 _state.update { it.copy(labelPage = result.value.toForm(), labelPageErrors = emptyMap(), labelPageSaved = true) }
             }
         }
+    }
+
+    /** LF-01: applies at once, the whole app changes its colours. */
+    fun setWallpaperColours(on: Boolean) {
+        viewModelScope.launch { settings.setWallpaperColours(on) }
     }
 
     /** RM-31: applies at once; the notifications are rescheduled from the new time (RM-35). */

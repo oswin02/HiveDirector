@@ -16,13 +16,14 @@ The order in which the app is built, from an empty repository to the MVP. Each m
 | M7 | QR labels and scanner | Label layout, PDF export, settings for the label page, CameraX + ML Kit scanner, scan-to-inspect | QR-*, IN-08, IN-09, UI flow "print labels", UI flow "record an inspection" via scan | done |
 | M8 | Sync | Sync file codec, merge, sync runner, folder selection, triggers, notices, sync screen | SY-01–SY-20, HM-13, HM-35, all tests in [sync format](../04-architecture/sync-format.md#tests) | done |
 | M9 | Release readiness | App icon, about screen with license, Android backup without the device state, review of all German and English strings, signed release build and App Bundle, store listing and privacy policy | AB-*, SY-21 | done |
+| M10 | Look and feel | Honey colours by default with a switch for wallpaper colours, queen badge, colony cards with latest inspection, strength and notes, due overview grouped by urgency, colony detail header ([look and feel](../02-features/look-and-feel.md)) | LF-* | open |
 
 Green milestones are done. When a milestone's state changes in the table, change the `class` line too.
 
 ```mermaid
 flowchart LR
     M0["M0 Project skeleton"] --> M1["M1 Domain core"] --> M2["M2 Persistence"] --> M3["M3 App shell and<br/>hive management"]
-    M3 --> M4["M4 Inspections"] --> M5["M5 Treatments and<br/>reminders"] --> M6["M6 Honey harvest"] --> M7["M7 QR labels and<br/>scanner"] --> M8["M8 Sync"] --> M9["M9 Release readiness"]
+    M3 --> M4["M4 Inspections"] --> M5["M5 Treatments and<br/>reminders"] --> M6["M6 Honey harvest"] --> M7["M7 QR labels and<br/>scanner"] --> M8["M8 Sync"] --> M9["M9 Release readiness"] --> M10["M10 Look and feel"]
     classDef done fill:#c8e6c9,stroke:#2e7d32,color:#000
     class M0,M1,M2,M3,M4,M5,M6,M7,M8,M9 done
 ```

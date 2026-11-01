@@ -11,7 +11,7 @@ import org.junit.Assert.assertNotEquals
 import org.junit.Test
 import org.junit.runner.RunWith
 
-// Screens and navigation, principles: Material 3 with dynamic colour, honey-yellow fallback, light and dark theme.
+// LF-01: the honey schemes by default, Android's dynamic colours when the wallpaper colours are switched on.
 @RunWith(AndroidJUnit4::class)
 class ColorSchemeTest {
 

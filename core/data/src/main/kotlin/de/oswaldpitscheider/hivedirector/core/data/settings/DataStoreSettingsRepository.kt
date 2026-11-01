@@ -47,6 +47,12 @@ class DataStoreSettingsRepository(
         dataStore.edit { it[SettingsKeys.LABEL_PAGE] = LabelPageText.format(value) }
     }
 
+    override val wallpaperColours: Flow<Boolean> = dataStore.read { it[SettingsKeys.WALLPAPER_COLOURS] ?: false }
+
+    override suspend fun setWallpaperColours(on: Boolean) {
+        dataStore.edit { it[SettingsKeys.WALLPAPER_COLOURS] = on }
+    }
+
     override val syncFolder: Flow<String?> = device.read { it[DeviceKeys.SYNC_FOLDER] }
 
     override suspend fun setSyncFolder(uri: String?) {

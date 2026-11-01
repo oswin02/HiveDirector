@@ -6,15 +6,19 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
+import androidx.compose.runtime.getValue
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dagger.hilt.android.AndroidEntryPoint
 import de.oswaldpitscheider.hivedirector.core.ui.theme.HiveDirectorTheme
 import de.oswaldpitscheider.hivedirector.feature.reminders.notification.NotificationTarget
 import de.oswaldpitscheider.hivedirector.navigation.AppNavigationViewModel
 import de.oswaldpitscheider.hivedirector.navigation.HiveDirectorApp
+import de.oswaldpitscheider.hivedirector.theme.AppThemeViewModel
 
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
     private val navigation: AppNavigationViewModel by viewModels()
+    private val theme: AppThemeViewModel by viewModels()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         // Content draws behind the system bars; the scaffold pads for them.
@@ -23,7 +27,8 @@ class MainActivity : ComponentActivity() {
         // After a rotation the back stack already shows the notification's screen.
         if (savedInstanceState == null) openNotification(intent)
         setContent {
-            HiveDirectorTheme {
+            val wallpaperColours by theme.wallpaperColours.collectAsStateWithLifecycle()
+            HiveDirectorTheme(dynamicColor = wallpaperColours) {
                 HiveDirectorApp(backStack = navigation.backStack, onExit = ::finish)
             }
         }

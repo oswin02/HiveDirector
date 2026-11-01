@@ -1,37 +1,54 @@
 package de.oswaldpitscheider.hivedirector.feature.hives.colony
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FilterChip
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.ListItem
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import de.oswaldpitscheider.hivedirector.core.model.ColonyStatus
+import de.oswaldpitscheider.hivedirector.core.model.Scale1to5
 import de.oswaldpitscheider.hivedirector.core.ui.component.AppTopBar
+import de.oswaldpitscheider.hivedirector.core.ui.component.NoteChip
+import de.oswaldpitscheider.hivedirector.core.ui.component.NoteTone
+import de.oswaldpitscheider.hivedirector.core.ui.component.QueenBadge
+import de.oswaldpitscheider.hivedirector.core.ui.component.rememberDateFormatter
 import de.oswaldpitscheider.hivedirector.core.ui.state.EmptyMessage
 import de.oswaldpitscheider.hivedirector.core.ui.state.StateContent
 import de.oswaldpitscheider.hivedirector.feature.hives.R
 import java.util.UUID
 import de.oswaldpitscheider.hivedirector.core.ui.R as UiR
 
-/** Start screen of the Colonies tab: colonies grouped by apiary, filtered by status. */
+/** Start screen of the Colonies tab: colony cards grouped by apiary, filtered by status (LF-04). */
 @Composable
 internal fun ColonyListScreen(
     onAdd: () -> Unit,
@@ -65,17 +82,13 @@ internal fun ColonyListScreen(
                 state = state.content,
                 empty = { EmptyMessage(stringResource(R.string.hives_colonies_empty)) },
             ) { groups ->
-                LazyColumn {
+                LazyColumn(
+                    contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 88.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp),
+                ) {
                     groups.forEach { group ->
-                        item(key = group.apiaryName ?: "") {
-                            Text(
-                                group.apiaryName ?: stringResource(R.string.hives_group_no_apiary),
-                                style = MaterialTheme.typography.titleSmall,
-                                color = MaterialTheme.colorScheme.primary,
-                                modifier = Modifier.padding(start = 16.dp, top = 16.dp, bottom = 4.dp),
-                            )
-                        }
-                        items(group.colonies, key = { it.id }) { colony -> ColonyRow(colony) { onOpen(colony.id) } }
+                        item(key = group.apiaryName ?: "") { ApiaryHeader(group.apiaryName ?: stringResource(R.string.hives_group_no_apiary)) }
+                        items(group.colonies, key = { it.id }) { colony -> ColonyCard(colony) { onOpen(colony.id) } }
                     }
                 }
             }
@@ -83,15 +96,99 @@ internal fun ColonyListScreen(
     }
 }
 
+/** LF-04: the apiary of a group of colonies, with an icon. */
 @Composable
-private fun ColonyRow(colony: ColonyListItem, onClick: () -> Unit) {
+private fun ApiaryHeader(name: String) {
+    Row(Modifier.padding(top = 12.dp, bottom = 2.dp), verticalAlignment = Alignment.CenterVertically) {
+        Icon(painterResource(UiR.drawable.ic_hive), null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(18.dp))
+        Spacer(Modifier.width(8.dp))
+        Text(name, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary)
+    }
+}
+
+/** LF-03 to LF-05: queen badge, name, hive, latest inspection, strength and notes. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun ColonyCard(colony: ColonyListItem, onClick: () -> Unit) {
     val hive = colony.hiveName ?: stringResource(R.string.hives_colony_no_hive)
     val status = stringResource(colony.status.label())
-    ListItem(
-        headlineContent = { Text(colony.name) },
-        supportingContent = { Text(if (colony.status == ColonyStatus.ACTIVE) hive else "$hive · $status") },
-        trailingContent = colony.queenColour?.let { { QueenDot(it) } },
-        modifier = Modifier.clickable(onClick = onClick),
+    Card(
+        onClick = onClick,
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Column(Modifier.padding(14.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                QueenBadge(colony.queenYear)
+                Spacer(Modifier.width(12.dp))
+                Column(Modifier.weight(1f)) {
+                    Text(colony.name, style = MaterialTheme.typography.titleMedium)
+                    Text(
+                        if (colony.status == ColonyStatus.ACTIVE) hive else "$hive · $status",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+            Spacer(Modifier.height(12.dp))
+            Row {
+                Column(Modifier.weight(1f)) {
+                    Caption(stringResource(R.string.hives_latest_inspection))
+                    Text(inspectionAgeText(colony.inspectionAge), style = MaterialTheme.typography.bodyMedium)
+                }
+                colony.strength?.let { strength ->
+                    Column(Modifier.weight(1f)) {
+                        Caption(stringResource(R.string.hives_strength))
+                        Spacer(Modifier.height(6.dp))
+                        StrengthBar(strength)
+                    }
+                }
+            }
+            if (colony.notes.isNotEmpty()) {
+                Spacer(Modifier.height(10.dp))
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    colony.notes.forEach { note -> ColonyNoteChip(note) }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun Caption(text: String) {
+    Text(text, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+}
+
+/** LF-04: strength 1–5 as a bar of 5 steps. */
+@Composable
+private fun StrengthBar(strength: Int) {
+    LinearProgressIndicator(
+        progress = { strength / Scale1to5.RANGE.last.toFloat() },
+        modifier = Modifier.fillMaxWidth().height(6.dp).semantics { contentDescription = "$strength / ${Scale1to5.RANGE.last}" },
+        drawStopIndicator = {},
     )
-    HorizontalDivider()
+}
+
+@Composable
+private fun inspectionAgeText(age: InspectionAge): String = when (age.unit) {
+    InspectionAge.Unit.NONE -> stringResource(R.string.hives_inspection_none)
+    InspectionAge.Unit.TODAY -> stringResource(R.string.hives_inspection_today)
+    InspectionAge.Unit.YESTERDAY -> stringResource(R.string.hives_inspection_yesterday)
+    InspectionAge.Unit.DAYS -> pluralStringResource(R.plurals.hives_inspection_days_ago, age.count, age.count)
+    InspectionAge.Unit.WEEKS -> pluralStringResource(R.plurals.hives_inspection_weeks_ago, age.count, age.count)
+    InspectionAge.Unit.MONTHS -> pluralStringResource(R.plurals.hives_inspection_months_ago, age.count, age.count)
+}
+
+/** LF-05: error colours for what needs action, tertiary for what comes soon. */
+@Composable
+private fun ColonyNoteChip(note: ColonyNote) {
+    val dates = rememberDateFormatter()
+    when (note) {
+        is ColonyNote.Withdrawal -> NoteChip(stringResource(R.string.hives_note_withdrawal, dates.format(note.until)), NoteTone.ERROR)
+        ColonyNote.InspectionOverdue -> NoteChip(stringResource(R.string.hives_note_overdue), NoteTone.ERROR)
+        is ColonyNote.InspectionSoon -> NoteChip(
+            if (note.inDays == 0) stringResource(R.string.hives_note_today) else pluralStringResource(R.plurals.hives_note_soon, note.inDays, note.inDays),
+            NoteTone.TERTIARY,
+        )
+    }
 }

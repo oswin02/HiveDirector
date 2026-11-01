@@ -221,6 +221,7 @@ These live on each device, never in the sync file. They are kept in two stores:
 | Season default intervals | Settings | Periods, each with a start day (day and month) and an interval of 1–60 days. A period applies until the day before the next start day; the last one runs over the year end. 1 to 12 periods with different start days, never 29 February. Default: from 1 April 7 days, from 1 August 14 days. Editable ([ADR 0016](../07-decisions/0016-season-periods-by-start-date.md)). Stored as text, e.g. `04-01:7,08-01:14`; an unreadable value falls back to the default. |
 | Reminder time of day | Settings | When due notifications are shown. Default 08:00 (RM-31). |
 | Label page layout | Settings | Label width and height, page margin and gap between labels, in whole mm. Columns and rows are not stored: as many labels as fit on A4 (210 × 297 mm). Default: labels 60 × 65 mm, margin 10 mm, gap 0 mm, which gives 3 × 4 labels edge to edge (QR-11, QR-17). Label sides 20–200 mm, margin and gap 0–50 mm; at least one label must fit (QR-14). |
+| Wallpaper colours | Settings | Use Android's dynamic colours instead of the honey colours. Default off (LF-01). |
 | Sync folder | Device state | Persisted SAF folder URI. Empty until chosen. |
 | Last successful sync | Device state | For the status display only. The 180-day notice uses this device's `lastSyncAt` in the sync file. |
 | Sync notices | Device state | The notices of the last sync and whether they were seen (SY-20). |

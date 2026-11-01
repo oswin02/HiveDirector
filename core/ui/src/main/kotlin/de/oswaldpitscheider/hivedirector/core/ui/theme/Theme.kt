@@ -74,8 +74,8 @@ internal val HoneyDarkColorScheme: ColorScheme = darkColorScheme(
 )
 
 /**
- * Dynamic colour (Material You) by default. minSdk is 31, so every device offers it;
- * the honey schemes apply when [dynamicColor] is off.
+ * The honey schemes by default; Android's dynamic colours (Material You) when the beekeeper switches on the
+ * wallpaper colours (LF-01, ADR 0029). minSdk is 31, so every device offers them.
  */
 fun hiveDirectorColorScheme(context: Context, darkTheme: Boolean, dynamicColor: Boolean): ColorScheme =
     when {
@@ -88,7 +88,7 @@ fun hiveDirectorColorScheme(context: Context, darkTheme: Boolean, dynamicColor: 
 @Composable
 fun HiveDirectorTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
-    dynamicColor: Boolean = true,
+    dynamicColor: Boolean = false,
     content: @Composable () -> Unit,
 ) {
     MaterialTheme(

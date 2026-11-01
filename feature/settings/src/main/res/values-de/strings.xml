@@ -30,4 +30,7 @@
     <string name="settings_error_labels_size">Gib 20 bis 200 mm an.</string>
     <string name="settings_error_labels_space">Gib 0 bis 50 mm an.</string>
     <string name="settings_error_labels_fit">Nicht einmal ein Etikett passt auf eine A4-Seite (210 × 297 mm).</string>
+    <string name="settings_appearance">Darstellung</string>
+    <string name="settings_wallpaper_colours">Farben des Hintergrundbilds</string>
+    <string name="settings_wallpaper_colours_hint">Aus: HiveDirector zeigt sich in Honigfarben. An: Die App übernimmt die Farben deines Hintergrundbilds.</string>
 </resources>

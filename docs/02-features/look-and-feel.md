@@ -1,0 +1,27 @@
+# Feature – Look and Feel
+
+As of: 2026-11-01. Status: binding. Agreed with the project owner on 2026-11-01 for milestone M10, from the rendered proposals A, B and C in [#71](https://github.com/oswin02/HiveDirector/issues/71).
+
+How the app looks and what it shows at a glance: its own honey colours, the queen as a coloured badge, colonies as cards with their state, and the due items grouped by urgency. The colour decision is [ADR 0029](../07-decisions/0029-honey-colours-by-default.md).
+
+## User Stories
+- As a beekeeper, I recognise HiveDirector by its honey colours, whatever my wallpaper.
+- As a beekeeper, I see in the colony list which colony needs attention, without opening it.
+- As a beekeeper, I see at once what is overdue and what comes this week.
+
+## Acceptance Criteria
+| ID | Criterion |
+|---|---|
+| LF-01 | The app uses its honey colour scheme, light and dark, by default. A switch "Colours of the wallpaper" in the settings uses Android's dynamic colours instead; it is off by default. The choice is a device setting, carried by Android's backup. |
+| LF-02 | The top bars of all screens are tinted in the theme's primary container colour. |
+| LF-03 | The queen is shown as a filled circle in her marking colour (HM-23) with the last two digits of `queenYear`, e.g. "25". Without `queenYear` the circle is empty, only outlined, without text. The badge is used in the colony list and in the header of the colony detail. |
+| LF-04 | The colony list shows each colony as a card, grouped by apiary under a header with an icon: queen badge, name, hive and, when the filter shows all colonies, the status. The card shows the date of the latest inspection relative to today ("today", "yesterday", "4 days ago" up to 13 days, "3 weeks ago" up to 8 weeks, then "2 months ago"), or "no inspection yet", and the strength of the latest inspection as a bar of 5 steps; the bar is left out when that inspection has no strength. |
+| LF-05 | A colony card shows notes for what matters now: "Withdrawal period until {date}" in the error colours while a withdrawal period is active (RM-13); for active colonies "Inspection overdue" in the error colours when the next inspection due date has passed, "Inspection today" or "Inspection in {n} days" in the tertiary colours when it is due within the next 6 days. |
+| LF-06 | The due overview groups the items into "Overdue" (before today), "This week" (today and the 6 days after) and "Later". Groups without items are not shown. Within a group the order of RM-37 stays. |
+| LF-07 | Every due item shows an icon for its kind (inspection, end of a withdrawal period, reminder) and its date as a chip with the short weekday, e.g. "Wed 11.11.", coloured by its group: error colours for overdue, primary container for this week, neutral for later. |
+| LF-08 | The colony detail starts with a header card: queen badge, name, hive and apiary, and the status as a chip. The facts below the header stand in two columns. |
+
+## Out of Scope
+- A choice between several colour themes
+- A light or dark switch inside the app; the app follows Android's setting
+- Changes to the other screens beyond the tinted top bar (LF-02)

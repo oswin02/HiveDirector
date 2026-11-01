@@ -1,5 +1,6 @@
 package de.oswaldpitscheider.hivedirector.core.data.settings
 
+import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 
@@ -8,6 +9,7 @@ internal object SettingsKeys {
     val SEASON_INTERVALS = stringPreferencesKey("seasonIntervals")
     val REMINDER_TIME = stringPreferencesKey("reminderTime")
     val LABEL_PAGE = stringPreferencesKey("labelPage")
+    val WALLPAPER_COLOURS = booleanPreferencesKey("wallpaperColours")
 }
 
 /** Keys in the device state, which Android's backup leaves out (SY-21). Renaming one loses the stored value. */

@@ -112,4 +112,28 @@
     <string name="hives_number_shared">Eine andere Beute hat dieselbe Nummer. Das kann passieren, wenn zwei Geräte synchronisieren. Gib einer der beiden eine neue Nummer.</string>
     <string name="hives_number_shared_short">Nummer doppelt</string>
     <string name="hives_scan_number_differs">Auf dem Etikett steht die Nummer %1$s; die Beute hat inzwischen eine andere Nummer. Drucke bei Gelegenheit ein neues Etikett.</string>
+    <string name="hives_latest_inspection">Letzte Durchsicht</string>
+    <string name="hives_strength">Stärke</string>
+    <string name="hives_inspection_none">Noch keine Durchsicht</string>
+    <string name="hives_inspection_today">Heute</string>
+    <string name="hives_inspection_yesterday">Gestern</string>
+    <plurals name="hives_inspection_days_ago">
+        <item quantity="one">vor %d Tag</item>
+        <item quantity="other">vor %d Tagen</item>
+    </plurals>
+    <plurals name="hives_inspection_weeks_ago">
+        <item quantity="one">vor %d Woche</item>
+        <item quantity="other">vor %d Wochen</item>
+    </plurals>
+    <plurals name="hives_inspection_months_ago">
+        <item quantity="one">vor %d Monat</item>
+        <item quantity="other">vor %d Monaten</item>
+    </plurals>
+    <string name="hives_note_withdrawal">Wartezeit bis %1$s</string>
+    <string name="hives_note_overdue">Durchsicht überfällig</string>
+    <string name="hives_note_today">Durchsicht heute</string>
+    <plurals name="hives_note_soon">
+        <item quantity="one">Durchsicht in %d Tag</item>
+        <item quantity="other">Durchsicht in %d Tagen</item>
+    </plurals>
 </resources>
