@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    SY-21, ADR 0026: Android's backup and the transfer to a new phone carry the database and the settings,
+    but not the device state (device ID, sync folder, last sync, notices). The path follows
+    DataModule.DEVICE_STATE_NAME; BackupRulesTest checks that they match.
+-->
+<data-extraction-rules>
+    <cloud-backup>
+        <exclude domain="file" path="datastore/device.preferences_pb" />
+    </cloud-backup>
+    <device-transfer>
+        <exclude domain="file" path="datastore/device.preferences_pb" />
+    </device-transfer>
+</data-extraction-rules>

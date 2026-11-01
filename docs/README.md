@@ -1,6 +1,6 @@
 # HiveDirector – Documentation
 
-As of: 2026-10-30. Status: binding.
+As of: 2026-11-01. Status: binding.
 
 This folder defines the whole project. Code is an implementation of these documents. Someone with no access to the existing code, a person or an AI system, should be able to rebuild HiveDirector from this folder alone and end up with an equivalent app.
 
@@ -10,7 +10,7 @@ Read the folders in numeric order. Each folder builds on the ones before it.
 | # | Folder | Answers | Documents |
 |---|---|---|---|
 | 01 | [`01-product/`](01-product/) | Why and what, in general | [Vision](01-product/vision.md), [Glossary](01-product/glossary.md), [Requirements](01-product/requirements.md) |
-| 02 | [`02-features/`](02-features/) | What exactly each feature does | [Hive management](02-features/hive-management.md), [Inspections](02-features/inspections.md), [Harvest](02-features/harvest.md), [Reminders](02-features/reminders.md), [QR codes and labels](02-features/qr-codes-and-labels.md), [Sync](02-features/sync.md) |
+| 02 | [`02-features/`](02-features/) | What exactly each feature does | [Hive management](02-features/hive-management.md), [Inspections](02-features/inspections.md), [Harvest](02-features/harvest.md), [Reminders](02-features/reminders.md), [QR codes and labels](02-features/qr-codes-and-labels.md), [Sync](02-features/sync.md), [About the app](02-features/about.md) |
 | 03 | [`03-domain/`](03-domain/) | Which data exists and which rules apply to it | [Data model](03-domain/data-model.md) |
 | 04 | [`04-architecture/`](04-architecture/) | How the code is organised and built | [Architecture](04-architecture/architecture.md), [Tech stack and build](04-architecture/tech-stack-and-build.md), [Sync format](04-architecture/sync-format.md) |
 | 05 | [`05-ui/`](05-ui/) | What the user sees | [Screens and navigation](05-ui/screens-and-navigation.md) |

@@ -52,6 +52,8 @@ class SetReminderFlowTest {
         composeRule.onNode(hasText(text(UiR.string.core_ui_ok))).performClick()
         composeRule.onNode(hasText(text(UiR.string.core_ui_save))).performScrollTo().performClick()
 
+        // The title field of the editor also shows the title, so wait until the editor has closed first.
+        composeRule.waitUntil(timeoutMillis = 5_000) { composeRule.onAllNodes(hasSetTextAction()).fetchSemanticsNodes().isEmpty() }
         composeRule.waitForText("Gläser bestellen")
         composeRule.onNode(hasText(today)).assertExists()
         composeRule.onNode(hasText(text(RemindersR.string.reminders_due_empty))).assertDoesNotExist()

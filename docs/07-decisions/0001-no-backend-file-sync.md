@@ -3,7 +3,7 @@
 Date: 2026-10-19. Status: accepted.
 
 ## Context
-Beekeepers want their data on more than one device. A custom server would mean accounts, hosting costs, operations and responsibility for personal data. The app is free software maintained by one person.
+Beekeepers want their data on more than one device. A custom server would mean accounts, hosting costs, operations and responsibility for personal data. The app is maintained by one person. *(Originally "free software"; the license changed, see [ADR 0025](0025-proprietary-license.md).)*
 
 ## Decision
 There is no HiveDirector backend and no HiveDirector account. Data lives in a Room database on each device. Devices share data through one JSON file (`hivedirector-sync.json`) in a folder of the user's own cloud storage. Sign-in is whatever the cloud storage itself requires.

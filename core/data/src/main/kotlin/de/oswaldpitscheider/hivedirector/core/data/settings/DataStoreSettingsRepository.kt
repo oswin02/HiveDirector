@@ -14,10 +14,16 @@ import kotlinx.coroutines.flow.map
 import java.time.Instant
 import java.time.LocalTime
 
-/** Device-local settings in DataStore Preferences (ADR 0006). Unreadable values fall back to their defaults. */
-class DataStoreSettingsRepository(private val dataStore: DataStore<Preferences>) : SettingsRepository {
+/**
+ * Device-local settings in DataStore Preferences (ADR 0006): the beekeeper's choices in [dataStore], the sync state
+ * of this device in [device], which Android's backup leaves out (SY-21). Unreadable values fall back to their defaults.
+ */
+class DataStoreSettingsRepository(
+    private val dataStore: DataStore<Preferences>,
+    private val device: DataStore<Preferences>,
+) : SettingsRepository {
 
-    override val seasonIntervals: Flow<SeasonIntervals> = setting { prefs ->
+    override val seasonIntervals: Flow<SeasonIntervals> = dataStore.read { prefs ->
         prefs[SettingsKeys.SEASON_INTERVALS]?.let(SeasonIntervalsText::parse) ?: SeasonIntervals.DEFAULT
     }
 
@@ -25,7 +31,7 @@ class DataStoreSettingsRepository(private val dataStore: DataStore<Preferences>)
         dataStore.edit { it[SettingsKeys.SEASON_INTERVALS] = SeasonIntervalsText.format(value) }
     }
 
-    override val reminderTime: Flow<LocalTime> = setting { prefs ->
+    override val reminderTime: Flow<LocalTime> = dataStore.read { prefs ->
         prefs[SettingsKeys.REMINDER_TIME]?.let { runCatching { LocalTime.parse(it) }.getOrNull() } ?: DEFAULT_REMINDER_TIME
     }
 
@@ -33,7 +39,7 @@ class DataStoreSettingsRepository(private val dataStore: DataStore<Preferences>)
         dataStore.edit { it[SettingsKeys.REMINDER_TIME] = value.toString() }
     }
 
-    override val labelPage: Flow<LabelPage> = setting { prefs ->
+    override val labelPage: Flow<LabelPage> = dataStore.read { prefs ->
         prefs[SettingsKeys.LABEL_PAGE]?.let(LabelPageText::parse) ?: LabelPage.DEFAULT
     }
 
@@ -41,31 +47,31 @@ class DataStoreSettingsRepository(private val dataStore: DataStore<Preferences>)
         dataStore.edit { it[SettingsKeys.LABEL_PAGE] = LabelPageText.format(value) }
     }
 
-    override val syncFolder: Flow<String?> = setting { it[SettingsKeys.SYNC_FOLDER] }
+    override val syncFolder: Flow<String?> = device.read { it[DeviceKeys.SYNC_FOLDER] }
 
     override suspend fun setSyncFolder(uri: String?) {
-        dataStore.edit { prefs ->
-            if (uri == null) prefs.remove(SettingsKeys.SYNC_FOLDER) else prefs[SettingsKeys.SYNC_FOLDER] = uri
+        device.edit { prefs ->
+            if (uri == null) prefs.remove(DeviceKeys.SYNC_FOLDER) else prefs[DeviceKeys.SYNC_FOLDER] = uri
         }
     }
 
-    override val lastSuccessfulSync: Flow<Instant?> = setting { prefs ->
-        prefs[SettingsKeys.LAST_SUCCESSFUL_SYNC]?.let(Instant::ofEpochMilli)
+    override val lastSuccessfulSync: Flow<Instant?> = device.read { prefs ->
+        prefs[DeviceKeys.LAST_SUCCESSFUL_SYNC]?.let(Instant::ofEpochMilli)
     }
 
     override suspend fun setLastSuccessfulSync(at: Instant) {
-        dataStore.edit { it[SettingsKeys.LAST_SUCCESSFUL_SYNC] = at.toEpochMilli() }
+        device.edit { it[DeviceKeys.LAST_SUCCESSFUL_SYNC] = at.toEpochMilli() }
     }
 
-    override val syncNotices: Flow<SyncNotices> = setting { prefs ->
-        prefs[SettingsKeys.SYNC_NOTICES]?.let(SyncNoticeCodec::decode) ?: SyncNotices.NONE
+    override val syncNotices: Flow<SyncNotices> = device.read { prefs ->
+        prefs[DeviceKeys.SYNC_NOTICES]?.let(SyncNoticeCodec::decode) ?: SyncNotices.NONE
     }
 
     override suspend fun setSyncNotices(value: SyncNotices) {
-        dataStore.edit { it[SettingsKeys.SYNC_NOTICES] = SyncNoticeCodec.encode(value) }
+        device.edit { it[DeviceKeys.SYNC_NOTICES] = SyncNoticeCodec.encode(value) }
     }
 
-    private fun <T> setting(read: (Preferences) -> T): Flow<T> = dataStore.data.map(read).distinctUntilChanged()
+    private fun <T> DataStore<Preferences>.read(value: (Preferences) -> T): Flow<T> = data.map(value).distinctUntilChanged()
 
     companion object {
         /** RM-31. */

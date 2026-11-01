@@ -23,6 +23,7 @@ import de.oswaldpitscheider.hivedirector.core.data.repository.RoomReminderReposi
 import de.oswaldpitscheider.hivedirector.core.data.repository.RoomTreatmentRepository
 import de.oswaldpitscheider.hivedirector.core.data.settings.DataStoreDeviceIdProvider
 import de.oswaldpitscheider.hivedirector.core.data.settings.DataStoreSettingsRepository
+import de.oswaldpitscheider.hivedirector.core.data.settings.deviceDataStore
 import de.oswaldpitscheider.hivedirector.core.data.settings.settingsDataStore
 import de.oswaldpitscheider.hivedirector.core.model.Clock
 import de.oswaldpitscheider.hivedirector.core.model.DeviceIdProvider
@@ -37,14 +38,26 @@ import de.oswaldpitscheider.hivedirector.core.model.repository.ReminderRepositor
 import de.oswaldpitscheider.hivedirector.core.model.repository.SettingsRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.TreatmentRepository
 import java.time.ZoneId
+import javax.inject.Qualifier
 import javax.inject.Singleton
 
-/** Platform pieces: database, settings store, clock, ids and time zone. */
+/** The settings, carried by Android's backup. */
+@Qualifier
+@Retention(AnnotationRetention.BINARY)
+annotation class SettingsStore
+
+/** The device ID and sync state, left out of Android's backup (SY-21). */
+@Qualifier
+@Retention(AnnotationRetention.BINARY)
+annotation class DeviceStateStore
+
+/** Platform pieces: database, settings and device state stores, clock, ids and time zone. */
 @Module
 @InstallIn(SingletonComponent::class)
 object DataModule {
     private const val DATABASE_NAME = "hivedirector.db"
     private const val SETTINGS_NAME = "settings"
+    const val DEVICE_STATE_NAME = "device"
 
     @Provides
     @Singleton
@@ -55,8 +68,16 @@ object DataModule {
 
     @Provides
     @Singleton
+    @SettingsStore
     fun settingsStore(@ApplicationContext context: Context): DataStore<Preferences> =
         settingsDataStore { context.preferencesDataStoreFile(SETTINGS_NAME) }
+
+    /** Left out of Android's backup by `res/xml/data_extraction_rules.xml` (SY-21). */
+    @Provides
+    @Singleton
+    @DeviceStateStore
+    fun deviceStateStore(@ApplicationContext context: Context, @SettingsStore settings: DataStore<Preferences>): DataStore<Preferences> =
+        deviceDataStore(settings) { context.preferencesDataStoreFile(DEVICE_STATE_NAME) }
 
     @Provides
     fun clock(): Clock = SystemClock
@@ -70,11 +91,12 @@ object DataModule {
 
     @Provides
     @Singleton
-    fun devices(store: DataStore<Preferences>, ids: IdGenerator): DeviceIdProvider = DataStoreDeviceIdProvider(store, ids)
+    fun devices(@DeviceStateStore store: DataStore<Preferences>, ids: IdGenerator): DeviceIdProvider = DataStoreDeviceIdProvider(store, ids)
 
     @Provides
     @Singleton
-    fun settings(store: DataStore<Preferences>): SettingsRepository = DataStoreSettingsRepository(store)
+    fun settings(@SettingsStore store: DataStore<Preferences>, @DeviceStateStore device: DataStore<Preferences>): SettingsRepository =
+        DataStoreSettingsRepository(store, device)
 }
 
 /** Every repository interface of :core:model bound to its Room implementation. */

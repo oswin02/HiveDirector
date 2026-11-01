@@ -1,0 +1,37 @@
+HiveDirector is the beekeeping app for the apiary: quick to use, even with gloves, and without a network. Keep track of your colonies, hives, inspections, treatments and honey harvest, and get reminded when something is due.
+
+YOUR COLONIES AND HIVES
+• Apiaries with location and coordinates
+• Hives with number, name and status, each with its own QR code
+• Colonies with queen, year and marking colour, origin and their own inspection interval
+• Move a colony to another hive, with the full placement history
+
+INSPECTIONS IN SECONDS
+• Colony strength, brood frames, eggs, open and capped brood, queen seen, queen cells, food stores and notes
+• Almost everything is optional: even a quick note with a date can be saved
+• Each colony's history shows its latest inspections at a glance
+
+QR LABELS AND SCANNER
+• Labels for your hives as a PDF on plain A4 paper, with adjustable size and spacing
+• Print labels in advance; the hive is created when its label is first scanned
+• Scanning at the apiary opens the colony in that hive at once, even without a network
+
+TREATMENTS, WITHDRAWAL PERIODS AND REMINDERS
+• Treatments with product, dose and the withdrawal period from the product label
+• The app shows until when no honey may be harvested
+• Inspections due by season intervals, ends of withdrawal periods and your own reminders in one overview and as notifications
+
+HONEY HARVEST
+• Harvest batches with batch code, extraction date and honey type
+• Amounts per colony or for the whole extractor, with totals per batch and year
+
+SYNC WITHOUT AN ACCOUNT
+• Several phones and tablets, even several beekeepers of one operation, work with the same data
+• The data lives in a folder of your choice, e.g. in Google Drive, Nextcloud or OneDrive
+• No HiveDirector account, no HiveDirector server, no advertising
+• Conflicts are never resolved silently: the app tells you what changed
+
+YOUR DATA STAYS YOURS
+Everything works offline on your phone. The sync file is readable JSON, so you are never locked in.
+
+HiveDirector is available in German and English.

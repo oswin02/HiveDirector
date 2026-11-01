@@ -24,7 +24,7 @@ class SettingsDataStoreTest {
         val file = File(dir, "settings.preferences_pb").apply { writeText("this is not a settings file") }
         val store = settingsDataStore(scope = backgroundScope) { file }
 
-        val settings = DataStoreSettingsRepository(store)
+        val settings = DataStoreSettingsRepository(store, store)
         val devices = DataStoreDeviceIdProvider(store, ids)
 
         assertEquals(SeasonIntervals.DEFAULT, settings.seasonIntervals.first())

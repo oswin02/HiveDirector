@@ -16,6 +16,34 @@ How to write entries (docs/04-architecture/tech-stack-and-build.md#release-notes
 
 ## [Unreleased]
 
+## [0.8.0] – 2026-11-01
+
+### Deutsch
+
+#### Neu
+- Eigenes App-Symbol: eine Beute auf Honiggelb, ab Android 13 auch passend zu den Farben deines Designs.
+- „Mehr“ → „Über HiveDirector“ zeigt die Version, die Lizenz, was mit deinen Daten geschieht und welche Bibliotheken anderer Anbieter die App unter welcher Lizenz enthält.
+
+#### Verbessert
+- Beim Umzug auf ein neues Handy und in der Android-Sicherung kommen alle Einträge und Einstellungen mit. Den Ordner für die Synchronisation wählst du auf dem neuen Handy neu, so bleiben die beiden Handys für die Synchronisation getrennt.
+- Einheitlichere Texte: Fehlermeldungen sprechen dich durchgehend an, und die Hinweise der Synchronisation verwenden dieselben Begriffe wie der Rest der App.
+
+#### Behoben
+- Passt nur ein Etikett auf die Seite, steht in den Einstellungen jetzt „1 Etikett pro Seite“.
+
+### English
+
+#### New
+- Its own app icon: a hive on honey yellow, from Android 13 on also in the colours of your theme.
+- "More" → "About HiveDirector" shows the version, the license, what happens with your data and which third-party libraries the app contains under which license.
+
+#### Improved
+- Moving to a new phone and Android's backup carry all records and settings. On the new phone you choose the sync folder again, so the two phones stay apart for the sync.
+- More consistent wording in messages and sync notices.
+
+#### Fixed
+- When only one label fits on the page, the settings now say "1 label per page".
+
 ## [0.7.0] – 2026-11-01
 
 ### Deutsch

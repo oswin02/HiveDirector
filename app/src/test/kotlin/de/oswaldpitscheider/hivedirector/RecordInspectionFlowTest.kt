@@ -18,7 +18,6 @@ import de.oswaldpitscheider.hivedirector.core.model.repository.Placing
 import de.oswaldpitscheider.hivedirector.core.model.repository.WriteResult
 import de.oswaldpitscheider.hivedirector.core.model.validation.ColonyInput
 import de.oswaldpitscheider.hivedirector.core.model.validation.HiveInput
-import kotlinx.coroutines.runBlocking
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -55,7 +54,7 @@ class RecordInspectionFlowTest {
     @Before
     fun setUp() {
         hiltRule.inject()
-        runBlocking {
+        composeRule.seed {
             val hive = (hives.create(HiveInput(number = "V-1")) as WriteResult.Saved<Hive>).value
             colonies.create(ColonyInput(name = "Linde"), Placing(hive.meta.id))
         }

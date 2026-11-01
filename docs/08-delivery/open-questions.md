@@ -5,7 +5,7 @@ As of: 2026-11-01. Status: draft.
 All open points in one place. When a question is answered, move the answer into the right document (and a decision record if there were real alternatives), then delete the question here.
 
 ## MVP
-- **Android backup (M9):** The manifest allows Android's automatic backup, which copies the app data, including the database, into the user's Google account backup. Is that wanted, given that data otherwise stays on the phone and in the user's own sync folder? Lint also asks for data extraction rules on Android 12 and newer. Issue [#59](https://github.com/oswin02/HiveDirector/issues/59).
+- **Public address of the privacy policy:** Google Play needs a public web address for [`PRIVACY.md`](../../PRIVACY.md) before the first upload ([play-console.md](../../fastlane/play-console.md)). The repository is private, so a GitHub link is not reachable. Where is it published: a public GitHub Pages site or gist, the developer's own website, or another host? ([#70](https://github.com/oswin02/HiveDirector/issues/70))
 
 ## After the MVP
 Questions about the extensions in the [backlog](backlog.md). They need answers only when the extension is taken up.

@@ -13,7 +13,6 @@ import dagger.hilt.android.testing.HiltAndroidTest
 import dagger.hilt.android.testing.HiltTestApplication
 import de.oswaldpitscheider.hivedirector.core.model.repository.HiveRepository
 import de.oswaldpitscheider.hivedirector.core.model.validation.HiveInput
-import kotlinx.coroutines.runBlocking
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -41,7 +40,7 @@ class CreateColonyFlowTest {
     @Before
     fun setUp() {
         hiltRule.inject()
-        runBlocking { hives.create(HiveInput(number = "V-1", name = "Big blue")) }
+        composeRule.seed { hives.create(HiveInput(number = "V-1", name = "Big blue")) }
     }
 
     @Test

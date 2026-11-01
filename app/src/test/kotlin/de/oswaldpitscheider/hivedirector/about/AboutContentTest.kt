@@ -1,0 +1,75 @@
+package de.oswaldpitscheider.hivedirector.about
+
+import android.content.Context
+import android.content.res.Configuration
+import androidx.test.core.app.ApplicationProvider
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import dagger.hilt.android.testing.HiltAndroidRule
+import dagger.hilt.android.testing.HiltAndroidTest
+import dagger.hilt.android.testing.HiltTestApplication
+import de.oswaldpitscheider.hivedirector.feature.about.AboutSource
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.annotation.Config
+import java.io.File
+import java.util.Locale
+import javax.inject.Inject
+import de.oswaldpitscheider.hivedirector.feature.about.R as AboutR
+
+/** The about content as the app ships it: the generated license resource and library list (AB-02–AB-05). */
+@HiltAndroidTest
+@RunWith(AndroidJUnit4::class)
+@Config(application = HiltTestApplication::class)
+class AboutContentTest {
+
+    @get:Rule
+    val hiltRule = HiltAndroidRule(this)
+
+    @Inject
+    lateinit var source: AboutSource
+
+    private val context = ApplicationProvider.getApplicationContext<Context>()
+
+    @Before
+    fun setUp() {
+        hiltRule.inject()
+    }
+
+    @Test
+    fun `AB-02 the version is the installed version name`() {
+        val installed = context.packageManager.getPackageInfo(context.packageName, 0).versionName
+
+        assertTrue(source.versionName().isNotBlank())
+        assertEquals(installed, source.versionName())
+    }
+
+    @Test
+    fun `AB-03 the license is word for word the repository's LICENSE file`() {
+        assertEquals(File("../LICENSE").readText(), source.licenseText())
+    }
+
+    @Test
+    fun `AB-04 the generated list names the app's libraries with their licenses and license texts`() {
+        val libraries = source.libraries()
+        val room = libraries.single { it.name.contains("Room", ignoreCase = true) && it.name.contains("Runtime", ignoreCase = true) }
+
+        assertTrue(libraries.size > 20)
+        assertTrue(room.licenses.any { it.name.contains("Apache") && !it.text.isNullOrBlank() })
+    }
+
+    @Test
+    fun `AB-05 the privacy note names the backup, the camera and ML Kit in both languages`() {
+        val english = localized(Locale.ENGLISH).getString(AboutR.string.about_privacy)
+        val german = localized(Locale.GERMAN).getString(AboutR.string.about_privacy)
+
+        listOf("account", "backup", "camera", "ML Kit", "no images").forEach { assertTrue(it, english.contains(it, ignoreCase = true)) }
+        listOf("Konto", "Sicherung", "Kamera", "ML Kit", "keine Bilder").forEach { assertTrue(it, german.contains(it)) }
+    }
+
+    private fun localized(locale: Locale): Context =
+        context.createConfigurationContext(Configuration(context.resources.configuration).apply { setLocale(locale) })
+}

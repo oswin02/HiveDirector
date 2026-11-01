@@ -23,7 +23,6 @@ import de.oswaldpitscheider.hivedirector.core.model.validation.HiveInput
 import de.oswaldpitscheider.hivedirector.feature.labels.LabelContent
 import de.oswaldpitscheider.hivedirector.feature.labels.LabelPdfWriter
 import de.oswaldpitscheider.hivedirector.feature.labels.LabelsModule
-import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Before
 import org.junit.Rule
@@ -67,7 +66,7 @@ class PrintLabelsFlowTest {
     @Before
     fun setUp() {
         hiltRule.inject()
-        blue = runBlocking { (hives.create(HiveInput(number = "V-1", name = "Big blue")) as WriteResult.Saved<Hive>).value }
+        blue = composeRule.seed { (hives.create(HiveInput(number = "V-1", name = "Big blue")) as WriteResult.Saved<Hive>).value }
     }
 
     @Test

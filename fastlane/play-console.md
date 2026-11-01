@@ -1,0 +1,55 @@
+# Google Play Console – Prepared Answers
+
+As of: 2026-11-01. For the owner, who enters these answers in the Play Console by hand ([ADR 0028](../docs/07-decisions/0028-play-upload-by-hand.md)). Check them again when a library or permission is added. The texts and images of the listing are in `metadata/android/`; the privacy policy is [`PRIVACY.md`](../PRIVACY.md) and needs a public address before the first upload.
+
+## App Content
+
+| Section | Answer |
+|---|---|
+| Privacy policy | Public address of `PRIVACY.md` (to be published by the owner) |
+| Ads | No, the app contains no ads |
+| App access | All functions are available without special access; no login |
+| Content rating | Questionnaire category "Utility, productivity, communication or other"; answer "No" to every question (no violence, sexuality, language, controlled substances, gambling, user-to-user communication, location sharing with others, purchases) |
+| Target audience | 18 and over; the app is not designed for children |
+| News app | No |
+| COVID-19 contact tracing or status | No |
+| Data safety | See below |
+| Government app | No |
+| Financial features | None |
+| Health | No |
+
+## Data Safety
+
+Sources: the merged release manifest (permissions: camera, internet and network state from ML Kit, notifications, exact alarms, boot completed) and Google's [ML Kit data disclosure](https://developers.google.com/ml-kit/android-data-disclosure) for the bundled barcode model.
+
+**Does your app collect or share any of the required user data types?** Yes, through Google ML Kit only. The app itself sends nothing to the developer. The sync file is written through the Storage Access Framework into a folder the user chooses; the app does not transmit it itself, the user's storage app does.
+
+**Is all of the user data collected by your app encrypted in transit?** Yes (ML Kit uses HTTPS).
+
+**Do you provide a way for users to request that their data is deleted?** No. The developer holds no user data; ML Kit's diagnostic data is held by Google.
+
+| Data type | Collected | Shared | Processed ephemerally | Required or optional | Purposes |
+|---|---|---|---|---|---|
+| App info and performance → Diagnostics | Yes (ML Kit: API, latency, image format, input and output size) | No | No | Required | Analytics |
+| Device or other IDs | Yes (ML Kit: per-installation identifier, not intended to identify a user or device) | No | No | Required | Analytics |
+
+Not collected: location, personal info, financial info, health, messages, photos and videos (the camera image stays on the device), audio, files and docs, calendar, contacts, app activity, web browsing.
+
+## Permissions
+
+| Permission | Declaration |
+|---|---|
+| `SCHEDULE_EXACT_ALARM` | The app is not an alarm clock or calendar, so Google Play may ask for a declaration. Use case: notifications on the due day of an inspection, the end of a withdrawal period or a user's reminder, at the time the user chose (RM-32). Without the permission, the due overview still lists everything. |
+| `CAMERA` | Scanning the QR labels on the hives (QR-21); no images are stored or transmitted. |
+
+## Store Settings
+
+| Field | Value |
+|---|---|
+| App name | From `metadata/android/<locale>/title.txt` |
+| Default language | German (de-DE), with English (en-US) |
+| App or game | App |
+| Category | Productivity |
+| Free or paid | Decided by the owner |
+| Contact email | hivedirector@proton.me (also in `PRIVACY.md`) |
+| Upload | `HiveDirector-X.Y.Z.aab` from the GitHub release |

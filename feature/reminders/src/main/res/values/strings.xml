@@ -15,7 +15,7 @@
     <string name="reminders_treatments">Treatments</string>
     <string name="reminders_treatments_empty">No treatments yet</string>
     <string name="reminders_treatment_add">Record treatment</string>
-    <string name="reminders_treatment_withdrawal_end">Withdrawal until %1$s</string>
+    <string name="reminders_treatment_withdrawal_end">Withdrawal period until %1$s</string>
     <string name="reminders_withdrawal_active">Withdrawal period until %1$s</string>
     <string name="reminders_withdrawal_active_hint">Do not harvest honey before this day.</string>
     <string name="reminders_error_product_missing">Enter the product.</string>

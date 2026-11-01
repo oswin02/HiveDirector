@@ -78,9 +78,10 @@ A deleted record keeps only its common fields. Its content is removed from the f
 ```
 
 ## Device ID
-- A random UUID, created on the first launch and stored in the app's settings.
+- A random UUID, created on the first launch and stored in the device state, apart from the settings ([data model](../03-domain/data-model.md#device-local-data-not-synced)).
 - Not derived from hardware or account data.
-- Reinstalling the app creates a new device ID. That is fine: the old ID simply stops appearing.
+- Never carried by Android's backup or the transfer to a new phone, so a restored app does not share its ID with the old phone (SY-21).
+- Reinstalling or restoring the app creates a new device ID. That is fine: the old ID simply stops appearing.
 
 ## Merge
 The merge is a pure function in `core/model`: `merge(local, remote, base) -> result + notices`. It has no Android dependencies and is covered by JVM unit tests.

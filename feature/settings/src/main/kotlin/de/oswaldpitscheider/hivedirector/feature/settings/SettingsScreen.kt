@@ -29,6 +29,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -173,7 +174,7 @@ private fun LabelPageSection(state: SettingsState, viewModel: SettingsViewModel)
     )
     // QR-11: as many labels as fit, shown while typing.
     state.labelGrid?.let { (columns, rows) ->
-        Text(stringResource(R.string.settings_labels_grid, columns, rows, columns * rows), style = MaterialTheme.typography.bodyMedium)
+        Text(pluralStringResource(R.plurals.settings_labels_grid, columns * rows, columns, rows, columns * rows), style = MaterialTheme.typography.bodyMedium)
     }
     errors[LabelPageField.PAGE]?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error) }
     Button(onClick = viewModel::saveLabelPage, enabled = !state.labelPageSaved, modifier = Modifier.fillMaxWidth()) {

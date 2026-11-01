@@ -1,6 +1,6 @@
 # HiveDirector – Vision
 
-As of: 2026-10-29. Status: draft (derived from the requirements and the README).
+As of: 2026-11-01. Status: draft (derived from the requirements and the README).
 
 ## Purpose
 HiveDirector is a universal beekeeping app for Android. Beekeepers use it at the apiary to keep track of their hives, colonies, inspections, treatments and honey harvests, and to be reminded when the next inspection or the end of a withdrawal period is due.
@@ -15,12 +15,12 @@ HiveDirector is a universal beekeeping app for Android. Beekeepers use it at the
 These principles decide trade-offs that the detailed documents do not cover.
 
 1. **Offline first.** Every feature works without a network connection. Sync is optional and never blocks the user.
-2. **Your data stays yours.** No HiveDirector account, no HiveDirector server, no tracking. Data lives on the device and, if the user wants, in a file in their own cloud storage.
+2. **Your data stays yours.** No HiveDirector account, no HiveDirector server, no advertising, no data sent to the developer. The only data leaving the device on the app's own initiative is the usage and performance data of Google's scanning library, without images (AB-05). Data lives on the device and, if the user wants, in a file in their own cloud storage.
 3. **Fast at the hive.** Recording an inspection must be possible in a few taps. Almost every field is optional, so a quick note with just a date can be saved.
 4. **The physical hive is the anchor.** Each hive carries a QR code for life. Scanning it is the quickest way to the right colony.
 5. **No guessing on behalf of the user.** The app never invents medical or legal values (e.g. withdrawal periods) and never resolves data conflicts silently. When a sync overwrites or cancels a change, it shows a notice; when data becomes inconsistent, it lets the user decide.
 6. **Readable data.** The sync file is human-readable JSON, so users and developers can inspect it and are not locked in.
-7. **Free software.** The app is licensed under the GNU GPL v3.0.
+7. **Open data.** The app is proprietary ([ADR 0025](../07-decisions/0025-proprietary-license.md)), but its data format is open and documented, so beekeepers can always take their data with them.
 
 ## MVP Scope
 The first release covers exactly the five features listed in the [requirements](requirements.md#feature-scope-mvp), plus sync:

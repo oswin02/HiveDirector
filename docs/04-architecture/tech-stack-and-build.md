@@ -13,7 +13,7 @@ The exact versions live in [`gradle/libs.versions.toml`](../../gradle/libs.versi
 | Target and compile SDK | 37 |
 | Java/Kotlin bytecode target | 17 |
 | Gradle daemon JVM | 25 (toolchain pinned in `gradle/gradle-daemon-jvm.properties`) |
-| License | GPL-3.0 |
+| License | Proprietary, see `LICENSE` ([ADR 0025](../07-decisions/0025-proprietary-license.md)) |
 
 ## Libraries
 | Purpose | Library | Status |
@@ -32,6 +32,7 @@ The exact versions live in [`gradle/libs.versions.toml`](../../gradle/libs.versi
 | QR generation | ZXing core, used in `:core:ui` ([ADR 0006](../07-decisions/0006-library-choices.md)) | in place |
 | QR scanning | CameraX + Google ML Kit Barcode Scanning, model built into the app ([ADR 0023](../07-decisions/0023-google-play.md)) | in place |
 | PDF | `android.graphics.pdf.PdfDocument` (platform API, no extra library) | in place |
+| Third-party notices | AboutLibraries Gradle plugin in `:app` and AboutLibraries core in `:feature:about` ([ADR 0027](../07-decisions/0027-third-party-notices-from-build.md)) | in place |
 | Notifications | `AlarmManager` exact alarms + `NotificationManager` (one alarm per due day, [ADR 0022](../07-decisions/0022-one-daily-alarm.md)) | in place |
 
 ### Testing
@@ -69,6 +70,7 @@ The exact versions live in [`gradle/libs.versions.toml`](../../gradle/libs.versi
 ./gradlew test            # all JVM and Robolectric tests; must pass before any work counts as done
 ./gradlew assembleDebug   # debug APK in app/build/outputs/apk/debug/
 ./gradlew assembleRelease # release APK, signed only if the signing properties exist
+./gradlew bundleRelease   # release App Bundle (AAB) for Google Play, signed the same way
 ```
 
 Command-line builds need `JAVA_HOME` (JDK 17 or newer, e.g. Android Studio's bundled JBR) and `ANDROID_HOME` (Android SDK with platform 37).
@@ -102,14 +104,19 @@ Without them, the release build is unsigned. Minification is off for now.
 Debug builds use the application ID `de.oswaldpitscheider.hivedirector.debug` and the name "HiveDirector Debug". They install next to a release build on the same device, with their own data, and never replace it.
 
 ### Release from CI
-[`.github/workflows/release.yml`](../../.github/workflows/release.yml) builds a signed APK when a tag `vX.Y.Z` is pushed ([ADR 0013](../07-decisions/0013-release-apk-from-ci.md)):
+[`.github/workflows/release.yml`](../../.github/workflows/release.yml) builds a signed APK and App Bundle when a tag `vX.Y.Z` is pushed ([ADR 0013](../07-decisions/0013-release-apk-from-ci.md), [ADR 0028](../07-decisions/0028-play-upload-by-hand.md)):
 
 1. Checks the tag format and derives `versionName = X.Y.Z` and `versionCode = X * 10000 + Y * 100 + Z`.
 2. Takes the release notes for `X.Y.Z` from `CHANGELOG.md` with `tools/release-notes.py`; fails if they are missing (see below).
 3. Runs `./gradlew test`.
-4. Builds `assembleRelease` with the signing values from the repository secrets below, passed as `ORG_GRADLE_PROJECT_*` environment variables.
-5. Fails unless `apksigner verify` accepts the APK.
-6. Creates a GitHub release with these notes, `HiveDirector-X.Y.Z.apk` and `HiveDirector-X.Y.Z.apk.sha256`.
+4. Builds `assembleRelease` and `bundleRelease` with the signing values from the repository secrets below, passed as `ORG_GRADLE_PROJECT_*` environment variables.
+5. Fails unless `apksigner verify` accepts the APK and `jarsigner -verify` accepts the App Bundle.
+6. Creates a GitHub release with these notes, `HiveDirector-X.Y.Z.apk`, `HiveDirector-X.Y.Z.aab` and a `.sha256` file for each.
+
+The owner uploads the App Bundle to the Google Play Console by hand. The key of the release keystore is Play's upload key; Google Play signs the installed app with its own key (Play App Signing).
+
+### Store Listing
+The Google Play texts and images live in [`fastlane/metadata/android/`](../../fastlane/metadata/android/), one folder per language (`de-DE`, `en-US`), in the layout of fastlane's `supply` ([ADR 0028](../07-decisions/0028-play-upload-by-hand.md)): `title.txt` (at most 30 characters), `short_description.txt` (at most 80), `full_description.txt` (at most 4000) and `images/`. `python3 tools/store-check.py` checks the lengths; it runs with the other tool tests. The store screenshots are rendered with `./gradlew recordScreenshots` next to the README screenshots, at 1080 × 2160 pixels, because Google Play allows at most an aspect ratio of 2:1. The answers for the Play Console forms (data safety, content rating) and the privacy policy are in [`fastlane/play-console.md`](../../fastlane/play-console.md) and [`PRIVACY.md`](../../PRIVACY.md).
 
 | Repository secret | Content |
 |---|---|

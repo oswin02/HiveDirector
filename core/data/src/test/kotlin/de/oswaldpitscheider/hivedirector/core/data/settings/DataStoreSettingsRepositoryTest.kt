@@ -32,10 +32,13 @@ class DataStoreSettingsRepositoryTest {
     private fun TestScope.store() =
         PreferenceDataStoreFactory.create(scope = backgroundScope) { File(dir, "settings.preferences_pb") }
 
+    private fun TestScope.device() =
+        PreferenceDataStoreFactory.create(scope = backgroundScope) { File(dir, "device.preferences_pb") }
+
     @Test
     fun `RM-03 the season intervals are the default until changed, then the saved ones`() = runTest {
         val dataStore = store()
-        val settings = DataStoreSettingsRepository(dataStore)
+        val settings = DataStoreSettingsRepository(dataStore, device())
         val custom = SeasonIntervals(listOf(SeasonPeriod(MonthDay.of(3, 15), 10), SeasonPeriod(MonthDay.of(9, 1), 21)))
 
         assertEquals(SeasonIntervals.DEFAULT, settings.seasonIntervals.first())
@@ -49,7 +52,7 @@ class DataStoreSettingsRepositoryTest {
     @Test
     fun `RM-03 unreadable season intervals fall back to the default`() = runTest {
         val dataStore = store()
-        val settings = DataStoreSettingsRepository(dataStore)
+        val settings = DataStoreSettingsRepository(dataStore, device())
 
         for (broken in listOf("", "garbage", "04-01:0", "02-29:7", "13-01:7", "04-01:7,04-01:14")) {
             dataStore.edit { it[stringPreferencesKey("seasonIntervals")] = broken }
@@ -60,7 +63,7 @@ class DataStoreSettingsRepositoryTest {
     @Test
     fun `QR-11 the label page is the default until changed, then the saved one`() = runTest {
         val dataStore = store()
-        val settings = DataStoreSettingsRepository(dataStore)
+        val settings = DataStoreSettingsRepository(dataStore, device())
         val custom = LabelPage(labelWidthMm = 80, labelHeightMm = 80, marginMm = 15, gapMm = 8)
 
         assertEquals(LabelPage.DEFAULT, settings.labelPage.first())
@@ -74,7 +77,7 @@ class DataStoreSettingsRepositoryTest {
     @Test
     fun `QR-11 an unreadable label page falls back to the default`() = runTest {
         val dataStore = store()
-        val settings = DataStoreSettingsRepository(dataStore)
+        val settings = DataStoreSettingsRepository(dataStore, device())
 
         for (broken in listOf("", "garbage", "60,65,10", "3,4,60,65,10,0", "19,65,10,0", "200,200,10,0")) {
             dataStore.edit { it[stringPreferencesKey("labelPage")] = broken }
@@ -85,7 +88,7 @@ class DataStoreSettingsRepositoryTest {
     @Test
     fun `RM-31 the reminder time is 08 00 until changed`() = runTest {
         val dataStore = store()
-        val settings = DataStoreSettingsRepository(dataStore)
+        val settings = DataStoreSettingsRepository(dataStore, device())
 
         assertEquals(LocalTime.of(8, 0), settings.reminderTime.first())
 
@@ -100,7 +103,7 @@ class DataStoreSettingsRepositoryTest {
 
     @Test
     fun `the sync folder is empty until chosen and can be cleared`() = runTest {
-        val settings = DataStoreSettingsRepository(store())
+        val settings = DataStoreSettingsRepository(store(), device())
 
         assertNull(settings.syncFolder.first())
 
@@ -115,7 +118,7 @@ class DataStoreSettingsRepositoryTest {
 
     @Test
     fun `the last successful sync is empty before the first one`() = runTest {
-        val settings = DataStoreSettingsRepository(store())
+        val settings = DataStoreSettingsRepository(store(), device())
         val at = Instant.parse("2026-06-15T08:30:00.123Z")
 
         assertNull(settings.lastSuccessfulSync.first())
@@ -127,7 +130,7 @@ class DataStoreSettingsRepositoryTest {
 
     @Test
     fun `SY-20 the notices of the last sync are kept until replaced`() = runTest {
-        val settings = DataStoreSettingsRepository(store())
+        val settings = DataStoreSettingsRepository(store(), device())
         val notices = SyncNotices(listOf(SyncNotice.LongTimeNoSync), unread = true)
 
         assertEquals(SyncNotices.NONE, settings.syncNotices.first())
@@ -141,11 +144,11 @@ class DataStoreSettingsRepositoryTest {
     fun `settings survive a restart of the store`() = runTest {
         val firstJob = Job()
         val first = CoroutineScope(firstJob + StandardTestDispatcher(testScheduler))
-        val before = DataStoreSettingsRepository(PreferenceDataStoreFactory.create(scope = first) { File(dir, "settings.preferences_pb") })
+        val before = DataStoreSettingsRepository(PreferenceDataStoreFactory.create(scope = first) { File(dir, "settings.preferences_pb") }, device())
         before.setReminderTime(LocalTime.of(7, 15))
         firstJob.cancelAndJoin() // The file is released only when the first store has stopped.
 
-        val after = DataStoreSettingsRepository(store())
+        val after = DataStoreSettingsRepository(store(), device())
 
         assertEquals(LocalTime.of(7, 15), after.reminderTime.first())
     }

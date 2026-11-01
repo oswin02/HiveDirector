@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="about_title">Über HiveDirector</string>
+    <string name="about_version">Version %1$s</string>
+    <string name="about_privacy_title">Deine Daten</string>
+    <!-- AB-05 -->
+    <string name="about_privacy">HiveDirector hat kein Konto und keine Werbung und schickt nichts an den Entwickler. Deine Einträge bleiben auf diesem Handy, in dem Sync-Ordner, den du selbst wählst, und in der Android-Sicherung in deinem Google-Konto, die du in den Android-Einstellungen abschalten kannst. Die Kamera dient nur zum Scannen der QR-Codes; das Bild verlässt das Handy nie. Die Scan-Bibliothek von Google (ML Kit) schickt Angaben zu ihrer Nutzung und Geschwindigkeit an Google, etwa Handymodell und App-Version, aber keine Bilder.</string>
+    <string name="about_license_title">Lizenz</string>
+    <string name="about_license_note">Die Lizenz ist auf Englisch verfasst.</string>
+    <string name="about_license_show">Lizenz anzeigen</string>
+    <string name="about_libraries_title">Bibliotheken anderer Anbieter</string>
+    <string name="about_library_no_license">Lizenz nicht angegeben</string>
+    <string name="about_library_no_text">Der Lizenztext ist nicht enthalten. Die Lizenz lässt sich über ihren Namen nachschlagen.</string>
+</resources>

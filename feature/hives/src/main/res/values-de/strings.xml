@@ -13,8 +13,8 @@
     <string name="hives_apiary_notes">Notizen</string>
     <string name="hives_apiary_delete_title">Bienenstand löschen?</string>
     <string name="hives_apiary_delete_text">Die Beuten bleiben erhalten und sind danach keinem Bienenstand mehr zugeordnet.</string>
-    <string name="hives_error_name_missing">Bitte einen Namen eingeben.</string>
-    <string name="hives_error_coordinates_incomplete">Breiten- und Längengrad nur zusammen angeben.</string>
+    <string name="hives_error_name_missing">Gib einen Namen ein.</string>
+    <string name="hives_error_coordinates_incomplete">Gib Breiten- und Längengrad zusammen an.</string>
     <string name="hives_error_latitude_range">Der Breitengrad muss zwischen −90 und 90 liegen.</string>
     <string name="hives_error_longitude_range">Der Längengrad muss zwischen −180 und 180 liegen.</string>
     <string name="hives_hives">Beuten</string>
@@ -42,7 +42,7 @@
     <string name="hives_hive_delete_text">Belegungsverlauf und Durchsichten bleiben erhalten.</string>
     <string name="hives_hive_delete_blocked_title">Beute kann nicht gelöscht werden</string>
     <string name="hives_hive_delete_blocked_text">In dieser Beute wohnt ein Volk. Setze das Volk zuerst um oder ändere seinen Status.</string>
-    <string name="hives_error_number_missing">Bitte eine Nummer eingeben.</string>
+    <string name="hives_error_number_missing">Gib eine Nummer ein.</string>
     <string name="hives_error_number_too_long">Höchstens 32 Zeichen.</string>
     <string name="hives_error_number_pipe">Das Zeichen | ist nicht erlaubt.</string>
     <string name="hives_error_number_taken">Eine andere Beute hat schon diese Nummer.</string>
@@ -75,7 +75,7 @@
     <string name="hives_colony_history">Bisherige Beuten</string>
     <string name="hives_deleted_hive">Gelöschte Beute</string>
     <string name="hives_colony_delete_title">Volk löschen?</string>
-    <string name="hives_colony_delete_text">Belegungen, Durchsichten, Behandlungen und Erinnerungen werden mitgelöscht. Ernteeinträge bleiben erhalten.</string>
+    <string name="hives_colony_delete_text">Belegungen, Durchsichten, Behandlungen und Erinnerungen werden mitgelöscht. Ernteposten bleiben erhalten.</string>
     <string name="hives_queen_white">Weiß</string>
     <string name="hives_queen_yellow">Gelb</string>
     <string name="hives_queen_red">Rot</string>
@@ -108,7 +108,7 @@
     <string name="hives_select_for_labels">Für Etiketten auswählen</string>
     <string name="hives_labels_in_advance">Etiketten auf Vorrat</string>
     <string name="hives_labels_in_advance_hint">Etiketten für neue Beuten drucken; jede Beute wird beim ersten Scan ihres Etiketts angelegt. Lange auf eine Beute drücken, um Etiketten für vorhandene zu drucken.</string>
-    <string name="hives_scan_no_colony">In dieser Beute lebt kein Volk.</string>
+    <string name="hives_scan_no_colony">In dieser Beute wohnt kein Volk.</string>
     <string name="hives_number_shared">Eine andere Beute hat dieselbe Nummer. Das kann passieren, wenn zwei Geräte synchronisieren. Gib einer der beiden eine neue Nummer.</string>
     <string name="hives_number_shared_short">Nummer doppelt</string>
     <string name="hives_scan_number_differs">Auf dem Etikett steht die Nummer %1$s; die Beute hat inzwischen eine andere Nummer. Drucke bei Gelegenheit ein neues Etikett.</string>

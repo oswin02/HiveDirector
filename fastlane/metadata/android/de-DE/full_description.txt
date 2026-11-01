@@ -1,0 +1,37 @@
+HiveDirector ist die Imkerei-App für den Bienenstand: schnell bedienbar, auch mit Handschuhen, und ohne Netz. Du behältst den Überblick über deine Völker, Beuten, Durchsichten, Behandlungen und die Honigernte, und die App erinnert dich, wenn etwas fällig ist.
+
+DEINE VÖLKER UND BEUTEN
+• Bienenstände mit Ort und Koordinaten
+• Beuten mit Nummer, Name und Status, jede mit eigenem QR-Code
+• Völker mit Königin, Jahrgang und Zeichenfarbe, Herkunft und eigenem Durchsichtsintervall
+• Umsetzen in eine andere Beute, mit vollständigem Belegungsverlauf
+
+DURCHSICHTEN IN WENIGEN SEKUNDEN
+• Volksstärke, Brutwaben, Stifte, offene und verdeckelte Brut, Königin gesehen, Weiselzellen, Futtervorrat und Notizen
+• Fast alles ist freiwillig: auch eine kurze Notiz mit Datum lässt sich speichern
+• Der Verlauf je Volk zeigt die letzten Durchsichten auf einen Blick
+
+QR-ETIKETTEN UND SCANNER
+• Etiketten für deine Beuten als PDF auf normalem A4-Papier, Größe und Abstände einstellbar
+• Etiketten auf Vorrat drucken; die Beute wird beim ersten Scan angelegt
+• Scannen am Stand öffnet sofort das Volk in der Beute, auch ohne Netz
+
+BEHANDLUNGEN, WARTEZEITEN UND ERINNERUNGEN
+• Behandlungen mit Mittel, Dosis und der Wartezeit laut Packungsbeilage
+• Die App zeigt, bis wann kein Honig geerntet werden darf
+• Fällige Durchsichten nach Saison-Intervallen, Ende von Wartezeiten und eigene Erinnerungen in einer Übersicht und als Benachrichtigung
+
+HONIGERNTE
+• Erntechargen mit Chargennummer, Schleuderdatum und Honigsorte
+• Mengen je Volk oder für die ganze Schleuder, mit Summen je Charge und Jahr
+
+SYNCHRONISATION OHNE KONTO
+• Mehrere Handys und Tablets, auch mehrere Imker eines Betriebs, arbeiten mit denselben Daten
+• Die Daten liegen in einem Ordner deiner Wahl, z. B. in Google Drive, Nextcloud oder OneDrive
+• Kein HiveDirector-Konto, kein HiveDirector-Server, keine Werbung
+• Konflikte werden nie stillschweigend aufgelöst: Die App sagt dir, was sich geändert hat
+
+DEINE DATEN BLEIBEN DEINE
+Alles funktioniert offline auf deinem Handy. Die Sync-Datei ist lesbares JSON, du bist also nie an die App gebunden.
+
+HiveDirector gibt es auf Deutsch und Englisch.

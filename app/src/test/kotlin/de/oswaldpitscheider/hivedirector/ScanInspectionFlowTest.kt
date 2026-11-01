@@ -27,7 +27,6 @@ import de.oswaldpitscheider.hivedirector.core.model.validation.ColonyInput
 import de.oswaldpitscheider.hivedirector.core.model.validation.HiveInput
 import de.oswaldpitscheider.hivedirector.feature.scanner.BarcodeCamera
 import de.oswaldpitscheider.hivedirector.feature.scanner.ScannerModule
-import kotlinx.coroutines.runBlocking
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -75,7 +74,7 @@ class ScanInspectionFlowTest {
     fun setUp() {
         hiltRule.inject()
         shadowOf(composeRule.activity.application).grantPermissions(Manifest.permission.CAMERA)
-        runBlocking {
+        composeRule.seed {
             val hive = (hives.create(HiveInput(number = "V-1")) as WriteResult.Saved<Hive>).value
             colonies.create(ColonyInput(name = "Linde"), Placing(hive.meta.id))
             code = QrCode.encode(hive)

@@ -23,8 +23,8 @@
     <string name="inspections_notes">Notizen</string>
     <string name="inspections_delete_title">Durchsicht löschen?</string>
     <string name="inspections_delete_text">Die Durchsicht wird aus dem Verlauf des Volks entfernt.</string>
-    <string name="inspections_error_scale_range">Bitte einen Wert von 1 bis 5 wählen.</string>
-    <string name="inspections_error_brood_frames_range">Bitte 0 bis 30 Waben eingeben.</string>
+    <string name="inspections_error_scale_range">Wähle einen Wert von 1 bis 5.</string>
+    <string name="inspections_error_brood_frames_range">Gib 0 bis 30 Waben an.</string>
     <string name="inspections_history">Durchsichten</string>
     <string name="inspections_history_empty">Noch keine Durchsichten</string>
     <string name="inspections_add">Durchsicht erfassen</string>

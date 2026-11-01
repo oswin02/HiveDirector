@@ -2,7 +2,7 @@
 
 Universal beekeeping app for Android: keep track of your hives, colonies, inspections, honey harvests and treatments, right at the apiary.
 
-> **Status:** early development. Colonies, hives, apiaries, inspections, treatments, reminders, the honey harvest, QR labels, the scanner and sync work.
+> **Status:** feature-complete MVP, preparing the Google Play release. Colonies, hives, apiaries, inspections, treatments, reminders, the honey harvest, QR labels, the scanner and sync work.
 
 ## For users
 
@@ -30,6 +30,10 @@ Updated with every release. More screens follow as they are built.
 |---|---|---|
 | <img src="docs/screenshots/en-11-harvest-batch.png" width="240" alt="Harvest batch with total and entries per colony"> | <img src="docs/screenshots/en-4-hives.png" width="240" alt="List of hives"> | <img src="docs/screenshots/en-12-labels-in-advance.png" width="240" alt="Printing labels in advance for new hives"> |
 
+| Sync | About |
+|---|---|
+| <img src="docs/screenshots/en-13-sync.png" width="240" alt="Choosing a sync folder"> | <img src="docs/screenshots/en-14-about.png" width="240" alt="Version, privacy note, license and libraries"> |
+
 <details>
 <summary>Deutsch</summary>
 
@@ -45,11 +49,15 @@ Updated with every release. More screens follow as they are built.
 |---|---|---|
 | <img src="docs/screenshots/de-11-harvest-batch.png" width="240" alt="Charge mit Gesamtmenge und Einträgen je Volk"> | <img src="docs/screenshots/de-4-hives.png" width="240" alt="Liste der Beuten"> | <img src="docs/screenshots/de-12-labels-in-advance.png" width="240" alt="Etiketten auf Vorrat für neue Beuten drucken"> |
 
+| Synchronisation | Über die App |
+|---|---|
+| <img src="docs/screenshots/de-13-sync.png" width="240" alt="Sync-Ordner wählen"> | <img src="docs/screenshots/de-14-about.png" width="240" alt="Version, Datenschutzhinweis, Lizenz und Bibliotheken"> |
+
 </details>
 
 ### Your data stays yours
 - Everything is stored on your phone and works offline.
-- No HiveDirector account and no HiveDirector server.
+- No HiveDirector account, no HiveDirector server and no advertising. Google's scanning library (ML Kit) sends usage and performance data without images to Google; see the [privacy policy](PRIVACY.md).
 - Optional sync uses a JSON file in your own cloud storage: Google Drive, or any folder app such as Nextcloud or OneDrive.
 
 ### Requirements
@@ -57,7 +65,7 @@ Updated with every release. More screens follow as they are built.
 - Languages: German and English
 
 ### Installation
-There is no public release yet.
+The signed APK of every release is attached to its GitHub release. A Google Play listing is being prepared.
 
 ### What's new
 The [changelog](CHANGELOG.md) lists the changes of every version, in German and English.
@@ -109,9 +117,12 @@ export ANDROID_HOME=$HOME/Android/Sdk
 | `feature/labels/` | QR labels as PDF, for selected hives or in advance |
 | `feature/scanner/` | In-app QR scanner and what a scan opens |
 | `feature/sync/` | Sync screen: folder, state, notices |
+| `feature/about/` | About screen: version, license, libraries, privacy note |
 | `build-logic/` | Gradle convention plugins shared by all modules |
 | `gradle/libs.versions.toml` | All dependency and plugin versions |
-| `tools/` | Helper scripts: issue check, release notes |
+| `tools/` | Helper scripts: issue check, release notes, store text check, app icon generator |
+| `fastlane/` | Google Play store texts and images, answers for the Play Console forms |
+| `PRIVACY.md` | Privacy policy, in German and English |
 | `CHANGELOG.md` | Changes per version for users, in German and English; source of the release notes |
 | `docs/` | Full project specification: requirements, features, data model, architecture, decisions, roadmap ([start here](docs/README.md)) |
 

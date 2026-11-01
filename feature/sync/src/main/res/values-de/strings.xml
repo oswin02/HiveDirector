@@ -28,9 +28,9 @@
     <string name="sync_notice_change_lost">%1$s wurde gelöscht. Eine Änderung daran ging verloren.</string>
     <string name="sync_notice_change_overwritten">%1$s wurde auf zwei Geräten gleichzeitig geändert. Nur eine der beiden Änderungen wurde übernommen.</string>
     <string name="sync_notice_duplicate_number">%2$d Beuten haben die Nummer %1$s. Gib einer davon eine neue Nummer.</string>
-    <string name="sync_notice_two_open">%1$s hat zwei offene Aufstellungen. Bitte prüfe sie und beende eine davon.</string>
-    <string name="sync_notice_overlap">Die Aufstellungen von %1$s überschneiden sich zeitlich. Bitte prüfe sie.</string>
-    <string name="sync_notice_deleted_hive">%1$s steht laut den Daten in einer gelöschten Beute. Ziehe es in eine andere Beute um.</string>
+    <string name="sync_notice_two_open">%1$s hat zwei offene Belegungen. Bitte prüfe sie und beende eine davon.</string>
+    <string name="sync_notice_overlap">Die Belegungen von %1$s überschneiden sich zeitlich. Bitte prüfe sie.</string>
+    <string name="sync_notice_deleted_hive">%1$s steht laut den Daten in einer gelöschten Beute. Setze es in eine andere Beute um.</string>
     <string name="sync_notice_hidden">%1$s gehört zu einem gelöschten Eintrag und wird ausgeblendet.</string>
     <string name="sync_notice_long_time">Dieses Handy hat über 180 Tage nicht synchronisiert. Es können Daten fehlen.</string>
     <string name="sync_notice_verify_failed">Die Sync-Datei wurde nicht genau so gespeichert wie geschrieben. Die nächste Synchronisation korrigiert das.</string>
@@ -40,10 +40,10 @@
     <string name="sync_kind_apiary">Bienenstand</string>
     <string name="sync_kind_hive">Beute</string>
     <string name="sync_kind_colony">Volk</string>
-    <string name="sync_kind_placement">Aufstellung</string>
+    <string name="sync_kind_placement">Belegung</string>
     <string name="sync_kind_inspection">Durchsicht</string>
     <string name="sync_kind_treatment">Behandlung</string>
     <string name="sync_kind_batch">Charge</string>
-    <string name="sync_kind_harvest_entry">Honigeintrag</string>
+    <string name="sync_kind_harvest_entry">Ernteposten</string>
     <string name="sync_kind_reminder">Erinnerung</string>
 </resources>

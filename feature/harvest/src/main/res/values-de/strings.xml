@@ -24,7 +24,7 @@
     <string name="harvest_entry_colony">Volk</string>
     <string name="harvest_whole_extractor">Ganze Schleuder</string>
     <string name="harvest_deleted_colony">Gelöschtes Volk</string>
-    <string name="harvest_entry_save_next">Speichern und nächster</string>
+    <string name="harvest_entry_save_next">Speichern und weiter</string>
     <string name="harvest_colony_section">Honigernte</string>
     <string name="harvest_colony_year">Jahr %1$d</string>
     <string name="harvest_error_code_missing">Gib eine Chargennummer ein.</string>

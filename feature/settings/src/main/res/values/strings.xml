@@ -22,7 +22,10 @@
     <string name="settings_labels_height">Label height</string>
     <string name="settings_labels_margin">Page margin</string>
     <string name="settings_labels_gap">Gap</string>
-    <string name="settings_labels_grid">%1$d × %2$d = %3$d labels per page</string>
+    <plurals name="settings_labels_grid">
+        <item quantity="one">%1$d × %2$d = %3$d label per page</item>
+        <item quantity="other">%1$d × %2$d = %3$d labels per page</item>
+    </plurals>
     <string name="settings_labels_save">Save label page</string>
     <string name="settings_error_labels_size">Enter 20 to 200 mm.</string>
     <string name="settings_error_labels_space">Enter 0 to 50 mm.</string>

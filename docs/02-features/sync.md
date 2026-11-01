@@ -52,6 +52,7 @@ flowchart LR
 | SY-18 | When the deletion of a colony or harvest batch is cancelled by a later change, the records deleted together with it come back too. Records that were deleted on their own stay deleted. The notice says how many records were restored. |
 | SY-19 | Placements of one colony or one hive whose periods overlap after a merge are shown as a notice. The app does not resolve them automatically; for "hive on a date" the placement with the latest start applies (IN-06). |
 | SY-20 | The notices of the last sync stay on the sync screen until the next sync replaces them, also after a restart. While there are unread notices, "More" and its sync entry show a dot. |
+| SY-21 | Android's backup and the transfer to a new phone carry the records and the settings, but not this device's sync state: the device ID, the sync folder, the last sync and its notices. A restored app gets a new device ID, so two phones never look like one device to the sync, and the sync folder is chosen again ([ADR 0026](../07-decisions/0026-android-backup-without-device-state.md)). |
 
 ## Out of Scope
 - Direct WebDAV, Dropbox or OneDrive SDK integration (later, see [requirements](../01-product/requirements.md#later))

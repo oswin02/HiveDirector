@@ -31,7 +31,6 @@ import de.oswaldpitscheider.hivedirector.core.model.validation.HiveInput
 import de.oswaldpitscheider.hivedirector.core.model.validation.InspectionInput
 import de.oswaldpitscheider.hivedirector.core.model.validation.ReminderInput
 import de.oswaldpitscheider.hivedirector.core.model.validation.TreatmentInput
-import kotlinx.coroutines.runBlocking
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -46,17 +45,20 @@ import javax.inject.Inject
 import de.oswaldpitscheider.hivedirector.feature.hives.R as HivesR
 import de.oswaldpitscheider.hivedirector.feature.inspections.R as InspectionsR
 import de.oswaldpitscheider.hivedirector.feature.labels.R as LabelsR
+import de.oswaldpitscheider.hivedirector.feature.about.R as AboutR
 import de.oswaldpitscheider.hivedirector.feature.sync.R as SyncR
 
 /**
- * Renders the README screenshots (ADR 0020). `./gradlew test` only renders the screens;
- * `./gradlew recordScreenshots` writes them to docs/screenshots/ before every tag.
+ * Renders the README and store screenshots (ADR 0020). `./gradlew test` only renders the screens;
+ * `./gradlew recordScreenshots` writes them to docs/screenshots/ before every tag and copies the store
+ * selection to fastlane/ (see app/build.gradle.kts).
  * Add a step here when a new screen is worth showing.
  */
 @HiltAndroidTest
 @RunWith(AndroidJUnit4::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
-@Config(application = HiltTestApplication::class, qualifiers = "w411dp-h891dp-xxhdpi")
+// 360 × 720 dp at xxhdpi gives 1080 × 2160 pixels: Google Play allows at most an aspect ratio of 2:1.
+@Config(application = HiltTestApplication::class, qualifiers = "w360dp-h720dp-xxhdpi")
 class ScreenshotTest {
 
     @get:Rule(order = 0)
@@ -165,7 +167,7 @@ class ScreenshotTest {
         inspectionNotes: String,
         care: CareSample,
     ) {
-        runBlocking {
+        composeRule.seed {
             val home = sample.map { apiaries.create(it) }.first() as WriteResult.Saved
             val activeHives = hiveSample
                 .map { hives.create(it.copy(apiaryId = home.value.meta.id)) as WriteResult.Saved }
@@ -274,6 +276,12 @@ class ScreenshotTest {
         clickText(R.string.more_sync)
         composeRule.waitForText(composeRule.activity.getString(SyncR.string.sync_choose_folder))
         capture(locale, "13-sync")
+
+        // AB-02: "About" is reached from the More menu.
+        clickText(R.string.nav_more)
+        clickText(R.string.more_about)
+        composeRule.waitForText(composeRule.activity.getString(AboutR.string.about_privacy_title))
+        capture(locale, "14-about")
     }
 
     private fun clickText(resId: Int) {

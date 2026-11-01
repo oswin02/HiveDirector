@@ -24,6 +24,7 @@ As of: 2026-11-01. Status: binding for goals, modules and dependency rules (deci
 | `:feature:scanner` | library, compose, hilt | Feature | CameraX + ML Kit scanner, camera permission, scan result handling, creating a hive from a label printed in advance | in place |
 | `:feature:sync` | library, compose, hilt | Feature | Sync screen, folder selection with a lasting permission, notices, the dot on "More" | in place |
 | `:feature:settings` | library, compose, hilt | Feature | Season intervals, reminder time, permission status (filled in by `:feature:reminders`); label page layout | in place |
+| `:feature:about` | library, compose, hilt | Feature | About screen: version, license, third-party libraries, privacy note | in place |
 
 Namespace root: `de.oswaldpitscheider.hivedirector`. Module packages follow the module path: `…hivedirector.core.model`, `…hivedirector.feature.hives`, and so on.
 

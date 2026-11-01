@@ -3,6 +3,8 @@ plugins {
     alias(libs.plugins.hivedirector.android.compose)
     alias(libs.plugins.hivedirector.hilt)
     alias(libs.plugins.roborazzi)
+    // ADR 0027: writes the third-party library list into R.raw.aboutlibraries.
+    alias(libs.plugins.aboutlibraries.android)
 }
 
 // Release signing is read from ~/.gradle/gradle.properties and never stored in the repo.
@@ -54,6 +56,7 @@ dependencies {
     implementation(projects.feature.labels)
     implementation(projects.feature.scanner)
     implementation(projects.feature.sync)
+    implementation(projects.feature.about)
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.navigation3.runtime)
     implementation(libs.androidx.navigation3.ui)
@@ -72,8 +75,35 @@ val screenshotDir = rootProject.layout.projectDirectory.dir("docs/screenshots").
 tasks.withType<Test>().configureEach {
     systemProperty("hivedirector.screenshotDir", screenshotDir.path)
 }
+// The store listing shows a selection of them, in this order (docs/07-decisions/0028-play-upload-by-hand.md).
+val storeScreenshots = listOf(
+    "6-colonies", "7-colony-detail", "8-inspection-edit", "9-due",
+    "5-hive-detail", "12-labels-in-advance", "11-harvest-batch", "13-sync",
+)
+val storeLocales = mapOf("de" to "de-DE", "en" to "en-US")
+val storeImageDir = rootProject.layout.projectDirectory.dir("fastlane/metadata/android").asFile
+val copyStoreScreenshots = tasks.register("storeScreenshots") {
+    group = "verification"
+    description = "Copies the store selection of docs/screenshots/ to fastlane/metadata/android/<locale>/images/phoneScreenshots/."
+    mustRunAfter("recordRoborazziDebug")
+    // Local copies, because the configuration cache cannot keep references to the build script.
+    val names = storeScreenshots
+    val locales = storeLocales
+    val source = screenshotDir
+    val images = storeImageDir
+    doLast {
+        for ((language, locale) in locales) {
+            val target = images.resolve("$locale/images/phoneScreenshots")
+            target.deleteRecursively()
+            target.mkdirs()
+            names.forEachIndexed { index, name ->
+                source.resolve("$language-$name.png").copyTo(target.resolve("${index + 1}.png"))
+            }
+        }
+    }
+}
 tasks.register("recordScreenshots") {
     group = "verification"
-    description = "Writes the README screenshots to docs/screenshots/."
-    dependsOn("recordRoborazziDebug")
+    description = "Writes the README screenshots to docs/screenshots/ and the store selection to fastlane/."
+    dependsOn("recordRoborazziDebug", copyStoreScreenshots)
 }

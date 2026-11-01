@@ -49,6 +49,8 @@ import de.oswaldpitscheider.hivedirector.feature.scanner.ScanNavigation
 import de.oswaldpitscheider.hivedirector.feature.scanner.ScannerRoute
 import de.oswaldpitscheider.hivedirector.feature.scanner.scannerEntries
 import de.oswaldpitscheider.hivedirector.feature.settings.SettingsRoute
+import de.oswaldpitscheider.hivedirector.feature.about.AboutRoute
+import de.oswaldpitscheider.hivedirector.feature.about.aboutEntries
 import de.oswaldpitscheider.hivedirector.feature.sync.SyncRoute
 import de.oswaldpitscheider.hivedirector.feature.sync.syncEntries
 import de.oswaldpitscheider.hivedirector.feature.sync.unreadSyncNotices
@@ -110,6 +112,7 @@ fun HiveDirectorApp(backStack: AppBackStack, onExit: () -> Unit) {
                         onHarvest = { backStack.navigate(BatchListRoute) },
                         onSync = { backStack.navigate(SyncRoute) },
                         onSettings = { backStack.navigate(SettingsRoute) },
+                        onAbout = { backStack.navigate(AboutRoute) },
                         unreadSyncNotices = unreadSyncNotices,
                     )
                 }
@@ -144,6 +147,7 @@ fun HiveDirectorApp(backStack: AppBackStack, onExit: () -> Unit) {
                 harvestEntries(navigate = backStack::navigate, back = { backStack.back() })
                 labelsEntries(back = { backStack.back() })
                 syncEntries(back = { backStack.back() })
+                aboutEntries(back = { backStack.back() })
             },
         )
     }

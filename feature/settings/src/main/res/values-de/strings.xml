@@ -22,7 +22,10 @@
     <string name="settings_labels_height">Etikettenhöhe</string>
     <string name="settings_labels_margin">Seitenrand</string>
     <string name="settings_labels_gap">Abstand</string>
-    <string name="settings_labels_grid">%1$d × %2$d = %3$d Etiketten pro Seite</string>
+    <plurals name="settings_labels_grid">
+        <item quantity="one">%1$d × %2$d = %3$d Etikett pro Seite</item>
+        <item quantity="other">%1$d × %2$d = %3$d Etiketten pro Seite</item>
+    </plurals>
     <string name="settings_labels_save">Etikettenseite speichern</string>
     <string name="settings_error_labels_size">Gib 20 bis 200 mm an.</string>
     <string name="settings_error_labels_space">Gib 0 bis 50 mm an.</string>
