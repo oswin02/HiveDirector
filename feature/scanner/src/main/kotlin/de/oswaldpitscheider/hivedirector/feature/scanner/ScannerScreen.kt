@@ -27,7 +27,7 @@ import dagger.hilt.InstallIn
 import dagger.hilt.android.EntryPointAccessors
 import dagger.hilt.components.SingletonComponent
 import de.oswaldpitscheider.hivedirector.core.ui.component.AppTopBar
-import de.oswaldpitscheider.hivedirector.core.ui.component.DropdownField
+import de.oswaldpitscheider.hivedirector.core.ui.component.PickerField
 import de.oswaldpitscheider.hivedirector.core.ui.component.FormTextField
 import java.util.UUID
 import de.oswaldpitscheider.hivedirector.core.ui.R as UiR
@@ -98,7 +98,7 @@ private fun NewHiveDialog(form: NewHiveForm, apiaries: List<Pair<UUID?, String>>
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text(stringResource(R.string.scanner_new_hive_text))
                 FormTextField(stringResource(R.string.scanner_new_hive_name), form.name, { viewModel.updateNewHive(form.copy(name = it)) })
-                DropdownField(
+                PickerField(
                     label = stringResource(R.string.scanner_new_hive_apiary),
                     options = apiaries.map { (id, name) -> id to (if (id == null) none else name) },
                     selected = form.apiaryId,

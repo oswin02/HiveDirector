@@ -25,6 +25,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
@@ -59,10 +60,10 @@ class HiveListViewModel @Inject constructor(
 
     private val rows = combine(hives.observeAll(), colonies.observeAll(), colonies.observeOpenPlacements()) { hiveList, colonyList, open ->
         HiveListItems.build(hiveList, colonyList, open)
-    }.flowOn(computation)
+    }.flowOn(computation).stateIn(viewModelScope, SharingStarted.Eagerly, null)
 
     val state: StateFlow<ScreenState<List<HiveListItem>>> =
-        combine(rows, _query, _apiaryId) { list, query, apiaryId ->
+        combine(rows.filterNotNull(), _query, _apiaryId) { list, query, apiaryId ->
             list.filter { row -> (apiaryId == null || row.apiaryId == apiaryId) && row.matches(query) }.map { it.item }.toScreenState()
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), ScreenState.Loading)
 
@@ -85,6 +86,12 @@ class HiveListViewModel @Inject constructor(
 
     /** Hives picked for printing labels (QR-10), in the order they were picked. */
     val selection: StateFlow<List<UUID>> = _selection.asStateFlow()
+
+    /** LO-13: adds all active hives of the apiary to the selection, in their natural order. */
+    fun selectApiary(apiaryId: UUID) {
+        val hivesThere = rows.value.orEmpty().filter { it.apiaryId == apiaryId && !it.item.retired }.map { it.item.id }
+        _selection.update { (it + hivesThere).distinct() }
+    }
 
     fun toggleSelection(id: UUID) = _selection.update { if (id in it) it - id else it + id }
 

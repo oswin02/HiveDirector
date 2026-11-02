@@ -23,10 +23,12 @@ How to write entries (docs/04-architecture/tech-stack-and-build.md#release-notes
 - Völker- und Beutenliste haben ein Suchfeld und einen Filter nach Bienenstand.
 - Ein Volk braucht keinen Namen mehr: Ohne Namen zeigt die App es unter der Nummer seiner Beute.
 - „Fällig“ fasst die Durchsichten eines Bienenstands in einer Zeile zusammen, mit der Zahl der Völker und dem frühesten Datum; ein Tipp zeigt die Völker. Jede Gruppe zeigt, wie viel sie enthält, und „Fällig“ lässt sich nach Bienenstand filtern.
+- Beim Etikettendruck wählst du mit einem Tipp alle aktiven Beuten eines Bienenstands aus.
 
 #### Verbessert
 - Nummern und Namen werden so sortiert, wie man sie liest: V-2 vor V-10. Innerhalb eines Stands stehen die Völker nach Beutennummer.
 - Statt einer Benachrichtigung pro fälligem Eintrag kommt nur noch eine am Tag, die alles zusammenfasst, etwa „12 Durchsichten an 2 Ständen · 1 Wartezeit endet“. Ein Tipp öffnet „Fällig“.
+- Lange Auswahllisten für Beuten, Völker und Stände öffnen sich sofort und haben ein Suchfeld.
 - HiveDirector bleibt auch mit Hunderten Bienenständen und Tausenden Völkern schnell: Listen und „Fällig“ bauen sich im Hintergrund auf, die App reagiert dabei weiter.
 - Die Synchronisation geht viel schneller und überträgt nur noch einen Bruchteil der Daten: Die Sync-Datei ist jetzt komprimiert und wird nur geschrieben, wenn sich etwas geändert hat. Sie heißt jetzt `hivedirector-bees.json.gz`; die alte Datei `hivedirector-sync.json` wird nicht mehr gelesen, deine Einträge auf dem Handy bleiben erhalten.
 
@@ -37,10 +39,12 @@ How to write entries (docs/04-architecture/tech-stack-and-build.md#release-notes
 - The colony and hive lists have a search field and a filter by apiary.
 - A colony no longer needs a name: without one, the app shows it by the number of its hive.
 - "Due" puts the inspections of one apiary in one row, with the number of colonies and the earliest date; a tap shows the colonies. Each group shows how many items it holds, and "Due" can be filtered by apiary.
+- When printing labels, one tap selects all active hives of an apiary.
 
 #### Improved
 - Numbers and names are sorted the way you read them: V-2 before V-10. Within an apiary, colonies are sorted by hive number.
 - Instead of one notification per due item there is one a day that sums everything up, e.g. "12 inspections at 2 apiaries · 1 withdrawal period ends". A tap opens "Due".
+- Long pickers for hives, colonies and apiaries open at once and have a search field.
 - HiveDirector stays fast with hundreds of apiaries and thousands of colonies: lists and "Due" are built in the background while the app keeps responding.
 - Sync is much faster and transfers only a fraction of the data: the sync file is now compressed and only written when something changed. It is now called `hivedirector-bees.json.gz`; the old file `hivedirector-sync.json` is no longer read, your records on the phone stay.
 

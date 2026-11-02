@@ -152,4 +152,19 @@ class HiveListViewModelTest {
             assertEquals(listOf("V-2", "v-3", "V-10"), (awaitItem() as ScreenState.Content).value.map { it.displayName })
         }
     }
+
+    @Test
+    fun `LO-13 choosing an apiary in label mode selects all its active hives`() = runTest {
+        val orchard = apiary("Obstwiese")
+        val v1 = hive("V-1", apiaryId = orchard.meta.id)
+        val v2 = hive("V-2", apiaryId = orchard.meta.id)
+        val old = hive("V-3", status = HiveStatus.RETIRED, apiaryId = orchard.meta.id)
+        val elsewhere = hive("V-4")
+        hives.hives.value = listOf(v1, v2, old, elsewhere)
+        viewModel.toggleSelection(elsewhere.meta.id)
+
+        viewModel.selectApiary(orchard.meta.id)
+
+        assertEquals(listOf(elsewhere.meta.id, v1.meta.id, v2.meta.id), viewModel.selection.value)
+    }
 }

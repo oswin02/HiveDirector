@@ -23,7 +23,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import de.oswaldpitscheider.hivedirector.core.ui.component.AppTopBar
 import de.oswaldpitscheider.hivedirector.core.ui.component.DateField
-import de.oswaldpitscheider.hivedirector.core.ui.component.DropdownField
+import de.oswaldpitscheider.hivedirector.core.ui.component.PickerField
 import de.oswaldpitscheider.hivedirector.core.ui.component.FormTextField
 import de.oswaldpitscheider.hivedirector.core.ui.state.LoadingIndicator
 import de.oswaldpitscheider.hivedirector.feature.reminders.R
@@ -74,7 +74,7 @@ internal fun ReminderEditScreen(
                 error = null,
                 onPick = { update(form.copy(dueDate = it)) },
             )
-            DropdownField(
+            PickerField(
                 label = stringResource(R.string.reminders_reminder_colony),
                 options = state.colonies.map { (colonyId, name) -> colonyId to (if (colonyId == null) noColony else colonyLabel(name)) },
                 selected = form.colonyId,

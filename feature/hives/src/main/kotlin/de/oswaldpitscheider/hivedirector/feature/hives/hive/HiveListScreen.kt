@@ -18,6 +18,9 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -27,6 +30,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import de.oswaldpitscheider.hivedirector.core.ui.component.ApiaryFilterField
 import de.oswaldpitscheider.hivedirector.core.ui.component.AppTopBar
 import de.oswaldpitscheider.hivedirector.core.ui.component.SearchField
+import de.oswaldpitscheider.hivedirector.core.ui.component.SearchableListDialog
 import de.oswaldpitscheider.hivedirector.core.ui.state.EmptyMessage
 import de.oswaldpitscheider.hivedirector.core.ui.state.StateContent
 import de.oswaldpitscheider.hivedirector.feature.hives.R
@@ -52,11 +56,18 @@ internal fun HiveListScreen(
     val apiaries by viewModel.apiaries.collectAsStateWithLifecycle()
     val selection by viewModel.selection.collectAsStateWithLifecycle()
     val selecting = selection.isNotEmpty()
+    var choosingApiary by remember { mutableStateOf(false) }
     BackHandler(enabled = selecting, onBack = viewModel::clearSelection)
     Scaffold(
         topBar = {
             if (selecting) {
                 AppTopBar(stringResource(R.string.hives_selected, selection.size), onBack = viewModel::clearSelection) {
+                    // LO-13: all active hives of an apiary at once.
+                    if (apiaries.isNotEmpty()) {
+                        IconButton(onClick = { choosingApiary = true }) {
+                            Icon(painterResource(UiR.drawable.ic_location_on), stringResource(R.string.hives_select_apiary))
+                        }
+                    }
                     TextButton(onClick = {
                         onPrintLabels(selection)
                         viewModel.clearSelection()
@@ -112,6 +123,17 @@ internal fun HiveListScreen(
                 }
             }
         }
+    }
+    if (choosingApiary) {
+        SearchableListDialog(
+            label = stringResource(R.string.hives_select_apiary),
+            options = apiaries,
+            onPick = { id ->
+                viewModel.selectApiary(id)
+                choosingApiary = false
+            },
+            onDismiss = { choosingApiary = false },
+        )
     }
 }
 

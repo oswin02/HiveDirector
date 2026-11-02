@@ -20,7 +20,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import de.oswaldpitscheider.hivedirector.core.ui.R as UiR
 import de.oswaldpitscheider.hivedirector.core.ui.component.AppTopBar
 import de.oswaldpitscheider.hivedirector.core.ui.component.DateField
-import de.oswaldpitscheider.hivedirector.core.ui.component.DropdownField
+import de.oswaldpitscheider.hivedirector.core.ui.component.PickerField
 import de.oswaldpitscheider.hivedirector.core.ui.component.colonyLabel
 import de.oswaldpitscheider.hivedirector.core.ui.state.EmptyMessage
 import de.oswaldpitscheider.hivedirector.core.ui.state.LoadingIndicator
@@ -59,7 +59,7 @@ internal fun MoveColonyScreen(
                 EmptyMessage(stringResource(R.string.hives_move_no_free))
                 return@Column
             }
-            DropdownField(
+            PickerField(
                 label = stringResource(if (state.currentHiveName == null) R.string.hives_colony_hive else R.string.hives_move_target),
                 options = state.freeHives.map { it.id to it.name },
                 selected = state.hiveId,

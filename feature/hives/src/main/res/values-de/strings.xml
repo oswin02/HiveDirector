@@ -3,6 +3,8 @@
 <resources>
     <string name="hives_apiaries">Bienenstände</string>
     <string name="hives_apiaries_empty">Noch keine Bienenstände</string>
+    <!-- LO-13 -->
+    <string name="hives_select_apiary">Alle Beuten eines Stands wählen</string>
     <!-- LO-04 -->
     <string name="hives_all_colonies">Alle Völker</string>
     <string name="hives_all_hives">Alle Beuten</string>

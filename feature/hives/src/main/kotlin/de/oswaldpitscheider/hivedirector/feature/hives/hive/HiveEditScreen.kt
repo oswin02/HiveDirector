@@ -25,7 +25,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import de.oswaldpitscheider.hivedirector.core.model.HiveStatus
 import de.oswaldpitscheider.hivedirector.core.model.validation.ValidationError
 import de.oswaldpitscheider.hivedirector.core.ui.component.AppTopBar
-import de.oswaldpitscheider.hivedirector.core.ui.component.DropdownField
+import de.oswaldpitscheider.hivedirector.core.ui.component.PickerField
 import de.oswaldpitscheider.hivedirector.core.ui.component.FormTextField
 import de.oswaldpitscheider.hivedirector.core.ui.state.LoadingIndicator
 import de.oswaldpitscheider.hivedirector.feature.hives.R
@@ -91,7 +91,7 @@ internal fun HiveEditScreen(
 
 @Composable
 private fun ApiaryPicker(apiaries: List<ApiaryOption>, selected: UUID?, onSelect: (UUID?) -> Unit) {
-    DropdownField(
+    PickerField(
         label = stringResource(R.string.hives_hive_apiary),
         options = listOf<Pair<UUID?, String>>(null to stringResource(R.string.hives_hive_no_apiary)) +
             apiaries.map { it.id to it.name },

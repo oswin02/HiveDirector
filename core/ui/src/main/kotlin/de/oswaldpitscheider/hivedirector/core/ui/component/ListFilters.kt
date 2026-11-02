@@ -37,7 +37,7 @@ fun SearchField(query: String, onQueryChange: (String) -> Unit, modifier: Modifi
 @Composable
 fun ApiaryFilterField(apiaries: List<Pair<UUID, String>>, selected: UUID?, onSelect: (UUID?) -> Unit) {
     if (apiaries.size < 2) return
-    DropdownField(
+    PickerField(
         label = stringResource(R.string.core_ui_apiary),
         options = listOf<Pair<UUID?, String>>(null to stringResource(R.string.core_ui_all_apiaries)) + apiaries,
         selected = selected,

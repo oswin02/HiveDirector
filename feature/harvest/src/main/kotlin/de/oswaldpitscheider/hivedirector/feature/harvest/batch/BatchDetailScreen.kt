@@ -27,7 +27,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import de.oswaldpitscheider.hivedirector.core.ui.component.AppTopBar
-import de.oswaldpitscheider.hivedirector.core.ui.component.DropdownField
+import de.oswaldpitscheider.hivedirector.core.ui.component.PickerField
 import de.oswaldpitscheider.hivedirector.core.ui.component.FactItem
 import de.oswaldpitscheider.hivedirector.core.ui.component.FormTextField
 import de.oswaldpitscheider.hivedirector.core.ui.component.rememberDateFormatter
@@ -118,7 +118,7 @@ private fun EntryDialog(dialog: EntryDialog, viewModel: BatchDetailViewModel) {
         title = { Text(stringResource(if (isNew) R.string.harvest_entry_new else R.string.harvest_entry_edit)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                DropdownField(
+                PickerField(
                     label = stringResource(R.string.harvest_entry_colony),
                     options = dialog.colonies.map { (colonyId, name) -> colonyId to (if (colonyId == null) whole else colonyLabel(name)) },
                     selected = form.colonyId,

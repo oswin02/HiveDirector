@@ -28,6 +28,7 @@ import de.oswaldpitscheider.hivedirector.core.model.ColonyStatus
 import de.oswaldpitscheider.hivedirector.core.model.calculation.QueenColour
 import de.oswaldpitscheider.hivedirector.core.ui.component.AppTopBar
 import de.oswaldpitscheider.hivedirector.core.ui.component.DropdownField
+import de.oswaldpitscheider.hivedirector.core.ui.component.PickerField
 import de.oswaldpitscheider.hivedirector.core.ui.component.FormTextField
 import de.oswaldpitscheider.hivedirector.core.ui.state.LoadingIndicator
 import de.oswaldpitscheider.hivedirector.feature.hives.R
@@ -75,7 +76,7 @@ internal fun ColonyEditScreen(
             )
             if (state.isNew) {
                 // HM-21: place the new colony directly in a free hive.
-                DropdownField(
+                PickerField(
                     label = stringResource(R.string.hives_colony_hive_optional),
                     options = listOf<Pair<UUID?, String>>(null to stringResource(R.string.hives_colony_no_hive)) +
                         state.freeHives.map { it.id to it.name },
