@@ -8,6 +8,9 @@ import de.oswaldpitscheider.hivedirector.core.model.Clock
 import de.oswaldpitscheider.hivedirector.core.model.DeviceIdProvider
 import de.oswaldpitscheider.hivedirector.core.model.Hive
 import de.oswaldpitscheider.hivedirector.core.model.HiveStatus
+import de.oswaldpitscheider.hivedirector.core.model.HiveStay
+import de.oswaldpitscheider.hivedirector.core.model.TimeZoneProvider
+import de.oswaldpitscheider.hivedirector.core.model.calculation.HiveStays
 import de.oswaldpitscheider.hivedirector.core.model.IdGenerator
 import de.oswaldpitscheider.hivedirector.core.model.RecordMeta
 import de.oswaldpitscheider.hivedirector.core.model.calculation.NaturalOrder
@@ -16,6 +19,7 @@ import de.oswaldpitscheider.hivedirector.core.model.repository.WriteResult
 import de.oswaldpitscheider.hivedirector.core.model.validation.HiveInput
 import de.oswaldpitscheider.hivedirector.core.model.validation.Validated
 import de.oswaldpitscheider.hivedirector.core.model.validation.ValidationError
+import java.time.LocalDate
 import java.util.UUID
 import javax.inject.Inject
 import kotlinx.coroutines.flow.Flow
@@ -26,8 +30,10 @@ class RoomHiveRepository @Inject constructor(
     private val clock: Clock,
     private val ids: IdGenerator,
     private val devices: DeviceIdProvider,
+    private val zones: TimeZoneProvider,
 ) : HiveRepository {
     private val hives = db.hiveDao()
+    private val stays = db.hiveStayDao()
 
     /** LO-07: in natural order. */
     override fun observeAll(): Flow<List<Hive>> =
@@ -39,7 +45,32 @@ class RoomHiveRepository @Inject constructor(
         val stamp = stamp(clock, devices)
         return db.withTransaction {
             if (id != null && hives.exists(id)) return@withTransaction WriteResult.Rejected(setOf(ValidationError.HIVE_EXISTS))
-            save(input, stamp.newMeta(ids, id), previous = null) { hives.insert(it.toEntity(syncedVersion = null)) }
+            save(input, stamp.newMeta(ids, id), previous = null) { hive ->
+                hives.insert(hive.toEntity(syncedVersion = null))
+                // WA-11: a new hive stands at its apiary from today.
+                hive.apiaryId?.let { apiary -> stays.insert(HiveStay(stamp.newMeta(ids), hive.meta.id, apiary, today()).toEntity(syncedVersion = null)) }
+            }
+        }
+    }
+
+    override fun observeStays(hiveId: UUID): Flow<List<HiveStay>> = stays.observeOfHive(hiveId).map { rows -> rows.map { it.toDomain() } }
+
+    override fun observeAllStays(): Flow<List<HiveStay>> = stays.observeLive().map { rows -> rows.map { it.toDomain() } }
+
+    override suspend fun migrate(hiveIds: List<UUID>, apiaryId: UUID, date: LocalDate): WriteResult<Unit> {
+        val stamp = stamp(clock, devices)
+        return db.withTransaction {
+            if (hiveIds.any { hives.findLive(it) == null }) return@withTransaction WriteResult.NotFound
+            val rows = stays.findLive()
+            val synced = rows.associate { it.meta.id to it.meta.syncedVersion }
+            when (val plan = HiveStays.migrate(hiveIds, apiaryId, date, today(), rows.map { it.toDomain() })) {
+                is HiveStays.Migration.Rejected -> WriteResult.Rejected(setOf(plan.error))
+                is HiveStays.Migration.Planned -> {
+                    plan.closed.forEach { stays.update(it.copy(meta = stamp.touch(it.meta)).toEntity(synced[it.meta.id])) }
+                    plan.started.forEach { hive -> stays.insert(HiveStay(stamp.newMeta(ids), hive, apiaryId, date).toEntity(syncedVersion = null)) }
+                    WriteResult.Saved(Unit)
+                }
+            }
         }
     }
 
@@ -50,7 +81,8 @@ class RoomHiveRepository @Inject constructor(
         return db.withTransaction {
             val row = hives.findLive(id) ?: return@withTransaction WriteResult.NotFound
             val previous = row.toDomain()
-            save(input, stamp.touch(previous.meta), previous) { hives.update(it.toEntity(row.meta.syncedVersion)) }
+            // WA-13: the apiary changes only by a migration.
+            save(input.copy(apiaryId = null), stamp.touch(previous.meta), previous) { hives.update(it.toEntity(row.meta.syncedVersion)) }
         }
     }
 
@@ -61,7 +93,10 @@ class RoomHiveRepository @Inject constructor(
             if (hives.hasOpenPlacement(id)) return@withTransaction WriteResult.Rejected(setOf(ValidationError.HIVE_OCCUPIED))
             // HM-18: placements and inspections keep their soft reference to the deleted hive.
             val hive = row.toDomain()
-            hives.update(hive.copy(meta = stamp.delete(hive.meta)).toEntity(row.meta.syncedVersion))
+            val deleted = stamp.delete(hive.meta)
+            hives.update(hive.copy(meta = deleted).toEntity(row.meta.syncedVersion))
+            // The stays go with their hive, with the same deletedAt, so a cancelled deletion brings them back (SY-18).
+            stays.deleteLiveOfHive(id, checkNotNull(deleted.deletedAt), deleted.updatedBy)
             WriteResult.Saved(Unit)
         }
     }
@@ -78,6 +113,8 @@ class RoomHiveRepository @Inject constructor(
             if (occupied) add(ValidationError.HIVE_OCCUPIED)
         }.saveWith { write(it) }
     }
+
+    private fun today(): LocalDate = clock.now().atZone(zones.zone()).toLocalDate()
 
     /** Compared in Kotlin, because SQLite ignores case for ASCII letters only. */
     private suspend fun numberTaken(hive: Hive): Boolean =

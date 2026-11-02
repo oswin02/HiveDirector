@@ -51,6 +51,8 @@ object SyncNoticeCodec {
             }
             is SyncNotice.TwoOpenPlacements -> fields["subject"] = encode(notice.subject)
             is SyncNotice.PlacementsOverlap -> fields["subject"] = encode(notice.subject)
+            is SyncNotice.TwoOpenStays -> fields["subject"] = encode(notice.subject)
+            is SyncNotice.StaysOverlap -> fields["subject"] = encode(notice.subject)
             is SyncNotice.OpenPlacementInDeletedHive -> fields["subject"] = encode(notice.colony)
             is SyncNotice.HiddenRecord -> fields["subject"] = encode(notice.subject)
             SyncNotice.LongTimeNoSync, SyncNotice.VerifyFailed -> Unit
@@ -70,6 +72,8 @@ object SyncNoticeCodec {
             )
             "TwoOpenPlacements" -> SyncNotice.TwoOpenPlacements(subject())
             "PlacementsOverlap" -> SyncNotice.PlacementsOverlap(subject())
+            "TwoOpenStays" -> SyncNotice.TwoOpenStays(subject())
+            "StaysOverlap" -> SyncNotice.StaysOverlap(subject())
             "OpenPlacementInDeletedHive" -> SyncNotice.OpenPlacementInDeletedHive(subject())
             "HiddenRecord" -> SyncNotice.HiddenRecord(subject())
             "LongTimeNoSync" -> SyncNotice.LongTimeNoSync

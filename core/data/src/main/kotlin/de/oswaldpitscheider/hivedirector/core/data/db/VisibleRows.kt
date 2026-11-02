@@ -9,5 +9,8 @@ const val VISIBLE_CHILD_OF_COLONY = "deletedAt IS NULL AND colonyId IN (SELECT i
 /** Live, and general or of a live colony. */
 const val VISIBLE_TASK = "deletedAt IS NULL AND (colonyId IS NULL OR colonyId IN (SELECT id FROM colony WHERE deletedAt IS NULL))"
 
+/** Live and its hive is live (WA-11). */
+const val VISIBLE_STAY = "deletedAt IS NULL AND hiveId IN (SELECT id FROM hive WHERE deletedAt IS NULL)"
+
 /** Live and its batch is live. */
 const val VISIBLE_HARVEST_ENTRY = "deletedAt IS NULL AND batchId IN (SELECT id FROM harvest_batch WHERE deletedAt IS NULL)"

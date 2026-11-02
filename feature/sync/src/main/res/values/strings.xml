@@ -47,4 +47,7 @@
     <string name="sync_kind_harvest_entry">Harvest entry</string>
     <string name="sync_kind_person">Person</string>
     <string name="sync_kind_task">Task</string>
+    <string name="sync_notice_two_open_stays">%1$s stands at two apiaries at once. Please check its apiaries.</string>
+    <string name="sync_notice_stays_overlap">The apiaries of %1$s overlap in time. Please check them.</string>
+    <string name="sync_kind_stay">Stay at an apiary</string>
 </resources>

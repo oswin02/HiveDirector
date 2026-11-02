@@ -1,5 +1,6 @@
 package de.oswaldpitscheider.hivedirector.core.data.db
 
+import java.util.UUID
 import de.oswaldpitscheider.hivedirector.core.model.Apiary
 import de.oswaldpitscheider.hivedirector.core.model.Colony
 import de.oswaldpitscheider.hivedirector.core.model.ColonyOrigin
@@ -11,6 +12,7 @@ import de.oswaldpitscheider.hivedirector.core.model.HarvestEntry
 import de.oswaldpitscheider.hivedirector.core.model.Hive
 import de.oswaldpitscheider.hivedirector.core.model.HiveNumber
 import de.oswaldpitscheider.hivedirector.core.model.HiveStatus
+import de.oswaldpitscheider.hivedirector.core.model.HiveStay
 import de.oswaldpitscheider.hivedirector.core.model.Inspection
 import de.oswaldpitscheider.hivedirector.core.model.QueenCells
 import de.oswaldpitscheider.hivedirector.core.model.RecordMeta
@@ -35,10 +37,14 @@ fun Apiary.toEntity(syncedVersion: Int?) =
 
 fun ApiaryEntity.toDomain() = Apiary(meta.toDomain(), name, locationText, latitude, longitude, notes)
 
+/** The apiary is not stored with the hive; it comes from the open stay (WA-11). */
 fun Hive.toEntity(syncedVersion: Int?) =
-    HiveEntity(meta.toColumns(syncedVersion), number.value, name, apiaryId, status.code, notes)
+    HiveEntity(meta.toColumns(syncedVersion), number.value, name, status.code, notes)
 
-fun HiveEntity.toDomain() = Hive(
+fun HiveWithApiary.toDomain() = hive.toDomain(currentApiaryId)
+
+/** [apiaryId] is the apiary of the hive's open stay; the sync reads hives without it. */
+fun HiveEntity.toDomain(apiaryId: UUID? = null) = Hive(
     meta.toDomain(), HiveNumber(number), name, apiaryId, decode(status, "hive status", HiveStatus::fromCode), notes,
 )
 
@@ -93,3 +99,7 @@ fun TaskEntity.toDomain() = Task(meta.toDomain(), colonyId, dueDate, title, note
 fun Person.toEntity(syncedVersion: Int?) = PersonEntity(meta.toColumns(syncedVersion), name, active)
 
 fun PersonEntity.toDomain() = Person(meta.toDomain(), name, active)
+
+fun HiveStay.toEntity(syncedVersion: Int?) = HiveStayEntity(meta.toColumns(syncedVersion), hiveId, apiaryId, from, to)
+
+fun HiveStayEntity.toDomain() = HiveStay(meta.toDomain(), hiveId, apiaryId, fromDate, toDate)

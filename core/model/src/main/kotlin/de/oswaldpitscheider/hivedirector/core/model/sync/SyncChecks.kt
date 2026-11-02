@@ -2,6 +2,7 @@ package de.oswaldpitscheider.hivedirector.core.model.sync
 
 import de.oswaldpitscheider.hivedirector.core.model.ColonyPlacement
 import de.oswaldpitscheider.hivedirector.core.model.Hive
+import de.oswaldpitscheider.hivedirector.core.model.HiveStay
 import java.time.LocalDate
 import java.util.UUID
 
@@ -34,17 +35,27 @@ object SyncChecks {
             if (group.overlapsBeyondOpen()) notices += SyncNotice.PlacementsOverlap(subject(ownerId))
         }
         inDeletedHives.filter { it.to == null }.forEach { notices += SyncNotice.OpenPlacementInDeletedHive(subject(it.colonyId)) }
+
+        // WA-11: stays of a hive follow the same rules as placements.
+        shown.filterIsInstance<HiveStay>().groupBy { it.hiveId }.forEach { (hiveId, stays) ->
+            if (stays.count { it.to == null } > 1) notices += SyncNotice.TwoOpenStays(subject(hiveId))
+            if (stays.map { it.from to it.to }.overlapsBeyondOpen()) notices += SyncNotice.StaysOverlap(subject(hiveId))
+        }
         return notices
     }
 
     /** Two placements overlap when they share more than the move day. Two open ones are reported on their own. */
-    private fun List<ColonyPlacement>.overlapsBeyondOpen(): Boolean {
-        fun ColonyPlacement.end(): LocalDate = to ?: LocalDate.MAX
+    @JvmName("placementsOverlap")
+    private fun List<ColonyPlacement>.overlapsBeyondOpen(): Boolean = map { it.from to it.to }.overlapsBeyondOpen()
+
+    /** Periods from–to (open while to is null) overlap when they share more than one day at the edge. */
+    private fun List<Pair<LocalDate, LocalDate?>>.overlapsBeyondOpen(): Boolean {
+        fun Pair<LocalDate, LocalDate?>.end(): LocalDate = second ?: LocalDate.MAX
         return indices.any { i ->
             (i + 1 until size).any { j ->
                 val a = this[i]
                 val b = this[j]
-                !(a.to == null && b.to == null) && a.from < b.end() && b.from < a.end()
+                !(a.second == null && b.second == null) && a.first < b.end() && b.first < a.end()
             }
         }
     }

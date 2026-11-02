@@ -10,6 +10,8 @@ import de.oswaldpitscheider.hivedirector.core.model.HarvestBatch
 import de.oswaldpitscheider.hivedirector.core.model.HarvestEntry
 import de.oswaldpitscheider.hivedirector.core.model.Hive
 import de.oswaldpitscheider.hivedirector.core.model.HiveNumber
+import de.oswaldpitscheider.hivedirector.core.model.HiveStay
+import de.oswaldpitscheider.hivedirector.core.model.calculation.HiveStays
 import de.oswaldpitscheider.hivedirector.core.model.HiveStatus
 import de.oswaldpitscheider.hivedirector.core.model.Inspection
 import de.oswaldpitscheider.hivedirector.core.model.QueenCells
@@ -56,7 +58,7 @@ object SyncFileCodec {
      */
     private val upgrades: Map<Int, (JsonObject) -> JsonObject> = mapOf(2 to ::upgradeFrom2)
 
-    /** WA-01 to WA-03: reminders become tasks; tasks, inspections and treatments have no person yet. */
+    /** WA-01 to WA-03: reminders become tasks, nothing has a person yet. WA-11: the apiary of a hive becomes a stay. */
     private fun upgradeFrom2(root: JsonObject): JsonObject {
         fun JsonElement.withNulls(vararg keys: String): JsonElement {
             val record = jsonObject
@@ -71,6 +73,27 @@ object SyncFileCodec {
         upgraded["treatments"] = array("treatments", "personId")
         upgraded["persons"] = JsonArray(emptyList())
         upgraded["tasks"] = array("reminders", "apiaryId", "personId")
+        // WA-11: the apiary of a live hive becomes an open stay from the day of the hive's last change.
+        val hives = root.getValue("hives").jsonArray.map { it.jsonObject }
+        upgraded["hives"] = JsonArray(hives.map { JsonObject(it - "apiaryId") })
+        upgraded["hiveStays"] = JsonArray(
+            hives.filter { it["deletedAt"] is JsonNull && it["apiaryId"] !is JsonNull }.map { hive ->
+                val hiveId = hive.uuid("id")
+                JsonObject(
+                    linkedMapOf(
+                        "id" to HiveStays.convertedStayId(hiveId).json(),
+                        "version" to JsonPrimitive(1),
+                        "updatedAt" to hive.getValue("updatedAt"),
+                        "updatedBy" to hive.getValue("updatedBy"),
+                        "deletedAt" to JsonNull,
+                        "hiveId" to hiveId.json(),
+                        "apiaryId" to hive.getValue("apiaryId"),
+                        "from" to hive.instant("updatedAt").atZone(ZoneOffset.UTC).toLocalDate().json(),
+                        "to" to JsonNull,
+                    ),
+                )
+            },
+        )
         return JsonObject(upgraded)
     }
 
@@ -155,10 +178,10 @@ object SyncFileCodec {
             "longitude" to JsonPrimitive(record.longitude),
             "notes" to record.notes.json(),
         )
+        // Format 3: the apiary of a hive is in its stays (WA-11).
         is Hive -> listOf(
             "number" to record.number.value.json(),
             "name" to record.name.json(),
-            "apiaryId" to record.apiaryId.json(),
             "status" to record.status.json(),
             "notes" to record.notes.json(),
         )
@@ -172,6 +195,12 @@ object SyncFileCodec {
             "status" to record.status.json(),
             "inspectionIntervalDays" to JsonPrimitive(record.inspectionIntervalDays),
             "notes" to record.notes.json(),
+        )
+        is HiveStay -> listOf(
+            "hiveId" to record.hiveId.json(),
+            "apiaryId" to record.apiaryId.json(),
+            "from" to record.from.json(),
+            "to" to record.to.json(),
         )
         is ColonyPlacement -> listOf(
             "colonyId" to record.colonyId.json(),
@@ -247,9 +276,10 @@ object SyncFileCodec {
                 o.doubleOrNull("longitude"), o.stringOrNull("notes"),
             )
             RecordKind.HIVE -> Hive(
-                meta, HiveNumber(o.string("number")), o.stringOrNull("name"), o.uuidOrNull("apiaryId"),
-                o.code("status", HiveStatus::fromCode), o.stringOrNull("notes"),
+                meta, HiveNumber(o.string("number")), o.stringOrNull("name"), apiaryId = null,
+                status = o.code("status", HiveStatus::fromCode), notes = o.stringOrNull("notes"),
             )
+            RecordKind.HIVE_STAY -> HiveStay(meta, o.uuid("hiveId"), o.uuid("apiaryId"), o.date("from"), o.dateOrNull("to"))
             RecordKind.COLONY -> Colony(
                 meta, o.stringOrNull("name"), o.codeOrNull("origin", ColonyOrigin::fromCode), o.stringOrNull("originNotes"),
                 o.intOrNull("queenYear"), o.booleanOrNull("queenMarked"), o.stringOrNull("queenNotes"),

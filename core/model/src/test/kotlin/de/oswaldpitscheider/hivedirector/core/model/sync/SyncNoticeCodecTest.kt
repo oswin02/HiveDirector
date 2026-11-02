@@ -21,6 +21,8 @@ class SyncNoticeCodecTest {
                 SyncNotice.DuplicateHiveNumber("V-1", listOf(colony, inspection)),
                 SyncNotice.TwoOpenPlacements(colony),
                 SyncNotice.PlacementsOverlap(colony),
+                SyncNotice.TwoOpenStays(colony),
+                SyncNotice.StaysOverlap(colony),
                 SyncNotice.OpenPlacementInDeletedHive(colony),
                 SyncNotice.HiddenRecord(inspection),
                 SyncNotice.LongTimeNoSync,

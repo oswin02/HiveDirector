@@ -39,7 +39,7 @@ class HiveDirectorDatabaseTest {
             tables.containsAll(
                 listOf(
                     "apiary", "hive", "colony", "colony_placement", "inspection",
-                    "treatment", "harvest_batch", "harvest_entry", "task", "person",
+                    "treatment", "harvest_batch", "harvest_entry", "task", "person", "hive_stay",
                 ),
             ),
         )
@@ -59,7 +59,7 @@ class HiveDirectorDatabaseTest {
     @Test
     fun `every reference column has an index`() {
         val references = mapOf(
-            "hive" to listOf("apiaryId"),
+            "hive_stay" to listOf("hiveId", "apiaryId"),
             "colony_placement" to listOf("colonyId", "hiveId"),
             "inspection" to listOf("colonyId", "hiveId", "personId"),
             "treatment" to listOf("colonyId", "personId"),
@@ -82,7 +82,7 @@ class HiveDirectorDatabaseTest {
     private companion object {
         val TABLES = listOf(
             "apiary", "hive", "colony", "colony_placement", "inspection",
-            "treatment", "harvest_batch", "harvest_entry", "task", "person",
+            "treatment", "harvest_batch", "harvest_entry", "task", "person", "hive_stay",
         )
     }
 }

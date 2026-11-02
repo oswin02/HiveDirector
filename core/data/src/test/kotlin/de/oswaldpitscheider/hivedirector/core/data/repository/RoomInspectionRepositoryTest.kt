@@ -27,7 +27,7 @@ class RoomInspectionRepositoryTest : DatabaseTest() {
 
     private val inspections by lazy { RoomInspectionRepository(db, clock, ids, devices, { ZoneOffset.UTC }) }
     private val colonies by lazy { RoomColonyRepository(db, clock, ids, devices, { ZoneOffset.UTC }) }
-    private val hives by lazy { RoomHiveRepository(db, clock, ids, devices) }
+    private val hives by lazy { RoomHiveRepository(db, clock, ids, devices) { ZoneOffset.UTC } }
 
     private val today = LocalDate.of(2026, 6, 15)
     private val may1 = LocalDate.of(2026, 5, 1)

@@ -112,7 +112,7 @@ class HiveEditViewModelTest {
     }
 
     @Test
-    fun `an existing hive is shown in the form and can be changed`() {
+    fun `WA-13 an existing hive is shown in the form and can be changed, but not its apiary`() {
         val orchard = apiary("Obstwiese")
         apiaries.apiaries.value = listOf(orchard)
         val v1 = hive("V-1", name = "Big blue")
@@ -124,7 +124,7 @@ class HiveEditViewModelTest {
         viewModel.save()
 
         val hive = saved.single()
-        assertEquals(orchard.meta.id, hive.apiaryId)
+        assertEquals(null, hive.apiaryId)
         assertEquals(HiveStatus.RETIRED, hive.status)
         assertTrue(viewModel.state.value.closed)
     }

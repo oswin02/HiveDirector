@@ -2,6 +2,7 @@ package de.oswaldpitscheider.hivedirector.core.model.sync
 
 import de.oswaldpitscheider.hivedirector.core.model.ColonyPlacement
 import de.oswaldpitscheider.hivedirector.core.model.HiveNumber
+import de.oswaldpitscheider.hivedirector.core.model.HiveStay
 import de.oswaldpitscheider.hivedirector.core.model.SyncedRecord
 import de.oswaldpitscheider.hivedirector.core.model.sync.SyncFixtures.DEVICE_A
 import de.oswaldpitscheider.hivedirector.core.model.sync.SyncFixtures.allRecords
@@ -111,4 +112,13 @@ class SyncChecksTest {
         assertEquals(listOf(SyncNotice.HiddenRecord(subject(inspection, "Akazie", inspection.date))), notices)
     }
 
+
+    @Test
+    fun `WA-11 SY-19 two open stays of a hive, and overlapping stays, are reported, sharing the move day is fine`() {
+        fun stay(n: Int, from: LocalDate, to: LocalDate?) = HiveStay(meta(n), hive.meta.id, SyncFixtures.apiary.meta.id, from, to)
+
+        assertEquals(emptyList<SyncNotice>(), SyncChecks.check(live(hive, stay(40, may1, june1), stay(41, june1, null))))
+        assertEquals(listOf(SyncNotice.TwoOpenStays(hiveSubject)), SyncChecks.check(live(hive, stay(40, may1, null), stay(41, june1, null))))
+        assertEquals(listOf(SyncNotice.StaysOverlap(hiveSubject)), SyncChecks.check(live(hive, stay(40, may1, july1), stay(41, june1, null))))
+    }
 }

@@ -24,6 +24,8 @@ internal fun noticeText(notice: SyncNotice): String = when (notice) {
     is SyncNotice.DuplicateHiveNumber -> stringResource(R.string.sync_notice_duplicate_number, notice.number, notice.hives.size)
     is SyncNotice.TwoOpenPlacements -> stringResource(R.string.sync_notice_two_open, subject(notice.subject))
     is SyncNotice.PlacementsOverlap -> stringResource(R.string.sync_notice_overlap, subject(notice.subject))
+    is SyncNotice.TwoOpenStays -> stringResource(R.string.sync_notice_two_open_stays, subject(notice.subject))
+    is SyncNotice.StaysOverlap -> stringResource(R.string.sync_notice_stays_overlap, subject(notice.subject))
     is SyncNotice.OpenPlacementInDeletedHive -> stringResource(R.string.sync_notice_deleted_hive, subject(notice.colony))
     is SyncNotice.HiddenRecord -> stringResource(R.string.sync_notice_hidden, subject(notice.subject))
     SyncNotice.LongTimeNoSync -> stringResource(R.string.sync_notice_long_time)
@@ -54,5 +56,6 @@ private fun kindLabel(kind: RecordKind): Int = when (kind) {
     RecordKind.HARVEST_BATCH -> R.string.sync_kind_batch
     RecordKind.HARVEST_ENTRY -> R.string.sync_kind_harvest_entry
     RecordKind.PERSON -> R.string.sync_kind_person
+    RecordKind.HIVE_STAY -> R.string.sync_kind_stay
     RecordKind.TASK -> R.string.sync_kind_task
 }

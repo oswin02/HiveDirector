@@ -11,6 +11,7 @@ import de.oswaldpitscheider.hivedirector.core.model.HarvestEntry
 import de.oswaldpitscheider.hivedirector.core.model.Hive
 import de.oswaldpitscheider.hivedirector.core.model.HiveNumber
 import de.oswaldpitscheider.hivedirector.core.model.HiveStatus
+import de.oswaldpitscheider.hivedirector.core.model.HiveStay
 import de.oswaldpitscheider.hivedirector.core.model.Inspection
 import de.oswaldpitscheider.hivedirector.core.model.QueenCells
 import de.oswaldpitscheider.hivedirector.core.model.RecordMeta
@@ -61,11 +62,22 @@ class MappersTest {
 
     @Test
     fun `hive round trip stores the status by its code`() {
-        val hive = Hive(meta(), HiveNumber("V-2026-014"), "Linde", UUID.randomUUID(), HiveStatus.RETIRED, "Notiz")
+        val hive = Hive(meta(), HiveNumber("V-2026-014"), "Linde", null, HiveStatus.RETIRED, "Notiz")
 
         assertEquals("RETIRED", hive.toEntity(null).status)
-        roundTrip(hive, Hive::toEntity, HiveEntity::toDomain)
-        roundTrip(Hive(meta(), HiveNumber("1")), Hive::toEntity, HiveEntity::toDomain)
+        roundTrip(hive, Hive::toEntity) { toDomain() }
+        roundTrip(Hive(meta(), HiveNumber("1")), Hive::toEntity) { toDomain() }
+    }
+
+    @Test
+    fun `WA-11 a hive's apiary is not stored with it but read from its open stay`() {
+        val apiary = UUID.randomUUID()
+        val hive = Hive(meta(), HiveNumber("V-1"), apiaryId = apiary)
+
+        assertEquals(hive, HiveWithApiary(hive.toEntity(null), apiary).toDomain())
+        assertEquals(null, hive.toEntity(null).toDomain().apiaryId)
+        val stay = HiveStay(meta(), hive.meta.id, apiary, java.time.LocalDate.of(2026, 4, 1), null)
+        roundTrip(stay, HiveStay::toEntity, HiveStayEntity::toDomain)
     }
 
     @Test

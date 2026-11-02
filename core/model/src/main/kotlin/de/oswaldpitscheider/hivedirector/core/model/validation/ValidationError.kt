@@ -29,6 +29,8 @@ enum class ValidationError {
     COLONY_ALREADY_PLACED,
     /** HM-38: the placement would overlap another placement of the same hive or colony. */
     PLACEMENT_OVERLAPS,
+    /** WA-12: a migration date before the start of a hive's current stay. */
+    STAY_OVERLAPS,
     /** A move needs an open placement to close. */
     COLONY_NOT_PLACED,
     /** The referenced colony does not exist or is deleted. */

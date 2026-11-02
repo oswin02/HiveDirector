@@ -240,8 +240,8 @@ Agreed on 2026-11-02 ([large operations](../02-features/large-operations.md), [w
 |---|---|---|
 | `Colony.name` optional | M12, done | Database version 2 with a migration; the display name is the name, else the current hive's number, else "Colony without name" (LO-08, [ADR 0034](../07-decisions/0034-colony-known-by-its-hive.md)) |
 | `Person` | M13, done | New synced record: `name` (1–60 characters), `active` (boolean). Not an account (WA-01) |
-| `HiveStay` | M13 | New synced record: `hiveId` (hard), `apiaryId` (soft), `from` (date), `to` (date or empty). Stays of one hive do not overlap but may share the move day; at most one open stay per hive (WA-11, [ADR 0037](../07-decisions/0037-hive-apiary-history.md)) |
-| `Hive.apiaryId` removed | M13 | Replaced by the open `HiveStay` |
+| `HiveStay` | M13, done | New synced record: `hiveId` (hard), `apiaryId` (soft), `from` (date), `to` (date or empty). Stays of one hive do not overlap but may share the move day; at most one open stay per hive (WA-11, [ADR 0037](../07-decisions/0037-hive-apiary-history.md)) |
+| `Hive.apiaryId` removed | M13, done | Replaced by the open `HiveStay`: no longer stored with the hive (database version 4 converts it into a stay) nor in the sync file (format 3). In the app, `Hive.apiaryId` stays as the current apiary, read by the repository from the open stay; it changes only by a migration (WA-13) |
 | `Reminder` becomes `Task` | M13, done | Fields of Reminder plus `apiaryId` (soft) and `personId` (soft); a task names a colony or an apiary or neither (WA-03, [ADR 0035](../07-decisions/0035-reminders-become-tasks.md)). Database version 3 renames the table `reminder` to `task`; sync format 3 |
 | `personId` on Inspection and Treatment | M13, done | Soft reference, optional; pre-filled with the device's person (WA-02) |
 | This device's person | M13, done | Device state, not in the backup (WA-02) |

@@ -23,6 +23,6 @@ class RecordChangeTrail @Inject constructor(private val db: HiveDirectorDatabase
     }
 
     companion object {
-        val TABLES = arrayOf("apiary", "hive", "colony", "colony_placement", "inspection", "treatment", "harvest_batch", "harvest_entry", "task", "person")
+        val TABLES = arrayOf("apiary", "hive", "colony", "colony_placement", "inspection", "treatment", "harvest_batch", "harvest_entry", "task", "person", "hive_stay")
     }
 }

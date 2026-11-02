@@ -26,6 +26,12 @@ sealed interface SyncNotice {
     /** SY-19: placements of a colony or a hive whose periods overlap by more than the move day. */
     data class PlacementsOverlap(val subject: RecordSubject) : SyncNotice
 
+    /** WA-11: a hive with more than one open stay. */
+    data class TwoOpenStays(val subject: RecordSubject) : SyncNotice
+
+    /** WA-11, SY-19: stays of a hive whose periods overlap by more than the move day. */
+    data class StaysOverlap(val subject: RecordSubject) : SyncNotice
+
     /** The colony has an open placement in a deleted hive. */
     data class OpenPlacementInDeletedHive(val colony: RecordSubject) : SyncNotice
 

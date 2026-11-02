@@ -48,7 +48,7 @@ class RoomColonyRepository @Inject constructor(
 
     override fun observeDisplayNames(): Flow<Map<UUID, String>> =
         combine(observeAll(), observeOpenPlacements(), hives.observeLive()) { colonyList, open, hiveRows ->
-            ColonyNames.displayNames(colonyList, open, hiveRows.associate { it.meta.id to it.number })
+            ColonyNames.displayNames(colonyList, open, hiveRows.associate { it.hive.meta.id to it.hive.number })
         }
 
     override fun observePlacements(colonyId: UUID): Flow<List<ColonyPlacement>> =

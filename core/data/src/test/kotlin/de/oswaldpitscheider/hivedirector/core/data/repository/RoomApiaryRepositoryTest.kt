@@ -11,6 +11,7 @@ import de.oswaldpitscheider.hivedirector.core.model.validation.HiveInput
 import de.oswaldpitscheider.hivedirector.core.model.validation.ValidationError
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
+import java.time.ZoneOffset
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
@@ -19,8 +20,8 @@ import org.junit.runner.RunWith
 @RunWith(AndroidJUnit4::class)
 class RoomApiaryRepositoryTest : DatabaseTest() {
 
-    private val apiaries by lazy { RoomApiaryRepository(db, clock, ids, devices) }
-    private val hives by lazy { RoomHiveRepository(db, clock, ids, devices) }
+    private val apiaries by lazy { RoomApiaryRepository(db, clock, ids, devices) { ZoneOffset.UTC } }
+    private val hives by lazy { RoomHiveRepository(db, clock, ids, devices) { ZoneOffset.UTC } }
 
     private suspend fun create(name: String): Apiary = (apiaries.create(ApiaryInput(name)) as WriteResult.Saved).value
 
@@ -87,7 +88,7 @@ class RoomApiaryRepositoryTest : DatabaseTest() {
     }
 
     @Test
-    fun `HM-03 deleting an apiary keeps its hives and clears their apiaryId`() = runTest {
+    fun `HM-03 WA-11 deleting an apiary keeps its hives, ending their stays there today`() = runTest {
         val apiary = create("Obstwiese")
         val other = create("Waldrand")
         val hive = createHive("V-1", apiary)
@@ -98,9 +99,11 @@ class RoomApiaryRepositoryTest : DatabaseTest() {
 
         val kept = hives.observe(hive.meta.id).first()!!
         assertNull(kept.apiaryId)
-        assertEquals(2, kept.meta.version)
-        assertEquals(now, kept.meta.updatedAt)
-        assertEquals(device, kept.meta.updatedBy)
+        assertEquals(1, kept.meta.version)
+        val stay = hives.observeStays(hive.meta.id).first().single()
+        assertEquals(apiary.meta.id, stay.apiaryId)
+        assertEquals(now.atZone(ZoneOffset.UTC).toLocalDate(), stay.to)
+        assertEquals(2, stay.meta.version)
         assertEquals(elsewhere, hives.observe(elsewhere.meta.id).first())
     }
 

@@ -5,10 +5,12 @@ import de.oswaldpitscheider.hivedirector.core.data.DatabaseTest
 import de.oswaldpitscheider.hivedirector.core.model.Hive
 import de.oswaldpitscheider.hivedirector.core.model.HiveStatus
 import de.oswaldpitscheider.hivedirector.core.model.repository.WriteResult
+import de.oswaldpitscheider.hivedirector.core.model.validation.ApiaryInput
 import de.oswaldpitscheider.hivedirector.core.model.validation.HiveInput
 import de.oswaldpitscheider.hivedirector.core.model.validation.ValidationError
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
+import java.time.ZoneOffset
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -21,7 +23,7 @@ import java.util.UUID
 @RunWith(AndroidJUnit4::class)
 class RoomHiveRepositoryTest : DatabaseTest() {
 
-    private val hives by lazy { RoomHiveRepository(db, clock, ids, devices) }
+    private val hives by lazy { RoomHiveRepository(db, clock, ids, devices) { ZoneOffset.UTC } }
     private val colony by lazy { insertColony() }
     private val day = LocalDate.of(2026, 5, 1)
 
@@ -179,5 +181,66 @@ class RoomHiveRepositoryTest : DatabaseTest() {
         create("v-3")
 
         assertEquals(listOf("V-2", "v-3", "V-10"), hives.observeAll().first().map { it.number.value })
+    }
+
+    private val today get() = now.atZone(ZoneOffset.UTC).toLocalDate()
+
+    private suspend fun apiary(name: String) =
+        (RoomApiaryRepository(db, clock, ids, devices) { ZoneOffset.UTC }.create(ApiaryInput(name)) as WriteResult.Saved).value.meta.id
+
+    @Test
+    fun `WA-11 a new hive with an apiary stands there from today, and its history lists the stays`() = runTest {
+        val home = apiary("Obstwiese")
+
+        val hive = (hives.create(HiveInput("V-1", apiaryId = home)) as WriteResult.Saved).value
+
+        assertEquals(home, hives.observe(hive.meta.id).first()!!.apiaryId)
+        val stay = hives.observeStays(hive.meta.id).first().single()
+        assertEquals(home to today, stay.apiaryId to stay.from)
+        assertNull(stay.to)
+    }
+
+    @Test
+    fun `WA-12 a migration moves all chosen hives on the day, and a wrong date moves none`() = runTest {
+        val home = apiary("Obstwiese")
+        val crop = apiary("Raps")
+        val v1 = (hives.create(HiveInput("V-1", apiaryId = home)) as WriteResult.Saved).value
+        val v2 = (hives.create(HiveInput("V-2", apiaryId = home)) as WriteResult.Saved).value
+
+        assertEquals(
+            WriteResult.Rejected(setOf(ValidationError.DATE_IN_FUTURE)),
+            hives.migrate(listOf(v1.meta.id, v2.meta.id), crop, today.plusDays(1)),
+        )
+        assertEquals(home, hives.observe(v1.meta.id).first()!!.apiaryId)
+
+        assertEquals(WriteResult.Saved(Unit), hives.migrate(listOf(v1.meta.id, v2.meta.id), crop, today))
+
+        assertEquals(listOf(crop, crop), hives.observeAll().first().map { it.apiaryId })
+        val history = hives.observeStays(v1.meta.id).first()
+        assertEquals(listOf(crop, home), history.map { it.apiaryId })
+        assertEquals(today, history.last().to)
+        assertEquals(4, hives.observeAllStays().first().size)
+    }
+
+    @Test
+    fun `WA-13 editing a hive does not change its apiary`() = runTest {
+        val home = apiary("Obstwiese")
+        val crop = apiary("Raps")
+        val hive = (hives.create(HiveInput("V-1", apiaryId = home)) as WriteResult.Saved).value
+
+        hives.update(hive.meta.id, HiveInput("V-1", name = "Blau", apiaryId = crop))
+
+        assertEquals(home, hives.observe(hive.meta.id).first()!!.apiaryId)
+    }
+
+    @Test
+    fun `WA-11 deleting a hive deletes its stays with it`() = runTest {
+        val hive = (hives.create(HiveInput("V-1", apiaryId = apiary("Obstwiese"))) as WriteResult.Saved).value
+
+        hives.delete(hive.meta.id)
+
+        assertEquals(emptyList<Any>(), hives.observeAllStays().first())
+        val stayId = db.openHelper.readableDatabase.query("SELECT id FROM hive_stay").use { it.moveToFirst(); java.util.UUID.fromString(it.getString(0)) }
+        assertEquals(column("hive", hive.meta.id, "deletedAt"), column("hive_stay", stayId, "deletedAt"))
     }
 }

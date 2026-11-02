@@ -6,6 +6,7 @@ import de.oswaldpitscheider.hivedirector.core.model.ColonyPlacement
 import de.oswaldpitscheider.hivedirector.core.model.HarvestBatch
 import de.oswaldpitscheider.hivedirector.core.model.HarvestEntry
 import de.oswaldpitscheider.hivedirector.core.model.Hive
+import de.oswaldpitscheider.hivedirector.core.model.HiveStay
 import de.oswaldpitscheider.hivedirector.core.model.Inspection
 import de.oswaldpitscheider.hivedirector.core.model.Person
 import de.oswaldpitscheider.hivedirector.core.model.Task
@@ -31,6 +32,7 @@ internal object RecordSubjects {
             is Person -> record.name
             is Task -> record.title
             is ColonyPlacement -> named(record.colonyId)
+            is HiveStay -> named(record.hiveId)
             is Inspection -> named(record.colonyId)
             is Treatment -> named(record.colonyId)
             is HarvestEntry -> named(record.batchId)
@@ -41,6 +43,7 @@ internal object RecordSubjects {
         is Inspection -> record.date
         is Treatment -> record.date
         is ColonyPlacement -> record.from
+        is HiveStay -> record.from
         is Task -> record.dueDate
         else -> null
     }

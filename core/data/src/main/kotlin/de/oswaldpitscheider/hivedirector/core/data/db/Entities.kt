@@ -20,14 +20,30 @@ data class ApiaryEntity(
     val notes: String?,
 )
 
-@Entity(tableName = "hive", primaryKeys = ["id"], indices = [Index("apiaryId")])
+/** Up to version 3 with an `apiaryId`; since version 4 the apiary is in [HiveStayEntity] (WA-11). */
+@Entity(tableName = "hive", primaryKeys = ["id"])
 data class HiveEntity(
     @Embedded val meta: MetaColumns,
     val number: String,
     val name: String?,
-    val apiaryId: UUID?,
     val status: String,
     val notes: String?,
+)
+
+/** A hive read for the screens, with the apiary of its open stay (WA-11). */
+data class HiveWithApiary(
+    @Embedded val hive: HiveEntity,
+    val currentApiaryId: UUID?,
+)
+
+/** Since version 4 (WA-11). */
+@Entity(tableName = "hive_stay", primaryKeys = ["id"], indices = [Index("hiveId"), Index("apiaryId")])
+data class HiveStayEntity(
+    @Embedded val meta: MetaColumns,
+    val hiveId: UUID,
+    val apiaryId: UUID,
+    val fromDate: LocalDate,
+    val toDate: LocalDate?,
 )
 
 @Entity(tableName = "colony", primaryKeys = ["id"])

@@ -1,6 +1,9 @@
 package de.oswaldpitscheider.hivedirector.core.model.sync
 
+import de.oswaldpitscheider.hivedirector.core.model.HiveStay
 import de.oswaldpitscheider.hivedirector.core.model.Inspection
+import de.oswaldpitscheider.hivedirector.core.model.calculation.HiveStays
+import java.time.LocalDate
 import de.oswaldpitscheider.hivedirector.core.model.Person
 import de.oswaldpitscheider.hivedirector.core.model.Task
 import de.oswaldpitscheider.hivedirector.core.model.Treatment
@@ -104,7 +107,7 @@ class SyncFileCodecTest {
         assertEquals(
             listOf(
                 "format", "formatVersion", "writtenAt", "writtenBy", "devices", "apiaries", "hives", "colonies",
-                "colonyPlacements", "inspections", "treatments", "harvestBatches", "harvestEntries", "persons", "tasks",
+                "colonyPlacements", "hiveStays", "inspections", "treatments", "harvestBatches", "harvestEntries", "persons", "tasks",
             ),
             json(SyncFileCodec.encode(file)).keys.toList(),
         )
@@ -140,11 +143,17 @@ class SyncFileCodecTest {
     }
 
     @Test
-    fun `WA-03 a file of format 2 is read, reminders become tasks and nothing has a person yet`() {
+    fun `WA-03 WA-11 a file of format 2 is read, reminders become tasks, nothing has a person yet, a hive's apiary becomes a stay`() {
         val read = (SyncFileCodec.decode(example(2)) as SyncDecodeResult.Ok).file
 
+        // WA-11: the hive's apiary of format 2 becomes an open stay from the day of the hive's last change.
+        val converted = HiveStay(
+            SyncFixtures.hive.meta.copy(id = HiveStays.convertedStayId(SyncFixtures.hive.meta.id)),
+            SyncFixtures.hive.meta.id, SyncFixtures.apiary.meta.id, LocalDate.of(2026, 10, 19), null,
+        )
         val expected = file.items.mapNotNull { item ->
             when (val record = (item as? SyncItem.Live)?.record) {
+                is HiveStay -> SyncItem.Live(converted)
                 is Person -> null
                 is Task -> if (record.apiaryId != null) null else SyncItem.Live(record.copy(personId = null))
                 is Inspection -> SyncItem.Live(record.copy(personId = null))
@@ -153,5 +162,16 @@ class SyncFileCodecTest {
             }
         }
         assertEquals(file.copy(items = expected), read)
+    }
+
+    @Test
+    fun `WA-11 format 3 holds the stays of the hives, and hives no longer have an apiary`() {
+        val root = json(SyncFileCodec.encode(file))
+
+        assertEquals(
+            listOf("id", "version", "updatedAt", "updatedBy", "deletedAt", "hiveId", "apiaryId", "from", "to"),
+            root["hiveStays"]!!.jsonArray.single().jsonObject.keys.toList(),
+        )
+        assertFalse(root["hives"]!!.jsonArray.first().jsonObject.containsKey("apiaryId"))
     }
 }

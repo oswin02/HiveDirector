@@ -6,6 +6,7 @@ import de.oswaldpitscheider.hivedirector.core.model.ColonyPlacement
 import de.oswaldpitscheider.hivedirector.core.model.HarvestBatch
 import de.oswaldpitscheider.hivedirector.core.model.HarvestEntry
 import de.oswaldpitscheider.hivedirector.core.model.Hive
+import de.oswaldpitscheider.hivedirector.core.model.HiveStay
 import de.oswaldpitscheider.hivedirector.core.model.Inspection
 import de.oswaldpitscheider.hivedirector.core.model.Person
 import de.oswaldpitscheider.hivedirector.core.model.Task
@@ -18,6 +19,7 @@ enum class RecordKind(val arrayName: String) {
     HIVE("hives"),
     COLONY("colonies"),
     COLONY_PLACEMENT("colonyPlacements"),
+    HIVE_STAY("hiveStays"),
     INSPECTION("inspections"),
     TREATMENT("treatments"),
     HARVEST_BATCH("harvestBatches"),
@@ -32,6 +34,7 @@ enum class RecordKind(val arrayName: String) {
             is Hive -> HIVE
             is Colony -> COLONY
             is ColonyPlacement -> COLONY_PLACEMENT
+            is HiveStay -> HIVE_STAY
             is Inspection -> INSPECTION
             is Treatment -> TREATMENT
             is HarvestBatch -> HARVEST_BATCH

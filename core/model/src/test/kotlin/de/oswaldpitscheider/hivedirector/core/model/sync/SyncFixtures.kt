@@ -10,6 +10,7 @@ import de.oswaldpitscheider.hivedirector.core.model.HarvestBatch
 import de.oswaldpitscheider.hivedirector.core.model.HarvestEntry
 import de.oswaldpitscheider.hivedirector.core.model.Hive
 import de.oswaldpitscheider.hivedirector.core.model.HiveNumber
+import de.oswaldpitscheider.hivedirector.core.model.HiveStay
 import de.oswaldpitscheider.hivedirector.core.model.HiveStatus
 import de.oswaldpitscheider.hivedirector.core.model.Inspection
 import de.oswaldpitscheider.hivedirector.core.model.QueenCells
@@ -34,12 +35,14 @@ object SyncFixtures {
         RecordMeta(id(n), version, at, by, deletedAt)
 
     val apiary = Apiary(meta(1), "Linde", "Hang über dem Dorf", 46.6714, 11.1528, null)
-    val hive = Hive(meta(2), HiveNumber("V-2026-014"), "Linden 3", apiary.meta.id, HiveStatus.ACTIVE, null)
+    /** Format 3: the hive's apiary is in [stay] (WA-11). */
+    val hive = Hive(meta(2), HiveNumber("V-2026-014"), "Linden 3", null, HiveStatus.ACTIVE, null)
     val colony = Colony(
         meta(3), "Akazie", ColonyOrigin.SWARM, "Schwarm vom Nachbarn", 2025, true, "Carnica",
         ColonyStatus.ACTIVE, 9, "sanft",
     )
     val placement = ColonyPlacement(meta(4), colony.meta.id, hive.meta.id, LocalDate.of(2026, 5, 1), null)
+    val stay = HiveStay(meta(13), hive.meta.id, apiary.meta.id, LocalDate.of(2026, 4, 1), null)
     val person = Person(meta(11), "Hans", active = true)
     val inspection = Inspection(
         meta(5), colony.meta.id, hive.meta.id, LocalDate.of(2026, 6, 1), Scale1to5(4), 7, true, true, false,
@@ -57,7 +60,7 @@ object SyncFixtures {
     /** A tombstone as it arrives from the file: common fields only. */
     val tombstone = SyncItem.Tombstone(RecordKind.HIVE, meta(10, version = 4, deletedAt = AT))
 
-    val allRecords = listOf(apiary, hive, colony, placement, inspection, treatment, batch, entry, person, task, apiaryTask)
+    val allRecords = listOf(apiary, hive, colony, placement, stay, inspection, treatment, batch, entry, person, task, apiaryTask)
 
     val file = SyncFile(
         writtenAt = AT,

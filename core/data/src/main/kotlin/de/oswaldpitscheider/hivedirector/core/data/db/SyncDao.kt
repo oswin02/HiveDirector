@@ -15,7 +15,7 @@ interface SyncDao {
             "UNION ALL SELECT id, version FROM colony_placement UNION ALL SELECT id, version FROM inspection " +
             "UNION ALL SELECT id, version FROM treatment UNION ALL SELECT id, version FROM harvest_batch " +
             "UNION ALL SELECT id, version FROM harvest_entry UNION ALL SELECT id, version FROM task " +
-            "UNION ALL SELECT id, version FROM person",
+            "UNION ALL SELECT id, version FROM person UNION ALL SELECT id, version FROM hive_stay",
     )
     suspend fun versions(): List<RecordVersion>
 
@@ -100,6 +100,15 @@ interface SyncDao {
     @Query("DELETE FROM task WHERE deletedAt IS NOT NULL AND deletedAt < :before")
     suspend fun purgeTasks(before: Instant)
 
+    @Query("SELECT * FROM hive_stay")
+    suspend fun allStays(): List<HiveStayEntity>
+
+    @Upsert
+    suspend fun upsertStays(rows: List<HiveStayEntity>)
+
+    @Query("DELETE FROM hive_stay WHERE deletedAt IS NOT NULL AND deletedAt < :before")
+    suspend fun purgeStays(before: Instant)
+
     @Query("SELECT * FROM person")
     suspend fun allPersons(): List<PersonEntity>
 
@@ -121,7 +130,8 @@ interface SyncDao {
             "(SELECT COUNT(*) FROM harvest_batch WHERE " + UNSYNCED + ") + " +
             "(SELECT COUNT(*) FROM harvest_entry WHERE " + UNSYNCED + ") + " +
             "(SELECT COUNT(*) FROM task WHERE " + UNSYNCED + ") + " +
-            "(SELECT COUNT(*) FROM person WHERE " + UNSYNCED + ")",
+            "(SELECT COUNT(*) FROM person WHERE " + UNSYNCED + ") + " +
+            "(SELECT COUNT(*) FROM hive_stay WHERE " + UNSYNCED + ")",
     )
     fun observeUnsynced(): Flow<Int>
 }

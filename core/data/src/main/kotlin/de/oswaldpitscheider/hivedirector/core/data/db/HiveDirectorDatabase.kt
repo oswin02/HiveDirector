@@ -5,6 +5,10 @@ import androidx.room.RoomDatabase
 import androidx.room.TypeConverters
 import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
+import de.oswaldpitscheider.hivedirector.core.model.calculation.HiveStays
+import java.time.Instant
+import java.time.ZoneOffset
+import java.util.UUID
 
 @Database(
     entities = [
@@ -18,6 +22,7 @@ import androidx.sqlite.db.SupportSQLiteDatabase
         HarvestEntryEntity::class,
         TaskEntity::class,
         PersonEntity::class,
+        HiveStayEntity::class,
     ],
     version = HiveDirectorDatabase.VERSION,
     exportSchema = true,
@@ -40,6 +45,8 @@ abstract class HiveDirectorDatabase : RoomDatabase() {
 
     abstract fun personDao(): PersonDao
 
+    abstract fun hiveStayDao(): HiveStayDao
+
     abstract fun harvestBatchDao(): HarvestBatchDao
 
     abstract fun harvestEntryDao(): HarvestEntryDao
@@ -47,7 +54,7 @@ abstract class HiveDirectorDatabase : RoomDatabase() {
     abstract fun syncDao(): SyncDao
 
     companion object {
-        const val VERSION = 3
+        const val VERSION = 4
 
         /** LO-08: a colony's name becomes optional. SQLite cannot drop NOT NULL, so the table is rebuilt. */
         private val MIGRATION_1_2 = object : Migration(1, 2) {
@@ -86,7 +93,44 @@ abstract class HiveDirectorDatabase : RoomDatabase() {
             }
         }
 
+        /**
+         * WA-11: the apiary of each live hive becomes an open stay from the day of its last change, with the id the
+         * sync upgrade gives it too; the hive table loses `apiaryId` (rebuilt, as SQLite cannot drop a column).
+         */
+        private val MIGRATION_3_4 = object : Migration(3, 4) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    "CREATE TABLE IF NOT EXISTS `hive_stay` (`hiveId` TEXT NOT NULL, `apiaryId` TEXT NOT NULL, `fromDate` TEXT NOT NULL, " +
+                        "`toDate` TEXT, `id` TEXT NOT NULL, `version` INTEGER NOT NULL, `updatedAt` INTEGER NOT NULL, " +
+                        "`updatedBy` TEXT NOT NULL, `deletedAt` INTEGER, `syncedVersion` INTEGER, PRIMARY KEY(`id`))",
+                )
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_hive_stay_hiveId` ON `hive_stay` (`hiveId`)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_hive_stay_apiaryId` ON `hive_stay` (`apiaryId`)")
+                db.query("SELECT id, apiaryId, updatedAt, updatedBy FROM hive WHERE apiaryId IS NOT NULL AND deletedAt IS NULL").use { rows ->
+                    while (rows.moveToNext()) {
+                        val hiveId = rows.getString(0)
+                        val from = Instant.ofEpochMilli(rows.getLong(2)).atZone(ZoneOffset.UTC).toLocalDate()
+                        db.execSQL(
+                            "INSERT INTO hive_stay (hiveId, apiaryId, fromDate, toDate, id, version, updatedAt, updatedBy) " +
+                                "VALUES (?, ?, ?, NULL, ?, 1, ?, ?)",
+                            arrayOf(hiveId, rows.getString(1), from.toString(), HiveStays.convertedStayId(UUID.fromString(hiveId)).toString(), rows.getLong(2), rows.getString(3)),
+                        )
+                    }
+                }
+                db.execSQL(
+                    "CREATE TABLE `hive_new` (`number` TEXT NOT NULL, `name` TEXT, `status` TEXT NOT NULL, `notes` TEXT, `id` TEXT NOT NULL, " +
+                        "`version` INTEGER NOT NULL, `updatedAt` INTEGER NOT NULL, `updatedBy` TEXT NOT NULL, `deletedAt` INTEGER, " +
+                        "`syncedVersion` INTEGER, PRIMARY KEY(`id`))",
+                )
+                db.execSQL(
+                    "INSERT INTO `hive_new` SELECT number, name, status, notes, id, version, updatedAt, updatedBy, deletedAt, syncedVersion FROM `hive`",
+                )
+                db.execSQL("DROP TABLE `hive`")
+                db.execSQL("ALTER TABLE `hive_new` RENAME TO `hive`")
+            }
+        }
+
         /** Every schema change adds its migration here, with a test in MigrationTest. */
-        val MIGRATIONS: Array<Migration> = arrayOf(MIGRATION_1_2, MIGRATION_2_3)
+        val MIGRATIONS: Array<Migration> = arrayOf(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4)
     }
 }

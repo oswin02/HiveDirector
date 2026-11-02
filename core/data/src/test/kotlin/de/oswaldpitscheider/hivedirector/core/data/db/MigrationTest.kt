@@ -5,6 +5,7 @@ import androidx.room.testing.MigrationTestHelper
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import de.oswaldpitscheider.hivedirector.core.model.calculation.HiveStays
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -86,6 +87,38 @@ class MigrationTest {
             assertEquals(null, it.getString(0))
         }
         db.execSQL("INSERT INTO person (name, active, id, version, updatedAt, updatedBy) VALUES ('Hans', 1, 'p1', 1, 1000, 'd1')")
+        db.close()
+    }
+
+    @Test
+    fun `WA-11 migration 3 to 4 turns the apiary of each live hive into an open stay`() {
+        val hiveId = "00000000-0000-4000-8000-000000000002"
+        helper.createDatabase(DB_NAME, 3).apply {
+            // 1 760 000 000 000 ms is 2025-10-09 in UTC.
+            execSQL(
+                "INSERT INTO hive (number, name, apiaryId, status, id, version, updatedAt, updatedBy, syncedVersion) " +
+                    "VALUES ('V-1', NULL, 'a1', 'ACTIVE', '$hiveId', 3, 1760000000000, 'd1', 3)",
+            )
+            execSQL(
+                "INSERT INTO hive (number, apiaryId, status, id, version, updatedAt, updatedBy, deletedAt) " +
+                    "VALUES ('V-2', 'a1', 'ACTIVE', 'h2', 2, 1000, 'd1', 1000)",
+            )
+            execSQL("INSERT INTO hive (number, status, id, version, updatedAt, updatedBy) VALUES ('V-3', 'ACTIVE', 'h3', 1, 1000, 'd1')")
+            close()
+        }
+
+        val db = helper.runMigrationsAndValidate(DB_NAME, 4, true, *HiveDirectorDatabase.MIGRATIONS)
+
+        db.query("SELECT id, hiveId, apiaryId, fromDate, toDate, version, updatedBy, syncedVersion FROM hive_stay").use {
+            assertEquals(1, it.count)
+            it.moveToFirst()
+            val expectedId = HiveStays.convertedStayId(java.util.UUID.fromString(hiveId)).toString()
+            assertEquals(listOf(expectedId, hiveId, "a1", "2025-10-09", null, "1", "d1", null), (0 until it.columnCount).map(it::getString))
+        }
+        db.query("SELECT number, version, syncedVersion FROM hive WHERE id = '$hiveId'").use {
+            it.moveToFirst()
+            assertEquals(listOf("V-1", "3", "3"), (0 until it.columnCount).map(it::getString))
+        }
         db.close()
     }
 
