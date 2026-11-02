@@ -54,7 +54,7 @@ data class ColonyPlacementEntity(
     val toDate: LocalDate?,
 )
 
-@Entity(tableName = "inspection", primaryKeys = ["id"], indices = [Index("colonyId"), Index("hiveId")])
+@Entity(tableName = "inspection", primaryKeys = ["id"], indices = [Index("colonyId"), Index("hiveId"), Index("personId")])
 data class InspectionEntity(
     @Embedded val meta: MetaColumns,
     val colonyId: UUID,
@@ -70,9 +70,11 @@ data class InspectionEntity(
     val queenlessSuspected: Boolean?,
     val foodStores: Int?,
     val notes: String?,
+    /** Since version 3 (WA-02). */
+    val personId: UUID?,
 )
 
-@Entity(tableName = "treatment", primaryKeys = ["id"], indices = [Index("colonyId")])
+@Entity(tableName = "treatment", primaryKeys = ["id"], indices = [Index("colonyId"), Index("personId")])
 data class TreatmentEntity(
     @Embedded val meta: MetaColumns,
     val colonyId: UUID,
@@ -82,6 +84,8 @@ data class TreatmentEntity(
     val dose: String?,
     val withdrawalDays: Int,
     val notes: String?,
+    /** Since version 3 (WA-02). */
+    val personId: UUID?,
 )
 
 @Entity(tableName = "harvest_batch", primaryKeys = ["id"])
@@ -102,7 +106,8 @@ data class HarvestEntryEntity(
     val amountGrams: Int,
 )
 
-@Entity(tableName = "reminder", primaryKeys = ["id"], indices = [Index("colonyId")])
+/** The table `reminder` until version 2 (WA-03). */
+@Entity(tableName = "task", primaryKeys = ["id"], indices = [Index("colonyId"), Index("apiaryId"), Index("personId")])
 data class TaskEntity(
     @Embedded val meta: MetaColumns,
     val colonyId: UUID?,
@@ -110,4 +115,14 @@ data class TaskEntity(
     val title: String,
     val notes: String?,
     val doneAt: Instant?,
+    val apiaryId: UUID?,
+    val personId: UUID?,
+)
+
+/** Since version 3 (WA-01). */
+@Entity(tableName = "person", primaryKeys = ["id"])
+data class PersonEntity(
+    @Embedded val meta: MetaColumns,
+    val name: String,
+    val active: Boolean,
 )

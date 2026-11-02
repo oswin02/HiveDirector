@@ -77,4 +77,11 @@ class TreatmentInputTest {
         assertEquals("50 ml", treatment.dose)
         assertNull(treatment.notes)
     }
+
+    @Test
+    fun `WA-02 a treatment keeps the person who did it`() {
+        val person = UUID(0, 2)
+        assertEquals(person, input.copy(personId = person).toEntity(testMeta(), TODAY).valid().personId)
+        assertNull(input.toEntity(testMeta(), TODAY).valid().personId)
+    }
 }

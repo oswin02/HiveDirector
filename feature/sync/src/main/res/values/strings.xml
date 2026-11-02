@@ -45,5 +45,6 @@
     <string name="sync_kind_treatment">Treatment</string>
     <string name="sync_kind_batch">Batch</string>
     <string name="sync_kind_harvest_entry">Harvest entry</string>
+    <string name="sync_kind_person">Person</string>
     <string name="sync_kind_task">Task</string>
 </resources>

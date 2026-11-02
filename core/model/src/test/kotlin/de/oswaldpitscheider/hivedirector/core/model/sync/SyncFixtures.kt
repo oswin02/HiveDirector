@@ -14,6 +14,7 @@ import de.oswaldpitscheider.hivedirector.core.model.HiveStatus
 import de.oswaldpitscheider.hivedirector.core.model.Inspection
 import de.oswaldpitscheider.hivedirector.core.model.QueenCells
 import de.oswaldpitscheider.hivedirector.core.model.RecordMeta
+import de.oswaldpitscheider.hivedirector.core.model.Person
 import de.oswaldpitscheider.hivedirector.core.model.Task
 import de.oswaldpitscheider.hivedirector.core.model.Scale1to5
 import de.oswaldpitscheider.hivedirector.core.model.Treatment
@@ -21,7 +22,7 @@ import java.time.Instant
 import java.time.LocalDate
 import java.util.UUID
 
-/** Fixed records of every kind, matching the example file `sync/format-v1.json`. */
+/** Fixed records of every kind, matching the example file of the current format, `sync/format-v3.json`. */
 object SyncFixtures {
     val DEVICE_A: UUID = UUID.fromString("0b6e1f2a-5c1d-4d8e-9a77-2f3c4b5d6e7f")
     val DEVICE_B: UUID = UUID.fromString("7c1d2e3f-4a5b-4c6d-8e9f-0a1b2c3d4e5f")
@@ -39,21 +40,24 @@ object SyncFixtures {
         ColonyStatus.ACTIVE, 9, "sanft",
     )
     val placement = ColonyPlacement(meta(4), colony.meta.id, hive.meta.id, LocalDate.of(2026, 5, 1), null)
+    val person = Person(meta(11), "Hans", active = true)
     val inspection = Inspection(
         meta(5), colony.meta.id, hive.meta.id, LocalDate.of(2026, 6, 1), Scale1to5(4), 7, true, true, false,
-        null, QueenCells.PLAY_CUPS, false, Scale1to5(3), null,
+        null, QueenCells.PLAY_CUPS, false, Scale1to5(3), null, personId = person.meta.id,
     )
     val treatment = Treatment(
         meta(6), colony.meta.id, LocalDate.of(2026, 7, 20), LocalDate.of(2026, 7, 24), "Oxalsäure", "50 ml", 0, null,
+        personId = person.meta.id,
     )
     val batch = HarvestBatch(meta(7), "2026-07-A", LocalDate.of(2026, 7, 1), "Anna", "Blüte", null)
     val entry = HarvestEntry(meta(8), batch.meta.id, colony.meta.id, Grams(12_500))
-    val task = Task(meta(9), colony.meta.id, LocalDate.of(2026, 8, 1), "Honigraum", null, AT)
+    val task = Task(meta(9), colony.meta.id, LocalDate.of(2026, 8, 1), "Honigraum", null, AT, personId = person.meta.id)
+    val apiaryTask = Task(meta(12), null, LocalDate.of(2026, 8, 2), "Durchsicht", null, null, apiaryId = apiary.meta.id)
 
     /** A tombstone as it arrives from the file: common fields only. */
     val tombstone = SyncItem.Tombstone(RecordKind.HIVE, meta(10, version = 4, deletedAt = AT))
 
-    val allRecords = listOf(apiary, hive, colony, placement, inspection, treatment, batch, entry, task)
+    val allRecords = listOf(apiary, hive, colony, placement, inspection, treatment, batch, entry, person, task, apiaryTask)
 
     val file = SyncFile(
         writtenAt = AT,

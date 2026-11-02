@@ -3,6 +3,12 @@ package de.oswaldpitscheider.hivedirector.core.data.sync
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import de.oswaldpitscheider.hivedirector.core.data.DatabaseTest
 import de.oswaldpitscheider.hivedirector.core.data.repository.RoomColonyRepository
+import de.oswaldpitscheider.hivedirector.core.data.repository.RoomPersonRepository
+import de.oswaldpitscheider.hivedirector.core.model.Person
+import de.oswaldpitscheider.hivedirector.core.model.RecordMeta
+import de.oswaldpitscheider.hivedirector.core.model.Task
+import de.oswaldpitscheider.hivedirector.core.model.sync.SyncItem
+import de.oswaldpitscheider.hivedirector.core.model.validation.PersonInput
 import de.oswaldpitscheider.hivedirector.core.model.repository.WriteResult
 import de.oswaldpitscheider.hivedirector.core.model.validation.ColonyInput
 import kotlinx.coroutines.flow.first
@@ -10,12 +16,14 @@ import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import org.junit.runner.RunWith
+import java.time.LocalDate
 import java.time.ZoneOffset
 
 @RunWith(AndroidJUnit4::class)
 class RoomSyncStoreTest : DatabaseTest() {
 
     private val store by lazy { RoomSyncStore(db) }
+    private val persons by lazy { RoomPersonRepository(db, clock, ids, devices) }
     private val colonies by lazy { RoomColonyRepository(db, clock, ids, devices) { ZoneOffset.UTC } }
 
     @Test
@@ -27,6 +35,20 @@ class RoomSyncStoreTest : DatabaseTest() {
         store.save(read.items, read, purgeBefore = now.minusSeconds(1))
 
         assertEquals("Linde neu", colonies.observe(linde.meta.id).first()!!.name)
+        assertEquals(1, store.observeUnsynced().first())
+    }
+
+    @Test
+    fun `WA-01 WA-03 persons and tasks with their apiary and person are saved from the file and read back`() = runTest {
+        val hans = Person(RecordMeta(ids.newId(), 3, now, device, null), "Hans", active = false)
+        val task = Task(RecordMeta(ids.newId(), 1, now, device, null), null, LocalDate.of(2026, 11, 10), "Durchsicht", apiaryId = ids.newId(), personId = hans.meta.id)
+        val items = listOf(SyncItem.Live(hans), SyncItem.Live(task))
+
+        store.save(items, LocalRecords.NONE, purgeBefore = now.minusSeconds(1))
+
+        assertEquals(items.toSet(), store.read().items.toSet())
+        assertEquals(0, store.observeUnsynced().first())
+        persons.create(PersonInput("Anna"))
         assertEquals(1, store.observeUnsynced().first())
     }
 }

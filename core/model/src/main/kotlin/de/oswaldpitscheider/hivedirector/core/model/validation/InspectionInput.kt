@@ -23,6 +23,7 @@ data class InspectionInput(
     val queenlessSuspected: Boolean? = null,
     val foodStores: Int? = null,
     val notes: String? = null,
+    val personId: UUID? = null,
 ) {
     /** [hiveId] is the hive of the colony's placement on [date] (IN-06). */
     fun toEntity(meta: RecordMeta, today: LocalDate, hiveId: UUID?): Validated<Inspection> = validate {
@@ -46,6 +47,7 @@ data class InspectionInput(
                 queenlessSuspected = queenlessSuspected,
                 foodStores = foodStores?.let(::Scale1to5),
                 notes = normalizeText(notes),
+                personId = personId,
             )
         }
     }

@@ -120,13 +120,13 @@ class RoomColonyRepositoryTest : DatabaseTest() {
         val deletedAt = now.toEpochMilli().toString()
         assertEquals(deletedAt, column("colony", id, "deletedAt"))
         assertEquals(deletedAt, column("colony_placement", placementId(id), "deletedAt"))
-        for ((table, row) in listOf("inspection" to inspection, "treatment" to treatment, "reminder" to task)) {
+        for ((table, row) in listOf("inspection" to inspection, "treatment" to treatment, "task" to task)) {
             assertEquals(table, deletedAt, column(table, row, "deletedAt"))
             assertEquals(table, "2", column(table, row, "version"))
             assertEquals(table, device.toString(), column(table, row, "updatedBy"))
         }
-        assertNull(column("reminder", otherTask, "deletedAt"))
-        assertNull(column("reminder", generalTask, "deletedAt"))
+        assertNull(column("task", otherTask, "deletedAt"))
+        assertNull(column("task", generalTask, "deletedAt"))
         assertNull(column("harvest_entry", entry, "deletedAt"))
         assertEquals(id.toString(), column("harvest_entry", entry, "colonyId"))
         assertNull(colonies.observe(id).first())

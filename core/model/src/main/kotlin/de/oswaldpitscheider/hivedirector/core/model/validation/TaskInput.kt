@@ -12,12 +12,18 @@ data class TaskInput(
     val dueDate: LocalDate,
     val title: String? = null,
     val notes: String? = null,
+    val apiaryId: UUID? = null,
+    val personId: UUID? = null,
 ) {
     /** [doneAt] is the stored done state, which an edit keeps (RM-21). */
     fun toEntity(meta: RecordMeta, doneAt: Instant? = null): Validated<Task> = validate {
         val title = required(normalizeText(title), ValidationError.TITLE_MISSING)
+        check(colonyId == null || apiaryId == null, ValidationError.COLONY_AND_APIARY) // WA-03
         thenBuild {
-            Task(meta = meta, colonyId = colonyId, dueDate = dueDate, title = title.value, notes = normalizeText(notes), doneAt = doneAt)
+            Task(
+                meta = meta, colonyId = colonyId, apiaryId = apiaryId, dueDate = dueDate, title = title.value, personId = personId,
+                notes = normalizeText(notes), doneAt = doneAt,
+            )
         }
     }
 }

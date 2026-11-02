@@ -14,7 +14,8 @@ interface SyncDao {
         "SELECT id, version FROM apiary UNION ALL SELECT id, version FROM hive UNION ALL SELECT id, version FROM colony " +
             "UNION ALL SELECT id, version FROM colony_placement UNION ALL SELECT id, version FROM inspection " +
             "UNION ALL SELECT id, version FROM treatment UNION ALL SELECT id, version FROM harvest_batch " +
-            "UNION ALL SELECT id, version FROM harvest_entry UNION ALL SELECT id, version FROM reminder",
+            "UNION ALL SELECT id, version FROM harvest_entry UNION ALL SELECT id, version FROM task " +
+            "UNION ALL SELECT id, version FROM person",
     )
     suspend fun versions(): List<RecordVersion>
 
@@ -90,14 +91,23 @@ interface SyncDao {
     @Query("DELETE FROM harvest_entry WHERE deletedAt IS NOT NULL AND deletedAt < :before")
     suspend fun purgeHarvestEntries(before: Instant)
 
-    @Query("SELECT * FROM reminder")
+    @Query("SELECT * FROM task")
     suspend fun allTasks(): List<TaskEntity>
 
     @Upsert
     suspend fun upsertTasks(rows: List<TaskEntity>)
 
-    @Query("DELETE FROM reminder WHERE deletedAt IS NOT NULL AND deletedAt < :before")
+    @Query("DELETE FROM task WHERE deletedAt IS NOT NULL AND deletedAt < :before")
     suspend fun purgeTasks(before: Instant)
+
+    @Query("SELECT * FROM person")
+    suspend fun allPersons(): List<PersonEntity>
+
+    @Upsert
+    suspend fun upsertPersons(rows: List<PersonEntity>)
+
+    @Query("DELETE FROM person WHERE deletedAt IS NOT NULL AND deletedAt < :before")
+    suspend fun purgePersons(before: Instant)
 
     /** Records changed since the last sync, or never synced (SY-04). */
     @Query(
@@ -110,7 +120,8 @@ interface SyncDao {
             "(SELECT COUNT(*) FROM treatment WHERE " + UNSYNCED + ") + " +
             "(SELECT COUNT(*) FROM harvest_batch WHERE " + UNSYNCED + ") + " +
             "(SELECT COUNT(*) FROM harvest_entry WHERE " + UNSYNCED + ") + " +
-            "(SELECT COUNT(*) FROM reminder WHERE " + UNSYNCED + ")",
+            "(SELECT COUNT(*) FROM task WHERE " + UNSYNCED + ") + " +
+            "(SELECT COUNT(*) FROM person WHERE " + UNSYNCED + ")",
     )
     fun observeUnsynced(): Flow<Int>
 }

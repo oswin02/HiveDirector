@@ -76,7 +76,7 @@ abstract class DatabaseTest {
         }
 
     protected fun insertTask(colonyId: UUID?, dueDate: LocalDate): UUID =
-        insert("reminder") {
+        insert("task") {
             put("colonyId", colonyId?.toString())
             put("dueDate", dueDate.toString())
             put("title", "Honigraum aufsetzen")

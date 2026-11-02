@@ -3,6 +3,10 @@ package de.oswaldpitscheider.hivedirector.core.model.validation
 /** Why an input was rejected. The UI maps each entry to a message; domain code never returns text. */
 enum class ValidationError {
     NAME_MISSING,
+    /** WA-01: a person's name has at most 60 characters. */
+    NAME_TOO_LONG,
+    /** WA-03: a task names a colony or an apiary, not both. */
+    COLONY_AND_APIARY,
     COORDINATES_INCOMPLETE,
     LATITUDE_OUT_OF_RANGE,
     LONGITUDE_OUT_OF_RANGE,

@@ -1,5 +1,9 @@
 package de.oswaldpitscheider.hivedirector.core.model.sync
 
+import de.oswaldpitscheider.hivedirector.core.model.Inspection
+import de.oswaldpitscheider.hivedirector.core.model.Person
+import de.oswaldpitscheider.hivedirector.core.model.Task
+import de.oswaldpitscheider.hivedirector.core.model.Treatment
 import de.oswaldpitscheider.hivedirector.core.model.sync.SyncFixtures.AT
 import de.oswaldpitscheider.hivedirector.core.model.sync.SyncFixtures.file
 import kotlinx.serialization.json.Json
@@ -33,11 +37,11 @@ class SyncFileCodecTest {
     }
 
     @Test
-    fun `LO-03 the file is compact JSON of format version 2, sorted by id, and missing values are null`() {
+    fun `LO-03 the file is compact JSON of the current format version, sorted by id, and missing values are null`() {
         val text = SyncFileCodec.encode(file)
         val apiary = json(text)["apiaries"]!!.jsonArray.single().jsonObject
 
-        assertTrue(text.startsWith("{\"format\":\"hivedirector-sync\",\"formatVersion\":2,\"writtenAt\":"), text.take(80))
+        assertTrue(text.startsWith("{\"format\":\"hivedirector-sync\",\"formatVersion\":3,\"writtenAt\":"), text.take(80))
         assertFalse(text.trimEnd().contains('\n'))
         assertEquals("null", apiary["notes"].toString())
         assertEquals(
@@ -100,7 +104,7 @@ class SyncFileCodecTest {
         assertEquals(
             listOf(
                 "format", "formatVersion", "writtenAt", "writtenBy", "devices", "apiaries", "hives", "colonies",
-                "colonyPlacements", "inspections", "treatments", "harvestBatches", "harvestEntries", "reminders",
+                "colonyPlacements", "inspections", "treatments", "harvestBatches", "harvestEntries", "persons", "tasks",
             ),
             json(SyncFileCodec.encode(file)).keys.toList(),
         )
@@ -120,5 +124,34 @@ class SyncFileCodecTest {
 
         assertTrue(text.contains("\"name\":null"))
         assertEquals(SyncDecodeResult.Ok(nameless), SyncFileCodec.decode(text))
+    }
+
+    @Test
+    fun `WA-01 WA-03 format 3 holds persons, and tasks with their apiary and person`() {
+        val root = json(SyncFileCodec.encode(file))
+
+        assertEquals("\"Hans\"", root["persons"]!!.jsonArray.single().jsonObject["name"].toString())
+        val tasks = root["tasks"]!!.jsonArray.map { it.jsonObject }
+        assertEquals(
+            listOf("id", "version", "updatedAt", "updatedBy", "deletedAt", "colonyId", "apiaryId", "dueDate", "title", "personId", "notes", "doneAt"),
+            tasks.first().keys.toList(),
+        )
+        assertEquals("\"${SyncFixtures.apiary.meta.id}\"", tasks.last()["apiaryId"].toString())
+    }
+
+    @Test
+    fun `WA-03 a file of format 2 is read, reminders become tasks and nothing has a person yet`() {
+        val read = (SyncFileCodec.decode(example(2)) as SyncDecodeResult.Ok).file
+
+        val expected = file.items.mapNotNull { item ->
+            when (val record = (item as? SyncItem.Live)?.record) {
+                is Person -> null
+                is Task -> if (record.apiaryId != null) null else SyncItem.Live(record.copy(personId = null))
+                is Inspection -> SyncItem.Live(record.copy(personId = null))
+                is Treatment -> SyncItem.Live(record.copy(personId = null))
+                else -> item
+            }
+        }
+        assertEquals(file.copy(items = expected), read)
     }
 }

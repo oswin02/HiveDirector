@@ -73,7 +73,8 @@ class PrintLabelsFlowTest {
     @Test
     fun `QR-10 QR-13 and QR-16 selected hives are shared as a label PDF`() {
         // LO-05: with no apiary, Apiaries starts with the colony list, which leads to the hives.
-        composeRule.onNode(hasContentDescription(text(HivesR.string.hives_hives))).performClick()
+        // The start screen is chosen once the apiaries are read; wait for its button before tapping.
+        composeRule.waitFor(hasContentDescription(text(HivesR.string.hives_hives))).performClick()
         composeRule.waitForText("Big blue")
         composeRule.onNode(hasText("Big blue", substring = true)).performTouchInput { longClick() }
         composeRule.onAllNodes(hasText(text(HivesR.string.hives_print_labels))).onFirst().performClick()

@@ -10,16 +10,16 @@ import java.util.UUID
 
 @Dao
 interface TaskDao {
-    @Query("SELECT * FROM reminder WHERE doneAt IS NULL AND " + VISIBLE_TASK + " ORDER BY dueDate, title COLLATE NOCASE")
+    @Query("SELECT * FROM task WHERE doneAt IS NULL AND " + VISIBLE_TASK + " ORDER BY dueDate, title COLLATE NOCASE")
     fun observeOpen(): Flow<List<TaskEntity>>
 
-    @Query("SELECT * FROM reminder WHERE doneAt IS NOT NULL AND " + VISIBLE_TASK + " ORDER BY doneAt DESC")
+    @Query("SELECT * FROM task WHERE doneAt IS NOT NULL AND " + VISIBLE_TASK + " ORDER BY doneAt DESC")
     fun observeDone(): Flow<List<TaskEntity>>
 
-    @Query("SELECT * FROM reminder WHERE id = :id AND " + VISIBLE_TASK)
+    @Query("SELECT * FROM task WHERE id = :id AND " + VISIBLE_TASK)
     fun observeLive(id: UUID): Flow<TaskEntity?>
 
-    @Query("SELECT * FROM reminder WHERE id = :id AND " + VISIBLE_TASK)
+    @Query("SELECT * FROM task WHERE id = :id AND " + VISIBLE_TASK)
     suspend fun findLive(id: UUID): TaskEntity?
 
     @Insert
@@ -30,7 +30,7 @@ interface TaskDao {
 
     /** Cascade from a deleted colony (HM-25): every live row gets the parent's [at]. */
     @Query(
-        "UPDATE reminder SET deletedAt = :at, updatedAt = :at, updatedBy = :by, version = version + 1 " +
+        "UPDATE task SET deletedAt = :at, updatedAt = :at, updatedBy = :by, version = version + 1 " +
             "WHERE colonyId = :colonyId AND deletedAt IS NULL",
     )
     suspend fun deleteLiveOfColony(colonyId: UUID, at: Instant, by: UUID)

@@ -14,6 +14,7 @@ import de.oswaldpitscheider.hivedirector.core.model.HiveStatus
 import de.oswaldpitscheider.hivedirector.core.model.Inspection
 import de.oswaldpitscheider.hivedirector.core.model.QueenCells
 import de.oswaldpitscheider.hivedirector.core.model.RecordMeta
+import de.oswaldpitscheider.hivedirector.core.model.Person
 import de.oswaldpitscheider.hivedirector.core.model.Task
 import de.oswaldpitscheider.hivedirector.core.model.Scale1to5
 import de.oswaldpitscheider.hivedirector.core.model.Treatment
@@ -59,20 +60,20 @@ fun ColonyPlacementEntity.toDomain() = ColonyPlacement(meta.toDomain(), colonyId
 
 fun Inspection.toEntity(syncedVersion: Int?) = InspectionEntity(
     meta.toColumns(syncedVersion), colonyId, hiveId, date, strength?.value, broodFrames, eggsSeen, openBroodSeen,
-    cappedBroodSeen, queenSeen, queenCells?.code, queenlessSuspected, foodStores?.value, notes,
+    cappedBroodSeen, queenSeen, queenCells?.code, queenlessSuspected, foodStores?.value, notes, personId,
 )
 
 fun InspectionEntity.toDomain() = Inspection(
     meta.toDomain(), colonyId, hiveId, date, strength?.let(::Scale1to5), broodFrames, eggsSeen, openBroodSeen,
     cappedBroodSeen, queenSeen, queenCells?.let { decode(it, "queen cells", QueenCells::fromCode) },
-    queenlessSuspected, foodStores?.let(::Scale1to5), notes,
+    queenlessSuspected, foodStores?.let(::Scale1to5), notes, personId,
 )
 
 fun Treatment.toEntity(syncedVersion: Int?) =
-    TreatmentEntity(meta.toColumns(syncedVersion), colonyId, date, endDate, product, dose, withdrawalDays, notes)
+    TreatmentEntity(meta.toColumns(syncedVersion), colonyId, date, endDate, product, dose, withdrawalDays, notes, personId)
 
 fun TreatmentEntity.toDomain() =
-    Treatment(meta.toDomain(), colonyId, date, endDate, product, dose, withdrawalDays, notes)
+    Treatment(meta.toDomain(), colonyId, date, endDate, product, dose, withdrawalDays, notes, personId)
 
 fun HarvestBatch.toEntity(syncedVersion: Int?) =
     HarvestBatchEntity(meta.toColumns(syncedVersion), code, date, extractorName, honeyType, notes)
@@ -85,6 +86,10 @@ fun HarvestEntry.toEntity(syncedVersion: Int?) =
 fun HarvestEntryEntity.toDomain() = HarvestEntry(meta.toDomain(), batchId, colonyId, Grams(amountGrams))
 
 fun Task.toEntity(syncedVersion: Int?) =
-    TaskEntity(meta.toColumns(syncedVersion), colonyId, dueDate, title, notes, doneAt)
+    TaskEntity(meta.toColumns(syncedVersion), colonyId, dueDate, title, notes, doneAt, apiaryId, personId)
 
-fun TaskEntity.toDomain() = Task(meta.toDomain(), colonyId, dueDate, title, notes, doneAt)
+fun TaskEntity.toDomain() = Task(meta.toDomain(), colonyId, dueDate, title, notes, doneAt, apiaryId, personId)
+
+fun Person.toEntity(syncedVersion: Int?) = PersonEntity(meta.toColumns(syncedVersion), name, active)
+
+fun PersonEntity.toDomain() = Person(meta.toDomain(), name, active)

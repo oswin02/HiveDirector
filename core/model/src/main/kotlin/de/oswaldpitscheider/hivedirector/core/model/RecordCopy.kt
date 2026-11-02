@@ -11,5 +11,6 @@ fun <T : SyncedRecord> T.withMeta(meta: RecordMeta): T = when (this as SyncedRec
     is Treatment -> (this as Treatment).copy(meta = meta)
     is HarvestBatch -> (this as HarvestBatch).copy(meta = meta)
     is HarvestEntry -> (this as HarvestEntry).copy(meta = meta)
+    is Person -> (this as Person).copy(meta = meta)
     is Task -> (this as Task).copy(meta = meta)
 } as T

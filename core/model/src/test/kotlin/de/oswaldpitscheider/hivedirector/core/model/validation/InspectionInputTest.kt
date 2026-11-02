@@ -94,4 +94,11 @@ class InspectionInputTest {
         assertEquals("calm", input.copy(notes = "  calm ").toEntity(testMeta(), TODAY, hiveId = null).valid().notes)
         assertNull(input.copy(notes = "   ").toEntity(testMeta(), TODAY, hiveId = null).valid().notes)
     }
+
+    @Test
+    fun `WA-02 an inspection keeps the person who did it`() {
+        val person = java.util.UUID(0, 2)
+        assertEquals(person, input.copy(personId = person).toEntity(testMeta(), TODAY, hiveId = null).valid().personId)
+        assertNull(input.toEntity(testMeta(), TODAY, hiveId = null).valid().personId)
+    }
 }

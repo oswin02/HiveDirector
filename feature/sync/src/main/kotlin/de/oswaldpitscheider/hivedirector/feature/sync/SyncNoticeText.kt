@@ -53,5 +53,6 @@ private fun kindLabel(kind: RecordKind): Int = when (kind) {
     RecordKind.TREATMENT -> R.string.sync_kind_treatment
     RecordKind.HARVEST_BATCH -> R.string.sync_kind_batch
     RecordKind.HARVEST_ENTRY -> R.string.sync_kind_harvest_entry
+    RecordKind.PERSON -> R.string.sync_kind_person
     RecordKind.TASK -> R.string.sync_kind_task
 }

@@ -17,6 +17,8 @@ data class Treatment(
     /** Entered by the user from the product label. The app never suggests a value. */
     val withdrawalDays: Int,
     val notes: String? = null,
+    /** Soft reference: who treated (WA-02). */
+    val personId: UUID? = null,
 ) : SyncedRecord {
     override val parentId: UUID? get() = colonyId
 }

@@ -39,7 +39,7 @@ class HiveDirectorDatabaseTest {
             tables.containsAll(
                 listOf(
                     "apiary", "hive", "colony", "colony_placement", "inspection",
-                    "treatment", "harvest_batch", "harvest_entry", "reminder",
+                    "treatment", "harvest_batch", "harvest_entry", "task", "person",
                 ),
             ),
         )
@@ -61,10 +61,10 @@ class HiveDirectorDatabaseTest {
         val references = mapOf(
             "hive" to listOf("apiaryId"),
             "colony_placement" to listOf("colonyId", "hiveId"),
-            "inspection" to listOf("colonyId", "hiveId"),
-            "treatment" to listOf("colonyId"),
+            "inspection" to listOf("colonyId", "hiveId", "personId"),
+            "treatment" to listOf("colonyId", "personId"),
             "harvest_entry" to listOf("batchId", "colonyId"),
-            "reminder" to listOf("colonyId"),
+            "task" to listOf("colonyId", "apiaryId", "personId"),
         )
         references.forEach { (table, columns) ->
             val indexed = strings("PRAGMA index_list($table)").flatMap { strings("PRAGMA index_info($it)") }
@@ -82,7 +82,7 @@ class HiveDirectorDatabaseTest {
     private companion object {
         val TABLES = listOf(
             "apiary", "hive", "colony", "colony_placement", "inspection",
-            "treatment", "harvest_batch", "harvest_entry", "reminder",
+            "treatment", "harvest_batch", "harvest_entry", "task", "person",
         )
     }
 }

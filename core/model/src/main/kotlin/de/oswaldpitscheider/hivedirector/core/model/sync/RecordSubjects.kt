@@ -7,6 +7,7 @@ import de.oswaldpitscheider.hivedirector.core.model.HarvestBatch
 import de.oswaldpitscheider.hivedirector.core.model.HarvestEntry
 import de.oswaldpitscheider.hivedirector.core.model.Hive
 import de.oswaldpitscheider.hivedirector.core.model.Inspection
+import de.oswaldpitscheider.hivedirector.core.model.Person
 import de.oswaldpitscheider.hivedirector.core.model.Task
 import de.oswaldpitscheider.hivedirector.core.model.SyncedRecord
 import de.oswaldpitscheider.hivedirector.core.model.Treatment
@@ -27,6 +28,7 @@ internal object RecordSubjects {
             is Hive -> record.displayName
             is Colony -> record.name
             is HarvestBatch -> record.code
+            is Person -> record.name
             is Task -> record.title
             is ColonyPlacement -> named(record.colonyId)
             is Inspection -> named(record.colonyId)

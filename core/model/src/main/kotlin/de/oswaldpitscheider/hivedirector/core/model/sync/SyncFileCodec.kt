@@ -13,6 +13,7 @@ import de.oswaldpitscheider.hivedirector.core.model.HiveNumber
 import de.oswaldpitscheider.hivedirector.core.model.HiveStatus
 import de.oswaldpitscheider.hivedirector.core.model.Inspection
 import de.oswaldpitscheider.hivedirector.core.model.QueenCells
+import de.oswaldpitscheider.hivedirector.core.model.Person
 import de.oswaldpitscheider.hivedirector.core.model.RecordMeta
 import de.oswaldpitscheider.hivedirector.core.model.Task
 import de.oswaldpitscheider.hivedirector.core.model.Scale1to5
@@ -43,14 +44,35 @@ import java.util.UUID
  */
 object SyncFileCodec {
     const val FORMAT = "hivedirector-sync"
-    /** Format 2 (LO-03, ADR 0032): compact JSON, compressed by [SyncFileCompression] in the folder. */
-    const val FORMAT_VERSION = 2
+    /**
+     * Format 3: format 2 (LO-03, ADR 0032: compact JSON, compressed by [SyncFileCompression] in the folder) with the
+     * record kinds of working at the apiary (sync format, "Format 3").
+     */
+    const val FORMAT_VERSION = 3
 
     /**
      * Upgrade steps for older files: the step at key n turns version n into n + 1. Format 1 has none: the app had
      * no users when format 2 replaced it, so a file of format 1 is not read (LO-03).
      */
-    private val upgrades: Map<Int, (JsonObject) -> JsonObject> = emptyMap()
+    private val upgrades: Map<Int, (JsonObject) -> JsonObject> = mapOf(2 to ::upgradeFrom2)
+
+    /** WA-01 to WA-03: reminders become tasks; tasks, inspections and treatments have no person yet. */
+    private fun upgradeFrom2(root: JsonObject): JsonObject {
+        fun JsonElement.withNulls(vararg keys: String): JsonElement {
+            val record = jsonObject
+            // Tombstones keep only the common fields.
+            if (record["deletedAt"] !is JsonNull) return record
+            return JsonObject(record + keys.associateWith { JsonNull })
+        }
+        fun array(name: String, vararg keys: String) = JsonArray(root.getValue(name).jsonArray.map { it.withNulls(*keys) })
+        val upgraded = LinkedHashMap(root)
+        upgraded.remove("reminders")
+        upgraded["inspections"] = array("inspections", "personId")
+        upgraded["treatments"] = array("treatments", "personId")
+        upgraded["persons"] = JsonArray(emptyList())
+        upgraded["tasks"] = array("reminders", "apiaryId", "personId")
+        return JsonObject(upgraded)
+    }
 
     /** The oldest version that is still read. */
     private const val OLDEST_READ = 2
@@ -171,6 +193,7 @@ object SyncFileCodec {
             "queenlessSuspected" to JsonPrimitive(record.queenlessSuspected),
             "foodStores" to JsonPrimitive(record.foodStores?.value),
             "notes" to record.notes.json(),
+            "personId" to record.personId.json(),
         )
         is Treatment -> listOf(
             "colonyId" to record.colonyId.json(),
@@ -180,6 +203,7 @@ object SyncFileCodec {
             "dose" to record.dose.json(),
             "withdrawalDays" to JsonPrimitive(record.withdrawalDays),
             "notes" to record.notes.json(),
+            "personId" to record.personId.json(),
         )
         is HarvestBatch -> listOf(
             "code" to record.code.json(),
@@ -193,10 +217,16 @@ object SyncFileCodec {
             "colonyId" to record.colonyId.json(),
             "amountGrams" to JsonPrimitive(record.amount.value),
         )
+        is Person -> listOf(
+            "name" to record.name.json(),
+            "active" to JsonPrimitive(record.active),
+        )
         is Task -> listOf(
             "colonyId" to record.colonyId.json(),
+            "apiaryId" to record.apiaryId.json(),
             "dueDate" to record.dueDate.json(),
             "title" to record.title.json(),
+            "personId" to record.personId.json(),
             "notes" to record.notes.json(),
             "doneAt" to record.doneAt.json(),
         )
@@ -233,19 +263,21 @@ object SyncFileCodec {
                 o.intOrNull("broodFrames"), o.booleanOrNull("eggsSeen"), o.booleanOrNull("openBroodSeen"),
                 o.booleanOrNull("cappedBroodSeen"), o.booleanOrNull("queenSeen"), o.codeOrNull("queenCells", QueenCells::fromCode),
                 o.booleanOrNull("queenlessSuspected"), o.intOrNull("foodStores")?.let(::Scale1to5), o.stringOrNull("notes"),
+                o.uuidOrNull("personId"),
             )
             RecordKind.TREATMENT -> Treatment(
                 meta, o.uuid("colonyId"), o.date("date"), o.dateOrNull("endDate"), o.string("product"),
-                o.stringOrNull("dose"), o.int("withdrawalDays"), o.stringOrNull("notes"),
+                o.stringOrNull("dose"), o.int("withdrawalDays"), o.stringOrNull("notes"), o.uuidOrNull("personId"),
             )
             RecordKind.HARVEST_BATCH -> HarvestBatch(
                 meta, o.string("code"), o.date("date"), o.stringOrNull("extractorName"), o.stringOrNull("honeyType"),
                 o.stringOrNull("notes"),
             )
             RecordKind.HARVEST_ENTRY -> HarvestEntry(meta, o.uuid("batchId"), o.uuidOrNull("colonyId"), Grams(o.int("amountGrams")))
+            RecordKind.PERSON -> Person(meta, o.string("name"), o.boolean("active"))
             RecordKind.TASK -> Task(
                 meta, o.uuidOrNull("colonyId"), o.date("dueDate"), o.string("title"), o.stringOrNull("notes"),
-                o.instantOrNull("doneAt"),
+                o.instantOrNull("doneAt"), o.uuidOrNull("apiaryId"), o.uuidOrNull("personId"),
             )
         }
         return SyncItem.Live(record)
@@ -277,6 +309,7 @@ object SyncFileCodec {
     private fun JsonObject.int(key: String): Int = requireNotNull(intOrNull(key)) { "$key is missing" }
     private fun JsonObject.doubleOrNull(key: String): Double? = numberOrNull(key)?.double
     private fun JsonObject.booleanOrNull(key: String): Boolean? = numberOrNull(key)?.boolean
+    private fun JsonObject.boolean(key: String): Boolean = requireNotNull(booleanOrNull(key)) { "$key is missing" }
     private fun JsonObject.uuidOrNull(key: String): UUID? = stringOrNull(key)?.let(UUID::fromString)
     private fun JsonObject.uuid(key: String): UUID = UUID.fromString(string(key))
     private fun JsonObject.instantOrNull(key: String): Instant? = stringOrNull(key)?.let(Instant::parse)

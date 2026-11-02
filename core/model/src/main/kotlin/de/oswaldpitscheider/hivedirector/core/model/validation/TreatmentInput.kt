@@ -14,6 +14,7 @@ data class TreatmentInput(
     val dose: String? = null,
     val withdrawalDays: Int? = null,
     val notes: String? = null,
+    val personId: UUID? = null,
 ) {
     fun toEntity(meta: RecordMeta, today: LocalDate): Validated<Treatment> = validate {
         val product = required(normalizeText(product), ValidationError.PRODUCT_MISSING)
@@ -31,6 +32,7 @@ data class TreatmentInput(
                 dose = normalizeText(dose),
                 withdrawalDays = withdrawalDays.value,
                 notes = normalizeText(notes),
+                personId = personId,
             )
         }
     }

@@ -2,6 +2,8 @@ package de.oswaldpitscheider.hivedirector
 
 import android.os.Looper
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.ComposeTestRule
 import kotlinx.coroutines.CoroutineScope
@@ -13,7 +15,14 @@ import org.robolectric.Shadows.shadowOf
 /** Waits until [text] is shown. Room delivers on its own executor, which the Compose idling does not track. */
 @OptIn(ExperimentalTestApi::class)
 internal fun ComposeTestRule.waitForText(text: String) {
-    waitUntilAtLeastOneExists(hasText(text, substring = true), timeoutMillis = 5_000)
+    waitFor(hasText(text, substring = true))
+}
+
+/** Waits until a node matching [matcher] is shown, for the same reason as [waitForText], and returns it. */
+@OptIn(ExperimentalTestApi::class)
+internal fun ComposeTestRule.waitFor(matcher: SemanticsMatcher): SemanticsNodeInteraction {
+    waitUntilAtLeastOneExists(matcher, timeoutMillis = 5_000)
+    return onNode(matcher)
 }
 
 /**

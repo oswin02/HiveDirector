@@ -1,10 +1,12 @@
 package de.oswaldpitscheider.hivedirector.core.model.validation
 
 import de.oswaldpitscheider.hivedirector.core.model.testMeta
+import de.oswaldpitscheider.hivedirector.core.model.validation.ValidationError.COLONY_AND_APIARY
 import de.oswaldpitscheider.hivedirector.core.model.validation.ValidationError.TITLE_MISSING
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Test
+import java.util.UUID
 
 class TaskInputTest {
 
@@ -24,5 +26,22 @@ class TaskInputTest {
     @Test
     fun `RM-21 a task from the form is open`() {
         assertNull(TaskInput(dueDate = TODAY, title = "x").toEntity(testMeta()).valid().doneAt)
+    }
+
+    @Test
+    fun `WA-03 a task names an apiary and a person in charge`() {
+        val apiary = UUID.randomUUID()
+        val person = UUID.randomUUID()
+
+        val task = TaskInput(dueDate = TODAY, title = "Durchsicht", apiaryId = apiary, personId = person).toEntity(testMeta()).valid()
+
+        assertEquals(apiary, task.apiaryId)
+        assertEquals(person, task.personId)
+    }
+
+    @Test
+    fun `WA-03 a task names a colony or an apiary, not both`() {
+        TaskInput(dueDate = TODAY, title = "x", colonyId = UUID.randomUUID(), apiaryId = UUID.randomUUID())
+            .toEntity(testMeta()).assertRejectedWithExactly(COLONY_AND_APIARY)
     }
 }

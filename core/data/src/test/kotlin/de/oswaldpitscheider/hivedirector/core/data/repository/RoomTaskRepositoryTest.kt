@@ -95,14 +95,14 @@ class RoomTaskRepositoryTest : DatabaseTest() {
     @Test
     fun `an update increases the version and keeps the synced version`() = runTest {
         val task = create("Füttern")
-        setSyncedVersion("reminder", task.meta.id, 1)
+        setSyncedVersion("task", task.meta.id, 1)
         later()
 
         val updated = (tasks.update(task.meta.id, TaskInput(dueDate = today.plusDays(2), title = "Füttern!")) as WriteResult.Saved).value
 
         assertEquals(2, updated.meta.version)
         assertEquals("Füttern!", updated.title)
-        assertEquals("1", column("reminder", task.meta.id, "syncedVersion"))
+        assertEquals("1", column("task", task.meta.id, "syncedVersion"))
     }
 
     @Test

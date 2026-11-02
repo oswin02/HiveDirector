@@ -21,6 +21,8 @@ data class Inspection(
     val queenlessSuspected: Boolean? = null,
     val foodStores: Scale1to5? = null,
     val notes: String? = null,
+    /** Soft reference: who inspected (WA-02). */
+    val personId: UUID? = null,
 ) : SyncedRecord {
     override val parentId: UUID? get() = colonyId
 }

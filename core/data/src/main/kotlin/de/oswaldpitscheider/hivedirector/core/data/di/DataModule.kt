@@ -19,6 +19,7 @@ import de.oswaldpitscheider.hivedirector.core.data.repository.RoomColonyReposito
 import de.oswaldpitscheider.hivedirector.core.data.repository.RoomHarvestRepository
 import de.oswaldpitscheider.hivedirector.core.data.repository.RoomHiveRepository
 import de.oswaldpitscheider.hivedirector.core.data.repository.RoomInspectionRepository
+import de.oswaldpitscheider.hivedirector.core.data.repository.RoomPersonRepository
 import de.oswaldpitscheider.hivedirector.core.data.repository.RoomTaskRepository
 import de.oswaldpitscheider.hivedirector.core.data.repository.RoomTreatmentRepository
 import de.oswaldpitscheider.hivedirector.core.data.settings.DataStoreDeviceIdProvider
@@ -34,6 +35,7 @@ import de.oswaldpitscheider.hivedirector.core.model.repository.ColonyRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.HarvestRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.HiveRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.InspectionRepository
+import de.oswaldpitscheider.hivedirector.core.model.repository.PersonRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.TaskRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.SettingsRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.TreatmentRepository
@@ -120,6 +122,9 @@ abstract class RepositoryModule {
 
     @Binds @Singleton
     abstract fun tasks(impl: RoomTaskRepository): TaskRepository
+
+    @Binds @Singleton
+    abstract fun persons(impl: RoomPersonRepository): PersonRepository
 
     @Binds @Singleton
     abstract fun harvest(impl: RoomHarvestRepository): HarvestRepository

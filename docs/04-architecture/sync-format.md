@@ -2,7 +2,7 @@
 
 As of: 2026-11-02. Status: binding.
 
-This document describes the JSON file that devices share through the user's cloud storage, and how a sync run works. It describes format 2, which replaced format 1 (up to 0.10) in M12; the record kinds still to come with M13 are listed under [format 2](#format-2). The records inside the file are described in the [data model](../03-domain/data-model.md). The binding rules are in the [requirements](../01-product/requirements.md).
+This document describes the JSON file that devices share through the user's cloud storage, and how a sync run works. It describes format 2, which replaced format 1 (up to 0.10) in M12, and format 3, which adds the record kinds of M13 (see [format 3](#format-3)). The records inside the file are described in the [data model](../03-domain/data-model.md). The binding rules are in the [requirements](../01-product/requirements.md).
 
 ## The File
 - Name: `hivedirector-bees.json.gz`, in the folder the user selected through the system dialog (the beekeeping area, LO-03).
@@ -24,7 +24,7 @@ This document describes the JSON file that devices share through the user's clou
 ```json
 {
   "format": "hivedirector-sync",
-  "formatVersion": 2,
+  "formatVersion": 3,
   "writtenAt": "2026-10-20T07:15:30.123Z",
   "writtenBy": "0b6e1f2a-5c1d-4d8e-9a77-2f3c4b5d6e7f",
   "devices": {
@@ -38,7 +38,8 @@ This document describes the JSON file that devices share through the user's clou
   "treatments": [],
   "harvestBatches": [],
   "harvestEntries": [],
-  "reminders": []
+  "persons": [],
+  "tasks": []
 }
 ```
 
@@ -222,15 +223,21 @@ SAF gives no file locking. Two devices can write at nearly the same time:
 | Version | Change |
 |---|---|
 | 1 | First version |
-| 2 | M12: new file name, compact JSON with gzip, areas; format 1 is no longer read. Record kinds of M13 are added before the first release, see below |
+| 2 | M12 (0.11): new file name, compact JSON with gzip, areas; format 1 is no longer read |
+| 3 | M13: the record kinds of working at the apiary, see [format 3](#format-3); files of format 2 are upgraded |
 
 ## Format 2
 Decided in [ADR 0032](../07-decisions/0032-sync-format-2.md); the app had not been released, so there is no upgrade step from format 1: a file `hivedirector-sync.json` is not looked at, and content of format 1 is reported as damaged (LO-03).
 
 - **Areas.** The beekeeping data is in `hivedirector-bees.json.gz` in the folder the operation shares. Each person's trips and working hours will be in `hivedirector-person-<person id>.json.gz` in that person's folder, the business data in `hivedirector-business.json.gz` in the management's folder; these two come with the business modules. Each file is merged on its own with the rules above. Records refer across areas only from person and business data to beekeeping data.
 - **Encoding.** Compact JSON without indentation, in the same deterministic order as format 1, compressed with gzip. `formatVersion` is 2. *Done in M12.*
-- **Record kinds of the beekeeping file (M13).** As format 1, plus `persons` and `hiveStays` (M13); `reminders` becomes `tasks` with `apiaryId` and `personId`; `hives` lose `apiaryId`; inspections and treatments gain `personId`; a colony's `name` may be `null` ([data model](../03-domain/data-model.md#changes-planned-for-m12-and-m13)). Kinds added in M13 are added to format 2 before any release, without a new version.
 - **Writing.** Only records the merge changed are written to the database, and the file is only written when its records change or this device's last sync in it is more than a day old (LO-02). *Done in M12.*
+
+## Format 3
+Format 2 was released with 0.11, before the record kinds of M13 were added. They come as format 3 with an upgrade step from format 2, so the file of a 0.11 device is read and then written as format 3; devices with 0.11 then ask for an update and do not write (SY-08). All record kinds of M13 are added to format 3 before its first release, without another version.
+
+- **Record kinds of the beekeeping file.** As format 2, plus `persons` ([working at the apiary](../02-features/working-at-the-apiary.md), WA-01) and `hiveStays` (WA-11); `reminders` becomes `tasks` with `apiaryId` and `personId` (WA-03); inspections and treatments gain `personId` (WA-02); `hives` lose `apiaryId` (WA-11). See the [data model](../03-domain/data-model.md#changes-planned-for-m12-and-m13).
+- **Upgrade from format 2.** The array `reminders` is renamed to `tasks`, and every task gets `apiaryId` and `personId` as `null`; inspections and treatments get `personId` as `null`; `persons` starts empty. *With WA-11:* every live hive with an `apiaryId` gets an open stay at that apiary from the date of its `updatedAt`, and `apiaryId` is removed.
 - **Checks.** Overlapping stays of one hive, and two open stays of one hive, are shown as notices like placements (SY-10, SY-19).
 
 ## Tests

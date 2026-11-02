@@ -61,6 +61,34 @@ class MigrationTest {
         db.close()
     }
 
+    @Test
+    fun `WA-01 WA-02 WA-03 migration 2 to 3 turns reminders into tasks and adds persons`() {
+        helper.createDatabase(DB_NAME, 2).apply {
+            execSQL(
+                "INSERT INTO reminder (colonyId, dueDate, title, notes, doneAt, id, version, updatedAt, updatedBy, syncedVersion) " +
+                    "VALUES (NULL, '2026-11-10', 'Gläser', NULL, NULL, 'r1', 2, 1000, 'd1', 2)",
+            )
+            execSQL(
+                "INSERT INTO treatment (colonyId, date, product, withdrawalDays, id, version, updatedAt, updatedBy) " +
+                    "VALUES ('c1', '2026-11-01', 'Oxalsäure', 0, 't1', 1, 1000, 'd1')",
+            )
+            close()
+        }
+
+        val db = helper.runMigrationsAndValidate(DB_NAME, 3, true, *HiveDirectorDatabase.MIGRATIONS)
+
+        db.query("SELECT title, dueDate, version, syncedVersion, apiaryId, personId FROM task WHERE id = 'r1'").use {
+            it.moveToFirst()
+            assertEquals(listOf("Gläser", "2026-11-10", "2", "2", null, null), (0 until it.columnCount).map(it::getString))
+        }
+        db.query("SELECT personId FROM treatment WHERE id = 't1'").use {
+            it.moveToFirst()
+            assertEquals(null, it.getString(0))
+        }
+        db.execSQL("INSERT INTO person (name, active, id, version, updatedAt, updatedBy) VALUES ('Hans', 1, 'p1', 1, 1000, 'd1')")
+        db.close()
+    }
+
     private companion object {
         const val DB_NAME = "migration-test"
     }
