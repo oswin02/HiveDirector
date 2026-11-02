@@ -4,8 +4,6 @@ import androidx.lifecycle.ViewModel
 import dagger.hilt.android.lifecycle.HiltViewModel
 import de.oswaldpitscheider.hivedirector.core.model.diagnostics.ErrorLog
 import de.oswaldpitscheider.hivedirector.core.model.diagnostics.Steps
-import de.oswaldpitscheider.hivedirector.feature.hives.ColonyDetailRoute
-import de.oswaldpitscheider.hivedirector.feature.reminders.ReminderEditRoute
 import de.oswaldpitscheider.hivedirector.feature.reminders.notification.NotificationTarget
 import javax.inject.Inject
 
@@ -14,9 +12,8 @@ import javax.inject.Inject
 class AppNavigationViewModel @Inject constructor(log: ErrorLog) : ViewModel() {
     val backStack = AppBackStack { log.step(Steps.screen(screenName(it))) }
 
-    /** A colony opens in the area Apiaries, a reminder in Due. */
+    /** LO-11, RM-36: the daily notification opens the due overview. */
     fun open(target: NotificationTarget) = when (target) {
-        is NotificationTarget.Colony -> backStack.open(TopLevelDestination.APIARIES, ColonyDetailRoute(target.id))
-        is NotificationTarget.Reminder -> backStack.open(TopLevelDestination.DUE, ReminderEditRoute(target.id))
+        NotificationTarget.Due -> backStack.select(TopLevelDestination.DUE)
     }
 }

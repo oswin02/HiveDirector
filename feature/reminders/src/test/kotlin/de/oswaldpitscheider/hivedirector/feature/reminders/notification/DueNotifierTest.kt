@@ -9,8 +9,11 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import de.oswaldpitscheider.hivedirector.core.testing.FakeErrorLog
 import de.oswaldpitscheider.hivedirector.core.testing.TEST_CLOCK
 import de.oswaldpitscheider.hivedirector.core.testing.TEST_ZONE
+import de.oswaldpitscheider.hivedirector.core.testing.apiary
 import de.oswaldpitscheider.hivedirector.core.testing.colony
+import de.oswaldpitscheider.hivedirector.core.testing.hive
 import de.oswaldpitscheider.hivedirector.core.testing.inspection
+import de.oswaldpitscheider.hivedirector.core.testing.placement
 import de.oswaldpitscheider.hivedirector.core.testing.reminder
 import de.oswaldpitscheider.hivedirector.core.testing.treatment
 import kotlinx.coroutines.runBlocking
@@ -49,26 +52,37 @@ class DueNotifierTest {
     private fun Notification.target() = NotificationTarget.from(shadowOf(contentIntent).savedIntent)
 
     @Test
-    fun `RM-38 one notification per item due today, RM-39 overdue items are not notified`() {
+    fun `LO-11 RM-38 one notification sums up the items due today, RM-39 overdue items are not counted`() {
         shadowOf(context).grantPermissions(Manifest.permission.POST_NOTIFICATIONS)
 
         show()
 
-        val shown = notifications.allNotifications.sortedBy { it.title() }
-        assertEquals(listOf("Inspection due", "Reminder", "Withdrawal period ends"), shown.map { it.title() })
-        assertEquals(listOf("Linde", "Füttern · Akazie", "Oxalsäure · Akazie"), shown.map { it.text() })
+        val shown = notifications.allNotifications.single()
+        assertEquals("Due today", shown.title())
+        assertEquals("1 inspection · 1 withdrawal period ends · 1 reminder", shown.text())
     }
 
     @Test
-    fun `RM-36 tapping a notification opens the colony or the reminder`() {
+    fun `LO-11 inspections are summed up with the number of their apiaries`() {
+        shadowOf(context).grantPermissions(Manifest.permission.POST_NOTIFICATIONS)
+        val orchard = apiary("Obstwiese")
+        val v1 = hive("V-1", apiaryId = orchard.meta.id)
+        data.hives.hives.value = listOf(v1)
+        data.colonies.placements.value = listOf(placement(linde, v1, "2026-04-01"))
+        data.inspections.inspections.value = listOf(inspection(linde, "2026-10-24"))
+
+        show()
+
+        assertTrue(notifications.allNotifications.single().text().startsWith("1 inspection at 1 apiary"))
+    }
+
+    @Test
+    fun `LO-11 RM-36 tapping the notification opens the due overview`() {
         shadowOf(context).grantPermissions(Manifest.permission.POST_NOTIFICATIONS)
 
         show()
 
-        val byTitle = notifications.allNotifications.associateBy { it.title() }
-        assertEquals(NotificationTarget.Colony(linde.meta.id), byTitle.getValue("Inspection due").target())
-        assertEquals(NotificationTarget.Colony(akazie.meta.id), byTitle.getValue("Withdrawal period ends").target())
-        assertEquals(NotificationTarget.Reminder(füttern.meta.id), byTitle.getValue("Reminder").target())
+        assertEquals(NotificationTarget.Due, notifications.allNotifications.single().target())
     }
 
     @Test

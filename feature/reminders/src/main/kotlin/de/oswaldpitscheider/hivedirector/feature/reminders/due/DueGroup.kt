@@ -5,6 +5,7 @@ import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.time.temporal.ChronoUnit
 import java.util.Locale
+import java.util.UUID
 
 /** LF-06: the groups of the due overview, in the order they are shown; LF-07: the colour of their date chips. */
 enum class DueGroup(val tone: NoteTone) {
@@ -28,8 +29,36 @@ enum class DueGroup(val tone: NoteTone) {
     }
 }
 
-/** The rows of one group, in the order of RM-37. */
-data class DueGroupRows(val group: DueGroup, val rows: List<DueRow>)
+/** What a group shows, in the order of RM-37 (LO-09). */
+sealed interface DueEntry {
+    val key: String
+    val date: LocalDate
+    val rows: List<DueRow>
+
+    data class Single(val row: DueRow) : DueEntry {
+        override val key: String get() = row.key
+        override val date: LocalDate get() = row.date
+        override val rows: List<DueRow> get() = listOf(row)
+    }
+
+    /** LO-09: the inspections due at one apiary in one group; [apiaryName] null for colonies without an apiary. */
+    data class ApiaryInspections(
+        val group: DueGroup,
+        val apiaryId: UUID?,
+        val apiaryName: String?,
+        override val rows: List<DueRow>,
+        val expanded: Boolean = false,
+    ) : DueEntry {
+        override val key: String get() = "apiary/$group/$apiaryId"
+        override val date: LocalDate get() = rows.minOf { it.date }
+    }
+}
+
+/** The entries of one group; [rows] are all its items one by one, [count] how many there are (LO-09). */
+data class DueGroupRows(val group: DueGroup, val entries: List<DueEntry>) {
+    val rows: List<DueRow> get() = entries.flatMap { it.rows }
+    val count: Int get() = rows.size
+}
 
 /** LF-07: the short weekday and the day, e.g. "Wed 11.11." or "Mi. 11.11.". */
 fun dueChipDate(date: LocalDate, locale: Locale): String = DateTimeFormatter.ofPattern("EEE d.M.", locale).format(date)

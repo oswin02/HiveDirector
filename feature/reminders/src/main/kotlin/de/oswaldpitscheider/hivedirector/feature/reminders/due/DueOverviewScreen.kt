@@ -1,20 +1,19 @@
 package de.oswaldpitscheider.hivedirector.feature.reminders.due
 
-import de.oswaldpitscheider.hivedirector.core.ui.component.colonyLabel
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Checkbox
@@ -31,14 +30,17 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import de.oswaldpitscheider.hivedirector.core.ui.component.ApiaryFilterField
 import de.oswaldpitscheider.hivedirector.core.ui.component.AppTopBar
 import de.oswaldpitscheider.hivedirector.core.ui.component.NoteChip
+import de.oswaldpitscheider.hivedirector.core.ui.component.colonyLabel
 import de.oswaldpitscheider.hivedirector.core.ui.component.colors
 import de.oswaldpitscheider.hivedirector.core.ui.component.rememberDateFormatter
 import de.oswaldpitscheider.hivedirector.core.ui.state.EmptyMessage
@@ -76,19 +78,29 @@ internal fun DueOverviewScreen(
         LazyColumn(Modifier.padding(padding), contentPadding = PaddingValues(bottom = 88.dp)) {
             // RM-32, RM-33: explained before Android asks; without the permissions the list still works.
             item { NotificationPermissionCard(Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) }
+            // LO-10: only with more than one apiary.
+            item { Box(Modifier.padding(horizontal = 16.dp)) { ApiaryFilterField(state.apiaries, state.apiaryId, viewModel::setApiary) } }
             if (state.due.isEmpty()) item { EmptyMessage(stringResource(R.string.reminders_due_empty)) }
             state.groups.forEach { group ->
-                item(key = "group/${group.group}") { GroupHeader(group.group) }
-                items(group.rows, key = { it.key }) { row ->
-                    DueItemCard(
-                        row = row,
-                        group = group.group,
-                        date = dueChipDate(row.date, locale),
-                        onClick = {
-                            if (row.reminderId != null) onOpenReminder(row.reminderId) else row.colonyId?.let(onOpenColony)
-                        },
-                        onDone = row.reminderId?.let { id -> { viewModel.setDone(id, true) } },
-                    )
+                item(key = "group/${group.group}") { GroupHeader(group.group, group.count) }
+                group.entries.forEach { entry ->
+                    when (entry) {
+                        is DueEntry.Single -> item(key = entry.key) {
+                            DueItemCard(entry.row, group.group, dueChipDate(entry.date, locale), onOpenColony, onOpenReminder, viewModel)
+                        }
+                        is DueEntry.ApiaryInspections -> {
+                            item(key = entry.key) {
+                                ApiaryInspectionsCard(entry, group.group, dueChipDate(entry.date, locale)) { viewModel.toggle(entry.key) }
+                            }
+                            if (entry.expanded) {
+                                items(entry.rows, key = { it.key }) { row ->
+                                    Box(Modifier.padding(start = 24.dp)) {
+                                        DueItemCard(row, group.group, dueChipDate(row.date, locale), onOpenColony, onOpenReminder, viewModel)
+                                    }
+                                }
+                            }
+                        }
+                    }
                 }
             }
             if (state.done.isNotEmpty()) {
@@ -111,7 +123,7 @@ internal fun DueOverviewScreen(
                             modifier = Modifier.semantics { contentDescription = reopen },
                         )
                     },
-                    headlineContent = { Text(colonyLabel(row.title)) },
+                    headlineContent = { Text(row.title) },
                     supportingContent = { Text(dates.format(row.dueDate)) },
                     modifier = Modifier.clickable { onOpenReminder(row.id) },
                 )
@@ -121,20 +133,63 @@ internal fun DueOverviewScreen(
     }
 }
 
-/** LF-06: the name of a group; overdue in the error colour. */
+/** LF-06: the name of a group with its number of items (LO-09); overdue in the error colour. */
 @Composable
-private fun GroupHeader(group: DueGroup) {
+private fun GroupHeader(group: DueGroup, count: Int) {
     val (text, colour) = when (group) {
         DueGroup.OVERDUE -> R.string.reminders_group_overdue to MaterialTheme.colorScheme.error
         DueGroup.THIS_WEEK -> R.string.reminders_group_this_week to MaterialTheme.colorScheme.onSurfaceVariant
         DueGroup.LATER -> R.string.reminders_group_later to MaterialTheme.colorScheme.onSurfaceVariant
     }
     Text(
-        stringResource(text),
+        stringResource(text) + " · " + count,
         style = MaterialTheme.typography.titleSmall,
         color = colour,
         modifier = Modifier.padding(start = 16.dp, top = 16.dp, bottom = 4.dp),
     )
+}
+
+@Composable
+private fun DueItemCard(
+    row: DueRow,
+    group: DueGroup,
+    date: String,
+    onOpenColony: (UUID) -> Unit,
+    onOpenReminder: (UUID) -> Unit,
+    viewModel: DueOverviewViewModel,
+) {
+    DueItemCard(
+        row = row,
+        group = group,
+        date = date,
+        onClick = { if (row.reminderId != null) onOpenReminder(row.reminderId) else row.colonyId?.let(onOpenColony) },
+        onDone = row.reminderId?.let { id -> { viewModel.setDone(id, true) } },
+    )
+}
+
+/** LO-09: the inspections due at one apiary in one group; a tap shows or hides its colonies. */
+@Composable
+private fun ApiaryInspectionsCard(entry: DueEntry.ApiaryInspections, group: DueGroup, date: String, onClick: () -> Unit) {
+    Card(
+        onClick = onClick,
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
+    ) {
+        Row(Modifier.padding(horizontal = 12.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+            KindIcon(DueKind.INSPECTION, group)
+            Spacer(Modifier.width(8.dp))
+            Column(Modifier.weight(1f)) {
+                Text(entry.apiaryName ?: stringResource(R.string.reminders_due_no_apiary), style = MaterialTheme.typography.bodyLarge)
+                Text(
+                    pluralStringResource(R.plurals.reminders_due_apiary_inspections, entry.rows.size, entry.rows.size),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            Spacer(Modifier.width(8.dp))
+            NoteChip(date, group.tone)
+        }
+    }
 }
 
 /**

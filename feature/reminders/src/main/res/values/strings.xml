@@ -48,9 +48,30 @@
     <!-- Notifications -->
     <string name="reminders_channel_name">Due items</string>
     <string name="reminders_channel_description">Inspections, ends of withdrawal periods and your reminders on their day</string>
-    <string name="reminders_notification_inspection">Inspection due</string>
-    <string name="reminders_notification_withdrawal">Withdrawal period ends</string>
-    <string name="reminders_notification_reminder">Reminder</string>
+    <!-- LO-09 -->
+    <string name="reminders_due_no_apiary">Without apiary</string>
+    <plurals name="reminders_due_apiary_inspections">
+        <item quantity="one">%1$d inspection due</item>
+        <item quantity="other">%1$d inspections due</item>
+    </plurals>
+    <!-- LO-11: the daily notification -->
+    <string name="reminders_notification_title">Due today</string>
+    <plurals name="reminders_summary_inspections">
+        <item quantity="one">%1$d inspection</item>
+        <item quantity="other">%1$d inspections</item>
+    </plurals>
+    <plurals name="reminders_summary_apiaries">
+        <item quantity="one">at %1$d apiary</item>
+        <item quantity="other">at %1$d apiaries</item>
+    </plurals>
+    <plurals name="reminders_summary_withdrawals">
+        <item quantity="one">%1$d withdrawal period ends</item>
+        <item quantity="other">%1$d withdrawal periods end</item>
+    </plurals>
+    <plurals name="reminders_summary_reminders">
+        <item quantity="one">%1$d reminder</item>
+        <item quantity="other">%1$d reminders</item>
+    </plurals>
     <!-- Permissions -->
     <string name="reminders_permission_title">Notifications on the due day</string>
     <string name="reminders_permission_notifications_text">HiveDirector shows a notification on the day an inspection, the end of a withdrawal period or a reminder is due. For this, Android asks you to allow notifications.</string>

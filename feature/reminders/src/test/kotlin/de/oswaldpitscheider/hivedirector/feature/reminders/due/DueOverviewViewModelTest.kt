@@ -1,7 +1,9 @@
 package de.oswaldpitscheider.hivedirector.feature.reminders.due
 
 import de.oswaldpitscheider.hivedirector.core.testing.CHANGED_AT
+import de.oswaldpitscheider.hivedirector.core.testing.FakeApiaryRepository
 import de.oswaldpitscheider.hivedirector.core.testing.FakeColonyRepository
+import de.oswaldpitscheider.hivedirector.core.testing.FakeHiveRepository
 import de.oswaldpitscheider.hivedirector.core.testing.FakeInspectionRepository
 import de.oswaldpitscheider.hivedirector.core.testing.FakeReminderRepository
 import de.oswaldpitscheider.hivedirector.core.testing.FakeSettingsRepository
@@ -11,6 +13,9 @@ import de.oswaldpitscheider.hivedirector.core.testing.RecordingDispatcher
 import de.oswaldpitscheider.hivedirector.core.testing.TEST_CLOCK
 import de.oswaldpitscheider.hivedirector.core.testing.TEST_ZONE
 import de.oswaldpitscheider.hivedirector.core.testing.colony
+import de.oswaldpitscheider.hivedirector.core.testing.apiary
+import de.oswaldpitscheider.hivedirector.core.testing.hive
+import de.oswaldpitscheider.hivedirector.core.testing.placement
 import de.oswaldpitscheider.hivedirector.core.testing.inspection
 import de.oswaldpitscheider.hivedirector.core.testing.reminder
 import de.oswaldpitscheider.hivedirector.core.testing.treatment
@@ -31,6 +36,8 @@ class DueOverviewViewModelTest {
     private val inspections = FakeInspectionRepository()
     private val treatments = FakeTreatmentRepository()
     private val reminders = FakeReminderRepository()
+    private val hives = FakeHiveRepository().apply { hives.value = emptyList() }
+    private val apiaries = FakeApiaryRepository().apply { apiaries.value = emptyList() }
     private val linde = colony("Linde").copy(inspectionIntervalDays = 7)
 
     init {
@@ -40,8 +47,9 @@ class DueOverviewViewModelTest {
     private val computation = RecordingDispatcher()
 
     private fun overview() = DueOverviewViewModel(
-        DueItemsSource(colonies, inspections, treatments, reminders, FakeSettingsRepository(), computation),
+        DueItemsSource(colonies, inspections, treatments, reminders, FakeSettingsRepository(), hives, computation),
         reminders,
+        apiaries,
         TEST_CLOCK,
         TEST_ZONE,
     )
@@ -131,5 +139,64 @@ class DueOverviewViewModelTest {
 
         assertEquals(listOf("Gläser"), overview.state.value.due.map { it.title })
         assertEquals(listOf("Alt"), overview.state.value.done.map { it.title })
+    }
+
+    /** Obstwiese: three colonies, Waldrand: one, all overdue; plus a general reminder this week. */
+    private fun apiaryData() {
+        val orchard = apiary("Obstwiese")
+        val forest = apiary("Waldrand")
+        apiaries.apiaries.value = listOf(orchard, forest)
+        val colonyList = (1..4).map { colony("Volk $it").copy(inspectionIntervalDays = 7) }
+        val hiveList = colonyList.mapIndexed { i, _ -> hive("V-$i", apiaryId = if (i < 3) orchard.meta.id else forest.meta.id) }
+        hives.hives.value = hiveList
+        colonies.colonies.value = colonyList
+        colonies.placements.value = colonyList.mapIndexed { i, c -> placement(c, hiveList[i], "2026-04-01") }
+        inspections.inspections.value = colonyList.mapIndexed { i, c -> inspection(c, "2026-10-1$i") }
+        reminders.reminders.value = listOf(reminder("Gläser", "2026-11-03"))
+    }
+
+    @Test
+    fun `LO-09 inspections due at one apiary in one group are one row with the number of colonies and the earliest date`() {
+        apiaryData()
+
+        val overdue = overview().state.value.groups.first { it.group == DueGroup.OVERDUE }
+
+        val apiaryRow = overdue.entries.filterIsInstance<DueEntry.ApiaryInspections>().single()
+        assertEquals("Obstwiese", apiaryRow.apiaryName)
+        assertEquals(3, apiaryRow.rows.size)
+        assertEquals(LocalDate.parse("2026-10-17"), apiaryRow.date)
+        assertEquals(listOf("Volk 4"), overdue.entries.filterIsInstance<DueEntry.Single>().map { it.row.title })
+    }
+
+    @Test
+    fun `LO-09 tapping the row of an apiary shows its colonies`() {
+        apiaryData()
+        val overview = overview()
+        val row = overview.state.value.groups.first().entries.filterIsInstance<DueEntry.ApiaryInspections>().single()
+
+        overview.toggle(row.key)
+
+        val expanded = overview.state.value.groups.first().entries.filterIsInstance<DueEntry.ApiaryInspections>().single()
+        assertTrue(expanded.expanded)
+        assertEquals(listOf("Volk 1", "Volk 2", "Volk 3"), expanded.rows.map { it.title })
+    }
+
+    @Test
+    fun `LO-09 each group shows how many items it holds`() {
+        apiaryData()
+
+        assertEquals(listOf(4, 1), overview().state.value.groups.map { it.count })
+    }
+
+    @Test
+    fun `LO-10 the due overview can be filtered by apiary`() {
+        apiaryData()
+        val overview = overview()
+        val forest = apiaries.apiaries.value!!.first { it.name == "Waldrand" }
+        assertEquals(listOf("Obstwiese", "Waldrand"), overview.state.value.apiaries.map { it.second })
+
+        overview.setApiary(forest.meta.id)
+
+        assertEquals(listOf("Volk 4"), overview.state.value.groups.flatMap { group -> group.rows.map { it.title } })
     }
 }

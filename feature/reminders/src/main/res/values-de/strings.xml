@@ -48,9 +48,30 @@
     <!-- Benachrichtigungen -->
     <string name="reminders_channel_name">Fälliges</string>
     <string name="reminders_channel_description">Durchsichten, Ende von Wartezeiten und deine Erinnerungen an ihrem Tag</string>
-    <string name="reminders_notification_inspection">Durchsicht fällig</string>
-    <string name="reminders_notification_withdrawal">Wartezeit endet</string>
-    <string name="reminders_notification_reminder">Erinnerung</string>
+    <!-- LO-09 -->
+    <string name="reminders_due_no_apiary">Ohne Bienenstand</string>
+    <plurals name="reminders_due_apiary_inspections">
+        <item quantity="one">%1$d Durchsicht fällig</item>
+        <item quantity="other">%1$d Durchsichten fällig</item>
+    </plurals>
+    <!-- LO-11: die tägliche Benachrichtigung -->
+    <string name="reminders_notification_title">Heute fällig</string>
+    <plurals name="reminders_summary_inspections">
+        <item quantity="one">%1$d Durchsicht</item>
+        <item quantity="other">%1$d Durchsichten</item>
+    </plurals>
+    <plurals name="reminders_summary_apiaries">
+        <item quantity="one">an %1$d Stand</item>
+        <item quantity="other">an %1$d Ständen</item>
+    </plurals>
+    <plurals name="reminders_summary_withdrawals">
+        <item quantity="one">%1$d Wartezeit endet</item>
+        <item quantity="other">%1$d Wartezeiten enden</item>
+    </plurals>
+    <plurals name="reminders_summary_reminders">
+        <item quantity="one">%1$d Erinnerung</item>
+        <item quantity="other">%1$d Erinnerungen</item>
+    </plurals>
     <!-- Berechtigungen -->
     <string name="reminders_permission_title">Benachrichtigung am Fälligkeitstag</string>
     <string name="reminders_permission_notifications_text">HiveDirector zeigt eine Benachrichtigung an dem Tag, an dem eine Durchsicht, das Ende einer Wartezeit oder eine Erinnerung fällig ist. Dafür fragt Android, ob du Benachrichtigungen erlaubst.</string>

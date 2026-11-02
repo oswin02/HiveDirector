@@ -14,7 +14,7 @@ import androidx.core.content.ContextCompat
 import dagger.hilt.android.qualifiers.ApplicationContext
 import de.oswaldpitscheider.hivedirector.core.model.Clock
 import de.oswaldpitscheider.hivedirector.core.model.TimeZoneProvider
-import de.oswaldpitscheider.hivedirector.core.model.calculation.DueItem
+import de.oswaldpitscheider.hivedirector.core.model.calculation.DueSummary
 import de.oswaldpitscheider.hivedirector.core.model.calculation.NotificationPlan
 import de.oswaldpitscheider.hivedirector.core.model.diagnostics.ErrorArea
 import de.oswaldpitscheider.hivedirector.core.model.diagnostics.ErrorLog
@@ -32,31 +32,48 @@ class DueNotifier @Inject constructor(
     private val zones: TimeZoneProvider,
     private val log: ErrorLog,
 ) {
+    /** LO-11, RM-38: one notification that sums up what is due today; tapping it opens the due overview (RM-36). */
     suspend fun showDueToday() {
         if (!allowed()) return
         val today = clock.now().atZone(zones.zone()).toLocalDate()
         val items = NotificationPlan.dueOn(source.items(today).first(), today)
         if (items.isEmpty()) return
+        val summary = DueSummary.of(items, source.apiaryOfColonies().first())
         ensureChannel(context)
-        val manager = NotificationManagerCompat.from(context)
-        items.forEach { item ->
-            val id = item.notificationId()
-            val notification = NotificationCompat.Builder(context, CHANNEL_ID)
-                .setSmallIcon(UiR.drawable.ic_event_upcoming)
-                .setContentTitle(context.getString(item.title()))
-                .setContentText(item.text())
-                .setContentIntent(openIntent(item.target(), id))
-                .setAutoCancel(true)
-                .setCategory(NotificationCompat.CATEGORY_REMINDER)
-                .build()
-            try {
-                manager.notify(id, notification)
-            } catch (e: SecurityException) {
-                // The permission was taken back in the meantime; the due overview still shows the item.
-                log.error(ErrorArea.NOTIFICATIONS, e)
-                return
-            }
+        val text = summary.text()
+        val notification = NotificationCompat.Builder(context, CHANNEL_ID)
+            .setSmallIcon(UiR.drawable.ic_event_upcoming)
+            .setContentTitle(context.getString(R.string.reminders_notification_title))
+            .setContentText(text)
+            .setStyle(NotificationCompat.BigTextStyle().bigText(text))
+            .setContentIntent(openIntent(NotificationTarget.Due, NOTIFICATION_ID))
+            .setAutoCancel(true)
+            .setCategory(NotificationCompat.CATEGORY_REMINDER)
+            .build()
+        try {
+            NotificationManagerCompat.from(context).notify(NOTIFICATION_ID, notification)
+        } catch (e: SecurityException) {
+            // The permission was taken back in the meantime; the due overview still shows the items.
+            log.error(ErrorArea.NOTIFICATIONS, e)
         }
+    }
+
+    /** E.g. "34 inspections at 3 apiaries · 2 withdrawal periods end · 1 reminder"; parts without items are left out. */
+    private fun DueSummary.text(): String {
+        val res = context.resources
+        val inspectionPart = if (inspections == 0) {
+            null
+        } else {
+            listOfNotNull(
+                res.getQuantityString(R.plurals.reminders_summary_inspections, inspections, inspections),
+                if (apiaries > 0) res.getQuantityString(R.plurals.reminders_summary_apiaries, apiaries, apiaries) else null,
+            ).joinToString(" ")
+        }
+        return listOfNotNull(
+            inspectionPart,
+            if (withdrawalEnds > 0) res.getQuantityString(R.plurals.reminders_summary_withdrawals, withdrawalEnds, withdrawalEnds) else null,
+            if (reminders > 0) res.getQuantityString(R.plurals.reminders_summary_reminders, reminders, reminders) else null,
+        ).joinToString(" · ")
     }
 
     /** RM-33: notifications need the permission on Android 13 and newer and must not be switched off. */
@@ -77,33 +94,11 @@ class DueNotifier @Inject constructor(
         )
     }
 
-    private fun DueItem.title(): Int = when (this) {
-        is DueItem.InspectionDue -> R.string.reminders_notification_inspection
-        is DueItem.WithdrawalEnds -> R.string.reminders_notification_withdrawal
-        is DueItem.ReminderDue -> R.string.reminders_notification_reminder
-    }
-
-    private fun DueItem.text(): String = when (this) {
-        is DueItem.InspectionDue -> colony.name ?: context.getString(UiR.string.core_ui_colony_without_name)
-        is DueItem.WithdrawalEnds -> listOfNotNull(treatment.product, colony?.name).joinToString(" · ")
-        is DueItem.ReminderDue -> listOfNotNull(reminder.title, colony?.name).joinToString(" · ")
-    }
-
-    private fun DueItem.target(): NotificationTarget = when (this) {
-        is DueItem.InspectionDue -> NotificationTarget.Colony(colony.meta.id)
-        is DueItem.WithdrawalEnds -> NotificationTarget.Colony(treatment.colonyId)
-        is DueItem.ReminderDue -> NotificationTarget.Reminder(reminder.meta.id)
-    }
-
-    /** Stable per item, so a notification shown again replaces the earlier one. */
-    private fun DueItem.notificationId(): Int = when (this) {
-        is DueItem.InspectionDue -> "inspection/${colony.meta.id}"
-        is DueItem.WithdrawalEnds -> "withdrawal/${treatment.meta.id}"
-        is DueItem.ReminderDue -> "reminder/${reminder.meta.id}"
-    }.hashCode()
-
     companion object {
         private const val CHANNEL_ID = "due"
+
+        /** One notification a day, so a new one replaces the one before. */
+        private const val NOTIFICATION_ID = 1
 
         /** The channel users see in the system settings; creating it again changes nothing. */
         fun ensureChannel(context: Context) {

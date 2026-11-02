@@ -226,7 +226,7 @@ class ScreenshotTest {
         val firstHive = hiveSample.first()
         clickTab(R.string.nav_apiaries)
         clickTab(R.string.nav_apiaries)
-        clickText(HivesR.string.hives_all_hives)
+        clickShown(HivesR.string.hives_all_hives)
         composeRule.waitForText(firstHive.number)
         capture(locale, "4-hives")
 
@@ -237,7 +237,7 @@ class ScreenshotTest {
         val firstColony = colonySample.first().name!!
         clickTab(R.string.nav_apiaries)
         clickTab(R.string.nav_apiaries)
-        clickText(HivesR.string.hives_all_colonies)
+        clickShown(HivesR.string.hives_all_colonies)
         composeRule.waitForText(firstColony)
         capture(locale, "6-colonies")
 
@@ -258,7 +258,7 @@ class ScreenshotTest {
         // Tapping the active area again returns to the apiary overview.
         clickTab(R.string.nav_apiaries)
         clickTab(R.string.nav_apiaries)
-        clickText(HivesR.string.hives_all_colonies)
+        clickShown(HivesR.string.hives_all_colonies)
         composeRule.waitForText(firstColony)
         composeRule.onNode(hasText(firstColony)).performClick()
         composeRule.waitForText(care.product)
@@ -278,7 +278,7 @@ class ScreenshotTest {
         // The area Apiaries still shows a colony from above; tapping it again returns to the overview.
         clickTab(R.string.nav_apiaries)
         clickTab(R.string.nav_apiaries)
-        clickText(HivesR.string.hives_all_hives)
+        clickShown(HivesR.string.hives_all_hives)
         val inAdvance = composeRule.activity.getString(HivesR.string.hives_labels_in_advance)
         composeRule.waitForText(inAdvance)
         composeRule.onNode(hasText(inAdvance), useUnmergedTree = true).performClick()
@@ -302,6 +302,14 @@ class ScreenshotTest {
     /** A tap on an area of the bottom bar; its label may also be a screen's title. */
     private fun clickTab(resId: Int) {
         composeRule.onNode(hasText(composeRule.activity.getString(resId)) and SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Tab)).performClick()
+        composeRule.waitForIdle()
+    }
+
+    /** Waits until the entry is shown, then taps its text; list entries merge their text into the row. */
+    private fun clickShown(resId: Int) {
+        val text = composeRule.activity.getString(resId)
+        composeRule.waitForText(text)
+        composeRule.onNode(hasText(text), useUnmergedTree = true).performClick()
         composeRule.waitForIdle()
     }
 
