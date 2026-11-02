@@ -31,9 +31,9 @@ Updated with every release. More screens follow as they are built.
 |---|---|---|
 | <img src="docs/screenshots/en-11-harvest-batch.png" width="240" alt="Harvest batch with total and entries per colony"> | <img src="docs/screenshots/en-4-hives.png" width="240" alt="List of hives"> | <img src="docs/screenshots/en-12-labels-in-advance.png" width="240" alt="Printing labels in advance for new hives"> |
 
-| Sync | About | People |
-|---|---|---|
-| <img src="docs/screenshots/en-13-sync.png" width="240" alt="Choosing a sync folder"> | <img src="docs/screenshots/en-14-about.png" width="240" alt="Version, privacy note, error report, license and libraries"> | <img src="docs/screenshots/en-15-people.png" width="240" alt="People of the operation, with this phone's person"> |
+| Sync | About | People | Round |
+|---|---|---|---|
+| <img src="docs/screenshots/en-13-sync.png" width="240" alt="Choosing a sync folder"> | <img src="docs/screenshots/en-14-about.png" width="240" alt="Version, privacy note, error report, license and libraries"> | <img src="docs/screenshots/en-15-people.png" width="240" alt="People of the operation, with this phone's person"> | <img src="docs/screenshots/en-16-round.png" width="240" alt="A round through an apiary, colony by colony"> |
 
 <details>
 <summary>Deutsch</summary>
@@ -50,9 +50,9 @@ Updated with every release. More screens follow as they are built.
 |---|---|---|
 | <img src="docs/screenshots/de-11-harvest-batch.png" width="240" alt="Charge mit Gesamtmenge und Einträgen je Volk"> | <img src="docs/screenshots/de-4-hives.png" width="240" alt="Liste der Beuten"> | <img src="docs/screenshots/de-12-labels-in-advance.png" width="240" alt="Etiketten auf Vorrat für neue Beuten drucken"> |
 
-| Synchronisation | Über die App | Personen |
-|---|---|---|
-| <img src="docs/screenshots/de-13-sync.png" width="240" alt="Sync-Ordner wählen"> | <img src="docs/screenshots/de-14-about.png" width="240" alt="Version, Datenschutzhinweis, Fehlerbericht, Lizenz und Bibliotheken"> | <img src="docs/screenshots/de-15-people.png" width="240" alt="Personen im Betrieb, mit der Person dieses Handys"> |
+| Synchronisation | Über die App | Personen | Durchgang |
+|---|---|---|---|
+| <img src="docs/screenshots/de-13-sync.png" width="240" alt="Sync-Ordner wählen"> | <img src="docs/screenshots/de-14-about.png" width="240" alt="Version, Datenschutzhinweis, Fehlerbericht, Lizenz und Bibliotheken"> | <img src="docs/screenshots/de-15-people.png" width="240" alt="Personen im Betrieb, mit der Person dieses Handys"> | <img src="docs/screenshots/de-16-round.png" width="240" alt="Durchgang durch einen Stand, Volk für Volk"> |
 
 </details>
 

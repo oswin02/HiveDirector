@@ -17,4 +17,5 @@
     <string name="scanner_new_hive_apiary">Apiary</string>
     <string name="scanner_new_hive_no_apiary">No apiary</string>
     <string name="scanner_new_hive_create">Create hive</string>
+    <string name="scanner_notice_not_in_round">This hive has no colony of the apiary of your round. The round goes on.</string>
 </resources>

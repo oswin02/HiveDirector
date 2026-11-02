@@ -35,6 +35,7 @@ import de.oswaldpitscheider.hivedirector.feature.hives.ColonyDetailRoute
 import de.oswaldpitscheider.hivedirector.feature.hives.HiveDetailRoute
 import de.oswaldpitscheider.hivedirector.feature.hives.hivesEntries
 import de.oswaldpitscheider.hivedirector.feature.inspections.InspectionEditRoute
+import de.oswaldpitscheider.hivedirector.feature.inspections.RoundRoute
 import de.oswaldpitscheider.hivedirector.feature.labels.LabelExportRoute
 import de.oswaldpitscheider.hivedirector.feature.labels.labelsEntries
 import de.oswaldpitscheider.hivedirector.feature.inspections.history.ColonyInspections
@@ -124,12 +125,14 @@ fun HiveDirectorApp(backStack: AppBackStack, onExit: () -> Unit) {
                     // The scanner makes way for the screen the scan leads to, so back returns to the tab.
                     open = { target ->
                         backStack.back()
-                        backStack.navigate(
-                            when (target) {
-                                is ScanNavigation.Colony -> ColonyDetailRoute(target.colonyId, fromScan = true, printedNumber = target.printedNumber)
-                                is ScanNavigation.Hive -> HiveDetailRoute(target.hiveId, fromScan = true, printedNumber = target.printedNumber)
-                            },
-                        )
+                        when (target) {
+                            is ScanNavigation.Colony ->
+                                backStack.navigate(ColonyDetailRoute(target.colonyId, fromScan = true, printedNumber = target.printedNumber))
+                            is ScanNavigation.Hive ->
+                                backStack.navigate(HiveDetailRoute(target.hiveId, fromScan = true, printedNumber = target.printedNumber))
+                            // WA-06: the round below the scanner shows the scanned colony.
+                            ScanNavigation.BackToRound -> Unit
+                        }
                     },
                 )
                 hivesEntries(
@@ -137,10 +140,11 @@ fun HiveDirectorApp(backStack: AppBackStack, onExit: () -> Unit) {
                     back = { backStack.back() },
                     printLabels = { backStack.navigate(LabelExportRoute(it)) },
                     labelsInAdvance = { backStack.navigate(LabelExportRoute(null)) },
+                    startRound = { backStack.navigate(RoundRoute(it)) },
                     colonyNotices = { colonyId, fromScan -> ColonyNotices(colonyId, fromScan, backStack::navigate) },
                     colonySections = { colonyId -> ColonySections(colonyId, backStack::navigate) },
                 )
-                inspectionsEntries(back = { backStack.back() })
+                inspectionsEntries(navigate = backStack::navigate, back = { backStack.back() }, scan = { backStack.navigate(ScannerRoute) })
                 remindersEntries(
                     navigate = backStack::navigate,
                     back = { backStack.back() },

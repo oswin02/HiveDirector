@@ -16,6 +16,8 @@ dependencies {
     api(libs.androidx.navigation3.runtime)
     implementation(libs.androidx.lifecycle.runtime.compose)
     implementation(libs.androidx.hilt.lifecycle.viewmodel.compose)
+    // WA-05: back ends a round.
+    implementation(libs.androidx.activity.compose)
 
     testImplementation(projects.core.testing)
 }

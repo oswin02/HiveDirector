@@ -24,6 +24,7 @@ How to write entries (docs/04-architecture/tech-stack-and-build.md#release-notes
 - Aus Erinnerungen werden Aufgaben: Eine Aufgabe kann zu einem Volk oder zu einem ganzen Bienenstand gehören und eine zuständige Person haben. „Fällig“ zeigt Stand und Person dazu.
 - „Nur meine“ in „Fällig“ zeigt nur deine Aufgaben und die ohne Person; Durchsichten und Wartezeiten bleiben immer sichtbar. Die tägliche Benachrichtigung hält sich daran.
 
+- Durchgang durch einen Stand: In der Völkerliste eines Stands startest du einen Durchgang. Die App öffnet Volk für Volk nach Beutennummer eine neue Durchsicht und zeigt, wo du bist („Volk 7 von 24“). „Speichern und weiter“ und „Überspringen“ führen zum nächsten Volk; scannst du eine Beute des Stands, springt der Durchgang zu ihrem Volk. Am Ende siehst du, welche Völker durchgesehen und welche übersprungen wurden.
 - Die QR-Codes auf den Etiketten sind jetzt Links: Die normale Handykamera öffnet HiveDirector direkt mit dieser Beute, ohne dass du zuerst die App öffnest. Etiketten von früher werden nicht mehr erkannt, drucke sie neu.
 
 #### Verbessert
@@ -38,6 +39,7 @@ How to write entries (docs/04-architecture/tech-stack-and-build.md#release-notes
 - Reminders become tasks: a task can belong to a colony or to a whole apiary and have a person in charge. "Due" shows the apiary and person with it.
 - "Only mine" in "Due" shows only your tasks and those without a person; inspections and withdrawal periods always stay visible. The daily notification follows it.
 
+- Rounds through an apiary: start a round in the colony list of an apiary. The app opens a new inspection colony by colony in hive number order and shows where you are ("Colony 7 of 24"). "Save and next" and "Skip" lead to the next colony; scanning a hive of the apiary jumps to its colony. At the end you see which colonies were inspected and which were skipped.
 - The QR codes on the labels are links now: the phone's normal camera opens HiveDirector right at that hive, without opening the app first. Older labels are no longer recognised; print them again.
 
 #### Improved

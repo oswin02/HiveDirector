@@ -155,4 +155,5 @@
         <item quantity="one">Inspection in %d day</item>
         <item quantity="other">Inspection in %d days</item>
     </plurals>
+    <string name="hives_start_round">Start round</string>
 </resources>

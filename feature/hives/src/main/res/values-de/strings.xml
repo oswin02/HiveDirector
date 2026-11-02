@@ -155,4 +155,5 @@
         <item quantity="one">Durchsicht in %d Tag</item>
         <item quantity="other">Durchsicht in %d Tagen</item>
     </plurals>
+    <string name="hives_start_round">Durchgang starten</string>
 </resources>

@@ -16,6 +16,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Button
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -66,6 +67,8 @@ internal fun ColonyListScreen(
     onEditApiary: (() -> Unit)? = null,
     onHives: (() -> Unit)? = null,
     onApiaries: (() -> Unit)? = null,
+    /** WA-05: only for the colonies of one apiary. */
+    onStartRound: (() -> Unit)? = null,
     viewModel: ColonyListViewModel = hiltViewModel(key = "colonies/$apiaryId"),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -103,6 +106,9 @@ internal fun ColonyListScreen(
                 )
             }
             Column(Modifier.padding(horizontal = 16.dp, vertical = 4.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                onStartRound?.let { start ->
+                    Button(onClick = start, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.hives_start_round)) }
+                }
                 SearchField(state.query, viewModel::setQuery)
                 if (apiaryId == null) ApiaryFilterField(state.apiaries, state.apiaryId, viewModel::setApiary)
             }

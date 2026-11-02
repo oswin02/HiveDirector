@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import de.oswaldpitscheider.hivedirector.core.model.QrCode
+import de.oswaldpitscheider.hivedirector.core.model.RoundSession
 import de.oswaldpitscheider.hivedirector.core.model.calculation.ScanOutcome
 import de.oswaldpitscheider.hivedirector.core.model.calculation.ScanResolver
 import de.oswaldpitscheider.hivedirector.core.model.diagnostics.ErrorLog
@@ -29,6 +30,9 @@ sealed interface ScanNavigation {
     data class Colony(val colonyId: UUID, val printedNumber: String?) : ScanNavigation
 
     data class Hive(val hiveId: UUID, val printedNumber: String?) : ScanNavigation
+
+    /** WA-06: the round jumped to the scanned colony; the scanner closes and the round shows it. */
+    data object BackToRound : ScanNavigation
 }
 
 /** A scan that leads nowhere; the scanner keeps running once it is dismissed (QR-24, QR-25). */
@@ -41,6 +45,9 @@ sealed interface ScanNotice {
     data class NumberTaken(val number: String, val owner: String) : ScanNotice
 
     data class Rejected(val error: ValidationError) : ScanNotice
+
+    /** WA-06: during a round, a hive without a colony of the round's apiary. */
+    data object NotInRound : ScanNotice
 }
 
 /** The hive offered for a label printed in advance (QR-25); the number comes from the label. */
@@ -63,6 +70,7 @@ class ScanViewModel @Inject constructor(
     private val hives: HiveRepository,
     private val colonies: ColonyRepository,
     private val apiaries: ApiaryRepository,
+    private val round: RoundSession,
     private val log: ErrorLog,
 ) : ViewModel() {
 
@@ -83,6 +91,7 @@ class ScanViewModel @Inject constructor(
             val outcome = ScanResolver.resolve(text, live, deleted, placements)
             // ER-08: what the scan led to, never the code, which holds the hive number.
             log.step(Steps.scanned(outcome::class.simpleName ?: "unknown"))
+            if (round.round.value != null && duringRound(outcome)) return@launch
             when (outcome) {
                 is ScanOutcome.OpenColony -> navigate(ScanNavigation.Colony(outcome.colonyId, outcome.printedNumber))
                 is ScanOutcome.OpenHive -> navigate(ScanNavigation.Hive(outcome.hiveId, outcome.printedNumber))
@@ -92,6 +101,23 @@ class ScanViewModel @Inject constructor(
                 ScanOutcome.NotHiveDirectorCode -> notice(ScanNotice.NotHiveDirectorCode)
             }
         }
+    }
+
+    /**
+     * WA-06: during a round a colony of its apiary is shown in the round, any other hive gives a notice. Codes that
+     * are no HiveDirector code or of a deleted hive keep their own notice. Returns whether the scan was handled.
+     */
+    private fun duringRound(outcome: ScanOutcome): Boolean {
+        if (outcome is ScanOutcome.NotHiveDirectorCode || outcome is ScanOutcome.DeletedHive) return false
+        val colonyId = (outcome as? ScanOutcome.OpenColony)?.colonyId
+        val jumped = colonyId?.let { id -> round.round.value?.jumpTo(id) }
+        if (jumped == null) {
+            notice(ScanNotice.NotInRound)
+        } else {
+            round.update { jumped }
+            navigate(ScanNavigation.BackToRound)
+        }
+        return true
     }
 
     fun updateNewHive(form: NewHiveForm) = _state.update { it.copy(newHive = form) }

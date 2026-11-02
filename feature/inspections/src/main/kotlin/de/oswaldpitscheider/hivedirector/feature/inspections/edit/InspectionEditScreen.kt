@@ -56,8 +56,6 @@ internal fun InspectionEditScreen(
             LoadingIndicator(Modifier.padding(padding))
             return@Scaffold
         }
-        val form = state.form
-        val update = viewModel::update
         Column(
             modifier = Modifier
                 .padding(padding)
@@ -65,61 +63,7 @@ internal fun InspectionEditScreen(
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Text(colonyLabel(state.colonyName), style = MaterialTheme.typography.titleMedium)
-            DateField(
-                label = stringResource(R.string.inspections_date),
-                date = form.date,
-                latest = state.today,
-                error = state.errors[InspectionField.DATE]?.let { stringResource(it.message()) },
-                onPick = { update(form.copy(date = it)) },
-            )
-            ScaleField(
-                label = stringResource(R.string.inspections_strength),
-                value = form.strength,
-                error = state.errors[InspectionField.STRENGTH]?.let { stringResource(it.message()) },
-                onPick = viewModel::pickStrength,
-            )
-            FormTextField(
-                label = stringResource(R.string.inspections_brood_frames),
-                value = form.broodFrames,
-                onValueChange = { update(form.copy(broodFrames = it)) },
-                error = state.errors[InspectionField.BROOD_FRAMES]?.let { stringResource(it.message()) },
-                wholeNumber = true,
-            )
-            YesNoField(stringResource(R.string.inspections_eggs_seen), form.eggsSeen) { update(form.copy(eggsSeen = it)) }
-            YesNoField(stringResource(R.string.inspections_open_brood_seen), form.openBroodSeen) { update(form.copy(openBroodSeen = it)) }
-            YesNoField(stringResource(R.string.inspections_capped_brood_seen), form.cappedBroodSeen) {
-                update(form.copy(cappedBroodSeen = it))
-            }
-            YesNoField(stringResource(R.string.inspections_queen_seen), form.queenSeen) { update(form.copy(queenSeen = it)) }
-            DropdownField(
-                label = stringResource(R.string.inspections_queen_cells),
-                options = InspectionEditViewModel.QUEEN_CELL_OPTIONS.map { it to stringResource(it.label()) },
-                selected = form.queenCells,
-                onSelect = { update(form.copy(queenCells = it)) },
-            )
-            YesNoField(stringResource(R.string.inspections_queenless_suspected), form.queenlessSuspected) {
-                update(form.copy(queenlessSuspected = it))
-            }
-            ScaleField(
-                label = stringResource(R.string.inspections_food_stores),
-                value = form.foodStores,
-                error = state.errors[InspectionField.FOOD_STORES]?.let { stringResource(it.message()) },
-                onPick = viewModel::pickFoodStores,
-            )
-            PersonField(
-                label = stringResource(UiR.string.core_ui_person),
-                none = stringResource(UiR.string.core_ui_person_none),
-                options = state.persons,
-                selected = form.personId,
-                onSelect = { update(form.copy(personId = it)) },
-            )
-            FormTextField(
-                label = stringResource(R.string.inspections_notes),
-                value = form.notes,
-                onValueChange = { update(form.copy(notes = it)) },
-                singleLine = false,
-            )
+            InspectionFields(state, viewModel)
             Button(onClick = viewModel::save, modifier = Modifier.fillMaxWidth()) {
                 Text(stringResource(UiR.string.core_ui_save))
             }
@@ -140,6 +84,68 @@ internal fun InspectionEditScreen(
             dismissButton = { TextButton(onClick = viewModel::dismissDelete) { Text(stringResource(UiR.string.core_ui_cancel)) } },
         )
     }
+}
+
+/** The fields of an inspection, shared by the inspection form and a round (WA-05). */
+@Composable
+internal fun InspectionFields(state: InspectionEditState, viewModel: InspectionEditViewModel) {
+    val form = state.form
+    val update = viewModel::update
+    Text(colonyLabel(state.colonyName), style = MaterialTheme.typography.titleMedium)
+    DateField(
+        label = stringResource(R.string.inspections_date),
+        date = form.date,
+        latest = state.today,
+        error = state.errors[InspectionField.DATE]?.let { stringResource(it.message()) },
+        onPick = { update(form.copy(date = it)) },
+    )
+    ScaleField(
+        label = stringResource(R.string.inspections_strength),
+        value = form.strength,
+        error = state.errors[InspectionField.STRENGTH]?.let { stringResource(it.message()) },
+        onPick = viewModel::pickStrength,
+    )
+    FormTextField(
+        label = stringResource(R.string.inspections_brood_frames),
+        value = form.broodFrames,
+        onValueChange = { update(form.copy(broodFrames = it)) },
+        error = state.errors[InspectionField.BROOD_FRAMES]?.let { stringResource(it.message()) },
+        wholeNumber = true,
+    )
+    YesNoField(stringResource(R.string.inspections_eggs_seen), form.eggsSeen) { update(form.copy(eggsSeen = it)) }
+    YesNoField(stringResource(R.string.inspections_open_brood_seen), form.openBroodSeen) { update(form.copy(openBroodSeen = it)) }
+    YesNoField(stringResource(R.string.inspections_capped_brood_seen), form.cappedBroodSeen) {
+        update(form.copy(cappedBroodSeen = it))
+    }
+    YesNoField(stringResource(R.string.inspections_queen_seen), form.queenSeen) { update(form.copy(queenSeen = it)) }
+    DropdownField(
+        label = stringResource(R.string.inspections_queen_cells),
+        options = InspectionEditViewModel.QUEEN_CELL_OPTIONS.map { it to stringResource(it.label()) },
+        selected = form.queenCells,
+        onSelect = { update(form.copy(queenCells = it)) },
+    )
+    YesNoField(stringResource(R.string.inspections_queenless_suspected), form.queenlessSuspected) {
+        update(form.copy(queenlessSuspected = it))
+    }
+    ScaleField(
+        label = stringResource(R.string.inspections_food_stores),
+        value = form.foodStores,
+        error = state.errors[InspectionField.FOOD_STORES]?.let { stringResource(it.message()) },
+        onPick = viewModel::pickFoodStores,
+    )
+    PersonField(
+        label = stringResource(UiR.string.core_ui_person),
+        none = stringResource(UiR.string.core_ui_person_none),
+        options = state.persons,
+        selected = form.personId,
+        onSelect = { update(form.copy(personId = it)) },
+    )
+    FormTextField(
+        label = stringResource(R.string.inspections_notes),
+        value = form.notes,
+        onValueChange = { update(form.copy(notes = it)) },
+        singleLine = false,
+    )
 }
 
 /** IN-03: 1 to 5, or nothing picked for "not assessed". */
