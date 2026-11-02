@@ -32,7 +32,7 @@ Updated with every release. More screens follow as they are built.
 
 | Sync | About |
 |---|---|
-| <img src="docs/screenshots/en-13-sync.png" width="240" alt="Choosing a sync folder"> | <img src="docs/screenshots/en-14-about.png" width="240" alt="Version, privacy note, license and libraries"> |
+| <img src="docs/screenshots/en-13-sync.png" width="240" alt="Choosing a sync folder"> | <img src="docs/screenshots/en-14-about.png" width="240" alt="Version, privacy note, error report, license and libraries"> |
 
 <details>
 <summary>Deutsch</summary>
@@ -51,7 +51,7 @@ Updated with every release. More screens follow as they are built.
 
 | Synchronisation | Über die App |
 |---|---|
-| <img src="docs/screenshots/de-13-sync.png" width="240" alt="Sync-Ordner wählen"> | <img src="docs/screenshots/de-14-about.png" width="240" alt="Version, Datenschutzhinweis, Lizenz und Bibliotheken"> |
+| <img src="docs/screenshots/de-13-sync.png" width="240" alt="Sync-Ordner wählen"> | <img src="docs/screenshots/de-14-about.png" width="240" alt="Version, Datenschutzhinweis, Fehlerbericht, Lizenz und Bibliotheken"> |
 
 </details>
 
@@ -104,9 +104,9 @@ export ANDROID_HOME=$HOME/Android/Sdk
 ### Project structure
 | Path | Contents |
 |---|---|
-| `app/` | Android application: entry point, Hilt setup, bottom bar and navigation |
-| `core/model/` | Pure Kotlin domain model, tested on the plain JVM |
-| `core/data/` | Local database, device settings and the sync run (Android library) |
+| `app/` | Android application: entry point, Hilt setup, bottom bar and navigation, logging of crashes and opened screens |
+| `core/model/` | Pure Kotlin domain model, tested on the plain JVM, including the sync file format and the error report |
+| `core/data/` | Local database, device settings, the sync run and the error log file (Android library) |
 | `core/ui/` | Theme, shared components, QR code image, amounts in kg |
 | `core/testing/` | Fakes and test data shared by the tests of several modules |
 | `feature/hives/` | Screens for apiaries, hives, colonies and moving colonies |
@@ -117,7 +117,7 @@ export ANDROID_HOME=$HOME/Android/Sdk
 | `feature/labels/` | QR labels as PDF, for selected hives or in advance |
 | `feature/scanner/` | In-app QR scanner and what a scan opens |
 | `feature/sync/` | Sync screen: folder, state, notices |
-| `feature/about/` | About screen: version, license, libraries, privacy note |
+| `feature/about/` | About screen: version, license, libraries, privacy note, error report |
 | `build-logic/` | Gradle convention plugins shared by all modules |
 | `gradle/libs.versions.toml` | All dependency and plugin versions |
 | `tools/` | Helper scripts: issue check, release notes, store text check, app icon generator |
