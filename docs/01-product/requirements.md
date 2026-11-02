@@ -1,6 +1,6 @@
 # HiveDirector – Requirements
 
-As of: 2026-11-01. Status: binding. Source: agreed with the project owner.
+As of: 2026-11-02. Status: binding. Source: agreed with the project owner.
 
 This document is the binding basis for all work in the repository. If code and this document contradict each other, the document applies until it is explicitly changed.
 
@@ -26,9 +26,10 @@ How these rules are applied per layer is described in the [testing strategy](../
 - A work step only counts as done when `./gradlew test` passes.
 
 ## Data Storage and Sync
-- No custom backend. Sync runs via a JSON file in the user's cloud storage.
+- No custom backend. Sync runs via files in folders of the user's cloud storage.
 - Sign-in: only the standard sign-in of the respective cloud storage, no custom accounts.
-- Format: JSON, human-readable and versionable.
+- Format: JSON, compressed with gzip, open and documented ([sync format](../04-architecture/sync-format.md)). *Changed 2026-11-02:* previously plain, human-readable JSON in one file; a large operation reached 20 MB ([ADR 0032](../07-decisions/0032-sync-format-2.md)).
+- Data is split into areas with their own folders, so not everyone sees everything: the beekeeping data in a folder the whole operation shares, the trips and working hours of each person in a folder of that person, and the business data (finances, invoices) in a folder of the management. A device connects the folders it may see.
 
 ### Merge Rules
 - Every record has a fixed UUID, a modification timestamp (UTC), and a version counter that increases by one with every change.
@@ -71,6 +72,16 @@ How these rules are applied per layer is described in the [testing strategy](../
 3. Honey harvest: harvest quantities per colony or extractor, date, batches
 4. Reminders: local notifications for upcoming inspections or treatments
 5. QR codes: generate, export as PDF label pages, scan at the hive
+
+## Large Operations and Business (after the MVP)
+Agreed with the project owner on 2026-11-02. Not released to anyone yet, so basic concepts may change without migration.
+
+- HiveDirector serves professional operations too: 100 apiaries, 1500 hives, 1000 colonies and several people must stay fast and give an overview ([large operations](../02-features/large-operations.md)).
+- Work is organised by apiary: the apiary is the start of the navigation, of planning and of work at the hives ([working at the apiary](../02-features/working-at-the-apiary.md)).
+- Hives migrate between apiaries, a whole apiary or selected hives at once; every hive keeps its history of apiaries.
+- People are recorded by name, without an account. Reminders become tasks that can be assigned to a person.
+- A business area follows: vehicle logbook, working hours, staff and tasks, material and stock, honey stock and sales, income, expenses and invoices, and evaluations ([backlog](../08-delivery/backlog.md)).
+- Premium: everything about the bees stays free for every beekeeper. The business area is offered as a premium subscription ([ADR 0036](../07-decisions/0036-business-area-is-premium.md)); how it is billed is open ([open questions](../08-delivery/open-questions.md#business)).
 
 ## Language
 - German and English from the start

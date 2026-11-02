@@ -1,6 +1,6 @@
 # Feature – Hive Management
 
-As of: 2026-10-31. Status: binding. Derived from the requirements and the data model; criteria beyond them were confirmed by the project owner on 2026-10-29.
+As of: 2026-11-02. Status: binding. Derived from the requirements and the data model; criteria beyond them were confirmed by the project owner on 2026-10-29.
 
 Covers apiaries, hives, colonies and placements. Fields and rules: [data model](../03-domain/data-model.md). Terms: [glossary](../01-product/glossary.md).
 
@@ -18,7 +18,7 @@ Covers apiaries, hives, colonies and placements. Fields and rules: [data model](
 |---|---|
 | HM-01 | An apiary can be created with a name only. Location text, coordinates and notes are optional. |
 | HM-02 | Latitude and longitude are either both set or both empty. Saving with only one of them is rejected with a message. |
-| HM-03 | Deleting an apiary keeps its hives and clears their `apiaryId`. |
+| HM-03 | Deleting an apiary keeps its hives; their open stays at the apiary end on that day and stay in their history. *Changed 2026-11-02:* previously their `apiaryId` was cleared (WA-11). |
 | HM-04 | Latitude must be between −90 and 90, longitude between −180 and 180. Other values are rejected with a message. |
 
 ### Hives
@@ -37,7 +37,7 @@ Covers apiaries, hives, colonies and placements. Fields and rules: [data model](
 ### Colonies
 | ID | Criterion |
 |---|---|
-| HM-20 | A colony can be created with a name only. Its status starts as `ACTIVE`. |
+| HM-20 | A colony can be created without a name; all its fields are optional. Its status starts as `ACTIVE`. *Changed 2026-11-02:* previously the name was required; a colony without a name is shown by the number of its hive (LO-08). |
 | HM-21 | When creating a colony, the user can place it directly in a hive that has no open placement. |
 | HM-22 | `inspectionIntervalDays` accepts 1–60 or empty. Other values are rejected. |
 | HM-23 | The queen marking colour is shown, calculated from `queenYear` (1/6 white, 2/7 yellow, 3/8 red, 4/9 green, 5/0 blue). Without `queenYear` no colour is shown. |

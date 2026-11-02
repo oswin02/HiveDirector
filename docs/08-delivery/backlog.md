@@ -2,7 +2,7 @@
 
 As of: 2026-11-02. Status: draft. Ideas agreed for after the MVP; nothing here is specified in detail yet.
 
-Extensions are built only after the MVP ([roadmap](roadmap.md) M0–M9) is done. When an extension is taken up:
+Extensions are built only after the MVP ([roadmap](roadmap.md) M0–M9) is done. The business area follows the milestones for large operations (M12–M14). When an extension is taken up:
 
 1. Answer its open questions (listed in [open questions](open-questions.md#after-the-mvp)).
 2. Write a feature specification in [`02-features/`](../02-features/) with acceptance criteria, and extend the [data model](../03-domain/data-model.md) and [sync format](../04-architecture/sync-format.md).
@@ -14,21 +14,27 @@ IDs (`EXT-NN`) are stable and never reused.
 ## Overview
 | ID | Extension | Main impact |
 |---|---|---|
-| EXT-01 | Time tracking per person | New entity Person; new records |
-| EXT-02 | Vehicle logbook for several vehicles and people | New entities Vehicle and Trip; uses Person |
+| EXT-01 | Time tracking per person | New records; uses Person (M13); each person sees only their own; **business area, premium** |
+| EXT-02 | Vehicle logbook for several vehicles and people | New entities Vehicle and Trip; uses Person (M13) and apiaries; each person sees only their own; **business area, premium** |
 | EXT-03 | Varroa treatment register with purchase receipts | Extends Treatment; binary attachments in sync |
 | EXT-04 | General calendar for events | Overlaps with reminders and the due overview |
 | EXT-05 | Growing degree sum (Grünland-Temperatursumme) for weather stations in South Tyrol | First feature with internet access; external data source |
 | EXT-06 | Photos per inspection | Binary attachments in sync |
 | EXT-07 | Further sync providers: WebDAV/Nextcloud directly, Dropbox and OneDrive SDKs | See [requirements – later](../01-product/requirements.md#later) and [ADR 0002](../07-decisions/0002-saf-instead-of-drive-api.md) |
-| EXT-08 | Templates, batch scanning and quick actions | New synced record Template; uses the scanner (M7) |
+| EXT-08 | Templates, batch scanning and quick actions | New synced record Template; uses the scanner (M7). Batch scanning to pick colonies and actions for many colonies at once are part of M13 ([working at the apiary](../02-features/working-at-the-apiary.md)); templates and quick actions stay here |
 | EXT-09 | Hive types: Dadant, Zander, nucleus box, mating nuc and own types | New field or record for the hive type; filters and labels |
-| EXT-10 | Apiary location and navigation | GPS position, map, navigation to the apiary |
+| EXT-10 | Apiary location and navigation | GPS position, map, navigation to the apiary; the history of apiaries per hive comes with M13 |
+| EXT-11 | Income, expenses and invoices | New records Booking and Invoice; receipts as attachments; business folder; **business area, premium** |
+| EXT-12 | Material and stock | New records Item and stock booking; **business area, premium** |
+| EXT-13 | Honey stock and sales | Uses harvest batches; new records Product, Sale, Customer; feeds EXT-11; **business area, premium** |
+| EXT-14 | Evaluations | Key figures per apiary, colony and year from existing records; **business area, premium** |
 
 ## Shared Foundations
 Several extensions need the same building blocks. Decide them once, before the first extension that needs them.
 
-- **Person (for EXT-01, EXT-02, possibly EXT-03):** a synced record with a name, *not* a login or account, in line with [ADR 0001](../07-decisions/0001-no-backend-file-sync.md). Optionally, a device can remember "this is me" as a device-local setting, so new records are pre-filled with that person. Fits the multi-person usage assumed in [ADR 0003](../07-decisions/0003-merge-by-version-counter.md).
+- **Person:** comes with M13 ([working at the apiary](../02-features/working-at-the-apiary.md)): a synced record with a name, *not* a login or account, in line with [ADR 0001](../07-decisions/0001-no-backend-file-sync.md); a device remembers "this is me". Used by tasks, inspections and treatments, later by EXT-01, EXT-02 and EXT-11.
+- **Folders per area:** sync format 2 ([ADR 0032](../07-decisions/0032-sync-format-2.md)) keeps the beekeeping data, the data of each person and the business data in separate folders. EXT-01 and EXT-02 write into the person's folder, EXT-11 to EXT-14 into the business folder.
+- **Premium:** the business area (EXT-01, EXT-02, EXT-11 to EXT-14) is offered as a premium subscription ([ADR 0036](../07-decisions/0036-business-area-is-premium.md)). These extensions live in their own feature modules under the "Business" tab, so the subscription can unlock them as a whole.
 - **Attachments (for EXT-03, EXT-06):** photos and PDFs are binary and do not belong in the JSON sync file. Likely approach: files in a subfolder next to the sync file, referenced by UUID and content hash from a synced record. Needs one decision record and a new `formatVersion` of the sync format.
 - **Network access (for EXT-05):** the first feature that needs the internet permission. Allowed under the "offline first" principle as long as fetched data is cached and every other feature keeps working without a connection.
 
@@ -117,3 +123,42 @@ Several extensions need the same building blocks. Decide them once, before the f
 - Possibly a map of all apiaries (out of scope for the MVP, see [hive management](../02-features/hive-management.md))
 
 **Affects:** apiary edit and detail (coordinates exist already, HM-01 to HM-04), location permission and its explanation, a map library or map tiles (network access, licence, possibly an API key), privacy note for the location.
+
+## EXT-11 – Income, Expenses and Invoices
+**Goal:** The management keeps the operation's books in the app: what came in, what went out, with receipts, and writes invoices.
+
+**Rough content:**
+- Bookings with date, amount, category, optional apiary, vehicle or harvest batch, notes, and a receipt as photo or PDF
+- Invoices to customers with consecutive numbers and VAT, as PDF, and electronically where required (see [open questions](open-questions.md#business))
+- Year overview per category; export for the tax advisor
+
+**Affects:** business folder (sync format 2), attachments, data model (Booking, Invoice, Customer shared with EXT-13), new feature module `:feature:finance`.
+
+## EXT-12 – Material and Stock
+**Goal:** The operation knows what material it has and when to reorder.
+
+**Rough content:**
+- Items such as jars, lids, labels, frames, foundation, feed and treatment products, with unit and minimum stock
+- Stock bookings in and out, optionally linked to apiaries, treatments or fillings
+- A hint when an item falls below its minimum stock
+
+**Affects:** business folder, data model (Item, StockBooking), new feature module `:feature:stock`.
+
+## EXT-13 – Honey Stock and Sales
+**Goal:** From the harvest batch to the sold jar: how much honey of which batch is left, and who bought what.
+
+**Rough content:**
+- Stock per harvest batch in kg; filling into jars of different sizes
+- Products with price; sales to customers or retailers, which can become an invoice (EXT-11)
+- Traceability: which batch went to which customer
+
+**Affects:** harvest (M6), business folder, data model (Product, Filling, Sale, Customer), new feature module `:feature:sales`.
+
+## EXT-14 – Evaluations
+**Goal:** Key figures for decisions: which apiary pays off, how many colonies were lost, what a kilogram of honey costs.
+
+**Rough content:**
+- Yield per colony, apiary and year; winter losses; treatments per year; working hours and costs per apiary (with EXT-01, EXT-11)
+- Tables, simple charts and export
+
+**Affects:** read-only views on existing records, new feature module `:feature:evaluations`.

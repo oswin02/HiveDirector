@@ -38,7 +38,12 @@ Each file records one decision that shaped the project, with the alternatives th
 | [0029](0029-honey-colours-by-default.md) | Honey colours by default; Android's wallpaper colours only when switched on in the settings | accepted |
 | [0030](0030-local-error-log-shared-by-the-user.md) | Errors, crashes and a short trail of actions logged on the phone; shared only by the beekeeper | accepted |
 | [0031](0031-adaptive-navigation-suite.md) | Bottom bar on phones, navigation rail from medium width, with the Material 3 navigation suite | accepted |
-| [0032](0032-compact-sync-file.md) | The sync file is written as compact JSON; same content and format version | accepted |
+| [0032](0032-sync-format-2.md) | Sync format 2: compact JSON compressed with gzip, one file per area (beekeeping, person, business) in its own folder | accepted |
+| [0033](0033-navigation-by-apiary.md) | Areas Apiaries, Due, More, later Business; the apiary overview is the start | accepted |
+| [0034](0034-colony-known-by-its-hive.md) | A colony's name is optional; without one it is shown by its hive number | accepted |
+| [0035](0035-reminders-become-tasks.md) | Reminders become tasks, which may name an apiary and a person in charge | accepted |
+| [0036](0036-business-area-is-premium.md) | The business area is the premium subscription; all beekeeping stays free | accepted |
+| [0037](0037-hive-apiary-history.md) | Every hive keeps a history of apiaries (stays) instead of one apiary | accepted |
 
 ## Writing a New Record
 - File name: `NNNN-short-title.md`, numbered in order. Numbers are never reused.

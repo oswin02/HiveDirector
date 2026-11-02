@@ -1,0 +1,58 @@
+# Feature – Working at the Apiary
+
+As of: 2026-11-02. Status: binding. Agreed with the project owner on 2026-11-02 for milestone M13, together with [large operations](large-operations.md) (M12). The app has not been released yet, so the concepts changed here need no migration.
+
+A professional operation works by apiary: a team drives out, goes through 20 to 40 colonies one after another, treats the whole apiary, and migrates hives to a crop and back. Up to 0.10 every colony had to be found and opened on its own, every treatment was one form per colony, a hive's apiary was only its current value, and nobody knew who did what. This spec adds people, tasks, rounds, actions for many colonies and migration with a history of apiaries. Everything here belongs to the beekeeping and stays free ([ADR 0036](../07-decisions/0036-business-area-is-premium.md)).
+
+## User Stories
+- As a beekeeper at an apiary, I go through its colonies one after another without searching for each.
+- As a beekeeper, I record the oxalic acid treatment of a whole apiary once, and every colony gets its own record.
+- As a migratory beekeeper, I move a whole apiary or some of its hives to a crop and back, and later know where each colony stood when.
+- As the head of an operation, I give tasks to my staff, and everyone sees who inspected or treated a colony.
+
+## Acceptance Criteria
+### People
+| ID | Criterion |
+|---|---|
+| WA-01 | People are synced records with a name, not accounts. Under "More" → "People" they are added and renamed; a person no longer working in the operation is marked inactive and offered no more, but stays on the records. |
+| WA-02 | A device remembers which person uses it ("This is me"); the choice is device-local and not part of Android's backup. New inspections, treatments and tasks get that person, which can be changed per record. Histories show the person next to the date. |
+
+### Tasks
+| ID | Criterion |
+|---|---|
+| WA-03 | Reminders become tasks ([ADR 0035](../07-decisions/0035-reminders-become-tasks.md)): a task has a title and a due date, optionally an apiary or a colony, a person in charge and notes, and is open or done. Everything RM-20, RM-21 and the due overview say about reminders applies to tasks. |
+| WA-04 | The due overview and the daily notification (LO-11) can be limited on a device to "Mine": the tasks of the device's person and the tasks without a person; inspections due and withdrawal ends are always shown. The choice is device-local. |
+
+### Rounds
+| ID | Criterion |
+|---|---|
+| WA-05 | At an apiary, "Start round" opens a new inspection for its first active colony by hive number (LO-07). "Save and next" saves it and opens the next colony, "Skip" goes on without saving; the screen shows the position, e.g. "7 of 24". Back ends the round. |
+| WA-06 | During a round, scanning a hive of the apiary jumps to its colony; scanning a hive of another apiary shows a notice and the round goes on. |
+| WA-07 | At the end of a round, a summary lists the colonies inspected and skipped; tapping a skipped colony opens a new inspection for it. |
+
+### Actions for Many Colonies
+| ID | Criterion |
+|---|---|
+| WA-08 | At an apiary, the beekeeper selects colonies: all active ones at once, by tapping, or by scanning hive after hive. Each scan adds the colony and confirms it with a short vibration; a hive without a colony or of another apiary shows a notice and scanning goes on. |
+| WA-09 | For the selected colonies, one form records a treatment: one treatment per colony with the same product, dose, dates and withdrawal days. The withdrawal days are entered once and never pre-filled (RM-11). A summary says how many treatments were saved. |
+| WA-10 | For the selected colonies, one form creates a task per colony, with the same title, due date and person. |
+
+### Migration
+| ID | Criterion |
+|---|---|
+| WA-11 | Every hive has a history of apiaries ([ADR 0037](../07-decisions/0037-hive-apiary-history.md)): stays with a start date and, once it left, an end date. Stays of one hive do not overlap; they may share only the day of the move. The hive's current apiary is the one of its open stay. The hive shows its history. |
+| WA-12 | "Migrate" moves a whole apiary (all its hives) or the selected hives (WA-08), with their colonies, to an existing or a new apiary on a date that is not in the future: every hive's stay ends that day and a new one starts at the target. Either all chosen hives move or none. |
+| WA-13 | Changing the apiary of a single hive is a migration of that hive with a date, not an edit of a field. |
+| WA-14 | Inspections, treatments and harvest entries with a colony show the apiary where the colony's hive stood on their date; it is calculated from the placements and the stays, not stored. |
+| WA-15 | When the hives chosen for a migration all came to their apiary from the same apiary on the same day, the target is offered as "back to <apiary>". |
+
+## Changed Criteria
+- HM-03: deleting an apiary closes the open stays of its hives on that day; the hives keep their history (WA-11).
+- RM-20, RM-21: reminders are tasks (WA-03).
+- The data model replaces `Hive.apiaryId` with stays and `Reminder` with `Task` (see [data model](../03-domain/data-model.md#changes-planned-for-m12-and-m13)).
+
+## Out of Scope
+- Templates and quick actions ([EXT-08](../08-delivery/backlog.md#ext-08--templates-batch-scanning-and-quick-actions)); batch scanning to select colonies is part of WA-08
+- Working hours and trips of people (EXT-01, EXT-02, business area)
+- Presets for inspections such as "all normal"
+- Rights per person; everyone with the shared folder may change all beekeeping data

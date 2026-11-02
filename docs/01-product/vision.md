@@ -1,13 +1,14 @@
 # HiveDirector – Vision
 
-As of: 2026-11-01. Status: draft (derived from the requirements and the README).
+As of: 2026-11-02. Status: draft (derived from the requirements and the README).
 
 ## Purpose
 HiveDirector is a universal beekeeping app for Android. Beekeepers use it at the apiary to keep track of their hives, colonies, inspections, treatments and honey harvests, and to be reminded when the next inspection or the end of a withdrawal period is due.
 
 ## Target Users
 - Hobby and part-time beekeepers with a few to a few dozen colonies
-- Beekeeping operations in which several people work with several devices on the same data
+- Professional operations with up to about a hundred apiaries and a thousand colonies, which plan and work by apiary and migrate their hives
+- Beekeeping operations in which several people work with several devices on the same data, and whose management also keeps the books: trips, working hours, stock, sales, income and expenses
 - Users who work outdoors at the hive, often with gloves, poor reception and little time per colony
 - Users who want to keep their data under their own control
 
@@ -19,7 +20,7 @@ These principles decide trade-offs that the detailed documents do not cover.
 3. **Fast at the hive.** Recording an inspection must be possible in a few taps. Almost every field is optional, so a quick note with just a date can be saved.
 4. **The physical hive is the anchor.** Each hive carries a QR code for life. Scanning it is the quickest way to the right colony.
 5. **No guessing on behalf of the user.** The app never invents medical or legal values (e.g. withdrawal periods) and never resolves data conflicts silently. When a sync overwrites or cancels a change, it shows a notice; when data becomes inconsistent, it lets the user decide.
-6. **Readable data.** The sync file is human-readable JSON, so users and developers can inspect it and are not locked in.
+6. **Readable data.** The sync files are JSON, compressed with gzip; unpacked, users and developers can read them and are not locked in. *Changed 2026-11-02:* previously uncompressed ([ADR 0032](../07-decisions/0032-sync-format-2.md)).
 7. **Open data.** The app is proprietary ([ADR 0025](../07-decisions/0025-proprietary-license.md)), but its data format is open and documented, so beekeepers can always take their data with them.
 
 ## MVP Scope

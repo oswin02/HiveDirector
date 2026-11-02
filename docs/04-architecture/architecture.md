@@ -47,6 +47,7 @@ flowchart LR
 - Feature modules depend on `:core:ui` and `:core:data` (for Hilt bindings) and use repositories only through the interfaces from `:core:model`.
 - **Feature modules never depend on each other.** Navigation between features goes through route definitions that `:app` wires together. Where a screen shows a part owned by another feature, it takes a composable slot that `:app` fills, e.g. the colony detail of `:feature:hives` shows the inspection section of `:feature:inspections`, the withdrawal notice (at the top), treatments and reminders of `:feature:reminders`, and the harvest of `:feature:harvest`. A feature exposes its entry routes as a small public API (route objects implementing `NavKey` plus an entry builder such as `fun EntryProviderScope<NavKey>.hivesEntries(...)`). `:app` owns the back stack ([ADR 0018](../07-decisions/0018-navigation-3.md)).
 - `:app` depends on all feature modules and contains no screens of its own besides the scaffold.
+- Business modules (premium, [ADR 0036](../07-decisions/0036-business-area-is-premium.md)) live in their own feature modules under the "Business" area. Beekeeping modules never depend on them, so the subscription can unlock the area as a whole.
 
 ## Layers
 | Layer | Lives in | Contains | Rules |

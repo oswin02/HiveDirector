@@ -1,38 +1,68 @@
-# Feature – Large Operations
+# Feature – Large Operations: Speed and Overview
 
-As of: 2026-11-02. Status: binding. Agreed with the project owner on 2026-11-02 for milestone M12, after a measurement with the reference data below.
+As of: 2026-11-02. Status: binding. Agreed with the project owner on 2026-11-02 for milestone M12, after a measurement with the reference data below and a walk through the daily work of a professional operation. The app has not been released yet, so the concepts changed here need no migration.
 
 HiveDirector must stay fast and give an overview for a professional operation, not only for a hobby beekeeper with a dozen colonies. A measurement on 2026-11-02 with the reference data showed: the database is fast (queries 15–300 ms, saving an inspection 22 ms) and so is the hive list (50 ms), but
 
 - every sync took 10.5 s on a desktop computer, also without any change, because it wrote all records back into the database (9.6 s), and the sync file grew to 20 MB, uploaded at every start of the app;
 - the colony list took 1.8 s, on the main thread, again after every new inspection, because it searched all inspections once per colony; the due overview took 0.5 s;
 - a picker with 1500 hives took 1–3.8 s to open and had no search;
-- the colony list showed 1000 cards in 100 groups and the hive list 1500 rows, without search or filter.
+- the colony list showed 1000 cards in 100 groups and the hive list 1500 rows, without search or filter;
+- on a normal day the app would show 30 to 80 notifications, one per due item, and the due overview listed about 1200 rows;
+- every colony needed a name, although a professional operation knows its colonies by their hive number, and lists sorted "V-10" before "V-2".
 
 A phone is roughly three to five times slower than that computer.
 
 **Reference data:** 100 apiaries, 1500 hives, 1000 colonies; two years of records: 30,000 inspections, 3,000 treatments, 3,000 placements, 200 reminders.
 
+The work at the apiary itself (rounds, actions for many colonies, migration, people, tasks) follows in M13 ([working at the apiary](working-at-the-apiary.md)).
+
 ## User Stories
-- As a professional beekeeper, I open the app and see my colonies at once, also with a thousand of them.
-- As a professional beekeeper, I see which apiaries need me today, before I drive out.
-- As a professional beekeeper, I find a colony or a hive by typing a few letters of its name or number.
+- As a professional beekeeper, I open the app and see my apiaries at once, with what each of them needs, also with a thousand colonies.
+- As a professional beekeeper, I plan my week by apiary: where are inspections due, where do withdrawal periods end.
+- As a professional beekeeper, I find a colony or a hive by typing a few letters of its number or name.
+- As a professional beekeeper, I get one short message a day instead of dozens.
+- As a professional beekeeper, I need not invent names for a thousand colonies; the hive number is enough.
 - As a professional beekeeper, my sync takes seconds and little mobile data, also over a slow connection at the apiary.
 
 ## Acceptance Criteria
+### Speed and Sync
 | ID | Criterion |
 |---|---|
-| LO-01 | With the reference data, the colony list, the hive list and the due overview each build their content in less than 300 ms in a JVM test, and never on the main thread; the app stays responsive while they are built. The colony list and the due overview look up the records of a colony once, not by searching all records per colony. |
+| LO-01 | With the reference data, the apiary overview, the colony list, the hive list and the due overview each build their content in less than 300 ms in a JVM test, and never on the main thread; the app stays responsive while they are built. Records are looked up per colony once, not by searching all records per colony. |
 | LO-02 | A sync writes into the local database only the records the merge changed; with the reference data and nothing changed, a sync run takes less than 2 s in a JVM test. When the file in the folder already holds exactly the merged data, it is not written again. |
-| LO-03 | The sync file is written as compact JSON, without indentation and line breaks between values; it stays deterministic, and files written with indentation by older versions are still read ([ADR 0032](../07-decisions/0032-compact-sync-file.md)). |
-| LO-04 | "Apiaries" under "More" becomes an overview: each apiary shows its number of active colonies, the number of overdue inspections and of running withdrawal periods. Tapping an apiary shows its colonies; editing the apiary is reached from there. |
-| LO-05 | The colony list and the hive list have a search field that finds colonies by name and hives by number or name, ignoring case, while typing; and a filter by apiary. Search and filter work together with the existing filter of the colony list (active / all). |
-| LO-06 | The due overview can be filtered by apiary; each group shows how many items it holds. |
-| LO-07 | A field that picks a hive, a colony or an apiary opens a searchable list when there are more than 15 choices; the list builds only the visible rows. Fields with few fixed choices (e.g. status) stay as they are. |
-| LO-08 | Labels can be printed for all hives of an apiary at once: in label mode of the hive list, choosing an apiary selects all its active hives. |
+| LO-03 | The beekeeping data is synced in sync format 2: one file `hivedirector-bees.json.gz` in the shared folder, compact JSON compressed with gzip, `formatVersion` 2 ([ADR 0032](../07-decisions/0032-sync-format-2.md)). With the reference data the file is smaller than 4 MB. A file of format 1 (`hivedirector-sync.json`) is ignored. |
+
+### Overview and Navigation
+| ID | Criterion |
+|---|---|
+| LO-04 | The apiary overview lists every apiary with its number of active colonies, the number of overdue inspections and of running withdrawal periods; apiaries with overdue inspections come first, then by name. Tapping an apiary shows its colonies; editing the apiary is reached from there. |
+| LO-05 | The bottom bar has the areas "Apiaries", "Due" and "More" ([ADR 0033](../07-decisions/0033-navigation-by-apiary.md)). "Apiaries" starts with the apiary overview (LO-04), which also leads to all colonies and all hives; with no apiary or exactly one, it starts with the colony list. The former areas "Colonies" and "Hives" are screens of "Apiaries". The scan button stays on the start screens of the areas. The area "Business" is added with the first business module. |
+| LO-06 | The colony list and the hive list have a search field that finds colonies by display name or hive number and hives by number or name, ignoring case, while typing; and a filter by apiary. Search and filter work together with the existing filter of the colony list (active / all). |
+| LO-07 | Hive numbers and the names of colonies and apiaries are sorted naturally: numbers inside a text are compared as numbers, so "V-2" comes before "V-10", ignoring case. Within an apiary, colonies are sorted by the number of their hive. |
+| LO-08 | A colony can be created without a name ([ADR 0034](../07-decisions/0034-colony-known-by-its-hive.md)). Its display name is its name; without a name, the number of its current hive; without both, "Colony without name". Lists, pickers, notices and labels use the display name. |
+
+### Due Items and Notifications
+| ID | Criterion |
+|---|---|
+| LO-09 | In the due overview, the inspections due in the same group (overdue, this week, later) at the same apiary are one row: the apiary, the number of colonies and the earliest date. Tapping the row shows these colonies. Withdrawal ends and reminders stay single rows. Each group shows how many items it holds. |
+| LO-10 | The due overview can be filtered by apiary. |
+| LO-11 | On a day with due items, the app shows one notification at the reminder time that sums them up, e.g. "Today: 34 inspections at 3 apiaries, 2 withdrawal periods end, 1 reminder". Tapping it opens the due overview. It replaces the notification per item (RM-38). |
+
+### Picking and Labels
+| ID | Criterion |
+|---|---|
+| LO-12 | A field that picks a hive, a colony or an apiary opens a searchable list when there are more than 15 choices; the list builds only the visible rows. Fields with few fixed choices (e.g. status) stay as they are. |
+| LO-13 | Labels can be printed for all hives of an apiary at once: in label mode of the hive list, choosing an apiary selects all its active hives. |
+
+## Changed Criteria
+- HM-20: a colony is created without a required name (LO-08).
+- RM-36: tapping the daily notification opens the due overview (LO-11).
+- RM-38: one notification per day instead of one per item (LO-11).
+- LF-04: the colony card shows the display name (LO-08), sorted by hive number (LO-07).
 
 ## Out of Scope
 - A map of all apiaries ([EXT-10](../08-delivery/backlog.md#ext-10--apiary-location-and-navigation))
-- Applying one action to many colonies at once ([EXT-08](../08-delivery/backlog.md#ext-08--templates-batch-scanning-and-quick-actions))
-- Splitting the sync file, e.g. per apiary or per year
-- Which of these features belong to a possible premium subscription ([open questions](../08-delivery/open-questions.md#business))
+- Rounds, actions for many colonies, migration, people and tasks: M13 ([working at the apiary](working-at-the-apiary.md))
+- The folders of persons and of the management (sync format 2 defines them; they are used by the business modules)
+- Splitting the beekeeping data into several files, e.g. per year

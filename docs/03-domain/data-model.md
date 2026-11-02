@@ -233,5 +233,19 @@ If a store's file is damaged and cannot be read, it is replaced with an empty on
 
 Apps updated from a version before 0.8.0 kept everything in the settings store. The update moves the sync folder, the last sync and the notices into the device state. The old device ID is not moved: a settings file restored from an old backup may carry the ID of another phone, so the device takes a new ID once.
 
+## Changes Planned for M12 and M13
+Agreed on 2026-11-02 ([large operations](../02-features/large-operations.md), [working at the apiary](../02-features/working-at-the-apiary.md)). The app has not been released, so the database is changed without migrations of user data. The sections above describe the model up to 0.10.
+
+| Change | Milestone | Details |
+|---|---|---|
+| `Colony.name` optional | M12 | May be empty; the display name is the name, else the current hive's number, else "Colony without name" (LO-08, [ADR 0034](../07-decisions/0034-colony-known-by-its-hive.md)) |
+| `Person` | M13 | New synced record: `name` (1–60 characters), `active` (boolean). Not an account (WA-01) |
+| `HiveStay` | M13 | New synced record: `hiveId` (hard), `apiaryId` (soft), `from` (date), `to` (date or empty). Stays of one hive do not overlap but may share the move day; at most one open stay per hive (WA-11, [ADR 0037](../07-decisions/0037-hive-apiary-history.md)) |
+| `Hive.apiaryId` removed | M13 | Replaced by the open `HiveStay` |
+| `Reminder` becomes `Task` | M13 | Fields of Reminder plus `apiaryId` (soft) and `personId` (soft); a task names a colony or an apiary or neither (WA-03, [ADR 0035](../07-decisions/0035-reminders-become-tasks.md)) |
+| `personId` on Inspection and Treatment | M13 | Soft reference, optional; pre-filled with the device's person (WA-02) |
+| This device's person | M13 | Device state, not in the backup (WA-02) |
+| "Mine" filter | M13 | Device setting (WA-04) |
+
 ## Open Questions
 Open points about the data model are collected in [open questions](../08-delivery/open-questions.md).

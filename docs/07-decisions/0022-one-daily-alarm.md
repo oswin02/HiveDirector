@@ -17,3 +17,4 @@ The app keeps exactly one exact alarm: the reminder time on the next day on whic
 - Rescheduling is cheap and always derived from the current data; a stale alarm only leads to a check that finds nothing due.
 - The items of a day are calculated when the alarm fires, so changes made after the last reschedule are still respected.
 - Missed days are not caught up; the due overview is the place to see everything overdue.
+- Changed on 2026-11-02: the alarm shows one notification that sums up the day's items instead of one per item, because a large operation would get dozens a day (LO-11, [large operations](../02-features/large-operations.md)).

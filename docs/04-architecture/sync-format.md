@@ -2,11 +2,11 @@
 
 As of: 2026-11-02. Status: binding.
 
-This document describes the JSON file that devices share through the user's cloud storage, and how a sync run works. The records inside the file are described in the [data model](../03-domain/data-model.md). The binding rules are in the [requirements](../01-product/requirements.md).
+This document describes the JSON file that devices share through the user's cloud storage, and how a sync run works. It describes format 1, which the app writes up to 0.10. Format 2 replaces it in M12; its changes are listed under [format 2](#format-2-planned-for-m12). The records inside the file are described in the [data model](../03-domain/data-model.md). The binding rules are in the [requirements](../01-product/requirements.md).
 
 ## The File
 - Name: `hivedirector-sync.json`, in the folder the user selected through the system dialog.
-- Encoding: UTF-8, compact JSON without indentation and line breaks between values, in a deterministic order ([ADR 0032](../07-decisions/0032-compact-sync-file.md), LO-03). Files written with indentation by older versions are read as well.
+- Encoding: UTF-8, pretty-printed with two-space indentation (format 1).
 - Records in each array are sorted by `id`. Entries of `devices` are sorted by device ID. Object keys are written in a fixed order. The same data always produces the same file.
 - Field names are camelCase and match the data model.
 - Missing optional values are written as `null`, not left out.
@@ -222,6 +222,16 @@ SAF gives no file locking. Two devices can write at nearly the same time:
 | Version | Change |
 |---|---|
 | 1 | First version |
+| 2 | Planned for M12: areas, gzip, new record kinds; see below |
+
+## Format 2 (planned for M12)
+Decided in [ADR 0032](../07-decisions/0032-sync-format-2.md); the app has not been released, so there is no upgrade step from format 1: a file of format 1 is ignored (LO-03).
+
+- **Areas.** The beekeeping data is in `hivedirector-bees.json.gz` in the folder the operation shares. Each person's trips and working hours will be in `hivedirector-person-<person id>.json.gz` in that person's folder, the business data in `hivedirector-business.json.gz` in the management's folder; these two come with the business modules. Each file is merged on its own with the rules above. Records refer across areas only from person and business data to beekeeping data.
+- **Encoding.** Compact JSON without indentation, in the same deterministic order as format 1, compressed with gzip. `formatVersion` is 2.
+- **Record kinds of the beekeeping file.** As format 1, plus `persons` and `hiveStays` (M13); `reminders` becomes `tasks` with `apiaryId` and `personId`; `hives` lose `apiaryId`; inspections and treatments gain `personId`; a colony's `name` may be `null` ([data model](../03-domain/data-model.md#changes-planned-for-m12-and-m13)). Kinds added in M13 are added to format 2 before any release, without a new version.
+- **Writing.** Only records the merge changed are written to the database, and the file is only written when its content changes (LO-02).
+- **Checks.** Overlapping stays of one hive, and two open stays of one hive, are shown as notices like placements (SY-10, SY-19).
 
 ## Tests
 Run against a fake file, never against real cloud storage.

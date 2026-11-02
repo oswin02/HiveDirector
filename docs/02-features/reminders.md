@@ -1,6 +1,6 @@
 # Feature – Reminders and Treatments
 
-As of: 2026-11-01. Status: binding. Derived from the requirements and the data model; criteria beyond them were confirmed by the project owner on 2026-10-29.
+As of: 2026-11-02. Status: binding. Derived from the requirements and the data model; criteria beyond them were confirmed by the project owner on 2026-10-29.
 
 Setting a reminder is an MVP flow with a Compose UI test (see [testing strategy](../06-quality/testing-strategy.md)). Fields: [data model](../03-domain/data-model.md#reminder). Calculations: [data model](../03-domain/data-model.md#calculated-values).
 
@@ -51,7 +51,7 @@ flowchart TD
 ### Custom Reminders
 | ID | Criterion |
 |---|---|
-| RM-20 | A custom reminder is saved with a title and a due date. Colony and notes are optional. |
+| RM-20 | A custom reminder is saved with a title and a due date. Colony and notes are optional. *Changed 2026-11-02:* reminders become tasks, which may also name an apiary and a person (WA-03). |
 | RM-21 | A reminder can be marked as done. Done reminders no longer notify and are listed separately. |
 
 ### Notifications
@@ -63,9 +63,9 @@ flowchart TD
 | RM-33 | On Android 13 and newer, the app requests the notification permission and first explains why it is needed. |
 | RM-34 | After a device restart, a time change or an app update, all pending notifications are scheduled again. |
 | RM-35 | After every local change and every sync, notifications are rescheduled from the current data. |
-| RM-36 | Tapping a notification opens the related colony or reminder. |
+| RM-36 | Tapping the daily notification opens the due overview. *Changed 2026-11-02:* previously it opened the colony or reminder of its item (LO-11). |
 | RM-37 | The app shows an overview of everything due, sorted by date, with overdue items first: the next inspection of every active colony, withdrawal periods not yet ended, and open reminders, without a time limit. Done reminders are listed separately below. |
-| RM-38 | On a day with due items, the app shows one notification per item at the reminder time: inspection due, end of a withdrawal period, custom reminder ([ADR 0022](../07-decisions/0022-one-daily-alarm.md)). |
+| RM-38 | On a day with due items, the app shows one notification at the reminder time that sums up the inspections due, the ends of withdrawal periods and the reminders ([ADR 0022](../07-decisions/0022-one-daily-alarm.md)). *Changed 2026-11-02:* previously one notification per item (LO-11). |
 | RM-39 | Notifications missed while the phone was off or without the exact alarm permission are not shown afterwards; the items show as overdue in the overview. |
 
 ## Out of Scope
