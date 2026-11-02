@@ -30,6 +30,7 @@ IDs (`EXT-NN`) are stable and never reused.
 | EXT-14 | Evaluations | Key figures per apiary, colony and year from existing records; **business area, premium** |
 | EXT-15 | Queens, breeding and pedigree | New synced record Queen with mother, origin and line; performance per line; calculated on the device; **business area, premium** |
 | EXT-16 | Opt-in data pool and comparisons | Beekeepers who opt in share data for comparisons across operations; needs a server of the developer, which changes [ADR 0001](../07-decisions/0001-no-backend-file-sync.md); **premium, opt-in** |
+| EXT-17 | Nicer labels that also advertise the app | Label layout and PDF (M7, QR-10–QR-19); the QR link already leads to `hivedirector.app` (ADR 0038) |
 
 ## Shared Foundations
 Several extensions need the same building blocks. Decide them once, before the first extension that needs them.
@@ -186,3 +187,13 @@ Several extensions need the same building blocks. Decide them once, before the f
 - Comparisons are only shown when enough operations of a region take part, so no single operation can be recognised
 
 **Affects:** the guiding principle "your data stays yours" and [ADR 0001](../07-decisions/0001-no-backend-file-sync.md) (no backend): needs a decision record, a server, network access, a new privacy policy and Play Console answers, and a legal check (GDPR consent and deletion). Premium and opt-in.
+
+## EXT-17 – Nicer Labels That Also Advertise the App
+**Goal:** The labels look good on the hive and make other beekeepers curious: whoever sees or scans one learns that it is HiveDirector and where to get it.
+
+**Rough content:**
+- A designed label instead of the plain grid: the app's colours or icon, the hive number and name set clearly, still readable and scannable with gloves and in the sun
+- A short line such as "Managed with HiveDirector" or the address `hivedirector.app` on the label
+- The website shows visitors without the app what HiveDirector is and links to Google Play
+
+**Affects:** label layout and PDF in `:feature:labels`, the label page layout settings (QR-11, QR-14, QR-17), the website.

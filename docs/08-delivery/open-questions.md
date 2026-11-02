@@ -90,3 +90,8 @@ Questions about the extensions in the [backlog](backlog.md). They need answers o
 - Precise or approximate location permission, and is the position only taken on request?
 - Does the map need to work offline at remote apiaries?
 - Navigation: always ask Android which map app to use, or remember the beekeeper's choice?
+
+### EXT-17 Nicer Labels That Also Advertise the App
+- Is the advertising line always on the label, or can the beekeeper switch it off?
+- Does the design still fit the existing label sizes (from 20 mm), or does it need a minimum size?
+- Colour or black and white, since many beekeepers print in black and white?
