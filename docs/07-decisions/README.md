@@ -37,6 +37,8 @@ Each file records one decision that shaped the project, with the alternatives th
 | [0028](0028-play-upload-by-hand.md) | The release workflow also builds a signed App Bundle; it is uploaded to Google Play by hand; store texts in fastlane's folder layout | accepted |
 | [0029](0029-honey-colours-by-default.md) | Honey colours by default; Android's wallpaper colours only when switched on in the settings | accepted |
 | [0030](0030-local-error-log-shared-by-the-user.md) | Errors, crashes and a short trail of actions logged on the phone; shared only by the beekeeper | accepted |
+| [0031](0031-adaptive-navigation-suite.md) | Bottom bar on phones, navigation rail from medium width, with the Material 3 navigation suite | accepted |
+| [0032](0032-compact-sync-file.md) | The sync file is written as compact JSON; same content and format version | accepted |
 
 ## Writing a New Record
 - File name: `NNNN-short-title.md`, numbered in order. Numbers are never reused.

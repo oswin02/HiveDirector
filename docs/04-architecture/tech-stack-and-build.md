@@ -1,6 +1,6 @@
 # HiveDirector – Tech Stack and Build
 
-As of: 2026-11-01. Status: binding for the parts in place; libraries marked *(planned)* are not added yet.
+As of: 2026-11-02. Status: binding for the parts in place; libraries marked *(planned)* are not added yet.
 
 The exact versions live in [`gradle/libs.versions.toml`](../../gradle/libs.versions.toml). This document says what is used and why, not which patch version. When rebuilding, take the newest stable versions and update this list if a major version changes.
 
@@ -20,6 +20,7 @@ The exact versions live in [`gradle/libs.versions.toml`](../../gradle/libs.versi
 |---|---|---|
 | Language | Kotlin | in place |
 | UI | Jetpack Compose (BOM), Material 3, Activity Compose | in place |
+| Adaptive navigation | Material 3 adaptive navigation suite (`NavigationSuiteScaffold`) from the Compose BOM, in `:app` ([ADR 0031](../07-decisions/0031-adaptive-navigation-suite.md)) | *(planned)* M12 |
 | Dependency injection | Hilt with KSP | in place |
 | Local database | Room with KSP and the Room Gradle plugin, schema exported to `core/data/schemas/` | in place |
 | Navigation | Navigation 3 with an app-owned back stack ([ADR 0018](../07-decisions/0018-navigation-3.md)); Lifecycle ViewModel for Navigation 3 for one ViewModel store per screen | in place |

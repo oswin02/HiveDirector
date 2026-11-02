@@ -1,11 +1,14 @@
 # HiveDirector – Open Questions
 
-As of: 2026-11-01. Status: draft.
+As of: 2026-11-02. Status: draft.
 
 All open points in one place. When a question is answered, move the answer into the right document (and a decision record if there were real alternatives), then delete the question here.
 
 ## MVP
 - **Public address of the privacy policy:** Google Play needs a public web address for [`PRIVACY.md`](../../PRIVACY.md) before the first upload ([play-console.md](../../fastlane/play-console.md)). The repository is private, so a GitHub link is not reachable. Where is it published: a public GitHub Pages site or gist, the developer's own website, or another host? ([#70](https://github.com/oswin02/HiveDirector/issues/70))
+
+## Business
+- **Premium subscription:** the owner proposed a premium subscription (noted 2026-11-02). Open: which features are premium and which stay free for every beekeeper (candidates are the features for large operations, [EXT-08](backlog.md#ext-08--templates-batch-scanning-and-quick-actions), [EXT-10](backlog.md#ext-10--apiary-location-and-navigation) and further sync providers, [EXT-07](backlog.md)); a limit such as a number of colonies, or features; Google Play Billing, which needs network access for the purchase check and a change of the privacy policy and the Play Console answers; and how a subscription bought on one phone reaches the other phones of the same operation, which have no account ([ADR 0001](../07-decisions/0001-no-backend-file-sync.md)). Until this is decided, new features are built for everyone, and kept in their own screens or modules so they can be put behind a subscription later.
 
 ## After the MVP
 Questions about the extensions in the [backlog](backlog.md). They need answers only when the extension is taken up.

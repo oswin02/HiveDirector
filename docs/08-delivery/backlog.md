@@ -1,6 +1,6 @@
 # HiveDirector – Backlog After the MVP
 
-As of: 2026-11-01. Status: draft. Ideas agreed for after the MVP; nothing here is specified in detail yet.
+As of: 2026-11-02. Status: draft. Ideas agreed for after the MVP; nothing here is specified in detail yet.
 
 Extensions are built only after the MVP ([roadmap](roadmap.md) M0–M9) is done. When an extension is taken up:
 
@@ -23,6 +23,7 @@ IDs (`EXT-NN`) are stable and never reused.
 | EXT-07 | Further sync providers: WebDAV/Nextcloud directly, Dropbox and OneDrive SDKs | See [requirements – later](../01-product/requirements.md#later) and [ADR 0002](../07-decisions/0002-saf-instead-of-drive-api.md) |
 | EXT-08 | Templates, batch scanning and quick actions | New synced record Template; uses the scanner (M7) |
 | EXT-09 | Hive types: Dadant, Zander, nucleus box, mating nuc and own types | New field or record for the hive type; filters and labels |
+| EXT-10 | Apiary location and navigation | GPS position, map, navigation to the apiary |
 
 ## Shared Foundations
 Several extensions need the same building blocks. Decide them once, before the first extension that needs them.

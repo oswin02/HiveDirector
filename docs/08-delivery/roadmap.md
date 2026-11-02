@@ -18,13 +18,15 @@ The order in which the app is built, from an empty repository to the MVP. Each m
 | M9 | Release readiness | App icon, about screen with license, Android backup without the device state, review of all German and English strings, signed release build and App Bundle, store listing and privacy policy | AB-*, SY-21 | done |
 | M10 | Look and feel | Honey colours by default with a switch for wallpaper colours, queen badge, colony cards with latest inspection, strength and notes, due overview grouped by urgency, colony detail header ([look and feel](../02-features/look-and-feel.md)) | LF-* | done |
 | M11 | Error report | Error log on the phone with a trail of the last actions, report under "About" shared by the beekeeper ([error report](../02-features/error-report.md)) | ER-* | done |
+| M12 | Large operations | Fast lists and sync with 1000 colonies, compact sync file, apiary overview, search and filters, searchable pickers, labels per apiary ([large operations](../02-features/large-operations.md)) | LO-* | open |
+| M13 | Large screens | Navigation rail from medium width, content width limited on tablets and Chromebooks, tablet screenshots for the store ([large screens](../02-features/large-screens.md)) | LS-* | open |
 
 Green milestones are done. When a milestone's state changes in the table, change the `class` line too.
 
 ```mermaid
 flowchart LR
     M0["M0 Project skeleton"] --> M1["M1 Domain core"] --> M2["M2 Persistence"] --> M3["M3 App shell and<br/>hive management"]
-    M3 --> M4["M4 Inspections"] --> M5["M5 Treatments and<br/>reminders"] --> M6["M6 Honey harvest"] --> M7["M7 QR labels and<br/>scanner"] --> M8["M8 Sync"] --> M9["M9 Release readiness"] --> M10["M10 Look and feel"] --> M11["M11 Error report"]
+    M3 --> M4["M4 Inspections"] --> M5["M5 Treatments and<br/>reminders"] --> M6["M6 Honey harvest"] --> M7["M7 QR labels and<br/>scanner"] --> M8["M8 Sync"] --> M9["M9 Release readiness"] --> M10["M10 Look and feel"] --> M11["M11 Error report"] --> M12["M12 Large operations"] --> M13["M13 Large screens"]
     classDef done fill:#c8e6c9,stroke:#2e7d32,color:#000
     class M0,M1,M2,M3,M4,M5,M6,M7,M8,M9,M10,M11 done
 ```

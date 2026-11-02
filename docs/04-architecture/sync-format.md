@@ -1,12 +1,12 @@
 # HiveDirector – Sync Format
 
-As of: 2026-11-01. Status: binding.
+As of: 2026-11-02. Status: binding.
 
 This document describes the JSON file that devices share through the user's cloud storage, and how a sync run works. The records inside the file are described in the [data model](../03-domain/data-model.md). The binding rules are in the [requirements](../01-product/requirements.md).
 
 ## The File
 - Name: `hivedirector-sync.json`, in the folder the user selected through the system dialog.
-- Encoding: UTF-8, pretty-printed with two-space indentation, so the file stays readable and diffs stay small.
+- Encoding: UTF-8, compact JSON without indentation and line breaks between values, in a deterministic order ([ADR 0032](../07-decisions/0032-compact-sync-file.md), LO-03). Files written with indentation by older versions are read as well.
 - Records in each array are sorted by `id`. Entries of `devices` are sorted by device ID. Object keys are written in a fixed order. The same data always produces the same file.
 - Field names are camelCase and match the data model.
 - Missing optional values are written as `null`, not left out.
