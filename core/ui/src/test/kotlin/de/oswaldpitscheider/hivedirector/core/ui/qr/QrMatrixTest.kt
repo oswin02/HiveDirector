@@ -15,7 +15,7 @@ class QrMatrixTest {
 
     @Test
     fun `the encoded matrix decodes back to the same content`() {
-        val content = "HD|V-2026-014|3f2a9c1e-7b4d-4e1a-9c2f-0a1b2c3d4e5f"
+        val content = "https://hivedirector.app/h/3f2a9c1e-7b4d-4e1a-9c2f-0a1b2c3d4e5f?n=V-2026-014"
 
         val matrix = QrMatrix.encode(content)
 
@@ -24,7 +24,7 @@ class QrMatrixTest {
 
     @Test
     fun `hive numbers with umlauts survive the round trip`() {
-        val content = "HD|Göß-3|3f2a9c1e-7b4d-4e1a-9c2f-0a1b2c3d4e5f"
+        val content = "https://hivedirector.app/h/3f2a9c1e-7b4d-4e1a-9c2f-0a1b2c3d4e5f?n=G%C3%B6%C3%9F-3"
 
         val matrix = QrMatrix.encode(content)
 
@@ -33,7 +33,7 @@ class QrMatrixTest {
 
     @Test
     fun `the matrix has a quiet zone of four modules`() {
-        val matrix = QrMatrix.encode("HD|1|3f2a9c1e-7b4d-4e1a-9c2f-0a1b2c3d4e5f")
+        val matrix = QrMatrix.encode("https://hivedirector.app/h/3f2a9c1e-7b4d-4e1a-9c2f-0a1b2c3d4e5f?n=1")
 
         val border = (0 until matrix.size).flatMap { i ->
             (0 until QrMatrix.QUIET_ZONE).flatMap { q ->

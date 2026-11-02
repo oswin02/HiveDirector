@@ -15,8 +15,16 @@ class QrCodeTest {
     )
 
     @Test
-    fun `QR-01 content is HD, hive number and hive UUID separated by pipes`() {
-        assertEquals("HD|V-2026-014|3f2a9c1e-7b4d-4c2a-9e1f-0a1b2c3d4e5f", QrCode.encode(hive))
+    fun `QR-01 content is a link to the hive on hivedirector app with its number`() {
+        assertEquals("https://hivedirector.app/h/3f2a9c1e-7b4d-4c2a-9e1f-0a1b2c3d4e5f?n=V-2026-014", QrCode.encode(hive))
+    }
+
+    @Test
+    fun `QR-01 the number is percent-encoded`() {
+        val code = QrCode.encode(HiveNumber("A 7/ü&b"), hiveId)
+
+        assertEquals("https://hivedirector.app/h/3f2a9c1e-7b4d-4c2a-9e1f-0a1b2c3d4e5f?n=A%207%2F%C3%BC%26b", code)
+        assertEquals(QrCode.Valid(number = "A 7/ü&b", hiveId = hiveId), QrCode.parse(code))
     }
 
     @Test
@@ -25,18 +33,10 @@ class QrCodeTest {
     }
 
     @Test
-    fun `QR-02 parsing accepts a code written by hand`() {
-        assertEquals(
-            QrCode.Valid(number = "A 7", hiveId = hiveId),
-            QrCode.parse("HD|A 7|3f2a9c1e-7b4d-4c2a-9e1f-0a1b2c3d4e5f"),
-        )
-    }
-
-    @Test
-    fun `QR-03 an uppercase UUID is accepted`() {
+    fun `QR-03 the host in any case and an uppercase UUID are accepted`() {
         assertEquals(
             QrCode.Valid(number = "V-2026-014", hiveId = hiveId),
-            QrCode.parse("HD|V-2026-014|3F2A9C1E-7B4D-4C2A-9E1F-0A1B2C3D4E5F"),
+            QrCode.parse("https://HiveDirector.App/h/3F2A9C1E-7B4D-4C2A-9E1F-0A1B2C3D4E5F?n=V-2026-014"),
         )
     }
 
@@ -44,16 +44,18 @@ class QrCodeTest {
     @ValueSource(
         strings = [
             "",
-            "HD",
-            "https://example.com/hive/3f2a9c1e-7b4d-4c2a-9e1f-0a1b2c3d4e5f",
-            "XX|V-2026-014|3f2a9c1e-7b4d-4c2a-9e1f-0a1b2c3d4e5f",
-            "hd|V-2026-014|3f2a9c1e-7b4d-4c2a-9e1f-0a1b2c3d4e5f",
-            "HD|3f2a9c1e-7b4d-4c2a-9e1f-0a1b2c3d4e5f",
-            "HD|V-2026-014|3f2a9c1e-7b4d-4c2a-9e1f-0a1b2c3d4e5f|extra",
-            "HD|V-2026-014|not-a-uuid",
-            "HD|V-2026-014|1-2-3-4-5",
-            "HD|V-2026-014|3f2a9c1e-7b4d-4c2a-9e1f-0a1b2c3d4e5",
-            "HD|V-2026-014| 3f2a9c1e-7b4d-4c2a-9e1f-0a1b2c3d4e5f",
+            "HD|V-2026-014|3f2a9c1e-7b4d-4c2a-9e1f-0a1b2c3d4e5f",
+            "http://hivedirector.app/h/3f2a9c1e-7b4d-4c2a-9e1f-0a1b2c3d4e5f?n=V-2026-014",
+            "https://example.com/h/3f2a9c1e-7b4d-4c2a-9e1f-0a1b2c3d4e5f?n=V-2026-014",
+            "https://hivedirector.app.example.com/h/3f2a9c1e-7b4d-4c2a-9e1f-0a1b2c3d4e5f?n=V-2026-014",
+            "https://hivedirector.app/x/3f2a9c1e-7b4d-4c2a-9e1f-0a1b2c3d4e5f?n=V-2026-014",
+            "https://hivedirector.app/h/3f2a9c1e-7b4d-4c2a-9e1f-0a1b2c3d4e5f",
+            "https://hivedirector.app/h/3f2a9c1e-7b4d-4c2a-9e1f-0a1b2c3d4e5f?n=",
+            "https://hivedirector.app/h/3f2a9c1e-7b4d-4c2a-9e1f-0a1b2c3d4e5f/more?n=V-2026-014",
+            "https://hivedirector.app/h/not-a-uuid?n=V-2026-014",
+            "https://hivedirector.app/h/1-2-3-4-5?n=V-2026-014",
+            "https://hivedirector.app/h/?n=V-2026-014",
+            "not a link at all",
         ],
     )
     fun `QR-03 anything else is not a HiveDirector code`(text: String) {
@@ -64,13 +66,13 @@ class QrCodeTest {
     fun `QR-04 the code is generated from the current hive number, so renaming changes it`() {
         val renamed = hive.copy(number = HiveNumber("B-1"))
 
-        assertEquals("HD|B-1|3f2a9c1e-7b4d-4c2a-9e1f-0a1b2c3d4e5f", QrCode.encode(renamed))
+        assertEquals("https://hivedirector.app/h/3f2a9c1e-7b4d-4c2a-9e1f-0a1b2c3d4e5f?n=B-1", QrCode.encode(renamed))
     }
 
     @Test
     fun `QR-19 labels in advance are encoded from a number and a new UUID like a hive`() {
         val id = UUID.fromString("3f2a9c1e-0000-4000-8000-000000000001")
 
-        assertEquals("HD|V-007|$id", QrCode.encode(HiveNumber("V-007"), id))
+        assertEquals("https://hivedirector.app/h/$id?n=V-007", QrCode.encode(HiveNumber("V-007"), id))
     }
 }

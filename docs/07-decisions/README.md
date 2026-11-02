@@ -44,6 +44,7 @@ Each file records one decision that shaped the project, with the alternatives th
 | [0035](0035-reminders-become-tasks.md) | Reminders become tasks, which may name an apiary and a person in charge | accepted |
 | [0036](0036-business-area-is-premium.md) | The business area is the premium subscription; all beekeeping stays free | accepted |
 | [0037](0037-hive-apiary-history.md) | Every hive keeps a history of apiaries (stays) instead of one apiary | accepted |
+| [0038](0038-qr-code-is-a-link.md) | The QR code is a link to `hivedirector.app` that opens the app | accepted |
 
 ## Writing a New Record
 - File name: `NNNN-short-title.md`, numbered in order. Numbers are never reused.

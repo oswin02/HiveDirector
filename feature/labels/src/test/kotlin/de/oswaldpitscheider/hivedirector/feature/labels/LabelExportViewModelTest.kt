@@ -69,7 +69,7 @@ class LabelExportViewModelTest {
         // The existing hives are V-1 to V-3, not V-001, so nothing is skipped.
         assertEquals(12, state.labels.size)
         assertEquals("V-001", state.labels.first().title)
-        assertEquals("HD|V-001|${UUID(0, 100)}", state.labels.first().code)
+        assertEquals("https://hivedirector.app/h/${UUID(0, 100)}?n=V-001", state.labels.first().code)
         assertEquals(12, state.labels.map { it.code }.toSet().size)
     }
 

@@ -26,7 +26,7 @@ Bottom navigation with the areas **Apiaries**, **Due** and **More**, plus a floa
 
 Each area keeps its own history. Tapping the active area returns to its start screen. Back on the start screen of another area goes to Apiaries; back on Apiaries leaves the app. The scan button is shown on the start screens of the areas.
 
-After a scan, the scanner makes way for the screen the scan leads to, so back returns to the tab.
+After a scan, the scanner makes way for the screen the scan leads to, so back returns to the tab. A label's link opened outside the app, e.g. with the phone's camera, starts the app on Apiaries and is handled like a scan; a notice or a declined new hive returns to Apiaries (QR-26).
 
 Main paths between screens. Edit screens are left out where they are reached only from their own list or detail.
 
@@ -43,6 +43,7 @@ flowchart LR
     overview --> hives["All hives"]
     acolonies --> aedit["Apiary edit"]
     scan(("Scan button")) --> scanner["Scanner"]
+    link(("Label link")) --> scanner
     notification(["Notification"]) --> due
     acolonies --> cdetail["Colony detail"]
     colonies --> cdetail

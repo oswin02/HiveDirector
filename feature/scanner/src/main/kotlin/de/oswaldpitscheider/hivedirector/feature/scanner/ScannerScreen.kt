@@ -69,14 +69,21 @@ internal fun ScannerScreen(
         }
     }
 
+    // Scanning goes on once a notice is closed.
+    ScanDialogs(state, viewModel, onDismiss = viewModel::dismiss)
+}
+
+/** What a scan leads to besides a screen: a notice (QR-24) or the offer of a new hive (QR-25). */
+@Composable
+internal fun ScanDialogs(state: ScanState, viewModel: ScanViewModel, onDismiss: () -> Unit) {
     state.notice?.let { notice ->
         AlertDialog(
-            onDismissRequest = viewModel::dismiss,
+            onDismissRequest = onDismiss,
             text = { Text(noticeText(notice)) },
-            confirmButton = { TextButton(onClick = viewModel::dismiss) { Text(stringResource(UiR.string.core_ui_ok)) } },
+            confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(UiR.string.core_ui_ok)) } },
         )
     }
-    state.newHive?.let { form -> NewHiveDialog(form, state.apiaries, viewModel) }
+    state.newHive?.let { form -> NewHiveDialog(form, state.apiaries, viewModel, onDismiss) }
 }
 
 @Composable
@@ -89,10 +96,10 @@ private fun noticeText(notice: ScanNotice): String = when (notice) {
 
 /** QR-25: a label printed in advance; the number and the UUID come from the label. */
 @Composable
-private fun NewHiveDialog(form: NewHiveForm, apiaries: List<Pair<UUID?, String>>, viewModel: ScanViewModel) {
+private fun NewHiveDialog(form: NewHiveForm, apiaries: List<Pair<UUID?, String>>, viewModel: ScanViewModel, onDismiss: () -> Unit) {
     val none = stringResource(R.string.scanner_new_hive_no_apiary)
     AlertDialog(
-        onDismissRequest = viewModel::dismiss,
+        onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.scanner_new_hive_title, form.number)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -107,6 +114,6 @@ private fun NewHiveDialog(form: NewHiveForm, apiaries: List<Pair<UUID?, String>>
             }
         },
         confirmButton = { TextButton(onClick = viewModel::createHive) { Text(stringResource(R.string.scanner_new_hive_create)) } },
-        dismissButton = { TextButton(onClick = viewModel::dismiss) { Text(stringResource(UiR.string.core_ui_cancel)) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(UiR.string.core_ui_cancel)) } },
     )
 }

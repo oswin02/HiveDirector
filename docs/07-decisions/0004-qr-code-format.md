@@ -1,6 +1,6 @@
 # 0004 – QR Code Format
 
-Date: 2026-10-19. Status: accepted.
+Date: 2026-10-19. Status: superseded by [ADR 0038](0038-qr-code-is-a-link.md) (the code is a link since 2026-11-02).
 
 ## Context
 Each physical hive carries a printed QR code for life. Scanning it must find the right hive reliably, even if the hive number is changed or duplicated through sync. A person must also be able to check a label by eye.

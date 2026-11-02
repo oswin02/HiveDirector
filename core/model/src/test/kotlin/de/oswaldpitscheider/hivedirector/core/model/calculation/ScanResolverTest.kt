@@ -70,6 +70,6 @@ class ScanResolverTest {
 
     @Test
     fun `QR-24 a code whose number is not a valid hive number is not a HiveDirector code`() {
-        assertEquals(ScanOutcome.NotHiveDirectorCode, resolve("HD| V-1 |${UUID.randomUUID()}"))
+        assertEquals(ScanOutcome.NotHiveDirectorCode, resolve("https://hivedirector.app/h/${UUID.randomUUID()}?n=%20V-1%20"))
     }
 }

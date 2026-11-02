@@ -18,7 +18,7 @@ import org.robolectric.annotation.GraphicsMode
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class LabelPdfTest {
 
-    private fun labels(count: Int) = (1..count).map { LabelContent("HD|V-00$it|3f2a9c1e-7b4d-4c2a-9e1f-0a1b2c3d4e5f", "V-00$it") }
+    private fun labels(count: Int) = (1..count).map { LabelContent("https://hivedirector.app/h/3f2a9c1e-7b4d-4c2a-9e1f-0a1b2c3d4e5f?n=V-00$it", "V-00$it") }
 
     @Test
     fun `QR-15 more labels than fit on a page continue on further pages`() {
@@ -48,7 +48,7 @@ class LabelPdfTest {
 
         LabelPdf.drawPage(canvas, page)
 
-        assertEquals("HD|V-001|3f2a9c1e-7b4d-4c2a-9e1f-0a1b2c3d4e5f", decode(bitmap))
+        assertEquals("https://hivedirector.app/h/3f2a9c1e-7b4d-4c2a-9e1f-0a1b2c3d4e5f?n=V-001", decode(bitmap))
     }
 
     private fun decode(bitmap: Bitmap): String {

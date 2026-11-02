@@ -1,22 +1,23 @@
 # Feature – QR Codes and Labels
 
-As of: 2026-11-01. Status: binding. Derived from the requirements and the data model; criteria beyond them were confirmed by the project owner on 2026-10-29.
+As of: 2026-11-02. Status: binding. Derived from the requirements and the data model; criteria beyond them were confirmed by the project owner on 2026-10-29.
 
-Printing labels is an MVP flow with a Compose UI test (see [testing strategy](../06-quality/testing-strategy.md)). Format decision: [ADR 0004](../07-decisions/0004-qr-code-format.md). Scan target: [ADR 0015](../07-decisions/0015-scan-opens-colony.md). Labels in advance: [ADR 0024](../07-decisions/0024-labels-in-advance.md).
+Printing labels is an MVP flow with a Compose UI test (see [testing strategy](../06-quality/testing-strategy.md)). Format decision: [ADR 0038](../07-decisions/0038-qr-code-is-a-link.md), replacing [ADR 0004](../07-decisions/0004-qr-code-format.md). Scan target: [ADR 0015](../07-decisions/0015-scan-opens-colony.md). Labels in advance: [ADR 0024](../07-decisions/0024-labels-in-advance.md).
 
 ## User Stories
 - As a beekeeper, I print QR labels for my hives on a plain A4 page, cut them apart, spread them on a laminating pouch with room for the foil margin and the thumbtacks, laminate them and cut them out.
 - As a beekeeper, I print a page of labels for hives I have not recorded yet, and record each hive when I first scan its label.
 - As a beekeeper, I scan the QR code on a hive and land directly on that hive and its colony.
+- As a beekeeper, I point my phone's camera at a label and HiveDirector opens with that hive, without opening the app first.
 
 ## Acceptance Criteria
 
 ### QR Code Content
 | ID | Criterion |
 |---|---|
-| QR-01 | The QR code content is `HD\|<hive number>\|<hive UUID>`, e.g. `HD\|V-2026-014\|3f2a9c1e-…`. |
+| QR-01 | The QR code content is the link `https://hivedirector.app/h/<hive UUID>?n=<hive number>`, the number percent-encoded, e.g. `https://hivedirector.app/h/3f2a9c1e-…?n=V-2026-014`. *Changed 2026-11-02:* previously `HD\|<number>\|<UUID>` ([ADR 0038](../07-decisions/0038-qr-code-is-a-link.md)). |
 | QR-02 | Generating and parsing are implemented once, centrally, in `core/model`, with JVM unit tests for both directions. |
-| QR-03 | Parsing accepts only content with the prefix `HD`, exactly three parts and a valid UUID. Everything else is reported as "not a HiveDirector code". |
+| QR-03 | Parsing accepts only `https` links to the host `hivedirector.app` (any case) with the path `/h/<UUID>`, a valid UUID and a non-empty number `n`. Everything else, the old format `HD\|…` included, is reported as "not a HiveDirector code". |
 | QR-04 | The QR code is not stored. It is generated from the hive's number and UUID whenever needed. |
 
 ### Label Page
@@ -41,6 +42,7 @@ Printing labels is an MVP flow with a Compose UI test (see [testing strategy](..
 | QR-23 | If the hive number in the code differs from the stored number, the scan is still handled as in QR-22 and a hint shows both numbers. |
 | QR-24 | A deleted hive or a code in another format shows a clear notice. No record is created. *Changed 2026-11-01:* an unknown UUID is handled by QR-25 ([ADR 0024](../07-decisions/0024-labels-in-advance.md)). |
 | QR-25 | A valid code whose UUID belongs to no hive offers to create the hive with the number and UUID from the code; name and apiary can be added. If a live hive already has that number, ignoring case, the hive is not created and the notice names that hive. |
+| QR-26 | Opening a label's link outside the app, e.g. with the phone's camera, starts HiveDirector and handles the link like a scan in the app (QR-22–QR-25). The app claims the links as verified Android App Links; the domain serves the verification file ([ADR 0038](../07-decisions/0038-qr-code-is-a-link.md)). |
 
 ## Out of Scope
 - Printing directly to a printer without PDF

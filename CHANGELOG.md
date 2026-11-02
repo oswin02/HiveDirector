@@ -24,6 +24,8 @@ How to write entries (docs/04-architecture/tech-stack-and-build.md#release-notes
 - Aus Erinnerungen werden Aufgaben: Eine Aufgabe kann zu einem Volk oder zu einem ganzen Bienenstand gehören und eine zuständige Person haben. „Fällig“ zeigt Stand und Person dazu.
 - „Nur meine“ in „Fällig“ zeigt nur deine Aufgaben und die ohne Person; Durchsichten und Wartezeiten bleiben immer sichtbar. Die tägliche Benachrichtigung hält sich daran.
 
+- Die QR-Codes auf den Etiketten sind jetzt Links: Die normale Handykamera öffnet HiveDirector direkt mit dieser Beute, ohne dass du zuerst die App öffnest. Etiketten von früher werden nicht mehr erkannt, drucke sie neu.
+
 #### Verbessert
 - Die Sync-Datei hat ein neues Format für Personen und Aufgaben. Die Datei von Version 0.11 wird gelesen und umgestellt; Handys mit 0.11 bitten danach um ein Update.
 
@@ -34,6 +36,8 @@ How to write entries (docs/04-architecture/tech-stack-and-build.md#release-notes
 - "This is me": each phone remembers who uses it. New inspections, treatments and tasks get this person, which you can change for each of them. The histories show who it was next to the date.
 - Reminders become tasks: a task can belong to a colony or to a whole apiary and have a person in charge. "Due" shows the apiary and person with it.
 - "Only mine" in "Due" shows only your tasks and those without a person; inspections and withdrawal periods always stay visible. The daily notification follows it.
+
+- The QR codes on the labels are links now: the phone's normal camera opens HiveDirector right at that hive, without opening the app first. Older labels are no longer recognised; print them again.
 
 #### Improved
 - The sync file has a new format for people and tasks. The file of version 0.11 is read and converted; phones with 0.11 then ask for an update.

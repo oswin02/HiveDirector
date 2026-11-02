@@ -29,7 +29,7 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
         // After a rotation the back stack already shows the notification's screen.
-        if (savedInstanceState == null) openNotification(intent)
+        if (savedInstanceState == null) openIntent(intent)
         setContent {
             val wallpaperColours by theme.wallpaperColours.collectAsStateWithLifecycle()
             val themeMode by theme.themeMode.collectAsStateWithLifecycle()
@@ -47,11 +47,12 @@ class MainActivity : ComponentActivity() {
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
-        openNotification(intent)
+        openIntent(intent)
     }
 
-    /** RM-36: a tapped notification opens its colony or task. */
-    private fun openNotification(intent: Intent?) {
+    /** RM-36: a tapped notification opens the due overview; QR-26: a label's link is handled like a scan. */
+    private fun openIntent(intent: Intent?) {
         NotificationTarget.from(intent)?.let(navigation::open)
+        intent?.takeIf { it.action == Intent.ACTION_VIEW }?.dataString?.let(navigation::openLabelLink)
     }
 }
