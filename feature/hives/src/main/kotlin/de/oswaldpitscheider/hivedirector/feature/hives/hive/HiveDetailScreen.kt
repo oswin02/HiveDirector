@@ -43,6 +43,7 @@ internal fun HiveDetailScreen(
     printedNumber: String?,
     onOpenColony: (UUID) -> Unit,
     onEdit: () -> Unit,
+    onMigrate: () -> Unit,
     onClose: () -> Unit,
     viewModel: HiveDetailViewModel = hiltViewModel<HiveDetailViewModel, HiveDetailViewModel.Factory>(
         key = id.toString(),
@@ -55,7 +56,7 @@ internal fun HiveDetailScreen(
     val title = (state.content as? ScreenState.Content)?.value?.displayName.orEmpty()
     Scaffold(topBar = { AppTopBar(title, onBack = onClose) }) { padding ->
         StateContent(state.content, Modifier.padding(padding)) { hive ->
-            HiveDetailContent(hive, fromScan, printedNumber, onOpenColony = onOpenColony, onEdit = onEdit, onDelete = viewModel::requestDelete)
+            HiveDetailContent(hive, fromScan, printedNumber, onOpenColony = onOpenColony, onEdit = onEdit, onMigrate = onMigrate, onDelete = viewModel::requestDelete)
         }
     }
 
@@ -85,6 +86,7 @@ private fun HiveDetailContent(
     printedNumber: String?,
     onOpenColony: (UUID) -> Unit,
     onEdit: () -> Unit,
+    onMigrate: () -> Unit,
     onDelete: () -> Unit,
 ) {
     Column(
@@ -135,7 +137,29 @@ private fun HiveDetailContent(
             HorizontalDivider()
         }
 
-        OutlinedButton(onClick = onEdit, modifier = Modifier.fillMaxWidth().padding(top = 16.dp)) {
+        // WA-11: where the hive stood, newest first.
+        Text(
+            stringResource(R.string.hives_hive_stays),
+            style = MaterialTheme.typography.titleMedium,
+            modifier = Modifier.padding(top = 16.dp),
+        )
+        if (hive.stays.isEmpty()) {
+            Text(stringResource(R.string.hives_hive_stays_none))
+        }
+        hive.stays.forEach { row ->
+            val period = placementPeriod(row.from, row.to)
+            ListItem(
+                headlineContent = { Text(row.apiaryName ?: stringResource(R.string.hives_deleted_apiary)) },
+                supportingContent = { Text(period) },
+            )
+            HorizontalDivider()
+        }
+
+        // WA-13: the apiary changes by migrating, not by editing.
+        OutlinedButton(onClick = onMigrate, modifier = Modifier.fillMaxWidth().padding(top = 16.dp)) {
+            Text(stringResource(R.string.hives_migrate))
+        }
+        OutlinedButton(onClick = onEdit, modifier = Modifier.fillMaxWidth()) {
             Text(stringResource(UiR.string.core_ui_edit))
         }
         OutlinedButton(onClick = onDelete, modifier = Modifier.fillMaxWidth()) {

@@ -12,11 +12,14 @@ import de.oswaldpitscheider.hivedirector.core.model.QueenCells
 import de.oswaldpitscheider.hivedirector.core.model.TimeZoneProvider
 import de.oswaldpitscheider.hivedirector.core.model.calculation.DueDateCalculator
 import de.oswaldpitscheider.hivedirector.core.model.repository.ColonyRepository
+import de.oswaldpitscheider.hivedirector.core.model.repository.ApiaryRepository
+import de.oswaldpitscheider.hivedirector.core.model.repository.HiveRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.InspectionRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.PersonRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.SettingsRepository
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import de.oswaldpitscheider.hivedirector.core.model.calculation.ApiaryOnDate
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import java.time.LocalDate
@@ -34,6 +37,8 @@ data class InspectionRow(
     val queenlessSuspected: Boolean?,
     /** WA-02: who inspected; null when not recorded. */
     val personName: String? = null,
+    /** WA-14: where the colony's hive stood that day; null when unknown. */
+    val apiaryName: String? = null,
 )
 
 data class ColonyInspectionsState(
@@ -52,6 +57,8 @@ class ColonyInspectionsViewModel @AssistedInject constructor(
     inspections: InspectionRepository,
     colonies: ColonyRepository,
     persons: PersonRepository,
+    hives: HiveRepository,
+    apiaries: ApiaryRepository,
     settings: SettingsRepository,
     clock: Clock,
     zones: TimeZoneProvider,
@@ -70,8 +77,8 @@ class ColonyInspectionsViewModel @AssistedInject constructor(
         colonies.observePlacements(colonyId),
         inspections.observeOfColony(colonyId),
         settings.seasonIntervals,
-        persons.observeAll(),
-    ) { colony, placements, list, seasons, people ->
+        combine(persons.observeAll(), ApiaryOnDate.observe(colonies.observePlacements(colonyId), hives.observeAllStays(), apiaries.observeAll()), ::Pair),
+    ) { colony, placements, list, seasons, (people, apiaryOn) ->
         val names = people.associate { it.meta.id to it.name }
         // IN-12: every save, edit or delete changes the inspections, so the due date is calculated anew.
         val nextDue = colony?.let { DueDateCalculator.nextInspectionDue(it, list, placements, seasons, today) }
@@ -79,12 +86,12 @@ class ColonyInspectionsViewModel @AssistedInject constructor(
             loading = false,
             nextDue = nextDue,
             overdue = nextDue != null && nextDue < today,
-            rows = list.sortedByDescending { it.date }.map { it.toRow(it.personId?.let(names::get)) },
+            rows = list.sortedByDescending { it.date }.map { it.toRow(it.personId?.let(names::get), apiaryOn.of(colonyId, it.date)) },
         )
     }.stateIn(viewModelScope, SharingStarted.Eagerly, ColonyInspectionsState())
 }
 
-private fun Inspection.toRow(personName: String?) = InspectionRow(
+private fun Inspection.toRow(personName: String?, apiaryName: String?) = InspectionRow(
     id = meta.id,
     date = date,
     strength = strength?.value,
@@ -94,4 +101,5 @@ private fun Inspection.toRow(personName: String?) = InspectionRow(
     queenCells = queenCells,
     queenlessSuspected = queenlessSuspected,
     personName = personName,
+    apiaryName = apiaryName,
 )

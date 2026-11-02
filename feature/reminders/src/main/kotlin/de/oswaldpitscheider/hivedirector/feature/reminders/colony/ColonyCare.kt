@@ -69,9 +69,12 @@ fun ColonyCare(
         }
         if (state.treatments.isEmpty()) Hint(stringResource(R.string.reminders_treatments_empty))
         state.treatments.forEach { row ->
-            // WA-02: who treated, next to the dates.
-            val period = listOfNotNull(dates.format(row.date), row.endDate?.let(dates::format)).joinToString(" – ") +
-                row.personName.orEmpty().let { if (it.isEmpty()) "" else " · $it" }
+            // WA-02, WA-14: where and who treated, next to the dates.
+            val period = listOfNotNull(
+                listOfNotNull(dates.format(row.date), row.endDate?.let(dates::format)).joinToString(" – "),
+                row.apiaryName,
+                row.personName,
+            ).joinToString(" · ")
             ListItem(
                 headlineContent = { Text(row.product) },
                 supportingContent = {

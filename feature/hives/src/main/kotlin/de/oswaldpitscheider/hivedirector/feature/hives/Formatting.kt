@@ -43,5 +43,6 @@ internal fun ValidationError.message(): Int = when (this) {
     ValidationError.DATE_IN_FUTURE -> UiR.string.core_ui_error_date_future
     ValidationError.END_BEFORE_START -> R.string.hives_error_date_before_move_in
     ValidationError.PLACEMENT_OVERLAPS -> R.string.hives_error_overlap
+    ValidationError.STAY_OVERLAPS -> R.string.hives_error_stay_overlap
     else -> UiR.string.core_ui_error_generic
 }

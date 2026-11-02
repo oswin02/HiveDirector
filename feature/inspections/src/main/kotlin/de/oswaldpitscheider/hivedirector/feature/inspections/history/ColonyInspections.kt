@@ -65,7 +65,7 @@ fun ColonyInspections(
             val summary = summary(row)
             ListItem(
                 // WA-02: who inspected, next to the date.
-                headlineContent = { Text(listOfNotNull(dates.format(row.date), row.personName).joinToString(" · ")) },
+                headlineContent = { Text(listOfNotNull(dates.format(row.date), row.apiaryName, row.personName).joinToString(" · ")) },
                 supportingContent = summary.takeIf { it.isNotEmpty() }?.let { { Text(it) } },
                 modifier = Modifier.clickable { onOpen(row.id) },
             )

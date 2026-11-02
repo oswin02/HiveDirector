@@ -28,6 +28,9 @@ import java.util.UUID
 /** One placement in the hive's history (HM-34). */
 data class PlacementRow(val colonyName: String?, val from: LocalDate, val to: LocalDate?)
 
+/** One stay in the hive's history of apiaries (WA-11); a null [apiaryName] is a deleted apiary. */
+data class StayRow(val apiaryName: String?, val from: LocalDate, val to: LocalDate?)
+
 data class HiveDetail(
     val displayName: String,
     val number: String,
@@ -40,6 +43,8 @@ data class HiveDetail(
     val currentColonyId: UUID?,
     val currentColony: String?,
     val history: List<PlacementRow>,
+    /** WA-11: newest first. */
+    val stays: List<StayRow> = emptyList(),
     /** HM-13: another live hive has the same number, e.g. after a sync. */
     val sharedNumber: Boolean = false,
 )
@@ -74,21 +79,23 @@ class HiveDetailViewModel @AssistedInject constructor(
         hives.observe(id),
         colonies.observeAll(),
         colonies.observePlacementsOfHive(id),
-        apiaries.observeAll(),
+        combine(apiaries.observeAll(), hives.observeStays(id), ::Pair),
         hives.observeAll(),
-    ) { hive, colonyList, placements, apiaryList, hiveList ->
+    ) { hive, colonyList, placements, (apiaryList, stays), hiveList ->
         if (hive == null) return@combine null
         val colonyNames = colonyList.associate { it.meta.id to it.name }
+        val apiaryNames = apiaryList.associate { it.meta.id to it.name }
         HiveDetail(
             displayName = hive.displayName,
             number = hive.number.value,
-            apiaryName = apiaryList.find { it.meta.id == hive.apiaryId }?.name,
+            apiaryName = hive.apiaryId?.let(apiaryNames::get),
             retired = hive.status == HiveStatus.RETIRED,
             notes = hive.notes,
             qrContent = QrCode.encode(hive),
             currentColonyId = Placements.currentColony(id, placements),
             currentColony = Placements.currentColony(id, placements)?.let(colonyNames::get),
             history = placements.map { PlacementRow(colonyNames[it.colonyId], it.from, it.to) },
+            stays = stays.map { StayRow(apiaryNames[it.apiaryId], it.from, it.to) },
             sharedNumber = id in HiveNumbers.shared(hiveList),
         )
     }

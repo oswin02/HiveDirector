@@ -11,6 +11,8 @@ import de.oswaldpitscheider.hivedirector.core.model.Grams
 import de.oswaldpitscheider.hivedirector.core.model.HarvestBatch
 import de.oswaldpitscheider.hivedirector.core.model.calculation.HarvestTotals
 import de.oswaldpitscheider.hivedirector.core.model.repository.ColonyRepository
+import de.oswaldpitscheider.hivedirector.core.model.repository.ApiaryRepository
+import de.oswaldpitscheider.hivedirector.core.model.repository.HiveRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.HarvestRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.WriteResult
 import de.oswaldpitscheider.hivedirector.core.model.validation.HarvestEntryInput
@@ -19,6 +21,7 @@ import de.oswaldpitscheider.hivedirector.core.ui.format.formatKilograms
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import de.oswaldpitscheider.hivedirector.core.model.calculation.ApiaryOnDate
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
@@ -29,7 +32,8 @@ import java.util.UUID
 
 /** Where the honey of an entry came from (HV-03, HV-09). */
 sealed interface EntrySource {
-    data class Colony(val name: String?) : EntrySource
+    /** [apiaryName]: where the colony's hive stood on the batch date (WA-14); null when unknown. */
+    data class Colony(val name: String?, val apiaryName: String? = null) : EntrySource
 
     data object WholeExtractor : EntrySource
 
@@ -66,6 +70,8 @@ class BatchDetailViewModel @AssistedInject constructor(
     @Assisted private val id: UUID,
     private val harvest: HarvestRepository,
     colonies: ColonyRepository,
+    hives: HiveRepository,
+    apiaries: ApiaryRepository,
 ) : ViewModel() {
 
     @AssistedFactory
@@ -79,9 +85,14 @@ class BatchDetailViewModel @AssistedInject constructor(
     val state: StateFlow<BatchDetailState> = combine(
         harvest.observeBatch(id),
         harvest.observeEntries(id),
-        combine(colonies.observeAll(), colonies.observeDisplayNames(), ::Pair),
+        combine(
+            colonies.observeAll(),
+            colonies.observeDisplayNames(),
+            ApiaryOnDate.observe(colonies.observeAllPlacements(), hives.observeAllStays(), apiaries.observeAll()),
+            ::Triple,
+        ),
         dialog,
-    ) { batch, entries, (colonyList, displayNames), dialog ->
+    ) { batch, entries, (colonyList, displayNames, apiaryOn), dialog ->
         val live = colonyList.map { it.meta.id }.toSet()
         // LO-07, LO-08: by display name in natural order, colonies without one last.
         options = listOf<Pair<UUID?, String?>>(null to "") +
@@ -92,7 +103,7 @@ class BatchDetailViewModel @AssistedInject constructor(
             val rows = entries.map { entry ->
                 val source = when (val colonyId = entry.colonyId) {
                     null -> EntrySource.WholeExtractor
-                    else -> if (colonyId in live) EntrySource.Colony(displayNames[colonyId]) else EntrySource.DeletedColony
+                    else -> if (colonyId in live) EntrySource.Colony(displayNames[colonyId], apiaryOn.of(colonyId, batch.date)) else EntrySource.DeletedColony
                 }
                 EntryRow(entry.meta.id, source, entry.amount)
             }

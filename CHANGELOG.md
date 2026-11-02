@@ -27,10 +27,13 @@ How to write entries (docs/04-architecture/tech-stack-and-build.md#release-notes
 - Durchgang durch einen Stand: In der Völkerliste eines Stands startest du einen Durchgang. Die App öffnet Volk für Volk nach Beutennummer eine neue Durchsicht und zeigt, wo du bist („Volk 7 von 24“). „Speichern und weiter“ und „Überspringen“ führen zum nächsten Volk; scannst du eine Beute des Stands, springt der Durchgang zu ihrem Volk. Am Ende siehst du, welche Völker durchgesehen und welche übersprungen wurden.
 - Mehrere Völker auf einmal: In der Völkerliste eines Stands wählst du Völker mit langem Drücken und Tippen aus, alle aktiven auf einmal oder per Scan Beute für Beute; jedes gescannte Volk bestätigt eine kurze Vibration. Für die Auswahl erfasst du eine Behandlung oder eine Aufgabe mit einem einzigen Formular; jedes Volk bekommt seinen eigenen Eintrag. Die Wartezeit gibst du dabei einmal ein, vorbelegt ist sie nie.
 - Die QR-Codes auf den Etiketten sind jetzt Links: Die normale Handykamera öffnet HiveDirector direkt mit dieser Beute, ohne dass du zuerst die App öffnest. Etiketten von früher werden nicht mehr erkannt, drucke sie neu.
+- Wandern: In der Völkerliste eines Stands wanderst du mit dem ganzen Stand oder mit den ausgewählten Völkern, im Beuten-Detail mit einer einzelnen Beute. Du wählst einen bestehenden oder neuen Bienenstand und das Datum; die Beuten ziehen mit ihren Völkern um. Kamen alle Beuten am selben Tag vom selben Stand, steht „Zurück nach …“ schon bereit.
+- Jede Beute zeigt, an welchen Bienenständen sie wann stand. Durchsichten, Behandlungen und Ernten zeigen den Stand, an dem das Volk an jenem Tag stand.
 
 #### Verbessert
+- Den Bienenstand einer Beute änderst du jetzt durch Wandern mit Datum, nicht mehr im Formular der Beute; so bleibt ihr Verlauf erhalten.
 - Die Datenschutzerklärung steht jetzt unter hivedirector.app/privacy und nennt Personen, Aufgaben und die Webseite der QR-Links; der Hinweis unter „Über“ erwähnt die Webseite.
-- Die Sync-Datei hat ein neues Format für Personen und Aufgaben. Die Datei von Version 0.11 wird gelesen und umgestellt; Handys mit 0.11 bitten danach um ein Update.
+- Die Sync-Datei hat ein neues Format für Personen, Aufgaben und die Bienenstände der Beuten. Die Datei von Version 0.11 wird gelesen und umgestellt; Handys mit 0.11 bitten danach um ein Update.
 
 ### English
 
@@ -43,10 +46,13 @@ How to write entries (docs/04-architecture/tech-stack-and-build.md#release-notes
 - Rounds through an apiary: start a round in the colony list of an apiary. The app opens a new inspection colony by colony in hive number order and shows where you are ("Colony 7 of 24"). "Save and next" and "Skip" lead to the next colony; scanning a hive of the apiary jumps to its colony. At the end you see which colonies were inspected and which were skipped.
 - Many colonies at once: in the colony list of an apiary, select colonies with a long press and taps, all active ones at once, or by scanning hive after hive; a short vibration confirms each scanned colony. For the selection, one form records a treatment or a task, and each colony gets its own record. You enter the withdrawal period once; it is never filled in for you.
 - The QR codes on the labels are links now: the phone's normal camera opens HiveDirector right at that hive, without opening the app first. Older labels are no longer recognised; print them again.
+- Migrating: in the colony list of an apiary, migrate the whole apiary or the selected colonies; in the hive detail, a single hive. Pick an existing or a new apiary and the date; the hives move with their colonies. When all hives came from the same apiary on the same day, "Back to …" is already picked.
+- Every hive shows at which apiaries it stood and when. Inspections, treatments and harvests show the apiary where the colony stood that day.
 
 #### Improved
+- You now change a hive's apiary by migrating it on a date, no longer in the hive's form, so its history is kept.
 - The privacy policy is now at hivedirector.app/privacy and covers people, tasks and the website of the QR links; the note under "About" mentions the website.
-- The sync file has a new format for people and tasks. The file of version 0.11 is read and converted; phones with 0.11 then ask for an update.
+- The sync file has a new format for people, tasks and the apiaries of the hives. The file of version 0.11 is read and converted; phones with 0.11 then ask for an update.
 
 ## [0.11.0] – 2026-11-02
 

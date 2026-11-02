@@ -1,6 +1,13 @@
 package de.oswaldpitscheider.hivedirector.feature.reminders.colony
 
 import de.oswaldpitscheider.hivedirector.core.testing.CHANGED_AT
+import de.oswaldpitscheider.hivedirector.core.testing.FakeApiaryRepository
+import de.oswaldpitscheider.hivedirector.core.testing.FakeColonyRepository
+import de.oswaldpitscheider.hivedirector.core.testing.FakeHiveRepository
+import de.oswaldpitscheider.hivedirector.core.testing.apiary
+import de.oswaldpitscheider.hivedirector.core.testing.hive
+import de.oswaldpitscheider.hivedirector.core.testing.placement
+import de.oswaldpitscheider.hivedirector.core.testing.stay
 import de.oswaldpitscheider.hivedirector.core.testing.FakeTaskRepository
 import de.oswaldpitscheider.hivedirector.core.testing.FakePersonRepository
 import de.oswaldpitscheider.hivedirector.core.testing.person
@@ -30,8 +37,24 @@ class ColonyCareViewModelTest {
     private val akazie = colony("Akazie")
 
     private val persons = FakePersonRepository()
+    private val colonies = FakeColonyRepository()
+    private val hives = FakeHiveRepository()
+    private val apiaries = FakeApiaryRepository().apply { apiaries.value = emptyList() }
 
-    private fun careOf() = ColonyCareViewModel(linde.meta.id, treatments, tasks, persons, TEST_CLOCK, TEST_ZONE)
+    private fun careOf() = ColonyCareViewModel(linde.meta.id, treatments, tasks, persons, colonies, hives, apiaries, TEST_CLOCK, TEST_ZONE)
+
+    @Test
+    fun `WA-14 each treatment shows the apiary where the colony's hive stood on its start date`() {
+        val forest = apiary("Waldrand")
+        val orchard = apiary("Obstwiese")
+        apiaries.apiaries.value = listOf(forest, orchard)
+        val v1 = hive("V-1")
+        colonies.placements.value = listOf(placement(linde, v1, from = "2026-04-01"))
+        hives.stays.value = listOf(stay(v1, forest, from = "2026-04-01", to = "2026-07-10"), stay(v1, orchard, from = "2026-07-10"))
+        treatments.treatments.value = listOf(treatment(linde, "2026-06-01", withdrawalDays = 0), treatment(linde, "2026-08-01", withdrawalDays = 0))
+
+        assertEquals(listOf("Obstwiese", "Waldrand"), careOf().state.value.treatments.map { it.apiaryName })
+    }
 
     @Test
     fun `RM-13 an active withdrawal period is shown with its end`() {

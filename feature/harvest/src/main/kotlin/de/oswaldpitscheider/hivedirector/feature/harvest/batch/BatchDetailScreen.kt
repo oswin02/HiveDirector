@@ -102,7 +102,7 @@ internal fun BatchDetailScreen(
 
 @Composable
 private fun sourceLabel(source: EntrySource): String = when (source) {
-    is EntrySource.Colony -> colonyLabel(source.name)
+    is EntrySource.Colony -> listOfNotNull(colonyLabel(source.name), source.apiaryName).joinToString(" · ")
     EntrySource.WholeExtractor -> stringResource(R.string.harvest_whole_extractor)
     EntrySource.DeletedColony -> stringResource(R.string.harvest_deleted_colony)
 }

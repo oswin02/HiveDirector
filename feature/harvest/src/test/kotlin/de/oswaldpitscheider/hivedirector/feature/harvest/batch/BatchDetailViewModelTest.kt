@@ -2,7 +2,13 @@ package de.oswaldpitscheider.hivedirector.feature.harvest.batch
 
 import de.oswaldpitscheider.hivedirector.core.model.Grams
 import de.oswaldpitscheider.hivedirector.core.model.validation.ValidationError
+import de.oswaldpitscheider.hivedirector.core.testing.FakeApiaryRepository
 import de.oswaldpitscheider.hivedirector.core.testing.FakeColonyRepository
+import de.oswaldpitscheider.hivedirector.core.testing.FakeHiveRepository
+import de.oswaldpitscheider.hivedirector.core.testing.apiary
+import de.oswaldpitscheider.hivedirector.core.testing.hive
+import de.oswaldpitscheider.hivedirector.core.testing.placement
+import de.oswaldpitscheider.hivedirector.core.testing.stay
 import de.oswaldpitscheider.hivedirector.core.testing.FakeHarvestRepository
 import de.oswaldpitscheider.hivedirector.core.testing.MainDispatcherExtension
 import de.oswaldpitscheider.hivedirector.core.testing.batch
@@ -25,6 +31,8 @@ class BatchDetailViewModelTest {
 
     private val harvest = FakeHarvestRepository()
     private val colonies = FakeColonyRepository()
+    private val hives = FakeHiveRepository()
+    private val apiaries = FakeApiaryRepository().apply { apiaries.value = emptyList() }
     private val linde = colony("Linde")
     private val akazie = colony("Akazie")
     private val sept = batch("2026-09-A", "2026-09-05")
@@ -40,9 +48,23 @@ class BatchDetailViewModelTest {
     @AfterEach
     fun tearDown() = Locale.setDefault(default)
 
-    private fun detail() = BatchDetailViewModel(sept.meta.id, harvest, colonies)
+    private fun detail() = BatchDetailViewModel(sept.meta.id, harvest, colonies, hives, apiaries)
 
     private val BatchDetailViewModel.content get() = state.value.content!!
+
+    @Test
+    fun `WA-14 a colony's entry shows the apiary where its hive stood on the batch date`() {
+        val orchard = apiary("Obstwiese")
+        apiaries.apiaries.value = listOf(orchard)
+        val v1 = hive("V-1")
+        colonies.placements.value = listOf(placement(linde, v1, from = "2026-04-01"))
+        hives.stays.value = listOf(stay(v1, orchard, from = "2026-07-10"))
+        harvest.entries.value = listOf(entry(sept, 10_000, linde), entry(sept, 3_000, akazie))
+
+        val sources = detail().content.entries.map { it.source }
+
+        assertEquals(setOf(EntrySource.Colony("Linde", "Obstwiese"), EntrySource.Colony("Akazie", null)), sources.toSet())
+    }
 
     @Test
     fun `HV-05 HV-06 and HV-09 entries per colony, for the whole extractor and of deleted colonies count towards the total`() {

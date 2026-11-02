@@ -43,7 +43,7 @@ fun ColonyHarvest(
         state.batches.forEach { row ->
             ListItem(
                 headlineContent = { Text(row.code) },
-                supportingContent = { Text(dates.format(row.date)) },
+                supportingContent = { Text(listOfNotNull(dates.format(row.date), row.apiaryName).joinToString(" · ")) },
                 trailingContent = { Text(kilograms(row.amount)) },
                 modifier = Modifier.clickable { onOpenBatch(row.batchId) },
             )

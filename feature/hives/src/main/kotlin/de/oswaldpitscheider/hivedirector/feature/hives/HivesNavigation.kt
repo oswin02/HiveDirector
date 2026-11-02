@@ -19,6 +19,8 @@ import de.oswaldpitscheider.hivedirector.feature.hives.hive.HiveDetailScreen
 import de.oswaldpitscheider.hivedirector.feature.hives.hive.HiveEditScreen
 import de.oswaldpitscheider.hivedirector.feature.hives.hive.HiveListScreen
 import de.oswaldpitscheider.hivedirector.feature.hives.hive.ScanHint
+import de.oswaldpitscheider.hivedirector.feature.hives.migrate.MigrateScreen
+import de.oswaldpitscheider.hivedirector.feature.hives.migrate.MigrateSource
 import java.util.UUID
 
 /**
@@ -52,6 +54,9 @@ data class HiveDetailRoute(val id: UUID, val fromScan: Boolean = false, val prin
 
 /** Hive edit; a null [id] creates a new hive. */
 data class HiveEditRoute(val id: UUID?) : NavKey
+
+/** WA-12, WA-13: moves hives with their colonies to another apiary. */
+data class MigrateRoute(val source: MigrateSource) : NavKey
 
 /** The apiary overview, reached from More. */
 data object ApiaryListRoute : NavKey
@@ -92,6 +97,7 @@ fun EntryProviderScope<NavKey>.hivesEntries(
             onEditApiary = { navigate(ApiaryEditRoute(route.apiaryId)) },
             onStartRound = { startRound(route.apiaryId) },
             selecting = selecting,
+            onMigrate = { navigate(MigrateRoute(it)) },
         )
     }
     entry<ColonyDetailRoute> { route ->
@@ -136,9 +142,11 @@ fun EntryProviderScope<NavKey>.hivesEntries(
             printedNumber = route.printedNumber,
             onOpenColony = { navigate(ColonyDetailRoute(it)) },
             onEdit = { navigate(HiveEditRoute(route.id)) },
+            onMigrate = { navigate(MigrateRoute(MigrateSource.Hives(listOf(route.id)))) },
             onClose = back,
         )
     }
+    entry<MigrateRoute> { route -> MigrateScreen(route.source, onClose = back) }
     entry<HiveEditRoute> { route ->
         HiveEditScreen(
             id = route.id,

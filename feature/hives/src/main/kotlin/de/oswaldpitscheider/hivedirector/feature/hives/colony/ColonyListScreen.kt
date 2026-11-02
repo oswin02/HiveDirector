@@ -56,6 +56,7 @@ import de.oswaldpitscheider.hivedirector.core.ui.component.rememberDateFormatter
 import de.oswaldpitscheider.hivedirector.core.ui.state.EmptyMessage
 import de.oswaldpitscheider.hivedirector.core.ui.state.StateContent
 import de.oswaldpitscheider.hivedirector.feature.hives.R
+import de.oswaldpitscheider.hivedirector.feature.hives.migrate.MigrateSource
 import java.util.UUID
 import de.oswaldpitscheider.hivedirector.core.ui.R as UiR
 
@@ -77,6 +78,8 @@ internal fun ColonyListScreen(
     onStartRound: (() -> Unit)? = null,
     /** WA-08 to WA-10: only for the colonies of one apiary. */
     selecting: SelectingActions? = null,
+    /** WA-12: migrates the whole apiary or the hives of the selected colonies; only for the colonies of one apiary. */
+    onMigrate: ((MigrateSource) -> Unit)? = null,
     viewModel: ColonyListViewModel = hiltViewModel(key = "colonies/$apiaryId"),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -119,9 +122,16 @@ internal fun ColonyListScreen(
                 )
             }
             Column(Modifier.padding(horizontal = 16.dp, vertical = 4.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                if (!inSelection) {
-                    onStartRound?.let { start ->
-                        Button(onClick = start, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.hives_start_round)) }
+                if (!inSelection && apiaryId != null) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+                        onStartRound?.let { start ->
+                            Button(onClick = start, modifier = Modifier.weight(1f)) { Text(stringResource(R.string.hives_start_round)) }
+                        }
+                        onMigrate?.let { migrate ->
+                            OutlinedButton(onClick = { migrate(MigrateSource.Apiary(apiaryId)) }, modifier = Modifier.weight(1f)) {
+                                Text(stringResource(R.string.hives_migrate))
+                            }
+                        }
                     }
                 }
                 if (apiaryId != null && selecting != null) {
@@ -131,6 +141,7 @@ internal fun ColonyListScreen(
                         onScan = { selecting.scan(apiaryId) },
                         onTreat = { selecting.treat(selected) },
                         onTask = { selecting.task(selected) },
+                        onMigrate = onMigrate?.let { migrate -> { migrate(MigrateSource.Colonies(selected)) } },
                     )
                 }
                 SearchField(state.query, viewModel::setQuery)
@@ -183,13 +194,21 @@ class SelectingActions(
     val task: (colonyIds: List<UUID>) -> Unit,
 )
 
-/** WA-08: select all active colonies or by scanning; with a selection, treat them or give them a task. */
+/** WA-08: select all active colonies or by scanning; with a selection, treat them, give them a task or migrate them. */
 @Composable
-private fun SelectionBar(inSelection: Boolean, onAll: () -> Unit, onScan: () -> Unit, onTreat: () -> Unit, onTask: () -> Unit) {
+private fun SelectionBar(
+    inSelection: Boolean,
+    onAll: () -> Unit,
+    onScan: () -> Unit,
+    onTreat: () -> Unit,
+    onTask: () -> Unit,
+    onMigrate: (() -> Unit)?,
+) {
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
         if (inSelection) {
             Button(onClick = onTreat, modifier = Modifier.weight(1f)) { Text(stringResource(R.string.hives_selection_treat)) }
             Button(onClick = onTask, modifier = Modifier.weight(1f)) { Text(stringResource(R.string.hives_selection_task)) }
+            onMigrate?.let { Button(onClick = it, modifier = Modifier.weight(1f)) { Text(stringResource(R.string.hives_migrate)) } }
         }
     }
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {

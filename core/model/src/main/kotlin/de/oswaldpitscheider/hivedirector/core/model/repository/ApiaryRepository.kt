@@ -16,6 +16,6 @@ interface ApiaryRepository {
 
     suspend fun update(id: UUID, input: ApiaryInput): WriteResult<Apiary>
 
-    /** Deletes the apiary and clears `apiaryId` of its hives (HM-03), in one transaction. */
+    /** Deletes the apiary and ends the open stays of its hives that day (HM-03, WA-11), in one transaction. */
     suspend fun delete(id: UUID): WriteResult<Unit>
 }

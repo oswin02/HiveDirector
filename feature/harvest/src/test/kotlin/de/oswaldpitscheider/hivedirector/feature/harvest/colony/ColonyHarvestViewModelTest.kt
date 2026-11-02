@@ -1,7 +1,14 @@
 package de.oswaldpitscheider.hivedirector.feature.harvest.colony
 
 import de.oswaldpitscheider.hivedirector.core.model.Grams
+import de.oswaldpitscheider.hivedirector.core.testing.FakeApiaryRepository
+import de.oswaldpitscheider.hivedirector.core.testing.FakeColonyRepository
 import de.oswaldpitscheider.hivedirector.core.testing.FakeHarvestRepository
+import de.oswaldpitscheider.hivedirector.core.testing.FakeHiveRepository
+import de.oswaldpitscheider.hivedirector.core.testing.apiary
+import de.oswaldpitscheider.hivedirector.core.testing.hive
+import de.oswaldpitscheider.hivedirector.core.testing.placement
+import de.oswaldpitscheider.hivedirector.core.testing.stay
 import de.oswaldpitscheider.hivedirector.core.testing.MainDispatcherExtension
 import de.oswaldpitscheider.hivedirector.core.testing.batch
 import de.oswaldpitscheider.hivedirector.core.testing.colony
@@ -18,6 +25,27 @@ class ColonyHarvestViewModelTest {
 
     private val harvest = FakeHarvestRepository()
     private val linde = colony("Linde")
+    private val colonies = FakeColonyRepository()
+    private val hives = FakeHiveRepository()
+    private val apiaries = FakeApiaryRepository().apply { apiaries.value = emptyList() }
+
+    @Test
+    fun `WA-14 each batch shows the apiary where the colony's hive stood on the batch date`() {
+        val forest = apiary("Waldrand")
+        val orchard = apiary("Obstwiese")
+        apiaries.apiaries.value = listOf(forest, orchard)
+        val v1 = hive("V-1")
+        colonies.placements.value = listOf(placement(linde, v1, from = "2026-04-01"))
+        hives.stays.value = listOf(stay(v1, forest, from = "2026-04-01", to = "2026-07-10"), stay(v1, orchard, from = "2026-07-10"))
+        val june = batch("2026-06-A", "2026-06-10")
+        val august = batch("2026-08-A", "2026-08-15")
+        harvest.batches.value = listOf(june, august)
+        harvest.entries.value = listOf(entry(june, 10_000, linde), entry(august, 8_000, linde))
+
+        val state = ColonyHarvestViewModel(linde.meta.id, harvest, colonies, hives, apiaries).state.value
+
+        assertEquals(listOf("Obstwiese", "Waldrand"), state.batches.map { it.apiaryName })
+    }
 
     @Test
     fun `HV-07 the colony shows its harvest per batch, newest first, and per year`() {
@@ -34,7 +62,7 @@ class ColonyHarvestViewModelTest {
             entry(july, 5_000, colony("Akazie")),
         )
 
-        val state = ColonyHarvestViewModel(linde.meta.id, harvest).state.value
+        val state = ColonyHarvestViewModel(linde.meta.id, harvest, colonies, hives, apiaries).state.value
 
         assertEquals(listOf("2026-07-A", "2026-06-A", "2025-05-A"), state.batches.map { it.code })
         assertEquals(listOf(Grams(8_000), Grams(12_500), Grams(9_000)), state.batches.map { it.amount })

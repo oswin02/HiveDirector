@@ -4,7 +4,11 @@ import de.oswaldpitscheider.hivedirector.core.model.ColonyStatus
 import de.oswaldpitscheider.hivedirector.core.model.QueenCells
 import de.oswaldpitscheider.hivedirector.core.model.repository.WriteResult
 import de.oswaldpitscheider.hivedirector.core.model.validation.InspectionInput
+import de.oswaldpitscheider.hivedirector.core.testing.FakeApiaryRepository
 import de.oswaldpitscheider.hivedirector.core.testing.FakeColonyRepository
+import de.oswaldpitscheider.hivedirector.core.testing.FakeHiveRepository
+import de.oswaldpitscheider.hivedirector.core.testing.apiary
+import de.oswaldpitscheider.hivedirector.core.testing.stay
 import de.oswaldpitscheider.hivedirector.core.testing.FakeInspectionRepository
 import de.oswaldpitscheider.hivedirector.core.testing.FakeSettingsRepository
 import de.oswaldpitscheider.hivedirector.core.testing.FakePersonRepository
@@ -35,12 +39,14 @@ class ColonyInspectionsViewModelTest {
     private val colonies = FakeColonyRepository()
     private val settings = FakeSettingsRepository()
     private val persons = FakePersonRepository()
+    private val hives = FakeHiveRepository()
+    private val apiaries = FakeApiaryRepository().apply { apiaries.value = emptyList() }
 
     // Today (31 October) the season default is 14 days.
     private val linde = colony("Linde").also { colonies.colonies.value = listOf(it) }
 
     private fun sectionOf() =
-        ColonyInspectionsViewModel(linde.meta.id, inspections, colonies, persons, settings, TEST_CLOCK, TEST_ZONE)
+        ColonyInspectionsViewModel(linde.meta.id, inspections, colonies, persons, hives, apiaries, settings, TEST_CLOCK, TEST_ZONE)
 
     @Test
     fun `IN-10 the history lists inspections newest first with date and key values`() {
@@ -61,6 +67,19 @@ class ColonyInspectionsViewModelTest {
             rows.first(),
         )
         assertEquals(2, rows.last().strength)
+    }
+
+    @Test
+    fun `WA-14 each inspection shows the apiary where the colony's hive stood that day`() {
+        val forest = apiary("Waldrand")
+        val orchard = apiary("Obstwiese")
+        apiaries.apiaries.value = listOf(forest, orchard)
+        val v1 = hive("V-1")
+        colonies.placements.value = listOf(placement(linde, v1, from = "2026-04-01"))
+        hives.stays.value = listOf(stay(v1, forest, from = "2026-04-01", to = "2026-07-10"), stay(v1, orchard, from = "2026-07-10"))
+        inspections.inspections.value = listOf(inspection(linde, "2026-06-01"), inspection(linde, "2026-08-01"), inspection(linde, "2026-03-01"))
+
+        assertEquals(listOf("Obstwiese", "Waldrand", null), sectionOf().state.value.rows.map { it.apiaryName })
     }
 
     @Test

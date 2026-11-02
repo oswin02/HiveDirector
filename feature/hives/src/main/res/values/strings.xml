@@ -161,4 +161,24 @@
     <string name="hives_selection_treat">Treat</string>
     <string name="hives_selection_task">Task</string>
     <string name="hives_selection_select">Select</string>
+    <string name="hives_migrate">Migrate</string>
+    <string name="hives_migrate_title">Migrate hives</string>
+    <plurals name="hives_migrate_count">
+        <item quantity="one">%d hive moves with its colony</item>
+        <item quantity="other">%d hives move with their colonies</item>
+    </plurals>
+    <string name="hives_migrate_from">From %1$s</string>
+    <string name="hives_migrate_none">There is no hive to migrate.</string>
+    <string name="hives_migrate_target">Target apiary</string>
+    <string name="hives_migrate_back">Back to %1$s</string>
+    <string name="hives_migrate_new">New apiary</string>
+    <string name="hives_migrate_new_name">Name of the new apiary</string>
+    <plurals name="hives_migrate_done">
+        <item quantity="one">%1$d hive moved to %2$s.</item>
+        <item quantity="other">%1$d hives moved to %2$s.</item>
+    </plurals>
+    <string name="hives_error_stay_overlap">A hive came to its apiary after this date.</string>
+    <string name="hives_hive_stays">Apiaries</string>
+    <string name="hives_hive_stays_none">Not at an apiary yet.</string>
+    <string name="hives_deleted_apiary">Deleted apiary</string>
 </resources>

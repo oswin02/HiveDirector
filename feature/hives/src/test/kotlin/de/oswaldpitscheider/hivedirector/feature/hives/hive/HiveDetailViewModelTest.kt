@@ -13,6 +13,7 @@ import de.oswaldpitscheider.hivedirector.core.testing.FakeApiaryRepository
 import de.oswaldpitscheider.hivedirector.core.testing.colony
 import de.oswaldpitscheider.hivedirector.core.testing.hive
 import de.oswaldpitscheider.hivedirector.core.testing.placement
+import de.oswaldpitscheider.hivedirector.core.testing.stay
 import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
@@ -107,6 +108,26 @@ class HiveDetailViewModelTest {
 
         assertEquals("Akazie", detail.currentColony)
         assertEquals(listOf("Akazie", "Linde"), detail.history.map { it.colonyName })
+    }
+
+    @Test
+    fun `WA-11 the hive shows its apiaries newest first, a deleted one as such`() {
+        val forest = apiary("Waldrand")
+        val gone = apiary("Heide")
+        apiaries.apiaries.value = listOf(forest)
+        val v1 = hive("V-1", apiaryId = forest.meta.id)
+        hives.hives.value = listOf(v1)
+        hives.stays.value = listOf(
+            stay(v1, gone, from = "2026-03-01", to = "2026-06-15"),
+            stay(v1, forest, from = "2026-06-15"),
+        )
+
+        val detail = detailOf(v1.meta.id).detail
+
+        assertEquals(
+            listOf(StayRow("Waldrand", LocalDate.parse("2026-06-15"), null), StayRow(null, LocalDate.parse("2026-03-01"), LocalDate.parse("2026-06-15"))),
+            detail.stays,
+        )
     }
 
     @Test

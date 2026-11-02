@@ -161,4 +161,24 @@
     <string name="hives_selection_treat">Behandeln</string>
     <string name="hives_selection_task">Aufgabe</string>
     <string name="hives_selection_select">Auswählen</string>
+    <string name="hives_migrate">Wandern</string>
+    <string name="hives_migrate_title">Beuten wandern</string>
+    <plurals name="hives_migrate_count">
+        <item quantity="one">%d Beute wandert mit ihrem Volk</item>
+        <item quantity="other">%d Beuten wandern mit ihren Völkern</item>
+    </plurals>
+    <string name="hives_migrate_from">Von %1$s</string>
+    <string name="hives_migrate_none">Hier steht keine Beute zum Wandern.</string>
+    <string name="hives_migrate_target">Ziel-Bienenstand</string>
+    <string name="hives_migrate_back">Zurück nach %1$s</string>
+    <string name="hives_migrate_new">Neuer Bienenstand</string>
+    <string name="hives_migrate_new_name">Name des neuen Bienenstands</string>
+    <plurals name="hives_migrate_done">
+        <item quantity="one">%1$d Beute nach %2$s gewandert.</item>
+        <item quantity="other">%1$d Beuten nach %2$s gewandert.</item>
+    </plurals>
+    <string name="hives_error_stay_overlap">Eine Beute kam erst nach diesem Datum an ihren Bienenstand.</string>
+    <string name="hives_hive_stays">Bienenstände</string>
+    <string name="hives_hive_stays_none">Noch an keinem Bienenstand.</string>
+    <string name="hives_deleted_apiary">Gelöschter Bienenstand</string>
 </resources>

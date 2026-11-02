@@ -329,6 +329,15 @@ class ScreenshotTest {
         clickShown(HivesR.string.hives_start_round)
         composeRule.waitForText(composeRule.activity.getString(InspectionsR.string.inspections_round_position, 1, 2))
         capture(locale, "16-round")
+
+        // WA-12: migrating the hives of an apiary, started from its colony list.
+        clickTab(R.string.nav_apiaries)
+        clickTab(R.string.nav_apiaries)
+        composeRule.waitForText(first)
+        composeRule.onNode(hasText(first)).performClick()
+        clickShown(HivesR.string.hives_migrate)
+        composeRule.waitForText(composeRule.activity.getString(HivesR.string.hives_migrate_target))
+        capture(locale, "17-migrate")
     }
 
     /** A tap on an area of the bottom bar; its label may also be a screen's title. */

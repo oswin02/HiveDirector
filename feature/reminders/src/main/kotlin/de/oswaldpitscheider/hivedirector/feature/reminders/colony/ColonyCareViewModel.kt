@@ -10,10 +10,14 @@ import de.oswaldpitscheider.hivedirector.core.model.Clock
 import de.oswaldpitscheider.hivedirector.core.model.TimeZoneProvider
 import de.oswaldpitscheider.hivedirector.core.model.calculation.DueDateCalculator
 import de.oswaldpitscheider.hivedirector.core.model.repository.PersonRepository
+import de.oswaldpitscheider.hivedirector.core.model.repository.ColonyRepository
+import de.oswaldpitscheider.hivedirector.core.model.repository.ApiaryRepository
+import de.oswaldpitscheider.hivedirector.core.model.repository.HiveRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.TaskRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.TreatmentRepository
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import de.oswaldpitscheider.hivedirector.core.model.calculation.ApiaryOnDate
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import java.time.LocalDate
@@ -28,6 +32,8 @@ data class TreatmentRow(
     val product: String,
     val withdrawalEnd: LocalDate,
     val personName: String? = null,
+    /** WA-14: where the colony's hive stood on the start date; null when unknown. */
+    val apiaryName: String? = null,
 )
 
 /** [personName]: the person in charge, or null for anyone (WA-03). */
@@ -50,6 +56,9 @@ class ColonyCareViewModel @AssistedInject constructor(
     treatments: TreatmentRepository,
     tasks: TaskRepository,
     persons: PersonRepository,
+    colonies: ColonyRepository,
+    hives: HiveRepository,
+    apiaries: ApiaryRepository,
     clock: Clock,
     zones: TimeZoneProvider,
 ) : ViewModel() {
@@ -66,13 +75,17 @@ class ColonyCareViewModel @AssistedInject constructor(
         treatments.observeOfColony(colonyId),
         tasks.observeOpen(),
         persons.observeAll(),
-    ) { treatmentList, open, people ->
+        ApiaryOnDate.observe(colonies.observePlacements(colonyId), hives.observeAllStays(), apiaries.observeAll()),
+    ) { treatmentList, open, people, apiaryOn ->
         val names = people.associate { it.meta.id to it.name }
         ColonyCareState(
             loading = false,
             withdrawalUntil = DueDateCalculator.withdrawalActiveUntil(treatmentList, today),
             treatments = treatmentList.sortedByDescending { it.date }.map {
-                TreatmentRow(it.meta.id, it.date, it.endDate, it.product, DueDateCalculator.withdrawalEnd(it), it.personId?.let(names::get))
+                TreatmentRow(
+                    it.meta.id, it.date, it.endDate, it.product, DueDateCalculator.withdrawalEnd(it), it.personId?.let(names::get),
+                    apiaryOn.of(colonyId, it.date),
+                )
             },
             tasks = open.filter { it.colonyId == colonyId }.sortedBy { it.dueDate }.map {
                 ColonyTaskRow(it.meta.id, it.title, it.dueDate, overdue = it.dueDate < today, personName = it.personId?.let(names::get))
