@@ -26,6 +26,13 @@ Android app for beekeeping (Kotlin/Gradle).
 - Do not delete files without asking explicitly first.
 - Keep a clean software architecture, do not shy refactoring to keep the repository clean.
 
+## Error Log
+Every feature feeds the error log ([ADR 0030](docs/07-decisions/0030-local-error-log-shared-by-the-user.md), [error report](docs/02-features/error-report.md)):
+- Every new `catch` or `runCatching` that handles an error reports it with `ErrorLog.error(area, e)`, or `ErrorLog.problem(area, text)` for a failure without an exception. A new area gets its own `ErrorArea`. Parsing user input that may simply be invalid is not an error.
+- Screens and record changes reach the trail by themselves (navigation, database tracking). Other actions worth knowing before an error, such as an export, a scan or a sync, add a step from `Steps`. A new table goes into `RecordChangeTrail.TABLES`.
+- Never put content of records (names, numbers, notes, places) or the device ID into a message or a step; addresses are replaced by the log, other content is not.
+- Nothing goes to Android's system log.
+
 ## Changelog
 - Every change users can notice adds entries under `## [Unreleased]` in `CHANGELOG.md` in the same task, in the `### Deutsch` and the `### English` part ([ADR 0014](docs/07-decisions/0014-release-notes-from-changelog.md)).
 - Write for beekeepers: what they see or can do, no module names, class names or issue numbers. No entries for build, CI, refactoring, tests or documents.
@@ -39,7 +46,7 @@ Android app for beekeeping (Kotlin/Gradle).
 Before a milestone is released, check the whole repository, report every finding, fix it after approval or record it as an issue ([#58](https://github.com/oswin02/HiveDirector/issues/58)):
 1. Build: `./gradlew test`, `./gradlew lintDebug --continue` without errors, `./gradlew assembleRelease`, compiler warnings with `--rerun-tasks --no-build-cache`.
 2. Documents: consistent with the code and with each other. Module and library status in `architecture.md` and `tech-stack-and-build.md`, criteria per screen in `screens-and-navigation.md`, README (tech stack, project structure), data model, decision record index, open questions, roadmap, `As of` dates. `python3 tools/issue-check.py` clean.
-3. Code: duplicated code, refactoring needs, obsolete parts (placeholders, unused strings and resources, outdated comments), test fakes and fixtures in the right place, unused imports. Pure Kotlin modules for APIs missing on the minimum Android version, which lint does not check.
+3. Code: duplicated code, refactoring needs, obsolete parts (placeholders, unused strings and resources, outdated comments), test fakes and fixtures in the right place, unused imports. Caught errors that do not report to the error log, steps or messages with content of records (see Error Log). Pure Kotlin modules for APIs missing on the minimum Android version, which lint does not check.
 4. Tests: every criterion of the milestone has a test named with its ID; MVP flow UI tests exist for the milestone's flows.
 5. Security: no secrets or sensitive files tracked (see Sensitive Data).
 6. Dependencies: newer versions and Gradle deprecations noted; updates get their own issue.

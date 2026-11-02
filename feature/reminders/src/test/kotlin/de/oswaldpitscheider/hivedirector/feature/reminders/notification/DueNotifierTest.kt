@@ -6,6 +6,7 @@ import android.app.Notification
 import android.app.NotificationManager
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import de.oswaldpitscheider.hivedirector.core.testing.FakeErrorLog
 import de.oswaldpitscheider.hivedirector.core.testing.TEST_CLOCK
 import de.oswaldpitscheider.hivedirector.core.testing.TEST_ZONE
 import de.oswaldpitscheider.hivedirector.core.testing.colony
@@ -25,7 +26,7 @@ class DueNotifierTest {
     private val context = ApplicationProvider.getApplicationContext<Application>()
     private val notifications = shadowOf(context.getSystemService(NotificationManager::class.java))
     private val data = FakeDueData()
-    private val notifier = DueNotifier(context, data.source, TEST_CLOCK, TEST_ZONE)
+    private val notifier = DueNotifier(context, data.source, TEST_CLOCK, TEST_ZONE, FakeErrorLog())
 
     private val linde = colony("Linde").copy(inspectionIntervalDays = 7)
     private val akazie = colony("Akazie")

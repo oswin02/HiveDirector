@@ -7,6 +7,7 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertInstanceOf
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 
@@ -55,11 +56,23 @@ class SyncFileCodecTest {
     }
 
     @Test
+    fun `ER-03 a damaged file says why, without content of records (ER-02)`() {
+        fun reason(text: String) = (SyncFileCodec.decode(text) as SyncDecodeResult.Damaged).reason
+
+        assertEquals("no JSON object", reason("{ \"colonies\": [\"Linde\""))
+        assertEquals("not a HiveDirector file", reason("""{"format": "other", "formatVersion": 1}"""))
+        assertEquals("no format version", reason("""{"format": "hivedirector-sync"}"""))
+        assertEquals("records unreadable (java.lang.IllegalArgumentException)", reason(example(1).replace("\"V-2026-014\"", "42")))
+    }
+
+    @Test
     fun `SY-07 broken JSON and an unknown format are rejected as damaged`() {
-        assertEquals(SyncDecodeResult.Damaged, SyncFileCodec.decode("{ not json"))
-        assertEquals(SyncDecodeResult.Damaged, SyncFileCodec.decode("""{"format": "other", "formatVersion": 1}"""))
-        assertEquals(SyncDecodeResult.Damaged, SyncFileCodec.decode("[]"))
-        assertEquals(SyncDecodeResult.Damaged, SyncFileCodec.decode(example(1).replace("\"V-2026-014\"", "42")))
+        listOf(
+            "{ not json",
+            """{"format": "other", "formatVersion": 1}""",
+            "[]",
+            example(1).replace("\"V-2026-014\"", "42"),
+        ).forEach { assertInstanceOf(SyncDecodeResult.Damaged::class.java, SyncFileCodec.decode(it), it) }
     }
 
     @Test

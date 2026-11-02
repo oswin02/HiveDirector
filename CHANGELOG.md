@@ -16,6 +16,16 @@ How to write entries (docs/04-architecture/tech-stack-and-build.md#release-notes
 
 ## [Unreleased]
 
+### Deutsch
+
+#### Neu
+- Unter „Mehr“ → „Über“ gibt es einen Fehlerbericht: HiveDirector merkt sich auf dem Handy, was schiefgegangen ist und welche Schritte davor kamen, ohne Inhalte deiner Einträge. Du kannst den Bericht ansehen, ihn mit dem Entwickler teilen, etwa per E-Mail, oder löschen. Die App verschickt ihn nie von selbst.
+
+### English
+
+#### New
+- "More" → "About" now has an error report: HiveDirector notes on the phone what went wrong and the steps before it, without content of your records. You can look at the report, share it with the developer, e.g. by e-mail, or delete it. The app never sends it by itself.
+
 ## [0.9.0] – 2026-11-01
 
 ### Deutsch

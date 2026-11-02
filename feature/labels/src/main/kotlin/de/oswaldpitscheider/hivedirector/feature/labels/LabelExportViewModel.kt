@@ -6,6 +6,9 @@ import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
 import dagger.hilt.android.lifecycle.HiltViewModel
+import de.oswaldpitscheider.hivedirector.core.model.diagnostics.ErrorArea
+import de.oswaldpitscheider.hivedirector.core.model.diagnostics.ErrorLog
+import de.oswaldpitscheider.hivedirector.core.model.diagnostics.Steps
 import de.oswaldpitscheider.hivedirector.core.model.Hive
 import de.oswaldpitscheider.hivedirector.core.model.IdGenerator
 import de.oswaldpitscheider.hivedirector.core.model.QrCode
@@ -56,6 +59,7 @@ class LabelExportViewModel @AssistedInject constructor(
     private val settings: SettingsRepository,
     private val ids: IdGenerator,
     private val writer: LabelPdfWriter,
+    private val log: ErrorLog,
 ) : ViewModel() {
 
     @AssistedFactory
@@ -84,6 +88,12 @@ class LabelExportViewModel @AssistedInject constructor(
     }
 
     /** QR-10, QR-16: writes exactly the labels of the preview. */
+    /** ER-08: the labels were handed to the share sheet or saved in a file. */
+    fun exported(saved: Boolean) = log.step(if (saved) Steps.LABELS_SAVED else Steps.LABELS_SHARED)
+
+    /** ER-03: sharing or saving failed; the screen shows a message. */
+    fun exportFailed(error: Throwable) = log.error(ErrorArea.LABELS, error)
+
     fun writePdf(out: OutputStream) {
         val current = _state.value
         writer.write(current.page, current.labels, out)

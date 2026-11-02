@@ -16,6 +16,8 @@ import de.oswaldpitscheider.hivedirector.core.model.Clock
 import de.oswaldpitscheider.hivedirector.core.model.TimeZoneProvider
 import de.oswaldpitscheider.hivedirector.core.model.calculation.DueItem
 import de.oswaldpitscheider.hivedirector.core.model.calculation.NotificationPlan
+import de.oswaldpitscheider.hivedirector.core.model.diagnostics.ErrorArea
+import de.oswaldpitscheider.hivedirector.core.model.diagnostics.ErrorLog
 import de.oswaldpitscheider.hivedirector.feature.reminders.R
 import de.oswaldpitscheider.hivedirector.feature.reminders.due.DueItemsSource
 import kotlinx.coroutines.flow.first
@@ -28,6 +30,7 @@ class DueNotifier @Inject constructor(
     private val source: DueItemsSource,
     private val clock: Clock,
     private val zones: TimeZoneProvider,
+    private val log: ErrorLog,
 ) {
     suspend fun showDueToday() {
         if (!allowed()) return
@@ -48,8 +51,9 @@ class DueNotifier @Inject constructor(
                 .build()
             try {
                 manager.notify(id, notification)
-            } catch (_: SecurityException) {
+            } catch (e: SecurityException) {
                 // The permission was taken back in the meantime; the due overview still shows the item.
+                log.error(ErrorArea.NOTIFICATIONS, e)
                 return
             }
         }

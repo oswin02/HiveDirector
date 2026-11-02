@@ -14,7 +14,8 @@ class AppBackStackTest {
 
     private data class Detail(val name: String) : NavKey
 
-    private val backStack = AppBackStack()
+    private val shown = mutableListOf<NavKey>()
+    private val backStack = AppBackStack { shown += it }
 
     @Test
     fun `the app starts on the colonies tab`() {
@@ -120,5 +121,21 @@ class AppBackStackTest {
         assertEquals(NavigationState(TopLevelDestination.COLONIES, listOf(ColonyListRoute, Detail("colony"))), backStack.state.value)
         assertTrue(backStack.back())
         assertEquals(listOf(ColonyListRoute), backStack.state.value.entries)
+    }
+
+    @Test
+    fun `ER-08 every screen that comes to the front is reported once`() {
+        backStack.navigate(Detail("colony"))
+        backStack.select(TopLevelDestination.HIVES)
+        backStack.back()
+        backStack.select(TopLevelDestination.COLONIES)
+
+        assertEquals(listOf(Detail("colony"), HiveListRoute, Detail("colony"), ColonyListRoute), shown)
+    }
+
+    @Test
+    fun `ER-08 the trail names the screen by its type, without the record it shows`() {
+        assertEquals("ColonyList", screenName(ColonyListRoute))
+        assertEquals("Detail", screenName(Detail("Linde")))
     }
 }

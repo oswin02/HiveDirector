@@ -2,6 +2,9 @@ package de.oswaldpitscheider.hivedirector.core.data.sync
 
 import de.oswaldpitscheider.hivedirector.core.model.Clock
 import de.oswaldpitscheider.hivedirector.core.model.DeviceIdProvider
+import de.oswaldpitscheider.hivedirector.core.model.diagnostics.ErrorArea
+import de.oswaldpitscheider.hivedirector.core.model.diagnostics.ErrorLog
+import de.oswaldpitscheider.hivedirector.core.model.diagnostics.Steps
 import de.oswaldpitscheider.hivedirector.core.model.repository.SettingsRepository
 import de.oswaldpitscheider.hivedirector.core.model.sync.FolderRead
 import de.oswaldpitscheider.hivedirector.core.model.sync.SyncChecks
@@ -36,6 +39,7 @@ class SyncRunner @Inject constructor(
     private val settings: SettingsRepository,
     private val clock: Clock,
     private val devices: DeviceIdProvider,
+    private val log: ErrorLog,
 ) : SyncService {
     private val _status = MutableStateFlow<SyncStatus>(SyncStatus.Idle)
     override val status: StateFlow<SyncStatus> = _status.asStateFlow()
@@ -57,7 +61,9 @@ class SyncRunner @Inject constructor(
     suspend fun syncOnce(): SyncStatus {
         val uri = settings.syncFolder.first() ?: return SyncStatus.Idle.also { _status.value = it }
         _status.value = SyncStatus.Running
+        log.step(Steps.SYNC_STARTED)
         val end = run(uri)
+        log.step(Steps.syncEnded(end.describe()))
         _status.value = end
         return end
     }
@@ -65,12 +71,18 @@ class SyncRunner @Inject constructor(
     private suspend fun run(uri: String): SyncStatus {
         // 1.-2. Read and check the file. Local data stays untouched until it is known to be usable.
         val remote = when (val read = folder.read(uri)) {
-            FolderRead.Lost -> return SyncStatus.Failed(SyncError.CONNECTION_LOST)
+            FolderRead.Lost -> return folderLost()
             FolderRead.Missing -> SyncFile.EMPTY
             is FolderRead.Content -> when (val decoded = SyncFileCodec.decode(read.text)) {
                 is SyncDecodeResult.Ok -> decoded.file
-                SyncDecodeResult.Damaged -> return SyncStatus.Failed(SyncError.FILE_DAMAGED)
-                is SyncDecodeResult.TooNew -> return SyncStatus.Failed(SyncError.UPDATE_NEEDED)
+                is SyncDecodeResult.Damaged -> {
+                    log.problem(ErrorArea.SYNC, "Sync file damaged: ${decoded.reason}")
+                    return SyncStatus.Failed(SyncError.FILE_DAMAGED)
+                }
+                is SyncDecodeResult.TooNew -> {
+                    log.problem(ErrorArea.SYNC, "Sync file needs a newer app: format version ${decoded.formatVersion}")
+                    return SyncStatus.Failed(SyncError.UPDATE_NEEDED)
+                }
             }
         }
         val now = clock.now()
@@ -87,8 +99,9 @@ class SyncRunner @Inject constructor(
         val text = SyncFileCodec.encode(
             SyncFile(writtenAt = now, writtenBy = device, devices = remote.devices + (device to now), items = kept.map { it.asInFile() }),
         )
-        if (!folder.write(uri, text)) return SyncStatus.Failed(SyncError.CONNECTION_LOST)
+        if (!folder.write(uri, text)) return folderLost()
         val verified = (folder.read(uri) as? FolderRead.Content)?.text == text
+        if (!verified) log.problem(ErrorArea.SYNC, "Sync file read back differs from what was written")
 
         val notices = buildList {
             if (remote.devices[device]?.isBefore(cutoff) == true) add(SyncNotice.LongTimeNoSync)
@@ -99,6 +112,18 @@ class SyncRunner @Inject constructor(
         settings.setSyncNotices(SyncNotices(notices, unread = notices.isNotEmpty()))
         settings.setLastSuccessfulSync(now)
         return SyncStatus.Idle
+    }
+
+    /** ER-03: the folder's own exceptions are logged by the folder; this logs that the sync stopped there. */
+    private fun folderLost(): SyncStatus {
+        log.problem(ErrorArea.SYNC_FOLDER, "Sync folder not reachable")
+        return SyncStatus.Failed(SyncError.CONNECTION_LOST)
+    }
+
+    /** ER-08: the result in the trail, in English like the report. */
+    private fun SyncStatus.describe(): String = when (this) {
+        is SyncStatus.Failed -> error.name.lowercase().replace('_', ' ')
+        SyncStatus.Idle, SyncStatus.Running -> "ok"
     }
 
     companion object {

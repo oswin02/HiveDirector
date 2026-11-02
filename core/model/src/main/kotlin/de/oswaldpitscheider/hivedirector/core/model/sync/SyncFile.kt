@@ -21,8 +21,8 @@ data class SyncFile(
 sealed interface SyncDecodeResult {
     data class Ok(val file: SyncFile) : SyncDecodeResult
 
-    /** Broken JSON or not a HiveDirector file (SY-07). */
-    data object Damaged : SyncDecodeResult
+    /** Broken JSON or not a HiveDirector file (SY-07). [reason] names what is wrong, never content of records (ER-02, ER-03). */
+    data class Damaged(val reason: String) : SyncDecodeResult
 
     /** Written by a newer app version (SY-08). */
     data class TooNew(val formatVersion: Int) : SyncDecodeResult

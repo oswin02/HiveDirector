@@ -4,6 +4,8 @@ import android.content.Context
 import android.net.Uri
 import androidx.documentfile.provider.DocumentFile
 import dagger.hilt.android.qualifiers.ApplicationContext
+import de.oswaldpitscheider.hivedirector.core.model.diagnostics.ErrorArea
+import de.oswaldpitscheider.hivedirector.core.model.diagnostics.ErrorLog
 import de.oswaldpitscheider.hivedirector.core.model.sync.FolderRead
 import de.oswaldpitscheider.hivedirector.core.model.sync.SyncFolder
 import kotlinx.coroutines.Dispatchers
@@ -15,7 +17,10 @@ import javax.inject.Inject
  * The sync file in a folder chosen through the system dialog (SAF, ADR 0002). Any provider works:
  * Google Drive, Nextcloud, OneDrive or local storage (SY-03). A folder that cannot be reached any more is "lost" (SY-06).
  */
-class SafSyncFolder @Inject constructor(@ApplicationContext private val context: Context) : SyncFolder {
+class SafSyncFolder @Inject constructor(
+    @ApplicationContext private val context: Context,
+    private val log: ErrorLog,
+) : SyncFolder {
 
     override suspend fun read(uri: String): FolderRead = withContext(Dispatchers.IO) {
         val folder = folder(uri) ?: return@withContext FolderRead.Lost
@@ -23,10 +28,10 @@ class SafSyncFolder @Inject constructor(@ApplicationContext private val context:
         try {
             context.contentResolver.openInputStream(file.uri)?.use { FolderRead.Content(it.readBytes().decodeToString()) }
                 ?: FolderRead.Lost
-        } catch (_: IOException) {
-            FolderRead.Lost
-        } catch (_: SecurityException) {
-            FolderRead.Lost
+        } catch (e: IOException) {
+            lost(e, FolderRead.Lost)
+        } catch (e: SecurityException) {
+            lost(e, FolderRead.Lost)
         }
     }
 
@@ -37,10 +42,10 @@ class SafSyncFolder @Inject constructor(@ApplicationContext private val context:
             // "wt" truncates, so a shorter file leaves nothing of the old one behind.
             context.contentResolver.openOutputStream(file.uri, "wt")?.use { it.write(text.encodeToByteArray()) } ?: return@withContext false
             true
-        } catch (_: IOException) {
-            false
-        } catch (_: SecurityException) {
-            false
+        } catch (e: IOException) {
+            lost(e, false)
+        } catch (e: SecurityException) {
+            lost(e, false)
         }
     }
 
@@ -49,10 +54,16 @@ class SafSyncFolder @Inject constructor(@ApplicationContext private val context:
     /** The folder, or null when the permission is gone or the folder was moved or deleted. */
     private fun folder(uri: String): DocumentFile? = try {
         DocumentFile.fromTreeUri(context, Uri.parse(uri))?.takeIf { it.exists() && it.isDirectory }
-    } catch (_: SecurityException) {
-        null
-    } catch (_: IllegalArgumentException) {
-        null
+    } catch (e: SecurityException) {
+        lost(e, null)
+    } catch (e: IllegalArgumentException) {
+        lost(e, null)
+    }
+
+    /** ER-03: the cause goes to the error log; the sync shows "Connection lost" (SY-06). */
+    private fun <T> lost(error: Exception, result: T): T {
+        log.error(ErrorArea.SYNC_FOLDER, error)
+        return result
     }
 
     companion object {

@@ -4,6 +4,8 @@ import de.oswaldpitscheider.hivedirector.core.model.IdGenerator
 import de.oswaldpitscheider.hivedirector.core.model.QrCode
 import de.oswaldpitscheider.hivedirector.core.model.calculation.LabelPage
 import de.oswaldpitscheider.hivedirector.core.model.validation.ValidationError
+import de.oswaldpitscheider.hivedirector.core.model.diagnostics.ErrorArea
+import de.oswaldpitscheider.hivedirector.core.testing.FakeErrorLog
 import de.oswaldpitscheider.hivedirector.core.testing.FakeHiveRepository
 import de.oswaldpitscheider.hivedirector.core.testing.FakeSettingsRepository
 import de.oswaldpitscheider.hivedirector.core.testing.MainDispatcherExtension
@@ -36,7 +38,9 @@ class LabelExportViewModelTest {
     private val written = mutableListOf<List<LabelContent>>()
     private val writer = LabelPdfWriter { _, labels, _ -> written += labels; 1 }
 
-    private fun exportOf(hiveIds: List<UUID>?) = LabelExportViewModel(hiveIds, hives, settings, ids, writer)
+    private val log = FakeErrorLog()
+
+    private fun exportOf(hiveIds: List<UUID>?) = LabelExportViewModel(hiveIds, hives, settings, ids, writer, log)
 
     @Test
     fun `QR-10 and QR-13 the selected hives become labels with their code and display name`() {
@@ -101,5 +105,24 @@ class LabelExportViewModelTest {
         export.writePdf(java.io.ByteArrayOutputStream())
 
         assertEquals(listOf(preview), written)
+    }
+
+    @Test
+    fun `ER-03 labels that cannot be shared or saved are logged`() {
+        val failure = java.io.IOException("no space left")
+
+        exportOf(listOf(blue.meta.id)).exportFailed(failure)
+
+        assertEquals(listOf(ErrorArea.LABELS to failure), log.errors.toList())
+    }
+
+    @Test
+    fun `ER-08 sharing and saving labels leave a step in the trail`() {
+        val export = exportOf(listOf(blue.meta.id))
+
+        export.exported(saved = false)
+        export.exported(saved = true)
+
+        assertEquals(listOf("Labels shared", "Labels saved"), log.steps.toList())
     }
 }

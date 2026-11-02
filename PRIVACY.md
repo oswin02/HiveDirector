@@ -1,6 +1,6 @@
 # HiveDirector – Datenschutzerklärung / Privacy Policy
 
-Stand / Effective: 2026-11-01
+Stand / Effective: 2026-11-02
 
 [Deutsch](#deutsch) · [English](#english)
 
@@ -28,6 +28,9 @@ Die Kamera wird nur zum Scannen der QR-Etiketten verwendet. Die Erkennung läuft
 
 ### Google ML Kit
 Zum Erkennen der QR-Codes nutzt die App die Bibliothek ML Kit von Google. ML Kit sendet Angaben zu Nutzung und Leistung an Google, etwa Gerätemodell, Android- und App-Version, die verwendete Funktion, Bildformat und Verarbeitungszeit sowie eine zufällige Kennung pro Installation. Bilder und Inhalte der QR-Codes werden nicht übertragen. Google verwendet die Angaben für Diagnose und Statistik und gibt sie nicht an Dritte weiter. Details: https://developers.google.com/ml-kit/android-data-disclosure
+
+### Fehlerprotokoll
+Die App protokolliert auf deinem Gerät Fehler, Abstürze und die letzten 50 Schritte davor, etwa welcher Bildschirm geöffnet oder welche Art von Einträgen geändert wurde. Inhalte deiner Einträge, die Geräte-ID sowie Ordner- und Dateiadressen stehen nicht darin. Das Protokoll umfasst höchstens 200 Fehler der letzten 30 Tage, wird nicht synchronisiert und ist nicht Teil der Android-Sicherung. Es verlässt dein Gerät nur, wenn du unter „Über“ den Fehlerbericht selbst teilst, und nur an den Empfänger, den du wählst. Du kannst es dort jederzeit löschen.
 
 ### Benachrichtigungen und Wecker
 Die App plant Benachrichtigungen für fällige Durchsichten, Wartezeiten und Erinnerungen auf dem Gerät. Dabei werden keine Daten übertragen.
@@ -65,6 +68,9 @@ The camera is used only to scan the QR labels. Recognition runs on the device. I
 
 ### Google ML Kit
 To recognise the QR codes, the app uses Google's ML Kit library. ML Kit sends usage and performance data to Google, such as the device model, Android and app version, the feature used, image format and processing time, and a random identifier per installation. Images and the content of the QR codes are not transmitted. Google uses the data for diagnostics and statistics and does not pass it on to third parties. Details: https://developers.google.com/ml-kit/android-data-disclosure
+
+### Error log
+The app logs errors, crashes and the last 50 steps before them on your device, such as which screen was opened or which kind of records was changed. It holds no content of your records, not the device ID and no folder or file addresses. The log keeps at most 200 errors of the last 30 days, is not synced and is not part of the Android backup. It leaves your device only when you share the error report under "About" yourself, and only to the recipient you choose. You can delete it there at any time.
 
 ### Notifications and alarms
 The app schedules notifications for due inspections, withdrawal periods and reminders on the device. No data is transmitted for this.

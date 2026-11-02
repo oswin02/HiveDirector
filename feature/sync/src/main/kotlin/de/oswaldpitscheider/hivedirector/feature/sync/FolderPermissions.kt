@@ -8,6 +8,8 @@ import dagger.Module
 import dagger.hilt.InstallIn
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
+import de.oswaldpitscheider.hivedirector.core.model.diagnostics.ErrorArea
+import de.oswaldpitscheider.hivedirector.core.model.diagnostics.ErrorLog
 import javax.inject.Inject
 
 /** The lasting access to the folder the user chose in the system dialog (SY-02). */
@@ -18,14 +20,18 @@ interface FolderPermissions {
 }
 
 /** Keeps the folder permission across restarts through the system's persisted URI permissions. */
-class AndroidFolderPermissions @Inject constructor(@ApplicationContext private val context: Context) : FolderPermissions {
+class AndroidFolderPermissions @Inject constructor(
+    @ApplicationContext private val context: Context,
+    private val log: ErrorLog,
+) : FolderPermissions {
     override fun persist(uri: String) {
         context.contentResolver.takePersistableUriPermission(Uri.parse(uri), FLAGS)
     }
 
     override fun release(uri: String) {
-        // The permission may already be gone, e.g. after "Connection lost" (SY-06).
+        // The permission may already be gone, e.g. after "Connection lost" (SY-06); logged all the same (ER-03).
         runCatching { context.contentResolver.releasePersistableUriPermission(Uri.parse(uri), FLAGS) }
+            .onFailure { log.error(ErrorArea.SYNC_FOLDER, it) }
     }
 
     private companion object {

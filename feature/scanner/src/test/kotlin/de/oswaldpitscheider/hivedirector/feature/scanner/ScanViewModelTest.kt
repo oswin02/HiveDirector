@@ -4,6 +4,7 @@ import de.oswaldpitscheider.hivedirector.core.model.HiveNumber
 import de.oswaldpitscheider.hivedirector.core.model.QrCode
 import de.oswaldpitscheider.hivedirector.core.testing.FakeApiaryRepository
 import de.oswaldpitscheider.hivedirector.core.testing.FakeColonyRepository
+import de.oswaldpitscheider.hivedirector.core.testing.FakeErrorLog
 import de.oswaldpitscheider.hivedirector.core.testing.FakeHiveRepository
 import de.oswaldpitscheider.hivedirector.core.testing.MainDispatcherExtension
 import de.oswaldpitscheider.hivedirector.core.testing.apiary
@@ -37,7 +38,8 @@ class ScanViewModelTest {
         apiaries.apiaries.value = listOf(home)
     }
 
-    private val scan = ScanViewModel(hives, colonies, apiaries)
+    private val log = FakeErrorLog()
+    private val scan = ScanViewModel(hives, colonies, apiaries, log)
 
     @Test
     fun `QR-22 and IN-08 a hive with a colony opens the colony for an inspection`() {
@@ -107,5 +109,14 @@ class ScanViewModelTest {
         scan.navigated()
 
         assertNull(scan.state.value.navigation)
+    }
+
+    @Test
+    fun `ER-08 a scan leaves what it led to in the trail, without the code`() {
+        scan.onCode(QrCode.encode(blue))
+        scan.navigated()
+        scan.onCode("https://example.org")
+
+        assertEquals(listOf("QR code scanned: OpenColony", "QR code scanned: NotHiveDirectorCode"), log.steps.toList())
     }
 }

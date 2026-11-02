@@ -14,9 +14,9 @@ data class NavigationState(val selected: TopLevelDestination, val entries: List<
 /**
  * Back stack of the whole app (ADR 0018). Each tab keeps its own history.
  * Back on another tab's start screen goes to the start tab; back on the start tab's
- * start screen is not handled, so the app closes.
+ * start screen is not handled, so the app closes. [onShow] hears of every screen that comes to the front (ER-08).
  */
-class AppBackStack {
+class AppBackStack(private val onShow: (NavKey) -> Unit = {}) {
     private val histories: MutableMap<TopLevelDestination, List<NavKey>> =
         TopLevelDestination.entries.associateWith { listOf(it.root) }.toMutableMap()
 
@@ -25,19 +25,19 @@ class AppBackStack {
 
     fun select(tab: TopLevelDestination) {
         if (tab == _state.value.selected) histories[tab] = listOf(tab.root)
-        _state.value = stateOf(tab)
+        show(tab)
     }
 
     fun navigate(key: NavKey) {
         val tab = _state.value.selected
         histories[tab] = histories.getValue(tab) + key
-        _state.value = stateOf(tab)
+        show(tab)
     }
 
     /** Shows [key] above the start screen of [tab], e.g. from a notification (RM-36). */
     fun open(tab: TopLevelDestination, key: NavKey) {
         histories[tab] = listOf(tab.root, key)
-        _state.value = stateOf(tab)
+        show(tab)
     }
 
     /** Returns false when there is nothing to go back to and the app should close. */
@@ -46,15 +46,27 @@ class AppBackStack {
         val history = histories.getValue(tab)
         if (history.size > 1) {
             histories[tab] = history.dropLast(1)
-            _state.value = stateOf(tab)
+            show(tab)
             return true
         }
         if (tab != TopLevelDestination.START) {
-            _state.value = stateOf(TopLevelDestination.START)
+            show(TopLevelDestination.START)
             return true
         }
         return false
     }
 
     private fun stateOf(tab: TopLevelDestination) = NavigationState(tab, histories.getValue(tab))
+
+    /** Shows [tab] and reports the screen in front when it changed (ER-08). */
+    private fun show(tab: TopLevelDestination) {
+        val before = _state.value.entries.last()
+        _state.value = stateOf(tab)
+        val front = _state.value.entries.last()
+        if (front != before) onShow(front)
+    }
 }
+
+/** ER-08: the screen's type without "Route", never its arguments, which may name a record. */
+fun screenName(key: NavKey): String = key::class.simpleName?.removeSuffix("Route") ?: "Unknown"
+

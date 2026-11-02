@@ -6,6 +6,8 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import de.oswaldpitscheider.hivedirector.core.model.QrCode
 import de.oswaldpitscheider.hivedirector.core.model.calculation.ScanOutcome
 import de.oswaldpitscheider.hivedirector.core.model.calculation.ScanResolver
+import de.oswaldpitscheider.hivedirector.core.model.diagnostics.ErrorLog
+import de.oswaldpitscheider.hivedirector.core.model.diagnostics.Steps
 import de.oswaldpitscheider.hivedirector.core.model.repository.ApiaryRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.ColonyRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.HiveRepository
@@ -61,6 +63,7 @@ class ScanViewModel @Inject constructor(
     private val hives: HiveRepository,
     private val colonies: ColonyRepository,
     private val apiaries: ApiaryRepository,
+    private val log: ErrorLog,
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(ScanState())
@@ -77,7 +80,10 @@ class ScanViewModel @Inject constructor(
             val id = (QrCode.parse(text) as? QrCode.Valid)?.hiveId
             val deleted = if (id != null && hives.isDeleted(id)) setOf(id) else emptySet()
             val placements = colonies.observeOpenPlacements().first()
-            when (val outcome = ScanResolver.resolve(text, live, deleted, placements)) {
+            val outcome = ScanResolver.resolve(text, live, deleted, placements)
+            // ER-08: what the scan led to, never the code, which holds the hive number.
+            log.step(Steps.scanned(outcome::class.simpleName ?: "unknown"))
+            when (outcome) {
                 is ScanOutcome.OpenColony -> navigate(ScanNavigation.Colony(outcome.colonyId, outcome.printedNumber))
                 is ScanOutcome.OpenHive -> navigate(ScanNavigation.Hive(outcome.hiveId, outcome.printedNumber))
                 is ScanOutcome.CreateHive -> offer(outcome)

@@ -1,6 +1,6 @@
 # HiveDirector – Data Model
 
-As of: 2026-11-01. Status: binding.
+As of: 2026-11-02. Status: binding.
 
 This document describes the domain model behind the MVP features in the [requirements](../01-product/requirements.md). If the two disagree, the requirements apply. The JSON representation used for sync is described in the [sync format](../04-architecture/sync-format.md).
 
@@ -226,6 +226,7 @@ These live on each device, never in the sync file. They are kept in two stores:
 | Sync folder | Device state | Persisted SAF folder URI. Empty until chosen. |
 | Last successful sync | Device state | For the status display only. The 180-day notice uses this device's `lastSyncAt` in the sync file. |
 | Sync notices | Device state | The notices of the last sync and whether they were seen (SY-20). |
+| Error log | Own file | Errors and the trail of the last actions (ER-01–ER-08). A file in the app's no-backup folder, so Android's backup leaves it out; at most 200 errors of the last 30 days and 50 actions. An unreadable file is replaced with an empty log. |
 | Synced version per record | Database | `syncedVersion`: the record's `version` after the last successful sync. A column of each record in the local database, not a setting. Used to detect concurrent edits (see [sync format](../04-architecture/sync-format.md#merge)). |
 
 If a store's file is damaged and cannot be read, it is replaced with an empty one. Every setting in it then falls back to its default; for the device state this means a new device ID (harmless, as after a reinstall, see [sync format](../04-architecture/sync-format.md#device-id)) and a sync folder to be chosen again. Records in the database are not affected.

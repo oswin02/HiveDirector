@@ -1,6 +1,6 @@
 # Google Play Console – Prepared Answers
 
-As of: 2026-11-01. For the owner, who enters these answers in the Play Console by hand ([ADR 0028](../docs/07-decisions/0028-play-upload-by-hand.md)). Check them again when a library or permission is added. The texts and images of the listing are in `metadata/android/`; the privacy policy is [`PRIVACY.md`](../PRIVACY.md) and needs a public address before the first upload.
+As of: 2026-11-02. For the owner, who enters these answers in the Play Console by hand ([ADR 0028](../docs/07-decisions/0028-play-upload-by-hand.md)). Check them again when a library or permission is added. The texts and images of the listing are in `metadata/android/`; the privacy policy is [`PRIVACY.md`](../PRIVACY.md) and needs a public address before the first upload.
 
 ## App Content
 
@@ -22,7 +22,7 @@ As of: 2026-11-01. For the owner, who enters these answers in the Play Console b
 
 Sources: the merged release manifest (permissions: camera, internet and network state from ML Kit, notifications, exact alarms, boot completed) and Google's [ML Kit data disclosure](https://developers.google.com/ml-kit/android-data-disclosure) for the bundled barcode model.
 
-**Does your app collect or share any of the required user data types?** Yes, through Google ML Kit only. The app itself sends nothing to the developer. The sync file is written through the Storage Access Framework into a folder the user chooses; the app does not transmit it itself, the user's storage app does.
+**Does your app collect or share any of the required user data types?** Yes, through Google ML Kit only. The app itself sends nothing to the developer. The sync file is written through the Storage Access Framework into a folder the user chooses; the app does not transmit it itself, the user's storage app does. The error report (ER-05) is the same: the app hands a text file to Android's share sheet, and the app the user picks sends it; the app transmits nothing itself. Should Google count a report e-mailed to the developer as collected, add "App info and performance → Crash logs and Diagnostics: collected, optional, App functionality".
 
 **Is all of the user data collected by your app encrypted in transit?** Yes (ML Kit uses HTTPS).
 

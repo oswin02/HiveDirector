@@ -1,6 +1,6 @@
 # HiveDirector – Screens and Navigation
 
-As of: 2026-11-01. Status: binding for the principles and the navigation structure (agreed 2026-10-29). The screen list is guidance; details may be refined while each screen is built, and changes are recorded here.
+As of: 2026-11-02. Status: binding for the principles and the navigation structure (agreed 2026-10-29). The screen list is guidance; details may be refined while each screen is built, and changes are recorded here.
 
 ## Principles
 - Material 3 in the app's honey colours, light and dark theme, like the system or as chosen in the settings (LF-09); Android's dynamic colours (Material You) only when switched on in the settings (LF-01, [ADR 0029](../07-decisions/0029-honey-colours-by-default.md)). Top bars tinted in the primary container colour (LF-02). The [look and feel](../02-features/look-and-feel.md) spec describes the queen badge, the colony cards and the due groups.
@@ -79,7 +79,7 @@ flowchart LR
 | Harvest batch edit | Batch list, batch detail | Code, extraction date (not in the future), extractor, honey type, notes | HV-01, HV-02, HV-11 |
 | Sync | More | Folder, last sync, state (idle, running, error), sync now, choose or disconnect folder, notices of the last sync | SY-01, SY-02, SY-06–SY-13, SY-17–SY-20 |
 | Settings | More | Season intervals, reminder time, permissions with explanation, label page layout, wallpaper colours, light or dark | RM-03, RM-31, RM-32, RM-33, QR-11, LF-01, LF-09 |
-| About | More | App name and version, license, privacy note, third-party libraries; a library opens its license text | AB-02–AB-05 |
+| About | More | App name and version, license, privacy note, error report (show, share, delete), third-party libraries; a library opens its license text | AB-02–AB-05, ER-05–ER-07 |
 
 ## MVP Flows (with Compose UI tests)
 1. **Create a colony:** Colonies tab → add → name → optional hive → save → colony detail.

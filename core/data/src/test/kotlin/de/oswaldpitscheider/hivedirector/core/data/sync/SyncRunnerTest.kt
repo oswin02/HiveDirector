@@ -7,6 +7,7 @@ import de.oswaldpitscheider.hivedirector.core.data.DatabaseTest
 import de.oswaldpitscheider.hivedirector.core.data.db.HiveDirectorDatabase
 import de.oswaldpitscheider.hivedirector.core.data.repository.RoomColonyRepository
 import de.oswaldpitscheider.hivedirector.core.model.Colony
+import de.oswaldpitscheider.hivedirector.core.model.diagnostics.ErrorArea
 import de.oswaldpitscheider.hivedirector.core.model.DeviceIdProvider
 import de.oswaldpitscheider.hivedirector.core.model.repository.WriteResult
 import de.oswaldpitscheider.hivedirector.core.model.sync.SyncError
@@ -15,6 +16,7 @@ import de.oswaldpitscheider.hivedirector.core.model.sync.SyncNotice
 import de.oswaldpitscheider.hivedirector.core.model.sync.SyncNotices
 import de.oswaldpitscheider.hivedirector.core.model.sync.SyncStatus
 import de.oswaldpitscheider.hivedirector.core.model.validation.ColonyInput
+import de.oswaldpitscheider.hivedirector.core.testing.FakeErrorLog
 import de.oswaldpitscheider.hivedirector.core.testing.FakeSettingsRepository
 import de.oswaldpitscheider.hivedirector.core.testing.FakeSyncFolder
 import kotlinx.coroutines.CompletableDeferred
@@ -52,7 +54,8 @@ class SyncRunnerTest : DatabaseTest() {
         val settings = FakeSettingsRepository().apply { syncFolder.value = uri }
         val colonies = RoomColonyRepository(db, clock, ids, deviceIds) { ZoneOffset.UTC }
         val store = RoomSyncStore(db)
-        val runner = SyncRunner(store, folder, settings, clock, deviceIds)
+        val log = FakeErrorLog()
+        val runner = SyncRunner(store, folder, settings, clock, deviceIds, log)
 
         suspend fun colony(name: String): Colony = (colonies.create(ColonyInput(name)) as WriteResult.Saved).value
         suspend fun colonyNames() = colonies.observeAll().first().map { it.name }.sorted()
@@ -228,6 +231,54 @@ class SyncRunnerTest : DatabaseTest() {
         a.runner.syncOnce()
 
         assertEquals(listOf(SyncNotice.VerifyFailed), a.settings.syncNotices.value.notices)
+    }
+
+    @Test
+    fun `ER-08 a sync run leaves its start and its result in the trail`() = runTest {
+        a.runner.syncOnce()
+        folder.lost = true
+        a.runner.syncOnce()
+
+        assertEquals(listOf("Sync started", "Sync ended: ok", "Sync started", "Sync ended: connection lost"), a.log.steps)
+    }
+
+    @Test
+    fun `ER-03 a sync folder that cannot be read or written is logged`() = runTest {
+        folder.lost = true
+
+        a.runner.syncOnce()
+
+        assertEquals(listOf(ErrorArea.SYNC_FOLDER to "Sync folder not reachable"), a.log.problems)
+    }
+
+    @Test
+    fun `ER-03 a damaged sync file is logged with its reason`() = runTest {
+        folder.text = "[]"
+
+        a.runner.syncOnce()
+
+        assertEquals(listOf(ErrorArea.SYNC to "Sync file damaged: no JSON object"), a.log.problems)
+        assertEquals("Sync ended: file damaged", a.log.steps.last())
+    }
+
+    @Test
+    fun `ER-03 a sync file of a newer app version is logged`() = runTest {
+        a.runner.syncOnce()
+        folder.text = folder.text!!.replace("\"formatVersion\": ${SyncFileCodec.FORMAT_VERSION}", "\"formatVersion\": 99")
+
+        a.runner.syncOnce()
+
+        assertEquals(listOf(ErrorArea.SYNC to "Sync file needs a newer app: format version 99"), a.log.problems)
+    }
+
+    @Test
+    fun `ER-03 a sync file that reads back differently is logged`() = runTest {
+        folder.onWrite = { it.replace("\"Linde\"", "\"Linde (1)\"") }
+        a.colony("Linde")
+
+        a.runner.syncOnce()
+
+        assertEquals(listOf(ErrorArea.SYNC to "Sync file read back differs from what was written"), a.log.problems)
     }
 
     @Test

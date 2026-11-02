@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <application>
+        <!-- ER-05: the error report is shared as a text file from the app's cache through this provider. -->
+        <provider
+            android:name=".ErrorReportFileProvider"
+            android:authorities="${applicationId}.errorreport"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/error_report_paths" />
+        </provider>
+    </application>
+</manifest>

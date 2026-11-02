@@ -67,14 +67,24 @@ internal fun LabelExportScreen(
         if (uri == null) return@rememberLauncherForActivityResult
         scope.launch {
             runCatching { withContext(Dispatchers.IO) { LabelFiles.save(context, uri, viewModel::writePdf) } }
-                .onFailure { snackbar.showSnackbar(failed) }
+                .onSuccess { viewModel.exported(saved = true) }
+                .onFailure {
+                    viewModel.exportFailed(it)
+                    snackbar.showSnackbar(failed)
+                }
         }
     }
     val share = {
         scope.launch {
             runCatching { withContext(Dispatchers.IO) { LabelFiles.shareIntent(context, fileName, viewModel::writePdf) } }
-                .onSuccess(context::startActivity)
-                .onFailure { snackbar.showSnackbar(failed) }
+                .onSuccess {
+                    context.startActivity(it)
+                    viewModel.exported(saved = false)
+                }
+                .onFailure {
+                    viewModel.exportFailed(it)
+                    snackbar.showSnackbar(failed)
+                }
         }
     }
 

@@ -4,7 +4,19 @@
     <string name="about_version">Version %1$s</string>
     <string name="about_privacy_title">Deine Daten</string>
     <!-- AB-05 -->
-    <string name="about_privacy">HiveDirector hat kein Konto und keine Werbung und schickt nichts an den Entwickler. Deine Einträge bleiben auf diesem Handy, in dem Sync-Ordner, den du selbst wählst, und in der Android-Sicherung in deinem Google-Konto, die du in den Android-Einstellungen abschalten kannst. Die Kamera dient nur zum Scannen der QR-Codes; das Bild verlässt das Handy nie. Die Scan-Bibliothek von Google (ML Kit) schickt Angaben zu ihrer Nutzung und Geschwindigkeit an Google, etwa Handymodell und App-Version, aber keine Bilder.</string>
+    <string name="about_privacy">HiveDirector hat kein Konto und keine Werbung und schickt nichts an den Entwickler. Deine Einträge bleiben auf diesem Handy, in dem Sync-Ordner, den du selbst wählst, und in der Android-Sicherung in deinem Google-Konto, die du in den Android-Einstellungen abschalten kannst. Die Kamera dient nur zum Scannen der QR-Codes; das Bild verlässt das Handy nie. Die Scan-Bibliothek von Google (ML Kit) schickt Angaben zu ihrer Nutzung und Geschwindigkeit an Google, etwa Handymodell und App-Version, aber keine Bilder. Fehler werden nur auf diesem Handy protokolliert und verlassen es nur, wenn du den Fehlerbericht unten selbst teilst.</string>
+    <!-- ER-05, ER-06 -->
+    <string name="about_report_title">Fehlerbericht</string>
+    <plurals name="about_report_count">
+        <item quantity="one">%1$d Fehler in den letzten 30 Tagen protokolliert</item>
+        <item quantity="other">%1$d Fehler in den letzten 30 Tagen protokolliert</item>
+    </plurals>
+    <string name="about_report_none">Keine Fehler protokolliert</string>
+    <string name="about_report_note">Wenn etwas nicht funktioniert hat, teile den Bericht mit dem Entwickler, etwa per E-Mail an hivedirector@proton.me. Er enthält keine Inhalte deiner Einträge.</string>
+    <string name="about_report_show">Bericht anzeigen</string>
+    <string name="about_report_share">Teilen</string>
+    <string name="about_report_delete">Protokoll löschen</string>
+    <string name="about_report_delete_question">Alle protokollierten Fehler und Schritte löschen?</string>
     <string name="about_license_title">Lizenz</string>
     <string name="about_license_note">Die Lizenz ist auf Englisch verfasst.</string>
     <string name="about_license_show">Lizenz anzeigen</string>

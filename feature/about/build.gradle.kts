@@ -36,6 +36,7 @@ androidComponents {
 
 dependencies {
     implementation(projects.core.ui)
+    implementation(projects.core.data)
     api(libs.androidx.navigation3.runtime)
     implementation(libs.androidx.lifecycle.runtime.compose)
     implementation(libs.androidx.hilt.lifecycle.viewmodel.compose)

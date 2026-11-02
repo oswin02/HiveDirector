@@ -81,17 +81,18 @@ object SyncFileCodec {
             Json.parseToJsonElement(text) as? JsonObject
         } catch (_: SerializationException) {
             null
-        } ?: return SyncDecodeResult.Damaged
-        if ((root["format"] as? JsonPrimitive)?.takeIf { it.isString }?.content != FORMAT) return SyncDecodeResult.Damaged
+        } ?: return SyncDecodeResult.Damaged("no JSON object")
+        if ((root["format"] as? JsonPrimitive)?.takeIf { it.isString }?.content != FORMAT) return SyncDecodeResult.Damaged("not a HiveDirector file")
         val version = (root["formatVersion"] as? JsonPrimitive)?.takeIf { !it.isString }?.content?.toIntOrNull()
-            ?: return SyncDecodeResult.Damaged
+            ?: return SyncDecodeResult.Damaged("no format version")
         if (version > FORMAT_VERSION) return SyncDecodeResult.TooNew(version)
-        if (version < 1) return SyncDecodeResult.Damaged
+        if (version < 1) return SyncDecodeResult.Damaged("format version $version")
         return try {
             val current = (version until FORMAT_VERSION).fold(root) { content, from -> upgrades.getValue(from)(content) }
             SyncDecodeResult.Ok(read(current))
-        } catch (_: RuntimeException) {
-            SyncDecodeResult.Damaged
+        } catch (e: RuntimeException) {
+            // Only the kind of error: parser messages may quote the file and with it content of records (ER-02).
+            SyncDecodeResult.Damaged("records unreadable (${e::class.qualifiedName})")
         }
     }
 

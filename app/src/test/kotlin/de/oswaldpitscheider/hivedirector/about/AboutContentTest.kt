@@ -20,7 +20,7 @@ import java.util.Locale
 import javax.inject.Inject
 import de.oswaldpitscheider.hivedirector.feature.about.R as AboutR
 
-/** The about content as the app ships it: the generated license resource and library list (AB-02–AB-05). */
+/** The about content as the app ships it: the generated license resource and library list (AB-02–AB-05, ER-07). */
 @HiltAndroidTest
 @RunWith(AndroidJUnit4::class)
 @Config(application = HiltTestApplication::class)
@@ -68,6 +68,17 @@ class AboutContentTest {
 
         listOf("account", "backup", "camera", "ML Kit", "no images").forEach { assertTrue(it, english.contains(it, ignoreCase = true)) }
         listOf("Konto", "Sicherung", "Kamera", "ML Kit", "keine Bilder").forEach { assertTrue(it, german.contains(it)) }
+    }
+
+    @Test
+    fun `ER-07 the privacy note and the privacy policy tell about the error log in both languages`() {
+        val english = localized(Locale.ENGLISH).getString(AboutR.string.about_privacy)
+        val german = localized(Locale.GERMAN).getString(AboutR.string.about_privacy)
+        val policy = File("../PRIVACY.md").readText()
+
+        assertTrue(english, english.contains("error report"))
+        assertTrue(german, german.contains("Fehlerbericht"))
+        listOf("### Fehlerprotokoll", "### Error log", "nur, wenn du", "only when you share").forEach { assertTrue(it, policy.contains(it)) }
     }
 
     private fun localized(locale: Locale): Context =

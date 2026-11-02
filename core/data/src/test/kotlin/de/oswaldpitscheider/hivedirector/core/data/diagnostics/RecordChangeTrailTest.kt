@@ -1,0 +1,55 @@
+package de.oswaldpitscheider.hivedirector.core.data.diagnostics
+
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import de.oswaldpitscheider.hivedirector.core.data.DatabaseTest
+import de.oswaldpitscheider.hivedirector.core.data.repository.RoomColonyRepository
+import de.oswaldpitscheider.hivedirector.core.data.repository.RoomInspectionRepository
+import de.oswaldpitscheider.hivedirector.core.model.Colony
+import de.oswaldpitscheider.hivedirector.core.model.repository.WriteResult
+import de.oswaldpitscheider.hivedirector.core.model.validation.ColonyInput
+import de.oswaldpitscheider.hivedirector.core.model.validation.InspectionInput
+import de.oswaldpitscheider.hivedirector.core.testing.FakeErrorLog
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Test
+import org.junit.runner.RunWith
+import java.time.LocalDate
+import java.time.ZoneOffset
+
+@RunWith(AndroidJUnit4::class)
+class RecordChangeTrailTest : DatabaseTest() {
+
+    private val log = FakeErrorLog()
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+
+    @After
+    fun stop() = scope.cancel()
+
+    private suspend fun awaitSteps(count: Int) = withTimeout(10_000) {
+        while (log.steps.size < count) delay(10)
+    }
+
+    @Test
+    fun `ER-08 a change of records leaves the kind of records in the trail, without their content`() = runBlocking {
+        RecordChangeTrail(db, log).start(scope)
+        delay(200)
+        val colonies = RoomColonyRepository(db, clock, ids, devices) { ZoneOffset.UTC }
+        val inspections = RoomInspectionRepository(db, clock, ids, devices) { ZoneOffset.UTC }
+
+        val linde = (colonies.create(ColonyInput("Linde")) as WriteResult.Saved<Colony>).value
+        awaitSteps(1)
+        inspections.create(InspectionInput(colonyId = linde.meta.id, date = LocalDate.parse("2026-06-15"), notes = "Weiselzelle"))
+        awaitSteps(2)
+
+        assertEquals(listOf("Changed colony", "Changed inspection"), log.steps.toList())
+        assertFalse(log.steps.any { it.contains("Linde") || it.contains("Weisel") })
+    }
+}

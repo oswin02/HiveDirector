@@ -4,7 +4,19 @@
     <string name="about_version">Version %1$s</string>
     <string name="about_privacy_title">Your data</string>
     <!-- AB-05 -->
-    <string name="about_privacy">HiveDirector has no account and no advertising, and sends nothing to the developer. Your records stay on this phone, in the sync folder you choose yourself and in Android\'s backup in your Google account, which you can turn off in Android\'s settings. The camera is used only to scan QR codes; the image never leaves the phone. The scanning library from Google (ML Kit) sends data about its use and speed to Google, such as the phone model and the app version, but no images.</string>
+    <string name="about_privacy">HiveDirector has no account and no advertising, and sends nothing to the developer. Your records stay on this phone, in the sync folder you choose yourself and in Android\'s backup in your Google account, which you can turn off in Android\'s settings. The camera is used only to scan QR codes; the image never leaves the phone. The scanning library from Google (ML Kit) sends data about its use and speed to Google, such as the phone model and the app version, but no images. Errors are logged on this phone only; they leave it only when you share the error report below yourself.</string>
+    <!-- ER-05, ER-06 -->
+    <string name="about_report_title">Error report</string>
+    <plurals name="about_report_count">
+        <item quantity="one">%1$d error logged in the last 30 days</item>
+        <item quantity="other">%1$d errors logged in the last 30 days</item>
+    </plurals>
+    <string name="about_report_none">No errors logged</string>
+    <string name="about_report_note">If something did not work, share the report with the developer, e.g. by e-mail to hivedirector@proton.me. It contains no content of your records.</string>
+    <string name="about_report_show">Show report</string>
+    <string name="about_report_share">Share</string>
+    <string name="about_report_delete">Delete log</string>
+    <string name="about_report_delete_question">Delete all logged errors and steps?</string>
     <string name="about_license_title">License</string>
     <string name="about_license_note">The license is written in English.</string>
     <string name="about_license_show">Show license</string>

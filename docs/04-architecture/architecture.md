@@ -1,6 +1,6 @@
 # HiveDirector – Architecture
 
-As of: 2026-11-01. Status: binding for goals, modules and dependency rules (decisions: [ADR 0005](../07-decisions/0005-multi-module-clean-architecture.md), [ADR 0007](../07-decisions/0007-feature-modules-from-the-start.md)). Layers and key components are a draft: names may change while building, the responsibilities may not.
+As of: 2026-11-02. Status: binding for goals, modules and dependency rules (decisions: [ADR 0005](../07-decisions/0005-multi-module-clean-architecture.md), [ADR 0007](../07-decisions/0007-feature-modules-from-the-start.md)). Layers and key components are a draft: names may change while building, the responsibilities may not.
 
 ## Goals
 - Business logic is plain Kotlin and testable on the JVM, without an emulator.
@@ -11,9 +11,9 @@ As of: 2026-11-01. Status: binding for goals, modules and dependency rules (deci
 ## Modules
 | Module | Gradle plugins | Kind | Contents | State |
 |---|---|---|---|---|
-| `:app` | `hivedirector.android.application`, `.android.compose`, `.hilt` | Android app | Entry point, Hilt setup, top-level navigation (bottom bar, scan button), wiring of feature routes | in place |
-| `:core:model` | `hivedirector.jvm.library` | Pure Kotlin/JVM | Domain entities and value types, validation, calculations, QR content format, label layout, merge, sync file codec, repository and service interfaces | in place |
-| `:core:data` | `hivedirector.android.library`, `.hilt` | Android library | Room database, DAOs, repository implementations, sync file access via SAF, sync runner, DataStore settings | in place |
+| `:app` | `hivedirector.android.application`, `.android.compose`, `.hilt` | Android app | Entry point, Hilt setup, top-level navigation (bottom bar, scan button), wiring of feature routes, logging of crashes and opened screens to the error log | in place |
+| `:core:model` | `hivedirector.jvm.library` | Pure Kotlin/JVM | Domain entities and value types, validation, calculations, QR content format, label layout, merge, sync file codec, error log rules and report text, repository and service interfaces | in place |
+| `:core:data` | `hivedirector.android.library`, `.hilt` | Android library | Room database, DAOs, repository implementations, sync file access via SAF, sync runner, DataStore settings, the error log file and the trail of record changes | in place |
 | `:core:ui` | `hivedirector.android.library`, `.android.compose` | Android library | Theme (honey colours, Android's dynamic colours when chosen, light or dark; LF-01, LF-09), common components (top bar, queen badge, note chip, fact item), QR code image (ZXing), string resources shared by several features | in place |
 | `:core:testing` | `hivedirector.jvm.library` | Pure Kotlin/JVM, test code only | Fakes of the repository interfaces, test data and the main dispatcher extension shared by the tests of several modules; used as `testImplementation` only | in place |
 | `:feature:hives` | library, compose, hilt | Feature | Apiaries, hives, colonies, placements | in place |
@@ -24,7 +24,7 @@ As of: 2026-11-01. Status: binding for goals, modules and dependency rules (deci
 | `:feature:scanner` | library, compose, hilt | Feature | CameraX + ML Kit scanner, camera permission, scan result handling, creating a hive from a label printed in advance | in place |
 | `:feature:sync` | library, compose, hilt | Feature | Sync screen, folder selection with a lasting permission, notices, the dot on "More" | in place |
 | `:feature:settings` | library, compose, hilt | Feature | Season intervals, reminder time, permission status (filled in by `:feature:reminders`); label page layout | in place |
-| `:feature:about` | library, compose, hilt | Feature | About screen: version, license, third-party libraries, privacy note | in place |
+| `:feature:about` | library, compose, hilt | Feature | About screen: version, license, third-party libraries, privacy note, error report (show, share, delete) | in place |
 
 Namespace root: `de.oswaldpitscheider.hivedirector`. Module packages follow the module path: `…hivedirector.core.model`, `…hivedirector.feature.hives`, and so on.
 
@@ -76,6 +76,7 @@ flowchart LR
 | `ScanResolver` | model | What a scanned text leads to: colony, hive, new hive or notice (QR-22–QR-25) |
 | `DueItems`, `NotificationPlan` | model | Everything due (RM-37) and when the daily alarm rings (RM-31, RM-38, RM-39) |
 | Repositories | model (interface), data (impl) | One per aggregate: apiaries, hives, colonies with placements, inspections, treatments, harvest, reminders |
+| `ErrorLog` | model (interface, rules, report text), data (impl, file) | Keeps errors, crashes and the trail of the last actions on the device; every place that catches an error reports it ([ADR 0030](../07-decisions/0030-local-error-log-shared-by-the-user.md)) |
 
 ## Cross-Cutting Rules
 - **Threading:** Repositories expose `Flow` for reads and `suspend` functions for writes. Dispatchers are injected, so tests use `StandardTestDispatcher`.
@@ -83,5 +84,5 @@ flowchart LR
 - **Errors:** Expected failures (validation, missing permission, damaged sync file) are returned as typed results (`sealed interface`), not thrown. Exceptions are for programming errors.
 - **Strings:** All user-facing text lives in string resources (`values/` English, `values-de/` German) of the module that shows it. Domain code returns codes or typed results, never display text.
 - **Dates:** `java.time` (`LocalDate`, `Instant`), see [value conventions](../03-domain/data-model.md#value-conventions).
-- **Logging:** No personal data or file contents in logs.
+- **Logging:** No personal data or file contents in logs. Every place that catches an exception reports it to `ErrorLog` with its area; the log replaces addresses by placeholders ([error report](../02-features/error-report.md)). Nothing goes to Android's system log.
 - **Database:** Room with exported schemas checked into the repo. Every schema change gets a migration and a migration test (see [testing strategy](../06-quality/testing-strategy.md)). No SQL foreign keys; every reference column has an index, and repositories enforce the reference rules ([ADR 0017](../07-decisions/0017-no-sql-foreign-keys.md)). Columns: UUIDs as text, `LocalDate` as ISO text (`2026-06-15`), `Instant` as epoch milliseconds, enums by their stable code, weights in grams. Each table has the common fields plus a nullable `syncedVersion`.

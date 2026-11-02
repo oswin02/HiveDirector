@@ -1,0 +1,18 @@
+package de.oswaldpitscheider.hivedirector.core.model.diagnostics
+
+/** The wording of the trail (ER-08), in English like the report. Only kinds and names, never content of records. */
+object Steps {
+    fun screen(name: String) = "Screen $name"
+
+    /** [tables] are the database tables a change touched, e.g. "inspection". */
+    fun changed(tables: Collection<String>) = "Changed " + tables.sorted().joinToString(", ")
+
+    const val SYNC_STARTED = "Sync started"
+
+    fun syncEnded(result: String) = "Sync ended: $result"
+
+    fun scanned(outcome: String) = "QR code scanned: $outcome"
+
+    const val LABELS_SHARED = "Labels shared"
+    const val LABELS_SAVED = "Labels saved"
+}
