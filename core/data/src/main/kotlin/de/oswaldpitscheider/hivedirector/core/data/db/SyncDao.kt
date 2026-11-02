@@ -9,6 +9,15 @@ import java.time.Instant
 /** Whole tables, tombstones included, for the sync run. The screens use the other DAOs. */
 @Dao
 interface SyncDao {
+    /** The version of every record, to check cheaply which ones changed since a read. */
+    @Query(
+        "SELECT id, version FROM apiary UNION ALL SELECT id, version FROM hive UNION ALL SELECT id, version FROM colony " +
+            "UNION ALL SELECT id, version FROM colony_placement UNION ALL SELECT id, version FROM inspection " +
+            "UNION ALL SELECT id, version FROM treatment UNION ALL SELECT id, version FROM harvest_batch " +
+            "UNION ALL SELECT id, version FROM harvest_entry UNION ALL SELECT id, version FROM reminder",
+    )
+    suspend fun versions(): List<RecordVersion>
+
     @Query("SELECT * FROM apiary")
     suspend fun allApiaries(): List<ApiaryEntity>
 
@@ -107,3 +116,6 @@ interface SyncDao {
 }
 
 private const val UNSYNCED = "syncedVersion IS NULL OR syncedVersion != version"
+
+/** A record's id and version (LO-02). */
+data class RecordVersion(val id: java.util.UUID, val version: Int)

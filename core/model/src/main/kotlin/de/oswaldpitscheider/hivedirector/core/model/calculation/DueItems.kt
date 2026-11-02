@@ -35,9 +35,12 @@ object DueItems {
         today: LocalDate,
     ): List<DueItem> {
         val byId = colonies.filter { !it.meta.isDeleted }.associateBy { it.meta.id }
+        val records = RecordsByColony(inspections, placements, emptyList())
         // RM-04: nextInspectionDue gives a date only for active colonies.
         val inspectionsDue = byId.values.mapNotNull { colony ->
-            DueDateCalculator.nextInspectionDue(colony, inspections, placements, seasons, today)?.let { DueItem.InspectionDue(colony, it) }
+            val id = colony.meta.id
+            DueDateCalculator.nextInspectionDue(colony, records.inspections(id), records.placements(id), seasons, today)
+                ?.let { DueItem.InspectionDue(colony, it) }
         }
         // A withdrawal end stays listed until its day, when it is notified (RM-12).
         val withdrawalEnds = treatments.filter { !it.meta.isDeleted }.mapNotNull { treatment ->

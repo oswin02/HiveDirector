@@ -7,6 +7,7 @@ import de.oswaldpitscheider.hivedirector.core.testing.FakeReminderRepository
 import de.oswaldpitscheider.hivedirector.core.testing.FakeSettingsRepository
 import de.oswaldpitscheider.hivedirector.core.testing.FakeTreatmentRepository
 import de.oswaldpitscheider.hivedirector.core.testing.MainDispatcherExtension
+import de.oswaldpitscheider.hivedirector.core.testing.RecordingDispatcher
 import de.oswaldpitscheider.hivedirector.core.testing.TEST_CLOCK
 import de.oswaldpitscheider.hivedirector.core.testing.TEST_ZONE
 import de.oswaldpitscheider.hivedirector.core.testing.colony
@@ -36,12 +37,21 @@ class DueOverviewViewModelTest {
         colonies.colonies.value = listOf(linde)
     }
 
+    private val computation = RecordingDispatcher()
+
     private fun overview() = DueOverviewViewModel(
-        DueItemsSource(colonies, inspections, treatments, reminders, FakeSettingsRepository()),
+        DueItemsSource(colonies, inspections, treatments, reminders, FakeSettingsRepository(), computation),
         reminders,
         TEST_CLOCK,
         TEST_ZONE,
     )
+
+    @Test
+    fun `LO-01 the due items are calculated on the dispatcher for computations, not on the main thread`() {
+        overview()
+
+        assertTrue(computation.dispatched > 0)
+    }
 
     @Test
     fun `RM-37 everything due is listed by date, overdue first`() {

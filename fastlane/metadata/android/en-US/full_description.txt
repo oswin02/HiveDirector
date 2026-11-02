@@ -32,6 +32,6 @@ SYNC WITHOUT AN ACCOUNT
 • Conflicts are never resolved silently: the app tells you what changed
 
 YOUR DATA STAYS YOURS
-Everything works offline on your phone. The sync file is readable JSON, so you are never locked in.
+Everything works offline on your phone. The sync file uses an open JSON format, so you are never locked in.
 
 HiveDirector is available in German and English.

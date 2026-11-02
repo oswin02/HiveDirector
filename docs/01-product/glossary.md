@@ -1,6 +1,6 @@
 # HiveDirector – Glossary
 
-As of: 2026-11-01. Status: binding.
+As of: 2026-11-02. Status: binding.
 
 English terms are used in code, documents and the English UI. German terms are used in the German UI.
 
@@ -33,7 +33,7 @@ English terms are used in code, documents and the English UI. German terms are u
 | Cascade | Deleting a parent together with the records that hard-reference it, all with the same `deletedAt` |
 | Synced version | `syncedVersion`: a record's `version` after this device's last successful sync. Kept locally, never synced; used to detect concurrent edits. |
 | Device ID | Random UUID per app installation, used to break ties in the merge |
-| Sync file | `hivedirector-sync.json` in the folder the user selected |
+| Sync file | `hivedirector-bees.json.gz` in the folder the user selected (sync format 2; up to 0.10 `hivedirector-sync.json`) |
 | SAF | Android Storage Access Framework: lets the user pick a folder; the app gets persisted access to it |
 | Merge | Combining local records with the sync file's records according to the merge rules |
 | Notice | A message to the user about a sync result that needs attention (e.g. a cancelled deletion) |

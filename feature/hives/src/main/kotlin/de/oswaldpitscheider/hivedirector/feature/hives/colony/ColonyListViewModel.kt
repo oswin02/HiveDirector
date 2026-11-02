@@ -3,6 +3,7 @@ package de.oswaldpitscheider.hivedirector.feature.hives.colony
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import de.oswaldpitscheider.hivedirector.core.data.di.ComputationDispatcher
 import de.oswaldpitscheider.hivedirector.core.model.Apiary
 import de.oswaldpitscheider.hivedirector.core.model.Clock
 import de.oswaldpitscheider.hivedirector.core.model.Colony
@@ -10,8 +11,6 @@ import de.oswaldpitscheider.hivedirector.core.model.ColonyPlacement
 import de.oswaldpitscheider.hivedirector.core.model.ColonyStatus
 import de.oswaldpitscheider.hivedirector.core.model.Hive
 import de.oswaldpitscheider.hivedirector.core.model.TimeZoneProvider
-import de.oswaldpitscheider.hivedirector.core.model.calculation.Placements
-import de.oswaldpitscheider.hivedirector.core.model.calculation.ColonyGlances
 import de.oswaldpitscheider.hivedirector.core.model.repository.ApiaryRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.ColonyRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.HiveRepository
@@ -21,10 +20,12 @@ import de.oswaldpitscheider.hivedirector.core.model.repository.TreatmentReposito
 import de.oswaldpitscheider.hivedirector.core.ui.state.ScreenState
 import de.oswaldpitscheider.hivedirector.core.ui.state.toScreenState
 import de.oswaldpitscheider.hivedirector.feature.hives.STOP_TIMEOUT_MS
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.stateIn
 import java.util.UUID
 import javax.inject.Inject
@@ -66,6 +67,7 @@ class ColonyListViewModel @Inject constructor(
     settings: SettingsRepository,
     clock: Clock,
     zones: TimeZoneProvider,
+    @param:ComputationDispatcher private val computation: CoroutineDispatcher,
 ) : ViewModel() {
 
     private val filter = MutableStateFlow(ColonyFilter.ACTIVE)
@@ -85,25 +87,8 @@ class ColonyListViewModel @Inject constructor(
         treatments.observeAll(),
         settings.seasonIntervals,
     ) { records, inspectionList, treatmentList, seasons ->
-        val hivesById = records.hives.associateBy { it.meta.id }
-        val apiaryNames = records.apiaries.associate { it.meta.id to it.name }
-        val open = records.placements.filter { it.to == null }
-        records.colonies.map { colony ->
-            val hive = Placements.currentHive(colony.meta.id, open)?.let(hivesById::get)
-            val apiaryName = hive?.apiaryId?.let(apiaryNames::get)
-            val glance = ColonyGlances.of(colony, inspectionList, records.placements, treatmentList, seasons, today)
-            apiaryName to ColonyListItem(
-                id = colony.meta.id,
-                name = colony.name,
-                hiveName = hive?.displayName,
-                status = colony.status,
-                queenYear = colony.queenYear,
-                inspectionAge = InspectionAge.of(glance.latestInspection, today),
-                strength = glance.latestStrength,
-                notes = ColonyNote.of(glance, colony.status, today),
-            )
-        }
-    }
+        ColonyListItems.build(records.colonies, records.placements, records.hives, records.apiaries, inspectionList, treatmentList, seasons, today)
+    }.flowOn(computation)
 
     private data class Records(
         val colonies: List<Colony>,

@@ -3,7 +3,7 @@ package de.oswaldpitscheider.hivedirector.core.model.sync
 import java.time.Instant
 import java.util.UUID
 
-/** The content of `hivedirector-sync.json`, see docs/04-architecture/sync-format.md. */
+/** The content of the sync file `hivedirector-bees.json.gz`, see docs/04-architecture/sync-format.md. */
 data class SyncFile(
     /** Last writer, for display and debugging only. Null before the first write. */
     val writtenAt: Instant?,

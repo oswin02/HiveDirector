@@ -6,6 +6,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import de.oswaldpitscheider.hivedirector.core.data.DatabaseTest
 import de.oswaldpitscheider.hivedirector.core.data.db.HiveDirectorDatabase
 import de.oswaldpitscheider.hivedirector.core.data.repository.RoomColonyRepository
+import de.oswaldpitscheider.hivedirector.core.data.repository.RoomInspectionRepository
 import de.oswaldpitscheider.hivedirector.core.model.Colony
 import de.oswaldpitscheider.hivedirector.core.model.diagnostics.ErrorArea
 import de.oswaldpitscheider.hivedirector.core.model.DeviceIdProvider
@@ -16,6 +17,7 @@ import de.oswaldpitscheider.hivedirector.core.model.sync.SyncNotice
 import de.oswaldpitscheider.hivedirector.core.model.sync.SyncNotices
 import de.oswaldpitscheider.hivedirector.core.model.sync.SyncStatus
 import de.oswaldpitscheider.hivedirector.core.model.validation.ColonyInput
+import de.oswaldpitscheider.hivedirector.core.model.validation.InspectionInput
 import de.oswaldpitscheider.hivedirector.core.testing.FakeErrorLog
 import de.oswaldpitscheider.hivedirector.core.testing.FakeSettingsRepository
 import de.oswaldpitscheider.hivedirector.core.testing.FakeSyncFolder
@@ -36,6 +38,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import java.time.Duration
+import java.time.LocalDate
 import java.time.LocalTime
 import java.time.ZoneOffset
 import java.util.UUID
@@ -58,6 +61,8 @@ class SyncRunnerTest : DatabaseTest() {
         val runner = SyncRunner(store, folder, settings, clock, deviceIds, log)
 
         suspend fun colony(name: String): Colony = (colonies.create(ColonyInput(name)) as WriteResult.Saved).value
+        suspend fun inspection(colony: Colony) =
+            RoomInspectionRepository(db, clock, ids, deviceIds) { ZoneOffset.UTC }.create(InspectionInput(colonyId = colony.meta.id, date = LocalDate.parse("2026-06-15")))
         suspend fun colonyNames() = colonies.observeAll().first().map { it.name }.sorted()
         suspend fun unsynced() = store.observeUnsynced().first()
     }
@@ -200,7 +205,7 @@ class SyncRunnerTest : DatabaseTest() {
     @Test
     fun `SY-08 a file of a newer app version is not written and asks for an update`() = runTest {
         a.runner.syncOnce()
-        folder.text = folder.text!!.replace("\"formatVersion\": ${SyncFileCodec.FORMAT_VERSION}", "\"formatVersion\": 99")
+        folder.text = folder.text!!.replace("\"formatVersion\":${SyncFileCodec.FORMAT_VERSION}", "\"formatVersion\":99")
         val before = folder.text
         a.colony("Linde")
 
@@ -221,6 +226,52 @@ class SyncRunnerTest : DatabaseTest() {
         listOf("syncedVersion", "reminderTime", "seasonIntervals", "labelPage", "syncFolder", "06:30").forEach {
             assertFalse(it, file.contains(it))
         }
+    }
+
+    /** Rows inserted, updated or deleted in [db] since it was opened. */
+    private fun HiveDirectorDatabase.changes(): Long =
+        openHelper.writableDatabase.query("SELECT total_changes()").use { it.moveToFirst(); it.getLong(0) }
+
+    @Test
+    fun `LO-02 a sync without any change writes neither the database nor the file`() = runTest {
+        a.colony("Linde")
+        a.runner.syncOnce()
+        val writes = folder.writes
+        val changes = db.changes()
+        later()
+
+        a.runner.syncOnce()
+
+        assertEquals(writes, folder.writes)
+        assertEquals(changes, db.changes())
+    }
+
+    @Test
+    fun `LO-02 a sync writes into the database only the records the merge changed`() = runTest {
+        val linde = a.colony("Linde")
+        a.colony("Akazie")
+        a.runner.syncOnce()
+        b.runner.syncOnce()
+        later()
+        b.inspection(linde)
+        b.runner.syncOnce()
+        val changes = db.changes()
+
+        a.runner.syncOnce()
+
+        assertEquals(1, db.changes() - changes)
+    }
+
+    @Test
+    fun `LO-02 an unchanged file is written again when this device's last sync in it is more than a day old`() = runTest {
+        a.colony("Linde")
+        a.runner.syncOnce()
+        val writes = folder.writes
+        later(seconds = 25 * 60 * 60)
+
+        a.runner.syncOnce()
+
+        assertEquals(writes + 1, folder.writes)
     }
 
     @Test
@@ -264,7 +315,7 @@ class SyncRunnerTest : DatabaseTest() {
     @Test
     fun `ER-03 a sync file of a newer app version is logged`() = runTest {
         a.runner.syncOnce()
-        folder.text = folder.text!!.replace("\"formatVersion\": ${SyncFileCodec.FORMAT_VERSION}", "\"formatVersion\": 99")
+        folder.text = folder.text!!.replace("\"formatVersion\":${SyncFileCodec.FORMAT_VERSION}", "\"formatVersion\":99")
 
         a.runner.syncOnce()
 
@@ -296,11 +347,12 @@ class SyncRunnerTest : DatabaseTest() {
         folder.gate!!.complete(Unit)
         // The database works on its own threads, so wait in real time.
         withContext(Dispatchers.Default) {
-            withTimeout(10_000) { while (folder.reads < 4 || a.runner.status.value != SyncStatus.Idle) delay(10) }
+            withTimeout(10_000) { while (folder.reads < 3 || a.runner.status.value != SyncStatus.Idle) delay(10) }
         }
         delay(100)
 
-        // Two runs in all, each reads twice: the file, and the file again to check what was written.
-        assertEquals(4, folder.reads)
+        // Two runs in all: the first reads the file and again to check what it wrote; the second finds the file
+        // up to date, so it neither writes nor reads it back (LO-02).
+        assertEquals(3, folder.reads)
     }
 }

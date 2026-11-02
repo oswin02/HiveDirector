@@ -7,6 +7,7 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import de.oswaldpitscheider.hivedirector.core.model.diagnostics.ErrorArea
 import de.oswaldpitscheider.hivedirector.core.model.diagnostics.ErrorLog
 import de.oswaldpitscheider.hivedirector.core.model.sync.FolderRead
+import de.oswaldpitscheider.hivedirector.core.model.sync.SyncFileCompression
 import de.oswaldpitscheider.hivedirector.core.model.sync.SyncFolder
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -26,8 +27,11 @@ class SafSyncFolder @Inject constructor(
         val folder = folder(uri) ?: return@withContext FolderRead.Lost
         val file = folder.findFile(FILE_NAME) ?: return@withContext FolderRead.Missing
         try {
-            context.contentResolver.openInputStream(file.uri)?.use { FolderRead.Content(it.readBytes().decodeToString()) }
-                ?: FolderRead.Lost
+            context.contentResolver.openInputStream(file.uri)?.use { input ->
+                val bytes = input.readBytes()
+                // A file that is not gzip goes on as text, so the codec reports it as damaged (SY-07).
+                FolderRead.Content(SyncFileCompression.decompress(bytes) ?: bytes.decodeToString())
+            } ?: FolderRead.Lost
         } catch (e: IOException) {
             lost(e, FolderRead.Lost)
         } catch (e: SecurityException) {
@@ -40,7 +44,7 @@ class SafSyncFolder @Inject constructor(
         try {
             val file = folder.findFile(FILE_NAME) ?: folder.createFile(MIME_TYPE, FILE_NAME) ?: return@withContext false
             // "wt" truncates, so a shorter file leaves nothing of the old one behind.
-            context.contentResolver.openOutputStream(file.uri, "wt")?.use { it.write(text.encodeToByteArray()) } ?: return@withContext false
+            context.contentResolver.openOutputStream(file.uri, "wt")?.use { it.write(SyncFileCompression.compress(text)) } ?: return@withContext false
             true
         } catch (e: IOException) {
             lost(e, false)
@@ -67,7 +71,8 @@ class SafSyncFolder @Inject constructor(
     }
 
     companion object {
-        const val FILE_NAME = "hivedirector-sync.json"
-        private const val MIME_TYPE = "application/json"
+        /** The beekeeping area of sync format 2 (LO-03, ADR 0032); a file of format 1 is not looked at. */
+        const val FILE_NAME = "hivedirector-bees.json.gz"
+        private const val MIME_TYPE = "application/gzip"
     }
 }

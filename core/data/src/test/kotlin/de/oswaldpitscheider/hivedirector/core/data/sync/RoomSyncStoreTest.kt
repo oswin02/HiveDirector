@@ -24,7 +24,7 @@ class RoomSyncStoreTest : DatabaseTest() {
         val read = store.read()
 
         colonies.update(linde.meta.id, ColonyInput("Linde neu"))
-        store.save(read.items, read.versions, purgeBefore = now.minusSeconds(1))
+        store.save(read.items, read, purgeBefore = now.minusSeconds(1))
 
         assertEquals("Linde neu", colonies.observe(linde.meta.id).first()!!.name)
         assertEquals(1, store.observeUnsynced().first())

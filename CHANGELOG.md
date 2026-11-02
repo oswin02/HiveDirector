@@ -16,6 +16,18 @@ How to write entries (docs/04-architecture/tech-stack-and-build.md#release-notes
 
 ## [Unreleased]
 
+### Deutsch
+
+#### Verbessert
+- HiveDirector bleibt auch mit Hunderten Bienenständen und Tausenden Völkern schnell: Listen und „Fällig“ bauen sich im Hintergrund auf, die App reagiert dabei weiter.
+- Die Synchronisation geht viel schneller und überträgt nur noch einen Bruchteil der Daten: Die Sync-Datei ist jetzt komprimiert und wird nur geschrieben, wenn sich etwas geändert hat. Sie heißt jetzt `hivedirector-bees.json.gz`; die alte Datei `hivedirector-sync.json` wird nicht mehr gelesen, deine Einträge auf dem Handy bleiben erhalten.
+
+### English
+
+#### Improved
+- HiveDirector stays fast with hundreds of apiaries and thousands of colonies: lists and "Due" are built in the background while the app keeps responding.
+- Sync is much faster and transfers only a fraction of the data: the sync file is now compressed and only written when something changed. It is now called `hivedirector-bees.json.gz`; the old file `hivedirector-sync.json` is no longer read, your records on the phone stay.
+
 ## [0.10.1] – 2026-11-02
 
 ### Deutsch

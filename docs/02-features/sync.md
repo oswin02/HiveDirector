@@ -1,6 +1,6 @@
 # Feature – Sync
 
-As of: 2026-11-01. Status: binding. Derived from the requirements and the data model; criteria beyond them were confirmed by the project owner on 2026-10-29.
+As of: 2026-11-02. Status: binding. Derived from the requirements and the data model; criteria beyond them were confirmed by the project owner on 2026-10-29.
 
 This document describes sync from the user's point of view. The file layout, merge algorithm and sync run are in the [sync format](../04-architecture/sync-format.md). Decisions: [ADR 0001](../07-decisions/0001-no-backend-file-sync.md), [ADR 0002](../07-decisions/0002-saf-instead-of-drive-api.md), [ADR 0003](../07-decisions/0003-merge-by-version-counter.md).
 
@@ -16,7 +16,7 @@ flowchart LR
         phone2["Phone"]
     end
     subgraph cloud ["Folder in the user's cloud storage"]
-        file[("hivedirector-sync.json")]
+        file[("hivedirector-bees.json.gz")]
     end
     phone1 <-- SAF --> file
     tablet1 <-- SAF --> file

@@ -2,11 +2,11 @@
 
 As of: 2026-11-02. Status: binding.
 
-This document describes the JSON file that devices share through the user's cloud storage, and how a sync run works. It describes format 1, which the app writes up to 0.10. Format 2 replaces it in M12; its changes are listed under [format 2](#format-2-planned-for-m12). The records inside the file are described in the [data model](../03-domain/data-model.md). The binding rules are in the [requirements](../01-product/requirements.md).
+This document describes the JSON file that devices share through the user's cloud storage, and how a sync run works. It describes format 2, which replaced format 1 (up to 0.10) in M12; the record kinds still to come with M13 are listed under [format 2](#format-2). The records inside the file are described in the [data model](../03-domain/data-model.md). The binding rules are in the [requirements](../01-product/requirements.md).
 
 ## The File
-- Name: `hivedirector-sync.json`, in the folder the user selected through the system dialog.
-- Encoding: UTF-8, pretty-printed with two-space indentation (format 1).
+- Name: `hivedirector-bees.json.gz`, in the folder the user selected through the system dialog (the beekeeping area, LO-03).
+- Encoding: UTF-8, compact JSON without indentation, compressed with gzip ([ADR 0032](../07-decisions/0032-sync-format-2.md)). The example below is indented only for reading.
 - Records in each array are sorted by `id`. Entries of `devices` are sorted by device ID. Object keys are written in a fixed order. The same data always produces the same file.
 - Field names are camelCase and match the data model.
 - Missing optional values are written as `null`, not left out.
@@ -24,7 +24,7 @@ This document describes the JSON file that devices share through the user's clou
 ```json
 {
   "format": "hivedirector-sync",
-  "formatVersion": 1,
+  "formatVersion": 2,
   "writtenAt": "2026-10-20T07:15:30.123Z",
   "writtenBy": "0b6e1f2a-5c1d-4d8e-9a77-2f3c4b5d6e7f",
   "devices": {
@@ -222,15 +222,15 @@ SAF gives no file locking. Two devices can write at nearly the same time:
 | Version | Change |
 |---|---|
 | 1 | First version |
-| 2 | Planned for M12: areas, gzip, new record kinds; see below |
+| 2 | M12: new file name, compact JSON with gzip, areas; format 1 is no longer read. Record kinds of M13 are added before the first release, see below |
 
-## Format 2 (planned for M12)
-Decided in [ADR 0032](../07-decisions/0032-sync-format-2.md); the app has not been released, so there is no upgrade step from format 1: a file of format 1 is ignored (LO-03).
+## Format 2
+Decided in [ADR 0032](../07-decisions/0032-sync-format-2.md); the app had not been released, so there is no upgrade step from format 1: a file `hivedirector-sync.json` is not looked at, and content of format 1 is reported as damaged (LO-03).
 
 - **Areas.** The beekeeping data is in `hivedirector-bees.json.gz` in the folder the operation shares. Each person's trips and working hours will be in `hivedirector-person-<person id>.json.gz` in that person's folder, the business data in `hivedirector-business.json.gz` in the management's folder; these two come with the business modules. Each file is merged on its own with the rules above. Records refer across areas only from person and business data to beekeeping data.
-- **Encoding.** Compact JSON without indentation, in the same deterministic order as format 1, compressed with gzip. `formatVersion` is 2.
-- **Record kinds of the beekeeping file.** As format 1, plus `persons` and `hiveStays` (M13); `reminders` becomes `tasks` with `apiaryId` and `personId`; `hives` lose `apiaryId`; inspections and treatments gain `personId`; a colony's `name` may be `null` ([data model](../03-domain/data-model.md#changes-planned-for-m12-and-m13)). Kinds added in M13 are added to format 2 before any release, without a new version.
-- **Writing.** Only records the merge changed are written to the database, and the file is only written when its content changes (LO-02).
+- **Encoding.** Compact JSON without indentation, in the same deterministic order as format 1, compressed with gzip. `formatVersion` is 2. *Done in M12.*
+- **Record kinds of the beekeeping file (M13).** As format 1, plus `persons` and `hiveStays` (M13); `reminders` becomes `tasks` with `apiaryId` and `personId`; `hives` lose `apiaryId`; inspections and treatments gain `personId`; a colony's `name` may be `null` ([data model](../03-domain/data-model.md#changes-planned-for-m12-and-m13)). Kinds added in M13 are added to format 2 before any release, without a new version.
+- **Writing.** Only records the merge changed are written to the database, and the file is only written when its records change or this device's last sync in it is more than a day old (LO-02). *Done in M12.*
 - **Checks.** Overlapping stays of one hive, and two open stays of one hive, are shown as notices like placements (SY-10, SY-19).
 
 ## Tests

@@ -4,6 +4,7 @@ import app.cash.turbine.test
 import de.oswaldpitscheider.hivedirector.core.model.ColonyStatus
 import de.oswaldpitscheider.hivedirector.core.ui.state.ScreenState
 import de.oswaldpitscheider.hivedirector.core.testing.MainDispatcherExtension
+import de.oswaldpitscheider.hivedirector.core.testing.RecordingDispatcher
 import de.oswaldpitscheider.hivedirector.core.testing.apiary
 import de.oswaldpitscheider.hivedirector.core.testing.FakeApiaryRepository
 import de.oswaldpitscheider.hivedirector.core.testing.colony
@@ -21,6 +22,7 @@ import de.oswaldpitscheider.hivedirector.core.testing.treatment
 import de.oswaldpitscheider.hivedirector.core.testing.placement
 import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.extension.RegisterExtension
 
@@ -36,7 +38,20 @@ class ColonyListViewModelTest {
     private val inspections = FakeInspectionRepository()
     private val treatments = FakeTreatmentRepository()
     private val settings = FakeSettingsRepository()
-    private val viewModel = ColonyListViewModel(colonies, hives, apiaries, inspections, treatments, settings, TEST_CLOCK, TEST_ZONE)
+    private val computation = RecordingDispatcher()
+    private val viewModel = ColonyListViewModel(colonies, hives, apiaries, inspections, treatments, settings, TEST_CLOCK, TEST_ZONE, computation)
+
+    @Test
+    fun `LO-01 the colony list is built on the dispatcher for computations, not on the main thread`() = runTest {
+        hives.hives.value = emptyList()
+
+        viewModel.state.test {
+            while (awaitItem().content == ScreenState.Loading) Unit
+            cancelAndIgnoreRemainingEvents()
+        }
+
+        assertTrue(computation.dispatched > 0)
+    }
 
     @Test
     fun `the list is loading until the colonies and hives are read`() = runTest {

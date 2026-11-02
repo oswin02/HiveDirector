@@ -28,7 +28,12 @@ data class LocalRecords(
     val base: Map<UUID, Int>,
     /** `version` per record when it was read. */
     val versions: Map<UUID, Int>,
-)
+) {
+    companion object {
+        /** Nothing read, e.g. before the first records are stored. */
+        val NONE = LocalRecords(emptyList(), emptyMap(), emptyMap())
+    }
+}
 
 /** The local side of a sync run: every table, tombstones included. */
 class RoomSyncStore @Inject constructor(private val db: HiveDirectorDatabase) {
@@ -44,14 +49,18 @@ class RoomSyncStore @Inject constructor(private val db: HiveDirectorDatabase) {
 
     /**
      * Saves the merged [items] as synced and removes tombstones deleted before [purgeBefore], in one transaction.
-     * A record changed on this device since [read] keeps its change; the next sync takes it along.
+     * Only records that differ from what was [read], or are not marked as synced at their version yet, are written
+     * (LO-02). A record changed on this device since [read] keeps its change; the next sync takes it along.
      * A tombstone without content (it came from the file for a record this device never had) is not stored.
      */
-    suspend fun save(items: List<SyncItem>, readVersions: Map<UUID, Int>, purgeBefore: Instant) {
+    suspend fun save(items: List<SyncItem>, read: LocalRecords, purgeBefore: Instant) {
+        val readItems = read.items.associateBy { it.meta.id }
+        val changed = items.filterIsInstance<SyncItem.Live>()
+            .filter { item -> readItems[item.meta.id] != item || read.base[item.meta.id] != item.meta.version }
+            .map { it.record }
         db.withTransaction {
-            val current = rows().associate { (record, _) -> record.meta.id to record.meta.version }
-            val records = items.filterIsInstance<SyncItem.Live>().map { it.record }
-                .filter { current[it.meta.id] == readVersions[it.meta.id] }
+            val current = dao.versions().associate { it.id to it.version }
+            val records = changed.filter { current[it.meta.id] == read.versions[it.meta.id] }
             dao.upsertApiaries(records.filterIsInstance<Apiary>().map { it.toEntity(it.meta.version) })
             dao.upsertHives(records.filterIsInstance<Hive>().map { it.toEntity(it.meta.version) })
             dao.upsertColonies(records.filterIsInstance<Colony>().map { it.toEntity(it.meta.version) })

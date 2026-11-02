@@ -93,15 +93,14 @@ class SyncRunner @Inject constructor(
         val local = store.read()
         val merged = SyncMerge.merge(local.items, remote.items, local.base)
         val kept = merged.items.filterNot { item -> item.meta.deletedAt?.isBefore(cutoff) == true }
-        store.save(kept, local.versions, cutoff)
+        store.save(kept, local, cutoff)
 
-        // 6.-7. Write the file and read it back.
-        val text = SyncFileCodec.encode(
-            SyncFile(writtenAt = now, writtenBy = device, devices = remote.devices + (device to now), items = kept.map { it.asInFile() }),
-        )
-        if (!folder.write(uri, text)) return folderLost()
-        val verified = (folder.read(uri) as? FolderRead.Content)?.text == text
-        if (!verified) log.problem(ErrorArea.SYNC, "Sync file read back differs from what was written")
+        // 6.-7. Write the file and read it back, unless it holds these records already (LO-02).
+        val inFile = kept.map { it.asInFile() }
+        val lastSyncInFile = remote.devices[device]
+        val upToDate = lastSyncInFile != null && !lastSyncInFile.isBefore(now.minus(LAST_SYNC_REFRESH)) &&
+            inFile.size == remote.items.size && inFile.toSet() == remote.items.toSet()
+        val verified = upToDate || write(uri, SyncFile(now, device, remote.devices + (device to now), inFile)) ?: return folderLost()
 
         val notices = buildList {
             if (remote.devices[device]?.isBefore(cutoff) == true) add(SyncNotice.LongTimeNoSync)
@@ -112,6 +111,15 @@ class SyncRunner @Inject constructor(
         settings.setSyncNotices(SyncNotices(notices, unread = notices.isNotEmpty()))
         settings.setLastSuccessfulSync(now)
         return SyncStatus.Idle
+    }
+
+    /** Writes the file and reads it back; null when the folder cannot be written, else whether it reads back the same. */
+    private suspend fun write(uri: String, file: SyncFile): Boolean? {
+        val text = SyncFileCodec.encode(file)
+        if (!folder.write(uri, text)) return null
+        val verified = (folder.read(uri) as? FolderRead.Content)?.text == text
+        if (!verified) log.problem(ErrorArea.SYNC, "Sync file read back differs from what was written")
+        return verified
     }
 
     /** ER-03: the folder's own exceptions are logged by the folder; this logs that the sync stopped there. */
@@ -129,5 +137,8 @@ class SyncRunner @Inject constructor(
     companion object {
         /** Tombstones are removed this long after their deletion; a device this long away is warned (SY-11). */
         val TOMBSTONE_LIFETIME: Duration = Duration.ofDays(180)
+
+        /** An unchanged file is written again when this device's last sync in it is older (LO-02, SY-11). */
+        val LAST_SYNC_REFRESH: Duration = Duration.ofDays(1)
     }
 }

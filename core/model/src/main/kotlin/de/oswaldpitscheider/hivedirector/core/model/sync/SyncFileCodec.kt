@@ -19,7 +19,6 @@ import de.oswaldpitscheider.hivedirector.core.model.Scale1to5
 import de.oswaldpitscheider.hivedirector.core.model.StableCode
 import de.oswaldpitscheider.hivedirector.core.model.SyncedRecord
 import de.oswaldpitscheider.hivedirector.core.model.Treatment
-import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
@@ -44,16 +43,19 @@ import java.util.UUID
  */
 object SyncFileCodec {
     const val FORMAT = "hivedirector-sync"
-    const val FORMAT_VERSION = 1
+    /** Format 2 (LO-03, ADR 0032): compact JSON, compressed by [SyncFileCompression] in the folder. */
+    const val FORMAT_VERSION = 2
 
-    /** Upgrade steps for older files: the step at key n turns version n into n + 1. */
+    /**
+     * Upgrade steps for older files: the step at key n turns version n into n + 1. Format 1 has none: the app had
+     * no users when format 2 replaced it, so a file of format 1 is not read (LO-03).
+     */
     private val upgrades: Map<Int, (JsonObject) -> JsonObject> = emptyMap()
 
-    @OptIn(ExperimentalSerializationApi::class)
-    private val json = Json {
-        prettyPrint = true
-        prettyPrintIndent = "  "
-    }
+    /** The oldest version that is still read. */
+    private const val OLDEST_READ = 2
+
+    private val json = Json
 
     private val instantFormat = DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss.SSS'Z'").withZone(ZoneOffset.UTC)
 
@@ -86,7 +88,7 @@ object SyncFileCodec {
         val version = (root["formatVersion"] as? JsonPrimitive)?.takeIf { !it.isString }?.content?.toIntOrNull()
             ?: return SyncDecodeResult.Damaged("no format version")
         if (version > FORMAT_VERSION) return SyncDecodeResult.TooNew(version)
-        if (version < 1) return SyncDecodeResult.Damaged("format version $version")
+        if (version < OLDEST_READ) return SyncDecodeResult.Damaged("format version $version is no longer read")
         return try {
             val current = (version until FORMAT_VERSION).fold(root) { content, from -> upgrades.getValue(from)(content) }
             SyncDecodeResult.Ok(read(current))

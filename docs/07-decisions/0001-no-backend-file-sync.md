@@ -16,5 +16,5 @@ There is no HiveDirector backend and no HiveDirector account. Data lives in a Ro
 ## Consequences
 - The merge must be done on the device and must be deterministic (see [0003](0003-merge-by-version-counter.md)).
 - There is no file locking, so concurrent writes must be harmless (see [sync format](../04-architecture/sync-format.md#concurrent-writes)).
-- The file is readable JSON, so users are never locked in.
+- The file is open JSON, so users are never locked in. Since sync format 2 it is compressed with gzip and split into areas ([ADR 0032](0032-sync-format-2.md)).
 - Sync only happens while the app runs.

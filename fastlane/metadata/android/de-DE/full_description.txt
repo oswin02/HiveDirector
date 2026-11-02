@@ -32,6 +32,6 @@ SYNCHRONISATION OHNE KONTO
 • Konflikte werden nie stillschweigend aufgelöst: Die App sagt dir, was sich geändert hat
 
 DEINE DATEN BLEIBEN DEINE
-Alles funktioniert offline auf deinem Handy. Die Sync-Datei ist lesbares JSON, du bist also nie an die App gebunden.
+Alles funktioniert offline auf deinem Handy. Die Sync-Datei nutzt ein offenes JSON-Format, du bist also nie an die App gebunden.
 
 HiveDirector gibt es auf Deutsch und Englisch.

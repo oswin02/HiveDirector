@@ -7,6 +7,7 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertInstanceOf
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
@@ -32,11 +33,12 @@ class SyncFileCodecTest {
     }
 
     @Test
-    fun `the file is pretty-printed with two spaces, sorted by id, and missing values are null`() {
+    fun `LO-03 the file is compact JSON of format version 2, sorted by id, and missing values are null`() {
         val text = SyncFileCodec.encode(file)
         val apiary = json(text)["apiaries"]!!.jsonArray.single().jsonObject
 
-        assertTrue(text.startsWith("{\n  \"format\": \"hivedirector-sync\",\n  \"formatVersion\": 1,\n"))
+        assertTrue(text.startsWith("{\"format\":\"hivedirector-sync\",\"formatVersion\":2,\"writtenAt\":"), text.take(80))
+        assertFalse(text.trimEnd().contains('\n'))
         assertEquals("null", apiary["notes"].toString())
         assertEquals(
             listOf("id", "version", "updatedAt", "updatedBy", "deletedAt", "name", "locationText", "latitude", "longitude", "notes"),
@@ -46,8 +48,8 @@ class SyncFileCodecTest {
     }
 
     @Test
-    fun `the example file of format version 1 is read`() {
-        assertEquals(SyncDecodeResult.Ok(file), SyncFileCodec.decode(example(1)))
+    fun `LO-03 a file of format version 1 is not read`() {
+        assertEquals(SyncDecodeResult.Damaged("format version 1 is no longer read"), SyncFileCodec.decode(example(1)))
     }
 
     @Test
@@ -62,7 +64,7 @@ class SyncFileCodecTest {
         assertEquals("no JSON object", reason("{ \"colonies\": [\"Linde\""))
         assertEquals("not a HiveDirector file", reason("""{"format": "other", "formatVersion": 1}"""))
         assertEquals("no format version", reason("""{"format": "hivedirector-sync"}"""))
-        assertEquals("records unreadable (java.lang.IllegalArgumentException)", reason(example(1).replace("\"V-2026-014\"", "42")))
+        assertEquals("records unreadable (java.lang.IllegalArgumentException)", reason(example(2).replace("\"V-2026-014\"", "42")))
     }
 
     @Test
@@ -71,7 +73,7 @@ class SyncFileCodecTest {
             "{ not json",
             """{"format": "other", "formatVersion": 1}""",
             "[]",
-            example(1).replace("\"V-2026-014\"", "42"),
+            example(2).replace("\"V-2026-014\"", "42"),
         ).forEach { assertInstanceOf(SyncDecodeResult.Damaged::class.java, SyncFileCodec.decode(it), it) }
     }
 

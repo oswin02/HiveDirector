@@ -30,7 +30,7 @@ The work at the apiary itself (rounds, actions for many colonies, migration, peo
 | ID | Criterion |
 |---|---|
 | LO-01 | With the reference data, the apiary overview, the colony list, the hive list and the due overview each build their content in less than 300 ms in a JVM test, and never on the main thread; the app stays responsive while they are built. Records are looked up per colony once, not by searching all records per colony. |
-| LO-02 | A sync writes into the local database only the records the merge changed; with the reference data and nothing changed, a sync run takes less than 2 s in a JVM test. When the file in the folder already holds exactly the merged data, it is not written again. |
+| LO-02 | A sync writes into the local database only the records the merge changed; with the reference data and nothing changed, a sync run takes less than 2 s in a JVM test. When the file in the folder already holds exactly the merged records, it is not written again, unless this device's last sync in the file (SY-11) is more than a day old. |
 | LO-03 | The beekeeping data is synced in sync format 2: one file `hivedirector-bees.json.gz` in the shared folder, compact JSON compressed with gzip, `formatVersion` 2 ([ADR 0032](../07-decisions/0032-sync-format-2.md)). With the reference data the file is smaller than 4 MB. A file of format 1 (`hivedirector-sync.json`) is ignored. |
 
 ### Overview and Navigation

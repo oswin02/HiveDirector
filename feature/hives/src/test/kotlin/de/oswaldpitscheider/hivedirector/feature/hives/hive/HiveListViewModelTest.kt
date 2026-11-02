@@ -6,6 +6,7 @@ import app.cash.turbine.test
 import de.oswaldpitscheider.hivedirector.core.model.HiveStatus
 import de.oswaldpitscheider.hivedirector.core.ui.state.ScreenState
 import de.oswaldpitscheider.hivedirector.core.testing.MainDispatcherExtension
+import de.oswaldpitscheider.hivedirector.core.testing.RecordingDispatcher
 import de.oswaldpitscheider.hivedirector.core.testing.colony
 import de.oswaldpitscheider.hivedirector.core.testing.hive
 import de.oswaldpitscheider.hivedirector.core.testing.placement
@@ -23,7 +24,8 @@ class HiveListViewModelTest {
 
     private val hives = FakeHiveRepository()
     private val colonies = FakeColonyRepository()
-    private val viewModel = HiveListViewModel(hives, colonies)
+    private val computation = RecordingDispatcher()
+    private val viewModel = HiveListViewModel(hives, colonies, computation)
 
     @Test
     fun `the list is loading until the hives are read`() = runTest {
@@ -107,5 +109,16 @@ class HiveListViewModelTest {
         ids.reversed().forEach(viewModel::toggleSelection)
 
         assertEquals(ids.reversed(), viewModel.selection.value)
+    }
+
+    @Test
+    fun `LO-01 the hive list is built on the dispatcher for computations, not on the main thread`() = runTest {
+        viewModel.state.test {
+            hives.hives.value = emptyList()
+            while (awaitItem() == ScreenState.Loading) Unit
+            cancelAndIgnoreRemainingEvents()
+        }
+
+        org.junit.jupiter.api.Assertions.assertTrue(computation.dispatched > 0)
     }
 }
