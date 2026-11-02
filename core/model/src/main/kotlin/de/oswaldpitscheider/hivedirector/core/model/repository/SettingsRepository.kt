@@ -4,6 +4,7 @@ import de.oswaldpitscheider.hivedirector.core.model.ThemeMode
 import de.oswaldpitscheider.hivedirector.core.model.calculation.LabelPage
 import de.oswaldpitscheider.hivedirector.core.model.calculation.SeasonIntervals
 import de.oswaldpitscheider.hivedirector.core.model.sync.SyncNotices
+import de.oswaldpitscheider.hivedirector.core.model.sync.SyncedFile
 import kotlinx.coroutines.flow.Flow
 import java.time.Instant
 import java.time.LocalTime
@@ -50,6 +51,11 @@ interface SettingsRepository {
     val syncNotices: Flow<SyncNotices>
 
     suspend fun setSyncNotices(value: SyncNotices)
+
+    /** ADR 0039: the sync file after the last successful sync; null before it or after a failed one. Device state. */
+    val lastSyncedFile: Flow<SyncedFile?>
+
+    suspend fun setLastSyncedFile(value: SyncedFile?)
 
     /** WA-02: the person using this device ("This is me"); null until chosen. Device state, not in the backup. */
     val myPerson: Flow<UUID?>

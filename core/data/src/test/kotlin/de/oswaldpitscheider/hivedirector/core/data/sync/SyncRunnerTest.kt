@@ -275,6 +275,64 @@ class SyncRunnerTest : DatabaseTest() {
     }
 
     @Test
+    fun `LO-02 a run without any change stops after reading the file and keeps the notices of the last sync`() = runTest {
+        a.colony("Linde")
+        a.runner.syncOnce()
+        val kept = SyncNotices(listOf(SyncNotice.VerifyFailed), unread = false)
+        a.settings.setSyncNotices(kept)
+        val reads = folder.reads
+        later()
+
+        assertEquals(SyncStatus.Idle, a.runner.syncOnce())
+
+        assertEquals(kept, a.settings.syncNotices.value)
+        assertEquals(reads + 1, folder.reads)
+        assertEquals(clock.now(), a.settings.lastSuccessfulSync.value)
+    }
+
+    @Test
+    fun `LO-02 a local change after the last sync makes the next run a full one`() = runTest {
+        a.colony("Linde")
+        a.runner.syncOnce()
+        later()
+        a.colony("Akazie")
+
+        a.runner.syncOnce()
+
+        assertTrue(folder.text!!.contains("\"Akazie\""))
+        assertEquals(0, a.unsynced())
+    }
+
+    @Test
+    fun `LO-02 a file changed by another device is merged although nothing changed here`() = runTest {
+        a.colony("Linde")
+        a.runner.syncOnce()
+        b.runner.syncOnce()
+        b.colony("Akazie")
+        b.runner.syncOnce()
+        later()
+
+        a.runner.syncOnce()
+
+        assertEquals(listOf("Akazie", "Linde"), a.colonyNames())
+    }
+
+    @Test
+    fun `a file that read back differently is not remembered, so the next run repairs it`() = runTest {
+        folder.onWrite = { it.replace("\"Linde\"", "\"Linde (1)\"") }
+        a.colony("Linde")
+        a.runner.syncOnce()
+        folder.onWrite = { it }
+        val writes = folder.writes
+        later()
+
+        a.runner.syncOnce()
+
+        assertEquals(writes + 1, folder.writes)
+        assertEquals(emptyList<SyncNotice>(), a.settings.syncNotices.value.notices)
+    }
+
+    @Test
     fun `a file that reads back differently gives a notice`() = runTest {
         folder.onWrite = { it.replace("\"Linde\"", "\"Linde (1)\"") }
         a.colony("Linde")

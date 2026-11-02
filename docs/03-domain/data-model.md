@@ -266,6 +266,7 @@ These live on each device, never in the sync file. They are kept in two stores:
 | Theme mode | Settings | Like the system, light or dark. Default like the system (LF-09). |
 | Wallpaper colours | Settings | Use Android's dynamic colours instead of the honey colours. Default off (LF-01). |
 | Sync folder | Device state | Persisted SAF folder URI. Empty until chosen. |
+| Last synced file | Device state | Fingerprint of the sync file after the last successful sync and this device's `lastSyncAt` in it, so a run without changes can stop early ([ADR 0039](../07-decisions/0039-skip-unchanged-sync.md)). |
 | Last successful sync | Device state | For the status display only. The 180-day notice uses this device's `lastSyncAt` in the sync file. |
 | Sync notices | Device state | The notices of the last sync and whether they were seen (SY-20). |
 | Error log | Own file | Errors and the trail of the last actions (ER-01–ER-08). A file in the app's no-backup folder, so Android's backup leaves it out; at most 200 errors of the last 30 days and 50 actions. An unreadable file is replaced with an empty log. |

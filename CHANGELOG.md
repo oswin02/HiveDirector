@@ -16,6 +16,16 @@ How to write entries (docs/04-architecture/tech-stack-and-build.md#release-notes
 
 ## [Unreleased]
 
+### Deutsch
+
+#### Verbessert
+- Ein Sync, bei dem sich nichts geändert hat, ist jetzt viel schneller: Die App erkennt die Sync-Datei wieder und muss sie nicht neu einlesen.
+
+### English
+
+#### Improved
+- A sync where nothing changed is much faster now: the app recognises the sync file and does not read it in again.
+
 ## [0.12.0] – 2026-11-02
 
 ### Deutsch

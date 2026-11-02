@@ -9,6 +9,7 @@ import de.oswaldpitscheider.hivedirector.core.model.calculation.SeasonIntervals
 import de.oswaldpitscheider.hivedirector.core.model.repository.SettingsRepository
 import de.oswaldpitscheider.hivedirector.core.model.sync.SyncNoticeCodec
 import de.oswaldpitscheider.hivedirector.core.model.sync.SyncNotices
+import de.oswaldpitscheider.hivedirector.core.model.sync.SyncedFile
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
@@ -85,6 +86,24 @@ class DataStoreSettingsRepository(
 
     override suspend fun setSyncNotices(value: SyncNotices) {
         device.edit { it[DeviceKeys.SYNC_NOTICES] = SyncNoticeCodec.encode(value) }
+    }
+
+    override val lastSyncedFile: Flow<SyncedFile?> = device.read { prefs ->
+        val fingerprint = prefs[DeviceKeys.SYNCED_FILE_FINGERPRINT]
+        val lastSync = prefs[DeviceKeys.SYNCED_FILE_LAST_SYNC]
+        if (fingerprint == null || lastSync == null) null else SyncedFile(fingerprint, Instant.ofEpochMilli(lastSync))
+    }
+
+    override suspend fun setLastSyncedFile(value: SyncedFile?) {
+        device.edit { prefs ->
+            if (value == null) {
+                prefs.remove(DeviceKeys.SYNCED_FILE_FINGERPRINT)
+                prefs.remove(DeviceKeys.SYNCED_FILE_LAST_SYNC)
+            } else {
+                prefs[DeviceKeys.SYNCED_FILE_FINGERPRINT] = value.fingerprint
+                prefs[DeviceKeys.SYNCED_FILE_LAST_SYNC] = value.lastSyncAt.toEpochMilli()
+            }
+        }
     }
 
     override val myPerson: Flow<UUID?> = device.read { prefs ->

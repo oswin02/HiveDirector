@@ -5,6 +5,7 @@ import de.oswaldpitscheider.hivedirector.core.model.calculation.LabelPage
 import de.oswaldpitscheider.hivedirector.core.model.calculation.SeasonIntervals
 import de.oswaldpitscheider.hivedirector.core.model.repository.SettingsRepository
 import de.oswaldpitscheider.hivedirector.core.model.sync.SyncNotices
+import de.oswaldpitscheider.hivedirector.core.model.sync.SyncedFile
 import kotlinx.coroutines.flow.MutableStateFlow
 import java.time.Instant
 import java.time.LocalTime
@@ -58,6 +59,12 @@ class FakeSettingsRepository : SettingsRepository {
 
     override suspend fun setSyncNotices(value: SyncNotices) {
         syncNotices.value = value
+    }
+
+    override val lastSyncedFile = MutableStateFlow<SyncedFile?>(null)
+
+    override suspend fun setLastSyncedFile(value: SyncedFile?) {
+        lastSyncedFile.value = value
     }
 
     override val myPerson = MutableStateFlow<UUID?>(null)

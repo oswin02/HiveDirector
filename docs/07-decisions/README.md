@@ -45,6 +45,7 @@ Each file records one decision that shaped the project, with the alternatives th
 | [0036](0036-business-area-is-premium.md) | The business area is the premium subscription; all beekeeping stays free | accepted |
 | [0037](0037-hive-apiary-history.md) | Every hive keeps a history of apiaries (stays) instead of one apiary | accepted |
 | [0038](0038-qr-code-is-a-link.md) | The QR code is a link to `hivedirector.app` that opens the app | accepted |
+| [0039](0039-skip-unchanged-sync.md) | A sync run without changes stops after reading the file | accepted |
 
 ## Writing a New Record
 - File name: `NNNN-short-title.md`, numbered in order. Numbers are never reused.

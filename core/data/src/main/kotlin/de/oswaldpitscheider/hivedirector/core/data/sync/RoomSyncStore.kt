@@ -91,6 +91,9 @@ class RoomSyncStore @Inject constructor(private val db: HiveDirectorDatabase) {
 
     fun observeUnsynced(): Flow<Int> = dao.observeUnsynced()
 
+    /** ADR 0039: records changed since the last sync, or never synced. */
+    suspend fun unsyncedCount(): Int = dao.unsyncedCount()
+
     private suspend fun rows(): List<Pair<SyncedRecord, MetaColumns>> =
         dao.allApiaries().map { it.toDomain() to it.meta } +
             dao.allHives().map { it.toDomain() to it.meta } +

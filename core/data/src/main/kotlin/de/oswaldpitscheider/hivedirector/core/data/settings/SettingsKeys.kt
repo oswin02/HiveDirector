@@ -21,6 +21,8 @@ internal object DeviceKeys {
     val LAST_SUCCESSFUL_SYNC = longPreferencesKey("lastSuccessfulSyncMillis")
     val SYNC_NOTICES = stringPreferencesKey("syncNotices")
     val MY_PERSON = stringPreferencesKey("myPerson")
+    val SYNCED_FILE_FINGERPRINT = stringPreferencesKey("syncedFileFingerprint")
+    val SYNCED_FILE_LAST_SYNC = longPreferencesKey("syncedFileLastSyncMillis")
 
     /** Kept in the settings before 0.8.0 and moved into the device state by [deviceDataStore]. */
     val MOVED_FROM_SETTINGS = listOf(SYNC_FOLDER, LAST_SUCCESSFUL_SYNC, SYNC_NOTICES)

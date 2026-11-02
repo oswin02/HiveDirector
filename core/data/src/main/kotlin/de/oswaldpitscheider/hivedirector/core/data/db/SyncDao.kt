@@ -119,24 +119,28 @@ interface SyncDao {
     suspend fun purgePersons(before: Instant)
 
     /** Records changed since the last sync, or never synced (SY-04). */
-    @Query(
-        "SELECT " +
-            "(SELECT COUNT(*) FROM apiary WHERE " + UNSYNCED + ") + " +
-            "(SELECT COUNT(*) FROM hive WHERE " + UNSYNCED + ") + " +
-            "(SELECT COUNT(*) FROM colony WHERE " + UNSYNCED + ") + " +
-            "(SELECT COUNT(*) FROM colony_placement WHERE " + UNSYNCED + ") + " +
-            "(SELECT COUNT(*) FROM inspection WHERE " + UNSYNCED + ") + " +
-            "(SELECT COUNT(*) FROM treatment WHERE " + UNSYNCED + ") + " +
-            "(SELECT COUNT(*) FROM harvest_batch WHERE " + UNSYNCED + ") + " +
-            "(SELECT COUNT(*) FROM harvest_entry WHERE " + UNSYNCED + ") + " +
-            "(SELECT COUNT(*) FROM task WHERE " + UNSYNCED + ") + " +
-            "(SELECT COUNT(*) FROM person WHERE " + UNSYNCED + ") + " +
-            "(SELECT COUNT(*) FROM hive_stay WHERE " + UNSYNCED + ")",
-    )
+    @Query(UNSYNCED_COUNT)
     fun observeUnsynced(): Flow<Int>
+
+    /** ADR 0039: the same count once, for the start of a sync run. */
+    @Query(UNSYNCED_COUNT)
+    suspend fun unsyncedCount(): Int
 }
 
 private const val UNSYNCED = "syncedVersion IS NULL OR syncedVersion != version"
+
+private const val UNSYNCED_COUNT = "SELECT " +
+    "(SELECT COUNT(*) FROM apiary WHERE " + UNSYNCED + ") + " +
+    "(SELECT COUNT(*) FROM hive WHERE " + UNSYNCED + ") + " +
+    "(SELECT COUNT(*) FROM colony WHERE " + UNSYNCED + ") + " +
+    "(SELECT COUNT(*) FROM colony_placement WHERE " + UNSYNCED + ") + " +
+    "(SELECT COUNT(*) FROM inspection WHERE " + UNSYNCED + ") + " +
+    "(SELECT COUNT(*) FROM treatment WHERE " + UNSYNCED + ") + " +
+    "(SELECT COUNT(*) FROM harvest_batch WHERE " + UNSYNCED + ") + " +
+    "(SELECT COUNT(*) FROM harvest_entry WHERE " + UNSYNCED + ") + " +
+    "(SELECT COUNT(*) FROM task WHERE " + UNSYNCED + ") + " +
+    "(SELECT COUNT(*) FROM person WHERE " + UNSYNCED + ") + " +
+    "(SELECT COUNT(*) FROM hive_stay WHERE " + UNSYNCED + ")"
 
 /** A record's id and version (LO-02). */
 data class RecordVersion(val id: java.util.UUID, val version: Int)

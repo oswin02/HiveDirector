@@ -12,6 +12,7 @@ import de.oswaldpitscheider.hivedirector.core.model.sync.SyncDecodeResult
 import de.oswaldpitscheider.hivedirector.core.model.sync.SyncError
 import de.oswaldpitscheider.hivedirector.core.model.sync.SyncFile
 import de.oswaldpitscheider.hivedirector.core.model.sync.SyncFileCodec
+import de.oswaldpitscheider.hivedirector.core.model.sync.SyncedFile
 import de.oswaldpitscheider.hivedirector.core.model.sync.SyncFolder
 import de.oswaldpitscheider.hivedirector.core.model.sync.SyncMerge
 import de.oswaldpitscheider.hivedirector.core.model.sync.SyncNotice
@@ -70,7 +71,18 @@ class SyncRunner @Inject constructor(
 
     private suspend fun run(uri: String): SyncStatus {
         // 1.-2. Read and check the file. Local data stays untouched until it is known to be usable.
-        val remote = when (val read = folder.read(uri)) {
+        val read = folder.read(uri)
+        val now = clock.now()
+        // ADR 0039: the file this device left behind, nothing changed here, and its last sync in it is recent.
+        val fingerprint = (read as? FolderRead.Content)?.let { SyncedFile.fingerprint(it.text) }
+        val last = settings.lastSyncedFile.first()
+        if (fingerprint != null && last != null && last.fingerprint == fingerprint &&
+            !last.lastSyncAt.isBefore(now.minus(LAST_SYNC_REFRESH)) && store.unsyncedCount() == 0
+        ) {
+            settings.setLastSuccessfulSync(now)
+            return SyncStatus.Idle
+        }
+        val remote = when (read) {
             FolderRead.Lost -> return folderLost()
             FolderRead.Missing -> SyncFile.EMPTY
             is FolderRead.Content -> when (val decoded = SyncFileCodec.decode(read.text)) {
@@ -85,7 +97,6 @@ class SyncRunner @Inject constructor(
                 }
             }
         }
-        val now = clock.now()
         val device = devices.deviceId()
         val cutoff = now.minus(TOMBSTONE_LIFETIME)
 
@@ -100,7 +111,8 @@ class SyncRunner @Inject constructor(
         val lastSyncInFile = remote.devices[device]
         val upToDate = lastSyncInFile != null && !lastSyncInFile.isBefore(now.minus(LAST_SYNC_REFRESH)) &&
             inFile.size == remote.items.size && inFile.toSet() == remote.items.toSet()
-        val verified = upToDate || write(uri, SyncFile(now, device, remote.devices + (device to now), inFile)) ?: return folderLost()
+        val written = if (upToDate) null else SyncFileCodec.encode(SyncFile(now, device, remote.devices + (device to now), inFile))
+        val verified = written == null || write(uri, written) ?: return folderLost()
 
         val notices = buildList {
             if (remote.devices[device]?.isBefore(cutoff) == true) add(SyncNotice.LongTimeNoSync)
@@ -109,13 +121,20 @@ class SyncRunner @Inject constructor(
             if (!verified) add(SyncNotice.VerifyFailed)
         }
         settings.setSyncNotices(SyncNotices(notices, unread = notices.isNotEmpty()))
+        // 8. Remember the file now in the folder; one that read back differently is not trusted.
+        settings.setLastSyncedFile(
+            when {
+                !verified -> null
+                written != null -> SyncedFile(SyncedFile.fingerprint(written), now)
+                else -> fingerprint?.let { SyncedFile(it, lastSyncInFile!!) }
+            },
+        )
         settings.setLastSuccessfulSync(now)
         return SyncStatus.Idle
     }
 
     /** Writes the file and reads it back; null when the folder cannot be written, else whether it reads back the same. */
-    private suspend fun write(uri: String, file: SyncFile): Boolean? {
-        val text = SyncFileCodec.encode(file)
+    private suspend fun write(uri: String, text: String): Boolean? {
         if (!folder.write(uri, text)) return null
         val verified = (folder.read(uri) as? FolderRead.Content)?.text == text
         if (!verified) log.problem(ErrorArea.SYNC, "Sync file read back differs from what was written")

@@ -171,6 +171,7 @@ These produce notices but do not change data automatically:
 
 ## A Sync Run
 1. **Read** the file through SAF. If it does not exist, start from an empty file.
+   - **Unchanged:** if the file is the one remembered at this device's last successful sync (same fingerprint), no local record changed since (`version` = `syncedVersion` everywhere) and this device's `lastSyncAt` in it is less than a day old, the run ends here as a successful sync. Nothing is merged, saved or written; the notices of the last sync stay ([ADR 0039](../07-decisions/0039-skip-unchanged-sync.md)).
 2. **Check** `format` and `formatVersion`:
    - Not a HiveDirector file, or unreadable JSON: stop, show "Sync file damaged", do not write. Local data stays unchanged.
    - `formatVersion` newer than the app supports: stop, ask the user to update the app, do not write.
@@ -180,6 +181,7 @@ These produce notices but do not change data automatically:
 5. **Clean up** tombstones older than 180 days.
 6. **Write** the file with the merged state, the current `formatVersion`, and this device's `lastSyncAt`.
 7. **Verify** by reading the file back and comparing it with what was written. On a mismatch, show a notice. The next sync repairs it.
+8. **Remember** the fingerprint of the file now in the folder (SHA-256 of its text with the format version) and this device's `lastSyncAt` in it, for the shortcut in step 1. A mismatch in step 7 forgets it. A run that stops early leaves the folder unchanged, so what was remembered stays true.
 
 If the folder permission is gone or the folder was moved, the run stops at step 1 and the app shows "Connection lost" (see requirements).
 
@@ -187,6 +189,7 @@ If the folder permission is gone or the folder was moved, the run stops at step 
 flowchart TD
     read["1. Read file through SAF<br/>(missing: start empty)"]
     read -- folder gone --> lost(["Stop: Connection lost"])
+    read -- "unchanged, nothing local, less than a day" --> same(["Done: nothing to do"])
     read --> check{"2. format and<br/>formatVersion"}
     check -- "not HiveDirector or broken JSON" --> damaged(["Stop: Sync file damaged, no write"])
     check -- newer than the app --> update(["Stop: ask to update the app, no write"])
@@ -199,7 +202,7 @@ flowchart TD
     end
     clean --> write["6. Write file with lastSyncAt"]
     write --> verify{"7. Read back:<br/>same as written?"}
-    verify -- yes --> ok(["Done"])
+    verify -- yes --> ok(["8. Remember the file, done"])
     verify -- no --> mismatch(["Notice, next sync repairs it"])
 ```
 

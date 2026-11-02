@@ -1,5 +1,7 @@
 package de.oswaldpitscheider.hivedirector.core.data.settings
 
+import org.junit.Assert.assertTrue
+import de.oswaldpitscheider.hivedirector.core.model.sync.SyncedFile
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
@@ -201,6 +203,23 @@ class DataStoreSettingsRepositoryTest {
         assertNull(dataStore.data.first()[stringPreferencesKey("myPerson")])
         settings.setMyPerson(null)
         assertNull(settings.myPerson.first())
+    }
+
+    @Test
+    fun `ADR 0039 the last synced file is empty until set, kept in the device state and can be cleared`() = runTest {
+        val dataStore = store()
+        val device = device()
+        val settings = DataStoreSettingsRepository(dataStore, device)
+        val file = SyncedFile("3:abc", java.time.Instant.parse("2026-11-02T10:00:00Z"))
+
+        assertNull(settings.lastSyncedFile.first())
+
+        settings.setLastSyncedFile(file)
+
+        assertEquals(file, DataStoreSettingsRepository(dataStore, device).lastSyncedFile.first())
+        assertTrue(dataStore.data.first().asMap().isEmpty())
+        settings.setLastSyncedFile(null)
+        assertNull(settings.lastSyncedFile.first())
     }
 
     @Test
