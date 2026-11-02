@@ -2,6 +2,8 @@ package de.oswaldpitscheider.hivedirector.feature.reminders
 
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
+import de.oswaldpitscheider.hivedirector.feature.reminders.batch.BatchTaskScreen
+import de.oswaldpitscheider.hivedirector.feature.reminders.batch.BatchTreatmentScreen
 import de.oswaldpitscheider.hivedirector.feature.reminders.due.DueOverviewScreen
 import de.oswaldpitscheider.hivedirector.feature.reminders.task.TaskEditScreen
 import de.oswaldpitscheider.hivedirector.feature.reminders.treatment.TreatmentEditScreen
@@ -15,6 +17,12 @@ data class TreatmentEditRoute(val colonyId: UUID, val id: UUID?) : NavKey
 
 /** Task edit; a null [id] creates a new task, for [colonyId] if given. */
 data class TaskEditRoute(val id: UUID?, val colonyId: UUID? = null) : NavKey
+
+/** WA-09: one treatment for each of [colonyIds]. */
+data class BatchTreatmentRoute(val colonyIds: List<UUID>) : NavKey
+
+/** WA-10: one task for each of [colonyIds]. */
+data class BatchTaskRoute(val colonyIds: List<UUID>) : NavKey
 
 /**
  * Screens of this feature, wired into the app's navigation by `:app` (ADR 0018). [openColony] opens the
@@ -30,4 +38,6 @@ fun EntryProviderScope<NavKey>.remindersEntries(navigate: (NavKey) -> Unit, back
     }
     entry<TreatmentEditRoute> { route -> TreatmentEditScreen(colonyId = route.colonyId, id = route.id, onClose = back) }
     entry<TaskEditRoute> { route -> TaskEditScreen(id = route.id, colonyId = route.colonyId, onClose = back) }
+    entry<BatchTreatmentRoute> { route -> BatchTreatmentScreen(route.colonyIds, onClose = back) }
+    entry<BatchTaskRoute> { route -> BatchTaskScreen(route.colonyIds, onClose = back) }
 }

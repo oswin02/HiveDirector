@@ -28,6 +28,7 @@ import de.oswaldpitscheider.hivedirector.core.data.settings.deviceDataStore
 import de.oswaldpitscheider.hivedirector.core.data.settings.settingsDataStore
 import de.oswaldpitscheider.hivedirector.core.model.Clock
 import de.oswaldpitscheider.hivedirector.core.model.DeviceIdProvider
+import de.oswaldpitscheider.hivedirector.core.model.ColonySelection
 import de.oswaldpitscheider.hivedirector.core.model.IdGenerator
 import de.oswaldpitscheider.hivedirector.core.model.RoundSession
 import de.oswaldpitscheider.hivedirector.core.model.TimeZoneProvider
@@ -92,6 +93,11 @@ object DataModule {
     @Provides
     @Singleton
     fun round(): RoundSession = RoundSession()
+
+    /** WA-08: the colonies selected at an apiary, shared by the colony list and the scanner. */
+    @Provides
+    @Singleton
+    fun colonySelection(): ColonySelection = ColonySelection()
 
     /** Asked on every write, so "today" follows the zone the device is in now. */
     @Provides

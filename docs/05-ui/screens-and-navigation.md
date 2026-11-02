@@ -50,6 +50,8 @@ flowchart LR
     cdetail --> move["Move colony"]
     cdetail --> insp["Inspection edit"]
     acolonies --> round["Round"]
+    acolonies -- selection --> batch["Treat colonies / task for colonies"]
+    acolonies --> selectscan["Select by scan"]
     round -- scan button --> scanner
     cdetail --> treat["Treatment edit"]
     cdetail --> redit["Task edit"]
@@ -68,7 +70,10 @@ flowchart LR
 ## Screens
 | Screen | Reached from | Shows / does | Criteria |
 |---|---|---|---|
-| Colony list | Apiaries (all colonies, the colonies of an apiary, or the start screen) | Cards grouped by apiary, filter active/all, queen badge, latest inspection and strength, notes for withdrawal period and due inspection, add colony; search and apiary filter, sorted by hive number; for the colonies of an apiary "Start round" | HM-20, HM-23, LF-03, LF-04, LF-05, LO-06, LO-07, LO-08, WA-05 |
+| Colony list | Apiaries (all colonies, the colonies of an apiary, or the start screen) | Cards grouped by apiary, filter active/all, queen badge, latest inspection and strength, notes for withdrawal period and due inspection, add colony; search and apiary filter, sorted by hive number; for the colonies of an apiary "Start round", and selecting colonies (long press, then tap; all active; by scan) to treat them or give them a task | HM-20, HM-23, LF-03, LF-04, LF-05, LO-06, LO-07, LO-08, WA-05, WA-08 |
+| Select by scan | Colony list of an apiary (select by scan) | Camera that keeps scanning; each colony of the apiary is added with a short vibration, the number selected, a notice for other hives; done returns to the list | WA-08 |
+| Treat colonies | Colony list of an apiary (selection) | The treatment fields once for all selected colonies, withdrawal days empty; a summary of how many treatments were saved | WA-09, RM-11 |
+| Task for colonies | Colony list of an apiary (selection) | Title, due date, person in charge and notes once for all selected colonies; a summary of how many tasks were created | WA-10 |
 | Round | Colony list of an apiary (start round) | A new inspection per active colony by hive number, position ("Colony 7 of 24"), save and next, skip, scan button that jumps to the scanned colony; at the end a summary of inspected and skipped colonies, a skipped one opens a new inspection; back ends the round | WA-05, WA-06, WA-07 |
 | Colony detail | Colony list, scan (occupied hive), notification | Header card with queen badge, name, hive, apiary and status (LF-08); active withdrawal period below it; after a scan "record inspection" at the top (IN-08) and a hint when the label shows an old number (QR-23); current hive, queen info and colour, next due, inspection history, treatments and open tasks, each with its person (WA-02), harvest per batch and per year; actions: inspect, move, treat, add task, edit, delete | HM-18, HM-23, HM-25, HM-33, IN-10, IN-12, RM-13, RM-36, HV-07, QR-22, LF-03, LF-08, WA-02 |
 | Colony edit | Colony list/detail | Create or edit a colony, optional direct placement; queen year picked from a list (current year back to six years ago, each with its marking colour, plus an older stored year) | HM-20–23, HM-24, HM-26, HM-27 |

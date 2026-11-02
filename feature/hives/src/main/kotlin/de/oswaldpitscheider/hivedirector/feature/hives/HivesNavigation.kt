@@ -14,6 +14,7 @@ import de.oswaldpitscheider.hivedirector.feature.hives.colony.ColonyDetailScreen
 import de.oswaldpitscheider.hivedirector.feature.hives.colony.ColonyEditScreen
 import de.oswaldpitscheider.hivedirector.feature.hives.colony.ColonyListScreen
 import de.oswaldpitscheider.hivedirector.feature.hives.colony.MoveColonyScreen
+import de.oswaldpitscheider.hivedirector.feature.hives.colony.SelectingActions
 import de.oswaldpitscheider.hivedirector.feature.hives.hive.HiveDetailScreen
 import de.oswaldpitscheider.hivedirector.feature.hives.hive.HiveEditScreen
 import de.oswaldpitscheider.hivedirector.feature.hives.hive.HiveListScreen
@@ -69,6 +70,7 @@ fun EntryProviderScope<NavKey>.hivesEntries(
     printLabels: (hiveIds: List<UUID>) -> Unit,
     labelsInAdvance: () -> Unit,
     startRound: (apiaryId: UUID) -> Unit,
+    selecting: SelectingActions,
     colonyNotices: @Composable (colonyId: UUID, fromScan: Boolean) -> Unit,
     colonySections: @Composable (colonyId: UUID) -> Unit,
 ) {
@@ -89,6 +91,7 @@ fun EntryProviderScope<NavKey>.hivesEntries(
             onBack = back,
             onEditApiary = { navigate(ApiaryEditRoute(route.apiaryId)) },
             onStartRound = { startRound(route.apiaryId) },
+            selecting = selecting,
         )
     }
     entry<ColonyDetailRoute> { route ->

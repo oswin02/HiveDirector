@@ -156,4 +156,9 @@
         <item quantity="other">Durchsicht in %d Tagen</item>
     </plurals>
     <string name="hives_start_round">Durchgang starten</string>
+    <string name="hives_selection_all">Alle aktiven</string>
+    <string name="hives_selection_scan">Per Scan wählen</string>
+    <string name="hives_selection_treat">Behandeln</string>
+    <string name="hives_selection_task">Aufgabe</string>
+    <string name="hives_selection_select">Auswählen</string>
 </resources>

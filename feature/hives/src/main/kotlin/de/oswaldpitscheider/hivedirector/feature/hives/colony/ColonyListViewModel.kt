@@ -8,6 +8,7 @@ import de.oswaldpitscheider.hivedirector.core.model.Apiary
 import de.oswaldpitscheider.hivedirector.core.model.Clock
 import de.oswaldpitscheider.hivedirector.core.model.Colony
 import de.oswaldpitscheider.hivedirector.core.model.ColonyPlacement
+import de.oswaldpitscheider.hivedirector.core.model.ColonySelection
 import de.oswaldpitscheider.hivedirector.core.model.ColonyStatus
 import de.oswaldpitscheider.hivedirector.core.model.Hive
 import de.oswaldpitscheider.hivedirector.core.model.TimeZoneProvider
@@ -63,6 +64,8 @@ data class ColonyListState(
     /** LO-06: the apiaries to filter by, in natural order. */
     val apiaries: List<Pair<UUID, String>> = emptyList(),
     val content: ScreenState<List<ColonyGroup>> = ScreenState.Loading,
+    /** WA-08: the colonies selected at the apiary shown, in the order they were selected. */
+    val selected: List<UUID> = emptyList(),
 )
 
 @HiltViewModel
@@ -73,6 +76,7 @@ class ColonyListViewModel @Inject constructor(
     inspections: InspectionRepository,
     treatments: TreatmentRepository,
     settings: SettingsRepository,
+    private val selection: ColonySelection,
     clock: Clock,
     zones: TimeZoneProvider,
     @param:ComputationDispatcher private val computation: CoroutineDispatcher,
@@ -110,8 +114,15 @@ class ColonyListViewModel @Inject constructor(
 
     private val apiaryOptions = apiaries.observeAll().map { list -> list.map { it.meta.id to it.name } }
 
+    /** The rows last built, for selecting all active colonies of an apiary whatever the search (WA-08). */
+    @Volatile
+    private var latestRows: List<ColonyRow> = emptyList()
+
+    private val optionsAndSelection = combine(apiaryOptions, selection.selected, ::Pair)
+
     val state: StateFlow<ColonyListState> =
-        combine(groups, filter, query, apiaryId, apiaryOptions) { rows, filter, query, apiaryId, options ->
+        combine(groups, filter, query, apiaryId, optionsAndSelection) { rows, filter, query, apiaryId, (options, selected) ->
+            latestRows = rows
             val shown = rows.filter { row ->
                 (filter == ColonyFilter.ALL || row.item.status == ColonyStatus.ACTIVE) &&
                     (apiaryId == null || row.apiaryId == apiaryId) &&
@@ -121,7 +132,10 @@ class ColonyListViewModel @Inject constructor(
                 .map { (apiaryName, colonies) -> ColonyGroup(apiaryName, colonies) }
                 // By apiary name; the group without an apiary last.
                 .sortedWith(compareBy(nullsLast(NaturalOrder)) { it.apiaryName })
-            ColonyListState(filter = filter, query = query, apiaryId = apiaryId, apiaries = options, content = grouped.toScreenState())
+            ColonyListState(
+                filter = filter, query = query, apiaryId = apiaryId, apiaries = options, content = grouped.toScreenState(),
+                selected = selected?.takeIf { it.apiaryId == apiaryId }?.colonyIds.orEmpty(),
+            )
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), ColonyListState())
 
     /** LO-06: while typing. */
@@ -133,6 +147,16 @@ class ColonyListViewModel @Inject constructor(
     fun setApiary(apiaryId: UUID?) {
         this.apiaryId.value = apiaryId
     }
+
+    /** WA-08: tapping a colony at an apiary selects it, or deselects it. */
+    fun toggleSelection(apiaryId: UUID, colonyId: UUID) = selection.toggle(apiaryId, colonyId)
+
+    /** WA-08: all active colonies of the apiary at once, by hive number. */
+    fun selectAllActive(apiaryId: UUID) {
+        selection.add(apiaryId, latestRows.filter { it.apiaryId == apiaryId && it.item.status == ColonyStatus.ACTIVE }.map { it.item.id })
+    }
+
+    fun clearSelection() = selection.clear()
 
     fun setFilter(filter: ColonyFilter) {
         this.filter.value = filter

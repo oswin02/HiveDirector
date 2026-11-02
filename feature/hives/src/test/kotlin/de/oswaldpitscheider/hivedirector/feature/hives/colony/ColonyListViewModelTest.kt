@@ -1,6 +1,7 @@
 package de.oswaldpitscheider.hivedirector.feature.hives.colony
 
 import app.cash.turbine.test
+import de.oswaldpitscheider.hivedirector.core.model.ColonySelection
 import de.oswaldpitscheider.hivedirector.core.model.ColonyStatus
 import de.oswaldpitscheider.hivedirector.core.ui.state.ScreenState
 import de.oswaldpitscheider.hivedirector.core.testing.MainDispatcherExtension
@@ -39,7 +40,8 @@ class ColonyListViewModelTest {
     private val treatments = FakeTreatmentRepository()
     private val settings = FakeSettingsRepository()
     private val computation = RecordingDispatcher()
-    private val viewModel = ColonyListViewModel(colonies, hives, apiaries, inspections, treatments, settings, TEST_CLOCK, TEST_ZONE, computation)
+    private val selection = ColonySelection()
+    private val viewModel = ColonyListViewModel(colonies, hives, apiaries, inspections, treatments, settings, selection, TEST_CLOCK, TEST_ZONE, computation)
 
     @Test
     fun `LO-01 the colony list is built on the dispatcher for computations, not on the main thread`() = runTest {
@@ -212,6 +214,34 @@ class ColonyListViewModelTest {
             assertEquals(listOf("Obstwiese", "Waldrand"), first.apiaries.map { it.second })
             viewModel.setApiary(forest.meta.id)
             assertEquals(listOf("V-12"), awaitItem().names())
+        }
+    }
+
+    @Test
+    fun `WA-08 at an apiary, colonies are selected by tapping, or all active ones at once`() = runTest {
+        val orchard = apiary("Obstwiese")
+        apiaries.apiaries.value = listOf(orchard)
+        val v1 = hive("V-1", apiaryId = orchard.meta.id)
+        val v2 = hive("V-2", apiaryId = orchard.meta.id)
+        val v3 = hive("V-3", apiaryId = orchard.meta.id)
+        val linde = colony("Linde")
+        val akazie = colony("Akazie")
+        val dead = colony("Tot", status = ColonyStatus.DEAD)
+        colonies.colonies.value = listOf(linde, akazie, dead)
+        colonies.placements.value = listOf(placement(linde, v2, "2026-04-01"), placement(akazie, v1, "2026-04-01"), placement(dead, v3, "2026-04-01"))
+        hives.hives.value = listOf(v1, v2, v3)
+        viewModel.setApiary(orchard.meta.id)
+
+        viewModel.state.test {
+            do { val item = awaitItem() } while (item.content == ScreenState.Loading)
+            viewModel.toggleSelection(orchard.meta.id, linde.meta.id)
+            assertEquals(listOf(linde.meta.id), awaitItem().selected)
+
+            viewModel.selectAllActive(orchard.meta.id)
+            assertEquals(listOf(linde.meta.id, akazie.meta.id), awaitItem().selected)
+
+            viewModel.clearSelection()
+            assertEquals(emptyList<java.util.UUID>(), awaitItem().selected)
         }
     }
 

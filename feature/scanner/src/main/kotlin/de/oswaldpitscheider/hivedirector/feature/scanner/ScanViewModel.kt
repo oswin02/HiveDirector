@@ -48,6 +48,9 @@ sealed interface ScanNotice {
 
     /** WA-06: during a round, a hive without a colony of the round's apiary. */
     data object NotInRound : ScanNotice
+
+    /** WA-08: while selecting colonies, a hive without a colony of the apiary. */
+    data object NotAtApiary : ScanNotice
 }
 
 /** The hive offered for a label printed in advance (QR-25); the number comes from the label. */

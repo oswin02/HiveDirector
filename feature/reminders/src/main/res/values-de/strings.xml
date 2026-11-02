@@ -90,4 +90,19 @@
     <string name="reminders_group_this_week">Diese Woche</string>
     <string name="reminders_group_later">Später</string>
     <string name="reminders_due_only_mine">Nur meine</string>
+    <!-- WA-09, WA-10 -->
+    <string name="reminders_batch_treatment_title">Völker behandeln</string>
+    <string name="reminders_batch_task_title">Aufgabe für Völker</string>
+    <plurals name="reminders_batch_for_colonies">
+        <item quantity="one">Für %1$d Volk</item>
+        <item quantity="other">Für %1$d Völker</item>
+    </plurals>
+    <plurals name="reminders_batch_treatments_saved">
+        <item quantity="one">%1$d Behandlung gespeichert.</item>
+        <item quantity="other">%1$d Behandlungen gespeichert.</item>
+    </plurals>
+    <plurals name="reminders_batch_tasks_saved">
+        <item quantity="one">%1$d Aufgabe angelegt.</item>
+        <item quantity="other">%1$d Aufgaben angelegt.</item>
+    </plurals>
 </resources>

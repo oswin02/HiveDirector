@@ -1,5 +1,11 @@
 package de.oswaldpitscheider.hivedirector.feature.hives.colony
 
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.draw.clip
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -69,14 +75,21 @@ internal fun ColonyListScreen(
     onApiaries: (() -> Unit)? = null,
     /** WA-05: only for the colonies of one apiary. */
     onStartRound: (() -> Unit)? = null,
+    /** WA-08 to WA-10: only for the colonies of one apiary. */
+    selecting: SelectingActions? = null,
     viewModel: ColonyListViewModel = hiltViewModel(key = "colonies/$apiaryId"),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     LaunchedEffect(apiaryId) { if (apiaryId != null) viewModel.setApiary(apiaryId) }
     val title = state.apiaries.firstOrNull { it.first == apiaryId }?.second ?: stringResource(R.string.hives_colonies)
+    val selected = state.selected
+    val inSelection = apiaryId != null && selecting != null && selected.isNotEmpty()
+    BackHandler(enabled = inSelection, onBack = viewModel::clearSelection)
     Scaffold(
         topBar = {
-            AppTopBar(title, onBack) {
+            if (inSelection) {
+                AppTopBar(stringResource(R.string.hives_selected, selected.size), onBack = viewModel::clearSelection)
+            } else AppTopBar(title, onBack) {
                 onEditApiary?.let { edit ->
                     IconButton(onClick = edit) { Icon(painterResource(UiR.drawable.ic_edit), stringResource(R.string.hives_apiary_edit)) }
                 }
@@ -106,8 +119,19 @@ internal fun ColonyListScreen(
                 )
             }
             Column(Modifier.padding(horizontal = 16.dp, vertical = 4.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                onStartRound?.let { start ->
-                    Button(onClick = start, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.hives_start_round)) }
+                if (!inSelection) {
+                    onStartRound?.let { start ->
+                        Button(onClick = start, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.hives_start_round)) }
+                    }
+                }
+                if (apiaryId != null && selecting != null) {
+                    SelectionBar(
+                        inSelection = inSelection,
+                        onAll = { viewModel.selectAllActive(apiaryId) },
+                        onScan = { selecting.scan(apiaryId) },
+                        onTreat = { selecting.treat(selected) },
+                        onTask = { selecting.task(selected) },
+                    )
                 }
                 SearchField(state.query, viewModel::setQuery)
                 if (apiaryId == null) ApiaryFilterField(state.apiaries, state.apiaryId, viewModel::setApiary)
@@ -125,7 +149,16 @@ internal fun ColonyListScreen(
                 ) {
                     groups.forEach { group ->
                         item(key = group.apiaryName ?: "") { ApiaryHeader(group.apiaryName ?: stringResource(R.string.hives_group_no_apiary)) }
-                        items(group.colonies, key = { it.id }) { colony -> ColonyCard(colony) { onOpen(colony.id) } }
+                        items(group.colonies, key = { it.id }) { colony ->
+                            // WA-08: at an apiary, a long press starts selecting; while selecting, a tap selects.
+                            val toggle = if (apiaryId != null && selecting != null) ({ viewModel.toggleSelection(apiaryId, colony.id) }) else null
+                            ColonyCard(
+                                colony = colony,
+                                selected = colony.id in selected,
+                                onClick = { if (inSelection && toggle != null) toggle() else onOpen(colony.id) },
+                                onLongClick = toggle,
+                            )
+                        }
                     }
                 }
             }
@@ -143,16 +176,44 @@ private fun ApiaryHeader(name: String) {
     }
 }
 
-/** LF-03 to LF-05: queen badge, name, hive, latest inspection, strength and notes. */
-@OptIn(ExperimentalLayoutApi::class)
+/** What the colony list of an apiary does with selected colonies (WA-08 to WA-10); the screens belong to other features. */
+class SelectingActions(
+    val scan: (apiaryId: UUID) -> Unit,
+    val treat: (colonyIds: List<UUID>) -> Unit,
+    val task: (colonyIds: List<UUID>) -> Unit,
+)
+
+/** WA-08: select all active colonies or by scanning; with a selection, treat them or give them a task. */
 @Composable
-private fun ColonyCard(colony: ColonyListItem, onClick: () -> Unit) {
+private fun SelectionBar(inSelection: Boolean, onAll: () -> Unit, onScan: () -> Unit, onTreat: () -> Unit, onTask: () -> Unit) {
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+        if (inSelection) {
+            Button(onClick = onTreat, modifier = Modifier.weight(1f)) { Text(stringResource(R.string.hives_selection_treat)) }
+            Button(onClick = onTask, modifier = Modifier.weight(1f)) { Text(stringResource(R.string.hives_selection_task)) }
+        }
+    }
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+        OutlinedButton(onClick = onAll, modifier = Modifier.weight(1f)) { Text(stringResource(R.string.hives_selection_all)) }
+        OutlinedButton(onClick = onScan, modifier = Modifier.weight(1f)) { Text(stringResource(R.string.hives_selection_scan)) }
+    }
+}
+
+/** LF-03 to LF-05: queen badge, name, hive, latest inspection, strength and notes; WA-08: marked when selected. */
+@OptIn(ExperimentalLayoutApi::class, ExperimentalFoundationApi::class)
+@Composable
+private fun ColonyCard(colony: ColonyListItem, selected: Boolean, onClick: () -> Unit, onLongClick: (() -> Unit)?) {
     val hive = colony.hiveName ?: stringResource(R.string.hives_colony_no_hive)
     val status = stringResource(colony.status.label())
+    val select = stringResource(R.string.hives_selection_select)
     Card(
-        onClick = onClick,
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
-        modifier = Modifier.fillMaxWidth(),
+        colors = CardDefaults.cardColors(
+            containerColor = if (selected) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surfaceContainerLow,
+        ),
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(CardDefaults.shape)
+            .combinedClickable(onClick = onClick, onLongClick = onLongClick, onLongClickLabel = select)
+            .semantics { this.selected = selected },
     ) {
         Column(Modifier.padding(14.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {

@@ -9,6 +9,9 @@ data object ScannerRoute : NavKey
 /** QR-26: the link of a label, opened outside the app. */
 data class ScanLinkRoute(val link: String) : NavKey
 
+/** WA-08: selects the colonies of an apiary by scanning hive after hive. */
+data class ScanSelectRoute(val apiaryId: java.util.UUID) : NavKey
+
 /**
  * Screens of this feature, wired into the app's navigation by `:app` (ADR 0018). [open] shows the colony or hive
  * a scan leads to; those screens belong to another feature.
@@ -16,4 +19,5 @@ data class ScanLinkRoute(val link: String) : NavKey
 fun EntryProviderScope<NavKey>.scannerEntries(back: () -> Unit, open: (ScanNavigation) -> Unit) {
     entry<ScannerRoute> { ScannerScreen(onNavigate = open, onClose = back) }
     entry<ScanLinkRoute> { key -> ScanLinkScreen(key.link, onNavigate = open, onClose = back) }
+    entry<ScanSelectRoute> { key -> ScanSelectScreen(key.apiaryId, onClose = back) }
 }

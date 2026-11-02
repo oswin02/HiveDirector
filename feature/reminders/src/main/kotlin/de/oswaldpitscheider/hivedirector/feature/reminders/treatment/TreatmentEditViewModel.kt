@@ -165,7 +165,7 @@ private fun Treatment.toForm() = TreatmentForm(
     personId = personId,
 )
 
-private fun Set<ValidationError>.toFieldErrors(): Map<TreatmentField, ValidationError> =
+internal fun Set<ValidationError>.toFieldErrors(): Map<TreatmentField, ValidationError> =
     mapNotNull { error -> error.field()?.let { it to error } }.toMap()
 
 private fun ValidationError.field(): TreatmentField? = when (this) {

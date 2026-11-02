@@ -25,6 +25,7 @@ How to write entries (docs/04-architecture/tech-stack-and-build.md#release-notes
 - „Nur meine“ in „Fällig“ zeigt nur deine Aufgaben und die ohne Person; Durchsichten und Wartezeiten bleiben immer sichtbar. Die tägliche Benachrichtigung hält sich daran.
 
 - Durchgang durch einen Stand: In der Völkerliste eines Stands startest du einen Durchgang. Die App öffnet Volk für Volk nach Beutennummer eine neue Durchsicht und zeigt, wo du bist („Volk 7 von 24“). „Speichern und weiter“ und „Überspringen“ führen zum nächsten Volk; scannst du eine Beute des Stands, springt der Durchgang zu ihrem Volk. Am Ende siehst du, welche Völker durchgesehen und welche übersprungen wurden.
+- Mehrere Völker auf einmal: In der Völkerliste eines Stands wählst du Völker mit langem Drücken und Tippen aus, alle aktiven auf einmal oder per Scan Beute für Beute; jedes gescannte Volk bestätigt eine kurze Vibration. Für die Auswahl erfasst du eine Behandlung oder eine Aufgabe mit einem einzigen Formular; jedes Volk bekommt seinen eigenen Eintrag. Die Wartezeit gibst du dabei einmal ein, vorbelegt ist sie nie.
 - Die QR-Codes auf den Etiketten sind jetzt Links: Die normale Handykamera öffnet HiveDirector direkt mit dieser Beute, ohne dass du zuerst die App öffnest. Etiketten von früher werden nicht mehr erkannt, drucke sie neu.
 
 #### Verbessert
@@ -40,6 +41,7 @@ How to write entries (docs/04-architecture/tech-stack-and-build.md#release-notes
 - "Only mine" in "Due" shows only your tasks and those without a person; inspections and withdrawal periods always stay visible. The daily notification follows it.
 
 - Rounds through an apiary: start a round in the colony list of an apiary. The app opens a new inspection colony by colony in hive number order and shows where you are ("Colony 7 of 24"). "Save and next" and "Skip" lead to the next colony; scanning a hive of the apiary jumps to its colony. At the end you see which colonies were inspected and which were skipped.
+- Many colonies at once: in the colony list of an apiary, select colonies with a long press and taps, all active ones at once, or by scanning hive after hive; a short vibration confirms each scanned colony. For the selection, one form records a treatment or a task, and each colony gets its own record. You enter the withdrawal period once; it is never filled in for you.
 - The QR codes on the labels are links now: the phone's normal camera opens HiveDirector right at that hive, without opening the app first. Older labels are no longer recognised; print them again.
 
 #### Improved

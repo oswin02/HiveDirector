@@ -87,12 +87,13 @@ internal fun ScanDialogs(state: ScanState, viewModel: ScanViewModel, onDismiss: 
 }
 
 @Composable
-private fun noticeText(notice: ScanNotice): String = when (notice) {
+internal fun noticeText(notice: ScanNotice): String = when (notice) {
     ScanNotice.NotHiveDirectorCode -> stringResource(R.string.scanner_notice_foreign)
     ScanNotice.DeletedHive -> stringResource(R.string.scanner_notice_deleted)
     is ScanNotice.NumberTaken -> stringResource(R.string.scanner_notice_taken, notice.number, notice.owner)
     is ScanNotice.Rejected -> stringResource(R.string.scanner_notice_rejected)
     ScanNotice.NotInRound -> stringResource(R.string.scanner_notice_not_in_round)
+    ScanNotice.NotAtApiary -> stringResource(R.string.scanner_notice_not_at_apiary)
 }
 
 /** QR-25: a label printed in advance; the number and the UUID come from the label. */

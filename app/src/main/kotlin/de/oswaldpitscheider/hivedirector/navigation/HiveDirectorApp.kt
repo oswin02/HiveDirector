@@ -36,6 +36,9 @@ import de.oswaldpitscheider.hivedirector.feature.hives.HiveDetailRoute
 import de.oswaldpitscheider.hivedirector.feature.hives.hivesEntries
 import de.oswaldpitscheider.hivedirector.feature.inspections.InspectionEditRoute
 import de.oswaldpitscheider.hivedirector.feature.inspections.RoundRoute
+import de.oswaldpitscheider.hivedirector.feature.hives.colony.SelectingActions
+import de.oswaldpitscheider.hivedirector.feature.reminders.BatchTaskRoute
+import de.oswaldpitscheider.hivedirector.feature.reminders.BatchTreatmentRoute
 import de.oswaldpitscheider.hivedirector.feature.labels.LabelExportRoute
 import de.oswaldpitscheider.hivedirector.feature.labels.labelsEntries
 import de.oswaldpitscheider.hivedirector.feature.inspections.history.ColonyInspections
@@ -47,6 +50,7 @@ import de.oswaldpitscheider.hivedirector.feature.reminders.colony.ColonyWithdraw
 import de.oswaldpitscheider.hivedirector.feature.reminders.permission.NotificationPermissionStatus
 import de.oswaldpitscheider.hivedirector.feature.reminders.remindersEntries
 import de.oswaldpitscheider.hivedirector.feature.scanner.ScanNavigation
+import de.oswaldpitscheider.hivedirector.feature.scanner.ScanSelectRoute
 import de.oswaldpitscheider.hivedirector.feature.scanner.ScannerRoute
 import de.oswaldpitscheider.hivedirector.feature.scanner.scannerEntries
 import de.oswaldpitscheider.hivedirector.feature.settings.PeopleRoute
@@ -141,6 +145,11 @@ fun HiveDirectorApp(backStack: AppBackStack, onExit: () -> Unit) {
                     printLabels = { backStack.navigate(LabelExportRoute(it)) },
                     labelsInAdvance = { backStack.navigate(LabelExportRoute(null)) },
                     startRound = { backStack.navigate(RoundRoute(it)) },
+                    selecting = SelectingActions(
+                        scan = { backStack.navigate(ScanSelectRoute(it)) },
+                        treat = { backStack.navigate(BatchTreatmentRoute(it)) },
+                        task = { backStack.navigate(BatchTaskRoute(it)) },
+                    ),
                     colonyNotices = { colonyId, fromScan -> ColonyNotices(colonyId, fromScan, backStack::navigate) },
                     colonySections = { colonyId -> ColonySections(colonyId, backStack::navigate) },
                 )

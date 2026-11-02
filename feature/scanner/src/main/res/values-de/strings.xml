@@ -18,4 +18,12 @@
     <string name="scanner_new_hive_no_apiary">Kein Bienenstand</string>
     <string name="scanner_new_hive_create">Beute anlegen</string>
     <string name="scanner_notice_not_in_round">In dieser Beute lebt kein Volk des Stands, den du gerade durchgehst. Der Durchgang geht weiter.</string>
+    <string name="scanner_notice_not_at_apiary">In dieser Beute lebt kein Volk dieses Stands. Das Scannen geht weiter.</string>
+    <string name="scanner_select_title">Per Scan auswählen</string>
+    <string name="scanner_select_hint">Scanne Beute für Beute. Jedes Volk wird mit einer kurzen Vibration hinzugefügt.</string>
+    <plurals name="scanner_select_count">
+        <item quantity="one">%1$d Volk ausgewählt</item>
+        <item quantity="other">%1$d Völker ausgewählt</item>
+    </plurals>
+    <string name="scanner_select_done">Fertig</string>
 </resources>

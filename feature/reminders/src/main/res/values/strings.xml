@@ -90,4 +90,19 @@
     <string name="reminders_group_this_week">This week</string>
     <string name="reminders_group_later">Later</string>
     <string name="reminders_due_only_mine">Only mine</string>
+    <!-- WA-09, WA-10 -->
+    <string name="reminders_batch_treatment_title">Treat colonies</string>
+    <string name="reminders_batch_task_title">Task for colonies</string>
+    <plurals name="reminders_batch_for_colonies">
+        <item quantity="one">For %1$d colony</item>
+        <item quantity="other">For %1$d colonies</item>
+    </plurals>
+    <plurals name="reminders_batch_treatments_saved">
+        <item quantity="one">%1$d treatment saved.</item>
+        <item quantity="other">%1$d treatments saved.</item>
+    </plurals>
+    <plurals name="reminders_batch_tasks_saved">
+        <item quantity="one">%1$d task created.</item>
+        <item quantity="other">%1$d tasks created.</item>
+    </plurals>
 </resources>
