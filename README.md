@@ -36,6 +36,10 @@ Updated with every release. More screens follow as they are built.
 |---|---|---|---|
 | <img src="docs/screenshots/en-13-sync.png" width="240" alt="Choosing a sync folder"> | <img src="docs/screenshots/en-14-about.png" width="240" alt="Version, privacy note, error report, license and libraries"> | <img src="docs/screenshots/en-15-people.png" width="240" alt="People of the operation, with this phone's person"> | <img src="docs/screenshots/en-16-round.png" width="240" alt="A round through an apiary, colony by colony"> |
 
+| Migrate |
+|---|
+| <img src="docs/screenshots/en-17-migrate.png" width="240" alt="Migrating the hives of an apiary to another one"> |
+
 <details>
 <summary>Deutsch</summary>
 
@@ -54,6 +58,10 @@ Updated with every release. More screens follow as they are built.
 | Synchronisation | Über die App | Personen | Durchgang |
 |---|---|---|---|
 | <img src="docs/screenshots/de-13-sync.png" width="240" alt="Sync-Ordner wählen"> | <img src="docs/screenshots/de-14-about.png" width="240" alt="Version, Datenschutzhinweis, Fehlerbericht, Lizenz und Bibliotheken"> | <img src="docs/screenshots/de-15-people.png" width="240" alt="Personen im Betrieb, mit der Person dieses Handys"> | <img src="docs/screenshots/de-16-round.png" width="240" alt="Durchgang durch einen Stand, Volk für Volk"> |
+
+| Wandern |
+|---|
+| <img src="docs/screenshots/de-17-migrate.png" width="240" alt="Die Beuten eines Stands an einen anderen wandern"> |
 
 </details>
 
