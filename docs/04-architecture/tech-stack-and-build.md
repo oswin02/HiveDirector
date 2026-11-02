@@ -33,6 +33,7 @@ The exact versions live in [`gradle/libs.versions.toml`](../../gradle/libs.versi
 | QR generation | ZXing core, used in `:core:ui` ([ADR 0006](../07-decisions/0006-library-choices.md)) | in place |
 | QR scanning | CameraX + Google ML Kit Barcode Scanning, model built into the app ([ADR 0023](../07-decisions/0023-google-play.md)) | in place |
 | PDF | `android.graphics.pdf.PdfDocument` (platform API, no extra library) | in place |
+| Sharing files | AndroidX Core `FileProvider`, through `CacheFileSharing` in `:core:ui` (label PDF, error report) | in place |
 | Third-party notices | AboutLibraries Gradle plugin in `:app` and AboutLibraries core in `:feature:about` ([ADR 0027](../07-decisions/0027-third-party-notices-from-build.md)) | in place |
 | Notifications | `AlarmManager` exact alarms + `NotificationManager` (one alarm per due day, [ADR 0022](../07-decisions/0022-one-daily-alarm.md)) | in place |
 

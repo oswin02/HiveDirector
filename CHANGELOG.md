@@ -16,6 +16,18 @@ How to write entries (docs/04-architecture/tech-stack-and-build.md#release-notes
 
 ## [Unreleased]
 
+## [0.10.1] – 2026-11-02
+
+### Deutsch
+
+#### Neu
+- Version 0.10.0 ist nicht erschienen; diese Version bringt ihren Fehlerbericht unter „Mehr“ → „Über“: HiveDirector merkt sich auf dem Handy, was schiefgegangen ist und welche Schritte davor kamen, ohne Inhalte deiner Einträge. Du kannst den Bericht ansehen, mit dem Entwickler teilen oder löschen.
+
+### English
+
+#### New
+- Version 0.10.0 was not released; this version brings its error report under "More" → "About": HiveDirector notes on the phone what went wrong and the steps before it, without content of your records. You can look at the report, share it with the developer or delete it.
+
 ## [0.10.0] – 2026-11-02
 
 ### Deutsch

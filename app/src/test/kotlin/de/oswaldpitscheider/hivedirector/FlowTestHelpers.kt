@@ -1,5 +1,6 @@
 package de.oswaldpitscheider.hivedirector
 
+import android.os.Looper
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.ComposeTestRule
@@ -7,6 +8,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.async
+import org.robolectric.Shadows.shadowOf
 
 /** Waits until [text] is shown. Room delivers on its own executor, which the Compose idling does not track. */
 @OptIn(ExperimentalTestApi::class)
@@ -15,13 +17,27 @@ internal fun ComposeTestRule.waitForText(text: String) {
 }
 
 /**
- * Writes test data in the background while the main thread keeps running, so the app started by the test
- * is never stuck behind a blocked main thread. The first test in a test process opens the database and
- * needs several seconds, more on a busy machine.
+ * Writes test data in the background and runs the main thread's queue meanwhile. The app started by the test
+ * reads the device settings on the main thread; the seeding needs them too (the device ID of every record) and
+ * waits until that read is done, which only happens while the main thread's queue runs (#79).
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 internal fun <T> ComposeTestRule.seed(block: suspend () -> T): T {
     val result = CoroutineScope(Dispatchers.IO).async { block() }
-    waitUntil(timeoutMillis = 60_000) { result.isCompleted }
+    val deadline = System.nanoTime() + SEED_TIMEOUT_NANOS
+    while (!result.isCompleted) {
+        if (System.nanoTime() > deadline) {
+            Thread.getAllStackTraces().forEach { (thread, frames) ->
+                System.err.println("THREAD ${thread.name} ${thread.state}")
+                frames.take(20).forEach { System.err.println("    at $it") }
+            }
+            error("Seeding the test data did not finish within 60 s; the threads are listed above.")
+        }
+        shadowOf(Looper.getMainLooper()).idle()
+        Thread.sleep(5)
+    }
+    waitForIdle()
     return result.getCompleted()
 }
+
+private const val SEED_TIMEOUT_NANOS = 60_000_000_000L
