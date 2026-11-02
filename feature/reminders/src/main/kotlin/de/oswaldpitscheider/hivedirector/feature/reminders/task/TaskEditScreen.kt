@@ -23,6 +23,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import de.oswaldpitscheider.hivedirector.core.ui.component.AppTopBar
 import de.oswaldpitscheider.hivedirector.core.ui.component.DateField
+import de.oswaldpitscheider.hivedirector.core.ui.component.PersonField
 import de.oswaldpitscheider.hivedirector.core.ui.component.PickerField
 import de.oswaldpitscheider.hivedirector.core.ui.component.FormTextField
 import de.oswaldpitscheider.hivedirector.core.ui.state.LoadingIndicator
@@ -78,8 +79,23 @@ internal fun TaskEditScreen(
                 label = stringResource(R.string.reminders_task_colony),
                 options = state.colonies.map { (colonyId, name) -> colonyId to (if (colonyId == null) noColony else colonyLabel(name)) },
                 selected = form.colonyId,
-                onSelect = { update(form.copy(colonyId = it)) },
+                onSelect = viewModel::pickColony,
                 error = messages[TaskField.COLONY],
+            )
+            // WA-03: a task names a colony or an apiary.
+            val noApiary = stringResource(R.string.reminders_task_no_apiary)
+            PickerField(
+                label = stringResource(R.string.reminders_task_apiary),
+                options = state.apiaries.map { (apiaryId, name) -> apiaryId to (if (apiaryId == null) noApiary else name) },
+                selected = form.apiaryId,
+                onSelect = viewModel::pickApiary,
+            )
+            PersonField(
+                label = stringResource(R.string.reminders_task_person),
+                none = stringResource(R.string.reminders_task_anyone),
+                options = state.persons,
+                selected = form.personId,
+                onSelect = { update(form.copy(personId = it)) },
             )
             FormTextField(
                 label = stringResource(R.string.reminders_task_notes),

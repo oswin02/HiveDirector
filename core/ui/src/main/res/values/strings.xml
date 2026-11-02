@@ -22,4 +22,6 @@
     <string name="core_ui_yes">Yes</string>
     <string name="core_ui_no">No</string>
     <string name="core_ui_error_date_future">The date must not be in the future.</string>
+    <string name="core_ui_person">Person</string>
+    <string name="core_ui_person_none">Not recorded</string>
 </resources>

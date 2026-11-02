@@ -21,8 +21,8 @@ Bottom navigation with the areas **Apiaries**, **Due** and **More**, plus a floa
 | Area | Start screen | Purpose |
 |---|---|---|
 | Apiaries | Apiary overview; with no apiary or exactly one, the colony list | Main entry. The apiary overview leads to the colonies of an apiary, to all colonies and to all hives; the colony list as start screen leads to the apiaries and the hives through its top bar |
-| Due | Due overview | Inspections due, treatment withdrawal ends, custom reminders (RM-37) |
-| More | Menu | Top bar (LF-02); harvest, sync, settings, about, scrollable; a dot on the area and on the sync entry while there are unread sync notices (SY-20) |
+| Due | Due overview | Inspections due, treatment withdrawal ends, tasks (RM-37, WA-03) |
+| More | Menu | Top bar (LF-02); harvest, sync, people, settings, about, scrollable; a dot on the area and on the sync entry while there are unread sync notices (SY-20) |
 
 Each area keeps its own history. Tapping the active area returns to its start screen. Back on the start screen of another area goes to Apiaries; back on Apiaries leaves the app. The scan button is shown on the start screens of the areas.
 
@@ -49,7 +49,7 @@ flowchart LR
     cdetail --> move["Move colony"]
     cdetail --> insp["Inspection edit"]
     cdetail --> treat["Treatment edit"]
-    cdetail --> redit["Reminder edit"]
+    cdetail --> redit["Task edit"]
     scanner -- occupied hive --> cdetail
     scanner -- empty hive --> hdetail
     hives --> hdetail["Hive detail"]
@@ -57,6 +57,7 @@ flowchart LR
     due --> redit
     more --> harvest["Harvest batches"]
     more --> syncscreen["Sync"]
+    more --> people["People"]
     more --> settings["Settings"]
     more --> about["About"]
 ```
@@ -65,20 +66,20 @@ flowchart LR
 | Screen | Reached from | Shows / does | Criteria |
 |---|---|---|---|
 | Colony list | Apiaries (all colonies, the colonies of an apiary, or the start screen) | Cards grouped by apiary, filter active/all, queen badge, latest inspection and strength, notes for withdrawal period and due inspection, add colony; search and apiary filter, sorted by hive number | HM-20, HM-23, LF-03, LF-04, LF-05, LO-06, LO-07, LO-08 |
-| Colony detail | Colony list, scan (occupied hive), notification | Header card with queen badge, name, hive, apiary and status (LF-08); active withdrawal period below it; after a scan "record inspection" at the top (IN-08) and a hint when the label shows an old number (QR-23); current hive, queen info and colour, next due, inspection history, treatments, open reminders, harvest per batch and per year; actions: inspect, move, treat, add reminder, edit, delete | HM-18, HM-23, HM-25, HM-33, IN-10, IN-12, RM-13, RM-36, HV-07, QR-22, LF-03, LF-08 |
+| Colony detail | Colony list, scan (occupied hive), notification | Header card with queen badge, name, hive, apiary and status (LF-08); active withdrawal period below it; after a scan "record inspection" at the top (IN-08) and a hint when the label shows an old number (QR-23); current hive, queen info and colour, next due, inspection history, treatments and open tasks, each with its person (WA-02), harvest per batch and per year; actions: inspect, move, treat, add task, edit, delete | HM-18, HM-23, HM-25, HM-33, IN-10, IN-12, RM-13, RM-36, HV-07, QR-22, LF-03, LF-08, WA-02 |
 | Colony edit | Colony list/detail | Create or edit a colony, optional direct placement; queen year picked from a list (current year back to six years ago, each with its marking colour, plus an older stored year) | HM-20–23, HM-24, HM-26, HM-27 |
 | Move colony | Colony detail | Pick a free hive and a date; places a colony without a hive | HM-30–32, HM-36–38 |
-| Inspection edit | Colony detail (inspect, or an entry of the history) | Date, scales, brood, queen, queen cells, food, notes; delete for an existing inspection | IN-01–07, IN-11 |
-| Treatment edit | Colony detail (treat, or an entry of the treatments) | Start date, end date, product, dose, withdrawal days (empty, number pad), notes; delete for an existing treatment | RM-10–RM-12, RM-14, RM-15 |
+| Inspection edit | Colony detail (inspect, or an entry of the history) | Date, scales, brood, queen, queen cells, food, person (this device's person for a new one), notes; delete for an existing inspection | IN-01–07, IN-11, WA-02 |
+| Treatment edit | Colony detail (treat, or an entry of the treatments) | Start date, end date, product, dose, withdrawal days (empty, number pad), person (this device's person for a new one), notes; delete for an existing treatment | RM-10–RM-12, RM-14, RM-15, WA-02 |
 | Hive list | Apiaries (all hives) | List with status and current colony, add hive, multi-select for labels, all hives of an apiary for labels, labels in advance; search and apiary filter | HM-10, HM-15, HM-34, LO-06, LO-07, LO-13 |
 | Hive detail | Hive list, scan (empty hive) | QR code preview, current colony, placement history, status; after a scan a notice when no colony lives in it (IN-09) or the label shows an old number (QR-23) | HM-14–16, HM-18, HM-34, IN-09, QR-23 |
 | Hive edit | Hive list/detail | Number, name, apiary, status, notes | HM-10–12, HM-17 |
 | Label export | Hive list (selection, or "labels in advance") | For labels in advance: prefix and number range; preview of the label pages, share or save the PDF | QR-10, QR-13, QR-15–17, QR-19 |
 | Scanner | Scan button | Camera preview, permission explanation; notices for foreign or deleted codes; for a label printed in advance the offer to create the hive | QR-20–25, IN-08, IN-09 |
-| Due overview | Tab | Due items grouped into overdue, this week and later, with an icon per kind and a date chip; done reminders below; mark a reminder done or open again, add reminder; a hint when notifications are not allowed; inspections due at one apiary in one row, filter by apiary, number of items per group | RM-20, RM-21, RM-32, RM-37, LF-06, LF-07, LO-09, LO-10 |
-| Reminder edit | Due overview, colony detail, notification | Title, date (may be in the future), colony, notes; delete for an existing reminder | RM-20, RM-36 |
+| Due overview | Tab | Due items grouped into overdue, this week and later, with an icon per kind and a date chip; done tasks below; mark a task done or open again, add task; a task shows its apiary and person; a hint when notifications are not allowed; inspections due at one apiary in one row, filter by apiary, number of items per group; "Only mine" once there are people | RM-20, RM-21, RM-32, RM-37, LF-06, LF-07, LO-09, LO-10, WA-03, WA-04 |
+| Task edit | Due overview, colony detail, notification | Title, date (may be in the future), colony or apiary, person in charge (this device's person for a new task), notes; delete for an existing task | RM-20, RM-36, WA-02, WA-03 |
 | Apiary overview / edit | Apiaries (start screen) | Apiaries with location, number of active colonies, overdue inspections and running withdrawal periods; an apiary shows its colonies, editing from there; start a round, select colonies, migrate (M13) | HM-01–04, LO-04, WA-05, WA-08, WA-12 |
-| People | More (M13) | People of the operation, add, rename, mark inactive; "This is me" | WA-01, WA-02 |
+| People | More | People of the operation, add, rename, mark inactive; "This is me" | WA-01, WA-02 |
 | Round | Apiary (M13) | Inspection form with "Save and next" and "Skip", position, summary at the end | WA-05–WA-07 |
 | Selection and actions | Apiary (M13) | Select colonies by tapping or scanning; treatment, task or migration for all selected | WA-08–WA-10, WA-12, WA-15 |
 | Harvest batch list | More | Batches, newest first, with code, date and total; add batch | HV-06 |
@@ -91,5 +92,5 @@ flowchart LR
 ## MVP Flows (with Compose UI tests)
 1. **Create a colony:** Colonies tab → add → name → optional hive → save → colony detail.
 2. **Record an inspection:** Scan hive → colony detail → inspect → fields → save → history shows the new entry.
-3. **Set a reminder:** Due tab → add → title and date → save → listed in the due overview.
+3. **Set a task:** Due tab → add → title and date → save → listed in the due overview (WA-03; up to 0.11 "set a reminder").
 4. **Print labels:** Hives tab → select hives → export labels → PDF shared.

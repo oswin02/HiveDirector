@@ -69,7 +69,9 @@ fun ColonyCare(
         }
         if (state.treatments.isEmpty()) Hint(stringResource(R.string.reminders_treatments_empty))
         state.treatments.forEach { row ->
-            val period = listOfNotNull(dates.format(row.date), row.endDate?.let(dates::format)).joinToString(" – ")
+            // WA-02: who treated, next to the dates.
+            val period = listOfNotNull(dates.format(row.date), row.endDate?.let(dates::format)).joinToString(" – ") +
+                row.personName.orEmpty().let { if (it.isEmpty()) "" else " · $it" }
             ListItem(
                 headlineContent = { Text(row.product) },
                 supportingContent = {
@@ -88,7 +90,10 @@ fun ColonyCare(
             val date = dates.format(row.dueDate)
             ListItem(
                 headlineContent = { Text(row.title) },
-                supportingContent = { Text(if (row.overdue) stringResource(R.string.reminders_due_overdue, date) else date) },
+                supportingContent = {
+                    val due = if (row.overdue) stringResource(R.string.reminders_due_overdue, date) else date
+                    Text(listOfNotNull(due, row.personName).joinToString(" · "))
+                },
                 modifier = Modifier.clickable { onOpenTask(row.id) },
             )
             HorizontalDivider()

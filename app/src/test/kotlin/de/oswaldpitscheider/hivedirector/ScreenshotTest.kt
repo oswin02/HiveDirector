@@ -25,6 +25,9 @@ import de.oswaldpitscheider.hivedirector.core.model.repository.HiveRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.InspectionRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.Placing
 import de.oswaldpitscheider.hivedirector.core.model.repository.TaskRepository
+import de.oswaldpitscheider.hivedirector.core.model.validation.PersonInput
+import de.oswaldpitscheider.hivedirector.core.model.repository.SettingsRepository
+import de.oswaldpitscheider.hivedirector.core.model.repository.PersonRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.TreatmentRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.WriteResult
 import de.oswaldpitscheider.hivedirector.core.model.validation.ApiaryInput
@@ -91,6 +94,12 @@ class ScreenshotTest {
 
     @Inject
     lateinit var harvest: HarvestRepository
+
+    @Inject
+    lateinit var persons: PersonRepository
+
+    @Inject
+    lateinit var settings: SettingsRepository
 
     /** Texts of the treatment and tasks in the sample, per language. */
     private data class CareSample(
@@ -172,6 +181,10 @@ class ScreenshotTest {
         care: CareSample,
     ) {
         composeRule.seed {
+            // WA-01, WA-02: three people, one of them no longer working; this phone is Hans'.
+            val (hans, maria) = PEOPLE.map { (persons.create(PersonInput(it)) as WriteResult.Saved).value }
+            persons.create(PersonInput("Sepp", active = false))
+            settings.setMyPerson(hans.meta.id)
             val home = sample.map { apiaries.create(it) }.first() as WriteResult.Saved
             val activeHives = hiveSample
                 .map { hives.create(it.copy(apiaryId = home.value.meta.id)) as WriteResult.Saved }
@@ -181,7 +194,9 @@ class ScreenshotTest {
             }
             val today = LocalDate.now()
             val first = created.first().value.meta.id
-            inspections.create(InspectionInput(first, today.minusDays(12), strength = 3, broodFrames = 5, queenSeen = false, foodStores = 2))
+            inspections.create(
+                InspectionInput(first, today.minusDays(12), strength = 3, broodFrames = 5, queenSeen = false, foodStores = 2, personId = maria.meta.id),
+            )
             inspections.create(
                 InspectionInput(
                     colonyId = first,
@@ -195,11 +210,12 @@ class ScreenshotTest {
                     queenCells = QueenCells.PLAY_CUPS,
                     foodStores = 3,
                     notes = inspectionNotes,
+                    personId = hans.meta.id,
                 ),
             )
             treatments.create(TreatmentInput(first, today.minusDays(3), product = care.product, dose = care.dose, withdrawalDays = 14))
             tasks.create(TaskInput(created[1].value.meta.id, today.plusDays(2), care.colonyTask))
-            tasks.create(TaskInput(dueDate = today.plusDays(9), title = care.generalTask))
+            tasks.create(TaskInput(dueDate = today.plusDays(9), title = care.generalTask, personId = maria.meta.id))
             val batch = (harvest.createBatch(HarvestBatchInput(BATCH_CODE, today.minusDays(20), honeyType = care.honeyType)) as WriteResult.Saved).value
             harvest.createEntry(HarvestEntryInput(batch.meta.id, first, "18,4"))
             harvest.createEntry(HarvestEntryInput(batch.meta.id, created[1].value.meta.id, "12,75"))
@@ -297,6 +313,13 @@ class ScreenshotTest {
         clickText(R.string.more_about)
         composeRule.waitForText(composeRule.activity.getString(AboutR.string.about_privacy_title))
         capture(locale, "14-about")
+
+        // WA-01: the people of the operation, reached from the More menu.
+        clickTab(R.string.nav_more)
+        clickTab(R.string.nav_more)
+        clickText(R.string.more_people)
+        composeRule.waitForText("Maria")
+        capture(locale, "15-people")
     }
 
     /** A tap on an area of the bottom bar; its label may also be a screen's title. */
@@ -323,6 +346,7 @@ class ScreenshotTest {
     }
 
     private companion object {
+        val PEOPLE = listOf("Hans", "Maria")
         const val RELEASE_APP_NAME = "HiveDirector"
         const val BATCH_CODE = "2026-10-A"
 

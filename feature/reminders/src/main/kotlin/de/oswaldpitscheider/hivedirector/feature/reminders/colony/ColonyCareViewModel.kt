@@ -9,6 +9,7 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import de.oswaldpitscheider.hivedirector.core.model.Clock
 import de.oswaldpitscheider.hivedirector.core.model.TimeZoneProvider
 import de.oswaldpitscheider.hivedirector.core.model.calculation.DueDateCalculator
+import de.oswaldpitscheider.hivedirector.core.model.repository.PersonRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.TaskRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.TreatmentRepository
 import kotlinx.coroutines.flow.SharingStarted
@@ -19,9 +20,18 @@ import java.time.LocalDate
 import java.util.UUID
 
 /** One treatment of the colony with the calculated end of its withdrawal period (RM-12). */
-data class TreatmentRow(val id: UUID, val date: LocalDate, val endDate: LocalDate?, val product: String, val withdrawalEnd: LocalDate)
+/** [personName]: who treated, or null when not recorded (WA-02). */
+data class TreatmentRow(
+    val id: UUID,
+    val date: LocalDate,
+    val endDate: LocalDate?,
+    val product: String,
+    val withdrawalEnd: LocalDate,
+    val personName: String? = null,
+)
 
-data class ColonyTaskRow(val id: UUID, val title: String, val dueDate: LocalDate, val overdue: Boolean)
+/** [personName]: the person in charge, or null for anyone (WA-03). */
+data class ColonyTaskRow(val id: UUID, val title: String, val dueDate: LocalDate, val overdue: Boolean, val personName: String? = null)
 
 data class ColonyCareState(
     val loading: Boolean = true,
@@ -39,6 +49,7 @@ class ColonyCareViewModel @AssistedInject constructor(
     @Assisted private val colonyId: UUID,
     treatments: TreatmentRepository,
     tasks: TaskRepository,
+    persons: PersonRepository,
     clock: Clock,
     zones: TimeZoneProvider,
 ) : ViewModel() {
@@ -54,15 +65,17 @@ class ColonyCareViewModel @AssistedInject constructor(
     val state: StateFlow<ColonyCareState> = combine(
         treatments.observeOfColony(colonyId),
         tasks.observeOpen(),
-    ) { treatmentList, open ->
+        persons.observeAll(),
+    ) { treatmentList, open, people ->
+        val names = people.associate { it.meta.id to it.name }
         ColonyCareState(
             loading = false,
             withdrawalUntil = DueDateCalculator.withdrawalActiveUntil(treatmentList, today),
             treatments = treatmentList.sortedByDescending { it.date }.map {
-                TreatmentRow(it.meta.id, it.date, it.endDate, it.product, DueDateCalculator.withdrawalEnd(it))
+                TreatmentRow(it.meta.id, it.date, it.endDate, it.product, DueDateCalculator.withdrawalEnd(it), it.personId?.let(names::get))
             },
             tasks = open.filter { it.colonyId == colonyId }.sortedBy { it.dueDate }.map {
-                ColonyTaskRow(it.meta.id, it.title, it.dueDate, overdue = it.dueDate < today)
+                ColonyTaskRow(it.meta.id, it.title, it.dueDate, overdue = it.dueDate < today, personName = it.personId?.let(names::get))
             },
         )
     }.stateIn(viewModelScope, SharingStarted.Eagerly, ColonyCareState())

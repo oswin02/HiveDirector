@@ -5,6 +5,9 @@ import de.oswaldpitscheider.hivedirector.core.model.QueenCells
 import de.oswaldpitscheider.hivedirector.core.model.Scale1to5
 import de.oswaldpitscheider.hivedirector.core.model.validation.ValidationError
 import de.oswaldpitscheider.hivedirector.core.testing.FakeColonyRepository
+import de.oswaldpitscheider.hivedirector.core.testing.FakePersonRepository
+import de.oswaldpitscheider.hivedirector.core.testing.FakeSettingsRepository
+import de.oswaldpitscheider.hivedirector.core.testing.person
 import de.oswaldpitscheider.hivedirector.core.testing.FakeInspectionRepository
 import de.oswaldpitscheider.hivedirector.core.testing.MainDispatcherExtension
 import de.oswaldpitscheider.hivedirector.core.testing.TEST_CLOCK
@@ -31,8 +34,11 @@ class InspectionEditViewModelTest {
     private val colonies = FakeColonyRepository()
     private val linde = colony("Linde").also { colonies.colonies.value = listOf(it) }
 
+    private val persons = FakePersonRepository()
+    private val settings = FakeSettingsRepository()
+
     private fun editOf(id: UUID? = null) =
-        InspectionEditViewModel(linde.meta.id, id, inspections, colonies, TEST_CLOCK, TEST_ZONE)
+        InspectionEditViewModel(linde.meta.id, id, inspections, colonies, persons, settings, TEST_CLOCK, TEST_ZONE)
 
     private fun InspectionEditViewModel.change(block: InspectionForm.() -> InspectionForm) = update(state.value.form.block())
 
@@ -191,5 +197,35 @@ class InspectionEditViewModelTest {
 
         assertTrue(inspections.inspections.value.isEmpty())
         assertTrue(edit.state.value.closed)
+    }
+
+    @Test
+    fun `WA-02 a new inspection gets this device's person, which can be changed`() {
+        val hans = person("Hans")
+        val anna = person("Anna")
+        persons.persons.value = listOf(hans, anna)
+        settings.myPerson.value = hans.meta.id
+        val edit = editOf()
+        assertEquals(hans.meta.id, edit.state.value.form.personId)
+        assertEquals(listOf(null, anna.meta.id, hans.meta.id), edit.state.value.persons.map { it.first })
+
+        edit.change { copy(personId = anna.meta.id) }
+        edit.save()
+
+        assertEquals(anna.meta.id, saved.personId)
+    }
+
+    @Test
+    fun `WA-02 an edited inspection keeps its person`() {
+        val otto = person("Otto", active = false)
+        persons.persons.value = listOf(otto)
+        settings.myPerson.value = person("Hans").meta.id
+        val stored = inspection(linde, TODAY.toString()).copy(personId = otto.meta.id)
+        inspections.inspections.value = listOf(stored)
+
+        val edit = editOf(stored.meta.id)
+
+        assertEquals(otto.meta.id, edit.state.value.form.personId)
+        assertEquals(listOf(null, otto.meta.id), edit.state.value.persons.map { it.first })
     }
 }

@@ -29,6 +29,7 @@ import de.oswaldpitscheider.hivedirector.core.ui.component.AppTopBar
 import de.oswaldpitscheider.hivedirector.core.ui.component.DateField
 import de.oswaldpitscheider.hivedirector.core.ui.component.DropdownField
 import de.oswaldpitscheider.hivedirector.core.ui.component.FormTextField
+import de.oswaldpitscheider.hivedirector.core.ui.component.PersonField
 import de.oswaldpitscheider.hivedirector.core.ui.component.colonyLabel
 import de.oswaldpitscheider.hivedirector.core.ui.state.LoadingIndicator
 import de.oswaldpitscheider.hivedirector.feature.inspections.R
@@ -105,6 +106,13 @@ internal fun InspectionEditScreen(
                 value = form.foodStores,
                 error = state.errors[InspectionField.FOOD_STORES]?.let { stringResource(it.message()) },
                 onPick = viewModel::pickFoodStores,
+            )
+            PersonField(
+                label = stringResource(UiR.string.core_ui_person),
+                none = stringResource(UiR.string.core_ui_person_none),
+                options = state.persons,
+                selected = form.personId,
+                onSelect = { update(form.copy(personId = it)) },
             )
             FormTextField(
                 label = stringResource(R.string.inspections_notes),

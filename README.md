@@ -25,15 +25,15 @@ Updated with every release. More screens follow as they are built.
 
 | Due | Treatment | Hive with QR code |
 |---|---|---|
-| <img src="docs/screenshots/en-9-due.png" width="240" alt="Everything due: reminders, inspections, end of a withdrawal period"> | <img src="docs/screenshots/en-10-treatment-edit.png" width="240" alt="Treatment with withdrawal period"> | <img src="docs/screenshots/en-5-hive-detail.png" width="240" alt="Hive with its QR code"> |
+| <img src="docs/screenshots/en-9-due.png" width="240" alt="Everything due: tasks, inspections, end of a withdrawal period"> | <img src="docs/screenshots/en-10-treatment-edit.png" width="240" alt="Treatment with withdrawal period"> | <img src="docs/screenshots/en-5-hive-detail.png" width="240" alt="Hive with its QR code"> |
 
 | Honey harvest | Hives | Labels in advance |
 |---|---|---|
 | <img src="docs/screenshots/en-11-harvest-batch.png" width="240" alt="Harvest batch with total and entries per colony"> | <img src="docs/screenshots/en-4-hives.png" width="240" alt="List of hives"> | <img src="docs/screenshots/en-12-labels-in-advance.png" width="240" alt="Printing labels in advance for new hives"> |
 
-| Sync | About |
-|---|---|
-| <img src="docs/screenshots/en-13-sync.png" width="240" alt="Choosing a sync folder"> | <img src="docs/screenshots/en-14-about.png" width="240" alt="Version, privacy note, error report, license and libraries"> |
+| Sync | About | People |
+|---|---|---|
+| <img src="docs/screenshots/en-13-sync.png" width="240" alt="Choosing a sync folder"> | <img src="docs/screenshots/en-14-about.png" width="240" alt="Version, privacy note, error report, license and libraries"> | <img src="docs/screenshots/en-15-people.png" width="240" alt="People of the operation, with this phone's person"> |
 
 <details>
 <summary>Deutsch</summary>
@@ -44,15 +44,15 @@ Updated with every release. More screens follow as they are built.
 
 | Fällig | Behandlung | Beute mit QR-Code |
 |---|---|---|
-| <img src="docs/screenshots/de-9-due.png" width="240" alt="Alles Fällige: Erinnerungen, Durchsichten, Ende einer Wartezeit"> | <img src="docs/screenshots/de-10-treatment-edit.png" width="240" alt="Behandlung mit Wartezeit"> | <img src="docs/screenshots/de-5-hive-detail.png" width="240" alt="Beute mit QR-Code"> |
+| <img src="docs/screenshots/de-9-due.png" width="240" alt="Alles Fällige: Aufgaben, Durchsichten, Ende einer Wartezeit"> | <img src="docs/screenshots/de-10-treatment-edit.png" width="240" alt="Behandlung mit Wartezeit"> | <img src="docs/screenshots/de-5-hive-detail.png" width="240" alt="Beute mit QR-Code"> |
 
 | Honigernte | Beuten | Etiketten auf Vorrat |
 |---|---|---|
 | <img src="docs/screenshots/de-11-harvest-batch.png" width="240" alt="Charge mit Gesamtmenge und Einträgen je Volk"> | <img src="docs/screenshots/de-4-hives.png" width="240" alt="Liste der Beuten"> | <img src="docs/screenshots/de-12-labels-in-advance.png" width="240" alt="Etiketten auf Vorrat für neue Beuten drucken"> |
 
-| Synchronisation | Über die App |
-|---|---|
-| <img src="docs/screenshots/de-13-sync.png" width="240" alt="Sync-Ordner wählen"> | <img src="docs/screenshots/de-14-about.png" width="240" alt="Version, Datenschutzhinweis, Fehlerbericht, Lizenz und Bibliotheken"> |
+| Synchronisation | Über die App | Personen |
+|---|---|---|
+| <img src="docs/screenshots/de-13-sync.png" width="240" alt="Sync-Ordner wählen"> | <img src="docs/screenshots/de-14-about.png" width="240" alt="Version, Datenschutzhinweis, Fehlerbericht, Lizenz und Bibliotheken"> | <img src="docs/screenshots/de-15-people.png" width="240" alt="Personen im Betrieb, mit der Person dieses Handys"> |
 
 </details>
 

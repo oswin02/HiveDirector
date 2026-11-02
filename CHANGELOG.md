@@ -16,6 +16,28 @@ How to write entries (docs/04-architecture/tech-stack-and-build.md#release-notes
 
 ## [Unreleased]
 
+### Deutsch
+
+#### Neu
+- Unter „Mehr“ → „Personen“ trägst du ein, wer im Betrieb arbeitet. Wer nicht mehr dabei ist, markierst du als „nicht mehr im Betrieb“: Die Person wird nicht mehr angeboten, bleibt aber bei ihren Einträgen stehen.
+- „Das bin ich“: Jedes Handy merkt sich, wer es benutzt. Neue Durchsichten, Behandlungen und Aufgaben bekommen diese Person, du kannst sie jeweils ändern. Die Verläufe zeigen neben dem Datum, wer es war.
+- Aus Erinnerungen werden Aufgaben: Eine Aufgabe kann zu einem Volk oder zu einem ganzen Bienenstand gehören und eine zuständige Person haben. „Fällig“ zeigt Stand und Person dazu.
+- „Nur meine“ in „Fällig“ zeigt nur deine Aufgaben und die ohne Person; Durchsichten und Wartezeiten bleiben immer sichtbar. Die tägliche Benachrichtigung hält sich daran.
+
+#### Verbessert
+- Die Sync-Datei hat ein neues Format für Personen und Aufgaben. Die Datei von Version 0.11 wird gelesen und umgestellt; Handys mit 0.11 bitten danach um ein Update.
+
+### English
+
+#### New
+- Under "More" → "People" you enter who works in the operation. Mark someone who has left as "no longer in the operation": they are not offered any more but stay on their records.
+- "This is me": each phone remembers who uses it. New inspections, treatments and tasks get this person, which you can change for each of them. The histories show who it was next to the date.
+- Reminders become tasks: a task can belong to a colony or to a whole apiary and have a person in charge. "Due" shows the apiary and person with it.
+- "Only mine" in "Due" shows only your tasks and those without a person; inspections and withdrawal periods always stay visible. The daily notification follows it.
+
+#### Improved
+- The sync file has a new format for people and tasks. The file of version 0.11 is read and converted; phones with 0.11 then ask for an update.
+
 ## [0.11.0] – 2026-11-02
 
 ### Deutsch

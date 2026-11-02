@@ -94,7 +94,7 @@
     <string name="hives_colony_history">Hives so far</string>
     <string name="hives_deleted_hive">Deleted hive</string>
     <string name="hives_colony_delete_title">Delete colony?</string>
-    <string name="hives_colony_delete_text">Its placements, inspections, treatments and reminders are deleted too. Harvest entries are kept.</string>
+    <string name="hives_colony_delete_text">Its placements, inspections, treatments and tasks are deleted too. Harvest entries are kept.</string>
     <string name="hives_queen_white">White</string>
     <string name="hives_queen_yellow">Yellow</string>
     <string name="hives_queen_red">Red</string>

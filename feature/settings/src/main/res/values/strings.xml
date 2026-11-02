@@ -37,4 +37,19 @@
     <string name="settings_theme_system">Like the system</string>
     <string name="settings_theme_light">Light</string>
     <string name="settings_theme_dark">Dark</string>
+    <string name="settings_people_title">People</string>
+    <string name="settings_people_hint">Everyone working in the operation. New inspections, treatments and tasks get the person of this device, which you can change for each of them.</string>
+    <string name="settings_people_empty">No people yet</string>
+    <string name="settings_people_add">Add person</string>
+    <string name="settings_people_new">New person</string>
+    <string name="settings_people_edit">Edit person</string>
+    <string name="settings_people_name">Name</string>
+    <string name="settings_people_this_is_me">This is me (on this device)</string>
+    <string name="settings_people_active">Still working in the operation</string>
+    <string name="settings_people_me">Me, on this device</string>
+    <string name="settings_people_inactive">No longer in the operation</string>
+    <string name="settings_people_save">Save</string>
+    <string name="settings_people_cancel">Cancel</string>
+    <string name="settings_people_error_missing">Enter a name.</string>
+    <string name="settings_people_error_too_long">At most 60 characters.</string>
 </resources>

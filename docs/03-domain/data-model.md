@@ -244,8 +244,8 @@ Agreed on 2026-11-02 ([large operations](../02-features/large-operations.md), [w
 | `Hive.apiaryId` removed | M13 | Replaced by the open `HiveStay` |
 | `Reminder` becomes `Task` | M13, done | Fields of Reminder plus `apiaryId` (soft) and `personId` (soft); a task names a colony or an apiary or neither (WA-03, [ADR 0035](../07-decisions/0035-reminders-become-tasks.md)). Database version 3 renames the table `reminder` to `task`; sync format 3 |
 | `personId` on Inspection and Treatment | M13, done | Soft reference, optional; pre-filled with the device's person (WA-02) |
-| This device's person | M13 | Device state, not in the backup (WA-02) |
-| "Mine" filter | M13 | Device setting (WA-04) |
+| This device's person | M13, done | Device state, not in the backup (WA-02) |
+| "Mine" filter | M13, done | Device setting (WA-04) |
 
 ## Open Questions
 Open points about the data model are collected in [open questions](../08-delivery/open-questions.md).

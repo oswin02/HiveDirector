@@ -7,6 +7,8 @@ import de.oswaldpitscheider.hivedirector.core.model.validation.InspectionInput
 import de.oswaldpitscheider.hivedirector.core.testing.FakeColonyRepository
 import de.oswaldpitscheider.hivedirector.core.testing.FakeInspectionRepository
 import de.oswaldpitscheider.hivedirector.core.testing.FakeSettingsRepository
+import de.oswaldpitscheider.hivedirector.core.testing.FakePersonRepository
+import de.oswaldpitscheider.hivedirector.core.testing.person
 import de.oswaldpitscheider.hivedirector.core.testing.MainDispatcherExtension
 import de.oswaldpitscheider.hivedirector.core.testing.TEST_CLOCK
 import de.oswaldpitscheider.hivedirector.core.testing.TEST_ZONE
@@ -32,12 +34,13 @@ class ColonyInspectionsViewModelTest {
     private val inspections = FakeInspectionRepository()
     private val colonies = FakeColonyRepository()
     private val settings = FakeSettingsRepository()
+    private val persons = FakePersonRepository()
 
     // Today (31 October) the season default is 14 days.
     private val linde = colony("Linde").also { colonies.colonies.value = listOf(it) }
 
     private fun sectionOf() =
-        ColonyInspectionsViewModel(linde.meta.id, inspections, colonies, settings, TEST_CLOCK, TEST_ZONE)
+        ColonyInspectionsViewModel(linde.meta.id, inspections, colonies, persons, settings, TEST_CLOCK, TEST_ZONE)
 
     @Test
     fun `IN-10 the history lists inspections newest first with date and key values`() {
@@ -108,5 +111,17 @@ class ColonyInspectionsViewModelTest {
         assertFalse(state.loading)
         assertNull(state.nextDue)
         assertFalse(state.overdue)
+    }
+
+    @Test
+    fun `WA-02 the history shows who inspected next to the date`() {
+        val hans = person("Hans")
+        persons.persons.value = listOf(hans)
+        inspections.inspections.value = listOf(
+            inspection(linde, date = "2026-10-20").copy(personId = hans.meta.id),
+            inspection(linde, date = "2026-10-01"),
+        )
+
+        assertEquals(listOf("Hans", null), sectionOf().state.value.rows.map { it.personName })
     }
 }

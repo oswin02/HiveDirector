@@ -6,6 +6,7 @@ import de.oswaldpitscheider.hivedirector.core.model.Inspection
 import de.oswaldpitscheider.hivedirector.core.model.Task
 import de.oswaldpitscheider.hivedirector.core.model.Treatment
 import java.time.LocalDate
+import java.util.UUID
 
 /** Something due on [date]: shown in the due overview (RM-37) and notified on its day (RM-38). */
 sealed interface DueItem {
@@ -50,6 +51,10 @@ object DueItems {
         // Sorted by date, so overdue items come first; items of one day in a fixed order.
         return (inspectionsDue + withdrawalEnds + tasksDue).sortedWith(compareBy({ it.date }, { it.kind }, { it.name }))
     }
+
+    /** WA-04: only the tasks of [me] and those without a person; inspections and withdrawal ends always stay. */
+    fun mine(items: List<DueItem>, me: UUID?): List<DueItem> =
+        items.filter { it !is DueItem.TaskDue || it.task.personId == null || it.task.personId == me }
 
     private val DueItem.kind: Int
         get() = when (this) {

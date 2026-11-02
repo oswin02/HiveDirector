@@ -3,6 +3,9 @@ package de.oswaldpitscheider.hivedirector.feature.reminders.treatment
 import de.oswaldpitscheider.hivedirector.core.model.Treatment
 import de.oswaldpitscheider.hivedirector.core.model.validation.ValidationError
 import de.oswaldpitscheider.hivedirector.core.testing.FakeColonyRepository
+import de.oswaldpitscheider.hivedirector.core.testing.FakePersonRepository
+import de.oswaldpitscheider.hivedirector.core.testing.FakeSettingsRepository
+import de.oswaldpitscheider.hivedirector.core.testing.person
 import de.oswaldpitscheider.hivedirector.core.testing.FakeTreatmentRepository
 import de.oswaldpitscheider.hivedirector.core.testing.MainDispatcherExtension
 import de.oswaldpitscheider.hivedirector.core.testing.TEST_CLOCK
@@ -29,7 +32,10 @@ class TreatmentEditViewModelTest {
     private val colonies = FakeColonyRepository()
     private val linde = colony("Linde").also { colonies.colonies.value = listOf(it) }
 
-    private fun editOf(id: UUID? = null) = TreatmentEditViewModel(linde.meta.id, id, treatments, colonies, TEST_CLOCK, TEST_ZONE)
+    private val persons = FakePersonRepository()
+    private val settings = FakeSettingsRepository()
+
+    private fun editOf(id: UUID? = null) = TreatmentEditViewModel(linde.meta.id, id, treatments, colonies, persons, settings, TEST_CLOCK, TEST_ZONE)
 
     private fun TreatmentEditViewModel.change(block: TreatmentForm.() -> TreatmentForm) = update(state.value.form.block())
 
@@ -157,5 +163,35 @@ class TreatmentEditViewModelTest {
     @Test
     fun `a treatment that no longer exists closes the screen`() {
         assertTrue(editOf(UUID.randomUUID()).state.value.closed)
+    }
+
+    @Test
+    fun `WA-02 a new treatment gets this device's person, which can be changed`() {
+        val hans = person("Hans")
+        val anna = person("Anna")
+        persons.persons.value = listOf(hans, anna)
+        settings.myPerson.value = hans.meta.id
+        val edit = editOf()
+        assertEquals(hans.meta.id, edit.state.value.form.personId)
+        assertEquals(listOf(null, anna.meta.id, hans.meta.id), edit.state.value.persons.map { it.first })
+
+        edit.change { copy(product = "Oxalsäure", withdrawalDays = "0", personId = anna.meta.id) }
+        edit.save()
+
+        assertEquals(anna.meta.id, saved.personId)
+    }
+
+    @Test
+    fun `WA-02 an edited treatment keeps its person`() {
+        val otto = person("Otto", active = false)
+        persons.persons.value = listOf(otto)
+        settings.myPerson.value = person("Hans").meta.id
+        val stored = treatment(linde, TODAY.toString(), withdrawalDays = 0).copy(personId = otto.meta.id)
+        treatments.treatments.value = listOf(stored)
+
+        val edit = editOf(stored.meta.id)
+
+        assertEquals(otto.meta.id, edit.state.value.form.personId)
+        assertEquals(listOf(null, otto.meta.id), edit.state.value.persons.map { it.first })
     }
 }

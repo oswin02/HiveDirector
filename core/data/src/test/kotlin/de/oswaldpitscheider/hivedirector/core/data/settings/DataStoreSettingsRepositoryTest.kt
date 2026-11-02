@@ -184,4 +184,33 @@ class DataStoreSettingsRepositoryTest {
 
         assertEquals(LocalTime.of(7, 15), after.reminderTime.first())
     }
+
+    @Test
+    fun `WA-02 this device's person is empty until chosen, kept in the device state and can be cleared`() = runTest {
+        val dataStore = store()
+        val device = device()
+        val settings = DataStoreSettingsRepository(dataStore, device)
+        val hans = java.util.UUID.fromString("00000000-0000-4000-8000-000000000011")
+
+        assertNull(settings.myPerson.first())
+
+        settings.setMyPerson(hans)
+
+        assertEquals(hans, settings.myPerson.first())
+        assertEquals(hans.toString(), device.data.first()[stringPreferencesKey("myPerson")])
+        assertNull(dataStore.data.first()[stringPreferencesKey("myPerson")])
+        settings.setMyPerson(null)
+        assertNull(settings.myPerson.first())
+    }
+
+    @Test
+    fun `WA-04 the due overview shows everything until limited to mine`() = runTest {
+        val settings = DataStoreSettingsRepository(store(), device())
+
+        assertEquals(false, settings.onlyMine.first())
+
+        settings.setOnlyMine(true)
+
+        assertEquals(true, settings.onlyMine.first())
+    }
 }

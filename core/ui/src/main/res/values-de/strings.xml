@@ -22,4 +22,6 @@
     <string name="core_ui_yes">Ja</string>
     <string name="core_ui_no">Nein</string>
     <string name="core_ui_error_date_future">Das Datum darf nicht in der Zukunft liegen.</string>
+    <string name="core_ui_person">Person</string>
+    <string name="core_ui_person_none">Nicht erfasst</string>
 </resources>

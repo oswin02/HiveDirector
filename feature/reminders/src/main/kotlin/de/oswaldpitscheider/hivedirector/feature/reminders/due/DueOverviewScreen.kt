@@ -17,6 +17,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Checkbox
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -80,6 +81,17 @@ internal fun DueOverviewScreen(
             item { NotificationPermissionCard(Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) }
             // LO-10: only with more than one apiary.
             item { Box(Modifier.padding(horizontal = 16.dp)) { ApiaryFilterField(state.apiaries, state.apiaryId, viewModel::setApiary) } }
+            // WA-04: only once there are people.
+            if (state.canLimitToMine) {
+                item {
+                    FilterChip(
+                        selected = state.onlyMine,
+                        onClick = { viewModel.setOnlyMine(!state.onlyMine) },
+                        label = { Text(stringResource(R.string.reminders_due_only_mine)) },
+                        modifier = Modifier.padding(horizontal = 16.dp),
+                    )
+                }
+            }
             if (state.due.isEmpty()) item { EmptyMessage(stringResource(R.string.reminders_due_empty)) }
             state.groups.forEach { group ->
                 item(key = "group/${group.group}") { GroupHeader(group.group, group.count) }
@@ -203,8 +215,9 @@ private fun DueItemCard(row: DueRow, group: DueGroup, date: String, onClick: () 
         DueKind.WITHDRAWAL -> stringResource(R.string.reminders_due_withdrawal, row.title.orEmpty())
         DueKind.TASK -> row.title.orEmpty()
     }
-    // The inspection names the colony in its headline already.
-    val colony = row.colonyName?.takeIf { row.kind != DueKind.INSPECTION }
+    // The inspection names the colony in its headline already. WA-03: a task names its apiary and person.
+    val colony = listOfNotNull(row.colonyName?.takeIf { row.kind != DueKind.INSPECTION } ?: row.apiaryName, row.personName)
+        .joinToString(" · ").ifEmpty { null }
     val markDone = stringResource(R.string.reminders_mark_done)
     Card(
         onClick = onClick,

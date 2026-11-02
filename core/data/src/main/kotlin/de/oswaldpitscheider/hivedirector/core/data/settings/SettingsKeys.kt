@@ -11,6 +11,7 @@ internal object SettingsKeys {
     val LABEL_PAGE = stringPreferencesKey("labelPage")
     val WALLPAPER_COLOURS = booleanPreferencesKey("wallpaperColours")
     val THEME_MODE = stringPreferencesKey("themeMode")
+    val ONLY_MINE = booleanPreferencesKey("onlyMine")
 }
 
 /** Keys in the device state, which Android's backup leaves out (SY-21). Renaming one loses the stored value. */
@@ -19,6 +20,7 @@ internal object DeviceKeys {
     val SYNC_FOLDER = stringPreferencesKey("syncFolder")
     val LAST_SUCCESSFUL_SYNC = longPreferencesKey("lastSuccessfulSyncMillis")
     val SYNC_NOTICES = stringPreferencesKey("syncNotices")
+    val MY_PERSON = stringPreferencesKey("myPerson")
 
     /** Kept in the settings before 0.8.0 and moved into the device state by [deviceDataStore]. */
     val MOVED_FROM_SETTINGS = listOf(SYNC_FOLDER, LAST_SUCCESSFUL_SYNC, SYNC_NOTICES)

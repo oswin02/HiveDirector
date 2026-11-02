@@ -8,6 +8,7 @@ import de.oswaldpitscheider.hivedirector.core.model.sync.SyncNotices
 import kotlinx.coroutines.flow.MutableStateFlow
 import java.time.Instant
 import java.time.LocalTime
+import java.util.UUID
 
 /** In-memory device settings, starting with the defaults. */
 class FakeSettingsRepository : SettingsRepository {
@@ -57,5 +58,17 @@ class FakeSettingsRepository : SettingsRepository {
 
     override suspend fun setSyncNotices(value: SyncNotices) {
         syncNotices.value = value
+    }
+
+    override val myPerson = MutableStateFlow<UUID?>(null)
+
+    override suspend fun setMyPerson(id: UUID?) {
+        myPerson.value = id
+    }
+
+    override val onlyMine = MutableStateFlow(false)
+
+    override suspend fun setOnlyMine(on: Boolean) {
+        onlyMine.value = on
     }
 }

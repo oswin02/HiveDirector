@@ -48,6 +48,7 @@ import de.oswaldpitscheider.hivedirector.feature.reminders.remindersEntries
 import de.oswaldpitscheider.hivedirector.feature.scanner.ScanNavigation
 import de.oswaldpitscheider.hivedirector.feature.scanner.ScannerRoute
 import de.oswaldpitscheider.hivedirector.feature.scanner.scannerEntries
+import de.oswaldpitscheider.hivedirector.feature.settings.PeopleRoute
 import de.oswaldpitscheider.hivedirector.feature.settings.SettingsRoute
 import de.oswaldpitscheider.hivedirector.feature.about.AboutRoute
 import de.oswaldpitscheider.hivedirector.feature.about.aboutEntries
@@ -112,6 +113,7 @@ fun HiveDirectorApp(backStack: AppBackStack, onExit: () -> Unit) {
                     MoreScreen(
                         onHarvest = { backStack.navigate(BatchListRoute) },
                         onSync = { backStack.navigate(SyncRoute) },
+                        onPeople = { backStack.navigate(PeopleRoute) },
                         onSettings = { backStack.navigate(SettingsRoute) },
                         onAbout = { backStack.navigate(AboutRoute) },
                         unreadSyncNotices = unreadSyncNotices,

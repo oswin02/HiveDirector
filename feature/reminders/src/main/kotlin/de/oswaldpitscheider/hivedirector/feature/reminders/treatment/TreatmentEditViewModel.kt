@@ -9,7 +9,11 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import de.oswaldpitscheider.hivedirector.core.model.Clock
 import de.oswaldpitscheider.hivedirector.core.model.TimeZoneProvider
 import de.oswaldpitscheider.hivedirector.core.model.Treatment
+import de.oswaldpitscheider.hivedirector.core.model.Person
+import de.oswaldpitscheider.hivedirector.core.model.calculation.PersonChoices
 import de.oswaldpitscheider.hivedirector.core.model.repository.ColonyRepository
+import de.oswaldpitscheider.hivedirector.core.model.repository.PersonRepository
+import de.oswaldpitscheider.hivedirector.core.model.repository.SettingsRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.TreatmentRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.WriteResult
 import de.oswaldpitscheider.hivedirector.core.model.validation.TreatmentInput
@@ -33,6 +37,8 @@ data class TreatmentForm(
     val dose: String = "",
     val withdrawalDays: String = "",
     val notes: String = "",
+    /** WA-02: who treated. */
+    val personId: UUID? = null,
 )
 
 /** Fields that can show an error message. */
@@ -49,7 +55,12 @@ data class TreatmentEditState(
     val confirmingDelete: Boolean = false,
     /** The screen should close: saved, deleted, or the treatment no longer exists. */
     val closed: Boolean = false,
-)
+    /** Everyone, in natural order; [persons] are the ones offered. */
+    val people: List<Person> = emptyList(),
+) {
+    /** WA-02: "nobody" first, then the active people and the treatment's own person. */
+    val persons: List<Pair<UUID?, String>> get() = PersonChoices.options(people, form.personId)
+}
 
 /** Records a new treatment of [colonyId] when [id] is null, otherwise edits it (RM-10–RM-15). */
 @HiltViewModel(assistedFactory = TreatmentEditViewModel.Factory::class)
@@ -58,6 +69,8 @@ class TreatmentEditViewModel @AssistedInject constructor(
     @Assisted("id") private val id: UUID?,
     private val treatments: TreatmentRepository,
     colonies: ColonyRepository,
+    persons: PersonRepository,
+    settings: SettingsRepository,
     clock: Clock,
     zones: TimeZoneProvider,
 ) : ViewModel() {
@@ -77,6 +90,16 @@ class TreatmentEditViewModel @AssistedInject constructor(
     init {
         viewModelScope.launch {
             colonies.observeDisplayNames().first()[colonyId].let { name -> _state.update { it.copy(colonyName = name) } }
+        }
+        viewModelScope.launch {
+            persons.observeAll().collect { people -> _state.update { it.copy(people = people) } }
+        }
+        if (id == null) {
+            // WA-02: a new treatment gets the person using this device.
+            viewModelScope.launch {
+                val me = settings.myPerson.first()
+                _state.update { it.copy(form = it.form.copy(personId = it.form.personId ?: me)) }
+            }
         }
         if (id != null) {
             viewModelScope.launch {
@@ -105,6 +128,7 @@ class TreatmentEditViewModel @AssistedInject constructor(
             dose = form.dose,
             withdrawalDays = (withdrawalDays as Validated.Valid).value,
             notes = form.notes,
+            personId = form.personId,
         )
         viewModelScope.launch {
             val result = if (id == null) treatments.create(input) else treatments.update(id, input)
@@ -138,6 +162,7 @@ private fun Treatment.toForm() = TreatmentForm(
     dose = dose.orEmpty(),
     withdrawalDays = withdrawalDays.toString(),
     notes = notes.orEmpty(),
+    personId = personId,
 )
 
 private fun Set<ValidationError>.toFieldErrors(): Map<TreatmentField, ValidationError> =

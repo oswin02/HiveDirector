@@ -5,6 +5,8 @@ import de.oswaldpitscheider.hivedirector.core.testing.FakeApiaryRepository
 import de.oswaldpitscheider.hivedirector.core.testing.FakeColonyRepository
 import de.oswaldpitscheider.hivedirector.core.testing.FakeHiveRepository
 import de.oswaldpitscheider.hivedirector.core.testing.FakeInspectionRepository
+import de.oswaldpitscheider.hivedirector.core.testing.FakePersonRepository
+import de.oswaldpitscheider.hivedirector.core.testing.person
 import de.oswaldpitscheider.hivedirector.core.testing.FakeTaskRepository
 import de.oswaldpitscheider.hivedirector.core.testing.FakeSettingsRepository
 import de.oswaldpitscheider.hivedirector.core.testing.FakeTreatmentRepository
@@ -45,11 +47,15 @@ class DueOverviewViewModelTest {
     }
 
     private val computation = RecordingDispatcher()
+    private val settings = FakeSettingsRepository()
+    private val persons = FakePersonRepository()
 
     private fun overview() = DueOverviewViewModel(
-        DueItemsSource(colonies, inspections, treatments, tasks, FakeSettingsRepository(), hives, computation),
+        DueItemsSource(colonies, inspections, treatments, tasks, settings, hives, computation),
         tasks,
         apiaries,
+        persons,
+        settings,
         TEST_CLOCK,
         TEST_ZONE,
     )
@@ -198,5 +204,44 @@ class DueOverviewViewModelTest {
         overview.setApiary(forest.meta.id)
 
         assertEquals(listOf("Volk 4"), overview.state.value.groups.flatMap { group -> group.rows.map { it.title } })
+    }
+
+    @Test
+    fun `WA-04 mine shows the tasks of this device's person and those without a person, and is kept on the device`() {
+        val hans = person("Hans")
+        val anna = person("Anna")
+        persons.persons.value = listOf(hans, anna)
+        settings.myPerson.value = hans.meta.id
+        tasks.tasks.value = listOf(
+            task("Hans' Aufgabe", "2026-11-05").copy(personId = hans.meta.id),
+            task("Annas Aufgabe", "2026-11-05").copy(personId = anna.meta.id),
+            task("Für alle", "2026-11-05"),
+        )
+        val vm = overview()
+        assertFalse(vm.state.value.onlyMine)
+        assertTrue(vm.state.value.canLimitToMine)
+
+        vm.setOnlyMine(true)
+
+        assertTrue(settings.onlyMine.value)
+        assertTrue(vm.state.value.onlyMine)
+        assertEquals(listOf("Für alle", "Hans' Aufgabe"), vm.state.value.due.filter { it.kind == DueKind.TASK }.mapNotNull { it.title }.sorted())
+    }
+
+    @Test
+    fun `WA-03 a task of an apiary is filtered by that apiary and shows the apiary and the person in charge`() {
+        val orchard = apiary("Obstwiese")
+        apiaries.apiaries.value = listOf(orchard)
+        val anna = person("Anna")
+        persons.persons.value = listOf(anna)
+        tasks.tasks.value = listOf(task("Durchsicht", "2026-11-05").copy(apiaryId = orchard.meta.id, personId = anna.meta.id))
+        val vm = overview()
+
+        vm.setApiary(orchard.meta.id)
+
+        val row = vm.state.value.due.single { it.kind == DueKind.TASK }
+        assertEquals(orchard.meta.id, row.apiaryId)
+        assertEquals("Obstwiese", row.apiaryName)
+        assertEquals("Anna", row.personName)
     }
 }

@@ -7,6 +7,7 @@ import de.oswaldpitscheider.hivedirector.core.model.sync.SyncNotices
 import kotlinx.coroutines.flow.Flow
 import java.time.Instant
 import java.time.LocalTime
+import java.util.UUID
 
 /** Device-local settings. They are never part of the sync file (data model, "Device-Local Data"). */
 interface SettingsRepository {
@@ -49,4 +50,14 @@ interface SettingsRepository {
     val syncNotices: Flow<SyncNotices>
 
     suspend fun setSyncNotices(value: SyncNotices)
+
+    /** WA-02: the person using this device ("This is me"); null until chosen. Device state, not in the backup. */
+    val myPerson: Flow<UUID?>
+
+    suspend fun setMyPerson(id: UUID?)
+
+    /** WA-04: the due overview and the notification show only this device's person's tasks; off until switched on. */
+    val onlyMine: Flow<Boolean>
+
+    suspend fun setOnlyMine(on: Boolean)
 }

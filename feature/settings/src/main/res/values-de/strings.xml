@@ -37,4 +37,19 @@
     <string name="settings_theme_system">Wie das System</string>
     <string name="settings_theme_light">Hell</string>
     <string name="settings_theme_dark">Dunkel</string>
+    <string name="settings_people_title">Personen</string>
+    <string name="settings_people_hint">Alle, die im Betrieb arbeiten. Neue Durchsichten, Behandlungen und Aufgaben bekommen die Person dieses Geräts; du kannst sie jeweils ändern.</string>
+    <string name="settings_people_empty">Noch keine Personen</string>
+    <string name="settings_people_add">Person hinzufügen</string>
+    <string name="settings_people_new">Neue Person</string>
+    <string name="settings_people_edit">Person bearbeiten</string>
+    <string name="settings_people_name">Name</string>
+    <string name="settings_people_this_is_me">Das bin ich (auf diesem Gerät)</string>
+    <string name="settings_people_active">Arbeitet noch im Betrieb</string>
+    <string name="settings_people_me">Ich, auf diesem Gerät</string>
+    <string name="settings_people_inactive">Nicht mehr im Betrieb</string>
+    <string name="settings_people_save">Speichern</string>
+    <string name="settings_people_cancel">Abbrechen</string>
+    <string name="settings_people_error_missing">Gib einen Namen ein.</string>
+    <string name="settings_people_error_too_long">Höchstens 60 Zeichen.</string>
 </resources>

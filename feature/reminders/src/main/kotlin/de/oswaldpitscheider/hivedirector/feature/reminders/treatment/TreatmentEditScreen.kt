@@ -23,6 +23,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import de.oswaldpitscheider.hivedirector.core.ui.R as UiR
 import de.oswaldpitscheider.hivedirector.core.ui.component.AppTopBar
+import de.oswaldpitscheider.hivedirector.core.ui.component.PersonField
 import de.oswaldpitscheider.hivedirector.core.ui.component.DateField
 import de.oswaldpitscheider.hivedirector.core.ui.component.FormTextField
 import de.oswaldpitscheider.hivedirector.core.ui.component.colonyLabel
@@ -103,6 +104,13 @@ internal fun TreatmentEditScreen(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
+            PersonField(
+                label = stringResource(UiR.string.core_ui_person),
+                none = stringResource(UiR.string.core_ui_person_none),
+                options = state.persons,
+                selected = form.personId,
+                onSelect = { update(form.copy(personId = it)) },
+            )
             FormTextField(
                 label = stringResource(R.string.reminders_treatment_notes),
                 value = form.notes,

@@ -22,18 +22,22 @@
     <string name="reminders_error_withdrawal_missing">Gib die Wartezeit laut Packungsbeilage an, 0 wenn es keine gibt.</string>
     <string name="reminders_error_withdrawal_negative">Gib 0 oder mehr Tage an.</string>
     <string name="reminders_error_end_before_start">Das Ende darf nicht vor dem Beginn liegen.</string>
-    <!-- Erinnerungen -->
-    <string name="reminders_task_new">Neue Erinnerung</string>
-    <string name="reminders_task_edit">Erinnerung bearbeiten</string>
+    <!-- Aufgaben -->
+    <string name="reminders_task_new">Neue Aufgabe</string>
+    <string name="reminders_task_edit">Aufgabe bearbeiten</string>
     <string name="reminders_task_title">Titel</string>
     <string name="reminders_task_date">Fällig am</string>
     <string name="reminders_task_colony">Volk</string>
     <string name="reminders_task_no_colony">Kein Volk</string>
     <string name="reminders_task_notes">Notizen</string>
-    <string name="reminders_task_delete_title">Erinnerung löschen?</string>
-    <string name="reminders_task_delete_text">Die Erinnerung wird entfernt.</string>
-    <string name="reminders_task_add">Erinnerung hinzufügen</string>
-    <string name="reminders_colony_tasks">Erinnerungen</string>
+    <string name="reminders_task_apiary">Bienenstand</string>
+    <string name="reminders_task_no_apiary">Kein Bienenstand</string>
+    <string name="reminders_task_person">Zuständig</string>
+    <string name="reminders_task_anyone">Alle</string>
+    <string name="reminders_task_delete_title">Aufgabe löschen?</string>
+    <string name="reminders_task_delete_text">Die Aufgabe wird entfernt.</string>
+    <string name="reminders_task_add">Aufgabe hinzufügen</string>
+    <string name="reminders_colony_tasks">Aufgaben</string>
     <string name="reminders_error_title_missing">Gib einen Titel ein.</string>
     <string name="reminders_error_colony_missing">Dieses Volk gibt es nicht mehr.</string>
     <!-- Fällig -->
@@ -47,7 +51,7 @@
     <string name="reminders_mark_open">Als nicht erledigt markieren</string>
     <!-- Benachrichtigungen -->
     <string name="reminders_channel_name">Fälliges</string>
-    <string name="reminders_channel_description">Durchsichten, Ende von Wartezeiten und deine Erinnerungen an ihrem Tag</string>
+    <string name="reminders_channel_description">Durchsichten, Ende von Wartezeiten und Aufgaben an ihrem Tag</string>
     <!-- LO-09 -->
     <string name="reminders_due_no_apiary">Ohne Bienenstand</string>
     <plurals name="reminders_due_apiary_inspections">
@@ -69,20 +73,21 @@
         <item quantity="other">%1$d Wartezeiten enden</item>
     </plurals>
     <plurals name="reminders_summary_tasks">
-        <item quantity="one">%1$d Erinnerung</item>
-        <item quantity="other">%1$d Erinnerungen</item>
+        <item quantity="one">%1$d Aufgabe</item>
+        <item quantity="other">%1$d Aufgaben</item>
     </plurals>
     <!-- Berechtigungen -->
     <string name="reminders_permission_title">Benachrichtigung am Fälligkeitstag</string>
-    <string name="reminders_permission_notifications_text">HiveDirector zeigt eine Benachrichtigung an dem Tag, an dem eine Durchsicht, das Ende einer Wartezeit oder eine Erinnerung fällig ist. Dafür fragt Android, ob du Benachrichtigungen erlaubst.</string>
+    <string name="reminders_permission_notifications_text">HiveDirector zeigt eine Benachrichtigung an dem Tag, an dem eine Durchsicht, das Ende einer Wartezeit oder eine Aufgabe fällig ist. Dafür fragt Android, ob du Benachrichtigungen erlaubst.</string>
     <string name="reminders_permission_alarms_text">Damit die Benachrichtigung zur gewählten Uhrzeit kommt, muss HiveDirector Wecker stellen dürfen. Erlaube im nächsten Bildschirm „Wecker und Erinnerungen“. Ohne diese Erlaubnis siehst du alles Fällige weiterhin hier.</string>
     <string name="reminders_permission_allow_notifications">Benachrichtigungen erlauben</string>
     <string name="reminders_permission_allow_alarms">Wecker erlauben</string>
     <string name="reminders_permission_notifications_status">Benachrichtigungen</string>
-    <string name="reminders_permission_alarms_status">Wecker zur Erinnerungszeit</string>
+    <string name="reminders_permission_alarms_status">Wecker zur Benachrichtigungszeit</string>
     <string name="reminders_permission_allowed">Erlaubt</string>
     <string name="reminders_permission_not_allowed">Nicht erlaubt</string>
     <string name="reminders_group_overdue">Überfällig</string>
     <string name="reminders_group_this_week">Diese Woche</string>
     <string name="reminders_group_later">Später</string>
+    <string name="reminders_due_only_mine">Nur meine</string>
 </resources>

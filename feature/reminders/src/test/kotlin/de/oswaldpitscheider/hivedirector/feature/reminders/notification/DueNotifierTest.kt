@@ -59,7 +59,18 @@ class DueNotifierTest {
 
         val shown = notifications.allNotifications.single()
         assertEquals("Due today", shown.title())
-        assertEquals("1 inspection · 1 withdrawal period ends · 1 reminder", shown.text())
+        assertEquals("1 inspection · 1 withdrawal period ends · 1 task", shown.text())
+    }
+
+    @Test
+    fun `WA-04 limited to mine, the notification leaves out the tasks of others`() {
+        shadowOf(context).grantPermissions(Manifest.permission.POST_NOTIFICATIONS)
+        data.tasks.tasks.value = listOf(füttern.copy(personId = java.util.UUID.randomUUID()))
+        data.settings.onlyMine.value = true
+
+        show()
+
+        assertEquals("1 inspection · 1 withdrawal period ends", notifications.allNotifications.single().text())
     }
 
     @Test

@@ -13,6 +13,7 @@ import de.oswaldpitscheider.hivedirector.core.model.TimeZoneProvider
 import de.oswaldpitscheider.hivedirector.core.model.calculation.DueDateCalculator
 import de.oswaldpitscheider.hivedirector.core.model.repository.ColonyRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.InspectionRepository
+import de.oswaldpitscheider.hivedirector.core.model.repository.PersonRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.SettingsRepository
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -31,6 +32,8 @@ data class InspectionRow(
     val queenSeen: Boolean?,
     val queenCells: QueenCells?,
     val queenlessSuspected: Boolean?,
+    /** WA-02: who inspected; null when not recorded. */
+    val personName: String? = null,
 )
 
 data class ColonyInspectionsState(
@@ -48,6 +51,7 @@ class ColonyInspectionsViewModel @AssistedInject constructor(
     @Assisted private val colonyId: UUID,
     inspections: InspectionRepository,
     colonies: ColonyRepository,
+    persons: PersonRepository,
     settings: SettingsRepository,
     clock: Clock,
     zones: TimeZoneProvider,
@@ -66,19 +70,21 @@ class ColonyInspectionsViewModel @AssistedInject constructor(
         colonies.observePlacements(colonyId),
         inspections.observeOfColony(colonyId),
         settings.seasonIntervals,
-    ) { colony, placements, list, seasons ->
+        persons.observeAll(),
+    ) { colony, placements, list, seasons, people ->
+        val names = people.associate { it.meta.id to it.name }
         // IN-12: every save, edit or delete changes the inspections, so the due date is calculated anew.
         val nextDue = colony?.let { DueDateCalculator.nextInspectionDue(it, list, placements, seasons, today) }
         ColonyInspectionsState(
             loading = false,
             nextDue = nextDue,
             overdue = nextDue != null && nextDue < today,
-            rows = list.sortedByDescending { it.date }.map { it.toRow() },
+            rows = list.sortedByDescending { it.date }.map { it.toRow(it.personId?.let(names::get)) },
         )
     }.stateIn(viewModelScope, SharingStarted.Eagerly, ColonyInspectionsState())
 }
 
-private fun Inspection.toRow() = InspectionRow(
+private fun Inspection.toRow(personName: String?) = InspectionRow(
     id = meta.id,
     date = date,
     strength = strength?.value,
@@ -87,4 +93,5 @@ private fun Inspection.toRow() = InspectionRow(
     queenSeen = queenSeen,
     queenCells = queenCells,
     queenlessSuspected = queenlessSuspected,
+    personName = personName,
 )

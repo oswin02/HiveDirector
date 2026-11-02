@@ -94,7 +94,7 @@
     <string name="hives_colony_history">Bisherige Beuten</string>
     <string name="hives_deleted_hive">Gelöschte Beute</string>
     <string name="hives_colony_delete_title">Volk löschen?</string>
-    <string name="hives_colony_delete_text">Belegungen, Durchsichten, Behandlungen und Erinnerungen werden mitgelöscht. Ernteposten bleiben erhalten.</string>
+    <string name="hives_colony_delete_text">Belegungen, Durchsichten, Behandlungen und Aufgaben werden mitgelöscht. Ernteposten bleiben erhalten.</string>
     <string name="hives_queen_white">Weiß</string>
     <string name="hives_queen_yellow">Gelb</string>
     <string name="hives_queen_red">Rot</string>

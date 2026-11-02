@@ -2,6 +2,8 @@ package de.oswaldpitscheider.hivedirector.feature.reminders.colony
 
 import de.oswaldpitscheider.hivedirector.core.testing.CHANGED_AT
 import de.oswaldpitscheider.hivedirector.core.testing.FakeTaskRepository
+import de.oswaldpitscheider.hivedirector.core.testing.FakePersonRepository
+import de.oswaldpitscheider.hivedirector.core.testing.person
 import de.oswaldpitscheider.hivedirector.core.testing.FakeTreatmentRepository
 import de.oswaldpitscheider.hivedirector.core.testing.MainDispatcherExtension
 import de.oswaldpitscheider.hivedirector.core.testing.TEST_CLOCK
@@ -27,7 +29,9 @@ class ColonyCareViewModelTest {
     private val linde = colony("Linde")
     private val akazie = colony("Akazie")
 
-    private fun careOf() = ColonyCareViewModel(linde.meta.id, treatments, tasks, TEST_CLOCK, TEST_ZONE)
+    private val persons = FakePersonRepository()
+
+    private fun careOf() = ColonyCareViewModel(linde.meta.id, treatments, tasks, persons, TEST_CLOCK, TEST_ZONE)
 
     @Test
     fun `RM-13 an active withdrawal period is shown with its end`() {
@@ -71,5 +75,18 @@ class ColonyCareViewModelTest {
 
         assertEquals(listOf("Füttern", "Honigraum"), rows.map { it.title })
         assertEquals(listOf(true, false), rows.map { it.overdue })
+    }
+
+    @Test
+    fun `WA-02 treatments and tasks show their person, inactive ones too`() {
+        val otto = person("Otto", active = false)
+        persons.persons.value = listOf(otto)
+        treatments.treatments.value = listOf(treatment(linde, "2026-10-20", withdrawalDays = 0).copy(personId = otto.meta.id))
+        tasks.tasks.value = listOf(task("Honigraum", "2026-11-05", linde).copy(personId = otto.meta.id), task("Füttern", "2026-11-06", linde))
+
+        val state = careOf().state.value
+
+        assertEquals("Otto", state.treatments.single().personName)
+        assertEquals(listOf("Otto", null), state.tasks.map { it.personName })
     }
 }

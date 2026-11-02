@@ -10,7 +10,11 @@ import de.oswaldpitscheider.hivedirector.core.model.Clock
 import de.oswaldpitscheider.hivedirector.core.model.Inspection
 import de.oswaldpitscheider.hivedirector.core.model.QueenCells
 import de.oswaldpitscheider.hivedirector.core.model.TimeZoneProvider
+import de.oswaldpitscheider.hivedirector.core.model.Person
+import de.oswaldpitscheider.hivedirector.core.model.calculation.PersonChoices
 import de.oswaldpitscheider.hivedirector.core.model.repository.ColonyRepository
+import de.oswaldpitscheider.hivedirector.core.model.repository.PersonRepository
+import de.oswaldpitscheider.hivedirector.core.model.repository.SettingsRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.InspectionRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.WriteResult
 import de.oswaldpitscheider.hivedirector.core.model.validation.InspectionInput
@@ -39,6 +43,8 @@ data class InspectionForm(
     val queenlessSuspected: Boolean? = null,
     val foodStores: Int? = null,
     val notes: String = "",
+    /** WA-02: who inspected. */
+    val personId: UUID? = null,
 )
 
 /** Fields that can show an error message. */
@@ -55,7 +61,12 @@ data class InspectionEditState(
     val confirmingDelete: Boolean = false,
     /** The screen should close: saved, deleted, or the inspection no longer exists. */
     val closed: Boolean = false,
-)
+    /** Everyone, in natural order; [persons] are the ones offered. */
+    val people: List<Person> = emptyList(),
+) {
+    /** WA-02: "nobody" first, then the active people and the inspection's own person. */
+    val persons: List<Pair<UUID?, String>> get() = PersonChoices.options(people, form.personId)
+}
 
 /** Records a new inspection of [colonyId] when [id] is null, otherwise edits it (IN-01–07, IN-11). */
 @HiltViewModel(assistedFactory = InspectionEditViewModel.Factory::class)
@@ -64,6 +75,8 @@ class InspectionEditViewModel @AssistedInject constructor(
     @Assisted("id") private val id: UUID?,
     private val inspections: InspectionRepository,
     colonies: ColonyRepository,
+    persons: PersonRepository,
+    settings: SettingsRepository,
     clock: Clock,
     zones: TimeZoneProvider,
 ) : ViewModel() {
@@ -89,6 +102,16 @@ class InspectionEditViewModel @AssistedInject constructor(
     init {
         viewModelScope.launch {
             colonies.observeDisplayNames().first()[colonyId].let { name -> _state.update { it.copy(colonyName = name) } }
+        }
+        viewModelScope.launch {
+            persons.observeAll().collect { people -> _state.update { it.copy(people = people) } }
+        }
+        if (id == null) {
+            // WA-02: a new inspection gets the person using this device.
+            viewModelScope.launch {
+                val me = settings.myPerson.first()
+                _state.update { it.copy(form = it.form.copy(personId = it.form.personId ?: me)) }
+            }
         }
         if (id != null) {
             viewModelScope.launch {
@@ -127,6 +150,7 @@ class InspectionEditViewModel @AssistedInject constructor(
             queenlessSuspected = form.queenlessSuspected,
             foodStores = form.foodStores,
             notes = form.notes,
+            personId = form.personId,
         )
         viewModelScope.launch {
             val result = if (id == null) inspections.create(input) else inspections.update(id, input)
@@ -167,6 +191,7 @@ private fun Inspection.toForm() = InspectionForm(
     queenlessSuspected = queenlessSuspected,
     foodStores = foodStores?.value,
     notes = notes.orEmpty(),
+    personId = personId,
 )
 
 private fun Set<ValidationError>.toFieldErrors(): Map<InspectionField, ValidationError> =

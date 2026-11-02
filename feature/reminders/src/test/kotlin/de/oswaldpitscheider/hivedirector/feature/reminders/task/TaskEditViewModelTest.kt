@@ -3,7 +3,12 @@ package de.oswaldpitscheider.hivedirector.feature.reminders.task
 import de.oswaldpitscheider.hivedirector.core.model.Task
 import de.oswaldpitscheider.hivedirector.core.model.validation.ValidationError
 import de.oswaldpitscheider.hivedirector.core.testing.CHANGED_AT
+import de.oswaldpitscheider.hivedirector.core.testing.FakeApiaryRepository
 import de.oswaldpitscheider.hivedirector.core.testing.FakeColonyRepository
+import de.oswaldpitscheider.hivedirector.core.testing.FakePersonRepository
+import de.oswaldpitscheider.hivedirector.core.testing.FakeSettingsRepository
+import de.oswaldpitscheider.hivedirector.core.testing.apiary
+import de.oswaldpitscheider.hivedirector.core.testing.person
 import de.oswaldpitscheider.hivedirector.core.testing.FakeTaskRepository
 import de.oswaldpitscheider.hivedirector.core.testing.MainDispatcherExtension
 import de.oswaldpitscheider.hivedirector.core.testing.TEST_CLOCK
@@ -27,6 +32,9 @@ class TaskEditViewModelTest {
 
     private val tasks = FakeTaskRepository()
     private val colonies = FakeColonyRepository()
+    private val apiaries = FakeApiaryRepository().apply { apiaries.value = emptyList() }
+    private val persons = FakePersonRepository()
+    private val settings = FakeSettingsRepository()
     private val linde = colony("Linde")
     private val akazie = colony("Akazie")
 
@@ -35,7 +43,7 @@ class TaskEditViewModelTest {
     }
 
     private fun editOf(id: UUID? = null, colonyId: UUID? = null) =
-        TaskEditViewModel(id, colonyId, tasks, colonies, TEST_CLOCK, TEST_ZONE)
+        TaskEditViewModel(id, colonyId, tasks, colonies, apiaries, persons, settings, TEST_CLOCK, TEST_ZONE)
 
     private fun TaskEditViewModel.change(block: TaskForm.() -> TaskForm) = update(state.value.form.block())
 
@@ -110,5 +118,52 @@ class TaskEditViewModelTest {
     @Test
     fun `a task that no longer exists closes the screen`() {
         assertTrue(editOf(UUID.randomUUID()).state.value.closed)
+    }
+
+    @Test
+    fun `WA-02 a new task is given to this device's person, and only active people are offered`() {
+        val hans = person("Hans")
+        val anna = person("Anna")
+        val old = person("Otto", active = false)
+        persons.persons.value = listOf(hans, anna, old)
+        settings.myPerson.value = hans.meta.id
+
+        val edit = editOf()
+
+        assertEquals(hans.meta.id, edit.state.value.form.personId)
+        assertEquals(listOf(null, anna.meta.id, hans.meta.id), edit.state.value.persons.map { it.first })
+    }
+
+    @Test
+    fun `WA-03 a task is saved with an apiary and a person in charge, and picking a colony clears the apiary`() {
+        val orchard = apiary("Obstwiese")
+        apiaries.apiaries.value = listOf(orchard)
+        val anna = person("Anna")
+        persons.persons.value = listOf(anna)
+        val edit = editOf()
+        assertEquals(listOf(null, orchard.meta.id), edit.state.value.apiaries.map { it.first })
+
+        edit.change { copy(title = "Durchsicht", apiaryId = orchard.meta.id, personId = anna.meta.id) }
+        edit.pickColony(linde.meta.id)
+        assertNull(edit.state.value.form.apiaryId)
+        edit.pickApiary(orchard.meta.id)
+        assertNull(edit.state.value.form.colonyId)
+        edit.save()
+
+        assertEquals(orchard.meta.id, saved.apiaryId)
+        assertEquals(anna.meta.id, saved.personId)
+    }
+
+    @Test
+    fun `WA-02 an inactive person stays on a task that has it`() {
+        val old = person("Otto", active = false)
+        persons.persons.value = listOf(old)
+        val stored = task("Gläser", TODAY.toString()).copy(personId = old.meta.id)
+        tasks.tasks.value = listOf(stored)
+
+        val edit = editOf(id = stored.meta.id)
+
+        assertEquals(old.meta.id, edit.state.value.form.personId)
+        assertEquals(listOf(null, old.meta.id), edit.state.value.persons.map { it.first })
     }
 }

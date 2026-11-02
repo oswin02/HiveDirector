@@ -22,18 +22,22 @@
     <string name="reminders_error_withdrawal_missing">Enter the withdrawal period from the product label, 0 if there is none.</string>
     <string name="reminders_error_withdrawal_negative">Enter 0 or more days.</string>
     <string name="reminders_error_end_before_start">The end date must not be before the start date.</string>
-    <!-- Reminders -->
-    <string name="reminders_task_new">New reminder</string>
-    <string name="reminders_task_edit">Edit reminder</string>
+    <!-- Tasks -->
+    <string name="reminders_task_new">New task</string>
+    <string name="reminders_task_edit">Edit task</string>
     <string name="reminders_task_title">Title</string>
     <string name="reminders_task_date">Due date</string>
     <string name="reminders_task_colony">Colony</string>
     <string name="reminders_task_no_colony">No colony</string>
     <string name="reminders_task_notes">Notes</string>
-    <string name="reminders_task_delete_title">Delete reminder?</string>
-    <string name="reminders_task_delete_text">The reminder is removed.</string>
-    <string name="reminders_task_add">Add reminder</string>
-    <string name="reminders_colony_tasks">Reminders</string>
+    <string name="reminders_task_apiary">Apiary</string>
+    <string name="reminders_task_no_apiary">No apiary</string>
+    <string name="reminders_task_person">In charge</string>
+    <string name="reminders_task_anyone">Anyone</string>
+    <string name="reminders_task_delete_title">Delete task?</string>
+    <string name="reminders_task_delete_text">The task is removed.</string>
+    <string name="reminders_task_add">Add task</string>
+    <string name="reminders_colony_tasks">Tasks</string>
     <string name="reminders_error_title_missing">Enter a title.</string>
     <string name="reminders_error_colony_missing">This colony no longer exists.</string>
     <!-- Due overview -->
@@ -47,7 +51,7 @@
     <string name="reminders_mark_open">Mark as not done</string>
     <!-- Notifications -->
     <string name="reminders_channel_name">Due items</string>
-    <string name="reminders_channel_description">Inspections, ends of withdrawal periods and your reminders on their day</string>
+    <string name="reminders_channel_description">Inspections, ends of withdrawal periods and tasks on their day</string>
     <!-- LO-09 -->
     <string name="reminders_due_no_apiary">Without apiary</string>
     <plurals name="reminders_due_apiary_inspections">
@@ -69,20 +73,21 @@
         <item quantity="other">%1$d withdrawal periods end</item>
     </plurals>
     <plurals name="reminders_summary_tasks">
-        <item quantity="one">%1$d reminder</item>
-        <item quantity="other">%1$d reminders</item>
+        <item quantity="one">%1$d task</item>
+        <item quantity="other">%1$d tasks</item>
     </plurals>
     <!-- Permissions -->
     <string name="reminders_permission_title">Notifications on the due day</string>
-    <string name="reminders_permission_notifications_text">HiveDirector shows a notification on the day an inspection, the end of a withdrawal period or a reminder is due. For this, Android asks you to allow notifications.</string>
+    <string name="reminders_permission_notifications_text">HiveDirector shows a notification on the day an inspection, the end of a withdrawal period or a task is due. For this, Android asks you to allow notifications.</string>
     <string name="reminders_permission_alarms_text">To show the notification at your chosen time, HiveDirector needs to set alarms. Allow “Alarms &amp; reminders” in the next screen. Without it, everything due still shows here.</string>
     <string name="reminders_permission_allow_notifications">Allow notifications</string>
     <string name="reminders_permission_allow_alarms">Allow alarms</string>
     <string name="reminders_permission_notifications_status">Notifications</string>
-    <string name="reminders_permission_alarms_status">Alarms at the reminder time</string>
+    <string name="reminders_permission_alarms_status">Alarms at the notification time</string>
     <string name="reminders_permission_allowed">Allowed</string>
     <string name="reminders_permission_not_allowed">Not allowed</string>
     <string name="reminders_group_overdue">Overdue</string>
     <string name="reminders_group_this_week">This week</string>
     <string name="reminders_group_later">Later</string>
+    <string name="reminders_due_only_mine">Only mine</string>
 </resources>

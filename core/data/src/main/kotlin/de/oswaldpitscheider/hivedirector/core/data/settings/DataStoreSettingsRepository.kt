@@ -14,6 +14,7 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import java.time.Instant
 import java.time.LocalTime
+import java.util.UUID
 
 /**
  * Device-local settings in DataStore Preferences (ADR 0006): the beekeeper's choices in [dataStore], the sync state
@@ -84,6 +85,20 @@ class DataStoreSettingsRepository(
 
     override suspend fun setSyncNotices(value: SyncNotices) {
         device.edit { it[DeviceKeys.SYNC_NOTICES] = SyncNoticeCodec.encode(value) }
+    }
+
+    override val myPerson: Flow<UUID?> = device.read { prefs ->
+        prefs[DeviceKeys.MY_PERSON]?.let { runCatching { UUID.fromString(it) }.getOrNull() }
+    }
+
+    override suspend fun setMyPerson(id: UUID?) {
+        device.edit { prefs -> if (id == null) prefs.remove(DeviceKeys.MY_PERSON) else prefs[DeviceKeys.MY_PERSON] = id.toString() }
+    }
+
+    override val onlyMine: Flow<Boolean> = dataStore.read { it[SettingsKeys.ONLY_MINE] ?: false }
+
+    override suspend fun setOnlyMine(on: Boolean) {
+        dataStore.edit { it[SettingsKeys.ONLY_MINE] = on }
     }
 
     private fun <T> DataStore<Preferences>.read(value: (Preferences) -> T): Flow<T> = data.map(value).distinctUntilChanged()

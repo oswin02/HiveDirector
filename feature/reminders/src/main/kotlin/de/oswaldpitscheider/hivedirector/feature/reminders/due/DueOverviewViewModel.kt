@@ -7,6 +7,8 @@ import de.oswaldpitscheider.hivedirector.core.model.Clock
 import de.oswaldpitscheider.hivedirector.core.model.TimeZoneProvider
 import de.oswaldpitscheider.hivedirector.core.model.calculation.DueItem
 import de.oswaldpitscheider.hivedirector.core.model.repository.ApiaryRepository
+import de.oswaldpitscheider.hivedirector.core.model.repository.PersonRepository
+import de.oswaldpitscheider.hivedirector.core.model.repository.SettingsRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.TaskRepository
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -35,8 +37,12 @@ data class DueRow(
     val colonyId: UUID?,
     val colonyName: String?,
     val taskId: UUID? = null,
-    /** LO-09, LO-10: the apiary of the colony, for grouping and filtering. */
+    /** LO-09, LO-10: the apiary of the colony, or of a task about an apiary (WA-03), for grouping and filtering. */
     val apiaryId: UUID? = null,
+    /** WA-03: the apiary a task is about. */
+    val apiaryName: String? = null,
+    /** WA-03: the person in charge of a task. */
+    val personName: String? = null,
 )
 
 data class DoneRow(val id: UUID, val title: String, val dueDate: LocalDate)
@@ -52,6 +58,9 @@ data class DueOverviewState(
     /** LO-10: the apiaries to filter by, and the one chosen. */
     val apiaries: List<Pair<UUID, String>> = emptyList(),
     val apiaryId: UUID? = null,
+    /** WA-04: limited to this device's person, offered once there are people. */
+    val onlyMine: Boolean = false,
+    val canLimitToMine: Boolean = false,
 )
 
 /** The Due tab: everything due, grouped by urgency, and the done tasks (RM-21, RM-37, LF-06). */
@@ -60,6 +69,8 @@ class DueOverviewViewModel @Inject constructor(
     source: DueItemsSource,
     private val tasks: TaskRepository,
     apiaries: ApiaryRepository,
+    persons: PersonRepository,
+    private val settings: SettingsRepository,
     clock: Clock,
     zones: TimeZoneProvider,
 ) : ViewModel() {
@@ -71,10 +82,13 @@ class DueOverviewViewModel @Inject constructor(
 
     private val items = combine(source.items(today), source.apiaryOfColonies(), source.colonyNames(), ::Triple)
 
+    private val lookups = combine(apiaries.observeAll(), persons.observeAll(), settings.onlyMine, ::Triple)
+
     val state: StateFlow<DueOverviewState> =
-        combine(items, tasks.observeDone(), apiaries.observeAll(), expanded, apiaryFilter) { (items, apiaryOf, names), done, apiaryList, open, filter ->
+        combine(items, tasks.observeDone(), lookups, expanded, apiaryFilter) { (items, apiaryOf, names), done, (apiaryList, people, onlyMine), open, filter ->
             val apiaryNames = apiaryList.associate { it.meta.id to it.name }
-            val due = items.map { it.toRow(names, apiaryOf) }.filter { filter == null || it.apiaryId == filter }
+            val personNames = people.associate { it.meta.id to it.name }
+            val due = items.map { it.toRow(names, apiaryOf, apiaryNames, personNames) }.filter { filter == null || it.apiaryId == filter }
             DueOverviewState(
                 loading = false,
                 due = due,
@@ -83,11 +97,18 @@ class DueOverviewViewModel @Inject constructor(
                 done = done.map { DoneRow(it.meta.id, it.title, it.dueDate) },
                 apiaries = apiaryList.map { it.meta.id to it.name },
                 apiaryId = filter,
+                onlyMine = onlyMine,
+                canLimitToMine = people.isNotEmpty(),
             )
         }.stateIn(viewModelScope, SharingStarted.Eagerly, DueOverviewState())
 
     /** LO-09: shows or hides the colonies of an apiary's row. */
     fun toggle(key: String) = expanded.update { if (key in it) it - key else it + key }
+
+    /** WA-04: kept on this device; the daily notification follows it too. */
+    fun setOnlyMine(on: Boolean) {
+        viewModelScope.launch { settings.setOnlyMine(on) }
+    }
 
     /** LO-10: null shows all apiaries. */
     fun setApiary(apiaryId: UUID?) {
@@ -122,13 +143,23 @@ class DueOverviewViewModel @Inject constructor(
 }
 
 /** [names] are the display names of the colonies (LO-08), [apiaryOf] where each colony stands (LO-09). */
-private fun DueItem.toRow(names: Map<UUID, String>, apiaryOf: Map<UUID, UUID>): DueRow = when (this) {
+private fun DueItem.toRow(
+    names: Map<UUID, String>,
+    apiaryOf: Map<UUID, UUID>,
+    apiaryNames: Map<UUID, String>,
+    personNames: Map<UUID, String>,
+): DueRow = when (this) {
     is DueItem.InspectionDue ->
         DueRow("inspection/${colony.meta.id}", DueKind.INSPECTION, date, names[colony.meta.id], colony.meta.id, names[colony.meta.id], apiaryId = apiaryOf[colony.meta.id])
     is DueItem.WithdrawalEnds ->
         DueRow("treatment/${treatment.meta.id}", DueKind.WITHDRAWAL, date, treatment.product, treatment.colonyId, names[treatment.colonyId], apiaryId = apiaryOf[treatment.colonyId])
     is DueItem.TaskDue -> {
         val colonyId = task.colonyId
-        DueRow("task/${task.meta.id}", DueKind.TASK, date, task.title, colonyId, colonyId?.let(names::get), task.meta.id, colonyId?.let(apiaryOf::get))
+        DueRow(
+            "task/${task.meta.id}", DueKind.TASK, date, task.title, colonyId, colonyId?.let(names::get), task.meta.id,
+            apiaryId = task.apiaryId ?: colonyId?.let(apiaryOf::get),
+            apiaryName = task.apiaryId?.let(apiaryNames::get),
+            personName = task.personId?.let(personNames::get),
+        )
     }
 }

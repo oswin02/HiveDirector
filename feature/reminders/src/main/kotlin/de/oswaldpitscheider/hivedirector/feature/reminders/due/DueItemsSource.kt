@@ -30,8 +30,12 @@ class DueItemsSource @Inject constructor(
 ) {
     fun items(today: LocalDate): Flow<List<DueItem>> {
         val records = combine(colonies.observeAll(), colonies.observeAllPlacements(), inspections.observeAll(), ::Triple)
-        return combine(records, treatments.observeAll(), tasks.observeOpen(), settings.seasonIntervals) { (colonyList, placements, inspectionList), treatmentList, open, seasons ->
-            DueItems.list(colonyList, placements, inspectionList, treatmentList, open, seasons, today)
+        // WA-04: limited to this device's person when chosen; the overview and the notification both use this list.
+        val mine = combine(settings.onlyMine, settings.myPerson, ::Pair)
+        return combine(records, treatments.observeAll(), tasks.observeOpen(), settings.seasonIntervals, mine) {
+                (colonyList, placements, inspectionList), treatmentList, open, seasons, (onlyMine, me) ->
+            val all = DueItems.list(colonyList, placements, inspectionList, treatmentList, open, seasons, today)
+            if (onlyMine) DueItems.mine(all, me) else all
         }.flowOn(computation)
     }
 

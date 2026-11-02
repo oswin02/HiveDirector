@@ -10,7 +10,12 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import de.oswaldpitscheider.hivedirector.core.model.Clock
 import de.oswaldpitscheider.hivedirector.core.model.Task
 import de.oswaldpitscheider.hivedirector.core.model.TimeZoneProvider
+import de.oswaldpitscheider.hivedirector.core.model.Person
+import de.oswaldpitscheider.hivedirector.core.model.calculation.PersonChoices
+import de.oswaldpitscheider.hivedirector.core.model.repository.ApiaryRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.ColonyRepository
+import de.oswaldpitscheider.hivedirector.core.model.repository.PersonRepository
+import de.oswaldpitscheider.hivedirector.core.model.repository.SettingsRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.TaskRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.WriteResult
 import de.oswaldpitscheider.hivedirector.core.model.validation.TaskInput
@@ -29,6 +34,10 @@ data class TaskForm(
     val dueDate: LocalDate,
     val colonyId: UUID? = null,
     val notes: String = "",
+    /** WA-03: the apiary the task is about; never together with [colonyId]. */
+    val apiaryId: UUID? = null,
+    /** WA-03: the person in charge, or null for anyone. */
+    val personId: UUID? = null,
 )
 
 /** Fields that can show an error message. */
@@ -40,11 +49,19 @@ data class TaskEditState(
     val loading: Boolean = false,
     /** "No colony" first, then the colonies by name. */
     val colonies: List<Pair<UUID?, String?>> = listOf(null to ""),
+    /** WA-03: "No apiary" first, then the apiaries in natural order. */
+    val apiaries: List<Pair<UUID?, String>> = listOf(null to ""),
+    /** Everyone, in natural order; [persons] are the ones offered. */
+    val people: List<Person> = emptyList(),
     val errors: Map<TaskField, ValidationError> = emptyMap(),
     val confirmingDelete: Boolean = false,
     /** The screen should close: saved, deleted, or the task no longer exists. */
     val closed: Boolean = false,
-)
+) {
+    /** WA-02: "Anyone" first, then the active people and the task's own person. */
+    val persons: List<Pair<UUID?, String>>
+        get() = PersonChoices.options(people, form.personId)
+}
 
 /**
  * Creates a task when [id] is null, for [colonyId] if given, otherwise edits it (RM-20). The done
@@ -56,6 +73,9 @@ class TaskEditViewModel @AssistedInject constructor(
     @Assisted("colonyId") colonyId: UUID?,
     private val tasks: TaskRepository,
     colonies: ColonyRepository,
+    apiaries: ApiaryRepository,
+    persons: PersonRepository,
+    settings: SettingsRepository,
     clock: Clock,
     zones: TimeZoneProvider,
 ) : ViewModel() {
@@ -81,6 +101,20 @@ class TaskEditViewModel @AssistedInject constructor(
             val options = colonies.observeAll().first().map { it.meta.id to names[it.meta.id] }.sortedWith(compareBy(nullsLast(NaturalOrder)) { it.second })
             _state.update { it.copy(colonies = listOf<Pair<UUID?, String?>>(null to "") + options) }
         }
+        viewModelScope.launch {
+            val options = apiaries.observeAll().first().map { it.meta.id to it.name }
+            _state.update { it.copy(apiaries = listOf<Pair<UUID?, String>>(null to "") + options) }
+        }
+        viewModelScope.launch {
+            persons.observeAll().collect { people -> _state.update { it.copy(people = people) } }
+        }
+        if (id == null) {
+            // WA-02: a new task is given to the person using this device.
+            viewModelScope.launch {
+                val me = settings.myPerson.first()
+                _state.update { it.copy(form = it.form.copy(personId = it.form.personId ?: me)) }
+            }
+        }
         if (id != null) {
             viewModelScope.launch {
                 val task = tasks.observe(id).first()
@@ -93,9 +127,17 @@ class TaskEditViewModel @AssistedInject constructor(
 
     fun update(form: TaskForm) = _state.update { it.copy(form = form) }
 
+    /** WA-03: a task names a colony or an apiary, so picking one clears the other. */
+    fun pickColony(colonyId: UUID?) = _state.update { it.copy(form = it.form.copy(colonyId = colonyId, apiaryId = if (colonyId != null) null else it.form.apiaryId)) }
+
+    fun pickApiary(apiaryId: UUID?) = _state.update { it.copy(form = it.form.copy(apiaryId = apiaryId, colonyId = if (apiaryId != null) null else it.form.colonyId)) }
+
     fun save() {
         val form = _state.value.form
-        val input = TaskInput(colonyId = form.colonyId, dueDate = form.dueDate, title = form.title, notes = form.notes)
+        val input = TaskInput(
+            colonyId = form.colonyId, dueDate = form.dueDate, title = form.title, notes = form.notes,
+            apiaryId = form.apiaryId, personId = form.personId,
+        )
         viewModelScope.launch {
             val result = if (id == null) tasks.create(input) else tasks.update(id, input)
             _state.update {
@@ -121,13 +163,14 @@ class TaskEditViewModel @AssistedInject constructor(
     }
 }
 
-private fun Task.toForm() = TaskForm(title = title, dueDate = dueDate, colonyId = colonyId, notes = notes.orEmpty())
+private fun Task.toForm() =
+    TaskForm(title = title, dueDate = dueDate, colonyId = colonyId, notes = notes.orEmpty(), apiaryId = apiaryId, personId = personId)
 
 private fun Set<ValidationError>.toFieldErrors(): Map<TaskField, ValidationError> =
     mapNotNull { error -> error.field()?.let { it to error } }.toMap()
 
 private fun ValidationError.field(): TaskField? = when (this) {
     ValidationError.TITLE_MISSING -> TaskField.TITLE
-    ValidationError.COLONY_NOT_FOUND -> TaskField.COLONY
+    ValidationError.COLONY_NOT_FOUND, ValidationError.COLONY_AND_APIARY -> TaskField.COLONY
     else -> null
 }

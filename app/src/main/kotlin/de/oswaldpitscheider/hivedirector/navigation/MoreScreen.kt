@@ -21,6 +21,7 @@ import de.oswaldpitscheider.hivedirector.core.ui.component.AppTopBar
 internal fun MoreScreen(
     onHarvest: () -> Unit,
     onSync: () -> Unit,
+    onPeople: () -> Unit,
     onSettings: () -> Unit,
     onAbout: () -> Unit,
     unreadSyncNotices: Boolean,
@@ -31,6 +32,7 @@ internal fun MoreScreen(
             Entry(R.string.more_harvest, onHarvest)
             // SY-20: a dot while the last sync left notices the user has not seen.
             Entry(R.string.more_sync, onSync, dot = unreadSyncNotices)
+            Entry(R.string.more_people, onPeople)
             Entry(R.string.more_settings, onSettings)
             Entry(R.string.more_about, onAbout)
         }

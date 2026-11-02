@@ -75,4 +75,18 @@ class DueItemsTest {
             list.map { if (it is DueItem.TaskDue) it.task.title else it.colony!!.name },
         )
     }
+
+    @Test
+    fun `WA-04 limited to mine, the tasks of others are left out, everything else stays`() {
+        val me = java.util.UUID.randomUUID()
+        val mine = task("Mine", "2026-06-16").copy(personId = me)
+        val anyone = task("Anyone", "2026-06-16")
+        val others = task("Others", "2026-06-16").copy(personId = java.util.UUID.randomUUID())
+        val all = items(inspections = listOf(inspection(linde, "2026-06-01")), tasks = listOf(mine, anyone, others))
+
+        val shown = DueItems.mine(all, me)
+
+        assertEquals(all.filterNot { it is DueItem.TaskDue && it.task == others }, shown)
+        assertEquals(listOf(anyone), DueItems.mine(all, null).filterIsInstance<DueItem.TaskDue>().map { it.task })
+    }
 }
