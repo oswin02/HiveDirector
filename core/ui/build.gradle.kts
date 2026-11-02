@@ -10,6 +10,8 @@ android {
 dependencies {
     implementation(projects.core.model)
     implementation(libs.zxing.core)
+    // FileProvider for sharing files from the cache; in debug builds it only comes in through the Compose tooling.
+    implementation(libs.androidx.core)
     testImplementation(libs.androidx.compose.ui.test.junit4)
     testImplementation(libs.androidx.test.espresso.core)
     debugImplementation(libs.androidx.compose.ui.test.manifest)
