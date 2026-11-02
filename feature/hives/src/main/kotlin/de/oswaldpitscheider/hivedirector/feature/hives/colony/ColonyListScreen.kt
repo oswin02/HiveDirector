@@ -1,5 +1,6 @@
 package de.oswaldpitscheider.hivedirector.feature.hives.colony
 
+import de.oswaldpitscheider.hivedirector.core.ui.layout.ReadableScaffold
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.draw.clip
 import androidx.compose.material3.OutlinedButton
@@ -28,7 +29,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -88,7 +88,7 @@ internal fun ColonyListScreen(
     val selected = state.selected
     val inSelection = apiaryId != null && selecting != null && selected.isNotEmpty()
     BackHandler(enabled = inSelection, onBack = viewModel::clearSelection)
-    Scaffold(
+    ReadableScaffold(
         topBar = {
             if (inSelection) {
                 AppTopBar(stringResource(R.string.hives_selected, selected.size), onBack = viewModel::clearSelection)

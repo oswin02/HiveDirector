@@ -1,5 +1,6 @@
 package de.oswaldpitscheider.hivedirector.feature.settings.people
 
+import de.oswaldpitscheider.hivedirector.core.ui.layout.ReadableScaffold
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -38,7 +39,7 @@ import de.oswaldpitscheider.hivedirector.core.ui.R as UiR
 @Composable
 internal fun PeopleScreen(onBack: () -> Unit, viewModel: PeopleViewModel = hiltViewModel()) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    Scaffold(
+    ReadableScaffold(
         topBar = {
             AppTopBar(stringResource(R.string.settings_people_title), onBack = onBack) {
                 IconButton(onClick = viewModel::startAdd) {
@@ -49,7 +50,7 @@ internal fun PeopleScreen(onBack: () -> Unit, viewModel: PeopleViewModel = hiltV
     ) { padding ->
         if (state.loading) {
             LoadingIndicator(Modifier.padding(padding))
-            return@Scaffold
+            return@ReadableScaffold
         }
         LazyColumn(Modifier.padding(padding)) {
             item {

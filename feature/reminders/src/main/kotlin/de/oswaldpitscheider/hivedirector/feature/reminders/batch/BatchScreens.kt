@@ -1,5 +1,6 @@
 package de.oswaldpitscheider.hivedirector.feature.reminders.batch
 
+import de.oswaldpitscheider.hivedirector.core.ui.layout.ReadableScaffold
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -9,7 +10,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -41,7 +41,7 @@ internal fun BatchTreatmentScreen(
     ),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    Scaffold(topBar = { AppTopBar(stringResource(R.string.reminders_batch_treatment_title), onBack = onClose) }) { padding ->
+    ReadableScaffold(topBar = { AppTopBar(stringResource(R.string.reminders_batch_treatment_title), onBack = onClose) }) { padding ->
         Column(
             modifier = Modifier.padding(padding).verticalScroll(rememberScrollState()).padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -67,7 +67,7 @@ internal fun BatchTaskScreen(
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val form = state.form
-    Scaffold(topBar = { AppTopBar(stringResource(R.string.reminders_batch_task_title), onBack = onClose) }) { padding ->
+    ReadableScaffold(topBar = { AppTopBar(stringResource(R.string.reminders_batch_task_title), onBack = onClose) }) { padding ->
         Column(
             modifier = Modifier.padding(padding).verticalScroll(rememberScrollState()).padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),

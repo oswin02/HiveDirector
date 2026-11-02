@@ -1,5 +1,6 @@
 package de.oswaldpitscheider.hivedirector.feature.hives.migrate
 
+import de.oswaldpitscheider.hivedirector.core.ui.layout.ReadableScaffold
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -41,10 +42,10 @@ internal fun MigrateScreen(
     ),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    Scaffold(topBar = { AppTopBar(stringResource(R.string.hives_migrate_title), onBack = onClose) }) { padding ->
+    ReadableScaffold(topBar = { AppTopBar(stringResource(R.string.hives_migrate_title), onBack = onClose) }) { padding ->
         if (state.loading) {
             LoadingIndicator(Modifier.padding(padding))
-            return@Scaffold
+            return@ReadableScaffold
         }
         Column(
             modifier = Modifier.padding(padding).verticalScroll(rememberScrollState()).padding(16.dp),

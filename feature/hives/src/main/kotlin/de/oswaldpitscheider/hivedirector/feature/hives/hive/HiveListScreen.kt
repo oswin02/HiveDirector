@@ -1,5 +1,6 @@
 package de.oswaldpitscheider.hivedirector.feature.hives.hive
 
+import de.oswaldpitscheider.hivedirector.core.ui.layout.ReadableScaffold
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
@@ -13,7 +14,6 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItem
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -58,7 +58,7 @@ internal fun HiveListScreen(
     val selecting = selection.isNotEmpty()
     var choosingApiary by remember { mutableStateOf(false) }
     BackHandler(enabled = selecting, onBack = viewModel::clearSelection)
-    Scaffold(
+    ReadableScaffold(
         topBar = {
             if (selecting) {
                 AppTopBar(stringResource(R.string.hives_selected, selection.size), onBack = viewModel::clearSelection) {

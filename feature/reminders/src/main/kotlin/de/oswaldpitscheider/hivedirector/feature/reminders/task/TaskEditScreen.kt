@@ -1,5 +1,6 @@
 package de.oswaldpitscheider.hivedirector.feature.reminders.task
 
+import de.oswaldpitscheider.hivedirector.core.ui.layout.ReadableScaffold
 import de.oswaldpitscheider.hivedirector.core.ui.component.colonyLabel
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -46,10 +47,10 @@ internal fun TaskEditScreen(
     LaunchedEffect(state.closed) { if (state.closed) onClose() }
 
     val title = if (state.isNew) R.string.reminders_task_new else R.string.reminders_task_edit
-    Scaffold(topBar = { AppTopBar(stringResource(title), onBack = onClose) }) { padding ->
+    ReadableScaffold(topBar = { AppTopBar(stringResource(title), onBack = onClose) }) { padding ->
         if (state.loading) {
             LoadingIndicator(Modifier.padding(padding))
-            return@Scaffold
+            return@ReadableScaffold
         }
         val form = state.form
         val update = viewModel::update

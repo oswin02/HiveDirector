@@ -1,0 +1,42 @@
+package de.oswaldpitscheider.hivedirector.core.ui.layout
+
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+
+/** LS-03, LS-04: the widest content of a screen, so lines and forms stay readable on tablets and Chromebooks. */
+object ContentWidth {
+    /** Lists, forms, detail pages, the settings and "About". */
+    val READABLE: Dp = 640.dp
+
+    /** The preview of the label page, so the labels keep their proportions. */
+    val LABEL_PAGE: Dp = 840.dp
+}
+
+/**
+ * A screen with its top bar across the full width and its content at most [maxContentWidth] wide, centred in the
+ * space next to the navigation (LS-03, LS-04). In a compact window the content fills the width as before.
+ */
+@Composable
+fun ReadableScaffold(
+    topBar: @Composable () -> Unit = {},
+    snackbarHost: @Composable () -> Unit = {},
+    floatingActionButton: @Composable () -> Unit = {},
+    containerColor: Color = MaterialTheme.colorScheme.background,
+    maxContentWidth: Dp = ContentWidth.READABLE,
+    content: @Composable (PaddingValues) -> Unit,
+) = Scaffold(topBar = topBar, snackbarHost = snackbarHost, floatingActionButton = floatingActionButton, containerColor = containerColor) { padding ->
+    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
+        Box(Modifier.widthIn(max = maxContentWidth).fillMaxWidth()) { content(padding) }
+    }
+}

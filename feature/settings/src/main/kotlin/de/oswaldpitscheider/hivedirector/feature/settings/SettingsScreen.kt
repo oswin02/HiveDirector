@@ -1,5 +1,6 @@
 package de.oswaldpitscheider.hivedirector.feature.settings
 
+import de.oswaldpitscheider.hivedirector.core.ui.layout.ReadableScaffold
 import android.content.res.Configuration
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
@@ -61,10 +62,10 @@ internal fun SettingsScreen(
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     var pickingTime by rememberSaveable { mutableStateOf(false) }
-    Scaffold(topBar = { AppTopBar(stringResource(R.string.settings_title), onBack = onClose) }) { padding ->
+    ReadableScaffold(topBar = { AppTopBar(stringResource(R.string.settings_title), onBack = onClose) }) { padding ->
         if (state.loading) {
             LoadingIndicator(Modifier.padding(padding))
-            return@Scaffold
+            return@ReadableScaffold
         }
         Column(
             modifier = Modifier

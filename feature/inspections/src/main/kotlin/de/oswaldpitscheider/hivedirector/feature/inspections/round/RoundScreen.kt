@@ -1,5 +1,6 @@
 package de.oswaldpitscheider.hivedirector.feature.inspections.round
 
+import de.oswaldpitscheider.hivedirector.core.ui.layout.ReadableScaffold
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -15,7 +16,6 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -56,7 +56,7 @@ internal fun RoundScreen(
         onClose()
     }
     BackHandler(onBack = end)
-    Scaffold(
+    ReadableScaffold(
         topBar = {
             AppTopBar(stringResource(R.string.inspections_round_title, state.apiaryName.orEmpty()), onBack = end) {
                 if (!state.finished) {

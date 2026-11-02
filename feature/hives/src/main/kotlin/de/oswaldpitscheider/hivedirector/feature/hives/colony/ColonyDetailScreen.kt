@@ -1,5 +1,6 @@
 package de.oswaldpitscheider.hivedirector.feature.hives.colony
 
+import de.oswaldpitscheider.hivedirector.core.ui.layout.ReadableScaffold
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -17,7 +18,6 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -65,7 +65,7 @@ internal fun ColonyDetailScreen(
     LaunchedEffect(state.closed) { if (state.closed) onClose() }
 
     val title = (state.content as? ScreenState.Content)?.value?.name.orEmpty()
-    Scaffold(topBar = { AppTopBar(title, onBack = onClose) }) { padding ->
+    ReadableScaffold(topBar = { AppTopBar(title, onBack = onClose) }) { padding ->
         StateContent(state.content, Modifier.padding(padding)) { colony ->
             ColonyDetailContent(colony, notices = notices, sections = sections, onOpenHive = onOpenHive, onMove = onMove, onEdit = onEdit, onDelete = viewModel::requestDelete)
         }

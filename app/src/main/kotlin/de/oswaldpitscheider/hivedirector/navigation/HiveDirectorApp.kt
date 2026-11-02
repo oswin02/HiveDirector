@@ -2,19 +2,17 @@ package de.oswaldpitscheider.hivedirector.navigation
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Badge
-import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.Button
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.adaptive.currentWindowAdaptiveInfo
+import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteItem
+import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffold
+import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteType
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -26,6 +24,7 @@ import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
+import androidx.window.core.layout.WindowSizeClass
 import de.oswaldpitscheider.hivedirector.R
 import de.oswaldpitscheider.hivedirector.feature.harvest.BatchDetailRoute
 import de.oswaldpitscheider.hivedirector.feature.harvest.BatchListRoute
@@ -65,7 +64,7 @@ import java.util.UUID
 import de.oswaldpitscheider.hivedirector.core.ui.R as UiR
 import de.oswaldpitscheider.hivedirector.feature.inspections.R as InspectionsR
 
-/** Bottom bar, scan button and the screen on top of the back stack. */
+/** Bottom bar or navigation rail (LS-01), scan button (LS-02) and the screen on top of the back stack. */
 @Composable
 fun HiveDirectorApp(backStack: AppBackStack, onExit: () -> Unit) {
     val state by backStack.state.collectAsState()
@@ -76,37 +75,34 @@ fun HiveDirectorApp(backStack: AppBackStack, onExit: () -> Unit) {
         if (!backStack.back()) onExit()
     }
 
-    Scaffold(
-        bottomBar = {
-            NavigationBar {
-                TopLevelDestination.entries.forEach { tab ->
-                    NavigationBarItem(
-                        selected = tab == state.selected,
-                        onClick = { backStack.select(tab) },
-                        icon = {
-                            BadgedBox(badge = { if (tab == TopLevelDestination.MORE && unreadSyncNotices) Badge() }) {
-                                Icon(painterResource(tab.icon), contentDescription = null)
-                            }
-                        },
-                        label = { Text(stringResource(tab.label)) },
-                    )
-                }
+    // LS-01: the bottom bar in a compact window, as before; a navigation rail from medium width (ADR 0031).
+    val rail = currentWindowAdaptiveInfo().windowSizeClass.isWidthAtLeastBreakpoint(WindowSizeClass.WIDTH_DP_MEDIUM_LOWER_BOUND)
+    val type = if (rail) NavigationSuiteType.NavigationRail else NavigationSuiteType.NavigationBar
+    NavigationSuiteScaffold(
+        navigationSuiteType = type,
+        navigationItems = {
+            TopLevelDestination.entries.forEach { tab ->
+                NavigationSuiteItem(
+                    selected = tab == state.selected,
+                    onClick = { backStack.select(tab) },
+                    icon = { Icon(painterResource(tab.icon), contentDescription = null) },
+                    label = { Text(stringResource(tab.label)) },
+                    navigationSuiteType = type,
+                    badge = if (tab == TopLevelDestination.MORE && unreadSyncNotices) ({ Badge() }) else null,
+                )
             }
         },
-        floatingActionButton = {
+        // LS-02: the scan button on the start screens, floating above the bar or at the top of the rail.
+        primaryActionContent = {
             if (state.showsScanButton) {
                 FloatingActionButton(onClick = { backStack.navigate(ScannerRoute) }) {
                     Icon(painterResource(UiR.drawable.ic_qr_code_scanner), stringResource(R.string.scan_hive))
                 }
             }
         },
-    ) { padding ->
-        // Only the space of the bottom bar: each screen's own scaffold handles the status bar and the side
-        // insets, so its tinted top bar reaches both edges and the status bar (LF-02, #72).
-        val bottomBar = PaddingValues(bottom = padding.calculateBottomPadding())
+    ) {
         NavDisplay(
             backStack = state.entries,
-            modifier = Modifier.padding(bottomBar).consumeWindowInsets(bottomBar),
             onBack = { backStack.back() },
             // Each screen keeps its own saved state and ViewModels while it is on the back stack.
             entryDecorators = listOf(

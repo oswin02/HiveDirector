@@ -1,5 +1,6 @@
 package de.oswaldpitscheider.hivedirector.navigation
 
+import de.oswaldpitscheider.hivedirector.core.ui.layout.ReadableScaffold
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
@@ -8,7 +9,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Badge
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.ListItem
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -26,7 +26,7 @@ internal fun MoreScreen(
     onAbout: () -> Unit,
     unreadSyncNotices: Boolean,
 ) {
-    Scaffold(topBar = { AppTopBar(stringResource(R.string.nav_more)) }) { padding ->
+    ReadableScaffold(topBar = { AppTopBar(stringResource(R.string.nav_more)) }) { padding ->
         // Scrolls, so every entry stays reachable in landscape.
         Column(Modifier.padding(padding).verticalScroll(rememberScrollState())) {
             Entry(R.string.more_harvest, onHarvest)

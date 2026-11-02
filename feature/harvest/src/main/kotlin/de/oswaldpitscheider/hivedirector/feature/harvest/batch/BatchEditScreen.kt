@@ -1,5 +1,6 @@
 package de.oswaldpitscheider.hivedirector.feature.harvest.batch
 
+import de.oswaldpitscheider.hivedirector.core.ui.layout.ReadableScaffold
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -45,10 +46,10 @@ internal fun BatchEditScreen(
     LaunchedEffect(state.closed) { if (state.closed) onClose() }
 
     val title = if (state.isNew) R.string.harvest_batch_new else R.string.harvest_batch_edit
-    Scaffold(topBar = { AppTopBar(stringResource(title), onBack = onClose) }) { padding ->
+    ReadableScaffold(topBar = { AppTopBar(stringResource(title), onBack = onClose) }) { padding ->
         if (state.loading) {
             LoadingIndicator(Modifier.padding(padding))
-            return@Scaffold
+            return@ReadableScaffold
         }
         val form = state.form
         val update = viewModel::update

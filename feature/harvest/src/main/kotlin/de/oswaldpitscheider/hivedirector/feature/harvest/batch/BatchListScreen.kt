@@ -1,5 +1,6 @@
 package de.oswaldpitscheider.hivedirector.feature.harvest.batch
 
+import de.oswaldpitscheider.hivedirector.core.ui.layout.ReadableScaffold
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
@@ -8,7 +9,6 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItem
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -30,7 +30,7 @@ import de.oswaldpitscheider.hivedirector.core.ui.R as UiR
 @Composable
 internal fun BatchListScreen(onAdd: () -> Unit, onOpen: (UUID) -> Unit, onBack: () -> Unit, viewModel: BatchListViewModel = hiltViewModel()) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    Scaffold(
+    ReadableScaffold(
         topBar = {
             AppTopBar(stringResource(R.string.harvest_title), onBack = onBack) {
                 IconButton(onClick = onAdd) { Icon(painterResource(UiR.drawable.ic_add), stringResource(R.string.harvest_batch_add)) }

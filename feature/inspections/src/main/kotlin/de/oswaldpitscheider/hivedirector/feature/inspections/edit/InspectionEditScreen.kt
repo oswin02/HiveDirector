@@ -1,5 +1,6 @@
 package de.oswaldpitscheider.hivedirector.feature.inspections.edit
 
+import de.oswaldpitscheider.hivedirector.core.ui.layout.ReadableScaffold
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -51,10 +52,10 @@ internal fun InspectionEditScreen(
     LaunchedEffect(state.closed) { if (state.closed) onClose() }
 
     val title = if (state.isNew) R.string.inspections_new else R.string.inspections_edit
-    Scaffold(topBar = { AppTopBar(stringResource(title), onBack = onClose) }) { padding ->
+    ReadableScaffold(topBar = { AppTopBar(stringResource(title), onBack = onClose) }) { padding ->
         if (state.loading) {
             LoadingIndicator(Modifier.padding(padding))
-            return@Scaffold
+            return@ReadableScaffold
         }
         Column(
             modifier = Modifier

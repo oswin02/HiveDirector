@@ -1,5 +1,6 @@
 package de.oswaldpitscheider.hivedirector.feature.sync
 
+import de.oswaldpitscheider.hivedirector.core.ui.layout.ReadableScaffold
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
@@ -49,10 +50,10 @@ internal fun SyncScreen(onClose: () -> Unit, viewModel: SyncViewModel = hiltView
     }
     LaunchedEffect(state.notices) { if (state.notices.isNotEmpty()) viewModel.noticesSeen() }
 
-    Scaffold(topBar = { AppTopBar(stringResource(R.string.sync_title), onBack = onClose) }) { padding ->
+    ReadableScaffold(topBar = { AppTopBar(stringResource(R.string.sync_title), onBack = onClose) }) { padding ->
         if (state.loading) {
             LoadingIndicator(Modifier.padding(padding))
-            return@Scaffold
+            return@ReadableScaffold
         }
         Column(
             modifier = Modifier

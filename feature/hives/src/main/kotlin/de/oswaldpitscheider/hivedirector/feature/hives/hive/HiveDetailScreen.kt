@@ -1,5 +1,6 @@
 package de.oswaldpitscheider.hivedirector.feature.hives.hive
 
+import de.oswaldpitscheider.hivedirector.core.ui.layout.ReadableScaffold
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -14,7 +15,6 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -54,7 +54,7 @@ internal fun HiveDetailScreen(
     LaunchedEffect(state.closed) { if (state.closed) onClose() }
 
     val title = (state.content as? ScreenState.Content)?.value?.displayName.orEmpty()
-    Scaffold(topBar = { AppTopBar(title, onBack = onClose) }) { padding ->
+    ReadableScaffold(topBar = { AppTopBar(title, onBack = onClose) }) { padding ->
         StateContent(state.content, Modifier.padding(padding)) { hive ->
             HiveDetailContent(hive, fromScan, printedNumber, onOpenColony = onOpenColony, onEdit = onEdit, onMigrate = onMigrate, onDelete = viewModel::requestDelete)
         }

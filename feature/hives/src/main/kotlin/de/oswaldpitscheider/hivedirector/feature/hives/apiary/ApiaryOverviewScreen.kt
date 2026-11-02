@@ -1,5 +1,6 @@
 package de.oswaldpitscheider.hivedirector.feature.hives.apiary
 
+import de.oswaldpitscheider.hivedirector.core.ui.layout.ReadableScaffold
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -12,7 +13,6 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -46,7 +46,7 @@ internal fun ApiaryOverviewScreen(
     viewModel: ApiaryOverviewViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    Scaffold(
+    ReadableScaffold(
         topBar = { AppTopBar(stringResource(R.string.hives_apiaries), onBack) },
         floatingActionButton = {
             FloatingActionButton(onClick = onAdd) {

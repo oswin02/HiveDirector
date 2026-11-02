@@ -1,5 +1,6 @@
 package de.oswaldpitscheider.hivedirector.feature.hives.apiary
 
+import de.oswaldpitscheider.hivedirector.core.ui.layout.ReadableScaffold
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -43,10 +44,10 @@ internal fun ApiaryEditScreen(
     LaunchedEffect(state.closed) { if (state.closed) onClose() }
 
     val title = if (state.isNew) R.string.hives_apiary_new else R.string.hives_apiary_edit
-    Scaffold(topBar = { AppTopBar(stringResource(title), onClose) }) { padding ->
+    ReadableScaffold(topBar = { AppTopBar(stringResource(title), onClose) }) { padding ->
         if (state.loading) {
             LoadingIndicator(Modifier.padding(padding))
-            return@Scaffold
+            return@ReadableScaffold
         }
         val form = state.form
         Column(

@@ -1,5 +1,6 @@
 package de.oswaldpitscheider.hivedirector.feature.about
 
+import de.oswaldpitscheider.hivedirector.core.ui.layout.ReadableScaffold
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
@@ -41,10 +42,10 @@ internal fun AboutScreen(onClose: () -> Unit, viewModel: AboutViewModel = hiltVi
     var showingLicense by rememberSaveable { mutableStateOf(false) }
     var openLibrary by rememberSaveable { mutableStateOf<String?>(null) }
 
-    Scaffold(topBar = { AppTopBar(stringResource(R.string.about_title), onBack = onClose) }) { padding ->
+    ReadableScaffold(topBar = { AppTopBar(stringResource(R.string.about_title), onBack = onClose) }) { padding ->
         if (state.loading) {
             LoadingIndicator(Modifier.padding(padding))
-            return@Scaffold
+            return@ReadableScaffold
         }
         LazyColumn(Modifier.padding(padding)) {
             item { Header(state.versionName) }

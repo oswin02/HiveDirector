@@ -1,5 +1,6 @@
 package de.oswaldpitscheider.hivedirector.feature.harvest.batch
 
+import de.oswaldpitscheider.hivedirector.core.ui.layout.ReadableScaffold
 import de.oswaldpitscheider.hivedirector.core.ui.component.colonyLabel
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -53,10 +54,10 @@ internal fun BatchDetailScreen(
     LaunchedEffect(state.closed) { if (state.closed) onClose() }
 
     val content = state.content
-    Scaffold(topBar = { AppTopBar(content?.batch?.code.orEmpty(), onBack = onClose) }) { padding ->
+    ReadableScaffold(topBar = { AppTopBar(content?.batch?.code.orEmpty(), onBack = onClose) }) { padding ->
         if (content == null) {
             LoadingIndicator(Modifier.padding(padding))
-            return@Scaffold
+            return@ReadableScaffold
         }
         val dates = rememberDateFormatter()
         val batch = content.batch

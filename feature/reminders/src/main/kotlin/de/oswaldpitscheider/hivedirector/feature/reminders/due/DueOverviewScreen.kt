@@ -1,5 +1,6 @@
 package de.oswaldpitscheider.hivedirector.feature.reminders.due
 
+import de.oswaldpitscheider.hivedirector.core.ui.layout.ReadableScaffold
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
@@ -60,7 +61,7 @@ internal fun DueOverviewScreen(
     viewModel: DueOverviewViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    Scaffold(
+    ReadableScaffold(
         topBar = {
             AppTopBar(stringResource(R.string.reminders_due_title)) {
                 IconButton(onClick = onAdd) {
@@ -71,7 +72,7 @@ internal fun DueOverviewScreen(
     ) { padding ->
         if (state.loading) {
             LoadingIndicator(Modifier.padding(padding))
-            return@Scaffold
+            return@ReadableScaffold
         }
         val dates = rememberDateFormatter()
         val locale = LocalConfiguration.current.locales[0]

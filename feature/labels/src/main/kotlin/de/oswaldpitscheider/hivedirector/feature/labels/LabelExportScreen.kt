@@ -1,5 +1,6 @@
 package de.oswaldpitscheider.hivedirector.feature.labels
 
+import de.oswaldpitscheider.hivedirector.core.ui.layout.ReadableScaffold
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.StringRes
@@ -17,6 +18,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
+import de.oswaldpitscheider.hivedirector.core.ui.layout.ContentWidth
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
@@ -89,10 +91,15 @@ internal fun LabelExportScreen(
     }
 
     val title = if (hiveIds == null) R.string.labels_in_advance_title else R.string.labels_title
-    Scaffold(topBar = { AppTopBar(stringResource(title), onBack = onClose) }, snackbarHost = { SnackbarHost(snackbar) }) { padding ->
+    ReadableScaffold(
+        topBar = { AppTopBar(stringResource(title), onBack = onClose) },
+        snackbarHost = { SnackbarHost(snackbar) },
+        // LS-04: the label page keeps its proportions.
+        maxContentWidth = ContentWidth.LABEL_PAGE,
+    ) { padding ->
         if (state.loading) {
             LoadingIndicator(Modifier.padding(padding))
-            return@Scaffold
+            return@ReadableScaffold
         }
         Column(
             modifier = Modifier
