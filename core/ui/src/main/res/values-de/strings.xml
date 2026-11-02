@@ -9,6 +9,13 @@
     <string name="core_ui_cancel">Abbrechen</string>
     <string name="core_ui_edit">Bearbeiten</string>
     <string name="core_ui_ok">OK</string>
+    <!-- LO-08 -->
+    <string name="core_ui_colony_without_name">Volk ohne Namen</string>
+    <!-- LO-06, LO-10 -->
+    <string name="core_ui_search">Suchen</string>
+    <string name="core_ui_no_matches">Nichts gefunden</string>
+    <string name="core_ui_apiary">Bienenstand</string>
+    <string name="core_ui_all_apiaries">Alle Bienenstände</string>
     <string name="core_ui_clear">Leeren</string>
     <string name="core_ui_error_generic">So lässt sich das nicht speichern.</string>
     <string name="core_ui_error_number_format">Keine gültige Zahl</string>

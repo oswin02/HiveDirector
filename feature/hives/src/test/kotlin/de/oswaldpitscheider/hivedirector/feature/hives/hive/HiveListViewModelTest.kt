@@ -1,5 +1,6 @@
 package de.oswaldpitscheider.hivedirector.feature.hives.hive
 
+import de.oswaldpitscheider.hivedirector.core.testing.FakeApiaryRepository
 import de.oswaldpitscheider.hivedirector.core.testing.FakeColonyRepository
 import de.oswaldpitscheider.hivedirector.core.testing.FakeHiveRepository
 import app.cash.turbine.test
@@ -7,6 +8,7 @@ import de.oswaldpitscheider.hivedirector.core.model.HiveStatus
 import de.oswaldpitscheider.hivedirector.core.ui.state.ScreenState
 import de.oswaldpitscheider.hivedirector.core.testing.MainDispatcherExtension
 import de.oswaldpitscheider.hivedirector.core.testing.RecordingDispatcher
+import de.oswaldpitscheider.hivedirector.core.testing.apiary
 import de.oswaldpitscheider.hivedirector.core.testing.colony
 import de.oswaldpitscheider.hivedirector.core.testing.hive
 import de.oswaldpitscheider.hivedirector.core.testing.placement
@@ -25,7 +27,8 @@ class HiveListViewModelTest {
     private val hives = FakeHiveRepository()
     private val colonies = FakeColonyRepository()
     private val computation = RecordingDispatcher()
-    private val viewModel = HiveListViewModel(hives, colonies, computation)
+    private val apiaries = FakeApiaryRepository().apply { apiaries.value = emptyList() }
+    private val viewModel = HiveListViewModel(hives, colonies, apiaries, computation)
 
     @Test
     fun `the list is loading until the hives are read`() = runTest {
@@ -120,5 +123,33 @@ class HiveListViewModelTest {
         }
 
         org.junit.jupiter.api.Assertions.assertTrue(computation.dispatched > 0)
+    }
+
+    @Test
+    fun `LO-06 the search finds hives by number or name, ignoring case, and the filter by apiary narrows them`() = runTest {
+        val orchard = apiary("Obstwiese")
+        val v1 = hive("V-1", name = "Große Blaue", apiaryId = orchard.meta.id)
+        val v2 = hive("V-2")
+        viewModel.state.test {
+            skipItems(1)
+            hives.hives.value = listOf(v1, v2)
+            awaitItem()
+            viewModel.setQuery("blau")
+            assertEquals(listOf("Große Blaue"), (awaitItem() as ScreenState.Content).value.map { it.displayName })
+            viewModel.setQuery("v-")
+            assertEquals(listOf("Große Blaue", "V-2"), (awaitItem() as ScreenState.Content).value.map { it.displayName })
+            viewModel.setApiary(orchard.meta.id)
+            assertEquals(listOf("Große Blaue"), (awaitItem() as ScreenState.Content).value.map { it.displayName })
+        }
+    }
+
+    @Test
+    fun `LO-07 hives are sorted naturally by number`() = runTest {
+        viewModel.state.test {
+            skipItems(1)
+            hives.hives.value = listOf(hive("V-10"), hive("V-2"), hive("v-3"))
+
+            assertEquals(listOf("V-2", "v-3", "V-10"), (awaitItem() as ScreenState.Content).value.map { it.displayName })
+        }
     }
 }

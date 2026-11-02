@@ -8,13 +8,14 @@ import de.oswaldpitscheider.hivedirector.core.model.Apiary
 import de.oswaldpitscheider.hivedirector.core.model.Clock
 import de.oswaldpitscheider.hivedirector.core.model.DeviceIdProvider
 import de.oswaldpitscheider.hivedirector.core.model.IdGenerator
+import de.oswaldpitscheider.hivedirector.core.model.calculation.NaturalOrder
 import de.oswaldpitscheider.hivedirector.core.model.repository.ApiaryRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.WriteResult
 import de.oswaldpitscheider.hivedirector.core.model.validation.ApiaryInput
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.map
 import java.util.UUID
 import javax.inject.Inject
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
 
 class RoomApiaryRepository @Inject constructor(
     private val db: HiveDirectorDatabase,
@@ -25,7 +26,9 @@ class RoomApiaryRepository @Inject constructor(
     private val apiaries = db.apiaryDao()
     private val hives = db.hiveDao()
 
-    override fun observeAll(): Flow<List<Apiary>> = apiaries.observeLive().map { rows -> rows.map { it.toDomain() } }
+    /** LO-07: in natural order. */
+    override fun observeAll(): Flow<List<Apiary>> =
+        apiaries.observeLive().map { rows -> rows.map { it.toDomain() }.sortedWith(compareBy(NaturalOrder) { it.name }) }
 
     override fun observe(id: UUID): Flow<Apiary?> = apiaries.observeLive(id).map { it?.toDomain() }
 

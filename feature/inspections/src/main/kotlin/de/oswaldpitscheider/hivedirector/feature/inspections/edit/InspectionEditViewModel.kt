@@ -49,7 +49,8 @@ data class InspectionEditState(
     val today: LocalDate,
     val form: InspectionForm,
     val loading: Boolean = false,
-    val colonyName: String = "",
+    /** LO-08: the display name; null without a name and a hive. */
+    val colonyName: String? = null,
     val errors: Map<InspectionField, ValidationError> = emptyMap(),
     val confirmingDelete: Boolean = false,
     /** The screen should close: saved, deleted, or the inspection no longer exists. */
@@ -87,7 +88,7 @@ class InspectionEditViewModel @AssistedInject constructor(
 
     init {
         viewModelScope.launch {
-            colonies.observe(colonyId).first()?.let { colony -> _state.update { it.copy(colonyName = colony.name) } }
+            colonies.observeDisplayNames().first()[colonyId].let { name -> _state.update { it.copy(colonyName = name) } }
         }
         if (id != null) {
             viewModelScope.launch {

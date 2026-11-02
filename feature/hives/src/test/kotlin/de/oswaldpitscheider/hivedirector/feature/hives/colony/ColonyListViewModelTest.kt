@@ -154,6 +154,67 @@ class ColonyListViewModelTest {
         }
     }
 
+    @Test
+    fun `LO-07 apiaries are sorted naturally by name and colonies by the number of their hive`() = runTest {
+        val nine = apiary("Stand 9")
+        val ten = apiary("Stand 10")
+        apiaries.apiaries.value = listOf(ten, nine)
+        val v10 = hive("V-10", apiaryId = nine.meta.id)
+        val v2 = hive("V-2", apiaryId = nine.meta.id)
+        val v1 = hive("V-1", apiaryId = ten.meta.id)
+        val akazie = colony("Akazie")
+        val zeder = colony("Zeder")
+        val linde = colony("Linde")
+        colonies.colonies.value = listOf(akazie, linde, zeder)
+        colonies.placements.value = listOf(placement(akazie, v10, "2026-04-01"), placement(zeder, v2, "2026-04-01"), placement(linde, v1, "2026-04-01"))
+
+        viewModel.state.test {
+            skipItems(1)
+            hives.hives.value = listOf(v1, v10, v2)
+
+            val groups = (awaitItem().content as ScreenState.Content).value
+            assertEquals(listOf("Stand 9", "Stand 10"), groups.map { it.apiaryName })
+            assertEquals(listOf("Zeder", "Akazie"), groups.first().colonies.map { it.name })
+        }
+    }
+
+    private fun searchData() {
+        val orchard = apiary("Obstwiese")
+        val forest = apiary("Waldrand")
+        apiaries.apiaries.value = listOf(orchard, forest)
+        val v7 = hive("V-7", apiaryId = orchard.meta.id)
+        val v12 = hive("V-12", apiaryId = forest.meta.id)
+        val linde = colony("Linde")
+        val nameless = colony("ignored").copy(name = null)
+        colonies.colonies.value = listOf(linde, nameless, colony("Akazie"))
+        colonies.placements.value = listOf(placement(linde, v7, "2026-04-01"), placement(nameless, v12, "2026-04-01"))
+        hives.hives.value = listOf(v7, v12)
+    }
+
+    @Test
+    fun `LO-06 the search finds colonies by display name or hive number, ignoring case, while typing`() = runTest {
+        searchData()
+        viewModel.state.test {
+            while (awaitItem().content == ScreenState.Loading) Unit
+            viewModel.setQuery("lin")
+            assertEquals(listOf("Linde"), awaitItem().names())
+            viewModel.setQuery("v-1")
+            assertEquals(listOf("V-12"), awaitItem().names())
+        }
+    }
+
+    @Test
+    fun `LO-06 the filter by apiary shows only the colonies of that apiary`() = runTest {
+        searchData()
+        val forest = apiaries.apiaries.value!!.first { it.name == "Waldrand" }
+        viewModel.state.test {
+            val first = run { var s = awaitItem(); while (s.content == ScreenState.Loading) s = awaitItem(); s }
+            assertEquals(listOf("Obstwiese", "Waldrand"), first.apiaries.map { it.second })
+            viewModel.setApiary(forest.meta.id)
+            assertEquals(listOf("V-12"), awaitItem().names())
+        }
+    }
+
     private fun item(colony: de.oswaldpitscheider.hivedirector.core.model.Colony, hiveName: String?, notes: List<ColonyNote> = emptyList()) =
         ColonyListItem(colony.meta.id, colony.name, hiveName, colony.status, queenYear = null, notes = notes)
 

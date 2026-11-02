@@ -52,14 +52,14 @@ class ColonyEditViewModelTest {
     }
 
     @Test
-    fun `HM-20 a colony without a name is not saved and the name field shows why`() {
+    fun `LO-08 HM-20 a colony without a name is saved`() {
         val viewModel = newColony()
 
         viewModel.save()
 
-        assertEquals(mapOf(ColonyField.NAME to ValidationError.NAME_MISSING), viewModel.state.value.errors)
-        assertTrue(saved.isEmpty())
-        assertFalse(viewModel.state.value.closed)
+        assertEquals(emptyMap<ColonyField, ValidationError>(), viewModel.state.value.errors)
+        assertEquals(1, saved.size)
+        assertTrue(viewModel.state.value.closed)
     }
 
     @Test

@@ -1,5 +1,6 @@
 package de.oswaldpitscheider.hivedirector.feature.harvest.batch
 
+import de.oswaldpitscheider.hivedirector.core.ui.component.colonyLabel
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -101,7 +102,7 @@ internal fun BatchDetailScreen(
 
 @Composable
 private fun sourceLabel(source: EntrySource): String = when (source) {
-    is EntrySource.Colony -> source.name
+    is EntrySource.Colony -> colonyLabel(source.name)
     EntrySource.WholeExtractor -> stringResource(R.string.harvest_whole_extractor)
     EntrySource.DeletedColony -> stringResource(R.string.harvest_deleted_colony)
 }
@@ -119,7 +120,7 @@ private fun EntryDialog(dialog: EntryDialog, viewModel: BatchDetailViewModel) {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 DropdownField(
                     label = stringResource(R.string.harvest_entry_colony),
-                    options = dialog.colonies.map { (colonyId, name) -> colonyId to (if (colonyId == null) whole else name) },
+                    options = dialog.colonies.map { (colonyId, name) -> colonyId to (if (colonyId == null) whole else colonyLabel(name)) },
                     selected = form.colonyId,
                     onSelect = { viewModel.updateEntry(form.copy(colonyId = it)) },
                 )

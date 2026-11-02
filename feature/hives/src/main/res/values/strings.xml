@@ -4,6 +4,21 @@
     <string name="hives_apiaries">Apiaries</string>
     <string name="hives_apiaries_empty">No apiaries yet</string>
     <string name="hives_apiary_add">Add apiary</string>
+    <!-- LO-04 -->
+    <string name="hives_all_colonies">All colonies</string>
+    <string name="hives_all_hives">All hives</string>
+    <plurals name="hives_apiary_colonies">
+        <item quantity="one">%1$d colony</item>
+        <item quantity="other">%1$d colonies</item>
+    </plurals>
+    <plurals name="hives_apiary_overdue">
+        <item quantity="one">%1$d inspection overdue</item>
+        <item quantity="other">%1$d inspections overdue</item>
+    </plurals>
+    <plurals name="hives_apiary_withdrawals">
+        <item quantity="one">%1$d withdrawal period running</item>
+        <item quantity="other">%1$d withdrawal periods running</item>
+    </plurals>
     <string name="hives_apiary_new">New apiary</string>
     <string name="hives_apiary_edit">Edit apiary</string>
     <string name="hives_apiary_name">Name</string>
@@ -56,6 +71,8 @@
     <string name="hives_filter_all">All</string>
     <string name="hives_group_no_apiary">Without apiary</string>
     <string name="hives_colony_name">Name</string>
+    <!-- LO-08 -->
+    <string name="hives_colony_name_hint">Optional. Without a name, the colony is shown by its hive number.</string>
     <string name="hives_colony_hive">Hive</string>
     <string name="hives_colony_hive_optional">Hive (optional)</string>
     <string name="hives_colony_no_hive">No hive</string>

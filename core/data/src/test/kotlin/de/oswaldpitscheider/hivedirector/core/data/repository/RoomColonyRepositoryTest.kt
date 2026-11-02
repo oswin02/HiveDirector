@@ -357,4 +357,18 @@ class RoomColonyRepositoryTest : DatabaseTest() {
             it.moveToFirst()
             UUID.fromString(it.getString(0))
         }
+
+    @Test
+    fun `LO-08 colonies are shown by their name, without one by the number of their hive`() = runTest {
+        val v7 = hive("V-7")
+        val linde = colony("Linde")
+        val nameless = (colonies.create(ColonyInput(), Placing(v7.meta.id)) as WriteResult.Saved).value
+        val homeless = (colonies.create(ColonyInput()) as WriteResult.Saved).value
+
+        val names = colonies.observeDisplayNames().first()
+
+        assertEquals("Linde", names[linde.meta.id])
+        assertEquals("V-7", names[nameless.meta.id])
+        assertEquals(null, names[homeless.meta.id])
+    }
 }

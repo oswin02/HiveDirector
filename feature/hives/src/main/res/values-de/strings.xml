@@ -3,6 +3,21 @@
 <resources>
     <string name="hives_apiaries">Bienenstände</string>
     <string name="hives_apiaries_empty">Noch keine Bienenstände</string>
+    <!-- LO-04 -->
+    <string name="hives_all_colonies">Alle Völker</string>
+    <string name="hives_all_hives">Alle Beuten</string>
+    <plurals name="hives_apiary_colonies">
+        <item quantity="one">%1$d Volk</item>
+        <item quantity="other">%1$d Völker</item>
+    </plurals>
+    <plurals name="hives_apiary_overdue">
+        <item quantity="one">%1$d Durchsicht überfällig</item>
+        <item quantity="other">%1$d Durchsichten überfällig</item>
+    </plurals>
+    <plurals name="hives_apiary_withdrawals">
+        <item quantity="one">%1$d Wartezeit läuft</item>
+        <item quantity="other">%1$d Wartezeiten laufen</item>
+    </plurals>
     <string name="hives_apiary_add">Bienenstand anlegen</string>
     <string name="hives_apiary_new">Neuer Bienenstand</string>
     <string name="hives_apiary_edit">Bienenstand bearbeiten</string>
@@ -56,6 +71,8 @@
     <string name="hives_filter_all">Alle</string>
     <string name="hives_group_no_apiary">Ohne Bienenstand</string>
     <string name="hives_colony_name">Name</string>
+    <!-- LO-08 -->
+    <string name="hives_colony_name_hint">Freiwillig. Ohne Namen zeigt die App das Volk unter seiner Beutennummer.</string>
     <string name="hives_colony_hive">Beute</string>
     <string name="hives_colony_hive_optional">Beute (optional)</string>
     <string name="hives_colony_no_hive">Ohne Beute</string>

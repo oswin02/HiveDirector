@@ -8,6 +8,7 @@ import dagger.assisted.AssistedInject
 import dagger.hilt.android.lifecycle.HiltViewModel
 import de.oswaldpitscheider.hivedirector.core.model.ColonyOrigin
 import de.oswaldpitscheider.hivedirector.core.model.ColonyStatus
+import de.oswaldpitscheider.hivedirector.core.model.calculation.ColonyNames
 import de.oswaldpitscheider.hivedirector.core.model.calculation.Placements
 import de.oswaldpitscheider.hivedirector.core.model.calculation.QueenColour
 import de.oswaldpitscheider.hivedirector.core.model.repository.ApiaryRepository
@@ -27,7 +28,8 @@ import java.util.UUID
 data class ColonyPlacementRow(val hiveId: UUID, val hiveName: String?, val from: LocalDate, val to: LocalDate?)
 
 data class ColonyDetail(
-    val name: String,
+    /** LO-08: the display name; null without a name and a hive. */
+    val name: String?,
     val status: ColonyStatus,
     /** The hive of the open placement, or null (HM-33). */
     val hiveId: UUID?,
@@ -79,7 +81,7 @@ class ColonyDetailViewModel @AssistedInject constructor(
         val hiveId = Placements.currentHive(id, placements)
         val apiaryId = hiveList.firstOrNull { it.meta.id == hiveId }?.apiaryId
         ColonyDetail(
-            name = colony.name,
+            name = ColonyNames.displayName(colony, hiveList.firstOrNull { it.meta.id == hiveId }),
             status = colony.status,
             hiveId = hiveId,
             hiveName = hiveId?.let(hiveNames::get),

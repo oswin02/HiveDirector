@@ -24,16 +24,17 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import de.oswaldpitscheider.hivedirector.core.ui.R as UiR
 import de.oswaldpitscheider.hivedirector.core.ui.component.AppTopBar
+import de.oswaldpitscheider.hivedirector.core.ui.component.DateField
 import de.oswaldpitscheider.hivedirector.core.ui.component.DropdownField
 import de.oswaldpitscheider.hivedirector.core.ui.component.FormTextField
-import de.oswaldpitscheider.hivedirector.core.ui.component.DateField
+import de.oswaldpitscheider.hivedirector.core.ui.component.colonyLabel
 import de.oswaldpitscheider.hivedirector.core.ui.state.LoadingIndicator
 import de.oswaldpitscheider.hivedirector.feature.inspections.R
 import de.oswaldpitscheider.hivedirector.feature.inspections.label
 import de.oswaldpitscheider.hivedirector.feature.inspections.message
 import java.util.UUID
-import de.oswaldpitscheider.hivedirector.core.ui.R as UiR
 
 @Composable
 internal fun InspectionEditScreen(
@@ -63,7 +64,7 @@ internal fun InspectionEditScreen(
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Text(state.colonyName, style = MaterialTheme.typography.titleMedium)
+            Text(colonyLabel(state.colonyName), style = MaterialTheme.typography.titleMedium)
             DateField(
                 label = stringResource(R.string.inspections_date),
                 date = form.date,

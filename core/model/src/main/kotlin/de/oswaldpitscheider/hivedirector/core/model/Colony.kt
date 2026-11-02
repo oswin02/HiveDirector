@@ -5,7 +5,8 @@ import java.util.UUID
 /** A bee colony. It can move between hives through [ColonyPlacement]s. */
 data class Colony(
     override val meta: RecordMeta,
-    val name: String,
+    /** Optional (LO-08); without it the colony is shown by its hive's number ([calculation.ColonyNames]). */
+    val name: String?,
     val origin: ColonyOrigin? = null,
     val originNotes: String? = null,
     /** Year the queen hatched. Determines the marking colour. */

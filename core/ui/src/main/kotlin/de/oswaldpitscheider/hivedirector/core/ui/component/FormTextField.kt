@@ -18,13 +18,15 @@ fun FormTextField(
     error: String? = null,
     singleLine: Boolean = true,
     wholeNumber: Boolean = false,
+    /** Shown below the field while there is no [error]. */
+    hint: String? = null,
 ) {
     OutlinedTextField(
         value = value,
         onValueChange = onValueChange,
         label = { Text(label) },
         isError = error != null,
-        supportingText = error?.let { { Text(it) } },
+        supportingText = (error ?: hint)?.let { { Text(it) } },
         singleLine = singleLine,
         keyboardOptions = KeyboardOptions(
             keyboardType = if (wholeNumber) KeyboardType.Number else KeyboardType.Unspecified,

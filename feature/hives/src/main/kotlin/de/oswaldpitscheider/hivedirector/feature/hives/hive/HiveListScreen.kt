@@ -3,6 +3,8 @@ package de.oswaldpitscheider.hivedirector.feature.hives.hive
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -19,9 +21,12 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import de.oswaldpitscheider.hivedirector.core.ui.component.ApiaryFilterField
 import de.oswaldpitscheider.hivedirector.core.ui.component.AppTopBar
+import de.oswaldpitscheider.hivedirector.core.ui.component.SearchField
 import de.oswaldpitscheider.hivedirector.core.ui.state.EmptyMessage
 import de.oswaldpitscheider.hivedirector.core.ui.state.StateContent
 import de.oswaldpitscheider.hivedirector.feature.hives.R
@@ -38,9 +43,13 @@ internal fun HiveListScreen(
     onOpen: (UUID) -> Unit,
     onPrintLabels: (List<UUID>) -> Unit,
     onLabelsInAdvance: () -> Unit,
+    onBack: (() -> Unit)? = null,
     viewModel: HiveListViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val query by viewModel.query.collectAsStateWithLifecycle()
+    val apiaryId by viewModel.apiaryId.collectAsStateWithLifecycle()
+    val apiaries by viewModel.apiaries.collectAsStateWithLifecycle()
     val selection by viewModel.selection.collectAsStateWithLifecycle()
     val selecting = selection.isNotEmpty()
     BackHandler(enabled = selecting, onBack = viewModel::clearSelection)
@@ -54,7 +63,7 @@ internal fun HiveListScreen(
                     }) { Text(stringResource(R.string.hives_print_labels)) }
                 }
             } else {
-                AppTopBar(stringResource(R.string.hives_hives)) {
+                AppTopBar(stringResource(R.string.hives_hives), onBack) {
                     IconButton(onClick = onAdd) {
                         Icon(painterResource(UiR.drawable.ic_add), stringResource(R.string.hives_hive_add))
                     }
@@ -62,36 +71,44 @@ internal fun HiveListScreen(
             }
         },
     ) { padding ->
-        StateContent(
-            state = state,
-            modifier = Modifier.padding(padding),
-            empty = {
-                LazyColumn {
-                    item { AdvanceItem(onLabelsInAdvance) }
-                    item { EmptyMessage(stringResource(R.string.hives_hives_empty)) }
+        Column(Modifier.padding(padding)) {
+            if (!selecting) {
+                Column(Modifier.padding(horizontal = 16.dp, vertical = 4.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    SearchField(query, viewModel::setQuery)
+                    ApiaryFilterField(apiaries, apiaryId, viewModel::setApiary)
                 }
-            },
-        ) { hives ->
-            LazyColumn {
-                if (!selecting) item { AdvanceItem(onLabelsInAdvance) }
-                items(hives, key = { it.id }) { hive ->
-                    val selected = hive.id in selection
-                    ListItem(
-                        leadingContent = if (selecting) {
-                            { Checkbox(checked = selected, onCheckedChange = { viewModel.toggleSelection(hive.id) }) }
-                        } else {
-                            null
-                        },
-                        headlineContent = { Text(listOfNotNull(hive.displayName, hive.number).joinToString(" · ")) },
-                        supportingContent = { Text(hive.subtitle()) },
-                        modifier = Modifier.combinedClickable(
-                            onClickLabel = null,
-                            onLongClickLabel = stringResource(R.string.hives_select_for_labels),
-                            onLongClick = { viewModel.toggleSelection(hive.id) },
-                            onClick = { if (selecting) viewModel.toggleSelection(hive.id) else onOpen(hive.id) },
-                        ),
-                    )
-                    HorizontalDivider()
+            }
+            StateContent(
+                state = state,
+                empty = {
+                    LazyColumn {
+                        item { AdvanceItem(onLabelsInAdvance) }
+                        val filtered = query.isNotBlank() || apiaryId != null
+                        item { EmptyMessage(stringResource(if (filtered) UiR.string.core_ui_no_matches else R.string.hives_hives_empty)) }
+                    }
+                },
+            ) { hives ->
+                LazyColumn {
+                    if (!selecting) item { AdvanceItem(onLabelsInAdvance) }
+                    items(hives, key = { it.id }) { hive ->
+                        val selected = hive.id in selection
+                        ListItem(
+                            leadingContent = if (selecting) {
+                                { Checkbox(checked = selected, onCheckedChange = { viewModel.toggleSelection(hive.id) }) }
+                            } else {
+                                null
+                            },
+                            headlineContent = { Text(listOfNotNull(hive.displayName, hive.number).joinToString(" · ")) },
+                            supportingContent = { Text(hive.subtitle()) },
+                            modifier = Modifier.combinedClickable(
+                                onClickLabel = null,
+                                onLongClickLabel = stringResource(R.string.hives_select_for_labels),
+                                onLongClick = { viewModel.toggleSelection(hive.id) },
+                                onClick = { if (selecting) viewModel.toggleSelection(hive.id) else onOpen(hive.id) },
+                            ),
+                        )
+                        HorizontalDivider()
+                    }
                 }
             }
         }

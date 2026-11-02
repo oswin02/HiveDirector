@@ -41,6 +41,26 @@ class MigrationTest {
         assertEquals(HiveDirectorDatabase.VERSION, version)
     }
 
+    @Test
+    fun `LO-08 migration 1 to 2 keeps the colonies and allows a colony without a name`() {
+        helper.createDatabase(DB_NAME, 1).apply {
+            execSQL(
+                "INSERT INTO colony (name, status, id, version, updatedAt, updatedBy, syncedVersion) " +
+                    "VALUES ('Linde', 'ACTIVE', 'c1', 3, 1000, 'd1', 2)",
+            )
+            close()
+        }
+
+        val db = helper.runMigrationsAndValidate(DB_NAME, 2, true, *HiveDirectorDatabase.MIGRATIONS)
+
+        db.query("SELECT name, status, version, updatedAt, updatedBy, syncedVersion FROM colony WHERE id = 'c1'").use {
+            it.moveToFirst()
+            assertEquals(listOf("Linde", "ACTIVE", "3", "1000", "d1", "2"), (0 until it.columnCount).map(it::getString))
+        }
+        db.execSQL("INSERT INTO colony (name, status, id, version, updatedAt, updatedBy) VALUES (NULL, 'ACTIVE', 'c2', 1, 1000, 'd1')")
+        db.close()
+    }
+
     private companion object {
         const val DB_NAME = "migration-test"
     }

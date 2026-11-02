@@ -2,6 +2,7 @@ package de.oswaldpitscheider.hivedirector
 
 import android.content.Intent
 import android.net.Uri
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.longClick
@@ -71,7 +72,8 @@ class PrintLabelsFlowTest {
 
     @Test
     fun `QR-10 QR-13 and QR-16 selected hives are shared as a label PDF`() {
-        composeRule.onNode(hasText(text(R.string.nav_hives))).performClick()
+        // LO-05: with no apiary, Apiaries starts with the colony list, which leads to the hives.
+        composeRule.onNode(hasContentDescription(text(HivesR.string.hives_hives))).performClick()
         composeRule.waitForText("Big blue")
         composeRule.onNode(hasText("Big blue", substring = true)).performTouchInput { longClick() }
         composeRule.onAllNodes(hasText(text(HivesR.string.hives_print_labels))).onFirst().performClick()

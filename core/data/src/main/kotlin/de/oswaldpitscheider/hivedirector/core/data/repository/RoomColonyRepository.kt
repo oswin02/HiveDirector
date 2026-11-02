@@ -13,6 +13,8 @@ import de.oswaldpitscheider.hivedirector.core.model.DeviceIdProvider
 import de.oswaldpitscheider.hivedirector.core.model.HiveStatus
 import de.oswaldpitscheider.hivedirector.core.model.IdGenerator
 import de.oswaldpitscheider.hivedirector.core.model.TimeZoneProvider
+import de.oswaldpitscheider.hivedirector.core.model.calculation.ColonyNames
+import de.oswaldpitscheider.hivedirector.core.model.calculation.NaturalOrder
 import de.oswaldpitscheider.hivedirector.core.model.repository.ColonyRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.Placing
 import de.oswaldpitscheider.hivedirector.core.model.repository.WriteResult
@@ -20,11 +22,12 @@ import de.oswaldpitscheider.hivedirector.core.model.validation.ColonyInput
 import de.oswaldpitscheider.hivedirector.core.model.validation.ColonyPlacementInput
 import de.oswaldpitscheider.hivedirector.core.model.validation.Validated
 import de.oswaldpitscheider.hivedirector.core.model.validation.ValidationError
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.map
 import java.time.LocalDate
 import java.util.UUID
 import javax.inject.Inject
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.map
 
 class RoomColonyRepository @Inject constructor(
     private val db: HiveDirectorDatabase,
@@ -37,9 +40,16 @@ class RoomColonyRepository @Inject constructor(
     private val placements = db.colonyPlacementDao()
     private val hives = db.hiveDao()
 
-    override fun observeAll(): Flow<List<Colony>> = colonies.observeLive().map { rows -> rows.map { it.toDomain() } }
+    /** LO-07: in natural order. */
+    override fun observeAll(): Flow<List<Colony>> =
+        colonies.observeLive().map { rows -> rows.map { it.toDomain() }.sortedWith(compareBy(nullsLast(NaturalOrder)) { it.name }) }
 
     override fun observe(id: UUID): Flow<Colony?> = colonies.observeLive(id).map { it?.toDomain() }
+
+    override fun observeDisplayNames(): Flow<Map<UUID, String>> =
+        combine(observeAll(), observeOpenPlacements(), hives.observeLive()) { colonyList, open, hiveRows ->
+            ColonyNames.displayNames(colonyList, open, hiveRows.associate { it.meta.id to it.number })
+        }
 
     override fun observePlacements(colonyId: UUID): Flow<List<ColonyPlacement>> =
         placements.observeLiveOfColony(colonyId).map { rows -> rows.map { it.toDomain() } }

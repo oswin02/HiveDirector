@@ -2,10 +2,14 @@ package de.oswaldpitscheider.hivedirector.feature.hives
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
+import de.oswaldpitscheider.hivedirector.core.ui.state.LoadingIndicator
 import de.oswaldpitscheider.hivedirector.feature.hives.apiary.ApiaryEditScreen
-import de.oswaldpitscheider.hivedirector.feature.hives.apiary.ApiaryListScreen
+import de.oswaldpitscheider.hivedirector.feature.hives.apiary.ApiaryOverviewScreen
+import de.oswaldpitscheider.hivedirector.feature.hives.apiary.ApiaryOverviewViewModel
 import de.oswaldpitscheider.hivedirector.feature.hives.colony.ColonyDetailScreen
 import de.oswaldpitscheider.hivedirector.feature.hives.colony.ColonyEditScreen
 import de.oswaldpitscheider.hivedirector.feature.hives.colony.ColonyListScreen
@@ -16,8 +20,16 @@ import de.oswaldpitscheider.hivedirector.feature.hives.hive.HiveListScreen
 import de.oswaldpitscheider.hivedirector.feature.hives.hive.ScanHint
 import java.util.UUID
 
-/** Colony list, the start screen of the Colonies tab. */
+/**
+ * Start of the area "Apiaries" (LO-05, ADR 0033): the apiary overview, or the colony list with no apiary or exactly one.
+ */
+data object ApiariesRoute : NavKey
+
+/** All colonies, reached from the apiary overview. */
 data object ColonyListRoute : NavKey
+
+/** The colonies of one apiary (LO-04); editing the apiary is reached from there. */
+data class ApiaryColoniesRoute(val apiaryId: UUID) : NavKey
 
 /**
  * Colony detail. [fromScan] opens it from a scan (IN-08); [printedNumber] is the number on the scanned label when
@@ -31,7 +43,7 @@ data class MoveColonyRoute(val id: UUID) : NavKey
 /** Colony edit; a null [id] creates a new colony. */
 data class ColonyEditRoute(val id: UUID?) : NavKey
 
-/** Hive list, the start screen of the Hives tab. */
+/** All hives, reached from the apiary overview or the colony list. */
 data object HiveListRoute : NavKey
 
 /** Hive detail; [fromScan] and [printedNumber] as for [ColonyDetailRoute] (IN-09, QR-23). */
@@ -40,7 +52,7 @@ data class HiveDetailRoute(val id: UUID, val fromScan: Boolean = false, val prin
 /** Hive edit; a null [id] creates a new hive. */
 data class HiveEditRoute(val id: UUID?) : NavKey
 
-/** Apiary list, reached from More. */
+/** The apiary overview, reached from More. */
 data object ApiaryListRoute : NavKey
 
 /** Apiary edit; a null [id] creates a new apiary. */
@@ -59,8 +71,23 @@ fun EntryProviderScope<NavKey>.hivesEntries(
     colonyNotices: @Composable (colonyId: UUID, fromScan: Boolean) -> Unit,
     colonySections: @Composable (colonyId: UUID) -> Unit,
 ) {
+    entry<ApiariesRoute> {
+        ApiariesStart(
+            colonies = { ColonyListScreen(onAdd = { navigate(ColonyEditRoute(null)) }, onOpen = { navigate(ColonyDetailRoute(it)) }, onHives = { navigate(HiveListRoute) }, onApiaries = { navigate(ApiaryListRoute) }) },
+            overview = { ApiaryOverview(navigate, onBack = null) },
+        )
+    }
     entry<ColonyListRoute> {
-        ColonyListScreen(onAdd = { navigate(ColonyEditRoute(null)) }, onOpen = { navigate(ColonyDetailRoute(it)) })
+        ColonyListScreen(onAdd = { navigate(ColonyEditRoute(null)) }, onOpen = { navigate(ColonyDetailRoute(it)) }, onBack = back)
+    }
+    entry<ApiaryColoniesRoute> { route ->
+        ColonyListScreen(
+            onAdd = { navigate(ColonyEditRoute(null)) },
+            onOpen = { navigate(ColonyDetailRoute(it)) },
+            apiaryId = route.apiaryId,
+            onBack = back,
+            onEditApiary = { navigate(ApiaryEditRoute(route.apiaryId)) },
+        )
     }
     entry<ColonyDetailRoute> { route ->
         ColonyDetailScreen(
@@ -94,6 +121,7 @@ fun EntryProviderScope<NavKey>.hivesEntries(
             onOpen = { navigate(HiveDetailRoute(it)) },
             onPrintLabels = printLabels,
             onLabelsInAdvance = labelsInAdvance,
+            onBack = back,
         )
     }
     entry<HiveDetailRoute> { route ->
@@ -117,12 +145,31 @@ fun EntryProviderScope<NavKey>.hivesEntries(
             onClose = back,
         )
     }
-    entry<ApiaryListRoute> {
-        ApiaryListScreen(
-            onAdd = { navigate(ApiaryEditRoute(null)) },
-            onOpen = { navigate(ApiaryEditRoute(it)) },
-            onBack = back,
-        )
-    }
+    entry<ApiaryListRoute> { ApiaryOverview(navigate, onBack = back) }
     entry<ApiaryEditRoute> { route -> ApiaryEditScreen(id = route.id, onClose = back) }
+}
+
+@Composable
+private fun ApiaryOverview(navigate: (NavKey) -> Unit, onBack: (() -> Unit)?) {
+    ApiaryOverviewScreen(
+        onAdd = { navigate(ApiaryEditRoute(null)) },
+        onOpen = { navigate(ApiaryColoniesRoute(it)) },
+        onAllColonies = { navigate(ColonyListRoute) },
+        onAllHives = { navigate(HiveListRoute) },
+        onBack = onBack,
+    )
+}
+
+/** LO-05: the colony list with no apiary or exactly one, else the apiary overview. */
+@Composable
+private fun ApiariesStart(
+    colonies: @Composable () -> Unit,
+    overview: @Composable () -> Unit,
+    viewModel: ApiaryOverviewViewModel = hiltViewModel(),
+) {
+    when (viewModel.startsWithColonies.collectAsStateWithLifecycle().value) {
+        null -> LoadingIndicator()
+        true -> colonies()
+        false -> overview()
+    }
 }

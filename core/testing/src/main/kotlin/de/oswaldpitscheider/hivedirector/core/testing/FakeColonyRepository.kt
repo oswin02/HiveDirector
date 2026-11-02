@@ -3,6 +3,8 @@ package de.oswaldpitscheider.hivedirector.core.testing
 import de.oswaldpitscheider.hivedirector.core.model.Colony
 import de.oswaldpitscheider.hivedirector.core.model.ColonyPlacement
 import de.oswaldpitscheider.hivedirector.core.model.ColonyStatus
+import de.oswaldpitscheider.hivedirector.core.model.calculation.ColonyNames
+import de.oswaldpitscheider.hivedirector.core.model.calculation.NaturalOrder
 import de.oswaldpitscheider.hivedirector.core.model.validation.Validated
 import de.oswaldpitscheider.hivedirector.core.model.validation.ValidationError
 import de.oswaldpitscheider.hivedirector.core.model.repository.ColonyRepository
@@ -11,6 +13,7 @@ import de.oswaldpitscheider.hivedirector.core.model.repository.WriteResult
 import de.oswaldpitscheider.hivedirector.core.model.validation.ColonyInput
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
 import java.time.LocalDate
 import java.util.UUID
@@ -21,9 +24,15 @@ class FakeColonyRepository : ColonyRepository {
     val placements = MutableStateFlow<List<ColonyPlacement>>(emptyList())
     val deleted = mutableListOf<UUID>()
 
-    override fun observeAll(): Flow<List<Colony>> = colonies.map { list -> list.sortedBy { it.name } }
+    /** Numbers of the hives the colonies live in, by hive id, for display names (LO-08). */
+    val hiveNumbers = MutableStateFlow<Map<UUID, String>>(emptyMap())
+
+    override fun observeAll(): Flow<List<Colony>> = colonies.map { list -> list.sortedWith(compareBy(nullsLast(NaturalOrder)) { it.name }) }
 
     override fun observe(id: UUID): Flow<Colony?> = colonies.map { list -> list.find { it.meta.id == id } }
+
+    override fun observeDisplayNames(): Flow<Map<UUID, String>> =
+        combine(colonies, placements, hiveNumbers) { list, all, numbers -> ColonyNames.displayNames(list, all.filter { it.to == null }, numbers) }
 
     override fun observePlacements(colonyId: UUID): Flow<List<ColonyPlacement>> =
         placements.map { list -> list.filter { it.colonyId == colonyId }.sortedByDescending { it.from } }

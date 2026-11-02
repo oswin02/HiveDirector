@@ -33,7 +33,8 @@ data class HiveEntity(
 @Entity(tableName = "colony", primaryKeys = ["id"])
 data class ColonyEntity(
     @Embedded val meta: MetaColumns,
-    val name: String,
+    /** Optional since version 2 (LO-08). */
+    val name: String?,
     val origin: String?,
     val originNotes: String?,
     val queenYear: Int?,

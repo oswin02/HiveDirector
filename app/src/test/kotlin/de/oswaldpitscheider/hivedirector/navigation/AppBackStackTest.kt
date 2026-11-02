@@ -1,8 +1,9 @@
 package de.oswaldpitscheider.hivedirector.navigation
 
 import androidx.navigation3.runtime.NavKey
+import de.oswaldpitscheider.hivedirector.feature.hives.ApiariesRoute
 import de.oswaldpitscheider.hivedirector.feature.hives.ColonyListRoute
-import de.oswaldpitscheider.hivedirector.feature.hives.HiveListRoute
+import de.oswaldpitscheider.hivedirector.feature.reminders.DueOverviewRoute
 import de.oswaldpitscheider.hivedirector.feature.scanner.ScannerRoute
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
@@ -18,34 +19,34 @@ class AppBackStackTest {
     private val backStack = AppBackStack { shown += it }
 
     @Test
-    fun `the app starts on the colonies tab`() {
-        assertEquals(NavigationState(TopLevelDestination.COLONIES, listOf(ColonyListRoute)), backStack.state.value)
+    fun `the app starts in the apiaries area`() {
+        assertEquals(NavigationState(TopLevelDestination.APIARIES, listOf(ApiariesRoute)), backStack.state.value)
     }
 
     @Test
     fun `navigating opens the screen in the current tab`() {
         backStack.navigate(Detail("colony"))
 
-        assertEquals(listOf(ColonyListRoute, Detail("colony")), backStack.state.value.entries)
+        assertEquals(listOf(ApiariesRoute, Detail("colony")), backStack.state.value.entries)
     }
 
     @Test
     fun `selecting a tab shows its start screen`() {
-        backStack.select(TopLevelDestination.HIVES)
+        backStack.select(TopLevelDestination.DUE)
 
-        assertEquals(NavigationState(TopLevelDestination.HIVES, listOf(HiveListRoute)), backStack.state.value)
+        assertEquals(NavigationState(TopLevelDestination.DUE, listOf(DueOverviewRoute)), backStack.state.value)
     }
 
     @Test
     fun `each tab keeps its history when switching tabs`() {
         backStack.navigate(Detail("colony"))
-        backStack.select(TopLevelDestination.HIVES)
+        backStack.select(TopLevelDestination.DUE)
         backStack.navigate(Detail("hive"))
 
-        backStack.select(TopLevelDestination.COLONIES)
-        assertEquals(listOf(ColonyListRoute, Detail("colony")), backStack.state.value.entries)
-        backStack.select(TopLevelDestination.HIVES)
-        assertEquals(listOf(HiveListRoute, Detail("hive")), backStack.state.value.entries)
+        backStack.select(TopLevelDestination.APIARIES)
+        assertEquals(listOf(ApiariesRoute, Detail("colony")), backStack.state.value.entries)
+        backStack.select(TopLevelDestination.DUE)
+        assertEquals(listOf(DueOverviewRoute, Detail("hive")), backStack.state.value.entries)
     }
 
     @Test
@@ -53,9 +54,9 @@ class AppBackStackTest {
         backStack.navigate(Detail("colony"))
         backStack.navigate(Detail("move"))
 
-        backStack.select(TopLevelDestination.COLONIES)
+        backStack.select(TopLevelDestination.APIARIES)
 
-        assertEquals(listOf(ColonyListRoute), backStack.state.value.entries)
+        assertEquals(listOf(ApiariesRoute), backStack.state.value.entries)
     }
 
     @Test
@@ -65,7 +66,7 @@ class AppBackStackTest {
         val handled = backStack.back()
 
         assertTrue(handled)
-        assertEquals(listOf(ColonyListRoute), backStack.state.value.entries)
+        assertEquals(listOf(ApiariesRoute), backStack.state.value.entries)
     }
 
     @Test
@@ -77,7 +78,7 @@ class AppBackStackTest {
 
         assertTrue(handled)
         assertEquals(
-            NavigationState(TopLevelDestination.COLONIES, listOf(ColonyListRoute, Detail("colony"))),
+            NavigationState(TopLevelDestination.APIARIES, listOf(ApiariesRoute, Detail("colony"))),
             backStack.state.value,
         )
     }
@@ -87,17 +88,17 @@ class AppBackStackTest {
         val handled = backStack.back()
 
         assertFalse(handled)
-        assertEquals(listOf(ColonyListRoute), backStack.state.value.entries)
+        assertEquals(listOf(ApiariesRoute), backStack.state.value.entries)
     }
 
     @Test
     fun `the scanner opens on top of the current screen and back returns there`() {
-        backStack.select(TopLevelDestination.HIVES)
+        backStack.select(TopLevelDestination.DUE)
 
         backStack.navigate(ScannerRoute)
-        assertEquals(listOf(HiveListRoute, ScannerRoute), backStack.state.value.entries)
+        assertEquals(listOf(DueOverviewRoute, ScannerRoute), backStack.state.value.entries)
         backStack.back()
-        assertEquals(listOf(HiveListRoute), backStack.state.value.entries)
+        assertEquals(listOf(DueOverviewRoute), backStack.state.value.entries)
     }
 
     @Test
@@ -113,24 +114,24 @@ class AppBackStackTest {
 
     @Test
     fun `RM-36 a notification opens its screen above the start screen of its tab`() {
-        backStack.select(TopLevelDestination.HIVES)
+        backStack.select(TopLevelDestination.DUE)
         backStack.navigate(Detail("hive"))
 
-        backStack.open(TopLevelDestination.COLONIES, Detail("colony"))
+        backStack.open(TopLevelDestination.APIARIES, Detail("colony"))
 
-        assertEquals(NavigationState(TopLevelDestination.COLONIES, listOf(ColonyListRoute, Detail("colony"))), backStack.state.value)
+        assertEquals(NavigationState(TopLevelDestination.APIARIES, listOf(ApiariesRoute, Detail("colony"))), backStack.state.value)
         assertTrue(backStack.back())
-        assertEquals(listOf(ColonyListRoute), backStack.state.value.entries)
+        assertEquals(listOf(ApiariesRoute), backStack.state.value.entries)
     }
 
     @Test
     fun `ER-08 every screen that comes to the front is reported once`() {
         backStack.navigate(Detail("colony"))
-        backStack.select(TopLevelDestination.HIVES)
+        backStack.select(TopLevelDestination.DUE)
         backStack.back()
-        backStack.select(TopLevelDestination.COLONIES)
+        backStack.select(TopLevelDestination.APIARIES)
 
-        assertEquals(listOf(Detail("colony"), HiveListRoute, Detail("colony"), ColonyListRoute), shown)
+        assertEquals(listOf(Detail("colony"), DueOverviewRoute, Detail("colony"), ApiariesRoute), shown)
     }
 
     @Test

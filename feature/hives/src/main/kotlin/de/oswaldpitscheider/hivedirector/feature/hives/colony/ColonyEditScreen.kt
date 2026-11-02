@@ -71,6 +71,7 @@ internal fun ColonyEditScreen(
                 value = form.name,
                 onValueChange = { update(form.copy(name = it)) },
                 error = state.errors[ColonyField.NAME]?.let { stringResource(it.message()) },
+                hint = stringResource(R.string.hives_colony_name_hint),
             )
             if (state.isNew) {
                 // HM-21: place the new colony directly in a free hive.

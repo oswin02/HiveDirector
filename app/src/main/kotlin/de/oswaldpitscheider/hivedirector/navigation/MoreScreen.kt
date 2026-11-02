@@ -16,10 +16,9 @@ import androidx.compose.ui.res.stringResource
 import de.oswaldpitscheider.hivedirector.R
 import de.oswaldpitscheider.hivedirector.core.ui.component.AppTopBar
 
-/** Start screen of the More tab. */
+/** Start screen of the area More; the apiaries have an area of their own (LO-05). */
 @Composable
 internal fun MoreScreen(
-    onApiaries: () -> Unit,
     onHarvest: () -> Unit,
     onSync: () -> Unit,
     onSettings: () -> Unit,
@@ -29,7 +28,6 @@ internal fun MoreScreen(
     Scaffold(topBar = { AppTopBar(stringResource(R.string.nav_more)) }) { padding ->
         // Scrolls, so every entry stays reachable in landscape.
         Column(Modifier.padding(padding).verticalScroll(rememberScrollState())) {
-            Entry(R.string.more_apiaries, onApiaries)
             Entry(R.string.more_harvest, onHarvest)
             // SY-20: a dot while the last sync left notices the user has not seen.
             Entry(R.string.more_sync, onSync, dot = unreadSyncNotices)

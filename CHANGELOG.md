@@ -18,13 +18,25 @@ How to write entries (docs/04-architecture/tech-stack-and-build.md#release-notes
 
 ### Deutsch
 
+#### Neu
+- Neuer Bereich „Stände“ unten: eine Übersicht aller Bienenstände mit der Zahl der Völker, überfälligen Durchsichten und laufenden Wartezeiten, Stände mit Überfälligem zuerst. Ein Tipp zeigt die Völker des Stands, von dort bearbeitest du den Stand. Die Übersicht führt auch zu allen Völkern und allen Beuten. Wer nur einen Stand hat, landet wie bisher direkt bei den Völkern.
+- Völker- und Beutenliste haben ein Suchfeld und einen Filter nach Bienenstand.
+- Ein Volk braucht keinen Namen mehr: Ohne Namen zeigt die App es unter der Nummer seiner Beute.
+
 #### Verbessert
+- Nummern und Namen werden so sortiert, wie man sie liest: V-2 vor V-10. Innerhalb eines Stands stehen die Völker nach Beutennummer.
 - HiveDirector bleibt auch mit Hunderten Bienenständen und Tausenden Völkern schnell: Listen und „Fällig“ bauen sich im Hintergrund auf, die App reagiert dabei weiter.
 - Die Synchronisation geht viel schneller und überträgt nur noch einen Bruchteil der Daten: Die Sync-Datei ist jetzt komprimiert und wird nur geschrieben, wenn sich etwas geändert hat. Sie heißt jetzt `hivedirector-bees.json.gz`; die alte Datei `hivedirector-sync.json` wird nicht mehr gelesen, deine Einträge auf dem Handy bleiben erhalten.
 
 ### English
 
+#### New
+- New area "Apiaries" at the bottom: an overview of all apiaries with the number of colonies, overdue inspections and running withdrawal periods, apiaries with something overdue first. A tap shows the colonies of the apiary, from where you edit the apiary. The overview also leads to all colonies and all hives. With only one apiary you land on the colonies as before.
+- The colony and hive lists have a search field and a filter by apiary.
+- A colony no longer needs a name: without one, the app shows it by the number of its hive.
+
 #### Improved
+- Numbers and names are sorted the way you read them: V-2 before V-10. Within an apiary, colonies are sorted by hive number.
 - HiveDirector stays fast with hundreds of apiaries and thousands of colonies: lists and "Due" are built in the background while the app keeps responding.
 - Sync is much faster and transfers only a fraction of the data: the sync file is now compressed and only written when something changed. It is now called `hivedirector-bees.json.gz`; the old file `hivedirector-sync.json` is no longer read, your records on the phone stay.
 

@@ -11,6 +11,7 @@ import de.oswaldpitscheider.hivedirector.core.model.ColonyPlacement
 import de.oswaldpitscheider.hivedirector.core.model.ColonyStatus
 import de.oswaldpitscheider.hivedirector.core.model.Hive
 import de.oswaldpitscheider.hivedirector.core.model.TimeZoneProvider
+import de.oswaldpitscheider.hivedirector.core.model.calculation.NaturalOrder
 import de.oswaldpitscheider.hivedirector.core.model.repository.ApiaryRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.ColonyRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.HiveRepository
@@ -26,6 +27,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import java.util.UUID
 import javax.inject.Inject
@@ -35,7 +37,8 @@ enum class ColonyFilter { ACTIVE, ALL }
 
 data class ColonyListItem(
     val id: UUID,
-    val name: String,
+    /** LO-08: the display name; null for a colony without a name and without a hive. */
+    val name: String?,
     /** Display name of the hive the colony lives in, or null. */
     val hiveName: String?,
     val status: ColonyStatus,
@@ -54,6 +57,11 @@ data class ColonyGroup(val apiaryName: String?, val colonies: List<ColonyListIte
 
 data class ColonyListState(
     val filter: ColonyFilter = ColonyFilter.ACTIVE,
+    /** LO-06: the search text and the apiary the list is limited to. */
+    val query: String = "",
+    val apiaryId: UUID? = null,
+    /** LO-06: the apiaries to filter by, in natural order. */
+    val apiaries: List<Pair<UUID, String>> = emptyList(),
     val content: ScreenState<List<ColonyGroup>> = ScreenState.Loading,
 )
 
@@ -97,14 +105,34 @@ class ColonyListViewModel @Inject constructor(
         val apiaries: List<Apiary>,
     )
 
-    val state: StateFlow<ColonyListState> = combine(groups, filter) { items, filter ->
-        val shown = items.filter { (_, item) -> filter == ColonyFilter.ALL || item.status == ColonyStatus.ACTIVE }
-        val grouped = shown.groupBy({ it.first }, { it.second })
-            .map { (apiaryName, colonies) -> ColonyGroup(apiaryName, colonies) }
-            // By apiary name; the group without an apiary last.
-            .sortedWith(compareBy(nullsLast()) { it.apiaryName })
-        ColonyListState(filter, grouped.toScreenState())
-    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), ColonyListState())
+    private val query = MutableStateFlow("")
+    private val apiaryId = MutableStateFlow<UUID?>(null)
+
+    private val apiaryOptions = apiaries.observeAll().map { list -> list.map { it.meta.id to it.name } }
+
+    val state: StateFlow<ColonyListState> =
+        combine(groups, filter, query, apiaryId, apiaryOptions) { rows, filter, query, apiaryId, options ->
+            val shown = rows.filter { row ->
+                (filter == ColonyFilter.ALL || row.item.status == ColonyStatus.ACTIVE) &&
+                    (apiaryId == null || row.apiaryId == apiaryId) &&
+                    row.matches(query)
+            }
+            val grouped = shown.groupBy({ it.apiaryName }, { it.item })
+                .map { (apiaryName, colonies) -> ColonyGroup(apiaryName, colonies) }
+                // By apiary name; the group without an apiary last.
+                .sortedWith(compareBy(nullsLast(NaturalOrder)) { it.apiaryName })
+            ColonyListState(filter = filter, query = query, apiaryId = apiaryId, apiaries = options, content = grouped.toScreenState())
+        }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), ColonyListState())
+
+    /** LO-06: while typing. */
+    fun setQuery(query: String) {
+        this.query.value = query
+    }
+
+    /** LO-06: null shows all apiaries. */
+    fun setApiary(apiaryId: UUID?) {
+        this.apiaryId.value = apiaryId
+    }
 
     fun setFilter(filter: ColonyFilter) {
         this.filter.value = filter

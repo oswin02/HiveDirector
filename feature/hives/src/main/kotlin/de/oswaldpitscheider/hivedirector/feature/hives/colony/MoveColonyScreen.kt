@@ -17,15 +17,16 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import de.oswaldpitscheider.hivedirector.core.ui.R as UiR
 import de.oswaldpitscheider.hivedirector.core.ui.component.AppTopBar
-import de.oswaldpitscheider.hivedirector.core.ui.component.DropdownField
 import de.oswaldpitscheider.hivedirector.core.ui.component.DateField
+import de.oswaldpitscheider.hivedirector.core.ui.component.DropdownField
+import de.oswaldpitscheider.hivedirector.core.ui.component.colonyLabel
 import de.oswaldpitscheider.hivedirector.core.ui.state.EmptyMessage
 import de.oswaldpitscheider.hivedirector.core.ui.state.LoadingIndicator
 import de.oswaldpitscheider.hivedirector.feature.hives.R
 import de.oswaldpitscheider.hivedirector.feature.hives.message
 import java.util.UUID
-import de.oswaldpitscheider.hivedirector.core.ui.R as UiR
 
 @Composable
 internal fun MoveColonyScreen(
@@ -52,7 +53,7 @@ internal fun MoveColonyScreen(
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Text(state.colonyName)
+            Text(colonyLabel(state.colonyName))
             state.currentHiveName?.let { Text(stringResource(R.string.hives_move_current, it)) }
             if (state.freeHives.isEmpty()) {
                 EmptyMessage(stringResource(R.string.hives_move_no_free))

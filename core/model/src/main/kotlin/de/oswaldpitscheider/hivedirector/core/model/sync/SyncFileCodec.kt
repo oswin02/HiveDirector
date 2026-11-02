@@ -221,7 +221,7 @@ object SyncFileCodec {
                 o.code("status", HiveStatus::fromCode), o.stringOrNull("notes"),
             )
             RecordKind.COLONY -> Colony(
-                meta, o.string("name"), o.codeOrNull("origin", ColonyOrigin::fromCode), o.stringOrNull("originNotes"),
+                meta, o.stringOrNull("name"), o.codeOrNull("origin", ColonyOrigin::fromCode), o.stringOrNull("originNotes"),
                 o.intOrNull("queenYear"), o.booleanOrNull("queenMarked"), o.stringOrNull("queenNotes"),
                 o.code("status", ColonyStatus::fromCode), o.intOrNull("inspectionIntervalDays"), o.stringOrNull("notes"),
             )

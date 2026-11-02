@@ -1,5 +1,6 @@
 package de.oswaldpitscheider.hivedirector.feature.reminders.due
 
+import de.oswaldpitscheider.hivedirector.core.ui.component.colonyLabel
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
@@ -110,7 +111,7 @@ internal fun DueOverviewScreen(
                             modifier = Modifier.semantics { contentDescription = reopen },
                         )
                     },
-                    headlineContent = { Text(row.title) },
+                    headlineContent = { Text(colonyLabel(row.title)) },
                     supportingContent = { Text(dates.format(row.dueDate)) },
                     modifier = Modifier.clickable { onOpenReminder(row.id) },
                 )
@@ -143,9 +144,9 @@ private fun GroupHeader(group: DueGroup) {
 @Composable
 private fun DueItemCard(row: DueRow, group: DueGroup, date: String, onClick: () -> Unit, onDone: (() -> Unit)?) {
     val headline = when (row.kind) {
-        DueKind.INSPECTION -> stringResource(R.string.reminders_due_inspection, row.title)
-        DueKind.WITHDRAWAL -> stringResource(R.string.reminders_due_withdrawal, row.title)
-        DueKind.REMINDER -> row.title
+        DueKind.INSPECTION -> stringResource(R.string.reminders_due_inspection, colonyLabel(row.title))
+        DueKind.WITHDRAWAL -> stringResource(R.string.reminders_due_withdrawal, row.title.orEmpty())
+        DueKind.REMINDER -> row.title.orEmpty()
     }
     // The inspection names the colony in its headline already.
     val colony = row.colonyName?.takeIf { row.kind != DueKind.INSPECTION }

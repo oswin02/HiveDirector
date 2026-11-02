@@ -27,7 +27,8 @@ data class DueRow(
     val key: String,
     val kind: DueKind,
     val date: LocalDate,
-    val title: String,
+    /** The colony for an inspection, the product or the reminder's title; null for a colony without a display name (LO-08). */
+    val title: String?,
     val colonyId: UUID?,
     val colonyName: String?,
     val reminderId: UUID? = null,

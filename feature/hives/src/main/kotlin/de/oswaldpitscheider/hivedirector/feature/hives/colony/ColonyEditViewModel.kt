@@ -177,7 +177,7 @@ private fun queenYearOptions(thisYear: Int, stored: Int?): List<QueenYearOption>
 }
 
 private fun Colony.toForm() = ColonyForm(
-    name = name,
+    name = name.orEmpty(),
     origin = origin,
     originNotes = originNotes.orEmpty(),
     queenYear = queenYear,

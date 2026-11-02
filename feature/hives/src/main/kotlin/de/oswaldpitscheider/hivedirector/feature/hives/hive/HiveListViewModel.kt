@@ -9,7 +9,9 @@ import de.oswaldpitscheider.hivedirector.core.model.ColonyPlacement
 import de.oswaldpitscheider.hivedirector.core.model.Hive
 import de.oswaldpitscheider.hivedirector.core.model.HiveStatus
 import de.oswaldpitscheider.hivedirector.core.model.calculation.HiveNumbers
+import de.oswaldpitscheider.hivedirector.core.model.calculation.NaturalOrder
 import de.oswaldpitscheider.hivedirector.core.model.calculation.Placements
+import de.oswaldpitscheider.hivedirector.core.model.repository.ApiaryRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.ColonyRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.HiveRepository
 import de.oswaldpitscheider.hivedirector.core.ui.state.ScreenState
@@ -24,6 +26,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 
@@ -44,12 +47,39 @@ data class HiveListItem(
 class HiveListViewModel @Inject constructor(
     hives: HiveRepository,
     colonies: ColonyRepository,
+    apiaries: ApiaryRepository,
     @param:ComputationDispatcher private val computation: CoroutineDispatcher,
 ) : ViewModel() {
+    private val _query = MutableStateFlow("")
+    private val _apiaryId = MutableStateFlow<UUID?>(null)
+
+    /** LO-06: the search text and the apiary the list is limited to. */
+    val query: StateFlow<String> = _query.asStateFlow()
+    val apiaryId: StateFlow<UUID?> = _apiaryId.asStateFlow()
+
+    private val rows = combine(hives.observeAll(), colonies.observeAll(), colonies.observeOpenPlacements()) { hiveList, colonyList, open ->
+        HiveListItems.build(hiveList, colonyList, open)
+    }.flowOn(computation)
+
     val state: StateFlow<ScreenState<List<HiveListItem>>> =
-        combine(hives.observeAll(), colonies.observeAll(), colonies.observeOpenPlacements()) { hiveList, colonyList, open ->
-            HiveListItems.build(hiveList, colonyList, open).toScreenState()
-        }.flowOn(computation).stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), ScreenState.Loading)
+        combine(rows, _query, _apiaryId) { list, query, apiaryId ->
+            list.filter { row -> (apiaryId == null || row.apiaryId == apiaryId) && row.matches(query) }.map { it.item }.toScreenState()
+        }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), ScreenState.Loading)
+
+    /** LO-06: the apiaries to filter by, in natural order. */
+    val apiaries: StateFlow<List<Pair<UUID, String>>> = apiaries.observeAll()
+        .map { list -> list.map { it.meta.id to it.name } }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), emptyList())
+
+    /** LO-06: while typing. */
+    fun setQuery(query: String) {
+        _query.value = query
+    }
+
+    /** LO-06: null shows all apiaries. */
+    fun setApiary(apiaryId: UUID?) {
+        _apiaryId.value = apiaryId
+    }
 
     private val _selection = MutableStateFlow<List<UUID>>(emptyList())
 
@@ -62,19 +92,26 @@ class HiveListViewModel @Inject constructor(
 }
 
 /** The rows of the hive list (HM-13, HM-15, HM-34). */
+/** A row with what the list filters by (LO-06). */
+internal data class HiveRow(val apiaryId: UUID?, val number: String, val item: HiveListItem) {
+    /** LO-06: the number or the name contains [query], ignoring case. */
+    fun matches(query: String): Boolean =
+        query.isBlank() || listOf(number, item.displayName).any { it.contains(query.trim(), ignoreCase = true) }
+}
+
 internal object HiveListItems {
-    fun build(hives: List<Hive>, colonies: List<Colony>, open: List<ColonyPlacement>): List<HiveListItem> {
+    fun build(hives: List<Hive>, colonies: List<Colony>, open: List<ColonyPlacement>): List<HiveRow> {
         val colonyNames = colonies.associate { it.meta.id to it.name }
         val shared = HiveNumbers.shared(hives)
-        return hives.map { hive ->
-            HiveListItem(
+        return hives.sortedWith(compareBy(NaturalOrder) { it.number.value }).map { hive ->
+            HiveRow(hive.apiaryId, hive.number.value, HiveListItem(
                 id = hive.meta.id,
                 displayName = hive.displayName,
                 number = hive.number.value.takeIf { it != hive.displayName },
                 retired = hive.status == HiveStatus.RETIRED,
                 colonyName = Placements.currentColony(hive.meta.id, open)?.let(colonyNames::get),
                 sharedNumber = hive.meta.id in shared,
-            )
+            ))
         }
     }
 }

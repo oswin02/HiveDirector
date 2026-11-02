@@ -171,4 +171,13 @@ class RoomHiveRepositoryTest : DatabaseTest() {
         assertEquals(WriteResult.NotFound, hives.update(UUID.randomUUID(), HiveInput("V-1")))
         assertEquals(WriteResult.NotFound, hives.delete(UUID.randomUUID()))
     }
+
+    @Test
+    fun `LO-07 hives are read in natural order of their number`() = runTest {
+        create("V-10")
+        create("V-2")
+        create("v-3")
+
+        assertEquals(listOf("V-2", "v-3", "V-10"), hives.observeAll().first().map { it.number.value })
+    }
 }

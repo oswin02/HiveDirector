@@ -31,7 +31,6 @@ import de.oswaldpitscheider.hivedirector.feature.harvest.BatchDetailRoute
 import de.oswaldpitscheider.hivedirector.feature.harvest.BatchListRoute
 import de.oswaldpitscheider.hivedirector.feature.harvest.colony.ColonyHarvest
 import de.oswaldpitscheider.hivedirector.feature.harvest.harvestEntries
-import de.oswaldpitscheider.hivedirector.feature.hives.ApiaryListRoute
 import de.oswaldpitscheider.hivedirector.feature.hives.ColonyDetailRoute
 import de.oswaldpitscheider.hivedirector.feature.hives.HiveDetailRoute
 import de.oswaldpitscheider.hivedirector.feature.hives.hivesEntries
@@ -111,7 +110,6 @@ fun HiveDirectorApp(backStack: AppBackStack, onExit: () -> Unit) {
             entryProvider = entryProvider {
                 entry<MoreRoute> {
                     MoreScreen(
-                        onApiaries = { backStack.navigate(ApiaryListRoute) },
                         onHarvest = { backStack.navigate(BatchListRoute) },
                         onSync = { backStack.navigate(SyncRoute) },
                         onSettings = { backStack.navigate(SettingsRoute) },

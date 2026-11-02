@@ -4,6 +4,7 @@ import de.oswaldpitscheider.hivedirector.core.model.calculation.SeasonIntervals
 import de.oswaldpitscheider.hivedirector.core.testing.ReferenceData
 import de.oswaldpitscheider.hivedirector.core.testing.TODAY
 import de.oswaldpitscheider.hivedirector.core.testing.fastestMillis
+import de.oswaldpitscheider.hivedirector.feature.hives.apiary.ApiaryOverviewItems
 import de.oswaldpitscheider.hivedirector.feature.hives.colony.ColonyListItems
 import de.oswaldpitscheider.hivedirector.feature.hives.hive.HiveListItems
 import org.junit.jupiter.api.Assertions.assertTrue
@@ -27,6 +28,15 @@ class LargeOperationsScaleTest {
         val open = data.placements.filter { it.to == null }
 
         val millis = fastestMillis { HiveListItems.build(data.hives, data.colonies, open) }
+
+        assertTrue(millis < 300, "$millis ms")
+    }
+
+    @Test
+    fun `LO-01 the apiary overview builds in less than 300 ms with the reference data`() {
+        val millis = fastestMillis {
+            ApiaryOverviewItems.build(data.apiaries, data.hives, data.colonies, data.placements, data.inspections, data.treatments, SeasonIntervals.DEFAULT, TODAY)
+        }
 
         assertTrue(millis < 300, "$millis ms")
     }

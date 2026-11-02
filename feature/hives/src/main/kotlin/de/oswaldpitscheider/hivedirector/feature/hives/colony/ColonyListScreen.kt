@@ -24,6 +24,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -37,10 +38,13 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import de.oswaldpitscheider.hivedirector.core.model.ColonyStatus
 import de.oswaldpitscheider.hivedirector.core.model.Scale1to5
+import de.oswaldpitscheider.hivedirector.core.ui.component.ApiaryFilterField
 import de.oswaldpitscheider.hivedirector.core.ui.component.AppTopBar
 import de.oswaldpitscheider.hivedirector.core.ui.component.NoteChip
 import de.oswaldpitscheider.hivedirector.core.ui.component.NoteTone
 import de.oswaldpitscheider.hivedirector.core.ui.component.QueenBadge
+import de.oswaldpitscheider.hivedirector.core.ui.component.SearchField
+import de.oswaldpitscheider.hivedirector.core.ui.component.colonyLabel
 import de.oswaldpitscheider.hivedirector.core.ui.component.rememberDateFormatter
 import de.oswaldpitscheider.hivedirector.core.ui.state.EmptyMessage
 import de.oswaldpitscheider.hivedirector.core.ui.state.StateContent
@@ -48,17 +52,37 @@ import de.oswaldpitscheider.hivedirector.feature.hives.R
 import java.util.UUID
 import de.oswaldpitscheider.hivedirector.core.ui.R as UiR
 
-/** Start screen of the Colonies tab: colony cards grouped by apiary, filtered by status (LF-04). */
+/**
+ * Colony cards grouped by apiary, filtered by status (LF-04), searched and filtered by apiary (LO-06).
+ * With [apiaryId] it shows the colonies of that apiary, reached from the apiary overview (LO-04); without it, all
+ * colonies. [onApiaries] and [onHives] lead to the apiaries and the hives when the list is the start of "Apiaries" (LO-05).
+ */
 @Composable
 internal fun ColonyListScreen(
     onAdd: () -> Unit,
     onOpen: (UUID) -> Unit,
-    viewModel: ColonyListViewModel = hiltViewModel(),
+    apiaryId: UUID? = null,
+    onBack: (() -> Unit)? = null,
+    onEditApiary: (() -> Unit)? = null,
+    onHives: (() -> Unit)? = null,
+    onApiaries: (() -> Unit)? = null,
+    viewModel: ColonyListViewModel = hiltViewModel(key = "colonies/$apiaryId"),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    LaunchedEffect(apiaryId) { if (apiaryId != null) viewModel.setApiary(apiaryId) }
+    val title = state.apiaries.firstOrNull { it.first == apiaryId }?.second ?: stringResource(R.string.hives_colonies)
     Scaffold(
         topBar = {
-            AppTopBar(stringResource(R.string.hives_colonies)) {
+            AppTopBar(title, onBack) {
+                onEditApiary?.let { edit ->
+                    IconButton(onClick = edit) { Icon(painterResource(UiR.drawable.ic_edit), stringResource(R.string.hives_apiary_edit)) }
+                }
+                onApiaries?.let { apiaries ->
+                    IconButton(onClick = apiaries) { Icon(painterResource(UiR.drawable.ic_location_on), stringResource(R.string.hives_apiaries)) }
+                }
+                onHives?.let { hives ->
+                    IconButton(onClick = hives) { Icon(painterResource(UiR.drawable.ic_hive), stringResource(R.string.hives_hives)) }
+                }
                 IconButton(onClick = onAdd) {
                     Icon(painterResource(UiR.drawable.ic_add), stringResource(R.string.hives_colony_add))
                 }
@@ -78,9 +102,16 @@ internal fun ColonyListScreen(
                     label = { Text(stringResource(R.string.hives_filter_all)) },
                 )
             }
+            Column(Modifier.padding(horizontal = 16.dp, vertical = 4.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                SearchField(state.query, viewModel::setQuery)
+                if (apiaryId == null) ApiaryFilterField(state.apiaries, state.apiaryId, viewModel::setApiary)
+            }
             StateContent(
                 state = state.content,
-                empty = { EmptyMessage(stringResource(R.string.hives_colonies_empty)) },
+                empty = {
+                    val filtered = state.query.isNotBlank() || (apiaryId == null && state.apiaryId != null)
+                    EmptyMessage(stringResource(if (filtered) UiR.string.core_ui_no_matches else R.string.hives_colonies_empty))
+                },
             ) { groups ->
                 LazyColumn(
                     contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 88.dp),
@@ -122,7 +153,7 @@ private fun ColonyCard(colony: ColonyListItem, onClick: () -> Unit) {
                 QueenBadge(colony.queenYear)
                 Spacer(Modifier.width(12.dp))
                 Column(Modifier.weight(1f)) {
-                    Text(colony.name, style = MaterialTheme.typography.titleMedium)
+                    Text(colonyLabel(colony.name), style = MaterialTheme.typography.titleMedium)
                     Text(
                         if (colony.status == ColonyStatus.ACTIVE) hive else "$hive · $status",
                         style = MaterialTheme.typography.bodySmall,

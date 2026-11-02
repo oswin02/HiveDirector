@@ -10,15 +10,16 @@ import de.oswaldpitscheider.hivedirector.core.model.Hive
 import de.oswaldpitscheider.hivedirector.core.model.HiveStatus
 import de.oswaldpitscheider.hivedirector.core.model.IdGenerator
 import de.oswaldpitscheider.hivedirector.core.model.RecordMeta
+import de.oswaldpitscheider.hivedirector.core.model.calculation.NaturalOrder
 import de.oswaldpitscheider.hivedirector.core.model.repository.HiveRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.WriteResult
 import de.oswaldpitscheider.hivedirector.core.model.validation.HiveInput
 import de.oswaldpitscheider.hivedirector.core.model.validation.Validated
 import de.oswaldpitscheider.hivedirector.core.model.validation.ValidationError
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.map
 import java.util.UUID
 import javax.inject.Inject
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
 
 class RoomHiveRepository @Inject constructor(
     private val db: HiveDirectorDatabase,
@@ -28,7 +29,9 @@ class RoomHiveRepository @Inject constructor(
 ) : HiveRepository {
     private val hives = db.hiveDao()
 
-    override fun observeAll(): Flow<List<Hive>> = hives.observeLive().map { rows -> rows.map { it.toDomain() } }
+    /** LO-07: in natural order. */
+    override fun observeAll(): Flow<List<Hive>> =
+        hives.observeLive().map { rows -> rows.map { it.toDomain() }.sortedWith(compareBy(NaturalOrder) { it.number.value }) }
 
     override fun observe(id: UUID): Flow<Hive?> = hives.observeLive(id).map { it?.toDomain() }
 

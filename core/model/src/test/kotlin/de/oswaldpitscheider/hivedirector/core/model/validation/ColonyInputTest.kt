@@ -2,7 +2,6 @@ package de.oswaldpitscheider.hivedirector.core.model.validation
 
 import de.oswaldpitscheider.hivedirector.core.model.testMeta
 import de.oswaldpitscheider.hivedirector.core.model.validation.ValidationError.INSPECTION_INTERVAL_OUT_OF_RANGE
-import de.oswaldpitscheider.hivedirector.core.model.validation.ValidationError.NAME_MISSING
 import de.oswaldpitscheider.hivedirector.core.model.validation.ValidationError.QUEEN_YEAR_OUT_OF_RANGE
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNull
@@ -50,8 +49,9 @@ class ColonyInputTest {
     }
 
     @Test
-    fun `a blank name is rejected`() {
-        ColonyInput(name = "").toEntity(testMeta(), TODAY).assertRejectedWithExactly(NAME_MISSING)
+    fun `LO-08 HM-20 a colony can be created without a name, a blank name becomes empty`() {
+        assertNull((ColonyInput().toEntity(testMeta(), TODAY) as Validated.Valid).value.name)
+        assertNull((ColonyInput(name = "  ").toEntity(testMeta(), TODAY) as Validated.Valid).value.name)
     }
 
     @Test

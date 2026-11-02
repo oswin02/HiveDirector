@@ -110,4 +110,15 @@ class SyncFileCodecTest {
     fun `an empty file starts without records and devices`() {
         assertEquals(SyncFile.EMPTY, (SyncFileCodec.decode(SyncFileCodec.encode(SyncFile.EMPTY)) as SyncDecodeResult.Ok).file)
     }
+
+    @Test
+    fun `LO-08 a colony without a name is written as null and read back`() {
+        val colony = file.items.filterIsInstance<SyncItem.Live>().map { it.record }.filterIsInstance<de.oswaldpitscheider.hivedirector.core.model.Colony>().first()
+        val nameless = file.copy(items = file.items.map { if (it.meta.id == colony.meta.id) SyncItem.Live(colony.copy(name = null)) else it })
+
+        val text = SyncFileCodec.encode(nameless)
+
+        assertTrue(text.contains("\"name\":null"))
+        assertEquals(SyncDecodeResult.Ok(nameless), SyncFileCodec.decode(text))
+    }
 }

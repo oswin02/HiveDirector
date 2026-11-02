@@ -63,7 +63,7 @@ class SyncRunnerTest : DatabaseTest() {
         suspend fun colony(name: String): Colony = (colonies.create(ColonyInput(name)) as WriteResult.Saved).value
         suspend fun inspection(colony: Colony) =
             RoomInspectionRepository(db, clock, ids, deviceIds) { ZoneOffset.UTC }.create(InspectionInput(colonyId = colony.meta.id, date = LocalDate.parse("2026-06-15")))
-        suspend fun colonyNames() = colonies.observeAll().first().map { it.name }.sorted()
+        suspend fun colonyNames() = colonies.observeAll().first().mapNotNull { it.name }.sorted()
         suspend fun unsynced() = store.observeUnsynced().first()
     }
 

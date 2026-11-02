@@ -14,6 +14,9 @@ interface ColonyRepository {
 
     fun observe(id: UUID): Flow<Colony?>
 
+    /** LO-08: the display name of every live colony: its name, else its hive's number; colonies with neither are missing. */
+    fun observeDisplayNames(): Flow<Map<UUID, String>>
+
     /** The colony's placement history, newest first (HM-33). */
     fun observePlacements(colonyId: UUID): Flow<List<ColonyPlacement>>
 

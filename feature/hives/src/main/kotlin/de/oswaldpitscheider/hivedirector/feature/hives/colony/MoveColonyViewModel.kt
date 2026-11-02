@@ -35,7 +35,8 @@ data class MoveColonyState(
     /** The last day that can be picked. */
     val today: LocalDate = date,
     val loading: Boolean = true,
-    val colonyName: String = "",
+    /** LO-08: the display name; null without a name and a hive. */
+    val colonyName: String? = null,
     /** The hive the colony lives in now; null means the colony is placed, not moved (HM-32). */
     val currentHiveName: String? = null,
     /** HM-31: active hives without a colony. */
@@ -78,7 +79,7 @@ class MoveColonyViewModel @AssistedInject constructor(
             }
             val current = Placements.currentHive(id, colonies.observePlacements(id).first())
             placed = current != null
-            _state.update { it.copy(colonyName = colony.name) }
+            _state.update { it.copy(colonyName = colonies.observeDisplayNames().first()[id]) }
             combine(hives.observeAll(), colonies.observeOpenPlacements()) { hiveList, open ->
                 val free = hiveList
                     .filter { it.status == HiveStatus.ACTIVE && Placements.currentColony(it.meta.id, open) == null }

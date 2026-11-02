@@ -9,6 +9,13 @@
     <string name="core_ui_cancel">Cancel</string>
     <string name="core_ui_edit">Edit</string>
     <string name="core_ui_ok">OK</string>
+    <!-- LO-08: a colony without a name and without a hive -->
+    <string name="core_ui_colony_without_name">Colony without name</string>
+    <!-- LO-06, LO-10 -->
+    <string name="core_ui_search">Search</string>
+    <string name="core_ui_no_matches">Nothing found</string>
+    <string name="core_ui_apiary">Apiary</string>
+    <string name="core_ui_all_apiaries">All apiaries</string>
     <string name="core_ui_clear">Clear</string>
     <string name="core_ui_error_generic">This cannot be saved like this.</string>
     <string name="core_ui_error_number_format">Not a valid number</string>

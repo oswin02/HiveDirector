@@ -1,5 +1,6 @@
 package de.oswaldpitscheider.hivedirector.feature.harvest.batch
 
+import de.oswaldpitscheider.hivedirector.core.model.calculation.NaturalOrder
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.assisted.Assisted
@@ -28,7 +29,7 @@ import java.util.UUID
 
 /** Where the honey of an entry came from (HV-03, HV-09). */
 sealed interface EntrySource {
-    data class Colony(val name: String) : EntrySource
+    data class Colony(val name: String?) : EntrySource
 
     data object WholeExtractor : EntrySource
 
@@ -47,7 +48,7 @@ data class EntryDialog(
     val entryId: UUID?,
     val form: EntryForm,
     /** The whole extractor first, then the colonies by name. */
-    val colonies: List<Pair<UUID?, String>>,
+    val colonies: List<Pair<UUID?, String?>>,
     val error: ValidationError? = null,
 )
 
@@ -73,23 +74,25 @@ class BatchDetailViewModel @AssistedInject constructor(
     }
 
     private val dialog = MutableStateFlow<EntryDialog?>(null)
-    private var options: List<Pair<UUID?, String>> = listOf(null to "")
+    private var options: List<Pair<UUID?, String?>> = listOf(null to "")
 
     val state: StateFlow<BatchDetailState> = combine(
         harvest.observeBatch(id),
         harvest.observeEntries(id),
-        colonies.observeAll(),
+        combine(colonies.observeAll(), colonies.observeDisplayNames(), ::Pair),
         dialog,
-    ) { batch, entries, colonyList, dialog ->
-        val names = colonyList.associate { it.meta.id to it.name }
-        options = listOf<Pair<UUID?, String>>(null to "") + colonyList.sortedBy { it.name }.map { it.meta.id to it.name }
+    ) { batch, entries, (colonyList, displayNames), dialog ->
+        val live = colonyList.map { it.meta.id }.toSet()
+        // LO-07, LO-08: by display name in natural order, colonies without one last.
+        options = listOf<Pair<UUID?, String?>>(null to "") +
+            colonyList.map { it.meta.id to displayNames[it.meta.id] }.sortedWith(compareBy(nullsLast(NaturalOrder)) { it.second })
         if (batch == null) {
             BatchDetailState(loading = false, closed = true)
         } else {
             val rows = entries.map { entry ->
                 val source = when (val colonyId = entry.colonyId) {
                     null -> EntrySource.WholeExtractor
-                    else -> names[colonyId]?.let { EntrySource.Colony(it) } ?: EntrySource.DeletedColony
+                    else -> if (colonyId in live) EntrySource.Colony(displayNames[colonyId]) else EntrySource.DeletedColony
                 }
                 EntryRow(entry.meta.id, source, entry.amount)
             }
@@ -133,7 +136,7 @@ class BatchDetailViewModel @AssistedInject constructor(
     }
 }
 
-private fun List<Pair<UUID?, String>>.after(colonyId: UUID?): UUID? {
+private fun List<Pair<UUID?, String?>>.after(colonyId: UUID?): UUID? {
     val index = indexOfFirst { it.first == colonyId }
     return getOrNull(index + 1)?.first
 }

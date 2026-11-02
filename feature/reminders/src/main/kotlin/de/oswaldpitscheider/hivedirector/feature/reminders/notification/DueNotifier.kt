@@ -84,7 +84,7 @@ class DueNotifier @Inject constructor(
     }
 
     private fun DueItem.text(): String = when (this) {
-        is DueItem.InspectionDue -> colony.name
+        is DueItem.InspectionDue -> colony.name ?: context.getString(UiR.string.core_ui_colony_without_name)
         is DueItem.WithdrawalEnds -> listOfNotNull(treatment.product, colony?.name).joinToString(" · ")
         is DueItem.ReminderDue -> listOfNotNull(reminder.title, colony?.name).joinToString(" · ")
     }

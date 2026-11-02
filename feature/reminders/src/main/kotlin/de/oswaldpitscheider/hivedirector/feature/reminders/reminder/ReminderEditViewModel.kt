@@ -1,5 +1,6 @@
 package de.oswaldpitscheider.hivedirector.feature.reminders.reminder
 
+import de.oswaldpitscheider.hivedirector.core.model.calculation.NaturalOrder
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.assisted.Assisted
@@ -38,7 +39,7 @@ data class ReminderEditState(
     val form: ReminderForm,
     val loading: Boolean = false,
     /** "No colony" first, then the colonies by name. */
-    val colonies: List<Pair<UUID?, String>> = listOf(null to ""),
+    val colonies: List<Pair<UUID?, String?>> = listOf(null to ""),
     val errors: Map<ReminderField, ValidationError> = emptyMap(),
     val confirmingDelete: Boolean = false,
     /** The screen should close: saved, deleted, or the reminder no longer exists. */
@@ -75,8 +76,10 @@ class ReminderEditViewModel @AssistedInject constructor(
 
     init {
         viewModelScope.launch {
-            val options = colonies.observeAll().first().sortedBy { it.name }.map { it.meta.id to it.name }
-            _state.update { it.copy(colonies = listOf<Pair<UUID?, String>>(null to "") + options) }
+            val names = colonies.observeDisplayNames().first()
+            // LO-07, LO-08: by display name in natural order, colonies without one last.
+            val options = colonies.observeAll().first().map { it.meta.id to names[it.meta.id] }.sortedWith(compareBy(nullsLast(NaturalOrder)) { it.second })
+            _state.update { it.copy(colonies = listOf<Pair<UUID?, String?>>(null to "") + options) }
         }
         if (id != null) {
             viewModelScope.launch {

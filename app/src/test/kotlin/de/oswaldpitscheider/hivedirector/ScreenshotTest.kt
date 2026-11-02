@@ -1,6 +1,10 @@
 package de.oswaldpitscheider.hivedirector
 
 import android.Manifest
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onRoot
@@ -203,19 +207,26 @@ class ScreenshotTest {
         }
         val first = sample.first().name!!
 
-        clickText(R.string.nav_more)
+        clickTab(R.string.nav_more)
         capture(locale, "1-more")
 
-        clickText(R.string.more_apiaries)
+        // LO-04, LO-05: with several apiaries, the area Apiaries starts with the apiary overview.
+        clickTab(R.string.nav_apiaries)
         composeRule.waitForText(first)
         capture(locale, "2-apiaries")
 
+        // LO-04: an apiary opens its colonies; editing the apiary is reached from there.
         composeRule.onNode(hasText(first)).performClick()
+        composeRule.waitForText(colonySample.first().name!!)
+        composeRule.onNode(hasContentDescription(composeRule.activity.getString(HivesR.string.hives_apiary_edit))).performClick()
         composeRule.waitForText(sample.first().locationText!!)
         capture(locale, "3-apiary-edit")
 
+        // LO-05: the area Apiaries starts with the apiary overview, which leads to all hives and all colonies.
         val firstHive = hiveSample.first()
-        clickText(R.string.nav_hives)
+        clickTab(R.string.nav_apiaries)
+        clickTab(R.string.nav_apiaries)
+        clickText(HivesR.string.hives_all_hives)
         composeRule.waitForText(firstHive.number)
         capture(locale, "4-hives")
 
@@ -224,7 +235,9 @@ class ScreenshotTest {
         capture(locale, "5-hive-detail")
 
         val firstColony = colonySample.first().name!!
-        clickText(R.string.nav_colonies)
+        clickTab(R.string.nav_apiaries)
+        clickTab(R.string.nav_apiaries)
+        clickText(HivesR.string.hives_all_colonies)
         composeRule.waitForText(firstColony)
         capture(locale, "6-colonies")
 
@@ -238,13 +251,14 @@ class ScreenshotTest {
         composeRule.waitForText(inspectionNotes)
         capture(locale, "8-inspection-edit")
 
-        clickText(R.string.nav_due)
+        clickTab(R.string.nav_due)
         composeRule.waitForText(care.generalReminder)
         capture(locale, "9-due")
 
-        // Tapping the active tab again returns to the colony list.
-        clickText(R.string.nav_colonies)
-        clickText(R.string.nav_colonies)
+        // Tapping the active area again returns to the apiary overview.
+        clickTab(R.string.nav_apiaries)
+        clickTab(R.string.nav_apiaries)
+        clickText(HivesR.string.hives_all_colonies)
         composeRule.waitForText(firstColony)
         composeRule.onNode(hasText(firstColony)).performClick()
         composeRule.waitForText(care.product)
@@ -253,17 +267,18 @@ class ScreenshotTest {
         capture(locale, "10-treatment-edit")
 
         // The More tab still shows the apiary from above; tapping it again returns to its menu.
-        clickText(R.string.nav_more)
-        clickText(R.string.nav_more)
+        clickTab(R.string.nav_more)
+        clickTab(R.string.nav_more)
         clickText(R.string.more_harvest)
         composeRule.waitForText(BATCH_CODE)
         composeRule.onNode(hasText(BATCH_CODE)).performClick()
         composeRule.waitForText(care.honeyType)
         capture(locale, "11-harvest-batch")
 
-        // The Hives tab still shows a hive from above; tapping it again returns to the list.
-        clickText(R.string.nav_hives)
-        clickText(R.string.nav_hives)
+        // The area Apiaries still shows a colony from above; tapping it again returns to the overview.
+        clickTab(R.string.nav_apiaries)
+        clickTab(R.string.nav_apiaries)
+        clickText(HivesR.string.hives_all_hives)
         val inAdvance = composeRule.activity.getString(HivesR.string.hives_labels_in_advance)
         composeRule.waitForText(inAdvance)
         composeRule.onNode(hasText(inAdvance), useUnmergedTree = true).performClick()
@@ -271,17 +286,23 @@ class ScreenshotTest {
         capture(locale, "12-labels-in-advance")
 
         // The More tab still shows the batch from above; tapping it again returns to its menu.
-        clickText(R.string.nav_more)
-        clickText(R.string.nav_more)
+        clickTab(R.string.nav_more)
+        clickTab(R.string.nav_more)
         clickText(R.string.more_sync)
         composeRule.waitForText(composeRule.activity.getString(SyncR.string.sync_choose_folder))
         capture(locale, "13-sync")
 
         // AB-02: "About" is reached from the More menu.
-        clickText(R.string.nav_more)
+        clickTab(R.string.nav_more)
         clickText(R.string.more_about)
         composeRule.waitForText(composeRule.activity.getString(AboutR.string.about_privacy_title))
         capture(locale, "14-about")
+    }
+
+    /** A tap on an area of the bottom bar; its label may also be a screen's title. */
+    private fun clickTab(resId: Int) {
+        composeRule.onNode(hasText(composeRule.activity.getString(resId)) and SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Tab)).performClick()
+        composeRule.waitForIdle()
     }
 
     private fun clickText(resId: Int) {

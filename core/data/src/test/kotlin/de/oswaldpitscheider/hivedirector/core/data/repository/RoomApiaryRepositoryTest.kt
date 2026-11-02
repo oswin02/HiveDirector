@@ -103,4 +103,11 @@ class RoomApiaryRepositoryTest : DatabaseTest() {
         assertEquals(device, kept.meta.updatedBy)
         assertEquals(elsewhere, hives.observe(elsewhere.meta.id).first())
     }
+
+    @Test
+    fun `LO-07 apiaries are read in natural order of their name`() = runTest {
+        listOf("Stand 10", "Stand 9", "stand 11").forEach { apiaries.create(ApiaryInput(name = it)) }
+
+        assertEquals(listOf("Stand 9", "Stand 10", "stand 11"), apiaries.observeAll().first().map { it.name })
+    }
 }

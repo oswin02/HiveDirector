@@ -1,5 +1,6 @@
 package de.oswaldpitscheider.hivedirector.feature.reminders.reminder
 
+import de.oswaldpitscheider.hivedirector.core.ui.component.colonyLabel
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -75,7 +76,7 @@ internal fun ReminderEditScreen(
             )
             DropdownField(
                 label = stringResource(R.string.reminders_reminder_colony),
-                options = state.colonies.map { (colonyId, name) -> colonyId to (if (colonyId == null) noColony else name) },
+                options = state.colonies.map { (colonyId, name) -> colonyId to (if (colonyId == null) noColony else colonyLabel(name)) },
                 selected = form.colonyId,
                 onSelect = { update(form.copy(colonyId = it)) },
                 error = messages[ReminderField.COLONY],

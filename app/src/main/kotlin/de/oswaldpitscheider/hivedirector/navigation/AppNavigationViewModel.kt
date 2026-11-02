@@ -14,9 +14,9 @@ import javax.inject.Inject
 class AppNavigationViewModel @Inject constructor(log: ErrorLog) : ViewModel() {
     val backStack = AppBackStack { log.step(Steps.screen(screenName(it))) }
 
-    /** RM-36: a colony opens in the Colonies tab, a reminder in the Due tab. */
+    /** A colony opens in the area Apiaries, a reminder in Due. */
     fun open(target: NotificationTarget) = when (target) {
-        is NotificationTarget.Colony -> backStack.open(TopLevelDestination.COLONIES, ColonyDetailRoute(target.id))
+        is NotificationTarget.Colony -> backStack.open(TopLevelDestination.APIARIES, ColonyDetailRoute(target.id))
         is NotificationTarget.Reminder -> backStack.open(TopLevelDestination.DUE, ReminderEditRoute(target.id))
     }
 }
