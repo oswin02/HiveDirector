@@ -1,12 +1,12 @@
 # Google Play Console – Prepared Answers
 
-As of: 2026-11-02. For the owner, who enters these answers in the Play Console by hand ([ADR 0028](../docs/07-decisions/0028-play-upload-by-hand.md)). Check them again when a library or permission is added. The texts and images of the listing are in `metadata/android/`; the privacy policy is [`PRIVACY.md`](../PRIVACY.md) and needs a public address before the first upload.
+As of: 2026-11-02. For the owner, who enters these answers in the Play Console by hand ([ADR 0028](../docs/07-decisions/0028-play-upload-by-hand.md)). Check them again when a library or permission is added. The texts and images of the listing are in `metadata/android/`; the privacy policy is [`PRIVACY.md`](../PRIVACY.md), published at https://hivedirector.app/privacy/ (generated with `tools/privacy-html.py` into the website repository `oswin02/HiveDirector_website`; publish it again after every change).
 
 ## App Content
 
 | Section | Answer |
 |---|---|
-| Privacy policy | Public address of `PRIVACY.md` (to be published by the owner) |
+| Privacy policy | https://hivedirector.app/privacy/ |
 | Ads | No, the app contains no ads |
 | App access | All functions are available without special access; no login |
 | Content rating | Questionnaire category "Utility, productivity, communication or other"; answer "No" to every question (no violence, sexuality, language, controlled substances, gambling, user-to-user communication, location sharing with others, purchases) |

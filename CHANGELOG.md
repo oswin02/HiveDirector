@@ -27,6 +27,7 @@ How to write entries (docs/04-architecture/tech-stack-and-build.md#release-notes
 - Die QR-Codes auf den Etiketten sind jetzt Links: Die normale Handykamera öffnet HiveDirector direkt mit dieser Beute, ohne dass du zuerst die App öffnest. Etiketten von früher werden nicht mehr erkannt, drucke sie neu.
 
 #### Verbessert
+- Die Datenschutzerklärung steht jetzt unter hivedirector.app/privacy und nennt Personen, Aufgaben und die Webseite der QR-Links; der Hinweis unter „Über“ erwähnt die Webseite.
 - Die Sync-Datei hat ein neues Format für Personen und Aufgaben. Die Datei von Version 0.11 wird gelesen und umgestellt; Handys mit 0.11 bitten danach um ein Update.
 
 ### English
@@ -40,6 +41,7 @@ How to write entries (docs/04-architecture/tech-stack-and-build.md#release-notes
 - The QR codes on the labels are links now: the phone's normal camera opens HiveDirector right at that hive, without opening the app first. Older labels are no longer recognised; print them again.
 
 #### Improved
+- The privacy policy is now at hivedirector.app/privacy and covers people, tasks and the website of the QR links; the note under "About" mentions the website.
 - The sync file has a new format for people and tasks. The file of version 0.11 is read and converted; phones with 0.11 then ask for an update.
 
 ## [0.11.0] – 2026-11-02
