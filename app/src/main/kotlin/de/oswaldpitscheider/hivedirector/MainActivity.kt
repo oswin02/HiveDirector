@@ -50,7 +50,7 @@ class MainActivity : ComponentActivity() {
         openNotification(intent)
     }
 
-    /** RM-36: a tapped notification opens its colony or reminder. */
+    /** RM-36: a tapped notification opens its colony or task. */
     private fun openNotification(intent: Intent?) {
         NotificationTarget.from(intent)?.let(navigation::open)
     }

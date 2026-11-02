@@ -24,7 +24,7 @@ import de.oswaldpitscheider.hivedirector.core.model.repository.HarvestRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.HiveRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.InspectionRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.Placing
-import de.oswaldpitscheider.hivedirector.core.model.repository.ReminderRepository
+import de.oswaldpitscheider.hivedirector.core.model.repository.TaskRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.TreatmentRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.WriteResult
 import de.oswaldpitscheider.hivedirector.core.model.validation.ApiaryInput
@@ -33,7 +33,7 @@ import de.oswaldpitscheider.hivedirector.core.model.validation.HarvestBatchInput
 import de.oswaldpitscheider.hivedirector.core.model.validation.HarvestEntryInput
 import de.oswaldpitscheider.hivedirector.core.model.validation.HiveInput
 import de.oswaldpitscheider.hivedirector.core.model.validation.InspectionInput
-import de.oswaldpitscheider.hivedirector.core.model.validation.ReminderInput
+import de.oswaldpitscheider.hivedirector.core.model.validation.TaskInput
 import de.oswaldpitscheider.hivedirector.core.model.validation.TreatmentInput
 import org.junit.Before
 import org.junit.Rule
@@ -87,17 +87,17 @@ class ScreenshotTest {
     lateinit var treatments: TreatmentRepository
 
     @Inject
-    lateinit var reminders: ReminderRepository
+    lateinit var tasks: TaskRepository
 
     @Inject
     lateinit var harvest: HarvestRepository
 
-    /** Texts of the treatment and reminders in the sample, per language. */
+    /** Texts of the treatment and tasks in the sample, per language. */
     private data class CareSample(
         val product: String,
         val dose: String,
-        val colonyReminder: String,
-        val generalReminder: String,
+        val colonyTask: String,
+        val generalTask: String,
         val honeyType: String,
     )
 
@@ -160,7 +160,7 @@ class ScreenshotTest {
     /**
      * Fills the app with [sample] apiaries, [hiveSample] hives (all in the first apiary) and [colonySample]
      * colonies (the first ones placed in the active hives, the last one without a hive) and two inspections of the
-     * first colony, the latest with [inspectionNotes], a running treatment of the first colony and two reminders
+     * first colony, the latest with [inspectionNotes], a running treatment of the first colony and two tasks
      * from [care], then captures the screens.
      */
     private fun tour(
@@ -198,8 +198,8 @@ class ScreenshotTest {
                 ),
             )
             treatments.create(TreatmentInput(first, today.minusDays(3), product = care.product, dose = care.dose, withdrawalDays = 14))
-            reminders.create(ReminderInput(created[1].value.meta.id, today.plusDays(2), care.colonyReminder))
-            reminders.create(ReminderInput(dueDate = today.plusDays(9), title = care.generalReminder))
+            tasks.create(TaskInput(created[1].value.meta.id, today.plusDays(2), care.colonyTask))
+            tasks.create(TaskInput(dueDate = today.plusDays(9), title = care.generalTask))
             val batch = (harvest.createBatch(HarvestBatchInput(BATCH_CODE, today.minusDays(20), honeyType = care.honeyType)) as WriteResult.Saved).value
             harvest.createEntry(HarvestEntryInput(batch.meta.id, first, "18,4"))
             harvest.createEntry(HarvestEntryInput(batch.meta.id, created[1].value.meta.id, "12,75"))
@@ -252,7 +252,7 @@ class ScreenshotTest {
         capture(locale, "8-inspection-edit")
 
         clickTab(R.string.nav_due)
-        composeRule.waitForText(care.generalReminder)
+        composeRule.waitForText(care.generalTask)
         capture(locale, "9-due")
 
         // Tapping the active area again returns to the apiary overview.

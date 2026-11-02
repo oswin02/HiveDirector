@@ -14,7 +14,7 @@ import de.oswaldpitscheider.hivedirector.core.model.HiveStatus
 import de.oswaldpitscheider.hivedirector.core.model.Inspection
 import de.oswaldpitscheider.hivedirector.core.model.QueenCells
 import de.oswaldpitscheider.hivedirector.core.model.RecordMeta
-import de.oswaldpitscheider.hivedirector.core.model.Reminder
+import de.oswaldpitscheider.hivedirector.core.model.Task
 import de.oswaldpitscheider.hivedirector.core.model.Scale1to5
 import de.oswaldpitscheider.hivedirector.core.model.Treatment
 
@@ -84,7 +84,7 @@ fun HarvestEntry.toEntity(syncedVersion: Int?) =
 
 fun HarvestEntryEntity.toDomain() = HarvestEntry(meta.toDomain(), batchId, colonyId, Grams(amountGrams))
 
-fun Reminder.toEntity(syncedVersion: Int?) =
-    ReminderEntity(meta.toColumns(syncedVersion), colonyId, dueDate, title, notes, doneAt)
+fun Task.toEntity(syncedVersion: Int?) =
+    TaskEntity(meta.toColumns(syncedVersion), colonyId, dueDate, title, notes, doneAt)
 
-fun ReminderEntity.toDomain() = Reminder(meta.toDomain(), colonyId, dueDate, title, notes, doneAt)
+fun TaskEntity.toDomain() = Task(meta.toDomain(), colonyId, dueDate, title, notes, doneAt)

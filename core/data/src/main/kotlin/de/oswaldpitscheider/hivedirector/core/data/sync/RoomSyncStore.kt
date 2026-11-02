@@ -12,7 +12,7 @@ import de.oswaldpitscheider.hivedirector.core.model.HarvestBatch
 import de.oswaldpitscheider.hivedirector.core.model.HarvestEntry
 import de.oswaldpitscheider.hivedirector.core.model.Hive
 import de.oswaldpitscheider.hivedirector.core.model.Inspection
-import de.oswaldpitscheider.hivedirector.core.model.Reminder
+import de.oswaldpitscheider.hivedirector.core.model.Task
 import de.oswaldpitscheider.hivedirector.core.model.SyncedRecord
 import de.oswaldpitscheider.hivedirector.core.model.Treatment
 import de.oswaldpitscheider.hivedirector.core.model.sync.SyncItem
@@ -69,7 +69,7 @@ class RoomSyncStore @Inject constructor(private val db: HiveDirectorDatabase) {
             dao.upsertTreatments(records.filterIsInstance<Treatment>().map { it.toEntity(it.meta.version) })
             dao.upsertHarvestBatches(records.filterIsInstance<HarvestBatch>().map { it.toEntity(it.meta.version) })
             dao.upsertHarvestEntries(records.filterIsInstance<HarvestEntry>().map { it.toEntity(it.meta.version) })
-            dao.upsertReminders(records.filterIsInstance<Reminder>().map { it.toEntity(it.meta.version) })
+            dao.upsertTasks(records.filterIsInstance<Task>().map { it.toEntity(it.meta.version) })
 
             dao.purgeApiaries(purgeBefore)
             dao.purgeHives(purgeBefore)
@@ -79,7 +79,7 @@ class RoomSyncStore @Inject constructor(private val db: HiveDirectorDatabase) {
             dao.purgeTreatments(purgeBefore)
             dao.purgeHarvestBatches(purgeBefore)
             dao.purgeHarvestEntries(purgeBefore)
-            dao.purgeReminders(purgeBefore)
+            dao.purgeTasks(purgeBefore)
         }
     }
 
@@ -94,5 +94,5 @@ class RoomSyncStore @Inject constructor(private val db: HiveDirectorDatabase) {
             dao.allTreatments().map { it.toDomain() to it.meta } +
             dao.allHarvestBatches().map { it.toDomain() to it.meta } +
             dao.allHarvestEntries().map { it.toDomain() to it.meta } +
-            dao.allReminders().map { it.toDomain() to it.meta }
+            dao.allTasks().map { it.toDomain() to it.meta }
 }

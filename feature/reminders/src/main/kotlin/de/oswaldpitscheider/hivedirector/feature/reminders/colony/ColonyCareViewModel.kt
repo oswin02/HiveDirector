@@ -9,7 +9,7 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import de.oswaldpitscheider.hivedirector.core.model.Clock
 import de.oswaldpitscheider.hivedirector.core.model.TimeZoneProvider
 import de.oswaldpitscheider.hivedirector.core.model.calculation.DueDateCalculator
-import de.oswaldpitscheider.hivedirector.core.model.repository.ReminderRepository
+import de.oswaldpitscheider.hivedirector.core.model.repository.TaskRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.TreatmentRepository
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -21,7 +21,7 @@ import java.util.UUID
 /** One treatment of the colony with the calculated end of its withdrawal period (RM-12). */
 data class TreatmentRow(val id: UUID, val date: LocalDate, val endDate: LocalDate?, val product: String, val withdrawalEnd: LocalDate)
 
-data class ColonyReminderRow(val id: UUID, val title: String, val dueDate: LocalDate, val overdue: Boolean)
+data class ColonyTaskRow(val id: UUID, val title: String, val dueDate: LocalDate, val overdue: Boolean)
 
 data class ColonyCareState(
     val loading: Boolean = true,
@@ -29,16 +29,16 @@ data class ColonyCareState(
     val withdrawalUntil: LocalDate? = null,
     /** Newest first. */
     val treatments: List<TreatmentRow> = emptyList(),
-    /** Open reminders of the colony, by due date. */
-    val reminders: List<ColonyReminderRow> = emptyList(),
+    /** Open tasks of the colony, by due date. */
+    val tasks: List<ColonyTaskRow> = emptyList(),
 )
 
-/** Treatments, the active withdrawal period and the open reminders of a colony, shown on its detail. */
+/** Treatments, the active withdrawal period and the open tasks of a colony, shown on its detail. */
 @HiltViewModel(assistedFactory = ColonyCareViewModel.Factory::class)
 class ColonyCareViewModel @AssistedInject constructor(
     @Assisted private val colonyId: UUID,
     treatments: TreatmentRepository,
-    reminders: ReminderRepository,
+    tasks: TaskRepository,
     clock: Clock,
     zones: TimeZoneProvider,
 ) : ViewModel() {
@@ -53,7 +53,7 @@ class ColonyCareViewModel @AssistedInject constructor(
     // Eagerly: the section stays current while the colony detail is on the back stack, e.g. after an edit.
     val state: StateFlow<ColonyCareState> = combine(
         treatments.observeOfColony(colonyId),
-        reminders.observeOpen(),
+        tasks.observeOpen(),
     ) { treatmentList, open ->
         ColonyCareState(
             loading = false,
@@ -61,8 +61,8 @@ class ColonyCareViewModel @AssistedInject constructor(
             treatments = treatmentList.sortedByDescending { it.date }.map {
                 TreatmentRow(it.meta.id, it.date, it.endDate, it.product, DueDateCalculator.withdrawalEnd(it))
             },
-            reminders = open.filter { it.colonyId == colonyId }.sortedBy { it.dueDate }.map {
-                ColonyReminderRow(it.meta.id, it.title, it.dueDate, overdue = it.dueDate < today)
+            tasks = open.filter { it.colonyId == colonyId }.sortedBy { it.dueDate }.map {
+                ColonyTaskRow(it.meta.id, it.title, it.dueDate, overdue = it.dueDate < today)
             },
         )
     }.stateIn(viewModelScope, SharingStarted.Eagerly, ColonyCareState())

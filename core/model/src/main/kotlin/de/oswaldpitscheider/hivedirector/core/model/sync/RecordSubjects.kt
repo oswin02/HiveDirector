@@ -7,7 +7,7 @@ import de.oswaldpitscheider.hivedirector.core.model.HarvestBatch
 import de.oswaldpitscheider.hivedirector.core.model.HarvestEntry
 import de.oswaldpitscheider.hivedirector.core.model.Hive
 import de.oswaldpitscheider.hivedirector.core.model.Inspection
-import de.oswaldpitscheider.hivedirector.core.model.Reminder
+import de.oswaldpitscheider.hivedirector.core.model.Task
 import de.oswaldpitscheider.hivedirector.core.model.SyncedRecord
 import de.oswaldpitscheider.hivedirector.core.model.Treatment
 import java.util.UUID
@@ -27,7 +27,7 @@ internal object RecordSubjects {
             is Hive -> record.displayName
             is Colony -> record.name
             is HarvestBatch -> record.code
-            is Reminder -> record.title
+            is Task -> record.title
             is ColonyPlacement -> named(record.colonyId)
             is Inspection -> named(record.colonyId)
             is Treatment -> named(record.colonyId)
@@ -39,7 +39,7 @@ internal object RecordSubjects {
         is Inspection -> record.date
         is Treatment -> record.date
         is ColonyPlacement -> record.from
-        is Reminder -> record.dueDate
+        is Task -> record.dueDate
         else -> null
     }
 }

@@ -75,7 +75,7 @@ abstract class DatabaseTest {
             put("withdrawalDays", 0)
         }
 
-    protected fun insertReminder(colonyId: UUID?, dueDate: LocalDate): UUID =
+    protected fun insertTask(colonyId: UUID?, dueDate: LocalDate): UUID =
         insert("reminder") {
             put("colonyId", colonyId?.toString())
             put("dueDate", dueDate.toString())

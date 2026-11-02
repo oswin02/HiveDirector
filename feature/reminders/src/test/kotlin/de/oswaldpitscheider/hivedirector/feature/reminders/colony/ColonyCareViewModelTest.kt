@@ -1,13 +1,13 @@
 package de.oswaldpitscheider.hivedirector.feature.reminders.colony
 
 import de.oswaldpitscheider.hivedirector.core.testing.CHANGED_AT
-import de.oswaldpitscheider.hivedirector.core.testing.FakeReminderRepository
+import de.oswaldpitscheider.hivedirector.core.testing.FakeTaskRepository
 import de.oswaldpitscheider.hivedirector.core.testing.FakeTreatmentRepository
 import de.oswaldpitscheider.hivedirector.core.testing.MainDispatcherExtension
 import de.oswaldpitscheider.hivedirector.core.testing.TEST_CLOCK
 import de.oswaldpitscheider.hivedirector.core.testing.TEST_ZONE
 import de.oswaldpitscheider.hivedirector.core.testing.colony
-import de.oswaldpitscheider.hivedirector.core.testing.reminder
+import de.oswaldpitscheider.hivedirector.core.testing.task
 import de.oswaldpitscheider.hivedirector.core.testing.treatment
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
@@ -23,11 +23,11 @@ class ColonyCareViewModelTest {
     val main = MainDispatcherExtension()
 
     private val treatments = FakeTreatmentRepository()
-    private val reminders = FakeReminderRepository()
+    private val tasks = FakeTaskRepository()
     private val linde = colony("Linde")
     private val akazie = colony("Akazie")
 
-    private fun careOf() = ColonyCareViewModel(linde.meta.id, treatments, reminders, TEST_CLOCK, TEST_ZONE)
+    private fun careOf() = ColonyCareViewModel(linde.meta.id, treatments, tasks, TEST_CLOCK, TEST_ZONE)
 
     @Test
     fun `RM-13 an active withdrawal period is shown with its end`() {
@@ -62,12 +62,12 @@ class ColonyCareViewModelTest {
     }
 
     @Test
-    fun `RM-20 the colony lists its open reminders by date`() {
-        val later = reminder("Honigraum", "2026-11-20", linde)
-        val sooner = reminder("Füttern", "2026-10-25", linde)
-        reminders.reminders.value = listOf(later, sooner, reminder("Gläser", "2026-11-01"), reminder("Erledigt", "2026-10-01", linde, doneAt = CHANGED_AT))
+    fun `RM-20 the colony lists its open tasks by date`() {
+        val later = task("Honigraum", "2026-11-20", linde)
+        val sooner = task("Füttern", "2026-10-25", linde)
+        tasks.tasks.value = listOf(later, sooner, task("Gläser", "2026-11-01"), task("Erledigt", "2026-10-01", linde, doneAt = CHANGED_AT))
 
-        val rows = careOf().state.value.reminders
+        val rows = careOf().state.value.tasks
 
         assertEquals(listOf("Füttern", "Honigraum"), rows.map { it.title })
         assertEquals(listOf(true, false), rows.map { it.overdue })

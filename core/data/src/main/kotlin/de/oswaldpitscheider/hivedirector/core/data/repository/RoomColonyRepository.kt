@@ -113,7 +113,7 @@ class RoomColonyRepository @Inject constructor(
             placements.deleteLiveOfColony(id, stamp.at, stamp.by)
             db.inspectionDao().deleteLiveOfColony(id, stamp.at, stamp.by)
             db.treatmentDao().deleteLiveOfColony(id, stamp.at, stamp.by)
-            db.reminderDao().deleteLiveOfColony(id, stamp.at, stamp.by)
+            db.taskDao().deleteLiveOfColony(id, stamp.at, stamp.by)
             WriteResult.Saved(Unit)
         }
     }

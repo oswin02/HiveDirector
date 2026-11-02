@@ -14,7 +14,7 @@ import de.oswaldpitscheider.hivedirector.core.model.HiveStatus
 import de.oswaldpitscheider.hivedirector.core.model.Inspection
 import de.oswaldpitscheider.hivedirector.core.model.QueenCells
 import de.oswaldpitscheider.hivedirector.core.model.RecordMeta
-import de.oswaldpitscheider.hivedirector.core.model.Reminder
+import de.oswaldpitscheider.hivedirector.core.model.Task
 import de.oswaldpitscheider.hivedirector.core.model.Scale1to5
 import de.oswaldpitscheider.hivedirector.core.model.Treatment
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -118,9 +118,9 @@ class MappersTest {
     }
 
     @Test
-    fun `reminder round trip`() {
-        roundTrip(Reminder(meta(), colonyId, day, "Honigraum aufsetzen", "Notiz", at), Reminder::toEntity, ReminderEntity::toDomain)
-        roundTrip(Reminder(meta(), dueDate = day, title = "Wachs kaufen"), Reminder::toEntity, ReminderEntity::toDomain)
+    fun `task round trip`() {
+        roundTrip(Task(meta(), colonyId, day, "Honigraum aufsetzen", "Notiz", at), Task::toEntity, TaskEntity::toDomain)
+        roundTrip(Task(meta(), dueDate = day, title = "Wachs kaufen"), Task::toEntity, TaskEntity::toDomain)
     }
 
     @Test

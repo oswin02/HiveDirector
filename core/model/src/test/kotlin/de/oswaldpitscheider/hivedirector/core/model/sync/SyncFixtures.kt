@@ -14,7 +14,7 @@ import de.oswaldpitscheider.hivedirector.core.model.HiveStatus
 import de.oswaldpitscheider.hivedirector.core.model.Inspection
 import de.oswaldpitscheider.hivedirector.core.model.QueenCells
 import de.oswaldpitscheider.hivedirector.core.model.RecordMeta
-import de.oswaldpitscheider.hivedirector.core.model.Reminder
+import de.oswaldpitscheider.hivedirector.core.model.Task
 import de.oswaldpitscheider.hivedirector.core.model.Scale1to5
 import de.oswaldpitscheider.hivedirector.core.model.Treatment
 import java.time.Instant
@@ -48,12 +48,12 @@ object SyncFixtures {
     )
     val batch = HarvestBatch(meta(7), "2026-07-A", LocalDate.of(2026, 7, 1), "Anna", "Blüte", null)
     val entry = HarvestEntry(meta(8), batch.meta.id, colony.meta.id, Grams(12_500))
-    val reminder = Reminder(meta(9), colony.meta.id, LocalDate.of(2026, 8, 1), "Honigraum", null, AT)
+    val task = Task(meta(9), colony.meta.id, LocalDate.of(2026, 8, 1), "Honigraum", null, AT)
 
     /** A tombstone as it arrives from the file: common fields only. */
     val tombstone = SyncItem.Tombstone(RecordKind.HIVE, meta(10, version = 4, deletedAt = AT))
 
-    val allRecords = listOf(apiary, hive, colony, placement, inspection, treatment, batch, entry, reminder)
+    val allRecords = listOf(apiary, hive, colony, placement, inspection, treatment, batch, entry, task)
 
     val file = SyncFile(
         writtenAt = AT,

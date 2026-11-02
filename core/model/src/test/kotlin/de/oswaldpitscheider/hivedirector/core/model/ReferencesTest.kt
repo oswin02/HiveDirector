@@ -53,17 +53,17 @@ class ReferencesTest {
     }
 
     @Test
-    fun `the colony is the parent of a colony reminder`() {
-        val reminder = Reminder(meta(), colonyId = colonyId, dueDate = day, title = "Add super")
+    fun `the colony is the parent of a colony task`() {
+        val task = Task(meta(), colonyId = colonyId, dueDate = day, title = "Add super")
 
-        assertEquals(colonyId, reminder.parentId)
+        assertEquals(colonyId, task.parentId)
     }
 
     @Test
-    fun `a general reminder has no parent`() {
-        val reminder = Reminder(meta(), dueDate = day, title = "Order jars")
+    fun `a general task has no parent`() {
+        val task = Task(meta(), dueDate = day, title = "Order jars")
 
-        assertNull(reminder.parentId)
+        assertNull(task.parentId)
     }
 
     @Test

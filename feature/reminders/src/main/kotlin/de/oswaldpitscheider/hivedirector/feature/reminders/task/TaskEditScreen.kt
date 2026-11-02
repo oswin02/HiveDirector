@@ -1,4 +1,4 @@
-package de.oswaldpitscheider.hivedirector.feature.reminders.reminder
+package de.oswaldpitscheider.hivedirector.feature.reminders.task
 
 import de.oswaldpitscheider.hivedirector.core.ui.component.colonyLabel
 import androidx.compose.foundation.layout.Arrangement
@@ -32,19 +32,19 @@ import java.util.UUID
 import de.oswaldpitscheider.hivedirector.core.ui.R as UiR
 
 @Composable
-internal fun ReminderEditScreen(
+internal fun TaskEditScreen(
     id: UUID?,
     colonyId: UUID?,
     onClose: () -> Unit,
-    viewModel: ReminderEditViewModel = hiltViewModel<ReminderEditViewModel, ReminderEditViewModel.Factory>(
-        key = "reminder/$id/$colonyId",
+    viewModel: TaskEditViewModel = hiltViewModel<TaskEditViewModel, TaskEditViewModel.Factory>(
+        key = "task/$id/$colonyId",
         creationCallback = { it.create(id, colonyId) },
     ),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     LaunchedEffect(state.closed) { if (state.closed) onClose() }
 
-    val title = if (state.isNew) R.string.reminders_reminder_new else R.string.reminders_reminder_edit
+    val title = if (state.isNew) R.string.reminders_task_new else R.string.reminders_task_edit
     Scaffold(topBar = { AppTopBar(stringResource(title), onBack = onClose) }) { padding ->
         if (state.loading) {
             LoadingIndicator(Modifier.padding(padding))
@@ -53,7 +53,7 @@ internal fun ReminderEditScreen(
         val form = state.form
         val update = viewModel::update
         val messages = state.errors.mapValues { stringResource(it.value.message()) }
-        val noColony = stringResource(R.string.reminders_reminder_no_colony)
+        val noColony = stringResource(R.string.reminders_task_no_colony)
         Column(
             modifier = Modifier
                 .padding(padding)
@@ -62,27 +62,27 @@ internal fun ReminderEditScreen(
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             FormTextField(
-                label = stringResource(R.string.reminders_reminder_title),
+                label = stringResource(R.string.reminders_task_title),
                 value = form.title,
                 onValueChange = { update(form.copy(title = it)) },
-                error = messages[ReminderField.TITLE],
+                error = messages[TaskField.TITLE],
             )
-            // RM-20: a reminder is usually for a day ahead, so every date can be picked.
+            // RM-20: a task is usually for a day ahead, so every date can be picked.
             DateField(
-                label = stringResource(R.string.reminders_reminder_date),
+                label = stringResource(R.string.reminders_task_date),
                 date = form.dueDate,
                 error = null,
                 onPick = { update(form.copy(dueDate = it)) },
             )
             PickerField(
-                label = stringResource(R.string.reminders_reminder_colony),
+                label = stringResource(R.string.reminders_task_colony),
                 options = state.colonies.map { (colonyId, name) -> colonyId to (if (colonyId == null) noColony else colonyLabel(name)) },
                 selected = form.colonyId,
                 onSelect = { update(form.copy(colonyId = it)) },
-                error = messages[ReminderField.COLONY],
+                error = messages[TaskField.COLONY],
             )
             FormTextField(
-                label = stringResource(R.string.reminders_reminder_notes),
+                label = stringResource(R.string.reminders_task_notes),
                 value = form.notes,
                 onValueChange = { update(form.copy(notes = it)) },
                 singleLine = false,
@@ -101,8 +101,8 @@ internal fun ReminderEditScreen(
     if (state.confirmingDelete) {
         AlertDialog(
             onDismissRequest = viewModel::dismissDelete,
-            title = { Text(stringResource(R.string.reminders_reminder_delete_title)) },
-            text = { Text(stringResource(R.string.reminders_reminder_delete_text)) },
+            title = { Text(stringResource(R.string.reminders_task_delete_title)) },
+            text = { Text(stringResource(R.string.reminders_task_delete_text)) },
             confirmButton = { TextButton(onClick = viewModel::confirmDelete) { Text(stringResource(UiR.string.core_ui_delete)) } },
             dismissButton = { TextButton(onClick = viewModel::dismissDelete) { Text(stringResource(UiR.string.core_ui_cancel)) } },
         )

@@ -39,7 +39,7 @@ import de.oswaldpitscheider.hivedirector.feature.labels.LabelExportRoute
 import de.oswaldpitscheider.hivedirector.feature.labels.labelsEntries
 import de.oswaldpitscheider.hivedirector.feature.inspections.history.ColonyInspections
 import de.oswaldpitscheider.hivedirector.feature.inspections.inspectionsEntries
-import de.oswaldpitscheider.hivedirector.feature.reminders.ReminderEditRoute
+import de.oswaldpitscheider.hivedirector.feature.reminders.TaskEditRoute
 import de.oswaldpitscheider.hivedirector.feature.reminders.TreatmentEditRoute
 import de.oswaldpitscheider.hivedirector.feature.reminders.colony.ColonyCare
 import de.oswaldpitscheider.hivedirector.feature.reminders.colony.ColonyWithdrawalNotice
@@ -180,8 +180,8 @@ private fun ColonySections(colonyId: UUID, navigate: (NavKey) -> Unit) {
             colonyId = colonyId,
             onAddTreatment = { navigate(TreatmentEditRoute(colonyId, null)) },
             onOpenTreatment = { navigate(TreatmentEditRoute(colonyId, it)) },
-            onAddReminder = { navigate(ReminderEditRoute(null, colonyId)) },
-            onOpenReminder = { navigate(ReminderEditRoute(it)) },
+            onAddTask = { navigate(TaskEditRoute(null, colonyId)) },
+            onOpenTask = { navigate(TaskEditRoute(it)) },
         )
         ColonyHarvest(colonyId = colonyId, onOpenBatch = { navigate(BatchDetailRoute(it)) })
     }

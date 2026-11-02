@@ -7,7 +7,7 @@ import de.oswaldpitscheider.hivedirector.core.model.HarvestBatch
 import de.oswaldpitscheider.hivedirector.core.model.HarvestEntry
 import de.oswaldpitscheider.hivedirector.core.model.Hive
 import de.oswaldpitscheider.hivedirector.core.model.Inspection
-import de.oswaldpitscheider.hivedirector.core.model.Reminder
+import de.oswaldpitscheider.hivedirector.core.model.Task
 import de.oswaldpitscheider.hivedirector.core.model.SyncedRecord
 import de.oswaldpitscheider.hivedirector.core.model.Treatment
 
@@ -21,7 +21,7 @@ enum class RecordKind(val arrayName: String) {
     TREATMENT("treatments"),
     HARVEST_BATCH("harvestBatches"),
     HARVEST_ENTRY("harvestEntries"),
-    REMINDER("reminders"),
+    TASK("reminders"),
     ;
 
     companion object {
@@ -34,7 +34,7 @@ enum class RecordKind(val arrayName: String) {
             is Treatment -> TREATMENT
             is HarvestBatch -> HARVEST_BATCH
             is HarvestEntry -> HARVEST_ENTRY
-            is Reminder -> REMINDER
+            is Task -> TASK
         }
     }
 }

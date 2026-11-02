@@ -23,17 +23,17 @@
     <string name="reminders_error_withdrawal_negative">Enter 0 or more days.</string>
     <string name="reminders_error_end_before_start">The end date must not be before the start date.</string>
     <!-- Reminders -->
-    <string name="reminders_reminder_new">New reminder</string>
-    <string name="reminders_reminder_edit">Edit reminder</string>
-    <string name="reminders_reminder_title">Title</string>
-    <string name="reminders_reminder_date">Due date</string>
-    <string name="reminders_reminder_colony">Colony</string>
-    <string name="reminders_reminder_no_colony">No colony</string>
-    <string name="reminders_reminder_notes">Notes</string>
-    <string name="reminders_reminder_delete_title">Delete reminder?</string>
-    <string name="reminders_reminder_delete_text">The reminder is removed.</string>
-    <string name="reminders_reminder_add">Add reminder</string>
-    <string name="reminders_colony_reminders">Reminders</string>
+    <string name="reminders_task_new">New reminder</string>
+    <string name="reminders_task_edit">Edit reminder</string>
+    <string name="reminders_task_title">Title</string>
+    <string name="reminders_task_date">Due date</string>
+    <string name="reminders_task_colony">Colony</string>
+    <string name="reminders_task_no_colony">No colony</string>
+    <string name="reminders_task_notes">Notes</string>
+    <string name="reminders_task_delete_title">Delete reminder?</string>
+    <string name="reminders_task_delete_text">The reminder is removed.</string>
+    <string name="reminders_task_add">Add reminder</string>
+    <string name="reminders_colony_tasks">Reminders</string>
     <string name="reminders_error_title_missing">Enter a title.</string>
     <string name="reminders_error_colony_missing">This colony no longer exists.</string>
     <!-- Due overview -->
@@ -68,7 +68,7 @@
         <item quantity="one">%1$d withdrawal period ends</item>
         <item quantity="other">%1$d withdrawal periods end</item>
     </plurals>
-    <plurals name="reminders_summary_reminders">
+    <plurals name="reminders_summary_tasks">
         <item quantity="one">%1$d reminder</item>
         <item quantity="other">%1$d reminders</item>
     </plurals>

@@ -115,7 +115,7 @@ class ColonyDetailViewModel @AssistedInject constructor(
         confirmingDelete.value = false
     }
 
-    /** HM-25: the repository deletes placements, inspections, treatments and reminders with the colony. */
+    /** HM-25: the repository deletes placements, inspections, treatments and tasks with the colony. */
     fun confirmDelete() {
         viewModelScope.launch {
             colonies.delete(id)

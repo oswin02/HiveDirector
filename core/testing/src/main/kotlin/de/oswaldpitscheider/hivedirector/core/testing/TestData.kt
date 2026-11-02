@@ -13,7 +13,7 @@ import de.oswaldpitscheider.hivedirector.core.model.HiveNumber
 import de.oswaldpitscheider.hivedirector.core.model.HiveStatus
 import de.oswaldpitscheider.hivedirector.core.model.Inspection
 import de.oswaldpitscheider.hivedirector.core.model.RecordMeta
-import de.oswaldpitscheider.hivedirector.core.model.Reminder
+import de.oswaldpitscheider.hivedirector.core.model.Task
 import de.oswaldpitscheider.hivedirector.core.model.Scale1to5
 import de.oswaldpitscheider.hivedirector.core.model.TimeZoneProvider
 import de.oswaldpitscheider.hivedirector.core.model.Treatment
@@ -70,8 +70,8 @@ fun treatment(colony: Colony, date: String, withdrawalDays: Int, endDate: String
         withdrawalDays = withdrawalDays,
     )
 
-fun reminder(title: String, due: String, colony: Colony? = null, doneAt: Instant? = null): Reminder =
-    Reminder(meta = testMeta(), colonyId = colony?.meta?.id, dueDate = LocalDate.parse(due), title = title, doneAt = doneAt)
+fun task(title: String, due: String, colony: Colony? = null, doneAt: Instant? = null): Task =
+    Task(meta = testMeta(), colonyId = colony?.meta?.id, dueDate = LocalDate.parse(due), title = title, doneAt = doneAt)
 
 fun batch(code: String, date: String): HarvestBatch = HarvestBatch(meta = testMeta(), code = code, date = LocalDate.parse(date))
 

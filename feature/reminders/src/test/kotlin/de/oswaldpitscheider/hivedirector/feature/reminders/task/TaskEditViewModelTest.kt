@@ -1,16 +1,16 @@
-package de.oswaldpitscheider.hivedirector.feature.reminders.reminder
+package de.oswaldpitscheider.hivedirector.feature.reminders.task
 
-import de.oswaldpitscheider.hivedirector.core.model.Reminder
+import de.oswaldpitscheider.hivedirector.core.model.Task
 import de.oswaldpitscheider.hivedirector.core.model.validation.ValidationError
 import de.oswaldpitscheider.hivedirector.core.testing.CHANGED_AT
 import de.oswaldpitscheider.hivedirector.core.testing.FakeColonyRepository
-import de.oswaldpitscheider.hivedirector.core.testing.FakeReminderRepository
+import de.oswaldpitscheider.hivedirector.core.testing.FakeTaskRepository
 import de.oswaldpitscheider.hivedirector.core.testing.MainDispatcherExtension
 import de.oswaldpitscheider.hivedirector.core.testing.TEST_CLOCK
 import de.oswaldpitscheider.hivedirector.core.testing.TEST_ZONE
 import de.oswaldpitscheider.hivedirector.core.testing.TODAY
 import de.oswaldpitscheider.hivedirector.core.testing.colony
-import de.oswaldpitscheider.hivedirector.core.testing.reminder
+import de.oswaldpitscheider.hivedirector.core.testing.task
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertNull
@@ -19,13 +19,13 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.extension.RegisterExtension
 import java.util.UUID
 
-class ReminderEditViewModelTest {
+class TaskEditViewModelTest {
 
     @JvmField
     @RegisterExtension
     val main = MainDispatcherExtension()
 
-    private val reminders = FakeReminderRepository()
+    private val tasks = FakeTaskRepository()
     private val colonies = FakeColonyRepository()
     private val linde = colony("Linde")
     private val akazie = colony("Akazie")
@@ -35,14 +35,14 @@ class ReminderEditViewModelTest {
     }
 
     private fun editOf(id: UUID? = null, colonyId: UUID? = null) =
-        ReminderEditViewModel(id, colonyId, reminders, colonies, TEST_CLOCK, TEST_ZONE)
+        TaskEditViewModel(id, colonyId, tasks, colonies, TEST_CLOCK, TEST_ZONE)
 
-    private fun ReminderEditViewModel.change(block: ReminderForm.() -> ReminderForm) = update(state.value.form.block())
+    private fun TaskEditViewModel.change(block: TaskForm.() -> TaskForm) = update(state.value.form.block())
 
-    private val saved: Reminder get() = reminders.reminders.value.single()
+    private val saved: Task get() = tasks.tasks.value.single()
 
     @Test
-    fun `RM-20 a reminder is saved with a title and a future due date, without a colony`() {
+    fun `RM-20 a task is saved with a title and a future due date, without a colony`() {
         val edit = editOf()
         assertEquals(TODAY, edit.state.value.form.dueDate)
         edit.change { copy(title = "Gläser bestellen", dueDate = TODAY.plusDays(30)) }
@@ -57,7 +57,7 @@ class ReminderEditViewModelTest {
     }
 
     @Test
-    fun `RM-20 a reminder added on the colony belongs to it, and the colony can be picked`() {
+    fun `RM-20 a task added on the colony belongs to it, and the colony can be picked`() {
         val edit = editOf(colonyId = linde.meta.id)
         assertEquals(listOf(null, akazie.meta.id, linde.meta.id), edit.state.value.colonies.map { it.first })
         edit.change { copy(title = "Honigraum aufsetzen", notes = "zweiter") }
@@ -75,13 +75,13 @@ class ReminderEditViewModelTest {
         edit.save()
 
         assertFalse(edit.state.value.closed)
-        assertEquals(ValidationError.TITLE_MISSING, edit.state.value.errors[ReminderField.TITLE])
+        assertEquals(ValidationError.TITLE_MISSING, edit.state.value.errors[TaskField.TITLE])
     }
 
     @Test
-    fun `RM-21 editing a done reminder keeps it done`() {
-        val existing = reminder("Füttern", "2026-10-20", linde, doneAt = CHANGED_AT)
-        reminders.reminders.value = listOf(existing)
+    fun `RM-21 editing a done task keeps it done`() {
+        val existing = task("Füttern", "2026-10-20", linde, doneAt = CHANGED_AT)
+        tasks.tasks.value = listOf(existing)
         val edit = editOf(existing.meta.id)
         assertEquals("Füttern", edit.state.value.form.title)
         assertEquals(linde.meta.id, edit.state.value.form.colonyId)
@@ -94,21 +94,21 @@ class ReminderEditViewModelTest {
     }
 
     @Test
-    fun `deleting asks first and then removes the reminder`() {
-        val existing = reminder("Füttern", "2026-10-20")
-        reminders.reminders.value = listOf(existing)
+    fun `deleting asks first and then removes the task`() {
+        val existing = task("Füttern", "2026-10-20")
+        tasks.tasks.value = listOf(existing)
         val edit = editOf(existing.meta.id)
 
         edit.requestDelete()
         assertTrue(edit.state.value.confirmingDelete)
         edit.confirmDelete()
 
-        assertTrue(reminders.reminders.value.isEmpty())
+        assertTrue(tasks.tasks.value.isEmpty())
         assertTrue(edit.state.value.closed)
     }
 
     @Test
-    fun `a reminder that no longer exists closes the screen`() {
+    fun `a task that no longer exists closes the screen`() {
         assertTrue(editOf(UUID.randomUUID()).state.value.closed)
     }
 }

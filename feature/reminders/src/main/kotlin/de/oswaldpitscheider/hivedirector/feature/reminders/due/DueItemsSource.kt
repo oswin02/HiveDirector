@@ -7,7 +7,7 @@ import de.oswaldpitscheider.hivedirector.core.model.calculation.DueItems
 import de.oswaldpitscheider.hivedirector.core.model.repository.ColonyRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.HiveRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.InspectionRepository
-import de.oswaldpitscheider.hivedirector.core.model.repository.ReminderRepository
+import de.oswaldpitscheider.hivedirector.core.model.repository.TaskRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.SettingsRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.TreatmentRepository
 import kotlinx.coroutines.CoroutineDispatcher
@@ -23,14 +23,14 @@ class DueItemsSource @Inject constructor(
     private val colonies: ColonyRepository,
     private val inspections: InspectionRepository,
     private val treatments: TreatmentRepository,
-    private val reminders: ReminderRepository,
+    private val tasks: TaskRepository,
     private val settings: SettingsRepository,
     private val hives: HiveRepository,
     @param:ComputationDispatcher private val computation: CoroutineDispatcher,
 ) {
     fun items(today: LocalDate): Flow<List<DueItem>> {
         val records = combine(colonies.observeAll(), colonies.observeAllPlacements(), inspections.observeAll(), ::Triple)
-        return combine(records, treatments.observeAll(), reminders.observeOpen(), settings.seasonIntervals) { (colonyList, placements, inspectionList), treatmentList, open, seasons ->
+        return combine(records, treatments.observeAll(), tasks.observeOpen(), settings.seasonIntervals) { (colonyList, placements, inspectionList), treatmentList, open, seasons ->
             DueItems.list(colonyList, placements, inspectionList, treatmentList, open, seasons, today)
         }.flowOn(computation)
     }

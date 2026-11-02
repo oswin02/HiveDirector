@@ -3,7 +3,7 @@ package de.oswaldpitscheider.hivedirector.feature.reminders
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
 import de.oswaldpitscheider.hivedirector.feature.reminders.due.DueOverviewScreen
-import de.oswaldpitscheider.hivedirector.feature.reminders.reminder.ReminderEditScreen
+import de.oswaldpitscheider.hivedirector.feature.reminders.task.TaskEditScreen
 import de.oswaldpitscheider.hivedirector.feature.reminders.treatment.TreatmentEditScreen
 import java.util.UUID
 
@@ -13,8 +13,8 @@ data object DueOverviewRoute : NavKey
 /** Treatment edit of a colony; a null [id] records a new treatment. */
 data class TreatmentEditRoute(val colonyId: UUID, val id: UUID?) : NavKey
 
-/** Reminder edit; a null [id] creates a new reminder, for [colonyId] if given. */
-data class ReminderEditRoute(val id: UUID?, val colonyId: UUID? = null) : NavKey
+/** Task edit; a null [id] creates a new task, for [colonyId] if given. */
+data class TaskEditRoute(val id: UUID?, val colonyId: UUID? = null) : NavKey
 
 /**
  * Screens of this feature, wired into the app's navigation by `:app` (ADR 0018). [openColony] opens the
@@ -23,11 +23,11 @@ data class ReminderEditRoute(val id: UUID?, val colonyId: UUID? = null) : NavKey
 fun EntryProviderScope<NavKey>.remindersEntries(navigate: (NavKey) -> Unit, back: () -> Unit, openColony: (UUID) -> Unit) {
     entry<DueOverviewRoute> {
         DueOverviewScreen(
-            onAdd = { navigate(ReminderEditRoute(null)) },
+            onAdd = { navigate(TaskEditRoute(null)) },
             onOpenColony = openColony,
-            onOpenReminder = { navigate(ReminderEditRoute(it)) },
+            onOpenTask = { navigate(TaskEditRoute(it)) },
         )
     }
     entry<TreatmentEditRoute> { route -> TreatmentEditScreen(colonyId = route.colonyId, id = route.id, onClose = back) }
-    entry<ReminderEditRoute> { route -> ReminderEditScreen(id = route.id, colonyId = route.colonyId, onClose = back) }
+    entry<TaskEditRoute> { route -> TaskEditScreen(id = route.id, colonyId = route.colonyId, onClose = back) }
 }

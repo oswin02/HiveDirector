@@ -49,14 +49,14 @@ fun ColonyWithdrawalNotice(colonyId: UUID, viewModel: ColonyCareViewModel = colo
     }
 }
 
-/** The colony's treatments and open reminders with the actions to add them. Shown on the colony detail. */
+/** The colony's treatments and open tasks with the actions to add them. Shown on the colony detail. */
 @Composable
 fun ColonyCare(
     colonyId: UUID,
     onAddTreatment: () -> Unit,
     onOpenTreatment: (UUID) -> Unit,
-    onAddReminder: () -> Unit,
-    onOpenReminder: (UUID) -> Unit,
+    onAddTask: () -> Unit,
+    onOpenTask: (UUID) -> Unit,
     viewModel: ColonyCareViewModel = colonyCare(colonyId),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -80,16 +80,16 @@ fun ColonyCare(
             HorizontalDivider()
         }
 
-        SectionTitle(stringResource(R.string.reminders_colony_reminders))
-        OutlinedButton(onClick = onAddReminder, modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp)) {
-            Text(stringResource(R.string.reminders_reminder_add))
+        SectionTitle(stringResource(R.string.reminders_colony_tasks))
+        OutlinedButton(onClick = onAddTask, modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp)) {
+            Text(stringResource(R.string.reminders_task_add))
         }
-        state.reminders.forEach { row ->
+        state.tasks.forEach { row ->
             val date = dates.format(row.dueDate)
             ListItem(
                 headlineContent = { Text(row.title) },
                 supportingContent = { Text(if (row.overdue) stringResource(R.string.reminders_due_overdue, date) else date) },
-                modifier = Modifier.clickable { onOpenReminder(row.id) },
+                modifier = Modifier.clickable { onOpenTask(row.id) },
             )
             HorizontalDivider()
         }

@@ -103,7 +103,7 @@ data class HarvestEntryEntity(
 )
 
 @Entity(tableName = "reminder", primaryKeys = ["id"], indices = [Index("colonyId")])
-data class ReminderEntity(
+data class TaskEntity(
     @Embedded val meta: MetaColumns,
     val colonyId: UUID?,
     val dueDate: LocalDate,

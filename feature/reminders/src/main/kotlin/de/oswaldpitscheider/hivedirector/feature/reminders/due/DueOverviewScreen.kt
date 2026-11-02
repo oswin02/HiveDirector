@@ -55,7 +55,7 @@ import de.oswaldpitscheider.hivedirector.core.ui.R as UiR
 internal fun DueOverviewScreen(
     onAdd: () -> Unit,
     onOpenColony: (UUID) -> Unit,
-    onOpenReminder: (UUID) -> Unit,
+    onOpenTask: (UUID) -> Unit,
     viewModel: DueOverviewViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -63,7 +63,7 @@ internal fun DueOverviewScreen(
         topBar = {
             AppTopBar(stringResource(R.string.reminders_due_title)) {
                 IconButton(onClick = onAdd) {
-                    Icon(painterResource(UiR.drawable.ic_add), stringResource(R.string.reminders_reminder_add))
+                    Icon(painterResource(UiR.drawable.ic_add), stringResource(R.string.reminders_task_add))
                 }
             }
         },
@@ -86,7 +86,7 @@ internal fun DueOverviewScreen(
                 group.entries.forEach { entry ->
                     when (entry) {
                         is DueEntry.Single -> item(key = entry.key) {
-                            DueItemCard(entry.row, group.group, dueChipDate(entry.date, locale), onOpenColony, onOpenReminder, viewModel)
+                            DueItemCard(entry.row, group.group, dueChipDate(entry.date, locale), onOpenColony, onOpenTask, viewModel)
                         }
                         is DueEntry.ApiaryInspections -> {
                             item(key = entry.key) {
@@ -95,7 +95,7 @@ internal fun DueOverviewScreen(
                             if (entry.expanded) {
                                 items(entry.rows, key = { it.key }) { row ->
                                     Box(Modifier.padding(start = 24.dp)) {
-                                        DueItemCard(row, group.group, dueChipDate(row.date, locale), onOpenColony, onOpenReminder, viewModel)
+                                        DueItemCard(row, group.group, dueChipDate(row.date, locale), onOpenColony, onOpenTask, viewModel)
                                     }
                                 }
                             }
@@ -125,7 +125,7 @@ internal fun DueOverviewScreen(
                     },
                     headlineContent = { Text(row.title) },
                     supportingContent = { Text(dates.format(row.dueDate)) },
-                    modifier = Modifier.clickable { onOpenReminder(row.id) },
+                    modifier = Modifier.clickable { onOpenTask(row.id) },
                 )
                 HorizontalDivider()
             }
@@ -155,15 +155,15 @@ private fun DueItemCard(
     group: DueGroup,
     date: String,
     onOpenColony: (UUID) -> Unit,
-    onOpenReminder: (UUID) -> Unit,
+    onOpenTask: (UUID) -> Unit,
     viewModel: DueOverviewViewModel,
 ) {
     DueItemCard(
         row = row,
         group = group,
         date = date,
-        onClick = { if (row.reminderId != null) onOpenReminder(row.reminderId) else row.colonyId?.let(onOpenColony) },
-        onDone = row.reminderId?.let { id -> { viewModel.setDone(id, true) } },
+        onClick = { if (row.taskId != null) onOpenTask(row.taskId) else row.colonyId?.let(onOpenColony) },
+        onDone = row.taskId?.let { id -> { viewModel.setDone(id, true) } },
     )
 }
 
@@ -193,7 +193,7 @@ private fun ApiaryInspectionsCard(entry: DueEntry.ApiaryInspections, group: DueG
 }
 
 /**
- * LF-07: one due item as a card with an icon for its kind and its date as a chip. A reminder has its
+ * LF-07: one due item as a card with an icon for its kind and its date as a chip. A task has its
  * "mark done" box in place of the icon (RM-21).
  */
 @Composable
@@ -201,7 +201,7 @@ private fun DueItemCard(row: DueRow, group: DueGroup, date: String, onClick: () 
     val headline = when (row.kind) {
         DueKind.INSPECTION -> stringResource(R.string.reminders_due_inspection, colonyLabel(row.title))
         DueKind.WITHDRAWAL -> stringResource(R.string.reminders_due_withdrawal, row.title.orEmpty())
-        DueKind.REMINDER -> row.title.orEmpty()
+        DueKind.TASK -> row.title.orEmpty()
     }
     // The inspection names the colony in its headline already.
     val colony = row.colonyName?.takeIf { row.kind != DueKind.INSPECTION }

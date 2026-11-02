@@ -72,7 +72,7 @@ class DueNotifier @Inject constructor(
         return listOfNotNull(
             inspectionPart,
             if (withdrawalEnds > 0) res.getQuantityString(R.plurals.reminders_summary_withdrawals, withdrawalEnds, withdrawalEnds) else null,
-            if (reminders > 0) res.getQuantityString(R.plurals.reminders_summary_reminders, reminders, reminders) else null,
+            if (tasks > 0) res.getQuantityString(R.plurals.reminders_summary_tasks, tasks, tasks) else null,
         ).joinToString(" · ")
     }
 

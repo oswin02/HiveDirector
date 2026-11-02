@@ -6,7 +6,7 @@ import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import de.oswaldpitscheider.hivedirector.core.testing.TEST_CLOCK
 import de.oswaldpitscheider.hivedirector.core.testing.TEST_ZONE
-import de.oswaldpitscheider.hivedirector.core.testing.reminder
+import de.oswaldpitscheider.hivedirector.core.testing.task
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -38,7 +38,7 @@ class AlarmReminderSchedulerTest {
 
     @Test
     fun `RM-30 and RM-31 an exact alarm is set on the device for the reminder time of the next due day`() {
-        data.reminders.reminders.value = listOf(reminder("Füttern", "2026-11-03"), reminder("Gläser", "2026-11-02"))
+        data.tasks.tasks.value = listOf(task("Füttern", "2026-11-03"), task("Gläser", "2026-11-02"))
 
         reschedule()
 
@@ -49,7 +49,7 @@ class AlarmReminderSchedulerTest {
 
     @Test
     fun `RM-31 the alarm follows the time of day from the settings`() {
-        data.reminders.reminders.value = listOf(reminder("Gläser", "2026-11-02"))
+        data.tasks.tasks.value = listOf(task("Gläser", "2026-11-02"))
         data.settings.reminderTime.value = LocalTime.of(19, 30)
 
         reschedule()
@@ -59,17 +59,17 @@ class AlarmReminderSchedulerTest {
 
     @Test
     fun `RM-35 rescheduling replaces the alarm with one from the current data`() {
-        val gläser = reminder("Gläser", "2026-11-02")
-        data.reminders.reminders.value = listOf(gläser, reminder("Füttern", "2026-11-05"))
+        val gläser = task("Gläser", "2026-11-02")
+        data.tasks.tasks.value = listOf(gläser, task("Füttern", "2026-11-05"))
         reschedule()
 
-        data.reminders.reminders.value = listOf(reminder("Füttern", "2026-11-05"))
+        data.tasks.tasks.value = listOf(task("Füttern", "2026-11-05"))
         reschedule()
 
         assertEquals(Instant.parse("2026-11-05T08:00:00Z"), nextAlarm)
         assertEquals(1, alarms.scheduledAlarms.size)
 
-        data.reminders.reminders.value = emptyList()
+        data.tasks.tasks.value = emptyList()
         reschedule()
 
         assertNull(nextAlarm)
@@ -78,7 +78,7 @@ class AlarmReminderSchedulerTest {
     @Test
     fun `RM-39 today's items after the reminder time are not scheduled again`() {
         // TEST_CLOCK is 10:00 on 31 October.
-        data.reminders.reminders.value = listOf(reminder("Heute", "2026-10-31"), reminder("Überfällig", "2026-10-20"))
+        data.tasks.tasks.value = listOf(task("Heute", "2026-10-31"), task("Überfällig", "2026-10-20"))
 
         reschedule()
 
@@ -88,7 +88,7 @@ class AlarmReminderSchedulerTest {
     @Test
     fun `RM-32 without the exact alarm permission no alarm is set and nothing fails`() {
         ShadowAlarmManager.setCanScheduleExactAlarms(false)
-        data.reminders.reminders.value = listOf(reminder("Gläser", "2026-11-02"))
+        data.tasks.tasks.value = listOf(task("Gläser", "2026-11-02"))
 
         reschedule()
 

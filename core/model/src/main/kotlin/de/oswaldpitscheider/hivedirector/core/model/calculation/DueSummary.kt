@@ -3,7 +3,7 @@ package de.oswaldpitscheider.hivedirector.core.model.calculation
 import java.util.UUID
 
 /** LO-11: what the daily notification sums up. */
-data class DueSummary(val inspections: Int, val apiaries: Int, val withdrawalEnds: Int, val reminders: Int) {
+data class DueSummary(val inspections: Int, val apiaries: Int, val withdrawalEnds: Int, val tasks: Int) {
     companion object {
         /** [apiaryOf] maps a colony to the apiary of its hive; colonies without one count for no apiary. */
         fun of(items: List<DueItem>, apiaryOf: Map<UUID, UUID>): DueSummary {
@@ -12,7 +12,7 @@ data class DueSummary(val inspections: Int, val apiaries: Int, val withdrawalEnd
                 inspections = inspections.size,
                 apiaries = inspections.mapNotNull { apiaryOf[it.colony.meta.id] }.distinct().size,
                 withdrawalEnds = items.count { it is DueItem.WithdrawalEnds },
-                reminders = items.count { it is DueItem.ReminderDue },
+                tasks = items.count { it is DueItem.TaskDue },
             )
         }
     }

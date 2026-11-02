@@ -91,13 +91,13 @@ interface SyncDao {
     suspend fun purgeHarvestEntries(before: Instant)
 
     @Query("SELECT * FROM reminder")
-    suspend fun allReminders(): List<ReminderEntity>
+    suspend fun allTasks(): List<TaskEntity>
 
     @Upsert
-    suspend fun upsertReminders(rows: List<ReminderEntity>)
+    suspend fun upsertTasks(rows: List<TaskEntity>)
 
     @Query("DELETE FROM reminder WHERE deletedAt IS NOT NULL AND deletedAt < :before")
-    suspend fun purgeReminders(before: Instant)
+    suspend fun purgeTasks(before: Instant)
 
     /** Records changed since the last sync, or never synced (SY-04). */
     @Query(

@@ -23,7 +23,7 @@ class SyncScaleTest : DatabaseTest() {
     @Test
     fun `LO-02 with the reference data and nothing changed, a sync run takes less than 2 s`() = runBlocking {
         val data = ReferenceData()
-        val all: List<SyncedRecord> = data.apiaries + data.hives + data.colonies + data.placements + data.inspections + data.treatments + data.reminders
+        val all: List<SyncedRecord> = data.apiaries + data.hives + data.colonies + data.placements + data.inspections + data.treatments + data.tasks
         val store = RoomSyncStore(db)
         // New records: none of them was read before, so every one is stored.
         store.save(all.map { SyncItem.Live(it) }, LocalRecords.NONE, Instant.EPOCH)
@@ -40,7 +40,7 @@ class SyncScaleTest : DatabaseTest() {
     @Test
     fun `LO-03 with the reference data the compressed file is smaller than 4 MB`() = runBlocking {
         val data = ReferenceData()
-        val all: List<SyncedRecord> = data.apiaries + data.hives + data.colonies + data.placements + data.inspections + data.treatments + data.reminders
+        val all: List<SyncedRecord> = data.apiaries + data.hives + data.colonies + data.placements + data.inspections + data.treatments + data.tasks
         val store = RoomSyncStore(db)
         store.save(all.map { SyncItem.Live(it) }, LocalRecords.NONE, Instant.EPOCH)
         val folder = FakeSyncFolder()

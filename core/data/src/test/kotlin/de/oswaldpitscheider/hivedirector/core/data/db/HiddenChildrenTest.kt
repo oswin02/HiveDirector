@@ -58,12 +58,12 @@ class HiddenChildrenTest : DatabaseTest() {
     }
 
     @Test
-    fun `SY-15 inspections, treatments and reminders of a deleted colony are hidden`() = runTest {
+    fun `SY-15 inspections, treatments and tasks of a deleted colony are hidden`() = runTest {
         val colony = deletedColony()
         val inspection = insertInspection(colony, null, june1)
         val treatment = insertTreatment(colony, june1)
-        val reminder = insertReminder(colony, june1)
-        val general = insertReminder(null, june1)
+        val task = insertTask(colony, june1)
+        val general = insertTask(null, june1)
 
         assertEquals(emptyList<Any>(), db.inspectionDao().observeAllLive().first())
         assertEquals(emptyList<Any>(), db.inspectionDao().observeLiveOfColony(colony).first())
@@ -73,9 +73,9 @@ class HiddenChildrenTest : DatabaseTest() {
         assertEquals(emptyList<Any>(), db.treatmentDao().observeLiveOfColony(colony).first())
         assertNull(db.treatmentDao().observeLive(treatment).first())
         assertNull(db.treatmentDao().findLive(treatment))
-        assertEquals(listOf(general), db.reminderDao().observeOpen().first().map { it.meta.id })
-        assertNull(db.reminderDao().observeLive(reminder).first())
-        assertNull(db.reminderDao().findLive(reminder))
+        assertEquals(listOf(general), db.taskDao().observeOpen().first().map { it.meta.id })
+        assertNull(db.taskDao().observeLive(task).first())
+        assertNull(db.taskDao().findLive(task))
     }
 
     @Test

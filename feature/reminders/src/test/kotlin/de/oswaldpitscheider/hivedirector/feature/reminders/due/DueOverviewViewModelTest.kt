@@ -5,7 +5,7 @@ import de.oswaldpitscheider.hivedirector.core.testing.FakeApiaryRepository
 import de.oswaldpitscheider.hivedirector.core.testing.FakeColonyRepository
 import de.oswaldpitscheider.hivedirector.core.testing.FakeHiveRepository
 import de.oswaldpitscheider.hivedirector.core.testing.FakeInspectionRepository
-import de.oswaldpitscheider.hivedirector.core.testing.FakeReminderRepository
+import de.oswaldpitscheider.hivedirector.core.testing.FakeTaskRepository
 import de.oswaldpitscheider.hivedirector.core.testing.FakeSettingsRepository
 import de.oswaldpitscheider.hivedirector.core.testing.FakeTreatmentRepository
 import de.oswaldpitscheider.hivedirector.core.testing.MainDispatcherExtension
@@ -17,7 +17,7 @@ import de.oswaldpitscheider.hivedirector.core.testing.apiary
 import de.oswaldpitscheider.hivedirector.core.testing.hive
 import de.oswaldpitscheider.hivedirector.core.testing.placement
 import de.oswaldpitscheider.hivedirector.core.testing.inspection
-import de.oswaldpitscheider.hivedirector.core.testing.reminder
+import de.oswaldpitscheider.hivedirector.core.testing.task
 import de.oswaldpitscheider.hivedirector.core.testing.treatment
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
@@ -35,7 +35,7 @@ class DueOverviewViewModelTest {
     private val colonies = FakeColonyRepository()
     private val inspections = FakeInspectionRepository()
     private val treatments = FakeTreatmentRepository()
-    private val reminders = FakeReminderRepository()
+    private val tasks = FakeTaskRepository()
     private val hives = FakeHiveRepository().apply { hives.value = emptyList() }
     private val apiaries = FakeApiaryRepository().apply { apiaries.value = emptyList() }
     private val linde = colony("Linde").copy(inspectionIntervalDays = 7)
@@ -47,8 +47,8 @@ class DueOverviewViewModelTest {
     private val computation = RecordingDispatcher()
 
     private fun overview() = DueOverviewViewModel(
-        DueItemsSource(colonies, inspections, treatments, reminders, FakeSettingsRepository(), hives, computation),
-        reminders,
+        DueItemsSource(colonies, inspections, treatments, tasks, FakeSettingsRepository(), hives, computation),
+        tasks,
         apiaries,
         TEST_CLOCK,
         TEST_ZONE,
@@ -65,12 +65,12 @@ class DueOverviewViewModelTest {
     fun `RM-37 everything due is listed by date, overdue first`() {
         inspections.inspections.value = listOf(inspection(linde, "2026-10-20"))
         treatments.treatments.value = listOf(treatment(linde, "2026-10-30", withdrawalDays = 10, product = "Oxalsäure"))
-        reminders.reminders.value = listOf(reminder("Gläser", "2026-11-05"))
+        tasks.tasks.value = listOf(task("Gläser", "2026-11-05"))
 
         val state = overview().state.value
         val rows = state.due
 
-        assertEquals(listOf(DueKind.INSPECTION, DueKind.REMINDER, DueKind.WITHDRAWAL), rows.map { it.kind })
+        assertEquals(listOf(DueKind.INSPECTION, DueKind.TASK, DueKind.WITHDRAWAL), rows.map { it.kind })
         assertEquals(listOf("Linde", "Gläser", "Oxalsäure"), rows.map { it.title })
         assertEquals(listOf(LocalDate.parse("2026-10-27"), LocalDate.parse("2026-11-05"), LocalDate.parse("2026-11-09")), rows.map { it.date })
         assertEquals(listOf(DueGroup.OVERDUE, DueGroup.THIS_WEEK, DueGroup.LATER), state.groups.map { it.group })
@@ -81,10 +81,10 @@ class DueOverviewViewModelTest {
     fun `LF-06 due items are grouped into overdue, this week and later, empty groups left out`() {
         inspections.inspections.value = listOf(inspection(linde, "2026-10-20"))
         treatments.treatments.value = listOf(treatment(linde, "2026-10-30", withdrawalDays = 10, product = "Oxalsäure"))
-        reminders.reminders.value = listOf(
-            reminder("Heute", "2026-10-31"),
-            reminder("Sechs Tage", "2026-11-06"),
-            reminder("Sieben Tage", "2026-11-07"),
+        tasks.tasks.value = listOf(
+            task("Heute", "2026-10-31"),
+            task("Sechs Tage", "2026-11-06"),
+            task("Sieben Tage", "2026-11-07"),
         )
 
         val groups = overview().state.value.groups
@@ -98,7 +98,7 @@ class DueOverviewViewModelTest {
 
     @Test
     fun `LF-06 without overdue items the overdue group is not shown`() {
-        reminders.reminders.value = listOf(reminder("Gläser", "2026-11-20"))
+        tasks.tasks.value = listOf(task("Gläser", "2026-11-20"))
 
         assertEquals(listOf(DueGroup.LATER), overview().state.value.groups.map { it.group })
     }
@@ -125,9 +125,9 @@ class DueOverviewViewModelTest {
     }
 
     @Test
-    fun `RM-21 a reminder marked as done moves to the done list and can be opened again`() {
-        val gläser = reminder("Gläser", "2026-11-05")
-        reminders.reminders.value = listOf(gläser, reminder("Alt", "2026-09-01", doneAt = CHANGED_AT))
+    fun `RM-21 a task marked as done moves to the done list and can be opened again`() {
+        val gläser = task("Gläser", "2026-11-05")
+        tasks.tasks.value = listOf(gläser, task("Alt", "2026-09-01", doneAt = CHANGED_AT))
         val overview = overview()
 
         overview.setDone(gläser.meta.id, true)
@@ -141,7 +141,7 @@ class DueOverviewViewModelTest {
         assertEquals(listOf("Alt"), overview.state.value.done.map { it.title })
     }
 
-    /** Obstwiese: three colonies, Waldrand: one, all overdue; plus a general reminder this week. */
+    /** Obstwiese: three colonies, Waldrand: one, all overdue; plus a general task this week. */
     private fun apiaryData() {
         val orchard = apiary("Obstwiese")
         val forest = apiary("Waldrand")
@@ -152,7 +152,7 @@ class DueOverviewViewModelTest {
         colonies.colonies.value = colonyList
         colonies.placements.value = colonyList.mapIndexed { i, c -> placement(c, hiveList[i], "2026-04-01") }
         inspections.inspections.value = colonyList.mapIndexed { i, c -> inspection(c, "2026-10-1$i") }
-        reminders.reminders.value = listOf(reminder("Gläser", "2026-11-03"))
+        tasks.tasks.value = listOf(task("Gläser", "2026-11-03"))
     }
 
     @Test

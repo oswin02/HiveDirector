@@ -7,7 +7,7 @@ import de.oswaldpitscheider.hivedirector.core.model.Clock
 import de.oswaldpitscheider.hivedirector.core.model.TimeZoneProvider
 import de.oswaldpitscheider.hivedirector.core.model.calculation.DueItem
 import de.oswaldpitscheider.hivedirector.core.model.repository.ApiaryRepository
-import de.oswaldpitscheider.hivedirector.core.model.repository.ReminderRepository
+import de.oswaldpitscheider.hivedirector.core.model.repository.TaskRepository
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.update
@@ -19,22 +19,22 @@ import java.time.LocalDate
 import java.util.UUID
 import javax.inject.Inject
 
-enum class DueKind { INSPECTION, WITHDRAWAL, REMINDER }
+enum class DueKind { INSPECTION, WITHDRAWAL, TASK }
 
 /**
  * One line of the due overview. [title] is the colony's name for an inspection, the product for a
- * withdrawal end and the reminder's title for a reminder; [colonyName] is the colony it belongs to.
+ * withdrawal end and the task's title for a task; [colonyName] is the colony it belongs to.
  */
 data class DueRow(
     /** Unique in the list: the record the row comes from. */
     val key: String,
     val kind: DueKind,
     val date: LocalDate,
-    /** The colony for an inspection, the product or the reminder's title; null for a colony without a display name (LO-08). */
+    /** The colony for an inspection, the product or the task's title; null for a colony without a display name (LO-08). */
     val title: String?,
     val colonyId: UUID?,
     val colonyName: String?,
-    val reminderId: UUID? = null,
+    val taskId: UUID? = null,
     /** LO-09, LO-10: the apiary of the colony, for grouping and filtering. */
     val apiaryId: UUID? = null,
 )
@@ -47,18 +47,18 @@ data class DueOverviewState(
     val due: List<DueRow> = emptyList(),
     /** LF-06: [due] grouped into overdue, this week and later; groups without rows are left out. */
     val groups: List<DueGroupRows> = emptyList(),
-    /** Done reminders, listed separately (RM-21). */
+    /** Done tasks, listed separately (RM-21). */
     val done: List<DoneRow> = emptyList(),
     /** LO-10: the apiaries to filter by, and the one chosen. */
     val apiaries: List<Pair<UUID, String>> = emptyList(),
     val apiaryId: UUID? = null,
 )
 
-/** The Due tab: everything due, grouped by urgency, and the done reminders (RM-21, RM-37, LF-06). */
+/** The Due tab: everything due, grouped by urgency, and the done tasks (RM-21, RM-37, LF-06). */
 @HiltViewModel
 class DueOverviewViewModel @Inject constructor(
     source: DueItemsSource,
-    private val reminders: ReminderRepository,
+    private val tasks: TaskRepository,
     apiaries: ApiaryRepository,
     clock: Clock,
     zones: TimeZoneProvider,
@@ -72,7 +72,7 @@ class DueOverviewViewModel @Inject constructor(
     private val items = combine(source.items(today), source.apiaryOfColonies(), source.colonyNames(), ::Triple)
 
     val state: StateFlow<DueOverviewState> =
-        combine(items, reminders.observeDone(), apiaries.observeAll(), expanded, apiaryFilter) { (items, apiaryOf, names), done, apiaryList, open, filter ->
+        combine(items, tasks.observeDone(), apiaries.observeAll(), expanded, apiaryFilter) { (items, apiaryOf, names), done, apiaryList, open, filter ->
             val apiaryNames = apiaryList.associate { it.meta.id to it.name }
             val due = items.map { it.toRow(names, apiaryOf) }.filter { filter == null || it.apiaryId == filter }
             DueOverviewState(
@@ -115,9 +115,9 @@ class DueOverviewViewModel @Inject constructor(
         }
     }
 
-    /** RM-21: done reminders no longer notify; marking them not done brings them back. */
-    fun setDone(reminderId: UUID, done: Boolean) {
-        viewModelScope.launch { reminders.setDone(reminderId, done) }
+    /** RM-21: done tasks no longer notify; marking them not done brings them back. */
+    fun setDone(taskId: UUID, done: Boolean) {
+        viewModelScope.launch { tasks.setDone(taskId, done) }
     }
 }
 
@@ -127,8 +127,8 @@ private fun DueItem.toRow(names: Map<UUID, String>, apiaryOf: Map<UUID, UUID>): 
         DueRow("inspection/${colony.meta.id}", DueKind.INSPECTION, date, names[colony.meta.id], colony.meta.id, names[colony.meta.id], apiaryId = apiaryOf[colony.meta.id])
     is DueItem.WithdrawalEnds ->
         DueRow("treatment/${treatment.meta.id}", DueKind.WITHDRAWAL, date, treatment.product, treatment.colonyId, names[treatment.colonyId], apiaryId = apiaryOf[treatment.colonyId])
-    is DueItem.ReminderDue -> {
-        val colonyId = reminder.colonyId
-        DueRow("reminder/${reminder.meta.id}", DueKind.REMINDER, date, reminder.title, colonyId, colonyId?.let(names::get), reminder.meta.id, colonyId?.let(apiaryOf::get))
+    is DueItem.TaskDue -> {
+        val colonyId = task.colonyId
+        DueRow("task/${task.meta.id}", DueKind.TASK, date, task.title, colonyId, colonyId?.let(names::get), task.meta.id, colonyId?.let(apiaryOf::get))
     }
 }

@@ -16,7 +16,7 @@ import androidx.sqlite.db.SupportSQLiteDatabase
         TreatmentEntity::class,
         HarvestBatchEntity::class,
         HarvestEntryEntity::class,
-        ReminderEntity::class,
+        TaskEntity::class,
     ],
     version = HiveDirectorDatabase.VERSION,
     exportSchema = true,
@@ -35,7 +35,7 @@ abstract class HiveDirectorDatabase : RoomDatabase() {
 
     abstract fun treatmentDao(): TreatmentDao
 
-    abstract fun reminderDao(): ReminderDao
+    abstract fun taskDao(): TaskDao
 
     abstract fun harvestBatchDao(): HarvestBatchDao
 

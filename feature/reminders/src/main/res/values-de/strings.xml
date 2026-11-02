@@ -23,17 +23,17 @@
     <string name="reminders_error_withdrawal_negative">Gib 0 oder mehr Tage an.</string>
     <string name="reminders_error_end_before_start">Das Ende darf nicht vor dem Beginn liegen.</string>
     <!-- Erinnerungen -->
-    <string name="reminders_reminder_new">Neue Erinnerung</string>
-    <string name="reminders_reminder_edit">Erinnerung bearbeiten</string>
-    <string name="reminders_reminder_title">Titel</string>
-    <string name="reminders_reminder_date">Fällig am</string>
-    <string name="reminders_reminder_colony">Volk</string>
-    <string name="reminders_reminder_no_colony">Kein Volk</string>
-    <string name="reminders_reminder_notes">Notizen</string>
-    <string name="reminders_reminder_delete_title">Erinnerung löschen?</string>
-    <string name="reminders_reminder_delete_text">Die Erinnerung wird entfernt.</string>
-    <string name="reminders_reminder_add">Erinnerung hinzufügen</string>
-    <string name="reminders_colony_reminders">Erinnerungen</string>
+    <string name="reminders_task_new">Neue Erinnerung</string>
+    <string name="reminders_task_edit">Erinnerung bearbeiten</string>
+    <string name="reminders_task_title">Titel</string>
+    <string name="reminders_task_date">Fällig am</string>
+    <string name="reminders_task_colony">Volk</string>
+    <string name="reminders_task_no_colony">Kein Volk</string>
+    <string name="reminders_task_notes">Notizen</string>
+    <string name="reminders_task_delete_title">Erinnerung löschen?</string>
+    <string name="reminders_task_delete_text">Die Erinnerung wird entfernt.</string>
+    <string name="reminders_task_add">Erinnerung hinzufügen</string>
+    <string name="reminders_colony_tasks">Erinnerungen</string>
     <string name="reminders_error_title_missing">Gib einen Titel ein.</string>
     <string name="reminders_error_colony_missing">Dieses Volk gibt es nicht mehr.</string>
     <!-- Fällig -->
@@ -68,7 +68,7 @@
         <item quantity="one">%1$d Wartezeit endet</item>
         <item quantity="other">%1$d Wartezeiten enden</item>
     </plurals>
-    <plurals name="reminders_summary_reminders">
+    <plurals name="reminders_summary_tasks">
         <item quantity="one">%1$d Erinnerung</item>
         <item quantity="other">%1$d Erinnerungen</item>
     </plurals>

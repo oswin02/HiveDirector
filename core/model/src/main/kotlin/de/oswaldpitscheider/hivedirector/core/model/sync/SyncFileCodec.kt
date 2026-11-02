@@ -14,7 +14,7 @@ import de.oswaldpitscheider.hivedirector.core.model.HiveStatus
 import de.oswaldpitscheider.hivedirector.core.model.Inspection
 import de.oswaldpitscheider.hivedirector.core.model.QueenCells
 import de.oswaldpitscheider.hivedirector.core.model.RecordMeta
-import de.oswaldpitscheider.hivedirector.core.model.Reminder
+import de.oswaldpitscheider.hivedirector.core.model.Task
 import de.oswaldpitscheider.hivedirector.core.model.Scale1to5
 import de.oswaldpitscheider.hivedirector.core.model.StableCode
 import de.oswaldpitscheider.hivedirector.core.model.SyncedRecord
@@ -193,7 +193,7 @@ object SyncFileCodec {
             "colonyId" to record.colonyId.json(),
             "amountGrams" to JsonPrimitive(record.amount.value),
         )
-        is Reminder -> listOf(
+        is Task -> listOf(
             "colonyId" to record.colonyId.json(),
             "dueDate" to record.dueDate.json(),
             "title" to record.title.json(),
@@ -243,7 +243,7 @@ object SyncFileCodec {
                 o.stringOrNull("notes"),
             )
             RecordKind.HARVEST_ENTRY -> HarvestEntry(meta, o.uuid("batchId"), o.uuidOrNull("colonyId"), Grams(o.int("amountGrams")))
-            RecordKind.REMINDER -> Reminder(
+            RecordKind.TASK -> Task(
                 meta, o.uuidOrNull("colonyId"), o.date("dueDate"), o.string("title"), o.stringOrNull("notes"),
                 o.instantOrNull("doneAt"),
             )

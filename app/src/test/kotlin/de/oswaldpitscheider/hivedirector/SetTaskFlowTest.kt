@@ -27,7 +27,7 @@ import de.oswaldpitscheider.hivedirector.feature.reminders.R as RemindersR
 @HiltAndroidTest
 @RunWith(AndroidJUnit4::class)
 @Config(application = HiltTestApplication::class)
-class SetReminderFlowTest {
+class SetTaskFlowTest {
 
     @get:Rule(order = 0)
     val hiltRule = HiltAndroidRule(this)
@@ -41,12 +41,12 @@ class SetReminderFlowTest {
     }
 
     @Test
-    fun `RM-20 and RM-37 a new reminder is listed in the due overview`() {
+    fun `RM-20 and RM-37 a new task is listed in the due overview`() {
         composeRule.onNode(hasText(text(R.string.nav_due))).performClick()
         composeRule.waitForText(text(RemindersR.string.reminders_due_empty))
-        composeRule.onNode(hasContentDescription(text(RemindersR.string.reminders_reminder_add))).performClick()
+        composeRule.onNode(hasContentDescription(text(RemindersR.string.reminders_task_add))).performClick()
 
-        composeRule.onNode(hasSetTextAction() and hasText(text(RemindersR.string.reminders_reminder_title))).performTextInput("Gläser bestellen")
+        composeRule.onNode(hasSetTextAction() and hasText(text(RemindersR.string.reminders_task_title))).performTextInput("Gläser bestellen")
         // The due date starts with today; the date picker opens and is confirmed.
         val today = DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM).format(LocalDate.now())
         composeRule.onNode(hasContentDescription(today, substring = true)).performClick()

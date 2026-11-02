@@ -35,7 +35,7 @@ interface ColonyRepository {
     /** Leaving `ACTIVE` closes the open placement with today's date (HM-24); returning does not reopen it (HM-27). */
     suspend fun update(id: UUID, input: ColonyInput): WriteResult<Colony>
 
-    /** Deletes the colony with its placements, inspections, treatments and reminders, all with the same `deletedAt` (HM-25). */
+    /** Deletes the colony with its placements, inspections, treatments and tasks, all with the same `deletedAt` (HM-25). */
     suspend fun delete(id: UUID): WriteResult<Unit>
 
     /** Places a colony without an open placement in a hive (HM-31, HM-32, HM-36, HM-37). */

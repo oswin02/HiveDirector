@@ -102,16 +102,16 @@ class RoomColonyRepositoryTest : DatabaseTest() {
     }
 
     @Test
-    fun `HM-25 deleting a colony deletes its placements, inspections, treatments and reminders with the same deletedAt`() = runTest {
+    fun `HM-25 deleting a colony deletes its placements, inspections, treatments and tasks with the same deletedAt`() = runTest {
         val hive = hive("V-1")
         val colony = colony(placing = Placing(hive.meta.id, earlier))
         val other = colony("Akazie")
         val id = colony.meta.id
         val inspection = insertInspection(id, hive.meta.id, today)
         val treatment = insertTreatment(id, today)
-        val reminder = insertReminder(id, today)
-        val otherReminder = insertReminder(other.meta.id, today)
-        val generalReminder = insertReminder(null, today)
+        val task = insertTask(id, today)
+        val otherTask = insertTask(other.meta.id, today)
+        val generalTask = insertTask(null, today)
         val entry = insertHarvestEntry(UUID.randomUUID(), id, 12_500)
         later()
 
@@ -120,13 +120,13 @@ class RoomColonyRepositoryTest : DatabaseTest() {
         val deletedAt = now.toEpochMilli().toString()
         assertEquals(deletedAt, column("colony", id, "deletedAt"))
         assertEquals(deletedAt, column("colony_placement", placementId(id), "deletedAt"))
-        for ((table, row) in listOf("inspection" to inspection, "treatment" to treatment, "reminder" to reminder)) {
+        for ((table, row) in listOf("inspection" to inspection, "treatment" to treatment, "reminder" to task)) {
             assertEquals(table, deletedAt, column(table, row, "deletedAt"))
             assertEquals(table, "2", column(table, row, "version"))
             assertEquals(table, device.toString(), column(table, row, "updatedBy"))
         }
-        assertNull(column("reminder", otherReminder, "deletedAt"))
-        assertNull(column("reminder", generalReminder, "deletedAt"))
+        assertNull(column("reminder", otherTask, "deletedAt"))
+        assertNull(column("reminder", generalTask, "deletedAt"))
         assertNull(column("harvest_entry", entry, "deletedAt"))
         assertEquals(id.toString(), column("harvest_entry", entry, "colonyId"))
         assertNull(colonies.observe(id).first())

@@ -15,7 +15,7 @@ class DueItemsScaleTest {
     @Test
     fun `LO-01 the due items build in less than 300 ms with the reference data`() {
         val millis = fastestMillis {
-            DueItems.list(data.colonies, data.placements, data.inspections, data.treatments, data.reminders, SeasonIntervals.DEFAULT, TODAY)
+            DueItems.list(data.colonies, data.placements, data.inspections, data.treatments, data.tasks, SeasonIntervals.DEFAULT, TODAY)
         }
 
         assertTrue(millis < 300, "$millis ms")

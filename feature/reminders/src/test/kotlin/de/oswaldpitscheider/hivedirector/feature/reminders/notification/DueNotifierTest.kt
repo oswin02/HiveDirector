@@ -14,7 +14,7 @@ import de.oswaldpitscheider.hivedirector.core.testing.colony
 import de.oswaldpitscheider.hivedirector.core.testing.hive
 import de.oswaldpitscheider.hivedirector.core.testing.inspection
 import de.oswaldpitscheider.hivedirector.core.testing.placement
-import de.oswaldpitscheider.hivedirector.core.testing.reminder
+import de.oswaldpitscheider.hivedirector.core.testing.task
 import de.oswaldpitscheider.hivedirector.core.testing.treatment
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
@@ -33,14 +33,14 @@ class DueNotifierTest {
 
     private val linde = colony("Linde").copy(inspectionIntervalDays = 7)
     private val akazie = colony("Akazie")
-    private val füttern = reminder("Füttern", "2026-10-31", akazie)
+    private val füttern = task("Füttern", "2026-10-31", akazie)
 
     init {
         data.colonies.colonies.value = listOf(linde, akazie)
-        // Due today (31 October): the inspection of Linde, the withdrawal end of Akazie and the reminder.
+        // Due today (31 October): the inspection of Linde, the withdrawal end of Akazie and the task.
         data.inspections.inspections.value = listOf(inspection(linde, "2026-10-24"))
         data.treatments.treatments.value = listOf(treatment(akazie, "2026-10-21", withdrawalDays = 10, product = "Oxalsäure"))
-        data.reminders.reminders.value = listOf(füttern, reminder("Überfällig", "2026-10-20"), reminder("Morgen", "2026-11-01"))
+        data.tasks.tasks.value = listOf(füttern, task("Überfällig", "2026-10-20"), task("Morgen", "2026-11-01"))
     }
 
     private fun show() = runBlocking { notifier.showDueToday() }

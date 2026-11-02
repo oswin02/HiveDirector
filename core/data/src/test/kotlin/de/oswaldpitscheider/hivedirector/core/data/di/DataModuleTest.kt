@@ -13,7 +13,7 @@ import de.oswaldpitscheider.hivedirector.core.model.repository.ColonyRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.HarvestRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.HiveRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.InspectionRepository
-import de.oswaldpitscheider.hivedirector.core.model.repository.ReminderRepository
+import de.oswaldpitscheider.hivedirector.core.model.repository.TaskRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.SettingsRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.TreatmentRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.WriteResult
@@ -44,7 +44,7 @@ class DataModuleTest {
     @Inject lateinit var colonies: ColonyRepository
     @Inject lateinit var inspections: InspectionRepository
     @Inject lateinit var treatments: TreatmentRepository
-    @Inject lateinit var reminders: ReminderRepository
+    @Inject lateinit var tasks: TaskRepository
     @Inject lateinit var harvest: HarvestRepository
     @Inject lateinit var settings: SettingsRepository
     @Inject lateinit var devices: DeviceIdProvider

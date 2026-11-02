@@ -1,7 +1,7 @@
 package de.oswaldpitscheider.hivedirector.core.model.calculation
 
 import de.oswaldpitscheider.hivedirector.core.model.Colony
-import de.oswaldpitscheider.hivedirector.core.model.Reminder
+import de.oswaldpitscheider.hivedirector.core.model.Task
 import de.oswaldpitscheider.hivedirector.core.model.testMeta
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNull
@@ -17,7 +17,7 @@ class NotificationPlanTest {
     private val eight = LocalTime.of(8, 0)
     private val linde = Colony(testMeta(), name = "Linde")
 
-    private fun reminder(due: String) = Reminder(testMeta(), null, LocalDate.parse(due), "Füttern")
+    private fun task(due: String) = Task(testMeta(), null, LocalDate.parse(due), "Füttern")
 
     private fun inspectionDue(date: String) = DueItem.InspectionDue(linde, LocalDate.parse(date))
 
@@ -25,7 +25,7 @@ class NotificationPlanTest {
 
     @Test
     fun `RM-31 the alarm rings at the reminder time on the next day with something due`() {
-        val items = listOf(inspectionDue("2026-06-20"), DueItem.ReminderDue(reminder("2026-06-18"), null))
+        val items = listOf(inspectionDue("2026-06-20"), DueItem.TaskDue(task("2026-06-18"), null))
 
         assertEquals(at("2026-06-18T08:00"), NotificationPlan.nextAlarm(items, eight, at("2026-06-15T12:00"), zone))
         assertEquals(at("2026-06-18T19:30"), NotificationPlan.nextAlarm(items, LocalTime.of(19, 30), at("2026-06-15T12:00"), zone))
@@ -34,7 +34,7 @@ class NotificationPlanTest {
     @Test
     fun `RM-38 the items of a day are all shown at once`() {
         val first = inspectionDue("2026-06-18")
-        val second = DueItem.ReminderDue(reminder("2026-06-18"), null)
+        val second = DueItem.TaskDue(task("2026-06-18"), null)
 
         assertEquals(listOf(first, second), NotificationPlan.dueOn(listOf(first, inspectionDue("2026-06-19"), second), LocalDate.parse("2026-06-18")))
     }

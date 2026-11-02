@@ -1,7 +1,7 @@
 package de.oswaldpitscheider.hivedirector.core.model.calculation
 
 import de.oswaldpitscheider.hivedirector.core.model.Colony
-import de.oswaldpitscheider.hivedirector.core.model.Reminder
+import de.oswaldpitscheider.hivedirector.core.model.Task
 import de.oswaldpitscheider.hivedirector.core.model.Treatment
 import de.oswaldpitscheider.hivedirector.core.model.testMeta
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -27,10 +27,10 @@ class DueSummaryTest {
             DueItem.InspectionDue(c, day),
             DueItem.InspectionDue(homeless, day),
             DueItem.WithdrawalEnds(Treatment(testMeta(), a.meta.id, day, product = "Oxalsäure", withdrawalDays = 0), a, day),
-            DueItem.ReminderDue(Reminder(testMeta(), dueDate = day, title = "Gläser"), null),
+            DueItem.TaskDue(Task(testMeta(), dueDate = day, title = "Gläser"), null),
         )
         val apiaryOf = mapOf(a.meta.id to orchard, b.meta.id to orchard, c.meta.id to forest)
 
-        assertEquals(DueSummary(inspections = 4, apiaries = 2, withdrawalEnds = 1, reminders = 1), DueSummary.of(items, apiaryOf))
+        assertEquals(DueSummary(inspections = 4, apiaries = 2, withdrawalEnds = 1, tasks = 1), DueSummary.of(items, apiaryOf))
     }
 }

@@ -3,7 +3,7 @@ package de.oswaldpitscheider.hivedirector.core.model.calculation
 import de.oswaldpitscheider.hivedirector.core.model.Colony
 import de.oswaldpitscheider.hivedirector.core.model.ColonyPlacement
 import de.oswaldpitscheider.hivedirector.core.model.Inspection
-import de.oswaldpitscheider.hivedirector.core.model.Reminder
+import de.oswaldpitscheider.hivedirector.core.model.Task
 import de.oswaldpitscheider.hivedirector.core.model.Treatment
 import java.time.LocalDate
 
@@ -11,15 +11,15 @@ import java.time.LocalDate
 sealed interface DueItem {
     val date: LocalDate
 
-    /** The colony it belongs to; null for a general reminder. */
+    /** The colony it belongs to; null for a general task. */
     val colony: Colony?
 
     data class InspectionDue(override val colony: Colony, override val date: LocalDate) : DueItem
 
     data class WithdrawalEnds(val treatment: Treatment, override val colony: Colony?, override val date: LocalDate) : DueItem
 
-    data class ReminderDue(val reminder: Reminder, override val colony: Colony?) : DueItem {
-        override val date: LocalDate get() = reminder.dueDate
+    data class TaskDue(val task: Task, override val colony: Colony?) : DueItem {
+        override val date: LocalDate get() = task.dueDate
     }
 }
 
@@ -30,7 +30,7 @@ object DueItems {
         placements: List<ColonyPlacement>,
         inspections: List<Inspection>,
         treatments: List<Treatment>,
-        reminders: List<Reminder>,
+        tasks: List<Task>,
         seasons: SeasonIntervals,
         today: LocalDate,
     ): List<DueItem> {
@@ -46,18 +46,18 @@ object DueItems {
         val withdrawalEnds = treatments.filter { !it.meta.isDeleted }.mapNotNull { treatment ->
             DueDateCalculator.withdrawalEnd(treatment).takeIf { it >= today }?.let { DueItem.WithdrawalEnds(treatment, byId[treatment.colonyId], it) }
         }
-        val remindersDue = reminders.filter { !it.meta.isDeleted && it.doneAt == null }.map { DueItem.ReminderDue(it, it.colonyId?.let(byId::get)) }
+        val tasksDue = tasks.filter { !it.meta.isDeleted && it.doneAt == null }.map { DueItem.TaskDue(it, it.colonyId?.let(byId::get)) }
         // Sorted by date, so overdue items come first; items of one day in a fixed order.
-        return (inspectionsDue + withdrawalEnds + remindersDue).sortedWith(compareBy({ it.date }, { it.kind }, { it.name }))
+        return (inspectionsDue + withdrawalEnds + tasksDue).sortedWith(compareBy({ it.date }, { it.kind }, { it.name }))
     }
 
     private val DueItem.kind: Int
         get() = when (this) {
             is DueItem.InspectionDue -> 0
             is DueItem.WithdrawalEnds -> 1
-            is DueItem.ReminderDue -> 2
+            is DueItem.TaskDue -> 2
         }
 
     private val DueItem.name: String
-        get() = if (this is DueItem.ReminderDue) reminder.title else colony?.name.orEmpty()
+        get() = if (this is DueItem.TaskDue) task.title else colony?.name.orEmpty()
 }
