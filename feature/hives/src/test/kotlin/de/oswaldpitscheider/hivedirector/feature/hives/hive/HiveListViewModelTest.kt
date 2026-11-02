@@ -118,7 +118,7 @@ class HiveListViewModelTest {
     fun `LO-01 the hive list is built on the dispatcher for computations, not on the main thread`() = runTest {
         viewModel.state.test {
             hives.hives.value = emptyList()
-            while (awaitItem() == ScreenState.Loading) Unit
+            do { val item = awaitItem() } while (item == ScreenState.Loading)
             cancelAndIgnoreRemainingEvents()
         }
 

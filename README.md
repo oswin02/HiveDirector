@@ -14,6 +14,7 @@ The first version (MVP) covers:
 - **Honey harvest:** log quantities per colony or extractor, with date and batch.
 - **Reminders:** local notifications for the next inspection or treatment, with intervals you set per colony.
 - **QR codes:** every hive gets a QR code. Print the labels as a PDF on plain A4 paper, also in advance for new hives, and scan a hive's code to open its colony straight away.
+- **Large operations:** an overview by apiary, search and filters, natural sorting, one daily notification and a compressed sync file keep a hundred apiaries and a thousand colonies manageable.
 
 ### Screenshots
 Updated with every release. More screens follow as they are built.

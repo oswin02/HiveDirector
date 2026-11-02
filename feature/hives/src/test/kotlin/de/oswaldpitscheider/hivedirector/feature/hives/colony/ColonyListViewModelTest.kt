@@ -46,7 +46,7 @@ class ColonyListViewModelTest {
         hives.hives.value = emptyList()
 
         viewModel.state.test {
-            while (awaitItem().content == ScreenState.Loading) Unit
+            do { val item = awaitItem() } while (item.content == ScreenState.Loading)
             cancelAndIgnoreRemainingEvents()
         }
 
@@ -195,7 +195,7 @@ class ColonyListViewModelTest {
     fun `LO-06 the search finds colonies by display name or hive number, ignoring case, while typing`() = runTest {
         searchData()
         viewModel.state.test {
-            while (awaitItem().content == ScreenState.Loading) Unit
+            do { val item = awaitItem() } while (item.content == ScreenState.Loading)
             viewModel.setQuery("lin")
             assertEquals(listOf("Linde"), awaitItem().names())
             viewModel.setQuery("v-1")

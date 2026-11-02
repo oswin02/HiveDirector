@@ -1,6 +1,6 @@
 # HiveDirector – Testing Strategy
 
-As of: 2026-11-01. Status: binding for the rules taken from the [requirements](../01-product/requirements.md#test-driven-development-tdd); the rest is draft.
+As of: 2026-11-02. Status: binding for the rules taken from the [requirements](../01-product/requirements.md#test-driven-development-tdd); the rest is draft.
 
 ## Workflow
 - Strict test-driven development: red, green, refactor.
@@ -16,6 +16,7 @@ As of: 2026-11-01. Status: binding for the rules taken from the [requirements](.
 | Room queries, transactions, cascades | `:core:data` `src/test` | Robolectric with an in-memory Room database |
 | Room migrations | `:core:data` `src/test` | Robolectric with `MigrationTestHelper` against the exported schema of the old version. One test per migration. |
 | Sync run | `:core:data` `src/test` | Robolectric, in-memory database, fake sync file (in memory). Never real cloud storage. |
+| Speed with a large operation | `:feature:hives`, `:feature:reminders`, `:core:data` `src/test` | The reference data of [large operations](../02-features/large-operations.md) (`ReferenceData` in `:core:testing`): lists under 300 ms, a sync without changes under 2 s, the sync file under 4 MB; the fastest of several runs counts (LO-01–LO-03) |
 | ViewModels | `:feature:*` `src/test` | JUnit 6, MockK or fakes for repositories, Turbine for `StateFlow`, `kotlinx-coroutines-test` |
 | MVP flows | `:feature:*` `src/test` (cross-feature flows in `:app` `src/test`) | Compose UI tests on Robolectric, introduced together with the screen: create a colony, record an inspection, set a reminder, print labels |
 | What a screen or component shows, where no ViewModel test can check it: colours, title bars, permission explanations | owning module `src/test` | Small Compose UI tests on Robolectric, e.g. `AppTopBarTest`, `QueenBadgeTest`, `PermissionExplanationTest` ([#74](https://github.com/oswin02/HiveDirector/issues/74)) |
