@@ -3,11 +3,14 @@ package de.oswaldpitscheider.hivedirector
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import androidx.core.content.FileProvider
 import androidx.core.content.IntentCompat
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import de.oswaldpitscheider.hivedirector.core.ui.share.CacheFileSharing
+import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 
@@ -16,6 +19,16 @@ import org.junit.runner.RunWith
 class FileSharingTest {
 
     private val context = ApplicationProvider.getApplicationContext<Context>()
+
+    /**
+     * FileProvider keeps the folders of each provider for the whole process; Robolectric gives every test a new
+     * data folder, so a path read in another test would point to that test's folder.
+     */
+    @Before
+    @After
+    fun forgetProviderFolders() {
+        FileProvider::class.java.getDeclaredField("sCache").apply { isAccessible = true }.let { (it.get(null) as MutableMap<*, *>).clear() }
+    }
 
     private fun shared(authoritySuffix: String, folder: String, fileName: String): Uri {
         val chooser = CacheFileSharing.shareIntent(context, authoritySuffix, folder, fileName, "text/plain") {
