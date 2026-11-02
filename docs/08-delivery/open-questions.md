@@ -46,6 +46,17 @@ Questions about the extensions in the [backlog](backlog.md). They need answers o
 - Which key figures first: yield per colony, apiary and year; winter losses; treatments per year; working hours per apiary; costs per kg of honey?
 - Charts in the app, or tables and export only?
 
+### EXT-15 Queens, Breeding and Pedigree
+- Which traits are recorded per inspection or per year (gentleness, calmness on the comb, swarming, hygiene), and on which scale?
+- Is a queen moved between colonies (e.g. when requeening), or does a new queen always mean a new record?
+- Export of breeding data, e.g. to a breeding association or a breeding database?
+
+### EXT-16 Opt-in Data Pool and Comparisons
+- Is the developer willing to run a server, and who hosts it (EU)?
+- Which data is shared, and how coarse are locations made?
+- How many operations per region are needed before comparisons are shown?
+- Legal check: consent, deletion, controller, data processing; is the data still personal after reduction?
+
 ### EXT-03 Treatment Register
 - Does the register have to follow an officially required format (e.g. for veterinary inspections in Italy/South Tyrol), or is it for own documentation only?
 - Should text from receipts be read automatically (OCR), or is attaching the image enough?

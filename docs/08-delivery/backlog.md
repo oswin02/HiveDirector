@@ -28,6 +28,8 @@ IDs (`EXT-NN`) are stable and never reused.
 | EXT-12 | Material and stock | New records Item and stock booking; **business area, premium** |
 | EXT-13 | Honey stock and sales | Uses harvest batches; new records Product, Sale, Customer; feeds EXT-11; **business area, premium** |
 | EXT-14 | Evaluations | Key figures per apiary, colony and year from existing records; **business area, premium** |
+| EXT-15 | Queens, breeding and pedigree | New synced record Queen with mother, origin and line; performance per line; calculated on the device; **business area, premium** |
+| EXT-16 | Opt-in data pool and comparisons | Beekeepers who opt in share data for comparisons across operations; needs a server of the developer, which changes [ADR 0001](../07-decisions/0001-no-backend-file-sync.md); **premium, opt-in** |
 
 ## Shared Foundations
 Several extensions need the same building blocks. Decide them once, before the first extension that needs them.
@@ -162,3 +164,25 @@ Several extensions need the same building blocks. Decide them once, before the f
 - Tables, simple charts and export
 
 **Affects:** read-only views on existing records, new feature module `:feature:evaluations`.
+
+## EXT-15 – Queens, Breeding and Pedigree
+**Goal:** The beekeeper follows each queen and her line: where she came from, which daughters she gave, and how her colonies perform, to breed from the best.
+
+**Rough content:**
+- The queen as a record of her own: year, marking (HM-23), mother queen, origin (own rearing, breeder, mating station), line, notes; the colony shows its current queen and its queen history
+- Pedigree of a queen over several generations
+- Performance per queen and per line, from the colonies' records: yield, strength, gentleness, swarming, winter survival, treatments
+- All calculated on the device; no data leaves it (contrast EXT-16)
+
+**Affects:** data model and sync format (Queen; Colony references its queen; queen changes as history), inspections (traits such as gentleness), new feature module `:feature:queens`. Premium as part of the business area ([ADR 0036](../07-decisions/0036-business-area-is-premium.md)).
+
+## EXT-16 – Opt-in Data Pool and Comparisons
+**Goal:** Beekeepers who want it share their data and get comparisons in return that no single operation can compute: their yields and losses against their region, the varroa pressure around them, which lines do well at their altitude.
+
+**Rough content:**
+- An explicit, revocable opt-in in the app, with a clear statement of what is shared; nothing is shared without it
+- The shared data is reduced before it leaves the device: no names, coarse locations (e.g. region and altitude band), no content of notes
+- A server of the developer collects the data, computes the comparisons and returns them; a beekeeper can have their data deleted
+- Comparisons are only shown when enough operations of a region take part, so no single operation can be recognised
+
+**Affects:** the guiding principle "your data stays yours" and [ADR 0001](../07-decisions/0001-no-backend-file-sync.md) (no backend): needs a decision record, a server, network access, a new privacy policy and Play Console answers, and a legal check (GDPR consent and deletion). Premium and opt-in.
