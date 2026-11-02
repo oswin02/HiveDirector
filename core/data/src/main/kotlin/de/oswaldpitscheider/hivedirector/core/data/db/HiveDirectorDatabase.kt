@@ -113,7 +113,7 @@ abstract class HiveDirectorDatabase : RoomDatabase() {
                         db.execSQL(
                             "INSERT INTO hive_stay (hiveId, apiaryId, fromDate, toDate, id, version, updatedAt, updatedBy) " +
                                 "VALUES (?, ?, ?, NULL, ?, 1, ?, ?)",
-                            arrayOf(hiveId, rows.getString(1), from.toString(), HiveStays.convertedStayId(UUID.fromString(hiveId)).toString(), rows.getLong(2), rows.getString(3)),
+                            arrayOf<Any>(hiveId, rows.getString(1), from.toString(), HiveStays.convertedStayId(UUID.fromString(hiveId)).toString(), rows.getLong(2), rows.getString(3)),
                         )
                     }
                 }

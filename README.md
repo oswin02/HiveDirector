@@ -2,7 +2,7 @@
 
 Universal beekeeping app for Android: keep track of your hives, colonies, inspections, honey harvests and treatments, right at the apiary.
 
-> **Status:** feature-complete MVP, preparing the Google Play release. Colonies, hives, apiaries, inspections, treatments, reminders, the honey harvest, QR labels, the scanner and sync work.
+> **Status:** feature-complete MVP, preparing the Google Play release. Colonies, hives, apiaries, inspections, treatments, tasks, people, rounds, migration, the honey harvest, QR labels, the scanner and sync work.
 
 ## For users
 
@@ -12,8 +12,9 @@ The first version (MVP) covers:
 - **Hive management:** create colonies and hives with location, origin and status.
 - **Inspections:** record colony strength, brood, queen, food stores and notes for each inspection.
 - **Honey harvest:** log quantities per colony or extractor, with date and batch.
-- **Reminders:** local notifications for the next inspection or treatment, with intervals you set per colony.
-- **QR codes:** every hive gets a QR code. Print the labels as a PDF on plain A4 paper, also in advance for new hives, and scan a hive's code to open its colony straight away.
+- **Tasks and reminders:** local notifications for the next inspection, the end of a withdrawal period and your tasks, with intervals you set per colony.
+- **Working at the apiary:** people and who is in charge, rounds through an apiary, treatments and tasks for many colonies at once, and migrating hives with a history of where they stood.
+- **QR codes:** every hive gets a QR code that the phone's camera opens as a link. Print the labels as a PDF on plain A4 paper, also in advance for new hives, and scan a hive's code to open its colony straight away.
 - **Large operations:** an overview by apiary, search and filters, natural sorting, one daily notification and a compressed sync file keep a hundred apiaries and a thousand colonies manageable.
 
 ### Screenshots
@@ -110,13 +111,13 @@ export ANDROID_HOME=$HOME/Android/Sdk
 | `core/data/` | Local database, device settings, the sync run and the error log file (Android library) |
 | `core/ui/` | Theme, shared components, QR code image, amounts in kg |
 | `core/testing/` | Fakes and test data shared by the tests of several modules |
-| `feature/hives/` | Screens for apiaries, hives, colonies and moving colonies |
-| `feature/inspections/` | Inspection screen, and the next due date and inspection history on the colony page |
-| `feature/reminders/` | Treatments, reminders, the Due tab and the notifications |
-| `feature/settings/` | Settings: notification time, season intervals, permissions |
+| `feature/hives/` | Screens for apiaries, hives, colonies, moving colonies and migrating hives |
+| `feature/inspections/` | Inspection screen, rounds, and the next due date and inspection history on the colony page |
+| `feature/reminders/` | Treatments, tasks, both for many colonies, the Due tab and the notifications |
+| `feature/settings/` | Settings: notification time, season intervals, permissions, people |
 | `feature/harvest/` | Honey harvest: batches, entries per colony, harvest on the colony page |
 | `feature/labels/` | QR labels as PDF, for selected hives or in advance |
-| `feature/scanner/` | In-app QR scanner and what a scan opens |
+| `feature/scanner/` | In-app QR scanner, selecting by scan, labels opened as links |
 | `feature/sync/` | Sync screen: folder, state, notices |
 | `feature/about/` | About screen: version, license, libraries, privacy note, error report |
 | `build-logic/` | Gradle convention plugins shared by all modules |

@@ -58,7 +58,7 @@ class DueNotifier @Inject constructor(
         }
     }
 
-    /** E.g. "34 inspections at 3 apiaries · 2 withdrawal periods end · 1 reminder"; parts without items are left out. */
+    /** E.g. "34 inspections at 3 apiaries · 2 withdrawal periods end · 1 task"; parts without items are left out. */
     private fun DueSummary.text(): String {
         val res = context.resources
         val inspectionPart = if (inspections == 0) {

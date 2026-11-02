@@ -5,9 +5,9 @@ import de.oswaldpitscheider.hivedirector.core.model.validation.TaskInput
 import kotlinx.coroutines.flow.Flow
 import java.util.UUID
 
-/** Reminders created by the user. Reads return live (not deleted) records only. */
+/** Tasks created by the user (WA-03). Reads return live (not deleted) records only. */
 interface TaskRepository {
-    /** Reminders not done yet, by due date. */
+    /** Tasks not done yet, by due date. */
     fun observeOpen(): Flow<List<Task>>
 
     /** Done tasks, listed separately (RM-21), most recently done first. */

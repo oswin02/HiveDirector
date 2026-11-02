@@ -16,14 +16,14 @@ As of: 2026-11-02. Status: binding for goals, modules and dependency rules (deci
 | `:core:data` | `hivedirector.android.library`, `.hilt` | Android library | Room database, DAOs, repository implementations, sync file access via SAF, sync runner, DataStore settings, the error log file and the trail of record changes | in place |
 | `:core:ui` | `hivedirector.android.library`, `.android.compose` | Android library | Theme (honey colours, Android's dynamic colours when chosen, light or dark; LF-01, LF-09), common components (top bar, queen badge, note chip, fact item, search field, apiary filter, searchable picker), QR code image (ZXing), sharing a file from the cache (labels, error report), string resources shared by several features | in place |
 | `:core:testing` | `hivedirector.jvm.library` | Pure Kotlin/JVM, test code only | Fakes of the repository interfaces, test data and the main dispatcher extension shared by the tests of several modules; used as `testImplementation` only | in place |
-| `:feature:hives` | library, compose, hilt | Feature | Apiaries, hives, colonies, placements | in place |
-| `:feature:inspections` | library, compose, hilt | Feature | Inspection edit, and the inspection section of the colony detail (next due date, history) | in place |
-| `:feature:reminders` | library, compose, hilt | Feature | Treatments, custom reminders, due overview, notification scheduling, boot receiver, notification permissions | in place |
+| `:feature:hives` | library, compose, hilt | Feature | Apiaries, hives with their history of apiaries, colonies, placements, selecting colonies, migrating hives | in place |
+| `:feature:inspections` | library, compose, hilt | Feature | Inspection edit, rounds through an apiary, and the inspection section of the colony detail (next due date, history) | in place |
+| `:feature:reminders` | library, compose, hilt | Feature | Treatments, tasks, treatments and tasks for many colonies, due overview, notification scheduling, boot receiver, notification permissions | in place |
 | `:feature:harvest` | library, compose, hilt | Feature | Harvest batches and entries, and the harvest section of the colony detail | in place |
 | `:feature:labels` | library, compose, hilt | Feature | Label page export (PDF) for selected hives and in advance | in place |
-| `:feature:scanner` | library, compose, hilt | Feature | CameraX + ML Kit scanner, camera permission, scan result handling, creating a hive from a label printed in advance | in place |
+| `:feature:scanner` | library, compose, hilt | Feature | CameraX + ML Kit scanner, camera permission, scan result handling, selecting colonies by scan, opening a label's link, creating a hive from a label printed in advance | in place |
 | `:feature:sync` | library, compose, hilt | Feature | Sync screen, folder selection with a lasting permission, notices, the dot on "More" | in place |
-| `:feature:settings` | library, compose, hilt | Feature | Season intervals, reminder time, permission status (filled in by `:feature:reminders`); label page layout | in place |
+| `:feature:settings` | library, compose, hilt | Feature | Season intervals, reminder time, permission status (filled in by `:feature:reminders`); label page layout; people of the operation | in place |
 | `:feature:about` | library, compose, hilt | Feature | About screen: version, license, third-party libraries, privacy note, error report (show, share, delete) | in place |
 
 Namespace root: `de.oswaldpitscheider.hivedirector`. Module packages follow the module path: `…hivedirector.core.model`, `…hivedirector.feature.hives`, and so on.
@@ -45,7 +45,7 @@ flowchart LR
 - `:core:data` depends on `:core:model` and exposes it as `api`.
 - `:core:ui` depends on `:core:model` only (for display of domain types), never on `:core:data`.
 - Feature modules depend on `:core:ui` and `:core:data` (for Hilt bindings) and use repositories only through the interfaces from `:core:model`.
-- **Feature modules never depend on each other.** Navigation between features goes through route definitions that `:app` wires together. Where a screen shows a part owned by another feature, it takes a composable slot that `:app` fills, e.g. the colony detail of `:feature:hives` shows the inspection section of `:feature:inspections`, the withdrawal notice (at the top), treatments and reminders of `:feature:reminders`, and the harvest of `:feature:harvest`. A feature exposes its entry routes as a small public API (route objects implementing `NavKey` plus an entry builder such as `fun EntryProviderScope<NavKey>.hivesEntries(...)`). `:app` owns the back stack ([ADR 0018](../07-decisions/0018-navigation-3.md)).
+- **Feature modules never depend on each other.** Navigation between features goes through route definitions that `:app` wires together. Where a screen shows a part owned by another feature, it takes a composable slot that `:app` fills, e.g. the colony detail of `:feature:hives` shows the inspection section of `:feature:inspections`, the withdrawal notice (at the top), treatments and tasks of `:feature:reminders`, and the harvest of `:feature:harvest`. A feature exposes its entry routes as a small public API (route objects implementing `NavKey` plus an entry builder such as `fun EntryProviderScope<NavKey>.hivesEntries(...)`). `:app` owns the back stack ([ADR 0018](../07-decisions/0018-navigation-3.md)).
 - `:app` depends on all feature modules and contains no screens of its own besides the scaffold.
 - Business modules (premium, [ADR 0036](../07-decisions/0036-business-area-is-premium.md)) live in their own feature modules under the "Business" area. Beekeeping modules never depend on them, so the subscription can unlock the area as a whole.
 
@@ -76,7 +76,7 @@ flowchart LR
 | `ReminderScheduler` | model (interface), feature:reminders (impl) | Reschedules all notifications from current data: one exact alarm on the next day with something due ([ADR 0022](../07-decisions/0022-one-daily-alarm.md)). Called on every data change, by the alarm itself and after restart, time change and app update |
 | `ScanResolver` | model | What a scanned text leads to: colony, hive, new hive or notice (QR-22–QR-25) |
 | `DueItems`, `NotificationPlan` | model | Everything due (RM-37) and when the daily alarm rings (RM-31, RM-38, RM-39) |
-| Repositories | model (interface), data (impl) | One per aggregate: apiaries, hives, colonies with placements, inspections, treatments, harvest, reminders |
+| Repositories | model (interface), data (impl) | One per aggregate: apiaries, hives with their stays, colonies with placements, inspections, treatments, harvest, tasks, people |
 | `ErrorLog` | model (interface, rules, report text), data (impl, file) | Keeps errors, crashes and the trail of the last actions on the device; every place that catches an error reports it ([ADR 0030](../07-decisions/0030-local-error-log-shared-by-the-user.md)) |
 
 ## Cross-Cutting Rules

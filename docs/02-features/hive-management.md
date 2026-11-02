@@ -42,7 +42,7 @@ Covers apiaries, hives, colonies and placements. Fields and rules: [data model](
 | HM-22 | `inspectionIntervalDays` accepts 1–60 or empty. Other values are rejected. |
 | HM-23 | The queen marking colour is shown, calculated from `queenYear` (1/6 white, 2/7 yellow, 3/8 red, 4/9 green, 5/0 blue). Without `queenYear` no colour is shown. |
 | HM-24 | When a colony leaves `ACTIVE`, its open placement is closed with today's date. |
-| HM-25 | Deleting a colony also deletes its placements, inspections, treatments and reminders. Harvest entries stay and show "deleted colony". |
+| HM-25 | Deleting a colony also deletes its placements, inspections, treatments and tasks (up to 0.11: reminders). Harvest entries stay and show "deleted colony". |
 | HM-26 | `queenYear` accepts 2000 to the current year or empty. Other values are rejected. |
 | HM-27 | The colony status can change between any two values, including back to `ACTIVE`. Returning to `ACTIVE` does not reopen a placement. |
 

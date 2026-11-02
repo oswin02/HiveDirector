@@ -13,7 +13,7 @@ HiveDirector must stay fast and give an overview for a professional operation, n
 
 A phone is roughly three to five times slower than that computer.
 
-**Reference data:** 100 apiaries, 1500 hives, 1000 colonies; two years of records: 30,000 inspections, 3,000 treatments, 3,000 placements, 200 reminders.
+**Reference data:** 100 apiaries, 1500 hives, 1000 colonies; two years of records: 30,000 inspections, 3,000 treatments, 3,000 placements, 200 tasks.
 
 The work at the apiary itself (rounds, actions for many colonies, migration, people, tasks) follows in M13 ([working at the apiary](working-at-the-apiary.md)).
 
@@ -45,7 +45,7 @@ The work at the apiary itself (rounds, actions for many colonies, migration, peo
 ### Due Items and Notifications
 | ID | Criterion |
 |---|---|
-| LO-09 | In the due overview, the inspections due in the same group (overdue, this week, later) at the same apiary are one row: the apiary, the number of colonies and the earliest date. Tapping the row shows these colonies. Withdrawal ends and reminders stay single rows. Each group shows how many items it holds. |
+| LO-09 | In the due overview, the inspections due in the same group (overdue, this week, later) at the same apiary are one row: the apiary, the number of colonies and the earliest date. Tapping the row shows these colonies. Withdrawal ends and tasks stay single rows. Each group shows how many items it holds. |
 | LO-10 | The due overview can be filtered by apiary. |
 | LO-11 | On a day with due items, the app shows one notification at the reminder time that sums them up, e.g. "Today: 34 inspections at 3 apiaries, 2 withdrawal periods end, 1 reminder". Tapping it opens the due overview. It replaces the notification per item (RM-38). |
 

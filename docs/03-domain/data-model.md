@@ -42,13 +42,18 @@ Solid lines are hard references, dashed lines soft references (see [references](
 
 ```mermaid
 erDiagram
-    Apiary |o..o{ Hive : "apiaryId"
+    Hive ||--o{ HiveStay : "hiveId"
+    Apiary |o..o{ HiveStay : "apiaryId"
     Hive ||..o{ ColonyPlacement : "hiveId"
     Colony ||--o{ ColonyPlacement : "colonyId"
     Colony ||--o{ Inspection : "colonyId"
     Hive |o..o{ Inspection : "hiveId"
     Colony ||--o{ Treatment : "colonyId"
-    Colony |o--o{ Reminder : "colonyId"
+    Colony |o--o{ Task : "colonyId"
+    Apiary |o..o{ Task : "apiaryId"
+    Person |o..o{ Task : "personId"
+    Person |o..o{ Inspection : "personId"
+    Person |o..o{ Treatment : "personId"
     HarvestBatch ||--o{ HarvestEntry : "batchId"
     Colony |o..o{ HarvestEntry : "colonyId"
 ```
@@ -66,15 +71,30 @@ erDiagram
 |---|---|---|---|
 | `number` | String | yes | Human-readable, e.g. `V-2026-014`. 1–32 characters after trimming. Must not contain `\|`. |
 | `name` | String | no | Shown on the label next to the QR code. Falls back to `number`. |
-| `apiaryId` | UUID | no | |
 | `status` | HiveStatus | yes | `ACTIVE`, `RETIRED` |
 | `notes` | String | no | |
 
-- The QR code is not stored. It is generated from `number` and `id` in the format `HD|<number>|<id>` (see requirements).
+- The QR code is not stored. It is generated from `number` and `id` as the link `https://hivedirector.app/h/<id>?n=<number>` (QR-01, [ADR 0038](../07-decisions/0038-qr-code-is-a-link.md)).
+- Where the hive stands is not stored with it: the current apiary is the one of its open [stay](#hivestay) (WA-11). It changes only by a migration (WA-12, WA-13).
 - `number` is unique among live hives on the device, ignoring case; saving a duplicate is rejected. Duplicates can still arise from sync. They are shown as a warning and never block scanning, because scanning uses the UUID.
 - A hive with an open placement cannot be set to `RETIRED` or deleted. A hive with only closed placements can be deleted; its history stays (see [deleting](#deleting)).
 - Whether a hive is occupied or empty is not stored; it follows from its placements.
 - No colony can be placed in a `RETIRED` hive.
+
+### HiveStay
+A hive standing at an apiary; together the stays are the hive's history of apiaries (WA-11, [ADR 0037](../07-decisions/0037-hive-apiary-history.md)).
+
+| Field | Type | Required | Notes |
+|---|---|---|---|
+| `hiveId` | UUID | yes | |
+| `apiaryId` | UUID | yes | |
+| `from` | LocalDate | yes | Not in the future |
+| `to` | LocalDate | no | Empty while the hive stands there. Not before `from`. |
+
+- A hive has at most one open stay. Stays of one hive do not overlap; they share at most the move day.
+- A migration closes the open stays of the chosen hives on its date and opens new ones at the target, in one transaction; all hives move or none (WA-12).
+- A new hive with an apiary gets an open stay from today.
+- If sync produces two open or overlapping stays for one hive, the app shows a notice and does not guess, as for placements.
 
 ### Colony
 | Field | Type | Required | Notes |
@@ -125,6 +145,7 @@ Records that a colony lives in a hive, and keeps the history when it moves.
 | `queenCells` | QueenCells | no | `NONE`, `PLAY_CUPS`, `SWARM`, `SUPERSEDURE`, `EMERGENCY` |
 | `queenlessSuspected` | Boolean | no | |
 | `foodStores` | Int 1–5 | no | |
+| `personId` | UUID | no | Who inspected (WA-02); a new inspection gets this device's person |
 | `notes` | String | no | |
 
 ### Treatment
@@ -136,6 +157,7 @@ Records that a colony lives in a hive, and keeps the history when it moves.
 | `product` | String | yes | As written on the package |
 | `dose` | String | no | Free text, e.g. "50 ml" |
 | `withdrawalDays` | Int ≥ 0 | yes | Taken from the product label by the user. The app never suggests a value. |
+| `personId` | UUID | no | Who treated (WA-02); a new treatment gets this device's person |
 | `notes` | String | no | |
 
 ### HarvestBatch
@@ -157,16 +179,26 @@ Records that a colony lives in a hive, and keeps the history when it moves.
 - The batch total is the sum of its entries. It is calculated, not stored.
 - A batch can mix entries with and without a colony.
 
-### Reminder
-User-created reminders only. Inspection due dates and ends of withdrawal periods are calculated, never stored (see below).
+### Task
+Created by the user; up to 0.11 called Reminder ([ADR 0035](../07-decisions/0035-reminders-become-tasks.md)). Inspection due dates and ends of withdrawal periods are calculated, never stored (see below).
 
 | Field | Type | Required | Notes |
 |---|---|---|---|
-| `colonyId` | UUID | no | Empty for general reminders |
-| `dueDate` | LocalDate | yes | |
+| `colonyId` | UUID | no | The colony the task is about |
+| `apiaryId` | UUID | no | The apiary the task is about; never together with `colonyId` |
+| `dueDate` | LocalDate | yes | May be in the future |
 | `title` | String | yes | |
+| `personId` | UUID | no | The person in charge; empty for anyone (WA-03) |
 | `notes` | String | no | |
 | `doneAt` | Instant | no | Set when the user marks it as done |
+
+### Person
+Someone who works in the operation (WA-01). Not an account: anyone with the sync folder can pick any person.
+
+| Field | Type | Required | Notes |
+|---|---|---|---|
+| `name` | String | yes | 1–60 characters after trimming |
+| `active` | Boolean | yes | An inactive person is no longer offered but stays on the records |
 
 ## Calculated Values
 These values are never stored, so they cannot conflict during sync. Each calculation gets JVM unit tests.
@@ -175,6 +207,10 @@ These values are never stored, so they cannot conflict during sync. Each calcula
 |---|---|
 | Current hive of a colony | The hive of its open placement |
 | Current colony of a hive / hive empty | The colony of its open placement; empty if there is none |
+| Current apiary of a hive | The apiary of its open stay; empty if there is none (WA-11) |
+| Apiary of a hive on a date | The apiary of the stay with `from` ≤ date ≤ `to` (or `to` empty); on a move day the later stay applies |
+| Apiary of a record | The apiary where the hive of the record's colony stood on the record's date: inspections, treatments (start date) and harvest entries (batch date) (WA-14) |
+| "Back to" of a migration | The apiary all chosen hives came from, when each began its open stay on the same day and its stay before ended that day at that apiary (WA-15) |
 | Hive of a colony on a date | The hive of the placement with `from` ≤ date ≤ `to` (or `to` empty). On a move day the placement with the later `from` applies. Empty if there is none. |
 | Season default for a date | The interval of the season period whose start day is the latest on or before the date, counted back over the year end |
 | Next inspection due | Date of the latest inspection + `inspectionIntervalDays` of the colony, or the season default for today's date if empty. Without any inspection: the date of the colony's first placement + interval. |
@@ -190,21 +226,25 @@ Every reference between records is either hard or soft. This decides what happen
 | `ColonyPlacement.colonyId` | hard | Deleted with it (cascade) |
 | `Inspection.colonyId` | hard | Deleted with it (cascade) |
 | `Treatment.colonyId` | hard | Deleted with it (cascade) |
-| `Reminder.colonyId` | hard | Deleted with it (cascade) |
+| `Task.colonyId` | hard | Deleted with it (cascade) |
+| `HiveStay.hiveId` | hard | Deleted with it (cascade) |
 | `HarvestEntry.batchId` | hard | Deleted with it (cascade) |
 | `ColonyPlacement.hiveId` | soft | Kept; shown as "deleted hive" |
 | `Inspection.hiveId` | soft | Kept; shown as "deleted hive" |
 | `HarvestEntry.colonyId` | soft | Kept; shown as "deleted colony" and counted in totals |
-| `Hive.apiaryId` | soft | Cleared on local deletion; after sync, a reference to a deleted apiary is shown as "no apiary" |
+| `HiveStay.apiaryId` | soft | The open stays end on the day of the deletion (HM-03); the history shows "deleted apiary" |
+| `Task.apiaryId` | soft | Kept; the task shows no apiary |
+| `Task.personId`, `Inspection.personId`, `Treatment.personId` | soft | People are not deleted, only marked inactive (WA-01) |
 
 The parent of a record is the target of its hard reference.
 
 ## Deleting
 - Deleting means setting `deletedAt` and increasing `version`. The record stays as a tombstone.
 - A cascade gives the parent and all records deleted with it the same `deletedAt`. This is how a cascade is recognised later (see [sync format](../04-architecture/sync-format.md#cascade-restore)).
-- Deleting a colony also deletes its placements, inspections, treatments and reminders, each as its own tombstone. Harvest entries keep their `colonyId` and show "deleted colony", so harvest totals stay correct.
+- Deleting a colony also deletes its placements, inspections, treatments and tasks, each as its own tombstone. Harvest entries keep their `colonyId` and show "deleted colony", so harvest totals stay correct.
 - Deleting a harvest batch also deletes its entries.
-- Deleting an apiary removes the link from its hives (`apiaryId` becomes empty). The hives themselves are kept.
+- Deleting an apiary ends the open stays of its hives on that day. The hives and their history are kept (HM-03).
+- Deleting a hive also deletes its stays.
 - A hive can only be deleted when it has no open placement. Its closed placements and the inspections that reference it are kept and show "deleted hive".
 - A live record whose parent is deleted can only arise through sync. It stays hidden and is listed in the sync notice; it does not bring the parent back.
 - If a deletion of a parent is cancelled by a later change during sync, the records deleted in the same cascade come back with it (see [sync format](../04-architecture/sync-format.md#cascade-restore)).
@@ -221,6 +261,8 @@ These live on each device, never in the sync file. They are kept in two stores:
 | Season default intervals | Settings | Periods, each with a start day (day and month) and an interval of 1–60 days. A period applies until the day before the next start day; the last one runs over the year end. 1 to 12 periods with different start days, never 29 February. Default: from 1 April 7 days, from 1 August 14 days. Editable ([ADR 0016](../07-decisions/0016-season-periods-by-start-date.md)). Stored as text, e.g. `04-01:7,08-01:14`; an unreadable value falls back to the default. |
 | Reminder time of day | Settings | When due notifications are shown. Default 08:00 (RM-31). |
 | Label page layout | Settings | Label width and height, page margin and gap between labels, in whole mm. Columns and rows are not stored: as many labels as fit on A4 (210 × 297 mm). Default: labels 60 × 65 mm, margin 10 mm, gap 0 mm, which gives 3 × 4 labels edge to edge (QR-11, QR-17). Label sides 20–200 mm, margin and gap 0–50 mm; at least one label must fit (QR-14). |
+| This device's person | Device state | The person new inspections, treatments and tasks get, and whose tasks "Only mine" shows (WA-02, WA-04). Not in the backup, since a restored phone may belong to someone else. |
+| Only mine | Settings | The "Only mine" filter of the due overview and the notification. Default off (WA-04). |
 | Theme mode | Settings | Like the system, light or dark. Default like the system (LF-09). |
 | Wallpaper colours | Settings | Use Android's dynamic colours instead of the honey colours. Default off (LF-01). |
 | Sync folder | Device state | Persisted SAF folder URI. Empty until chosen. |
@@ -233,19 +275,11 @@ If a store's file is damaged and cannot be read, it is replaced with an empty on
 
 Apps updated from a version before 0.8.0 kept everything in the settings store. The update moves the sync folder, the last sync and the notices into the device state. The old device ID is not moved: a settings file restored from an old backup may carry the ID of another phone, so the device takes a new ID once.
 
-## Changes Planned for M12 and M13
-Agreed on 2026-11-02 ([large operations](../02-features/large-operations.md), [working at the apiary](../02-features/working-at-the-apiary.md)). The app has not been released, so the database is changed without migrations of user data. The sections above describe the model up to 0.10.
-
-| Change | Milestone | Details |
-|---|---|---|
-| `Colony.name` optional | M12, done | Database version 2 with a migration; the display name is the name, else the current hive's number, else "Colony without name" (LO-08, [ADR 0034](../07-decisions/0034-colony-known-by-its-hive.md)) |
-| `Person` | M13, done | New synced record: `name` (1–60 characters), `active` (boolean). Not an account (WA-01) |
-| `HiveStay` | M13, done | New synced record: `hiveId` (hard), `apiaryId` (soft), `from` (date), `to` (date or empty). Stays of one hive do not overlap but may share the move day; at most one open stay per hive (WA-11, [ADR 0037](../07-decisions/0037-hive-apiary-history.md)) |
-| `Hive.apiaryId` removed | M13, done | Replaced by the open `HiveStay`: no longer stored with the hive (database version 4 converts it into a stay) nor in the sync file (format 3). In the app, `Hive.apiaryId` stays as the current apiary, read by the repository from the open stay; it changes only by a migration (WA-13) |
-| `Reminder` becomes `Task` | M13, done | Fields of Reminder plus `apiaryId` (soft) and `personId` (soft); a task names a colony or an apiary or neither (WA-03, [ADR 0035](../07-decisions/0035-reminders-become-tasks.md)). Database version 3 renames the table `reminder` to `task`; sync format 3 |
-| `personId` on Inspection and Treatment | M13, done | Soft reference, optional; pre-filled with the device's person (WA-02) |
-| This device's person | M13, done | Device state, not in the backup (WA-02) |
-| "Mine" filter | M13, done | Device setting (WA-04) |
+## History of the Model
+| Version | Change |
+|---|---|
+| 0.11 (M12) | `Colony.name` optional; database version 2 (LO-08, [ADR 0034](../07-decisions/0034-colony-known-by-its-hive.md)) |
+| 0.12 (M13) | `Person`, `HiveStay`; `Reminder` becomes `Task` with `apiaryId` and `personId`; `personId` on inspections and treatments; `Hive.apiaryId` replaced by stays. Database versions 3 and 4 convert the data, including each hive's apiary into an open stay; sync format 3 ([sync format](../04-architecture/sync-format.md)). In the app, `Hive.apiaryId` remains as the current apiary, read from the open stay. |
 
 ## Open Questions
 Open points about the data model are collected in [open questions](../08-delivery/open-questions.md).

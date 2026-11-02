@@ -60,7 +60,6 @@ This document describes the JSON file that devices share through the user's clou
   "deletedAt": null,
   "number": "V-2026-014",
   "name": "Linden 3",
-  "apiaryId": "a1c4…",
   "status": "ACTIVE",
   "notes": null
 }
@@ -236,7 +235,7 @@ Decided in [ADR 0032](../07-decisions/0032-sync-format-2.md); the app had not be
 ## Format 3
 Format 2 was released with 0.11, before the record kinds of M13 were added. They come as format 3 with an upgrade step from format 2, so the file of a 0.11 device is read and then written as format 3; devices with 0.11 then ask for an update and do not write (SY-08). All record kinds of M13 are added to format 3 before its first release, without another version.
 
-- **Record kinds of the beekeeping file.** As format 2, plus `persons` ([working at the apiary](../02-features/working-at-the-apiary.md), WA-01) and `hiveStays` (WA-11); `reminders` becomes `tasks` with `apiaryId` and `personId` (WA-03); inspections and treatments gain `personId` (WA-02); `hives` lose `apiaryId` (WA-11). See the [data model](../03-domain/data-model.md#changes-planned-for-m12-and-m13).
+- **Record kinds of the beekeeping file.** As format 2, plus `persons` ([working at the apiary](../02-features/working-at-the-apiary.md), WA-01) and `hiveStays` (WA-11); `reminders` becomes `tasks` with `apiaryId` and `personId` (WA-03); inspections and treatments gain `personId` (WA-02); `hives` lose `apiaryId` (WA-11). See the [data model](../03-domain/data-model.md#history-of-the-model).
 - **Upgrade from format 2.** The array `reminders` is renamed to `tasks`, and every task gets `apiaryId` and `personId` as `null`; inspections and treatments get `personId` as `null`; `persons` starts empty. *With WA-11:* every live hive with an `apiaryId` gets an open stay at that apiary from the date of its `updatedAt`, and `apiaryId` is removed.
 - **Checks.** Overlapping stays of one hive, and two open stays of one hive, are shown as notices like placements (SY-10, SY-19).
 

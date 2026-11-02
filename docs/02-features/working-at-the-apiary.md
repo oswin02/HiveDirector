@@ -1,6 +1,6 @@
 # Feature – Working at the Apiary
 
-As of: 2026-11-02. Status: binding. Agreed with the project owner on 2026-11-02 for milestone M13, together with [large operations](large-operations.md) (M12). The app has not been released yet, so the concepts changed here need no migration.
+As of: 2026-11-02. Status: binding. Agreed with the project owner on 2026-11-02 for milestone M13, together with [large operations](large-operations.md) (M12). Version 0.11 was already released, so the database (versions 3 and 4) and the sync file (format 3) convert its records.
 
 A professional operation works by apiary: a team drives out, goes through 20 to 40 colonies one after another, treats the whole apiary, and migrates hives to a crop and back. Up to 0.10 every colony had to be found and opened on its own, every treatment was one form per colony, a hive's apiary was only its current value, and nobody knew who did what. This spec adds people, tasks, rounds, actions for many colonies and migration with a history of apiaries. Everything here belongs to the beekeeping and stays free ([ADR 0036](../07-decisions/0036-business-area-is-premium.md)).
 
@@ -49,7 +49,7 @@ A professional operation works by apiary: a team drives out, goes through 20 to 
 ## Changed Criteria
 - HM-03: deleting an apiary closes the open stays of its hives on that day; the hives keep their history (WA-11).
 - RM-20, RM-21: reminders are tasks (WA-03).
-- The data model replaces `Hive.apiaryId` with stays and `Reminder` with `Task` (see [data model](../03-domain/data-model.md#changes-planned-for-m12-and-m13)).
+- The data model replaces `Hive.apiaryId` with stays and `Reminder` with `Task` (see [data model](../03-domain/data-model.md#history-of-the-model)).
 
 ## Out of Scope
 - Templates and quick actions ([EXT-08](../08-delivery/backlog.md#ext-08--templates-batch-scanning-and-quick-actions)); batch scanning to select colonies is part of WA-08
