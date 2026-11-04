@@ -1,13 +1,11 @@
 package de.oswaldpitscheider.hivedirector.feature.hives.hive
 
-import de.oswaldpitscheider.hivedirector.core.ui.layout.ReadableScaffold
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SegmentedButton
@@ -25,13 +23,14 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import de.oswaldpitscheider.hivedirector.core.model.HiveStatus
 import de.oswaldpitscheider.hivedirector.core.model.validation.ValidationError
 import de.oswaldpitscheider.hivedirector.core.ui.component.AppTopBar
-import de.oswaldpitscheider.hivedirector.core.ui.component.PickerField
+import de.oswaldpitscheider.hivedirector.core.ui.component.FormActions
 import de.oswaldpitscheider.hivedirector.core.ui.component.FormTextField
+import de.oswaldpitscheider.hivedirector.core.ui.component.PickerField
+import de.oswaldpitscheider.hivedirector.core.ui.layout.ReadableScaffold
 import de.oswaldpitscheider.hivedirector.core.ui.state.LoadingIndicator
 import de.oswaldpitscheider.hivedirector.feature.hives.R
 import de.oswaldpitscheider.hivedirector.feature.hives.message
 import java.util.UUID
-import de.oswaldpitscheider.hivedirector.core.ui.R as UiR
 
 /** [onCreated] opens a new hive's detail with its QR code (HM-14); [onClose] returns otherwise. */
 @Composable
@@ -83,9 +82,7 @@ internal fun HiveEditScreen(
                 onValueChange = { viewModel.update(form.copy(notes = it)) },
                 singleLine = false,
             )
-            Button(onClick = viewModel::save, modifier = Modifier.fillMaxWidth()) {
-                Text(stringResource(UiR.string.core_ui_save))
-            }
+            FormActions(viewModel::save)
         }
     }
 }

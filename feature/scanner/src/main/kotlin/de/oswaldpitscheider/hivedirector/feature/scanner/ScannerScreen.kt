@@ -26,11 +26,12 @@ import dagger.hilt.EntryPoint
 import dagger.hilt.InstallIn
 import dagger.hilt.android.EntryPointAccessors
 import dagger.hilt.components.SingletonComponent
-import de.oswaldpitscheider.hivedirector.core.ui.component.AppTopBar
-import de.oswaldpitscheider.hivedirector.core.ui.component.PickerField
-import de.oswaldpitscheider.hivedirector.core.ui.component.FormTextField
-import java.util.UUID
 import de.oswaldpitscheider.hivedirector.core.ui.R as UiR
+import de.oswaldpitscheider.hivedirector.core.ui.component.AppTopBar
+import de.oswaldpitscheider.hivedirector.core.ui.component.FormTextField
+import de.oswaldpitscheider.hivedirector.core.ui.component.NoticeDialog
+import de.oswaldpitscheider.hivedirector.core.ui.component.PickerField
+import java.util.UUID
 
 @EntryPoint
 @InstallIn(SingletonComponent::class)
@@ -77,11 +78,7 @@ internal fun ScannerScreen(
 @Composable
 internal fun ScanDialogs(state: ScanState, viewModel: ScanViewModel, onDismiss: () -> Unit) {
     state.notice?.let { notice ->
-        AlertDialog(
-            onDismissRequest = onDismiss,
-            text = { Text(noticeText(notice)) },
-            confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(UiR.string.core_ui_ok)) } },
-        )
+        NoticeDialog(noticeText(notice), onDismiss = onDismiss)
     }
     state.newHive?.let { form -> NewHiveDialog(form, state.apiaries, viewModel, onDismiss) }
 }

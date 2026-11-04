@@ -7,12 +7,10 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -30,8 +28,8 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dagger.hilt.android.EntryPointAccessors
 import de.oswaldpitscheider.hivedirector.core.ui.component.AppTopBar
+import de.oswaldpitscheider.hivedirector.core.ui.component.NoticeDialog
 import java.util.UUID
-import de.oswaldpitscheider.hivedirector.core.ui.R as UiR
 
 /** WA-08: selects the colonies of an apiary by scanning hive after hive; "Done" returns to the colony list. */
 @Composable
@@ -69,10 +67,6 @@ internal fun ScanSelectScreen(
         }
     }
     state.notice?.let { notice ->
-        AlertDialog(
-            onDismissRequest = viewModel::dismiss,
-            text = { Text(noticeText(notice)) },
-            confirmButton = { TextButton(onClick = viewModel::dismiss) { Text(stringResource(UiR.string.core_ui_ok)) } },
-        )
+        NoticeDialog(noticeText(notice), onDismiss = viewModel::dismiss)
     }
 }

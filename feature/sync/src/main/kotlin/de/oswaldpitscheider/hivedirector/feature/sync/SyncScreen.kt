@@ -1,6 +1,5 @@
 package de.oswaldpitscheider.hivedirector.feature.sync
 
-import de.oswaldpitscheider.hivedirector.core.ui.layout.ReadableScaffold
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
@@ -9,7 +8,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -32,7 +30,9 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import de.oswaldpitscheider.hivedirector.core.model.sync.SyncError
 import de.oswaldpitscheider.hivedirector.core.model.sync.SyncStatus
 import de.oswaldpitscheider.hivedirector.core.ui.component.AppTopBar
+import de.oswaldpitscheider.hivedirector.core.ui.component.ConfirmDialog
 import de.oswaldpitscheider.hivedirector.core.ui.component.FactItem
+import de.oswaldpitscheider.hivedirector.core.ui.layout.ReadableScaffold
 import de.oswaldpitscheider.hivedirector.core.ui.state.LoadingIndicator
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
@@ -83,19 +83,15 @@ internal fun SyncScreen(onClose: () -> Unit, viewModel: SyncViewModel = hiltView
     }
 
     if (confirmingDisconnect) {
-        AlertDialog(
-            onDismissRequest = { confirmingDisconnect = false },
-            title = { Text(stringResource(R.string.sync_disconnect_title)) },
-            text = { Text(stringResource(R.string.sync_disconnect_text)) },
-            confirmButton = {
-                TextButton(onClick = {
-                    confirmingDisconnect = false
-                    viewModel.disconnect()
-                }) { Text(stringResource(R.string.sync_disconnect)) }
+        ConfirmDialog(
+            title = stringResource(R.string.sync_disconnect_title),
+            text = stringResource(R.string.sync_disconnect_text),
+            confirmLabel = stringResource(R.string.sync_disconnect),
+            onConfirm = {
+                confirmingDisconnect = false
+                viewModel.disconnect()
             },
-            dismissButton = {
-                TextButton(onClick = { confirmingDisconnect = false }) { Text(stringResource(android.R.string.cancel)) }
-            },
+            onDismiss = { confirmingDisconnect = false },
         )
     }
 }

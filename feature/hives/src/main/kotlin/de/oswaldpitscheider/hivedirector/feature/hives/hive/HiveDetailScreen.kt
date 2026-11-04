@@ -1,6 +1,5 @@
 package de.oswaldpitscheider.hivedirector.feature.hives.hive
 
-import de.oswaldpitscheider.hivedirector.core.ui.layout.ReadableScaffold
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -8,15 +7,13 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -26,15 +23,18 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import de.oswaldpitscheider.hivedirector.core.ui.R as UiR
 import de.oswaldpitscheider.hivedirector.core.ui.component.AppTopBar
+import de.oswaldpitscheider.hivedirector.core.ui.component.ConfirmDeleteDialog
 import de.oswaldpitscheider.hivedirector.core.ui.component.FactItem
+import de.oswaldpitscheider.hivedirector.core.ui.component.NoticeDialog
+import de.oswaldpitscheider.hivedirector.core.ui.layout.ReadableScaffold
 import de.oswaldpitscheider.hivedirector.core.ui.qr.QrImage
 import de.oswaldpitscheider.hivedirector.core.ui.state.ScreenState
 import de.oswaldpitscheider.hivedirector.core.ui.state.StateContent
 import de.oswaldpitscheider.hivedirector.feature.hives.R
 import de.oswaldpitscheider.hivedirector.feature.hives.placementPeriod
 import java.util.UUID
-import de.oswaldpitscheider.hivedirector.core.ui.R as UiR
 
 @Composable
 internal fun HiveDetailScreen(
@@ -61,20 +61,18 @@ internal fun HiveDetailScreen(
     }
 
     if (state.confirmingDelete) {
-        AlertDialog(
-            onDismissRequest = viewModel::dismissDialog,
-            title = { Text(stringResource(R.string.hives_hive_delete_title)) },
-            text = { Text(stringResource(R.string.hives_hive_delete_text)) },
-            confirmButton = { TextButton(onClick = viewModel::confirmDelete) { Text(stringResource(UiR.string.core_ui_delete)) } },
-            dismissButton = { TextButton(onClick = viewModel::dismissDialog) { Text(stringResource(UiR.string.core_ui_cancel)) } },
+        ConfirmDeleteDialog(
+            title = stringResource(R.string.hives_hive_delete_title),
+            text = stringResource(R.string.hives_hive_delete_text),
+            onConfirm = viewModel::confirmDelete,
+            onDismiss = viewModel::dismissDialog,
         )
     }
     if (state.deleteBlocked) {
-        AlertDialog(
-            onDismissRequest = viewModel::dismissDialog,
-            title = { Text(stringResource(R.string.hives_hive_delete_blocked_title)) },
-            text = { Text(stringResource(R.string.hives_hive_delete_blocked_text)) },
-            confirmButton = { TextButton(onClick = viewModel::dismissDialog) { Text(stringResource(UiR.string.core_ui_ok)) } },
+        NoticeDialog(
+            title = stringResource(R.string.hives_hive_delete_blocked_title),
+            text = stringResource(R.string.hives_hive_delete_blocked_text),
+            onDismiss = viewModel::dismissDialog,
         )
     }
 }

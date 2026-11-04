@@ -1,6 +1,5 @@
 package de.oswaldpitscheider.hivedirector.feature.about
 
-import de.oswaldpitscheider.hivedirector.core.ui.layout.ReadableScaffold
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
@@ -28,9 +27,12 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import de.oswaldpitscheider.hivedirector.core.ui.component.AppTopBar
-import de.oswaldpitscheider.hivedirector.core.ui.state.LoadingIndicator
 import de.oswaldpitscheider.hivedirector.core.ui.R as UiR
+import de.oswaldpitscheider.hivedirector.core.ui.component.AppTopBar
+import de.oswaldpitscheider.hivedirector.core.ui.component.ConfirmDeleteDialog
+import de.oswaldpitscheider.hivedirector.core.ui.component.NoticeDialog
+import de.oswaldpitscheider.hivedirector.core.ui.layout.ReadableScaffold
+import de.oswaldpitscheider.hivedirector.core.ui.state.LoadingIndicator
 
 /** About: name and version, privacy note, error report, license, third-party libraries (AB-02–AB-05, ER-05–ER-07). */
 @Composable
@@ -87,16 +89,13 @@ internal fun AboutScreen(onClose: () -> Unit, viewModel: AboutViewModel = hiltVi
         )
     }
     if (confirmingDelete) {
-        AlertDialog(
-            onDismissRequest = { confirmingDelete = false },
-            text = { Text(stringResource(R.string.about_report_delete_question)) },
-            confirmButton = {
-                TextButton(onClick = {
-                    confirmingDelete = false
-                    viewModel.deleteLog()
-                }) { Text(stringResource(UiR.string.core_ui_delete)) }
+        ConfirmDeleteDialog(
+            text = stringResource(R.string.about_report_delete_question),
+            onConfirm = {
+                confirmingDelete = false
+                viewModel.deleteLog()
             },
-            dismissButton = { TextButton(onClick = { confirmingDelete = false }) { Text(stringResource(UiR.string.core_ui_cancel)) } },
+            onDismiss = { confirmingDelete = false },
         )
     }
     if (showingLicense) {
@@ -168,14 +167,8 @@ private fun LibraryItem(library: ThirdPartyLibrary, onClick: () -> Unit) {
 }
 
 @Composable
-private fun TextDialog(title: String, text: String, onDismiss: () -> Unit) {
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(title) },
-        text = { MonospaceText(text) },
-        confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(UiR.string.core_ui_ok)) } },
-    )
-}
+private fun TextDialog(title: String, text: String, onDismiss: () -> Unit) =
+    NoticeDialog(onDismiss, title) { MonospaceText(text) }
 
 @Composable
 private fun MonospaceText(text: String) {
