@@ -1,6 +1,6 @@
 # Feature – Hive Management
 
-As of: 2026-11-02. Status: binding. Derived from the requirements and the data model; criteria beyond them were confirmed by the project owner on 2026-10-29.
+As of: 2026-11-04. Status: binding. Derived from the requirements and the data model; criteria beyond them were confirmed by the project owner on 2026-10-29.
 
 Covers apiaries, hives, colonies and placements. Fields and rules: [data model](../03-domain/data-model.md). Terms: [glossary](../01-product/glossary.md).
 
@@ -8,6 +8,8 @@ Covers apiaries, hives, colonies and placements. Fields and rules: [data model](
 - As a beekeeper, I create my apiaries, so I can see which hives stand where.
 - As a beekeeper, I create a hive with a number, so it gets a QR code I can stick on it.
 - As a beekeeper, I create a colony and place it in a hive, so inspections are linked to the right bees.
+- As a beekeeper, I put a colony into an empty hive right from the hive, a new colony or one I recorded without a hive.
+- As a beekeeper, I pick a hive for a colony by scanning its label instead of searching a list.
 - As a beekeeper, I move a colony to another hive, and the history of where it lived is kept.
 - As a beekeeper, I mark a colony as dead, merged, sold or absconded, so it no longer gets reminders.
 
@@ -58,6 +60,8 @@ Covers apiaries, hives, colonies and placements. Fields and rules: [data model](
 | HM-36 | A placement's start date is not in the future, and its end date is not before its start date. Other values are rejected. |
 | HM-37 | Only `ACTIVE` colonies can be placed in a hive. |
 | HM-38 | Placements of the same hive, or of the same colony, do not overlap. They may share only the move day, on which one ends and the next starts. A placement that would overlap is rejected with a message ([ADR 0021](../07-decisions/0021-no-overlapping-placements.md)). |
+| HM-39 | An empty hive that is not `RETIRED` offers "Put in colony" with two choices: a new colony, which opens the colony form with this hive already chosen (HM-21), or an existing active colony without a hive, picked from a searchable list and placed from a date that defaults to today (HM-36) ([ADR 0040](../07-decisions/0040-scan-sets-up-hive-and-colony.md)). |
+| HM-40 | Wherever a hive is picked for a colony (creating a colony, placing or moving it), the picker has a scan button. A scanned hive without an open placement that is not `RETIRED` is chosen. A scanned unknown UUID offers to create the hive as in QR-25, without the question about the colony, and chooses it once saved. An occupied, retired or deleted hive and a code in another format show a notice, and the picker stays open. |
 
 Moving a colony from hive H1 to hive H2:
 

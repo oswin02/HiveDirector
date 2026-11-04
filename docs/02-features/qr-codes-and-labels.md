@@ -1,12 +1,13 @@
 # Feature – QR Codes and Labels
 
-As of: 2026-11-02. Status: binding. Derived from the requirements and the data model; criteria beyond them were confirmed by the project owner on 2026-10-29.
+As of: 2026-11-04. Status: binding. Derived from the requirements and the data model; criteria beyond them were confirmed by the project owner on 2026-10-29.
 
-Printing labels is an MVP flow with a Compose UI test (see [testing strategy](../06-quality/testing-strategy.md)). Format decision: [ADR 0038](../07-decisions/0038-qr-code-is-a-link.md), replacing [ADR 0004](../07-decisions/0004-qr-code-format.md). Scan target: [ADR 0015](../07-decisions/0015-scan-opens-colony.md). Labels in advance: [ADR 0024](../07-decisions/0024-labels-in-advance.md).
+Printing labels is an MVP flow with a Compose UI test (see [testing strategy](../06-quality/testing-strategy.md)). Format decision: [ADR 0038](../07-decisions/0038-qr-code-is-a-link.md), replacing [ADR 0004](../07-decisions/0004-qr-code-format.md). Scan target: [ADR 0015](../07-decisions/0015-scan-opens-colony.md). Labels in advance: [ADR 0024](../07-decisions/0024-labels-in-advance.md). Hive and colony at the first scan: [ADR 0040](../07-decisions/0040-scan-sets-up-hive-and-colony.md).
 
 ## User Stories
 - As a beekeeper, I print QR labels for my hives on a plain A4 page, cut them apart, spread them on a laminating pouch with room for the foil margin and the thumbtacks, laminate them and cut them out.
 - As a beekeeper, I print a page of labels for hives I have not recorded yet, and record each hive when I first scan its label.
+- As a beekeeper, when I scan the label of a new hive that already holds bees, I record the hive and its colony in one go and can start the inspection right away.
 - As a beekeeper, I scan the QR code on a hive and land directly on that hive and its colony.
 - As a beekeeper, I point my phone's camera at a label and HiveDirector opens with that hive, without opening the app first.
 
@@ -41,8 +42,9 @@ Printing labels is an MVP flow with a Compose UI test (see [testing strategy](..
 | QR-22 | A valid code of a known hive with exactly one open placement opens the colony living in it. Otherwise it opens the hive. The UUID decides which hive is meant. *Changed 2026-10-30:* previously always the hive ([ADR 0015](../07-decisions/0015-scan-opens-colony.md)). |
 | QR-23 | If the hive number in the code differs from the stored number, the scan is still handled as in QR-22 and a hint shows both numbers. |
 | QR-24 | A deleted hive or a code in another format shows a clear notice. No record is created. *Changed 2026-11-01:* an unknown UUID is handled by QR-25 ([ADR 0024](../07-decisions/0024-labels-in-advance.md)). |
-| QR-25 | A valid code whose UUID belongs to no hive offers to create the hive with the number and UUID from the code; name and apiary can be added. If a live hive already has that number, ignoring case, the hive is not created and the notice names that hive. |
-| QR-26 | Opening a label's link outside the app, e.g. with the phone's camera, starts HiveDirector and handles the link like a scan in the app (QR-22–QR-25). The app claims the links as verified Android App Links; the domain serves the verification file ([ADR 0038](../07-decisions/0038-qr-code-is-a-link.md)). |
+| QR-25 | A valid code whose UUID belongs to no hive offers to create the hive with the number and UUID from the code; name and apiary can be added. The offer also asks what lives in the hive: a new colony (preselected), an existing active colony without a hive (offered only when one exists, picked from a searchable list), or nothing. If a live hive already has that number, ignoring case, the hive is not created and the notice names that hive. *Changed 2026-11-04:* previously the offer created only the hive ([ADR 0040](../07-decisions/0040-scan-sets-up-hive-and-colony.md)). |
+| QR-26 | Opening a label's link outside the app, e.g. with the phone's camera, starts HiveDirector and handles the link like a scan in the app (QR-22–QR-25, QR-27). The app claims the links as verified Android App Links; the domain serves the verification file ([ADR 0038](../07-decisions/0038-qr-code-is-a-link.md)). |
+| QR-27 | Saving the offer of QR-25 with a new colony saves the hive, a colony without name or other fields and its placement from today in one transaction, then opens the colony as after a scan of an occupied hive (QR-22, IN-08). With an existing colony, the hive and the colony's placement from today are saved in one transaction and the colony opens. With nothing, only the hive is saved and the hive opens. Either everything is saved or nothing. |
 
 ## Out of Scope
 - Printing directly to a printer without PDF

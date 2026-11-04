@@ -1,6 +1,6 @@
 # 0024 – Labels Printed in Advance; the Hive Is Created at the First Scan
 
-Date: 2026-11-01. Status: accepted.
+Date: 2026-11-01. Status: accepted. The offer at the first scan also asks for the colony since 2026-11-04 ([ADR 0040](0040-scan-sets-up-hive-and-colony.md)).
 
 ## Context
 Labels could only be printed for hives that already exist (QR-10). A beekeeper who prepares many new hives wants to print a page of labels at once, stick them on, and record each hive only when it is set up. A scan of an unknown UUID showed a notice and created nothing (QR-24).
