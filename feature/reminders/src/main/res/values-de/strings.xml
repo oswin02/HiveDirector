@@ -106,4 +106,13 @@
         <item quantity="other">%1$d Aufgaben angelegt.</item>
     </plurals>
     <string name="reminders_treatment_kind">Behandlung</string>
+    <plurals name="reminders_task_group_colonies">
+        <item quantity="one">%1$d Volk</item>
+        <item quantity="other">%1$d Völker</item>
+    </plurals>
+    <string name="reminders_mark_all_done">Alle erledigt</string>
+    <string name="reminders_mark_all_open">Alle wieder offen</string>
+    <string name="reminders_due_show_all_done">Alle erledigten anzeigen</string>
+    <string name="reminders_done_title">Erledigte Aufgaben</string>
+    <string name="reminders_done_empty">Noch keine Aufgabe erledigt.</string>
 </resources>

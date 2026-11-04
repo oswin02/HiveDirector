@@ -26,6 +26,7 @@ import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.extension.RegisterExtension
+import java.time.Instant
 import java.time.LocalDate
 
 class DueOverviewViewModelTest {
@@ -128,6 +129,46 @@ class DueOverviewViewModelTest {
         assertFalse(state.loading)
         assertTrue(state.due.isEmpty())
         assertTrue(state.done.isEmpty())
+    }
+
+    @Test
+    fun `WA-16 the done tasks of the last 14 days are shown, most recently done first, and older ones are left out`() {
+        val recent = task("Gestern", "2026-10-20", doneAt = Instant.parse("2026-10-30T10:00:00Z"))
+        val newest = task("Heute", "2026-10-25", doneAt = Instant.parse("2026-10-31T09:00:00Z"))
+        val old = task("Alt", "2026-09-01", doneAt = Instant.parse("2026-10-01T10:00:00Z"))
+        tasks.tasks.value = listOf(recent, old, newest)
+
+        val state = overview().state.value
+
+        assertEquals(listOf("Heute", "Gestern"), state.done.map { it.title })
+        assertTrue(state.moreDone)
+    }
+
+    @Test
+    fun `WA-17 tasks for several colonies of one apiary are one row, and all can be marked done at once`() {
+        val orchard = apiary("Obstwiese")
+        apiaries.apiaries.value = listOf(orchard)
+        val akazie = colony("Akazie")
+        colonies.colonies.value = listOf(linde, akazie)
+        val v1 = hive("V-1", apiaryId = orchard.meta.id)
+        val v2 = hive("V-2", apiaryId = orchard.meta.id)
+        hives.hives.value = listOf(v1, v2)
+        colonies.placements.value = listOf(placement(linde, v1, "2026-04-01"), placement(akazie, v2, "2026-04-01"))
+        val forLinde = task("Futter geben", "2026-11-02", colony = linde)
+        val forAkazie = task("Futter geben", "2026-11-02", colony = akazie)
+        tasks.tasks.value = listOf(forLinde, forAkazie)
+        val overview = overview()
+
+        val group = overview.state.value.groups.flatMap { it.entries }.filterIsInstance<DueEntry.Tasks>().single()
+        assertEquals("Futter geben", group.title)
+        assertEquals("Obstwiese", group.apiaryName)
+        assertEquals(2, group.rows.size)
+
+        overview.setDone(group.rows.mapNotNull { it.taskId }, true)
+
+        assertTrue(overview.state.value.due.none { it.kind == DueKind.TASK })
+        val done = overview.state.value.done.single() as DoneEntry.Tasks
+        assertEquals(2, done.rows.size)
     }
 
     @Test

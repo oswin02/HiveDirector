@@ -4,6 +4,7 @@ import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
 import de.oswaldpitscheider.hivedirector.feature.reminders.batch.BatchTaskScreen
 import de.oswaldpitscheider.hivedirector.feature.reminders.batch.BatchTreatmentScreen
+import de.oswaldpitscheider.hivedirector.feature.reminders.due.DoneTasksScreen
 import de.oswaldpitscheider.hivedirector.feature.reminders.due.DueOverviewScreen
 import de.oswaldpitscheider.hivedirector.feature.reminders.task.TaskEditScreen
 import de.oswaldpitscheider.hivedirector.feature.reminders.treatment.TreatmentEditScreen
@@ -11,6 +12,9 @@ import java.util.UUID
 
 /** Start screen of the Due tab (RM-37). */
 data object DueOverviewRoute : NavKey
+
+/** WA-16: all done tasks. */
+data object DoneTasksRoute : NavKey
 
 /** Treatment edit of a colony; a null [id] records a new treatment. */
 data class TreatmentEditRoute(val colonyId: UUID, val id: UUID?) : NavKey
@@ -34,8 +38,10 @@ fun EntryProviderScope<NavKey>.remindersEntries(navigate: (NavKey) -> Unit, back
             onAdd = { navigate(TaskEditRoute(null)) },
             onOpenColony = openColony,
             onOpenTask = { navigate(TaskEditRoute(it)) },
+            onShowAllDone = { navigate(DoneTasksRoute) },
         )
     }
+    entry<DoneTasksRoute> { DoneTasksScreen(onOpenTask = { navigate(TaskEditRoute(it)) }, onClose = back) }
     entry<TreatmentEditRoute> { route -> TreatmentEditScreen(colonyId = route.colonyId, id = route.id, onClose = back) }
     entry<TaskEditRoute> { route -> TaskEditScreen(id = route.id, colonyId = route.colonyId, onClose = back) }
     entry<BatchTreatmentRoute> { route -> BatchTreatmentScreen(route.colonyIds, onClose = back) }

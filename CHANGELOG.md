@@ -26,6 +26,8 @@ How to write entries (docs/04-architecture/tech-stack-and-build.md#release-notes
 #### Verbessert
 - Die Detailseite eines Volks bleibt auch nach Jahren übersichtlich: Oben stehen die offenen Aufgaben, darunter die letzten drei Durchsichten, die laufenden und diesjährigen Behandlungen, die Ernte dieses und des letzten Jahres und die letzten drei Beuten. „Alle anzeigen“ öffnet den neuen Verlauf mit allem, was zum Volk erfasst ist, nach Jahren gegliedert.
 - Die Detailseite einer Beute zeigt die letzten drei Belegungen und Bienenstände; „Alle anzeigen“ zeigt den Rest.
+- Im Tab „Fällig“ stehen nur noch die Aufgaben, die in den letzten 14 Tagen erledigt wurden; „Alle erledigten anzeigen“ öffnet die ganze Liste.
+- Eine Aufgabe für mehrere Völker eines Bienenstands steht im Tab „Fällig“ in einer Zeile, offen wie erledigt. Ein Tipp zeigt die einzelnen Völker; sie lassen sich einzeln oder alle auf einmal abhaken.
 
 #### Behoben
 - Ein Volk ohne Namen zeigt die Beute nicht mehr als leer an, und in ihrem Verlauf steht es nicht mehr als gelöscht.
@@ -40,6 +42,8 @@ How to write entries (docs/04-architecture/tech-stack-and-build.md#release-notes
 #### Improved
 - A colony's detail stays clear after years of records: the open tasks come first, then the latest three inspections, the treatments running or started this year, the harvest of this and last year and the latest three hives. "Show all" opens the new history with everything recorded for the colony, by year.
 - A hive's detail shows the latest three placements and apiaries; "Show all" shows the rest.
+- The Due tab lists only the tasks done in the last 14 days; "Show all done" opens the full list.
+- A task for several colonies of one apiary is one row in the Due tab, open and done. A tap shows the single colonies, which can be ticked one by one or all at once.
 
 #### Fixed
 - A colony without a name no longer makes its hive look empty, and it no longer shows as deleted in the hive's history.

@@ -52,6 +52,18 @@ sealed interface DueEntry {
         override val key: String get() = "apiary/$group/$apiaryId"
         override val date: LocalDate get() = rows.minOf { it.date }
     }
+
+    /** WA-17: open tasks for several colonies of one apiary with the same title, due date and person, in one row. */
+    data class Tasks(
+        val group: DueGroup,
+        val title: String,
+        val apiaryName: String?,
+        override val rows: List<DueRow>,
+        val expanded: Boolean = false,
+    ) : DueEntry {
+        override val key: String get() = "tasks/$group/${rows.first().key}"
+        override val date: LocalDate get() = rows.first().date
+    }
 }
 
 /** The entries of one group; [rows] are all its items one by one, [count] how many there are (LO-09). */

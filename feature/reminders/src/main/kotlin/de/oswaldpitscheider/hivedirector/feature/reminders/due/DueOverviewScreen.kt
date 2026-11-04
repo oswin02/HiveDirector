@@ -25,6 +25,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -41,6 +42,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import de.oswaldpitscheider.hivedirector.core.ui.component.ApiaryFilterField
 import de.oswaldpitscheider.hivedirector.core.ui.component.AppTopBar
 import de.oswaldpitscheider.hivedirector.core.ui.component.NoteChip
+import de.oswaldpitscheider.hivedirector.core.ui.component.ShowAllButton
 import de.oswaldpitscheider.hivedirector.core.ui.component.colonyLabel
 import de.oswaldpitscheider.hivedirector.core.ui.component.colors
 import de.oswaldpitscheider.hivedirector.core.ui.component.rememberDateFormatter
@@ -57,6 +59,7 @@ internal fun DueOverviewScreen(
     onAdd: () -> Unit,
     onOpenColony: (UUID) -> Unit,
     onOpenTask: (UUID) -> Unit,
+    onShowAllDone: () -> Unit,
     viewModel: DueOverviewViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -112,6 +115,25 @@ internal fun DueOverviewScreen(
                                 }
                             }
                         }
+                        is DueEntry.Tasks -> {
+                            item(key = entry.key) {
+                                TasksCard(entry, group.group, dueChipDate(entry.date, locale)) { viewModel.toggle(entry.key) }
+                            }
+                            if (entry.expanded) {
+                                item(key = entry.key + "/all") {
+                                    TextButton(
+                                        onClick = { viewModel.setDone(entry.rows.mapNotNull { it.taskId }, true) },
+                                        modifier = Modifier.padding(start = 24.dp),
+                                    ) { Text(stringResource(R.string.reminders_mark_all_done)) }
+                                }
+                                // Inside the row each task names its colony.
+                                items(entry.rows, key = { it.key }) { row ->
+                                    Box(Modifier.padding(start = 24.dp)) {
+                                        DueItemCard(row.copy(title = colonyLabel(row.colonyName), colonyName = null, personName = null), group.group, dueChipDate(row.date, locale), onOpenColony, onOpenTask, viewModel)
+                                    }
+                                }
+                            }
+                        }
                     }
                 }
             }
@@ -125,21 +147,10 @@ internal fun DueOverviewScreen(
                     )
                 }
             }
-            items(state.done, key = { "done/${it.id}" }) { row ->
-                val reopen = stringResource(R.string.reminders_mark_open)
-                ListItem(
-                    leadingContent = {
-                        Checkbox(
-                            checked = true,
-                            onCheckedChange = { viewModel.setDone(row.id, false) },
-                            modifier = Modifier.semantics { contentDescription = reopen },
-                        )
-                    },
-                    headlineContent = { Text(row.title) },
-                    supportingContent = { Text(dates.format(row.dueDate)) },
-                    modifier = Modifier.clickable { onOpenTask(row.id) },
-                )
-                HorizontalDivider()
+            doneItems(state.done, onOpenTask, onReopen = { viewModel.setDone(it, false) }, onToggle = viewModel::toggle)
+            // WA-16: older done tasks are one tap away.
+            if (state.moreDone) {
+                item { ShowAllButton(onShowAllDone, Modifier.padding(horizontal = 8.dp), stringResource(R.string.reminders_due_show_all_done)) }
             }
         }
     }
@@ -177,6 +188,32 @@ private fun DueItemCard(
         onClick = { if (row.taskId != null) onOpenTask(row.taskId) else row.colonyId?.let(onOpenColony) },
         onDone = row.taskId?.let { id -> { viewModel.setDone(id, true) } },
     )
+}
+
+/** WA-17: open tasks for several colonies of one apiary in one row; a tap shows or hides the single tasks. */
+@Composable
+private fun TasksCard(entry: DueEntry.Tasks, group: DueGroup, date: String, onClick: () -> Unit) {
+    Card(
+        onClick = onClick,
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
+    ) {
+        Row(Modifier.padding(horizontal = 12.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+            KindIcon(DueKind.TASK, group)
+            Spacer(Modifier.width(8.dp))
+            Column(Modifier.weight(1f)) {
+                Text(entry.title, style = MaterialTheme.typography.bodyLarge)
+                val colonies = pluralStringResource(R.plurals.reminders_task_group_colonies, entry.rows.size, entry.rows.size)
+                Text(
+                    listOfNotNull(entry.apiaryName, colonies, entry.rows.first().personName).joinToString(" · "),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            Spacer(Modifier.width(8.dp))
+            NoteChip(date, group.tone)
+        }
+    }
 }
 
 /** LO-09: the inspections due at one apiary in one group; a tap shows or hides its colonies. */

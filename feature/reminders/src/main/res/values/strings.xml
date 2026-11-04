@@ -106,4 +106,13 @@
         <item quantity="other">%1$d tasks created.</item>
     </plurals>
     <string name="reminders_treatment_kind">Treatment</string>
+    <plurals name="reminders_task_group_colonies">
+        <item quantity="one">%1$d colony</item>
+        <item quantity="other">%1$d colonies</item>
+    </plurals>
+    <string name="reminders_mark_all_done">Mark all done</string>
+    <string name="reminders_mark_all_open">Mark all open again</string>
+    <string name="reminders_due_show_all_done">Show all done</string>
+    <string name="reminders_done_title">Done tasks</string>
+    <string name="reminders_done_empty">No task done yet.</string>
 </resources>

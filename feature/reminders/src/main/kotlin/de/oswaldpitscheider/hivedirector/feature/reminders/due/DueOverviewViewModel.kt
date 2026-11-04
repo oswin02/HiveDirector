@@ -6,6 +6,7 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import de.oswaldpitscheider.hivedirector.core.model.Clock
 import de.oswaldpitscheider.hivedirector.core.model.TimeZoneProvider
 import de.oswaldpitscheider.hivedirector.core.model.calculation.DueItem
+import de.oswaldpitscheider.hivedirector.core.model.calculation.TaskGroups
 import de.oswaldpitscheider.hivedirector.core.model.repository.ApiaryRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.PersonRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.SettingsRepository
@@ -18,6 +19,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import java.time.LocalDate
+import java.time.ZoneId
 import java.util.UUID
 import javax.inject.Inject
 
@@ -43,9 +45,9 @@ data class DueRow(
     val apiaryName: String? = null,
     /** WA-03: the person in charge of a task. */
     val personName: String? = null,
+    /** WA-17: tasks with the same key are one row; null for a row that is never grouped. */
+    val groupKey: TaskGroups.Key? = null,
 )
-
-data class DoneRow(val id: UUID, val title: String, val dueDate: LocalDate)
 
 data class DueOverviewState(
     val loading: Boolean = true,
@@ -53,8 +55,10 @@ data class DueOverviewState(
     val due: List<DueRow> = emptyList(),
     /** LF-06: [due] grouped into overdue, this week and later; groups without rows are left out. */
     val groups: List<DueGroupRows> = emptyList(),
-    /** Done tasks, listed separately (RM-21). */
-    val done: List<DoneRow> = emptyList(),
+    /** WA-16: the tasks done in the last 14 days, most recently done first, grouped by WA-17 (RM-21). */
+    val done: List<DoneEntry> = emptyList(),
+    /** WA-16: older done tasks are left out; "Show all done" opens the list of all of them. */
+    val moreDone: Boolean = false,
     /** LO-10: the apiaries to filter by, and the one chosen. */
     val apiaries: List<Pair<UUID, String>> = emptyList(),
     val apiaryId: UUID? = null,
@@ -75,7 +79,8 @@ class DueOverviewViewModel @Inject constructor(
     zones: TimeZoneProvider,
 ) : ViewModel() {
 
-    private val today = clock.now().atZone(zones.zone()).toLocalDate()
+    private val zone = zones.zone()
+    private val today = clock.now().atZone(zone).toLocalDate()
 
     private val expanded = MutableStateFlow<Set<String>>(emptySet())
     private val apiaryFilter = MutableStateFlow<UUID?>(null)
@@ -88,13 +93,16 @@ class DueOverviewViewModel @Inject constructor(
         combine(items, tasks.observeDone(), lookups, expanded, apiaryFilter) { (items, apiaryOf, names), done, (apiaryList, people, onlyMine), open, filter ->
             val apiaryNames = apiaryList.associate { it.meta.id to it.name }
             val personNames = people.associate { it.meta.id to it.name }
-            val due = items.map { it.toRow(names, apiaryOf, apiaryNames, personNames) }.filter { filter == null || it.apiaryId == filter }
+            val due = items.map { it.toRow(names, apiaryOf, apiaryNames, personNames, zone) }.filter { filter == null || it.apiaryId == filter }
+            // WA-16: the tasks done in the last days; the rest is in the list of all done tasks.
+            val recentlyDone = TaskGroups.recentlyDone(done, today, zone)
             DueOverviewState(
                 loading = false,
                 due = due,
                 groups = due.groupBy { DueGroup.of(it.date, today) }.toSortedMap()
                     .map { (group, rows) -> DueGroupRows(group, entries(group, rows, apiaryNames, open)) },
-                done = done.map { DoneRow(it.meta.id, it.title, it.dueDate) },
+                done = doneEntries(recentlyDone, apiaryOf, apiaryNames, names, zone, open),
+                moreDone = recentlyDone.size < done.size,
                 apiaries = apiaryList.map { it.meta.id to it.name },
                 apiaryId = filter,
                 onlyMine = onlyMine,
@@ -102,7 +110,7 @@ class DueOverviewViewModel @Inject constructor(
             )
         }.stateIn(viewModelScope, SharingStarted.Eagerly, DueOverviewState())
 
-    /** LO-09: shows or hides the colonies of an apiary's row. */
+    /** LO-09, WA-17: shows or hides the colonies of an apiary's row or the tasks of a group. */
     fun toggle(key: String) = expanded.update { if (key in it) it - key else it + key }
 
     /** WA-04: kept on this device; the daily notification follows it too. */
@@ -117,18 +125,29 @@ class DueOverviewViewModel @Inject constructor(
 
     /**
      * LO-09: the inspections of an apiary with more than one in this group become one row, placed where its earliest
-     * inspection is; everything else stays a row of its own, in the order of RM-37.
+     * inspection is. WA-17: tasks with the same group key become one row where the first of them is. Everything else
+     * stays a row of its own, in the order of RM-37.
      */
     private fun entries(group: DueGroup, rows: List<DueRow>, apiaryNames: Map<UUID, String>, open: Set<String>): List<DueEntry> {
         val byApiary = rows.filter { it.kind == DueKind.INSPECTION }.groupBy { it.apiaryId }.filterValues { it.size > 1 }
-        val shown = mutableSetOf<UUID?>()
+        val byTaskGroup = rows.filter { it.groupKey != null }.groupBy { it.groupKey }.filterValues { it.size > 1 }
+        val shownApiaries = mutableSetOf<UUID?>()
+        val shownTaskGroups = mutableSetOf<TaskGroups.Key?>()
         return rows.mapNotNull { row ->
             val inspections = if (row.kind == DueKind.INSPECTION) byApiary[row.apiaryId] else null
+            val tasks = byTaskGroup[row.groupKey]
             when {
+                tasks != null -> if (!shownTaskGroups.add(row.groupKey)) {
+                    null
+                } else {
+                    val key = checkNotNull(row.groupKey)
+                    val entry = DueEntry.Tasks(group, key.title, apiaryNames[key.apiaryId], tasks)
+                    entry.copy(expanded = entry.key in open)
+                }
                 inspections == null -> DueEntry.Single(row)
-                row.apiaryId in shown -> null
+                row.apiaryId in shownApiaries -> null
                 else -> {
-                    shown += row.apiaryId
+                    shownApiaries += row.apiaryId
                     val entry = DueEntry.ApiaryInspections(group, row.apiaryId, row.apiaryId?.let(apiaryNames::get), inspections)
                     entry.copy(expanded = entry.key in open)
                 }
@@ -137,8 +156,11 @@ class DueOverviewViewModel @Inject constructor(
     }
 
     /** RM-21: done tasks no longer notify; marking them not done brings them back. */
-    fun setDone(taskId: UUID, done: Boolean) {
-        viewModelScope.launch { tasks.setDone(taskId, done) }
+    fun setDone(taskId: UUID, done: Boolean) = setDone(listOf(taskId), done)
+
+    /** WA-17: all tasks of a row at once. */
+    fun setDone(taskIds: List<UUID>, done: Boolean) {
+        viewModelScope.launch { taskIds.forEach { tasks.setDone(it, done) } }
     }
 }
 
@@ -148,6 +170,7 @@ private fun DueItem.toRow(
     apiaryOf: Map<UUID, UUID>,
     apiaryNames: Map<UUID, String>,
     personNames: Map<UUID, String>,
+    zone: ZoneId,
 ): DueRow = when (this) {
     is DueItem.InspectionDue ->
         DueRow("inspection/${colony.meta.id}", DueKind.INSPECTION, date, names[colony.meta.id], colony.meta.id, names[colony.meta.id], apiaryId = apiaryOf[colony.meta.id])
@@ -160,6 +183,7 @@ private fun DueItem.toRow(
             apiaryId = task.apiaryId ?: colonyId?.let(apiaryOf::get),
             apiaryName = task.apiaryId?.let(apiaryNames::get),
             personName = task.personId?.let(personNames::get),
+            groupKey = TaskGroups.key(task, apiaryOf, zone),
         )
     }
 }
