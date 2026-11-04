@@ -400,11 +400,8 @@ class ScreenshotTest {
         const val RELEASE_APP_NAME = "HiveDirector"
         const val BATCH_CODE = "2026-10-A"
 
-        // The screens of the store listing, as in app/build.gradle.kts.
-        val STORE_SHOTS = setOf(
-            "6-colonies", "7-colony-detail", "8-inspection-edit", "9-due",
-            "5-hive-detail", "12-labels-in-advance", "11-harvest-batch", "13-sync",
-        )
+        // The screens of the store listing; set by app/build.gradle.kts, which also copies them for the store.
+        val STORE_SHOTS = System.getProperty("hivedirector.storeScreenshots").orEmpty().split(",").filter { it.isNotEmpty() }.toSet()
 
         // Set by app/build.gradle.kts; points to docs/screenshots/.
         val screenshotDir = File(System.getProperty("hivedirector.screenshotDir") ?: "build/screenshots")

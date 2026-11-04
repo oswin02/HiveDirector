@@ -15,5 +15,7 @@ The app shows its areas (Apiaries, Due, More, later Business; LO-05) in a bottom
 
 ## Consequences
 - One more library from the Compose BOM; `tech-stack-and-build.md` lists it.
+- `:app` passes the navigation type itself: the classic bottom bar below 600 dp and the classic navigation rail from 600 dp, not the suite's default short bar and wide rail, so the phone looks as before (LS-01).
+- The suite also composes the scan button for the bar's position without placing it; tests pick the displayed one.
 - Tests for the navigation and the scan button run at a compact and at a medium width.
 - The screenshot test renders tablet sizes for the store (LS-06).

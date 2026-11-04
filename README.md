@@ -15,6 +15,7 @@ The first version (MVP) covers:
 - **Tasks and reminders:** local notifications for the next inspection, the end of a withdrawal period and your tasks, with intervals you set per colony.
 - **Working at the apiary:** people and who is in charge, rounds through an apiary, treatments and tasks for many colonies at once, and migrating hives with a history of where they stood.
 - **QR codes:** every hive gets a QR code that the phone's camera opens as a link. Print the labels as a PDF on plain A4 paper, also in advance for new hives, and scan a hive's code to open its colony straight away.
+- **Tablets and Chromebooks:** a navigation rail at the side and content at a readable width.
 - **Large operations:** an overview by apiary, search and filters, natural sorting, one daily notification and a compressed sync file keep a hundred apiaries and a thousand colonies manageable.
 
 ### Screenshots
@@ -83,7 +84,7 @@ The [changelog](CHANGELOG.md) lists the changes of every version, in German and 
 ## For developers
 
 ### Tech stack
-- Kotlin, Jetpack Compose
+- Kotlin, Jetpack Compose with Material 3 and its adaptive navigation suite
 - Hilt for dependency injection
 - Room for local storage, DataStore for device settings
 - Navigation 3

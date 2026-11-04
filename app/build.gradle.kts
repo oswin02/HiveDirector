@@ -74,14 +74,16 @@ dependencies {
 // README screenshots (docs/07-decisions/0020-screenshots-per-release.md): `test` only renders them,
 // `recordScreenshots` writes them to docs/screenshots/ before every tag.
 val screenshotDir = rootProject.layout.projectDirectory.dir("docs/screenshots").asFile
-tasks.withType<Test>().configureEach {
-    systemProperty("hivedirector.screenshotDir", screenshotDir.path)
-}
 // The store listing shows a selection of them, in this order (docs/07-decisions/0028-play-upload-by-hand.md).
 val storeScreenshots = listOf(
     "6-colonies", "7-colony-detail", "8-inspection-edit", "9-due",
     "5-hive-detail", "12-labels-in-advance", "11-harvest-batch", "13-sync",
 )
+tasks.withType<Test>().configureEach {
+    systemProperty("hivedirector.screenshotDir", screenshotDir.path)
+    // LS-06: the tablet tours render only this selection.
+    systemProperty("hivedirector.storeScreenshots", storeScreenshots.joinToString(","))
+}
 val storeLocales = mapOf("de" to "de-DE", "en" to "en-US")
 val storeImageDir = rootProject.layout.projectDirectory.dir("fastlane/metadata/android").asFile
 val copyStoreScreenshots = tasks.register("storeScreenshots") {
