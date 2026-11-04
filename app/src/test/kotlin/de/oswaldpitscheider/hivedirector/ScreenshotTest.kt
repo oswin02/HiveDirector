@@ -122,7 +122,40 @@ class ScreenshotTest {
 
     @Test
     @Config(qualifiers = "+de")
-    fun german() = tour(
+    fun german() = germanTour()
+
+    @Test
+    @Config(qualifiers = "+en")
+    fun english() = englishTour()
+
+    // LS-06: the store selection on a 7-inch and a 10-inch tablet, with the navigation rail.
+    @Test
+    @Config(qualifiers = "de-w600dp-h960dp-xhdpi")
+    fun `LS-06 German on a 7-inch tablet`() = tablet("tablet7", ::germanTour)
+
+    @Test
+    @Config(qualifiers = "en-w600dp-h960dp-xhdpi")
+    fun `LS-06 English on a 7-inch tablet`() = tablet("tablet7", ::englishTour)
+
+    @Test
+    @Config(qualifiers = "de-w800dp-h1280dp-xhdpi")
+    fun `LS-06 German on a 10-inch tablet`() = tablet("tablet10", ::germanTour)
+
+    @Test
+    @Config(qualifiers = "en-w800dp-h1280dp-xhdpi")
+    fun `LS-06 English on a 10-inch tablet`() = tablet("tablet10", ::englishTour)
+
+    /** Runs [tour] but keeps only the store selection, named `<locale>-<size>-<screen>.png`. */
+    private fun tablet(size: String, tour: () -> Unit) {
+        shotPrefix = "$size-"
+        onlyShots = STORE_SHOTS
+        tour()
+    }
+
+    private var shotPrefix = ""
+    private var onlyShots: Set<String>? = null
+
+    private fun germanTour() = tour(
         "de",
         listOf(
             ApiaryInput(name = "Obstwiese", locationText = "Hinter dem Hof, am Bach", latitude = 46.7152, longitude = 11.6562),
@@ -143,9 +176,7 @@ class ScreenshotTest {
         care = CareSample("Oxalsäure", "50 ml träufeln", "Honigraum aufsetzen", "Gläser bestellen", "Blütenhonig"),
     )
 
-    @Test
-    @Config(qualifiers = "+en")
-    fun english() = tour(
+    private fun englishTour() = tour(
         "en",
         listOf(
             ApiaryInput(name = "Orchard", locationText = "Behind the farm, by the stream", latitude = 46.7152, longitude = 11.6562),
@@ -360,13 +391,20 @@ class ScreenshotTest {
     }
 
     private fun capture(locale: String, name: String) {
-        composeRule.onRoot().captureRoboImage(File(screenshotDir, "$locale-$name.png").path)
+        if (onlyShots?.contains(name) == false) return
+        composeRule.onRoot().captureRoboImage(File(screenshotDir, "$locale-$shotPrefix$name.png").path)
     }
 
     private companion object {
         val PEOPLE = listOf("Hans", "Maria")
         const val RELEASE_APP_NAME = "HiveDirector"
         const val BATCH_CODE = "2026-10-A"
+
+        // The screens of the store listing, as in app/build.gradle.kts.
+        val STORE_SHOTS = setOf(
+            "6-colonies", "7-colony-detail", "8-inspection-edit", "9-due",
+            "5-hive-detail", "12-labels-in-advance", "11-harvest-batch", "13-sync",
+        )
 
         // Set by app/build.gradle.kts; points to docs/screenshots/.
         val screenshotDir = File(System.getProperty("hivedirector.screenshotDir") ?: "build/screenshots")

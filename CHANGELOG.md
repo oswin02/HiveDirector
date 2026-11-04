@@ -18,10 +18,16 @@ How to write entries (docs/04-architecture/tech-stack-and-build.md#release-notes
 
 ### Deutsch
 
+#### Neu
+- Auf Tablets und Chromebooks stehen die Bereiche in einer Leiste am linken Rand, mit dem Scan-Knopf oben. Listen, Formulare und Detailseiten bleiben angenehm schmal und mittig, statt sich über die ganze Breite zu ziehen. Beim Drehen, beim Ändern der Fenstergröße oder im geteilten Bildschirm bleibt alles offen, auch was du gerade eingibst.
+
 #### Verbessert
 - Ein Sync, bei dem sich nichts geändert hat, ist jetzt viel schneller: Die App erkennt die Sync-Datei wieder und muss sie nicht neu einlesen.
 
 ### English
+
+#### New
+- On tablets and Chromebooks the areas sit in a rail at the left edge, with the scan button at its top. Lists, forms and detail pages stay at a comfortable width in the middle instead of stretching across the screen. Turning the tablet, resizing the window or using split screen keeps everything open, including what you are typing.
 
 #### Improved
 - A sync where nothing changed is much faster now: the app recognises the sync file and does not read it in again.

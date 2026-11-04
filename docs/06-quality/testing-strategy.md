@@ -1,6 +1,6 @@
 # HiveDirector – Testing Strategy
 
-As of: 2026-11-02. Status: binding for the rules taken from the [requirements](../01-product/requirements.md#test-driven-development-tdd); the rest is draft.
+As of: 2026-11-04. Status: binding for the rules taken from the [requirements](../01-product/requirements.md#test-driven-development-tdd); the rest is draft.
 
 ## Workflow
 - Strict test-driven development: red, green, refactor.
@@ -20,7 +20,7 @@ As of: 2026-11-02. Status: binding for the rules taken from the [requirements](.
 | ViewModels | `:feature:*` `src/test` | JUnit 6, MockK or fakes for repositories, Turbine for `StateFlow`, `kotlinx-coroutines-test` |
 | MVP flows | `:feature:*` `src/test` (cross-feature flows in `:app` `src/test`) | Compose UI tests on Robolectric, introduced together with the screen: create a colony, record an inspection, set a task, print labels |
 | What a screen or component shows, where no ViewModel test can check it: colours, title bars, permission explanations | owning module `src/test` | Small Compose UI tests on Robolectric, e.g. `AppTopBarTest`, `QueenBadgeTest`, `PermissionExplanationTest` ([#74](https://github.com/oswin02/HiveDirector/issues/74)) |
-| Screenshots for the README and the store | `:app` `src/test` (`ScreenshotTest`) | Roborazzi on Robolectric: the real app with fixed sample data, German and English. `./gradlew test` only renders; `./gradlew recordScreenshots` writes `docs/screenshots/` before every tag ([ADR 0020](../07-decisions/0020-screenshots-per-release.md)) and copies the store selection at 1080 × 2160 pixels to `fastlane/metadata/android/<locale>/images/phoneScreenshots/` ([ADR 0028](../07-decisions/0028-play-upload-by-hand.md)) |
+| Screenshots for the README and the store | `:app` `src/test` (`ScreenshotTest`) | Roborazzi on Robolectric: the real app with fixed sample data, German and English. `./gradlew test` only renders; `./gradlew recordScreenshots` writes `docs/screenshots/` before every tag ([ADR 0020](../07-decisions/0020-screenshots-per-release.md)) and copies the store selection to `fastlane/metadata/android/<locale>/images/`: `phoneScreenshots/` at 1080 × 2160 pixels, `sevenInchScreenshots/` and `tenInchScreenshots/` from tablet windows of 600 × 960 and 800 × 1280 dp (LS-06, [ADR 0028](../07-decisions/0028-play-upload-by-hand.md)) |
 | Platform wrappers (alarms, PDF, scanner) | owning `:feature:*` `src/test` | Robolectric where possible; the logic they call is already covered in `:core:model` |
 
 ## Test Doubles

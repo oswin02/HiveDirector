@@ -1,6 +1,6 @@
 # HiveDirector – Tech Stack and Build
 
-As of: 2026-11-02. Status: binding for the parts in place; libraries marked *(planned)* are not added yet.
+As of: 2026-11-04. Status: binding for the parts in place; libraries marked *(planned)* are not added yet.
 
 The exact versions live in [`gradle/libs.versions.toml`](../../gradle/libs.versions.toml). This document says what is used and why, not which patch version. When rebuilding, take the newest stable versions and update this list if a major version changes.
 
@@ -20,7 +20,7 @@ The exact versions live in [`gradle/libs.versions.toml`](../../gradle/libs.versi
 |---|---|---|
 | Language | Kotlin | in place |
 | UI | Jetpack Compose (BOM), Material 3, Activity Compose | in place |
-| Adaptive navigation | Material 3 adaptive navigation suite (`NavigationSuiteScaffold`) from the Compose BOM, in `:app` ([ADR 0031](../07-decisions/0031-adaptive-navigation-suite.md)) | *(planned)* M12 |
+| Adaptive navigation | Material 3 adaptive navigation suite (`NavigationSuiteScaffold`) from the Compose BOM, in `:app` ([ADR 0031](../07-decisions/0031-adaptive-navigation-suite.md)); the width limit of the content is `ReadableScaffold` in `:core:ui` | in place |
 | Dependency injection | Hilt with KSP | in place |
 | Local database | Room with KSP and the Room Gradle plugin, schema exported to `core/data/schemas/` | in place |
 | Navigation | Navigation 3 with an app-owned back stack ([ADR 0018](../07-decisions/0018-navigation-3.md)); Lifecycle ViewModel for Navigation 3 for one ViewModel store per screen | in place |
@@ -118,7 +118,7 @@ Debug builds use the application ID `de.oswaldpitscheider.hivedirector.debug` an
 The owner uploads the App Bundle to the Google Play Console by hand. The key of the release keystore is Play's upload key; Google Play signs the installed app with its own key (Play App Signing).
 
 ### Store Listing
-The Google Play texts and images live in [`fastlane/metadata/android/`](../../fastlane/metadata/android/), one folder per language (`de-DE`, `en-US`), in the layout of fastlane's `supply` ([ADR 0028](../07-decisions/0028-play-upload-by-hand.md)): `title.txt` (at most 30 characters), `short_description.txt` (at most 80), `full_description.txt` (at most 4000) and `images/`. `python3 tools/store-check.py` checks the lengths; it runs with the other tool tests. The store screenshots are rendered with `./gradlew recordScreenshots` next to the README screenshots, at 1080 × 2160 pixels, because Google Play allows at most an aspect ratio of 2:1. The answers for the Play Console forms (data safety, content rating) and the privacy policy are in [`fastlane/play-console.md`](../../fastlane/play-console.md) and [`PRIVACY.md`](../../PRIVACY.md).
+The Google Play texts and images live in [`fastlane/metadata/android/`](../../fastlane/metadata/android/), one folder per language (`de-DE`, `en-US`), in the layout of fastlane's `supply` ([ADR 0028](../07-decisions/0028-play-upload-by-hand.md)): `title.txt` (at most 30 characters), `short_description.txt` (at most 80), `full_description.txt` (at most 4000) and `images/`. `python3 tools/store-check.py` checks the lengths; it runs with the other tool tests. The store screenshots are rendered with `./gradlew recordScreenshots` next to the README screenshots: for phones at 1080 × 2160 pixels, because Google Play allows at most an aspect ratio of 2:1, and for 7-inch and 10-inch tablets at 1200 × 1920 and 1600 × 2560 pixels with the navigation rail (LS-06). The answers for the Play Console forms (data safety, content rating) and the privacy policy are in [`fastlane/play-console.md`](../../fastlane/play-console.md) and [`PRIVACY.md`](../../PRIVACY.md).
 
 | Repository secret | Content |
 |---|---|

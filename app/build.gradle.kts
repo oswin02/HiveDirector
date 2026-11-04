@@ -86,7 +86,7 @@ val storeLocales = mapOf("de" to "de-DE", "en" to "en-US")
 val storeImageDir = rootProject.layout.projectDirectory.dir("fastlane/metadata/android").asFile
 val copyStoreScreenshots = tasks.register("storeScreenshots") {
     group = "verification"
-    description = "Copies the store selection of docs/screenshots/ to fastlane/metadata/android/<locale>/images/phoneScreenshots/."
+    description = "Copies the store selection of docs/screenshots/ to fastlane/metadata/android/<locale>/images/ for phones and tablets."
     mustRunAfter("recordRoborazziDebug")
     // Local copies, because the configuration cache cannot keep references to the build script.
     val names = storeScreenshots
@@ -94,12 +94,16 @@ val copyStoreScreenshots = tasks.register("storeScreenshots") {
     val source = screenshotDir
     val images = storeImageDir
     doLast {
+        // LS-06: the tablets get the same selection, rendered with the navigation rail.
+        val devices = mapOf("phoneScreenshots" to "", "sevenInchScreenshots" to "tablet7-", "tenInchScreenshots" to "tablet10-")
         for ((language, locale) in locales) {
-            val target = images.resolve("$locale/images/phoneScreenshots")
-            target.deleteRecursively()
-            target.mkdirs()
-            names.forEachIndexed { index, name ->
-                source.resolve("$language-$name.png").copyTo(target.resolve("${index + 1}.png"))
+            for ((folder, prefix) in devices) {
+                val target = images.resolve("$locale/images/$folder")
+                target.deleteRecursively()
+                target.mkdirs()
+                names.forEachIndexed { index, name ->
+                    source.resolve("$language-$prefix$name.png").copyTo(target.resolve("${index + 1}.png"))
+                }
             }
         }
     }
