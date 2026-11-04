@@ -24,6 +24,9 @@ How to write entries (docs/04-architecture/tech-stack-and-build.md#release-notes
 #### Verbessert
 - Ein Sync, bei dem sich nichts geändert hat, ist jetzt viel schneller: Die App erkennt die Sync-Datei wieder und muss sie nicht neu einlesen.
 
+#### Behoben
+- Im Durchgang führt „Speichern und weiter“ wieder zum nächsten Volk. Bisher sprang es eines weiter und zählte das übersprungene Volk als durchgesehen.
+
 ### English
 
 #### New
@@ -31,6 +34,9 @@ How to write entries (docs/04-architecture/tech-stack-and-build.md#release-notes
 
 #### Improved
 - A sync where nothing changed is much faster now: the app recognises the sync file and does not read it in again.
+
+#### Fixed
+- In a round, "Save and next" leads to the next colony again. Before, it jumped one further and counted the skipped colony as inspected.
 
 ## [0.12.0] – 2026-11-02
 

@@ -20,6 +20,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -75,22 +76,26 @@ internal fun RoundScreen(
                 modifier = Modifier.padding(padding).verticalScroll(rememberScrollState()).padding(16.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                // A new form for every colony visited; the key changes when the round moves on.
+                // A new form for every colony visited; the key changes when the round moves on. Everything that
+                // remembers the form lives inside key(visit), so the next form never starts with the state "saved" of
+                // the one before, which would move the round on a second time (#102).
                 val visit = "round/$current/${state.inspected.size}/${state.skipped.size}"
-                val form = hiltViewModel<InspectionEditViewModel, InspectionEditViewModel.Factory>(
-                    key = visit,
-                    creationCallback = { it.create(current, null) },
-                )
-                val formState by form.state.collectAsStateWithLifecycle()
-                LaunchedEffect(visit, formState.closed) { if (formState.closed) viewModel.saved() }
-                Text(
-                    stringResource(R.string.inspections_round_position, state.position.first, state.position.second),
-                    style = MaterialTheme.typography.labelLarge,
-                    color = MaterialTheme.colorScheme.primary,
-                )
-                InspectionFields(formState, form)
-                Button(onClick = form::save, modifier = Modifier.fillMaxWidth()) {
-                    Text(stringResource(R.string.inspections_round_save_next))
+                key(visit) {
+                    val form = hiltViewModel<InspectionEditViewModel, InspectionEditViewModel.Factory>(
+                        key = visit,
+                        creationCallback = { it.create(current, null) },
+                    )
+                    val formState by form.state.collectAsStateWithLifecycle()
+                    LaunchedEffect(formState.closed) { if (formState.closed) viewModel.saved() }
+                    Text(
+                        stringResource(R.string.inspections_round_position, state.position.first, state.position.second),
+                        style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.primary,
+                    )
+                    InspectionFields(formState, form)
+                    Button(onClick = form::save, modifier = Modifier.fillMaxWidth()) {
+                        Text(stringResource(R.string.inspections_round_save_next))
+                    }
                 }
                 OutlinedButton(onClick = viewModel::skip, modifier = Modifier.fillMaxWidth()) {
                     Text(stringResource(R.string.inspections_round_skip))
