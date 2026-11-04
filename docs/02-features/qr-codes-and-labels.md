@@ -2,7 +2,7 @@
 
 As of: 2026-11-04. Status: binding. Derived from the requirements and the data model; criteria beyond them were confirmed by the project owner on 2026-10-29.
 
-Printing labels is an MVP flow with a Compose UI test (see [testing strategy](../06-quality/testing-strategy.md)). Format decision: [ADR 0038](../07-decisions/0038-qr-code-is-a-link.md), replacing [ADR 0004](../07-decisions/0004-qr-code-format.md). Scan target: [ADR 0015](../07-decisions/0015-scan-opens-colony.md). Labels in advance: [ADR 0024](../07-decisions/0024-labels-in-advance.md). Hive and colony at the first scan: [ADR 0040](../07-decisions/0040-scan-sets-up-hive-and-colony.md).
+Printing labels is an MVP flow with a Compose UI test (see [testing strategy](../06-quality/testing-strategy.md)). Format decision: [ADR 0038](../07-decisions/0038-qr-code-is-a-link.md), replacing [ADR 0004](../07-decisions/0004-qr-code-format.md). Scan target: [ADR 0015](../07-decisions/0015-scan-opens-colony.md). Labels in advance: [ADR 0024](../07-decisions/0024-labels-in-advance.md). Hive and colony at the first scan: [ADR 0040](../07-decisions/0040-scan-sets-up-hive-and-colony.md). The label design (QR-28 to QR-34) is specified in [hive types and labels](hive-types-and-labels.md).
 
 ## User Stories
 - As a beekeeper, I print QR labels for my hives on a plain A4 page, cut them apart, spread them on a laminating pouch with room for the foil margin and the thumbtacks, laminate them and cut them out.
@@ -27,8 +27,8 @@ Printing labels is an MVP flow with a Compose UI test (see [testing strategy](..
 | QR-10 | The user selects one or more hives and exports a PDF with a grid of labels on plain A4 pages. |
 | QR-11 | Label size, page margin and gap are configurable in the settings and remembered on the device. Columns and rows follow from them: as many labels as fit on an A4 page. Default: labels of 60 × 65 mm, margin 10 mm, gap 0 mm, which gives 3 × 4 labels. |
 | QR-12 | *Removed 2026-11-01:* no first free position; labels are printed on plain paper, not on label sheets. |
-| QR-13 | Each label shows the QR code and the hive's display name (name, or number if empty). |
-| QR-14 | The label layout (number per row and column, positions and sizes of all labels on the page) is calculated by a pure function with JVM unit tests. Settings with which not even one label fits on A4 are rejected with a message. |
+| QR-13 | Each label shows the QR code and the hive's display name (name, or number if empty). *Changed 2026-11-04:* the label design adds further lines around it (QR-28). |
+| QR-14 | The label layout (number per row and column, positions and sizes of all labels on the page) is calculated by a pure function with JVM unit tests. Settings with which not even one label fits on A4 are rejected with a message. *Changed 2026-11-04:* it also places the lines inside a label (QR-32). |
 | QR-15 | When more labels are selected than fit on one page, further pages are added. |
 | QR-16 | The PDF is shared through the Android share sheet or saved through the system file dialog. |
 | QR-17 | Each label has a thin cutting frame. By default the labels lie edge to edge, so one cut separates two neighbours; the foil margin and the room for thumbtacks come from spreading the cut labels on the laminating pouch. |

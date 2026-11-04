@@ -55,7 +55,7 @@ A professional operation works by apiary: a team drives out, goes through 20 to 
 - The data model replaces `Hive.apiaryId` with stays and `Reminder` with `Task` (see [data model](../03-domain/data-model.md#history-of-the-model)).
 
 ## Out of Scope
-- Templates and quick actions ([EXT-08](../08-delivery/backlog.md#ext-08--templates-batch-scanning-and-quick-actions)); batch scanning to select colonies is part of WA-08
+- Templates and quick actions; they come with M17 ([templates and quick actions](templates-and-quick-actions.md)); batch scanning to select colonies is part of WA-08
 - Working hours and trips of people (EXT-01, EXT-02, business area)
-- Presets for inspections such as "all normal"
+- Presets for inspections such as "all normal"; inspection templates come with M17 (TP-04)
 - Rights per person; everyone with the shared folder may change all beekeeping data

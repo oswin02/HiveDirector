@@ -1,6 +1,6 @@
 # Feature – Large Operations: Speed and Overview
 
-As of: 2026-11-02. Status: binding. Agreed with the project owner on 2026-11-02 for milestone M12, after a measurement with the reference data below and a walk through the daily work of a professional operation. The app has not been released yet, so the concepts changed here need no migration.
+As of: 2026-11-04. Status: binding. Agreed with the project owner on 2026-11-02 for milestone M12, after a measurement with the reference data below and a walk through the daily work of a professional operation. The app has not been released yet, so the concepts changed here need no migration.
 
 HiveDirector must stay fast and give an overview for a professional operation, not only for a hobby beekeeper with a dozen colonies. A measurement on 2026-11-02 with the reference data showed: the database is fast (queries 15–300 ms, saving an inspection 22 ms) and so is the hive list (50 ms), but
 
@@ -62,7 +62,7 @@ The work at the apiary itself (rounds, actions for many colonies, migration, peo
 - LF-04: the colony card shows the display name (LO-08), sorted by hive number (LO-07).
 
 ## Out of Scope
-- A map of all apiaries ([EXT-10](../08-delivery/backlog.md#ext-10--apiary-location-and-navigation))
+- A map of all apiaries; comes with M18 ([apiary location and map](apiary-location.md))
 - Rounds, actions for many colonies, migration, people and tasks: M13 ([working at the apiary](working-at-the-apiary.md))
 - The folders of persons and of the management (sync format 2 defines them; they are used by the business modules)
 - Splitting the beekeeping data into several files, e.g. per year

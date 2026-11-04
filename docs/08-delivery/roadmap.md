@@ -22,16 +22,19 @@ The order in which the app is built, from an empty repository to the MVP. Each m
 | M13 | Working at the apiary | People, tasks instead of reminders, rounds through an apiary, actions for many colonies, migration of whole apiaries or selected hives with a history of apiaries ([working at the apiary](../02-features/working-at-the-apiary.md)); QR codes as links that open the app ([ADR 0038](../07-decisions/0038-qr-code-is-a-link.md)) | WA-*, QR-01, QR-03, QR-26 | done |
 | M14 | Large screens | Navigation rail from medium width, content width limited on tablets and Chromebooks, tablet screenshots for the store ([large screens](../02-features/large-screens.md)) | LS-* | done |
 | M15 | Smoother setup | The first scan of a new label records the hive with its colony, "Put in colony" on an empty hive, scan button in the hive picker ([ADR 0040](../07-decisions/0040-scan-sets-up-hive-and-colony.md)); colony and hive detail limited to the recent entries with a colony history, recently done tasks and tasks for several colonies in one row in the Due tab ([ADR 0041](../07-decisions/0041-recent-entries-first.md)) | QR-25, QR-27, HM-39–43, WA-16, WA-17 | open |
+| M16 | Hive types and nicer labels | Predefined and own hive types with filter and a type for many hives at once; labels in a new design with the app icon and `hivedirector.app`, website for visitors without the app ([hive types and labels](../02-features/hive-types-and-labels.md), [ADR 0042](../07-decisions/0042-hive-types-as-codes-and-own-records.md)); from EXT-09 and EXT-17 | HT-*, QR-28–QR-34 | open |
+| M17 | Templates and quick actions | Templates for treatments, tasks and inspections; quick actions on the colony detail; a template for the selected colonies or by scanning hive after hive, with undo ([templates and quick actions](../02-features/templates-and-quick-actions.md), [ADR 0043](../07-decisions/0043-withdrawal-days-in-templates.md)); from EXT-08 | TP-* | open |
+| M18 | Apiary location and map | Position of an apiary from the phone, placing it on a map, navigation with the beekeeper's map app, map of all apiaries with OpenStreetMap ([apiary location and map](../02-features/apiary-location.md), [ADR 0044](../07-decisions/0044-map-with-openstreetmap.md)); from EXT-10 | AL-* | open |
 
 Green milestones are done. When a milestone's state changes in the table, change the `class` line too.
 
 ```mermaid
 flowchart LR
     M0["M0 Project skeleton"] --> M1["M1 Domain core"] --> M2["M2 Persistence"] --> M3["M3 App shell and<br/>hive management"]
-    M3 --> M4["M4 Inspections"] --> M5["M5 Treatments and<br/>reminders"] --> M6["M6 Honey harvest"] --> M7["M7 QR labels and<br/>scanner"] --> M8["M8 Sync"] --> M9["M9 Release readiness"] --> M10["M10 Look and feel"] --> M11["M11 Error report"] --> M12["M12 Large operations"] --> M13["M13 Working at<br/>the apiary"] --> M14["M14 Large screens"] --> M15["M15 Smoother setup"]
+    M3 --> M4["M4 Inspections"] --> M5["M5 Treatments and<br/>reminders"] --> M6["M6 Honey harvest"] --> M7["M7 QR labels and<br/>scanner"] --> M8["M8 Sync"] --> M9["M9 Release readiness"] --> M10["M10 Look and feel"] --> M11["M11 Error report"] --> M12["M12 Large operations"] --> M13["M13 Working at<br/>the apiary"] --> M14["M14 Large screens"] --> M15["M15 Smoother setup"] --> M16["M16 Hive types and<br/>nicer labels"] --> M17["M17 Templates and<br/>quick actions"] --> M18["M18 Apiary location<br/>and map"]
     classDef done fill:#c8e6c9,stroke:#2e7d32,color:#000
     class M0,M1,M2,M3,M4,M5,M6,M7,M8,M9,M10,M11,M12,M13,M14 done
 ```
 
 ## After the MVP
-Planned extensions are collected in the [backlog](backlog.md). Each gets its own milestone here once its specification is written. After M15 the business area follows (EXT-01, EXT-02, EXT-11 to EXT-14, premium, [ADR 0036](../07-decisions/0036-business-area-is-premium.md)); its open questions come first.
+Planned extensions are collected in the [backlog](backlog.md). Each gets its own milestone here once its specification is written. After M18 the business area follows (EXT-01, EXT-02, EXT-11 to EXT-14, premium, [ADR 0036](../07-decisions/0036-business-area-is-premium.md)); its open questions come first.

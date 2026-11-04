@@ -1,6 +1,6 @@
 # HiveDirector – Data Model
 
-As of: 2026-11-02. Status: binding.
+As of: 2026-11-04. Status: binding. The parts for M16 to M18 (hive types, templates, label and map settings) are draft, like their feature specs.
 
 This document describes the domain model behind the MVP features in the [requirements](../01-product/requirements.md). If the two disagree, the requirements apply. The JSON representation used for sync is described in the [sync format](../04-architecture/sync-format.md).
 
@@ -56,6 +56,8 @@ erDiagram
     Person |o..o{ Treatment : "personId"
     HarvestBatch ||--o{ HarvestEntry : "batchId"
     Colony |o..o{ HarvestEntry : "colonyId"
+    OwnHiveType |o..o{ Hive : "ownTypeId"
+    Person |o..o{ Template : "personId"
 ```
 
 ### Apiary
@@ -72,6 +74,8 @@ erDiagram
 | `number` | String | yes | Human-readable, e.g. `V-2026-014`. 1–32 characters after trimming. Must not contain `\|`. |
 | `name` | String | no | Shown on the label next to the QR code. Falls back to `number`. |
 | `status` | HiveStatus | yes | `ACTIVE`, `RETIRED` |
+| `type` | HiveType | no | Predefined type: `DADANT`, `ZANDER`, `DEUTSCH_NORMALMASS`, `LANGSTROTH`, `NUCLEUS_BOX`, `MATING_NUC` (HT-02, [ADR 0042](../07-decisions/0042-hive-types-as-codes-and-own-records.md)). Never together with `ownTypeId`. |
+| `ownTypeId` | UUID | no | An [own type](#ownhivetype) of the operation (HT-01). Never together with `type`. |
 | `notes` | String | no | |
 
 - The QR code is not stored. It is generated from `number` and `id` as the link `https://hivedirector.app/h/<id>?n=<number>` (QR-01, [ADR 0038](../07-decisions/0038-qr-code-is-a-link.md)).
@@ -192,6 +196,36 @@ Created by the user; up to 0.11 called Reminder ([ADR 0035](../07-decisions/0035
 | `notes` | String | no | |
 | `doneAt` | Instant | no | Set when the user marks it as done |
 
+### OwnHiveType
+A hive type defined by the operation, in addition to the predefined ones (HT-04, [ADR 0042](../07-decisions/0042-hive-types-as-codes-and-own-records.md)).
+
+| Field | Type | Required | Notes |
+|---|---|---|---|
+| `name` | String | yes | 1–40 characters after trimming. Unique among live own types, ignoring case; duplicates can arise from sync and are shown side by side. |
+
+- An own type that a live hive refers to cannot be deleted on the device (HT-06).
+
+### Template
+A prepared treatment, task or inspection (TP-01, [templates and quick actions](../02-features/templates-and-quick-actions.md)). Records created from it do not refer to it (TP-05).
+
+| Field | Type | Required | Notes |
+|---|---|---|---|
+| `kind` | TemplateKind | yes | `TREATMENT`, `TASK`, `INSPECTION`. Does not change after creation. |
+| `name` | String | yes | 1–40 characters after trimming. Unique among live templates, ignoring case. |
+| `position` | Int ≥ 0 | yes | Order in the template list and of the quick actions. Equal positions are sorted by name. |
+| `quickAction` | Boolean | yes | Shown as a button on the colony detail (TP-10) |
+| `product` | String | treatment | As on the package |
+| `dose` | String | no | Treatment only |
+| `lengthDays` | Int 1–60 | no | Treatment only; empty means one day. The end date is the start date plus `lengthDays` − 1. |
+| `withdrawalDays` | Int ≥ 0 | no | Treatment only. Entered by the beekeeper from the product label; the app never suggests a value ([ADR 0043](../07-decisions/0043-withdrawal-days-in-templates.md)). |
+| `title` | String | task | |
+| `dueInDays` | Int 0–365 | task | Days from the day the task is created to its due date |
+| `personId` | UUID | no | Task only: the person in charge |
+| `strength`, `broodFrames`, `eggsSeen`, `openBroodSeen`, `cappedBroodSeen`, `queenSeen`, `queenCells`, `queenlessSuspected`, `foodStores` | as in [Inspection](#inspection) | no | Inspection only; at least one of them set |
+| `notes` | String | no | Copied into the record's notes |
+
+- Fields of another kind are empty. "treatment" or "task" in the Required column means required for that kind.
+
 ### Person
 Someone who works in the operation (WA-01). Not an account: anyone with the sync folder can pick any person.
 
@@ -234,7 +268,8 @@ Every reference between records is either hard or soft. This decides what happen
 | `HarvestEntry.colonyId` | soft | Kept; shown as "deleted colony" and counted in totals |
 | `HiveStay.apiaryId` | soft | The open stays end on the day of the deletion (HM-03); the history shows "deleted apiary" |
 | `Task.apiaryId` | soft | Kept; the task shows no apiary |
-| `Task.personId`, `Inspection.personId`, `Treatment.personId` | soft | People are not deleted, only marked inactive (WA-01) |
+| `Task.personId`, `Inspection.personId`, `Treatment.personId`, `Template.personId` | soft | People are not deleted, only marked inactive (WA-01) |
+| `Hive.ownTypeId` | soft | Kept; the hive shows "deleted type" (HT-06) |
 
 The parent of a record is the target of its hard reference.
 
@@ -261,6 +296,8 @@ These live on each device, never in the sync file. They are kept in two stores:
 | Season default intervals | Settings | Periods, each with a start day (day and month) and an interval of 1–60 days. A period applies until the day before the next start day; the last one runs over the year end. 1 to 12 periods with different start days, never 29 February. Default: from 1 April 7 days, from 1 August 14 days. Editable ([ADR 0016](../07-decisions/0016-season-periods-by-start-date.md)). Stored as text, e.g. `04-01:7,08-01:14`; an unreadable value falls back to the default. |
 | Reminder time of day | Settings | When due notifications are shown. Default 08:00 (RM-31). |
 | Label page layout | Settings | Label width and height, page margin and gap between labels, in whole mm. Columns and rows are not stored: as many labels as fit on A4 (210 × 297 mm). Default: labels 60 × 65 mm, margin 10 mm, gap 0 mm, which gives 3 × 4 labels edge to edge (QR-11, QR-17). Label sides 20–200 mm, margin and gap 0–50 mm; at least one label must fit (QR-14). |
+| Label lines | Settings | Whether labels show the line with the app icon (default on, QR-29) and the hive type (default off, QR-30). |
+| Map tiles | Own cache | Map tiles loaded while a map was open, at most 100 MB, oldest removed first (AL-13). In the app's no-backup cache folder; may be deleted by Android at any time. |
 | This device's person | Device state | The person new inspections, treatments and tasks get, and whose tasks "Only mine" shows (WA-02, WA-04). Not in the backup, since a restored phone may belong to someone else. |
 | Only mine | Settings | The "Only mine" filter of the due overview and the notification. Default off (WA-04). |
 | Theme mode | Settings | Like the system, light or dark. Default like the system (LF-09). |
@@ -281,6 +318,8 @@ Apps updated from a version before 0.8.0 kept everything in the settings store. 
 |---|---|
 | 0.11 (M12) | `Colony.name` optional; database version 2 (LO-08, [ADR 0034](../07-decisions/0034-colony-known-by-its-hive.md)) |
 | 0.12 (M13) | `Person`, `HiveStay`; `Reminder` becomes `Task` with `apiaryId` and `personId`; `personId` on inspections and treatments; `Hive.apiaryId` replaced by stays. Database versions 3 and 4 convert the data, including each hive's apiary into an open stay; sync format 3 ([sync format](../04-architecture/sync-format.md)). In the app, `Hive.apiaryId` remains as the current apiary, read from the open stay. |
+| M16 | `Hive.type`, `Hive.ownTypeId`, `OwnHiveType` ([ADR 0042](../07-decisions/0042-hive-types-as-codes-and-own-records.md)); a database migration adds them empty; sync format 4 |
+| M17 | `Template`; a database migration adds the table; sync format 5 |
 
 ## Open Questions
 Open points about the data model are collected in [open questions](../08-delivery/open-questions.md).

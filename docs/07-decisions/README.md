@@ -48,6 +48,9 @@ Each file records one decision that shaped the project, with the alternatives th
 | [0039](0039-skip-unchanged-sync.md) | A sync run without changes stops after reading the file | accepted |
 | [0040](0040-scan-sets-up-hive-and-colony.md) | The first scan sets up the hive and its colony | accepted |
 | [0041](0041-recent-entries-first.md) | Screens show the recent entries, the rest is one tap away | accepted |
+| [0042](0042-hive-types-as-codes-and-own-records.md) | Predefined hive types as codes, own types as synced records | accepted |
+| [0043](0043-withdrawal-days-in-templates.md) | A treatment template may carry the beekeeper's own withdrawal days | accepted |
+| [0044](0044-map-with-openstreetmap.md) | A map with OpenStreetMap data, the first feature using the internet | accepted |
 
 ## Writing a New Record
 - File name: `NNNN-short-title.md`, numbered in order. Numbers are never reused.

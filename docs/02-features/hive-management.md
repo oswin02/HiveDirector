@@ -87,5 +87,5 @@ sequenceDiagram
 | HM-43 | The hive detail shows the latest three placements (HM-34) and the latest three stays (WA-11). A list that leaves out older entries ends with "Show all", which shows the whole list on the hive detail. |
 
 ## Out of Scope
-- Map view of apiaries
+- Map view of apiaries; comes with M18 ([apiary location and map](apiary-location.md))
 - Moving several colonies at once

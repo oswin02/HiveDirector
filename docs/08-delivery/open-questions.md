@@ -84,25 +84,6 @@ Questions about the extensions in the [backlog](backlog.md). They need answers o
 ### EXT-06 Photos per Inspection
 - How many photos per inspection, and are they synced or kept on the device only?
 
-### EXT-08 Templates, Batch Scanning and Quick Actions
-- Which kinds of actions do templates cover: treatment, feeding, reminder, short inspection, others?
-- May a treatment template store the withdrawal days? The app never suggests them (RM-11); a template would carry the beekeeper's own value from the label, but this needs a deliberate decision.
-- Is every scanned colony saved at once, or can the dose or date be corrected per colony before saving?
-- Can a whole batch be undone, e.g. after scanning the wrong hives?
-- How does a scan of an empty hive or a hive without an active colony behave in batch mode?
-
-### EXT-09 Hive Types
-- Which types are predefined, and in which order?
-- Are own types a synced list shared by all devices, or entered as free text per hive?
-- Does the type appear on the QR label, and does it change anything else, e.g. the number of frames for brood frames (IN-04)?
-
-### EXT-10 Apiary Location and Navigation
-- Which map: an open map such as OpenStreetMap, or Google Maps with an API key?
-- Precise or approximate location permission, and is the position only taken on request?
-- Does the map need to work offline at remote apiaries?
-- Navigation: always ask Android which map app to use, or remember the beekeeper's choice?
-
-### EXT-17 Nicer Labels That Also Advertise the App
-- Is the advertising line always on the label, or can the beekeeper switch it off?
-- Does the design still fit the existing label sizes (from 20 mm), or does it need a minimum size?
-- Colour or black and white, since many beekeepers print in black and white?
+### EXT-10 Apiary Location and Map
+Taken up in M18 ([apiary location and map](../02-features/apiary-location.md)); the other questions were answered there.
+- **Tile server** ([ADR 0044](../07-decisions/0044-map-with-openstreetmap.md)): which server provides the map tiles, and on which terms? The OpenStreetMap Foundation's own tile server allows light use by apps that identify themselves and do not download areas in advance, but gives no guarantee; a commercial provider (with an API key and a free tier) or an own server are the alternatives. Needed before M18 is built.

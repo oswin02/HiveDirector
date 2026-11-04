@@ -1,8 +1,8 @@
 # HiveDirector – Sync Format
 
-As of: 2026-11-02. Status: binding.
+As of: 2026-11-04. Status: binding. Formats 4 and 5 (M16, M17) are draft, like their feature specs.
 
-This document describes the JSON file that devices share through the user's cloud storage, and how a sync run works. It describes format 2, which replaced format 1 (up to 0.10) in M12, and format 3, which adds the record kinds of M13 (see [format 3](#format-3)). The records inside the file are described in the [data model](../03-domain/data-model.md). The binding rules are in the [requirements](../01-product/requirements.md).
+This document describes the JSON file that devices share through the user's cloud storage, and how a sync run works. It describes format 2, which replaced format 1 (up to 0.10) in M12, and format 3, which adds the record kinds of M13 (see [format 3](#format-3)). Formats 4 and 5 add the hive types of M16 and the templates of M17 (see [format 4](#format-4) and [format 5](#format-5)). The records inside the file are described in the [data model](../03-domain/data-model.md). The binding rules are in the [requirements](../01-product/requirements.md).
 
 ## The File
 - Name: `hivedirector-bees.json.gz`, in the folder the user selected through the system dialog (the beekeeping area, LO-03).
@@ -227,6 +227,8 @@ SAF gives no file locking. Two devices can write at nearly the same time:
 | 1 | First version |
 | 2 | M12 (0.11): new file name, compact JSON with gzip, areas; format 1 is no longer read |
 | 3 | M13: the record kinds of working at the apiary, see [format 3](#format-3); files of format 2 are upgraded |
+| 4 | M16: hive types, see [format 4](#format-4); files of format 3 are upgraded |
+| 5 | M17: templates, see [format 5](#format-5); files of format 4 are upgraded |
 
 ## Format 2
 Decided in [ADR 0032](../07-decisions/0032-sync-format-2.md); the app had not been released, so there is no upgrade step from format 1: a file `hivedirector-sync.json` is not looked at, and content of format 1 is reported as damaged (LO-03).
@@ -241,6 +243,19 @@ Format 2 was released with 0.11, before the record kinds of M13 were added. They
 - **Record kinds of the beekeeping file.** As format 2, plus `persons` ([working at the apiary](../02-features/working-at-the-apiary.md), WA-01) and `hiveStays` (WA-11); `reminders` becomes `tasks` with `apiaryId` and `personId` (WA-03); inspections and treatments gain `personId` (WA-02); `hives` lose `apiaryId` (WA-11). See the [data model](../03-domain/data-model.md#history-of-the-model).
 - **Upgrade from format 2.** The array `reminders` is renamed to `tasks`, and every task gets `apiaryId` and `personId` as `null`; inspections and treatments get `personId` as `null`; `persons` starts empty. *With WA-11:* every live hive with an `apiaryId` gets an open stay at that apiary from the date of its `updatedAt`, and `apiaryId` is removed.
 - **Checks.** Overlapping stays of one hive, and two open stays of one hive, are shown as notices like placements (SY-10, SY-19).
+
+## Format 4
+Adds the hive types of M16 ([hive types and labels](../02-features/hive-types-and-labels.md), [ADR 0042](../07-decisions/0042-hive-types-as-codes-and-own-records.md)).
+
+- **Record kinds.** As format 3, plus `ownHiveTypes`, written after all other arrays; `hives` gain `type` and `ownTypeId`.
+- **Upgrade from format 3.** Every hive gets `type` and `ownTypeId` as `null`; `ownHiveTypes` starts empty.
+- **Checks.** A hive with both `type` and `ownTypeId` set, which only a damaged file can contain, keeps `type` and is listed in the sync notice.
+
+## Format 5
+Adds the templates of M17 ([templates and quick actions](../02-features/templates-and-quick-actions.md)).
+
+- **Record kinds.** As format 4, plus `templates`, written after all other arrays.
+- **Upgrade from format 4.** `templates` starts empty.
 
 ## Tests
 Run against a fake file, never against real cloud storage.

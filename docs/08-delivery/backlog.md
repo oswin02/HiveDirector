@@ -1,8 +1,8 @@
 # HiveDirector – Backlog After the MVP
 
-As of: 2026-11-02. Status: draft. Ideas agreed for after the MVP; nothing here is specified in detail yet.
+As of: 2026-11-04. Status: draft. Ideas agreed for after the MVP; nothing here is specified in detail yet, except the extensions marked as taken up.
 
-Extensions are built only after the MVP ([roadmap](roadmap.md) M0–M9) is done. The business area follows the milestones for large operations (M12–M14). When an extension is taken up:
+Extensions are built only after the MVP ([roadmap](roadmap.md) M0–M9) is done. The business area follows milestone M18. When an extension is taken up:
 
 1. Answer its open questions (listed in [open questions](open-questions.md#after-the-mvp)).
 2. Write a feature specification in [`02-features/`](../02-features/) with acceptance criteria, and extend the [data model](../03-domain/data-model.md) and [sync format](../04-architecture/sync-format.md).
@@ -21,16 +21,16 @@ IDs (`EXT-NN`) are stable and never reused.
 | EXT-05 | Growing degree sum (Grünland-Temperatursumme) for weather stations in South Tyrol | First feature with internet access; external data source |
 | EXT-06 | Photos per inspection | Binary attachments in sync |
 | EXT-07 | Further sync providers: WebDAV/Nextcloud directly, Dropbox and OneDrive SDKs | See [requirements – later](../01-product/requirements.md#later) and [ADR 0002](../07-decisions/0002-saf-instead-of-drive-api.md) |
-| EXT-08 | Templates, batch scanning and quick actions | New synced record Template; uses the scanner (M7). Batch scanning to pick colonies and actions for many colonies at once are part of M13 ([working at the apiary](../02-features/working-at-the-apiary.md)); templates and quick actions stay here |
-| EXT-09 | Hive types: Dadant, Zander, nucleus box, mating nuc and own types | New field or record for the hive type; filters and labels |
-| EXT-10 | Apiary location and navigation | GPS position, map, navigation to the apiary; the history of apiaries per hive comes with M13 |
+| EXT-08 | Templates, batch scanning and quick actions | **Taken up in M17** ([templates and quick actions](../02-features/templates-and-quick-actions.md)) |
+| EXT-09 | Hive types: Dadant, Zander, nucleus box, mating nuc and own types | **Taken up in M16** ([hive types and labels](../02-features/hive-types-and-labels.md)) |
+| EXT-10 | Apiary location and navigation | **Taken up in M18** ([apiary location and map](../02-features/apiary-location.md)) |
 | EXT-11 | Income, expenses and invoices | New records Booking and Invoice; receipts as attachments; business folder; **business area, premium** |
 | EXT-12 | Material and stock | New records Item and stock booking; **business area, premium** |
 | EXT-13 | Honey stock and sales | Uses harvest batches; new records Product, Sale, Customer; feeds EXT-11; **business area, premium** |
 | EXT-14 | Evaluations | Key figures per apiary, colony and year from existing records; **business area, premium** |
 | EXT-15 | Queens, breeding and pedigree | New synced record Queen with mother, origin and line; performance per line; calculated on the device; **business area, premium** |
 | EXT-16 | Opt-in data pool and comparisons | Beekeepers who opt in share data for comparisons across operations; needs a server of the developer, which changes [ADR 0001](../07-decisions/0001-no-backend-file-sync.md); **premium, opt-in** |
-| EXT-17 | Nicer labels that also advertise the app | Label layout and PDF (M7, QR-10–QR-19); the QR link already leads to `hivedirector.app` (ADR 0038) |
+| EXT-17 | Nicer labels that also advertise the app | **Taken up in M16** ([hive types and labels](../02-features/hive-types-and-labels.md)) |
 
 ## Shared Foundations
 Several extensions need the same building blocks. Decide them once, before the first extension that needs them.
@@ -39,7 +39,7 @@ Several extensions need the same building blocks. Decide them once, before the f
 - **Folders per area:** sync format 2 ([ADR 0032](../07-decisions/0032-sync-format-2.md)) keeps the beekeeping data, the data of each person and the business data in separate folders. EXT-01 and EXT-02 write into the person's folder, EXT-11 to EXT-14 into the business folder.
 - **Premium:** the business area (EXT-01, EXT-02, EXT-11 to EXT-14) is offered as a premium subscription ([ADR 0036](../07-decisions/0036-business-area-is-premium.md)). These extensions live in their own feature modules under the "Business" tab, so the subscription can unlock them as a whole.
 - **Attachments (for EXT-03, EXT-06):** photos and PDFs are binary and do not belong in the JSON sync file. Likely approach: files in a subfolder next to the sync file, referenced by UUID and content hash from a synced record. Needs one decision record and a new `formatVersion` of the sync format.
-- **Network access (for EXT-05):** the first feature that needs the internet permission. Allowed under the "offline first" principle as long as fetched data is cached and every other feature keeps working without a connection.
+- **Network access (for EXT-05):** the second feature that loads data from the internet, after the map of M18 ([ADR 0044](../07-decisions/0044-map-with-openstreetmap.md)). Allowed under the "offline first" principle as long as fetched data is cached and every other feature keeps working without a connection.
 
 ## EXT-01 – Time Tracking per Person
 **Goal:** Record working time per person, e.g. for inspections, harvest, treatments or general work, to see the effort per apiary, colony or season.
@@ -96,36 +96,13 @@ Several extensions need the same building blocks. Decide them once, before the f
 **Affects:** network access and internet permission, external data source, device-local cache (not synced), new feature module `:feature:weather`.
 
 ## EXT-08 – Templates, Batch Scanning and Quick Actions
-**Goal:** Recurring work on many colonies takes few taps: a prepared action is applied to one colony after another by scanning their hives, and the frequent actions are one tap away on the colony page.
-
-**Rough content:**
-- Templates for recurring actions, e.g. a treatment ("oxalic acid trickled, 50 ml"), feeding ("5 l syrup"), a reminder ("add honey super in 7 days") or a short inspection with preset values
-- Batch scanning: pick a template, then scan hive after hive; each scan applies the action to the colony living in that hive, with feedback after every scan and a summary at the end
-- Quick actions: the frequent templates as buttons on the colony page, next to "Record inspection"; one tap creates the record
-- Records created from a template are ordinary records; editing or deleting a template does not change them
-
-**Affects:** data model and sync format (Template), the scanner and scan result handling (M7, [ADR 0015](../07-decisions/0015-scan-opens-colony.md)), the colony detail, and the rule that the app never pre-fills withdrawal days (RM-11). Possibly a new feature module `:feature:templates`.
+Taken up on 2026-11-04 in milestone M17: see [templates and quick actions](../02-features/templates-and-quick-actions.md). The open questions were answered there.
 
 ## EXT-09 – Hive Types
-**Goal:** Every hive has a type, so the beekeeper sees at a glance what box a colony lives in.
-
-**Rough content:**
-- Predefined types such as Dadant, Zander, Deutsch Normalmaß, Langstroth, nucleus box (Ablegerkästchen) and mating nuc (Begattungskästchen)
-- Own types defined by the beekeeper, e.g. a local box size
-- Type shown on the hive and in the hive list, usable as a filter; possibly printed on the label
-
-**Affects:** data model and sync format (type on Hive; own types as a synced list or record), hive edit and list, possibly labels (M7).
+Taken up on 2026-11-04 in milestone M16: see [hive types and labels](../02-features/hive-types-and-labels.md). The open questions were answered there.
 
 ## EXT-10 – Apiary Location and Navigation
-**Goal:** The beekeeper records where an apiary is without typing coordinates, and gets there with one tap.
-
-**Rough content:**
-- Take the current position from GPS as the apiary's coordinates, e.g. while standing at the apiary
-- Place the apiary on a map, or move its marker there
-- One tap starts navigation to the apiary in the map app the beekeeper prefers, through a standard geo link, so any installed map app can handle it
-- Possibly a map of all apiaries (out of scope for the MVP, see [hive management](../02-features/hive-management.md))
-
-**Affects:** apiary edit and detail (coordinates exist already, HM-01 to HM-04), location permission and its explanation, a map library or map tiles (network access, licence, possibly an API key), privacy note for the location.
+Taken up on 2026-11-04 in milestone M18: see [apiary location and map](../02-features/apiary-location.md). The open questions were answered there.
 
 ## EXT-11 – Income, Expenses and Invoices
 **Goal:** The management keeps the operation's books in the app: what came in, what went out, with receipts, and writes invoices.
@@ -189,11 +166,4 @@ Several extensions need the same building blocks. Decide them once, before the f
 **Affects:** the guiding principle "your data stays yours" and [ADR 0001](../07-decisions/0001-no-backend-file-sync.md) (no backend): needs a decision record, a server, network access, a new privacy policy and Play Console answers, and a legal check (GDPR consent and deletion). Premium and opt-in.
 
 ## EXT-17 – Nicer Labels That Also Advertise the App
-**Goal:** The labels look good on the hive and make other beekeepers curious: whoever sees or scans one learns that it is HiveDirector and where to get it.
-
-**Rough content:**
-- A designed label instead of the plain grid: the app's colours or icon, the hive number and name set clearly, still readable and scannable with gloves and in the sun
-- A short line such as "Managed with HiveDirector" or the address `hivedirector.app` on the label
-- The website shows visitors without the app what HiveDirector is and links to Google Play
-
-**Affects:** label layout and PDF in `:feature:labels`, the label page layout settings (QR-11, QR-14, QR-17), the website.
+Taken up on 2026-11-04 in milestone M16: see [hive types and labels](../02-features/hive-types-and-labels.md). The open questions were answered there.
