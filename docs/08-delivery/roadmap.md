@@ -20,7 +20,7 @@ The order in which the app is built, from an empty repository to the MVP. Each m
 | M11 | Error report | Error log on the phone with a trail of the last actions, report under "About" shared by the beekeeper ([error report](../02-features/error-report.md)) | ER-* | done |
 | M12 | Large operations | Fast lists and sync with 1000 colonies, sync format 2 (gzip), navigation by apiary with apiary overview, search and filters, natural sorting, colonies without names, due items and one daily notification by apiary, searchable pickers, labels per apiary ([large operations](../02-features/large-operations.md)) | LO-* | done |
 | M13 | Working at the apiary | People, tasks instead of reminders, rounds through an apiary, actions for many colonies, migration of whole apiaries or selected hives with a history of apiaries ([working at the apiary](../02-features/working-at-the-apiary.md)); QR codes as links that open the app ([ADR 0038](../07-decisions/0038-qr-code-is-a-link.md)) | WA-*, QR-01, QR-03, QR-26 | done |
-| M14 | Large screens | Navigation rail from medium width, content width limited on tablets and Chromebooks, tablet screenshots for the store ([large screens](../02-features/large-screens.md)) | LS-* | open |
+| M14 | Large screens | Navigation rail from medium width, content width limited on tablets and Chromebooks, tablet screenshots for the store ([large screens](../02-features/large-screens.md)) | LS-* | done |
 | M15 | Smoother setup | The first scan of a new label records the hive with its colony, "Put in colony" on an empty hive, scan button in the hive picker ([ADR 0040](../07-decisions/0040-scan-sets-up-hive-and-colony.md)) | QR-25, QR-27, HM-39, HM-40 | open |
 
 Green milestones are done. When a milestone's state changes in the table, change the `class` line too.
@@ -30,7 +30,7 @@ flowchart LR
     M0["M0 Project skeleton"] --> M1["M1 Domain core"] --> M2["M2 Persistence"] --> M3["M3 App shell and<br/>hive management"]
     M3 --> M4["M4 Inspections"] --> M5["M5 Treatments and<br/>reminders"] --> M6["M6 Honey harvest"] --> M7["M7 QR labels and<br/>scanner"] --> M8["M8 Sync"] --> M9["M9 Release readiness"] --> M10["M10 Look and feel"] --> M11["M11 Error report"] --> M12["M12 Large operations"] --> M13["M13 Working at<br/>the apiary"] --> M14["M14 Large screens"] --> M15["M15 Smoother setup"]
     classDef done fill:#c8e6c9,stroke:#2e7d32,color:#000
-    class M0,M1,M2,M3,M4,M5,M6,M7,M8,M9,M10,M11,M12,M13 done
+    class M0,M1,M2,M3,M4,M5,M6,M7,M8,M9,M10,M11,M12,M13,M14 done
 ```
 
 ## After the MVP
