@@ -47,6 +47,7 @@ Each file records one decision that shaped the project, with the alternatives th
 | [0038](0038-qr-code-is-a-link.md) | The QR code is a link to `hivedirector.app` that opens the app | accepted |
 | [0039](0039-skip-unchanged-sync.md) | A sync run without changes stops after reading the file | accepted |
 | [0040](0040-scan-sets-up-hive-and-colony.md) | The first scan sets up the hive and its colony | accepted |
+| [0041](0041-recent-entries-first.md) | Screens show the recent entries, the rest is one tap away | accepted |
 
 ## Writing a New Record
 - File name: `NNNN-short-title.md`, numbered in order. Numbers are never reused.

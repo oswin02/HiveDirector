@@ -1,6 +1,6 @@
 # Feature – Working at the Apiary
 
-As of: 2026-11-02. Status: binding. Agreed with the project owner on 2026-11-02 for milestone M13, together with [large operations](large-operations.md) (M12). Version 0.11 was already released, so the database (versions 3 and 4) and the sync file (format 3) convert its records.
+As of: 2026-11-04. Status: binding. Agreed with the project owner on 2026-11-02 for milestone M13, together with [large operations](large-operations.md) (M12). Version 0.11 was already released, so the database (versions 3 and 4) and the sync file (format 3) convert its records.
 
 A professional operation works by apiary: a team drives out, goes through 20 to 40 colonies one after another, treats the whole apiary, and migrates hives to a crop and back. Up to 0.10 every colony had to be found and opened on its own, every treatment was one form per colony, a hive's apiary was only its current value, and nobody knew who did what. This spec adds people, tasks, rounds, actions for many colonies and migration with a history of apiaries. Everything here belongs to the beekeeping and stays free ([ADR 0036](../07-decisions/0036-business-area-is-premium.md)).
 
@@ -9,6 +9,7 @@ A professional operation works by apiary: a team drives out, goes through 20 to 
 - As a beekeeper, I record the oxalic acid treatment of a whole apiary once, and every colony gets its own record.
 - As a migratory beekeeper, I move a whole apiary or some of its hives to a crop and back, and later know where each colony stood when.
 - As the head of an operation, I give tasks to my staff, and everyone sees who inspected or treated a colony.
+- As a beekeeper, I see a task given to a whole apiary as one entry, and the Due tab does not fill up with tasks done long ago.
 
 ## Acceptance Criteria
 ### People
@@ -22,6 +23,8 @@ A professional operation works by apiary: a team drives out, goes through 20 to 
 |---|---|
 | WA-03 | Reminders become tasks ([ADR 0035](../07-decisions/0035-reminders-become-tasks.md)): a task has a title and a due date, optionally an apiary or a colony, a person in charge and notes, and is open or done. Everything RM-20, RM-21 and the due overview say about reminders applies to tasks. |
 | WA-04 | The due overview and the daily notification (LO-11) can be limited on a device to "Mine": the tasks of the device's person and the tasks without a person; inspections due and withdrawal ends are always shown. The choice is device-local. |
+| WA-16 | Below the due items, the due overview shows the tasks done in the last 14 days, counted by the day of their `doneAt`, the most recently done first. "Show all done" opens the list of all done tasks, the most recently done first. In both, a task can be opened or marked open again. This limits the list of done tasks of RM-21 ([ADR 0041](../07-decisions/0041-recent-entries-first.md)). |
+| WA-17 | Tasks with a colony that have the same title, due date, person in charge and state, whose colonies stand at the same apiary, and, when done, were done on the same day, are one row in the due overview and in the list of done tasks: the title, the apiary, the number of colonies and the date. Tapping the row shows these tasks; there each can be opened and marked done or open, or all at once. A task without such partners stays a single row, as do tasks with an apiary and tasks without a colony. |
 
 ### Rounds
 | ID | Criterion |
