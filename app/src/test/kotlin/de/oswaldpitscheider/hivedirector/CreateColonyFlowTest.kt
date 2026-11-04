@@ -1,5 +1,10 @@
 package de.oswaldpitscheider.hivedirector
 
+import android.Manifest
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
@@ -10,21 +15,37 @@ import androidx.compose.ui.test.performTextInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import dagger.hilt.android.testing.HiltAndroidRule
 import dagger.hilt.android.testing.HiltAndroidTest
+import dagger.hilt.android.testing.BindValue
 import dagger.hilt.android.testing.HiltTestApplication
+import dagger.hilt.android.testing.UninstallModules
+import de.oswaldpitscheider.hivedirector.core.model.Hive
+import de.oswaldpitscheider.hivedirector.core.model.HiveNumber
+import de.oswaldpitscheider.hivedirector.core.model.QrCode
 import de.oswaldpitscheider.hivedirector.core.model.repository.HiveRepository
+import de.oswaldpitscheider.hivedirector.core.model.repository.WriteResult
 import de.oswaldpitscheider.hivedirector.core.model.validation.HiveInput
 import org.junit.Assert.assertEquals
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import de.oswaldpitscheider.hivedirector.feature.scanner.BarcodeCamera
+import de.oswaldpitscheider.hivedirector.feature.scanner.ScannerModule
+import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
+import java.util.UUID
 import javax.inject.Inject
 import de.oswaldpitscheider.hivedirector.core.ui.R as UiR
 import de.oswaldpitscheider.hivedirector.feature.hives.R as HivesR
+import de.oswaldpitscheider.hivedirector.feature.scanner.R as ScannerR
 
-/** MVP flow "create a colony" (screens and navigation): Colonies tab → add → name → optional hive → save → colony detail. */
+/**
+ * MVP flow "create a colony" (screens and navigation): Colonies tab → add → name → optional hive → save → colony
+ * detail; and through the scan of a new label (QR-27) or of a hive from the picker (HM-40). Robolectric has no camera;
+ * a stand-in reports [code].
+ */
 @HiltAndroidTest
+@UninstallModules(ScannerModule::class)
 @RunWith(AndroidJUnit4::class)
 @Config(application = HiltTestApplication::class)
 class CreateColonyFlowTest {
@@ -38,10 +59,52 @@ class CreateColonyFlowTest {
     @Inject
     lateinit var hives: HiveRepository
 
+    private var code = ""
+
+    @BindValue
+    @JvmField
+    val camera: BarcodeCamera = object : BarcodeCamera {
+        @Composable
+        override fun Preview(onCode: (String) -> Unit, modifier: Modifier) {
+            LaunchedEffect(Unit) { onCode(code) }
+        }
+    }
+
+    private lateinit var bigBlue: Hive
+
     @Before
     fun setUp() {
         hiltRule.inject()
-        composeRule.seed { hives.create(HiveInput(number = "V-1", name = "Big blue")) }
+        shadowOf(composeRule.activity.application).grantPermissions(Manifest.permission.CAMERA)
+        composeRule.seed { bigBlue = (hives.create(HiveInput(number = "V-1", name = "Big blue")) as WriteResult.Saved<Hive>).value }
+    }
+
+    @Test
+    fun `QR-25 and QR-27 scanning a new label sets up the hive with a new colony, which opens`() {
+        code = QrCode.encode(HiveNumber("V-007"), UUID.randomUUID())
+        composeRule.onNode(hasContentDescription(text(R.string.scan_hive))).performClick()
+
+        composeRule.waitForText(composeRule.activity.getString(ScannerR.string.scanner_new_hive_title, "V-007"))
+        composeRule.onNode(hasText(text(ScannerR.string.scanner_new_hive_new_colony))).assertIsSelected()
+        composeRule.onNode(hasText(text(ScannerR.string.scanner_new_hive_create))).performClick()
+
+        // The colony opens, ready for the inspection, living in the new hive.
+        composeRule.waitForText(text(HivesR.string.hives_colony_history))
+        composeRule.onNode(hasText(text(HivesR.string.hives_colony_hive)) and hasText("V-007")).assertExists()
+    }
+
+    @Test
+    fun `HM-40 the hive of a new colony is picked by scanning its label`() {
+        code = QrCode.encode(bigBlue)
+        composeRule.onNode(hasContentDescription(text(HivesR.string.hives_colony_add))).performClick()
+
+        composeRule.onNode(hasContentDescription(text(HivesR.string.hives_scan_hive))).performClick()
+
+        // Back in the form with the scanned hive chosen.
+        composeRule.waitForText("Big blue")
+        composeRule.onNode(hasText(text(UiR.string.core_ui_save))).performScrollTo().performClick()
+        composeRule.waitForText(text(HivesR.string.hives_colony_history))
+        composeRule.onNode(hasText(text(HivesR.string.hives_colony_hive)) and hasText("Big blue")).assertExists()
     }
 
     @Test

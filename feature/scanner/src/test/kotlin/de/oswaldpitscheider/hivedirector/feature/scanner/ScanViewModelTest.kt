@@ -1,5 +1,6 @@
 package de.oswaldpitscheider.hivedirector.feature.scanner
 
+import de.oswaldpitscheider.hivedirector.core.model.ColonyStatus
 import de.oswaldpitscheider.hivedirector.core.model.HiveNumber
 import de.oswaldpitscheider.hivedirector.core.model.QrCode
 import de.oswaldpitscheider.hivedirector.core.model.RoundSession
@@ -8,7 +9,9 @@ import de.oswaldpitscheider.hivedirector.core.testing.FakeApiaryRepository
 import de.oswaldpitscheider.hivedirector.core.testing.FakeColonyRepository
 import de.oswaldpitscheider.hivedirector.core.testing.FakeErrorLog
 import de.oswaldpitscheider.hivedirector.core.testing.FakeHiveRepository
+import de.oswaldpitscheider.hivedirector.core.testing.FakeHiveSetup
 import de.oswaldpitscheider.hivedirector.core.testing.MainDispatcherExtension
+import de.oswaldpitscheider.hivedirector.core.testing.TODAY
 import de.oswaldpitscheider.hivedirector.core.testing.apiary
 import de.oswaldpitscheider.hivedirector.core.testing.colony
 import de.oswaldpitscheider.hivedirector.core.testing.hive
@@ -42,7 +45,7 @@ class ScanViewModelTest {
 
     private val log = FakeErrorLog()
     private val session = RoundSession()
-    private val scan = ScanViewModel(hives, colonies, apiaries, session, log)
+    private val scan = ScanViewModel(hives, colonies, apiaries, FakeHiveSetup(hives, colonies), session, log)
 
     @Test
     fun `QR-22 and IN-08 a hive with a colony opens the colony for an inspection`() {
@@ -87,7 +90,7 @@ class ScanViewModelTest {
         assertEquals(NewHiveForm(number = "V-007"), scan.state.value.newHive)
         assertEquals(listOf(null, home.meta.id), scan.state.value.apiaries.map { it.first })
 
-        scan.updateNewHive(NewHiveForm(number = "V-007", name = "Ableger", apiaryId = home.meta.id))
+        scan.updateNewHive(NewHiveForm(number = "V-007", name = "Ableger", apiaryId = home.meta.id, occupant = OccupantChoice.NOTHING))
         scan.createHive()
 
         val created = hives.hives.value!!.single { it.meta.id == id }
@@ -95,6 +98,62 @@ class ScanViewModelTest {
         assertEquals("Ableger", created.name)
         assertEquals(home.meta.id, created.apiaryId)
         assertEquals(ScanNavigation.Hive(id, printedNumber = null), scan.state.value.navigation)
+    }
+
+    @Test
+    fun `QR-25 the offer asks for a new colony first and offers only active colonies without a hive`() {
+        val swarm = colony("Schwarm")
+        val dead = colony("Weg", status = ColonyStatus.DEAD)
+        colonies.colonies.value = listOf(linde, swarm, dead)
+
+        scan.onCode(QrCode.encode(HiveNumber("V-007"), UUID.randomUUID()))
+
+        assertEquals(OccupantChoice.NEW_COLONY, scan.state.value.newHive?.occupant)
+        assertEquals(listOf(swarm.meta.id), scan.state.value.freeColonies.map { it.first })
+    }
+
+    @Test
+    fun `QR-25 without a colony that has no hive, the existing colony is not offered`() {
+        scan.onCode(QrCode.encode(HiveNumber("V-007"), UUID.randomUUID()))
+
+        assertEquals(emptyList<Any>(), scan.state.value.freeColonies)
+    }
+
+    @Test
+    fun `QR-27 a new colony is saved with the hive and placed from today, then the colony opens`() {
+        val id = UUID.randomUUID()
+        scan.onCode(QrCode.encode(HiveNumber("V-007"), id))
+
+        scan.createHive()
+
+        val created = colonies.colonies.value.single { it != linde }
+        val placement = colonies.placements.value.single { it.colonyId == created.meta.id }
+        assertEquals(id, placement.hiveId)
+        assertEquals(TODAY, placement.from)
+        assertEquals(ScanNavigation.Colony(created.meta.id, printedNumber = null), scan.state.value.navigation)
+    }
+
+    @Test
+    fun `QR-27 an existing colony is placed in the new hive and opens`() {
+        val swarm = colony("Schwarm")
+        colonies.colonies.value = listOf(linde, swarm)
+        val id = UUID.randomUUID()
+        scan.onCode(QrCode.encode(HiveNumber("V-007"), id))
+
+        scan.updateNewHive(scan.state.value.newHive!!.copy(occupant = OccupantChoice.EXISTING, colonyId = swarm.meta.id))
+        scan.createHive()
+
+        assertEquals(id, colonies.placements.value.single { it.colonyId == swarm.meta.id }.hiveId)
+        assertEquals(ScanNavigation.Colony(swarm.meta.id, printedNumber = null), scan.state.value.navigation)
+    }
+
+    @Test
+    fun `QR-27 an existing colony must be picked before saving`() {
+        scan.onCode(QrCode.encode(HiveNumber("V-007"), UUID.randomUUID()))
+
+        scan.updateNewHive(scan.state.value.newHive!!.copy(occupant = OccupantChoice.EXISTING))
+
+        assertEquals(false, scan.state.value.newHive?.canCreate)
     }
 
     @Test

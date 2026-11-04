@@ -1,5 +1,6 @@
 package de.oswaldpitscheider.hivedirector.feature.hives.hive
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -7,6 +8,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.HorizontalDivider
@@ -14,9 +17,13 @@ import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -28,6 +35,7 @@ import de.oswaldpitscheider.hivedirector.core.ui.component.AppTopBar
 import de.oswaldpitscheider.hivedirector.core.ui.component.ConfirmDeleteDialog
 import de.oswaldpitscheider.hivedirector.core.ui.component.FactItem
 import de.oswaldpitscheider.hivedirector.core.ui.component.NoticeDialog
+import de.oswaldpitscheider.hivedirector.core.ui.component.colonyLabel
 import de.oswaldpitscheider.hivedirector.core.ui.layout.ReadableScaffold
 import de.oswaldpitscheider.hivedirector.core.ui.qr.QrImage
 import de.oswaldpitscheider.hivedirector.core.ui.state.ScreenState
@@ -44,6 +52,8 @@ internal fun HiveDetailScreen(
     onOpenColony: (UUID) -> Unit,
     onEdit: () -> Unit,
     onMigrate: () -> Unit,
+    onNewColony: () -> Unit,
+    onPutInExisting: () -> Unit,
     onClose: () -> Unit,
     viewModel: HiveDetailViewModel = hiltViewModel<HiveDetailViewModel, HiveDetailViewModel.Factory>(
         key = id.toString(),
@@ -52,12 +62,37 @@ internal fun HiveDetailScreen(
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     LaunchedEffect(state.closed) { if (state.closed) onClose() }
+    var choosingColony by rememberSaveable { mutableStateOf(false) }
 
     val title = (state.content as? ScreenState.Content)?.value?.displayName.orEmpty()
     ReadableScaffold(topBar = { AppTopBar(title, onBack = onClose) }) { padding ->
         StateContent(state.content, Modifier.padding(padding)) { hive ->
-            HiveDetailContent(hive, fromScan, printedNumber, onOpenColony = onOpenColony, onEdit = onEdit, onMigrate = onMigrate, onDelete = viewModel::requestDelete)
+            HiveDetailContent(
+                hive,
+                fromScan,
+                printedNumber,
+                onOpenColony = onOpenColony,
+                // HM-39: with no colony without a hive, the only choice is a new colony.
+                onPutInColony = { if (hive.hasColonyWithoutHive) choosingColony = true else onNewColony() },
+                onEdit = onEdit,
+                onMigrate = onMigrate,
+                onDelete = viewModel::requestDelete,
+            )
         }
+    }
+
+    if (choosingColony) {
+        PutInColonyDialog(
+            onNew = {
+                choosingColony = false
+                onNewColony()
+            },
+            onExisting = {
+                choosingColony = false
+                onPutInExisting()
+            },
+            onDismiss = { choosingColony = false },
+        )
     }
 
     if (state.confirmingDelete) {
@@ -83,6 +118,7 @@ private fun HiveDetailContent(
     fromScan: Boolean,
     printedNumber: String?,
     onOpenColony: (UUID) -> Unit,
+    onPutInColony: () -> Unit,
     onEdit: () -> Unit,
     onMigrate: () -> Unit,
     onDelete: () -> Unit,
@@ -94,7 +130,7 @@ private fun HiveDetailContent(
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         // IN-09: a scanned hive without a colony says so; QR-23: a label with an old number.
-        if (fromScan && hive.currentColony == null) ScanHint(stringResource(R.string.hives_scan_no_colony))
+        if (fromScan && hive.currentColonyId == null) ScanHint(stringResource(R.string.hives_scan_no_colony))
         printedNumber?.let { ScanHint(stringResource(R.string.hives_scan_number_differs, it)) }
         // HM-13: two hives with the same number can arrive through sync; both are kept.
         if (hive.sharedNumber) ScanHint(stringResource(R.string.hives_number_shared))
@@ -113,9 +149,12 @@ private fun HiveDetailContent(
         )
         FactItem(
             label = stringResource(R.string.hives_hive_colony),
-            value = hive.currentColony ?: stringResource(R.string.hives_hive_is_empty),
+            value = if (hive.currentColonyId == null) stringResource(R.string.hives_hive_is_empty) else colonyLabel(hive.currentColony),
             onClick = hive.currentColonyId?.let { id -> { onOpenColony(id) } },
         )
+        if (hive.canPutInColony) {
+            Button(onClick = onPutInColony, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.hives_put_in_colony)) }
+        }
         hive.notes?.let { FactItem(stringResource(R.string.hives_hive_notes), it) }
 
         Text(
@@ -129,7 +168,7 @@ private fun HiveDetailContent(
         hive.history.forEach { row ->
             val period = placementPeriod(row.from, row.to)
             ListItem(
-                headlineContent = { Text(row.colonyName ?: stringResource(R.string.hives_deleted_colony)) },
+                headlineContent = { Text(if (row.deleted) stringResource(R.string.hives_deleted_colony) else colonyLabel(row.colonyName)) },
                 supportingContent = { Text(period) },
             )
             HorizontalDivider()
@@ -164,6 +203,23 @@ private fun HiveDetailContent(
             Text(stringResource(UiR.string.core_ui_delete))
         }
     }
+}
+
+/** HM-39: a new colony or an existing colony without a hive. */
+@Composable
+private fun PutInColonyDialog(onNew: () -> Unit, onExisting: () -> Unit, onDismiss: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.hives_put_in_colony)) },
+        text = {
+            Column {
+                ListItem(headlineContent = { Text(stringResource(R.string.hives_put_in_new)) }, modifier = Modifier.clickable(onClick = onNew))
+                ListItem(headlineContent = { Text(stringResource(R.string.hives_put_in_existing)) }, modifier = Modifier.clickable(onClick = onExisting))
+            }
+        },
+        confirmButton = {},
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(UiR.string.core_ui_cancel)) } },
+    )
 }
 
 /** A short notice on the hive, e.g. after a scan (IN-09, QR-23) or for a shared number (HM-13). */

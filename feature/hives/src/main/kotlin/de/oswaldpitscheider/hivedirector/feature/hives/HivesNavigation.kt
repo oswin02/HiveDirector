@@ -18,6 +18,7 @@ import de.oswaldpitscheider.hivedirector.feature.hives.colony.SelectingActions
 import de.oswaldpitscheider.hivedirector.feature.hives.hive.HiveDetailScreen
 import de.oswaldpitscheider.hivedirector.feature.hives.hive.HiveEditScreen
 import de.oswaldpitscheider.hivedirector.feature.hives.hive.HiveListScreen
+import de.oswaldpitscheider.hivedirector.feature.hives.hive.PutInColonyScreen
 import de.oswaldpitscheider.hivedirector.feature.hives.hive.ScanHint
 import de.oswaldpitscheider.hivedirector.feature.hives.migrate.MigrateScreen
 import de.oswaldpitscheider.hivedirector.feature.hives.migrate.MigrateSource
@@ -43,14 +44,17 @@ data class ColonyDetailRoute(val id: UUID, val fromScan: Boolean = false, val pr
 /** Moves a colony, or places one without a hive. */
 data class MoveColonyRoute(val id: UUID) : NavKey
 
-/** Colony edit; a null [id] creates a new colony. */
-data class ColonyEditRoute(val id: UUID?) : NavKey
+/** Colony edit; a null [id] creates a new colony, in [hiveId] when given (HM-39). */
+data class ColonyEditRoute(val id: UUID?, val hiveId: UUID? = null) : NavKey
 
 /** All hives, reached from the apiary overview or the colony list. */
 data object HiveListRoute : NavKey
 
 /** Hive detail; [fromScan] and [printedNumber] as for [ColonyDetailRoute] (IN-09, QR-23). */
 data class HiveDetailRoute(val id: UUID, val fromScan: Boolean = false, val printedNumber: String? = null) : NavKey
+
+/** HM-39: puts an existing colony without a hive into the empty hive [hiveId]. */
+data class PutInColonyRoute(val hiveId: UUID) : NavKey
 
 /** Hive edit; a null [id] creates a new hive. */
 data class HiveEditRoute(val id: UUID?) : NavKey
@@ -67,7 +71,8 @@ data class ApiaryEditRoute(val id: UUID?) : NavKey
 /**
  * Screens of this feature, wired into the app's navigation by `:app` (ADR 0018). [colonyNotices] and
  * [colonySections] show the parts of a colony's detail that belong to other features: notices at the top,
- * sections such as inspections and treatments below the facts.
+ * sections such as inspections and treatments below the facts. [scanHive] opens the scanner for a hive picker,
+ * which hands the hive back through `PickedHive` (HM-40).
  */
 fun EntryProviderScope<NavKey>.hivesEntries(
     navigate: (NavKey) -> Unit,
@@ -75,6 +80,7 @@ fun EntryProviderScope<NavKey>.hivesEntries(
     printLabels: (hiveIds: List<UUID>) -> Unit,
     labelsInAdvance: () -> Unit,
     startRound: (apiaryId: UUID) -> Unit,
+    scanHive: () -> Unit,
     selecting: SelectingActions,
     colonyNotices: @Composable (colonyId: UUID, fromScan: Boolean) -> Unit,
     colonySections: @Composable (colonyId: UUID) -> Unit,
@@ -114,10 +120,12 @@ fun EntryProviderScope<NavKey>.hivesEntries(
             onClose = back,
         )
     }
-    entry<MoveColonyRoute> { route -> MoveColonyScreen(id = route.id, onClose = back) }
+    entry<MoveColonyRoute> { route -> MoveColonyScreen(id = route.id, onClose = back, onScanHive = scanHive) }
     entry<ColonyEditRoute> { route ->
         ColonyEditScreen(
             id = route.id,
+            hiveId = route.hiveId,
+            onScanHive = scanHive,
             // A new colony opens its detail in place of the form, so back returns to the list.
             onCreated = { created ->
                 back()
@@ -143,9 +151,12 @@ fun EntryProviderScope<NavKey>.hivesEntries(
             onOpenColony = { navigate(ColonyDetailRoute(it)) },
             onEdit = { navigate(HiveEditRoute(route.id)) },
             onMigrate = { navigate(MigrateRoute(MigrateSource.Hives(listOf(route.id)))) },
+            onNewColony = { navigate(ColonyEditRoute(null, hiveId = route.id)) },
+            onPutInExisting = { navigate(PutInColonyRoute(route.id)) },
             onClose = back,
         )
     }
+    entry<PutInColonyRoute> { route -> PutInColonyScreen(route.hiveId, onClose = back) }
     entry<MigrateRoute> { route -> MigrateScreen(route.source, onClose = back) }
     entry<HiveEditRoute> { route ->
         HiveEditScreen(

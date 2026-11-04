@@ -3,6 +3,7 @@ package de.oswaldpitscheider.hivedirector.feature.scanner
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import de.oswaldpitscheider.hivedirector.core.model.ColonyStatus
 import de.oswaldpitscheider.hivedirector.core.model.QrCode
 import de.oswaldpitscheider.hivedirector.core.model.RoundSession
 import de.oswaldpitscheider.hivedirector.core.model.calculation.ScanOutcome
@@ -12,6 +13,8 @@ import de.oswaldpitscheider.hivedirector.core.model.diagnostics.Steps
 import de.oswaldpitscheider.hivedirector.core.model.repository.ApiaryRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.ColonyRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.HiveRepository
+import de.oswaldpitscheider.hivedirector.core.model.repository.HiveSetup
+import de.oswaldpitscheider.hivedirector.core.model.repository.Occupant
 import de.oswaldpitscheider.hivedirector.core.model.repository.WriteResult
 import de.oswaldpitscheider.hivedirector.core.model.validation.HiveInput
 import de.oswaldpitscheider.hivedirector.core.model.validation.ValidationError
@@ -51,10 +54,28 @@ sealed interface ScanNotice {
 
     /** WA-08: while selecting colonies, a hive without a colony of the apiary. */
     data object NotAtApiary : ScanNotice
+
+    /** HM-40: while picking a hive for a colony, a hive with a colony in it. */
+    data object HiveOccupied : ScanNotice
+
+    /** HM-40: while picking a hive for a colony, a retired hive. */
+    data object HiveRetired : ScanNotice
 }
 
+/** QR-25: what lives in the hive offered for a new label. */
+enum class OccupantChoice { NEW_COLONY, EXISTING, NOTHING }
+
 /** The hive offered for a label printed in advance (QR-25); the number comes from the label. */
-data class NewHiveForm(val number: String, val name: String = "", val apiaryId: UUID? = null)
+data class NewHiveForm(
+    val number: String,
+    val name: String = "",
+    val apiaryId: UUID? = null,
+    val occupant: OccupantChoice = OccupantChoice.NEW_COLONY,
+    /** The existing colony picked for [OccupantChoice.EXISTING]. */
+    val colonyId: UUID? = null,
+) {
+    val canCreate: Boolean get() = occupant != OccupantChoice.EXISTING || colonyId != null
+}
 
 data class ScanState(
     val navigation: ScanNavigation? = null,
@@ -62,17 +83,20 @@ data class ScanState(
     val newHive: NewHiveForm? = null,
     /** "No apiary" first, then the apiaries by name. */
     val apiaries: List<Pair<UUID?, String>> = listOf(null to ""),
+    /** QR-25: active colonies without a hive, with their display name (null without a name). */
+    val freeColonies: List<Pair<UUID, String?>> = emptyList(),
 ) {
     /** While something is shown, further codes in front of the camera are ignored. */
     val busy: Boolean get() = navigation != null || notice != null || newHive != null
 }
 
-/** Handles scanned codes (QR-22–QR-25, IN-08, IN-09, ADR 0015, ADR 0024). */
+/** Handles scanned codes (QR-22–QR-25, QR-27, IN-08, IN-09, ADR 0015, ADR 0024, ADR 0040). */
 @HiltViewModel
 class ScanViewModel @Inject constructor(
     private val hives: HiveRepository,
     private val colonies: ColonyRepository,
     private val apiaries: ApiaryRepository,
+    private val setup: HiveSetup,
     private val round: RoundSession,
     private val log: ErrorLog,
 ) : ViewModel() {
@@ -125,13 +149,26 @@ class ScanViewModel @Inject constructor(
 
     fun updateNewHive(form: NewHiveForm) = _state.update { it.copy(newHive = form) }
 
-    /** QR-25: the hive keeps the number and the UUID of its label. */
+    /**
+     * QR-25, QR-27: the hive keeps the number and the UUID of its label; with a colony, the colony opens, ready for
+     * the inspection, otherwise the hive.
+     */
     fun createHive() {
-        val form = _state.value.newHive ?: return
+        val form = _state.value.newHive?.takeIf { it.canCreate } ?: return
         val id = newHiveId ?: return
+        val occupant = when (form.occupant) {
+            OccupantChoice.NEW_COLONY -> Occupant.NewColony
+            OccupantChoice.EXISTING -> Occupant.Existing(checkNotNull(form.colonyId))
+            OccupantChoice.NOTHING -> Occupant.None
+        }
         viewModelScope.launch {
-            when (val result = hives.create(HiveInput(number = form.number, name = form.name, apiaryId = form.apiaryId), id)) {
-                is WriteResult.Saved -> _state.update { it.copy(newHive = null, navigation = ScanNavigation.Hive(id, printedNumber = null)) }
+            val input = HiveInput(number = form.number, name = form.name, apiaryId = form.apiaryId)
+            when (val result = setup.create(input, id, occupant)) {
+                is WriteResult.Saved -> {
+                    val target = result.value.colonyId?.let { ScanNavigation.Colony(it, printedNumber = null) }
+                        ?: ScanNavigation.Hive(id, printedNumber = null)
+                    _state.update { it.copy(newHive = null, navigation = target) }
+                }
                 is WriteResult.Rejected -> _state.update { it.copy(newHive = null, notice = ScanNotice.Rejected(result.errors.first())) }
                 WriteResult.NotFound -> _state.update { it.copy(newHive = null) }
             }
@@ -150,6 +187,13 @@ class ScanViewModel @Inject constructor(
     private suspend fun offer(outcome: ScanOutcome.CreateHive) {
         newHiveId = outcome.hiveId
         val options = apiaries.observeAll().first().sortedBy { it.name }.map { it.meta.id to it.name }
-        _state.update { it.copy(newHive = NewHiveForm(outcome.number.value), apiaries = listOf<Pair<UUID?, String>>(null to "") + options) }
+        val placed = colonies.observeOpenPlacements().first().map { it.colonyId }.toSet()
+        val names = colonies.observeDisplayNames().first()
+        val free = colonies.observeAll().first()
+            .filter { it.status == ColonyStatus.ACTIVE && it.meta.id !in placed }
+            .map { it.meta.id to names[it.meta.id] }
+        _state.update {
+            it.copy(newHive = NewHiveForm(outcome.number.value), apiaries = listOf<Pair<UUID?, String>>(null to "") + options, freeColonies = free)
+        }
     }
 }

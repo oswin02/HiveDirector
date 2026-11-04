@@ -6,6 +6,7 @@ import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
 import dagger.hilt.android.lifecycle.HiltViewModel
+import de.oswaldpitscheider.hivedirector.core.model.ColonyStatus
 import de.oswaldpitscheider.hivedirector.core.model.HiveStatus
 import de.oswaldpitscheider.hivedirector.core.model.QrCode
 import de.oswaldpitscheider.hivedirector.core.model.calculation.HiveNumbers
@@ -25,8 +26,8 @@ import kotlinx.coroutines.launch
 import java.time.LocalDate
 import java.util.UUID
 
-/** One placement in the hive's history (HM-34). */
-data class PlacementRow(val colonyName: String?, val from: LocalDate, val to: LocalDate?)
+/** One placement in the hive's history (HM-34); [colonyName] is null for a colony without a name. */
+data class PlacementRow(val colonyName: String?, val from: LocalDate, val to: LocalDate?, val deleted: Boolean = false)
 
 /** One stay in the hive's history of apiaries (WA-11); a null [apiaryName] is a deleted apiary. */
 data class StayRow(val apiaryName: String?, val from: LocalDate, val to: LocalDate?)
@@ -47,6 +48,10 @@ data class HiveDetail(
     val stays: List<StayRow> = emptyList(),
     /** HM-13: another live hive has the same number, e.g. after a sync. */
     val sharedNumber: Boolean = false,
+    /** HM-39: the hive is empty and not retired, so a colony can be put in. */
+    val canPutInColony: Boolean = false,
+    /** HM-39: an active colony without a hive exists, so it can be offered. */
+    val hasColonyWithoutHive: Boolean = false,
 )
 
 data class HiveDetailState(
@@ -77,26 +82,31 @@ class HiveDetailViewModel @AssistedInject constructor(
 
     private val detail = combine(
         hives.observe(id),
-        colonies.observeAll(),
+        combine(colonies.observeAll(), colonies.observeOpenPlacements(), ::Pair),
         colonies.observePlacementsOfHive(id),
         combine(apiaries.observeAll(), hives.observeStays(id), ::Pair),
         hives.observeAll(),
-    ) { hive, colonyList, placements, (apiaryList, stays), hiveList ->
+    ) { hive, (colonyList, open), placements, (apiaryList, stays), hiveList ->
         if (hive == null) return@combine null
+        val retired = hive.status == HiveStatus.RETIRED
+        val colonyId = Placements.currentColony(id, placements)
+        val placed = open.map { it.colonyId }.toSet()
         val colonyNames = colonyList.associate { it.meta.id to it.name }
         val apiaryNames = apiaryList.associate { it.meta.id to it.name }
         HiveDetail(
             displayName = hive.displayName,
             number = hive.number.value,
             apiaryName = hive.apiaryId?.let(apiaryNames::get),
-            retired = hive.status == HiveStatus.RETIRED,
+            retired = retired,
             notes = hive.notes,
             qrContent = QrCode.encode(hive),
-            currentColonyId = Placements.currentColony(id, placements),
-            currentColony = Placements.currentColony(id, placements)?.let(colonyNames::get),
-            history = placements.map { PlacementRow(colonyNames[it.colonyId], it.from, it.to) },
+            currentColonyId = colonyId,
+            currentColony = colonyId?.let(colonyNames::get),
+            history = placements.map { PlacementRow(colonyNames[it.colonyId], it.from, it.to, deleted = it.colonyId !in colonyNames) },
             stays = stays.map { StayRow(apiaryNames[it.apiaryId], it.from, it.to) },
             sharedNumber = id in HiveNumbers.shared(hiveList),
+            canPutInColony = colonyId == null && !retired,
+            hasColonyWithoutHive = colonyList.any { it.status == ColonyStatus.ACTIVE && it.meta.id !in placed },
         )
     }
 
@@ -111,7 +121,7 @@ class HiveDetailViewModel @AssistedInject constructor(
     }.stateIn(viewModelScope, SharingStarted.Eagerly, HiveDetailState())
 
     fun requestDelete() {
-        val occupied = (state.value.content as? ScreenState.Content)?.value?.currentColony != null
+        val occupied = (state.value.content as? ScreenState.Content)?.value?.currentColonyId != null
         dialogs.value = if (occupied) Dialogs(deleteBlocked = true) else Dialogs(confirmingDelete = true)
     }
 

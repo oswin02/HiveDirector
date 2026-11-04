@@ -23,22 +23,26 @@ import de.oswaldpitscheider.hivedirector.core.ui.component.CheckboxRow
 import de.oswaldpitscheider.hivedirector.core.ui.component.DropdownField
 import de.oswaldpitscheider.hivedirector.core.ui.component.FormActions
 import de.oswaldpitscheider.hivedirector.core.ui.component.FormTextField
-import de.oswaldpitscheider.hivedirector.core.ui.component.PickerField
 import de.oswaldpitscheider.hivedirector.core.ui.layout.ReadableScaffold
 import de.oswaldpitscheider.hivedirector.core.ui.state.LoadingIndicator
 import de.oswaldpitscheider.hivedirector.feature.hives.R
 import de.oswaldpitscheider.hivedirector.feature.hives.message
 import java.util.UUID
 
-/** [onCreated] opens a new colony's detail; [onClose] returns otherwise. */
+/**
+ * [onCreated] opens a new colony's detail; [onClose] returns otherwise. A new colony starts in [hiveId] when given
+ * (HM-39); [onScanHive] opens the scanner to pick its hive (HM-40).
+ */
 @Composable
 internal fun ColonyEditScreen(
     id: UUID?,
     onCreated: (UUID) -> Unit,
     onClose: () -> Unit,
+    onScanHive: () -> Unit,
+    hiveId: UUID? = null,
     viewModel: ColonyEditViewModel = hiltViewModel<ColonyEditViewModel, ColonyEditViewModel.Factory>(
-        key = id.toString(),
-        creationCallback = { it.create(id) },
+        key = "$id/$hiveId",
+        creationCallback = { it.create(id, hiveId) },
     ),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -70,12 +74,13 @@ internal fun ColonyEditScreen(
             )
             if (state.isNew) {
                 // HM-21: place the new colony directly in a free hive.
-                PickerField(
+                HivePicker(
                     label = stringResource(R.string.hives_colony_hive_optional),
                     options = listOf<Pair<UUID?, String>>(null to stringResource(R.string.hives_colony_no_hive)) +
                         state.freeHives.map { it.id to it.name },
                     selected = form.hiveId,
                     onSelect = { update(form.copy(hiveId = it)) },
+                    onScan = onScanHive,
                     error = state.errors[ColonyField.HIVE]?.let { stringResource(it.message()) },
                 )
             } else {

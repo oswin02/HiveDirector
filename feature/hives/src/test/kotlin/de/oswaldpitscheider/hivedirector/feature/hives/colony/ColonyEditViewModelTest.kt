@@ -3,6 +3,7 @@ package de.oswaldpitscheider.hivedirector.feature.hives.colony
 import de.oswaldpitscheider.hivedirector.core.model.ColonyOrigin
 import de.oswaldpitscheider.hivedirector.core.model.ColonyStatus
 import de.oswaldpitscheider.hivedirector.core.model.HiveStatus
+import de.oswaldpitscheider.hivedirector.core.model.PickedHive
 import de.oswaldpitscheider.hivedirector.core.model.calculation.QueenColour
 import de.oswaldpitscheider.hivedirector.core.model.validation.ValidationError
 import de.oswaldpitscheider.hivedirector.core.testing.MainDispatcherExtension
@@ -31,9 +32,47 @@ class ColonyEditViewModelTest {
     private val colonies = FakeColonyRepository()
     private val hives = FakeHiveRepository().apply { hives.value = emptyList() }
 
-    private fun newColony() = ColonyEditViewModel(id = null, colonies = colonies, hives = hives, clock = TEST_CLOCK, zones = TEST_ZONE)
+    private val picked = PickedHive()
 
-    private fun edit(id: UUID) = ColonyEditViewModel(id = id, colonies = colonies, hives = hives, clock = TEST_CLOCK, zones = TEST_ZONE)
+    private fun newColony(inHive: UUID? = null) =
+        ColonyEditViewModel(id = null, hiveId = inHive, colonies = colonies, hives = hives, picked = picked, clock = TEST_CLOCK, zones = TEST_ZONE)
+
+    private fun edit(id: UUID) =
+        ColonyEditViewModel(id = id, hiveId = null, colonies = colonies, hives = hives, picked = picked, clock = TEST_CLOCK, zones = TEST_ZONE)
+
+    @Test
+    fun `HM-39 a new colony from an empty hive has this hive already chosen`() {
+        val v1 = hive("V-1")
+        hives.hives.value = listOf(v1)
+
+        val viewModel = newColony(inHive = v1.meta.id)
+        viewModel.save()
+
+        assertEquals(v1.meta.id, colonies.placements.value.single().hiveId)
+    }
+
+    @Test
+    fun `HM-40 a hive picked by scanning is chosen and the pick is taken`() {
+        val v1 = hive("V-1")
+        hives.hives.value = listOf(v1)
+        val viewModel = newColony()
+
+        picked.pick(v1.meta.id)
+
+        assertEquals(v1.meta.id, viewModel.state.value.form.hiveId)
+        assertNull(picked.hive.value)
+    }
+
+    @Test
+    fun `HM-40 an old pick is not taken by a picker opened later`() {
+        val v1 = hive("V-1")
+        hives.hives.value = listOf(v1)
+        picked.pick(v1.meta.id)
+
+        val viewModel = newColony()
+
+        assertNull(viewModel.state.value.form.hiveId)
+    }
 
     private val saved get() = colonies.colonies.value
 

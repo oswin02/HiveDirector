@@ -16,6 +16,26 @@ How to write entries (docs/04-architecture/tech-stack-and-build.md#release-notes
 
 ## [Unreleased]
 
+### Deutsch
+
+#### Neu
+- Wer ein neues Etikett zum ersten Mal scannt, legt die Beute jetzt gleich mit ihrem Volk an: Ein neues Volk ist vorgewählt, ein Volk ohne Beute lässt sich auswählen, oder die Beute bleibt leer. Nach dem Speichern öffnet sich das Volk, bereit für die Durchsicht.
+- Eine leere Beute bietet „Volk einsetzen“ an: ein neues Volk mit dieser Beute oder ein vorhandenes Volk ohne Beute ab einem Datum.
+- Wo du eine Beute für ein Volk auswählst, gibt es einen Scan-Knopf: Das Etikett scannen genügt, ein unbekanntes Etikett legt die Beute dabei an.
+
+#### Behoben
+- Ein Volk ohne Namen zeigt die Beute nicht mehr als leer an, und in ihrem Verlauf steht es nicht mehr als gelöscht.
+
+### English
+
+#### New
+- Scanning a new label for the first time now sets up the hive together with its colony: a new colony is preselected, a colony without a hive can be picked, or the hive stays empty. After saving, the colony opens, ready for the inspection.
+- An empty hive offers "Put in colony": a new colony in this hive, or an existing colony without a hive from a date.
+- Wherever you pick a hive for a colony, there is a scan button: scanning the label is enough, and an unknown label creates the hive on the way.
+
+#### Fixed
+- A colony without a name no longer makes its hive look empty, and it no longer shows as deleted in the hive's history.
+
 ## [0.13.0] – 2026-11-04
 
 ### Deutsch

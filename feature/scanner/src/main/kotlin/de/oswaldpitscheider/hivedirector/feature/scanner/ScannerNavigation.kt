@@ -9,6 +9,9 @@ data object ScannerRoute : NavKey
 /** QR-26: the link of a label, opened outside the app. */
 data class ScanLinkRoute(val link: String) : NavKey
 
+/** HM-40: picks a free hive for a colony by scanning; the picker that opened it takes the hive. */
+data object ScanPickRoute : NavKey
+
 /** WA-08: selects the colonies of an apiary by scanning hive after hive. */
 data class ScanSelectRoute(val apiaryId: java.util.UUID) : NavKey
 
@@ -20,4 +23,5 @@ fun EntryProviderScope<NavKey>.scannerEntries(back: () -> Unit, open: (ScanNavig
     entry<ScannerRoute> { ScannerScreen(onNavigate = open, onClose = back) }
     entry<ScanLinkRoute> { key -> ScanLinkScreen(key.link, onNavigate = open, onClose = back) }
     entry<ScanSelectRoute> { key -> ScanSelectScreen(key.apiaryId, onClose = back) }
+    entry<ScanPickRoute> { ScanPickScreen(onClose = back) }
 }

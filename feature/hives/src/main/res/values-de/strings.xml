@@ -181,4 +181,11 @@
     <string name="hives_hive_stays">Bienenstände</string>
     <string name="hives_hive_stays_none">Noch an keinem Bienenstand.</string>
     <string name="hives_deleted_apiary">Gelöschter Bienenstand</string>
+    <string name="hives_put_in_colony">Volk einsetzen</string>
+    <string name="hives_put_in_new">Ein neues Volk</string>
+    <string name="hives_put_in_existing">Ein Volk ohne Beute</string>
+    <string name="hives_put_in_colony_field">Volk</string>
+    <string name="hives_put_in_date">In der Beute seit</string>
+    <string name="hives_put_in_none">Es gibt kein aktives Volk ohne Beute.</string>
+    <string name="hives_scan_hive">Beute scannen</string>
 </resources>

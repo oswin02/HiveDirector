@@ -1,5 +1,6 @@
 package de.oswaldpitscheider.hivedirector.feature.hives.colony
 
+import de.oswaldpitscheider.hivedirector.core.model.PickedHive
 import de.oswaldpitscheider.hivedirector.core.model.ColonyStatus
 import de.oswaldpitscheider.hivedirector.core.model.HiveStatus
 import de.oswaldpitscheider.hivedirector.core.model.validation.ValidationError
@@ -39,13 +40,27 @@ class MoveColonyViewModelTest {
         colonies.colonies.value = listOf(linde)
     }
 
+    private val picked = PickedHive()
+
     private fun moveOf(id: UUID) = MoveColonyViewModel(
         id = id,
         colonies = colonies,
         hives = hives,
+        picked = picked,
         clock = TEST_CLOCK,
         zones = TEST_ZONE,
     )
+
+    @Test
+    fun `HM-40 a hive picked by scanning is chosen as the target`() {
+        placed()
+        val viewModel = moveOf(linde.meta.id)
+
+        picked.pick(v2.meta.id)
+
+        assertEquals(v2.meta.id, viewModel.state.value.hiveId)
+        assertNull(picked.hive.value)
+    }
 
     private fun placed(from: String = "2026-04-01") {
         colonies.placements.value = listOf(placement(linde, v1, from = from))

@@ -11,6 +11,7 @@ import de.oswaldpitscheider.hivedirector.core.model.Colony
 import de.oswaldpitscheider.hivedirector.core.model.ColonyOrigin
 import de.oswaldpitscheider.hivedirector.core.model.ColonyStatus
 import de.oswaldpitscheider.hivedirector.core.model.HiveStatus
+import de.oswaldpitscheider.hivedirector.core.model.PickedHive
 import de.oswaldpitscheider.hivedirector.core.model.TimeZoneProvider
 import de.oswaldpitscheider.hivedirector.core.model.calculation.Placements
 import de.oswaldpitscheider.hivedirector.core.model.calculation.QueenColour
@@ -26,6 +27,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -72,25 +74,36 @@ data class ColonyEditState(
     val closed: Boolean = false,
 )
 
-/** Creates a colony when [id] is null, otherwise edits it (HM-20–22, HM-24, HM-26, HM-27). */
+/**
+ * Creates a colony when [id] is null, otherwise edits it (HM-20–22, HM-24, HM-26, HM-27). A new colony starts in
+ * [hiveId] when given (HM-39); a hive scanned from the picker is chosen (HM-40).
+ */
 @HiltViewModel(assistedFactory = ColonyEditViewModel.Factory::class)
 class ColonyEditViewModel @AssistedInject constructor(
-    @Assisted private val id: UUID?,
+    @Assisted("id") private val id: UUID?,
+    @Assisted("hiveId") hiveId: UUID?,
     private val colonies: ColonyRepository,
     hives: HiveRepository,
+    private val picked: PickedHive,
     clock: Clock,
     zones: TimeZoneProvider,
 ) : ViewModel() {
 
     @AssistedFactory
     interface Factory {
-        fun create(id: UUID?): ColonyEditViewModel
+        fun create(@Assisted("id") id: UUID?, @Assisted("hiveId") hiveId: UUID?): ColonyEditViewModel
     }
 
     private val thisYear = clock.now().atZone(zones.zone()).year
 
     private val _state = MutableStateFlow(
-        ColonyEditState(isNew = id == null, loading = id != null, queenYears = queenYearOptions(thisYear, stored = null)),
+        ColonyEditState(
+            isNew = id == null,
+            loading = id != null,
+            // HM-39: a new colony from an empty hive has this hive chosen.
+            form = ColonyForm(hiveId = hiveId),
+            queenYears = queenYearOptions(thisYear, stored = null),
+        ),
     )
     val state: StateFlow<ColonyEditState> = _state.asStateFlow()
 
@@ -98,6 +111,14 @@ class ColonyEditViewModel @AssistedInject constructor(
     private var placed = false
 
     init {
+        // HM-40: only a hive scanned from this picker counts.
+        picked.clear()
+        viewModelScope.launch {
+            picked.hive.filterNotNull().collect { hive ->
+                _state.update { it.copy(form = it.form.copy(hiveId = hive), errors = it.errors - ColonyField.HIVE) }
+                picked.clear()
+            }
+        }
         viewModelScope.launch {
             combine(hives.observeAll(), colonies.observeOpenPlacements()) { hiveList, open ->
                 hiveList

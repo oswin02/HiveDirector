@@ -9,6 +9,7 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import de.oswaldpitscheider.hivedirector.core.model.Clock
 import de.oswaldpitscheider.hivedirector.core.model.ColonyStatus
 import de.oswaldpitscheider.hivedirector.core.model.HiveStatus
+import de.oswaldpitscheider.hivedirector.core.model.PickedHive
 import de.oswaldpitscheider.hivedirector.core.model.TimeZoneProvider
 import de.oswaldpitscheider.hivedirector.core.model.calculation.Placements
 import de.oswaldpitscheider.hivedirector.core.model.repository.ColonyRepository
@@ -20,6 +21,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -55,6 +57,7 @@ class MoveColonyViewModel @AssistedInject constructor(
     @Assisted private val id: UUID,
     private val colonies: ColonyRepository,
     hives: HiveRepository,
+    private val picked: PickedHive,
     clock: Clock,
     zones: TimeZoneProvider,
 ) : ViewModel() {
@@ -71,6 +74,14 @@ class MoveColonyViewModel @AssistedInject constructor(
     private var placed = false
 
     init {
+        // HM-40: only a hive scanned from this picker counts.
+        picked.clear()
+        viewModelScope.launch {
+            picked.hive.filterNotNull().collect { hive ->
+                selectHive(hive)
+                picked.clear()
+            }
+        }
         viewModelScope.launch {
             val colony = colonies.observe(id).first()
             if (colony == null || colony.status != ColonyStatus.ACTIVE) {

@@ -16,9 +16,16 @@
     <string name="scanner_new_hive_name">Name (optional)</string>
     <string name="scanner_new_hive_apiary">Apiary</string>
     <string name="scanner_new_hive_no_apiary">No apiary</string>
-    <string name="scanner_new_hive_create">Create hive</string>
+    <string name="scanner_new_hive_create">Create</string>
+    <string name="scanner_new_hive_occupant">What lives in it?</string>
+    <string name="scanner_new_hive_new_colony">A new colony</string>
+    <string name="scanner_new_hive_existing_colony">A colony without a hive</string>
+    <string name="scanner_new_hive_nothing">Nothing yet</string>
+    <string name="scanner_new_hive_colony">Colony</string>
     <string name="scanner_notice_not_in_round">This hive has no colony of the apiary of your round. The round goes on.</string>
     <string name="scanner_notice_not_at_apiary">No colony of this apiary lives in this hive. Scanning goes on.</string>
+    <string name="scanner_notice_occupied">A colony lives in this hive already. Scan a free hive.</string>
+    <string name="scanner_notice_retired">This hive is retired. Scan a free hive.</string>
     <string name="scanner_select_title">Select by scanning</string>
     <string name="scanner_select_hint">Scan hive after hive. Each colony is added with a short vibration.</string>
     <plurals name="scanner_select_count">
@@ -26,4 +33,5 @@
         <item quantity="other">%1$d colonies selected</item>
     </plurals>
     <string name="scanner_select_done">Done</string>
+    <string name="scanner_pick_hint">Scan the label of a free hive. An unknown label creates the hive.</string>
 </resources>

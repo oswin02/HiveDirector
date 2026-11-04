@@ -5,6 +5,9 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -31,6 +34,8 @@ import de.oswaldpitscheider.hivedirector.core.ui.component.AppTopBar
 import de.oswaldpitscheider.hivedirector.core.ui.component.FormTextField
 import de.oswaldpitscheider.hivedirector.core.ui.component.NoticeDialog
 import de.oswaldpitscheider.hivedirector.core.ui.component.PickerField
+import de.oswaldpitscheider.hivedirector.core.ui.component.RadioRow
+import de.oswaldpitscheider.hivedirector.core.ui.component.colonyLabel
 import java.util.UUID
 
 @EntryPoint
@@ -80,7 +85,9 @@ internal fun ScanDialogs(state: ScanState, viewModel: ScanViewModel, onDismiss: 
     state.notice?.let { notice ->
         NoticeDialog(noticeText(notice), onDismiss = onDismiss)
     }
-    state.newHive?.let { form -> NewHiveDialog(form, state.apiaries, viewModel, onDismiss) }
+    state.newHive?.let { form ->
+        NewHiveDialog(form, state.apiaries, state.freeColonies, viewModel::updateNewHive, viewModel::createHive, onDismiss)
+    }
 }
 
 @Composable
@@ -91,28 +98,67 @@ internal fun noticeText(notice: ScanNotice): String = when (notice) {
     is ScanNotice.Rejected -> stringResource(R.string.scanner_notice_rejected)
     ScanNotice.NotInRound -> stringResource(R.string.scanner_notice_not_in_round)
     ScanNotice.NotAtApiary -> stringResource(R.string.scanner_notice_not_at_apiary)
+    ScanNotice.HiveOccupied -> stringResource(R.string.scanner_notice_occupied)
+    ScanNotice.HiveRetired -> stringResource(R.string.scanner_notice_retired)
 }
 
-/** QR-25: a label printed in advance; the number and the UUID come from the label. */
+/**
+ * QR-25: a label printed in advance; the number and the UUID come from the label. With [freeColonies] it also asks
+ * what lives in the hive, offering an existing colony only when there is one; without, it does not ask (HM-40).
+ */
 @Composable
-private fun NewHiveDialog(form: NewHiveForm, apiaries: List<Pair<UUID?, String>>, viewModel: ScanViewModel, onDismiss: () -> Unit) {
+internal fun NewHiveDialog(
+    form: NewHiveForm,
+    apiaries: List<Pair<UUID?, String>>,
+    freeColonies: List<Pair<UUID, String?>>?,
+    onChange: (NewHiveForm) -> Unit,
+    onCreate: () -> Unit,
+    onDismiss: () -> Unit,
+) {
     val none = stringResource(R.string.scanner_new_hive_no_apiary)
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.scanner_new_hive_title, form.number)) },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text(stringResource(R.string.scanner_new_hive_text))
-                FormTextField(stringResource(R.string.scanner_new_hive_name), form.name, { viewModel.updateNewHive(form.copy(name = it)) })
+                FormTextField(stringResource(R.string.scanner_new_hive_name), form.name, { onChange(form.copy(name = it)) })
                 PickerField(
                     label = stringResource(R.string.scanner_new_hive_apiary),
                     options = apiaries.map { (id, name) -> id to (if (id == null) none else name) },
                     selected = form.apiaryId,
-                    onSelect = { viewModel.updateNewHive(form.copy(apiaryId = it)) },
+                    onSelect = { onChange(form.copy(apiaryId = it)) },
                 )
+                if (freeColonies != null) OccupantChoices(form, freeColonies, onChange)
             }
         },
-        confirmButton = { TextButton(onClick = viewModel::createHive) { Text(stringResource(R.string.scanner_new_hive_create)) } },
+        confirmButton = {
+            TextButton(onClick = onCreate, enabled = form.canCreate) { Text(stringResource(R.string.scanner_new_hive_create)) }
+        },
         dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(UiR.string.core_ui_cancel)) } },
     )
+}
+
+/** QR-25: a new colony, an existing colony without a hive, or nothing. */
+@Composable
+private fun OccupantChoices(form: NewHiveForm, freeColonies: List<Pair<UUID, String?>>, onChange: (NewHiveForm) -> Unit) {
+    @Composable
+    fun choice(label: Int, choice: OccupantChoice) =
+        RadioRow(stringResource(label), selected = form.occupant == choice, onClick = { onChange(form.copy(occupant = choice)) })
+
+    Text(stringResource(R.string.scanner_new_hive_occupant), style = MaterialTheme.typography.titleSmall)
+    Column(Modifier.selectableGroup()) {
+        choice(R.string.scanner_new_hive_new_colony, OccupantChoice.NEW_COLONY)
+        if (freeColonies.isNotEmpty()) choice(R.string.scanner_new_hive_existing_colony, OccupantChoice.EXISTING)
+        choice(R.string.scanner_new_hive_nothing, OccupantChoice.NOTHING)
+    }
+    if (form.occupant == OccupantChoice.EXISTING) {
+        val unnamed = colonyLabel(null)
+        PickerField(
+            label = stringResource(R.string.scanner_new_hive_colony),
+            options = freeColonies.map { (id, name) -> Pair<UUID?, String>(id, name ?: unnamed) },
+            selected = form.colonyId,
+            onSelect = { onChange(form.copy(colonyId = it)) },
+        )
+    }
 }

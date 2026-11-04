@@ -17,7 +17,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import de.oswaldpitscheider.hivedirector.core.ui.component.AppTopBar
 import de.oswaldpitscheider.hivedirector.core.ui.component.DateField
 import de.oswaldpitscheider.hivedirector.core.ui.component.FormActions
-import de.oswaldpitscheider.hivedirector.core.ui.component.PickerField
 import de.oswaldpitscheider.hivedirector.core.ui.component.colonyLabel
 import de.oswaldpitscheider.hivedirector.core.ui.layout.ReadableScaffold
 import de.oswaldpitscheider.hivedirector.core.ui.state.EmptyMessage
@@ -30,6 +29,7 @@ import java.util.UUID
 internal fun MoveColonyScreen(
     id: UUID,
     onClose: () -> Unit,
+    onScanHive: () -> Unit,
     viewModel: MoveColonyViewModel = hiltViewModel<MoveColonyViewModel, MoveColonyViewModel.Factory>(
         key = id.toString(),
         creationCallback = { it.create(id) },
@@ -53,15 +53,14 @@ internal fun MoveColonyScreen(
         ) {
             Text(colonyLabel(state.colonyName))
             state.currentHiveName?.let { Text(stringResource(R.string.hives_move_current, it)) }
-            if (state.freeHives.isEmpty()) {
-                EmptyMessage(stringResource(R.string.hives_move_no_free))
-                return@Column
-            }
-            PickerField(
+            // HM-40: without a free hive in the list, scanning a new label still creates one.
+            if (state.freeHives.isEmpty() && state.hiveId == null) EmptyMessage(stringResource(R.string.hives_move_no_free))
+            HivePicker(
                 label = stringResource(if (state.currentHiveName == null) R.string.hives_colony_hive else R.string.hives_move_target),
                 options = state.freeHives.map { it.id to it.name },
                 selected = state.hiveId,
                 onSelect = { it?.let(viewModel::selectHive) },
+                onScan = onScanHive,
                 error = state.errors[MoveField.HIVE]?.let { stringResource(it.message()) },
             )
             DateField(

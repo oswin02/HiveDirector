@@ -39,6 +39,41 @@ class HiveDetailViewModelTest {
     private val HiveDetailViewModel.detail get() = (state.value.content as ScreenState.Content).value
 
     @Test
+    fun `HM-39 an empty hive that is not retired offers to put in a colony, an existing one only when there is one`() {
+        val empty = hive("V-1")
+        val occupied = hive("V-2")
+        val retired = hive("V-3", status = HiveStatus.RETIRED)
+        val linde = colony("Linde")
+        hives.hives.value = listOf(empty, occupied, retired)
+        colonies.colonies.value = listOf(linde)
+        colonies.placements.value = listOf(placement(linde, occupied, "2026-04-01"))
+
+        assertTrue(detailOf(empty.meta.id).detail.canPutInColony)
+        assertFalse(detailOf(empty.meta.id).detail.hasColonyWithoutHive)
+        assertFalse(detailOf(occupied.meta.id).detail.canPutInColony)
+        assertFalse(detailOf(retired.meta.id).detail.canPutInColony)
+
+        colonies.colonies.value = listOf(linde, colony("Schwarm"))
+        assertTrue(detailOf(empty.meta.id).detail.hasColonyWithoutHive)
+    }
+
+    @Test
+    fun `LO-08 a colony without a name counts as living in the hive and is not shown as deleted`() {
+        val v1 = hive("V-1")
+        val nameless = colony("x").copy(name = null)
+        hives.hives.value = listOf(v1)
+        colonies.colonies.value = listOf(nameless)
+        val gone = colony("Weg")
+        colonies.placements.value = listOf(placement(nameless, v1, "2026-04-01"), placement(gone, v1, "2025-04-01", to = "2026-03-01"))
+
+        val detail = detailOf(v1.meta.id).detail
+
+        assertEquals(nameless.meta.id, detail.currentColonyId)
+        assertFalse(detail.canPutInColony)
+        assertEquals(listOf(false, true), detail.history.map { it.deleted })
+    }
+
+    @Test
     fun `HM-14 a new hive shows its QR code right away`() = runTest {
         hives.hives.value = emptyList()
         val created = (hives.create(HiveInput(number = "V-014")) as WriteResult.Saved).value

@@ -18,6 +18,7 @@ import de.oswaldpitscheider.hivedirector.core.data.repository.RoomApiaryReposito
 import de.oswaldpitscheider.hivedirector.core.data.repository.RoomColonyRepository
 import de.oswaldpitscheider.hivedirector.core.data.repository.RoomHarvestRepository
 import de.oswaldpitscheider.hivedirector.core.data.repository.RoomHiveRepository
+import de.oswaldpitscheider.hivedirector.core.data.repository.RoomHiveSetup
 import de.oswaldpitscheider.hivedirector.core.data.repository.RoomInspectionRepository
 import de.oswaldpitscheider.hivedirector.core.data.repository.RoomPersonRepository
 import de.oswaldpitscheider.hivedirector.core.data.repository.RoomTaskRepository
@@ -29,6 +30,7 @@ import de.oswaldpitscheider.hivedirector.core.data.settings.settingsDataStore
 import de.oswaldpitscheider.hivedirector.core.model.Clock
 import de.oswaldpitscheider.hivedirector.core.model.DeviceIdProvider
 import de.oswaldpitscheider.hivedirector.core.model.ColonySelection
+import de.oswaldpitscheider.hivedirector.core.model.PickedHive
 import de.oswaldpitscheider.hivedirector.core.model.IdGenerator
 import de.oswaldpitscheider.hivedirector.core.model.RoundSession
 import de.oswaldpitscheider.hivedirector.core.model.TimeZoneProvider
@@ -36,6 +38,7 @@ import de.oswaldpitscheider.hivedirector.core.model.repository.ApiaryRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.ColonyRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.HarvestRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.HiveRepository
+import de.oswaldpitscheider.hivedirector.core.model.repository.HiveSetup
 import de.oswaldpitscheider.hivedirector.core.model.repository.InspectionRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.PersonRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.TaskRepository
@@ -99,6 +102,11 @@ object DataModule {
     @Singleton
     fun colonySelection(): ColonySelection = ColonySelection()
 
+    /** HM-40: the hive picked by scanning, handed from the scanner to the hive picker. */
+    @Provides
+    @Singleton
+    fun pickedHive(): PickedHive = PickedHive()
+
     /** Asked on every write, so "today" follows the zone the device is in now. */
     @Provides
     fun zones(): TimeZoneProvider = TimeZoneProvider { ZoneId.systemDefault() }
@@ -125,6 +133,9 @@ abstract class RepositoryModule {
 
     @Binds @Singleton
     abstract fun colonies(impl: RoomColonyRepository): ColonyRepository
+
+    @Binds @Singleton
+    abstract fun hiveSetup(impl: RoomHiveSetup): HiveSetup
 
     @Binds @Singleton
     abstract fun inspections(impl: RoomInspectionRepository): InspectionRepository

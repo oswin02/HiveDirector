@@ -181,4 +181,11 @@
     <string name="hives_hive_stays">Apiaries</string>
     <string name="hives_hive_stays_none">Not at an apiary yet.</string>
     <string name="hives_deleted_apiary">Deleted apiary</string>
+    <string name="hives_put_in_colony">Put in colony</string>
+    <string name="hives_put_in_new">A new colony</string>
+    <string name="hives_put_in_existing">A colony without a hive</string>
+    <string name="hives_put_in_colony_field">Colony</string>
+    <string name="hives_put_in_date">In the hive from</string>
+    <string name="hives_put_in_none">There is no active colony without a hive.</string>
+    <string name="hives_scan_hive">Scan hive</string>
 </resources>

@@ -16,9 +16,16 @@
     <string name="scanner_new_hive_name">Name (optional)</string>
     <string name="scanner_new_hive_apiary">Bienenstand</string>
     <string name="scanner_new_hive_no_apiary">Kein Bienenstand</string>
-    <string name="scanner_new_hive_create">Beute anlegen</string>
+    <string name="scanner_new_hive_create">Anlegen</string>
+    <string name="scanner_new_hive_occupant">Was lebt darin?</string>
+    <string name="scanner_new_hive_new_colony">Ein neues Volk</string>
+    <string name="scanner_new_hive_existing_colony">Ein Volk ohne Beute</string>
+    <string name="scanner_new_hive_nothing">Noch nichts</string>
+    <string name="scanner_new_hive_colony">Volk</string>
     <string name="scanner_notice_not_in_round">In dieser Beute lebt kein Volk des Stands, den du gerade durchgehst. Der Durchgang geht weiter.</string>
     <string name="scanner_notice_not_at_apiary">In dieser Beute lebt kein Volk dieses Stands. Das Scannen geht weiter.</string>
+    <string name="scanner_notice_occupied">In dieser Beute lebt schon ein Volk. Scanne eine freie Beute.</string>
+    <string name="scanner_notice_retired">Diese Beute ist ausgemustert. Scanne eine freie Beute.</string>
     <string name="scanner_select_title">Per Scan auswählen</string>
     <string name="scanner_select_hint">Scanne Beute für Beute. Jedes Volk wird mit einer kurzen Vibration hinzugefügt.</string>
     <plurals name="scanner_select_count">
@@ -26,4 +33,5 @@
         <item quantity="other">%1$d Völker ausgewählt</item>
     </plurals>
     <string name="scanner_select_done">Fertig</string>
+    <string name="scanner_pick_hint">Scanne das Etikett einer freien Beute. Ein unbekanntes Etikett legt die Beute an.</string>
 </resources>
