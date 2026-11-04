@@ -16,6 +16,16 @@ How to write entries (docs/04-architecture/tech-stack-and-build.md#release-notes
 
 ## [Unreleased]
 
+### Deutsch
+
+#### Verbessert
+- Beim Etikettendruck bleibt die App auch bei vielen Etiketten bedienbar. Die Vorschau entsteht im Hintergrund, sobald du beim Eintippen von Präfix oder Bereich kurz innehältst. Bis sie fertig ist und während das PDF erstellt wird, zeigt die App das an, und Teilen und Speichern warten so lange.
+
+### English
+
+#### Improved
+- Printing labels keeps the app responsive, also with many labels. The preview is prepared in the background as soon as you pause typing the prefix or range. Until it is ready, and while the PDF is created, the app shows that it is working, and sharing and saving wait for it.
+
 ## [0.13.0] – 2026-11-04
 
 ### Deutsch

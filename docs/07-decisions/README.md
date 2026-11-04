@@ -51,6 +51,7 @@ Each file records one decision that shaped the project, with the alternatives th
 | [0042](0042-hive-types-as-codes-and-own-records.md) | Predefined hive types as codes, own types as synced records | accepted |
 | [0043](0043-withdrawal-days-in-templates.md) | A treatment template may carry the beekeeper's own withdrawal days | accepted |
 | [0044](0044-map-with-openstreetmap.md) | A map with OpenStreetMap data, the first feature using the internet | accepted |
+| [0045](0045-label-preview-in-the-background.md) | The label preview is built in the background while typing, without a button | accepted |
 
 ## Writing a New Record
 - File name: `NNNN-short-title.md`, numbered in order. Numbers are never reused.

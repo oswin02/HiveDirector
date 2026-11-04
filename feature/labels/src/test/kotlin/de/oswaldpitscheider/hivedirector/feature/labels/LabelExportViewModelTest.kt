@@ -10,13 +10,24 @@ import de.oswaldpitscheider.hivedirector.core.testing.FakeHiveRepository
 import de.oswaldpitscheider.hivedirector.core.testing.FakeSettingsRepository
 import de.oswaldpitscheider.hivedirector.core.testing.MainDispatcherExtension
 import de.oswaldpitscheider.hivedirector.core.testing.hive
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.async
+import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.advanceTimeBy
+import kotlinx.coroutines.test.advanceUntilIdle
+import kotlinx.coroutines.test.runCurrent
+import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.extension.RegisterExtension
 import java.util.UUID
 
+@OptIn(ExperimentalCoroutinesApi::class)
 class LabelExportViewModelTest {
 
     @JvmField
@@ -40,7 +51,14 @@ class LabelExportViewModelTest {
 
     private val log = FakeErrorLog()
 
-    private fun exportOf(hiveIds: List<UUID>?) = LabelExportViewModel(hiveIds, hives, settings, ids, writer, log)
+    /** The preview is prepared here, on the scheduler of the test's main dispatcher (QR-35). */
+    private val computation = StandardTestDispatcher(main.dispatcher.scheduler)
+
+    private fun exportOf(hiveIds: List<UUID>?) = LabelExportViewModel(hiveIds, hives, settings, ids, writer, log, computation)
+
+    private fun preview(state: LabelExportState) = state.preview.flatten().map { it.content }
+
+    private fun test(body: suspend TestScope.() -> Unit) = runTest(main.dispatcher) { body() }
 
     @Test
     fun `QR-10 and QR-13 the selected hives become labels with their code and display name`() {
@@ -108,20 +126,85 @@ class LabelExportViewModelTest {
     }
 
     @Test
-    fun `ER-03 labels that cannot be shared or saved are logged`() {
+    fun `QR-35 the preview of selected hives is prepared off the main thread, with the QR codes`() = test {
+        val export = exportOf(listOf(blue.meta.id, plain.meta.id))
+        assertTrue(export.state.value.building)
+        assertTrue(export.state.value.preview.isEmpty())
+
+        runCurrent()
+
+        val state = export.state.value
+        assertFalse(state.building)
+        assertEquals(state.labels, preview(state))
+        assertEquals(QrCode.encode(blue), state.preview.single().first().content.code)
+    }
+
+    @Test
+    fun `QR-35 labels in advance are previewed once the typing pauses for half a second`() = test {
+        val export = exportOf(null)
+        advanceUntilIdle()
+
+        export.updateAdvance(AdvanceForm(prefix = "V-", from = "1", to = "2"))
+        advanceTimeBy(200)
+        export.updateAdvance(AdvanceForm(prefix = "V-", from = "1", to = "20"))
+        advanceTimeBy(200)
+        export.updateAdvance(AdvanceForm(prefix = "V-", from = "1", to = "200"))
+
+        // The summary follows the typing at once, the pages after the pause.
+        assertEquals(200, export.state.value.labels.size)
+        assertTrue(export.state.value.building)
+        advanceTimeBy(499)
+        assertTrue(export.state.value.building)
+
+        advanceUntilIdle()
+
+        assertFalse(export.state.value.building)
+        assertEquals(export.state.value.labels, preview(export.state.value))
+    }
+
+    @Test
+    fun `QR-35 an invalid range needs no preview`() = test {
+        val export = exportOf(null)
+        advanceUntilIdle()
+
+        export.updateAdvance(AdvanceForm(prefix = "V-", from = "1", to = "x"))
+
+        assertFalse(export.state.value.building)
+        assertTrue(export.state.value.preview.isEmpty())
+    }
+
+    @Test
+    fun `QR-36 while the PDF is written, the state says so and a second export is ignored`() = test {
+        val export = exportOf(listOf(blue.meta.id))
+        val done = CompletableDeferred<Unit>()
+
+        val first = async { export.export(saved = true) { done.await() } }
+        runCurrent()
+        assertTrue(export.state.value.exporting)
+        assertNull(export.export(saved = true) { })
+
+        done.complete(Unit)
+
+        assertTrue(first.await()!!.isSuccess)
+        assertFalse(export.state.value.exporting)
+    }
+
+    @Test
+    fun `ER-03 labels that cannot be shared or saved are logged`() = test {
         val failure = java.io.IOException("no space left")
 
-        exportOf(listOf(blue.meta.id)).exportFailed(failure)
+        val result = exportOf(listOf(blue.meta.id)).export(saved = false) { throw failure }
 
+        assertTrue(result!!.isFailure)
         assertEquals(listOf(ErrorArea.LABELS to failure), log.errors.toList())
     }
 
     @Test
-    fun `ER-08 sharing and saving labels leave a step in the trail`() {
+    fun `ER-08 sharing and saving labels leave a step in the trail`() = test {
         val export = exportOf(listOf(blue.meta.id))
 
-        export.exported(saved = false)
-        export.exported(saved = true)
+        export.export(saved = false) { }
+        export.export(saved = true) { }
 
         assertEquals(listOf("Labels shared", "Labels saved"), log.steps.toList())
     }

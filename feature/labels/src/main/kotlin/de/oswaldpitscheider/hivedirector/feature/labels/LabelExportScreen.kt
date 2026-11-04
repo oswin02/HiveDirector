@@ -8,12 +8,14 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -37,18 +39,21 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import de.oswaldpitscheider.hivedirector.core.model.calculation.LabelRect
 import de.oswaldpitscheider.hivedirector.core.model.validation.ValidationError
 import de.oswaldpitscheider.hivedirector.core.ui.component.AppTopBar
 import de.oswaldpitscheider.hivedirector.core.ui.component.FormTextField
 import de.oswaldpitscheider.hivedirector.core.ui.state.LoadingIndicator
+import de.oswaldpitscheider.hivedirector.core.ui.state.ProgressNote
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.util.UUID
 import de.oswaldpitscheider.hivedirector.core.ui.R as UiR
 
-/** Labels for the selected hives, or in advance when [hiveIds] is null: preview, share or save as PDF (QR-10, QR-16, QR-19). */
+/**
+ * Labels for the selected hives, or in advance when [hiveIds] is null: preview, share or save as PDF (QR-10, QR-16,
+ * QR-19). A lazy list, so only the pages on the screen are drawn (QR-35).
+ */
 @Composable
 internal fun LabelExportScreen(
     hiveIds: List<UUID>?,
@@ -67,25 +72,15 @@ internal fun LabelExportScreen(
     val save = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument(LabelFiles.PDF)) { uri ->
         if (uri == null) return@rememberLauncherForActivityResult
         scope.launch {
-            runCatching { withContext(Dispatchers.IO) { LabelFiles.save(context, uri, viewModel::writePdf) } }
-                .onSuccess { viewModel.exported(saved = true) }
-                .onFailure {
-                    viewModel.exportFailed(it)
-                    snackbar.showSnackbar(failed)
-                }
+            viewModel.export(saved = true) { withContext(Dispatchers.IO) { LabelFiles.save(context, uri, viewModel::writePdf) } }
+                ?.onFailure { snackbar.showSnackbar(failed) }
         }
     }
     val share = {
         scope.launch {
-            runCatching { withContext(Dispatchers.IO) { LabelFiles.shareIntent(context, fileName, viewModel::writePdf) } }
-                .onSuccess {
-                    context.startActivity(it)
-                    viewModel.exported(saved = false)
-                }
-                .onFailure {
-                    viewModel.exportFailed(it)
-                    snackbar.showSnackbar(failed)
-                }
+            viewModel.export(saved = false) { withContext(Dispatchers.IO) { LabelFiles.shareIntent(context, fileName, viewModel::writePdf) } }
+                ?.onSuccess { context.startActivity(it) }
+                ?.onFailure { snackbar.showSnackbar(failed) }
         }
     }
 
@@ -100,49 +95,67 @@ internal fun LabelExportScreen(
             LoadingIndicator(Modifier.padding(padding))
             return@ReadableScaffold
         }
-        Column(
-            modifier = Modifier
-                .padding(padding)
-                .verticalScroll(rememberScrollState())
-                .padding(16.dp),
+        LazyColumn(
+            modifier = Modifier.padding(padding),
+            contentPadding = PaddingValues(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            state.advance?.let { form -> AdvanceFields(form, state, viewModel::updateAdvance) }
+            state.advance?.let { form -> item(key = "advance") { AdvanceFields(form, state, viewModel::updateAdvance) } }
             if (state.labels.isNotEmpty()) {
-                val pages = pluralStringResource(R.plurals.labels_pages, state.pages, state.pages)
-                Text(pluralStringResource(R.plurals.labels_summary, state.labels.size, state.labels.size, pages), style = MaterialTheme.typography.titleMedium)
-                Text(stringResource(R.string.labels_cutting_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Button(onClick = { share() }, modifier = Modifier.weight(1f)) { Text(stringResource(R.string.labels_share)) }
-                    OutlinedButton(onClick = { save.launch(fileName) }, modifier = Modifier.weight(1f)) { Text(stringResource(R.string.labels_save)) }
-                }
-                LabelPdf.pages(state.page, state.labels).forEachIndexed { index, page -> PagePreview(index + 1, page) }
+                item(key = "actions") { Actions(state, onShare = { share() }, onSave = { save.launch(fileName) }) }
+                previewPages(state)
             }
         }
     }
 }
 
+/** Summary, sharing and saving; both wait while the preview is prepared or the PDF written (QR-35, QR-36). */
+@Composable
+private fun Actions(state: LabelExportState, onShare: () -> Unit, onSave: () -> Unit) {
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        val pages = pluralStringResource(R.plurals.labels_pages, state.pages, state.pages)
+        Text(pluralStringResource(R.plurals.labels_summary, state.labels.size, state.labels.size, pages), style = MaterialTheme.typography.titleMedium)
+        Text(stringResource(R.string.labels_cutting_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        val ready = !state.building && !state.exporting
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Button(onClick = onShare, enabled = ready, modifier = Modifier.weight(1f)) { Text(stringResource(R.string.labels_share)) }
+            OutlinedButton(onClick = onSave, enabled = ready, modifier = Modifier.weight(1f)) { Text(stringResource(R.string.labels_save)) }
+        }
+        if (state.exporting) ProgressNote(stringResource(R.string.labels_writing_pdf))
+    }
+}
+
+private fun LazyListScope.previewPages(state: LabelExportState) {
+    if (state.building) {
+        item(key = "building") { ProgressNote(stringResource(R.string.labels_building_preview)) }
+    } else {
+        itemsIndexed(state.preview) { index, page -> PagePreview(index + 1, page) }
+    }
+}
+
 @Composable
 private fun AdvanceFields(form: AdvanceForm, state: LabelExportState, onChange: (AdvanceForm) -> Unit) {
-    Text(stringResource(R.string.labels_in_advance_hint), style = MaterialTheme.typography.bodyMedium)
-    FormTextField(stringResource(R.string.labels_prefix), form.prefix, { onChange(form.copy(prefix = it)) })
-    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        Column(Modifier.weight(1f)) {
-            FormTextField(stringResource(R.string.labels_from), form.from, { onChange(form.copy(from = it)) }, wholeNumber = true)
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Text(stringResource(R.string.labels_in_advance_hint), style = MaterialTheme.typography.bodyMedium)
+        FormTextField(stringResource(R.string.labels_prefix), form.prefix, { onChange(form.copy(prefix = it)) })
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column(Modifier.weight(1f)) {
+                FormTextField(stringResource(R.string.labels_from), form.from, { onChange(form.copy(from = it)) }, wholeNumber = true)
+            }
+            Column(Modifier.weight(1f)) {
+                FormTextField(stringResource(R.string.labels_to), form.to, { onChange(form.copy(to = it)) }, wholeNumber = true)
+            }
         }
-        Column(Modifier.weight(1f)) {
-            FormTextField(stringResource(R.string.labels_to), form.to, { onChange(form.copy(to = it)) }, wholeNumber = true)
+        state.error?.let { Text(stringResource(it.message()), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
+        if (state.skipped.isNotEmpty()) {
+            Text(stringResource(R.string.labels_skipped, state.skipped.joinToString(", ")), style = MaterialTheme.typography.bodySmall)
         }
-    }
-    state.error?.let { Text(stringResource(it.message()), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
-    if (state.skipped.isNotEmpty()) {
-        Text(stringResource(R.string.labels_skipped, state.skipped.joinToString(", ")), style = MaterialTheme.typography.bodySmall)
     }
 }
 
 /** One A4 page drawn like the PDF, scaled to the screen width. */
 @Composable
-private fun PagePreview(number: Int, labels: List<Pair<LabelRect, LabelContent>>) {
+private fun PagePreview(number: Int, labels: List<PlacedLabel>) {
     val description = stringResource(R.string.labels_page_preview, number)
     Canvas(
         Modifier

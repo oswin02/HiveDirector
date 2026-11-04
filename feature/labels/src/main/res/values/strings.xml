@@ -18,6 +18,8 @@
     <string name="labels_cutting_hint">Cut the labels apart, spread them on the laminating pouch with room around each, laminate them and cut them out with a foil margin.</string>
     <string name="labels_share">Share PDF</string>
     <string name="labels_save">Save PDF</string>
+    <string name="labels_building_preview">Preparing the preview…</string>
+    <string name="labels_writing_pdf">Creating the PDF…</string>
     <string name="labels_file_name">HiveDirector-labels.pdf</string>
     <string name="labels_page_preview">Page %1$d</string>
     <string name="labels_error_range">Enter a range from a smaller to a larger number.</string>

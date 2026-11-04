@@ -329,7 +329,8 @@ class ScreenshotTest {
         val inAdvance = composeRule.activity.getString(HivesR.string.hives_labels_in_advance)
         composeRule.waitForText(inAdvance)
         composeRule.onNode(hasText(inAdvance), useUnmergedTree = true).performClick()
-        composeRule.waitForText(composeRule.activity.getString(LabelsR.string.labels_share))
+        // The preview is prepared in the background (QR-35).
+        composeRule.waitFor(hasContentDescription(composeRule.activity.getString(LabelsR.string.labels_page_preview, 1)))
         capture(locale, "12-labels-in-advance")
 
         // The More tab still shows the batch from above; tapping it again returns to its menu.

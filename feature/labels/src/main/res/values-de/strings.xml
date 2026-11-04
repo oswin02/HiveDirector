@@ -18,6 +18,8 @@
     <string name="labels_cutting_hint">Schneide die Etiketten auseinander, lege sie mit Abstand auf die Laminierfolie, laminiere sie und schneide sie mit Folienrand aus.</string>
     <string name="labels_share">PDF teilen</string>
     <string name="labels_save">PDF speichern</string>
+    <string name="labels_building_preview">Vorschau wird erstellt …</string>
+    <string name="labels_writing_pdf">PDF wird erstellt …</string>
     <string name="labels_file_name">HiveDirector-Etiketten.pdf</string>
     <string name="labels_page_preview">Seite %1$d</string>
     <string name="labels_error_range">Gib einen Bereich von einer kleineren zu einer größeren Zahl an.</string>
