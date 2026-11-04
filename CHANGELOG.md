@@ -28,6 +28,7 @@ How to write entries (docs/04-architecture/tech-stack-and-build.md#release-notes
 - Die Detailseite einer Beute zeigt die letzten drei Belegungen und Bienenstände; „Alle anzeigen“ zeigt den Rest.
 - Im Tab „Fällig“ stehen nur noch die Aufgaben, die in den letzten 14 Tagen erledigt wurden; „Alle erledigten anzeigen“ öffnet die ganze Liste.
 - Eine Aufgabe für mehrere Völker eines Bienenstands steht im Tab „Fällig“ in einer Zeile, offen wie erledigt. Ein Tipp zeigt die einzelnen Völker; sie lassen sich einzeln oder alle auf einmal abhaken.
+- Beim Etikettendruck bleibt die App auch bei vielen Etiketten bedienbar. Die Vorschau entsteht im Hintergrund, sobald du beim Eintippen von Präfix oder Bereich kurz innehältst. Bis sie fertig ist und während das PDF erstellt wird, zeigt die App das an, und Teilen und Speichern warten so lange.
 
 #### Behoben
 - Ein Volk ohne Namen zeigt die Beute nicht mehr als leer an, und in ihrem Verlauf steht es nicht mehr als gelöscht.
@@ -44,6 +45,7 @@ How to write entries (docs/04-architecture/tech-stack-and-build.md#release-notes
 - A hive's detail shows the latest three placements and apiaries; "Show all" shows the rest.
 - The Due tab lists only the tasks done in the last 14 days; "Show all done" opens the full list.
 - A task for several colonies of one apiary is one row in the Due tab, open and done. A tap shows the single colonies, which can be ticked one by one or all at once.
+- Printing labels keeps the app responsive, also with many labels. The preview is prepared in the background as soon as you pause typing the prefix or range. Until it is ready, and while the PDF is created, the app shows that it is working, and sharing and saving wait for it.
 
 #### Fixed
 - A colony without a name no longer makes its hive look empty, and it no longer shows as deleted in the hive's history.

@@ -22,10 +22,10 @@ class LabelPdfTest {
 
     @Test
     fun `QR-15 more labels than fit on a page continue on further pages`() {
-        val pages = LabelPdf.pages(LabelPage.DEFAULT, labels(13))
+        val pages = PlacedLabel.pages(LabelPage.DEFAULT, labels(13))
 
         assertEquals(listOf(12, 1), pages.map { it.size })
-        assertEquals("V-0013", pages[1].single().second.title)
+        assertEquals("V-0013", pages[1].single().content.title)
     }
 
     @Test
@@ -37,7 +37,7 @@ class LabelPdfTest {
 
     @Test
     fun `QR-13 the printed QR code of a label reads back as its content`() {
-        val page = LabelPdf.pages(LabelPage.DEFAULT, labels(1)).single()
+        val page = PlacedLabel.pages(LabelPage.DEFAULT, labels(1)).single()
         // Three times the PDF resolution, like a printout.
         val scale = 3
         val bitmap = Bitmap.createBitmap(LabelPdf.PAGE_WIDTH_PT * scale, LabelPdf.PAGE_HEIGHT_PT * scale, Bitmap.Config.ARGB_8888)

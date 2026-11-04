@@ -4,6 +4,7 @@ import android.content.Intent
 import android.net.Uri
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isEnabled
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.onFirst
@@ -79,8 +80,8 @@ class PrintLabelsFlowTest {
         composeRule.onNode(hasText("Big blue", substring = true)).performTouchInput { longClick() }
         composeRule.onAllNodes(hasText(text(HivesR.string.hives_print_labels))).onFirst().performClick()
 
-        composeRule.waitForText(text(LabelsR.string.labels_share))
-        composeRule.onNode(hasText(text(LabelsR.string.labels_share))).performScrollTo().performClick()
+        // QR-35: sharing waits until the preview is prepared in the background.
+        composeRule.waitFor(hasText(text(LabelsR.string.labels_share)) and isEnabled()).performScrollTo().performClick()
         // The PDF is written off the main thread; the share sheet opens afterwards.
         val activity = shadowOf(composeRule.activity)
         composeRule.waitUntil(timeoutMillis = 5_000) { activity.peekNextStartedActivity() != null }

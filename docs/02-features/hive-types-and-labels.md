@@ -1,6 +1,6 @@
 # Feature – Hive Types and Nicer Labels
 
-As of: 2026-11-04. Status: draft. Taken up from the backlog (EXT-09, EXT-17) for milestone M16 on 2026-11-04. Agreed with the project owner on 2026-11-04: own types are a synced list, the advertising line on the labels can be switched off and is on by default.
+As of: 2026-11-04. Status: draft. Taken up from the backlog (EXT-09, EXT-17) for milestone M16 on 2026-11-04. Agreed with the project owner on 2026-11-04: own types are a synced list, the advertising line on the labels can be switched off and is on by default; the label preview is built in the background while the beekeeper types, without a button ([ADR 0045](../07-decisions/0045-label-preview-in-the-background.md)).
 
 Every hive gets a type, so the beekeeper sees at a glance what box a colony lives in, and the labels get a design that looks good on the hive and tells other beekeepers where the app comes from. Hive types: [ADR 0042](../07-decisions/0042-hive-types-as-codes-and-own-records.md). Fields: [data model](../03-domain/data-model.md#hive). The label criteria continue the [QR codes and labels](qr-codes-and-labels.md) numbering. Everything here belongs to the beekeeping and stays free ([ADR 0036](../07-decisions/0036-business-area-is-premium.md)).
 
@@ -11,6 +11,7 @@ Every hive gets a type, so the beekeeper sees at a glance what box a colony live
 - As a beekeeper, I find all nucleus boxes of an apiary with a filter.
 - As a beekeeper, I print labels that look good on the hive and stay readable with gloves and in the sun.
 - As a beekeeper whose colleague scans one of my labels, they learn that it is HiveDirector and where to get it.
+- As a beekeeper printing 200 labels in advance, I can type the range without the app freezing, and I see that it is still working.
 
 ## Acceptance Criteria
 
@@ -37,6 +38,12 @@ Every hive gets a type, so the beekeeper sees at a glance what box a colony live
 | QR-32 | The label layout of QR-14 also places the text lines. When the label is too small for everything, it leaves out, in this order, the line with the app icon, the type, and the hive number; the QR code and the display name always stay, and the QR code is never made smaller to make room for a line. A display name that is too long for one line is shortened with "…". |
 | QR-33 | Labels printed in advance (QR-19) use the same design, without a type. |
 | QR-34 | The website `hivedirector.app` shows on its start page what HiveDirector is, with a link to the app on Google Play. A label's link opened on a device without the app (QR-01) shows a page that explains that this is a hive label of HiveDirector, with the same link. Both pages are files in `web/`, in German and English. |
+
+### Label Preview and Export
+| ID | Criterion |
+|---|---|
+| QR-35 | The label preview is built off the main thread, and only the pages on the screen are drawn; the screen stays responsive while it is built, also with 200 labels. While it is built, a progress indicator says so and sharing and saving are disabled. While the prefix or range of labels in advance (QR-19) is typed, the preview is built once the typing pauses for half a second, and a preview still being built is dropped when the input changes. |
+| QR-36 | While the PDF is written for sharing or saving, a progress indicator says so and sharing and saving are disabled, so the PDF is not written twice. |
 
 ## Changed Criteria
 - QR-13: the display name stays on every label; QR-28 adds what is shown around it.
