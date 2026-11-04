@@ -1,5 +1,6 @@
 package de.oswaldpitscheider.hivedirector.feature.settings
 
+import de.oswaldpitscheider.hivedirector.core.ui.component.SwitchRow
 import de.oswaldpitscheider.hivedirector.core.ui.layout.ReadableScaffold
 import android.content.res.Configuration
 import androidx.annotation.StringRes
@@ -20,7 +21,6 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TimeInput
@@ -75,10 +75,7 @@ internal fun SettingsScreen(
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             SectionTitle(R.string.settings_appearance)
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(stringResource(R.string.settings_wallpaper_colours), Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
-                Switch(checked = state.wallpaperColours, onCheckedChange = viewModel::setWallpaperColours)
-            }
+            SwitchRow(stringResource(R.string.settings_wallpaper_colours), state.wallpaperColours, viewModel::setWallpaperColours)
             Hint(stringResource(R.string.settings_wallpaper_colours_hint))
             Text(stringResource(R.string.settings_theme_mode), style = MaterialTheme.typography.bodyLarge)
             ThemeModeChoice(state.themeMode, viewModel::setThemeMode)

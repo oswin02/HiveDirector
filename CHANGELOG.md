@@ -26,6 +26,7 @@ How to write entries (docs/04-architecture/tech-stack-and-build.md#release-notes
 
 #### Behoben
 - Im Durchgang führt „Speichern und weiter“ wieder zum nächsten Volk. Bisher sprang es eines weiter und zählte das übersprungene Volk als durchgesehen.
+- „Das bin ich“ und „Noch im Betrieb“ bei den Personen sowie die Hintergrundfarben in den Einstellungen schaltest du jetzt mit einem Tipp auf die ganze Zeile um, nicht nur auf das kleine Kästchen oder den Schalter.
 
 ### English
 
@@ -37,6 +38,7 @@ How to write entries (docs/04-architecture/tech-stack-and-build.md#release-notes
 
 #### Fixed
 - In a round, "Save and next" leads to the next colony again. Before, it jumped one further and counted the skipped colony as inspected.
+- "This is me" and "Still working in the operation" for people, and the wallpaper colours in the settings, now change with a tap anywhere on the row, not only on the small checkbox or switch.
 
 ## [0.12.0] – 2026-11-02
 

@@ -1,26 +1,24 @@
 package de.oswaldpitscheider.hivedirector.feature.settings.people
 
+import de.oswaldpitscheider.hivedirector.core.ui.component.SwitchRow
+import de.oswaldpitscheider.hivedirector.core.ui.component.CheckboxRow
 import de.oswaldpitscheider.hivedirector.core.ui.layout.ReadableScaffold
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Checkbox
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -96,15 +94,9 @@ private fun PersonDialog(form: PersonForm, viewModel: PeopleViewModel) {
                     onValueChange = { name -> viewModel.edit { it.copy(name = name) } },
                     error = form.error?.let { errorText(it) },
                 )
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Checkbox(checked = form.isMe, onCheckedChange = { on -> viewModel.edit { it.copy(isMe = on) } })
-                    Text(stringResource(R.string.settings_people_this_is_me), Modifier.weight(1f))
-                }
+                CheckboxRow(stringResource(R.string.settings_people_this_is_me), form.isMe, { on -> viewModel.edit { it.copy(isMe = on) } })
                 if (form.id != null) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text(stringResource(R.string.settings_people_active), Modifier.weight(1f))
-                        Switch(checked = form.active, onCheckedChange = { on -> viewModel.edit { it.copy(active = on) } })
-                    }
+                    SwitchRow(stringResource(R.string.settings_people_active), form.active, { on -> viewModel.edit { it.copy(active = on) } })
                 }
             }
         },

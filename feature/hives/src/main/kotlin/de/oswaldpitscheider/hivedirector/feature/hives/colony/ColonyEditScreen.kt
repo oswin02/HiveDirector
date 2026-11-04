@@ -1,26 +1,22 @@
 package de.oswaldpitscheider.hivedirector.feature.hives.colony
 
+import de.oswaldpitscheider.hivedirector.core.ui.component.CheckboxRow
 import de.oswaldpitscheider.hivedirector.core.ui.layout.ReadableScaffold
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
-import androidx.compose.material3.Checkbox
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -112,19 +108,7 @@ internal fun ColonyEditScreen(
                 error = state.errors[ColonyField.QUEEN_YEAR]?.let { stringResource(it.message()) },
                 icon = { year -> QueenColour.forYear(year)?.let { colour -> { QueenDot(colour) } } },
             )
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .toggleable(
-                        value = form.queenMarked == true,
-                        role = Role.Checkbox,
-                        onValueChange = { update(form.copy(queenMarked = it)) },
-                    ),
-            ) {
-                Checkbox(checked = form.queenMarked == true, onCheckedChange = null)
-                Text(stringResource(R.string.hives_colony_queen_marked), Modifier.padding(start = 8.dp))
-            }
+            CheckboxRow(stringResource(R.string.hives_colony_queen_marked), form.queenMarked == true, { update(form.copy(queenMarked = it)) })
             FormTextField(
                 label = stringResource(R.string.hives_colony_queen_notes),
                 value = form.queenNotes,
