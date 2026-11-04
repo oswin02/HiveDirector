@@ -45,6 +45,8 @@ data class ColonyCareState(
     val withdrawalUntil: LocalDate? = null,
     /** Newest first. */
     val treatments: List<TreatmentRow> = emptyList(),
+    /** HM-41: older treatments are left out; "Show all" opens the colony history. */
+    val moreTreatments: Boolean = false,
     /** Open tasks of the colony, by due date. */
     val tasks: List<ColonyTaskRow> = emptyList(),
 )
@@ -78,10 +80,13 @@ class ColonyCareViewModel @AssistedInject constructor(
         ApiaryOnDate.observe(colonies.observePlacements(colonyId), hives.observeAllStays(), apiaries.observeAll()),
     ) { treatmentList, open, people, apiaryOn ->
         val names = people.associate { it.meta.id to it.name }
+        // HM-41: running today or started this calendar year; the colony history has all of them.
+        val recent = treatmentList.filter { (it.endDate ?: it.date) >= today || it.date.year == today.year }
         ColonyCareState(
             loading = false,
             withdrawalUntil = DueDateCalculator.withdrawalActiveUntil(treatmentList, today),
-            treatments = treatmentList.sortedByDescending { it.date }.map {
+            moreTreatments = recent.size < treatmentList.size,
+            treatments = recent.sortedByDescending { it.date }.map {
                 TreatmentRow(
                     it.meta.id, it.date, it.endDate, it.product, DueDateCalculator.withdrawalEnd(it), it.personId?.let(names::get),
                     apiaryOn.of(colonyId, it.date),

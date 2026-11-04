@@ -18,18 +18,24 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import de.oswaldpitscheider.hivedirector.core.model.QueenCells
+import de.oswaldpitscheider.hivedirector.core.model.Inspection
 import de.oswaldpitscheider.hivedirector.core.ui.component.FactItem
+import de.oswaldpitscheider.hivedirector.core.ui.component.ShowAllButton
 import de.oswaldpitscheider.hivedirector.core.ui.component.rememberDateFormatter
 import de.oswaldpitscheider.hivedirector.feature.inspections.R
 import de.oswaldpitscheider.hivedirector.feature.inspections.label
 import java.util.UUID
 
-/** Next inspection due date, the action to record one, and the history (IN-10, IN-12). Shown on the colony detail. */
+/**
+ * Next inspection due date, the action to record one, and the latest inspections (IN-10, IN-12, HM-41); [onShowAll]
+ * opens the colony history. Shown on the colony detail.
+ */
 @Composable
 fun ColonyInspections(
     colonyId: UUID,
     onAdd: () -> Unit,
     onOpen: (UUID) -> Unit,
+    onShowAll: () -> Unit,
     viewModel: ColonyInspectionsViewModel = hiltViewModel<ColonyInspectionsViewModel, ColonyInspectionsViewModel.Factory>(
         key = "inspections/$colonyId",
         creationCallback = { it.create(colonyId) },
@@ -71,7 +77,21 @@ fun ColonyInspections(
             )
             HorizontalDivider()
         }
+        if (state.more) ShowAllButton(onShowAll)
     }
+}
+
+/** HM-42: an inspection in the colony history, with its kind, date and key values; tapping opens it. */
+@Composable
+fun InspectionHistoryRow(inspection: Inspection, onOpen: (UUID) -> Unit) {
+    val row = inspection.toRow(personName = null, apiaryName = null)
+    val summary = summary(row)
+    ListItem(
+        overlineContent = { Text(stringResource(R.string.inspections_kind)) },
+        headlineContent = { Text(rememberDateFormatter().format(row.date)) },
+        supportingContent = summary.takeIf { it.isNotEmpty() }?.let { { Text(it) } },
+        modifier = Modifier.clickable { onOpen(row.id) },
+    )
 }
 
 /** IN-10: the key values that were assessed, e.g. "Strength 4 · 6 brood frames · Queen seen". */

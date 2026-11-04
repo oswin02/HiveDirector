@@ -6,7 +6,9 @@ import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
 import dagger.hilt.android.lifecycle.HiltViewModel
+import de.oswaldpitscheider.hivedirector.core.model.Clock
 import de.oswaldpitscheider.hivedirector.core.model.Grams
+import de.oswaldpitscheider.hivedirector.core.model.TimeZoneProvider
 import de.oswaldpitscheider.hivedirector.core.model.HarvestEntry
 import de.oswaldpitscheider.hivedirector.core.model.repository.HarvestRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.ColonyRepository
@@ -31,6 +33,8 @@ data class ColonyHarvestState(
     val batches: List<ColonyBatchRow> = emptyList(),
     /** Newest first. */
     val years: List<YearRow> = emptyList(),
+    /** HM-41: older harvest is left out; "Show all" opens the colony history. */
+    val more: Boolean = false,
 )
 
 /** The harvest of a colony per batch and per year of extraction (HV-07). Shown on the colony detail. */
@@ -41,12 +45,17 @@ class ColonyHarvestViewModel @AssistedInject constructor(
     colonies: ColonyRepository,
     hives: HiveRepository,
     apiaries: ApiaryRepository,
+    clock: Clock,
+    zones: TimeZoneProvider,
 ) : ViewModel() {
 
     @AssistedFactory
     interface Factory {
         fun create(colonyId: UUID): ColonyHarvestViewModel
     }
+
+    /** HM-41: the harvest of this and last year is shown; the colony history has all of it. */
+    private val firstYear = clock.now().atZone(zones.zone()).year - 1
 
     // Eagerly: the section stays current while the colony detail is on the back stack.
     val state: StateFlow<ColonyHarvestState> = combine(
@@ -61,7 +70,12 @@ class ColonyHarvestViewModel @AssistedInject constructor(
                 ColonyBatchRow(batch.meta.id, batch.code, batch.date, byBatch.getValue(batch.meta.id).sum(), apiaryOn.of(colonyId, batch.date))
             }
         val years = rows.groupBy { it.date.year }.map { (year, list) -> YearRow(year, Grams(list.sumOf { it.amount.value })) }.sortedByDescending { it.year }
-        ColonyHarvestState(loading = false, batches = rows, years = years)
+        ColonyHarvestState(
+            loading = false,
+            batches = rows.filter { it.date.year >= firstYear },
+            years = years.filter { it.year >= firstYear },
+            more = rows.any { it.date.year < firstYear },
+        )
     }.stateIn(viewModelScope, SharingStarted.Eagerly, ColonyHarvestState())
 }
 

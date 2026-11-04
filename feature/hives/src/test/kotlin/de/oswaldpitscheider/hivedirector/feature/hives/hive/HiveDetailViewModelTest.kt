@@ -74,6 +74,34 @@ class HiveDetailViewModelTest {
     }
 
     @Test
+    fun `HM-43 the hive detail shows the latest three placements and stays, show all shows the rest in place`() {
+        val v1 = hive("V-1")
+        val orchard = apiary("Obstwiese")
+        apiaries.apiaries.value = listOf(orchard)
+        hives.hives.value = listOf(v1)
+        val years = listOf("2022", "2023", "2024", "2025")
+        val gone = years.map { colony("Volk $it") }
+        colonies.colonies.value = gone
+        colonies.placements.value = years.mapIndexed { i, y -> placement(gone[i], v1, "$y-04-01", to = "$y-10-01") }
+        hives.stays.value = years.map { stay(v1, orchard, from = "$it-04-01", to = "$it-10-01") }
+        val viewModel = detailOf(v1.meta.id)
+
+        assertEquals(3, viewModel.detail.history.size)
+        assertEquals(LocalDate.parse("2025-04-01"), viewModel.detail.history.first().from)
+        assertTrue(viewModel.detail.morePlacements)
+        assertEquals(3, viewModel.detail.stays.size)
+        assertTrue(viewModel.detail.moreStays)
+
+        viewModel.showAllPlacements()
+        viewModel.showAllStays()
+
+        assertEquals(4, viewModel.detail.history.size)
+        assertFalse(viewModel.detail.morePlacements)
+        assertEquals(4, viewModel.detail.stays.size)
+        assertFalse(viewModel.detail.moreStays)
+    }
+
+    @Test
     fun `HM-14 a new hive shows its QR code right away`() = runTest {
         hives.hives.value = emptyList()
         val created = (hives.create(HiveInput(number = "V-014")) as WriteResult.Saved).value

@@ -33,4 +33,5 @@
     <string name="harvest_error_amount_decimals">Gib höchstens drei Nachkommastellen an.</string>
     <string name="harvest_error_amount_positive">Die Menge muss größer als 0 sein.</string>
     <string name="harvest_error_amount_large">Diese Menge ist zu groß.</string>
+    <string name="harvest_kind">Honigernte</string>
 </resources>

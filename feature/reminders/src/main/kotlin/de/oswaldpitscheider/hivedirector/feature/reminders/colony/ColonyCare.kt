@@ -19,8 +19,12 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import de.oswaldpitscheider.hivedirector.core.model.Treatment
+import de.oswaldpitscheider.hivedirector.core.model.calculation.DueDateCalculator
+import de.oswaldpitscheider.hivedirector.core.ui.component.ShowAllButton
 import de.oswaldpitscheider.hivedirector.core.ui.component.rememberDateFormatter
 import de.oswaldpitscheider.hivedirector.feature.reminders.R
+import java.time.LocalDate
 import java.util.UUID
 
 @Composable
@@ -49,12 +53,10 @@ fun ColonyWithdrawalNotice(colonyId: UUID, viewModel: ColonyCareViewModel = colo
     }
 }
 
-/** The colony's treatments and open tasks with the actions to add them. Shown on the colony detail. */
+/** HM-41: the open tasks of the colony with the action to add one; first below the colony's facts. */
 @Composable
-fun ColonyCare(
+fun ColonyTasks(
     colonyId: UUID,
-    onAddTreatment: () -> Unit,
-    onOpenTreatment: (UUID) -> Unit,
     onAddTask: () -> Unit,
     onOpenTask: (UUID) -> Unit,
     viewModel: ColonyCareViewModel = colonyCare(colonyId),
@@ -63,28 +65,6 @@ fun ColonyCare(
     if (state.loading) return
     val dates = rememberDateFormatter()
     Column {
-        SectionTitle(stringResource(R.string.reminders_treatments))
-        Button(onClick = onAddTreatment, modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp)) {
-            Text(stringResource(R.string.reminders_treatment_add))
-        }
-        if (state.treatments.isEmpty()) Hint(stringResource(R.string.reminders_treatments_empty))
-        state.treatments.forEach { row ->
-            // WA-02, WA-14: where and who treated, next to the dates.
-            val period = listOfNotNull(
-                listOfNotNull(dates.format(row.date), row.endDate?.let(dates::format)).joinToString(" – "),
-                row.apiaryName,
-                row.personName,
-            ).joinToString(" · ")
-            ListItem(
-                headlineContent = { Text(row.product) },
-                supportingContent = {
-                    Text("$period · ${stringResource(R.string.reminders_treatment_withdrawal_end, dates.format(row.withdrawalEnd))}")
-                },
-                modifier = Modifier.clickable { onOpenTreatment(row.id) },
-            )
-            HorizontalDivider()
-        }
-
         SectionTitle(stringResource(R.string.reminders_colony_tasks))
         OutlinedButton(onClick = onAddTask, modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp)) {
             Text(stringResource(R.string.reminders_task_add))
@@ -102,6 +82,63 @@ fun ColonyCare(
             HorizontalDivider()
         }
     }
+}
+
+/**
+ * HM-41: the treatments running or started this year with the action to add one; [onShowAll] opens the colony
+ * history. Shown on the colony detail.
+ */
+@Composable
+fun ColonyTreatments(
+    colonyId: UUID,
+    onAddTreatment: () -> Unit,
+    onOpenTreatment: (UUID) -> Unit,
+    onShowAll: () -> Unit,
+    viewModel: ColonyCareViewModel = colonyCare(colonyId),
+) {
+    val state by viewModel.state.collectAsStateWithLifecycle()
+    if (state.loading) return
+    val dates = rememberDateFormatter()
+    Column {
+        SectionTitle(stringResource(R.string.reminders_treatments))
+        Button(onClick = onAddTreatment, modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp)) {
+            Text(stringResource(R.string.reminders_treatment_add))
+        }
+        if (state.treatments.isEmpty() && !state.moreTreatments) Hint(stringResource(R.string.reminders_treatments_empty))
+        state.treatments.forEach { row ->
+            // WA-02, WA-14: where and who treated, next to the dates.
+            val period = listOfNotNull(treatmentPeriod(row.date, row.endDate), row.apiaryName, row.personName).joinToString(" · ")
+            ListItem(
+                headlineContent = { Text(row.product) },
+                supportingContent = {
+                    Text("$period · ${stringResource(R.string.reminders_treatment_withdrawal_end, dates.format(row.withdrawalEnd))}")
+                },
+                modifier = Modifier.clickable { onOpenTreatment(row.id) },
+            )
+            HorizontalDivider()
+        }
+        if (state.moreTreatments) ShowAllButton(onShowAll)
+    }
+}
+
+/** HM-42: a treatment in the colony history, with its kind, dates, product and end of withdrawal; tapping opens it. */
+@Composable
+fun TreatmentHistoryRow(treatment: Treatment, onOpen: (UUID) -> Unit) {
+    val withdrawalEnd = rememberDateFormatter().format(DueDateCalculator.withdrawalEnd(treatment))
+    ListItem(
+        overlineContent = { Text(stringResource(R.string.reminders_treatment_kind)) },
+        headlineContent = { Text(treatment.product) },
+        supportingContent = {
+            Text("${treatmentPeriod(treatment.date, treatment.endDate)} · ${stringResource(R.string.reminders_treatment_withdrawal_end, withdrawalEnd)}")
+        },
+        modifier = Modifier.clickable { onOpen(treatment.meta.id) },
+    )
+}
+
+@Composable
+private fun treatmentPeriod(from: LocalDate, to: LocalDate?): String {
+    val dates = rememberDateFormatter()
+    return listOfNotNull(dates.format(from), to?.let(dates::format)).joinToString(" – ")
 }
 
 @Composable

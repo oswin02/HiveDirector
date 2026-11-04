@@ -105,4 +105,5 @@
         <item quantity="one">%1$d task created.</item>
         <item quantity="other">%1$d tasks created.</item>
     </plurals>
+    <string name="reminders_treatment_kind">Treatment</string>
 </resources>

@@ -11,6 +11,7 @@ import de.oswaldpitscheider.hivedirector.core.model.Inspection
 import de.oswaldpitscheider.hivedirector.core.model.QueenCells
 import de.oswaldpitscheider.hivedirector.core.model.TimeZoneProvider
 import de.oswaldpitscheider.hivedirector.core.model.calculation.DueDateCalculator
+import de.oswaldpitscheider.hivedirector.core.model.calculation.RECENT_ENTRIES
 import de.oswaldpitscheider.hivedirector.core.model.repository.ColonyRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.ApiaryRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.HiveRepository
@@ -48,6 +49,8 @@ data class ColonyInspectionsState(
     val overdue: Boolean = false,
     /** Newest first (IN-10). */
     val rows: List<InspectionRow> = emptyList(),
+    /** HM-41: older inspections are left out; "Show all" opens the colony history. */
+    val more: Boolean = false,
 )
 
 /** The inspection section of the colony detail: next due date and history. */
@@ -86,12 +89,13 @@ class ColonyInspectionsViewModel @AssistedInject constructor(
             loading = false,
             nextDue = nextDue,
             overdue = nextDue != null && nextDue < today,
-            rows = list.sortedByDescending { it.date }.map { it.toRow(it.personId?.let(names::get), apiaryOn.of(colonyId, it.date)) },
+            rows = list.sortedByDescending { it.date }.take(RECENT_ENTRIES).map { it.toRow(it.personId?.let(names::get), apiaryOn.of(colonyId, it.date)) },
+            more = list.size > RECENT_ENTRIES,
         )
     }.stateIn(viewModelScope, SharingStarted.Eagerly, ColonyInspectionsState())
 }
 
-private fun Inspection.toRow(personName: String?, apiaryName: String?) = InspectionRow(
+internal fun Inspection.toRow(personName: String?, apiaryName: String?) = InspectionRow(
     id = meta.id,
     date = date,
     strength = strength?.value,

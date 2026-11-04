@@ -12,6 +12,8 @@ import de.oswaldpitscheider.hivedirector.feature.hives.apiary.ApiaryOverviewScre
 import de.oswaldpitscheider.hivedirector.feature.hives.apiary.ApiaryOverviewViewModel
 import de.oswaldpitscheider.hivedirector.feature.hives.colony.ColonyDetailScreen
 import de.oswaldpitscheider.hivedirector.feature.hives.colony.ColonyEditScreen
+import de.oswaldpitscheider.hivedirector.feature.hives.colony.ColonyHistoryRows
+import de.oswaldpitscheider.hivedirector.feature.hives.colony.ColonyHistoryScreen
 import de.oswaldpitscheider.hivedirector.feature.hives.colony.ColonyListScreen
 import de.oswaldpitscheider.hivedirector.feature.hives.colony.MoveColonyScreen
 import de.oswaldpitscheider.hivedirector.feature.hives.colony.SelectingActions
@@ -40,6 +42,9 @@ data class ApiaryColoniesRoute(val apiaryId: UUID) : NavKey
  * it differs from the hive's (QR-23).
  */
 data class ColonyDetailRoute(val id: UUID, val fromScan: Boolean = false, val printedNumber: String? = null) : NavKey
+
+/** HM-42: all records of a colony, grouped by year. */
+data class ColonyHistoryRoute(val colonyId: UUID) : NavKey
 
 /** Moves a colony, or places one without a hive. */
 data class MoveColonyRoute(val id: UUID) : NavKey
@@ -84,6 +89,7 @@ fun EntryProviderScope<NavKey>.hivesEntries(
     selecting: SelectingActions,
     colonyNotices: @Composable (colonyId: UUID, fromScan: Boolean) -> Unit,
     colonySections: @Composable (colonyId: UUID) -> Unit,
+    historyRows: ColonyHistoryRows,
 ) {
     entry<ApiariesRoute> {
         ApiariesStart(
@@ -117,9 +123,11 @@ fun EntryProviderScope<NavKey>.hivesEntries(
             onOpenHive = { navigate(HiveDetailRoute(it)) },
             onMove = { navigate(MoveColonyRoute(route.id)) },
             onEdit = { navigate(ColonyEditRoute(route.id)) },
+            onShowHistory = { navigate(ColonyHistoryRoute(route.id)) },
             onClose = back,
         )
     }
+    entry<ColonyHistoryRoute> { route -> ColonyHistoryScreen(route.colonyId, historyRows, onClose = back) }
     entry<MoveColonyRoute> { route -> MoveColonyScreen(id = route.id, onClose = back, onScanHive = scanHive) }
     entry<ColonyEditRoute> { route ->
         ColonyEditScreen(

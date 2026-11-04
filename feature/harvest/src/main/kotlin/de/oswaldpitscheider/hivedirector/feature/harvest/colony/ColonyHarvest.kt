@@ -14,24 +14,31 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import de.oswaldpitscheider.hivedirector.core.model.HarvestBatch
+import de.oswaldpitscheider.hivedirector.core.model.HarvestEntry
 import de.oswaldpitscheider.hivedirector.core.ui.component.FactItem
+import de.oswaldpitscheider.hivedirector.core.ui.component.ShowAllButton
 import de.oswaldpitscheider.hivedirector.core.ui.component.rememberDateFormatter
 import de.oswaldpitscheider.hivedirector.feature.harvest.R
 import de.oswaldpitscheider.hivedirector.feature.harvest.kilograms
 import java.util.UUID
 
-/** The colony's harvest per batch and per year (HV-07); nothing while it has none. Shown on the colony detail. */
+/**
+ * The colony's harvest of this and last year per batch and per year (HV-07, HM-41); nothing while it has none.
+ * [onShowAll] opens the colony history for older harvest. Shown on the colony detail.
+ */
 @Composable
 fun ColonyHarvest(
     colonyId: UUID,
     onOpenBatch: (UUID) -> Unit,
+    onShowAll: () -> Unit,
     viewModel: ColonyHarvestViewModel = hiltViewModel<ColonyHarvestViewModel, ColonyHarvestViewModel.Factory>(
         key = "harvest/$colonyId",
         creationCallback = { it.create(colonyId) },
     ),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    if (state.batches.isEmpty()) return
+    if (state.batches.isEmpty() && !state.more) return
     val dates = rememberDateFormatter()
     Column {
         Text(
@@ -49,5 +56,17 @@ fun ColonyHarvest(
             )
             HorizontalDivider()
         }
+        if (state.more) ShowAllButton(onShowAll)
     }
+}
+
+/** HM-42: a harvest entry in the colony history, with its kind, the batch date and code and the amount. */
+@Composable
+fun HarvestHistoryRow(entry: HarvestEntry, batch: HarvestBatch) {
+    ListItem(
+        overlineContent = { Text(stringResource(R.string.harvest_kind)) },
+        headlineContent = { Text(rememberDateFormatter().format(batch.date)) },
+        supportingContent = { Text(batch.code) },
+        trailingContent = { Text(kilograms(entry.amount)) },
+    )
 }

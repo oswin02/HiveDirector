@@ -28,8 +28,11 @@ import de.oswaldpitscheider.hivedirector.R
 import de.oswaldpitscheider.hivedirector.feature.harvest.BatchDetailRoute
 import de.oswaldpitscheider.hivedirector.feature.harvest.BatchListRoute
 import de.oswaldpitscheider.hivedirector.feature.harvest.colony.ColonyHarvest
+import de.oswaldpitscheider.hivedirector.feature.harvest.colony.HarvestHistoryRow
 import de.oswaldpitscheider.hivedirector.feature.harvest.harvestEntries
 import de.oswaldpitscheider.hivedirector.feature.hives.ColonyDetailRoute
+import de.oswaldpitscheider.hivedirector.feature.hives.ColonyHistoryRoute
+import de.oswaldpitscheider.hivedirector.feature.hives.colony.ColonyHistoryRows
 import de.oswaldpitscheider.hivedirector.feature.hives.HiveDetailRoute
 import de.oswaldpitscheider.hivedirector.feature.hives.hivesEntries
 import de.oswaldpitscheider.hivedirector.feature.inspections.InspectionEditRoute
@@ -40,10 +43,13 @@ import de.oswaldpitscheider.hivedirector.feature.reminders.BatchTreatmentRoute
 import de.oswaldpitscheider.hivedirector.feature.labels.LabelExportRoute
 import de.oswaldpitscheider.hivedirector.feature.labels.labelsEntries
 import de.oswaldpitscheider.hivedirector.feature.inspections.history.ColonyInspections
+import de.oswaldpitscheider.hivedirector.feature.inspections.history.InspectionHistoryRow
 import de.oswaldpitscheider.hivedirector.feature.inspections.inspectionsEntries
 import de.oswaldpitscheider.hivedirector.feature.reminders.TaskEditRoute
 import de.oswaldpitscheider.hivedirector.feature.reminders.TreatmentEditRoute
-import de.oswaldpitscheider.hivedirector.feature.reminders.colony.ColonyCare
+import de.oswaldpitscheider.hivedirector.feature.reminders.colony.ColonyTasks
+import de.oswaldpitscheider.hivedirector.feature.reminders.colony.ColonyTreatments
+import de.oswaldpitscheider.hivedirector.feature.reminders.colony.TreatmentHistoryRow
 import de.oswaldpitscheider.hivedirector.feature.reminders.colony.ColonyWithdrawalNotice
 import de.oswaldpitscheider.hivedirector.feature.reminders.permission.NotificationPermissionStatus
 import de.oswaldpitscheider.hivedirector.feature.reminders.remindersEntries
@@ -149,6 +155,11 @@ fun HiveDirectorApp(backStack: AppBackStack, onExit: () -> Unit) {
                     ),
                     colonyNotices = { colonyId, fromScan -> ColonyNotices(colonyId, fromScan, backStack::navigate) },
                     colonySections = { colonyId -> ColonySections(colonyId, backStack::navigate) },
+                    historyRows = ColonyHistoryRows(
+                        inspection = { InspectionHistoryRow(it, onOpen = { id -> backStack.navigate(InspectionEditRoute(it.colonyId, id)) }) },
+                        treatment = { TreatmentHistoryRow(it, onOpen = { id -> backStack.navigate(TreatmentEditRoute(it.colonyId, id)) }) },
+                        harvest = { entry, batch -> HarvestHistoryRow(entry, batch) },
+                    ),
                 )
                 inspectionsEntries(navigate = backStack::navigate, back = { backStack.back() }, scan = { backStack.navigate(ScannerRoute) })
                 remindersEntries(
@@ -179,23 +190,28 @@ private fun ColonyNotices(colonyId: UUID, fromScan: Boolean, navigate: (NavKey) 
     }
 }
 
-/** The parts of the colony detail that belong to other features (architecture: slots filled by `:app`). */
+/**
+ * The parts of the colony detail that belong to other features (architecture: slots filled by `:app`), in the order
+ * of HM-41: open tasks, latest inspections, treatments, harvest. "Show all" opens the colony history.
+ */
 @Composable
 private fun ColonySections(colonyId: UUID, navigate: (NavKey) -> Unit) {
+    val showAll = { navigate(ColonyHistoryRoute(colonyId)) }
     Column {
+        ColonyTasks(colonyId = colonyId, onAddTask = { navigate(TaskEditRoute(null, colonyId)) }, onOpenTask = { navigate(TaskEditRoute(it)) })
         ColonyInspections(
             colonyId = colonyId,
             onAdd = { navigate(InspectionEditRoute(colonyId, null)) },
             onOpen = { navigate(InspectionEditRoute(colonyId, it)) },
+            onShowAll = showAll,
         )
-        ColonyCare(
+        ColonyTreatments(
             colonyId = colonyId,
             onAddTreatment = { navigate(TreatmentEditRoute(colonyId, null)) },
             onOpenTreatment = { navigate(TreatmentEditRoute(colonyId, it)) },
-            onAddTask = { navigate(TaskEditRoute(null, colonyId)) },
-            onOpenTask = { navigate(TaskEditRoute(it)) },
+            onShowAll = showAll,
         )
-        ColonyHarvest(colonyId = colonyId, onOpenBatch = { navigate(BatchDetailRoute(it)) })
+        ColonyHarvest(colonyId = colonyId, onOpenBatch = { navigate(BatchDetailRoute(it)) }, onShowAll = showAll)
     }
 }
 

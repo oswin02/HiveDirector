@@ -105,4 +105,5 @@
         <item quantity="one">%1$d Aufgabe angelegt.</item>
         <item quantity="other">%1$d Aufgaben angelegt.</item>
     </plurals>
+    <string name="reminders_treatment_kind">Behandlung</string>
 </resources>

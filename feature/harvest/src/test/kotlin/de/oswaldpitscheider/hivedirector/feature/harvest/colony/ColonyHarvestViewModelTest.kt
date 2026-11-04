@@ -1,5 +1,8 @@
 package de.oswaldpitscheider.hivedirector.feature.harvest.colony
 
+import org.junit.jupiter.api.Assertions.assertTrue
+import de.oswaldpitscheider.hivedirector.core.testing.TEST_ZONE
+import de.oswaldpitscheider.hivedirector.core.testing.TEST_CLOCK
 import de.oswaldpitscheider.hivedirector.core.model.Grams
 import de.oswaldpitscheider.hivedirector.core.testing.FakeApiaryRepository
 import de.oswaldpitscheider.hivedirector.core.testing.FakeColonyRepository
@@ -30,6 +33,21 @@ class ColonyHarvestViewModelTest {
     private val apiaries = FakeApiaryRepository().apply { apiaries.value = emptyList() }
 
     @Test
+    fun `HM-41 the detail shows the harvest of this and last year and says when there is older harvest`() {
+        val old = batch("2024-07-A", "2024-07-01")
+        val last = batch("2025-07-A", "2025-07-01")
+        val now = batch("2026-07-A", "2026-07-01")
+        harvest.batches.value = listOf(old, last, now)
+        harvest.entries.value = listOf(entry(old, 5_000, linde), entry(last, 6_000, linde), entry(now, 7_000, linde))
+
+        val state = ColonyHarvestViewModel(linde.meta.id, harvest, colonies, hives, apiaries, TEST_CLOCK, TEST_ZONE).state.value
+
+        assertEquals(listOf("2026-07-A", "2025-07-A"), state.batches.map { it.code })
+        assertEquals(listOf(2026, 2025), state.years.map { it.year })
+        assertTrue(state.more)
+    }
+
+    @Test
     fun `WA-14 each batch shows the apiary where the colony's hive stood on the batch date`() {
         val forest = apiary("Waldrand")
         val orchard = apiary("Obstwiese")
@@ -42,7 +60,7 @@ class ColonyHarvestViewModelTest {
         harvest.batches.value = listOf(june, august)
         harvest.entries.value = listOf(entry(june, 10_000, linde), entry(august, 8_000, linde))
 
-        val state = ColonyHarvestViewModel(linde.meta.id, harvest, colonies, hives, apiaries).state.value
+        val state = ColonyHarvestViewModel(linde.meta.id, harvest, colonies, hives, apiaries, TEST_CLOCK, TEST_ZONE).state.value
 
         assertEquals(listOf("Obstwiese", "Waldrand"), state.batches.map { it.apiaryName })
     }
@@ -62,7 +80,7 @@ class ColonyHarvestViewModelTest {
             entry(july, 5_000, colony("Akazie")),
         )
 
-        val state = ColonyHarvestViewModel(linde.meta.id, harvest, colonies, hives, apiaries).state.value
+        val state = ColonyHarvestViewModel(linde.meta.id, harvest, colonies, hives, apiaries, TEST_CLOCK, TEST_ZONE).state.value
 
         assertEquals(listOf("2026-07-A", "2026-06-A", "2025-05-A"), state.batches.map { it.code })
         assertEquals(listOf(Grams(8_000), Grams(12_500), Grams(9_000)), state.batches.map { it.amount })

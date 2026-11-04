@@ -50,4 +50,5 @@
     <string name="inspections_round_skipped">Übersprungen · %1$d</string>
     <string name="inspections_round_inspect_now">Tippen, um jetzt durchzusehen</string>
     <string name="inspections_round_done">Fertig</string>
+    <string name="inspections_kind">Durchsicht</string>
 </resources>

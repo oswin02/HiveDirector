@@ -188,4 +188,7 @@
     <string name="hives_put_in_date">In the hive from</string>
     <string name="hives_put_in_none">There is no active colony without a hive.</string>
     <string name="hives_scan_hive">Scan hive</string>
+    <string name="hives_colony_full_history">History</string>
+    <string name="hives_colony_full_history_empty">Nothing recorded for this colony yet.</string>
+    <string name="hives_placement_kind">Hive</string>
 </resources>

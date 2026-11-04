@@ -33,4 +33,5 @@
     <string name="harvest_error_amount_decimals">Enter at most three decimals.</string>
     <string name="harvest_error_amount_positive">The amount must be greater than 0.</string>
     <string name="harvest_error_amount_large">This amount is too large.</string>
+    <string name="harvest_kind">Harvest</string>
 </resources>

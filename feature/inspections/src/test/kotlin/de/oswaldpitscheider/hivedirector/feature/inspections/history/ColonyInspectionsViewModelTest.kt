@@ -49,6 +49,20 @@ class ColonyInspectionsViewModelTest {
         ColonyInspectionsViewModel(linde.meta.id, inspections, colonies, persons, hives, apiaries, settings, TEST_CLOCK, TEST_ZONE)
 
     @Test
+    fun `HM-41 the detail shows the latest three inspections and says when there are more`() {
+        val dates = listOf("2026-10-01", "2026-10-08", "2026-10-15", "2026-10-22")
+        inspections.inspections.value = dates.map { inspection(linde, date = it) }
+
+        val state = sectionOf().state.value
+
+        assertEquals(listOf("2026-10-22", "2026-10-15", "2026-10-08"), state.rows.map { it.date.toString() })
+        assertTrue(state.more)
+
+        inspections.inspections.value = dates.take(3).map { inspection(linde, date = it) }
+        assertFalse(sectionOf().state.value.more)
+    }
+
+    @Test
     fun `IN-10 the history lists inspections newest first with date and key values`() {
         val older = inspection(linde, date = "2026-10-01", strength = 2)
         val newer = inspection(linde, date = "2026-10-20").copy(

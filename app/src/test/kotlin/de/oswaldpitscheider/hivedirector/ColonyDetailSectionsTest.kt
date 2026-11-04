@@ -1,0 +1,104 @@
+package de.oswaldpitscheider.hivedirector
+
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
+import androidx.compose.ui.test.hasScrollToNodeAction
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performScrollToNode
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import dagger.hilt.android.testing.HiltAndroidRule
+import dagger.hilt.android.testing.HiltAndroidTest
+import dagger.hilt.android.testing.HiltTestApplication
+import de.oswaldpitscheider.hivedirector.core.model.Colony
+import de.oswaldpitscheider.hivedirector.core.model.Hive
+import de.oswaldpitscheider.hivedirector.core.model.repository.ColonyRepository
+import de.oswaldpitscheider.hivedirector.core.model.repository.HiveRepository
+import de.oswaldpitscheider.hivedirector.core.model.repository.InspectionRepository
+import de.oswaldpitscheider.hivedirector.core.model.repository.Placing
+import de.oswaldpitscheider.hivedirector.core.model.repository.TaskRepository
+import de.oswaldpitscheider.hivedirector.core.model.repository.WriteResult
+import de.oswaldpitscheider.hivedirector.core.model.validation.ColonyInput
+import de.oswaldpitscheider.hivedirector.core.model.validation.HiveInput
+import de.oswaldpitscheider.hivedirector.core.model.validation.InspectionInput
+import de.oswaldpitscheider.hivedirector.core.model.validation.TaskInput
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.annotation.Config
+import java.time.LocalDate
+import javax.inject.Inject
+import de.oswaldpitscheider.hivedirector.core.ui.R as UiR
+import de.oswaldpitscheider.hivedirector.feature.hives.R as HivesR
+import de.oswaldpitscheider.hivedirector.feature.inspections.R as InspectionsR
+import de.oswaldpitscheider.hivedirector.feature.reminders.R as RemindersR
+
+/** HM-41, HM-42: the order of the colony detail's sections, which come from several features, and "Show all". */
+@HiltAndroidTest
+@RunWith(AndroidJUnit4::class)
+@Config(application = HiltTestApplication::class)
+class ColonyDetailSectionsTest {
+
+    @get:Rule(order = 0)
+    val hiltRule = HiltAndroidRule(this)
+
+    @get:Rule(order = 1)
+    val composeRule = createAndroidComposeRule<MainActivity>()
+
+    @Inject
+    lateinit var hives: HiveRepository
+
+    @Inject
+    lateinit var colonies: ColonyRepository
+
+    @Inject
+    lateinit var inspections: InspectionRepository
+
+    @Inject
+    lateinit var tasks: TaskRepository
+
+    private val today = LocalDate.now()
+
+    @Before
+    fun setUp() {
+        hiltRule.inject()
+        composeRule.seed {
+            val hive = (hives.create(HiveInput(number = "V-1")) as WriteResult.Saved<Hive>).value
+            val linde = (colonies.create(ColonyInput(name = "Linde"), Placing(hive.meta.id, today.minusYears(2))) as WriteResult.Saved<Colony>).value
+            tasks.create(TaskInput(colonyId = linde.meta.id, dueDate = today, title = "Futter geben"))
+            // Four inspections, one more than the detail shows; the oldest two years ago.
+            listOf(730L, 60L, 30L, 7L).forEach { inspections.create(InspectionInput(linde.meta.id, today.minusDays(it))) }
+        }
+    }
+
+    private fun text(resId: Int) = composeRule.activity.getString(resId)
+
+    private fun top(text: String) = composeRule.onAllNodes(hasText(text)).onFirst().getUnclippedBoundsInRoot().top
+
+    @Test
+    fun `HM-41 open tasks first, then inspections, treatments and the placements, with show all for older entries`() {
+        composeRule.waitForText("Linde")
+        composeRule.onNode(hasText("Linde")).performClick()
+        composeRule.waitForText("Futter geben")
+
+        val order = listOf(
+            text(RemindersR.string.reminders_colony_tasks),
+            text(InspectionsR.string.inspections_history),
+            text(RemindersR.string.reminders_treatments),
+            text(HivesR.string.hives_colony_history),
+        ).map(::top)
+        assertTrue("sections in the order of HM-41: $order", order.zipWithNext().all { (a, b) -> a < b })
+
+        // HM-42: "Show all" opens the colony history, grouped by year.
+        composeRule.onAllNodes(hasText(text(UiR.string.core_ui_show_all))).onFirst().performScrollTo().performClick()
+        composeRule.waitForText(text(HivesR.string.hives_colony_full_history))
+        // The list builds only its visible rows; the oldest year is further down.
+        val oldest = today.minusDays(730).year.toString()
+        composeRule.onNode(hasScrollToNodeAction()).performScrollToNode(hasText(oldest))
+        composeRule.onNode(hasText(oldest)).assertExists()
+    }
+}

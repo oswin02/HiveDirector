@@ -34,6 +34,7 @@ import de.oswaldpitscheider.hivedirector.core.ui.component.FactItem
 import de.oswaldpitscheider.hivedirector.core.ui.component.NoteChip
 import de.oswaldpitscheider.hivedirector.core.ui.component.NoteTone
 import de.oswaldpitscheider.hivedirector.core.ui.component.QueenBadge
+import de.oswaldpitscheider.hivedirector.core.ui.component.ShowAllButton
 import de.oswaldpitscheider.hivedirector.core.ui.component.colonyLabel
 import de.oswaldpitscheider.hivedirector.core.ui.layout.ReadableScaffold
 import de.oswaldpitscheider.hivedirector.core.ui.state.ScreenState
@@ -54,6 +55,7 @@ internal fun ColonyDetailScreen(
     onOpenHive: (UUID) -> Unit,
     onMove: () -> Unit,
     onEdit: () -> Unit,
+    onShowHistory: () -> Unit,
     onClose: () -> Unit,
     viewModel: ColonyDetailViewModel = hiltViewModel<ColonyDetailViewModel, ColonyDetailViewModel.Factory>(
         key = id.toString(),
@@ -66,7 +68,16 @@ internal fun ColonyDetailScreen(
     val title = (state.content as? ScreenState.Content)?.value?.name.orEmpty()
     ReadableScaffold(topBar = { AppTopBar(title, onBack = onClose) }) { padding ->
         StateContent(state.content, Modifier.padding(padding)) { colony ->
-            ColonyDetailContent(colony, notices = notices, sections = sections, onOpenHive = onOpenHive, onMove = onMove, onEdit = onEdit, onDelete = viewModel::requestDelete)
+            ColonyDetailContent(
+                colony,
+                notices = notices,
+                sections = sections,
+                onOpenHive = onOpenHive,
+                onMove = onMove,
+                onEdit = onEdit,
+                onShowHistory = onShowHistory,
+                onDelete = viewModel::requestDelete,
+            )
         }
     }
 
@@ -88,6 +99,7 @@ private fun ColonyDetailContent(
     onOpenHive: (UUID) -> Unit,
     onMove: () -> Unit,
     onEdit: () -> Unit,
+    onShowHistory: () -> Unit,
     onDelete: () -> Unit,
 ) {
     Column(
@@ -138,6 +150,7 @@ private fun ColonyDetailContent(
             )
             HorizontalDivider()
         }
+        if (colony.morePlacements) ShowAllButton(onShowHistory)
 
         // HM-37: only active colonies can be placed in a hive.
         if (colony.status == ColonyStatus.ACTIVE) {

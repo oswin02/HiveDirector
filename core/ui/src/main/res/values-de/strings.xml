@@ -24,4 +24,5 @@
     <string name="core_ui_error_date_future">Das Datum darf nicht in der Zukunft liegen.</string>
     <string name="core_ui_person">Person</string>
     <string name="core_ui_person_none">Nicht erfasst</string>
+    <string name="core_ui_show_all">Alle anzeigen</string>
 </resources>

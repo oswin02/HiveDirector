@@ -11,6 +11,7 @@ import de.oswaldpitscheider.hivedirector.core.model.HiveStatus
 import de.oswaldpitscheider.hivedirector.core.model.QrCode
 import de.oswaldpitscheider.hivedirector.core.model.calculation.HiveNumbers
 import de.oswaldpitscheider.hivedirector.core.model.calculation.Placements
+import de.oswaldpitscheider.hivedirector.core.model.calculation.RECENT_ENTRIES
 import de.oswaldpitscheider.hivedirector.core.model.repository.ApiaryRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.ColonyRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.HiveRepository
@@ -52,6 +53,10 @@ data class HiveDetail(
     val canPutInColony: Boolean = false,
     /** HM-39: an active colony without a hive exists, so it can be offered. */
     val hasColonyWithoutHive: Boolean = false,
+    /** HM-43: older placements are left out until "Show all". */
+    val morePlacements: Boolean = false,
+    /** HM-43: older stays are left out until "Show all". */
+    val moreStays: Boolean = false,
 )
 
 data class HiveDetailState(
@@ -80,13 +85,17 @@ class HiveDetailViewModel @AssistedInject constructor(
 
     private val dialogs = MutableStateFlow(Dialogs())
 
+    /** HM-43: whether "Show all" was tapped for the placements and for the stays. */
+    private val showAll = MutableStateFlow(false to false)
+
     private val detail = combine(
         hives.observe(id),
         combine(colonies.observeAll(), colonies.observeOpenPlacements(), ::Pair),
         colonies.observePlacementsOfHive(id),
         combine(apiaries.observeAll(), hives.observeStays(id), ::Pair),
-        hives.observeAll(),
-    ) { hive, (colonyList, open), placements, (apiaryList, stays), hiveList ->
+        combine(hives.observeAll(), showAll, ::Pair),
+    ) { hive, (colonyList, open), placements, (apiaryList, stays), (hiveList, all) ->
+        val (allPlacements, allStays) = all
         if (hive == null) return@combine null
         val retired = hive.status == HiveStatus.RETIRED
         val colonyId = Placements.currentColony(id, placements)
@@ -102,8 +111,10 @@ class HiveDetailViewModel @AssistedInject constructor(
             qrContent = QrCode.encode(hive),
             currentColonyId = colonyId,
             currentColony = colonyId?.let(colonyNames::get),
-            history = placements.map { PlacementRow(colonyNames[it.colonyId], it.from, it.to, deleted = it.colonyId !in colonyNames) },
-            stays = stays.map { StayRow(apiaryNames[it.apiaryId], it.from, it.to) },
+            history = placements.recent(allPlacements).map { PlacementRow(colonyNames[it.colonyId], it.from, it.to, deleted = it.colonyId !in colonyNames) },
+            stays = stays.recent(allStays).map { StayRow(apiaryNames[it.apiaryId], it.from, it.to) },
+            morePlacements = !allPlacements && placements.size > RECENT_ENTRIES,
+            moreStays = !allStays && stays.size > RECENT_ENTRIES,
             sharedNumber = id in HiveNumbers.shared(hiveList),
             canPutInColony = colonyId == null && !retired,
             hasColonyWithoutHive = colonyList.any { it.status == ColonyStatus.ACTIVE && it.meta.id !in placed },
@@ -133,7 +144,14 @@ class HiveDetailViewModel @AssistedInject constructor(
         }
     }
 
+    fun showAllPlacements() = showAll.update { it.copy(first = true) }
+
+    fun showAllStays() = showAll.update { it.copy(second = true) }
+
     fun dismissDialog() {
         dialogs.value = Dialogs()
     }
 }
+
+/** HM-43: the newest entries only, unless [all] were asked for. */
+private fun <T> List<T>.recent(all: Boolean): List<T> = if (all) this else take(RECENT_ENTRIES)

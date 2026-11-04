@@ -36,6 +36,25 @@ class ColonyDetailViewModelTest {
     private val ColonyDetailViewModel.detail get() = (state.value.content as ScreenState.Content).value
 
     @Test
+    fun `HM-41 the detail shows the latest three placements and says when there are more`() {
+        val linde = colony("Linde")
+        val hiveList = (1..4).map { hive("V-$it") }
+        hives.hives.value = hiveList
+        colonies.colonies.value = listOf(linde)
+        colonies.placements.value = listOf(
+            placement(linde, hiveList[0], "2023-04-01", to = "2024-04-01"),
+            placement(linde, hiveList[1], "2024-04-01", to = "2025-04-01"),
+            placement(linde, hiveList[2], "2025-04-01", to = "2026-04-01"),
+            placement(linde, hiveList[3], "2026-04-01"),
+        )
+
+        val detail = detailOf(linde.meta.id).detail
+
+        assertEquals(listOf("V-4", "V-3", "V-2"), detail.history.map { it.hiveName })
+        assertTrue(detail.morePlacements)
+    }
+
+    @Test
     fun `HM-33 the colony shows its current hive and its placement history, newest first`() {
         val v1 = hive("V-1")
         val v2 = hive("V-2", name = "Big blue")

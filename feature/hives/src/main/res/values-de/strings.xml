@@ -188,4 +188,7 @@
     <string name="hives_put_in_date">In der Beute seit</string>
     <string name="hives_put_in_none">Es gibt kein aktives Volk ohne Beute.</string>
     <string name="hives_scan_hive">Beute scannen</string>
+    <string name="hives_colony_full_history">Verlauf</string>
+    <string name="hives_colony_full_history_empty">Für dieses Volk ist noch nichts erfasst.</string>
+    <string name="hives_placement_kind">Beute</string>
 </resources>

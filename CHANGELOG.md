@@ -23,6 +23,10 @@ How to write entries (docs/04-architecture/tech-stack-and-build.md#release-notes
 - Eine leere Beute bietet „Volk einsetzen“ an: ein neues Volk mit dieser Beute oder ein vorhandenes Volk ohne Beute ab einem Datum.
 - Wo du eine Beute für ein Volk auswählst, gibt es einen Scan-Knopf: Das Etikett scannen genügt, ein unbekanntes Etikett legt die Beute dabei an.
 
+#### Verbessert
+- Die Detailseite eines Volks bleibt auch nach Jahren übersichtlich: Oben stehen die offenen Aufgaben, darunter die letzten drei Durchsichten, die laufenden und diesjährigen Behandlungen, die Ernte dieses und des letzten Jahres und die letzten drei Beuten. „Alle anzeigen“ öffnet den neuen Verlauf mit allem, was zum Volk erfasst ist, nach Jahren gegliedert.
+- Die Detailseite einer Beute zeigt die letzten drei Belegungen und Bienenstände; „Alle anzeigen“ zeigt den Rest.
+
 #### Behoben
 - Ein Volk ohne Namen zeigt die Beute nicht mehr als leer an, und in ihrem Verlauf steht es nicht mehr als gelöscht.
 
@@ -32,6 +36,10 @@ How to write entries (docs/04-architecture/tech-stack-and-build.md#release-notes
 - Scanning a new label for the first time now sets up the hive together with its colony: a new colony is preselected, a colony without a hive can be picked, or the hive stays empty. After saving, the colony opens, ready for the inspection.
 - An empty hive offers "Put in colony": a new colony in this hive, or an existing colony without a hive from a date.
 - Wherever you pick a hive for a colony, there is a scan button: scanning the label is enough, and an unknown label creates the hive on the way.
+
+#### Improved
+- A colony's detail stays clear after years of records: the open tasks come first, then the latest three inspections, the treatments running or started this year, the harvest of this and last year and the latest three hives. "Show all" opens the new history with everything recorded for the colony, by year.
+- A hive's detail shows the latest three placements and apiaries; "Show all" shows the rest.
 
 #### Fixed
 - A colony without a name no longer makes its hive look empty, and it no longer shows as deleted in the hive's history.

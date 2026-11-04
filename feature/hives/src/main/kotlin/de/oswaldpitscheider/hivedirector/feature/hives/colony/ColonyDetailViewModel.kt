@@ -10,6 +10,7 @@ import de.oswaldpitscheider.hivedirector.core.model.ColonyOrigin
 import de.oswaldpitscheider.hivedirector.core.model.ColonyStatus
 import de.oswaldpitscheider.hivedirector.core.model.calculation.ColonyNames
 import de.oswaldpitscheider.hivedirector.core.model.calculation.Placements
+import de.oswaldpitscheider.hivedirector.core.model.calculation.RECENT_ENTRIES
 import de.oswaldpitscheider.hivedirector.core.model.calculation.QueenColour
 import de.oswaldpitscheider.hivedirector.core.model.repository.ApiaryRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.ColonyRepository
@@ -46,6 +47,8 @@ data class ColonyDetail(
     val inspectionIntervalDays: Int?,
     val notes: String?,
     val history: List<ColonyPlacementRow>,
+    /** HM-41: older placements are left out; "Show all" opens the colony history. */
+    val morePlacements: Boolean = false,
 )
 
 data class ColonyDetailState(
@@ -94,7 +97,8 @@ class ColonyDetailViewModel @AssistedInject constructor(
             originNotes = colony.originNotes,
             inspectionIntervalDays = colony.inspectionIntervalDays,
             notes = colony.notes,
-            history = placements.map { ColonyPlacementRow(it.hiveId, hiveNames[it.hiveId], it.from, it.to) },
+            history = placements.take(RECENT_ENTRIES).map { ColonyPlacementRow(it.hiveId, hiveNames[it.hiveId], it.from, it.to) },
+            morePlacements = placements.size > RECENT_ENTRIES,
         )
     }
 

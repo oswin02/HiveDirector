@@ -35,6 +35,7 @@ import de.oswaldpitscheider.hivedirector.core.ui.component.AppTopBar
 import de.oswaldpitscheider.hivedirector.core.ui.component.ConfirmDeleteDialog
 import de.oswaldpitscheider.hivedirector.core.ui.component.FactItem
 import de.oswaldpitscheider.hivedirector.core.ui.component.NoticeDialog
+import de.oswaldpitscheider.hivedirector.core.ui.component.ShowAllButton
 import de.oswaldpitscheider.hivedirector.core.ui.component.colonyLabel
 import de.oswaldpitscheider.hivedirector.core.ui.layout.ReadableScaffold
 import de.oswaldpitscheider.hivedirector.core.ui.qr.QrImage
@@ -77,6 +78,8 @@ internal fun HiveDetailScreen(
                 onEdit = onEdit,
                 onMigrate = onMigrate,
                 onDelete = viewModel::requestDelete,
+                onShowAllPlacements = viewModel::showAllPlacements,
+                onShowAllStays = viewModel::showAllStays,
             )
         }
     }
@@ -122,6 +125,8 @@ private fun HiveDetailContent(
     onEdit: () -> Unit,
     onMigrate: () -> Unit,
     onDelete: () -> Unit,
+    onShowAllPlacements: () -> Unit,
+    onShowAllStays: () -> Unit,
 ) {
     Column(
         modifier = Modifier
@@ -173,6 +178,8 @@ private fun HiveDetailContent(
             )
             HorizontalDivider()
         }
+        // HM-43: the rest in place.
+        if (hive.morePlacements) ShowAllButton(onShowAllPlacements)
 
         // WA-11: where the hive stood, newest first.
         Text(
@@ -191,6 +198,7 @@ private fun HiveDetailContent(
             )
             HorizontalDivider()
         }
+        if (hive.moreStays) ShowAllButton(onShowAllStays)
 
         // WA-13: the apiary changes by migrating, not by editing.
         OutlinedButton(onClick = onMigrate, modifier = Modifier.fillMaxWidth().padding(top = 16.dp)) {

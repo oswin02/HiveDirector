@@ -1,5 +1,6 @@
 package de.oswaldpitscheider.hivedirector.feature.reminders.colony
 
+import org.junit.jupiter.api.Assertions.assertTrue
 import de.oswaldpitscheider.hivedirector.core.testing.CHANGED_AT
 import de.oswaldpitscheider.hivedirector.core.testing.FakeApiaryRepository
 import de.oswaldpitscheider.hivedirector.core.testing.FakeColonyRepository
@@ -42,6 +43,23 @@ class ColonyCareViewModelTest {
     private val apiaries = FakeApiaryRepository().apply { apiaries.value = emptyList() }
 
     private fun careOf() = ColonyCareViewModel(linde.meta.id, treatments, tasks, persons, colonies, hives, apiaries, TEST_CLOCK, TEST_ZONE)
+
+    @Test
+    fun `HM-41 the detail shows the treatments running or started this year and says when there are older ones`() {
+        // Today is 31 October 2026.
+        val lastYear = treatment(linde, "2025-08-01", withdrawalDays = 0)
+        val running = treatment(linde, "2025-12-20", withdrawalDays = 0, endDate = "2026-11-10")
+        val thisYear = treatment(linde, "2026-03-01", withdrawalDays = 0)
+        treatments.treatments.value = listOf(lastYear, running, thisYear)
+
+        val state = careOf().state.value
+
+        assertEquals(listOf(thisYear.meta.id, running.meta.id), state.treatments.map { it.id })
+        assertTrue(state.moreTreatments)
+
+        treatments.treatments.value = listOf(running, thisYear)
+        assertFalse(careOf().state.value.moreTreatments)
+    }
 
     @Test
     fun `WA-14 each treatment shows the apiary where the colony's hive stood on its start date`() {
