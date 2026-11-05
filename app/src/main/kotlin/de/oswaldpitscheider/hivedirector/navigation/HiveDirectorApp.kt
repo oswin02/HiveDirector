@@ -66,6 +66,9 @@ import de.oswaldpitscheider.hivedirector.feature.settings.SettingsRoute
 import de.oswaldpitscheider.hivedirector.feature.about.AboutRoute
 import de.oswaldpitscheider.hivedirector.feature.about.aboutEntries
 import de.oswaldpitscheider.hivedirector.feature.sync.SyncRoute
+import de.oswaldpitscheider.hivedirector.feature.templates.TemplatesRoute
+import de.oswaldpitscheider.hivedirector.feature.templates.templatesEntries
+import de.oswaldpitscheider.hivedirector.feature.inspections.edit.InspectionTemplateFields
 import de.oswaldpitscheider.hivedirector.feature.sync.syncEntries
 import de.oswaldpitscheider.hivedirector.feature.sync.unreadSyncNotices
 import de.oswaldpitscheider.hivedirector.feature.settings.settingsEntries
@@ -128,6 +131,7 @@ fun HiveDirectorApp(backStack: AppBackStack, onExit: () -> Unit) {
                 entry<MoreRoute> {
                     MoreScreen(
                         onHarvest = { backStack.navigate(BatchListRoute) },
+                        onTemplates = { backStack.navigate(TemplatesRoute) },
                         onSync = { backStack.navigate(SyncRoute) },
                         onPeople = { backStack.navigate(PeopleRoute) },
                         onSettings = { backStack.navigate(SettingsRoute) },
@@ -179,6 +183,11 @@ fun HiveDirectorApp(backStack: AppBackStack, onExit: () -> Unit) {
                 settingsEntries(back = { backStack.back() }, navigate = { backStack.navigate(it) }, permissions = { NotificationPermissionStatus() })
                 harvestEntries(navigate = backStack::navigate, back = { backStack.back() })
                 labelsEntries(back = { backStack.back() })
+                templatesEntries(
+                    navigate = backStack::navigate,
+                    back = { backStack.back() },
+                    inspectionFields = { values, onChange -> InspectionTemplateFields(values, onChange) },
+                )
                 syncEntries(back = { backStack.back() })
                 aboutEntries(back = { backStack.back() })
             },

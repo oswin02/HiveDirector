@@ -16,6 +16,16 @@ How to write entries (docs/04-architecture/tech-stack-and-build.md#release-notes
 
 ## [Unreleased]
 
+### Deutsch
+
+#### Neu
+- Vorlagen für Behandlungen, Aufgaben und Durchsichten unter „Mehr“: anlegen, bearbeiten, löschen und in die gewünschte Reihenfolge bringen. Die Wartezeit einer Behandlungs-Vorlage trägst du selbst vom Beipackzettel ein; die App schlägt keine vor.
+
+### English
+
+#### New
+- Templates for treatments, tasks and inspections under "More": add, edit, delete and put them in the order you like. You enter the withdrawal days of a treatment template yourself from the product label; the app never suggests them.
+
 ## [0.15.2] – 2026-11-05
 
 ### Deutsch

@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="templates_title">Vorlagen</string>
+    <string name="templates_add">Vorlage hinzufügen</string>
+    <string name="templates_empty">Noch keine Vorlagen. Mit einer Vorlage hältst du eine Behandlung, eine Aufgabe oder eine Durchsicht, die du oft machst, mit wenigen Tippern fest.</string>
+    <string name="templates_move_up">Nach oben</string>
+    <string name="templates_move_down">Nach unten</string>
+    <string name="templates_quick_action">Schnellaktion</string>
+    <string name="templates_quick_action_hint">Als Knopf auf der Seite des Volks</string>
+    <string name="templates_kind_treatment">Behandlung</string>
+    <string name="templates_kind_task">Aufgabe</string>
+    <string name="templates_kind_inspection">Durchsicht</string>
+    <string name="templates_new">Neue Vorlage</string>
+    <string name="templates_edit">Vorlage bearbeiten</string>
+    <string name="templates_kind">Art</string>
+    <string name="templates_name">Name</string>
+    <string name="templates_product">Mittel</string>
+    <string name="templates_dose">Dosis</string>
+    <string name="templates_length_days">Dauer in Tagen</string>
+    <string name="templates_length_days_hint">Leer für einen Tag</string>
+    <string name="templates_withdrawal_days">Wartezeit in Tagen</string>
+    <string name="templates_withdrawal_days_hint">Vom Beipackzettel des Mittels. Leer: wird jedes Mal gefragt.</string>
+    <string name="templates_task_title">Titel</string>
+    <string name="templates_due_in_days">Fällig in Tagen</string>
+    <string name="templates_person">Zuständig</string>
+    <string name="templates_anyone">Alle</string>
+    <string name="templates_notes">Notizen</string>
+    <string name="templates_delete_title">Vorlage löschen?</string>
+    <string name="templates_delete_text">Damit erfasste Einträge bleiben, wie sie sind.</string>
+    <string name="templates_error_name_missing">Gib einen Namen ein.</string>
+    <string name="templates_error_name_too_long">Höchstens 40 Zeichen.</string>
+    <string name="templates_error_name_taken">Eine andere Vorlage heißt schon so.</string>
+    <string name="templates_error_product_missing">Gib das Mittel ein.</string>
+    <string name="templates_error_length_days">1 bis 60 Tage.</string>
+    <string name="templates_error_withdrawal_days">0 Tage oder mehr.</string>
+    <string name="templates_error_title_missing">Gib einen Titel ein.</string>
+    <string name="templates_error_due_in_days">0 bis 365 Tage.</string>
+    <string name="templates_error_inspection_empty">Setze mindestens einen Wert oder eine Notiz.</string>
+</resources>

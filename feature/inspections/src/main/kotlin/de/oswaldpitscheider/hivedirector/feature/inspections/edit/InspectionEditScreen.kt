@@ -140,7 +140,7 @@ internal fun InspectionFields(state: InspectionEditState, viewModel: InspectionE
 
 /** IN-03: 1 to 5, or nothing picked for "not assessed". */
 @Composable
-private fun ScaleField(label: String, value: Int?, error: String?, onPick: (Int) -> Unit) {
+internal fun ScaleField(label: String, value: Int?, error: String?, onPick: (Int) -> Unit) {
     Column {
         Text(label, style = MaterialTheme.typography.bodyLarge)
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -158,7 +158,7 @@ private fun ScaleField(label: String, value: Int?, error: String?, onPick: (Int)
 
 /** Yes, no, or nothing picked when it was not looked at. Tapping the picked answer clears it. */
 @Composable
-private fun YesNoField(label: String, value: Boolean?, onChange: (Boolean?) -> Unit) {
+internal fun YesNoField(label: String, value: Boolean?, onChange: (Boolean?) -> Unit) {
     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
         Text(label, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
         FilterChip(

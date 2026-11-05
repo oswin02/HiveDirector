@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="templates_title">Templates</string>
+    <string name="templates_add">Add template</string>
+    <string name="templates_empty">No templates yet. A template records a treatment, a task or an inspection you do often with a few taps.</string>
+    <string name="templates_move_up">Move up</string>
+    <string name="templates_move_down">Move down</string>
+    <string name="templates_quick_action">Quick action</string>
+    <string name="templates_quick_action_hint">Shown as a button on the colony page</string>
+    <string name="templates_kind_treatment">Treatment</string>
+    <string name="templates_kind_task">Task</string>
+    <string name="templates_kind_inspection">Inspection</string>
+    <string name="templates_new">New template</string>
+    <string name="templates_edit">Edit template</string>
+    <string name="templates_kind">Kind</string>
+    <string name="templates_name">Name</string>
+    <string name="templates_product">Product</string>
+    <string name="templates_dose">Dose</string>
+    <string name="templates_length_days">Length in days</string>
+    <string name="templates_length_days_hint">Empty for one day</string>
+    <string name="templates_withdrawal_days">Withdrawal days</string>
+    <string name="templates_withdrawal_days_hint">Take them from the product label. Empty: asked for every time.</string>
+    <string name="templates_task_title">Title</string>
+    <string name="templates_due_in_days">Due in days</string>
+    <string name="templates_person">Person in charge</string>
+    <string name="templates_anyone">Anyone</string>
+    <string name="templates_notes">Notes</string>
+    <string name="templates_delete_title">Delete template?</string>
+    <string name="templates_delete_text">Records made with it stay as they are.</string>
+    <string name="templates_error_name_missing">Enter a name.</string>
+    <string name="templates_error_name_too_long">At most 40 characters.</string>
+    <string name="templates_error_name_taken">Another template has this name.</string>
+    <string name="templates_error_product_missing">Enter the product.</string>
+    <string name="templates_error_length_days">1 to 60 days.</string>
+    <string name="templates_error_withdrawal_days">0 days or more.</string>
+    <string name="templates_error_title_missing">Enter a title.</string>
+    <string name="templates_error_due_in_days">0 to 365 days.</string>
+    <string name="templates_error_inspection_empty">Set at least one value or a note.</string>
+</resources>

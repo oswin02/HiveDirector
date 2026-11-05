@@ -22,6 +22,7 @@ As of: 2026-11-05. Status: binding for goals, modules and dependency rules (deci
 | `:feature:harvest` | library, compose, hilt | Feature | Harvest batches and entries, and the harvest section of the colony detail | in place |
 | `:feature:labels` | library, compose, hilt | Feature | Label page export (PDF) for selected hives and in advance, in the colour of the hive type | in place |
 | `:feature:scanner` | library, compose, hilt | Feature | CameraX + ML Kit scanner, camera permission, scan result handling, selecting colonies by scan, opening a label's link, creating a hive from a label printed in advance | in place |
+| `:feature:templates` | library, compose, hilt | Feature | Templates for treatments, tasks and inspections: list, order, edit (TP-01 to TP-04); the inspection values of a template come from a slot filled by `:feature:inspections` | in place |
 | `:feature:sync` | library, compose, hilt | Feature | Sync screen, folder selection with a lasting permission, notices, the dot on "More" | in place |
 | `:feature:settings` | library, compose, hilt | Feature | Season intervals, reminder time, permission status (filled in by `:feature:reminders`); label page layout and what the labels show; people of the operation; own hive types | in place |
 | `:feature:about` | library, compose, hilt | Feature | About screen: version, license, third-party libraries, privacy note, error report (show, share, delete) | in place |

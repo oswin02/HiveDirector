@@ -1,0 +1,133 @@
+package de.oswaldpitscheider.hivedirector.feature.templates.edit
+
+import de.oswaldpitscheider.hivedirector.core.model.Scale1to5
+import de.oswaldpitscheider.hivedirector.core.model.TemplateContent
+import de.oswaldpitscheider.hivedirector.core.model.TemplateKind
+import de.oswaldpitscheider.hivedirector.core.model.validation.InspectionTemplateInput
+import de.oswaldpitscheider.hivedirector.core.model.validation.ValidationError
+import de.oswaldpitscheider.hivedirector.core.testing.FakePersonRepository
+import de.oswaldpitscheider.hivedirector.core.testing.FakeTemplateRepository
+import de.oswaldpitscheider.hivedirector.core.testing.MainDispatcherExtension
+import de.oswaldpitscheider.hivedirector.core.testing.person
+import de.oswaldpitscheider.hivedirector.core.testing.template
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.extension.RegisterExtension
+import java.util.UUID
+
+class TemplateEditViewModelTest {
+
+    @JvmField
+    @RegisterExtension
+    val main = MainDispatcherExtension()
+
+    private val templates = FakeTemplateRepository()
+    private val persons = FakePersonRepository()
+
+    private fun editOf(id: UUID? = null) = TemplateEditViewModel(id, templates, persons)
+
+    private fun TemplateEditViewModel.change(block: TemplateForm.() -> TemplateForm) = update(state.value.form.block())
+
+    @Test
+    fun `TP-01 TP-02 a new treatment template is saved with its name and fields`() {
+        val edit = editOf()
+        assertTrue(edit.state.value.isNew)
+        edit.change { copy(name = "Trickle", product = "Oxalic acid", dose = "50 ml", lengthDays = "7", withdrawalDays = "0", quickAction = true) }
+
+        edit.save()
+
+        assertTrue(edit.state.value.closed)
+        val saved = templates.templates.value.single()
+        assertEquals("Trickle", saved.name)
+        assertTrue(saved.quickAction)
+        assertEquals(TemplateContent.Treatment("Oxalic acid", "50 ml", 7, 0, null), saved.content)
+    }
+
+    @Test
+    fun `TP-02 the withdrawal days start empty and stay empty unless entered, a length out of range shows a message`() {
+        val edit = editOf()
+        assertEquals("", edit.state.value.form.withdrawalDays)
+        edit.change { copy(name = "Trickle", product = "Oxalic acid", lengthDays = "61") }
+
+        edit.save()
+
+        assertEquals(mapOf(TemplateField.LENGTH_DAYS to ValidationError.LENGTH_DAYS_OUT_OF_RANGE), edit.state.value.errors)
+        edit.change { copy(lengthDays = "") }
+        edit.save()
+        assertEquals(TemplateContent.Treatment("Oxalic acid"), templates.templates.value.single().content)
+    }
+
+    @Test
+    fun `TP-01 the kind is chosen for a new template only, an existing template shows its values`() {
+        val trickle = template("Trickle", TemplateContent.Treatment("Oxalic acid", "50 ml", 7, 0, "slowly"), quickAction = true)
+        templates.templates.value = listOf(trickle)
+        val newEdit = editOf()
+        assertTrue(newEdit.state.value.canChangeKind)
+
+        val edit = editOf(trickle.meta.id)
+
+        assertFalse(edit.state.value.canChangeKind)
+        assertEquals(
+            TemplateForm(TemplateKind.TREATMENT, "Trickle", true, product = "Oxalic acid", dose = "50 ml", lengthDays = "7", withdrawalDays = "0", notes = "slowly"),
+            edit.state.value.form,
+        )
+    }
+
+    @Test
+    fun `TP-01 a name another template has and a missing name show a message at the name`() {
+        templates.templates.value = listOf(template("Trickle"))
+        val edit = editOf()
+
+        edit.change { copy(name = " ", product = "x") }
+        edit.save()
+        assertEquals(mapOf(TemplateField.NAME to ValidationError.NAME_MISSING), edit.state.value.errors)
+
+        edit.change { copy(name = "trickle") }
+        edit.save()
+        assertEquals(mapOf(TemplateField.NAME to ValidationError.TEMPLATE_NAME_TAKEN), edit.state.value.errors)
+        assertFalse(edit.state.value.closed)
+    }
+
+    @Test
+    fun `TP-03 a task template is due in 0 days by default and offers the active people`() {
+        val hans = person("Hans")
+        persons.persons.value = listOf(hans, person("Old", active = false))
+        val edit = editOf()
+
+        edit.change { copy(kind = TemplateKind.TASK, name = "Super", title = "Add honey super", personId = hans.meta.id) }
+        assertEquals("0", edit.state.value.form.dueInDays)
+        assertEquals(listOf(null, hans.meta.id), edit.state.value.persons.map { it.first })
+        edit.save()
+
+        assertEquals(TemplateContent.Task("Add honey super", 0, hans.meta.id, null), templates.templates.value.single().content)
+    }
+
+    @Test
+    fun `TP-04 an inspection template needs at least one value`() {
+        val edit = editOf()
+        edit.change { copy(kind = TemplateKind.INSPECTION, name = "Short") }
+
+        edit.save()
+        assertEquals(mapOf(TemplateField.INSPECTION to ValidationError.INSPECTION_TEMPLATE_EMPTY), edit.state.value.errors)
+
+        edit.change { copy(inspection = InspectionTemplateInput(strength = 4, queenSeen = true)) }
+        edit.save()
+        assertEquals(TemplateContent.Inspection(strength = Scale1to5(4), queenSeen = true), templates.templates.value.single().content)
+    }
+
+    @Test
+    fun `TP-01 a template is deleted after confirming`() {
+        val trickle = template("Trickle")
+        templates.templates.value = listOf(trickle)
+        val edit = editOf(trickle.meta.id)
+
+        edit.requestDelete()
+        assertTrue(edit.state.value.confirmingDelete)
+        edit.confirmDelete()
+
+        assertTrue(edit.state.value.closed)
+        assertEquals(emptyList<Any>(), templates.templates.value)
+    }
+}

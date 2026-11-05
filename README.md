@@ -127,6 +127,7 @@ export ANDROID_HOME=$HOME/Android/Sdk
 | `feature/harvest/` | Honey harvest: batches, entries per colony, harvest on the colony page |
 | `feature/labels/` | Coloured QR labels as PDF, for selected hives or in advance |
 | `feature/scanner/` | In-app QR scanner, selecting by scan, labels opened as links |
+| `feature/templates/` | Templates for treatments, tasks and inspections |
 | `feature/sync/` | Sync screen: folder, state, notices |
 | `feature/about/` | About screen: version, license, libraries, privacy note, error report |
 | `build-logic/` | Gradle convention plugins shared by all modules |

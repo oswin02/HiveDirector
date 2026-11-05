@@ -20,6 +20,7 @@ import de.oswaldpitscheider.hivedirector.core.ui.component.AppTopBar
 @Composable
 internal fun MoreScreen(
     onHarvest: () -> Unit,
+    onTemplates: () -> Unit,
     onSync: () -> Unit,
     onPeople: () -> Unit,
     onSettings: () -> Unit,
@@ -30,6 +31,7 @@ internal fun MoreScreen(
         // Scrolls, so every entry stays reachable in landscape.
         Column(Modifier.padding(padding).verticalScroll(rememberScrollState())) {
             Entry(R.string.more_harvest, onHarvest)
+            Entry(R.string.more_templates, onTemplates)
             // SY-20: a dot while the last sync left notices the user has not seen.
             Entry(R.string.more_sync, onSync, dot = unreadSyncNotices)
             Entry(R.string.more_people, onPeople)
