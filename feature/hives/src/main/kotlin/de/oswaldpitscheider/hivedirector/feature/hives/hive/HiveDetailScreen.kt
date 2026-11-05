@@ -159,6 +159,7 @@ private fun HiveDetailContent(
             label = stringResource(R.string.hives_hive_colony),
             value = if (hive.currentColonyId == null) stringResource(R.string.hives_hive_is_empty) else colonyLabel(hive.currentColony),
             onClick = hive.currentColonyId?.let { id -> { onOpenColony(id) } },
+            icon = UiR.drawable.ic_emoji_nature,
         )
         if (hive.canPutInColony) {
             Button(onClick = onPutInColony, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.hives_put_in_colony)) }

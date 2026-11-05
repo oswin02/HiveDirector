@@ -111,7 +111,7 @@ private fun ColonyDetailContent(
         ColonyHeader(colony)
         notices()
         val facts = buildList {
-            add(Fact(stringResource(R.string.hives_colony_hive), colony.hiveName ?: stringResource(R.string.hives_colony_no_hive), colony.hiveId?.let { id -> { onOpenHive(id) } }))
+            add(Fact(stringResource(R.string.hives_colony_hive), colony.hiveName ?: stringResource(R.string.hives_colony_no_hive), colony.hiveId?.let { id -> { onOpenHive(id) } }, UiR.drawable.ic_hive))
             colony.queenYear?.let { year ->
                 val colour = colony.queenColour
                 add(Fact(stringResource(R.string.hives_colony_queen), if (colour == null) "$year" else "$year · ${stringResource(colour.label())}"))
@@ -125,7 +125,7 @@ private fun ColonyDetailContent(
         // LF-08: the short facts in two columns; long texts below them over the full width.
         facts.chunked(2).forEach { pair ->
             Row(Modifier.fillMaxWidth()) {
-                pair.forEach { fact -> FactItem(fact.label, fact.value, modifier = Modifier.weight(1f), onClick = fact.onClick) }
+                pair.forEach { fact -> FactItem(fact.label, fact.value, modifier = Modifier.weight(1f), onClick = fact.onClick, icon = fact.icon) }
                 if (pair.size == 1) Spacer(Modifier.weight(1f))
             }
         }
@@ -167,7 +167,7 @@ private fun ColonyDetailContent(
     }
 }
 
-private data class Fact(val label: String, val value: String, val onClick: (() -> Unit)? = null)
+private data class Fact(val label: String, val value: String, val onClick: (() -> Unit)? = null, val icon: Int? = null)
 
 /** LF-08: queen badge, name, hive and apiary, and the status as a chip. */
 @Composable
