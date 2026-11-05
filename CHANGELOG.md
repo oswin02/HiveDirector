@@ -16,6 +16,20 @@ How to write entries (docs/04-architecture/tech-stack-and-build.md#release-notes
 
 ## [Unreleased]
 
+### Deutsch
+
+#### Neu
+- Jede Beute kann einen Typ haben: Dadant, Zander, Deutsch Normalmaß, Langstroth, Ablegerkasten, Begattungskästchen oder ein eigener Typ. Detailseite und Beutenliste zeigen ihn, und die Liste lässt sich nach Typ filtern.
+- Eigene Beutentypen legst du in den Einstellungen an, benennst sie um oder löschst sie, solange keine Beute sie hat. Jedes Handy des Betriebs bekommt sie mit dem Abgleich.
+- In der Beutenliste bekommen alle ausgewählten Beuten auf einmal einen Typ, oder er wird entfernt.
+
+### English
+
+#### New
+- Every hive can have a type: Dadant, Zander, Deutsch Normalmaß, Langstroth, nucleus box, mating nuc or an own type. The hive's detail and the hive list show it, and the list can be filtered by type.
+- You add, rename and delete own hive types in the settings, deleting only while no hive has them. Every phone of the operation gets them with the sync.
+- In the hive list, all selected hives get a type at once, or have it removed.
+
 ## [0.14.1] – 2026-11-05
 
 ### Deutsch

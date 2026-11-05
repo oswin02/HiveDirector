@@ -191,4 +191,10 @@
     <string name="hives_colony_full_history">History</string>
     <string name="hives_colony_full_history_empty">Nothing recorded for this colony yet.</string>
     <string name="hives_placement_kind">Hive</string>
+    <string name="hives_set_type">Type</string>
+    <string name="hives_all_types">All types</string>
+    <plurals name="hives_type_changed">
+        <item quantity="one">Type changed for %d hive</item>
+        <item quantity="other">Type changed for %d hives</item>
+    </plurals>
 </resources>

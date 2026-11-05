@@ -25,4 +25,13 @@
     <string name="core_ui_person">Person</string>
     <string name="core_ui_person_none">Nicht erfasst</string>
     <string name="core_ui_show_all">Alle anzeigen</string>
+    <string name="core_ui_hive_type_dadant">Dadant</string>
+    <string name="core_ui_hive_type_zander">Zander</string>
+    <string name="core_ui_hive_type_deutsch_normalmass">Deutsch Normalmaß</string>
+    <string name="core_ui_hive_type_langstroth">Langstroth</string>
+    <string name="core_ui_hive_type_nucleus_box">Ablegerkasten</string>
+    <string name="core_ui_hive_type_mating_nuc">Begattungskästchen</string>
+    <string name="core_ui_hive_type_deleted">Gelöschter Typ</string>
+    <string name="core_ui_hive_type_none">Kein Typ</string>
+    <string name="core_ui_hive_type">Beutentyp</string>
 </resources>

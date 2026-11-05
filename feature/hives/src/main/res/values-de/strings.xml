@@ -191,4 +191,10 @@
     <string name="hives_colony_full_history">Verlauf</string>
     <string name="hives_colony_full_history_empty">Für dieses Volk ist noch nichts erfasst.</string>
     <string name="hives_placement_kind">Beute</string>
+    <string name="hives_set_type">Typ</string>
+    <string name="hives_all_types">Alle Typen</string>
+    <plurals name="hives_type_changed">
+        <item quantity="one">Typ für %d Beute geändert</item>
+        <item quantity="other">Typ für %d Beuten geändert</item>
+    </plurals>
 </resources>

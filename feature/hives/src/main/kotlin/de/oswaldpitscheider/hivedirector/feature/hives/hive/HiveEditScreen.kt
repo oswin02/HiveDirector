@@ -1,5 +1,9 @@
 package de.oswaldpitscheider.hivedirector.feature.hives.hive
 
+import de.oswaldpitscheider.hivedirector.core.ui.R as UiR
+import de.oswaldpitscheider.hivedirector.core.ui.component.hiveTypeText
+import de.oswaldpitscheider.hivedirector.core.model.calculation.HiveTypeLabel
+import de.oswaldpitscheider.hivedirector.core.model.calculation.HiveTypeChoice
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -75,6 +79,7 @@ internal fun HiveEditScreen(
             )
             // WA-13: an existing hive changes its apiary by migrating, from its detail.
             if (state.isNew) ApiaryPicker(state.apiaries, form.apiaryId) { viewModel.update(form.copy(apiaryId = it)) }
+            TypePicker(state.typeChoices, form) { viewModel.update(it) }
             StatusPicker(form.status, state.errors[HiveField.STATUS]) { viewModel.update(form.copy(status = it)) }
             FormTextField(
                 label = stringResource(R.string.hives_hive_notes),
@@ -95,6 +100,18 @@ private fun ApiaryPicker(apiaries: List<ApiaryOption>, selected: UUID?, onSelect
             apiaries.map { it.id to it.name },
         selected = selected,
         onSelect = onSelect,
+    )
+}
+
+/** HT-03: the types in their order, "No type" last; HT-06: "Deleted type" while the hive keeps one. */
+@Composable
+private fun TypePicker(choices: List<HiveTypeChoice>, form: HiveForm, onChange: (HiveForm) -> Unit) {
+    val deleted = if (form.deletedType) listOf<Pair<HiveTypeChoice?, String>>(null to hiveTypeText(HiveTypeLabel.DeletedOwn)) else emptyList()
+    PickerField(
+        label = stringResource(UiR.string.core_ui_hive_type),
+        options = deleted + choices.map<HiveTypeChoice, Pair<HiveTypeChoice?, String>> { it to hiveTypeText(it) },
+        selected = if (form.deletedType) null else form.type,
+        onSelect = { choice -> if (choice != null) onChange(form.copy(type = choice, deletedType = false)) },
     )
 }
 

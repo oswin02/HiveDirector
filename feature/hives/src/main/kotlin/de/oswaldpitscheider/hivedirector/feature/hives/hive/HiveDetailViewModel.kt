@@ -15,6 +15,9 @@ import de.oswaldpitscheider.hivedirector.core.model.calculation.RECENT_ENTRIES
 import de.oswaldpitscheider.hivedirector.core.model.repository.ApiaryRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.ColonyRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.HiveRepository
+import de.oswaldpitscheider.hivedirector.core.model.repository.OwnHiveTypeRepository
+import de.oswaldpitscheider.hivedirector.core.model.calculation.HiveTypeLabel
+import de.oswaldpitscheider.hivedirector.core.model.calculation.HiveTypes
 import de.oswaldpitscheider.hivedirector.core.model.repository.WriteResult
 import de.oswaldpitscheider.hivedirector.core.ui.state.ScreenState
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -39,6 +42,8 @@ data class HiveDetail(
     val apiaryName: String?,
     val retired: Boolean,
     val notes: String?,
+    /** HT-07: null for a hive without a type. */
+    val type: HiveTypeLabel? = null,
     /** HM-14: generated from number and id whenever shown, never stored. */
     val qrContent: String,
     /** HM-34: the colony living in the hive, or null when it is empty. */
@@ -74,6 +79,7 @@ class HiveDetailViewModel @AssistedInject constructor(
     private val hives: HiveRepository,
     colonies: ColonyRepository,
     apiaries: ApiaryRepository,
+    types: OwnHiveTypeRepository,
 ) : ViewModel() {
 
     @AssistedFactory
@@ -93,8 +99,8 @@ class HiveDetailViewModel @AssistedInject constructor(
         combine(colonies.observeAll(), colonies.observeOpenPlacements(), ::Pair),
         colonies.observePlacementsOfHive(id),
         combine(apiaries.observeAll(), hives.observeStays(id), ::Pair),
-        combine(hives.observeAll(), showAll, ::Pair),
-    ) { hive, (colonyList, open), placements, (apiaryList, stays), (hiveList, all) ->
+        combine(hives.observeAll(), showAll, types.observeAll(), ::Triple),
+    ) { hive, (colonyList, open), placements, (apiaryList, stays), (hiveList, all, ownTypes) ->
         val (allPlacements, allStays) = all
         if (hive == null) return@combine null
         val retired = hive.status == HiveStatus.RETIRED
@@ -108,6 +114,7 @@ class HiveDetailViewModel @AssistedInject constructor(
             apiaryName = hive.apiaryId?.let(apiaryNames::get),
             retired = retired,
             notes = hive.notes,
+            type = HiveTypes.label(hive, ownTypes.associate { it.meta.id to it.name }),
             qrContent = QrCode.encode(hive),
             currentColonyId = colonyId,
             currentColony = colonyId?.let(colonyNames::get),

@@ -1,5 +1,6 @@
 package de.oswaldpitscheider.hivedirector.feature.hives.hive
 
+import de.oswaldpitscheider.hivedirector.core.ui.component.hiveTypeText
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -147,6 +148,8 @@ private fun HiveDetailContent(
                 .align(Alignment.CenterHorizontally),
         )
         FactItem(stringResource(R.string.hives_hive_number), hive.number)
+        // HT-07: a hive without a type shows none.
+        hive.type?.let { FactItem(stringResource(UiR.string.core_ui_hive_type), hiveTypeText(it)) }
         FactItem(stringResource(R.string.hives_hive_apiary), hive.apiaryName ?: stringResource(R.string.hives_hive_no_apiary))
         FactItem(
             stringResource(R.string.hives_hive_status),

@@ -1,5 +1,11 @@
 package de.oswaldpitscheider.hivedirector.feature.hives.hive
 
+import org.junit.jupiter.api.Assertions.assertNull
+import de.oswaldpitscheider.hivedirector.core.testing.ownType
+import de.oswaldpitscheider.hivedirector.core.testing.FakeOwnHiveTypeRepository
+import de.oswaldpitscheider.hivedirector.core.model.calculation.HiveTypeLabel
+import de.oswaldpitscheider.hivedirector.core.model.calculation.HiveTypeChoice
+import de.oswaldpitscheider.hivedirector.core.model.HiveType
 import de.oswaldpitscheider.hivedirector.core.testing.FakeHiveRepository
 import de.oswaldpitscheider.hivedirector.core.model.HiveStatus
 import de.oswaldpitscheider.hivedirector.core.model.validation.ValidationError
@@ -23,9 +29,11 @@ class HiveEditViewModelTest {
     private val hives = FakeHiveRepository().apply { hives.value = emptyList() }
     private val apiaries = FakeApiaryRepository().apply { apiaries.value = emptyList() }
 
-    private fun newHive() = HiveEditViewModel(id = null, hives = hives, apiaries = apiaries)
+    private val types = FakeOwnHiveTypeRepository(hives)
 
-    private fun edit(id: UUID) = HiveEditViewModel(id = id, hives = hives, apiaries = apiaries)
+    private fun newHive() = HiveEditViewModel(id = null, hives = hives, apiaries = apiaries, types = types)
+
+    private fun edit(id: UUID) = HiveEditViewModel(id = id, hives = hives, apiaries = apiaries, types = types)
 
     private val saved get() = hives.hives.value.orEmpty()
 
@@ -148,5 +156,53 @@ class HiveEditViewModelTest {
         val viewModel = edit(UUID.randomUUID())
 
         assertTrue(viewModel.state.value.closed)
+    }
+
+    @Test
+    fun `HT-01 HT-03 the type is picked from the predefined types, the own types and no type, a new hive has none`() {
+        val warre = ownType("Warré")
+        types.types.value = listOf(warre)
+        val viewModel = newHive()
+
+        assertEquals(HiveType.entries.size + 2, viewModel.state.value.typeChoices.size)
+        assertEquals(HiveTypeChoice.Own(warre.meta.id, "Warré"), viewModel.state.value.typeChoices[HiveType.entries.size])
+        assertEquals(HiveTypeChoice.None, viewModel.state.value.form.type)
+        viewModel.update(HiveForm(number = "V-1", type = HiveTypeChoice.Own(warre.meta.id, "Warré")))
+        viewModel.save()
+
+        assertEquals(warre.meta.id, saved.single().ownTypeId)
+        assertNull(saved.single().type)
+    }
+
+    @Test
+    fun `HT-01 the type of a hive is changed, also to no type`() {
+        val v1 = hive("V-1", type = HiveType.ZANDER)
+        hives.hives.value = listOf(v1)
+        val viewModel = edit(v1.meta.id)
+
+        assertEquals(HiveTypeChoice.Predefined(HiveType.ZANDER), viewModel.state.value.form.type)
+        viewModel.update(viewModel.state.value.form.copy(type = HiveTypeChoice.None))
+        viewModel.save()
+
+        assertNull(saved.single().type)
+    }
+
+    @Test
+    fun `HT-06 a hive whose own type was deleted keeps it until another type is picked`() {
+        val gone = java.util.UUID.randomUUID()
+        val v1 = hive("V-1", ownTypeId = gone)
+        hives.hives.value = listOf(v1)
+        val viewModel = edit(v1.meta.id)
+
+        assertTrue(viewModel.state.value.form.deletedType)
+        viewModel.update(viewModel.state.value.form.copy(name = "Blau"))
+        viewModel.save()
+        assertEquals(gone, saved.single().ownTypeId)
+
+        val again = edit(v1.meta.id)
+        again.update(again.state.value.form.copy(type = HiveTypeChoice.Predefined(HiveType.DADANT), deletedType = false))
+        again.save()
+        assertEquals(HiveType.DADANT, saved.single().type)
+        assertNull(saved.single().ownTypeId)
     }
 }

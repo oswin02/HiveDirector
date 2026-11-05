@@ -14,6 +14,12 @@ import de.oswaldpitscheider.hivedirector.core.model.calculation.Placements
 import de.oswaldpitscheider.hivedirector.core.model.repository.ApiaryRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.ColonyRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.HiveRepository
+import de.oswaldpitscheider.hivedirector.core.model.repository.OwnHiveTypeRepository
+import de.oswaldpitscheider.hivedirector.core.model.calculation.HiveTypeChoice
+import de.oswaldpitscheider.hivedirector.core.model.calculation.HiveTypeLabel
+import de.oswaldpitscheider.hivedirector.core.model.calculation.HiveTypes
+import de.oswaldpitscheider.hivedirector.core.model.repository.WriteResult
+import kotlinx.coroutines.launch
 import de.oswaldpitscheider.hivedirector.core.ui.state.ScreenState
 import de.oswaldpitscheider.hivedirector.core.ui.state.toScreenState
 import de.oswaldpitscheider.hivedirector.feature.hives.STOP_TIMEOUT_MS
@@ -42,13 +48,16 @@ data class HiveListItem(
     val colonyName: String?,
     /** HM-13: another live hive has the same number, e.g. after a sync. */
     val sharedNumber: Boolean = false,
+    /** HT-07: null for a hive without a type. */
+    val type: HiveTypeLabel? = null,
 )
 
 @HiltViewModel
 class HiveListViewModel @Inject constructor(
-    hives: HiveRepository,
+    private val hives: HiveRepository,
     colonies: ColonyRepository,
     apiaries: ApiaryRepository,
+    types: OwnHiveTypeRepository,
     @param:ComputationDispatcher private val computation: CoroutineDispatcher,
 ) : ViewModel() {
     private val _query = MutableStateFlow("")
@@ -58,13 +67,20 @@ class HiveListViewModel @Inject constructor(
     val query: StateFlow<String> = _query.asStateFlow()
     val apiaryId: StateFlow<UUID?> = _apiaryId.asStateFlow()
 
-    private val rows = combine(hives.observeAll(), colonies.observeAll(), colonies.observeOpenPlacements()) { hiveList, colonyList, open ->
-        HiveListItems.build(hiveList, colonyList, open)
+    private val _typeFilter = MutableStateFlow<HiveTypeChoice?>(null)
+
+    /** HT-08: the type the list is limited to; null for all. */
+    val typeFilter: StateFlow<HiveTypeChoice?> = _typeFilter.asStateFlow()
+
+    private val rows = combine(hives.observeAll(), colonies.observeAll(), colonies.observeOpenPlacements(), types.observeAll()) { hiveList, colonyList, open, ownTypes ->
+        HiveListItems.build(hiveList, colonyList, open, ownTypes.associate { it.meta.id to it.name })
     }.flowOn(computation).stateIn(viewModelScope, SharingStarted.Eagerly, null)
 
     val state: StateFlow<ScreenState<List<HiveListItem>>> =
-        combine(rows.filterNotNull(), _query, _apiaryId) { list, query, apiaryId ->
-            list.filter { row -> (apiaryId == null || row.apiaryId == apiaryId) && row.matches(query) }.map { it.item }.toScreenState()
+        combine(rows.filterNotNull(), _query, _apiaryId, _typeFilter) { list, query, apiaryId, type ->
+            list.filter { row ->
+                (apiaryId == null || row.apiaryId == apiaryId) && row.matches(query) && (type == null || HiveTypes.matches(type, row.hive))
+            }.map { it.item }.toScreenState()
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), ScreenState.Loading)
 
     /** LO-06: the apiaries to filter by, in natural order. */
@@ -96,18 +112,45 @@ class HiveListViewModel @Inject constructor(
     fun toggleSelection(id: UUID) = _selection.update { if (id in it) it - id else it + id }
 
     fun clearSelection() = _selection.update { emptyList() }
+
+    /** HT-03, HT-08: the types to filter by and to give the selected hives, "No type" last. */
+    val typeChoices: StateFlow<List<HiveTypeChoice>> = types.observeAll().map(HiveTypes::choices)
+        .stateIn(viewModelScope, SharingStarted.Eagerly, HiveTypes.choices(emptyList()))
+
+    /** HT-08: null shows all types. */
+    fun setTypeFilter(choice: HiveTypeChoice?) {
+        _typeFilter.value = choice
+    }
+
+    private val _typeChanged = MutableStateFlow<Int?>(null)
+
+    /** HT-09: how many hives the last change of type changed, until dismissed. */
+    val typeChanged: StateFlow<Int?> = _typeChanged.asStateFlow()
+
+    /** HT-09: gives the selected hives the type of [choice], or removes it; all of them or none. */
+    fun setTypeOfSelection(choice: HiveTypeChoice) {
+        val ids = _selection.value
+        viewModelScope.launch {
+            val result = hives.setType(ids, (choice as? HiveTypeChoice.Predefined)?.type, (choice as? HiveTypeChoice.Own)?.id)
+            if (result is WriteResult.Saved) _typeChanged.value = result.value
+        }
+    }
+
+    fun dismissTypeChanged() {
+        _typeChanged.value = null
+    }
 }
 
 /** The rows of the hive list (HM-13, HM-15, HM-34). */
 /** A row with what the list filters by (LO-06). */
-internal data class HiveRow(val apiaryId: UUID?, val number: String, val item: HiveListItem) {
+internal data class HiveRow(val apiaryId: UUID?, val number: String, val item: HiveListItem, val hive: Hive) {
     /** LO-06: the number or the name contains [query], ignoring case. */
     fun matches(query: String): Boolean =
         query.isBlank() || listOf(number, item.displayName).any { it.contains(query.trim(), ignoreCase = true) }
 }
 
 internal object HiveListItems {
-    fun build(hives: List<Hive>, colonies: List<Colony>, open: List<ColonyPlacement>): List<HiveRow> {
+    fun build(hives: List<Hive>, colonies: List<Colony>, open: List<ColonyPlacement>, ownTypeNames: Map<UUID, String> = emptyMap()): List<HiveRow> {
         val colonyNames = colonies.associate { it.meta.id to it.name }
         val shared = HiveNumbers.shared(hives)
         return hives.sortedWith(compareBy(NaturalOrder) { it.number.value }).map { hive ->
@@ -118,7 +161,8 @@ internal object HiveListItems {
                 retired = hive.status == HiveStatus.RETIRED,
                 colonyName = Placements.currentColony(hive.meta.id, open)?.let(colonyNames::get),
                 sharedNumber = hive.meta.id in shared,
-            ))
+                type = HiveTypes.label(hive, ownTypeNames),
+            ), hive)
         }
     }
 }

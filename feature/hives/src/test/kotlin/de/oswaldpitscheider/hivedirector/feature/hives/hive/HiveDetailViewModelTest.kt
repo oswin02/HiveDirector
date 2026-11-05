@@ -1,5 +1,10 @@
 package de.oswaldpitscheider.hivedirector.feature.hives.hive
 
+import de.oswaldpitscheider.hivedirector.core.testing.ownType
+import de.oswaldpitscheider.hivedirector.core.testing.FakeOwnHiveTypeRepository
+import de.oswaldpitscheider.hivedirector.core.model.calculation.HiveTypeLabel
+import de.oswaldpitscheider.hivedirector.core.model.calculation.HiveTypeChoice
+import de.oswaldpitscheider.hivedirector.core.model.HiveType
 import de.oswaldpitscheider.hivedirector.core.testing.FakeColonyRepository
 import de.oswaldpitscheider.hivedirector.core.testing.FakeHiveRepository
 import de.oswaldpitscheider.hivedirector.core.model.HiveStatus
@@ -34,7 +39,9 @@ class HiveDetailViewModelTest {
     private val colonies = FakeColonyRepository()
     private val apiaries = FakeApiaryRepository().apply { apiaries.value = emptyList() }
 
-    private fun detailOf(id: UUID) = HiveDetailViewModel(id, hives, colonies, apiaries)
+    private val types = FakeOwnHiveTypeRepository(hives)
+
+    private fun detailOf(id: UUID) = HiveDetailViewModel(id, hives, colonies, apiaries, types)
 
     private val HiveDetailViewModel.detail get() = (state.value.content as ScreenState.Content).value
 
@@ -244,5 +251,25 @@ class HiveDetailViewModelTest {
         val viewModel = detailOf(UUID.randomUUID())
 
         assertTrue(viewModel.state.value.closed)
+    }
+
+    @Test
+    fun `HT-05 HT-06 HT-07 the detail shows the type, an own type by its current name, deleted type, or none`() {
+        val warre = ownType("Warré")
+        types.types.value = listOf(warre)
+        val zander = hive("V-1", type = HiveType.ZANDER)
+        val own = hive("V-2", ownTypeId = warre.meta.id)
+        val gone = hive("V-3", ownTypeId = java.util.UUID.randomUUID())
+        val none = hive("V-4")
+        hives.hives.value = listOf(zander, own, gone, none)
+        colonies.colonies.value = emptyList()
+
+        assertEquals(HiveTypeLabel.Predefined(HiveType.ZANDER), detailOf(zander.meta.id).detail.type)
+        val ownDetail = detailOf(own.meta.id)
+        assertEquals(HiveTypeLabel.Own("Warré"), ownDetail.detail.type)
+        types.types.value = listOf(warre.copy(name = "Warré flach"))
+        assertEquals(HiveTypeLabel.Own("Warré flach"), ownDetail.detail.type)
+        assertEquals(HiveTypeLabel.DeletedOwn, detailOf(gone.meta.id).detail.type)
+        assertNull(detailOf(none.meta.id).detail.type)
     }
 }

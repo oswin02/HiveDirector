@@ -1,5 +1,10 @@
 package de.oswaldpitscheider.hivedirector.feature.hives.hive
 
+import de.oswaldpitscheider.hivedirector.core.testing.ownType
+import de.oswaldpitscheider.hivedirector.core.testing.FakeOwnHiveTypeRepository
+import de.oswaldpitscheider.hivedirector.core.model.calculation.HiveTypeLabel
+import de.oswaldpitscheider.hivedirector.core.model.calculation.HiveTypeChoice
+import de.oswaldpitscheider.hivedirector.core.model.HiveType
 import de.oswaldpitscheider.hivedirector.core.testing.FakeApiaryRepository
 import de.oswaldpitscheider.hivedirector.core.testing.FakeColonyRepository
 import de.oswaldpitscheider.hivedirector.core.testing.FakeHiveRepository
@@ -28,7 +33,8 @@ class HiveListViewModelTest {
     private val colonies = FakeColonyRepository()
     private val computation = RecordingDispatcher()
     private val apiaries = FakeApiaryRepository().apply { apiaries.value = emptyList() }
-    private val viewModel = HiveListViewModel(hives, colonies, apiaries, computation)
+    private val types = FakeOwnHiveTypeRepository(hives)
+    private val viewModel by lazy { HiveListViewModel(hives, colonies, apiaries, types, computation) }
 
     @Test
     fun `the list is loading until the hives are read`() = runTest {
@@ -166,5 +172,69 @@ class HiveListViewModelTest {
         viewModel.selectApiary(orchard.meta.id)
 
         assertEquals(listOf(elsewhere.meta.id, v1.meta.id, v2.meta.id), viewModel.selection.value)
+    }
+
+    @Test
+    fun `HT-05 HT-07 each row shows the hive's type, an own type by its current name`() = runTest {
+        val warre = ownType("Warré")
+        types.types.value = listOf(warre)
+        viewModel.state.test {
+            skipItems(1)
+            hives.hives.value = listOf(hive("V-1", type = HiveType.ZANDER), hive("V-2", ownTypeId = warre.meta.id), hive("V-3"))
+            assertEquals(
+                listOf(HiveTypeLabel.Predefined(HiveType.ZANDER), HiveTypeLabel.Own("Warré"), null),
+                (awaitItem() as ScreenState.Content).value.map { it.type },
+            )
+            types.types.value = listOf(warre.copy(name = "Warré flach"))
+            assertEquals(HiveTypeLabel.Own("Warré flach"), (awaitItem() as ScreenState.Content).value[1].type)
+        }
+    }
+
+    @Test
+    fun `HT-08 the list is filtered by type together with the search and the apiary`() = runTest {
+        val warre = ownType("Warré")
+        val orchard = apiary("Obstwiese")
+        types.types.value = listOf(warre)
+        viewModel.state.test {
+            skipItems(1)
+            hives.hives.value = listOf(
+                hive("V-1", type = HiveType.ZANDER, apiaryId = orchard.meta.id),
+                hive("V-2", type = HiveType.ZANDER),
+                hive("V-3", ownTypeId = warre.meta.id),
+                hive("V-4"),
+            )
+            awaitItem()
+            viewModel.setTypeFilter(HiveTypeChoice.Predefined(HiveType.ZANDER))
+            assertEquals(listOf("V-1", "V-2"), (awaitItem() as ScreenState.Content).value.map { it.displayName })
+            viewModel.setApiary(orchard.meta.id)
+            assertEquals(listOf("V-1"), (awaitItem() as ScreenState.Content).value.map { it.displayName })
+            viewModel.setApiary(null)
+            awaitItem()
+            viewModel.setTypeFilter(HiveTypeChoice.None)
+            assertEquals(listOf("V-4"), (awaitItem() as ScreenState.Content).value.map { it.displayName })
+            viewModel.setTypeFilter(HiveTypeChoice.Own(warre.meta.id, "Warré"))
+            assertEquals(listOf("V-3"), (awaitItem() as ScreenState.Content).value.map { it.displayName })
+            viewModel.setTypeFilter(null)
+            assertEquals(4, (awaitItem() as ScreenState.Content).value.size)
+        }
+        assertEquals(HiveType.entries.size + 2, viewModel.typeChoices.value.size)
+    }
+
+    @Test
+    fun `HT-09 the selected hives get a type at once, and a summary says how many changed`() = runTest {
+        val v1 = hive("V-1", type = HiveType.DADANT)
+        val v2 = hive("V-2")
+        hives.hives.value = listOf(v1, v2)
+        viewModel.toggleSelection(v1.meta.id)
+        viewModel.toggleSelection(v2.meta.id)
+
+        viewModel.setTypeOfSelection(HiveTypeChoice.Predefined(HiveType.DADANT))
+
+        assertEquals(1, viewModel.typeChanged.value)
+        assertEquals(listOf(HiveType.DADANT, HiveType.DADANT), hives.hives.value!!.map { it.type })
+
+        viewModel.setTypeOfSelection(HiveTypeChoice.None)
+        assertEquals(2, viewModel.typeChanged.value)
+        assertEquals(listOf(null, null), hives.hives.value!!.map { it.type })
     }
 }
