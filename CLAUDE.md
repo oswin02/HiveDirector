@@ -17,7 +17,6 @@ Android app for beekeeping (Kotlin/Gradle).
 - Room queries and migrations are tested with Robolectric and an in-memory database, also without an emulator. Every migration needs a test against the old schema version.
 - Compose UI tests exist only for the MVP flows (record an inspection, create a colony, set a reminder, print labels). They are introduced together with the respective screen. Exceptions: the screenshot test, and small tests for criteria about what a screen or component shows that a ViewModel test cannot check (e.g. a colour or a title bar).
 - Sync is tested against a fake file, not against real cloud storage.
-- Libraries: JUnit 6 (Jupiter), MockK, Turbine, kotlinx-coroutines-test, Robolectric, Compose UI testing framework.
 - The build must pass with `./gradlew test` before a task counts as done.
 
 ## Workflow
@@ -36,21 +35,7 @@ Every feature feeds the error log ([ADR 0030](docs/07-decisions/0030-local-error
 ## Changelog
 - Every change users can notice adds entries under `## [Unreleased]` in `CHANGELOG.md` in the same task, in the `### Deutsch` and the `### English` part ([ADR 0014](docs/07-decisions/0014-release-notes-from-changelog.md)).
 - Write for beekeepers: what they see or can do, no module names, class names or issue numbers. No entries for build, CI, refactoring, tests or documents.
-- Before the release of a milestone, run the milestone check (see below) and fix its findings.
-- At the end of every milestone, release automatically ([ADR 0019](docs/07-decisions/0019-release-at-milestone-end.md)): if `[Unreleased]` has entries, rename it to `[0.Y.0] – YYYY-MM-DD` (next minor version), add a new empty `[Unreleased]`, check with `python3 tools/release-notes.py 0.Y.0`, update the screenshots with `./gradlew recordScreenshots` and check them under `docs/screenshots/` ([ADR 0020](docs/07-decisions/0020-screenshots-per-release.md)), commit both, and create the annotated tag `git tag -a v0.Y.0 -m "HiveDirector 0.Y.0"`. Without entries, no tag.
-- When the user asks for a release `vX.Y.Z` in between: the same steps with that version, screenshots included, then tag. The user may also tag themselves.
-- Every new tag gets fresh screenshots in the tagged commit. When a new screen is worth showing, add a step for it to `ScreenshotTest` in the same task.
-- The user pushes commit and tag with `git push github main --follow-tags`; that starts the release build.
-
-## Milestone Check
-Before a milestone is released, check the whole repository, report every finding, fix it after approval or record it as an issue ([#58](https://github.com/oswin02/HiveDirector/issues/58)):
-1. Build: `./gradlew test`, `./gradlew lintDebug --continue` without errors, `./gradlew assembleRelease`, compiler warnings with `--rerun-tasks --no-build-cache`.
-2. Documents: consistent with the code and with each other. Module and library status in `architecture.md` and `tech-stack-and-build.md`, criteria per screen in `screens-and-navigation.md`, README (tech stack, project structure), data model, decision record index, open questions, roadmap, `As of` dates. `python3 tools/issue-check.py` clean.
-3. Code: duplicated code, refactoring needs, obsolete parts (placeholders, unused strings and resources, outdated comments), test fakes and fixtures in the right place, unused imports. Caught errors that do not report to the error log, steps or messages with content of records (see Error Log). Pure Kotlin modules for APIs missing on the minimum Android version, which lint does not check.
-4. Tests: every criterion of the milestone has a test named with its ID; MVP flow UI tests exist for the milestone's flows.
-5. Security: no secrets or sensitive files tracked (see Sensitive Data).
-6. Dependencies: newer versions and Gradle deprecations noted; updates get their own issue.
-7. Device: the milestone's flows in the emulator.
+- At the end of every milestone, run the milestone check and release automatically; when the user asks for a release `vX.Y.Z` in between, release that version. The steps (check, changelog rename, release notes, screenshots, tag) are in the `milestone-release` skill.
 
 ## Git
 - Create commits only when explicitly asked.
@@ -87,6 +72,3 @@ Never create, comment on or close issues or milestones outside these rules witho
 - Do not read, output, or commit keystores, `google-services.json`, `local.properties`, `.env`, `secrets.properties`, or certificates (`*.pem`, `*.p12`).
 - Never leave API keys, passwords, or tokens in source code, logs, or examples. Use placeholders instead.
 - If a secret accidentally shows up in the code, do not use it further and inform the user.
-
-## Build
-- Run builds and tests via `./gradlew`.

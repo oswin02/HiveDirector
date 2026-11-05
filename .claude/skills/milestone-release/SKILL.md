@@ -1,0 +1,24 @@
+---
+name: milestone-release
+description: Milestone check and release of HiveDirector – use at the end of a milestone, when the user asks for a release vX.Y.Z, or before a tag. Covers the seven-point milestone check, the changelog rename, release notes, screenshots and the annotated tag.
+---
+
+# Milestone check and release
+
+The safety rules stay in CLAUDE.md: never push unless asked, never move or delete a tag, tags only at milestone end or on request.
+
+## Milestone check
+Before a milestone is released, check the whole repository, report every finding, fix it after approval or record it as an issue ([#58](https://github.com/oswin02/HiveDirector/issues/58)):
+1. Build: `./gradlew test`, `./gradlew lintDebug --continue` without errors, `./gradlew assembleRelease`, compiler warnings with `--rerun-tasks --no-build-cache`.
+2. Documents: consistent with the code and with each other. Module and library status in `architecture.md` and `tech-stack-and-build.md`, criteria per screen in `screens-and-navigation.md`, README (tech stack, project structure), data model, decision record index, open questions, roadmap, `As of` dates. `python3 tools/issue-check.py` clean.
+3. Code: duplicated code, refactoring needs, obsolete parts (placeholders, unused strings and resources, outdated comments), test fakes and fixtures in the right place, unused imports. Caught errors that do not report to the error log, steps or messages with content of records (see Error Log in CLAUDE.md). Pure Kotlin modules for APIs missing on the minimum Android version, which lint does not check.
+4. Tests: every criterion of the milestone has a test named with its ID; MVP flow UI tests exist for the milestone's flows.
+5. Security: no secrets or sensitive files tracked (see Sensitive Data in CLAUDE.md).
+6. Dependencies: newer versions and Gradle deprecations noted; updates get their own issue.
+7. Device: the milestone's flows in the emulator.
+
+## Release
+- At the end of every milestone, release automatically ([ADR 0019](../../../docs/07-decisions/0019-release-at-milestone-end.md)): if `[Unreleased]` has entries, rename it to `[0.Y.0] – YYYY-MM-DD` (next minor version), add a new empty `[Unreleased]`, check with `python3 tools/release-notes.py 0.Y.0`, update the screenshots with `./gradlew recordScreenshots` and check them under `docs/screenshots/` ([ADR 0020](../../../docs/07-decisions/0020-screenshots-per-release.md)), commit both, and create the annotated tag `git tag -a v0.Y.0 -m "HiveDirector 0.Y.0"`. Without entries, no tag.
+- When the user asks for a release `vX.Y.Z` in between: the same steps with that version, screenshots included, then tag. The user may also tag themselves.
+- Every new tag gets fresh screenshots in the tagged commit. When a new screen is worth showing, add a step for it to `ScreenshotTest` in the same task.
+- The user pushes commit and tag with `git push github main --follow-tags`; that starts the release build.
