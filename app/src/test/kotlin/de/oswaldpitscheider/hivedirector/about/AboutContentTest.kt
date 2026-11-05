@@ -81,6 +81,18 @@ class AboutContentTest {
         listOf("### Fehlerprotokoll", "### Error log", "nur, wenn du", "only when you share").forEach { assertTrue(it, policy.contains(it)) }
     }
 
+    @Test
+    fun `AL-14 the privacy note and the privacy policy tell that the position is taken only on a tap and stays on the phone`() {
+        val english = localized(Locale.ENGLISH).getString(AboutR.string.about_privacy)
+        val german = localized(Locale.GERMAN).getString(AboutR.string.about_privacy)
+        val policy = File("../PRIVACY.md").readText()
+
+        listOf("location", "Use current position", "never in the background", "sync folder").forEach { assertTrue(it, english.contains(it)) }
+        listOf("Standort", "Aktuelle Position verwenden", "nie im Hintergrund", "Sync-Ordner").forEach { assertTrue(it, german.contains(it)) }
+        listOf("### Standort", "### Location", "nie im Hintergrund", "never in the background", "sendet den Standort an niemanden", "sends the location to nobody")
+            .forEach { assertTrue(it, policy.contains(it)) }
+    }
+
     private fun localized(locale: Locale): Context =
         context.createConfigurationContext(Configuration(context.resources.configuration).apply { setLocale(locale) })
 }
