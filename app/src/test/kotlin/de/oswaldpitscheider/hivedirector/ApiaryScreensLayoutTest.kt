@@ -92,12 +92,15 @@ class ApiaryScreensLayoutTest {
     }
 
     @Test
-    fun `LF-18 the apiary form takes the position with symbols at the coordinates, not with buttons`() {
+    fun `LF-18 the apiary form takes the position with symbols in the top bar, not with buttons or at the fields`() {
         openApiaries()
         composeRule.waitFor(hasContentDescription(text(HivesR.string.hives_apiary_add))).performClick()
 
-        composeRule.waitFor(hasContentDescription(text(HivesR.string.hives_apiary_use_position)))
-        composeRule.onNode(hasContentDescription(text(HivesR.string.hives_apiary_paste))).assertExists()
+        val take = composeRule.waitFor(hasContentDescription(text(HivesR.string.hives_apiary_use_position)))
+        val paste = composeRule.onNode(hasContentDescription(text(HivesR.string.hives_apiary_paste)))
+
+        assertTrue("take is in the top bar", take.getUnclippedBoundsInRoot().top < TOP_BAR_HEIGHT)
+        assertTrue("paste is in the top bar", paste.getUnclippedBoundsInRoot().top < TOP_BAR_HEIGHT)
         composeRule.onAllNodes(hasText(text(HivesR.string.hives_apiary_use_position))).assertCountEquals(0)
         composeRule.onAllNodes(hasText(text(HivesR.string.hives_apiary_paste))).assertCountEquals(0)
     }

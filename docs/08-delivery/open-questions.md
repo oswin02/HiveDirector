@@ -86,3 +86,7 @@ Questions about the extensions in the [backlog](backlog.md). They need answers o
 
 ### EXT-10 Apiary Position and Navigation
 Taken up in M18 ([apiary position and navigation](../02-features/apiary-location.md)); the other questions were answered there. The tile server question is closed: M18 has no map ([ADR 0051](../07-decisions/0051-no-map-position-from-gps-and-other-apps.md)); it returns with EXT-18 in the [backlog](backlog.md).
+
+### Honey Harvest from the Colony (HV-12 to HV-15)
+- Do the honey type and the batch code stay one value per batch, as now (assumed), or should each harvest of a colony have its own?
+- Should the batch be chosen by its date automatically (the latest batch of that day), or always picked by the beekeeper?

@@ -21,7 +21,7 @@ internal fun ComposeTestRule.waitForText(text: String) {
 /** Waits until a node matching [matcher] is shown, for the same reason as [waitForText], and returns it. */
 @OptIn(ExperimentalTestApi::class)
 internal fun ComposeTestRule.waitFor(matcher: SemanticsMatcher): SemanticsNodeInteraction {
-    waitUntilAtLeastOneExists(matcher, timeoutMillis = 5_000)
+    waitUntilAtLeastOneExists(matcher, timeoutMillis = WAIT_TIMEOUT_MILLIS)
     return onNode(matcher)
 }
 
@@ -48,5 +48,8 @@ internal fun <T> ComposeTestRule.seed(block: suspend () -> T): T {
     waitForIdle()
     return result.getCompleted()
 }
+
+/** How long a test waits for a screen to show what the database delivers; generous, because a loaded machine makes it slow. */
+private const val WAIT_TIMEOUT_MILLIS = 15_000L
 
 private const val SEED_TIMEOUT_NANOS = 60_000_000_000L

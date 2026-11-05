@@ -22,8 +22,6 @@ fun FormTextField(
     hint: String? = null,
     /** QR-41: the field takes no more characters; null for no limit. */
     maxLength: Int? = null,
-    /** A symbol at the end of the field, e.g. to fill it in another way (LF-18). */
-    trailing: (@Composable () -> Unit)? = null,
 ) {
     OutlinedTextField(
         value = value,
@@ -32,7 +30,6 @@ fun FormTextField(
         isError = error != null,
         supportingText = (error ?: hint)?.let { { Text(it) } },
         singleLine = singleLine,
-        trailingIcon = trailing,
         keyboardOptions = KeyboardOptions(
             keyboardType = if (wholeNumber) KeyboardType.Number else KeyboardType.Unspecified,
             imeAction = if (singleLine) ImeAction.Next else ImeAction.Default,

@@ -67,7 +67,15 @@ internal fun ApiaryEditScreen(
 
     val title = if (state.isNew) R.string.hives_apiary_new else R.string.hives_apiary_edit
     val position = rememberPositionHandle(state, onTake = viewModel::takePosition, onCancel = viewModel::cancelPosition, onPaste = viewModel::pasteCoordinates)
-    ReadableScaffold(topBar = { AppTopBar(stringResource(title), onClose) }) { padding ->
+    ReadableScaffold(
+        topBar = {
+            // LF-18: taking the position is a symbol in the top bar, not a field or a button of the form.
+            AppTopBar(stringResource(title), onClose) {
+                position.TakeSymbol()
+                position.PasteSymbol()
+            }
+        },
+    ) { padding ->
         if (state.loading) {
             LoadingIndicator(Modifier.padding(padding))
             return@ReadableScaffold
@@ -84,10 +92,10 @@ internal fun ApiaryEditScreen(
                 viewModel.update(form.copy(name = it))
             }
             FormField(R.string.hives_apiary_location, form.locationText) { viewModel.update(form.copy(locationText = it)) }
-            FormField(R.string.hives_apiary_latitude, form.latitude, state.errors[ApiaryField.LATITUDE], trailing = { position.TakeSymbol() }) {
+            FormField(R.string.hives_apiary_latitude, form.latitude, state.errors[ApiaryField.LATITUDE]) {
                 viewModel.update(form.copy(latitude = it))
             }
-            FormField(R.string.hives_apiary_longitude, form.longitude, state.errors[ApiaryField.LONGITUDE], trailing = { position.PasteSymbol() }) {
+            FormField(R.string.hives_apiary_longitude, form.longitude, state.errors[ApiaryField.LONGITUDE]) {
                 viewModel.update(form.copy(longitude = it))
             }
             position.Message()
@@ -121,7 +129,7 @@ private class PositionHandle(
     private val openSettings: () -> Unit,
     private val request: () -> Unit,
 ) {
-    /** At the latitude field. */
+    /** In the top bar. */
     @Composable
     fun TakeSymbol() {
         if (state.searching) {
@@ -135,7 +143,7 @@ private class PositionHandle(
         }
     }
 
-    /** At the longitude field. */
+    /** In the top bar, next to the symbol that takes the position. */
     @Composable
     fun PasteSymbol() {
         IconButton(onClick = paste) {
@@ -216,7 +224,6 @@ private fun FormField(
     value: String,
     error: ValidationError? = null,
     singleLine: Boolean = true,
-    trailing: (@Composable () -> Unit)? = null,
     onValueChange: (String) -> Unit,
 ) {
     FormTextField(
@@ -225,6 +232,5 @@ private fun FormField(
         onValueChange = onValueChange,
         error = error?.let { stringResource(it.message()) },
         singleLine = singleLine,
-        trailing = trailing,
     )
 }
