@@ -16,6 +16,16 @@ How to write entries (docs/04-architecture/tech-stack-and-build.md#release-notes
 
 ## [Unreleased]
 
+## [0.15.1] – 2026-11-05
+
+### Deutsch
+
+- Diese Version bringt alle Neuerungen von 0.15.0, das nicht erschienen ist: Beutentypen mit eigener Farbe, die neuen farbigen Etiketten mit Einbuchtungen für Heftzwecken und den Beutentyp beim Vorab-Druck.
+
+### English
+
+- This version brings everything new in 0.15.0, which was not published: hive types with their own colour, the new colourful labels with notches for thumbtacks, and the hive type when printing labels in advance.
+
 ## [0.15.0] – 2026-11-05
 
 ### Deutsch
