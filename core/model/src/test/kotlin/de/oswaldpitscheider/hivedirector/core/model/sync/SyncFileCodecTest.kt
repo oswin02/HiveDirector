@@ -1,6 +1,8 @@
 package de.oswaldpitscheider.hivedirector.core.model.sync
 
 import de.oswaldpitscheider.hivedirector.core.model.HiveStay
+import de.oswaldpitscheider.hivedirector.core.model.OwnHiveType
+import de.oswaldpitscheider.hivedirector.core.model.Hive
 import de.oswaldpitscheider.hivedirector.core.model.Inspection
 import de.oswaldpitscheider.hivedirector.core.model.calculation.HiveStays
 import java.time.LocalDate
@@ -44,7 +46,7 @@ class SyncFileCodecTest {
         val text = SyncFileCodec.encode(file)
         val apiary = json(text)["apiaries"]!!.jsonArray.single().jsonObject
 
-        assertTrue(text.startsWith("{\"format\":\"hivedirector-sync\",\"formatVersion\":3,\"writtenAt\":"), text.take(80))
+        assertTrue(text.startsWith("{\"format\":\"hivedirector-sync\",\"formatVersion\":4,\"writtenAt\":"), text.take(80))
         assertFalse(text.trimEnd().contains('\n'))
         assertEquals("null", apiary["notes"].toString())
         assertEquals(
@@ -108,6 +110,7 @@ class SyncFileCodecTest {
             listOf(
                 "format", "formatVersion", "writtenAt", "writtenBy", "devices", "apiaries", "hives", "colonies",
                 "colonyPlacements", "hiveStays", "inspections", "treatments", "harvestBatches", "harvestEntries", "persons", "tasks",
+                "ownHiveTypes",
             ),
             json(SyncFileCodec.encode(file)).keys.toList(),
         )
@@ -153,6 +156,8 @@ class SyncFileCodecTest {
         )
         val expected = file.items.mapNotNull { item ->
             when (val record = (item as? SyncItem.Live)?.record) {
+                is OwnHiveType -> null
+                is Hive -> if (record == SyncFixtures.typedHive) null else SyncItem.Live(record.copy(type = null))
                 is HiveStay -> SyncItem.Live(converted)
                 is Person -> null
                 is Task -> if (record.apiaryId != null) null else SyncItem.Live(record.copy(personId = null))
@@ -173,5 +178,32 @@ class SyncFileCodecTest {
             root["hiveStays"]!!.jsonArray.single().jsonObject.keys.toList(),
         )
         assertFalse(root["hives"]!!.jsonArray.first().jsonObject.containsKey("apiaryId"))
+    }
+
+    @Test
+    fun `HT-01 HT-04 format 4 holds the own hive types after all other arrays, and hives with their type`() {
+        val text = SyncFileCodec.encode(file)
+        val root = json(text)
+
+        assertEquals("ownHiveTypes", root.keys.last())
+        assertEquals("\"Warré\"", root["ownHiveTypes"]!!.jsonArray.single().jsonObject["name"].toString())
+        val hives = root["hives"]!!.jsonArray.map { it.jsonObject }.filter { it.containsKey("number") }
+        assertEquals(listOf("id", "version", "updatedAt", "updatedBy", "deletedAt", "number", "name", "status", "notes", "type", "ownTypeId"), hives.first().keys.toList())
+        assertEquals(listOf("\"DADANT\"", "null"), hives.map { it["type"].toString() })
+        assertEquals(listOf("null", "\"${SyncFixtures.ownType.meta.id}\""), hives.map { it["ownTypeId"].toString() })
+    }
+
+    @Test
+    fun `HT-01 a file of format 3 is read, no hive has a type and there are no own types yet`() {
+        val read = (SyncFileCodec.decode(example(3)) as SyncDecodeResult.Ok).file
+
+        val expected = file.items.mapNotNull { item ->
+            when (val record = (item as? SyncItem.Live)?.record) {
+                is OwnHiveType -> null
+                is Hive -> if (record == SyncFixtures.typedHive) null else SyncItem.Live(record.copy(type = null))
+                else -> item
+            }
+        }
+        assertEquals(file.copy(items = expected), read)
     }
 }

@@ -17,6 +17,8 @@ import de.oswaldpitscheider.hivedirector.core.model.Inspection
 import de.oswaldpitscheider.hivedirector.core.model.QueenCells
 import de.oswaldpitscheider.hivedirector.core.model.RecordMeta
 import de.oswaldpitscheider.hivedirector.core.model.Person
+import de.oswaldpitscheider.hivedirector.core.model.HiveType
+import de.oswaldpitscheider.hivedirector.core.model.OwnHiveType
 import de.oswaldpitscheider.hivedirector.core.model.Task
 import de.oswaldpitscheider.hivedirector.core.model.Scale1to5
 import de.oswaldpitscheider.hivedirector.core.model.Treatment
@@ -39,14 +41,19 @@ fun ApiaryEntity.toDomain() = Apiary(meta.toDomain(), name, locationText, latitu
 
 /** The apiary is not stored with the hive; it comes from the open stay (WA-11). */
 fun Hive.toEntity(syncedVersion: Int?) =
-    HiveEntity(meta.toColumns(syncedVersion), number.value, name, status.code, notes)
+    HiveEntity(meta.toColumns(syncedVersion), number.value, name, status.code, notes, type?.code, ownTypeId)
 
 fun HiveWithApiary.toDomain() = hive.toDomain(currentApiaryId)
 
 /** [apiaryId] is the apiary of the hive's open stay; the sync reads hives without it. */
 fun HiveEntity.toDomain(apiaryId: UUID? = null) = Hive(
     meta.toDomain(), HiveNumber(number), name, apiaryId, decode(status, "hive status", HiveStatus::fromCode), notes,
+    type?.let { decode(it, "hive type", HiveType::fromCode) }, ownTypeId,
 )
+
+fun OwnHiveType.toEntity(syncedVersion: Int?) = OwnHiveTypeEntity(meta.toColumns(syncedVersion), name)
+
+fun OwnHiveTypeEntity.toDomain() = OwnHiveType(meta.toDomain(), name)
 
 fun Colony.toEntity(syncedVersion: Int?) = ColonyEntity(
     meta.toColumns(syncedVersion), name, origin?.code, originNotes, queenYear, queenMarked, queenNotes,

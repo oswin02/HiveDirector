@@ -25,6 +25,10 @@ object SyncChecks {
             .filter { it.size > 1 }
             .forEach { twins -> notices += SyncNotice.DuplicateHiveNumber(twins.first().number.value, twins.map { subject(it.meta.id) }) }
 
+        // HT-01: only a damaged file gives a hive both kinds of type.
+        shown.filterIsInstance<Hive>().filter { it.type != null && it.ownTypeId != null }
+            .forEach { notices += SyncNotice.HiveWithTwoTypes(subject(it.meta.id)) }
+
         hidden.forEach { notices += SyncNotice.HiddenRecord(subject(it.meta.id)) }
 
         val placements = shown.filterIsInstance<ColonyPlacement>()

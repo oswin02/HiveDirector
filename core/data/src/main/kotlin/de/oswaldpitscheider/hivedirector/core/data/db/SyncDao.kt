@@ -15,7 +15,8 @@ interface SyncDao {
             "UNION ALL SELECT id, version FROM colony_placement UNION ALL SELECT id, version FROM inspection " +
             "UNION ALL SELECT id, version FROM treatment UNION ALL SELECT id, version FROM harvest_batch " +
             "UNION ALL SELECT id, version FROM harvest_entry UNION ALL SELECT id, version FROM task " +
-            "UNION ALL SELECT id, version FROM person UNION ALL SELECT id, version FROM hive_stay",
+            "UNION ALL SELECT id, version FROM person UNION ALL SELECT id, version FROM hive_stay " +
+            "UNION ALL SELECT id, version FROM own_hive_type",
     )
     suspend fun versions(): List<RecordVersion>
 
@@ -118,6 +119,15 @@ interface SyncDao {
     @Query("DELETE FROM person WHERE deletedAt IS NOT NULL AND deletedAt < :before")
     suspend fun purgePersons(before: Instant)
 
+    @Query("SELECT * FROM own_hive_type")
+    suspend fun allOwnHiveTypes(): List<OwnHiveTypeEntity>
+
+    @Upsert
+    suspend fun upsertOwnHiveTypes(rows: List<OwnHiveTypeEntity>)
+
+    @Query("DELETE FROM own_hive_type WHERE deletedAt IS NOT NULL AND deletedAt < :before")
+    suspend fun purgeOwnHiveTypes(before: Instant)
+
     /** Records changed since the last sync, or never synced (SY-04). */
     @Query(UNSYNCED_COUNT)
     fun observeUnsynced(): Flow<Int>
@@ -140,7 +150,8 @@ private const val UNSYNCED_COUNT = "SELECT " +
     "(SELECT COUNT(*) FROM harvest_entry WHERE " + UNSYNCED + ") + " +
     "(SELECT COUNT(*) FROM task WHERE " + UNSYNCED + ") + " +
     "(SELECT COUNT(*) FROM person WHERE " + UNSYNCED + ") + " +
-    "(SELECT COUNT(*) FROM hive_stay WHERE " + UNSYNCED + ")"
+    "(SELECT COUNT(*) FROM hive_stay WHERE " + UNSYNCED + ") + " +
+    "(SELECT COUNT(*) FROM own_hive_type WHERE " + UNSYNCED + ")"
 
 /** A record's id and version (LO-02). */
 data class RecordVersion(val id: java.util.UUID, val version: Int)

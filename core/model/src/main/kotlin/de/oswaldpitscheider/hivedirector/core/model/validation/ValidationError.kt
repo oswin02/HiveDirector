@@ -3,8 +3,14 @@ package de.oswaldpitscheider.hivedirector.core.model.validation
 /** Why an input was rejected. The UI maps each entry to a message; domain code never returns text. */
 enum class ValidationError {
     NAME_MISSING,
-    /** WA-01: a person's name has at most 60 characters. */
+    /** WA-01: a person's name has at most 60 characters, an own hive type's 40 (HT-04). */
     NAME_TOO_LONG,
+    /** HT-04: another live own hive type has this name, ignoring case. */
+    OWN_TYPE_NAME_TAKEN,
+    /** HT-06: a live hive has this own type. */
+    OWN_TYPE_IN_USE,
+    /** HT-01: a hive has a predefined or an own type, not both. */
+    HIVE_TWO_TYPES,
     /** WA-03: a task names a colony or an apiary, not both. */
     COLONY_AND_APIARY,
     COORDINATES_INCOMPLETE,

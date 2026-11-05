@@ -23,6 +23,7 @@ import java.util.UUID
         TaskEntity::class,
         PersonEntity::class,
         HiveStayEntity::class,
+        OwnHiveTypeEntity::class,
     ],
     version = HiveDirectorDatabase.VERSION,
     exportSchema = true,
@@ -47,6 +48,8 @@ abstract class HiveDirectorDatabase : RoomDatabase() {
 
     abstract fun hiveStayDao(): HiveStayDao
 
+    abstract fun ownHiveTypeDao(): OwnHiveTypeDao
+
     abstract fun harvestBatchDao(): HarvestBatchDao
 
     abstract fun harvestEntryDao(): HarvestEntryDao
@@ -54,7 +57,7 @@ abstract class HiveDirectorDatabase : RoomDatabase() {
     abstract fun syncDao(): SyncDao
 
     companion object {
-        const val VERSION = 4
+        const val VERSION = 5
 
         /** LO-08: a colony's name becomes optional. SQLite cannot drop NOT NULL, so the table is rebuilt. */
         private val MIGRATION_1_2 = object : Migration(1, 2) {
@@ -130,7 +133,19 @@ abstract class HiveDirectorDatabase : RoomDatabase() {
             }
         }
 
+        /** HT-01, HT-04: hives get a type, all of them empty; the own hive types of the operation. */
+        private val MIGRATION_4_5 = object : Migration(4, 5) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE `hive` ADD COLUMN `type` TEXT")
+                db.execSQL("ALTER TABLE `hive` ADD COLUMN `ownTypeId` TEXT")
+                db.execSQL(
+                    "CREATE TABLE IF NOT EXISTS `own_hive_type` (`name` TEXT NOT NULL, `id` TEXT NOT NULL, `version` INTEGER NOT NULL, " +
+                        "`updatedAt` INTEGER NOT NULL, `updatedBy` TEXT NOT NULL, `deletedAt` INTEGER, `syncedVersion` INTEGER, PRIMARY KEY(`id`))",
+                )
+            }
+        }
+
         /** Every schema change adds its migration here, with a test in MigrationTest. */
-        val MIGRATIONS: Array<Migration> = arrayOf(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4)
+        val MIGRATIONS: Array<Migration> = arrayOf(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5)
     }
 }

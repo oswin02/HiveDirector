@@ -5,6 +5,7 @@ import de.oswaldpitscheider.hivedirector.core.data.DatabaseTest
 import de.oswaldpitscheider.hivedirector.core.model.Hive
 import de.oswaldpitscheider.hivedirector.core.model.HiveStatus
 import de.oswaldpitscheider.hivedirector.core.model.repository.WriteResult
+import de.oswaldpitscheider.hivedirector.core.model.HiveType
 import de.oswaldpitscheider.hivedirector.core.model.validation.ApiaryInput
 import de.oswaldpitscheider.hivedirector.core.model.validation.HiveInput
 import de.oswaldpitscheider.hivedirector.core.model.validation.ValidationError
@@ -243,4 +244,37 @@ class RoomHiveRepositoryTest : DatabaseTest() {
         val stayId = db.openHelper.readableDatabase.query("SELECT id FROM hive_stay").use { it.moveToFirst(); java.util.UUID.fromString(it.getString(0)) }
         assertEquals(column("hive", hive.meta.id, "deletedAt"), column("hive_stay", stayId, "deletedAt"))
     }
+
+    @Test
+    fun `HT-01 a hive keeps its predefined or own type`() = runTest {
+        val own = java.util.UUID.randomUUID()
+        val zander = (hives.create(HiveInput(number = "V-1", type = HiveType.ZANDER)) as WriteResult.Saved).value
+
+        assertEquals(HiveType.ZANDER, hives.observe(zander.meta.id).first()!!.type)
+        hives.update(zander.meta.id, HiveInput(number = "V-1", ownTypeId = own))
+        val read = hives.observe(zander.meta.id).first()!!
+        assertEquals(null, read.type)
+        assertEquals(own, read.ownTypeId)
+    }
+
+    @Test
+    fun `HT-09 the selected hives get a type at once or lose it, all or none, and the count says how many changed`() = runTest {
+        val v1 = (hives.create(HiveInput(number = "V-1", type = HiveType.DADANT)) as WriteResult.Saved).value
+        val v2 = (hives.create(HiveInput(number = "V-2")) as WriteResult.Saved).value
+
+        assertEquals(WriteResult.Saved(1), hives.setType(listOf(v1.meta.id, v2.meta.id), HiveType.DADANT, null))
+        assertEquals(listOf(HiveType.DADANT, HiveType.DADANT), hives.observeAll().first().map { it.type })
+        assertEquals(2, hives.observe(v2.meta.id).first()!!.meta.version)
+
+        assertEquals(WriteResult.NotFound, hives.setType(listOf(v1.meta.id, java.util.UUID.randomUUID()), null, null))
+        assertEquals(listOf(HiveType.DADANT, HiveType.DADANT), hives.observeAll().first().map { it.type })
+
+        assertEquals(WriteResult.Saved(2), hives.setType(listOf(v1.meta.id, v2.meta.id), null, null))
+        assertEquals(listOf(null, null), hives.observeAll().first().map { it.type })
+        assertEquals(
+            WriteResult.Rejected(setOf(ValidationError.HIVE_TWO_TYPES)),
+            hives.setType(listOf(v1.meta.id), HiveType.DADANT, java.util.UUID.randomUUID()),
+        )
+    }
 }
+

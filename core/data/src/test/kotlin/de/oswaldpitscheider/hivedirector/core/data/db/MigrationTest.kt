@@ -122,6 +122,26 @@ class MigrationTest {
         db.close()
     }
 
+    @Test
+    fun `HT-01 migration 4 to 5 keeps the hives without a type and adds the own hive types`() {
+        helper.createDatabase(DB_NAME, 4).apply {
+            execSQL("INSERT INTO hive (number, status, id, version, updatedAt, updatedBy, syncedVersion) VALUES ('V-1', 'ACTIVE', 'h1', 2, 1000, 'd1', 2)")
+            close()
+        }
+
+        val db = helper.runMigrationsAndValidate(DB_NAME, 5, true, *HiveDirectorDatabase.MIGRATIONS)
+
+        db.query("SELECT number, type, ownTypeId, version, syncedVersion FROM hive WHERE id = 'h1'").use {
+            it.moveToFirst()
+            assertEquals(listOf("V-1", null, null, "2", "2"), (0 until it.columnCount).map(it::getString))
+        }
+        db.query("SELECT COUNT(*) FROM own_hive_type").use {
+            it.moveToFirst()
+            assertEquals(0, it.getInt(0))
+        }
+        db.close()
+    }
+
     private companion object {
         const val DB_NAME = "migration-test"
     }

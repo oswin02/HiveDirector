@@ -9,6 +9,7 @@ import de.oswaldpitscheider.hivedirector.core.model.DeviceIdProvider
 import de.oswaldpitscheider.hivedirector.core.model.Hive
 import de.oswaldpitscheider.hivedirector.core.model.HiveStatus
 import de.oswaldpitscheider.hivedirector.core.model.HiveStay
+import de.oswaldpitscheider.hivedirector.core.model.HiveType
 import de.oswaldpitscheider.hivedirector.core.model.TimeZoneProvider
 import de.oswaldpitscheider.hivedirector.core.model.calculation.HiveStays
 import de.oswaldpitscheider.hivedirector.core.model.IdGenerator
@@ -83,6 +84,20 @@ class RoomHiveRepository @Inject constructor(
             val previous = row.toDomain()
             // WA-13: the apiary changes only by a migration.
             save(input.copy(apiaryId = null), stamp.touch(previous.meta), previous) { hives.update(it.toEntity(row.meta.syncedVersion)) }
+        }
+    }
+
+    override suspend fun setType(hiveIds: List<UUID>, type: HiveType?, ownTypeId: UUID?): WriteResult<Int> {
+        if (type != null && ownTypeId != null) return WriteResult.Rejected(setOf(ValidationError.HIVE_TWO_TYPES))
+        val stamp = stamp(clock, devices)
+        return db.withTransaction {
+            val rows = hiveIds.distinct().map { hives.findLive(it) ?: return@withTransaction WriteResult.NotFound }
+            val changing = rows.filter { it.type != type?.code || it.ownTypeId != ownTypeId }
+            changing.forEach { row ->
+                val hive = row.toDomain()
+                hives.update(hive.copy(meta = stamp.touch(hive.meta), type = type, ownTypeId = ownTypeId).toEntity(row.meta.syncedVersion))
+            }
+            WriteResult.Saved(changing.size)
         }
     }
 

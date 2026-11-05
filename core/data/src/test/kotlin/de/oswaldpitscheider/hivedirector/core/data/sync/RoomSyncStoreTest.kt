@@ -5,6 +5,10 @@ import de.oswaldpitscheider.hivedirector.core.data.DatabaseTest
 import de.oswaldpitscheider.hivedirector.core.data.repository.RoomColonyRepository
 import de.oswaldpitscheider.hivedirector.core.data.repository.RoomPersonRepository
 import de.oswaldpitscheider.hivedirector.core.model.Person
+import de.oswaldpitscheider.hivedirector.core.model.Hive
+import de.oswaldpitscheider.hivedirector.core.model.HiveNumber
+import de.oswaldpitscheider.hivedirector.core.model.HiveType
+import de.oswaldpitscheider.hivedirector.core.model.OwnHiveType
 import de.oswaldpitscheider.hivedirector.core.model.RecordMeta
 import de.oswaldpitscheider.hivedirector.core.model.Task
 import de.oswaldpitscheider.hivedirector.core.model.sync.SyncItem
@@ -51,4 +55,18 @@ class RoomSyncStoreTest : DatabaseTest() {
         persons.create(PersonInput("Anna"))
         assertEquals(1, store.observeUnsynced().first())
     }
+
+    @Test
+    fun `HT-01 HT-04 own hive types and the type of a hive are saved from the file and read back`() = runTest {
+        val warre = OwnHiveType(RecordMeta(ids.newId(), 2, now, device, null), "Warré")
+        val hive = Hive(RecordMeta(ids.newId(), 1, now, device, null), HiveNumber("V-1"), ownTypeId = warre.meta.id)
+        val zander = Hive(RecordMeta(ids.newId(), 1, now, device, null), HiveNumber("V-2"), type = HiveType.ZANDER)
+        val items = listOf(SyncItem.Live(warre), SyncItem.Live(hive), SyncItem.Live(zander))
+
+        store.save(items, LocalRecords.NONE, purgeBefore = now.minusSeconds(1))
+
+        assertEquals(items.toSet(), store.read().items.toSet())
+        assertEquals(0, store.observeUnsynced().first())
+    }
 }
+

@@ -28,6 +28,10 @@ data class HiveEntity(
     val name: String?,
     val status: String,
     val notes: String?,
+    /** Since version 5 (HT-01): the code of a predefined type. */
+    val type: String? = null,
+    /** Since version 5 (HT-01). */
+    val ownTypeId: UUID? = null,
 )
 
 /** A hive read for the screens, with the apiary of its open stay (WA-11). */
@@ -133,6 +137,13 @@ data class TaskEntity(
     val doneAt: Instant?,
     val apiaryId: UUID?,
     val personId: UUID?,
+)
+
+/** Since version 5 (HT-04). */
+@Entity(tableName = "own_hive_type", primaryKeys = ["id"])
+data class OwnHiveTypeEntity(
+    @Embedded val meta: MetaColumns,
+    val name: String,
 )
 
 /** Since version 3 (WA-01). */

@@ -32,6 +32,9 @@ sealed interface SyncNotice {
     /** WA-11, SY-19: stays of a hive whose periods overlap by more than the move day. */
     data class StaysOverlap(val subject: RecordSubject) : SyncNotice
 
+    /** HT-01: a hive with a predefined and an own type, which only a damaged file has; the predefined one is shown. */
+    data class HiveWithTwoTypes(val subject: RecordSubject) : SyncNotice
+
     /** The colony has an open placement in a deleted hive. */
     data class OpenPlacementInDeletedHive(val colony: RecordSubject) : SyncNotice
 

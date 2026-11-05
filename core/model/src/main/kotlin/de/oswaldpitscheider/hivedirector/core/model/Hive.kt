@@ -11,6 +11,10 @@ data class Hive(
     val apiaryId: UUID? = null,
     val status: HiveStatus = HiveStatus.ACTIVE,
     val notes: String? = null,
+    /** HT-01: a predefined type; never together with [ownTypeId]. */
+    val type: HiveType? = null,
+    /** HT-01: an own type of the operation, a soft reference (HT-06); never together with [type]. */
+    val ownTypeId: UUID? = null,
 ) : SyncedRecord {
     override val parentId: UUID? get() = null
 

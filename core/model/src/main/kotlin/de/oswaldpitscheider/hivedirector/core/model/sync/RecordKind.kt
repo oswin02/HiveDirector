@@ -8,6 +8,7 @@ import de.oswaldpitscheider.hivedirector.core.model.HarvestEntry
 import de.oswaldpitscheider.hivedirector.core.model.Hive
 import de.oswaldpitscheider.hivedirector.core.model.HiveStay
 import de.oswaldpitscheider.hivedirector.core.model.Inspection
+import de.oswaldpitscheider.hivedirector.core.model.OwnHiveType
 import de.oswaldpitscheider.hivedirector.core.model.Person
 import de.oswaldpitscheider.hivedirector.core.model.Task
 import de.oswaldpitscheider.hivedirector.core.model.SyncedRecord
@@ -26,6 +27,8 @@ enum class RecordKind(val arrayName: String) {
     HARVEST_ENTRY("harvestEntries"),
     PERSON("persons"),
     TASK("tasks"),
+    /** Format 4 (HT-04): written after all other arrays. */
+    OWN_HIVE_TYPE("ownHiveTypes"),
     ;
 
     companion object {
@@ -41,6 +44,7 @@ enum class RecordKind(val arrayName: String) {
             is HarvestEntry -> HARVEST_ENTRY
             is Person -> PERSON
             is Task -> TASK
+            is OwnHiveType -> OWN_HIVE_TYPE
         }
     }
 }

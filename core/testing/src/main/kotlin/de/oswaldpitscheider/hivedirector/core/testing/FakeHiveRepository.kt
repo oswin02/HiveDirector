@@ -3,6 +3,7 @@ package de.oswaldpitscheider.hivedirector.core.testing
 import de.oswaldpitscheider.hivedirector.core.model.Hive
 import de.oswaldpitscheider.hivedirector.core.model.HiveStatus
 import de.oswaldpitscheider.hivedirector.core.model.HiveStay
+import de.oswaldpitscheider.hivedirector.core.model.HiveType
 import de.oswaldpitscheider.hivedirector.core.model.calculation.HiveStays
 import de.oswaldpitscheider.hivedirector.core.model.RecordMeta
 import de.oswaldpitscheider.hivedirector.core.model.repository.HiveRepository
@@ -70,6 +71,15 @@ class FakeHiveRepository : HiveRepository {
                 WriteResult.Saved(Unit)
             }
         }
+    }
+
+    override suspend fun setType(hiveIds: List<UUID>, type: HiveType?, ownTypeId: UUID?): WriteResult<Int> {
+        if (type != null && ownTypeId != null) return WriteResult.Rejected(setOf(ValidationError.HIVE_TWO_TYPES))
+        val list = hives.value.orEmpty()
+        if (hiveIds.any { id -> list.none { it.meta.id == id } }) return WriteResult.NotFound
+        val changing = list.filter { it.meta.id in hiveIds && (it.type != type || it.ownTypeId != ownTypeId) }.map { it.meta.id }.toSet()
+        hives.value = list.map { if (it.meta.id in changing) it.copy(type = type, ownTypeId = ownTypeId) else it }
+        return WriteResult.Saved(changing.size)
     }
 
     override suspend fun delete(id: UUID): WriteResult<Unit> {

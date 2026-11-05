@@ -121,4 +121,12 @@ class SyncChecksTest {
         assertEquals(listOf(SyncNotice.TwoOpenStays(hiveSubject)), SyncChecks.check(live(hive, stay(40, may1, null), stay(41, june1, null))))
         assertEquals(listOf(SyncNotice.StaysOverlap(hiveSubject)), SyncChecks.check(live(hive, stay(40, may1, july1), stay(41, june1, null))))
     }
+
+    @Test
+    fun `HT-01 a hive with a predefined and an own type, which only a damaged file has, is reported`() {
+        val both = hive.copy(ownTypeId = SyncFixtures.ownType.meta.id)
+
+        assertEquals(listOf(SyncNotice.HiveWithTwoTypes(hiveSubject)), SyncChecks.check(live(both, SyncFixtures.ownType)))
+        assertEquals(emptyList<SyncNotice>(), SyncChecks.check(live(hive, SyncFixtures.typedHive, SyncFixtures.ownType)))
+    }
 }

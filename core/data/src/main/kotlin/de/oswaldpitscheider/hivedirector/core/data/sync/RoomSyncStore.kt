@@ -14,6 +14,7 @@ import de.oswaldpitscheider.hivedirector.core.model.Hive
 import de.oswaldpitscheider.hivedirector.core.model.Inspection
 import de.oswaldpitscheider.hivedirector.core.model.HiveStay
 import de.oswaldpitscheider.hivedirector.core.model.Person
+import de.oswaldpitscheider.hivedirector.core.model.OwnHiveType
 import de.oswaldpitscheider.hivedirector.core.model.Task
 import de.oswaldpitscheider.hivedirector.core.model.SyncedRecord
 import de.oswaldpitscheider.hivedirector.core.model.Treatment
@@ -74,6 +75,7 @@ class RoomSyncStore @Inject constructor(private val db: HiveDirectorDatabase) {
             dao.upsertTasks(records.filterIsInstance<Task>().map { it.toEntity(it.meta.version) })
             dao.upsertPersons(records.filterIsInstance<Person>().map { it.toEntity(it.meta.version) })
             dao.upsertStays(records.filterIsInstance<HiveStay>().map { it.toEntity(it.meta.version) })
+            dao.upsertOwnHiveTypes(records.filterIsInstance<OwnHiveType>().map { it.toEntity(it.meta.version) })
 
             dao.purgeApiaries(purgeBefore)
             dao.purgeHives(purgeBefore)
@@ -86,6 +88,7 @@ class RoomSyncStore @Inject constructor(private val db: HiveDirectorDatabase) {
             dao.purgeTasks(purgeBefore)
             dao.purgePersons(purgeBefore)
             dao.purgeStays(purgeBefore)
+            dao.purgeOwnHiveTypes(purgeBefore)
         }
     }
 
@@ -105,5 +108,6 @@ class RoomSyncStore @Inject constructor(private val db: HiveDirectorDatabase) {
             dao.allHarvestEntries().map { it.toDomain() to it.meta } +
             dao.allTasks().map { it.toDomain() to it.meta } +
             dao.allPersons().map { it.toDomain() to it.meta } +
-            dao.allStays().map { it.toDomain() to it.meta }
+            dao.allStays().map { it.toDomain() to it.meta } +
+            dao.allOwnHiveTypes().map { it.toDomain() to it.meta }
 }

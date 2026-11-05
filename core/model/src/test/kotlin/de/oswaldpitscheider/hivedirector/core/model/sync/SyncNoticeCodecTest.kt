@@ -23,6 +23,7 @@ class SyncNoticeCodecTest {
                 SyncNotice.PlacementsOverlap(colony),
                 SyncNotice.TwoOpenStays(colony),
                 SyncNotice.StaysOverlap(colony),
+                SyncNotice.HiveWithTwoTypes(colony),
                 SyncNotice.OpenPlacementInDeletedHive(colony),
                 SyncNotice.HiddenRecord(inspection),
                 SyncNotice.LongTimeNoSync,

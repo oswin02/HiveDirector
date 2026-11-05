@@ -13,7 +13,9 @@ import de.oswaldpitscheider.hivedirector.core.model.HiveNumber
 import de.oswaldpitscheider.hivedirector.core.model.HiveStay
 import de.oswaldpitscheider.hivedirector.core.model.calculation.HiveStays
 import de.oswaldpitscheider.hivedirector.core.model.HiveStatus
+import de.oswaldpitscheider.hivedirector.core.model.HiveType
 import de.oswaldpitscheider.hivedirector.core.model.Inspection
+import de.oswaldpitscheider.hivedirector.core.model.OwnHiveType
 import de.oswaldpitscheider.hivedirector.core.model.QueenCells
 import de.oswaldpitscheider.hivedirector.core.model.Person
 import de.oswaldpitscheider.hivedirector.core.model.RecordMeta
@@ -47,16 +49,16 @@ import java.util.UUID
 object SyncFileCodec {
     const val FORMAT = "hivedirector-sync"
     /**
-     * Format 3: format 2 (LO-03, ADR 0032: compact JSON, compressed by [SyncFileCompression] in the folder) with the
-     * record kinds of working at the apiary (sync format, "Format 3").
+     * Format 4: format 2 (LO-03, ADR 0032: compact JSON, compressed by [SyncFileCompression] in the folder) with the
+     * record kinds of working at the apiary (format 3) and the hive types (sync format, "Format 4", ADR 0042).
      */
-    const val FORMAT_VERSION = 3
+    const val FORMAT_VERSION = 4
 
     /**
      * Upgrade steps for older files: the step at key n turns version n into n + 1. Format 1 has none: the app had
      * no users when format 2 replaced it, so a file of format 1 is not read (LO-03).
      */
-    private val upgrades: Map<Int, (JsonObject) -> JsonObject> = mapOf(2 to ::upgradeFrom2)
+    private val upgrades: Map<Int, (JsonObject) -> JsonObject> = mapOf(2 to ::upgradeFrom2, 3 to ::upgradeFrom3)
 
     /** WA-01 to WA-03: reminders become tasks, nothing has a person yet. WA-11: the apiary of a hive becomes a stay. */
     private fun upgradeFrom2(root: JsonObject): JsonObject {
@@ -94,6 +96,20 @@ object SyncFileCodec {
                 )
             },
         )
+        return JsonObject(upgraded)
+    }
+
+    /** HT-01: no hive has a type yet, and there are no own types. */
+    private fun upgradeFrom3(root: JsonObject): JsonObject {
+        val upgraded = LinkedHashMap(root)
+        upgraded["hives"] = JsonArray(
+            root.getValue("hives").jsonArray.map { element ->
+                val hive = element.jsonObject
+                // Tombstones keep only the common fields.
+                if (hive["deletedAt"] !is JsonNull) hive else JsonObject(hive + mapOf("type" to JsonNull, "ownTypeId" to JsonNull))
+            },
+        )
+        upgraded["ownHiveTypes"] = JsonArray(emptyList())
         return JsonObject(upgraded)
     }
 
@@ -178,12 +194,14 @@ object SyncFileCodec {
             "longitude" to JsonPrimitive(record.longitude),
             "notes" to record.notes.json(),
         )
-        // Format 3: the apiary of a hive is in its stays (WA-11).
+        // Format 3: the apiary of a hive is in its stays (WA-11). Format 4: its type (HT-01).
         is Hive -> listOf(
             "number" to record.number.value.json(),
             "name" to record.name.json(),
             "status" to record.status.json(),
             "notes" to record.notes.json(),
+            "type" to record.type.json(),
+            "ownTypeId" to record.ownTypeId.json(),
         )
         is Colony -> listOf(
             "name" to record.name.json(),
@@ -259,6 +277,7 @@ object SyncFileCodec {
             "notes" to record.notes.json(),
             "doneAt" to record.doneAt.json(),
         )
+        is OwnHiveType -> listOf("name" to record.name.json())
     }
 
     private fun decodeItem(kind: RecordKind, o: JsonObject): SyncItem {
@@ -278,6 +297,7 @@ object SyncFileCodec {
             RecordKind.HIVE -> Hive(
                 meta, HiveNumber(o.string("number")), o.stringOrNull("name"), apiaryId = null,
                 status = o.code("status", HiveStatus::fromCode), notes = o.stringOrNull("notes"),
+                type = o.codeOrNull("type", HiveType::fromCode), ownTypeId = o.uuidOrNull("ownTypeId"),
             )
             RecordKind.HIVE_STAY -> HiveStay(meta, o.uuid("hiveId"), o.uuid("apiaryId"), o.date("from"), o.dateOrNull("to"))
             RecordKind.COLONY -> Colony(
@@ -309,6 +329,7 @@ object SyncFileCodec {
                 meta, o.uuidOrNull("colonyId"), o.date("dueDate"), o.string("title"), o.stringOrNull("notes"),
                 o.instantOrNull("doneAt"), o.uuidOrNull("apiaryId"), o.uuidOrNull("personId"),
             )
+            RecordKind.OWN_HIVE_TYPE -> OwnHiveType(meta, o.string("name"))
         }
         return SyncItem.Live(record)
     }

@@ -1,5 +1,6 @@
 package de.oswaldpitscheider.hivedirector.core.model.validation
 
+import de.oswaldpitscheider.hivedirector.core.model.HiveType
 import de.oswaldpitscheider.hivedirector.core.model.HiveStatus
 import de.oswaldpitscheider.hivedirector.core.model.testMeta
 import de.oswaldpitscheider.hivedirector.core.model.validation.ValidationError.HIVE_NUMBER_CONTAINS_PIPE
@@ -51,4 +52,24 @@ class HiveInputTest {
         assertEquals("Front row", hive.name)
         assertNull(hive.notes)
     }
+
+    @Test
+    fun `HT-01 a hive has a predefined type, an own type or none, never both, and a new hive has none`() {
+        val own = java.util.UUID.randomUUID()
+
+        assertEquals(null, HiveInput(number = "V-1").toEntity(testMeta()).valid().type)
+        assertEquals(HiveType.ZANDER, HiveInput(number = "V-1", type = HiveType.ZANDER).toEntity(testMeta()).valid().type)
+        assertEquals(own, HiveInput(number = "V-1", ownTypeId = own).toEntity(testMeta()).valid().ownTypeId)
+        HiveInput(number = "V-1", type = HiveType.ZANDER, ownTypeId = own).toEntity(testMeta()).assertRejectedWithExactly(ValidationError.HIVE_TWO_TYPES)
+    }
+
+    @Test
+    fun `HT-02 the predefined types in their order, stored by a stable code`() {
+        assertEquals(
+            listOf("DADANT", "ZANDER", "DEUTSCH_NORMALMASS", "LANGSTROTH", "NUCLEUS_BOX", "MATING_NUC"),
+            HiveType.entries.map { it.code },
+        )
+        assertEquals(HiveType.MATING_NUC, HiveType.fromCode("MATING_NUC"))
+    }
 }
+
