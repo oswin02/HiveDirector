@@ -1,6 +1,6 @@
 # Feature – Templates and Quick Actions
 
-As of: 2026-11-04. Status: draft. Taken up from the backlog (EXT-08) for milestone M17 on 2026-11-04. Agreed with the project owner on 2026-11-04: a treatment template may carry withdrawal days the beekeeper entered from the product label ([ADR 0043](../07-decisions/0043-withdrawal-days-in-templates.md)).
+As of: 2026-11-05. Status: binding. Taken up from the backlog (EXT-08) for milestone M17 on 2026-11-04. Agreed with the project owner on 2026-11-04: a treatment template may carry withdrawal days the beekeeper entered from the product label ([ADR 0043](../07-decisions/0043-withdrawal-days-in-templates.md)).
 
 Recurring work on many colonies takes few taps: a prepared action is applied to the colony on screen with one tap, to the colonies selected at an apiary, or to one colony after another by scanning their hives. Selecting colonies by scan for a treatment or a task already came with M13 (WA-08 to WA-10); this spec adds the templates. Fields: [data model](../03-domain/data-model.md#template). Everything here belongs to the beekeeping and stays free ([ADR 0036](../07-decisions/0036-business-area-is-premium.md)).
 

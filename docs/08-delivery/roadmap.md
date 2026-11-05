@@ -33,7 +33,7 @@ flowchart LR
     M0["M0 Project skeleton"] --> M1["M1 Domain core"] --> M2["M2 Persistence"] --> M3["M3 App shell and<br/>hive management"]
     M3 --> M4["M4 Inspections"] --> M5["M5 Treatments and<br/>reminders"] --> M6["M6 Honey harvest"] --> M7["M7 QR labels and<br/>scanner"] --> M8["M8 Sync"] --> M9["M9 Release readiness"] --> M10["M10 Look and feel"] --> M11["M11 Error report"] --> M12["M12 Large operations"] --> M13["M13 Working at<br/>the apiary"] --> M14["M14 Large screens"] --> M15["M15 Smoother setup"] --> M16["M16 Hive types and<br/>nicer labels"] --> M17["M17 Templates and<br/>quick actions"] --> M18["M18 Apiary location<br/>and map"]
     classDef done fill:#c8e6c9,stroke:#2e7d32,color:#000
-    class M0,M1,M2,M3,M4,M5,M6,M7,M8,M9,M10,M11,M12,M13,M14 done
+    class M0,M1,M2,M3,M4,M5,M6,M7,M8,M9,M10,M11,M12,M13,M14,M15,M16 done
 ```
 
 ## After the MVP
