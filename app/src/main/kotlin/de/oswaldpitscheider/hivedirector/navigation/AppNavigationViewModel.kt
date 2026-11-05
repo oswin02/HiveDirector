@@ -1,21 +1,27 @@
 package de.oswaldpitscheider.hivedirector.navigation
 
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import de.oswaldpitscheider.hivedirector.core.model.calculation.GeoPoint
 import de.oswaldpitscheider.hivedirector.core.model.calculation.PositionText
+import de.oswaldpitscheider.hivedirector.core.model.calculation.ShortLinks
+import de.oswaldpitscheider.hivedirector.core.model.calculation.ShortLinkPosition
 import de.oswaldpitscheider.hivedirector.core.model.diagnostics.ErrorLog
 import de.oswaldpitscheider.hivedirector.core.model.diagnostics.Steps
 import de.oswaldpitscheider.hivedirector.feature.hives.SharedPositionRoute
 import de.oswaldpitscheider.hivedirector.feature.reminders.notification.NotificationTarget
 import de.oswaldpitscheider.hivedirector.feature.scanner.ScanLinkRoute
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 /** Keeps the back stack across configuration changes such as rotation; every screen shown goes to the trail (ER-08). */
 @HiltViewModel
-class AppNavigationViewModel @Inject constructor(log: ErrorLog) : ViewModel() {
+class AppNavigationViewModel @Inject constructor(log: ErrorLog, private val shortLinks: ShortLinkPosition) : ViewModel() {
     val backStack = AppBackStack { log.step(Steps.screen(screenName(it))) }
 
     /** LO-11, RM-36: the daily notification opens the due overview. */
@@ -27,15 +33,39 @@ class AppNavigationViewModel @Inject constructor(log: ErrorLog) : ViewModel() {
     private val _noPositionShared = MutableStateFlow(false)
     val noPositionShared: StateFlow<Boolean> = _noPositionShared.asStateFlow()
 
+    /** AL-05: a shared Google Maps short link is being looked up; the app says so and the look-up can be cancelled. */
+    private val _resolvingShared = MutableStateFlow(false)
+    val resolvingShared: StateFlow<Boolean> = _resolvingShared.asStateFlow()
+
+    private var lookup: Job? = null
+
+    fun cancelLookup() {
+        lookup?.cancel()
+        lookup = null
+        _resolvingShared.value = false
+    }
+
     /** AL-05: a place shared from a map app leads to the choice of the apiary, or says that it holds no position. */
     fun openSharedText(text: String?) {
+        cancelLookup()
         val point = text?.let(PositionText::shared)
-        if (point == null) {
-            _noPositionShared.value = true
-        } else {
-            backStack.open(TopLevelDestination.START, SharedPositionRoute(point.latitude, point.longitude))
+        when {
+            point != null -> openSharedPosition(point)
+            // A Google Maps short link holds no coordinates; one request tells where it leads (ADR 0052).
+            text != null && ShortLinks.find(text) != null -> {
+                _resolvingShared.value = true
+                lookup = viewModelScope.launch {
+                    val found = shortLinks.of(text)
+                    _resolvingShared.value = false
+                    if (found == null) _noPositionShared.value = true else openSharedPosition(found)
+                }
+            }
+            else -> _noPositionShared.value = true
         }
     }
+
+    private fun openSharedPosition(point: GeoPoint) =
+        backStack.open(TopLevelDestination.START, SharedPositionRoute(point.latitude, point.longitude))
 
     fun dismissNoPositionShared() {
         _noPositionShared.value = false

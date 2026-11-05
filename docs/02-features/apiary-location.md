@@ -1,12 +1,12 @@
 # Feature – Apiary Position and Navigation
 
-As of: 2026-11-05. Status: binding. Taken up from the backlog (EXT-10) for milestone M18 on 2026-11-04. On 2026-11-05 the map was dropped from it: the owner chose a position from the phone, navigation through the map app and coordinates handed over by map apps, without a map in HiveDirector ([ADR 0051](../07-decisions/0051-no-map-position-from-gps-and-other-apps.md), replacing [ADR 0044](../07-decisions/0044-map-with-openstreetmap.md)). The map continues as EXT-18 in the [backlog](../08-delivery/backlog.md).
+As of: 2026-11-05. Status: binding. Taken up from the backlog (EXT-10) for milestone M18 on 2026-11-04. On 2026-11-05 the map was dropped from it: the owner chose a position from the phone, navigation through the map app and coordinates handed over by map apps, without a map in HiveDirector ([ADR 0051](../07-decisions/0051-no-map-position-from-gps-and-other-apps.md), replacing [ADR 0044](../07-decisions/0044-map-with-openstreetmap.md)); a shared Google Maps short link is looked up with one request ([ADR 0052](../07-decisions/0052-google-maps-short-links-are-looked-up-when-shared.md)). The map continues as EXT-18 in the [backlog](../08-delivery/backlog.md).
 
-The beekeeper records where an apiary is without typing coordinates and gets there with one tap. Apiaries already have optional coordinates (HM-01, HM-02, HM-04); this spec fills them and uses them. Nothing here loads data from the internet. Everything belongs to the beekeeping and stays free ([ADR 0036](../07-decisions/0036-business-area-is-premium.md)).
+The beekeeper records where an apiary is without typing coordinates and gets there with one tap. Apiaries already have optional coordinates (HM-01, HM-02, HM-04); this spec fills them and uses them. Apart from looking up a shared Google Maps short link (AL-05), nothing here loads data from the internet. Everything belongs to the beekeeping and stays free ([ADR 0036](../07-decisions/0036-business-area-is-premium.md)).
 
 ## User Stories
 - As a beekeeper standing at my apiary, I take its position with one tap.
-- As a beekeeper at home, I copy a place from my map app and the apiary has its position.
+- As a beekeeper at home, I copy a place from my map app, or share it from Google Maps, and the apiary has its position.
 - As a new helper, I tap "Navigate" and my map app takes me to the apiary.
 
 ## Acceptance Criteria
@@ -22,7 +22,7 @@ The beekeeper records where an apiary is without typing coordinates and gets the
 | ID | Criterion |
 |---|---|
 | AL-04 | The apiary edit offers "Paste coordinates": it reads the clipboard only on this tap and sets latitude and longitude when the text holds a pair of coordinates in decimal degrees, latitude first, e.g. `46.7152, 11.6562`. The pair is separated by a comma, a semicolon, a space or a line break; the decimal separator is a point, or a comma when the pair is separated by a semicolon or a line break (`46,7152; 11,6562`). Values outside −90 to 90 and −180 to 180 (HM-04) and other texts change nothing and show a message that says how to copy coordinates, e.g. in Google Maps by pressing a point and tapping the coordinates. |
-| AL-05 | HiveDirector accepts a place shared to it from a map app. It reads the position from a `geo:` link, an OpenStreetMap link (`mlat` and `mlon`, or `#map=zoom/latitude/longitude`), a Google Maps address that contains the coordinates (`@latitude,longitude`, `!3d…!4d…` or `query=latitude,longitude`), or coordinates as in AL-04. It then asks for which apiary, a new one or an existing one, and opens that apiary's edit with latitude and longitude filled in; nothing is saved before "Save". Shared text without a position, such as a short link, shows a message that says how to copy the coordinates (AL-04). The app opens no connection to find out where a link leads. |
+| AL-05 | HiveDirector accepts a place shared to it from a map app. It reads the position from a `geo:` link, an OpenStreetMap link (`mlat` and `mlon`, or `#map=zoom/latitude/longitude`), a Google Maps address that contains the coordinates (`@latitude,longitude`, `!3d…!4d…` or `query=latitude,longitude`), or coordinates as in AL-04. It then asks for which apiary, a new one or an existing one, and opens that apiary's edit with latitude and longitude filled in; nothing is saved before "Save". A link of Google Maps' shortener (`https://maps.app.goo.gl/…`, `https://goo.gl/maps/…`) holds no coordinates; the app then asks that one address where it leads, only on this share, and reads the coordinates from the address it is sent to: at most five redirects, a time limit of 10 seconds each, and only redirects to the shortener and to Google's own map and consent addresses. Without a connection, when the answer holds no position, and for shared text without any position, a message says how to copy the coordinates (AL-04). The app contacts no other address. |
 
 ### Navigation
 | ID | Criterion |
@@ -32,14 +32,14 @@ The beekeeper records where an apiary is without typing coordinates and gets the
 ### Privacy
 | ID | Criterion |
 |---|---|
-| AL-14 | The privacy note (AB-05) and the privacy policy say that the phone's position is taken only when the beekeeper taps for it, is kept only as the apiary's coordinates, and leaves the phone only as part of the apiary in the user's own sync folder. |
+| AL-14 | The privacy note (AB-05) and the privacy policy say that the phone's position is taken only when the beekeeper taps for it, is kept only as the apiary's coordinates, and leaves the phone only as part of the apiary in the user's own sync folder; and that sharing a Google Maps short link makes the app ask Google where the link leads, which sees the phone's internet address and that link (AL-05). |
 
 ## Changed Criteria
 - AB-05: the privacy note adds the position (AL-14).
 
 ## Out of Scope
 - A map in the app: placing an apiary on it, one map of all apiaries, map tiles and their cache (EXT-18)
-- Resolving short links of map apps over the internet
+- Resolving other links over the internet, and short links of other map apps
 - Downloading map areas in advance
 - Routes, distances and travel times inside the app
 - Positions of single hives, and tracking the phone's position over time

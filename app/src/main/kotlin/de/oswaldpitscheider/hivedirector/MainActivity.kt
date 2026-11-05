@@ -41,11 +41,14 @@ class MainActivity : ComponentActivity() {
             }
             HiveDirectorTheme(darkTheme = dark, dynamicColor = wallpaperColours) {
                 val noPositionShared by navigation.noPositionShared.collectAsStateWithLifecycle()
+                val resolvingShared by navigation.resolvingShared.collectAsStateWithLifecycle()
                 HiveDirectorApp(
                     backStack = navigation.backStack,
                     onExit = ::finish,
                     noPositionShared = noPositionShared,
                     onDismissNoPositionShared = navigation::dismissNoPositionShared,
+                    resolvingShared = resolvingShared,
+                    onCancelLookup = navigation::cancelLookup,
                 )
             }
         }

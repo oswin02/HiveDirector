@@ -82,7 +82,7 @@ class AboutContentTest {
     }
 
     @Test
-    fun `AL-14 the privacy note and the privacy policy tell that the position is taken only on a tap and stays on the phone`() {
+    fun `AL-14 the privacy note and the privacy policy tell about the position and the look-up of a shared short link`() {
         val english = localized(Locale.ENGLISH).getString(AboutR.string.about_privacy)
         val german = localized(Locale.GERMAN).getString(AboutR.string.about_privacy)
         val policy = File("../PRIVACY.md").readText()
@@ -91,6 +91,10 @@ class AboutContentTest {
         listOf("Standort", "Aktuelle Position verwenden", "nie im Hintergrund", "Sync-Ordner").forEach { assertTrue(it, german.contains(it)) }
         listOf("### Standort", "### Location", "nie im Hintergrund", "never in the background", "sendet den Standort an niemanden", "sends the location to nobody")
             .forEach { assertTrue(it, policy.contains(it)) }
+        // AL-05, AL-14: a shared Google Maps short link is looked up at Google.
+        assertTrue(english, english.contains("Google Maps short link") && english.contains("internet address"))
+        assertTrue(german, german.contains("Google-Maps-Kurzlink") && german.contains("Internetadresse"))
+        listOf("maps.app.goo.gl", "Google sieht dabei die IP-Adresse", "Google sees your phone's IP address").forEach { assertTrue(it, policy.contains(it)) }
     }
 
     private fun localized(locale: Locale): Context =

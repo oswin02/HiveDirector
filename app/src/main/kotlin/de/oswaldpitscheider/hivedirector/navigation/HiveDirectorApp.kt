@@ -15,6 +15,15 @@ import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.isImeVisible
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteType
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.TextButton
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.unit.dp
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -88,6 +97,8 @@ fun HiveDirectorApp(
     onExit: () -> Unit,
     noPositionShared: Boolean = false,
     onDismissNoPositionShared: () -> Unit = {},
+    resolvingShared: Boolean = false,
+    onCancelLookup: () -> Unit = {},
 ) {
     val state by backStack.state.collectAsState()
     val unreadSyncNotices = unreadSyncNotices()
@@ -203,6 +214,20 @@ fun HiveDirectorApp(
                 syncEntries(back = { backStack.back() })
                 aboutEntries(back = { backStack.back() })
             },
+        )
+    }
+    // AL-05: a shared Google Maps short link is being looked up.
+    if (resolvingShared) {
+        AlertDialog(
+            onDismissRequest = onCancelLookup,
+            text = {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    CircularProgressIndicator(Modifier.size(24.dp), strokeWidth = 3.dp)
+                    Spacer(Modifier.width(16.dp))
+                    Text(stringResource(R.string.shared_resolving))
+                }
+            },
+            confirmButton = { TextButton(onClick = onCancelLookup) { Text(stringResource(UiR.string.core_ui_cancel)) } },
         )
     }
     // AL-05: a shared place without a position says how to copy the coordinates.

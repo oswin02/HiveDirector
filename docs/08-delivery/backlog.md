@@ -40,7 +40,7 @@ Several extensions need the same building blocks. Decide them once, before the f
 - **Folders per area:** sync format 2 ([ADR 0032](../07-decisions/0032-sync-format-2.md)) keeps the beekeeping data, the data of each person and the business data in separate folders. EXT-01 and EXT-02 write into the person's folder, EXT-11 to EXT-14 into the business folder.
 - **Premium:** the business area (EXT-01, EXT-02, EXT-11 to EXT-14) is offered as a premium subscription ([ADR 0036](../07-decisions/0036-business-area-is-premium.md)). These extensions live in their own feature modules under the "Business" tab, so the subscription can unlock them as a whole.
 - **Attachments (for EXT-03, EXT-06):** photos and PDFs are binary and do not belong in the JSON sync file. Likely approach: files in a subfolder next to the sync file, referenced by UUID and content hash from a synced record. Needs one decision record and a new `formatVersion` of the sync format.
-- **Network access (for EXT-05):** the first feature that loads data from the internet (M18 decided against a map, [ADR 0051](../07-decisions/0051-no-map-position-from-gps-and-other-apps.md)). Allowed under the "offline first" principle as long as fetched data is cached and every other feature keeps working without a connection.
+- **Network access (for EXT-05):** the second feature that goes on the internet, after the look-up of shared Google Maps short links in M18 ([ADR 0052](../07-decisions/0052-google-maps-short-links-are-looked-up-when-shared.md)); M18 decided against a map ([ADR 0051](../07-decisions/0051-no-map-position-from-gps-and-other-apps.md)). Allowed under the "offline first" principle as long as fetched data is cached and every other feature keeps working without a connection.
 
 ## EXT-01 – Time Tracking per Person
 **Goal:** Record working time per person, e.g. for inspections, harvest, treatments or general work, to see the effort per apiary, colony or season.
@@ -179,5 +179,5 @@ Taken up on 2026-11-04 in milestone M16: see [hive types and labels](../02-featu
 
 **Open questions:**
 - Which tile server or provider, and on which terms: the OpenStreetMap Foundation's server allows only light use by apps that identify themselves and no offline use; hosted providers and Google Maps need an account and an API key and add privacy statements ([ADR 0051](../07-decisions/0051-no-map-position-from-gps-and-other-apps.md))
-- The first feature that loads data from the internet; the privacy note and the Play Console answers change with it
+- A map would load data from the internet whenever it is open, where M18 only makes a single request per shared short link; the privacy note and the Play Console answers change with it
 

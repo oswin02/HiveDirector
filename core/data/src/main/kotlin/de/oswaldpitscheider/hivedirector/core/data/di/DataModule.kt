@@ -22,6 +22,7 @@ import de.oswaldpitscheider.hivedirector.core.data.repository.RoomHiveSetup
 import de.oswaldpitscheider.hivedirector.core.data.repository.RoomInspectionRepository
 import de.oswaldpitscheider.hivedirector.core.data.repository.RoomPersonRepository
 import de.oswaldpitscheider.hivedirector.core.data.location.AndroidPositionProvider
+import de.oswaldpitscheider.hivedirector.core.data.network.HttpRedirectSource
 import de.oswaldpitscheider.hivedirector.core.data.repository.RoomOwnHiveTypeRepository
 import de.oswaldpitscheider.hivedirector.core.data.repository.RoomTemplateApplier
 import de.oswaldpitscheider.hivedirector.core.data.repository.RoomTemplateRepository
@@ -46,6 +47,8 @@ import de.oswaldpitscheider.hivedirector.core.model.repository.HiveSetup
 import de.oswaldpitscheider.hivedirector.core.model.repository.InspectionRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.PersonRepository
 import de.oswaldpitscheider.hivedirector.core.model.PositionProvider
+import de.oswaldpitscheider.hivedirector.core.model.calculation.RedirectSource
+import de.oswaldpitscheider.hivedirector.core.model.calculation.ShortLinkPosition
 import de.oswaldpitscheider.hivedirector.core.model.repository.OwnHiveTypeRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.TemplateApplier
 import de.oswaldpitscheider.hivedirector.core.model.repository.TemplateRepository
@@ -104,6 +107,10 @@ object DataModule {
     @Provides
     @Singleton
     fun round(): RoundSession = RoundSession()
+
+    /** AL-05: the position a shared Google Maps short link leads to. */
+    @Provides
+    fun shortLinkPosition(redirects: RedirectSource): ShortLinkPosition = ShortLinkPosition(redirects)
 
     /** WA-08: the colonies selected at an apiary, shared by the colony list and the scanner. */
     @Provides
@@ -168,6 +175,9 @@ abstract class RepositoryModule {
 
     @Binds
     abstract fun position(impl: AndroidPositionProvider): PositionProvider
+
+    @Binds
+    abstract fun redirects(impl: HttpRedirectSource): RedirectSource
 
     @Binds @Singleton
     abstract fun harvest(impl: RoomHarvestRepository): HarvestRepository

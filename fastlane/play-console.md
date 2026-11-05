@@ -33,6 +33,8 @@ Sources: the merged release manifest (permissions: camera, internet and network 
 | App info and performance → Diagnostics | Yes (ML Kit: API, latency, image format, input and output size) | No | No | Required | Analytics |
 | Device or other IDs | Yes (ML Kit: per-installation identifier, not intended to identify a user or device) | No | No | Required | Analytics |
 
+Network: the app goes on the internet itself for one thing, only on the beekeeper's action: when a Google Maps short link (`maps.app.goo.gl`) is shared to it, it asks Google where the link leads (AL-05, [ADR 0052](../docs/07-decisions/0052-google-maps-short-links-are-looked-up-when-shared.md)). The request carries the link and the phone's IP address and no data of the app. The developer receives nothing; decide whether to add this under "Location" or "Device or other IDs" as shared with a third party (Google) when you fill in the form; it is not stored by the app.
+
 Not collected: location (the app reads it on the device only when the beekeeper taps "Use current position", keeps it only as the apiary's coordinates and never transmits it itself; the sync file with the coordinates goes to the user's own folder), personal info, financial info, health, messages, photos and videos (the camera image stays on the device), audio, files and docs, calendar, contacts, app activity, web browsing.
 
 ## Permissions
@@ -41,6 +43,7 @@ Not collected: location (the app reads it on the device only when the beekeeper 
 |---|---|
 | `SCHEDULE_EXACT_ALARM` | The app is not an alarm clock or calendar, so Google Play may ask for a declaration. Use case: notifications on the due day of an inspection, the end of a withdrawal period or a user's reminder, at the time the user chose (RM-32). Without the permission, the due overview still lists everything. |
 | `CAMERA` | Scanning the QR labels on the hives (QR-21); no images are stored or transmitted. |
+| `INTERNET` | Declared by the app itself since 0.17 (ML Kit adds it as well): one request per shared Google Maps short link (AL-05). No tracking, no advertising. |
 | `ACCESS_FINE_LOCATION`, `ACCESS_COARSE_LOCATION` | Taking the position of an apiary with one tap on "Use current position" (AL-01); never in the background, not transmitted. The approximate location is enough (AL-02). Google Play may ask why the app needs the location: use case "the beekeeper records where an apiary stands", core function of the apiary form. |
 
 ## Store Settings
