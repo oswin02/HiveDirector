@@ -54,6 +54,8 @@ data class EntryDialog(
     /** The whole extractor first, then the colonies by name. */
     val colonies: List<Pair<UUID?, String?>>,
     val error: ValidationError? = null,
+    /** LF-13: the deletion waits for the confirmation. */
+    val confirmingDelete: Boolean = false,
 )
 
 data class BatchDetailState(
@@ -137,6 +139,10 @@ class BatchDetailViewModel @AssistedInject constructor(
             }
         }
     }
+
+    fun requestDeleteEntry() = dialog.update { it?.copy(confirmingDelete = true) }
+
+    fun dismissDeleteEntry() = dialog.update { it?.copy(confirmingDelete = false) }
 
     fun deleteEntry() {
         val entryId = dialog.value?.entryId ?: return

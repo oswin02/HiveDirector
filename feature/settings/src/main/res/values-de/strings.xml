@@ -10,8 +10,6 @@
     <string name="settings_season_days">Tage zwischen Durchsichten</string>
     <string name="settings_season_add">Zeitraum hinzufügen</string>
     <string name="settings_season_remove">Zeitraum entfernen</string>
-    <string name="settings_seasons_save">Intervalle speichern</string>
-    <string name="settings_seasons_saved">Gespeichert</string>
     <string name="settings_error_interval">Gib 1 bis 60 Tage an.</string>
     <string name="settings_error_start_taken">An diesem Tag beginnt schon ein anderer Zeitraum.</string>
     <string name="settings_error_start_invalid">Ein Zeitraum kann nicht am 29. Februar beginnen.</string>
@@ -26,7 +24,6 @@
         <item quantity="one">%1$d × %2$d = %3$d Etikett pro Seite</item>
         <item quantity="other">%1$d × %2$d = %3$d Etiketten pro Seite</item>
     </plurals>
-    <string name="settings_labels_save">Etikettenseite speichern</string>
     <string name="settings_error_labels_size">Gib 40 bis 200 mm an.</string>
     <string name="settings_error_labels_space">Gib 0 bis 50 mm an.</string>
     <string name="settings_error_labels_fit">Nicht einmal ein Etikett passt auf eine A4-Seite (210 × 297 mm).</string>
@@ -48,8 +45,6 @@
     <string name="settings_people_active">Arbeitet noch im Betrieb</string>
     <string name="settings_people_me">Ich, auf diesem Gerät</string>
     <string name="settings_people_inactive">Nicht mehr im Betrieb</string>
-    <string name="settings_people_save">Speichern</string>
-    <string name="settings_people_cancel">Abbrechen</string>
     <string name="settings_people_error_missing">Gib einen Namen ein.</string>
     <string name="settings_people_error_too_long">Höchstens 60 Zeichen.</string>
     <string name="settings_hive_types">Beutentypen</string>
@@ -60,9 +55,8 @@
     <string name="settings_own_hive_types_new">Neuer Beutentyp</string>
     <string name="settings_own_hive_types_edit">Beutentyp bearbeiten</string>
     <string name="settings_own_hive_types_name">Name</string>
-    <string name="settings_own_hive_types_save">Speichern</string>
-    <string name="settings_own_hive_types_cancel">Abbrechen</string>
-    <string name="settings_own_hive_types_delete">Beutentyp löschen</string>
+    <string name="settings_own_hive_types_delete_title">Beutentyp löschen?</string>
+    <string name="settings_own_hive_types_delete_text">Der Typ verschwindet aus der Liste. Beuten behalten ihre Nummer und verlieren nur den Typ.</string>
     <string name="settings_own_hive_types_error_missing">Gib einen Namen ein.</string>
     <string name="settings_own_hive_types_error_too_long">Höchstens 20 Zeichen.</string>
     <string name="settings_own_hive_types_error_taken">Diesen Beutentyp gibt es schon.</string>
@@ -77,4 +71,5 @@
     <string name="settings_labels_app_line">Zeile mit App-Symbol und hivedirector.app</string>
     <string name="settings_labels_type_line">Beutentyp</string>
     <string name="settings_own_hive_types_colour">Farbe auf dem Etikett</string>
+    <string name="settings_saved">Gespeichert</string>
 </resources>

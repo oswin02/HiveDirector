@@ -40,6 +40,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import de.oswaldpitscheider.hivedirector.core.model.validation.ValidationError
 import de.oswaldpitscheider.hivedirector.core.ui.component.AppTopBar
+import de.oswaldpitscheider.hivedirector.core.ui.component.ConfirmDeleteDialog
 import de.oswaldpitscheider.hivedirector.core.ui.component.FormTextField
 import de.oswaldpitscheider.hivedirector.core.ui.layout.ReadableScaffold
 import de.oswaldpitscheider.hivedirector.core.ui.state.EmptyMessage
@@ -115,7 +116,7 @@ private fun OwnTypeDialog(form: OwnTypeForm, viewModel: OwnHiveTypesViewModel) {
                     }
                 }
                 if (form.id != null) {
-                    TextButton(onClick = viewModel::delete) { Text(stringResource(R.string.settings_own_hive_types_delete)) }
+                    TextButton(onClick = viewModel::requestDelete) { Text(stringResource(UiR.string.core_ui_delete)) }
                 }
                 form.inUseBy?.let { hives ->
                     Text(
@@ -126,9 +127,17 @@ private fun OwnTypeDialog(form: OwnTypeForm, viewModel: OwnHiveTypesViewModel) {
                 }
             }
         },
-        confirmButton = { TextButton(onClick = viewModel::save) { Text(stringResource(R.string.settings_own_hive_types_save)) } },
-        dismissButton = { TextButton(onClick = viewModel::cancel) { Text(stringResource(R.string.settings_own_hive_types_cancel)) } },
+        confirmButton = { TextButton(onClick = viewModel::save) { Text(stringResource(UiR.string.core_ui_save)) } },
+        dismissButton = { TextButton(onClick = viewModel::cancel) { Text(stringResource(UiR.string.core_ui_cancel)) } },
     )
+    if (form.confirmingDelete) {
+        ConfirmDeleteDialog(
+            title = stringResource(R.string.settings_own_hive_types_delete_title),
+            text = stringResource(R.string.settings_own_hive_types_delete_text),
+            onConfirm = viewModel::delete,
+            onDismiss = viewModel::dismissDelete,
+        )
+    }
 }
 
 /** HT-10: a palette colour; a ring marks the picked one. */

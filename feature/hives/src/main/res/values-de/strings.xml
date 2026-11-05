@@ -4,7 +4,7 @@
     <string name="hives_apiaries">Bienenstände</string>
     <string name="hives_apiaries_empty">Noch keine Bienenstände</string>
     <!-- LO-13 -->
-    <string name="hives_select_apiary">Alle Beuten eines Stands wählen</string>
+    <string name="hives_select_apiary">Stand wählen</string>
     <!-- LO-04 -->
     <plurals name="hives_apiary_colonies">
         <item quantity="one">%1$d Volk</item>

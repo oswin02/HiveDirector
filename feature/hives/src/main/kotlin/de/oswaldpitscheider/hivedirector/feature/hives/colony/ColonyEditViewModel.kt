@@ -72,6 +72,8 @@ data class ColonyEditState(
     val createdId: UUID? = null,
     /** The screen should close: saved, or the colony no longer exists. */
     val closed: Boolean = false,
+    /** LF-13: the deletion waits for the confirmation. */
+    val confirmingDelete: Boolean = false,
 )
 
 /**
@@ -143,6 +145,19 @@ class ColonyEditViewModel @AssistedInject constructor(
 
     fun update(form: ColonyForm) = _state.update {
         it.copy(form = form, leavesHive = placed && form.status != ColonyStatus.ACTIVE)
+    }
+
+    fun requestDelete() = _state.update { it.copy(confirmingDelete = true) }
+
+    fun dismissDelete() = _state.update { it.copy(confirmingDelete = false) }
+
+    /** HM-25: the repository deletes placements, inspections, treatments and tasks with the colony. */
+    fun confirmDelete() {
+        val colonyId = id ?: return
+        viewModelScope.launch {
+            colonies.delete(colonyId)
+            _state.update { it.copy(confirmingDelete = false, closed = true) }
+        }
     }
 
     fun save() {

@@ -14,6 +14,11 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.Button
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.foundation.layout.Row
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -70,31 +75,36 @@ internal fun HiveListScreen(
     ReadableScaffold(
         topBar = {
             if (selecting) {
-                AppTopBar(stringResource(R.string.hives_selected, selection.size), onBack = viewModel::clearSelection) {
-                    // LO-13: all active hives of an apiary at once.
-                    if (apiaries.isNotEmpty()) {
-                        IconButton(onClick = { choosingApiary = true }) {
-                            Icon(painterResource(UiR.drawable.ic_location_on), stringResource(R.string.hives_select_apiary))
-                        }
-                    }
-                    // HT-09: a type for all selected hives at once.
-                    TextButton(onClick = { choosingType = true }) { Text(stringResource(R.string.hives_set_type)) }
-                    TextButton(onClick = {
-                        onPrintLabels(selection)
-                        viewModel.clearSelection()
-                    }) { Text(stringResource(R.string.hives_print_labels)) }
-                }
+                AppTopBar(stringResource(R.string.hives_selected, selection.size), onBack = viewModel::clearSelection)
             } else {
                 AppTopBar(stringResource(R.string.hives_hives), onBack) {
                     IconButton(onClick = onAdd) {
                         Icon(painterResource(UiR.drawable.ic_add), stringResource(R.string.hives_hive_add))
                     }
+                    HiveListMenu(onSelectAll = viewModel::selectAllShown)
                 }
             }
         },
     ) { padding ->
         Column(Modifier.padding(padding)) {
-            if (!selecting) {
+            if (selecting) {
+                // LF-19: the actions for the selection stand in a bar below the top bar.
+                Row(Modifier.padding(horizontal = 16.dp, vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    // LO-13: all active hives of an apiary at once.
+                    if (apiaries.isNotEmpty()) {
+                        OutlinedButton(onClick = { choosingApiary = true }, modifier = Modifier.weight(1f)) { Text(stringResource(R.string.hives_select_apiary)) }
+                    }
+                    // HT-09: a type for all selected hives at once.
+                    OutlinedButton(onClick = { choosingType = true }, modifier = Modifier.weight(1f)) { Text(stringResource(R.string.hives_set_type)) }
+                    Button(
+                        onClick = {
+                            onPrintLabels(selection)
+                            viewModel.clearSelection()
+                        },
+                        modifier = Modifier.weight(1f),
+                    ) { Text(stringResource(R.string.hives_print_labels)) }
+                }
+            } else {
                 Column(Modifier.padding(horizontal = 16.dp, vertical = 4.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     SearchField(query, viewModel::setQuery)
                     ApiaryFilterField(apiaries, apiaryId, viewModel::setApiary)
@@ -214,4 +224,16 @@ private fun HiveListItem.subtitle(): String {
         stringResource(R.string.hives_status_retired).takeIf { retired },
         stringResource(R.string.hives_number_shared_short).takeIf { sharedNumber },
     ).joinToString(" · ")
+}
+
+/** LF-19: the menu of the top bar; "Select all shown" selects without a long press. */
+@Composable
+private fun HiveListMenu(onSelectAll: () -> Unit) {
+    var open by remember { mutableStateOf(false) }
+    IconButton(onClick = { open = true }) {
+        Icon(painterResource(UiR.drawable.ic_more_vert), stringResource(UiR.string.core_ui_more_actions))
+    }
+    DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+        DropdownMenuItem(text = { Text(stringResource(R.string.hives_selection_all_shown)) }, onClick = { open = false; onSelectAll() })
+    }
 }

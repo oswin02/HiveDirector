@@ -33,7 +33,6 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import de.oswaldpitscheider.hivedirector.core.ui.R as UiR
 import de.oswaldpitscheider.hivedirector.core.ui.component.AppTopBar
-import de.oswaldpitscheider.hivedirector.core.ui.component.ConfirmDeleteDialog
 import de.oswaldpitscheider.hivedirector.core.ui.component.FactItem
 import de.oswaldpitscheider.hivedirector.core.ui.component.NoticeDialog
 import de.oswaldpitscheider.hivedirector.core.ui.component.ShowAllButton
@@ -78,7 +77,6 @@ internal fun HiveDetailScreen(
                 onPutInColony = { if (hive.hasColonyWithoutHive) choosingColony = true else onNewColony() },
                 onEdit = onEdit,
                 onMigrate = onMigrate,
-                onDelete = viewModel::requestDelete,
                 onShowAllPlacements = viewModel::showAllPlacements,
                 onShowAllStays = viewModel::showAllStays,
             )
@@ -99,21 +97,6 @@ internal fun HiveDetailScreen(
         )
     }
 
-    if (state.confirmingDelete) {
-        ConfirmDeleteDialog(
-            title = stringResource(R.string.hives_hive_delete_title),
-            text = stringResource(R.string.hives_hive_delete_text),
-            onConfirm = viewModel::confirmDelete,
-            onDismiss = viewModel::dismissDialog,
-        )
-    }
-    if (state.deleteBlocked) {
-        NoticeDialog(
-            title = stringResource(R.string.hives_hive_delete_blocked_title),
-            text = stringResource(R.string.hives_hive_delete_blocked_text),
-            onDismiss = viewModel::dismissDialog,
-        )
-    }
 }
 
 @Composable
@@ -125,7 +108,6 @@ private fun HiveDetailContent(
     onPutInColony: () -> Unit,
     onEdit: () -> Unit,
     onMigrate: () -> Unit,
-    onDelete: () -> Unit,
     onShowAllPlacements: () -> Unit,
     onShowAllStays: () -> Unit,
 ) {
@@ -210,9 +192,6 @@ private fun HiveDetailContent(
         }
         OutlinedButton(onClick = onEdit, modifier = Modifier.fillMaxWidth()) {
             Text(stringResource(UiR.string.core_ui_edit))
-        }
-        OutlinedButton(onClick = onDelete, modifier = Modifier.fillMaxWidth()) {
-            Text(stringResource(UiR.string.core_ui_delete))
         }
     }
 }

@@ -31,6 +31,8 @@ data class OwnTypeForm(
     val error: ValidationError? = null,
     /** HT-06: deleting was refused because this many hives have the type. */
     val inUseBy: Int? = null,
+    /** LF-13: the deletion waits for the confirmation. */
+    val confirmingDelete: Boolean = false,
 )
 
 data class OwnHiveTypesState(
@@ -79,6 +81,15 @@ class OwnHiveTypesViewModel @Inject constructor(private val types: OwnHiveTypeRe
             }
         }
     }
+
+    /** LF-13: asks first; HT-06: a type that hives have is not asked about, the app says how many hives have it. */
+    fun requestDelete() {
+        val id = form.value?.id ?: return
+        val hives = state.value.types.find { it.id == id }?.hives ?: 0
+        form.update { it?.copy(inUseBy = hives.takeIf { count -> count > 0 }, confirmingDelete = hives == 0) }
+    }
+
+    fun dismissDelete() = form.update { it?.copy(confirmingDelete = false) }
 
     /** HT-06: deletes the type of the open dialog, or says how many hives have it. */
     fun delete() {

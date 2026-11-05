@@ -175,6 +175,32 @@ class HiveListViewModelTest {
     }
 
     @Test
+    fun `LF-19 Select all selects the hives the list shows, as searched and filtered`() = runTest {
+        val orchard = apiary("Obstwiese")
+        val v1 = hive("V-1", apiaryId = orchard.meta.id)
+        val v2 = hive("V-2", apiaryId = orchard.meta.id)
+        val other = hive("V-3")
+        hives.hives.value = listOf(v1, v2, other)
+        viewModel.state.test {
+            do { val item = awaitItem() } while (item == ScreenState.Loading)
+
+            viewModel.selectAllShown()
+            assertEquals(setOf(v1.meta.id, v2.meta.id, other.meta.id), viewModel.selection.value.toSet())
+
+            viewModel.clearSelection()
+            viewModel.setApiary(orchard.meta.id)
+            viewModel.selectAllShown()
+            assertEquals(listOf(v1.meta.id, v2.meta.id), viewModel.selection.value)
+
+            viewModel.clearSelection()
+            viewModel.setQuery("V-2")
+            viewModel.selectAllShown()
+            assertEquals(listOf(v2.meta.id), viewModel.selection.value)
+            cancelAndIgnoreRemainingEvents()
+        }
+    }
+
+    @Test
     fun `HT-05 HT-07 each row shows the hive's type, an own type by its current name`() = runTest {
         val warre = ownType("Warré")
         types.types.value = listOf(warre)

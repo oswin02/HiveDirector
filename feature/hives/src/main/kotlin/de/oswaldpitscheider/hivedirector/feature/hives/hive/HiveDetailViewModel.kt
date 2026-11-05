@@ -24,6 +24,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -66,9 +67,6 @@ data class HiveDetail(
 
 data class HiveDetailState(
     val content: ScreenState<HiveDetail> = ScreenState.Loading,
-    val confirmingDelete: Boolean = false,
-    /** HM-16: the hive is occupied, so the app explains why it cannot be deleted. */
-    val deleteBlocked: Boolean = false,
     /** The hive was deleted or no longer exists. */
     val closed: Boolean = false,
 )
@@ -86,10 +84,6 @@ class HiveDetailViewModel @AssistedInject constructor(
     interface Factory {
         fun create(id: UUID): HiveDetailViewModel
     }
-
-    private data class Dialogs(val confirmingDelete: Boolean = false, val deleteBlocked: Boolean = false)
-
-    private val dialogs = MutableStateFlow(Dialogs())
 
     /** HM-43: whether "Show all" was tapped for the placements and for the stays. */
     private val showAll = MutableStateFlow(false to false)
@@ -129,35 +123,17 @@ class HiveDetailViewModel @AssistedInject constructor(
     }
 
     // Eagerly: the detail stays current while the screen is on the back stack, e.g. after editing.
-    val state: StateFlow<HiveDetailState> = combine(detail, dialogs) { detail, dialogs ->
+    val state: StateFlow<HiveDetailState> = detail.map { detail ->
         HiveDetailState(
             content = if (detail == null) ScreenState.Empty else ScreenState.Content(detail),
-            confirmingDelete = dialogs.confirmingDelete,
-            deleteBlocked = dialogs.deleteBlocked,
             closed = detail == null,
         )
     }.stateIn(viewModelScope, SharingStarted.Eagerly, HiveDetailState())
-
-    fun requestDelete() {
-        val occupied = (state.value.content as? ScreenState.Content)?.value?.currentColonyId != null
-        dialogs.value = if (occupied) Dialogs(deleteBlocked = true) else Dialogs(confirmingDelete = true)
-    }
-
-    fun confirmDelete() {
-        viewModelScope.launch {
-            val result = hives.delete(id)
-            // Saved closes the screen through the detail flow; a rejection means the hive became occupied.
-            dialogs.update { Dialogs(deleteBlocked = result is WriteResult.Rejected) }
-        }
-    }
 
     fun showAllPlacements() = showAll.update { it.copy(first = true) }
 
     fun showAllStays() = showAll.update { it.copy(second = true) }
 
-    fun dismissDialog() {
-        dialogs.value = Dialogs()
-    }
 }
 
 /** HM-43: the newest entries only, unless [all] were asked for. */

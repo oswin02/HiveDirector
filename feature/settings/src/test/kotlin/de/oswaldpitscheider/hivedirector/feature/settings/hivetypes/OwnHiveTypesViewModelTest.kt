@@ -66,14 +66,32 @@ class OwnHiveTypesViewModelTest {
         hives.hives.value = listOf(hive("V-1", ownTypeId = warre.meta.id), hive("V-2", ownTypeId = warre.meta.id))
 
         viewModel.startEdit(warre.meta.id)
-        viewModel.delete()
+        viewModel.requestDelete()
         assertEquals(2, viewModel.state.value.form?.inUseBy)
+        assertEquals(false, viewModel.state.value.form?.confirmingDelete)
         assertEquals(2, viewModel.state.value.types.size)
 
         viewModel.startEdit(box2.meta.id)
+        viewModel.requestDelete()
         viewModel.delete()
         assertNull(viewModel.state.value.form)
         assertEquals(listOf("Warré"), viewModel.state.value.types.map { it.name })
+    }
+
+    @Test
+    fun `LF-13 deleting an own type asks first, and a cancelled deletion keeps it`() {
+        types.types.value = listOf(box2)
+
+        viewModel.startEdit(box2.meta.id)
+        viewModel.requestDelete()
+
+        assertEquals(true, viewModel.state.value.form?.confirmingDelete)
+        assertEquals(1, viewModel.state.value.types.size)
+
+        viewModel.dismissDelete()
+
+        assertEquals(false, viewModel.state.value.form?.confirmingDelete)
+        assertEquals(1, viewModel.state.value.types.size)
     }
 
     @Test

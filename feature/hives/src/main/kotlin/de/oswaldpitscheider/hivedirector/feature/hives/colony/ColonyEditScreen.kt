@@ -21,6 +21,7 @@ import de.oswaldpitscheider.hivedirector.core.model.calculation.QueenColour
 import de.oswaldpitscheider.hivedirector.core.ui.component.AppTopBar
 import de.oswaldpitscheider.hivedirector.core.ui.component.CheckboxRow
 import de.oswaldpitscheider.hivedirector.core.ui.component.DropdownField
+import de.oswaldpitscheider.hivedirector.core.ui.component.ConfirmDeleteDialog
 import de.oswaldpitscheider.hivedirector.core.ui.component.FormActions
 import de.oswaldpitscheider.hivedirector.core.ui.component.FormTextField
 import de.oswaldpitscheider.hivedirector.core.ui.layout.ReadableScaffold
@@ -141,7 +142,16 @@ internal fun ColonyEditScreen(
                 onValueChange = { update(form.copy(notes = it)) },
                 singleLine = false,
             )
-            FormActions(viewModel::save)
+            FormActions(viewModel::save, onDelete = if (state.isNew) null else viewModel::requestDelete)
         }
+    }
+
+    if (state.confirmingDelete) {
+        ConfirmDeleteDialog(
+            title = stringResource(R.string.hives_colony_delete_title),
+            text = stringResource(R.string.hives_colony_delete_text),
+            onConfirm = viewModel::confirmDelete,
+            onDismiss = viewModel::dismissDelete,
+        )
     }
 }

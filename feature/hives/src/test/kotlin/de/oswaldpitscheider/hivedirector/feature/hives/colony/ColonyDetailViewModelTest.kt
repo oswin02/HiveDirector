@@ -139,33 +139,6 @@ class ColonyDetailViewModelTest {
     }
 
     @Test
-    fun `HM-25 a colony is deleted after confirmation and the screen closes`() {
-        val linde = colony("Linde")
-        colonies.colonies.value = listOf(linde)
-        val viewModel = detailOf(linde.meta.id)
-
-        viewModel.requestDelete()
-        assertTrue(viewModel.state.value.confirmingDelete)
-        viewModel.confirmDelete()
-
-        assertEquals(listOf(linde.meta.id), colonies.deleted)
-        assertTrue(viewModel.state.value.closed)
-    }
-
-    @Test
-    fun `a cancelled deletion keeps the colony`() {
-        val linde = colony("Linde")
-        colonies.colonies.value = listOf(linde)
-        val viewModel = detailOf(linde.meta.id)
-
-        viewModel.requestDelete()
-        viewModel.dismissDelete()
-
-        assertFalse(viewModel.state.value.confirmingDelete)
-        assertTrue(colonies.deleted.isEmpty())
-    }
-
-    @Test
     fun `a missing colony closes the screen`() {
         assertTrue(detailOf(UUID.randomUUID()).state.value.closed)
     }

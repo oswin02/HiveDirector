@@ -10,8 +10,6 @@
     <string name="settings_season_days">Days between inspections</string>
     <string name="settings_season_add">Add period</string>
     <string name="settings_season_remove">Remove period</string>
-    <string name="settings_seasons_save">Save intervals</string>
-    <string name="settings_seasons_saved">Saved</string>
     <string name="settings_error_interval">Enter 1 to 60 days.</string>
     <string name="settings_error_start_taken">Another period starts on this day.</string>
     <string name="settings_error_start_invalid">A period cannot start on 29 February.</string>
@@ -26,7 +24,6 @@
         <item quantity="one">%1$d × %2$d = %3$d label per page</item>
         <item quantity="other">%1$d × %2$d = %3$d labels per page</item>
     </plurals>
-    <string name="settings_labels_save">Save label page</string>
     <string name="settings_error_labels_size">Enter 40 to 200 mm.</string>
     <string name="settings_error_labels_space">Enter 0 to 50 mm.</string>
     <string name="settings_error_labels_fit">Not even one label fits on an A4 page (210 × 297 mm).</string>
@@ -48,8 +45,6 @@
     <string name="settings_people_active">Still working in the operation</string>
     <string name="settings_people_me">Me, on this device</string>
     <string name="settings_people_inactive">No longer in the operation</string>
-    <string name="settings_people_save">Save</string>
-    <string name="settings_people_cancel">Cancel</string>
     <string name="settings_people_error_missing">Enter a name.</string>
     <string name="settings_people_error_too_long">At most 60 characters.</string>
     <string name="settings_hive_types">Hive types</string>
@@ -60,9 +55,8 @@
     <string name="settings_own_hive_types_new">New hive type</string>
     <string name="settings_own_hive_types_edit">Edit hive type</string>
     <string name="settings_own_hive_types_name">Name</string>
-    <string name="settings_own_hive_types_save">Save</string>
-    <string name="settings_own_hive_types_cancel">Cancel</string>
-    <string name="settings_own_hive_types_delete">Delete hive type</string>
+    <string name="settings_own_hive_types_delete_title">Delete hive type?</string>
+    <string name="settings_own_hive_types_delete_text">The type is removed from the list. Hives keep their number and lose only the type.</string>
     <string name="settings_own_hive_types_error_missing">Enter a name.</string>
     <string name="settings_own_hive_types_error_too_long">At most 20 characters.</string>
     <string name="settings_own_hive_types_error_taken">This hive type already exists.</string>
@@ -77,4 +71,5 @@
     <string name="settings_labels_app_line">Line with the app icon and hivedirector.app</string>
     <string name="settings_labels_type_line">Hive type</string>
     <string name="settings_own_hive_types_colour">Label colour</string>
+    <string name="settings_saved">Saved</string>
 </resources>

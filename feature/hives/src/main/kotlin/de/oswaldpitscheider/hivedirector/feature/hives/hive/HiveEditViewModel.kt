@@ -9,6 +9,7 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import de.oswaldpitscheider.hivedirector.core.model.Hive
 import de.oswaldpitscheider.hivedirector.core.model.HiveStatus
 import de.oswaldpitscheider.hivedirector.core.model.repository.ApiaryRepository
+import de.oswaldpitscheider.hivedirector.core.model.repository.ColonyRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.HiveRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.OwnHiveTypeRepository
 import de.oswaldpitscheider.hivedirector.core.model.calculation.HiveTypeChoice
@@ -55,6 +56,10 @@ data class HiveEditState(
     val createdId: UUID? = null,
     /** The screen should close: saved, or the hive no longer exists. */
     val closed: Boolean = false,
+    /** LF-13: the deletion waits for the confirmation. */
+    val confirmingDelete: Boolean = false,
+    /** HM-16: the hive is occupied, so the app explains why it cannot be deleted. */
+    val deleteBlocked: Boolean = false,
 )
 
 /** Creates a hive when [id] is null, otherwise edits it (HM-10–12, HM-16, HM-17). */
@@ -64,6 +69,7 @@ class HiveEditViewModel @AssistedInject constructor(
     private val hives: HiveRepository,
     apiaries: ApiaryRepository,
     types: OwnHiveTypeRepository,
+    private val colonies: ColonyRepository,
 ) : ViewModel() {
 
     @AssistedFactory
@@ -99,6 +105,28 @@ class HiveEditViewModel @AssistedInject constructor(
     }
 
     fun update(form: HiveForm) = _state.update { it.copy(form = form) }
+
+    /** HM-16: an occupied hive is not deleted, the app explains why instead of asking. */
+    fun requestDelete() {
+        val hiveId = id ?: return
+        viewModelScope.launch {
+            val occupied = colonies.observeOpenPlacements().first().any { it.hiveId == hiveId }
+            _state.update { if (occupied) it.copy(deleteBlocked = true) else it.copy(confirmingDelete = true) }
+        }
+    }
+
+    fun confirmDelete() {
+        val hiveId = id ?: return
+        viewModelScope.launch {
+            val result = hives.delete(hiveId)
+            // A rejection means the hive became occupied meanwhile.
+            _state.update {
+                if (result is WriteResult.Rejected) it.copy(confirmingDelete = false, deleteBlocked = true) else it.copy(confirmingDelete = false, closed = true)
+            }
+        }
+    }
+
+    fun dismissDialog() = _state.update { it.copy(confirmingDelete = false, deleteBlocked = false) }
 
     fun save() {
         val form = _state.value.form

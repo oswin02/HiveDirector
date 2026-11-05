@@ -5,7 +5,7 @@
     <string name="hives_apiaries_empty">No apiaries yet</string>
     <string name="hives_apiary_add">Add apiary</string>
     <!-- LO-13 -->
-    <string name="hives_select_apiary">Select all hives of an apiary</string>
+    <string name="hives_select_apiary">Select apiary</string>
     <!-- LO-04 -->
     <plurals name="hives_apiary_colonies">
         <item quantity="one">%1$d colony</item>

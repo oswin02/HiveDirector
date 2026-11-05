@@ -99,8 +99,8 @@ private fun PersonDialog(form: PersonForm, viewModel: PeopleViewModel) {
                 }
             }
         },
-        confirmButton = { TextButton(onClick = viewModel::save) { Text(stringResource(R.string.settings_people_save)) } },
-        dismissButton = { TextButton(onClick = viewModel::cancel) { Text(stringResource(R.string.settings_people_cancel)) } },
+        confirmButton = { TextButton(onClick = viewModel::save) { Text(stringResource(UiR.string.core_ui_save)) } },
+        dismissButton = { TextButton(onClick = viewModel::cancel) { Text(stringResource(UiR.string.core_ui_cancel)) } },
     )
 }
 

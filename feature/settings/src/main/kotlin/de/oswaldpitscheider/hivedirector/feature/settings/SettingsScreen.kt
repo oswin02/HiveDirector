@@ -1,6 +1,9 @@
 package de.oswaldpitscheider.hivedirector.feature.settings
 
 import de.oswaldpitscheider.hivedirector.core.ui.component.SwitchRow
+import de.oswaldpitscheider.hivedirector.core.ui.layout.LocalSnackbarHostState
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
 import de.oswaldpitscheider.hivedirector.core.ui.layout.ReadableScaffold
 import android.content.res.Configuration
 import androidx.annotation.StringRes
@@ -63,6 +66,9 @@ internal fun SettingsScreen(
     val state by viewModel.state.collectAsStateWithLifecycle()
     var pickingTime by rememberSaveable { mutableStateOf(false) }
     ReadableScaffold(topBar = { AppTopBar(stringResource(R.string.settings_title), onBack = onClose) }) { padding ->
+        // LF-16: a form that stays on the screen confirms saving with a message; the host is provided by the scaffold.
+        SavedMessage(state.seasonsSaved)
+        SavedMessage(state.labelPageSaved)
         if (state.loading) {
             LoadingIndicator(Modifier.padding(padding))
             return@ReadableScaffold
@@ -108,7 +114,7 @@ internal fun SettingsScreen(
                 }
             }
             Button(onClick = viewModel::saveSeasons, enabled = !state.seasonsSaved, modifier = Modifier.fillMaxWidth()) {
-                Text(stringResource(if (state.seasonsSaved) R.string.settings_seasons_saved else R.string.settings_seasons_save))
+                Text(stringResource(UiR.string.core_ui_save))
             }
             HorizontalDivider()
 
@@ -201,7 +207,7 @@ private fun LabelPageSection(state: SettingsState, viewModel: SettingsViewModel)
     }
     errors[LabelPageField.PAGE]?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error) }
     Button(onClick = viewModel::saveLabelPage, enabled = !state.labelPageSaved, modifier = Modifier.fillMaxWidth()) {
-        Text(stringResource(if (state.labelPageSaved) R.string.settings_seasons_saved else R.string.settings_labels_save))
+        Text(stringResource(UiR.string.core_ui_save))
     }
 }
 
@@ -276,4 +282,16 @@ private fun ValidationError.message(): Int = when (this) {
     ValidationError.LABEL_MARGIN_OUT_OF_RANGE, ValidationError.LABEL_GAP_OUT_OF_RANGE -> R.string.settings_error_labels_space
     ValidationError.LABELS_DO_NOT_FIT -> R.string.settings_error_labels_fit
     else -> UiR.string.core_ui_error_generic
+}
+
+/** LF-16: says "Saved" when [saved] turns true after the form was changed; the first state is no change. */
+@Composable
+private fun SavedMessage(saved: Boolean) {
+    val snackbar = LocalSnackbarHostState.current
+    val message = stringResource(R.string.settings_saved)
+    var wasChanged by remember { mutableStateOf(false) }
+    LaunchedEffect(saved) {
+        if (saved && wasChanged) snackbar?.showSnackbar(message)
+        wasChanged = !saved
+    }
 }

@@ -201,50 +201,6 @@ class HiveDetailViewModelTest {
     }
 
     @Test
-    fun `HM-16 an occupied hive cannot be deleted and the app explains why`() {
-        val v1 = hive("V-1")
-        val linde = colony("Linde")
-        hives.hives.value = listOf(v1)
-        hives.occupied += v1.meta.id
-        colonies.colonies.value = listOf(linde)
-        colonies.placements.value = listOf(placement(linde, v1, from = "2026-04-01"))
-        val viewModel = detailOf(v1.meta.id)
-
-        viewModel.requestDelete()
-
-        assertTrue(viewModel.state.value.deleteBlocked)
-        assertFalse(viewModel.state.value.confirmingDelete)
-        assertTrue(hives.deleted.isEmpty())
-    }
-
-    @Test
-    fun `HM-18 an empty hive is deleted after confirmation and the screen closes`() {
-        val v1 = hive("V-1")
-        hives.hives.value = listOf(v1)
-        val viewModel = detailOf(v1.meta.id)
-
-        viewModel.requestDelete()
-        assertTrue(viewModel.state.value.confirmingDelete)
-        viewModel.confirmDelete()
-
-        assertEquals(listOf(v1.meta.id), hives.deleted)
-        assertTrue(viewModel.state.value.closed)
-    }
-
-    @Test
-    fun `a cancelled deletion keeps the hive`() {
-        val v1 = hive("V-1")
-        hives.hives.value = listOf(v1)
-        val viewModel = detailOf(v1.meta.id)
-
-        viewModel.requestDelete()
-        viewModel.dismissDialog()
-
-        assertFalse(viewModel.state.value.confirmingDelete)
-        assertTrue(hives.deleted.isEmpty())
-    }
-
-    @Test
     fun `a missing hive closes the screen`() {
         hives.hives.value = emptyList()
 

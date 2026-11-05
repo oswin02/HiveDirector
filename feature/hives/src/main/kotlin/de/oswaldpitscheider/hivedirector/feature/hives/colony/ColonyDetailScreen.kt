@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.HorizontalDivider
@@ -29,7 +28,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import de.oswaldpitscheider.hivedirector.core.model.ColonyStatus
 import de.oswaldpitscheider.hivedirector.core.ui.R as UiR
 import de.oswaldpitscheider.hivedirector.core.ui.component.AppTopBar
-import de.oswaldpitscheider.hivedirector.core.ui.component.ConfirmDeleteDialog
 import de.oswaldpitscheider.hivedirector.core.ui.component.FactItem
 import de.oswaldpitscheider.hivedirector.core.ui.component.NoteChip
 import de.oswaldpitscheider.hivedirector.core.ui.component.NoteTone
@@ -76,19 +74,10 @@ internal fun ColonyDetailScreen(
                 onMove = onMove,
                 onEdit = onEdit,
                 onShowHistory = onShowHistory,
-                onDelete = viewModel::requestDelete,
             )
         }
     }
 
-    if (state.confirmingDelete) {
-        ConfirmDeleteDialog(
-            title = stringResource(R.string.hives_colony_delete_title),
-            text = stringResource(R.string.hives_colony_delete_text),
-            onConfirm = viewModel::confirmDelete,
-            onDismiss = viewModel::dismissDelete,
-        )
-    }
 }
 
 @Composable
@@ -100,7 +89,6 @@ private fun ColonyDetailContent(
     onMove: () -> Unit,
     onEdit: () -> Unit,
     onShowHistory: () -> Unit,
-    onDelete: () -> Unit,
 ) {
     Column(
         modifier = Modifier
@@ -154,15 +142,12 @@ private fun ColonyDetailContent(
 
         // HM-37: only active colonies can be placed in a hive.
         if (colony.status == ColonyStatus.ACTIVE) {
-            Button(onClick = onMove, modifier = Modifier.fillMaxWidth().padding(top = 16.dp)) {
+            OutlinedButton(onClick = onMove, modifier = Modifier.fillMaxWidth().padding(top = 16.dp)) {
                 Text(stringResource(if (colony.hiveId == null) R.string.hives_place else R.string.hives_move))
             }
         }
         OutlinedButton(onClick = onEdit, modifier = Modifier.fillMaxWidth()) {
             Text(stringResource(UiR.string.core_ui_edit))
-        }
-        OutlinedButton(onClick = onDelete, modifier = Modifier.fillMaxWidth()) {
-            Text(stringResource(UiR.string.core_ui_delete))
         }
     }
 }

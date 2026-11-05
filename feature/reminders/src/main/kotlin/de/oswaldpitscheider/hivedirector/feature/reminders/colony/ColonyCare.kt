@@ -4,7 +4,6 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.HorizontalDivider
@@ -101,7 +100,7 @@ fun ColonyTreatments(
     val dates = rememberDateFormatter()
     Column {
         SectionTitle(stringResource(R.string.reminders_treatments))
-        Button(onClick = onAddTreatment, modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp)) {
+        OutlinedButton(onClick = onAddTreatment, modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp)) {
             Text(stringResource(R.string.reminders_treatment_add))
         }
         if (state.treatments.isEmpty() && !state.moreTreatments) Hint(stringResource(R.string.reminders_treatments_empty))

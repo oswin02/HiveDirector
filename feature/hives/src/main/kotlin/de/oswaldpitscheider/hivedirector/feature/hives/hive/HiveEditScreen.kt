@@ -29,7 +29,9 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import de.oswaldpitscheider.hivedirector.core.model.HiveStatus
 import de.oswaldpitscheider.hivedirector.core.model.validation.ValidationError
 import de.oswaldpitscheider.hivedirector.core.ui.component.AppTopBar
+import de.oswaldpitscheider.hivedirector.core.ui.component.ConfirmDeleteDialog
 import de.oswaldpitscheider.hivedirector.core.ui.component.FormActions
+import de.oswaldpitscheider.hivedirector.core.ui.component.NoticeDialog
 import de.oswaldpitscheider.hivedirector.core.ui.component.FormTextField
 import de.oswaldpitscheider.hivedirector.core.ui.component.PickerField
 import de.oswaldpitscheider.hivedirector.core.ui.layout.ReadableScaffold
@@ -91,8 +93,24 @@ internal fun HiveEditScreen(
                 onValueChange = { viewModel.update(form.copy(notes = it)) },
                 singleLine = false,
             )
-            FormActions(viewModel::save)
+            FormActions(viewModel::save, onDelete = if (state.isNew) null else viewModel::requestDelete)
         }
+    }
+
+    if (state.confirmingDelete) {
+        ConfirmDeleteDialog(
+            title = stringResource(R.string.hives_hive_delete_title),
+            text = stringResource(R.string.hives_hive_delete_text),
+            onConfirm = viewModel::confirmDelete,
+            onDismiss = viewModel::dismissDialog,
+        )
+    }
+    if (state.deleteBlocked) {
+        NoticeDialog(
+            title = stringResource(R.string.hives_hive_delete_blocked_title),
+            text = stringResource(R.string.hives_hive_delete_blocked_text),
+            onDismiss = viewModel::dismissDialog,
+        )
     }
 }
 

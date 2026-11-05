@@ -16,6 +16,9 @@ import de.oswaldpitscheider.hivedirector.core.testing.hive
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
+import de.oswaldpitscheider.hivedirector.core.testing.FakeColonyRepository
+import de.oswaldpitscheider.hivedirector.core.testing.colony
+import de.oswaldpitscheider.hivedirector.core.testing.placement
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.extension.RegisterExtension
 import java.util.UUID
@@ -31,9 +34,11 @@ class HiveEditViewModelTest {
 
     private val types = FakeOwnHiveTypeRepository(hives)
 
-    private fun newHive() = HiveEditViewModel(id = null, hives = hives, apiaries = apiaries, types = types)
+    private val colonies = FakeColonyRepository()
 
-    private fun edit(id: UUID) = HiveEditViewModel(id = id, hives = hives, apiaries = apiaries, types = types)
+    private fun newHive() = HiveEditViewModel(id = null, hives = hives, apiaries = apiaries, types = types, colonies = colonies)
+
+    private fun edit(id: UUID) = HiveEditViewModel(id = id, hives = hives, apiaries = apiaries, types = types, colonies = colonies)
 
     private val saved get() = hives.hives.value.orEmpty()
 
@@ -204,5 +209,49 @@ class HiveEditViewModelTest {
         again.save()
         assertEquals(HiveType.DADANT, saved.single().type)
         assertNull(saved.single().ownTypeId)
+    }
+
+    @Test
+    fun `HM-16 and LF-13 an occupied hive cannot be deleted from its edit form, and the app explains why`() {
+        val v1 = hive("V-1")
+        val linde = colony("Linde")
+        hives.hives.value = listOf(v1)
+        hives.occupied += v1.meta.id
+        colonies.colonies.value = listOf(linde)
+        colonies.placements.value = listOf(placement(linde, v1, from = "2026-04-01"))
+        val viewModel = edit(v1.meta.id)
+
+        viewModel.requestDelete()
+
+        assertTrue(viewModel.state.value.deleteBlocked)
+        assertFalse(viewModel.state.value.confirmingDelete)
+        assertTrue(hives.deleted.isEmpty())
+    }
+
+    @Test
+    fun `HM-18 and LF-13 an empty hive is deleted from its edit form after confirmation, and the form closes`() {
+        val v1 = hive("V-1")
+        hives.hives.value = listOf(v1)
+        val viewModel = edit(v1.meta.id)
+
+        viewModel.requestDelete()
+        assertTrue(viewModel.state.value.confirmingDelete)
+        viewModel.confirmDelete()
+
+        assertEquals(listOf(v1.meta.id), hives.deleted)
+        assertTrue(viewModel.state.value.closed)
+    }
+
+    @Test
+    fun `LF-13 a cancelled deletion keeps the hive`() {
+        val v1 = hive("V-1")
+        hives.hives.value = listOf(v1)
+        val viewModel = edit(v1.meta.id)
+
+        viewModel.requestDelete()
+        viewModel.dismissDialog()
+
+        assertFalse(viewModel.state.value.confirmingDelete)
+        assertTrue(hives.deleted.isEmpty())
     }
 }

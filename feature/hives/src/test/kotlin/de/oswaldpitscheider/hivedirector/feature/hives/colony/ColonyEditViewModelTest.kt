@@ -249,4 +249,32 @@ class ColonyEditViewModelTest {
     fun `a missing colony closes the screen`() {
         assertTrue(edit(UUID.randomUUID()).state.value.closed)
     }
+
+    @Test
+    fun `HM-25 and LF-13 a colony is deleted from its edit form after confirmation, and the form closes`() {
+        val linde = colony("Linde")
+        colonies.colonies.value = listOf(linde)
+        val viewModel = edit(linde.meta.id)
+
+        viewModel.requestDelete()
+        assertTrue(viewModel.state.value.confirmingDelete)
+        viewModel.confirmDelete()
+
+        assertEquals(listOf(linde.meta.id), colonies.deleted)
+        assertTrue(viewModel.state.value.closed)
+    }
+
+    @Test
+    fun `LF-13 a cancelled deletion keeps the colony`() {
+        val linde = colony("Linde")
+        colonies.colonies.value = listOf(linde)
+        val viewModel = edit(linde.meta.id)
+
+        viewModel.requestDelete()
+        viewModel.dismissDelete()
+
+        assertFalse(viewModel.state.value.confirmingDelete)
+        assertTrue(colonies.deleted.isEmpty())
+        assertFalse(viewModel.state.value.closed)
+    }
 }

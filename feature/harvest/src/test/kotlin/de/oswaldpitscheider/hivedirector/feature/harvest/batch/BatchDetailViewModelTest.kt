@@ -143,9 +143,28 @@ class BatchDetailViewModelTest {
         assertEquals(Grams(7_500), harvest.entries.value.single().amount)
 
         vm.openEntry(existing.meta.id)
+        vm.requestDeleteEntry()
         vm.deleteEntry()
         assertTrue(harvest.entries.value.isEmpty())
         assertNull(vm.state.value.dialog)
+    }
+
+    @Test
+    fun `LF-13 deleting an entry asks first, and a cancelled deletion keeps it`() {
+        val existing = entry(sept, 7_050, linde)
+        harvest.entries.value = listOf(existing)
+        val vm = detail()
+
+        vm.openEntry(existing.meta.id)
+        vm.requestDeleteEntry()
+
+        assertTrue(vm.state.value.dialog!!.confirmingDelete)
+        assertEquals(1, harvest.entries.value.size)
+
+        vm.dismissDeleteEntry()
+
+        assertTrue(!vm.state.value.dialog!!.confirmingDelete)
+        assertEquals(1, harvest.entries.value.size)
     }
 
     @Test

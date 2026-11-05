@@ -109,6 +109,17 @@ class HiveListViewModel @Inject constructor(
         _selection.update { (it + hivesThere).distinct() }
     }
 
+    /** LF-19: adds the hives the list shows, with its search and filters, to the selection. */
+    fun selectAllShown() {
+        val query = _query.value
+        val apiaryId = _apiaryId.value
+        val type = _typeFilter.value
+        val shown = rows.value.orEmpty().filter { row ->
+            (apiaryId == null || row.apiaryId == apiaryId) && row.matches(query) && (type == null || HiveTypes.matches(type, row.hive))
+        }.map { it.item.id }
+        _selection.update { (it + shown).distinct() }
+    }
+
     fun toggleSelection(id: UUID) = _selection.update { if (id in it) it - id else it + id }
 
     fun clearSelection() = _selection.update { emptyList() }

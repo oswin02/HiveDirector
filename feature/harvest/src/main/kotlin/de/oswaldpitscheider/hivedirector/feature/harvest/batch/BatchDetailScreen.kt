@@ -27,6 +27,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import de.oswaldpitscheider.hivedirector.core.ui.component.AppTopBar
+import de.oswaldpitscheider.hivedirector.core.ui.component.ConfirmDeleteDialog
 import de.oswaldpitscheider.hivedirector.core.ui.component.PickerField
 import de.oswaldpitscheider.hivedirector.core.ui.component.FactItem
 import de.oswaldpitscheider.hivedirector.core.ui.component.FormTextField
@@ -143,10 +144,18 @@ private fun EntryDialog(dialog: EntryDialog, viewModel: BatchDetailViewModel) {
         dismissButton = {
             Row {
                 if (!isNew) {
-                    TextButton(onClick = viewModel::deleteEntry) { Text(stringResource(UiR.string.core_ui_delete)) }
+                    TextButton(onClick = viewModel::requestDeleteEntry) { Text(stringResource(UiR.string.core_ui_delete)) }
                 }
                 TextButton(onClick = viewModel::dismissEntry) { Text(stringResource(UiR.string.core_ui_cancel)) }
             }
         },
     )
+    if (dialog.confirmingDelete) {
+        ConfirmDeleteDialog(
+            title = stringResource(R.string.harvest_entry_delete_title),
+            text = stringResource(R.string.harvest_entry_delete_text),
+            onConfirm = viewModel::deleteEntry,
+            onDismiss = viewModel::dismissDeleteEntry,
+        )
+    }
 }
