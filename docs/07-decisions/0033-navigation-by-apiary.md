@@ -1,6 +1,6 @@
 # 0033 – Navigation by Apiary
 
-Date: 2026-11-02. Status: accepted. Changes the navigation structure of [screens and navigation](../05-ui/screens-and-navigation.md).
+Date: 2026-11-02. Status: accepted, amended by [ADR 0054](0054-colonies-and-apiaries-as-separate-areas.md). Changes the navigation structure of [screens and navigation](../05-ui/screens-and-navigation.md).
 
 ## Context
 The bottom bar had four areas: Colonies, Hives, Due and More. A professional operation thinks in apiaries: it plans the week by apiary, drives to one, and works through its hives. With 100 apiaries, 1500 hives and 1000 colonies, flat lists of colonies or hives give no overview ([large operations](../02-features/large-operations.md)). A business area (logbook, stock, sales, finances) will need its own place too.

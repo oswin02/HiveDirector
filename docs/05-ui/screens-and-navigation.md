@@ -17,31 +17,32 @@ As of: 2026-11-05. Status: binding for the principles and the navigation structu
 - Every field can be read by screen readers with its label and value, also fields that open a picker (dates).
 
 ## Navigation Structure
-Bottom navigation with the areas **Apiaries**, **Due** and **More**, plus a floating scan button ([ADR 0033](../07-decisions/0033-navigation-by-apiary.md), LO-05); **Business** follows with the first business module. Up to 0.10 the areas were Colonies, Hives, Due and More. From medium window width (600 dp) a navigation rail at the left edge instead, with the scan button at its top (LS-01, LS-02).
+Bottom navigation with the areas **Colonies**, **Apiaries**, **Due** and **More**, plus a floating scan button ([ADR 0054](../07-decisions/0054-colonies-and-apiaries-as-separate-areas.md), LO-05, LO-14 to LO-17); **Business** follows with the first business module. Up to 0.10 the areas were Colonies, Hives, Due and More; from 0.11 to 0.17 Apiaries (with the colony list as start for one apiary), Due and More. From medium window width (600 dp) a navigation rail at the left edge instead, with the scan button at its top (LS-01, LS-02).
 
 | Area | Start screen | Purpose |
 |---|---|---|
-| Apiaries | Apiary overview; with no apiary or exactly one, the colony list | Main entry. The apiary overview leads to the colonies of an apiary, to all colonies and to all hives; the colony list as start screen leads to the apiaries and the hives through its top bar |
+| Colonies | Colony list of all colonies | Colonies grouped by apiary with search and filters; opens a colony (LO-14) |
+| Apiaries | Apiary overview | Every apiary with what it needs; opens the colonies of an apiary and the work there (LO-15) |
 | Due | Due overview | Inspections due, treatment withdrawal ends, tasks (RM-37, WA-03) |
-| More | Menu | Top bar (LF-02); harvest, templates, sync, people, settings, about, scrollable; a dot on the area and on the sync entry while there are unread sync notices (SY-20) |
+| More | Menu | Top bar (LF-02); hives, harvest, templates, sync, people, settings, about, scrollable; a dot on the area and on the sync entry while there are unread sync notices (SY-20) |
 
-Each area keeps its own history. Tapping the active area returns to its start screen. Back on the start screen of another area goes to Apiaries; back on Apiaries leaves the app. The scan button is shown on the start screens of the areas.
+Each area keeps its own history. Tapping the active area returns to its start screen. Back on the start screen of another area goes to Colonies; back on Colonies leaves the app. The app opens on the area used last (LO-16). The scan button is shown on the start screens of the areas.
 
-After a scan, the scanner makes way for the screen the scan leads to, so back returns to the tab. A label's link opened outside the app, e.g. with the phone's camera, starts the app on Apiaries and is handled like a scan; a notice or a declined new hive returns to Apiaries (QR-26).
+After a scan, the scanner makes way for the screen the scan leads to, so back returns to the tab. A label's link opened outside the app, e.g. with the phone's camera, starts the app on Colonies and is handled like a scan; a notice or a declined new hive returns to Colonies (QR-26).
 
 Main paths between screens. Edit screens are left out where they are reached only from their own list or detail.
 
 ```mermaid
 flowchart LR
     subgraph tabs ["Bottom navigation"]
+        colonies["Colonies"]
         apiaries["Apiaries"]
         due["Due"]
         more["More"]
     end
     apiaries --> overview["Apiary overview"]
     overview --> acolonies["Colonies of an apiary"]
-    overview --> colonies["All colonies"]
-    overview --> hives["All hives"]
+    more --> hives["Hives"]
     acolonies --> aedit["Apiary edit"]
     scan(("Scan button")) --> scanner["Scanner"]
     link(("Label link")) --> scanner
@@ -82,7 +83,7 @@ flowchart LR
 ## Screens
 | Screen | Reached from | Shows / does | Criteria |
 |---|---|---|---|
-| Colony list | Apiaries (all colonies, the colonies of an apiary, or the start screen) | Cards grouped by apiary, filter active/all, queen badge, latest inspection and strength, notes for withdrawal period and due inspection, add colony; search and apiary filter, sorted by hive number; for the colonies of an apiary "n of m inspected today", the filter "Open today", "Migrate" for the whole apiary, and selecting colonies (long press, then tap; all active; by scan) to treat them, give them a task, apply a template or migrate their hives; "Scan with template"; "Navigate" for an apiary with coordinates | HM-20, HM-23, LF-03, LF-04, LF-05, LO-06, LO-07, LO-08, WA-05, WA-06, WA-07, WA-08, WA-12, TP-20, TP-21, AL-10 |
+| Colony list | Colonies (all colonies), apiary overview (the colonies of an apiary) | Cards grouped by apiary, filter active/all, queen badge, latest inspection and strength, notes for withdrawal period and due inspection, add colony; search and apiary filter, sorted by hive number; for the colonies of an apiary "n of m inspected today", the filter "Open today", "Migrate" for the whole apiary, and selecting colonies (long press, then tap; all active; by scan) to treat them, give them a task, apply a template or migrate their hives; "Scan with template"; "Navigate" for an apiary with coordinates | HM-20, HM-23, LF-03, LF-04, LF-05, LO-06, LO-07, LO-08, WA-05, WA-06, WA-07, WA-08, WA-12, TP-20, TP-21, AL-10 |
 | Select by scan | Colony list of an apiary (select by scan) | Camera that keeps scanning; each colony of the apiary is added with a short vibration, the number selected, a notice for other hives; done returns to the list | WA-08 |
 | Treat colonies | Colony list of an apiary (selection) | The treatment fields once for all selected colonies, withdrawal days empty; a summary of how many treatments were saved | WA-09, RM-11 |
 | Task for colonies | Colony list of an apiary (selection) | Title, due date, person in charge and notes once for all selected colonies; a summary of how many tasks were created | WA-10 |
@@ -93,7 +94,7 @@ flowchart LR
 | Move colony | Colony detail | Pick a free hive, from the list or by scanning its label, and a date; places a colony without a hive | HM-30–32, HM-36–38, HM-40 |
 | Inspection edit | Colony detail (inspect, or an entry of the history) | Date, scales, brood, queen, queen cells, food, person (this device's person for a new one), notes; "Fill from template" for the empty fields; delete for an existing inspection | IN-01–07, IN-11, WA-02, TP-12 |
 | Treatment edit | Colony detail (treat, an entry of the treatments, or a quick action without withdrawal days) | Start date, end date, product, dose, withdrawal days (empty, number pad, filled only from a template that holds them), person (this device's person for a new one), notes; delete for an existing treatment | RM-10–RM-12, RM-14, RM-15, WA-02, TP-11 |
-| Hive list | Apiaries (all hives) | List with status and current colony, add hive, multi-select for labels, all hives of an apiary for labels, labels in advance; the type of each hive; search, apiary filter and type filter; give the selected hives a type | HM-10, HM-15, HM-34, LO-06, LO-07, LO-13, HT-07, HT-08, HT-09 |
+| Hive list | More | List with status and current colony, add hive, multi-select for labels, all hives of an apiary for labels, labels in advance; the type of each hive; search, apiary filter and type filter; give the selected hives a type | HM-10, HM-15, HM-34, LO-06, LO-07, LO-13, HT-07, HT-08, HT-09 |
 | Hive detail | Hive list, scan (empty hive) | QR code preview, current apiary, current colony, placement history, history of apiaries, status; migrate; for an empty hive "Put in colony": a new colony (colony edit) or an existing colony without a hive (put in colony); after a scan a notice when no colony lives in it (IN-09) or the label shows an old number (QR-23); placement history and history of apiaries show the latest three entries, "Show all" the rest (HM-43) | HM-14–16, HM-18, HM-34, HM-39, IN-09, QR-23, WA-11, WA-13, HM-43, HT-07 |
 | Put in colony | Hive detail (put in colony, an existing colony) | The hive, an active colony without a hive picked from a list, the date (today, not in the future) | HM-39, HM-36 |
 | Hive edit | Hive list/detail | Number, name, type (predefined, own, none), status, notes; the apiary only for a new hive, an existing one migrates (WA-13) | HM-10–12, HM-17, WA-13, HT-01–03, HT-06 |
@@ -103,7 +104,7 @@ flowchart LR
 | Due overview | Tab | Due items grouped into overdue, this week and later, with an icon per kind and a date chip; tasks done in the last 14 days below, "Show all done" for the rest (WA-16); tasks for several colonies of one apiary in one row (WA-17); mark a task done or open again, add task; a task shows its apiary and person; a hint when notifications are not allowed; inspections due at one apiary in one row, filter by apiary, number of items per group; "Only mine" once there are people | RM-20, RM-21, RM-32, RM-37, LF-06, LF-07, LO-09, LO-10, WA-03, WA-04, WA-16, WA-17 |
 | Done tasks | Due overview (show all done) | All done tasks, the most recently done first, tasks for several colonies of one apiary in one row; open a task or mark it open again | WA-16, WA-17, RM-21 |
 | Task edit | Due overview, colony detail, notification | Title, date (may be in the future), colony or apiary, person in charge (this device's person for a new task), notes; delete for an existing task | RM-20, RM-36, WA-02, WA-03 |
-| Apiary overview / edit | Apiaries (start screen) | Apiaries with location, number of active colonies, overdue inspections and running withdrawal periods; an apiary shows its colonies, editing from there; "Navigate" for an apiary with coordinates; in the edit "Use current position" and "Paste coordinates" | HM-01–04, LO-04, AL-01–04, AL-10 |
+| Apiary overview / edit | Apiaries | Apiaries with location, number of active colonies, overdue inspections and running withdrawal periods; an apiary shows its colonies, editing from there; "Navigate" for an apiary with coordinates; in the edit "Use current position" and "Paste coordinates" | HM-01–04, LO-04, AL-01–04, AL-10 |
 | Choose apiary for a shared position | Android's share sheet (a place shared to HiveDirector) | "New apiary" and the existing apiaries; the choice opens that apiary's edit with latitude and longitude filled in, saved only with "Save"; a message for shared text without a position | AL-05 |
 | People | More | People of the operation, add, rename, mark inactive; "This is me" | WA-01, WA-02 |
 | Templates | More | Templates by kind and name in their order, reorder, add, mark as quick action; "Scan with template" | TP-01, TP-10, TP-21 |

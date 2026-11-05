@@ -39,7 +39,7 @@ Each file records one decision that shaped the project, with the alternatives th
 | [0030](0030-local-error-log-shared-by-the-user.md) | Errors, crashes and a short trail of actions logged on the phone; shared only by the beekeeper | accepted |
 | [0031](0031-adaptive-navigation-suite.md) | Bottom bar on phones, navigation rail from medium width, with the Material 3 navigation suite | accepted |
 | [0032](0032-sync-format-2.md) | Sync format 2: compact JSON compressed with gzip, one file per area (beekeeping, person, business) in its own folder | accepted |
-| [0033](0033-navigation-by-apiary.md) | Areas Apiaries, Due, More, later Business; the apiary overview is the start | accepted |
+| [0033](0033-navigation-by-apiary.md) | Areas Apiaries, Due, More, later Business; the apiary overview is the start | accepted, amended by 0054 |
 | [0034](0034-colony-known-by-its-hive.md) | A colony's name is optional; without one it is shown by its hive number | accepted |
 | [0035](0035-reminders-become-tasks.md) | Reminders become tasks, which may name an apiary and a person in charge | accepted |
 | [0036](0036-business-area-is-premium.md) | The business area is the premium subscription; all beekeeping stays free | accepted |
@@ -60,6 +60,7 @@ Each file records one decision that shaped the project, with the alternatives th
 | [0051](0051-no-map-position-from-gps-and-other-apps.md) | No map in the app: position from the phone, navigation and coordinates through other apps | accepted |
 | [0052](0052-google-maps-short-links-are-looked-up-when-shared.md) | A shared Google Maps short link is looked up with one request | accepted |
 | [0053](0053-inspections-in-the-beekeepers-order-instead-of-a-round.md) | Inspections in the beekeeper's order instead of a round | accepted |
+| [0054](0054-colonies-and-apiaries-as-separate-areas.md) | Colonies and Apiaries as separate areas | accepted |
 
 ## Writing a New Record
 - File name: `NNNN-short-title.md`, numbered in order. Numbers are never reused.
