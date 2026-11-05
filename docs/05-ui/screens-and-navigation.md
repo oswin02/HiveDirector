@@ -52,7 +52,7 @@ flowchart LR
     cdetail -- show all --> chistory["Colony history"]
     cdetail --> insp["Inspection edit"]
     acolonies --> round["Round"]
-    acolonies -- selection --> batch["Treat colonies / task for colonies"]
+    acolonies -- selection --> batch["Treat colonies / task / template for colonies"]
     acolonies --> selectscan["Select by scan"]
     acolonies -- apiary or selection --> migrate["Migrate"]
     round -- scan button --> scanner
@@ -111,6 +111,7 @@ flowchart LR
 | People | More | People of the operation, add, rename, mark inactive; "This is me" | WA-01, WA-02 |
 | Templates | More | Templates by kind and name in their order, reorder, add, mark as quick action; "Scan with template" | TP-01, TP-10, TP-21 |
 | Template edit | Templates | Kind (only for a new template), name, the fields of the kind; for a treatment the withdrawal days empty with a line that they come from the product label; delete | TP-01–TP-04 |
+| Apply template | Colony list of an apiary (with colonies selected) | The template chosen from the list; for a treatment without withdrawal days they are asked once (empty field); a summary lists the colonies with a record and those without, with "Undo all" | TP-20, TP-22, TP-23 |
 | Scan with template | Templates, colony list of an apiary | Camera that keeps scanning; each colony gets the record with a short vibration and its name, notices for other hives; for a treatment without withdrawal days they are asked once first; at the end a summary with "Undo all" | TP-21–TP-23 |
 | Harvest batch list | More | Batches, newest first, with code, date and total; add batch | HV-06 |
 | Harvest batch detail | Batch list | Code, date, extractor, honey type, total, entries (per colony with the apiary on the batch date, whole extractor or deleted colony); add or edit an entry in a dialog with "save and next"; edit, delete | HV-03–06, HV-08, HV-09, WA-14 |

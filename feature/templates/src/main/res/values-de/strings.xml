@@ -40,4 +40,24 @@
     <string name="templates_saved">%1$s gespeichert</string>
     <string name="templates_undo">Rückgängig</string>
     <string name="templates_not_saved">%1$s konnte nicht gespeichert werden</string>
+    <string name="templates_batch_title">Vorlage anwenden</string>
+    <plurals name="templates_batch_for_colonies">
+        <item quantity="one">Für %d Volk</item>
+        <item quantity="other">Für %d Völker</item>
+    </plurals>
+    <string name="templates_batch_no_templates">Noch keine Vorlagen. Lege sie unter Mehr › Vorlagen an.</string>
+    <string name="templates_batch_apply">Anwenden</string>
+    <string name="templates_withdrawal_days_batch_hint">Vom Beipackzettel des Mittels. Sie gelten für jedes Volk.</string>
+    <plurals name="templates_batch_saved">
+        <item quantity="one">%d Eintrag gespeichert</item>
+        <item quantity="other">%d Einträge gespeichert</item>
+    </plurals>
+    <string name="templates_batch_not_saved">kein Eintrag</string>
+    <plurals name="templates_batch_removed">
+        <item quantity="one">%d Eintrag entfernt</item>
+        <item quantity="other">%d Einträge entfernt</item>
+    </plurals>
+    <string name="templates_batch_kept">Inzwischen geändert, behalten für:</string>
+    <string name="templates_scan_with_template">Mit Vorlage scannen</string>
+    <string name="templates_error_withdrawal_days_missing">Gib die Wartezeit ein.</string>
 </resources>

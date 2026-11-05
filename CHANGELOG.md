@@ -22,6 +22,8 @@ How to write entries (docs/04-architecture/tech-stack-and-build.md#release-notes
 - Vorlagen für Behandlungen, Aufgaben und Durchsichten unter „Mehr“: anlegen, bearbeiten, löschen und in die gewünschte Reihenfolge bringen. Die Wartezeit einer Behandlungs-Vorlage trägst du selbst vom Beipackzettel ein; die App schlägt keine vor.
 - Schnellaktionen: Markierst du eine Vorlage als Schnellaktion, erscheint sie als Knopf auf der Seite eines aktiven Volks, unter „Durchsicht erfassen“. Ein Tipp speichert die Behandlung, Aufgabe oder Durchsicht sofort, mit „Rückgängig“. Fehlt einer Behandlungs-Vorlage die Wartezeit, öffnet sich das ausgefüllte Formular. Mehr als vier Schnellaktionen findest du unter „Weitere Aktionen“.
 - Im Durchsichtsformular füllt „Aus Vorlage füllen“ die leeren Felder mit den Werten einer Vorlage; was du schon eingetragen hast, bleibt.
+- Vorlage für mehrere Völker: Wähle in der Völkerliste eines Bienenstands Völker aus und tippe auf „Vorlage“. Jedes Volk bekommt seinen Eintrag, und eine Zusammenfassung zeigt, wer ihn bekommen hat. Fehlt einer Behandlungs-Vorlage die Wartezeit, trägst du sie einmal für alle ein.
+- „Mit Vorlage scannen“ (in der Vorlagenliste und im Bienenstand): Scanne Beute für Beute, und jedes Volk darin bekommt sofort seinen Eintrag, mit kurzem Vibrieren. Beuten ohne Volk und schon erfasste Völker zeigen einen Hinweis. „Alles rückgängig“ in der Zusammenfassung nimmt die Einträge zurück, außer denen, die du inzwischen geändert hast.
 
 #### Verbessert
 - Zeilen, die man antippen kann, etwa die Beute auf der Seite eines Volks oder das Volk auf der Seite einer Beute, stehen jetzt auf einer farbigen Karte mit Symbol und Pfeil.
@@ -32,6 +34,8 @@ How to write entries (docs/04-architecture/tech-stack-and-build.md#release-notes
 - Templates for treatments, tasks and inspections under "More": add, edit, delete and put them in the order you like. You enter the withdrawal days of a treatment template yourself from the product label; the app never suggests them.
 - Quick actions: a template marked as quick action appears as a button on the page of an active colony, below "Record inspection". One tap saves the treatment, task or inspection at once, with "Undo". If a treatment template has no withdrawal days, the filled form opens instead. More than four quick actions are under "More actions".
 - In the inspection form, "Fill from template" fills the empty fields with the values of a template; what you already entered stays.
+- Template for several colonies: select colonies in the colony list of an apiary and tap "Template". Each colony gets its record, and a summary shows who got it. If a treatment template has no withdrawal days, you enter them once for all.
+- "Scan with template" (in the template list and in an apiary): scan hive after hive, and each colony in it gets its record at once, with a short vibration. Hives without a colony and colonies already recorded show a notice. "Undo all" in the summary takes the records back, except the ones you changed meanwhile.
 
 #### Improved
 - Rows you can tap, such as the hive on a colony's page or the colony on a hive's page, now stand on a coloured card with an icon and an arrow.

@@ -141,6 +141,8 @@ internal fun ColonyListScreen(
                         onScan = { selecting.scan(apiaryId) },
                         onTreat = { selecting.treat(selected) },
                         onTask = { selecting.task(selected) },
+                        onTemplate = { selecting.template(selected) },
+                        onScanWithTemplate = selecting.scanWithTemplate,
                         onMigrate = onMigrate?.let { migrate -> { migrate(MigrateSource.Colonies(selected)) } },
                     )
                 }
@@ -192,6 +194,10 @@ class SelectingActions(
     val scan: (apiaryId: UUID) -> Unit,
     val treat: (colonyIds: List<UUID>) -> Unit,
     val task: (colonyIds: List<UUID>) -> Unit,
+    /** TP-20: one record of a template for each of the colonies. */
+    val template: (colonyIds: List<UUID>) -> Unit,
+    /** TP-21: scans hive after hive and gives each colony a record of a template. */
+    val scanWithTemplate: () -> Unit,
 )
 
 /** WA-08: select all active colonies or by scanning; with a selection, treat them, give them a task or migrate them. */
@@ -202,12 +208,17 @@ private fun SelectionBar(
     onScan: () -> Unit,
     onTreat: () -> Unit,
     onTask: () -> Unit,
+    onTemplate: () -> Unit,
+    onScanWithTemplate: () -> Unit,
     onMigrate: (() -> Unit)?,
 ) {
-    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-        if (inSelection) {
+    if (inSelection) {
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
             Button(onClick = onTreat, modifier = Modifier.weight(1f)) { Text(stringResource(R.string.hives_selection_treat)) }
             Button(onClick = onTask, modifier = Modifier.weight(1f)) { Text(stringResource(R.string.hives_selection_task)) }
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+            Button(onClick = onTemplate, modifier = Modifier.weight(1f)) { Text(stringResource(R.string.hives_selection_template)) }
             onMigrate?.let { Button(onClick = it, modifier = Modifier.weight(1f)) { Text(stringResource(R.string.hives_migrate)) } }
         }
     }
@@ -215,6 +226,7 @@ private fun SelectionBar(
         OutlinedButton(onClick = onAll, modifier = Modifier.weight(1f)) { Text(stringResource(R.string.hives_selection_all)) }
         OutlinedButton(onClick = onScan, modifier = Modifier.weight(1f)) { Text(stringResource(R.string.hives_selection_scan)) }
     }
+    OutlinedButton(onClick = onScanWithTemplate, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.hives_scan_with_template)) }
 }
 
 /** LF-03 to LF-05: queen badge, name, hive, latest inspection, strength and notes; WA-08: marked when selected. */

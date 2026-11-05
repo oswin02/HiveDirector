@@ -22,6 +22,7 @@ import de.oswaldpitscheider.hivedirector.core.data.repository.RoomHiveSetup
 import de.oswaldpitscheider.hivedirector.core.data.repository.RoomInspectionRepository
 import de.oswaldpitscheider.hivedirector.core.data.repository.RoomPersonRepository
 import de.oswaldpitscheider.hivedirector.core.data.repository.RoomOwnHiveTypeRepository
+import de.oswaldpitscheider.hivedirector.core.data.repository.RoomTemplateApplier
 import de.oswaldpitscheider.hivedirector.core.data.repository.RoomTemplateRepository
 import de.oswaldpitscheider.hivedirector.core.data.repository.RoomTaskRepository
 import de.oswaldpitscheider.hivedirector.core.data.repository.RoomTreatmentRepository
@@ -44,6 +45,7 @@ import de.oswaldpitscheider.hivedirector.core.model.repository.HiveSetup
 import de.oswaldpitscheider.hivedirector.core.model.repository.InspectionRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.PersonRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.OwnHiveTypeRepository
+import de.oswaldpitscheider.hivedirector.core.model.repository.TemplateApplier
 import de.oswaldpitscheider.hivedirector.core.model.repository.TemplateRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.TaskRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.SettingsRepository
@@ -158,6 +160,9 @@ abstract class RepositoryModule {
 
     @Binds @Singleton
     abstract fun templates(impl: RoomTemplateRepository): TemplateRepository
+
+    @Binds
+    abstract fun templateApplier(impl: RoomTemplateApplier): TemplateApplier
 
     @Binds @Singleton
     abstract fun harvest(impl: RoomHarvestRepository): HarvestRepository

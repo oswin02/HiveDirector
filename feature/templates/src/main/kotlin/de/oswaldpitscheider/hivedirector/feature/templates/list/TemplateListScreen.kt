@@ -32,11 +32,15 @@ import de.oswaldpitscheider.hivedirector.core.ui.R as UiR
 
 /** TP-01: the templates in their order, to add, open and move; TP-10: marked as quick actions. */
 @Composable
-internal fun TemplateListScreen(onOpen: (UUID?) -> Unit, onBack: () -> Unit, viewModel: TemplateListViewModel = hiltViewModel()) {
+internal fun TemplateListScreen(onOpen: (UUID?) -> Unit, onScan: () -> Unit, onBack: () -> Unit, viewModel: TemplateListViewModel = hiltViewModel()) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     ReadableScaffold(
         topBar = {
             AppTopBar(stringResource(R.string.templates_title), onBack = onBack) {
+                // TP-21: scanning with a template starts here, too.
+                IconButton(onClick = onScan) {
+                    Icon(painterResource(UiR.drawable.ic_qr_code_scanner), stringResource(R.string.templates_scan_with_template))
+                }
                 IconButton(onClick = { onOpen(null) }) {
                     Icon(painterResource(UiR.drawable.ic_add), stringResource(R.string.templates_add))
                 }

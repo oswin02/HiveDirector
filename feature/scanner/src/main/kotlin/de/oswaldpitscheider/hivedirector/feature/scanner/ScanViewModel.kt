@@ -62,6 +62,12 @@ sealed interface ScanNotice {
 
     /** HM-40: while picking a hive for a colony, a retired hive. */
     data object HiveRetired : ScanNotice
+
+    /** TP-21: while scanning with a template, a hive without a colony. */
+    data object HiveWithoutColony : ScanNotice
+
+    /** TP-21: while scanning with a template, a colony that has its record from this batch already. */
+    data class AlreadyRecorded(val colony: String?) : ScanNotice
 }
 
 /** QR-25: what lives in the hive offered for a new label. */

@@ -197,4 +197,6 @@
         <item quantity="one">Type changed for %d hive</item>
         <item quantity="other">Type changed for %d hives</item>
     </plurals>
+    <string name="hives_selection_template">Template</string>
+    <string name="hives_scan_with_template">Scan with template</string>
 </resources>

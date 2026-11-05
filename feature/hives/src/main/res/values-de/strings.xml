@@ -197,4 +197,6 @@
         <item quantity="one">Typ für %d Beute geändert</item>
         <item quantity="other">Typ für %d Beuten geändert</item>
     </plurals>
+    <string name="hives_selection_template">Vorlage</string>
+    <string name="hives_scan_with_template">Mit Vorlage scannen</string>
 </resources>

@@ -34,4 +34,27 @@
     </plurals>
     <string name="scanner_select_done">Fertig</string>
     <string name="scanner_pick_hint">Scanne das Etikett einer freien Beute. Ein unbekanntes Etikett legt die Beute an.</string>
+    <string name="scanner_notice_no_colony">In dieser Beute lebt kein Volk. Das Scannen geht weiter.</string>
+    <string name="scanner_notice_recorded">%1$s hat den Eintrag aus dieser Runde schon. Das Scannen geht weiter.</string>
+    <string name="scanner_template_title">Mit Vorlage scannen</string>
+    <string name="scanner_template_choose">Vorlage wählen</string>
+    <string name="scanner_template_none">Noch keine Vorlagen. Lege sie unter Mehr › Vorlagen an.</string>
+    <string name="scanner_template_kind_treatment">Behandlung</string>
+    <string name="scanner_template_kind_task">Aufgabe</string>
+    <string name="scanner_template_kind_inspection">Durchsicht</string>
+    <string name="scanner_template_withdrawal_days">Wartezeit in Tagen</string>
+    <string name="scanner_template_withdrawal_days_hint">Vom Beipackzettel des Mittels. Sie gelten für jedes Volk, das du scannst.</string>
+    <string name="scanner_template_error_days_missing">Gib die Wartezeit ein.</string>
+    <string name="scanner_template_start">Scannen starten</string>
+    <string name="scanner_template_hint">%1$s: Scanne Beute für Beute. Jedes Volk bekommt sofort seinen Eintrag, mit kurzem Vibrieren.</string>
+    <string name="scanner_template_last">%1$s: Eintrag gespeichert</string>
+    <plurals name="scanner_template_saved">
+        <item quantity="one">%d Eintrag gespeichert</item>
+        <item quantity="other">%d Einträge gespeichert</item>
+    </plurals>
+    <plurals name="scanner_template_removed">
+        <item quantity="one">%d Eintrag entfernt</item>
+        <item quantity="other">%d Einträge entfernt</item>
+    </plurals>
+    <string name="scanner_template_kept">Inzwischen geändert, behalten für:</string>
 </resources>

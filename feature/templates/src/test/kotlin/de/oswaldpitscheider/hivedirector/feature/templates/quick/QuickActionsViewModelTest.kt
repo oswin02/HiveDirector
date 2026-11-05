@@ -3,10 +3,13 @@ package de.oswaldpitscheider.hivedirector.feature.templates.quick
 import de.oswaldpitscheider.hivedirector.core.model.ColonyStatus
 import de.oswaldpitscheider.hivedirector.core.model.Scale1to5
 import de.oswaldpitscheider.hivedirector.core.model.TemplateContent
+import de.oswaldpitscheider.hivedirector.core.model.repository.AppliedRecord
+import de.oswaldpitscheider.hivedirector.core.model.repository.SavedRecord
 import de.oswaldpitscheider.hivedirector.core.testing.FakeColonyRepository
 import de.oswaldpitscheider.hivedirector.core.testing.FakeInspectionRepository
 import de.oswaldpitscheider.hivedirector.core.testing.FakeSettingsRepository
 import de.oswaldpitscheider.hivedirector.core.testing.FakeTaskRepository
+import de.oswaldpitscheider.hivedirector.core.testing.FakeTemplateApplier
 import de.oswaldpitscheider.hivedirector.core.testing.FakeTemplateRepository
 import de.oswaldpitscheider.hivedirector.core.testing.FakeTreatmentRepository
 import de.oswaldpitscheider.hivedirector.core.testing.MainDispatcherExtension
@@ -44,7 +47,7 @@ class QuickActionsViewModelTest {
     }
 
     private fun quick(colonyId: UUID = linde.meta.id) =
-        QuickActionsViewModel(colonyId, templates, colonies, treatments, tasks, inspections, settings, TEST_CLOCK, TEST_ZONE)
+        QuickActionsViewModel(colonyId, templates, colonies, FakeTemplateApplier(colonies, treatments, tasks, inspections), settings, TEST_CLOCK, TEST_ZONE)
 
     private val oxalic = template("Trickle", TemplateContent.Treatment("Oxalic acid", "50 ml", lengthDays = 3, withdrawalDays = 0), position = 0, quickAction = true)
     private val noDays = template("No days", TemplateContent.Treatment("Formic acid"), position = 1, quickAction = true)
@@ -88,7 +91,7 @@ class QuickActionsViewModelTest {
         assertEquals("Oxalic acid", saved.product)
         assertEquals(0, saved.withdrawalDays)
         assertEquals(me, saved.personId)
-        assertEquals(QuickActionOutcome.Saved("Trickle", SavedRecord.Treatment(saved.meta.id)), vm.state.value.outcome)
+        assertEquals(QuickActionOutcome.Saved("Trickle", AppliedRecord(linde.meta.id, SavedRecord.Treatment(saved.meta.id), saved.meta.version)), vm.state.value.outcome)
     }
 
     @Test
@@ -113,7 +116,7 @@ class QuickActionsViewModelTest {
         assertEquals(linde.meta.id, saved.colonyId)
         assertEquals(TODAY.plusDays(7), saved.dueDate)
         assertEquals("Add super", saved.title)
-        assertEquals(QuickActionOutcome.Saved("Super", SavedRecord.Task(saved.meta.id)), vm.state.value.outcome)
+        assertEquals(QuickActionOutcome.Saved("Super", AppliedRecord(linde.meta.id, SavedRecord.Task(saved.meta.id), saved.meta.version)), vm.state.value.outcome)
     }
 
     @Test
@@ -128,7 +131,7 @@ class QuickActionsViewModelTest {
         assertEquals(Scale1to5(4), saved.strength)
         assertEquals(true, saved.queenSeen)
         assertEquals(me, saved.personId)
-        assertEquals(QuickActionOutcome.Saved("Short", SavedRecord.Inspection(saved.meta.id)), vm.state.value.outcome)
+        assertEquals(QuickActionOutcome.Saved("Short", AppliedRecord(linde.meta.id, SavedRecord.Inspection(saved.meta.id), saved.meta.version)), vm.state.value.outcome)
     }
 
     @Test
@@ -139,11 +142,11 @@ class QuickActionsViewModelTest {
         vm.run(superTask)
         vm.run(short)
 
-        vm.undo(SavedRecord.Treatment(treatments.treatments.value.single().meta.id))
+        vm.undo(AppliedRecord(linde.meta.id, SavedRecord.Treatment(treatments.treatments.value.single().meta.id), 1))
         assertEquals(emptyList<Any>(), treatments.treatments.value)
-        vm.undo(SavedRecord.Task(tasks.tasks.value.single().meta.id))
+        vm.undo(AppliedRecord(linde.meta.id, SavedRecord.Task(tasks.tasks.value.single().meta.id), 1))
         assertEquals(emptyList<Any>(), tasks.tasks.value)
-        vm.undo(SavedRecord.Inspection(inspections.inspections.value.single().meta.id))
+        vm.undo(AppliedRecord(linde.meta.id, SavedRecord.Inspection(inspections.inspections.value.single().meta.id), 1))
         assertEquals(emptyList<Any>(), inspections.inspections.value)
         assertNull(vm.state.value.outcome)
     }

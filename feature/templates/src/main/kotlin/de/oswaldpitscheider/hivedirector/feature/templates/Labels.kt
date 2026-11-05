@@ -17,6 +17,7 @@ internal fun ValidationError.message(): Int = when (this) {
     ValidationError.PRODUCT_MISSING -> R.string.templates_error_product_missing
     ValidationError.LENGTH_DAYS_OUT_OF_RANGE -> R.string.templates_error_length_days
     ValidationError.WITHDRAWAL_DAYS_NEGATIVE -> R.string.templates_error_withdrawal_days
+    ValidationError.WITHDRAWAL_DAYS_MISSING -> R.string.templates_error_withdrawal_days_missing
     ValidationError.TITLE_MISSING -> R.string.templates_error_title_missing
     ValidationError.DUE_IN_DAYS_OUT_OF_RANGE -> R.string.templates_error_due_in_days
     ValidationError.INSPECTION_TEMPLATE_EMPTY -> R.string.templates_error_inspection_empty

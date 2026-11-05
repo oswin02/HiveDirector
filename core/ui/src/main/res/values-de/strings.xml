@@ -44,4 +44,6 @@
     <string name="core_ui_colour_brown">Braun</string>
     <string name="core_ui_colour_olive">Oliv</string>
     <string name="core_ui_colour_grey">Grau</string>
+    <string name="core_ui_done">Fertig</string>
+    <string name="core_ui_undo_all">Alles rückgängig</string>
 </resources>

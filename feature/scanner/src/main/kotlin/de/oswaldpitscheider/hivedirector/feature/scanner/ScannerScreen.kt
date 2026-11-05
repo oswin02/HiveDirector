@@ -103,6 +103,8 @@ internal fun noticeText(notice: ScanNotice): String = when (notice) {
     ScanNotice.NotAtApiary -> stringResource(R.string.scanner_notice_not_at_apiary)
     ScanNotice.HiveOccupied -> stringResource(R.string.scanner_notice_occupied)
     ScanNotice.HiveRetired -> stringResource(R.string.scanner_notice_retired)
+    ScanNotice.HiveWithoutColony -> stringResource(R.string.scanner_notice_no_colony)
+    is ScanNotice.AlreadyRecorded -> stringResource(R.string.scanner_notice_recorded, colonyLabel(notice.colony))
 }
 
 /**

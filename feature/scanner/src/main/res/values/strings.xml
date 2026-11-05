@@ -34,4 +34,27 @@
     </plurals>
     <string name="scanner_select_done">Done</string>
     <string name="scanner_pick_hint">Scan the label of a free hive. An unknown label creates the hive.</string>
+    <string name="scanner_notice_no_colony">No colony lives in this hive. Scanning goes on.</string>
+    <string name="scanner_notice_recorded">%1$s has its record from this round already. Scanning goes on.</string>
+    <string name="scanner_template_title">Scan with template</string>
+    <string name="scanner_template_choose">Choose a template</string>
+    <string name="scanner_template_none">No templates yet. Add them under More › Templates.</string>
+    <string name="scanner_template_kind_treatment">Treatment</string>
+    <string name="scanner_template_kind_task">Task</string>
+    <string name="scanner_template_kind_inspection">Inspection</string>
+    <string name="scanner_template_withdrawal_days">Withdrawal days</string>
+    <string name="scanner_template_withdrawal_days_hint">Take them from the product label. They apply to every colony you scan.</string>
+    <string name="scanner_template_error_days_missing">Enter the withdrawal days.</string>
+    <string name="scanner_template_start">Start scanning</string>
+    <string name="scanner_template_hint">%1$s: scan hive after hive. Each colony gets its record at once, with a short vibration.</string>
+    <string name="scanner_template_last">%1$s: record saved</string>
+    <plurals name="scanner_template_saved">
+        <item quantity="one">%d record saved</item>
+        <item quantity="other">%d records saved</item>
+    </plurals>
+    <plurals name="scanner_template_removed">
+        <item quantity="one">%d record removed</item>
+        <item quantity="other">%d records removed</item>
+    </plurals>
+    <string name="scanner_template_kept">Changed since, kept for:</string>
 </resources>

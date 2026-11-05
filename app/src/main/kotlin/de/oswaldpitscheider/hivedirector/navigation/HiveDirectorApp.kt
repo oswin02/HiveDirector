@@ -57,6 +57,7 @@ import de.oswaldpitscheider.hivedirector.feature.reminders.colony.ColonyWithdraw
 import de.oswaldpitscheider.hivedirector.feature.reminders.permission.NotificationPermissionStatus
 import de.oswaldpitscheider.hivedirector.feature.reminders.remindersEntries
 import de.oswaldpitscheider.hivedirector.feature.scanner.ScanNavigation
+import de.oswaldpitscheider.hivedirector.feature.scanner.ScanTemplateRoute
 import de.oswaldpitscheider.hivedirector.feature.scanner.ScanPickRoute
 import de.oswaldpitscheider.hivedirector.feature.scanner.ScanSelectRoute
 import de.oswaldpitscheider.hivedirector.feature.scanner.ScannerRoute
@@ -66,6 +67,7 @@ import de.oswaldpitscheider.hivedirector.feature.settings.SettingsRoute
 import de.oswaldpitscheider.hivedirector.feature.about.AboutRoute
 import de.oswaldpitscheider.hivedirector.feature.about.aboutEntries
 import de.oswaldpitscheider.hivedirector.feature.sync.SyncRoute
+import de.oswaldpitscheider.hivedirector.feature.templates.BatchTemplateRoute
 import de.oswaldpitscheider.hivedirector.feature.templates.TemplatesRoute
 import de.oswaldpitscheider.hivedirector.feature.templates.quick.ColonyQuickActions
 import de.oswaldpitscheider.hivedirector.feature.templates.templatesEntries
@@ -166,6 +168,8 @@ fun HiveDirectorApp(backStack: AppBackStack, onExit: () -> Unit) {
                         scan = { backStack.navigate(ScanSelectRoute(it)) },
                         treat = { backStack.navigate(BatchTreatmentRoute(it)) },
                         task = { backStack.navigate(BatchTaskRoute(it)) },
+                        template = { backStack.navigate(BatchTemplateRoute(it)) },
+                        scanWithTemplate = { backStack.navigate(ScanTemplateRoute(null)) },
                     ),
                     colonyNotices = { colonyId, fromScan -> ColonyNotices(colonyId, fromScan, backStack::navigate) },
                     colonySections = { colonyId -> ColonySections(colonyId, backStack::navigate) },
@@ -188,6 +192,7 @@ fun HiveDirectorApp(backStack: AppBackStack, onExit: () -> Unit) {
                     navigate = backStack::navigate,
                     back = { backStack.back() },
                     inspectionFields = { values, onChange -> InspectionTemplateFields(values, onChange) },
+                    scanWithTemplate = { backStack.navigate(ScanTemplateRoute(null)) },
                 )
                 syncEntries(back = { backStack.back() })
                 aboutEntries(back = { backStack.back() })
