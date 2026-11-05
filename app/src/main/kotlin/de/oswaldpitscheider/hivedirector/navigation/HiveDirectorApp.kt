@@ -11,6 +11,9 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.adaptive.currentWindowAdaptiveInfoV2
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteItem
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffold
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.isImeVisible
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteType
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -71,6 +74,7 @@ import de.oswaldpitscheider.hivedirector.core.ui.R as UiR
 import de.oswaldpitscheider.hivedirector.feature.inspections.R as InspectionsR
 
 /** Bottom bar or navigation rail (LS-01), scan button (LS-02) and the screen on top of the back stack. */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun HiveDirectorApp(backStack: AppBackStack, onExit: () -> Unit) {
     val state by backStack.state.collectAsState()
@@ -83,7 +87,12 @@ fun HiveDirectorApp(backStack: AppBackStack, onExit: () -> Unit) {
 
     // LS-01: the bottom bar in a compact window, as before; a navigation rail from medium width (ADR 0031).
     val rail = currentWindowAdaptiveInfoV2().windowSizeClass.isWidthAtLeastBreakpoint(WindowSizeClass.WIDTH_DP_MEDIUM_LOWER_BOUND)
-    val type = if (rail) NavigationSuiteType.NavigationRail else NavigationSuiteType.NavigationBar
+    // LF-10: the bottom bar makes way for the open keyboard, so the screen above it keeps the space.
+    val type = when {
+        rail -> NavigationSuiteType.NavigationRail
+        WindowInsets.isImeVisible -> NavigationSuiteType.None
+        else -> NavigationSuiteType.NavigationBar
+    }
     NavigationSuiteScaffold(
         navigationSuiteType = type,
         navigationItems = {

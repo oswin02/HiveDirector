@@ -16,6 +16,16 @@ How to write entries (docs/04-architecture/tech-stack-and-build.md#release-notes
 
 ## [Unreleased]
 
+### Deutsch
+
+#### Behoben
+- Die Tastatur verdeckt Eingabefelder und den Speichern-Knopf unten auf einer Seite nicht mehr, z. B. bei den Etiketten in den Einstellungen. Solange die Tastatur offen ist, macht die Leiste unten Platz.
+
+### English
+
+#### Fixed
+- The keyboard no longer covers fields and the save button at the bottom of a page, e.g. the labels in the settings. While the keyboard is open, the bar at the bottom makes way.
+
 ## [0.15.1] – 2026-11-05
 
 ### Deutsch

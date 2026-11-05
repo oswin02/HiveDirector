@@ -1,6 +1,6 @@
 # Feature – Look and Feel
 
-As of: 2026-11-02. Status: binding. Agreed with the project owner on 2026-11-01 for milestone M10, from the rendered proposals A, B and C in [#71](https://github.com/oswin02/HiveDirector/issues/71).
+As of: 2026-11-05. Status: binding. Agreed with the project owner on 2026-11-01 for milestone M10, from the rendered proposals A, B and C in [#71](https://github.com/oswin02/HiveDirector/issues/71).
 
 How the app looks and what it shows at a glance: its own honey colours, the queen as a coloured badge, colonies as cards with their state, and the due items grouped by urgency. The colour decision is [ADR 0029](../07-decisions/0029-honey-colours-by-default.md).
 
@@ -22,6 +22,7 @@ How the app looks and what it shows at a glance: its own honey colours, the quee
 | LF-07 | Every due item shows an icon for its kind (inspection, end of a withdrawal period, task) and its date as a chip with the short weekday, e.g. "Wed 11.11.", coloured by its group: error colours for overdue, primary container for this week, neutral for later. |
 | LF-08 | The colony detail starts with a header card: queen badge, name, hive and apiary, and the status as a chip. The facts below the header stand in two columns. |
 | LF-09 | Under "Appearance" in the settings, the beekeeper chooses "Like the system", "Light" or "Dark"; "Like the system" is the default and follows Android's dark theme. The choice applies at once to the whole app, the system bars included, and is a device setting carried by Android's backup. |
+| LF-10 | When the keyboard is open, the field being edited and the buttons of the screen or dialog stay visible or can be scrolled to; the keyboard never covers them. In a compact window the bottom bar makes way while the keyboard is open. |
 
 ## Out of Scope
 - A choice between several colour themes

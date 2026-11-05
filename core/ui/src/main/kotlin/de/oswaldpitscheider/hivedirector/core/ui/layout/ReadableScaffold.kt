@@ -2,11 +2,15 @@ package de.oswaldpitscheider.hivedirector.core.ui.layout
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.ime
+import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.ScaffoldDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -26,6 +30,9 @@ object ContentWidth {
 /**
  * A screen with its top bar across the full width and its content at most [maxContentWidth] wide, centred in the
  * space next to the navigation (LS-03, LS-04). In a compact window the content fills the width as before.
+ *
+ * The content ends above the open keyboard, so fields and buttons at the bottom stay reachable (LF-10). The app draws
+ * edge to edge, so Android does not resize the window for the keyboard.
  */
 @Composable
 fun ReadableScaffold(
@@ -35,7 +42,13 @@ fun ReadableScaffold(
     containerColor: Color = MaterialTheme.colorScheme.background,
     maxContentWidth: Dp = ContentWidth.READABLE,
     content: @Composable (PaddingValues) -> Unit,
-) = Scaffold(topBar = topBar, snackbarHost = snackbarHost, floatingActionButton = floatingActionButton, containerColor = containerColor) { padding ->
+) = Scaffold(
+    topBar = topBar,
+    snackbarHost = snackbarHost,
+    floatingActionButton = floatingActionButton,
+    containerColor = containerColor,
+    contentWindowInsets = ScaffoldDefaults.contentWindowInsets.union(WindowInsets.ime),
+) { padding ->
     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
         Box(Modifier.widthIn(max = maxContentWidth).fillMaxWidth()) { content(padding) }
     }

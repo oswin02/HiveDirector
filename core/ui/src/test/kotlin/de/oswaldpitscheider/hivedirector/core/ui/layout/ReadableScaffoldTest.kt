@@ -1,15 +1,21 @@
 package de.oswaldpitscheider.hivedirector.core.ui.layout
 
+import android.view.View
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.unit.dp
+import androidx.core.graphics.Insets
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -64,5 +70,26 @@ class ReadableScaffoldTest {
         val content = composeRule.onNodeWithTag("content").getUnclippedBoundsInRoot()
 
         assertEquals(840.dp, content.right - content.left)
+    }
+
+    @Test
+    @Config(qualifiers = "w360dp-h720dp-mdpi")
+    fun `LF-10 the content ends above the open keyboard`() {
+        lateinit var view: View
+        composeRule.setContent {
+            view = LocalView.current
+            ReadableScaffold { padding -> Box(Modifier.padding(padding).fillMaxSize().testTag("content")) }
+        }
+
+        // mdpi: 1 px is 1 dp. A keyboard 300 dp high.
+        composeRule.runOnIdle {
+            val keyboard = WindowInsetsCompat.Builder()
+                .setInsets(WindowInsetsCompat.Type.ime(), Insets.of(0, 0, 0, 300))
+                .setVisible(WindowInsetsCompat.Type.ime(), true)
+                .build()
+            ViewCompat.dispatchApplyWindowInsets(view, keyboard)
+        }
+
+        assertEquals(420.dp, composeRule.onNodeWithTag("content").getUnclippedBoundsInRoot().bottom)
     }
 }

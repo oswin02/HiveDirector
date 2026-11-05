@@ -1,5 +1,6 @@
 package de.oswaldpitscheider.hivedirector.navigation
 
+import android.view.ViewGroup
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
@@ -12,6 +13,9 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.unit.dp
+import androidx.core.graphics.Insets
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import dagger.hilt.android.testing.HiltAndroidRule
 import dagger.hilt.android.testing.HiltAndroidTest
@@ -66,6 +70,24 @@ class AdaptiveNavigationTest {
         assertTrue("$due", due.top > 600.dp)
         assertEquals(apiaries.top, due.top)
         assertTrue(due.left >= apiaries.right)
+    }
+
+    @Test
+    @Config(qualifiers = "w360dp-h720dp")
+    fun `LF-10 in a compact window the bottom bar makes way while the keyboard is open`() {
+        openSettings()
+        tab(R.string.nav_due).assertIsDisplayed()
+
+        composeRule.runOnIdle {
+            val content = composeRule.activity.findViewById<ViewGroup>(android.R.id.content).getChildAt(0)
+            val keyboard = WindowInsetsCompat.Builder()
+                .setInsets(WindowInsetsCompat.Type.ime(), Insets.of(0, 0, 0, 800))
+                .setVisible(WindowInsetsCompat.Type.ime(), true)
+                .build()
+            ViewCompat.dispatchApplyWindowInsets(content, keyboard)
+        }
+
+        tab(R.string.nav_due).assertDoesNotExist()
     }
 
     @Test
