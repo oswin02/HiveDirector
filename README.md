@@ -2,7 +2,7 @@
 
 Universal beekeeping app for Android: keep track of your hives, colonies, inspections, honey harvests and treatments, right at the apiary.
 
-> **Status:** feature-complete MVP, preparing the Google Play release. Colonies, hives, apiaries, inspections, treatments, tasks, people, rounds, migration, the honey harvest, QR labels, the scanner and sync work.
+> **Status:** feature-complete MVP, preparing the Google Play release. Colonies, hives with their types, apiaries, inspections, treatments, tasks, people, rounds, migration, the honey harvest, coloured QR labels, the scanner and sync work.
 
 ## For users
 
@@ -123,15 +123,16 @@ export ANDROID_HOME=$HOME/Android/Sdk
 | `feature/hives/` | Screens for apiaries, hives, colonies, moving colonies and migrating hives |
 | `feature/inspections/` | Inspection screen, rounds, and the next due date and inspection history on the colony page |
 | `feature/reminders/` | Treatments, tasks, both for many colonies, the Due tab and the notifications |
-| `feature/settings/` | Settings: notification time, season intervals, permissions, people |
+| `feature/settings/` | Settings: notification time, season intervals, permissions, labels, people, own hive types |
 | `feature/harvest/` | Honey harvest: batches, entries per colony, harvest on the colony page |
-| `feature/labels/` | QR labels as PDF, for selected hives or in advance |
+| `feature/labels/` | Coloured QR labels as PDF, for selected hives or in advance |
 | `feature/scanner/` | In-app QR scanner, selecting by scan, labels opened as links |
 | `feature/sync/` | Sync screen: folder, state, notices |
 | `feature/about/` | About screen: version, license, libraries, privacy note, error report |
 | `build-logic/` | Gradle convention plugins shared by all modules |
 | `gradle/libs.versions.toml` | All dependency and plugin versions |
-| `tools/` | Helper scripts: issue check, release notes, store text check, app icon generator |
+| `tools/` | Helper scripts: issue check, release notes, store text check, app icon generator, checks of the web pages |
+| `web/` | Files for `hivedirector.app`: start page, page for label links, App Links verification |
 | `fastlane/` | Google Play store texts and images, answers for the Play Console forms |
 | `PRIVACY.md` | Privacy policy, in German and English |
 | `CHANGELOG.md` | Changes per version for users, in German and English; source of the release notes |

@@ -1,6 +1,6 @@
 # HiveDirector – Data Model
 
-As of: 2026-11-04. Status: binding. The parts for M16 to M18 (hive types, templates, label and map settings) are draft, like their feature specs.
+As of: 2026-11-05. Status: binding; the hive types of M16 are in place (database version 5). The parts for M17 and M18 (templates, map settings) are draft, like their feature specs.
 
 This document describes the domain model behind the MVP features in the [requirements](../01-product/requirements.md). If the two disagree, the requirements apply. The JSON representation used for sync is described in the [sync format](../04-architecture/sync-format.md).
 

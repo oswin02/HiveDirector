@@ -1,6 +1,6 @@
 # HiveDirector – Architecture
 
-As of: 2026-11-04. Status: binding for goals, modules and dependency rules (decisions: [ADR 0005](../07-decisions/0005-multi-module-clean-architecture.md), [ADR 0007](../07-decisions/0007-feature-modules-from-the-start.md)). Layers and key components are a draft: names may change while building, the responsibilities may not.
+As of: 2026-11-05. Status: binding for goals, modules and dependency rules (decisions: [ADR 0005](../07-decisions/0005-multi-module-clean-architecture.md), [ADR 0007](../07-decisions/0007-feature-modules-from-the-start.md)). Layers and key components are a draft: names may change while building, the responsibilities may not.
 
 ## Goals
 - Business logic is plain Kotlin and testable on the JVM, without an emulator.
@@ -20,10 +20,10 @@ As of: 2026-11-04. Status: binding for goals, modules and dependency rules (deci
 | `:feature:inspections` | library, compose, hilt | Feature | Inspection edit, rounds through an apiary, and the inspection section of the colony detail (next due date, history) | in place |
 | `:feature:reminders` | library, compose, hilt | Feature | Treatments, tasks, treatments and tasks for many colonies, due overview, notification scheduling, boot receiver, notification permissions | in place |
 | `:feature:harvest` | library, compose, hilt | Feature | Harvest batches and entries, and the harvest section of the colony detail | in place |
-| `:feature:labels` | library, compose, hilt | Feature | Label page export (PDF) for selected hives and in advance | in place |
+| `:feature:labels` | library, compose, hilt | Feature | Label page export (PDF) for selected hives and in advance, in the colour of the hive type | in place |
 | `:feature:scanner` | library, compose, hilt | Feature | CameraX + ML Kit scanner, camera permission, scan result handling, selecting colonies by scan, opening a label's link, creating a hive from a label printed in advance | in place |
 | `:feature:sync` | library, compose, hilt | Feature | Sync screen, folder selection with a lasting permission, notices, the dot on "More" | in place |
-| `:feature:settings` | library, compose, hilt | Feature | Season intervals, reminder time, permission status (filled in by `:feature:reminders`); label page layout; people of the operation | in place |
+| `:feature:settings` | library, compose, hilt | Feature | Season intervals, reminder time, permission status (filled in by `:feature:reminders`); label page layout and what the labels show; people of the operation; own hive types | in place |
 | `:feature:about` | library, compose, hilt | Feature | About screen: version, license, third-party libraries, privacy note, error report (show, share, delete) | in place |
 
 Namespace root: `de.oswaldpitscheider.hivedirector`. Module packages follow the module path: `…hivedirector.core.model`, `…hivedirector.feature.hives`, and so on.

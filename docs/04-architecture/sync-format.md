@@ -1,6 +1,6 @@
 # HiveDirector – Sync Format
 
-As of: 2026-11-04. Status: binding. Formats 4 and 5 (M16, M17) are draft, like their feature specs.
+As of: 2026-11-05. Status: binding; format 4 (M16) is in place. Format 5 (M17) is draft, like its feature spec.
 
 This document describes the JSON file that devices share through the user's cloud storage, and how a sync run works. It describes format 2, which replaced format 1 (up to 0.10) in M12, and format 3, which adds the record kinds of M13 (see [format 3](#format-3)). Formats 4 and 5 add the hive types of M16 and the templates of M17 (see [format 4](#format-4) and [format 5](#format-5)). The records inside the file are described in the [data model](../03-domain/data-model.md). The binding rules are in the [requirements](../01-product/requirements.md).
 
@@ -245,7 +245,7 @@ Format 2 was released with 0.11, before the record kinds of M13 were added. They
 - **Checks.** Overlapping stays of one hive, and two open stays of one hive, are shown as notices like placements (SY-10, SY-19).
 
 ## Format 4
-Adds the hive types of M16 ([hive types and labels](../02-features/hive-types-and-labels.md), [ADR 0042](../07-decisions/0042-hive-types-as-codes-and-own-records.md)).
+Adds the hive types of M16 ([hive types and labels](../02-features/hive-types-and-labels.md), [ADR 0042](../07-decisions/0042-hive-types-as-codes-and-own-records.md)). *Done in M16 (0.15).*
 
 - **Record kinds.** As format 3, plus `ownHiveTypes` with `name` and `colour` ([ADR 0047](../07-decisions/0047-label-colour-by-hive-type.md)), written after all other arrays; `hives` gain `type` and `ownTypeId`.
 - **Upgrade from format 3.** Every hive gets `type` and `ownTypeId` as `null`; `ownHiveTypes` starts empty.

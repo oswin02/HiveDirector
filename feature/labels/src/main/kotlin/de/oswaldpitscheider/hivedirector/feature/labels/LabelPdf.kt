@@ -85,8 +85,11 @@ object LabelPdf {
         color = Color.BLACK
         isAntiAlias = false
     }
+    // Linear text keeps even letter spacing when the screen preview scales the page down.
     private val text = TextPaint().apply {
         isAntiAlias = true
+        isLinearText = true
+        isSubpixelText = true
         textAlign = Paint.Align.CENTER
     }
 

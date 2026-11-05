@@ -26,7 +26,7 @@ class LabelShapeTest {
     fun `QR-28 the notches join the edges with soft curves, without a hard corner`() {
         val closed = outline + outline.first()
         val turns = closed.zipWithNext { a, b -> atan2(b.second - a.second, b.first - a.first) }
-            .zipWithNext { a, b -> Math.toDegrees(((b - a + 3 * Math.PI) % (2 * Math.PI) - Math.PI).toDouble()) }
+            .zipWithNext { a, b -> Math.toDegrees(((b - a + 3 * Math.PI) % (2 * Math.PI) - Math.PI)) }
         assertTrue(turns.all { abs(it) < 20.0 }, "largest turn ${turns.maxOf { abs(it) }}°")
     }
 }
