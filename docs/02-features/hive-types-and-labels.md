@@ -1,6 +1,6 @@
 # Feature – Hive Types and Nicer Labels
 
-As of: 2026-11-04. Status: draft. Taken up from the backlog (EXT-09, EXT-17) for milestone M16 on 2026-11-04. Agreed with the project owner on 2026-11-04: own types are a synced list, the advertising line on the labels can be switched off and is on by default; the label preview is built in the background while the beekeeper types, without a button ([ADR 0045](../07-decisions/0045-label-preview-in-the-background.md)).
+As of: 2026-11-05. Status: draft. Taken up from the backlog (EXT-09, EXT-17) for milestone M16 on 2026-11-04. Agreed with the project owner on 2026-11-04: own types are a synced list, the advertising line on the labels can be switched off and is on by default; the label preview is built in the background while the beekeeper types, without a button ([ADR 0045](../07-decisions/0045-label-preview-in-the-background.md)). On 2026-11-05: labels show the colour of their hive type, and the app icon on them is in colour ([ADR 0047](../07-decisions/0047-label-colour-by-hive-type.md)).
 
 Every hive gets a type, so the beekeeper sees at a glance what box a colony lives in, and the labels get a design that looks good on the hive and tells other beekeepers where the app comes from. Hive types: [ADR 0042](../07-decisions/0042-hive-types-as-codes-and-own-records.md). Fields: [data model](../03-domain/data-model.md#hive). The label criteria continue the [QR codes and labels](qr-codes-and-labels.md) numbering. Everything here belongs to the beekeeping and stays free ([ADR 0036](../07-decisions/0036-business-area-is-premium.md)).
 
@@ -10,6 +10,7 @@ Every hive gets a type, so the beekeeper sees at a glance what box a colony live
 - As a beekeeper with 300 hives, I give all selected hives a type in one go instead of opening each one.
 - As a beekeeper, I find all nucleus boxes of an apiary with a filter.
 - As a beekeeper, I print labels that look good on the hive and stay readable with gloves and in the sun.
+- As a beekeeper, I see the type of a hive by the colour of its label, from a few steps away.
 - As a beekeeper whose colleague scans one of my labels, they learn that it is HiveDirector and where to get it.
 - As a beekeeper printing 200 labels in advance, I can type the range without the app freezing, and I see that it is still working.
 
@@ -27,17 +28,19 @@ Every hive gets a type, so the beekeeper sees at a glance what box a colony live
 | HT-07 | The hive detail and the rows of the hive list show the type; a hive without a type shows none. |
 | HT-08 | The hive list can be filtered by type, together with the search and the apiary filter (LO-06): any predefined or own type, or "No type". |
 | HT-09 | In the hive list, the selected hives (LO-13) can be given a type at once, or have it removed. Either all selected hives change or none, and a summary says how many changed. |
+| HT-10 | Every type has a label colour (QR-37). The predefined types have fixed colours. An own type gets one of ten palette colours, picked when it is added or edited; a new own type is offered the first palette colour that no predefined and no other live own type has, or the first palette colour when all are taken. |
 
 ### Label Design
 | ID | Criterion |
 |---|---|
-| QR-28 | A label shows, from top to bottom: the QR code, the hive's display name in large letters (QR-13), the hive number in small letters when the label shows a name that differs from it, the type when switched on (QR-30), and at the bottom the app icon with the line "Managed with HiveDirector · hivedirector.app" in the app's language when switched on (QR-29). The thin cutting frame of QR-17 stays. |
+| QR-28 | A label shows, inside a frame in the colour of its hive's type (QR-37), from top to bottom: the QR code, the hive's display name in large letters (QR-13), the hive number in small letters when the label shows a name that differs from it, the type when switched on (QR-30), and at the bottom the app icon with the line "Managed with HiveDirector · hivedirector.app" in the app's language when switched on (QR-29). The thin cutting frame of QR-17 stays. |
 | QR-29 | The line with the app icon is switched on and off in the label page layout of the settings; it is on by default. The choice is device-local. |
 | QR-30 | Showing the hive type on the label is switched on and off in the label page layout of the settings; it is off by default. The choice is device-local. A hive without a type shows no type line. |
-| QR-31 | The label stays readable printed in black and white: text and QR code in black on white, the honey colour only as a thin band behind the line with the app icon; the QR code keeps a white quiet zone of at least four modules. |
+| QR-31 | Inside the coloured frame the label is white: the QR code and the text in black, the app icon in its own colours. The QR code keeps a white quiet zone of at least four modules. Printed in black and white, the frame becomes grey and the label stays readable. |
 | QR-32 | The label layout of QR-14 also places the text lines. When the label is too small for everything, it leaves out, in this order, the line with the app icon, the type, and the hive number; the QR code and the display name always stay, and the QR code is never made smaller to make room for a line. A display name that is too long for one line is shortened with "…". |
 | QR-33 | Labels printed in advance (QR-19) use the same design, without a type. |
 | QR-34 | The website `hivedirector.app` shows on its start page what HiveDirector is, with a link to the app on Google Play. A label's link opened on a device without the app (QR-01) shows a page that explains that this is a hive label of HiveDirector, with the same link. Both pages are files in `web/`, in German and English. |
+| QR-37 | The frame colour of a label: Dadant blue, Zander green, Deutsch Normalmaß red, Langstroth purple, nucleus box orange, mating nuc pink; an own type its colour (HT-10); a hive without a type and labels printed in advance honey. The colour shows also when the type line is switched off (QR-30). |
 
 ### Label Preview and Export
 | ID | Criterion |
@@ -52,5 +55,5 @@ Every hive gets a type, so the beekeeper sees at a glance what box a colony live
 ## Out of Scope
 - A different number of frames per type, e.g. for brood frames (IN-04); the type changes no other value
 - Hive types as part of the QR code
-- Colour themes or own logos on the labels
+- Own logos on the labels; colours other than those of QR-37
 - Printing directly to a printer without PDF

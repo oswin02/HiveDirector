@@ -53,6 +53,7 @@ Each file records one decision that shaped the project, with the alternatives th
 | [0044](0044-map-with-openstreetmap.md) | A map with OpenStreetMap data, the first feature using the internet | accepted |
 | [0045](0045-label-preview-in-the-background.md) | The label preview is built in the background while typing, without a button | accepted |
 | [0046](0046-colony-history-with-rows-from-the-features.md) | The colony history takes its rows from the features | accepted |
+| [0047](0047-label-colour-by-hive-type.md) | Labels show the colour of their hive type | accepted |
 
 ## Writing a New Record
 - File name: `NNNN-short-title.md`, numbered in order. Numbers are never reused.

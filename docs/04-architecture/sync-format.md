@@ -247,7 +247,7 @@ Format 2 was released with 0.11, before the record kinds of M13 were added. They
 ## Format 4
 Adds the hive types of M16 ([hive types and labels](../02-features/hive-types-and-labels.md), [ADR 0042](../07-decisions/0042-hive-types-as-codes-and-own-records.md)).
 
-- **Record kinds.** As format 3, plus `ownHiveTypes`, written after all other arrays; `hives` gain `type` and `ownTypeId`.
+- **Record kinds.** As format 3, plus `ownHiveTypes` with `name` and `colour` ([ADR 0047](../07-decisions/0047-label-colour-by-hive-type.md)), written after all other arrays; `hives` gain `type` and `ownTypeId`.
 - **Upgrade from format 3.** Every hive gets `type` and `ownTypeId` as `null`; `ownHiveTypes` starts empty.
 - **Checks.** A hive with both `type` and `ownTypeId` set, which only a damaged file can contain, keeps `type` and is listed in the sync notice.
 

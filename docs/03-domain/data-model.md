@@ -202,6 +202,7 @@ A hive type defined by the operation, in addition to the predefined ones (HT-04,
 | Field | Type | Required | Notes |
 |---|---|---|---|
 | `name` | String | yes | 1–40 characters after trimming. Unique among live own types, ignoring case; duplicates can arise from sync and are shown side by side. |
+| `colour` | LabelColour | yes | The label colour (HT-10, QR-37, [ADR 0047](../07-decisions/0047-label-colour-by-hive-type.md)): `BLUE`, `GREEN`, `RED`, `PURPLE`, `ORANGE`, `PINK`, `TEAL`, `BROWN`, `OLIVE`, `GREY`. |
 
 - An own type that a live hive refers to cannot be deleted on the device (HT-06).
 
@@ -318,7 +319,7 @@ Apps updated from a version before 0.8.0 kept everything in the settings store. 
 |---|---|
 | 0.11 (M12) | `Colony.name` optional; database version 2 (LO-08, [ADR 0034](../07-decisions/0034-colony-known-by-its-hive.md)) |
 | 0.12 (M13) | `Person`, `HiveStay`; `Reminder` becomes `Task` with `apiaryId` and `personId`; `personId` on inspections and treatments; `Hive.apiaryId` replaced by stays. Database versions 3 and 4 convert the data, including each hive's apiary into an open stay; sync format 3 ([sync format](../04-architecture/sync-format.md)). In the app, `Hive.apiaryId` remains as the current apiary, read from the open stay. |
-| 0.15 (M16) | `Hive.type`, `Hive.ownTypeId`, `OwnHiveType` ([ADR 0042](../07-decisions/0042-hive-types-as-codes-and-own-records.md)); database version 5 adds them empty; sync format 4 |
+| 0.15 (M16) | `Hive.type`, `Hive.ownTypeId`, `OwnHiveType` with `colour` ([ADR 0042](../07-decisions/0042-hive-types-as-codes-and-own-records.md)); database version 5 adds them empty; sync format 4 |
 | M17 | `Template`; a database migration adds the table; sync format 5 |
 
 ## Open Questions
