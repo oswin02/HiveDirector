@@ -71,8 +71,8 @@ erDiagram
 ### Hive
 | Field | Type | Required | Notes |
 |---|---|---|---|
-| `number` | String | yes | Human-readable, e.g. `V-2026-014`. 1–32 characters after trimming. Must not contain `\|`. |
-| `name` | String | no | Shown on the label next to the QR code. Falls back to `number`. |
+| `number` | String | yes | Human-readable, e.g. `V-2026-014`. 1–32 characters after trimming; entered with at most 20 (QR-41). Must not contain `\|`. |
+| `name` | String | no | Shown on the label above the QR code. Falls back to `number`. Entered with at most 20 characters (QR-41). |
 | `status` | HiveStatus | yes | `ACTIVE`, `RETIRED` |
 | `type` | HiveType | no | Predefined type: `DADANT`, `ZANDER`, `DEUTSCH_NORMALMASS`, `LANGSTROTH`, `NUCLEUS_BOX`, `MATING_NUC` (HT-02, [ADR 0042](../07-decisions/0042-hive-types-as-codes-and-own-records.md)). Never together with `ownTypeId`. |
 | `ownTypeId` | UUID | no | An [own type](#ownhivetype) of the operation (HT-01). Never together with `type`. |
@@ -201,7 +201,7 @@ A hive type defined by the operation, in addition to the predefined ones (HT-04,
 
 | Field | Type | Required | Notes |
 |---|---|---|---|
-| `name` | String | yes | 1–40 characters after trimming. Unique among live own types, ignoring case; duplicates can arise from sync and are shown side by side. |
+| `name` | String | yes | 1–20 characters after trimming (QR-41). Unique among live own types, ignoring case; duplicates can arise from sync and are shown side by side. |
 | `colour` | LabelColour | yes | The label colour (HT-10, QR-37, [ADR 0047](../07-decisions/0047-label-colour-by-hive-type.md)): `BLUE`, `GREEN`, `RED`, `PURPLE`, `ORANGE`, `PINK`, `TEAL`, `BROWN`, `OLIVE`, `GREY`. |
 
 - An own type that a live hive refers to cannot be deleted on the device (HT-06).
@@ -296,7 +296,7 @@ These live on each device, never in the sync file. They are kept in two stores:
 | Device ID | Device state | Random UUID created on first use |
 | Season default intervals | Settings | Periods, each with a start day (day and month) and an interval of 1–60 days. A period applies until the day before the next start day; the last one runs over the year end. 1 to 12 periods with different start days, never 29 February. Default: from 1 April 7 days, from 1 August 14 days. Editable ([ADR 0016](../07-decisions/0016-season-periods-by-start-date.md)). Stored as text, e.g. `04-01:7,08-01:14`; an unreadable value falls back to the default. |
 | Reminder time of day | Settings | When due notifications are shown. Default 08:00 (RM-31). |
-| Label page layout | Settings | Label width and height, page margin and gap between labels, in whole mm. Columns and rows are not stored: as many labels as fit on A4 (210 × 297 mm). Default: labels 60 × 65 mm, margin 10 mm, gap 0 mm, which gives 3 × 4 labels edge to edge (QR-11, QR-17). Label sides 20–200 mm, margin and gap 0–50 mm; at least one label must fit (QR-14). |
+| Label page layout | Settings | Label width and height, page margin and gap between labels, in whole mm. Columns and rows are not stored: as many labels as fit on A4 (210 × 297 mm). Default: labels 60 × 65 mm, margin 10 mm, gap 0 mm, which gives 3 × 4 labels edge to edge (QR-11, QR-17). Label sides 40–200 mm (QR-40), margin and gap 0–50 mm; at least one label must fit (QR-14). |
 | Label lines | Settings | Whether labels show the line with the app icon (default on, QR-29) and the hive type (default off, QR-30). |
 | Map tiles | Own cache | Map tiles loaded while a map was open, at most 100 MB, oldest removed first (AL-13). In the app's no-backup cache folder; may be deleted by Android at any time. |
 | This device's person | Device state | The person new inspections, treatments and tasks get, and whose tasks "Only mine" shows (WA-02, WA-04). Not in the backup, since a restored phone may belong to someone else. |

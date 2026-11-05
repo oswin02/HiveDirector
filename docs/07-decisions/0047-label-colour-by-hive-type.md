@@ -1,6 +1,6 @@
 # 0047 – Labels Show the Colour of Their Hive Type
 
-Date: 2026-11-05. Status: accepted. Changes QR-31, adds QR-37 and HT-10.
+Date: 2026-11-05. Status: accepted, the frame refined by [ADR 0049](0049-coloured-label-with-notches-and-readable-text.md) into a label filled with the colour. Changes QR-31, adds QR-37 and HT-10.
 
 ## Context
 The new label design (QR-28) was black and white with a thin honey band behind the line with the app icon, so it stays readable from any printer (QR-31). The project owner asked for colourful labels. On the hive, a colour tells the beekeeper at a glance what box it is before the label can be read, and hive types (HT-01) already sort the hives into kinds. The QR code must stay dark on light with its white quiet zone, or phone cameras read it poorly.
