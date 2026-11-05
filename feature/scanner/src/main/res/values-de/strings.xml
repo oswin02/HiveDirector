@@ -22,7 +22,6 @@
     <string name="scanner_new_hive_existing_colony">Ein Volk ohne Beute</string>
     <string name="scanner_new_hive_nothing">Noch nichts</string>
     <string name="scanner_new_hive_colony">Volk</string>
-    <string name="scanner_notice_not_in_round">In dieser Beute lebt kein Volk des Stands, den du gerade durchgehst. Der Durchgang geht weiter.</string>
     <string name="scanner_notice_not_at_apiary">In dieser Beute lebt kein Volk dieses Stands. Das Scannen geht weiter.</string>
     <string name="scanner_notice_occupied">In dieser Beute lebt schon ein Volk. Scanne eine freie Beute.</string>
     <string name="scanner_notice_retired">Diese Beute ist ausgemustert. Scanne eine freie Beute.</string>

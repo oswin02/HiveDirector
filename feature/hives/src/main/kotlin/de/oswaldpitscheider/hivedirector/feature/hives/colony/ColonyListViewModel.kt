@@ -34,8 +34,8 @@ import kotlinx.coroutines.flow.stateIn
 import java.util.UUID
 import javax.inject.Inject
 
-/** ACTIVE shows only active colonies; ALL also dead, merged, sold and absconded ones. */
-enum class ColonyFilter { ACTIVE, ALL }
+/** ACTIVE shows only active colonies; ALL also dead, merged, sold and absconded ones; OPEN_TODAY the active ones without an inspection today (WA-07). */
+enum class ColonyFilter { ACTIVE, ALL, OPEN_TODAY }
 
 data class ColonyListItem(
     val id: UUID,
@@ -52,7 +52,10 @@ data class ColonyListItem(
     val strength: Int? = null,
     /** LF-05: withdrawal period and due inspection. */
     val notes: List<ColonyNote> = emptyList(),
+    val inspectedToday: Boolean = false,
 )
+
+data class TodayProgress(val inspected: Int, val of: Int)
 
 /** Colonies at one apiary; [apiaryName] is null for colonies without a hive or whose hive has no apiary. */
 data class ColonyGroup(val apiaryName: String?, val colonies: List<ColonyListItem>)
@@ -69,6 +72,7 @@ data class ColonyListState(
     val selected: List<UUID> = emptyList(),
     /** AL-10: the geo link for "Navigate" of the apiary shown; null without coordinates or for all apiaries. */
     val navigateLink: String? = null,
+    val todayProgress: TodayProgress? = null,
 )
 
 @HiltViewModel
@@ -130,7 +134,11 @@ class ColonyListViewModel @Inject constructor(
         combine(groups, filter, query, apiaryId, optionsAndSelection) { rows, filter, query, apiaryId, (options, selected, links) ->
             latestRows = rows
             val shown = rows.filter { row ->
-                (filter == ColonyFilter.ALL || row.item.status == ColonyStatus.ACTIVE) &&
+                when (filter) {
+                    ColonyFilter.ALL -> true
+                    ColonyFilter.ACTIVE -> row.item.status == ColonyStatus.ACTIVE
+                    ColonyFilter.OPEN_TODAY -> row.item.status == ColonyStatus.ACTIVE && !row.item.inspectedToday
+                } &&
                     (apiaryId == null || row.apiaryId == apiaryId) &&
                     row.matches(query)
             }
@@ -142,8 +150,15 @@ class ColonyListViewModel @Inject constructor(
                 filter = filter, query = query, apiaryId = apiaryId, apiaries = options, content = grouped.toScreenState(),
                 selected = selected?.takeIf { it.apiaryId == apiaryId }?.colonyIds.orEmpty(),
                 navigateLink = apiaryId?.let(links::get),
+                todayProgress = apiaryId?.let { rows.todayProgress(it) },
             )
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), ColonyListState())
+
+    /** WA-06: the active colonies of the apiary with an inspection today, out of all of them; null without active colonies. */
+    private fun List<ColonyRow>.todayProgress(apiaryId: UUID): TodayProgress? {
+        val active = filter { it.apiaryId == apiaryId && it.item.status == ColonyStatus.ACTIVE }
+        return active.takeIf { it.isNotEmpty() }?.let { TodayProgress(inspected = it.count { row -> row.item.inspectedToday }, of = it.size) }
+    }
 
     /** LO-06: while typing. */
     fun setQuery(query: String) {

@@ -37,7 +37,6 @@ import de.oswaldpitscheider.hivedirector.core.model.DeviceIdProvider
 import de.oswaldpitscheider.hivedirector.core.model.ColonySelection
 import de.oswaldpitscheider.hivedirector.core.model.PickedHive
 import de.oswaldpitscheider.hivedirector.core.model.IdGenerator
-import de.oswaldpitscheider.hivedirector.core.model.RoundSession
 import de.oswaldpitscheider.hivedirector.core.model.TimeZoneProvider
 import de.oswaldpitscheider.hivedirector.core.model.repository.ApiaryRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.ColonyRepository
@@ -102,11 +101,6 @@ object DataModule {
 
     @Provides
     fun ids(): IdGenerator = RandomIdGenerator
-
-    /** WA-05, WA-06: one round per app run, shared by the round screen and the scanner. */
-    @Provides
-    @Singleton
-    fun round(): RoundSession = RoundSession()
 
     /** AL-05: the position a shared Google Maps short link leads to. */
     @Provides

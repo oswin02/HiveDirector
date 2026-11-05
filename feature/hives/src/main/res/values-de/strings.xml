@@ -70,6 +70,9 @@
     <string name="hives_colony_new">Neues Volk</string>
     <string name="hives_colony_edit">Volk bearbeiten</string>
     <string name="hives_filter_active">Aktiv</string>
+    <string name="hives_filter_open_today">Heute offen</string>
+    <string name="hives_inspected_today">Heute durchgesehen</string>
+    <string name="hives_today_progress">%1$d von %2$d heute durchgesehen</string>
     <string name="hives_filter_all">Alle</string>
     <string name="hives_group_no_apiary">Ohne Bienenstand</string>
     <string name="hives_colony_name">Name</string>
@@ -155,7 +158,6 @@
         <item quantity="one">Durchsicht in %d Tag</item>
         <item quantity="other">Durchsicht in %d Tagen</item>
     </plurals>
-    <string name="hives_start_round">Durchgang starten</string>
     <string name="hives_selection_all">Alle aktiven</string>
     <string name="hives_selection_scan">Per Scan wählen</string>
     <string name="hives_selection_treat">Behandeln</string>

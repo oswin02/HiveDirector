@@ -76,7 +76,6 @@ internal fun ColonyListScreen(
     onHives: (() -> Unit)? = null,
     onApiaries: (() -> Unit)? = null,
     /** WA-05: only for the colonies of one apiary. */
-    onStartRound: (() -> Unit)? = null,
     /** WA-08 to WA-10: only for the colonies of one apiary. */
     selecting: SelectingActions? = null,
     /** WA-12: migrates the whole apiary or the hives of the selected colonies; only for the colonies of one apiary. */
@@ -122,13 +121,26 @@ internal fun ColonyListScreen(
                     onClick = { viewModel.setFilter(ColonyFilter.ALL) },
                     label = { Text(stringResource(R.string.hives_filter_all)) },
                 )
+                // WA-07: only at an apiary.
+                if (apiaryId != null) {
+                    FilterChip(
+                        selected = state.filter == ColonyFilter.OPEN_TODAY,
+                        onClick = { viewModel.setFilter(ColonyFilter.OPEN_TODAY) },
+                        label = { Text(stringResource(R.string.hives_filter_open_today)) },
+                    )
+                }
             }
             Column(Modifier.padding(horizontal = 16.dp, vertical = 4.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                // WA-06: what is done today at this apiary.
+                state.todayProgress?.let { progress ->
+                    Text(
+                        stringResource(R.string.hives_today_progress, progress.inspected, progress.of),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
                 if (!inSelection && apiaryId != null) {
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-                        onStartRound?.let { start ->
-                            Button(onClick = start, modifier = Modifier.weight(1f)) { Text(stringResource(R.string.hives_start_round)) }
-                        }
                         onMigrate?.let { migrate ->
                             OutlinedButton(onClick = { migrate(MigrateSource.Apiary(apiaryId)) }, modifier = Modifier.weight(1f)) {
                                 Text(stringResource(R.string.hives_migrate))
@@ -264,6 +276,14 @@ private fun ColonyCard(colony: ColonyListItem, selected: Boolean, onClick: () ->
                         if (colony.status == ColonyStatus.ACTIVE) hive else "$hive · $status",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                // WA-05: an inspection dated today.
+                if (colony.inspectedToday) {
+                    Icon(
+                        painterResource(UiR.drawable.ic_check),
+                        stringResource(R.string.hives_inspected_today),
+                        tint = MaterialTheme.colorScheme.primary,
                     )
                 }
             }

@@ -7,8 +7,6 @@ import de.oswaldpitscheider.hivedirector.core.model.HiveType
 import de.oswaldpitscheider.hivedirector.core.model.ColonyStatus
 import de.oswaldpitscheider.hivedirector.core.model.HiveNumber
 import de.oswaldpitscheider.hivedirector.core.model.QrCode
-import de.oswaldpitscheider.hivedirector.core.model.RoundSession
-import de.oswaldpitscheider.hivedirector.core.model.calculation.Round
 import de.oswaldpitscheider.hivedirector.core.testing.FakeApiaryRepository
 import de.oswaldpitscheider.hivedirector.core.testing.FakeColonyRepository
 import de.oswaldpitscheider.hivedirector.core.testing.FakeErrorLog
@@ -48,12 +46,11 @@ class ScanViewModelTest {
     }
 
     private val log = FakeErrorLog()
-    private val session = RoundSession()
     private val types = FakeOwnHiveTypeRepository(hives)
-    private val scan = ScanViewModel(hives, colonies, apiaries, types, FakeHiveSetup(hives, colonies), session, log)
+    private val scan = ScanViewModel(hives, colonies, apiaries, types, FakeHiveSetup(hives, colonies), log)
 
     @Test
-    fun `QR-22 and IN-08 a hive with a colony opens the colony for an inspection`() {
+    fun `QR-22 and IN-08 and WA-18 a hive with a colony opens the colony for an inspection, whatever the colony list shows`() {
         scan.onCode(QrCode.encode(blue))
 
         assertEquals(ScanNavigation.Colony(linde.meta.id, printedNumber = null), scan.state.value.navigation)
@@ -185,29 +182,6 @@ class ScanViewModelTest {
         scan.onCode("https://example.org")
 
         assertEquals(listOf("QR code scanned: OpenColony", "QR code scanned: NotHiveDirectorCode"), log.steps.toList())
-    }
-
-    @Test
-    fun `WA-06 during a round, scanning a hive of the apiary jumps to its colony`() {
-        val akazie = colony("Akazie")
-        session.start(Round(home.meta.id, listOf(akazie.meta.id, linde.meta.id), index = 0))
-
-        scan.onCode(QrCode.encode(blue))
-
-        assertEquals(ScanNavigation.BackToRound, scan.state.value.navigation)
-        assertEquals(linde.meta.id, session.round.value?.current)
-    }
-
-    @Test
-    fun `WA-06 during a round, a hive of another apiary shows a notice and the round goes on`() {
-        session.start(Round(home.meta.id, listOf(UUID.randomUUID()), index = 0))
-        val before = session.round.value
-
-        scan.onCode(QrCode.encode(blue))
-
-        assertEquals(ScanNotice.NotInRound, scan.state.value.notice)
-        assertNull(scan.state.value.navigation)
-        assertEquals(before, session.round.value)
     }
 
     @Test

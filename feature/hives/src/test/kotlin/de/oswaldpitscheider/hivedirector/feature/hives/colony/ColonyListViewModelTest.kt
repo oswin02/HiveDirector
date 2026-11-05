@@ -246,6 +246,101 @@ class ColonyListViewModelTest {
         }
     }
 
+    @Test
+    fun `WA-05 a colony with an inspection dated today that is not deleted is inspected today, whatever else was recorded`() = runTest {
+        val today = colony("Heute")
+        val yesterday = colony("Gestern")
+        val deleted = colony("Gelöscht")
+        val tomorrow = colony("Morgen")
+        colonies.colonies.value = listOf(today, yesterday, deleted, tomorrow)
+        val removed = inspection(deleted, TODAY.toString())
+        inspections.inspections.value = listOf(
+            inspection(today, TODAY.minusDays(3).toString()), inspection(today, TODAY.toString()),
+            inspection(yesterday, TODAY.minusDays(1).toString()),
+            removed.copy(meta = removed.meta.copy(deletedAt = removed.meta.updatedAt)),
+            inspection(tomorrow, TODAY.plusDays(1).toString()),
+        )
+
+        viewModel.state.test {
+            skipItems(1)
+            hives.hives.value = emptyList()
+
+            val marks = (awaitItem().content as ScreenState.Content).value.single().colonies.associate { (it.name ?: "") to it.inspectedToday }
+            assertEquals(mapOf("Heute" to true, "Gestern" to false, "Gelöscht" to false, "Morgen" to false), marks)
+        }
+    }
+
+    /** An apiary with the active colonies Linde (inspected today), Akazie and Raps (not), and a dead one inspected today. */
+    private fun apiaryWithTodayInspections(): java.util.UUID {
+        val orchard = apiary("Obstwiese")
+        apiaries.apiaries.value = listOf(orchard)
+        val v1 = hive("V-1", apiaryId = orchard.meta.id)
+        val v2 = hive("V-2", apiaryId = orchard.meta.id)
+        val v3 = hive("V-3", apiaryId = orchard.meta.id)
+        val v4 = hive("V-4", apiaryId = orchard.meta.id)
+        val linde = colony("Linde")
+        val akazie = colony("Akazie")
+        val raps = colony("Raps")
+        val dead = colony("Tot", status = ColonyStatus.DEAD)
+        colonies.colonies.value = listOf(linde, akazie, raps, dead)
+        colonies.placements.value = listOf(
+            placement(linde, v1, "2026-04-01"), placement(akazie, v2, "2026-04-01"),
+            placement(raps, v3, "2026-04-01"), placement(dead, v4, "2026-04-01"),
+        )
+        hives.hives.value = listOf(v1, v2, v3, v4)
+        inspections.inspections.value = listOf(inspection(linde, TODAY.toString()), inspection(dead, TODAY.toString()), inspection(akazie, TODAY.minusDays(1).toString()))
+        return orchard.meta.id
+    }
+
+    @Test
+    fun `WA-06 the list of an apiary counts its active colonies inspected today, the list of all colonies and an empty apiary do not`() = runTest {
+        val orchard = apiaryWithTodayInspections()
+        viewModel.setApiary(orchard)
+
+        viewModel.state.test {
+            var latest: ColonyListState
+            do { latest = awaitItem() } while (latest.content == ScreenState.Loading)
+            assertEquals(TodayProgress(inspected = 1, of = 3), latest.todayProgress)
+
+            viewModel.setApiary(null)
+            assertNull(awaitItem().todayProgress)
+        }
+    }
+
+    @Test
+    fun `WA-06 an apiary without active colonies shows no count`() = runTest {
+        val empty = apiary("Leer")
+        apiaries.apiaries.value = listOf(empty)
+        hives.hives.value = emptyList()
+        viewModel.setApiary(empty.meta.id)
+
+        viewModel.state.test {
+            var latest: ColonyListState
+            do { latest = awaitItem() } while (latest.content == ScreenState.Loading)
+            assertNull(latest.todayProgress)
+        }
+    }
+
+    @Test
+    fun `WA-07 the filter Open today shows the active colonies without an inspection today, and the count follows the search`() = runTest {
+        val orchard = apiaryWithTodayInspections()
+        viewModel.setApiary(orchard)
+
+        viewModel.state.test {
+            do { val item = awaitItem() } while (item.content == ScreenState.Loading)
+            viewModel.setFilter(ColonyFilter.OPEN_TODAY)
+            val open = awaitItem()
+            assertEquals(ColonyFilter.OPEN_TODAY, open.filter)
+            assertEquals(listOf("Akazie", "Raps"), open.names().filterNotNull().sorted())
+
+            // The count is about the whole apiary, whatever the search shows.
+            viewModel.setQuery("Raps")
+            val searched = awaitItem()
+            assertEquals(listOf("Raps"), searched.names())
+            assertEquals(TodayProgress(inspected = 1, of = 3), searched.todayProgress)
+        }
+    }
+
     private fun item(colony: de.oswaldpitscheider.hivedirector.core.model.Colony, hiveName: String?, notes: List<ColonyNote> = emptyList()) =
         ColonyListItem(colony.meta.id, colony.name, hiveName, colony.status, queenYear = null, notes = notes)
 

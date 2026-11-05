@@ -48,7 +48,6 @@ import de.oswaldpitscheider.hivedirector.feature.hives.colony.ColonyHistoryRows
 import de.oswaldpitscheider.hivedirector.feature.hives.HiveDetailRoute
 import de.oswaldpitscheider.hivedirector.feature.hives.hivesEntries
 import de.oswaldpitscheider.hivedirector.feature.inspections.InspectionEditRoute
-import de.oswaldpitscheider.hivedirector.feature.inspections.RoundRoute
 import de.oswaldpitscheider.hivedirector.feature.hives.colony.SelectingActions
 import de.oswaldpitscheider.hivedirector.feature.reminders.BatchTaskRoute
 import de.oswaldpitscheider.hivedirector.feature.reminders.BatchTreatmentRoute
@@ -169,8 +168,6 @@ fun HiveDirectorApp(
                                 backStack.navigate(ColonyDetailRoute(target.colonyId, fromScan = true, printedNumber = target.printedNumber))
                             is ScanNavigation.Hive ->
                                 backStack.navigate(HiveDetailRoute(target.hiveId, fromScan = true, printedNumber = target.printedNumber))
-                            // WA-06: the round below the scanner shows the scanned colony.
-                            ScanNavigation.BackToRound -> Unit
                         }
                     },
                 )
@@ -179,7 +176,6 @@ fun HiveDirectorApp(
                     back = { backStack.back() },
                     printLabels = { backStack.navigate(LabelExportRoute(it)) },
                     labelsInAdvance = { backStack.navigate(LabelExportRoute(null)) },
-                    startRound = { backStack.navigate(RoundRoute(it)) },
                     scanHive = { backStack.navigate(ScanPickRoute) },
                     selecting = SelectingActions(
                         scan = { backStack.navigate(ScanSelectRoute(it)) },
@@ -196,7 +192,7 @@ fun HiveDirectorApp(
                         harvest = { entry, batch -> HarvestHistoryRow(entry, batch) },
                     ),
                 )
-                inspectionsEntries(navigate = backStack::navigate, back = { backStack.back() }, scan = { backStack.navigate(ScannerRoute) })
+                inspectionsEntries(back = { backStack.back() })
                 remindersEntries(
                     navigate = backStack::navigate,
                     back = { backStack.back() },

@@ -1,11 +1,11 @@
 # Feature – Working at the Apiary
 
-As of: 2026-11-04. Status: binding. Agreed with the project owner on 2026-11-02 for milestone M13, together with [large operations](large-operations.md) (M12). Version 0.11 was already released, so the database (versions 3 and 4) and the sync file (format 3) convert its records.
+As of: 2026-11-05. Status: binding. Agreed with the project owner on 2026-11-02 for milestone M13, together with [large operations](large-operations.md) (M12). Version 0.11 was already released, so the database (versions 3 and 4) and the sync file (format 3) convert its records.
 
-A professional operation works by apiary: a team drives out, goes through 20 to 40 colonies one after another, treats the whole apiary, and migrates hives to a crop and back. Up to 0.10 every colony had to be found and opened on its own, every treatment was one form per colony, a hive's apiary was only its current value, and nobody knew who did what. This spec adds people, tasks, rounds, actions for many colonies and migration with a history of apiaries. Everything here belongs to the beekeeping and stays free ([ADR 0036](../07-decisions/0036-business-area-is-premium.md)).
+A professional operation works by apiary: a team drives out, goes through 20 to 40 colonies one after another, treats the whole apiary, and migrates hives to a crop and back. Up to 0.10 every colony had to be found and opened on its own, every treatment was one form per colony, a hive's apiary was only its current value, and nobody knew who did what. This spec adds people, tasks, an overview of what was inspected today, actions for many colonies and migration with a history of apiaries. Everything here belongs to the beekeeping and stays free ([ADR 0036](../07-decisions/0036-business-area-is-premium.md)).
 
 ## User Stories
-- As a beekeeper at an apiary, I go through its colonies one after another without searching for each.
+- As a beekeeper at an apiary, I open the colonies in the order I choose and see which ones I have not inspected today.
 - As a beekeeper, I record the oxalic acid treatment of a whole apiary once, and every colony gets its own record.
 - As a migratory beekeeper, I move a whole apiary or some of its hives to a crop and back, and later know where each colony stood when.
 - As the head of an operation, I give tasks to my staff, and everyone sees who inspected or treated a colony.
@@ -26,12 +26,15 @@ A professional operation works by apiary: a team drives out, goes through 20 to 
 | WA-16 | Below the due items, the due overview shows the tasks done in the last 14 days, counted by the day of their `doneAt`, the most recently done first. "Show all done" opens the list of all done tasks, the most recently done first. In both, a task can be opened or marked open again. This limits the list of done tasks of RM-21 ([ADR 0041](../07-decisions/0041-recent-entries-first.md)). |
 | WA-17 | Tasks with a colony that have the same title, due date, person in charge and state, whose colonies stand at the same apiary, and, when done, were done on the same day, are one row in the due overview and in the list of done tasks: the title, the apiary, the number of colonies and the date. Tapping the row shows these tasks; there each can be opened and marked done or open, or all at once. A task without such partners stays a single row, as do tasks with an apiary and tasks without a colony. |
 
-### Rounds
+### Inspected Today
+Replaces the rounds of 2026-11-02 ([ADR 0053](../07-decisions/0053-inspections-in-the-beekeepers-order-instead-of-a-round.md)): the order of the inspections is the beekeeper's.
+
 | ID | Criterion |
 |---|---|
-| WA-05 | At an apiary, "Start round" opens a new inspection for its first active colony by hive number (LO-07). "Save and next" saves it and opens the next colony, "Skip" goes on without saving; the screen shows the position, e.g. "7 of 24". Back ends the round. |
-| WA-06 | During a round, scanning a hive of the apiary jumps to its colony; scanning a hive of another apiary shows a notice and the round goes on. |
-| WA-07 | At the end of a round, a summary lists the colonies inspected and skipped; tapping a skipped colony opens a new inspection for it. |
+| WA-05 | A colony counts as inspected today when it has an inspection dated today that is not deleted; its card shows "Inspected today". An inspection recorded anywhere counts, not only one recorded from the list. |
+| WA-06 | The colony list of an apiary shows "7 of 24 inspected today": the active colonies of the apiary with an inspection today out of all its active colonies. Without active colonies nothing is shown. |
+| WA-07 | The colony list of an apiary offers the filter "Open today" beside "Active" and "All": the active colonies without an inspection today. The filter is not offered for the list of all colonies. |
+| WA-18 | There is no fixed order. The colony list has no "Start round"; the beekeeper opens colonies by tapping, by scanning or by selecting, and saving an inspection returns to the list. Scanning works as everywhere else. |
 
 ### Actions for Many Colonies
 | ID | Criterion |

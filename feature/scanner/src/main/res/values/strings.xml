@@ -22,7 +22,6 @@
     <string name="scanner_new_hive_existing_colony">A colony without a hive</string>
     <string name="scanner_new_hive_nothing">Nothing yet</string>
     <string name="scanner_new_hive_colony">Colony</string>
-    <string name="scanner_notice_not_in_round">This hive has no colony of the apiary of your round. The round goes on.</string>
     <string name="scanner_notice_not_at_apiary">No colony of this apiary lives in this hive. Scanning goes on.</string>
     <string name="scanner_notice_occupied">A colony lives in this hive already. Scan a free hive.</string>
     <string name="scanner_notice_retired">This hive is retired. Scan a free hive.</string>

@@ -385,14 +385,13 @@ class ScreenshotTest {
         composeRule.waitForText("Maria")
         capture(locale, "15-people")
 
-        // WA-05: a round through the colonies of an apiary, started from its colony list.
+        // WA-06, WA-07: the colonies of an apiary with what was inspected today and the filter for the open ones.
         clickTab(R.string.nav_apiaries)
         clickTab(R.string.nav_apiaries)
         composeRule.waitForText(first)
         composeRule.onNode(hasText(first)).performClick()
-        clickShown(HivesR.string.hives_start_round)
-        composeRule.waitForText(composeRule.activity.getString(InspectionsR.string.inspections_round_position, 1, 2))
-        capture(locale, "16-round")
+        composeRule.waitForText(composeRule.activity.getString(HivesR.string.hives_filter_open_today))
+        capture(locale, "16-today")
 
         // WA-12: migrating the hives of an apiary, started from its colony list.
         clickTab(R.string.nav_apiaries)

@@ -91,7 +91,6 @@ fun EntryProviderScope<NavKey>.hivesEntries(
     back: () -> Unit,
     printLabels: (hiveIds: List<UUID>) -> Unit,
     labelsInAdvance: () -> Unit,
-    startRound: (apiaryId: UUID) -> Unit,
     scanHive: () -> Unit,
     selecting: SelectingActions,
     colonyNotices: @Composable (colonyId: UUID, fromScan: Boolean) -> Unit,
@@ -114,7 +113,6 @@ fun EntryProviderScope<NavKey>.hivesEntries(
             apiaryId = route.apiaryId,
             onBack = back,
             onEditApiary = { navigate(ApiaryEditRoute(route.apiaryId)) },
-            onStartRound = { startRound(route.apiaryId) },
             selecting = selecting,
             onMigrate = { navigate(MigrateRoute(it)) },
         )

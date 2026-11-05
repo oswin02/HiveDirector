@@ -70,6 +70,9 @@
     <string name="hives_colony_new">New colony</string>
     <string name="hives_colony_edit">Edit colony</string>
     <string name="hives_filter_active">Active</string>
+    <string name="hives_filter_open_today">Open today</string>
+    <string name="hives_inspected_today">Inspected today</string>
+    <string name="hives_today_progress">%1$d of %2$d inspected today</string>
     <string name="hives_filter_all">All</string>
     <string name="hives_group_no_apiary">Without apiary</string>
     <string name="hives_colony_name">Name</string>
@@ -155,7 +158,6 @@
         <item quantity="one">Inspection in %d day</item>
         <item quantity="other">Inspection in %d days</item>
     </plurals>
-    <string name="hives_start_round">Start round</string>
     <string name="hives_selection_all">All active</string>
     <string name="hives_selection_scan">Select by scan</string>
     <string name="hives_selection_treat">Treat</string>

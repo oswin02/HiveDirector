@@ -16,6 +16,22 @@ How to write entries (docs/04-architecture/tech-stack-and-build.md#release-notes
 
 ## [Unreleased]
 
+### Deutsch
+
+#### Neu
+- Du siehst am Bienenstand, was heute schon durchgesehen ist: Ein Volk mit einer Durchsicht von heute trägt ein Häkchen, oben steht „7 von 24 heute durchgesehen“, und der Filter „Heute offen“ zeigt nur die Völker, die noch fehlen. Welches Volk du als Nächstes aufmachst, entscheidest du: antippen, Etikett scannen oder mehrere auswählen.
+
+#### Verbessert
+- Der „Durchgang“ mit „Speichern und weiter“ ist entfallen, weil die Reihenfolge der Durchsichten am Stand deine Sache ist. Nach dem Speichern einer Durchsicht bist du wieder in der Völkerliste.
+
+### English
+
+#### New
+- At an apiary you see what is already inspected today: a colony with an inspection from today carries a tick, the top says "7 of 24 inspected today", and the filter "Open today" shows only the colonies still missing. You decide which colony to open next: tap it, scan its label or select several.
+
+#### Improved
+- The "round" with "Save and next" is gone, because the order of the inspections at the apiary is up to you. After saving an inspection you are back in the colony list.
+
 ## [0.17.0] – 2026-11-05
 
 ### Deutsch

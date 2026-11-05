@@ -55,6 +55,7 @@ internal object ColonyListItems {
                 inspectionAge = InspectionAge.of(glance.latestInspection, today),
                 strength = glance.latestStrength,
                 notes = ColonyNote.of(glance, colony.status, today),
+                inspectedToday = records.inspections(id).any { !it.meta.isDeleted && it.date == today },
             ))
         }
     }

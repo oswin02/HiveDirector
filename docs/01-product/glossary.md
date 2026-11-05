@@ -19,7 +19,7 @@ English terms are used in code, documents and the English UI. German terms are u
 | Extractor | Schleuder | The honey extractor used for a batch |
 | Task | Aufgabe | Something to do by a date, for a colony, an apiary or neither, optionally with a person in charge; up to 0.11 "reminder" |
 | Person | Person | Someone who works in the operation; not an account |
-| Round | Durchgang | Inspecting the colonies of an apiary one after another |
+| Inspected today | Heute durchgesehen | A colony with an inspection dated today; up to 0.17 the colonies of an apiary were inspected in a "round" |
 | Stay | Standzeit | A hive standing at an apiary from one date to another; the stays are the hive's history of apiaries |
 | Migration | Wandern | Moving hives with their colonies to another apiary on a date |
 | Queen marking colour | Zeichenfarbe | Colour dot on the queen, derived from the year she hatched |

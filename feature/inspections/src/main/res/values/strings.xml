@@ -37,18 +37,6 @@
     </plurals>
     <string name="inspections_summary_queen_not_seen">Queen not seen</string>
     <string name="inspections_summary_queenless">Queenless?</string>
-    <!-- Rounds (WA-05 to WA-07) -->
-    <string name="inspections_round_title">Round %1$s</string>
-    <string name="inspections_round_position">Colony %1$d of %2$d</string>
-    <string name="inspections_round_save_next">Save and next</string>
-    <string name="inspections_round_skip">Skip</string>
-    <string name="inspections_round_scan">Scan hive</string>
-    <string name="inspections_round_finished">Round finished</string>
-    <string name="inspections_round_empty">No active colonies at this apiary</string>
-    <string name="inspections_round_inspected">Inspected · %1$d</string>
-    <string name="inspections_round_skipped">Skipped · %1$d</string>
-    <string name="inspections_round_inspect_now">Tap to inspect now</string>
-    <string name="inspections_round_done">Done</string>
     <string name="inspections_kind">Inspection</string>
     <string name="inspections_fill_from_template">Fill from template</string>
 </resources>

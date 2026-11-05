@@ -59,6 +59,7 @@ Each file records one decision that shaped the project, with the alternatives th
 | [0050](0050-release-waits-for-ci-instead-of-testing-again.md) | The release waits for the CI instead of testing again | accepted |
 | [0051](0051-no-map-position-from-gps-and-other-apps.md) | No map in the app: position from the phone, navigation and coordinates through other apps | accepted |
 | [0052](0052-google-maps-short-links-are-looked-up-when-shared.md) | A shared Google Maps short link is looked up with one request | accepted |
+| [0053](0053-inspections-in-the-beekeepers-order-instead-of-a-round.md) | Inspections in the beekeeper's order instead of a round | accepted |
 
 ## Writing a New Record
 - File name: `NNNN-short-title.md`, numbered in order. Numbers are never reused.

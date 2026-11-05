@@ -84,7 +84,7 @@ internal fun InspectionEditScreen(
     }
 }
 
-/** The fields of an inspection, shared by the inspection form and a round (WA-05). */
+/** The fields of an inspection. */
 @Composable
 internal fun InspectionFields(state: InspectionEditState, viewModel: InspectionEditViewModel) {
     val form = state.form
