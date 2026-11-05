@@ -36,4 +36,8 @@
     <string name="templates_error_title_missing">Gib einen Titel ein.</string>
     <string name="templates_error_due_in_days">0 bis 365 Tage.</string>
     <string name="templates_error_inspection_empty">Setze mindestens einen Wert oder eine Notiz.</string>
+    <string name="templates_more_actions">Weitere Aktionen</string>
+    <string name="templates_saved">%1$s gespeichert</string>
+    <string name="templates_undo">Rückgängig</string>
+    <string name="templates_not_saved">%1$s konnte nicht gespeichert werden</string>
 </resources>

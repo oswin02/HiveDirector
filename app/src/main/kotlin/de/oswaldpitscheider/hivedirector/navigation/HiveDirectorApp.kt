@@ -67,6 +67,7 @@ import de.oswaldpitscheider.hivedirector.feature.about.AboutRoute
 import de.oswaldpitscheider.hivedirector.feature.about.aboutEntries
 import de.oswaldpitscheider.hivedirector.feature.sync.SyncRoute
 import de.oswaldpitscheider.hivedirector.feature.templates.TemplatesRoute
+import de.oswaldpitscheider.hivedirector.feature.templates.quick.ColonyQuickActions
 import de.oswaldpitscheider.hivedirector.feature.templates.templatesEntries
 import de.oswaldpitscheider.hivedirector.feature.inspections.edit.InspectionTemplateFields
 import de.oswaldpitscheider.hivedirector.feature.sync.syncEntries
@@ -222,6 +223,8 @@ private fun ColonySections(colonyId: UUID, navigate: (NavKey) -> Unit) {
             onAdd = { navigate(InspectionEditRoute(colonyId, null)) },
             onOpen = { navigate(InspectionEditRoute(colonyId, it)) },
             onShowAll = showAll,
+            // TP-10, TP-11: the quick actions below "Record inspection".
+            actions = { ColonyQuickActions(colonyId, onOpenTreatmentForm = { navigate(TreatmentEditRoute(colonyId, null, it)) }) },
         )
         ColonyTreatments(
             colonyId = colonyId,

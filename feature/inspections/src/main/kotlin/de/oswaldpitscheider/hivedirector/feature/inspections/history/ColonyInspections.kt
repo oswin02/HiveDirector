@@ -28,7 +28,8 @@ import java.util.UUID
 
 /**
  * Next inspection due date, the action to record one, and the latest inspections (IN-10, IN-12, HM-41); [onShowAll]
- * opens the colony history. Shown on the colony detail.
+ * opens the colony history. Shown on the colony detail. [actions] are more buttons of another feature below "Record
+ * inspection", the quick actions (TP-10).
  */
 @Composable
 fun ColonyInspections(
@@ -36,6 +37,7 @@ fun ColonyInspections(
     onAdd: () -> Unit,
     onOpen: (UUID) -> Unit,
     onShowAll: () -> Unit,
+    actions: @Composable () -> Unit = {},
     viewModel: ColonyInspectionsViewModel = hiltViewModel<ColonyInspectionsViewModel, ColonyInspectionsViewModel.Factory>(
         key = "inspections/$colonyId",
         creationCallback = { it.create(colonyId) },
@@ -60,6 +62,7 @@ fun ColonyInspections(
         Button(onClick = onAdd, modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp)) {
             Text(stringResource(R.string.inspections_add))
         }
+        actions()
         if (state.rows.isEmpty()) {
             Text(
                 stringResource(R.string.inspections_history_empty),

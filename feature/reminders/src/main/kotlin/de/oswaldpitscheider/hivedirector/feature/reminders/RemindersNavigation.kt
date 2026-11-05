@@ -16,8 +16,8 @@ data object DueOverviewRoute : NavKey
 /** WA-16: all done tasks. */
 data object DoneTasksRoute : NavKey
 
-/** Treatment edit of a colony; a null [id] records a new treatment. */
-data class TreatmentEditRoute(val colonyId: UUID, val id: UUID?) : NavKey
+/** Treatment edit of a colony; a null [id] records a new treatment, filled from the template [templateId] when given (TP-11). */
+data class TreatmentEditRoute(val colonyId: UUID, val id: UUID?, val templateId: UUID? = null) : NavKey
 
 /** Task edit; a null [id] creates a new task, for [colonyId] if given. */
 data class TaskEditRoute(val id: UUID?, val colonyId: UUID? = null) : NavKey
@@ -42,7 +42,7 @@ fun EntryProviderScope<NavKey>.remindersEntries(navigate: (NavKey) -> Unit, back
         )
     }
     entry<DoneTasksRoute> { DoneTasksScreen(onOpenTask = { navigate(TaskEditRoute(it)) }, onClose = back) }
-    entry<TreatmentEditRoute> { route -> TreatmentEditScreen(colonyId = route.colonyId, id = route.id, onClose = back) }
+    entry<TreatmentEditRoute> { route -> TreatmentEditScreen(colonyId = route.colonyId, id = route.id, templateId = route.templateId, onClose = back) }
     entry<TaskEditRoute> { route -> TaskEditScreen(id = route.id, colonyId = route.colonyId, onClose = back) }
     entry<BatchTreatmentRoute> { route -> BatchTreatmentScreen(route.colonyIds, onClose = back) }
     entry<BatchTaskRoute> { route -> BatchTaskScreen(route.colonyIds, onClose = back) }

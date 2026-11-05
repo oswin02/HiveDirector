@@ -34,10 +34,11 @@ import java.util.UUID
 internal fun TreatmentEditScreen(
     colonyId: UUID,
     id: UUID?,
+    templateId: UUID?,
     onClose: () -> Unit,
     viewModel: TreatmentEditViewModel = hiltViewModel<TreatmentEditViewModel, TreatmentEditViewModel.Factory>(
-        key = "treatment/$colonyId/$id",
-        creationCallback = { it.create(colonyId, id) },
+        key = "treatment/$colonyId/$id/$templateId",
+        creationCallback = { it.create(colonyId, id, templateId) },
     ),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()

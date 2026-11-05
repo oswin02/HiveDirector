@@ -1,12 +1,15 @@
 package de.oswaldpitscheider.hivedirector.feature.reminders.treatment
 
 import de.oswaldpitscheider.hivedirector.core.model.Treatment
+import de.oswaldpitscheider.hivedirector.core.model.TemplateContent
 import de.oswaldpitscheider.hivedirector.core.model.validation.ValidationError
 import de.oswaldpitscheider.hivedirector.core.testing.FakeColonyRepository
 import de.oswaldpitscheider.hivedirector.core.testing.FakePersonRepository
 import de.oswaldpitscheider.hivedirector.core.testing.FakeSettingsRepository
 import de.oswaldpitscheider.hivedirector.core.testing.person
+import de.oswaldpitscheider.hivedirector.core.testing.FakeTemplateRepository
 import de.oswaldpitscheider.hivedirector.core.testing.FakeTreatmentRepository
+import de.oswaldpitscheider.hivedirector.core.testing.template
 import de.oswaldpitscheider.hivedirector.core.testing.MainDispatcherExtension
 import de.oswaldpitscheider.hivedirector.core.testing.TEST_CLOCK
 import de.oswaldpitscheider.hivedirector.core.testing.TEST_ZONE
@@ -34,8 +37,10 @@ class TreatmentEditViewModelTest {
 
     private val persons = FakePersonRepository()
     private val settings = FakeSettingsRepository()
+    private val templates = FakeTemplateRepository()
 
-    private fun editOf(id: UUID? = null) = TreatmentEditViewModel(linde.meta.id, id, treatments, colonies, persons, settings, TEST_CLOCK, TEST_ZONE)
+    private fun editOf(id: UUID? = null, templateId: UUID? = null) =
+        TreatmentEditViewModel(linde.meta.id, id, templateId, treatments, templates, colonies, persons, settings, TEST_CLOCK, TEST_ZONE)
 
     private fun TreatmentEditViewModel.change(block: TreatmentForm.() -> TreatmentForm) = update(state.value.form.block())
 
@@ -193,5 +198,41 @@ class TreatmentEditViewModelTest {
 
         assertEquals(otto.meta.id, edit.state.value.form.personId)
         assertEquals(listOf(null, otto.meta.id), edit.state.value.persons.map { it.first })
+    }
+
+    @Test
+    fun `TP-11 TP-22 a form opened from a template is filled from it, the withdrawal days stay empty`() {
+        val me = UUID.randomUUID()
+        settings.myPerson.value = me
+        val formic = template("Formic", TemplateContent.Treatment("Formic acid", "60 %", lengthDays = 14, notes = "evening"), quickAction = true)
+        templates.templates.value = listOf(formic)
+
+        val edit = editOf(templateId = formic.meta.id)
+
+        val form = edit.state.value.form
+        assertEquals(TreatmentForm(TODAY, TODAY.plusDays(13), "Formic acid", "60 %", "", "evening", me), form)
+        assertTrue(edit.state.value.isNew)
+    }
+
+    @Test
+    fun `TP-11 a form from a template is an ordinary new treatment, saved with the withdrawal days the beekeeper enters`() {
+        val formic = template("Formic", TemplateContent.Treatment("Formic acid"), quickAction = true)
+        templates.templates.value = listOf(formic)
+        val edit = editOf(templateId = formic.meta.id)
+
+        edit.save()
+        assertEquals(ValidationError.WITHDRAWAL_DAYS_MISSING, edit.state.value.errors[TreatmentField.WITHDRAWAL_DAYS])
+        edit.change { copy(withdrawalDays = "21") }
+        edit.save()
+
+        assertEquals(21, saved.withdrawalDays)
+        assertEquals("Formic acid", saved.product)
+    }
+
+    @Test
+    fun `TP-11 a template that is gone leaves an empty form`() {
+        val edit = editOf(templateId = UUID.randomUUID())
+
+        assertEquals(TreatmentForm(TODAY), edit.state.value.form.copy(personId = null))
     }
 }

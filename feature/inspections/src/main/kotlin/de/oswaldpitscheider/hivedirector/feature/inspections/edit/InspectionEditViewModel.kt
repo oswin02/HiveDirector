@@ -9,6 +9,8 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import de.oswaldpitscheider.hivedirector.core.model.Clock
 import de.oswaldpitscheider.hivedirector.core.model.Inspection
 import de.oswaldpitscheider.hivedirector.core.model.QueenCells
+import de.oswaldpitscheider.hivedirector.core.model.Template
+import de.oswaldpitscheider.hivedirector.core.model.TemplateContent
 import de.oswaldpitscheider.hivedirector.core.model.TimeZoneProvider
 import de.oswaldpitscheider.hivedirector.core.model.Person
 import de.oswaldpitscheider.hivedirector.core.model.calculation.PersonChoices
@@ -16,6 +18,7 @@ import de.oswaldpitscheider.hivedirector.core.model.repository.ColonyRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.PersonRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.SettingsRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.InspectionRepository
+import de.oswaldpitscheider.hivedirector.core.model.repository.TemplateRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.WriteResult
 import de.oswaldpitscheider.hivedirector.core.model.validation.InspectionInput
 import de.oswaldpitscheider.hivedirector.core.model.validation.Validated
@@ -63,6 +66,8 @@ data class InspectionEditState(
     val closed: Boolean = false,
     /** Everyone, in natural order; [persons] are the ones offered. */
     val people: List<Person> = emptyList(),
+    /** TP-12: the inspection templates to fill the form from, in their order. */
+    val templates: List<Template> = emptyList(),
 ) {
     /** WA-02: "nobody" first, then the active people and the inspection's own person. */
     val persons: List<Pair<UUID?, String>> get() = PersonChoices.options(people, form.personId)
@@ -74,6 +79,7 @@ class InspectionEditViewModel @AssistedInject constructor(
     @Assisted("colonyId") private val colonyId: UUID,
     @Assisted("id") private val id: UUID?,
     private val inspections: InspectionRepository,
+    templates: TemplateRepository,
     colonies: ColonyRepository,
     persons: PersonRepository,
     settings: SettingsRepository,
@@ -106,6 +112,11 @@ class InspectionEditViewModel @AssistedInject constructor(
         viewModelScope.launch {
             persons.observeAll().collect { people -> _state.update { it.copy(people = people) } }
         }
+        viewModelScope.launch {
+            templates.observeAll().collect { all ->
+                _state.update { it.copy(templates = all.filter { template -> template.content is TemplateContent.Inspection }) }
+            }
+        }
         if (id == null) {
             // WA-02: a new inspection gets the person using this device.
             viewModelScope.launch {
@@ -124,6 +135,12 @@ class InspectionEditViewModel @AssistedInject constructor(
     }
 
     fun update(form: InspectionForm) = _state.update { it.copy(form = form) }
+
+    /** TP-12: sets the values of [template] in the fields that are still empty and leaves the others as entered. */
+    fun fillFrom(template: Template) {
+        val content = template.content as? TemplateContent.Inspection ?: return
+        _state.update { it.copy(form = it.form.filledFrom(content)) }
+    }
 
     /** IN-03: picking the chosen value again sets it back to "not assessed". */
     fun pickStrength(value: Int) = _state.update { it.copy(form = it.form.copy(strength = value.unlessEqual(it.form.strength))) }
@@ -176,6 +193,20 @@ class InspectionEditViewModel @AssistedInject constructor(
         }
     }
 }
+
+/** TP-12: the values of [content] where the form is still empty; what was entered stays. */
+private fun InspectionForm.filledFrom(content: TemplateContent.Inspection) = copy(
+    strength = strength ?: content.strength?.value,
+    broodFrames = broodFrames.ifBlank { content.broodFrames?.toString().orEmpty() },
+    eggsSeen = eggsSeen ?: content.eggsSeen,
+    openBroodSeen = openBroodSeen ?: content.openBroodSeen,
+    cappedBroodSeen = cappedBroodSeen ?: content.cappedBroodSeen,
+    queenSeen = queenSeen ?: content.queenSeen,
+    queenCells = queenCells ?: content.queenCells,
+    queenlessSuspected = queenlessSuspected ?: content.queenlessSuspected,
+    foodStores = foodStores ?: content.foodStores?.value,
+    notes = notes.ifBlank { content.notes.orEmpty() },
+)
 
 private fun Int.unlessEqual(current: Int?): Int? = if (this == current) null else this
 

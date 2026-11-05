@@ -7,11 +7,14 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.ui.Modifier
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.unit.dp
 import androidx.core.graphics.Insets
 import androidx.core.view.ViewCompat
@@ -91,5 +94,20 @@ class ReadableScaffoldTest {
         }
 
         assertEquals(420.dp, composeRule.onNodeWithTag("content").getUnclippedBoundsInRoot().bottom)
+    }
+
+    @Test
+    @Config(qualifiers = "w360dp-h720dp")
+    fun `TP-11 a part of the screen shows a message with an action through the shared snackbar host`() {
+        composeRule.setContent {
+            ReadableScaffold { padding ->
+                val snackbar = LocalSnackbarHostState.current
+                LaunchedEffect(Unit) { snackbar?.showSnackbar("Saved", actionLabel = "Undo") }
+                Box(Modifier.padding(padding).fillMaxSize())
+            }
+        }
+
+        composeRule.onNodeWithText("Saved").assertIsDisplayed()
+        composeRule.onNodeWithText("Undo").assertIsDisplayed()
     }
 }

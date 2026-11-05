@@ -7,6 +7,7 @@ import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
 import dagger.hilt.android.lifecycle.HiltViewModel
 import de.oswaldpitscheider.hivedirector.core.model.Clock
+import de.oswaldpitscheider.hivedirector.core.model.TemplateContent
 import de.oswaldpitscheider.hivedirector.core.model.TimeZoneProvider
 import de.oswaldpitscheider.hivedirector.core.model.Treatment
 import de.oswaldpitscheider.hivedirector.core.model.Person
@@ -14,6 +15,7 @@ import de.oswaldpitscheider.hivedirector.core.model.calculation.PersonChoices
 import de.oswaldpitscheider.hivedirector.core.model.repository.ColonyRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.PersonRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.SettingsRepository
+import de.oswaldpitscheider.hivedirector.core.model.repository.TemplateRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.TreatmentRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.WriteResult
 import de.oswaldpitscheider.hivedirector.core.model.validation.TreatmentInput
@@ -67,7 +69,9 @@ data class TreatmentEditState(
 class TreatmentEditViewModel @AssistedInject constructor(
     @Assisted("colonyId") private val colonyId: UUID,
     @Assisted("id") private val id: UUID?,
+    @Assisted("templateId") private val templateId: UUID?,
     private val treatments: TreatmentRepository,
+    private val templates: TemplateRepository,
     colonies: ColonyRepository,
     persons: PersonRepository,
     settings: SettingsRepository,
@@ -77,7 +81,11 @@ class TreatmentEditViewModel @AssistedInject constructor(
 
     @AssistedFactory
     interface Factory {
-        fun create(@Assisted("colonyId") colonyId: UUID, @Assisted("id") id: UUID?): TreatmentEditViewModel
+        fun create(
+            @Assisted("colonyId") colonyId: UUID,
+            @Assisted("id") id: UUID?,
+            @Assisted("templateId") templateId: UUID?,
+        ): TreatmentEditViewModel
     }
 
     private val today = clock.now().atZone(zones.zone()).toLocalDate()
@@ -95,6 +103,13 @@ class TreatmentEditViewModel @AssistedInject constructor(
             persons.observeAll().collect { people -> _state.update { it.copy(people = people) } }
         }
         if (id == null) {
+            // TP-11: a form from a template starts with its values, the withdrawal days only if the template holds them.
+            if (templateId != null) {
+                viewModelScope.launch {
+                    val content = templates.find(templateId)?.content as? TemplateContent.Treatment ?: return@launch
+                    _state.update { it.copy(form = it.form.filledFrom(content, today)) }
+                }
+            }
             // WA-02: a new treatment gets the person using this device.
             viewModelScope.launch {
                 val me = settings.myPerson.first()
@@ -154,6 +169,16 @@ class TreatmentEditViewModel @AssistedInject constructor(
         }
     }
 }
+
+/** TP-11, TP-05: the dates and values of a treatment made from [content] today. */
+private fun TreatmentForm.filledFrom(content: TemplateContent.Treatment, today: LocalDate) = copy(
+    date = today,
+    endDate = content.lengthDays?.let { today.plusDays(it - 1L) },
+    product = content.product,
+    dose = content.dose.orEmpty(),
+    withdrawalDays = content.withdrawalDays?.toString().orEmpty(),
+    notes = content.notes.orEmpty(),
+)
 
 private fun Treatment.toForm() = TreatmentForm(
     date = date,

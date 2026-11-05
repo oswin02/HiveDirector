@@ -11,12 +11,23 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.ScaffoldDefaults
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+
+/**
+ * The snackbar host of the screen's [ReadableScaffold], so a part of a screen that belongs to another feature can show
+ * a message with an action, e.g. "Undo" (TP-11). Null outside such a screen.
+ */
+val LocalSnackbarHostState = staticCompositionLocalOf<SnackbarHostState?> { null }
 
 /** LS-03, LS-04: the widest content of a screen, so lines and forms stay readable on tablets and Chromebooks. */
 object ContentWidth {
@@ -37,7 +48,8 @@ object ContentWidth {
 @Composable
 fun ReadableScaffold(
     topBar: @Composable () -> Unit = {},
-    snackbarHost: @Composable () -> Unit = {},
+    snackbarHostState: SnackbarHostState = remember { SnackbarHostState() },
+    snackbarHost: @Composable () -> Unit = { SnackbarHost(snackbarHostState) },
     floatingActionButton: @Composable () -> Unit = {},
     containerColor: Color = MaterialTheme.colorScheme.background,
     maxContentWidth: Dp = ContentWidth.READABLE,
@@ -49,7 +61,9 @@ fun ReadableScaffold(
     containerColor = containerColor,
     contentWindowInsets = ScaffoldDefaults.contentWindowInsets.union(WindowInsets.ime),
 ) { padding ->
-    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
-        Box(Modifier.widthIn(max = maxContentWidth).fillMaxWidth()) { content(padding) }
+    CompositionLocalProvider(LocalSnackbarHostState provides snackbarHostState) {
+        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
+            Box(Modifier.widthIn(max = maxContentWidth).fillMaxWidth()) { content(padding) }
+        }
     }
 }

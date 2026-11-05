@@ -50,4 +50,5 @@
     <string name="inspections_round_inspect_now">Tap to inspect now</string>
     <string name="inspections_round_done">Done</string>
     <string name="inspections_kind">Inspection</string>
+    <string name="inspections_fill_from_template">Fill from template</string>
 </resources>

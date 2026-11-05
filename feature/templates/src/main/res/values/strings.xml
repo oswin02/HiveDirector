@@ -36,4 +36,8 @@
     <string name="templates_error_title_missing">Enter a title.</string>
     <string name="templates_error_due_in_days">0 to 365 days.</string>
     <string name="templates_error_inspection_empty">Set at least one value or a note.</string>
+    <string name="templates_more_actions">More actions</string>
+    <string name="templates_saved">%1$s saved</string>
+    <string name="templates_undo">Undo</string>
+    <string name="templates_not_saved">%1$s could not be saved</string>
 </resources>
