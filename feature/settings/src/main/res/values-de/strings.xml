@@ -74,4 +74,6 @@
         <item quantity="one">%d Beute hat diesen Typ. Gib ihr zuerst einen anderen Typ.</item>
         <item quantity="other">%d Beuten haben diesen Typ. Gib ihnen zuerst einen anderen Typ.</item>
     </plurals>
+    <string name="settings_labels_app_line">Zeile mit App-Symbol und hivedirector.app</string>
+    <string name="settings_labels_type_line">Beutentyp</string>
 </resources>

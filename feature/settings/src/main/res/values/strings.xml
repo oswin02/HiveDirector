@@ -74,4 +74,6 @@
         <item quantity="one">%d hive has this type. Give it another type first.</item>
         <item quantity="other">%d hives have this type. Give them another type first.</item>
     </plurals>
+    <string name="settings_labels_app_line">Line with the app icon and hivedirector.app</string>
+    <string name="settings_labels_type_line">Hive type</string>
 </resources>

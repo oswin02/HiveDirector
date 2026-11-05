@@ -73,6 +73,18 @@ class FakeSettingsRepository : SettingsRepository {
         myPerson.value = id
     }
 
+    override val labelAppLine = MutableStateFlow(true)
+
+    override suspend fun setLabelAppLine(on: Boolean) {
+        labelAppLine.value = on
+    }
+
+    override val labelTypeLine = MutableStateFlow(false)
+
+    override suspend fun setLabelTypeLine(on: Boolean) {
+        labelTypeLine.value = on
+    }
+
     override val onlyMine = MutableStateFlow(false)
 
     override suspend fun setOnlyMine(on: Boolean) {

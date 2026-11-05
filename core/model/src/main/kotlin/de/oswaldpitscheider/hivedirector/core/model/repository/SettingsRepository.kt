@@ -27,6 +27,16 @@ interface SettingsRepository {
 
     suspend fun setLabelPage(value: LabelPage)
 
+    /** QR-29: labels show the line with the app icon; on until switched off. */
+    val labelAppLine: Flow<Boolean>
+
+    suspend fun setLabelAppLine(on: Boolean)
+
+    /** QR-30: labels show the hive type; off until switched on. */
+    val labelTypeLine: Flow<Boolean>
+
+    suspend fun setLabelTypeLine(on: Boolean)
+
     /** Light, dark or like the system; like the system until chosen (LF-09). */
     val themeMode: Flow<ThemeMode>
 

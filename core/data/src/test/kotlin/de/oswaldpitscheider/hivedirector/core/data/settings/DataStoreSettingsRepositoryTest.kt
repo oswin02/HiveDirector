@@ -232,4 +232,18 @@ class DataStoreSettingsRepositoryTest {
 
         assertEquals(true, settings.onlyMine.first())
     }
+
+    @Test
+    fun `QR-29 QR-30 labels show the line with the app icon until switched off, and the type once switched on`() = runTest {
+        val settings = DataStoreSettingsRepository(store(), device())
+
+        assertEquals(true, settings.labelAppLine.first())
+        assertEquals(false, settings.labelTypeLine.first())
+
+        settings.setLabelAppLine(false)
+        settings.setLabelTypeLine(true)
+
+        assertEquals(false, settings.labelAppLine.first())
+        assertEquals(true, settings.labelTypeLine.first())
+    }
 }

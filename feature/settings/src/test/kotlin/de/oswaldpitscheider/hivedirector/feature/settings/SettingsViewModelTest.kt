@@ -146,4 +146,19 @@ class SettingsViewModelTest {
         assertEquals(ValidationError.LABELS_DO_NOT_FIT, vm.state.value.labelPageErrors[LabelPageField.PAGE])
         assertEquals(LabelPage.DEFAULT, settings.labelPage.value)
     }
+
+    @Test
+    fun `QR-29 QR-30 the switches for the line with the app icon and the type line show the stored choice and save a change`() {
+        val vm = settingsOf()
+        assertTrue(vm.state.value.labelAppLine)
+        assertFalse(vm.state.value.labelTypeLine)
+
+        vm.setLabelAppLine(false)
+        vm.setLabelTypeLine(true)
+
+        assertFalse(settings.labelAppLine.value)
+        assertTrue(settings.labelTypeLine.value)
+        assertFalse(vm.state.value.labelAppLine)
+        assertTrue(vm.state.value.labelTypeLine)
+    }
 }

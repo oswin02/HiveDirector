@@ -114,6 +114,18 @@ class DataStoreSettingsRepository(
         device.edit { prefs -> if (id == null) prefs.remove(DeviceKeys.MY_PERSON) else prefs[DeviceKeys.MY_PERSON] = id.toString() }
     }
 
+    override val labelAppLine: Flow<Boolean> = dataStore.read { it[SettingsKeys.LABEL_APP_LINE] ?: true }
+
+    override suspend fun setLabelAppLine(on: Boolean) {
+        dataStore.edit { it[SettingsKeys.LABEL_APP_LINE] = on }
+    }
+
+    override val labelTypeLine: Flow<Boolean> = dataStore.read { it[SettingsKeys.LABEL_TYPE_LINE] ?: false }
+
+    override suspend fun setLabelTypeLine(on: Boolean) {
+        dataStore.edit { it[SettingsKeys.LABEL_TYPE_LINE] = on }
+    }
+
     override val onlyMine: Flow<Boolean> = dataStore.read { it[SettingsKeys.ONLY_MINE] ?: false }
 
     override suspend fun setOnlyMine(on: Boolean) {

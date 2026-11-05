@@ -183,6 +183,9 @@ private fun LabelPageSection(state: SettingsState, viewModel: SettingsViewModel)
     val errors = state.labelPageErrors.mapValues { stringResource(it.value.message()) }
     SectionTitle(R.string.settings_labels)
     Hint(stringResource(R.string.settings_labels_hint))
+    // QR-29, QR-30: what the labels show besides the QR code and the name.
+    SwitchRow(stringResource(R.string.settings_labels_app_line), state.labelAppLine, viewModel::setLabelAppLine)
+    SwitchRow(stringResource(R.string.settings_labels_type_line), state.labelTypeLine, viewModel::setLabelTypeLine)
     val update = viewModel::updateLabelPage
     NumberPair(
         R.string.settings_labels_width to Triple(form.labelWidthMm, errors[LabelPageField.WIDTH]) { v: String -> update(form.copy(labelWidthMm = v)) },

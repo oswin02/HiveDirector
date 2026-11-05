@@ -12,6 +12,8 @@ internal object SettingsKeys {
     val WALLPAPER_COLOURS = booleanPreferencesKey("wallpaperColours")
     val THEME_MODE = stringPreferencesKey("themeMode")
     val ONLY_MINE = booleanPreferencesKey("onlyMine")
+    val LABEL_APP_LINE = booleanPreferencesKey("labelAppLine")
+    val LABEL_TYPE_LINE = booleanPreferencesKey("labelTypeLine")
 }
 
 /** Keys in the device state, which Android's backup leaves out (SY-21). Renaming one loses the stored value. */

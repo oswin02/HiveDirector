@@ -53,6 +53,10 @@ data class SettingsState(
     val wallpaperColours: Boolean = false,
     /** LF-09: light, dark or like the system. */
     val themeMode: ThemeMode = ThemeMode.SYSTEM,
+    /** QR-29: the line with the app icon on the labels. */
+    val labelAppLine: Boolean = true,
+    /** QR-30: the hive type on the labels. */
+    val labelTypeLine: Boolean = false,
 ) {
     /** Columns and rows for the typed label page (QR-11); null while it is not valid. */
     val labelGrid: Pair<Int, Int>? get() = (labelPage.toInput()?.toLabelPage() as? Validated.Valid)?.value?.let { it.columns to it.rows }
@@ -82,6 +86,12 @@ class SettingsViewModel @Inject constructor(private val settings: SettingsReposi
         }
         viewModelScope.launch {
             settings.wallpaperColours.collect { on -> _state.update { it.copy(wallpaperColours = on) } }
+        }
+        viewModelScope.launch {
+            settings.labelAppLine.collect { on -> _state.update { it.copy(labelAppLine = on) } }
+        }
+        viewModelScope.launch {
+            settings.labelTypeLine.collect { on -> _state.update { it.copy(labelTypeLine = on) } }
         }
     }
 
@@ -155,6 +165,14 @@ class SettingsViewModel @Inject constructor(private val settings: SettingsReposi
     }
 
     /** LF-01: applies at once, the whole app changes its colours. */
+    fun setLabelAppLine(on: Boolean) {
+        viewModelScope.launch { settings.setLabelAppLine(on) }
+    }
+
+    fun setLabelTypeLine(on: Boolean) {
+        viewModelScope.launch { settings.setLabelTypeLine(on) }
+    }
+
     fun setWallpaperColours(on: Boolean) {
         viewModelScope.launch { settings.setWallpaperColours(on) }
     }
