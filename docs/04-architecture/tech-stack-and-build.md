@@ -110,9 +110,9 @@ Debug builds use the application ID `de.oswaldpitscheider.hivedirector.debug` an
 
 1. Checks the tag format and derives `versionName = X.Y.Z` and `versionCode = X * 10000 + Y * 100 + Z`.
 2. Takes the release notes for `X.Y.Z` from `CHANGELOG.md` with `tools/release-notes.py`; fails if they are missing (see below).
-3. Runs `./gradlew test`.
-4. Builds `assembleRelease` and `bundleRelease` with the signing values from the repository secrets below, passed as `ORG_GRADLE_PROJECT_*` environment variables.
-5. Fails unless `apksigner verify` accepts the APK and `jarsigner -verify` accepts the App Bundle.
+3. Builds `assembleRelease` and `bundleRelease` with the signing values from the repository secrets below, passed as `ORG_GRADLE_PROJECT_*` environment variables. It does not run the tests: they run in the CI ([ADR 0050](../07-decisions/0050-release-waits-for-ci-instead-of-testing-again.md)).
+4. Fails unless `apksigner verify` accepts the APK and `jarsigner -verify` accepts the App Bundle.
+5. Waits for the CI run of the tagged commit and fails when it did not pass or does not exist.
 6. Creates a GitHub release with these notes, `HiveDirector-X.Y.Z.apk`, `HiveDirector-X.Y.Z.aab` and a `.sha256` file for each.
 
 The owner uploads the App Bundle to the Google Play Console by hand. The key of the release keystore is Play's upload key; Google Play signs the installed app with its own key (Play App Signing).

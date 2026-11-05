@@ -1,5 +1,6 @@
 # Builds a signed release APK and App Bundle for a tag vX.Y.Z and attaches them to a GitHub release.
-# See docs/07-decisions/0013-release-apk-from-ci.md, 0014-release-notes-from-changelog.md, 0028-play-upload-by-hand.md
+# See docs/07-decisions/0013-release-apk-from-ci.md, 0014-release-notes-from-changelog.md, 0028-play-upload-by-hand.md,
+# 0050-release-waits-for-ci-instead-of-testing-again.md
 # and docs/04-architecture/tech-stack-and-build.md.
 name: Release
 
@@ -9,6 +10,8 @@ on:
 
 permissions:
   contents: write
+  # Reads the CI run of the tagged commit.
+  actions: read
 
 concurrency:
   group: release-${{ github.ref }}
@@ -51,9 +54,6 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@v5
 
-      - name: Run tests
-        run: ./gradlew test
-
       - name: Restore keystore
         env:
           KEYSTORE_BASE64: ${{ secrets.HIVEDIRECTOR_KEYSTORE_BASE64 }}
@@ -91,6 +91,26 @@ jobs:
           cp "$aab" "dist/HiveDirector-$VERSION.aab"
           (cd dist && sha256sum "HiveDirector-$VERSION.apk" > "HiveDirector-$VERSION.apk.sha256" \
             && sha256sum "HiveDirector-$VERSION.aab" > "HiveDirector-$VERSION.aab.sha256")
+
+      # The tests and lint run in the CI workflow for the pushed commit; the release is only created when that run passed.
+      # This step starts after the build, so the build and the CI run in parallel. See docs/07-decisions/0050.
+      - name: Wait for the CI of this commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          SHA: ${{ github.sha }}
+        run: |
+          run_id=""
+          for _ in $(seq 1 12); do
+            run_id=$(gh run list --workflow ci.yml --commit "$SHA" --event push --limit 1 --json databaseId --jq '.[0].databaseId // empty')
+            [ -n "$run_id" ] && break
+            sleep 10
+          done
+          if [ -z "$run_id" ]; then
+            echo "::error::No CI run found for commit $SHA. Push the commit to main first; the CI has to pass before a release."
+            exit 1
+          fi
+          gh run watch "$run_id" --interval 15 --exit-status
 
       - name: Create GitHub release
         env:

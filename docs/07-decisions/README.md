@@ -56,6 +56,7 @@ Each file records one decision that shaped the project, with the alternatives th
 | [0047](0047-label-colour-by-hive-type.md) | Labels show the colour of their hive type | accepted |
 | [0048](0048-type-in-the-code-of-labels-printed-in-advance.md) | Labels printed in advance carry their hive type in the code | accepted |
 | [0049](0049-coloured-label-with-notches-and-readable-text.md) | Coloured labels with thumbtack notches and text that stays readable | accepted |
+| [0050](0050-release-waits-for-ci-instead-of-testing-again.md) | The release waits for the CI instead of testing again | accepted |
 
 ## Writing a New Record
 - File name: `NNNN-short-title.md`, numbered in order. Numbers are never reused.
