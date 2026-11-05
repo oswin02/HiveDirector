@@ -56,6 +56,7 @@ import de.oswaldpitscheider.hivedirector.core.ui.component.rememberDateFormatter
 import de.oswaldpitscheider.hivedirector.core.ui.state.EmptyMessage
 import de.oswaldpitscheider.hivedirector.core.ui.state.StateContent
 import de.oswaldpitscheider.hivedirector.feature.hives.R
+import de.oswaldpitscheider.hivedirector.feature.hives.apiary.rememberNavigate
 import de.oswaldpitscheider.hivedirector.feature.hives.migrate.MigrateSource
 import java.util.UUID
 import de.oswaldpitscheider.hivedirector.core.ui.R as UiR
@@ -108,6 +109,7 @@ internal fun ColonyListScreen(
             }
         },
     ) { padding ->
+        val navigate = rememberNavigate()
         Column(Modifier.padding(padding)) {
             Row(Modifier.padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 FilterChip(
@@ -131,6 +133,12 @@ internal fun ColonyListScreen(
                             OutlinedButton(onClick = { migrate(MigrateSource.Apiary(apiaryId)) }, modifier = Modifier.weight(1f)) {
                                 Text(stringResource(R.string.hives_migrate))
                             }
+                        }
+                    }
+                    // AL-10: only an apiary with coordinates can be navigated to.
+                    state.navigateLink?.let { link ->
+                        OutlinedButton(onClick = { navigate(link) }, modifier = Modifier.fillMaxWidth()) {
+                            Text(stringResource(R.string.hives_navigate))
                         }
                     }
                 }

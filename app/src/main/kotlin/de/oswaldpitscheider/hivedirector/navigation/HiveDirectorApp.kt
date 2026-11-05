@@ -75,6 +75,7 @@ import de.oswaldpitscheider.hivedirector.feature.inspections.edit.InspectionTemp
 import de.oswaldpitscheider.hivedirector.feature.sync.syncEntries
 import de.oswaldpitscheider.hivedirector.feature.sync.unreadSyncNotices
 import de.oswaldpitscheider.hivedirector.feature.settings.settingsEntries
+import de.oswaldpitscheider.hivedirector.core.ui.component.NoticeDialog
 import java.util.UUID
 import de.oswaldpitscheider.hivedirector.core.ui.R as UiR
 import de.oswaldpitscheider.hivedirector.feature.inspections.R as InspectionsR
@@ -82,7 +83,12 @@ import de.oswaldpitscheider.hivedirector.feature.inspections.R as InspectionsR
 /** Bottom bar or navigation rail (LS-01), scan button (LS-02) and the screen on top of the back stack. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun HiveDirectorApp(backStack: AppBackStack, onExit: () -> Unit) {
+fun HiveDirectorApp(
+    backStack: AppBackStack,
+    onExit: () -> Unit,
+    noPositionShared: Boolean = false,
+    onDismissNoPositionShared: () -> Unit = {},
+) {
     val state by backStack.state.collectAsState()
     val unreadSyncNotices = unreadSyncNotices()
 
@@ -197,6 +203,14 @@ fun HiveDirectorApp(backStack: AppBackStack, onExit: () -> Unit) {
                 syncEntries(back = { backStack.back() })
                 aboutEntries(back = { backStack.back() })
             },
+        )
+    }
+    // AL-05: a shared place without a position says how to copy the coordinates.
+    if (noPositionShared) {
+        NoticeDialog(
+            title = stringResource(R.string.shared_no_position_title),
+            text = stringResource(R.string.shared_no_position_text),
+            onDismiss = onDismissNoPositionShared,
         )
     }
 }

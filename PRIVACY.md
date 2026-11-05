@@ -1,6 +1,6 @@
 # HiveDirector – Datenschutzerklärung / Privacy Policy
 
-Stand / Effective: 2026-11-02
+Stand / Effective: 2026-11-05
 
 [Deutsch](#deutsch) · [English](#english)
 
@@ -27,6 +27,9 @@ Android kann die Einträge und Einstellungen in der Sicherung deines Google-Kont
 
 ### Kamera
 Die Kamera wird nur zum Scannen der QR-Etiketten verwendet. Die Erkennung läuft auf dem Gerät. Die Bilder werden weder gespeichert noch übertragen.
+
+### Standort
+Den Standort deines Handys liest die App nur, wenn du im Bienenstand-Formular auf „Aktuelle Position verwenden“ tippst, nie im Hintergrund. Er wird nur als Koordinaten des Bienenstands gespeichert und verlässt das Handy nur als Teil des Bienenstands im Sync-Ordner (siehe Synchronisation) und in der Android-Sicherung. Die App sendet den Standort an niemanden. Koordinaten, die du aus einer Karten-App einfügst oder an die App teilst, liest die App aus dem Text; sie öffnet dabei keinen Link und ruft keine Karte ab. Mit „Navigieren“ übergibt die App die Koordinaten und den Namen des Bienenstands an die Karten-App deiner Wahl; dort gelten deren Bedingungen.
 
 ### QR-Etiketten und die Webseite hivedirector.app
 Ein QR-Etikett enthält einen Link auf `hivedirector.app` mit der Kennung und der Nummer der Beute. Ist HiveDirector installiert, öffnet Android den Link direkt in der App; dabei wird nichts übertragen. Android prüft dazu gelegentlich die Datei `hivedirector.app/.well-known/assetlinks.json`, ohne Angaben über dich. Öffnest du den Link auf einem Gerät ohne App, lädt dein Browser die Webseite. Sie wird über GitHub Pages (GitHub Inc.) und Cloudflare (Cloudflare Inc.) ausgeliefert, die dabei wie jeder Webserver deine IP-Adresse, Browserangaben und den aufgerufenen Link mit Kennung und Nummer der Beute verarbeiten, für den Betrieb und die Sicherheit der Seite. Die Webseite setzt keine Cookies und hat keine Analyse. Der Entwickler wertet diese Angaben nicht aus.
@@ -72,6 +75,9 @@ Android may keep the records and settings in the backup of your Google account a
 
 ### Camera
 The camera is used only to scan the QR labels. Recognition runs on the device. Images are neither stored nor transmitted.
+
+### Location
+The app reads your phone's location only when you tap "Use current position" in the apiary form, never in the background. It is stored only as the apiary's coordinates and leaves the phone only as part of the apiary in the sync folder (see Sync) and in the Android backup. The app sends the location to nobody. Coordinates you paste from a map app or share to the app are read from the text; the app opens no link and loads no map. With "Navigate" the app hands the coordinates and the name of the apiary to the map app of your choice; its terms apply there.
 
 ### QR labels and the website hivedirector.app
 A QR label holds a link to `hivedirector.app` with the identifier and the number of the hive. With HiveDirector installed, Android opens the link right in the app; nothing is transmitted. For this, Android checks the file `hivedirector.app/.well-known/assetlinks.json` from time to time, without data about you. If you open the link on a device without the app, your browser loads the website. It is served through GitHub Pages (GitHub Inc.) and Cloudflare (Cloudflare Inc.), which, like any web server, process your IP address, browser details and the opened link with the hive's identifier and number, to run and secure the site. The website sets no cookies and has no analytics. The developer does not evaluate this data.

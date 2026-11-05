@@ -20,11 +20,17 @@ How to write entries (docs/04-architecture/tech-stack-and-build.md#release-notes
 
 #### Neu
 - Position eines Bienenstands vom Handy: „Aktuelle Position verwenden“ im Bienenstand-Formular trägt Breiten- und Längengrad ein. Der Standort wird nur auf diesen Tipp hin abgefragt, nie im Hintergrund. Vorher erklärt die App, wozu sie ihn braucht; mit nur dem ungefähren Standort weist sie darauf hin, dass die Position um einige Kilometer abweichen kann. Findet das Handy innerhalb von 30 Sekunden keine Position, sagt die App es und lässt die Koordinaten, wie sie waren.
+- „Koordinaten einfügen“ im Bienenstand-Formular liest Breiten- und Längengrad aus der Zwischenablage, zum Beispiel von einem Punkt, den du in Google Maps gedrückt gehalten und dessen Koordinaten du kopiert hast.
+- Orte aus einer Karten-App teilen: Teile einen Ort an HiveDirector, wähle einen Bienenstand oder einen neuen, und seine Koordinaten sind im Formular eingetragen. Das klappt bei Links, in denen die Koordinaten stehen (geo-Links, OpenStreetMap, lange Google-Maps-Adressen). Bei Google-Kurzlinks zeigt die App, wie du die Koordinaten kopierst.
+- „Navigieren“ bei Bienenständen mit Koordinaten (in der Völkerliste und in der Übersicht): öffnet die Karten-App deiner Wahl mit dem Standort. Der Datenschutzhinweis sagt jetzt auch, wie die App mit dem Standort umgeht.
 
 ### English
 
 #### New
 - Position of an apiary from the phone: "Use current position" in the apiary form fills in latitude and longitude. The location is asked for only on this tap, never in the background. The app first explains why it needs it; with only the approximate location it says that the position may be off by some kilometres. If the phone finds no position within 30 seconds, the app says so and leaves the coordinates as they were.
+- "Paste coordinates" in the apiary form reads latitude and longitude from the clipboard, for example from a point you pressed in Google Maps and whose coordinates you copied.
+- Sharing places from a map app: share a place to HiveDirector, choose an apiary or a new one, and its coordinates are filled into the form. This works for links that contain the coordinates (geo links, OpenStreetMap, long Google Maps addresses). For Google short links the app shows how to copy the coordinates.
+- "Navigate" for apiaries with coordinates (in the colony list and in the overview): opens the map app of your choice at the location. The privacy note now also says how the app handles the location.
 
 ## [0.16.0] – 2026-11-05
 

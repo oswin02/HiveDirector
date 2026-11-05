@@ -1,6 +1,6 @@
 # Google Play Console – Prepared Answers
 
-As of: 2026-11-02. For the owner, who enters these answers in the Play Console by hand ([ADR 0028](../docs/07-decisions/0028-play-upload-by-hand.md)). Check them again when a library or permission is added. The texts and images of the listing are in `metadata/android/`; the privacy policy is [`PRIVACY.md`](../PRIVACY.md), published at https://hivedirector.app/privacy/ (generated with `tools/privacy-html.py` into the website repository `oswin02/HiveDirector_website`; publish it again after every change).
+As of: 2026-11-05. For the owner, who enters these answers in the Play Console by hand ([ADR 0028](../docs/07-decisions/0028-play-upload-by-hand.md)). Check them again when a library or permission is added. The texts and images of the listing are in `metadata/android/`; the privacy policy is [`PRIVACY.md`](../PRIVACY.md), published at https://hivedirector.app/privacy/ (generated with `tools/privacy-html.py` into the website repository `oswin02/HiveDirector_website`; publish it again after every change).
 
 ## App Content
 
@@ -20,7 +20,7 @@ As of: 2026-11-02. For the owner, who enters these answers in the Play Console b
 
 ## Data Safety
 
-Sources: the merged release manifest (permissions: camera, internet and network state from ML Kit, notifications, exact alarms, boot completed) and Google's [ML Kit data disclosure](https://developers.google.com/ml-kit/android-data-disclosure) for the bundled barcode model.
+Sources: the merged release manifest (permissions: camera, internet and network state from ML Kit, notifications, exact alarms, boot completed, fine and approximate location) and Google's [ML Kit data disclosure](https://developers.google.com/ml-kit/android-data-disclosure) for the bundled barcode model.
 
 **Does your app collect or share any of the required user data types?** Yes, through Google ML Kit only. The app itself sends nothing to the developer. The sync file is written through the Storage Access Framework into a folder the user chooses; the app does not transmit it itself, the user's storage app does. The error report (ER-05) is the same: the app hands a text file to Android's share sheet, and the app the user picks sends it; the app transmits nothing itself. Should Google count a report e-mailed to the developer as collected, add "App info and performance → Crash logs and Diagnostics: collected, optional, App functionality".
 
@@ -33,7 +33,7 @@ Sources: the merged release manifest (permissions: camera, internet and network 
 | App info and performance → Diagnostics | Yes (ML Kit: API, latency, image format, input and output size) | No | No | Required | Analytics |
 | Device or other IDs | Yes (ML Kit: per-installation identifier, not intended to identify a user or device) | No | No | Required | Analytics |
 
-Not collected: location, personal info, financial info, health, messages, photos and videos (the camera image stays on the device), audio, files and docs, calendar, contacts, app activity, web browsing.
+Not collected: location (the app reads it on the device only when the beekeeper taps "Use current position", keeps it only as the apiary's coordinates and never transmits it itself; the sync file with the coordinates goes to the user's own folder), personal info, financial info, health, messages, photos and videos (the camera image stays on the device), audio, files and docs, calendar, contacts, app activity, web browsing.
 
 ## Permissions
 
@@ -41,6 +41,7 @@ Not collected: location, personal info, financial info, health, messages, photos
 |---|---|
 | `SCHEDULE_EXACT_ALARM` | The app is not an alarm clock or calendar, so Google Play may ask for a declaration. Use case: notifications on the due day of an inspection, the end of a withdrawal period or a user's reminder, at the time the user chose (RM-32). Without the permission, the due overview still lists everything. |
 | `CAMERA` | Scanning the QR labels on the hives (QR-21); no images are stored or transmitted. |
+| `ACCESS_FINE_LOCATION`, `ACCESS_COARSE_LOCATION` | Taking the position of an apiary with one tap on "Use current position" (AL-01); never in the background, not transmitted. The approximate location is enough (AL-02). Google Play may ask why the app needs the location: use case "the beekeeper records where an apiary stands", core function of the apiary form. |
 
 ## Store Settings
 

@@ -11,6 +11,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -54,6 +55,7 @@ internal fun ApiaryOverviewScreen(
             }
         },
     ) { padding ->
+        val navigate = rememberNavigate()
         StateContent(
             state = state,
             modifier = Modifier.padding(padding),
@@ -66,7 +68,7 @@ internal fun ApiaryOverviewScreen(
         ) { apiaries ->
             LazyColumn(contentPadding = PaddingValues(bottom = 88.dp)) {
                 item { Shortcuts(onAllColonies, onAllHives) }
-                items(apiaries, key = { it.id }) { apiary -> ApiaryRow(apiary) { onOpen(apiary.id) } }
+                items(apiaries, key = { it.id }) { apiary -> ApiaryRow(apiary, onNavigate = navigate) { onOpen(apiary.id) } }
             }
         }
     }
@@ -88,7 +90,7 @@ private fun Shortcuts(onAllColonies: () -> Unit, onAllHives: () -> Unit) {
 }
 
 @Composable
-private fun ApiaryRow(apiary: ApiaryOverviewItem, onClick: () -> Unit) {
+private fun ApiaryRow(apiary: ApiaryOverviewItem, onNavigate: (String) -> Unit, onClick: () -> Unit) {
     ListItem(
         leadingContent = { Icon(painterResource(UiR.drawable.ic_location_on), null, tint = MaterialTheme.colorScheme.primary) },
         headlineContent = { Text(apiary.name) },
@@ -105,6 +107,14 @@ private fun ApiaryRow(apiary: ApiaryOverviewItem, onClick: () -> Unit) {
                 }
                 if (apiary.runningWithdrawals > 0) {
                     NoteChip(pluralStringResource(R.plurals.hives_apiary_withdrawals, apiary.runningWithdrawals, apiary.runningWithdrawals), NoteTone.TERTIARY)
+                }
+            }
+        },
+        // AL-10: only an apiary with coordinates can be navigated to.
+        trailingContent = apiary.navigateLink?.let { link ->
+            {
+                IconButton(onClick = { onNavigate(link) }) {
+                    Icon(painterResource(UiR.drawable.ic_directions), stringResource(R.string.hives_navigate))
                 }
             }
         },

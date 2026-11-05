@@ -209,4 +209,10 @@
     <string name="hives_apiary_position_settings">Open app settings</string>
     <string name="hives_apiary_position_timed_out">No position found within 30 seconds. The coordinates stay as they were.</string>
     <string name="hives_apiary_position_off">The phone\'s location is switched off. Switch it on, or type the coordinates.</string>
+    <string name="hives_apiary_paste_failed">No coordinates found. In your map app press a point, tap its coordinates to copy them, then paste them here.</string>
+    <string name="hives_apiary_paste">Paste coordinates</string>
+    <string name="hives_shared_position_title">Position for which apiary?</string>
+    <string name="hives_shared_position_new">New apiary</string>
+    <string name="hives_navigate">Navigate</string>
+    <string name="hives_navigate_no_app">No app for map links found. Install a map app.</string>
 </resources>

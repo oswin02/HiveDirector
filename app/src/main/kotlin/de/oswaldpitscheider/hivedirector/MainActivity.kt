@@ -40,7 +40,13 @@ class MainActivity : ComponentActivity() {
                 enableEdgeToEdge(statusBarStyle = bars, navigationBarStyle = bars)
             }
             HiveDirectorTheme(darkTheme = dark, dynamicColor = wallpaperColours) {
-                HiveDirectorApp(backStack = navigation.backStack, onExit = ::finish)
+                val noPositionShared by navigation.noPositionShared.collectAsStateWithLifecycle()
+                HiveDirectorApp(
+                    backStack = navigation.backStack,
+                    onExit = ::finish,
+                    noPositionShared = noPositionShared,
+                    onDismissNoPositionShared = navigation::dismissNoPositionShared,
+                )
             }
         }
     }
@@ -50,9 +56,11 @@ class MainActivity : ComponentActivity() {
         openIntent(intent)
     }
 
-    /** RM-36: a tapped notification opens the due overview; QR-26: a label's link is handled like a scan. */
+    /** RM-36: a tapped notification opens the due overview; QR-26: a label's link is handled like a scan; AL-05: a shared place. */
     private fun openIntent(intent: Intent?) {
         NotificationTarget.from(intent)?.let(navigation::open)
         intent?.takeIf { it.action == Intent.ACTION_VIEW }?.dataString?.let(navigation::openLabelLink)
+        // AL-05: a place shared from a map app.
+        intent?.takeIf { it.action == Intent.ACTION_SEND && it.type == "text/plain" }?.let { navigation.openSharedText(it.getStringExtra(Intent.EXTRA_TEXT)) }
     }
 }

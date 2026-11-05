@@ -27,7 +27,7 @@ class ApiaryEditViewModelTest {
     private val position = FakePositionProvider()
     private val log = FakeErrorLog()
 
-    private fun newApiary() = ApiaryEditViewModel(id = null, repository = repository, position = position, log = log)
+    private fun newApiary(latitude: Double? = null, longitude: Double? = null) = ApiaryEditViewModel(id = null, latitude = latitude, longitude = longitude, repository = repository, position = position, log = log)
 
     private val saved get() = repository.apiaries.value.orEmpty()
 
@@ -120,7 +120,7 @@ class ApiaryEditViewModelTest {
     fun `an existing apiary is shown in the form and can be changed`() {
         val home = apiary("Home", locationText = "Behind the house").copy(latitude = 46.5, longitude = 11.25)
         repository.apiaries.value = listOf(home)
-        val viewModel = ApiaryEditViewModel(id = home.meta.id, repository = repository, position = position, log = log)
+        val viewModel = ApiaryEditViewModel(id = home.meta.id, latitude = null, longitude = null, repository = repository, position = position, log = log)
 
         assertEquals(
             ApiaryForm(name = "Home", locationText = "Behind the house", latitude = "46.5", longitude = "11.25"),
@@ -135,7 +135,7 @@ class ApiaryEditViewModelTest {
 
     @Test
     fun `a missing apiary closes the screen`() {
-        val viewModel = ApiaryEditViewModel(id = UUID.randomUUID(), repository = repository, position = position, log = log)
+        val viewModel = ApiaryEditViewModel(id = UUID.randomUUID(), latitude = null, longitude = null, repository = repository, position = position, log = log)
 
         assertTrue(viewModel.state.value.closed)
     }
@@ -144,7 +144,7 @@ class ApiaryEditViewModelTest {
     fun `HM-03 deleting asks for confirmation first`() {
         val home = apiary("Home")
         repository.apiaries.value = listOf(home)
-        val viewModel = ApiaryEditViewModel(id = home.meta.id, repository = repository, position = position, log = log)
+        val viewModel = ApiaryEditViewModel(id = home.meta.id, latitude = null, longitude = null, repository = repository, position = position, log = log)
 
         viewModel.requestDelete()
 
@@ -156,7 +156,7 @@ class ApiaryEditViewModelTest {
     fun `HM-03 a confirmed deletion deletes the apiary and closes the screen`() {
         val home = apiary("Home")
         repository.apiaries.value = listOf(home)
-        val viewModel = ApiaryEditViewModel(id = home.meta.id, repository = repository, position = position, log = log)
+        val viewModel = ApiaryEditViewModel(id = home.meta.id, latitude = null, longitude = null, repository = repository, position = position, log = log)
 
         viewModel.requestDelete()
         viewModel.confirmDelete()
@@ -169,7 +169,7 @@ class ApiaryEditViewModelTest {
     fun `HM-03 a cancelled deletion keeps the apiary`() {
         val home = apiary("Home")
         repository.apiaries.value = listOf(home)
-        val viewModel = ApiaryEditViewModel(id = home.meta.id, repository = repository, position = position, log = log)
+        val viewModel = ApiaryEditViewModel(id = home.meta.id, latitude = null, longitude = null, repository = repository, position = position, log = log)
 
         viewModel.requestDelete()
         viewModel.dismissDelete()
@@ -291,5 +291,64 @@ class ApiaryEditViewModelTest {
         viewModel.takePosition()
 
         assertNull(viewModel.state.value.positionMessage)
+    }
+
+    @Test
+    fun `AL-04 pasting coordinates sets latitude and longitude`() {
+        val viewModel = newApiary()
+
+        viewModel.pasteCoordinates("46,7152; 11,6562")
+
+        assertEquals("46.7152", viewModel.state.value.form.latitude)
+        assertEquals("11.6562", viewModel.state.value.form.longitude)
+        assertNull(viewModel.state.value.positionMessage)
+    }
+
+    @Test
+    fun `AL-04 a text without coordinates, an empty clipboard and values out of range change nothing and say how to copy them`() {
+        val viewModel = newApiary()
+        viewModel.update(ApiaryForm(name = "Heide", latitude = "46.1", longitude = "11.2"))
+
+        listOf("hello", null, "91, 11", "46.7152").forEach { clip ->
+            viewModel.pasteCoordinates(clip)
+
+            assertEquals(PositionMessage.COORDINATES_NOT_FOUND, viewModel.state.value.positionMessage, "$clip")
+            assertEquals("46.1", viewModel.state.value.form.latitude)
+            assertEquals("11.2", viewModel.state.value.form.longitude)
+        }
+    }
+
+    @Test
+    fun `AL-04 a successful paste clears an older message`() {
+        val viewModel = newApiary()
+        viewModel.pasteCoordinates("hello")
+        assertEquals(PositionMessage.COORDINATES_NOT_FOUND, viewModel.state.value.positionMessage)
+
+        viewModel.pasteCoordinates("46.7152, 11.6562")
+
+        assertNull(viewModel.state.value.positionMessage)
+    }
+
+    @Test
+    fun `AL-05 a new apiary opened with a shared position starts with its coordinates and is not saved before Save`() {
+        val viewModel = newApiary(latitude = 46.7152, longitude = 11.6562)
+
+        assertEquals("46.7152", viewModel.state.value.form.latitude)
+        assertEquals("11.6562", viewModel.state.value.form.longitude)
+        assertEquals("", viewModel.state.value.form.name)
+        assertTrue(saved.isEmpty())
+    }
+
+    @Test
+    fun `AL-05 an existing apiary opened with a shared position takes the new coordinates and keeps its other values`() {
+        val home = apiary("Home", locationText = "By the stream").copy(latitude = 46.0, longitude = 11.0, notes = "Calm")
+        repository.apiaries.value = listOf(home)
+        val viewModel = ApiaryEditViewModel(id = home.meta.id, latitude = 46.7152, longitude = 11.6562, repository = repository, position = position, log = log)
+
+        val form = viewModel.state.value.form
+
+        assertEquals(ApiaryForm("Home", "By the stream", "46.7152", "11.6562", "Calm"), form)
+        // Nothing is saved before "Save".
+        assertEquals(46.0, repository.apiaries.value.orEmpty().single().latitude)
     }
 }

@@ -23,6 +23,7 @@ import de.oswaldpitscheider.hivedirector.core.testing.treatment
 import de.oswaldpitscheider.hivedirector.core.testing.placement
 import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.extension.RegisterExtension
@@ -250,4 +251,28 @@ class ColonyListViewModelTest {
 
     private fun ColonyListState.names() =
         (content as ScreenState.Content).value.flatMap { group -> group.colonies.map { it.name } }
+
+    @Test
+    fun `AL-10 the list of an apiary with coordinates offers navigation, the list of one without and of all apiaries does not`() = runTest {
+        val orchard = apiary("Obstwiese").copy(latitude = 46.7152, longitude = 11.6562)
+        val forest = apiary("Waldrand")
+        apiaries.apiaries.value = listOf(orchard, forest)
+        hives.hives.value = emptyList()
+
+        suspend fun linkWith(apiaryId: java.util.UUID?): String? {
+            viewModel.setApiary(apiaryId)
+            var link: String? = "not read"
+            viewModel.state.test {
+                var item = awaitItem()
+                while (item.content == ScreenState.Loading || item.apiaryId != apiaryId) item = awaitItem()
+                link = item.navigateLink
+                cancelAndIgnoreRemainingEvents()
+            }
+            return link
+        }
+
+        assertEquals("geo:46.7152,11.6562?q=46.7152,11.6562(Obstwiese)", linkWith(orchard.meta.id))
+        assertNull(linkWith(forest.meta.id))
+        assertNull(linkWith(null))
+    }
 }

@@ -209,4 +209,10 @@
     <string name="hives_apiary_position_settings">App-Einstellungen öffnen</string>
     <string name="hives_apiary_position_timed_out">Innerhalb von 30 Sekunden wurde keine Position gefunden. Die Koordinaten bleiben, wie sie waren.</string>
     <string name="hives_apiary_position_off">Der Standort des Handys ist ausgeschaltet. Schalte ihn ein, oder gib die Koordinaten ein.</string>
+    <string name="hives_apiary_paste_failed">Keine Koordinaten gefunden. Halte in deiner Karten-App einen Punkt gedrückt, tippe auf seine Koordinaten, um sie zu kopieren, und füge sie hier ein.</string>
+    <string name="hives_apiary_paste">Koordinaten einfügen</string>
+    <string name="hives_shared_position_title">Position für welchen Bienenstand?</string>
+    <string name="hives_shared_position_new">Neuer Bienenstand</string>
+    <string name="hives_navigate">Navigieren</string>
+    <string name="hives_navigate_no_app">Keine App für Kartenlinks gefunden. Installiere eine Karten-App.</string>
 </resources>

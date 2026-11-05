@@ -11,4 +11,6 @@
     <string name="more_people">People</string>
     <string name="more_settings">Settings</string>
     <string name="more_about">About HiveDirector</string>
+    <string name="shared_no_position_title">No position found</string>
+    <string name="shared_no_position_text">This text has no position. In your map app press a point, tap its coordinates to copy them, then open the apiary in HiveDirector and tap \"Paste coordinates\".</string>
 </resources>

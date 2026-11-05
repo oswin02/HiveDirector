@@ -8,6 +8,7 @@ import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
 import de.oswaldpitscheider.hivedirector.core.ui.state.LoadingIndicator
 import de.oswaldpitscheider.hivedirector.feature.hives.apiary.ApiaryEditScreen
+import de.oswaldpitscheider.hivedirector.feature.hives.apiary.SharedPositionScreen
 import de.oswaldpitscheider.hivedirector.feature.hives.apiary.ApiaryOverviewScreen
 import de.oswaldpitscheider.hivedirector.feature.hives.apiary.ApiaryOverviewViewModel
 import de.oswaldpitscheider.hivedirector.feature.hives.colony.ColonyDetailScreen
@@ -70,8 +71,14 @@ data class MigrateRoute(val source: MigrateSource) : NavKey
 /** The apiary overview, reached from More. */
 data object ApiaryListRoute : NavKey
 
-/** Apiary edit; a null [id] creates a new apiary. */
-data class ApiaryEditRoute(val id: UUID?) : NavKey
+/**
+ * AL-05: the apiary that gets a position [latitude] and [longitude] shared from a map app, a new one or an existing one.
+ * The choice leads to [ApiaryEditRoute].
+ */
+data class SharedPositionRoute(val latitude: Double, val longitude: Double) : NavKey
+
+/** Apiary edit; a null [id] creates a new apiary; with [latitude] and [longitude] the coordinates are filled in (AL-05). */
+data class ApiaryEditRoute(val id: UUID?, val latitude: Double? = null, val longitude: Double? = null) : NavKey
 
 /**
  * Screens of this feature, wired into the app's navigation by `:app` (ADR 0018). [colonyNotices] and
@@ -178,7 +185,17 @@ fun EntryProviderScope<NavKey>.hivesEntries(
         )
     }
     entry<ApiaryListRoute> { ApiaryOverview(navigate, onBack = back) }
-    entry<ApiaryEditRoute> { route -> ApiaryEditScreen(id = route.id, onClose = back) }
+    entry<SharedPositionRoute> { route ->
+        SharedPositionScreen(
+            onChoose = { id ->
+                // The chooser makes way for the edit, so back returns to where the share came from.
+                back()
+                navigate(ApiaryEditRoute(id, route.latitude, route.longitude))
+            },
+            onClose = back,
+        )
+    }
+    entry<ApiaryEditRoute> { route -> ApiaryEditScreen(id = route.id, latitude = route.latitude, longitude = route.longitude, onClose = back) }
 }
 
 @Composable

@@ -11,4 +11,6 @@
     <string name="more_people">Personen</string>
     <string name="more_settings">Einstellungen</string>
     <string name="more_about">Über HiveDirector</string>
+    <string name="shared_no_position_title">Keine Position gefunden</string>
+    <string name="shared_no_position_text">In diesem Text steht keine Position. Halte in deiner Karten-App einen Punkt gedrückt, tippe auf seine Koordinaten, um sie zu kopieren, öffne dann den Bienenstand in HiveDirector und tippe auf „Koordinaten einfügen“.</string>
 </resources>

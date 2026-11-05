@@ -20,6 +20,9 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.platform.LocalClipboard
+import kotlinx.coroutines.launch
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -52,10 +55,12 @@ import java.util.UUID
 @Composable
 internal fun ApiaryEditScreen(
     id: UUID?,
+    latitude: Double?,
+    longitude: Double?,
     onClose: () -> Unit,
     viewModel: ApiaryEditViewModel = hiltViewModel<ApiaryEditViewModel, ApiaryEditViewModel.Factory>(
-        key = id.toString(),
-        creationCallback = { it.create(id) },
+        key = "$id/$latitude/$longitude",
+        creationCallback = { it.create(id, latitude, longitude) },
     ),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -85,7 +90,7 @@ internal fun ApiaryEditScreen(
             FormField(R.string.hives_apiary_longitude, form.longitude, state.errors[ApiaryField.LONGITUDE]) {
                 viewModel.update(form.copy(longitude = it))
             }
-            PositionControls(state, onTake = viewModel::takePosition, onCancel = viewModel::cancelPosition)
+            PositionControls(state, onTake = viewModel::takePosition, onCancel = viewModel::cancelPosition, onPaste = viewModel::pasteCoordinates)
             FormField(R.string.hives_apiary_notes, form.notes, singleLine = false) { viewModel.update(form.copy(notes = it)) }
             FormActions(viewModel::save, onDelete = if (state.isNew) null else viewModel::requestDelete)
         }
@@ -106,9 +111,11 @@ internal fun ApiaryEditScreen(
  * the location is needed; while the phone searches, the button shows progress and cancels; a message says what happened.
  */
 @Composable
-private fun PositionControls(state: ApiaryEditState, onTake: () -> Unit, onCancel: () -> Unit) {
+private fun PositionControls(state: ApiaryEditState, onTake: () -> Unit, onCancel: () -> Unit, onPaste: (String?) -> Unit) {
     val context = LocalContext.current
     var explaining by rememberSaveable { mutableStateOf(false) }
+    val clipboard = LocalClipboard.current
+    val scope = rememberCoroutineScope()
     val request = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
         // Without any permission the provider answers "not allowed", which shows the way to the settings.
         onTake()
@@ -130,6 +137,16 @@ private fun PositionControls(state: ApiaryEditState, onTake: () -> Unit, onCance
                 Text(stringResource(R.string.hives_apiary_use_position))
             }
         }
+        // AL-04: the clipboard is read only on this tap.
+        OutlinedButton(
+            onClick = {
+                scope.launch {
+                    val text = clipboard.getClipEntry()?.clipData?.takeIf { it.itemCount > 0 }?.getItemAt(0)?.coerceToText(context)?.toString()
+                    onPaste(text)
+                }
+            },
+            modifier = Modifier.fillMaxWidth(),
+        ) { Text(stringResource(R.string.hives_apiary_paste)) }
         state.positionMessage?.let { message ->
             Text(
                 stringResource(message.text()),
@@ -168,6 +185,7 @@ private fun PositionMessage.text(): Int = when (this) {
     PositionMessage.NO_PERMISSION -> R.string.hives_apiary_position_denied
     PositionMessage.TIMED_OUT -> R.string.hives_apiary_position_timed_out
     PositionMessage.LOCATION_OFF -> R.string.hives_apiary_position_off
+    PositionMessage.COORDINATES_NOT_FOUND -> R.string.hives_apiary_paste_failed
 }
 
 @Composable

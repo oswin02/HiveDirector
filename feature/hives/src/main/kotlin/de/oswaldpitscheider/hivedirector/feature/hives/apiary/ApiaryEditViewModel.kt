@@ -9,6 +9,7 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import de.oswaldpitscheider.hivedirector.core.model.Apiary
 import de.oswaldpitscheider.hivedirector.core.model.PositionProvider
 import de.oswaldpitscheider.hivedirector.core.model.PositionResult
+import de.oswaldpitscheider.hivedirector.core.model.calculation.PositionText
 import de.oswaldpitscheider.hivedirector.core.model.diagnostics.ErrorLog
 import de.oswaldpitscheider.hivedirector.core.model.diagnostics.Steps
 import de.oswaldpitscheider.hivedirector.core.model.repository.ApiaryRepository
@@ -40,7 +41,7 @@ data class ApiaryForm(
 enum class ApiaryField { NAME, LATITUDE, LONGITUDE }
 
 /** What the beekeeper is told after tapping "Use current position" (AL-02, AL-03). */
-enum class PositionMessage { APPROXIMATE, NO_PERMISSION, TIMED_OUT, LOCATION_OFF }
+enum class PositionMessage { APPROXIMATE, NO_PERMISSION, TIMED_OUT, LOCATION_OFF, COORDINATES_NOT_FOUND }
 
 data class ApiaryEditState(
     val isNew: Boolean,
@@ -58,7 +59,9 @@ data class ApiaryEditState(
 /** Creates an apiary when [id] is null, otherwise edits or deletes it (HM-01–04). */
 @HiltViewModel(assistedFactory = ApiaryEditViewModel.Factory::class)
 class ApiaryEditViewModel @AssistedInject constructor(
-    @Assisted private val id: UUID?,
+    @Assisted("id") private val id: UUID?,
+    @Assisted("latitude") private val latitude: Double?,
+    @Assisted("longitude") private val longitude: Double?,
     private val repository: ApiaryRepository,
     private val position: PositionProvider,
     private val log: ErrorLog,
@@ -66,10 +69,19 @@ class ApiaryEditViewModel @AssistedInject constructor(
 
     @AssistedFactory
     interface Factory {
-        fun create(id: UUID?): ApiaryEditViewModel
+        fun create(
+            @Assisted("id") id: UUID?,
+            @Assisted("latitude") latitude: Double?,
+            @Assisted("longitude") longitude: Double?,
+        ): ApiaryEditViewModel
     }
 
-    private val _state = MutableStateFlow(ApiaryEditState(isNew = id == null, loading = id != null))
+    // AL-05: a shared position fills the coordinates; it is saved only with "Save".
+    private val shared = if (latitude != null && longitude != null) latitude to longitude else null
+
+    private val _state = MutableStateFlow(
+        ApiaryEditState(isNew = id == null, loading = id != null, form = ApiaryForm().withShared(shared)),
+    )
     val state: StateFlow<ApiaryEditState> = _state.asStateFlow()
 
     init {
@@ -77,13 +89,25 @@ class ApiaryEditViewModel @AssistedInject constructor(
             viewModelScope.launch {
                 val apiary = repository.observe(id).first()
                 _state.update {
-                    if (apiary == null) it.copy(loading = false, closed = true) else it.copy(loading = false, form = apiary.toForm())
+                    if (apiary == null) it.copy(loading = false, closed = true) else it.copy(loading = false, form = apiary.toForm().withShared(shared))
                 }
             }
         }
     }
 
     fun update(form: ApiaryForm) = _state.update { it.copy(form = form) }
+
+    /** AL-04: sets latitude and longitude from the text on the clipboard; anything else changes nothing and says how to copy them. */
+    fun pasteCoordinates(text: String?) {
+        val point = text?.let(PositionText::pasted)
+        _state.update {
+            if (point == null) {
+                it.copy(positionMessage = PositionMessage.COORDINATES_NOT_FOUND)
+            } else {
+                it.copy(form = it.form.copy(latitude = point.latitude.asCoordinate(), longitude = point.longitude.asCoordinate()), positionMessage = null)
+            }
+        }
+    }
 
     private var search: Job? = null
 
@@ -161,6 +185,9 @@ class ApiaryEditViewModel @AssistedInject constructor(
 
 /** Six decimals are about 10 cm; trailing zeros are left out. */
 private fun Double.asCoordinate(): String = String.format(Locale.ROOT, "%.6f", this).trimEnd('0').trimEnd('.')
+
+private fun ApiaryForm.withShared(position: Pair<Double, Double>?) =
+    if (position == null) this else copy(latitude = position.first.asCoordinate(), longitude = position.second.asCoordinate())
 
 private fun Apiary.toForm() = ApiaryForm(
     name = name,

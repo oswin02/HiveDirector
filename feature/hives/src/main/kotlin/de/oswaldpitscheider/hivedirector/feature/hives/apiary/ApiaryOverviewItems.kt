@@ -8,6 +8,7 @@ import de.oswaldpitscheider.hivedirector.core.model.Hive
 import de.oswaldpitscheider.hivedirector.core.model.Inspection
 import de.oswaldpitscheider.hivedirector.core.model.Treatment
 import de.oswaldpitscheider.hivedirector.core.model.calculation.DueDateCalculator
+import de.oswaldpitscheider.hivedirector.core.model.calculation.GeoLink
 import de.oswaldpitscheider.hivedirector.core.model.calculation.NaturalOrder
 import de.oswaldpitscheider.hivedirector.core.model.calculation.Placements
 import de.oswaldpitscheider.hivedirector.core.model.calculation.RecordsByColony
@@ -23,6 +24,8 @@ data class ApiaryOverviewItem(
     val activeColonies: Int,
     val overdueInspections: Int,
     val runningWithdrawals: Int,
+    /** AL-10: the geo link for "Navigate"; null for an apiary without coordinates. */
+    val navigateLink: String? = null,
 )
 
 /** The apiary overview: what each apiary needs, those with overdue inspections first (LO-04). */
@@ -55,7 +58,15 @@ internal object ApiaryOverviewItems {
                     DueDateCalculator.nextInspectionDue(colony, records.inspections(id), records.placements(id), seasons, today)?.isBefore(today) == true
                 },
                 runningWithdrawals = active.count { DueDateCalculator.withdrawalActiveUntil(records.treatments(it.meta.id), today) != null },
+                navigateLink = apiary.navigateLink(),
             )
         }.sortedWith(compareByDescending<ApiaryOverviewItem> { it.overdueInspections > 0 }.thenBy(NaturalOrder) { it.name })
     }
+}
+
+/** AL-10: the geo link of an apiary with coordinates, named like the apiary. */
+internal fun Apiary.navigateLink(): String? {
+    val latitude = latitude ?: return null
+    val longitude = longitude ?: return null
+    return GeoLink.of(latitude, longitude, name)
 }

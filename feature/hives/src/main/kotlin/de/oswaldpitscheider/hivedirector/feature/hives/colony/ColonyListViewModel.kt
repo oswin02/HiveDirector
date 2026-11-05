@@ -9,6 +9,7 @@ import de.oswaldpitscheider.hivedirector.core.model.Clock
 import de.oswaldpitscheider.hivedirector.core.model.Colony
 import de.oswaldpitscheider.hivedirector.core.model.ColonyPlacement
 import de.oswaldpitscheider.hivedirector.core.model.ColonySelection
+import de.oswaldpitscheider.hivedirector.feature.hives.apiary.navigateLink
 import de.oswaldpitscheider.hivedirector.core.model.ColonyStatus
 import de.oswaldpitscheider.hivedirector.core.model.Hive
 import de.oswaldpitscheider.hivedirector.core.model.TimeZoneProvider
@@ -66,6 +67,8 @@ data class ColonyListState(
     val content: ScreenState<List<ColonyGroup>> = ScreenState.Loading,
     /** WA-08: the colonies selected at the apiary shown, in the order they were selected. */
     val selected: List<UUID> = emptyList(),
+    /** AL-10: the geo link for "Navigate" of the apiary shown; null without coordinates or for all apiaries. */
+    val navigateLink: String? = null,
 )
 
 @HiltViewModel
@@ -118,10 +121,13 @@ class ColonyListViewModel @Inject constructor(
     @Volatile
     private var latestRows: List<ColonyRow> = emptyList()
 
-    private val optionsAndSelection = combine(apiaryOptions, selection.selected, ::Pair)
+    /** AL-10: the geo link of each apiary with coordinates. */
+    private val apiaryLinks = apiaries.observeAll().map { list -> list.mapNotNull { apiary -> apiary.navigateLink()?.let { apiary.meta.id to it } }.toMap() }
+
+    private val optionsAndSelection = combine(apiaryOptions, selection.selected, apiaryLinks) { options, selected, links -> Triple(options, selected, links) }
 
     val state: StateFlow<ColonyListState> =
-        combine(groups, filter, query, apiaryId, optionsAndSelection) { rows, filter, query, apiaryId, (options, selected) ->
+        combine(groups, filter, query, apiaryId, optionsAndSelection) { rows, filter, query, apiaryId, (options, selected, links) ->
             latestRows = rows
             val shown = rows.filter { row ->
                 (filter == ColonyFilter.ALL || row.item.status == ColonyStatus.ACTIVE) &&
@@ -135,6 +141,7 @@ class ColonyListViewModel @Inject constructor(
             ColonyListState(
                 filter = filter, query = query, apiaryId = apiaryId, apiaries = options, content = grouped.toScreenState(),
                 selected = selected?.takeIf { it.apiaryId == apiaryId }?.colonyIds.orEmpty(),
+                navigateLink = apiaryId?.let(links::get),
             )
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), ColonyListState())
 

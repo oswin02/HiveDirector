@@ -10,6 +10,7 @@ import de.oswaldpitscheider.hivedirector.core.testing.inspection
 import de.oswaldpitscheider.hivedirector.core.testing.placement
 import de.oswaldpitscheider.hivedirector.core.testing.treatment
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Test
 
 class ApiaryOverviewItemsTest {
@@ -53,5 +54,16 @@ class ApiaryOverviewItemsTest {
     @Test
     fun `LO-04 apiaries with overdue inspections come first, then by name`() {
         assertEquals(listOf("Obstwiese", "Alm", "Waldrand"), build().map { it.name })
+    }
+
+    @Test
+    fun `AL-10 an apiary with coordinates offers a geo link with its name, one without offers none`() {
+        val withPosition = orchard.copy(latitude = 46.7152, longitude = 11.6562)
+
+        val items = ApiaryOverviewItems.build(listOf(withPosition, forest), emptyList(), emptyList(), emptyList(), emptyList(), emptyList(), SeasonIntervals.DEFAULT, TODAY)
+            .associateBy { it.name }
+
+        assertEquals("geo:46.7152,11.6562?q=46.7152,11.6562(Obstwiese)", items["Obstwiese"]?.navigateLink)
+        assertNull(items["Waldrand"]?.navigateLink)
     }
 }
