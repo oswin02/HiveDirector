@@ -11,6 +11,7 @@ import de.oswaldpitscheider.hivedirector.core.model.HarvestEntry
 import de.oswaldpitscheider.hivedirector.core.model.Hive
 import de.oswaldpitscheider.hivedirector.core.model.HiveNumber
 import de.oswaldpitscheider.hivedirector.core.model.HiveStatus
+import de.oswaldpitscheider.hivedirector.core.model.HiveType
 import de.oswaldpitscheider.hivedirector.core.model.HiveStay
 import de.oswaldpitscheider.hivedirector.core.model.Inspection
 import de.oswaldpitscheider.hivedirector.core.model.RecordMeta
@@ -38,8 +39,14 @@ fun testMeta(id: UUID = UUID.randomUUID()): RecordMeta =
 fun apiary(name: String, locationText: String? = null): Apiary =
     Apiary(meta = testMeta(), name = name, locationText = locationText)
 
-fun hive(number: String, name: String? = null, status: HiveStatus = HiveStatus.ACTIVE, apiaryId: UUID? = null): Hive =
-    Hive(meta = testMeta(), number = HiveNumber(number), name = name, status = status, apiaryId = apiaryId)
+fun hive(
+    number: String,
+    name: String? = null,
+    status: HiveStatus = HiveStatus.ACTIVE,
+    apiaryId: UUID? = null,
+    type: HiveType? = null,
+    ownTypeId: UUID? = null,
+): Hive = Hive(meta = testMeta(), number = HiveNumber(number), name = name, status = status, apiaryId = apiaryId, type = type, ownTypeId = ownTypeId)
 
 /** A stay of [hive] at [apiary] (WA-11); open while [to] is null. */
 fun stay(hive: Hive, apiary: Apiary, from: String, to: String? = null): HiveStay =

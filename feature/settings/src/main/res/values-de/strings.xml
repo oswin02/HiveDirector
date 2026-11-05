@@ -52,4 +52,26 @@
     <string name="settings_people_cancel">Abbrechen</string>
     <string name="settings_people_error_missing">Gib einen Namen ein.</string>
     <string name="settings_people_error_too_long">Höchstens 60 Zeichen.</string>
+    <string name="settings_hive_types">Beutentypen</string>
+    <string name="settings_hive_types_hint">Dadant, Zander, Deutsch Normalmaß, Langstroth, Ablegerkasten und Begattungskästchen gibt es immer. Eigene Kistenmaße legst du hier an; jedes Handy des Betriebs bekommt sie mit dem Abgleich.</string>
+    <string name="settings_own_hive_types">Eigene Beutentypen</string>
+    <string name="settings_own_hive_types_empty">Noch keine eigenen Beutentypen</string>
+    <string name="settings_own_hive_types_add">Beutentyp hinzufügen</string>
+    <string name="settings_own_hive_types_new">Neuer Beutentyp</string>
+    <string name="settings_own_hive_types_edit">Beutentyp bearbeiten</string>
+    <string name="settings_own_hive_types_name">Name</string>
+    <string name="settings_own_hive_types_save">Speichern</string>
+    <string name="settings_own_hive_types_cancel">Abbrechen</string>
+    <string name="settings_own_hive_types_delete">Beutentyp löschen</string>
+    <string name="settings_own_hive_types_error_missing">Gib einen Namen ein.</string>
+    <string name="settings_own_hive_types_error_too_long">Höchstens 40 Zeichen.</string>
+    <string name="settings_own_hive_types_error_taken">Diesen Beutentyp gibt es schon.</string>
+    <plurals name="settings_own_hive_types_hives">
+        <item quantity="one">%d Beute</item>
+        <item quantity="other">%d Beuten</item>
+    </plurals>
+    <plurals name="settings_own_hive_types_in_use">
+        <item quantity="one">%d Beute hat diesen Typ. Gib ihr zuerst einen anderen Typ.</item>
+        <item quantity="other">%d Beuten haben diesen Typ. Gib ihnen zuerst einen anderen Typ.</item>
+    </plurals>
 </resources>

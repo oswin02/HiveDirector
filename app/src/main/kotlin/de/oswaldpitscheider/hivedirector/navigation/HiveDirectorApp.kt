@@ -167,7 +167,7 @@ fun HiveDirectorApp(backStack: AppBackStack, onExit: () -> Unit) {
                     back = { backStack.back() },
                     openColony = { backStack.navigate(ColonyDetailRoute(it)) },
                 )
-                settingsEntries(back = { backStack.back() }, permissions = { NotificationPermissionStatus() })
+                settingsEntries(back = { backStack.back() }, navigate = { backStack.navigate(it) }, permissions = { NotificationPermissionStatus() })
                 harvestEntries(navigate = backStack::navigate, back = { backStack.back() })
                 labelsEntries(back = { backStack.back() })
                 syncEntries(back = { backStack.back() })

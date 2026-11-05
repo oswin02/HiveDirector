@@ -52,10 +52,11 @@ import java.time.format.FormatStyle
 import java.time.format.TextStyle
 import de.oswaldpitscheider.hivedirector.core.ui.R as UiR
 
-/** Settings: notification time and permissions (RM-31, RM-32, RM-33), season intervals (RM-03). */
+/** Settings: notification time and permissions (RM-31, RM-32, RM-33), season intervals (RM-03), hive types (HT-04). */
 @Composable
 internal fun SettingsScreen(
     onClose: () -> Unit,
+    onOwnHiveTypes: () -> Unit,
     permissions: @Composable () -> Unit,
     viewModel: SettingsViewModel = hiltViewModel(),
 ) {
@@ -108,6 +109,13 @@ internal fun SettingsScreen(
             }
             Button(onClick = viewModel::saveSeasons, enabled = !state.seasonsSaved, modifier = Modifier.fillMaxWidth()) {
                 Text(stringResource(if (state.seasonsSaved) R.string.settings_seasons_saved else R.string.settings_seasons_save))
+            }
+            HorizontalDivider()
+
+            // HT-04: the own hive types have their own screen.
+            SectionTitle(R.string.settings_hive_types)
+            OutlinedButton(onClick = onOwnHiveTypes, modifier = Modifier.fillMaxWidth()) {
+                Text(stringResource(R.string.settings_own_hive_types))
             }
             HorizontalDivider()
 

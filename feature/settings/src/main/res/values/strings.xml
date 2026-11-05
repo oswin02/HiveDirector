@@ -52,4 +52,26 @@
     <string name="settings_people_cancel">Cancel</string>
     <string name="settings_people_error_missing">Enter a name.</string>
     <string name="settings_people_error_too_long">At most 60 characters.</string>
+    <string name="settings_hive_types">Hive types</string>
+    <string name="settings_hive_types_hint">Dadant, Zander, Deutsch Normalmaß, Langstroth, nucleus box and mating nuc are always there. Add your own box sizes here; every phone of the operation gets them with the sync.</string>
+    <string name="settings_own_hive_types">Own hive types</string>
+    <string name="settings_own_hive_types_empty">No own hive types yet</string>
+    <string name="settings_own_hive_types_add">Add hive type</string>
+    <string name="settings_own_hive_types_new">New hive type</string>
+    <string name="settings_own_hive_types_edit">Edit hive type</string>
+    <string name="settings_own_hive_types_name">Name</string>
+    <string name="settings_own_hive_types_save">Save</string>
+    <string name="settings_own_hive_types_cancel">Cancel</string>
+    <string name="settings_own_hive_types_delete">Delete hive type</string>
+    <string name="settings_own_hive_types_error_missing">Enter a name.</string>
+    <string name="settings_own_hive_types_error_too_long">At most 40 characters.</string>
+    <string name="settings_own_hive_types_error_taken">This hive type already exists.</string>
+    <plurals name="settings_own_hive_types_hives">
+        <item quantity="one">%d hive</item>
+        <item quantity="other">%d hives</item>
+    </plurals>
+    <plurals name="settings_own_hive_types_in_use">
+        <item quantity="one">%d hive has this type. Give it another type first.</item>
+        <item quantity="other">%d hives have this type. Give them another type first.</item>
+    </plurals>
 </resources>
