@@ -10,7 +10,11 @@ import de.oswaldpitscheider.hivedirector.core.model.HiveNumber
 import de.oswaldpitscheider.hivedirector.core.model.HiveType
 import de.oswaldpitscheider.hivedirector.core.model.OwnHiveType
 import de.oswaldpitscheider.hivedirector.core.model.RecordMeta
+import de.oswaldpitscheider.hivedirector.core.model.QueenCells
+import de.oswaldpitscheider.hivedirector.core.model.Scale1to5
 import de.oswaldpitscheider.hivedirector.core.model.Task
+import de.oswaldpitscheider.hivedirector.core.model.Template
+import de.oswaldpitscheider.hivedirector.core.model.TemplateContent
 import de.oswaldpitscheider.hivedirector.core.model.sync.SyncItem
 import de.oswaldpitscheider.hivedirector.core.model.validation.PersonInput
 import de.oswaldpitscheider.hivedirector.core.model.repository.WriteResult
@@ -68,5 +72,23 @@ class RoomSyncStoreTest : DatabaseTest() {
         assertEquals(items.toSet(), store.read().items.toSet())
         assertEquals(0, store.observeUnsynced().first())
     }
-}
 
+    @Test
+    fun `TP-01 templates of every kind are saved from the file and read back`() = runTest {
+        fun meta() = RecordMeta(ids.newId(), 1, now, device, null)
+        val templates = listOf(
+            Template(meta(), "Oxalsäure", 0, true, TemplateContent.Treatment("Oxalsäure", "50 ml", 7, 0, "geträufelt")),
+            Template(meta(), "Honigraum", 1, false, TemplateContent.Task("Honigraum geben", 7, ids.newId(), null)),
+            Template(
+                meta(), "Kurz", 2, false,
+                TemplateContent.Inspection(Scale1to5(4), 6, true, false, true, true, QueenCells.NONE, false, Scale1to5(3), "ruhig"),
+            ),
+        )
+        val items = templates.map { SyncItem.Live(it) }
+
+        store.save(items, LocalRecords.NONE, purgeBefore = now.minusSeconds(1))
+
+        assertEquals(items.toSet(), store.read().items.toSet())
+        assertEquals(0, store.observeUnsynced().first())
+    }
+}

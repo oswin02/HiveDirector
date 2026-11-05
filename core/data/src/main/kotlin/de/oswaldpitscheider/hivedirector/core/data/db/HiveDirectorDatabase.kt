@@ -24,6 +24,7 @@ import java.util.UUID
         PersonEntity::class,
         HiveStayEntity::class,
         OwnHiveTypeEntity::class,
+        TemplateEntity::class,
     ],
     version = HiveDirectorDatabase.VERSION,
     exportSchema = true,
@@ -50,6 +51,8 @@ abstract class HiveDirectorDatabase : RoomDatabase() {
 
     abstract fun ownHiveTypeDao(): OwnHiveTypeDao
 
+    abstract fun templateDao(): TemplateDao
+
     abstract fun harvestBatchDao(): HarvestBatchDao
 
     abstract fun harvestEntryDao(): HarvestEntryDao
@@ -57,7 +60,7 @@ abstract class HiveDirectorDatabase : RoomDatabase() {
     abstract fun syncDao(): SyncDao
 
     companion object {
-        const val VERSION = 5
+        const val VERSION = 6
 
         /** LO-08: a colony's name becomes optional. SQLite cannot drop NOT NULL, so the table is rebuilt. */
         private val MIGRATION_1_2 = object : Migration(1, 2) {
@@ -145,7 +148,21 @@ abstract class HiveDirectorDatabase : RoomDatabase() {
             }
         }
 
+        /** TP-01: the templates. */
+        private val MIGRATION_5_6 = object : Migration(5, 6) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    "CREATE TABLE IF NOT EXISTS `template` (`kind` TEXT NOT NULL, `name` TEXT NOT NULL, `position` INTEGER NOT NULL, " +
+                        "`quickAction` INTEGER NOT NULL, `product` TEXT, `dose` TEXT, `lengthDays` INTEGER, `withdrawalDays` INTEGER, " +
+                        "`title` TEXT, `dueInDays` INTEGER, `personId` TEXT, `strength` INTEGER, `broodFrames` INTEGER, `eggsSeen` INTEGER, " +
+                        "`openBroodSeen` INTEGER, `cappedBroodSeen` INTEGER, `queenSeen` INTEGER, `queenCells` TEXT, " +
+                        "`queenlessSuspected` INTEGER, `foodStores` INTEGER, `notes` TEXT, `id` TEXT NOT NULL, `version` INTEGER NOT NULL, " +
+                        "`updatedAt` INTEGER NOT NULL, `updatedBy` TEXT NOT NULL, `deletedAt` INTEGER, `syncedVersion` INTEGER, PRIMARY KEY(`id`))",
+                )
+            }
+        }
+
         /** Every schema change adds its migration here, with a test in MigrationTest. */
-        val MIGRATIONS: Array<Migration> = arrayOf(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5)
+        val MIGRATIONS: Array<Migration> = arrayOf(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6)
     }
 }

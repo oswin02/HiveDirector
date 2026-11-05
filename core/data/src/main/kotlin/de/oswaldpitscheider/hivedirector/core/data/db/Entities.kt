@@ -148,6 +148,33 @@ data class OwnHiveTypeEntity(
     val colour: String,
 )
 
+/** Since version 6 (TP-01): one row for every kind; the columns of another kind are null. */
+@Entity(tableName = "template", primaryKeys = ["id"])
+data class TemplateEntity(
+    @Embedded val meta: MetaColumns,
+    val kind: String,
+    val name: String,
+    val position: Int,
+    val quickAction: Boolean,
+    val product: String?,
+    val dose: String?,
+    val lengthDays: Int?,
+    val withdrawalDays: Int?,
+    val title: String?,
+    val dueInDays: Int?,
+    val personId: UUID?,
+    val strength: Int?,
+    val broodFrames: Int?,
+    val eggsSeen: Boolean?,
+    val openBroodSeen: Boolean?,
+    val cappedBroodSeen: Boolean?,
+    val queenSeen: Boolean?,
+    val queenCells: String?,
+    val queenlessSuspected: Boolean?,
+    val foodStores: Int?,
+    val notes: String?,
+)
+
 /** Since version 3 (WA-01). */
 @Entity(tableName = "person", primaryKeys = ["id"])
 data class PersonEntity(

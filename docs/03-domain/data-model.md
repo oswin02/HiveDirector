@@ -1,6 +1,6 @@
 # HiveDirector – Data Model
 
-As of: 2026-11-05. Status: binding; the hive types of M16 are in place (database version 5). The parts for M17 and M18 (templates, map settings) are draft, like their feature specs.
+As of: 2026-11-05. Status: binding; the templates of M17 are in place (database version 6). The parts for M18 (map settings) are draft, like their feature spec.
 
 This document describes the domain model behind the MVP features in the [requirements](../01-product/requirements.md). If the two disagree, the requirements apply. The JSON representation used for sync is described in the [sync format](../04-architecture/sync-format.md).
 
@@ -320,6 +320,7 @@ Apps updated from a version before 0.8.0 kept everything in the settings store. 
 | 0.11 (M12) | `Colony.name` optional; database version 2 (LO-08, [ADR 0034](../07-decisions/0034-colony-known-by-its-hive.md)) |
 | 0.12 (M13) | `Person`, `HiveStay`; `Reminder` becomes `Task` with `apiaryId` and `personId`; `personId` on inspections and treatments; `Hive.apiaryId` replaced by stays. Database versions 3 and 4 convert the data, including each hive's apiary into an open stay; sync format 3 ([sync format](../04-architecture/sync-format.md)). In the app, `Hive.apiaryId` remains as the current apiary, read from the open stay. |
 | 0.15 (M16) | `Hive.type`, `Hive.ownTypeId`, `OwnHiveType` with `colour` ([ADR 0042](../07-decisions/0042-hive-types-as-codes-and-own-records.md)); database version 5 adds them empty; sync format 4 |
+| 0.16 (M17) | `Template` ([templates and quick actions](../02-features/templates-and-quick-actions.md)); database version 6 adds the table empty; sync format 5 |
 | M17 | `Template`; a database migration adds the table; sync format 5 |
 
 ## Open Questions

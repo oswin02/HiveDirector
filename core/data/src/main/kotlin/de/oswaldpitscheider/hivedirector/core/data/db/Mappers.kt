@@ -21,6 +21,9 @@ import de.oswaldpitscheider.hivedirector.core.model.HiveType
 import de.oswaldpitscheider.hivedirector.core.model.OwnHiveType
 import de.oswaldpitscheider.hivedirector.core.model.LabelColour
 import de.oswaldpitscheider.hivedirector.core.model.Task
+import de.oswaldpitscheider.hivedirector.core.model.Template
+import de.oswaldpitscheider.hivedirector.core.model.TemplateContent
+import de.oswaldpitscheider.hivedirector.core.model.TemplateKind
 import de.oswaldpitscheider.hivedirector.core.model.Scale1to5
 import de.oswaldpitscheider.hivedirector.core.model.Treatment
 
@@ -55,6 +58,32 @@ fun HiveEntity.toDomain(apiaryId: UUID? = null) = Hive(
 fun OwnHiveType.toEntity(syncedVersion: Int?) = OwnHiveTypeEntity(meta.toColumns(syncedVersion), name, colour.code)
 
 fun OwnHiveTypeEntity.toDomain() = OwnHiveType(meta.toDomain(), name, decode(colour, "label colour", LabelColour::fromCode))
+
+fun Template.toEntity(syncedVersion: Int?): TemplateEntity {
+    val treatment = content as? TemplateContent.Treatment
+    val task = content as? TemplateContent.Task
+    val inspection = content as? TemplateContent.Inspection
+    return TemplateEntity(
+        meta.toColumns(syncedVersion), kind.code, name, position, quickAction,
+        treatment?.product, treatment?.dose, treatment?.lengthDays, treatment?.withdrawalDays,
+        task?.title, task?.dueInDays, task?.personId,
+        inspection?.strength?.value, inspection?.broodFrames, inspection?.eggsSeen, inspection?.openBroodSeen,
+        inspection?.cappedBroodSeen, inspection?.queenSeen, inspection?.queenCells?.code, inspection?.queenlessSuspected,
+        inspection?.foodStores?.value, content.notes,
+    )
+}
+
+fun TemplateEntity.toDomain() = Template(
+    meta.toDomain(), name, position, quickAction,
+    when (decode(kind, "template kind", TemplateKind::fromCode)) {
+        TemplateKind.TREATMENT -> TemplateContent.Treatment(checkNotNull(product), dose, lengthDays, withdrawalDays, notes)
+        TemplateKind.TASK -> TemplateContent.Task(checkNotNull(title), dueInDays ?: 0, personId, notes)
+        TemplateKind.INSPECTION -> TemplateContent.Inspection(
+            strength?.let(::Scale1to5), broodFrames, eggsSeen, openBroodSeen, cappedBroodSeen, queenSeen,
+            queenCells?.let { decode(it, "queen cells", QueenCells::fromCode) }, queenlessSuspected, foodStores?.let(::Scale1to5), notes,
+        )
+    },
+)
 
 fun Colony.toEntity(syncedVersion: Int?) = ColonyEntity(
     meta.toColumns(syncedVersion), name, origin?.code, originNotes, queenYear, queenMarked, queenNotes,
