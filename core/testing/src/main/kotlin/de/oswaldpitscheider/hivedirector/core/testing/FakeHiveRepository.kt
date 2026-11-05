@@ -73,15 +73,6 @@ class FakeHiveRepository : HiveRepository {
         }
     }
 
-    override suspend fun setType(hiveIds: List<UUID>, type: HiveType?, ownTypeId: UUID?): WriteResult<Int> {
-        if (type != null && ownTypeId != null) return WriteResult.Rejected(setOf(ValidationError.HIVE_TWO_TYPES))
-        val list = hives.value.orEmpty()
-        if (hiveIds.any { id -> list.none { it.meta.id == id } }) return WriteResult.NotFound
-        val changing = list.filter { it.meta.id in hiveIds && (it.type != type || it.ownTypeId != ownTypeId) }.map { it.meta.id }.toSet()
-        hives.value = list.map { if (it.meta.id in changing) it.copy(type = type, ownTypeId = ownTypeId) else it }
-        return WriteResult.Saved(changing.size)
-    }
-
     override suspend fun delete(id: UUID): WriteResult<Unit> {
         if (hives.value.orEmpty().none { it.meta.id == id }) return WriteResult.NotFound
         if (id in occupied) return WriteResult.Rejected(setOf(ValidationError.HIVE_OCCUPIED))

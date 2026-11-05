@@ -256,25 +256,5 @@ class RoomHiveRepositoryTest : DatabaseTest() {
         assertEquals(null, read.type)
         assertEquals(own, read.ownTypeId)
     }
-
-    @Test
-    fun `HT-09 the selected hives get a type at once or lose it, all or none, and the count says how many changed`() = runTest {
-        val v1 = (hives.create(HiveInput(number = "V-1", type = HiveType.DADANT)) as WriteResult.Saved).value
-        val v2 = (hives.create(HiveInput(number = "V-2")) as WriteResult.Saved).value
-
-        assertEquals(WriteResult.Saved(1), hives.setType(listOf(v1.meta.id, v2.meta.id), HiveType.DADANT, null))
-        assertEquals(listOf(HiveType.DADANT, HiveType.DADANT), hives.observeAll().first().map { it.type })
-        assertEquals(2, hives.observe(v2.meta.id).first()!!.meta.version)
-
-        assertEquals(WriteResult.NotFound, hives.setType(listOf(v1.meta.id, java.util.UUID.randomUUID()), null, null))
-        assertEquals(listOf(HiveType.DADANT, HiveType.DADANT), hives.observeAll().first().map { it.type })
-
-        assertEquals(WriteResult.Saved(2), hives.setType(listOf(v1.meta.id, v2.meta.id), null, null))
-        assertEquals(listOf(null, null), hives.observeAll().first().map { it.type })
-        assertEquals(
-            WriteResult.Rejected(setOf(ValidationError.HIVE_TWO_TYPES)),
-            hives.setType(listOf(v1.meta.id), HiveType.DADANT, java.util.UUID.randomUUID()),
-        )
-    }
 }
 

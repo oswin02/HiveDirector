@@ -5,7 +5,6 @@
     <string name="hives_apiaries_empty">No apiaries yet</string>
     <string name="hives_apiary_add">Add apiary</string>
     <!-- LO-13 -->
-    <string name="hives_select_apiary">Select apiary</string>
     <!-- LO-04 -->
     <plurals name="hives_apiary_colonies">
         <item quantity="one">%1$d colony</item>
@@ -192,12 +191,7 @@
     <string name="hives_colony_full_history">History</string>
     <string name="hives_colony_full_history_empty">Nothing recorded for this colony yet.</string>
     <string name="hives_placement_kind">Hive</string>
-    <string name="hives_set_type">Type</string>
     <string name="hives_all_types">All types</string>
-    <plurals name="hives_type_changed">
-        <item quantity="one">Type changed for %d hive</item>
-        <item quantity="other">Type changed for %d hives</item>
-    </plurals>
     <string name="hives_selection_template">Template</string>
     <string name="hives_scan_with_template">Scan with template</string>
     <string name="hives_apiary_use_position">Use current position</string>

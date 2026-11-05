@@ -27,7 +27,6 @@ Every hive gets a type, so the beekeeper sees at a glance what box a colony live
 | HT-06 | An own type that a live hive has cannot be deleted; the app says how many hives have it. A hive whose own type was deleted on another device shows "deleted type" until another type is picked. |
 | HT-07 | The hive detail and the rows of the hive list show the type; a hive without a type shows none. |
 | HT-08 | The hive list can be filtered by type, together with the search and the apiary filter (LO-06): any predefined or own type, or "No type". |
-| HT-09 | In the hive list, the selected hives (LO-13) can be given a type at once, or have it removed. Either all selected hives change or none, and a summary says how many changed. |
 | HT-10 | Every type has a label colour (QR-37). The predefined types have fixed colours. An own type gets one of ten palette colours, picked when it is added or edited; a new own type is offered the first palette colour that no predefined and no other live own type has, or the first palette colour when all are taken. |
 
 ### Label Design
@@ -53,6 +52,7 @@ Every hive gets a type, so the beekeeper sees at a glance what box a colony live
 | QR-36 | While the PDF is written for sharing or saving, a progress indicator says so and sharing and saving are disabled, so the PDF is not written twice. |
 
 ## Changed Criteria
+- HT-09 is removed (2026-11-05): giving the selected hives a type at once was not needed; the type is set in the hive edit (HT-03).
 - QR-13: the display name stays on every label; QR-28 adds what is shown around it.
 - QR-14: the pure layout function also places the text lines (QR-32).
 - QR-01, QR-03: a label printed in advance with a type adds `&t=<type>` to the link (QR-38); parsing accepts the parameter and ignores a value it does not know.

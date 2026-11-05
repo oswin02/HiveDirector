@@ -24,7 +24,7 @@ How to write entries (docs/04-architecture/tech-stack-and-build.md#release-notes
 
 #### Verbessert
 - Gleiche Dinge sind überall am gleichen Platz: Löschen steht im Bearbeiten-Formular (bei Volk und Beute nicht mehr auf der Detailseite) und fragt immer zuerst nach, auch bei Beutentypen und Ernteeinträgen. In der Völkeransicht ist nur „Durchsicht erfassen“ ein gefüllter Knopf, „Behandlung“, „Aufgabe“ und „Wandern“ sind umrandet. Speichern und Abbrechen haben in den Dialogen überall denselben Text, und die Einstellungen bestätigen das Speichern mit „Gespeichert“.
-- In der Beutenliste wählst du wie bei den Völkern: „Alle angezeigten wählen“ im Menü „⋮“, und die Aktionen für die Auswahl (Stand wählen, Typ, Etiketten) stehen in einer Leiste unter der Titelleiste.
+- In der Beutenliste wählst du wie bei den Völkern: „Alle angezeigten wählen“ im Menü „⋮“, und „Etiketten drucken“ steht in einer Leiste unter der Titelleiste. Für alle Beuten eines Standes filterst du nach dem Stand und wählst alle angezeigten; Suche und Filter bleiben beim Auswählen sichtbar. „Stand wählen“ und der Knopf „Typ“ für mehrere Beuten entfallen; den Typ stellst du in der Beute selbst ein.
 - Neue Bereiche unten: „Völker“ und „Stände“ sind getrennt, und jeder zeigt, was sein Name sagt. „Völker“ zeigt alle Völker nach Stand gruppiert, „Stände“ immer die Übersicht der Bienenstände, auch mit nur einem. Die Beuten findest du unter „Mehr“. Die App öffnet den Bereich, den du zuletzt benutzt hast; beim ersten Start „Völker“ (bis zu drei Stände) oder „Stände“.
 - Der Scan-Knopf ist jetzt auch auf der Völkerliste eines Bienenstands da, wo du am meisten scannst, nicht nur auf den Startseiten der Bereiche.
 - Das „+“ zum Anlegen eines Bienenstands steht jetzt wie überall oben rechts in der Leiste, nicht mehr als runder Knopf unten rechts.
@@ -40,7 +40,7 @@ How to write entries (docs/04-architecture/tech-stack-and-build.md#release-notes
 
 #### Improved
 - The same things are in the same place everywhere: Delete is in the edit form (no longer on the detail page of a colony or hive) and always asks first, also for hive types and harvest entries. On the colony page only "Record inspection" is a filled button; "Treatment", "Task" and "Migrate" are outlined. Save and Cancel have the same text in all dialogs, and the settings confirm saving with "Saved".
-- The hive list selects like the colonies: "Select all shown" in the "⋮" menu, and the actions for the selection (select apiary, type, labels) stand in a bar below the title bar.
+- The hive list selects like the colonies: "Select all shown" in the "⋮" menu, and "Print labels" stands in a bar below the title bar. For all hives of an apiary you filter by the apiary and select all shown; the search and filters stay visible while selecting. "Select apiary" and the "Type" button for several hives are gone; you set the type in the hive itself.
 - New areas at the bottom: "Colonies" and "Apiaries" are separate and each shows what its name says. "Colonies" shows all colonies grouped by apiary, "Apiaries" always the overview of the apiaries, even with only one. You find the hives under "More". The app opens the area you used last; at the first start "Colonies" (up to three apiaries) or "Apiaries".
 - The scan button is now also on the colony list of an apiary, where you scan most, not only on the start screens of the areas.
 - The "+" for a new apiary is now at the top right of the bar, like everywhere else, no longer a round button at the bottom right.

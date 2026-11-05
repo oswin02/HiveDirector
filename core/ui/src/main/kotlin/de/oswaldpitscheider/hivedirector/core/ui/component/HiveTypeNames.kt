@@ -28,7 +28,7 @@ fun hiveTypeText(label: HiveTypeLabel): String = when (label) {
     HiveTypeLabel.DeletedOwn -> stringResource(R.string.core_ui_hive_type_deleted)
 }
 
-/** HT-03, HT-08, HT-09: a type to pick, or "No type". */
+/** HT-03, HT-08: a type to pick, or "No type". */
 @Composable
 fun hiveTypeText(choice: HiveTypeChoice): String = when (choice) {
     is HiveTypeChoice.Predefined -> stringResource(choice.type.nameRes())

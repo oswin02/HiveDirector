@@ -5,7 +5,7 @@ import de.oswaldpitscheider.hivedirector.core.model.HiveType
 import de.oswaldpitscheider.hivedirector.core.model.OwnHiveType
 import java.util.UUID
 
-/** A type to pick or filter by (HT-03, HT-08, HT-09). */
+/** A type to pick or filter by (HT-03, HT-08). */
 sealed interface HiveTypeChoice {
     data class Predefined(val type: HiveType) : HiveTypeChoice
 

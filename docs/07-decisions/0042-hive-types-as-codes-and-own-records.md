@@ -20,4 +20,4 @@ Every hive gets a type (HT-01, [hive types and labels](../02-features/hive-types
 ## Consequences
 - The hive gains two nullable fields; a new record kind `ownHiveTypes` goes into the sync file (format 4) and the database.
 - New predefined types can be added as new codes; codes are never renamed (data model, value conventions).
-- Converting an own type into a predefined one, or back, is a change of each hive, e.g. with HT-09.
+- Converting an own type into a predefined one, or back, is a change of each hive.

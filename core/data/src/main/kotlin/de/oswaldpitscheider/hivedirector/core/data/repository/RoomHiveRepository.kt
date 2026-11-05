@@ -87,20 +87,6 @@ class RoomHiveRepository @Inject constructor(
         }
     }
 
-    override suspend fun setType(hiveIds: List<UUID>, type: HiveType?, ownTypeId: UUID?): WriteResult<Int> {
-        if (type != null && ownTypeId != null) return WriteResult.Rejected(setOf(ValidationError.HIVE_TWO_TYPES))
-        val stamp = stamp(clock, devices)
-        return db.withTransaction {
-            val rows = hiveIds.distinct().map { hives.findLive(it) ?: return@withTransaction WriteResult.NotFound }
-            val changing = rows.filter { it.type != type?.code || it.ownTypeId != ownTypeId }
-            changing.forEach { row ->
-                val hive = row.toDomain()
-                hives.update(hive.copy(meta = stamp.touch(hive.meta), type = type, ownTypeId = ownTypeId).toEntity(row.meta.syncedVersion))
-            }
-            WriteResult.Saved(changing.size)
-        }
-    }
-
     override suspend fun delete(id: UUID): WriteResult<Unit> {
         val stamp = stamp(clock, devices)
         return db.withTransaction {

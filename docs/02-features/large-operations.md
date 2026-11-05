@@ -57,7 +57,7 @@ The work at the apiary itself (rounds, actions for many colonies, migration, peo
 | ID | Criterion |
 |---|---|
 | LO-12 | A field that picks a hive, a colony or an apiary opens a searchable list when there are more than 15 choices; the list builds only the visible rows. Fields with few fixed choices (e.g. status) stay as they are. |
-| LO-13 | Labels can be printed for all hives of an apiary at once: in label mode of the hive list, choosing an apiary selects all its active hives. |
+| LO-13 | Labels can be printed for all hives of an apiary at once: the hive list is filtered by the apiary (LO-06), and "Select all shown" (LF-19) selects its active hives. |
 
 ## Changed Criteria
 - HM-20: a colony is created without a required name (LO-08).

@@ -11,11 +11,11 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Button
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.foundation.layout.Row
@@ -67,10 +67,7 @@ internal fun HiveListScreen(
     val selection by viewModel.selection.collectAsStateWithLifecycle()
     val typeChoices by viewModel.typeChoices.collectAsStateWithLifecycle()
     val typeFilter by viewModel.typeFilter.collectAsStateWithLifecycle()
-    val typeChanged by viewModel.typeChanged.collectAsStateWithLifecycle()
     val selecting = selection.isNotEmpty()
-    var choosingApiary by remember { mutableStateOf(false) }
-    var choosingType by remember { mutableStateOf(false) }
     BackHandler(enabled = selecting, onBack = viewModel::clearSelection)
     ReadableScaffold(
         topBar = {
@@ -89,27 +86,19 @@ internal fun HiveListScreen(
         Column(Modifier.padding(padding)) {
             if (selecting) {
                 // LF-19: the actions for the selection stand in a bar below the top bar.
-                Row(Modifier.padding(horizontal = 16.dp, vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    // LO-13: all active hives of an apiary at once.
-                    if (apiaries.isNotEmpty()) {
-                        OutlinedButton(onClick = { choosingApiary = true }, modifier = Modifier.weight(1f)) { Text(stringResource(R.string.hives_select_apiary)) }
-                    }
-                    // HT-09: a type for all selected hives at once.
-                    OutlinedButton(onClick = { choosingType = true }, modifier = Modifier.weight(1f)) { Text(stringResource(R.string.hives_set_type)) }
-                    Button(
-                        onClick = {
-                            onPrintLabels(selection)
-                            viewModel.clearSelection()
-                        },
-                        modifier = Modifier.weight(1f),
-                    ) { Text(stringResource(R.string.hives_print_labels)) }
-                }
-            } else {
-                Column(Modifier.padding(horizontal = 16.dp, vertical = 4.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    SearchField(query, viewModel::setQuery)
-                    ApiaryFilterField(apiaries, apiaryId, viewModel::setApiary)
-                    TypeFilterField(typeChoices, typeFilter, viewModel::setTypeFilter)
-                }
+                Button(
+                    onClick = {
+                        onPrintLabels(selection)
+                        viewModel.clearSelection()
+                    },
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
+                ) { Text(stringResource(R.string.hives_print_labels)) }
+            }
+            // The search and the filters stay while selecting, so that an apiary is chosen by filtering (LO-13).
+            Column(Modifier.padding(horizontal = 16.dp, vertical = 4.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                SearchField(query, viewModel::setQuery)
+                ApiaryFilterField(apiaries, apiaryId, viewModel::setApiary)
+                TypeFilterField(typeChoices, typeFilter, viewModel::setTypeFilter)
             }
             StateContent(
                 state = state,
@@ -146,34 +135,6 @@ internal fun HiveListScreen(
             }
         }
     }
-    if (choosingType) {
-        TypeDialog(
-            choices = typeChoices,
-            onPick = { choice ->
-                viewModel.setTypeOfSelection(choice)
-                choosingType = false
-            },
-            onDismiss = { choosingType = false },
-        )
-    }
-    typeChanged?.let { count ->
-        AlertDialog(
-            onDismissRequest = viewModel::dismissTypeChanged,
-            text = { Text(pluralStringResource(R.plurals.hives_type_changed, count, count)) },
-            confirmButton = { TextButton(onClick = viewModel::dismissTypeChanged) { Text(stringResource(android.R.string.ok)) } },
-        )
-    }
-    if (choosingApiary) {
-        SearchableListDialog(
-            label = stringResource(R.string.hives_select_apiary),
-            options = apiaries,
-            onPick = { id ->
-                viewModel.selectApiary(id)
-                choosingApiary = false
-            },
-            onDismiss = { choosingApiary = false },
-        )
-    }
 }
 
 /** HT-08: limits the list to one type, or to hives without a type; "All types" shows everything. */
@@ -184,24 +145,6 @@ private fun TypeFilterField(choices: List<HiveTypeChoice>, selected: HiveTypeCho
         options = listOf<Pair<HiveTypeChoice?, String>>(null to stringResource(R.string.hives_all_types)) + choices.map { it to hiveTypeText(it) },
         selected = selected,
         onSelect = onSelect,
-    )
-}
-
-/** HT-09: the type to give the selected hives, or "No type" to remove it. */
-@Composable
-private fun TypeDialog(choices: List<HiveTypeChoice>, onPick: (HiveTypeChoice) -> Unit, onDismiss: () -> Unit) {
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.hives_set_type)) },
-        text = {
-            LazyColumn {
-                items(choices) { choice ->
-                    ListItem(headlineContent = { Text(hiveTypeText(choice)) }, modifier = Modifier.clickable { onPick(choice) })
-                }
-            }
-        },
-        confirmButton = {},
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(android.R.string.cancel)) } },
     )
 }
 

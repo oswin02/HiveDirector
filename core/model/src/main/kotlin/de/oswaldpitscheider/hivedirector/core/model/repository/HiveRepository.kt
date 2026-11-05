@@ -40,12 +40,6 @@ interface HiveRepository {
      */
     suspend fun update(id: UUID, input: HiveInput): WriteResult<Hive>
 
-    /**
-     * HT-09: gives the hives the predefined [type] or the own type [ownTypeId], or removes it when both are null; either
-     * all of them change or none. Returns how many hives changed; a hive that already has the type is left as it is.
-     */
-    suspend fun setType(hiveIds: List<UUID>, type: HiveType?, ownTypeId: UUID?): WriteResult<Int>
-
     /** Rejects a hive with an open placement (HM-16). Placements and inspections are kept (HM-18). */
     suspend fun delete(id: UUID): WriteResult<Unit>
 }

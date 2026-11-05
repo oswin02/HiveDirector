@@ -103,20 +103,14 @@ class HiveListViewModel @Inject constructor(
     /** Hives picked for printing labels (QR-10), in the order they were picked. */
     val selection: StateFlow<List<UUID>> = _selection.asStateFlow()
 
-    /** LO-13: adds all active hives of the apiary to the selection, in their natural order. */
-    fun selectApiary(apiaryId: UUID) {
-        val hivesThere = rows.value.orEmpty().filter { it.apiaryId == apiaryId && !it.item.retired }.map { it.item.id }
-        _selection.update { (it + hivesThere).distinct() }
-    }
-
-    /** LF-19: adds the hives the list shows, with its search and filters, to the selection. */
+    /** LF-19, LO-13: adds the active hives the list shows, with its search and filters, to the selection. */
     fun selectAllShown() {
         val query = _query.value
         val apiaryId = _apiaryId.value
         val type = _typeFilter.value
         val shown = rows.value.orEmpty().filter { row ->
             (apiaryId == null || row.apiaryId == apiaryId) && row.matches(query) && (type == null || HiveTypes.matches(type, row.hive))
-        }.map { it.item.id }
+        }.filter { !it.item.retired }.map { it.item.id }
         _selection.update { (it + shown).distinct() }
     }
 
@@ -133,23 +127,6 @@ class HiveListViewModel @Inject constructor(
         _typeFilter.value = choice
     }
 
-    private val _typeChanged = MutableStateFlow<Int?>(null)
-
-    /** HT-09: how many hives the last change of type changed, until dismissed. */
-    val typeChanged: StateFlow<Int?> = _typeChanged.asStateFlow()
-
-    /** HT-09: gives the selected hives the type of [choice], or removes it; all of them or none. */
-    fun setTypeOfSelection(choice: HiveTypeChoice) {
-        val ids = _selection.value
-        viewModelScope.launch {
-            val result = hives.setType(ids, (choice as? HiveTypeChoice.Predefined)?.type, (choice as? HiveTypeChoice.Own)?.id)
-            if (result is WriteResult.Saved) _typeChanged.value = result.value
-        }
-    }
-
-    fun dismissTypeChanged() {
-        _typeChanged.value = null
-    }
 }
 
 /** The rows of the hive list (HM-13, HM-15, HM-34). */
