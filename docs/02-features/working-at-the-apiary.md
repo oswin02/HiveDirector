@@ -43,6 +43,11 @@ Replaces the rounds of 2026-11-02 ([ADR 0053](../07-decisions/0053-inspections-i
 | WA-09 | For the selected colonies, one form records a treatment: one treatment per colony with the same product, dose, dates and withdrawal days. The withdrawal days are entered once and never pre-filled (RM-11). A summary says how many treatments were saved. |
 | WA-10 | For the selected colonies, one form creates a task per colony, with the same title, due date and person. |
 
+### Selecting in the List of All Colonies
+| ID | Criterion |
+|---|---|
+| WA-19 | In the colony list of the area "Colonies", colonies are selected as at an apiary (WA-08, LF-19): a long press starts selecting, a tap selects, and "Select all shown" in the menu selects the active colonies the list shows with its search and filters. The actions of WA-09, WA-10, TP-20 and WA-12 work for the colonies of several apiaries. "Select by scan" and "Scan with template" are offered only at an apiary. |
+
 ### Migration
 | ID | Criterion |
 |---|---|

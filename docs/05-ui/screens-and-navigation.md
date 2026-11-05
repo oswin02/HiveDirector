@@ -26,7 +26,7 @@ Bottom navigation with the areas **Colonies**, **Apiaries**, **Due** and **More*
 | Due | Due overview | Inspections due, treatment withdrawal ends, tasks (RM-37, WA-03) |
 | More | Menu | Top bar (LF-02); hives, harvest, templates, sync, people, settings, about, scrollable; a dot on the area and on the sync entry while there are unread sync notices (SY-20) |
 
-Each area keeps its own history. Tapping the active area returns to its start screen. Back on the start screen of another area goes to Colonies; back on Colonies leaves the app. The app opens on the area used last (LO-16). The scan button is shown on the start screens of the areas.
+Each area keeps its own history. Tapping the active area returns to its start screen. Back on the start screen of another area goes to Colonies; back on Colonies leaves the app. The app opens on the area used last (LO-16). The scan button is shown on the start screens of the areas and on the colony list of an apiary (LS-02).
 
 After a scan, the scanner makes way for the screen the scan leads to, so back returns to the tab. A label's link opened outside the app, e.g. with the phone's camera, starts the app on Colonies and is handled like a scan; a notice or a declined new hive returns to Colonies (QR-26).
 

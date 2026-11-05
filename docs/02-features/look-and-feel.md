@@ -32,6 +32,7 @@ How the app looks and what it shows at a glance: its own honey colours, the quee
 | LF-16 | Forms in the settings save as the other forms do: with a button, and the screen closes or the change is confirmed in the same way everywhere. |
 | LF-17 | The colony list of an apiary holds no row of buttons. "Navigate" (only with coordinates) and "+" are symbols in the top bar; "Edit apiary", "Migrate apiary", "Select all active", "Select by scanning" and "Scan with template" are in the menu of the top bar. With colonies selected, the actions for them stand in a bar below the top bar. |
 | LF-18 | In the apiary form the position is taken with symbols at the coordinate fields ("Use current position", "Paste coordinates"), not with buttons of their own; below the fields only Save and Delete stand. While the phone searches, the symbol shows progress and cancels. |
+| LF-19 | Where several entries of a list can be acted on together, a long press on an entry starts selecting. The top bar then shows "n selected" with a back arrow that ends the selection, and the actions for the selection stand in a bar below it. A menu entry "Select all" starts it without a long press. |
 
 ## Out of Scope
 - A choice between several colour themes

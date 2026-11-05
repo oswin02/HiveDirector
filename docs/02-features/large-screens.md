@@ -15,7 +15,7 @@ Window widths follow Android's window size classes: compact below 600 dp, medium
 | ID | Criterion |
 |---|---|
 | LS-01 | In a compact window the areas are in the bottom bar, as before (LO-05). From medium width they are in a navigation rail at the left edge, with the same icons, labels, order and behaviour (tapping the active area returns to its start screen, the dot on "More" for unread sync notices). |
-| LS-02 | With the navigation rail, the scan button sits at the top of the rail and is shown on the start screens of the areas, like the floating scan button in a compact window. |
+| LS-02 | With the navigation rail, the scan button sits at the top of the rail and is shown on the start screens of the areas and on the colony list of an apiary, where hives are scanned most, like the floating scan button in a compact window. |
 | LS-03 | Lists, forms, detail pages, the settings and "About" use at most 640 dp of width, centred in the space next to the navigation; the top bars span the full width. In a compact window nothing changes. |
 | LS-04 | The preview of the label page uses at most 840 dp of width, so the labels keep their proportions and the page stays readable. |
 | LS-05 | Changing the window size, e.g. by turning a tablet, resizing a Chromebook window or using split screen, keeps the open area, the open screen, its history and what was entered but not saved. |

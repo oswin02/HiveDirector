@@ -1,6 +1,7 @@
 package de.oswaldpitscheider.hivedirector.navigation
 
 import androidx.navigation3.runtime.NavKey
+import de.oswaldpitscheider.hivedirector.feature.hives.ApiaryColoniesRoute
 import de.oswaldpitscheider.hivedirector.feature.hives.ColonyListRoute
 import de.oswaldpitscheider.hivedirector.feature.reminders.DueOverviewRoute
 import de.oswaldpitscheider.hivedirector.feature.scanner.ScannerRoute
@@ -8,6 +9,7 @@ import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
+import java.util.UUID
 
 // Screens and navigation: each tab keeps its history; back and the scan button as described there.
 class AppBackStackTest {
@@ -134,6 +136,16 @@ class AppBackStackTest {
         }
 
         backStack.navigate(Detail("hive"))
+        assertFalse(backStack.state.value.showsScanButton)
+    }
+
+    @Test
+    fun `LS-02 the scan button is also shown on the colony list of an apiary, not on its other screens`() {
+        backStack.select(TopLevelDestination.APIARIES)
+        backStack.navigate(ApiaryColoniesRoute(UUID.randomUUID()))
+        assertTrue(backStack.state.value.showsScanButton)
+
+        backStack.navigate(Detail("colony"))
         assertFalse(backStack.state.value.showsScanButton)
     }
 
