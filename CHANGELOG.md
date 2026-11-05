@@ -16,6 +16,16 @@ How to write entries (docs/04-architecture/tech-stack-and-build.md#release-notes
 
 ## [Unreleased]
 
+## [0.14.1] – 2026-11-05
+
+### Deutsch
+
+- Diese Version bringt alle Neuerungen von 0.14.0, das nicht erschienen ist: Beute und Volk beim ersten Scan einrichten, kürzere Detailseiten mit dem neuen Verlauf und zusammengefasste Aufgaben im Tab „Fällig“.
+
+### English
+
+- This version brings everything new in 0.14.0, which was not published: setting up hive and colony at the first scan, shorter detail screens with the new history, and grouped tasks in the Due tab.
+
 ## [0.14.0] – 2026-11-05
 
 ### Deutsch
