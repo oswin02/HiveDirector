@@ -1,6 +1,6 @@
 # HiveDirector – Sync Format
 
-As of: 2026-11-05. Status: binding; format 4 (M16) is in place. Format 5 (M17) is draft, like its feature spec.
+As of: 2026-11-05. Status: binding; format 5 (M17) is in place.
 
 This document describes the JSON file that devices share through the user's cloud storage, and how a sync run works. It describes format 2, which replaced format 1 (up to 0.10) in M12, and format 3, which adds the record kinds of M13 (see [format 3](#format-3)). Formats 4 and 5 add the hive types of M16 and the templates of M17 (see [format 4](#format-4) and [format 5](#format-5)). The records inside the file are described in the [data model](../03-domain/data-model.md). The binding rules are in the [requirements](../01-product/requirements.md).
 
@@ -252,9 +252,9 @@ Adds the hive types of M16 ([hive types and labels](../02-features/hive-types-an
 - **Checks.** A hive with both `type` and `ownTypeId` set, which only a damaged file can contain, keeps `type` and is listed in the sync notice.
 
 ## Format 5
-Adds the templates of M17 ([templates and quick actions](../02-features/templates-and-quick-actions.md)).
+Adds the templates of M17 ([templates and quick actions](../02-features/templates-and-quick-actions.md)). *Done in M17 (0.16).*
 
-- **Record kinds.** As format 4, plus `templates`, written after all other arrays.
+- **Record kinds.** As format 4, plus `templates`, written after all other arrays. Each template has `kind`, `name`, `position`, `quickAction` and then every field of every kind (`product`, `dose`, `lengthDays`, `withdrawalDays`, `title`, `dueInDays`, `personId`, the inspection values, `notes`); the fields of another kind are `null`.
 - **Upgrade from format 4.** `templates` starts empty.
 
 ## Tests
