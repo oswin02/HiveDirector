@@ -23,6 +23,7 @@ How the app looks and what it shows at a glance: its own honey colours, the quee
 | LF-08 | The colony detail starts with a header card: queen badge, name, hive and apiary, and the status as a chip. The facts below the header stand in two columns. |
 | LF-09 | Under "Appearance" in the settings, the beekeeper chooses "Like the system", "Light" or "Dark"; "Like the system" is the default and follows Android's dark theme. The choice applies at once to the whole app, the system bars included, and is a device setting carried by Android's backup. |
 | LF-10 | When the keyboard is open, the field being edited and the buttons of the screen or dialog stay visible or can be scrolled to; the keyboard never covers them. In a compact window the bottom bar makes way while the keyboard is open. |
+| LF-11 | A row with a label and a value that can be tapped, such as the hive of a colony or the colony in a hive, shows an arrow at its end; rows that cannot be tapped show none. |
 
 ## Out of Scope
 - A choice between several colour themes

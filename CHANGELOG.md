@@ -21,10 +21,16 @@ How to write entries (docs/04-architecture/tech-stack-and-build.md#release-notes
 #### Neu
 - Vorlagen für Behandlungen, Aufgaben und Durchsichten unter „Mehr“: anlegen, bearbeiten, löschen und in die gewünschte Reihenfolge bringen. Die Wartezeit einer Behandlungs-Vorlage trägst du selbst vom Beipackzettel ein; die App schlägt keine vor.
 
+#### Verbessert
+- Zeilen, die man antippen kann, etwa die Beute auf der Seite eines Volks oder das Volk auf der Seite einer Beute, zeigen jetzt einen Pfeil am Ende.
+
 ### English
 
 #### New
 - Templates for treatments, tasks and inspections under "More": add, edit, delete and put them in the order you like. You enter the withdrawal days of a treatment template yourself from the product label; the app never suggests them.
+
+#### Improved
+- Rows you can tap, such as the hive on a colony's page or the colony on a hive's page, now show an arrow at their end.
 
 ## [0.15.2] – 2026-11-05
 
