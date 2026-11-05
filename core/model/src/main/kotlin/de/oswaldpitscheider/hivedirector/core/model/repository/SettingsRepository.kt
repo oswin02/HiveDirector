@@ -76,4 +76,9 @@ interface SettingsRepository {
     val onlyMine: Flow<Boolean>
 
     suspend fun setOnlyMine(on: Boolean)
+
+    /** LO-16: the name of the area of the bottom bar used last, opened at the next start; null until one was left. */
+    val lastArea: Flow<String?>
+
+    suspend fun setLastArea(name: String)
 }

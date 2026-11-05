@@ -2,11 +2,8 @@ package de.oswaldpitscheider.hivedirector.feature.hives
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
-import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
-import de.oswaldpitscheider.hivedirector.core.ui.state.LoadingIndicator
 import de.oswaldpitscheider.hivedirector.feature.hives.apiary.ApiaryEditScreen
 import de.oswaldpitscheider.hivedirector.feature.hives.apiary.SharedPositionScreen
 import de.oswaldpitscheider.hivedirector.feature.hives.apiary.ApiaryOverviewScreen
@@ -28,12 +25,10 @@ import de.oswaldpitscheider.hivedirector.feature.hives.migrate.MigrateScreen
 import de.oswaldpitscheider.hivedirector.feature.hives.migrate.MigrateSource
 import java.util.UUID
 
-/**
- * Start of the area "Apiaries" (LO-05, ADR 0033): the apiary overview, or the colony list with no apiary or exactly one.
- */
+/** Start of the area "Apiaries" (LO-05, LO-15, ADR 0054): the apiary overview, whatever the number of apiaries. */
 data object ApiariesRoute : NavKey
 
-/** All colonies, reached from the apiary overview. */
+/** Start of the area "Colonies" (LO-05, LO-14): all colonies, grouped by apiary. */
 data object ColonyListRoute : NavKey
 
 /** The colonies of one apiary (LO-04); editing the apiary is reached from there. */
@@ -69,9 +64,6 @@ data class HiveEditRoute(val id: UUID?) : NavKey
 /** WA-12, WA-13: moves hives with their colonies to another apiary. */
 data class MigrateRoute(val source: MigrateSource) : NavKey
 
-/** The apiary overview, reached from More. */
-data object ApiaryListRoute : NavKey
-
 /**
  * AL-05: the apiary that gets a position [latitude] and [longitude] shared from a map app, a new one or an existing one.
  * The choice leads to [ApiaryEditRoute].
@@ -98,14 +90,9 @@ fun EntryProviderScope<NavKey>.hivesEntries(
     colonySections: @Composable (colonyId: UUID) -> Unit,
     historyRows: ColonyHistoryRows,
 ) {
-    entry<ApiariesRoute> {
-        ApiariesStart(
-            colonies = { ColonyListScreen(onAdd = { navigate(ColonyEditRoute(null)) }, onOpen = { navigate(ColonyDetailRoute(it)) }, onHives = { navigate(HiveListRoute) }, onApiaries = { navigate(ApiaryListRoute) }) },
-            overview = { ApiaryOverview(navigate, onBack = null) },
-        )
-    }
+    entry<ApiariesRoute> { ApiaryOverview(navigate, onBack = null) }
     entry<ColonyListRoute> {
-        ColonyListScreen(onAdd = { navigate(ColonyEditRoute(null)) }, onOpen = { navigate(ColonyDetailRoute(it)) }, onBack = back)
+        ColonyListScreen(onAdd = { navigate(ColonyEditRoute(null)) }, onOpen = { navigate(ColonyDetailRoute(it)) })
     }
     entry<ApiaryColoniesRoute> { route ->
         ColonyListScreen(
@@ -185,7 +172,6 @@ fun EntryProviderScope<NavKey>.hivesEntries(
             onClose = back,
         )
     }
-    entry<ApiaryListRoute> { ApiaryOverview(navigate, onBack = back) }
     entry<SharedPositionRoute> { route ->
         SharedPositionScreen(
             onChoose = { id ->
@@ -204,22 +190,6 @@ private fun ApiaryOverview(navigate: (NavKey) -> Unit, onBack: (() -> Unit)?) {
     ApiaryOverviewScreen(
         onAdd = { navigate(ApiaryEditRoute(null)) },
         onOpen = { navigate(ApiaryColoniesRoute(it)) },
-        onAllColonies = { navigate(ColonyListRoute) },
-        onAllHives = { navigate(HiveListRoute) },
         onBack = onBack,
     )
-}
-
-/** LO-05: the colony list with no apiary or exactly one, else the apiary overview. */
-@Composable
-private fun ApiariesStart(
-    colonies: @Composable () -> Unit,
-    overview: @Composable () -> Unit,
-    viewModel: ApiaryOverviewViewModel = hiltViewModel(),
-) {
-    when (viewModel.startsWithColonies.collectAsStateWithLifecycle().value) {
-        null -> LoadingIndicator()
-        true -> colonies()
-        false -> overview()
-    }
 }

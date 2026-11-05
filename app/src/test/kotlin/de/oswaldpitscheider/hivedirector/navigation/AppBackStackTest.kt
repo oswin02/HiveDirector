@@ -1,7 +1,6 @@
 package de.oswaldpitscheider.hivedirector.navigation
 
 import androidx.navigation3.runtime.NavKey
-import de.oswaldpitscheider.hivedirector.feature.hives.ApiariesRoute
 import de.oswaldpitscheider.hivedirector.feature.hives.ColonyListRoute
 import de.oswaldpitscheider.hivedirector.feature.reminders.DueOverviewRoute
 import de.oswaldpitscheider.hivedirector.feature.scanner.ScannerRoute
@@ -19,15 +18,41 @@ class AppBackStackTest {
     private val backStack = AppBackStack { shown += it }
 
     @Test
-    fun `the app starts in the apiaries area`() {
-        assertEquals(NavigationState(TopLevelDestination.APIARIES, listOf(ApiariesRoute)), backStack.state.value)
+    fun `the app starts in the colonies area`() {
+        assertEquals(NavigationState(TopLevelDestination.COLONIES, listOf(ColonyListRoute)), backStack.state.value)
+    }
+
+    @Test
+    fun `LO-16 the area to open on is shown while nothing else was opened yet, and reported`() {
+        backStack.start(TopLevelDestination.DUE)
+
+        assertEquals(NavigationState(TopLevelDestination.DUE, listOf(DueOverviewRoute)), backStack.state.value)
+        assertEquals(listOf<NavKey>(DueOverviewRoute), shown)
+    }
+
+    @Test
+    fun `LO-16 an area to open on that arrives late changes nothing once something was opened`() {
+        backStack.open(TopLevelDestination.COLONIES, Detail("colony"))
+
+        backStack.start(TopLevelDestination.DUE)
+
+        assertEquals(NavigationState(TopLevelDestination.COLONIES, listOf(ColonyListRoute, Detail("colony"))), backStack.state.value)
+    }
+
+    @Test
+    fun `LO-16 choosing an area first is not overridden by the area to open on`() {
+        backStack.select(TopLevelDestination.MORE)
+
+        backStack.start(TopLevelDestination.DUE)
+
+        assertEquals(TopLevelDestination.MORE, backStack.state.value.selected)
     }
 
     @Test
     fun `navigating opens the screen in the current tab`() {
         backStack.navigate(Detail("colony"))
 
-        assertEquals(listOf(ApiariesRoute, Detail("colony")), backStack.state.value.entries)
+        assertEquals(listOf(ColonyListRoute, Detail("colony")), backStack.state.value.entries)
     }
 
     @Test
@@ -43,8 +68,8 @@ class AppBackStackTest {
         backStack.select(TopLevelDestination.DUE)
         backStack.navigate(Detail("hive"))
 
-        backStack.select(TopLevelDestination.APIARIES)
-        assertEquals(listOf(ApiariesRoute, Detail("colony")), backStack.state.value.entries)
+        backStack.select(TopLevelDestination.COLONIES)
+        assertEquals(listOf(ColonyListRoute, Detail("colony")), backStack.state.value.entries)
         backStack.select(TopLevelDestination.DUE)
         assertEquals(listOf(DueOverviewRoute, Detail("hive")), backStack.state.value.entries)
     }
@@ -54,9 +79,9 @@ class AppBackStackTest {
         backStack.navigate(Detail("colony"))
         backStack.navigate(Detail("move"))
 
-        backStack.select(TopLevelDestination.APIARIES)
+        backStack.select(TopLevelDestination.COLONIES)
 
-        assertEquals(listOf(ApiariesRoute), backStack.state.value.entries)
+        assertEquals(listOf(ColonyListRoute), backStack.state.value.entries)
     }
 
     @Test
@@ -66,7 +91,7 @@ class AppBackStackTest {
         val handled = backStack.back()
 
         assertTrue(handled)
-        assertEquals(listOf(ApiariesRoute), backStack.state.value.entries)
+        assertEquals(listOf(ColonyListRoute), backStack.state.value.entries)
     }
 
     @Test
@@ -78,7 +103,7 @@ class AppBackStackTest {
 
         assertTrue(handled)
         assertEquals(
-            NavigationState(TopLevelDestination.APIARIES, listOf(ApiariesRoute, Detail("colony"))),
+            NavigationState(TopLevelDestination.COLONIES, listOf(ColonyListRoute, Detail("colony"))),
             backStack.state.value,
         )
     }
@@ -88,7 +113,7 @@ class AppBackStackTest {
         val handled = backStack.back()
 
         assertFalse(handled)
-        assertEquals(listOf(ApiariesRoute), backStack.state.value.entries)
+        assertEquals(listOf(ColonyListRoute), backStack.state.value.entries)
     }
 
     @Test
@@ -117,11 +142,11 @@ class AppBackStackTest {
         backStack.select(TopLevelDestination.DUE)
         backStack.navigate(Detail("hive"))
 
-        backStack.open(TopLevelDestination.APIARIES, Detail("colony"))
+        backStack.open(TopLevelDestination.COLONIES, Detail("colony"))
 
-        assertEquals(NavigationState(TopLevelDestination.APIARIES, listOf(ApiariesRoute, Detail("colony"))), backStack.state.value)
+        assertEquals(NavigationState(TopLevelDestination.COLONIES, listOf(ColonyListRoute, Detail("colony"))), backStack.state.value)
         assertTrue(backStack.back())
-        assertEquals(listOf(ApiariesRoute), backStack.state.value.entries)
+        assertEquals(listOf(ColonyListRoute), backStack.state.value.entries)
     }
 
     @Test
@@ -129,9 +154,9 @@ class AppBackStackTest {
         backStack.navigate(Detail("colony"))
         backStack.select(TopLevelDestination.DUE)
         backStack.back()
-        backStack.select(TopLevelDestination.APIARIES)
+        backStack.select(TopLevelDestination.COLONIES)
 
-        assertEquals(listOf(Detail("colony"), DueOverviewRoute, Detail("colony"), ApiariesRoute), shown)
+        assertEquals(listOf(Detail("colony"), DueOverviewRoute, Detail("colony"), ColonyListRoute), shown)
     }
 
     @Test

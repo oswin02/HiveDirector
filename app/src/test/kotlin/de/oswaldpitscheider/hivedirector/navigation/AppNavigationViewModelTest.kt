@@ -6,7 +6,11 @@ import de.oswaldpitscheider.hivedirector.core.model.calculation.ShortLinkPositio
 import de.oswaldpitscheider.hivedirector.core.model.diagnostics.ErrorArea
 import de.oswaldpitscheider.hivedirector.core.testing.FakeErrorLog
 import de.oswaldpitscheider.hivedirector.core.testing.MainDispatcherExtension
-import de.oswaldpitscheider.hivedirector.feature.hives.ApiariesRoute
+import de.oswaldpitscheider.hivedirector.core.testing.FakeApiaryRepository
+import de.oswaldpitscheider.hivedirector.core.testing.FakeSettingsRepository
+import de.oswaldpitscheider.hivedirector.core.testing.apiary
+import de.oswaldpitscheider.hivedirector.feature.hives.ColonyListRoute
+import de.oswaldpitscheider.hivedirector.feature.reminders.DueOverviewRoute
 import de.oswaldpitscheider.hivedirector.feature.hives.SharedPositionRoute
 import kotlinx.coroutines.CompletableDeferred
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -28,10 +32,14 @@ class AppNavigationViewModelTest {
     private var answers: Map<String, String?> = mapOf("https://maps.app.goo.gl/AbCdEf123" to pin)
 
     private val log = FakeErrorLog()
+    private val settings = FakeSettingsRepository()
+    private val apiaries = FakeApiaryRepository()
 
     private val navigation by lazy {
         AppNavigationViewModel(
             log,
+            settings,
+            apiaries,
             ShortLinkPosition(
                 RedirectSource { url ->
                     asked += url
@@ -49,7 +57,7 @@ class AppNavigationViewModelTest {
     fun `AL-05 a shared place with a position opens the choice of the apiary above the start screen`() {
         navigation.openSharedText("Hiebler\ngeo:46.7152,11.6562")
 
-        assertEquals(listOf(ApiariesRoute, SharedPositionRoute(46.7152, 11.6562)), entries)
+        assertEquals(listOf(ColonyListRoute, SharedPositionRoute(46.7152, 11.6562)), entries)
         assertFalse(navigation.noPositionShared.value)
         assertTrue(asked.isEmpty())
     }
@@ -58,7 +66,7 @@ class AppNavigationViewModelTest {
     fun `AL-05 a shared Google Maps short link is looked up and then opens the choice with the position it leads to`() {
         navigation.openSharedText("Hof 1\nhttps://maps.app.goo.gl/AbCdEf123")
 
-        assertEquals(listOf(ApiariesRoute, SharedPositionRoute(46.5, 11.25)), entries)
+        assertEquals(listOf(ColonyListRoute, SharedPositionRoute(46.5, 11.25)), entries)
         assertEquals(listOf("https://maps.app.goo.gl/AbCdEf123"), asked)
         assertFalse(navigation.resolvingShared.value)
         assertFalse(navigation.noPositionShared.value)
@@ -71,12 +79,12 @@ class AppNavigationViewModelTest {
         navigation.openSharedText("https://maps.app.goo.gl/AbCdEf123")
 
         assertTrue(navigation.resolvingShared.value)
-        assertEquals(listOf(ApiariesRoute), entries)
+        assertEquals(listOf(ColonyListRoute), entries)
 
         gate?.complete(Unit)
 
         assertFalse(navigation.resolvingShared.value)
-        assertEquals(listOf(ApiariesRoute, SharedPositionRoute(46.5, 11.25)), entries)
+        assertEquals(listOf(ColonyListRoute, SharedPositionRoute(46.5, 11.25)), entries)
     }
 
     @Test
@@ -89,7 +97,7 @@ class AppNavigationViewModelTest {
 
         assertFalse(navigation.resolvingShared.value)
         assertFalse(navigation.noPositionShared.value)
-        assertEquals(listOf(ApiariesRoute), entries)
+        assertEquals(listOf(ColonyListRoute), entries)
     }
 
     @Test
@@ -100,14 +108,14 @@ class AppNavigationViewModelTest {
 
         assertTrue(navigation.noPositionShared.value)
         assertFalse(navigation.resolvingShared.value)
-        assertEquals(listOf(ApiariesRoute), entries)
+        assertEquals(listOf(ColonyListRoute), entries)
     }
 
     @Test
     fun `AL-05 a shared text without a position and without a short link shows a message, opens nothing and asks nothing`() {
         navigation.openSharedText("Dropped pin https://example.com/place")
 
-        assertEquals(listOf(ApiariesRoute), entries)
+        assertEquals(listOf(ColonyListRoute), entries)
         assertTrue(navigation.noPositionShared.value)
         assertTrue(asked.isEmpty())
 
@@ -148,5 +156,37 @@ class AppNavigationViewModelTest {
         gate?.complete(Unit)
 
         assertTrue(log.problems.isEmpty())
+    }
+
+    @Test
+    fun `LO-16 the app opens on the area used last`() {
+        settings.lastArea.value = "DUE"
+
+        assertEquals(listOf(DueOverviewRoute), entries)
+        assertEquals(TopLevelDestination.DUE, navigation.backStack.state.value.selected)
+    }
+
+    @Test
+    fun `LO-16 at the first start up to three apiaries open the colonies, more open the apiaries`() {
+        apiaries.apiaries.value = listOf(apiary("A"), apiary("B"), apiary("C"))
+        assertEquals(TopLevelDestination.COLONIES, navigation.backStack.state.value.selected)
+    }
+
+    @Test
+    fun `LO-16 more than three apiaries open the apiaries at the first start`() {
+        apiaries.apiaries.value = List(4) { apiary("Stand $it") }
+
+        assertEquals(TopLevelDestination.APIARIES, navigation.backStack.state.value.selected)
+    }
+
+    @Test
+    fun `LO-16 an area that was left is remembered for the next start`() {
+        navigation.backStack.select(TopLevelDestination.DUE)
+
+        assertEquals("DUE", settings.lastArea.value)
+
+        navigation.backStack.select(TopLevelDestination.MORE)
+
+        assertEquals("MORE", settings.lastArea.value)
     }
 }

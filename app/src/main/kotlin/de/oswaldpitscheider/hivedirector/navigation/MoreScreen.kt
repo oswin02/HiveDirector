@@ -19,6 +19,7 @@ import de.oswaldpitscheider.hivedirector.core.ui.component.AppTopBar
 /** Start screen of the area More; the apiaries have an area of their own (LO-05). */
 @Composable
 internal fun MoreScreen(
+    onHives: () -> Unit,
     onHarvest: () -> Unit,
     onTemplates: () -> Unit,
     onSync: () -> Unit,
@@ -30,6 +31,7 @@ internal fun MoreScreen(
     ReadableScaffold(topBar = { AppTopBar(stringResource(R.string.nav_more)) }) { padding ->
         // Scrolls, so every entry stays reachable in landscape.
         Column(Modifier.padding(padding).verticalScroll(rememberScrollState())) {
+            Entry(R.string.more_hives, onHives)
             Entry(R.string.more_harvest, onHarvest)
             Entry(R.string.more_templates, onTemplates)
             // SY-20: a dot while the last sync left notices the user has not seen.

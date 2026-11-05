@@ -90,4 +90,10 @@ class FakeSettingsRepository : SettingsRepository {
     override suspend fun setOnlyMine(on: Boolean) {
         onlyMine.value = on
     }
+
+    override val lastArea = MutableStateFlow<String?>(null)
+
+    override suspend fun setLastArea(name: String) {
+        lastArea.value = name
+    }
 }

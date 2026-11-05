@@ -1,5 +1,8 @@
 package de.oswaldpitscheider.hivedirector
 
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.assertCountEquals
@@ -45,7 +48,6 @@ class ApiaryScreensLayoutTest {
     @Before
     fun setUp() {
         hiltRule.inject()
-        // Two apiaries: the start screen is the apiary overview (LO-05).
         composeRule.seed {
             apiaries.create(ApiaryInput(name = "Obstwiese", latitude = 46.5, longitude = 11.3))
             apiaries.create(ApiaryInput(name = "Waldrand"))
@@ -54,6 +56,7 @@ class ApiaryScreensLayoutTest {
 
     @Test
     fun `LF-12 the plus for a new apiary stands in the top bar, not as a floating button`() {
+        openApiaries()
         val add = composeRule.waitFor(hasContentDescription(text(HivesR.string.hives_apiary_add)))
 
         assertTrue("the plus is at the top of the screen", add.getUnclippedBoundsInRoot().top < TOP_BAR_HEIGHT)
@@ -61,6 +64,7 @@ class ApiaryScreensLayoutTest {
 
     @Test
     fun `LF-17 the colony list of an apiary holds no row of buttons, its actions are in the menu`() {
+        openApiaries()
         composeRule.waitForText("Obstwiese")
         composeRule.onNode(hasText("Obstwiese")).performClick()
 
@@ -79,6 +83,7 @@ class ApiaryScreensLayoutTest {
 
     @Test
     fun `LF-17 an apiary without coordinates offers no navigation`() {
+        openApiaries()
         composeRule.waitForText("Waldrand")
         composeRule.onNode(hasText("Waldrand")).performClick()
 
@@ -88,12 +93,17 @@ class ApiaryScreensLayoutTest {
 
     @Test
     fun `LF-18 the apiary form takes the position with symbols at the coordinates, not with buttons`() {
+        openApiaries()
         composeRule.waitFor(hasContentDescription(text(HivesR.string.hives_apiary_add))).performClick()
 
         composeRule.waitFor(hasContentDescription(text(HivesR.string.hives_apiary_use_position)))
         composeRule.onNode(hasContentDescription(text(HivesR.string.hives_apiary_paste))).assertExists()
         composeRule.onAllNodes(hasText(text(HivesR.string.hives_apiary_use_position))).assertCountEquals(0)
         composeRule.onAllNodes(hasText(text(HivesR.string.hives_apiary_paste))).assertCountEquals(0)
+    }
+
+    private fun openApiaries() {
+        composeRule.waitFor(hasText(text(R.string.nav_apiaries)) and SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Tab)).performClick()
     }
 
     private fun text(resId: Int) = composeRule.activity.getString(resId)

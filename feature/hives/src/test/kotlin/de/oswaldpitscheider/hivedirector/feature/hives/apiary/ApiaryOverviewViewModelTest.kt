@@ -41,17 +41,4 @@ class ApiaryOverviewViewModelTest {
         }
         assertTrue(computation.dispatched > 0)
     }
-
-    @Test
-    fun `LO-05 with no apiary or exactly one, Apiaries starts with the colony list`() = runTest {
-        viewModel.startsWithColonies.test {
-            skipItems(1)
-            apiaries.apiaries.value = emptyList()
-            assertEquals(true, awaitItem())
-            apiaries.apiaries.value = listOf(apiary("Obstwiese"))
-            expectNoEvents()
-            apiaries.apiaries.value = listOf(apiary("Obstwiese"), apiary("Waldrand"))
-            assertEquals(false, awaitItem())
-        }
-    }
 }

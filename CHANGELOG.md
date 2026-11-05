@@ -22,6 +22,7 @@ How to write entries (docs/04-architecture/tech-stack-and-build.md#release-notes
 - Du siehst am Bienenstand, was heute schon durchgesehen ist: Ein Volk mit einer Durchsicht von heute trägt ein Häkchen, oben steht „7 von 24 heute durchgesehen“, und der Filter „Heute offen“ zeigt nur die Völker, die noch fehlen. Welches Volk du als Nächstes aufmachst, entscheidest du: antippen, Etikett scannen oder mehrere auswählen.
 
 #### Verbessert
+- Neue Bereiche unten: „Völker“ und „Stände“ sind getrennt, und jeder zeigt, was sein Name sagt. „Völker“ zeigt alle Völker nach Stand gruppiert, „Stände“ immer die Übersicht der Bienenstände, auch mit nur einem. Die Beuten findest du unter „Mehr“. Die App öffnet den Bereich, den du zuletzt benutzt hast; beim ersten Start „Völker“ (bis zu drei Stände) oder „Stände“.
 - Das „+“ zum Anlegen eines Bienenstands steht jetzt wie überall oben rechts in der Leiste, nicht mehr als runder Knopf unten rechts.
 - Die Völkerliste eines Bienenstands ist aufgeräumt: Oben stehen nur noch „Navigieren“ (bei Ständen mit Koordinaten) und „+“, alles andere (Stand bearbeiten, Stand wandern, Alle aktiven wählen, Per Scan wählen, Mit Vorlage scannen) ist im Menü „⋮“. Die Knopfreihe über der Liste entfällt.
 - Im Bienenstand-Formular nehmen zwei Symbole an den Koordinatenfeldern die Position vom Handy (Standort-Symbol) oder aus der Zwischenablage (Einfügen-Symbol); die breiten Knöpfe entfallen.
@@ -33,6 +34,7 @@ How to write entries (docs/04-architecture/tech-stack-and-build.md#release-notes
 - At an apiary you see what is already inspected today: a colony with an inspection from today carries a tick, the top says "7 of 24 inspected today", and the filter "Open today" shows only the colonies still missing. You decide which colony to open next: tap it, scan its label or select several.
 
 #### Improved
+- New areas at the bottom: "Colonies" and "Apiaries" are separate and each shows what its name says. "Colonies" shows all colonies grouped by apiary, "Apiaries" always the overview of the apiaries, even with only one. You find the hives under "More". The app opens the area you used last; at the first start "Colonies" (up to three apiaries) or "Apiaries".
 - The "+" for a new apiary is now at the top right of the bar, like everywhere else, no longer a round button at the bottom right.
 - The colony list of an apiary is tidier: the top shows only "Navigate" (for apiaries with coordinates) and "+"; everything else (edit apiary, migrate apiary, select all active, select by scan, scan with template) is in the "⋮" menu. The row of buttons above the list is gone.
 - In the apiary form two symbols at the coordinate fields take the position from the phone (location symbol) or from the clipboard (paste symbol); the wide buttons are gone.

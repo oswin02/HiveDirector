@@ -132,6 +132,12 @@ class DataStoreSettingsRepository(
         dataStore.edit { it[SettingsKeys.ONLY_MINE] = on }
     }
 
+    override val lastArea: Flow<String?> = dataStore.read { it[SettingsKeys.LAST_AREA] }
+
+    override suspend fun setLastArea(name: String) {
+        dataStore.edit { it[SettingsKeys.LAST_AREA] = name }
+    }
+
     private fun <T> DataStore<Preferences>.read(value: (Preferences) -> T): Flow<T> = data.map(value).distinctUntilChanged()
 
     companion object {

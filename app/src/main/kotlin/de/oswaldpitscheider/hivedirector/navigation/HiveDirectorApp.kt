@@ -46,6 +46,7 @@ import de.oswaldpitscheider.hivedirector.feature.hives.ColonyDetailRoute
 import de.oswaldpitscheider.hivedirector.feature.hives.ColonyHistoryRoute
 import de.oswaldpitscheider.hivedirector.feature.hives.colony.ColonyHistoryRows
 import de.oswaldpitscheider.hivedirector.feature.hives.HiveDetailRoute
+import de.oswaldpitscheider.hivedirector.feature.hives.HiveListRoute
 import de.oswaldpitscheider.hivedirector.feature.hives.hivesEntries
 import de.oswaldpitscheider.hivedirector.feature.inspections.InspectionEditRoute
 import de.oswaldpitscheider.hivedirector.feature.hives.colony.SelectingActions
@@ -149,6 +150,7 @@ fun HiveDirectorApp(
             entryProvider = entryProvider {
                 entry<MoreRoute> {
                     MoreScreen(
+                        onHives = { backStack.navigate(HiveListRoute) },
                         onHarvest = { backStack.navigate(BatchListRoute) },
                         onTemplates = { backStack.navigate(TemplatesRoute) },
                         onSync = { backStack.navigate(SyncRoute) },

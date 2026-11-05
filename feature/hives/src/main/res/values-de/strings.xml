@@ -6,8 +6,6 @@
     <!-- LO-13 -->
     <string name="hives_select_apiary">Alle Beuten eines Stands wählen</string>
     <!-- LO-04 -->
-    <string name="hives_all_colonies">Alle Völker</string>
-    <string name="hives_all_hives">Alle Beuten</string>
     <plurals name="hives_apiary_colonies">
         <item quantity="one">%1$d Volk</item>
         <item quantity="other">%1$d Völker</item>

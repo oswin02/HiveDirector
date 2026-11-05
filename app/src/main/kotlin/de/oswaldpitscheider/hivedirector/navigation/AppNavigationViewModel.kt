@@ -11,6 +11,8 @@ import de.oswaldpitscheider.hivedirector.core.model.calculation.ShortLinkPositio
 import de.oswaldpitscheider.hivedirector.core.model.diagnostics.ErrorArea
 import de.oswaldpitscheider.hivedirector.core.model.diagnostics.ErrorLog
 import de.oswaldpitscheider.hivedirector.core.model.diagnostics.Steps
+import de.oswaldpitscheider.hivedirector.core.model.repository.ApiaryRepository
+import de.oswaldpitscheider.hivedirector.core.model.repository.SettingsRepository
 import de.oswaldpitscheider.hivedirector.feature.hives.SharedPositionRoute
 import de.oswaldpitscheider.hivedirector.feature.reminders.notification.NotificationTarget
 import de.oswaldpitscheider.hivedirector.feature.scanner.ScanLinkRoute
@@ -18,13 +20,35 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 /** Keeps the back stack across configuration changes such as rotation; every screen shown goes to the trail (ER-08). */
 @HiltViewModel
-class AppNavigationViewModel @Inject constructor(private val log: ErrorLog, private val shortLinks: ShortLinkPosition) : ViewModel() {
+class AppNavigationViewModel @Inject constructor(
+    private val log: ErrorLog,
+    private val settings: SettingsRepository,
+    private val apiaries: ApiaryRepository,
+    private val shortLinks: ShortLinkPosition,
+) : ViewModel() {
     val backStack = AppBackStack { log.step(Steps.screen(screenName(it))) }
+
+    init {
+        // LO-16: opens on the area used last, else by the number of apiaries.
+        viewModelScope.launch {
+            val last = settings.lastArea.first()
+            val count = if (last != null) 0 else apiaries.observeAll().first().size
+            backStack.start(StartArea.of(last, count))
+        }
+        // Every area shown after the first one is remembered; the first is the default, not a choice.
+        viewModelScope.launch {
+            backStack.state.map { it.selected }.distinctUntilChanged().drop(1).collect { settings.setLastArea(it.name) }
+        }
+    }
 
     /** LO-11, RM-36: the daily notification opens the due overview. */
     fun open(target: NotificationTarget) = when (target) {

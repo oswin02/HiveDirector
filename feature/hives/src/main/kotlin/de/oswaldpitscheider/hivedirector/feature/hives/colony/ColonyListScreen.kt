@@ -62,7 +62,7 @@ import de.oswaldpitscheider.hivedirector.core.ui.R as UiR
 /**
  * Colony cards grouped by apiary, filtered by status (LF-04), searched and filtered by apiary (LO-06).
  * With [apiaryId] it shows the colonies of that apiary, reached from the apiary overview (LO-04); without it, all
- * colonies. [onApiaries] and [onHives] lead to the apiaries and the hives when the list is the start of "Apiaries" (LO-05).
+ * colonies, the start of the area "Colonies" (LO-14).
  */
 @Composable
 internal fun ColonyListScreen(
@@ -70,8 +70,6 @@ internal fun ColonyListScreen(
     onOpen: (UUID) -> Unit,
     apiaryId: UUID? = null,
     onBack: (() -> Unit)? = null,
-    onHives: (() -> Unit)? = null,
-    onApiaries: (() -> Unit)? = null,
     /** WA-08 to WA-12, LF-17: only for the colonies of one apiary. */
     apiary: ApiaryActions? = null,
     viewModel: ColonyListViewModel = hiltViewModel(key = "colonies/$apiaryId"),
@@ -93,12 +91,6 @@ internal fun ColonyListScreen(
                 // AL-10: only an apiary with coordinates can be navigated to.
                 state.navigateLink?.let { link ->
                     IconButton(onClick = { navigate(link) }) { Icon(painterResource(UiR.drawable.ic_directions), stringResource(R.string.hives_navigate)) }
-                }
-                onApiaries?.let { apiaries ->
-                    IconButton(onClick = apiaries) { Icon(painterResource(UiR.drawable.ic_location_on), stringResource(R.string.hives_apiaries)) }
-                }
-                onHives?.let { hives ->
-                    IconButton(onClick = hives) { Icon(painterResource(UiR.drawable.ic_hive), stringResource(R.string.hives_hives)) }
                 }
                 IconButton(onClick = onAdd) {
                     Icon(painterResource(UiR.drawable.ic_add), stringResource(R.string.hives_colony_add))

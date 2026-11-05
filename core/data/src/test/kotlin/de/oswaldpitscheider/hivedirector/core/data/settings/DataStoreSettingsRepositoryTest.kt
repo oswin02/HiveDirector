@@ -234,6 +234,17 @@ class DataStoreSettingsRepositoryTest {
     }
 
     @Test
+    fun `LO-16 the area used last is remembered, none until one was left`() = runTest {
+        val settings = DataStoreSettingsRepository(store(), device())
+
+        assertEquals(null, settings.lastArea.first())
+
+        settings.setLastArea("DUE")
+
+        assertEquals("DUE", settings.lastArea.first())
+    }
+
+    @Test
     fun `QR-29 QR-30 labels show the line with the app icon until switched off, and the type once switched on`() = runTest {
         val settings = DataStoreSettingsRepository(store(), device())
 

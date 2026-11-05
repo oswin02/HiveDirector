@@ -53,12 +53,6 @@ class ApiaryOverviewViewModel @Inject constructor(
             ApiaryOverviewItems.build(r.apiaries, r.hives, r.colonies, r.placements, inspectionList, treatmentList, seasons, today).toScreenState()
         }.flowOn(computation).stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), ScreenState.Loading)
 
-    /** Null while the apiaries are read. */
-    val startsWithColonies: StateFlow<Boolean?> = apiaries.observeAll()
-        .map { it.size <= 1 }
-        .distinctUntilChanged()
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), null)
-
     private data class Records(
         val apiaries: List<Apiary>,
         val hives: List<Hive>,

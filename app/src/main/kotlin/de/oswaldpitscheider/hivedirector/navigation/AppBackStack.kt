@@ -23,12 +23,22 @@ class AppBackStack(private val onShow: (NavKey) -> Unit = {}) {
     private val _state = MutableStateFlow(stateOf(TopLevelDestination.START))
     val state: StateFlow<NavigationState> = _state.asStateFlow()
 
+    /** True once something was selected or opened, so that a late start area changes nothing (LO-16). */
+    private var touched = false
+
+    /** LO-16: opens on [tab], unless something was opened already. */
+    fun start(tab: TopLevelDestination) {
+        if (!touched) show(tab)
+    }
+
     fun select(tab: TopLevelDestination) {
+        touched = true
         if (tab == _state.value.selected) histories[tab] = listOf(tab.root)
         show(tab)
     }
 
     fun navigate(key: NavKey) {
+        touched = true
         val tab = _state.value.selected
         histories[tab] = histories.getValue(tab) + key
         show(tab)
@@ -36,6 +46,7 @@ class AppBackStack(private val onShow: (NavKey) -> Unit = {}) {
 
     /** Shows [key] above the start screen of [tab], e.g. from a notification (RM-36). */
     fun open(tab: TopLevelDestination, key: NavKey) {
+        touched = true
         histories[tab] = listOf(tab.root, key)
         show(tab)
     }

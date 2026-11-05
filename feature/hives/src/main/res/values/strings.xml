@@ -7,8 +7,6 @@
     <!-- LO-13 -->
     <string name="hives_select_apiary">Select all hives of an apiary</string>
     <!-- LO-04 -->
-    <string name="hives_all_colonies">All colonies</string>
-    <string name="hives_all_hives">All hives</string>
     <plurals name="hives_apiary_colonies">
         <item quantity="one">%1$d colony</item>
         <item quantity="other">%1$d colonies</item>

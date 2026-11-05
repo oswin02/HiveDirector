@@ -32,15 +32,13 @@ import java.util.UUID
 import de.oswaldpitscheider.hivedirector.core.ui.R as UiR
 
 /**
- * LO-04: every apiary with what it needs; tapping one shows its colonies. Also leads to all colonies and all hives.
+ * LO-04, LO-15: every apiary with what it needs; tapping one shows its colonies.
  * As the start of "Apiaries" (LO-05) it has no back arrow.
  */
 @Composable
 internal fun ApiaryOverviewScreen(
     onAdd: () -> Unit,
     onOpen: (UUID) -> Unit,
-    onAllColonies: () -> Unit,
-    onAllHives: () -> Unit,
     onBack: (() -> Unit)? = null,
     viewModel: ApiaryOverviewViewModel = hiltViewModel(),
 ) {
@@ -59,33 +57,14 @@ internal fun ApiaryOverviewScreen(
             state = state,
             modifier = Modifier.padding(padding),
             empty = {
-                LazyColumn {
-                    item { Shortcuts(onAllColonies, onAllHives) }
-                    item { EmptyMessage(stringResource(R.string.hives_apiaries_empty)) }
-                }
+                EmptyMessage(stringResource(R.string.hives_apiaries_empty))
             },
         ) { apiaries ->
             LazyColumn {
-                item { Shortcuts(onAllColonies, onAllHives) }
                 items(apiaries, key = { it.id }) { apiary -> ApiaryRow(apiary, onNavigate = navigate) { onOpen(apiary.id) } }
             }
         }
     }
-}
-
-@Composable
-private fun Shortcuts(onAllColonies: () -> Unit, onAllHives: () -> Unit) {
-    ListItem(
-        headlineContent = { Text(stringResource(R.string.hives_all_colonies)) },
-        leadingContent = { Icon(painterResource(UiR.drawable.ic_emoji_nature), null) },
-        modifier = Modifier.clickable(onClick = onAllColonies),
-    )
-    ListItem(
-        headlineContent = { Text(stringResource(R.string.hives_all_hives)) },
-        leadingContent = { Icon(painterResource(UiR.drawable.ic_hive), null) },
-        modifier = Modifier.clickable(onClick = onAllHives),
-    )
-    HorizontalDivider()
 }
 
 @Composable
