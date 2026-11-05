@@ -11,6 +11,7 @@ import de.oswaldpitscheider.hivedirector.core.model.Inspection
 import de.oswaldpitscheider.hivedirector.core.model.OwnHiveType
 import de.oswaldpitscheider.hivedirector.core.model.Person
 import de.oswaldpitscheider.hivedirector.core.model.Task
+import de.oswaldpitscheider.hivedirector.core.model.Template
 import de.oswaldpitscheider.hivedirector.core.model.SyncedRecord
 import de.oswaldpitscheider.hivedirector.core.model.Treatment
 
@@ -29,6 +30,8 @@ enum class RecordKind(val arrayName: String) {
     TASK("tasks"),
     /** Format 4 (HT-04): written after all other arrays. */
     OWN_HIVE_TYPE("ownHiveTypes"),
+    /** Format 5 (TP-01): written after all other arrays. */
+    TEMPLATE("templates"),
     ;
 
     companion object {
@@ -45,6 +48,7 @@ enum class RecordKind(val arrayName: String) {
             is Person -> PERSON
             is Task -> TASK
             is OwnHiveType -> OWN_HIVE_TYPE
+            is Template -> TEMPLATE
         }
     }
 }

@@ -7,8 +7,6 @@ import de.oswaldpitscheider.hivedirector.core.model.Scale1to5
 import java.time.LocalDate
 import java.util.UUID
 
-private val BROOD_FRAMES = 0..30
-
 /** Raw form values of an [Inspection]. The hive is not entered: the repository determines it from the placements (IN-06). */
 data class InspectionInput(
     val colonyId: UUID,
@@ -53,6 +51,9 @@ data class InspectionInput(
     }
 
     companion object {
+        /** IN-04. */
+        val BROOD_FRAMES = 0..30
+
         /** A new inspection starts with today's date (IN-02). */
         fun new(colonyId: UUID, today: LocalDate): InspectionInput = InspectionInput(colonyId = colonyId, date = today)
     }

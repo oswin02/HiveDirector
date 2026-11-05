@@ -60,4 +60,5 @@ private fun kindLabel(kind: RecordKind): Int = when (kind) {
     RecordKind.HIVE_STAY -> R.string.sync_kind_stay
     RecordKind.TASK -> R.string.sync_kind_task
     RecordKind.OWN_HIVE_TYPE -> R.string.sync_kind_own_hive_type
+    RecordKind.TEMPLATE -> R.string.sync_kind_template
 }

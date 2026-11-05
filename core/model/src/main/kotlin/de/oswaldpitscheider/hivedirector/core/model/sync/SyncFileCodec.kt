@@ -21,6 +21,9 @@ import de.oswaldpitscheider.hivedirector.core.model.QueenCells
 import de.oswaldpitscheider.hivedirector.core.model.Person
 import de.oswaldpitscheider.hivedirector.core.model.RecordMeta
 import de.oswaldpitscheider.hivedirector.core.model.Task
+import de.oswaldpitscheider.hivedirector.core.model.Template
+import de.oswaldpitscheider.hivedirector.core.model.TemplateContent
+import de.oswaldpitscheider.hivedirector.core.model.TemplateKind
 import de.oswaldpitscheider.hivedirector.core.model.Scale1to5
 import de.oswaldpitscheider.hivedirector.core.model.StableCode
 import de.oswaldpitscheider.hivedirector.core.model.SyncedRecord
@@ -51,15 +54,16 @@ object SyncFileCodec {
     const val FORMAT = "hivedirector-sync"
     /**
      * Format 4: format 2 (LO-03, ADR 0032: compact JSON, compressed by [SyncFileCompression] in the folder) with the
-     * record kinds of working at the apiary (format 3) and the hive types (sync format, "Format 4", ADR 0042).
+     * record kinds of working at the apiary (format 3), the hive types (sync format, "Format 4", ADR 0042) and the
+     * templates (format 5, TP-01).
      */
-    const val FORMAT_VERSION = 4
+    const val FORMAT_VERSION = 5
 
     /**
      * Upgrade steps for older files: the step at key n turns version n into n + 1. Format 1 has none: the app had
      * no users when format 2 replaced it, so a file of format 1 is not read (LO-03).
      */
-    private val upgrades: Map<Int, (JsonObject) -> JsonObject> = mapOf(2 to ::upgradeFrom2, 3 to ::upgradeFrom3)
+    private val upgrades: Map<Int, (JsonObject) -> JsonObject> = mapOf(2 to ::upgradeFrom2, 3 to ::upgradeFrom3, 4 to ::upgradeFrom4)
 
     /** WA-01 to WA-03: reminders become tasks, nothing has a person yet. WA-11: the apiary of a hive becomes a stay. */
     private fun upgradeFrom2(root: JsonObject): JsonObject {
@@ -113,6 +117,9 @@ object SyncFileCodec {
         upgraded["ownHiveTypes"] = JsonArray(emptyList())
         return JsonObject(upgraded)
     }
+
+    /** TP-01: there are no templates yet. */
+    private fun upgradeFrom4(root: JsonObject): JsonObject = JsonObject(root + ("templates" to JsonArray(emptyList())))
 
     /** The oldest version that is still read. */
     private const val OLDEST_READ = 2
@@ -279,6 +286,35 @@ object SyncFileCodec {
             "doneAt" to record.doneAt.json(),
         )
         is OwnHiveType -> listOf("name" to record.name.json(), "colour" to record.colour.json())
+        // Format 5 (TP-01): every field of every kind; fields of another kind are null.
+        is Template -> {
+            val treatment = record.content as? TemplateContent.Treatment
+            val task = record.content as? TemplateContent.Task
+            val inspection = record.content as? TemplateContent.Inspection
+            listOf(
+                "kind" to record.kind.json(),
+                "name" to record.name.json(),
+                "position" to JsonPrimitive(record.position),
+                "quickAction" to JsonPrimitive(record.quickAction),
+                "product" to treatment?.product.json(),
+                "dose" to treatment?.dose.json(),
+                "lengthDays" to JsonPrimitive(treatment?.lengthDays),
+                "withdrawalDays" to JsonPrimitive(treatment?.withdrawalDays),
+                "title" to task?.title.json(),
+                "dueInDays" to JsonPrimitive(task?.dueInDays),
+                "personId" to task?.personId.json(),
+                "strength" to JsonPrimitive(inspection?.strength?.value),
+                "broodFrames" to JsonPrimitive(inspection?.broodFrames),
+                "eggsSeen" to JsonPrimitive(inspection?.eggsSeen),
+                "openBroodSeen" to JsonPrimitive(inspection?.openBroodSeen),
+                "cappedBroodSeen" to JsonPrimitive(inspection?.cappedBroodSeen),
+                "queenSeen" to JsonPrimitive(inspection?.queenSeen),
+                "queenCells" to inspection?.queenCells.json(),
+                "queenlessSuspected" to JsonPrimitive(inspection?.queenlessSuspected),
+                "foodStores" to JsonPrimitive(inspection?.foodStores?.value),
+                "notes" to record.content.notes.json(),
+            )
+        }
     }
 
     private fun decodeItem(kind: RecordKind, o: JsonObject): SyncItem {
@@ -331,6 +367,22 @@ object SyncFileCodec {
                 o.instantOrNull("doneAt"), o.uuidOrNull("apiaryId"), o.uuidOrNull("personId"),
             )
             RecordKind.OWN_HIVE_TYPE -> OwnHiveType(meta, o.string("name"), o.code("colour", LabelColour::fromCode))
+            RecordKind.TEMPLATE -> Template(
+                meta, o.string("name"), o.int("position"), o.boolean("quickAction"),
+                when (o.code("kind", TemplateKind::fromCode)) {
+                    TemplateKind.TREATMENT -> TemplateContent.Treatment(
+                        o.string("product"), o.stringOrNull("dose"), o.intOrNull("lengthDays"), o.intOrNull("withdrawalDays"),
+                        o.stringOrNull("notes"),
+                    )
+                    TemplateKind.TASK -> TemplateContent.Task(o.string("title"), o.int("dueInDays"), o.uuidOrNull("personId"), o.stringOrNull("notes"))
+                    TemplateKind.INSPECTION -> TemplateContent.Inspection(
+                        o.intOrNull("strength")?.let(::Scale1to5), o.intOrNull("broodFrames"), o.booleanOrNull("eggsSeen"),
+                        o.booleanOrNull("openBroodSeen"), o.booleanOrNull("cappedBroodSeen"), o.booleanOrNull("queenSeen"),
+                        o.codeOrNull("queenCells", QueenCells::fromCode), o.booleanOrNull("queenlessSuspected"),
+                        o.intOrNull("foodStores")?.let(::Scale1to5), o.stringOrNull("notes"),
+                    )
+                },
+            )
         }
         return SyncItem.Live(record)
     }

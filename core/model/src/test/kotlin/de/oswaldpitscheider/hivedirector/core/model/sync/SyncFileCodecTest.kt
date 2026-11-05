@@ -8,6 +8,7 @@ import de.oswaldpitscheider.hivedirector.core.model.calculation.HiveStays
 import java.time.LocalDate
 import de.oswaldpitscheider.hivedirector.core.model.Person
 import de.oswaldpitscheider.hivedirector.core.model.Task
+import de.oswaldpitscheider.hivedirector.core.model.Template
 import de.oswaldpitscheider.hivedirector.core.model.Treatment
 import de.oswaldpitscheider.hivedirector.core.model.sync.SyncFixtures.AT
 import de.oswaldpitscheider.hivedirector.core.model.sync.SyncFixtures.file
@@ -46,7 +47,7 @@ class SyncFileCodecTest {
         val text = SyncFileCodec.encode(file)
         val apiary = json(text)["apiaries"]!!.jsonArray.single().jsonObject
 
-        assertTrue(text.startsWith("{\"format\":\"hivedirector-sync\",\"formatVersion\":4,\"writtenAt\":"), text.take(80))
+        assertTrue(text.startsWith("{\"format\":\"hivedirector-sync\",\"formatVersion\":5,\"writtenAt\":"), text.take(80))
         assertFalse(text.trimEnd().contains('\n'))
         assertEquals("null", apiary["notes"].toString())
         assertEquals(
@@ -110,7 +111,7 @@ class SyncFileCodecTest {
             listOf(
                 "format", "formatVersion", "writtenAt", "writtenBy", "devices", "apiaries", "hives", "colonies",
                 "colonyPlacements", "hiveStays", "inspections", "treatments", "harvestBatches", "harvestEntries", "persons", "tasks",
-                "ownHiveTypes",
+                "ownHiveTypes", "templates",
             ),
             json(SyncFileCodec.encode(file)).keys.toList(),
         )
@@ -156,7 +157,7 @@ class SyncFileCodecTest {
         )
         val expected = file.items.mapNotNull { item ->
             when (val record = (item as? SyncItem.Live)?.record) {
-                is OwnHiveType -> null
+                is OwnHiveType, is Template -> null
                 is Hive -> if (record == SyncFixtures.typedHive) null else SyncItem.Live(record.copy(type = null))
                 is HiveStay -> SyncItem.Live(converted)
                 is Person -> null
@@ -185,7 +186,7 @@ class SyncFileCodecTest {
         val text = SyncFileCodec.encode(file)
         val root = json(text)
 
-        assertEquals("ownHiveTypes", root.keys.last())
+        assertEquals("ownHiveTypes", root.keys.toList()[root.keys.size - 2])
         val warre = root["ownHiveTypes"]!!.jsonArray.single().jsonObject
         assertEquals("\"Warré\"", warre["name"].toString())
         assertEquals("\"OLIVE\"", warre["colour"].toString())
@@ -201,11 +202,40 @@ class SyncFileCodecTest {
 
         val expected = file.items.mapNotNull { item ->
             when (val record = (item as? SyncItem.Live)?.record) {
-                is OwnHiveType -> null
+                is OwnHiveType, is Template -> null
                 is Hive -> if (record == SyncFixtures.typedHive) null else SyncItem.Live(record.copy(type = null))
                 else -> item
             }
         }
+        assertEquals(file.copy(items = expected), read)
+    }
+
+    @Test
+    fun `TP-01 format 5 holds the templates after all other arrays, with every field of the data model`() {
+        val root = json(SyncFileCodec.encode(file))
+
+        assertEquals("templates", root.keys.last())
+        val templates = root["templates"]!!.jsonArray.map { it.jsonObject }
+        assertEquals(
+            listOf(
+                "id", "version", "updatedAt", "updatedBy", "deletedAt", "kind", "name", "position", "quickAction", "product", "dose",
+                "lengthDays", "withdrawalDays", "title", "dueInDays", "personId", "strength", "broodFrames", "eggsSeen", "openBroodSeen",
+                "cappedBroodSeen", "queenSeen", "queenCells", "queenlessSuspected", "foodStores", "notes",
+            ),
+            templates.first().keys.toList(),
+        )
+        assertEquals(listOf("\"TREATMENT\"", "\"INSPECTION\"", "\"TASK\""), templates.map { it["kind"].toString() })
+        // Fields of another kind are empty.
+        assertEquals(listOf("\"Oxalsäure\"", "null", "null"), templates.map { it["product"].toString() })
+        assertEquals(listOf("0", "null", "null"), templates.map { it["withdrawalDays"].toString() })
+        assertEquals(listOf("null", "null", "7"), templates.map { it["dueInDays"].toString() })
+    }
+
+    @Test
+    fun `TP-01 a file of format 4 is read, there are no templates yet`() {
+        val read = (SyncFileCodec.decode(example(4)) as SyncDecodeResult.Ok).file
+
+        val expected = file.items.filterNot { (it as? SyncItem.Live)?.record is Template }
         assertEquals(file.copy(items = expected), read)
     }
 }

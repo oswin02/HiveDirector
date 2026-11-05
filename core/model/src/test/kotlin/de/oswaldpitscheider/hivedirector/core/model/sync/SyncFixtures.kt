@@ -20,13 +20,15 @@ import de.oswaldpitscheider.hivedirector.core.model.HiveType
 import de.oswaldpitscheider.hivedirector.core.model.OwnHiveType
 import de.oswaldpitscheider.hivedirector.core.model.LabelColour
 import de.oswaldpitscheider.hivedirector.core.model.Task
+import de.oswaldpitscheider.hivedirector.core.model.Template
+import de.oswaldpitscheider.hivedirector.core.model.TemplateContent
 import de.oswaldpitscheider.hivedirector.core.model.Scale1to5
 import de.oswaldpitscheider.hivedirector.core.model.Treatment
 import java.time.Instant
 import java.time.LocalDate
 import java.util.UUID
 
-/** Fixed records of every kind, matching the example file of the current format, `sync/format-v3.json`. */
+/** Fixed records of every kind, matching the example file of the current format, `sync/format-v5.json`. */
 object SyncFixtures {
     val DEVICE_A: UUID = UUID.fromString("0b6e1f2a-5c1d-4d8e-9a77-2f3c4b5d6e7f")
     val DEVICE_B: UUID = UUID.fromString("7c1d2e3f-4a5b-4c6d-8e9f-0a1b2c3d4e5f")
@@ -62,10 +64,27 @@ object SyncFixtures {
     val task = Task(meta(9), colony.meta.id, LocalDate.of(2026, 8, 1), "Honigraum", null, AT, personId = person.meta.id)
     val apiaryTask = Task(meta(12), null, LocalDate.of(2026, 8, 2), "Durchsicht", null, null, apiaryId = apiary.meta.id)
 
+    /** Format 5 (TP-01): one template of every kind. */
+    val treatmentTemplate = Template(
+        meta(16), "Oxalsäure träufeln", 0, quickAction = true,
+        TemplateContent.Treatment("Oxalsäure", "50 ml", lengthDays = null, withdrawalDays = 0, notes = null),
+    )
+    val inspectionTemplate = Template(
+        meta(17), "Kurze Durchsicht", 1, quickAction = false,
+        TemplateContent.Inspection(strength = Scale1to5(4), eggsSeen = true, queenSeen = true, queenCells = QueenCells.NONE),
+    )
+    val taskTemplate = Template(
+        meta(18), "Honigraum geben", 2, quickAction = false,
+        TemplateContent.Task("Honigraum geben", dueInDays = 7, personId = person.meta.id, notes = "zwei Rähmchen"),
+    )
+
     /** A tombstone as it arrives from the file: common fields only. */
     val tombstone = SyncItem.Tombstone(RecordKind.HIVE, meta(10, version = 4, deletedAt = AT))
 
-    val allRecords = listOf(apiary, hive, typedHive, colony, placement, stay, inspection, treatment, batch, entry, person, task, apiaryTask, ownType)
+    val allRecords = listOf(
+        apiary, hive, typedHive, colony, placement, stay, inspection, treatment, batch, entry, person, task, apiaryTask, ownType,
+        treatmentTemplate, inspectionTemplate, taskTemplate,
+    )
 
     val file = SyncFile(
         writtenAt = AT,

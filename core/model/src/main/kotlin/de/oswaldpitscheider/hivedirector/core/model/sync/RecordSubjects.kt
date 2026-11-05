@@ -9,6 +9,7 @@ import de.oswaldpitscheider.hivedirector.core.model.Hive
 import de.oswaldpitscheider.hivedirector.core.model.HiveStay
 import de.oswaldpitscheider.hivedirector.core.model.Inspection
 import de.oswaldpitscheider.hivedirector.core.model.OwnHiveType
+import de.oswaldpitscheider.hivedirector.core.model.Template
 import de.oswaldpitscheider.hivedirector.core.model.Person
 import de.oswaldpitscheider.hivedirector.core.model.Task
 import de.oswaldpitscheider.hivedirector.core.model.SyncedRecord
@@ -33,6 +34,7 @@ internal object RecordSubjects {
             is Person -> record.name
             is Task -> record.title
             is OwnHiveType -> record.name
+            is Template -> record.name
             is ColonyPlacement -> named(record.colonyId)
             is HiveStay -> named(record.hiveId)
             is Inspection -> named(record.colonyId)

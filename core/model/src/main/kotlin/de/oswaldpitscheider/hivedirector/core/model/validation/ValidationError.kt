@@ -65,6 +65,22 @@ enum class ValidationError {
     AMOUNT_NOT_POSITIVE,
     AMOUNT_TOO_LARGE,
     TITLE_MISSING,
+
+    /** TP-02: the length of a treatment template is 1 to 60 days. */
+    LENGTH_DAYS_OUT_OF_RANGE,
+
+    /** TP-03: a task template is due in 0 to 365 days. */
+    DUE_IN_DAYS_OUT_OF_RANGE,
+
+    /** TP-04: an inspection template holds at least one value or notes. */
+    INSPECTION_TEMPLATE_EMPTY,
+
+    /** TP-01: another live template has this name, ignoring case. */
+    TEMPLATE_NAME_TAKEN,
+
+    /** TP-01: the kind of a template does not change after saving. */
+    TEMPLATE_KIND_CHANGED,
+
     /** QR-11: label sides 20–200 mm, margin and gap 0–50 mm. */
     LABEL_WIDTH_OUT_OF_RANGE,
     LABEL_HEIGHT_OUT_OF_RANGE,
