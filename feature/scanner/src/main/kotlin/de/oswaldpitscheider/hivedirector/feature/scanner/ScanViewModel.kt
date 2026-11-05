@@ -63,6 +63,9 @@ sealed interface ScanNotice {
     /** HM-40: while picking a hive for a colony, a retired hive. */
     data object HiveRetired : ScanNotice
 
+    /** TP-21: while scanning with a template, a label no hive was created for yet. */
+    data object UnknownLabel : ScanNotice
+
     /** TP-21: while scanning with a template, a hive without a colony. */
     data object HiveWithoutColony : ScanNotice
 

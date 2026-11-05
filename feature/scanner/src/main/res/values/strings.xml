@@ -57,4 +57,5 @@
         <item quantity="other">%d records removed</item>
     </plurals>
     <string name="scanner_template_kept">Changed since, kept for:</string>
+    <string name="scanner_notice_unknown_label">No hive has been created for this label yet. Scan it once with the normal scanner first. Scanning goes on.</string>
 </resources>

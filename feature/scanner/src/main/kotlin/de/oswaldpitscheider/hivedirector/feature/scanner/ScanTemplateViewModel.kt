@@ -144,7 +144,8 @@ class ScanTemplateViewModel @AssistedInject constructor(
         lastCode = text
         viewModelScope.launch {
             val code = QrCode.parse(text) as? QrCode.Valid ?: return@launch notice(ScanNotice.NotHiveDirectorCode)
-            val hive = hives.observeAll().first().find { it.meta.id == code.hiveId } ?: return@launch notice(ScanNotice.DeletedHive)
+            val hive = hives.observeAll().first().find { it.meta.id == code.hiveId }
+                ?: return@launch notice(if (hives.isDeleted(code.hiveId)) ScanNotice.DeletedHive else ScanNotice.UnknownLabel)
             val colonyId = colonies.observeOpenPlacements().first().singleOrNull { it.hiveId == hive.meta.id }?.colonyId
                 ?: return@launch notice(ScanNotice.HiveWithoutColony)
             val names = colonies.observeDisplayNames().first()

@@ -116,8 +116,20 @@ class ScanTemplateViewModelTest {
         assertEquals(ScanNotice.NotHiveDirectorCode, vm.state.value.notice)
         vm.dismiss()
 
-        vm.onCode(QrCode.encode(hive("V-9")))
+        val gone = hive("V-9")
+        hives.deleted += gone.meta.id
+        vm.onCode(QrCode.encode(gone))
         assertEquals(ScanNotice.DeletedHive, vm.state.value.notice)
+        assertEquals(emptyList<Any>(), tasks.tasks.value)
+    }
+
+    @Test
+    fun `TP-21 a label no hive was created for says so, and does not call the hive deleted`() {
+        val vm = scan()
+
+        vm.onCode(QrCode.encode(hive("V-8")))
+
+        assertEquals(ScanNotice.UnknownLabel, vm.state.value.notice)
         assertEquals(emptyList<Any>(), tasks.tasks.value)
     }
 
