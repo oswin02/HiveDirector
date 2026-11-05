@@ -1,5 +1,8 @@
 package de.oswaldpitscheider.hivedirector.feature.scanner
 
+import de.oswaldpitscheider.hivedirector.core.model.calculation.HiveTypes
+import de.oswaldpitscheider.hivedirector.core.model.calculation.HiveTypeChoice
+import de.oswaldpitscheider.hivedirector.core.model.repository.OwnHiveTypeRepository
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -14,7 +17,6 @@ import de.oswaldpitscheider.hivedirector.core.model.repository.ApiaryRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.ColonyRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.HiveRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.WriteResult
-import de.oswaldpitscheider.hivedirector.core.model.validation.HiveInput
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -30,6 +32,8 @@ data class ScanPickState(
     val newHive: NewHiveForm? = null,
     /** "No apiary" first, then the apiaries by name. */
     val apiaries: List<Pair<UUID?, String>> = listOf(null to ""),
+    /** QR-39: the types to pick, in the order of HT-03. */
+    val typeChoices: List<HiveTypeChoice> = emptyList(),
     /** A hive was picked; the scanner returns to the picker. */
     val closed: Boolean = false,
 ) {
@@ -43,6 +47,7 @@ class ScanPickViewModel @Inject constructor(
     private val hives: HiveRepository,
     private val colonies: ColonyRepository,
     private val apiaries: ApiaryRepository,
+    private val types: OwnHiveTypeRepository,
     private val picked: PickedHive,
     private val log: ErrorLog,
 ) : ViewModel() {
@@ -64,7 +69,7 @@ class ScanPickViewModel @Inject constructor(
                     if (retired) notice(ScanNotice.HiveRetired) else pick(outcome.hiveId)
                 }
                 is ScanOutcome.OpenColony -> notice(ScanNotice.HiveOccupied)
-                is ScanOutcome.CreateHive -> offer(outcome)
+                is ScanOutcome.CreateHive -> offer(outcome, text)
                 is ScanOutcome.NumberTaken -> notice(ScanNotice.NumberTaken(outcome.number.value, outcome.owner.displayName))
                 ScanOutcome.DeletedHive -> notice(ScanNotice.DeletedHive)
                 ScanOutcome.NotHiveDirectorCode -> notice(ScanNotice.NotHiveDirectorCode)
@@ -79,7 +84,7 @@ class ScanPickViewModel @Inject constructor(
         val form = _state.value.newHive ?: return
         val id = newHiveId ?: return
         viewModelScope.launch {
-            when (val result = hives.create(HiveInput(number = form.number, name = form.name, apiaryId = form.apiaryId), id)) {
+            when (val result = hives.create(form.toInput(), id)) {
                 is WriteResult.Saved -> {
                     _state.update { it.copy(newHive = null) }
                     pick(id)
@@ -102,13 +107,15 @@ class ScanPickViewModel @Inject constructor(
 
     private fun notice(notice: ScanNotice) = _state.update { it.copy(notice = notice) }
 
-    private suspend fun offer(outcome: ScanOutcome.CreateHive) {
+    private suspend fun offer(outcome: ScanOutcome.CreateHive, text: String) {
         newHiveId = outcome.hiveId
         val options = apiaries.observeAll().first().sortedBy { it.name }.map { it.meta.id to it.name }
+        val choices = HiveTypes.choices(types.observeAll().first())
         _state.update {
             it.copy(
-                newHive = NewHiveForm(outcome.number.value, occupant = OccupantChoice.NOTHING),
+                newHive = NewHiveForm(outcome.number.value, occupant = OccupantChoice.NOTHING, type = preselectedType(text, choices)),
                 apiaries = listOf<Pair<UUID?, String>>(null to "") + options,
+                typeChoices = choices,
             )
         }
     }

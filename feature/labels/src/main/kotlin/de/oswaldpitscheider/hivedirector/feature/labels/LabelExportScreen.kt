@@ -1,5 +1,7 @@
 package de.oswaldpitscheider.hivedirector.feature.labels
 
+import de.oswaldpitscheider.hivedirector.core.ui.component.hiveTypeText
+import de.oswaldpitscheider.hivedirector.core.ui.component.PickerField
 import de.oswaldpitscheider.hivedirector.core.ui.layout.ReadableScaffold
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -138,6 +140,13 @@ private fun AdvanceFields(form: AdvanceForm, state: LabelExportState, onChange: 
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text(stringResource(R.string.labels_in_advance_hint), style = MaterialTheme.typography.bodyMedium)
         FormTextField(stringResource(R.string.labels_prefix), form.prefix, { onChange(form.copy(prefix = it)) })
+        // QR-38: the type goes into the codes, the colour and the type line of these labels.
+        PickerField(
+            label = stringResource(UiR.string.core_ui_hive_type),
+            options = state.typeChoices.map { it to hiveTypeText(it) },
+            selected = form.type,
+            onSelect = { onChange(form.copy(type = it)) },
+        )
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Column(Modifier.weight(1f)) {
                 FormTextField(stringResource(R.string.labels_from), form.from, { onChange(form.copy(from = it)) }, wholeNumber = true)
@@ -157,6 +166,8 @@ private fun AdvanceFields(form: AdvanceForm, state: LabelExportState, onChange: 
 @Composable
 private fun PagePreview(number: Int, labels: List<PlacedLabel>) {
     val description = stringResource(R.string.labels_page_preview, number)
+    val context = LocalContext.current
+    val texts = remember(context) { LabelTexts.of(context) }
     Canvas(
         Modifier
             .fillMaxWidth()
@@ -168,7 +179,7 @@ private fun PagePreview(number: Int, labels: List<PlacedLabel>) {
             val scale = size.width / LabelPdf.PAGE_WIDTH_PT
             canvas.nativeCanvas.save()
             canvas.nativeCanvas.scale(scale, scale)
-            LabelPdf.drawPage(canvas.nativeCanvas, labels)
+            LabelPdf.drawPage(canvas.nativeCanvas, labels, texts)
             canvas.nativeCanvas.restore()
         }
     }

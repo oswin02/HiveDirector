@@ -86,7 +86,7 @@ class PrintLabelsFlowTest {
         val activity = shadowOf(composeRule.activity)
         composeRule.waitUntil(timeoutMillis = 5_000) { activity.peekNextStartedActivity() != null }
 
-        assertEquals(listOf(listOf(LabelContent(QrCode.encode(blue), "Big blue"))), written)
+        assertEquals(listOf(listOf(LabelContent(QrCode.encode(blue), "Big blue", number = blue.number.value))), written)
         val chooser = activity.nextStartedActivity
         assertEquals(Intent.ACTION_CHOOSER, chooser.action)
         val send = chooser.getParcelableExtra(Intent.EXTRA_INTENT, Intent::class.java)!!

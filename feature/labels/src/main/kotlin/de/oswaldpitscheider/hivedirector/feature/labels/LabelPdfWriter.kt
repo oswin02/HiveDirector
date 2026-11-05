@@ -1,5 +1,7 @@
 package de.oswaldpitscheider.hivedirector.feature.labels
 
+import dagger.hilt.android.qualifiers.ApplicationContext
+import android.content.Context
 import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn
@@ -14,8 +16,9 @@ fun interface LabelPdfWriter {
     fun write(page: LabelPage, labels: List<LabelContent>, out: OutputStream): Int
 }
 
-class AndroidLabelPdfWriter @Inject constructor() : LabelPdfWriter {
-    override fun write(page: LabelPage, labels: List<LabelContent>, out: OutputStream): Int = LabelPdf.write(page, labels, out)
+class AndroidLabelPdfWriter @Inject constructor(@param:ApplicationContext private val context: Context) : LabelPdfWriter {
+    override fun write(page: LabelPage, labels: List<LabelContent>, out: OutputStream): Int =
+        LabelPdf.write(page, labels, out, LabelTexts.of(context))
 }
 
 @Module

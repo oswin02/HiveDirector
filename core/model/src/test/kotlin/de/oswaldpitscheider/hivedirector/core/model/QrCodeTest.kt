@@ -75,4 +75,23 @@ class QrCodeTest {
 
         assertEquals("https://hivedirector.app/h/$id?n=V-007", QrCode.encode(HiveNumber("V-007"), id))
     }
+
+    @Test
+    fun `QR-38 a label in advance carries its predefined or own type after the number, and the type reads back`() {
+        val own = UUID.fromString("00000000-0000-4000-8000-000000000014")
+        val zander = QrCode.encode(HiveNumber("V-001"), hiveId, QrCode.TypeHint.Predefined(HiveType.ZANDER))
+        val warre = QrCode.encode(HiveNumber("V-002"), hiveId, QrCode.TypeHint.Own(own))
+
+        assertEquals("https://hivedirector.app/h/3f2a9c1e-7b4d-4c2a-9e1f-0a1b2c3d4e5f?n=V-001&t=ZANDER", zander)
+        assertEquals("https://hivedirector.app/h/3f2a9c1e-7b4d-4c2a-9e1f-0a1b2c3d4e5f?n=V-002&t=$own", warre)
+        assertEquals(QrCode.Valid("V-001", hiveId, QrCode.TypeHint.Predefined(HiveType.ZANDER)), QrCode.parse(zander))
+        assertEquals(QrCode.Valid("V-002", hiveId, QrCode.TypeHint.Own(own)), QrCode.parse(warre))
+    }
+
+    @Test
+    fun `QR-38 a code without a type or with an unknown one is still valid, without a type`() {
+        assertEquals(QrCode.Valid("V-001", hiveId), QrCode.parse(QrCode.encode(HiveNumber("V-001"), hiveId)))
+        assertEquals(QrCode.Valid("V-001", hiveId), QrCode.parse("https://hivedirector.app/h/$hiveId?n=V-001&t=WARRE"))
+        assertEquals(QrCode.Valid("V-001", hiveId), QrCode.parse("https://hivedirector.app/h/$hiveId?t=&n=V-001"))
+    }
 }

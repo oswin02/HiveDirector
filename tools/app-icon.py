@@ -5,7 +5,7 @@ Writes:
   app/src/main/res/drawable/ic_launcher_background.xml   adaptive icon background (honey yellow, faint comb)
   app/src/main/res/drawable/ic_launcher_foreground.xml   adaptive icon foreground (a hive with a comb cell)
   app/src/main/res/drawable/ic_launcher_monochrome.xml   the foreground in one colour, for themed icons
-  feature/labels/src/main/res/drawable/labels_app_icon.xml   the same, for the line with the app icon on labels (QR-28)
+  feature/labels/src/main/res/drawable/labels_app_icon.xml   the icon in its colours, for the line with the app icon on labels (QR-28, QR-31)
   fastlane/metadata/android/<locale>/images/icon.png             512 x 512 store icon
   fastlane/metadata/android/<locale>/images/featureGraphic.png   1024 x 500 store feature graphic
 With --preview DIR it also writes preview PNGs (round, rounded square, themed) to DIR.
@@ -189,7 +189,7 @@ def main(argv):
     write("app/src/main/res/drawable/ic_launcher_background.xml", vector(comb_paths()))
     write("app/src/main/res/drawable/ic_launcher_foreground.xml", vector(foreground_paths(BROWN)))
     write("app/src/main/res/drawable/ic_launcher_monochrome.xml", vector(foreground_paths(MONO)))
-    write("feature/labels/src/main/res/drawable/labels_app_icon.xml", vector(foreground_paths(MONO)))
+    write("feature/labels/src/main/res/drawable/labels_app_icon.xml", vector(comb_paths() + foreground_paths(BROWN)))
     icon = store_icon()
     for locale, tagline in TAGLINES.items():
         images = os.path.join(ROOT, "fastlane/metadata/android", locale, "images")

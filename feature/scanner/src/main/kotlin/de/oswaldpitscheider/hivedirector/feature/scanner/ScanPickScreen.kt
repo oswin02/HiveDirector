@@ -45,6 +45,6 @@ internal fun ScanPickScreen(onClose: () -> Unit, viewModel: ScanPickViewModel = 
     }
     state.notice?.let { notice -> NoticeDialog(noticeText(notice), onDismiss = viewModel::dismiss) }
     state.newHive?.let { form ->
-        NewHiveDialog(form, state.apiaries, freeColonies = null, viewModel::updateNewHive, viewModel::createHive, viewModel::dismiss)
+        NewHiveDialog(form, state.apiaries, state.typeChoices, freeColonies = null, viewModel::updateNewHive, viewModel::createHive, viewModel::dismiss)
     }
 }

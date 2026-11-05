@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>HiveDirector</title>
+  <style>
+    :root { color-scheme: light dark; --honey: #F2B33D; --brown: #5A3A1B; }
+    body { margin: 0; font-family: system-ui, sans-serif; line-height: 1.5; background: #FFF8EC; color: #2B1D0E; }
+    @media (prefers-color-scheme: dark) { body { background: #1E1710; color: #F5E9D6; } }
+    header { background: var(--honey); color: var(--brown); padding: 24px 16px; text-align: center; }
+    header img { width: 96px; height: 96px; border-radius: 22px; }
+    header h1 { margin: 8px 0 0; font-size: 1.8rem; }
+    main { max-width: 640px; margin: 0 auto; padding: 16px; }
+    .play { display: inline-block; margin: 16px 0; padding: 12px 20px; border-radius: 24px; background: var(--brown); color: #FFF8EC; text-decoration: none; font-weight: 600; }
+    nav { text-align: right; font-size: 0.9rem; }
+    nav a { color: inherit; margin-left: 12px; }
+    [hidden] { display: none; }
+  </style>
+  <script>
+    // Shows the German text on German phones and the English one elsewhere; without scripts both are shown.
+    function showLanguage(lang) {
+      document.querySelectorAll("section[lang]").forEach(function (s) { s.hidden = s.lang !== lang; });
+    }
+    document.addEventListener("DOMContentLoaded", function () {
+      showLanguage((navigator.language || "en").toLowerCase().indexOf("de") === 0 ? "de" : "en");
+    });
+  </script>
+  <script>
+    // QR-34: static hosting serves this page for every unknown path; label links start with /h/.
+    document.addEventListener("DOMContentLoaded", function () {
+      var isLabel = location.pathname.indexOf("/h/") === 0;
+      document.getElementById("label").hidden = !isLabel;
+      document.getElementById("missing").hidden = isLabel;
+    });
+  </script>
+</head>
+<body>
+  <header>
+    <img src="/icon.png" alt="">
+    <h1>HiveDirector</h1>
+  </header>
+  <main>
+    <nav><a href="#" onclick="showLanguage('de'); return false;">Deutsch</a><a href="#" onclick="showLanguage('en'); return false;">English</a></nav>
+    <div id="label">
+      <section lang="de">
+        <h2>Das ist ein Beutenetikett von HiveDirector</h2>
+        <p>Der QR-Code auf dieser Beute gehört zu HiveDirector, der App, mit der Imkerinnen und Imker ihre Völker, Beuten und Bienenstände verwalten. Mit installierter App öffnet ein Scan direkt die Beute und ihr Volk.</p>
+        <p>Die Beute gehört einer Imkerin oder einem Imker; bitte lass sie in Ruhe.</p>
+        <a class="play" href="https://play.google.com/store/apps/details?id=de.oswaldpitscheider.hivedirector">HiveDirector bei Google Play</a>
+      </section>
+      <section lang="en">
+        <h2>This is a hive label of HiveDirector</h2>
+        <p>The QR code on this hive belongs to HiveDirector, the app beekeepers use to manage their colonies, hives and apiaries. With the app installed, a scan opens the hive and its colony directly.</p>
+        <p>The hive belongs to a beekeeper; please leave it undisturbed.</p>
+        <a class="play" href="https://play.google.com/store/apps/details?id=de.oswaldpitscheider.hivedirector">HiveDirector on Google Play</a>
+      </section>
+    </div>
+    <div id="missing" hidden>
+      <section lang="de"><h2>Diese Seite gibt es nicht</h2><p><a href="/">Zur Startseite</a></p></section>
+      <section lang="en"><h2>This page does not exist</h2><p><a href="/">To the start page</a></p></section>
+    </div>
+  </main>
+</body>
+</html>

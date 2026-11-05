@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>HiveDirector – beekeeping app</title>
+  <style>
+    :root { color-scheme: light dark; --honey: #F2B33D; --brown: #5A3A1B; }
+    body { margin: 0; font-family: system-ui, sans-serif; line-height: 1.5; background: #FFF8EC; color: #2B1D0E; }
+    @media (prefers-color-scheme: dark) { body { background: #1E1710; color: #F5E9D6; } }
+    header { background: var(--honey); color: var(--brown); padding: 24px 16px; text-align: center; }
+    header img { width: 96px; height: 96px; border-radius: 22px; }
+    header h1 { margin: 8px 0 0; font-size: 1.8rem; }
+    main { max-width: 640px; margin: 0 auto; padding: 16px; }
+    .play { display: inline-block; margin: 16px 0; padding: 12px 20px; border-radius: 24px; background: var(--brown); color: #FFF8EC; text-decoration: none; font-weight: 600; }
+    nav { text-align: right; font-size: 0.9rem; }
+    nav a { color: inherit; margin-left: 12px; }
+    [hidden] { display: none; }
+  </style>
+  <script>
+    // Shows the German text on German phones and the English one elsewhere; without scripts both are shown.
+    function showLanguage(lang) {
+      document.querySelectorAll("section[lang]").forEach(function (s) { s.hidden = s.lang !== lang; });
+    }
+    document.addEventListener("DOMContentLoaded", function () {
+      showLanguage((navigator.language || "en").toLowerCase().indexOf("de") === 0 ? "de" : "en");
+    });
+  </script>
+</head>
+<body>
+  <header>
+    <img src="/icon.png" alt="">
+    <h1>HiveDirector</h1>
+  </header>
+  <main>
+    <nav><a href="#" onclick="showLanguage('de'); return false;">Deutsch</a><a href="#" onclick="showLanguage('en'); return false;">English</a></nav>
+    <section lang="de">
+      <h2>Die App für Imkerinnen und Imker</h2>
+      <p>HiveDirector verwaltet deine Bienenvölker, Beuten und Bienenstände auf dem Handy: Durchsichten, Behandlungen mit Wartezeit, Aufgaben und die Honigernte, auch ohne Netz am Bienenstand.</p>
+      <p>QR-Etiketten auf den Beuten öffnen mit einem Scan das richtige Volk. Mehrere Handys eines Betriebs gleichen sich über einen gemeinsamen Ordner in deinem Cloud-Speicher ab; deine Daten bleiben bei dir.</p>
+      <a class="play" href="https://play.google.com/store/apps/details?id=de.oswaldpitscheider.hivedirector">HiveDirector bei Google Play</a>
+    </section>
+    <section lang="en">
+      <h2>The app for beekeepers</h2>
+      <p>HiveDirector keeps your bee colonies, hives and apiaries on your phone: inspections, treatments with withdrawal periods, tasks and the honey harvest, also without a network at the apiary.</p>
+      <p>QR labels on the hives open the right colony with one scan. Several phones of an operation sync through a shared folder in your cloud storage; your data stays with you.</p>
+      <a class="play" href="https://play.google.com/store/apps/details?id=de.oswaldpitscheider.hivedirector">HiveDirector on Google Play</a>
+    </section>
+  </main>
+</body>
+</html>

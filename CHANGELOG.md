@@ -22,6 +22,8 @@ How to write entries (docs/04-architecture/tech-stack-and-build.md#release-notes
 - Jede Beute kann einen Typ haben: Dadant, Zander, Deutsch Normalmaß, Langstroth, Ablegerkasten, Begattungskästchen oder ein eigener Typ. Detailseite und Beutenliste zeigen ihn, und die Liste lässt sich nach Typ filtern.
 - Eigene Beutentypen legst du in den Einstellungen an, benennst sie um oder löschst sie, solange keine Beute sie hat. Jedes Handy des Betriebs bekommt sie mit dem Abgleich.
 - In der Beutenliste bekommen alle ausgewählten Beuten auf einmal einen Typ, oder er wird entfernt.
+- Neue Etiketten: Unter dem QR-Code stehen der Name groß, die Nummer klein und auf Wunsch der Beutentyp, ganz unten das App-Symbol mit „Verwaltet mit HiveDirector · hivedirector.app“. Ein Rahmen in der Farbe des Beutentyps zeigt schon von Weitem, welche Beute es ist; eigenen Typen gibst du in den Einstellungen eine Farbe. Typzeile und App-Zeile schaltest du in den Einstellungen ein und aus.
+- Beim Vorab-Druck von Etiketten wählst du den Beutentyp. Die Etiketten tragen seine Farbe, und beim ersten Scan ist er für die neue Beute schon ausgewählt.
 
 ### English
 
@@ -29,6 +31,8 @@ How to write entries (docs/04-architecture/tech-stack-and-build.md#release-notes
 - Every hive can have a type: Dadant, Zander, Deutsch Normalmaß, Langstroth, nucleus box, mating nuc or an own type. The hive's detail and the hive list show it, and the list can be filtered by type.
 - You add, rename and delete own hive types in the settings, deleting only while no hive has them. Every phone of the operation gets them with the sync.
 - In the hive list, all selected hives get a type at once, or have it removed.
+- New labels: below the QR code the name in large letters, the number in small letters and, if you like, the hive type; at the bottom the app icon with "Managed with HiveDirector · hivedirector.app". A frame in the colour of the hive type shows from afar which hive it is; you give own types a colour in the settings. The type line and the app line are switched on and off in the settings.
+- When printing labels in advance, you pick the hive type. The labels show its colour, and at the first scan it is already picked for the new hive.
 
 ## [0.14.1] – 2026-11-05
 

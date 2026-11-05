@@ -1,5 +1,7 @@
 package de.oswaldpitscheider.hivedirector.feature.scanner
 
+import de.oswaldpitscheider.hivedirector.core.ui.component.hiveTypeText
+import de.oswaldpitscheider.hivedirector.core.model.calculation.HiveTypeChoice
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -86,7 +88,7 @@ internal fun ScanDialogs(state: ScanState, viewModel: ScanViewModel, onDismiss: 
         NoticeDialog(noticeText(notice), onDismiss = onDismiss)
     }
     state.newHive?.let { form ->
-        NewHiveDialog(form, state.apiaries, state.freeColonies, viewModel::updateNewHive, viewModel::createHive, onDismiss)
+        NewHiveDialog(form, state.apiaries, state.typeChoices, state.freeColonies, viewModel::updateNewHive, viewModel::createHive, onDismiss)
     }
 }
 
@@ -110,6 +112,7 @@ internal fun noticeText(notice: ScanNotice): String = when (notice) {
 internal fun NewHiveDialog(
     form: NewHiveForm,
     apiaries: List<Pair<UUID?, String>>,
+    typeChoices: List<HiveTypeChoice>,
     freeColonies: List<Pair<UUID, String?>>?,
     onChange: (NewHiveForm) -> Unit,
     onCreate: () -> Unit,
@@ -128,6 +131,13 @@ internal fun NewHiveDialog(
                     options = apiaries.map { (id, name) -> id to (if (id == null) none else name) },
                     selected = form.apiaryId,
                     onSelect = { onChange(form.copy(apiaryId = it)) },
+                )
+                // QR-39: preselected from the label.
+                PickerField(
+                    label = stringResource(UiR.string.core_ui_hive_type),
+                    options = typeChoices.map { it to hiveTypeText(it) },
+                    selected = form.type,
+                    onSelect = { onChange(form.copy(type = it)) },
                 )
                 if (freeColonies != null) OccupantChoices(form, freeColonies, onChange)
             }

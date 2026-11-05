@@ -1,5 +1,8 @@
 package de.oswaldpitscheider.hivedirector.feature.scanner
 
+import de.oswaldpitscheider.hivedirector.core.testing.FakeOwnHiveTypeRepository
+import de.oswaldpitscheider.hivedirector.core.model.calculation.HiveTypeChoice
+import de.oswaldpitscheider.hivedirector.core.model.HiveType
 import de.oswaldpitscheider.hivedirector.core.model.HiveNumber
 import de.oswaldpitscheider.hivedirector.core.model.HiveStatus
 import de.oswaldpitscheider.hivedirector.core.model.PickedHive
@@ -37,7 +40,8 @@ class ScanPickViewModelTest {
     }
     private val picked = PickedHive()
     private val log = FakeErrorLog()
-    private val scan = ScanPickViewModel(hives, colonies, FakeApiaryRepository().apply { apiaries.value = emptyList() }, picked, log)
+    private val types = FakeOwnHiveTypeRepository(hives)
+    private val scan = ScanPickViewModel(hives, colonies, FakeApiaryRepository().apply { apiaries.value = emptyList() }, types, picked, log)
 
     @Test
     fun `HM-40 a free hive is chosen and the scanner closes`() {
@@ -92,5 +96,16 @@ class ScanPickViewModelTest {
         scan.onCode(QrCode.encode(free))
 
         assertEquals(listOf("QR code scanned: PickHive"), log.steps.toList())
+    }
+
+    @Test
+    fun `QR-39 an unknown label offered while picking a hive preselects its type and creates the hive with it`() {
+        val id = UUID.randomUUID()
+        scan.onCode(QrCode.encode(HiveNumber("V-020"), id, QrCode.TypeHint.Predefined(HiveType.MATING_NUC)))
+
+        assertEquals(HiveTypeChoice.Predefined(HiveType.MATING_NUC), scan.state.value.newHive?.type)
+        scan.createHive()
+
+        assertEquals(HiveType.MATING_NUC, hives.hives.value!!.single { it.meta.id == id }.type)
     }
 }

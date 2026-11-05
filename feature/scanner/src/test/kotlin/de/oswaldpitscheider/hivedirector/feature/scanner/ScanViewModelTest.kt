@@ -1,5 +1,9 @@
 package de.oswaldpitscheider.hivedirector.feature.scanner
 
+import de.oswaldpitscheider.hivedirector.core.testing.ownType
+import de.oswaldpitscheider.hivedirector.core.testing.FakeOwnHiveTypeRepository
+import de.oswaldpitscheider.hivedirector.core.model.calculation.HiveTypeChoice
+import de.oswaldpitscheider.hivedirector.core.model.HiveType
 import de.oswaldpitscheider.hivedirector.core.model.ColonyStatus
 import de.oswaldpitscheider.hivedirector.core.model.HiveNumber
 import de.oswaldpitscheider.hivedirector.core.model.QrCode
@@ -45,7 +49,8 @@ class ScanViewModelTest {
 
     private val log = FakeErrorLog()
     private val session = RoundSession()
-    private val scan = ScanViewModel(hives, colonies, apiaries, FakeHiveSetup(hives, colonies), session, log)
+    private val types = FakeOwnHiveTypeRepository(hives)
+    private val scan = ScanViewModel(hives, colonies, apiaries, types, FakeHiveSetup(hives, colonies), session, log)
 
     @Test
     fun `QR-22 and IN-08 a hive with a colony opens the colony for an inspection`() {
@@ -203,5 +208,35 @@ class ScanViewModelTest {
         assertEquals(ScanNotice.NotInRound, scan.state.value.notice)
         assertNull(scan.state.value.navigation)
         assertEquals(before, session.round.value)
+    }
+
+    @Test
+    fun `QR-39 the offer preselects the type from the label, and the hive is created with it`() {
+        val id = UUID.randomUUID()
+        scan.onCode(QrCode.encode(HiveNumber("V-007"), id, QrCode.TypeHint.Predefined(HiveType.NUCLEUS_BOX)))
+
+        assertEquals(HiveTypeChoice.Predefined(HiveType.NUCLEUS_BOX), scan.state.value.newHive?.type)
+        assertEquals(HiveType.entries.size + 1, scan.state.value.typeChoices.size)
+        scan.updateNewHive(scan.state.value.newHive!!.copy(occupant = OccupantChoice.NOTHING))
+        scan.createHive()
+
+        assertEquals(HiveType.NUCLEUS_BOX, hives.hives.value!!.single { it.meta.id == id }.type)
+    }
+
+    @Test
+    fun `QR-39 an own type is preselected when this device knows it, otherwise no type`() {
+        val warre = ownType("Warré")
+        types.types.value = listOf(warre)
+
+        scan.onCode(QrCode.encode(HiveNumber("V-008"), UUID.randomUUID(), QrCode.TypeHint.Own(warre.meta.id)))
+        assertEquals(HiveTypeChoice.Own(warre.meta.id, "Warré"), scan.state.value.newHive?.type)
+        scan.dismiss()
+
+        scan.onCode(QrCode.encode(HiveNumber("V-009"), UUID.randomUUID(), QrCode.TypeHint.Own(UUID.randomUUID())))
+        assertEquals(HiveTypeChoice.None, scan.state.value.newHive?.type)
+        scan.dismiss()
+
+        scan.onCode(QrCode.encode(HiveNumber("V-010"), UUID.randomUUID()))
+        assertEquals(HiveTypeChoice.None, scan.state.value.newHive?.type)
     }
 }

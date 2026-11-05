@@ -1,5 +1,9 @@
 # Files for hivedirector.app
 
+- `index.html`: the start page, what HiveDirector is, with the link to Google Play (QR-34).
+- `404.html`: served by static hosting for every unknown path; for a label link `/h/<UUID>` opened without the app it explains the hive label, with the same link (QR-34). Both pages show German on German phones and English elsewhere.
+- `icon.png`: the store icon, copied from `fastlane/metadata/android/en-US/images/icon.png`.
+
 The QR codes on the labels link to `https://hivedirector.app/h/<hive UUID>?n=<hive number>` ([ADR 0038](../docs/07-decisions/0038-qr-code-is-a-link.md)). For Android to open these links directly in HiveDirector (QR-26), the domain must serve [`.well-known/assetlinks.json`](.well-known/assetlinks.json) at exactly `https://hivedirector.app/.well-known/assetlinks.json`, with the content type `application/json` and without a redirect.
 
 ## Before publishing
@@ -17,4 +21,4 @@ After publishing, Google's checker should list both apps:
 On the phone, after installing the app: `adb shell pm get-app-links de.oswaldpitscheider.hivedirector.debug` shows `hivedirector.app: verified`.
 
 ## GitHub Pages
-A public repository with the content of this folder works, with `hivedirector.app` set as the custom domain. GitHub Pages leaves out folders starting with a dot unless the repository contains an empty `.nojekyll` file at its root.
+A public repository with the content of this folder works, with `hivedirector.app` set as the custom domain. GitHub Pages leaves out folders starting with a dot unless the repository contains an empty `.nojekyll` file at its root; this folder has one.

@@ -1,5 +1,8 @@
 package de.oswaldpitscheider.hivedirector.feature.scanner
 
+import de.oswaldpitscheider.hivedirector.core.model.calculation.HiveTypes
+import de.oswaldpitscheider.hivedirector.core.model.repository.OwnHiveTypeRepository
+import de.oswaldpitscheider.hivedirector.core.model.calculation.HiveTypeChoice
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -16,7 +19,6 @@ import de.oswaldpitscheider.hivedirector.core.model.repository.HiveRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.HiveSetup
 import de.oswaldpitscheider.hivedirector.core.model.repository.Occupant
 import de.oswaldpitscheider.hivedirector.core.model.repository.WriteResult
-import de.oswaldpitscheider.hivedirector.core.model.validation.HiveInput
 import de.oswaldpitscheider.hivedirector.core.model.validation.ValidationError
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -73,6 +75,8 @@ data class NewHiveForm(
     val occupant: OccupantChoice = OccupantChoice.NEW_COLONY,
     /** The existing colony picked for [OccupantChoice.EXISTING]. */
     val colonyId: UUID? = null,
+    /** QR-39: the hive type, preselected from the label. */
+    val type: HiveTypeChoice = HiveTypeChoice.None,
 ) {
     val canCreate: Boolean get() = occupant != OccupantChoice.EXISTING || colonyId != null
 }
@@ -85,6 +89,8 @@ data class ScanState(
     val apiaries: List<Pair<UUID?, String>> = listOf(null to ""),
     /** QR-25: active colonies without a hive, with their display name (null without a name). */
     val freeColonies: List<Pair<UUID, String?>> = emptyList(),
+    /** QR-39: the types to pick, in the order of HT-03. */
+    val typeChoices: List<HiveTypeChoice> = emptyList(),
 ) {
     /** While something is shown, further codes in front of the camera are ignored. */
     val busy: Boolean get() = navigation != null || notice != null || newHive != null
@@ -96,6 +102,7 @@ class ScanViewModel @Inject constructor(
     private val hives: HiveRepository,
     private val colonies: ColonyRepository,
     private val apiaries: ApiaryRepository,
+    private val types: OwnHiveTypeRepository,
     private val setup: HiveSetup,
     private val round: RoundSession,
     private val log: ErrorLog,
@@ -122,7 +129,7 @@ class ScanViewModel @Inject constructor(
             when (outcome) {
                 is ScanOutcome.OpenColony -> navigate(ScanNavigation.Colony(outcome.colonyId, outcome.printedNumber))
                 is ScanOutcome.OpenHive -> navigate(ScanNavigation.Hive(outcome.hiveId, outcome.printedNumber))
-                is ScanOutcome.CreateHive -> offer(outcome)
+                is ScanOutcome.CreateHive -> offer(outcome, text)
                 is ScanOutcome.NumberTaken -> notice(ScanNotice.NumberTaken(outcome.number.value, outcome.owner.displayName))
                 ScanOutcome.DeletedHive -> notice(ScanNotice.DeletedHive)
                 ScanOutcome.NotHiveDirectorCode -> notice(ScanNotice.NotHiveDirectorCode)
@@ -162,7 +169,7 @@ class ScanViewModel @Inject constructor(
             OccupantChoice.NOTHING -> Occupant.None
         }
         viewModelScope.launch {
-            val input = HiveInput(number = form.number, name = form.name, apiaryId = form.apiaryId)
+            val input = form.toInput()
             when (val result = setup.create(input, id, occupant)) {
                 is WriteResult.Saved -> {
                     val target = result.value.colonyId?.let { ScanNavigation.Colony(it, printedNumber = null) }
@@ -184,7 +191,7 @@ class ScanViewModel @Inject constructor(
 
     private fun notice(notice: ScanNotice) = _state.update { it.copy(notice = notice) }
 
-    private suspend fun offer(outcome: ScanOutcome.CreateHive) {
+    private suspend fun offer(outcome: ScanOutcome.CreateHive, text: String) {
         newHiveId = outcome.hiveId
         val options = apiaries.observeAll().first().sortedBy { it.name }.map { it.meta.id to it.name }
         val placed = colonies.observeOpenPlacements().first().map { it.colonyId }.toSet()
@@ -192,8 +199,14 @@ class ScanViewModel @Inject constructor(
         val free = colonies.observeAll().first()
             .filter { it.status == ColonyStatus.ACTIVE && it.meta.id !in placed }
             .map { it.meta.id to names[it.meta.id] }
+        val choices = HiveTypes.choices(types.observeAll().first())
         _state.update {
-            it.copy(newHive = NewHiveForm(outcome.number.value), apiaries = listOf<Pair<UUID?, String>>(null to "") + options, freeColonies = free)
+            it.copy(
+                newHive = NewHiveForm(outcome.number.value, type = preselectedType(text, choices)),
+                apiaries = listOf<Pair<UUID?, String>>(null to "") + options,
+                freeColonies = free,
+                typeChoices = choices,
+            )
         }
     }
 }

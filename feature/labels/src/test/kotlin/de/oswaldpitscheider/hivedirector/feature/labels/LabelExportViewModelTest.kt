@@ -1,5 +1,13 @@
 package de.oswaldpitscheider.hivedirector.feature.labels
 
+import de.oswaldpitscheider.hivedirector.core.testing.testMeta
+import de.oswaldpitscheider.hivedirector.core.testing.FakeOwnHiveTypeRepository
+import de.oswaldpitscheider.hivedirector.core.model.calculation.LabelColours
+import de.oswaldpitscheider.hivedirector.core.model.calculation.HiveTypeLabel
+import de.oswaldpitscheider.hivedirector.core.model.calculation.HiveTypeChoice
+import de.oswaldpitscheider.hivedirector.core.model.OwnHiveType
+import de.oswaldpitscheider.hivedirector.core.model.LabelColour
+import de.oswaldpitscheider.hivedirector.core.model.HiveType
 import de.oswaldpitscheider.hivedirector.core.model.IdGenerator
 import de.oswaldpitscheider.hivedirector.core.model.QrCode
 import de.oswaldpitscheider.hivedirector.core.model.calculation.LabelPage
@@ -54,7 +62,9 @@ class LabelExportViewModelTest {
     /** The preview is prepared here, on the scheduler of the test's main dispatcher (QR-35). */
     private val computation = StandardTestDispatcher(main.dispatcher.scheduler)
 
-    private fun exportOf(hiveIds: List<UUID>?) = LabelExportViewModel(hiveIds, hives, settings, ids, writer, log, computation)
+    private val types = FakeOwnHiveTypeRepository(hives)
+
+    private fun exportOf(hiveIds: List<UUID>?) = LabelExportViewModel(hiveIds, hives, settings, types, ids, writer, log, computation)
 
     private fun preview(state: LabelExportState) = state.preview.flatten().map { it.content }
 
@@ -65,7 +75,7 @@ class LabelExportViewModelTest {
         val state = exportOf(listOf(blue.meta.id, plain.meta.id)).state.value
 
         assertEquals(
-            listOf(LabelContent(QrCode.encode(blue), "Große Blaue"), LabelContent(QrCode.encode(plain), "V-2")),
+            listOf(LabelContent(QrCode.encode(blue), "Große Blaue", number = "V-1"), LabelContent(QrCode.encode(plain), "V-2")),
             state.labels,
         )
         assertNull(state.advance)
@@ -207,5 +217,46 @@ class LabelExportViewModelTest {
         export.export(saved = true) { }
 
         assertEquals(listOf("Labels shared", "Labels saved"), log.steps.toList())
+    }
+
+    @Test
+    fun `QR-28 QR-29 QR-30 QR-37 a label shows the number when it differs, the type when switched on, its type colour and the app line`() {
+        val warre = OwnHiveType(testMeta(), "Warré", LabelColour.OLIVE)
+        types.types.value = listOf(warre)
+        val zander = hive("V-4", name = "Zander 1", type = HiveType.ZANDER)
+        val own = hive("V-5", ownTypeId = warre.meta.id)
+        hives.hives.value = listOf(zander, own, plain)
+
+        val off = exportOf(listOf(zander.meta.id, own.meta.id, plain.meta.id)).state.value.labels
+        assertEquals(listOf("V-4", null, null), off.map { it.number })
+        assertEquals(listOf(null, null, null), off.map { it.type })
+        assertEquals(listOf(LabelColour.GREEN.rgb, LabelColour.OLIVE.rgb, LabelColours.HONEY), off.map { it.colour })
+        assertEquals(listOf(true, true, true), off.map { it.appLine })
+
+        settings.labelTypeLine.value = true
+        settings.labelAppLine.value = false
+        val on = exportOf(listOf(zander.meta.id, own.meta.id, plain.meta.id)).state.value.labels
+        assertEquals(listOf(HiveTypeLabel.Predefined(HiveType.ZANDER), HiveTypeLabel.Own("Warré"), null), on.map { it.type })
+        assertEquals(listOf(false, false, false), on.map { it.appLine })
+    }
+
+    @Test
+    fun `QR-33 QR-38 labels in advance carry the picked type in their code and show its colour, without a type the honey colour`() {
+        settings.labelTypeLine.value = true
+        val viewModel = exportOf(null)
+        val first = viewModel.state.value.labels.first()
+        assertEquals(LabelColours.HONEY, first.colour)
+        assertNull(first.type)
+        assertNull((QrCode.parse(first.code) as QrCode.Valid).type)
+        assertEquals(HiveTypeChoice.None, viewModel.state.value.advance?.type)
+        assertEquals(HiveType.entries.size + 1, viewModel.state.value.typeChoices.size)
+
+        viewModel.updateAdvance(viewModel.state.value.advance!!.copy(type = HiveTypeChoice.Predefined(HiveType.NUCLEUS_BOX)))
+
+        val label = viewModel.state.value.labels.first()
+        assertEquals(LabelColour.ORANGE.rgb, label.colour)
+        assertEquals(HiveTypeLabel.Predefined(HiveType.NUCLEUS_BOX), label.type)
+        assertNull(label.number)
+        assertEquals(QrCode.TypeHint.Predefined(HiveType.NUCLEUS_BOX), (QrCode.parse(label.code) as QrCode.Valid).type)
     }
 }

@@ -8,6 +8,8 @@ import com.google.zxing.BinaryBitmap
 import com.google.zxing.RGBLuminanceSource
 import com.google.zxing.common.HybridBinarizer
 import com.google.zxing.qrcode.QRCodeReader
+import de.oswaldpitscheider.hivedirector.core.model.HiveType
+import de.oswaldpitscheider.hivedirector.core.model.calculation.HiveTypeLabel
 import de.oswaldpitscheider.hivedirector.core.model.calculation.LabelPage
 import org.junit.Assert.assertEquals
 import org.junit.Test
@@ -49,6 +51,39 @@ class LabelPdfTest {
         LabelPdf.drawPage(canvas, page)
 
         assertEquals("https://hivedirector.app/h/3f2a9c1e-7b4d-4c2a-9e1f-0a1b2c3d4e5f?n=V-001", decode(bitmap))
+    }
+
+    private val texts = LabelTexts(appLine = "Managed with HiveDirector · hivedirector.app", typeName = { "Zander" }, icon = null)
+
+    private fun render(label: LabelContent): Pair<Bitmap, PlacedLabel> {
+        val placed = PlacedLabel.pages(LabelPage.DEFAULT, listOf(label)).single().single()
+        val scale = 3
+        val bitmap = Bitmap.createBitmap(LabelPdf.PAGE_WIDTH_PT * scale, LabelPdf.PAGE_HEIGHT_PT * scale, Bitmap.Config.ARGB_8888)
+        val canvas = Canvas(bitmap).apply {
+            drawColor(Color.WHITE)
+            scale(scale.toFloat(), scale.toFloat())
+        }
+        LabelPdf.drawPage(canvas, listOf(placed), texts)
+        return bitmap to placed
+    }
+
+    @Test
+    fun `QR-28 QR-31 QR-37 QR-38 the frame shows the type colour, the QR code with the type reads back from a white field`() {
+        val code = "https://hivedirector.app/h/3f2a9c1e-7b4d-4c2a-9e1f-0a1b2c3d4e5f?n=V-001&t=ZANDER"
+        val green = 0x2E9B4F
+        val label = LabelContent(code, "Große Blaue", number = "V-001", type = HiveTypeLabel.Predefined(HiveType.ZANDER), colour = green, appLine = true)
+
+        val (bitmap, placed) = render(label)
+
+        assertEquals(code, decode(bitmap))
+        val rect = placed.rect
+        // Three times the PDF resolution: the middle of the left frame edge, and a point in the QR code's quiet zone.
+        val frameX = (LabelPdf.points(rect.xMm) + LabelPdf.points(1) * 0.75f) * 3
+        val middleY = (LabelPdf.points(rect.yMm) + LabelPdf.points(rect.heightMm) / 2) * 3
+        assertEquals(green, bitmap.getPixel(frameX.toInt(), middleY.toInt()) and 0xFFFFFF)
+        val quietX = (LabelPdf.points(rect.xMm) + LabelPdf.points(rect.widthMm) / 2) * 3
+        val quietY = (LabelPdf.points(rect.yMm) + LabelPdf.points(2) + 1f) * 3
+        assertEquals(0xFFFFFF, bitmap.getPixel(quietX.toInt(), quietY.toInt()) and 0xFFFFFF)
     }
 
     private fun decode(bitmap: Bitmap): String {

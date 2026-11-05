@@ -27,4 +27,5 @@
     <string name="labels_error_number_pipe">Das Präfix darf kein | enthalten.</string>
     <string name="labels_error_number_long">Die Nummern wären länger als 32 Zeichen.</string>
     <string name="labels_error_failed">Das PDF konnte nicht geschrieben werden.</string>
+    <string name="labels_app_line">Verwaltet mit HiveDirector · hivedirector.app</string>
 </resources>

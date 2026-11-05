@@ -1,5 +1,11 @@
 package de.oswaldpitscheider.hivedirector.feature.labels
 
+import de.oswaldpitscheider.hivedirector.core.model.calculation.HiveTypes
+import de.oswaldpitscheider.hivedirector.core.model.OwnHiveType
+import de.oswaldpitscheider.hivedirector.core.model.repository.OwnHiveTypeRepository
+import de.oswaldpitscheider.hivedirector.core.model.calculation.LabelColours
+import de.oswaldpitscheider.hivedirector.core.model.calculation.HiveTypeLabel
+import de.oswaldpitscheider.hivedirector.core.model.calculation.HiveTypeChoice
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.assisted.Assisted
@@ -35,10 +41,21 @@ import java.io.OutputStream
 import java.util.UUID
 
 /** What one label shows: the QR code content and the name below it (QR-13). */
-data class LabelContent(val code: String, val title: String)
+/**
+ * What one label shows (QR-13, QR-28): the code, the display name, the number when it differs from the name, the
+ * type when the type line is on (QR-30), the frame colour as 0xRRGGBB (QR-37) and whether the app line is on (QR-29).
+ */
+data class LabelContent(
+    val code: String,
+    val title: String,
+    val number: String? = null,
+    val type: HiveTypeLabel? = null,
+    val colour: Int = LabelColours.HONEY,
+    val appLine: Boolean = true,
+)
 
 /** Prefix and range of the labels printed in advance, as typed (QR-19). */
-data class AdvanceForm(val prefix: String, val from: String, val to: String)
+data class AdvanceForm(val prefix: String, val from: String, val to: String, val type: HiveTypeChoice = HiveTypeChoice.None)
 
 data class LabelExportState(
     val loading: Boolean = true,
@@ -47,6 +64,8 @@ data class LabelExportState(
     val labels: List<LabelContent> = emptyList(),
     /** Null for labels of existing hives; the form for labels in advance. */
     val advance: AdvanceForm? = null,
+    /** QR-38: the types to pick for labels in advance. */
+    val typeChoices: List<HiveTypeChoice> = emptyList(),
     /** Numbers left out because a live hive has them (QR-19). */
     val skipped: List<String> = emptyList(),
     val error: ValidationError? = null,
@@ -70,6 +89,7 @@ class LabelExportViewModel @AssistedInject constructor(
     @Assisted private val hiveIds: List<UUID>?,
     private val hives: HiveRepository,
     private val settings: SettingsRepository,
+    private val types: OwnHiveTypeRepository,
     private val ids: IdGenerator,
     private val writer: LabelPdfWriter,
     private val log: ErrorLog,
@@ -85,18 +105,34 @@ class LabelExportViewModel @AssistedInject constructor(
     val state: StateFlow<LabelExportState> = _state.asStateFlow()
 
     private var existing: List<Hive> = emptyList()
+    private var ownTypes: List<OwnHiveType> = emptyList()
+    private var typeLine = false
+    private var appLine = true
     private var previewJob: Job? = null
 
     init {
         viewModelScope.launch {
             val page = settings.labelPage.first()
             existing = hives.observeAll().first()
+            ownTypes = types.observeAll().first()
+            typeLine = settings.labelTypeLine.first()
+            appLine = settings.labelAppLine.first()
             if (hiveIds == null) {
-                _state.update { it.copy(loading = false, page = page) }
+                _state.update { it.copy(loading = false, page = page, typeChoices = HiveTypes.choices(ownTypes)) }
                 showAdvance(AdvanceForm(prefix = DEFAULT_PREFIX, from = "1", to = page.labelsPerPage.toString()), pause = false)
             } else {
                 val byId = existing.associateBy { it.meta.id }
-                val labels = hiveIds.mapNotNull(byId::get).map { LabelContent(QrCode.encode(it), it.displayName) }
+                val names = ownTypes.associate { it.meta.id to it.name }
+                val labels = hiveIds.mapNotNull(byId::get).map { hive ->
+                    LabelContent(
+                        code = QrCode.encode(hive),
+                        title = hive.displayName,
+                        number = hive.number.value.takeIf { it != hive.displayName },
+                        type = HiveTypes.label(hive, names).takeIf { typeLine },
+                        colour = LabelColours.of(hive, ownTypes),
+                        appLine = appLine,
+                    )
+                }
                 _state.update { it.copy(loading = false, page = page, labels = labels) }
                 buildPreview(pause = false)
             }
@@ -144,7 +180,25 @@ class LabelExportViewModel @AssistedInject constructor(
             is Validated.Invalid ->
                 _state.update { it.copy(advance = form, labels = emptyList(), skipped = emptyList(), error = result.errors.first()) }
             is Validated.Valid -> {
-                val labels = result.value.numbers.map { number -> LabelContent(QrCode.encode(number, ids.newId()), number.value) }
+                // QR-33, QR-38: the picked type goes into the code, the colour and, when switched on, the type line.
+                val hint = when (val type = form.type) {
+                    is HiveTypeChoice.Predefined -> QrCode.TypeHint.Predefined(type.type)
+                    is HiveTypeChoice.Own -> QrCode.TypeHint.Own(type.id)
+                    HiveTypeChoice.None -> null
+                }
+                val label = when (val type = form.type) {
+                    is HiveTypeChoice.Predefined -> HiveTypeLabel.Predefined(type.type)
+                    is HiveTypeChoice.Own -> HiveTypeLabel.Own(type.name)
+                    HiveTypeChoice.None -> null
+                }
+                val colour = when (val type = form.type) {
+                    is HiveTypeChoice.Predefined -> LabelColours.of(type.type)
+                    is HiveTypeChoice.Own -> ownTypes.firstOrNull { it.meta.id == type.id }?.colour?.rgb ?: LabelColours.HONEY
+                    HiveTypeChoice.None -> LabelColours.HONEY
+                }
+                val labels = result.value.numbers.map { number ->
+                    LabelContent(QrCode.encode(number, ids.newId(), hint), number.value, type = label.takeIf { typeLine }, colour = colour, appLine = appLine)
+                }
                 _state.update { it.copy(advance = form, labels = labels, skipped = result.value.skipped.map { s -> s.value }, error = null) }
             }
         }
