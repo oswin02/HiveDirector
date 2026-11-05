@@ -1,5 +1,6 @@
 package de.oswaldpitscheider.hivedirector.feature.settings.hivetypes
 
+import de.oswaldpitscheider.hivedirector.core.model.OwnHiveType
 import de.oswaldpitscheider.hivedirector.core.ui.component.nameRes
 import de.oswaldpitscheider.hivedirector.core.model.LabelColour
 import androidx.compose.ui.semantics.semantics
@@ -100,6 +101,7 @@ private fun OwnTypeDialog(form: OwnTypeForm, viewModel: OwnHiveTypesViewModel) {
                     value = form.name,
                     onValueChange = viewModel::edit,
                     error = form.error?.let { errorText(it) },
+                    maxLength = OwnHiveType.NAME_MAX_LENGTH,
                 )
                 // HT-10: the label colour from the palette.
                 Text(stringResource(R.string.settings_own_hive_types_colour), style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(top = 12.dp))

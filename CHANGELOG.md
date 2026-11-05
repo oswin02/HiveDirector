@@ -22,7 +22,8 @@ How to write entries (docs/04-architecture/tech-stack-and-build.md#release-notes
 - Jede Beute kann einen Typ haben: Dadant, Zander, Deutsch Normalmaß, Langstroth, Ablegerkasten, Begattungskästchen oder ein eigener Typ. Detailseite und Beutenliste zeigen ihn, und die Liste lässt sich nach Typ filtern.
 - Eigene Beutentypen legst du in den Einstellungen an, benennst sie um oder löschst sie, solange keine Beute sie hat. Jedes Handy des Betriebs bekommt sie mit dem Abgleich.
 - In der Beutenliste bekommen alle ausgewählten Beuten auf einmal einen Typ, oder er wird entfernt.
-- Neue Etiketten: Unter dem QR-Code stehen der Name groß, die Nummer klein und auf Wunsch der Beutentyp, ganz unten das App-Symbol mit „Verwaltet mit HiveDirector · hivedirector.app“. Ein Rahmen in der Farbe des Beutentyps zeigt schon von Weitem, welche Beute es ist; eigenen Typen gibst du in den Einstellungen eine Farbe. Typzeile und App-Zeile schaltest du in den Einstellungen ein und aus.
+- Neue, farbige Etiketten: Jedes Etikett ist in der Farbe seines Beutentyps gefüllt, oben steht der Name groß, in der Mitte der QR-Code auf Weiß, darunter Nummer und auf Wunsch der Typ, unten das App-Symbol mit „Verwaltet mit HiveDirector · hivedirector.app“. An jeder Ecke ist eine weiße Einbuchtung für eine Heftzwecke. Die Schrift ist je nach Farbe schwarz oder weiß und wird bei langen Namen kleiner, bleibt aber lesbar. Eigenen Typen gibst du in den Einstellungen eine Farbe; Typzeile und App-Zeile schaltest du dort ein und aus.
+- Beutenname und Beutennummer nehmen höchstens 20 Zeichen auf, eigene Beutentypen ebenso, damit sie aufs Etikett passen. Etiketten sind mindestens 40 mm groß.
 - Beim Vorab-Druck von Etiketten wählst du den Beutentyp. Die Etiketten tragen seine Farbe, und beim ersten Scan ist er für die neue Beute schon ausgewählt.
 
 ### English
@@ -31,7 +32,8 @@ How to write entries (docs/04-architecture/tech-stack-and-build.md#release-notes
 - Every hive can have a type: Dadant, Zander, Deutsch Normalmaß, Langstroth, nucleus box, mating nuc or an own type. The hive's detail and the hive list show it, and the list can be filtered by type.
 - You add, rename and delete own hive types in the settings, deleting only while no hive has them. Every phone of the operation gets them with the sync.
 - In the hive list, all selected hives get a type at once, or have it removed.
-- New labels: below the QR code the name in large letters, the number in small letters and, if you like, the hive type; at the bottom the app icon with "Managed with HiveDirector · hivedirector.app". A frame in the colour of the hive type shows from afar which hive it is; you give own types a colour in the settings. The type line and the app line are switched on and off in the settings.
+- New, colourful labels: each label is filled with the colour of its hive type, with the name in large letters at the top, the QR code on white in the middle, the number and, if you like, the type below it, and the app icon with "Managed with HiveDirector · hivedirector.app" at the bottom. Each corner has a white notch for a thumbtack. The text is black or white depending on the colour and gets smaller for long names, but stays readable. You give own types a colour in the settings, where you also switch the type line and the app line on and off.
+- Hive names and numbers take at most 20 characters, as do own hive types, so they fit on the label. Labels are at least 40 mm in size.
 - When printing labels in advance, you pick the hive type. The labels show its colour, and at the first scan it is already picked for the new hive.
 
 ## [0.14.1] – 2026-11-05

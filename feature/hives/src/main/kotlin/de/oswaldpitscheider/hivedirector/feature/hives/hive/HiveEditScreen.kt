@@ -1,5 +1,7 @@
 package de.oswaldpitscheider.hivedirector.feature.hives.hive
 
+import de.oswaldpitscheider.hivedirector.core.model.HiveNumber
+import de.oswaldpitscheider.hivedirector.core.model.Hive
 import de.oswaldpitscheider.hivedirector.core.ui.R as UiR
 import de.oswaldpitscheider.hivedirector.core.ui.component.hiveTypeText
 import de.oswaldpitscheider.hivedirector.core.model.calculation.HiveTypeLabel
@@ -71,11 +73,13 @@ internal fun HiveEditScreen(
                 value = form.number,
                 onValueChange = { viewModel.update(form.copy(number = it)) },
                 error = state.errors[HiveField.NUMBER]?.let { stringResource(it.message()) },
+                maxLength = HiveNumber.ENTERED_MAX_LENGTH,
             )
             FormTextField(
                 label = stringResource(R.string.hives_hive_name),
                 value = form.name,
                 onValueChange = { viewModel.update(form.copy(name = it)) },
+                maxLength = Hive.NAME_ENTERED_MAX_LENGTH,
             )
             // WA-13: an existing hive changes its apiary by migrating, from its detail.
             if (state.isNew) ApiaryPicker(state.apiaries, form.apiaryId) { viewModel.update(form.copy(apiaryId = it)) }

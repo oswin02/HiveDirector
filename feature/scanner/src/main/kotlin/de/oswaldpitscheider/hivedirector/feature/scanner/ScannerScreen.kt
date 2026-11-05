@@ -1,5 +1,6 @@
 package de.oswaldpitscheider.hivedirector.feature.scanner
 
+import de.oswaldpitscheider.hivedirector.core.model.Hive
 import de.oswaldpitscheider.hivedirector.core.ui.component.hiveTypeText
 import de.oswaldpitscheider.hivedirector.core.model.calculation.HiveTypeChoice
 import androidx.compose.foundation.layout.Arrangement
@@ -125,7 +126,7 @@ internal fun NewHiveDialog(
         text = {
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text(stringResource(R.string.scanner_new_hive_text))
-                FormTextField(stringResource(R.string.scanner_new_hive_name), form.name, { onChange(form.copy(name = it)) })
+                FormTextField(stringResource(R.string.scanner_new_hive_name), form.name, { onChange(form.copy(name = it)) }, maxLength = Hive.NAME_ENTERED_MAX_LENGTH)
                 PickerField(
                     label = stringResource(R.string.scanner_new_hive_apiary),
                     options = apiaries.map { (id, name) -> id to (if (id == null) none else name) },

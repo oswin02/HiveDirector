@@ -1,45 +1,60 @@
 package de.oswaldpitscheider.hivedirector.core.model.calculation
 
-/** One text line of a label, in mm from the label's top edge. */
-data class TextLine(val topMm: Float, val heightMm: Float)
+/** A box for one text, in mm from the label's top left corner. */
+data class TextBox(val xMm: Float, val topMm: Float, val widthMm: Float, val heightMm: Float)
 
-/** Where the QR code and the text lines of one label go (QR-28, QR-32), in mm from the label's top left corner. */
+/** QR-28: the darker band at the bottom and the room of its text between the lower notches. */
+data class AppBand(val topMm: Float, val text: TextBox)
+
+/** Where the QR code and the texts of one label go (QR-28, QR-32), in mm from the label's top left corner. */
 data class LabelLines(
-    val qrSideMm: Float,
+    val qrLeftMm: Float,
     val qrTopMm: Float,
-    val name: TextLine,
-    val number: TextLine?,
-    val type: TextLine?,
-    val appLine: TextLine?,
+    val qrSideMm: Float,
+    /** The white field around the QR code reaches this far beyond it. */
+    val fieldMm: Float,
+    val name: TextBox,
+    /** The number and the type, in one line. */
+    val details: TextBox?,
+    val appBand: AppBand?,
 ) {
     companion object {
-        const val PADDING_MM = 2f
+        /** Room to the label's edge for the line with number and type. */
+        const val SIDE_MM = 3f
+
+        /** The white field around the QR code. */
+        const val FIELD_MM = 1.5f
+
+        private const val GAP_MM = 0.8f
 
         /** QR-32: the QR code's share of the label height; it depends on the label only, never on the lines. */
-        private const val QR_SHARE = 0.65f
+        private const val QR_SHARE = 0.45f
 
         /**
-         * QR-28, QR-32: the QR code at the top, the display name below it, then the number, the type and the line with
-         * the app icon as far as they are wanted and fit. Lines that do not fit are left out from the bottom up: the
-         * line with the app icon first, then the type, then the number. The name always stays.
+         * QR-28, QR-32: the name between the upper notches, the QR code below it in the middle, the line with number and
+         * type, and the band with the app line between the lower notches, as far as they are wanted and fit. Lines that
+         * do not fit are left out from the bottom up: the app line first, then the number and type. The name stays.
          */
-        fun place(widthMm: Int, heightMm: Int, number: Boolean, type: Boolean, appLine: Boolean): LabelLines {
-            val qrSide = minOf(widthMm - 2 * PADDING_MM, heightMm * QR_SHARE)
-            val nameHeight = (heightMm / 9f).coerceIn(3.5f, 7f)
-            val smallHeight = (nameHeight / 2).coerceAtLeast(2.5f)
-            val name = TextLine(PADDING_MM + qrSide, nameHeight)
-            var top = name.topMm + nameHeight
-            val bottom = heightMm - PADDING_MM
-            fun take(wanted: Boolean, height: Float): TextLine? {
-                if (!wanted || top + height > bottom) return null
-                return TextLine(top, height).also { top += height }
+        fun place(widthMm: Int, heightMm: Int, details: Boolean, appLine: Boolean): LabelLines {
+            val w = widthMm.toFloat()
+            val h = heightMm.toFloat()
+            val notch = LabelShape.NOTCH_DIAMETER_MM
+            val between = TextBox(notch + 0.4f, 0.6f, w - 2 * notch - 0.8f, notch - 1.2f)
+            val qrSide = minOf(w - 2 * SIDE_MM - 2 * FIELD_MM, h * QR_SHARE)
+            val qrTop = notch + GAP_MM + FIELD_MM
+            val below = qrTop + qrSide + FIELD_MM + GAP_MM
+            val detailsHeight = (h / 13f).coerceIn(3f, 5f)
+            val bandTop = h - notch
+            val app = appLine && below + (if (details) detailsHeight else 0f) <= bandTop
+            val detailsBox = when {
+                !details -> null
+                below + detailsHeight <= bandTop -> TextBox(SIDE_MM, below, w - 2 * SIDE_MM, detailsHeight)
+                // Next to the lower notches the line has the room between them.
+                below + detailsHeight <= h - 0.6f -> TextBox(notch + 0.4f, below, w - 2 * notch - 0.8f, detailsHeight)
+                else -> null
             }
-            val numberLine = take(number, smallHeight)
-            val typeLine = take(type, smallHeight)
-            // The line with the app icon sits at the bottom edge, with a little room for its band.
-            val appLineHeight = smallHeight + 0.5f
-            val app = if (appLine && top + appLineHeight <= bottom) TextLine(bottom - appLineHeight, appLineHeight) else null
-            return LabelLines(qrSide, PADDING_MM, name, numberLine, typeLine, app)
+            val band = if (app) AppBand(bandTop, between.copy(topMm = bandTop + 0.6f)) else null
+            return LabelLines((w - qrSide) / 2, qrTop, qrSide, FIELD_MM, between, detailsBox, band)
         }
     }
 }

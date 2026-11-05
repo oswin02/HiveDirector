@@ -20,10 +20,12 @@ fun FormTextField(
     wholeNumber: Boolean = false,
     /** Shown below the field while there is no [error]. */
     hint: String? = null,
+    /** QR-41: the field takes no more characters; null for no limit. */
+    maxLength: Int? = null,
 ) {
     OutlinedTextField(
         value = value,
-        onValueChange = onValueChange,
+        onValueChange = { typed -> onValueChange(if (maxLength == null) typed else limitInput(value, typed, maxLength)) },
         label = { Text(label) },
         isError = error != null,
         supportingText = (error ?: hint)?.let { { Text(it) } },
@@ -34,4 +36,12 @@ fun FormTextField(
         ),
         modifier = Modifier.fillMaxWidth(),
     )
+}
+
+/** QR-41: [typed] cut to [max] characters; a longer value from before only gets shorter. */
+fun limitInput(previous: String, typed: String, max: Int): String = when {
+    typed.length <= max -> typed
+    typed.length < previous.length -> typed
+    previous.length > max -> previous
+    else -> typed.take(max)
 }

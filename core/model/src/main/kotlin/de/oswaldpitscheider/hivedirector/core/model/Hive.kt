@@ -20,4 +20,9 @@ data class Hive(
 
     /** HM-15: [name], or [number] if the name is empty. */
     val displayName: String get() = name?.takeIf { it.isNotBlank() } ?: number.value
+
+    companion object {
+        /** QR-41: a name is entered with at most this many characters, so it fits on the label. */
+        const val NAME_ENTERED_MAX_LENGTH = 20
+    }
 }

@@ -1,5 +1,6 @@
 package de.oswaldpitscheider.hivedirector.core.model.validation
 
+import org.junit.jupiter.api.Assertions.assertTrue
 import de.oswaldpitscheider.hivedirector.core.model.HiveNumber
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
@@ -47,5 +48,11 @@ class AdvanceLabelsInputTest {
     fun `QR-19 the numbers follow the rules of hive numbers`() {
         AdvanceLabelsInput(prefix = "V|", from = 1, to = 2).toLabels(emptySet()).assertRejectedWithExactly(ValidationError.HIVE_NUMBER_CONTAINS_PIPE)
         AdvanceLabelsInput(prefix = "X".repeat(30), from = 1, to = 2).toLabels(emptySet()).assertRejectedWithExactly(ValidationError.HIVE_NUMBER_TOO_LONG)
+    }
+
+    @Test
+    fun `QR-41 numbers printed in advance have at most 20 characters`() {
+        AdvanceLabelsInput("x".repeat(17), 1, 1).toLabels(emptySet()).let { assertTrue(it is Validated.Valid) }
+        assertEquals(Validated.Invalid(setOf(ValidationError.HIVE_NUMBER_TOO_LONG)), AdvanceLabelsInput("x".repeat(18), 1, 1).toLabels(emptySet()))
     }
 }

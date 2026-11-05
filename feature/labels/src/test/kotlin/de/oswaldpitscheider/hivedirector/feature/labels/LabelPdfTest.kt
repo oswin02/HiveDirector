@@ -10,8 +10,10 @@ import com.google.zxing.common.HybridBinarizer
 import com.google.zxing.qrcode.QRCodeReader
 import de.oswaldpitscheider.hivedirector.core.model.HiveType
 import de.oswaldpitscheider.hivedirector.core.model.calculation.HiveTypeLabel
+import de.oswaldpitscheider.hivedirector.core.model.calculation.LabelLines
 import de.oswaldpitscheider.hivedirector.core.model.calculation.LabelPage
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.annotation.GraphicsMode
@@ -53,7 +55,7 @@ class LabelPdfTest {
         assertEquals("https://hivedirector.app/h/3f2a9c1e-7b4d-4c2a-9e1f-0a1b2c3d4e5f?n=V-001", decode(bitmap))
     }
 
-    private val texts = LabelTexts(appLine = "Managed with HiveDirector · hivedirector.app", typeName = { "Zander" }, icon = null)
+    private val texts = LabelTexts(appName = "Managed with HiveDirector", appSite = "hivedirector.app", typeName = { "Zander" }, icon = null)
 
     private fun render(label: LabelContent): Pair<Bitmap, PlacedLabel> {
         val placed = PlacedLabel.pages(LabelPage.DEFAULT, listOf(label)).single().single()
@@ -68,7 +70,7 @@ class LabelPdfTest {
     }
 
     @Test
-    fun `QR-28 QR-31 QR-37 QR-38 the frame shows the type colour, the QR code with the type reads back from a white field`() {
+    fun `QR-28 QR-31 QR-37 QR-38 the label is filled with the type colour, white in the notches, and the QR code reads back`() {
         val code = "https://hivedirector.app/h/3f2a9c1e-7b4d-4c2a-9e1f-0a1b2c3d4e5f?n=V-001&t=ZANDER"
         val green = 0x2E9B4F
         val label = LabelContent(code, "Große Blaue", number = "V-001", type = HiveTypeLabel.Predefined(HiveType.ZANDER), colour = green, appLine = true)
@@ -77,13 +79,31 @@ class LabelPdfTest {
 
         assertEquals(code, decode(bitmap))
         val rect = placed.rect
-        // Three times the PDF resolution: the middle of the left frame edge, and a point in the QR code's quiet zone.
-        val frameX = (LabelPdf.points(rect.xMm) + LabelPdf.points(1) * 0.75f) * 3
-        val middleY = (LabelPdf.points(rect.yMm) + LabelPdf.points(rect.heightMm) / 2) * 3
-        assertEquals(green, bitmap.getPixel(frameX.toInt(), middleY.toInt()) and 0xFFFFFF)
-        val quietX = (LabelPdf.points(rect.xMm) + LabelPdf.points(rect.widthMm) / 2) * 3
-        val quietY = (LabelPdf.points(rect.yMm) + LabelPdf.points(2) + 1f) * 3
-        assertEquals(0xFFFFFF, bitmap.getPixel(quietX.toInt(), quietY.toInt()) and 0xFFFFFF)
+        fun pixel(xMm: Float, yMm: Float) =
+            bitmap.getPixel((LabelPdf.points(rect.xMm) * 3 + xMm * 72f / 25.4f * 3).toInt(), (LabelPdf.points(rect.yMm) * 3 + yMm * 72f / 25.4f * 3).toInt()) and 0xFFFFFF
+        // Three times the PDF resolution: the fill next to the QR code, the middle of a notch, and the white field.
+        assertEquals(green, pixel(4f, 32f))
+        assertEquals(0xFFFFFF, pixel(5f, 5f))
+        val lines = LabelLines.place(rect.widthMm, rect.heightMm, details = true, appLine = true)
+        assertEquals(0xFFFFFF, pixel(lines.qrLeftMm - 0.7f, lines.qrTopMm + lines.qrSideMm / 2))
+    }
+
+    @Test
+    fun `QR-32 QR-41 a name and the number with the type of 20 characters each fit the default label at their minimum size`() {
+        val lines = LabelLines.place(60, 65, details = true, appLine = true)
+        val name = LabelPdf.fit("Wildblumenwiese Nord", LabelPdf.mmToPoints(lines.name.widthMm), LabelPdf.mmToPoints(lines.name.heightMm), LabelPdf.NAME_MIN_PT, bold = true)
+        val details = LabelPdf.fit("V-2026-Obstwiese-014 · Deutsch Normalmaß", LabelPdf.mmToPoints(lines.details!!.widthMm), LabelPdf.mmToPoints(lines.details!!.heightMm), LabelPdf.DETAILS_MIN_PT, bold = true)
+
+        assertTrue(name.size >= LabelPdf.NAME_MIN_PT && !name.shortened)
+        assertTrue(details.size >= LabelPdf.DETAILS_MIN_PT && !details.shortened)
+    }
+
+    @Test
+    fun `QR-32 a name too long even at its minimum size is shortened with an ellipsis`() {
+        val fitted = LabelPdf.fit("Große Blaue Beute am Waldrand hinter dem Bach", 100f, 30f, LabelPdf.NAME_MIN_PT, bold = true)
+
+        assertEquals(LabelPdf.NAME_MIN_PT, fitted.size, 0.01f)
+        assertTrue(fitted.shortened && fitted.text.endsWith("…"))
     }
 
     private fun decode(bitmap: Bitmap): String {

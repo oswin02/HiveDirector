@@ -12,6 +12,6 @@ data class OwnHiveType(
     override val parentId: UUID? get() = null
 
     companion object {
-        const val NAME_MAX_LENGTH = 40
+        const val NAME_MAX_LENGTH = 20
     }
 }

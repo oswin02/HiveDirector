@@ -34,4 +34,11 @@ class LabelPageInputTest {
     fun `QR-14 a label that does not fit on A4 even once is rejected with a message`() {
         input.copy(labelWidthMm = 190, marginMm = 15).toLabelPage().assertRejectedWithExactly(ValidationError.LABELS_DO_NOT_FIT)
     }
+
+    @Test
+    fun `QR-40 label sides are at least 40 mm, so the notches leave room`() {
+        LabelPageInput(labelWidthMm = 39, labelHeightMm = 40, marginMm = 10, gapMm = 0).toLabelPage()
+            .assertRejectedWithExactly(ValidationError.LABEL_WIDTH_OUT_OF_RANGE)
+        LabelPageInput(labelWidthMm = 40, labelHeightMm = 40, marginMm = 10, gapMm = 0).toLabelPage().valid()
+    }
 }

@@ -24,7 +24,8 @@ data class LabelPageInput(
     }
 
     private companion object {
-        val SIDE_MM = 20..200
+        /** QR-40: room for the notches, the QR code and the name. */
+        val SIDE_MM = 40..200
         val SPACE_MM = 0..50
 
         fun ValidationError.unless(ok: Boolean): ValidationError? = if (ok) null else this

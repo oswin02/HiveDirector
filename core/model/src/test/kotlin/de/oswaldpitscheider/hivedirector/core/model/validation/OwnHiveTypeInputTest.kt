@@ -10,11 +10,11 @@ import org.junit.jupiter.api.Test
 class OwnHiveTypeInputTest {
 
     @Test
-    fun `HT-04 an own type has a trimmed name of 1 to 40 characters`() {
+    fun `HT-04 QR-41 an own type has a trimmed name of 1 to 20 characters`() {
         assertEquals("Warré", OwnHiveTypeInput(" Warré ").toEntity(testMeta()).valid().name)
-        OwnHiveTypeInput("x".repeat(40)).toEntity(testMeta()).valid()
+        OwnHiveTypeInput("x".repeat(20)).toEntity(testMeta()).valid()
         OwnHiveTypeInput(" ").toEntity(testMeta()).assertRejectedWithExactly(NAME_MISSING)
-        OwnHiveTypeInput("x".repeat(41)).toEntity(testMeta()).assertRejectedWithExactly(NAME_TOO_LONG)
+        OwnHiveTypeInput("x".repeat(21)).toEntity(testMeta()).assertRejectedWithExactly(NAME_TOO_LONG)
     }
 
     @Test

@@ -1,5 +1,7 @@
 package de.oswaldpitscheider.hivedirector.feature.labels
 
+import de.oswaldpitscheider.hivedirector.core.model.validation.AdvanceLabelsInput
+import de.oswaldpitscheider.hivedirector.core.model.HiveNumber
 import de.oswaldpitscheider.hivedirector.core.ui.component.hiveTypeText
 import de.oswaldpitscheider.hivedirector.core.ui.component.PickerField
 import de.oswaldpitscheider.hivedirector.core.ui.layout.ReadableScaffold
@@ -139,7 +141,7 @@ private fun LazyListScope.previewPages(state: LabelExportState) {
 private fun AdvanceFields(form: AdvanceForm, state: LabelExportState, onChange: (AdvanceForm) -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text(stringResource(R.string.labels_in_advance_hint), style = MaterialTheme.typography.bodyMedium)
-        FormTextField(stringResource(R.string.labels_prefix), form.prefix, { onChange(form.copy(prefix = it)) })
+        FormTextField(stringResource(R.string.labels_prefix), form.prefix, { onChange(form.copy(prefix = it)) }, maxLength = HiveNumber.ENTERED_MAX_LENGTH - AdvanceLabelsInput.MIN_DIGITS)
         // QR-38: the type goes into the codes, the colour and the type line of these labels.
         PickerField(
             label = stringResource(UiR.string.core_ui_hive_type),

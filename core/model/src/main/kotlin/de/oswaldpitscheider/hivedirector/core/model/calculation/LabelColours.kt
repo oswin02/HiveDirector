@@ -34,4 +34,30 @@ object LabelColours {
         val taken = HiveType.entries.map(::colourOf).toSet() + ownTypes.map { it.colour }
         return LabelColour.entries.firstOrNull { it !in taken } ?: LabelColour.entries.first()
     }
+
+    /** QR-28: the darker band behind the app line. */
+    fun band(rgb: Int): Int {
+        fun dark(shift: Int) = ((rgb shr shift and 0xFF) * 3 / 4) shl shift
+        return dark(16) or dark(8) or dark(0)
+    }
+
+    /** QR-31: black or white, whichever contrasts more with [rgb]; for any colour at least 4.5 : 1. */
+    fun textOn(rgb: Int): Int = if (contrast(WHITE, rgb) >= contrast(BLACK, rgb)) WHITE else BLACK
+
+    /** The contrast ratio of two colours after WCAG 2, from 1 to 21. */
+    fun contrast(a: Int, b: Int): Double {
+        val (light, dark) = listOf(luminance(a), luminance(b)).sortedDescending()
+        return (light + 0.05) / (dark + 0.05)
+    }
+
+    private const val WHITE = 0xFFFFFF
+    private const val BLACK = 0x000000
+
+    private fun luminance(rgb: Int): Double {
+        fun channel(shift: Int): Double {
+            val c = (rgb shr shift and 0xFF) / 255.0
+            return if (c <= 0.03928) c / 12.92 else Math.pow((c + 0.055) / 1.055, 2.4)
+        }
+        return 0.2126 * channel(16) + 0.7152 * channel(8) + 0.0722 * channel(0)
+    }
 }

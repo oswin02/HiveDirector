@@ -17,13 +17,13 @@ data class AdvanceLabelsInput(val prefix: String, val from: Int?, val to: Int?) 
         if (to - from + 1 > MAX_LABELS) return Validated.Invalid(setOf(ValidationError.LABEL_RANGE_TOO_LARGE))
         val texts = (from..to).map { prefix.trim() + it.toString().padStart(MIN_DIGITS, '0') }
         if (texts.any { HiveNumber.FORBIDDEN_CHAR in it }) return Validated.Invalid(setOf(ValidationError.HIVE_NUMBER_CONTAINS_PIPE))
-        if (texts.any { it.length > HiveNumber.MAX_LENGTH }) return Validated.Invalid(setOf(ValidationError.HIVE_NUMBER_TOO_LONG))
+        if (texts.any { it.length > HiveNumber.ENTERED_MAX_LENGTH }) return Validated.Invalid(setOf(ValidationError.HIVE_NUMBER_TOO_LONG))
         val taken = existing.map { it.lowercase() }.toSet()
         val (skipped, free) = texts.map(::HiveNumber).partition { it.value.lowercase() in taken }
         return Validated.Valid(AdvanceLabels(numbers = free, skipped = skipped))
     }
 
-    private companion object {
+    companion object {
         const val MIN_DIGITS = 3
         const val MAX_LABELS = 200
     }

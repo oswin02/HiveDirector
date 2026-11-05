@@ -7,6 +7,7 @@ import de.oswaldpitscheider.hivedirector.core.model.LabelColour
 import de.oswaldpitscheider.hivedirector.core.model.OwnHiveType
 import de.oswaldpitscheider.hivedirector.core.model.testMeta
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 
 class LabelColoursTest {
@@ -33,5 +34,17 @@ class LabelColoursTest {
         assertEquals(LabelColour.BROWN, LabelColours.suggest(listOf(own(LabelColour.TEAL))))
         assertEquals(LabelColour.BLUE, LabelColours.suggest(listOf(own(LabelColour.TEAL), own(LabelColour.BROWN), own(LabelColour.OLIVE), own(LabelColour.GREY))))
         assertEquals(10, LabelColour.entries.size)
+    }
+
+    @Test
+    fun `QR-31 the text on every label colour and on its darker band is black or white with a contrast of at least 4,5 to 1`() {
+        val colours = LabelColour.entries.map { it.rgb } + LabelColours.HONEY
+        (colours + colours.map(LabelColours::band)).forEach { background ->
+            val text = LabelColours.textOn(background)
+            assertTrue(text == 0x000000 || text == 0xFFFFFF)
+            assertTrue(LabelColours.contrast(text, background) >= 4.5, "%06X on %06X".format(text, background))
+        }
+        assertEquals(0xFFFFFF, LabelColours.textOn(0x2F2F2F))
+        assertEquals(0x000000, LabelColours.textOn(0xF2B33D))
     }
 }

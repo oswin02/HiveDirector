@@ -27,5 +27,6 @@
     <string name="labels_error_number_pipe">The prefix must not contain |.</string>
     <string name="labels_error_number_long">The numbers would be longer than 32 characters.</string>
     <string name="labels_error_failed">The PDF could not be written.</string>
-    <string name="labels_app_line">Managed with HiveDirector · hivedirector.app</string>
+    <string name="labels_app_name">Managed with HiveDirector</string>
+    <string name="labels_app_site" translatable="false">hivedirector.app</string>
 </resources>

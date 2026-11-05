@@ -9,6 +9,9 @@ value class HiveNumber(val value: String) {
 
     companion object {
         const val MAX_LENGTH = 32
+
+        /** QR-41: a number is entered with at most this many characters, so it fits on the label. */
+        const val ENTERED_MAX_LENGTH = 20
         const val FORBIDDEN_CHAR = '|'
 
         /** True for an already trimmed value with 1 to [MAX_LENGTH] characters and without [FORBIDDEN_CHAR]. */

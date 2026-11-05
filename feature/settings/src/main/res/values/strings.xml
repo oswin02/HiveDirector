@@ -27,7 +27,7 @@
         <item quantity="other">%1$d × %2$d = %3$d labels per page</item>
     </plurals>
     <string name="settings_labels_save">Save label page</string>
-    <string name="settings_error_labels_size">Enter 20 to 200 mm.</string>
+    <string name="settings_error_labels_size">Enter 40 to 200 mm.</string>
     <string name="settings_error_labels_space">Enter 0 to 50 mm.</string>
     <string name="settings_error_labels_fit">Not even one label fits on an A4 page (210 × 297 mm).</string>
     <string name="settings_appearance">Appearance</string>
@@ -64,7 +64,7 @@
     <string name="settings_own_hive_types_cancel">Cancel</string>
     <string name="settings_own_hive_types_delete">Delete hive type</string>
     <string name="settings_own_hive_types_error_missing">Enter a name.</string>
-    <string name="settings_own_hive_types_error_too_long">At most 40 characters.</string>
+    <string name="settings_own_hive_types_error_too_long">At most 20 characters.</string>
     <string name="settings_own_hive_types_error_taken">This hive type already exists.</string>
     <plurals name="settings_own_hive_types_hives">
         <item quantity="one">%d hive</item>
