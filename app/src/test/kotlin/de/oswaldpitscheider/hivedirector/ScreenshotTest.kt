@@ -7,6 +7,7 @@ import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
@@ -54,6 +55,7 @@ import de.oswaldpitscheider.hivedirector.feature.inspections.R as InspectionsR
 import de.oswaldpitscheider.hivedirector.feature.labels.R as LabelsR
 import de.oswaldpitscheider.hivedirector.feature.about.R as AboutR
 import de.oswaldpitscheider.hivedirector.feature.sync.R as SyncR
+import de.oswaldpitscheider.hivedirector.core.ui.R as UiR
 
 /**
  * Renders the README and store screenshots (ADR 0020). `./gradlew test` only renders the screens;
@@ -199,8 +201,8 @@ class ScreenshotTest {
 
     /**
      * Fills the app with [sample] apiaries, [hiveSample] hives (all in the first apiary) and [colonySample]
-     * colonies (the first ones placed in the active hives, the last one without a hive) and two inspections of the
-     * first colony, the latest with [inspectionNotes], a running treatment of the first colony and two tasks
+     * colonies (the first ones placed in the active hives, the last one without a hive) and four inspections of the
+     * first colony, one of them last year, the latest with [inspectionNotes], a running treatment of the first colony and two tasks
      * from [care], then captures the screens.
      */
     private fun tour(
@@ -225,6 +227,9 @@ class ScreenshotTest {
             }
             val today = LocalDate.now()
             val first = created.first().value.meta.id
+            listOf(380L, 40L).forEach {
+                inspections.create(InspectionInput(first, today.minusDays(it), strength = 3, broodFrames = 4, foodStores = 2, personId = hans.meta.id))
+            }
             inspections.create(
                 InspectionInput(first, today.minusDays(12), strength = 3, broodFrames = 5, queenSeen = false, foodStores = 2, personId = maria.meta.id),
             )
@@ -291,6 +296,11 @@ class ScreenshotTest {
         composeRule.onNode(hasText(firstColony)).performClick()
         composeRule.waitForText(colonySample.first().originNotes!!)
         capture(locale, "7-colony-detail")
+
+        // HM-42: "Show all" opens the colony history, grouped by year; an inspection opens from there.
+        composeRule.onAllNodes(hasText(composeRule.activity.getString(UiR.string.core_ui_show_all))).onFirst().performScrollTo().performClick()
+        composeRule.waitForText(composeRule.activity.getString(HivesR.string.hives_colony_full_history))
+        capture(locale, "18-colony-history")
 
         val latest = composeRule.activity.getString(InspectionsR.string.inspections_summary_strength, 4)
         composeRule.waitForText(latest)
