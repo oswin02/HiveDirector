@@ -18,7 +18,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -68,7 +68,7 @@ fun ColonyQuickActions(
 @Composable
 private fun OutcomeMessage(outcome: QuickActionOutcome?, viewModel: QuickActionsViewModel, onOpenTreatmentForm: (UUID) -> Unit) {
     val snackbar = LocalSnackbarHostState.current
-    val context = LocalContext.current
+    val resources = LocalResources.current
     LaunchedEffect(outcome) {
         when (outcome) {
             null -> Unit
@@ -78,14 +78,14 @@ private fun OutcomeMessage(outcome: QuickActionOutcome?, viewModel: QuickActions
             }
             is QuickActionOutcome.Saved -> {
                 val result = snackbar?.showSnackbar(
-                    message = context.getString(R.string.templates_saved, outcome.templateName),
-                    actionLabel = context.getString(R.string.templates_undo),
+                    message = resources.getString(R.string.templates_saved, outcome.templateName),
+                    actionLabel = resources.getString(R.string.templates_undo),
                     duration = SnackbarDuration.Long,
                 )
                 if (result == SnackbarResult.ActionPerformed) viewModel.undo(outcome.record) else viewModel.consumeOutcome()
             }
             is QuickActionOutcome.Failed -> {
-                snackbar?.showSnackbar(context.getString(R.string.templates_not_saved, outcome.templateName))
+                snackbar?.showSnackbar(resources.getString(R.string.templates_not_saved, outcome.templateName))
                 viewModel.consumeOutcome()
             }
         }
