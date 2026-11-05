@@ -199,4 +199,14 @@
     </plurals>
     <string name="hives_selection_template">Vorlage</string>
     <string name="hives_scan_with_template">Mit Vorlage scannen</string>
+    <string name="hives_apiary_use_position">Aktuelle Position verwenden</string>
+    <string name="hives_apiary_position_searching">Suche die Position…</string>
+    <string name="hives_apiary_position_why_title">Position übernehmen?</string>
+    <string name="hives_apiary_position_why">Um die Position des Bienenstands zu übernehmen, fragt HiveDirector nach dem Standort deines Handys. Er wird nur verwendet, wenn du auf „Aktuelle Position verwenden“ tippst, nie im Hintergrund, und nur als Koordinaten des Bienenstands behalten.</string>
+    <string name="hives_apiary_position_continue">Weiter</string>
+    <string name="hives_apiary_position_approximate">Position übernommen. Erlaubt ist nur der ungefähre Standort, deshalb kann sie um bis zu mehrere Kilometer abweichen.</string>
+    <string name="hives_apiary_position_denied">Der Standort ist nicht erlaubt. Erlaube ihn für HiveDirector in den App-Einstellungen, oder gib die Koordinaten ein.</string>
+    <string name="hives_apiary_position_settings">App-Einstellungen öffnen</string>
+    <string name="hives_apiary_position_timed_out">Innerhalb von 30 Sekunden wurde keine Position gefunden. Die Koordinaten bleiben, wie sie waren.</string>
+    <string name="hives_apiary_position_off">Der Standort des Handys ist ausgeschaltet. Schalte ihn ein, oder gib die Koordinaten ein.</string>
 </resources>

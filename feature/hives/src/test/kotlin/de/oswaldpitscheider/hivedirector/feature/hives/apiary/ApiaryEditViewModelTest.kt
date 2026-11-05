@@ -1,11 +1,16 @@
 package de.oswaldpitscheider.hivedirector.feature.hives.apiary
 
+import de.oswaldpitscheider.hivedirector.core.model.PositionResult
 import de.oswaldpitscheider.hivedirector.core.testing.FakeApiaryRepository
+import de.oswaldpitscheider.hivedirector.core.testing.FakeErrorLog
+import de.oswaldpitscheider.hivedirector.core.testing.FakePositionProvider
 import de.oswaldpitscheider.hivedirector.core.model.validation.ValidationError
 import de.oswaldpitscheider.hivedirector.core.testing.MainDispatcherExtension
 import de.oswaldpitscheider.hivedirector.core.testing.apiary
 import org.junit.jupiter.api.Assertions.assertEquals
+import kotlinx.coroutines.CompletableDeferred
 import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.extension.RegisterExtension
@@ -19,7 +24,10 @@ class ApiaryEditViewModelTest {
 
     private val repository = FakeApiaryRepository().apply { apiaries.value = emptyList() }
 
-    private fun newApiary() = ApiaryEditViewModel(id = null, repository = repository)
+    private val position = FakePositionProvider()
+    private val log = FakeErrorLog()
+
+    private fun newApiary() = ApiaryEditViewModel(id = null, repository = repository, position = position, log = log)
 
     private val saved get() = repository.apiaries.value.orEmpty()
 
@@ -112,7 +120,7 @@ class ApiaryEditViewModelTest {
     fun `an existing apiary is shown in the form and can be changed`() {
         val home = apiary("Home", locationText = "Behind the house").copy(latitude = 46.5, longitude = 11.25)
         repository.apiaries.value = listOf(home)
-        val viewModel = ApiaryEditViewModel(id = home.meta.id, repository = repository)
+        val viewModel = ApiaryEditViewModel(id = home.meta.id, repository = repository, position = position, log = log)
 
         assertEquals(
             ApiaryForm(name = "Home", locationText = "Behind the house", latitude = "46.5", longitude = "11.25"),
@@ -127,7 +135,7 @@ class ApiaryEditViewModelTest {
 
     @Test
     fun `a missing apiary closes the screen`() {
-        val viewModel = ApiaryEditViewModel(id = UUID.randomUUID(), repository = repository)
+        val viewModel = ApiaryEditViewModel(id = UUID.randomUUID(), repository = repository, position = position, log = log)
 
         assertTrue(viewModel.state.value.closed)
     }
@@ -136,7 +144,7 @@ class ApiaryEditViewModelTest {
     fun `HM-03 deleting asks for confirmation first`() {
         val home = apiary("Home")
         repository.apiaries.value = listOf(home)
-        val viewModel = ApiaryEditViewModel(id = home.meta.id, repository = repository)
+        val viewModel = ApiaryEditViewModel(id = home.meta.id, repository = repository, position = position, log = log)
 
         viewModel.requestDelete()
 
@@ -148,7 +156,7 @@ class ApiaryEditViewModelTest {
     fun `HM-03 a confirmed deletion deletes the apiary and closes the screen`() {
         val home = apiary("Home")
         repository.apiaries.value = listOf(home)
-        val viewModel = ApiaryEditViewModel(id = home.meta.id, repository = repository)
+        val viewModel = ApiaryEditViewModel(id = home.meta.id, repository = repository, position = position, log = log)
 
         viewModel.requestDelete()
         viewModel.confirmDelete()
@@ -161,12 +169,127 @@ class ApiaryEditViewModelTest {
     fun `HM-03 a cancelled deletion keeps the apiary`() {
         val home = apiary("Home")
         repository.apiaries.value = listOf(home)
-        val viewModel = ApiaryEditViewModel(id = home.meta.id, repository = repository)
+        val viewModel = ApiaryEditViewModel(id = home.meta.id, repository = repository, position = position, log = log)
 
         viewModel.requestDelete()
         viewModel.dismissDelete()
 
         assertFalse(viewModel.state.value.confirmingDelete)
         assertTrue(repository.deleted.isEmpty())
+    }
+
+    @Test
+    fun `AL-01 a tap takes the position and sets latitude and longitude, only then`() {
+        val viewModel = newApiary()
+        assertEquals(0, position.searches)
+
+        viewModel.takePosition()
+
+        assertEquals(1, position.searches)
+        assertEquals("46.7152", viewModel.state.value.form.latitude)
+        assertEquals("11.6562", viewModel.state.value.form.longitude)
+        assertNull(viewModel.state.value.positionMessage)
+        assertFalse(viewModel.state.value.searching)
+        assertEquals(listOf("Position taken"), log.steps)
+    }
+
+    @Test
+    fun `AL-01 the position is rounded to six decimals and the taken position can be saved`() {
+        position.result = PositionResult.Found(46.71523456789, 11.65620000001, precise = true)
+        val viewModel = newApiary()
+        viewModel.update(ApiaryForm(name = "Heide"))
+
+        viewModel.takePosition()
+        viewModel.save()
+
+        assertEquals("46.715235", viewModel.state.value.form.latitude)
+        assertEquals("11.6562", viewModel.state.value.form.longitude)
+        assertEquals(46.715235, saved.single().latitude)
+        assertEquals(11.6562, saved.single().longitude)
+    }
+
+    @Test
+    fun `AL-02 with only the approximate location the position is taken and the message says it may be off`() {
+        position.result = PositionResult.Found(46.7, 11.6, precise = false)
+        val viewModel = newApiary()
+
+        viewModel.takePosition()
+
+        assertEquals("46.7", viewModel.state.value.form.latitude)
+        assertEquals(PositionMessage.APPROXIMATE, viewModel.state.value.positionMessage)
+    }
+
+    @Test
+    fun `AL-02 without the permission nothing is taken, the message says how to allow it, and the coordinates can be typed`() {
+        position.result = PositionResult.NoPermission
+        val viewModel = newApiary()
+        viewModel.update(ApiaryForm(name = "Heide", latitude = "46.1"))
+
+        viewModel.takePosition()
+
+        assertEquals(PositionMessage.NO_PERMISSION, viewModel.state.value.positionMessage)
+        assertEquals("46.1", viewModel.state.value.form.latitude)
+        viewModel.update(viewModel.state.value.form.copy(longitude = "11.2"))
+        assertEquals("11.2", viewModel.state.value.form.longitude)
+        assertTrue(log.steps.isEmpty())
+    }
+
+    @Test
+    fun `AL-03 no position in time, or location switched off, shows a message and leaves the coordinates as they were`() {
+        val viewModel = newApiary()
+        viewModel.update(ApiaryForm(name = "Heide", latitude = "46.1", longitude = "11.2"))
+
+        position.result = PositionResult.TimedOut
+        viewModel.takePosition()
+        assertEquals(PositionMessage.TIMED_OUT, viewModel.state.value.positionMessage)
+
+        position.result = PositionResult.LocationOff
+        viewModel.takePosition()
+        assertEquals(PositionMessage.LOCATION_OFF, viewModel.state.value.positionMessage)
+
+        assertEquals("46.1", viewModel.state.value.form.latitude)
+        assertEquals("11.2", viewModel.state.value.form.longitude)
+        assertFalse(viewModel.state.value.searching)
+    }
+
+    @Test
+    fun `AL-03 while it searches the button shows progress, and the search can be cancelled`() {
+        position.gate = CompletableDeferred()
+        val viewModel = newApiary()
+        viewModel.update(ApiaryForm(name = "Heide", latitude = "46.1", longitude = "11.2"))
+
+        viewModel.takePosition()
+        assertTrue(viewModel.state.value.searching)
+
+        viewModel.cancelPosition()
+
+        assertFalse(viewModel.state.value.searching)
+        assertEquals(1, position.cancelled)
+        assertEquals("46.1", viewModel.state.value.form.latitude)
+        assertNull(viewModel.state.value.positionMessage)
+    }
+
+    @Test
+    fun `AL-03 a second tap while searching does not start another search`() {
+        position.gate = CompletableDeferred()
+        val viewModel = newApiary()
+
+        viewModel.takePosition()
+        viewModel.takePosition()
+
+        assertEquals(1, position.searches)
+    }
+
+    @Test
+    fun `AL-03 an old message is gone when the next search starts`() {
+        position.result = PositionResult.TimedOut
+        val viewModel = newApiary()
+        viewModel.takePosition()
+        assertEquals(PositionMessage.TIMED_OUT, viewModel.state.value.positionMessage)
+
+        position.gate = CompletableDeferred()
+        viewModel.takePosition()
+
+        assertNull(viewModel.state.value.positionMessage)
     }
 }

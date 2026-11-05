@@ -13,6 +13,8 @@ object Steps {
 
     fun scanned(outcome: String) = "QR code scanned: $outcome"
 
+    const val POSITION_TAKEN = "Position taken"
+
     const val LABELS_SHARED = "Labels shared"
     const val LABELS_SAVED = "Labels saved"
 }

@@ -199,4 +199,14 @@
     </plurals>
     <string name="hives_selection_template">Template</string>
     <string name="hives_scan_with_template">Scan with template</string>
+    <string name="hives_apiary_use_position">Use current position</string>
+    <string name="hives_apiary_position_searching">Looking for the position…</string>
+    <string name="hives_apiary_position_why_title">Take the position?</string>
+    <string name="hives_apiary_position_why">To take the position of the apiary, HiveDirector asks for your phone\'s location. It is used only when you tap \"Use current position\", never in the background, and is kept only as the apiary\'s coordinates.</string>
+    <string name="hives_apiary_position_continue">Continue</string>
+    <string name="hives_apiary_position_approximate">Position taken. Only the approximate location is allowed, so it may be off by up to several kilometres.</string>
+    <string name="hives_apiary_position_denied">The location is not allowed. Allow it for HiveDirector in the app settings, or type the coordinates.</string>
+    <string name="hives_apiary_position_settings">Open app settings</string>
+    <string name="hives_apiary_position_timed_out">No position found within 30 seconds. The coordinates stay as they were.</string>
+    <string name="hives_apiary_position_off">The phone\'s location is switched off. Switch it on, or type the coordinates.</string>
 </resources>

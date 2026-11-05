@@ -7,18 +7,24 @@ import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
 import dagger.hilt.android.lifecycle.HiltViewModel
 import de.oswaldpitscheider.hivedirector.core.model.Apiary
+import de.oswaldpitscheider.hivedirector.core.model.PositionProvider
+import de.oswaldpitscheider.hivedirector.core.model.PositionResult
+import de.oswaldpitscheider.hivedirector.core.model.diagnostics.ErrorLog
+import de.oswaldpitscheider.hivedirector.core.model.diagnostics.Steps
 import de.oswaldpitscheider.hivedirector.core.model.repository.ApiaryRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.WriteResult
 import de.oswaldpitscheider.hivedirector.core.model.validation.ApiaryInput
 import de.oswaldpitscheider.hivedirector.core.model.validation.Validated
 import de.oswaldpitscheider.hivedirector.core.model.validation.ValidationError
 import de.oswaldpitscheider.hivedirector.core.model.validation.parseDecimal
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import java.util.Locale
 import java.util.UUID
 
 /** The form fields as typed. */
@@ -33,12 +39,18 @@ data class ApiaryForm(
 /** Fields that can show an error message. */
 enum class ApiaryField { NAME, LATITUDE, LONGITUDE }
 
+/** What the beekeeper is told after tapping "Use current position" (AL-02, AL-03). */
+enum class PositionMessage { APPROXIMATE, NO_PERMISSION, TIMED_OUT, LOCATION_OFF }
+
 data class ApiaryEditState(
     val isNew: Boolean,
     val loading: Boolean = false,
     val form: ApiaryForm = ApiaryForm(),
     val errors: Map<ApiaryField, ValidationError> = emptyMap(),
     val confirmingDelete: Boolean = false,
+    /** AL-03: the phone is looking for a position; the button shows progress and can cancel. */
+    val searching: Boolean = false,
+    val positionMessage: PositionMessage? = null,
     /** The screen should close: saved, deleted, or the apiary no longer exists. */
     val closed: Boolean = false,
 )
@@ -48,6 +60,8 @@ data class ApiaryEditState(
 class ApiaryEditViewModel @AssistedInject constructor(
     @Assisted private val id: UUID?,
     private val repository: ApiaryRepository,
+    private val position: PositionProvider,
+    private val log: ErrorLog,
 ) : ViewModel() {
 
     @AssistedFactory
@@ -70,6 +84,37 @@ class ApiaryEditViewModel @AssistedInject constructor(
     }
 
     fun update(form: ApiaryForm) = _state.update { it.copy(form = form) }
+
+    private var search: Job? = null
+
+    /** AL-01: sets latitude and longitude from the phone's position; only on this tap, never in the background. */
+    fun takePosition() {
+        if (search?.isActive == true) return
+        _state.update { it.copy(searching = true, positionMessage = null) }
+        search = viewModelScope.launch {
+            val result = position.current()
+            if (result is PositionResult.Found) log.step(Steps.POSITION_TAKEN)
+            _state.update {
+                when (result) {
+                    is PositionResult.Found -> it.copy(
+                        searching = false,
+                        form = it.form.copy(latitude = result.latitude.asCoordinate(), longitude = result.longitude.asCoordinate()),
+                        positionMessage = if (result.precise) null else PositionMessage.APPROXIMATE,
+                    )
+                    PositionResult.NoPermission -> it.copy(searching = false, positionMessage = PositionMessage.NO_PERMISSION)
+                    PositionResult.LocationOff -> it.copy(searching = false, positionMessage = PositionMessage.LOCATION_OFF)
+                    PositionResult.TimedOut -> it.copy(searching = false, positionMessage = PositionMessage.TIMED_OUT)
+                }
+            }
+        }
+    }
+
+    /** AL-03: stops the search; the coordinates stay as they were. */
+    fun cancelPosition() {
+        search?.cancel()
+        search = null
+        _state.update { it.copy(searching = false) }
+    }
 
     fun save() {
         val form = _state.value.form
@@ -113,6 +158,9 @@ class ApiaryEditViewModel @AssistedInject constructor(
         }
     }
 }
+
+/** Six decimals are about 10 cm; trailing zeros are left out. */
+private fun Double.asCoordinate(): String = String.format(Locale.ROOT, "%.6f", this).trimEnd('0').trimEnd('.')
 
 private fun Apiary.toForm() = ApiaryForm(
     name = name,

@@ -3,10 +3,34 @@ package de.oswaldpitscheider.hivedirector.feature.hives.apiary
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalContext
+import android.Manifest
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.net.Uri
+import android.provider.Settings
+import androidx.core.content.ContextCompat
+import de.oswaldpitscheider.hivedirector.core.ui.R as UiR
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
@@ -61,6 +85,7 @@ internal fun ApiaryEditScreen(
             FormField(R.string.hives_apiary_longitude, form.longitude, state.errors[ApiaryField.LONGITUDE]) {
                 viewModel.update(form.copy(longitude = it))
             }
+            PositionControls(state, onTake = viewModel::takePosition, onCancel = viewModel::cancelPosition)
             FormField(R.string.hives_apiary_notes, form.notes, singleLine = false) { viewModel.update(form.copy(notes = it)) }
             FormActions(viewModel::save, onDelete = if (state.isNew) null else viewModel::requestDelete)
         }
@@ -74,6 +99,75 @@ internal fun ApiaryEditScreen(
             onDismiss = viewModel::dismissDelete,
         )
     }
+}
+
+/**
+ * AL-01 to AL-03: "Use current position" below the coordinates. Before the first permission request a dialog explains why
+ * the location is needed; while the phone searches, the button shows progress and cancels; a message says what happened.
+ */
+@Composable
+private fun PositionControls(state: ApiaryEditState, onTake: () -> Unit, onCancel: () -> Unit) {
+    val context = LocalContext.current
+    var explaining by rememberSaveable { mutableStateOf(false) }
+    val request = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
+        // Without any permission the provider answers "not allowed", which shows the way to the settings.
+        onTake()
+    }
+    fun allowed() = listOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION)
+        .any { ContextCompat.checkSelfPermission(context, it) == PackageManager.PERMISSION_GRANTED }
+
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        if (state.searching) {
+            OutlinedButton(onClick = onCancel, modifier = Modifier.fillMaxWidth()) {
+                CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
+                Spacer(Modifier.width(12.dp))
+                Text(stringResource(R.string.hives_apiary_position_searching))
+                Spacer(Modifier.width(12.dp))
+                Text(stringResource(UiR.string.core_ui_cancel))
+            }
+        } else {
+            OutlinedButton(onClick = { if (allowed()) onTake() else explaining = true }, modifier = Modifier.fillMaxWidth()) {
+                Text(stringResource(R.string.hives_apiary_use_position))
+            }
+        }
+        state.positionMessage?.let { message ->
+            Text(
+                stringResource(message.text()),
+                style = MaterialTheme.typography.bodyMedium,
+                color = if (message == PositionMessage.APPROXIMATE) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.error,
+            )
+            if (message == PositionMessage.NO_PERMISSION) {
+                TextButton(
+                    onClick = {
+                        context.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:${context.packageName}")))
+                    },
+                ) { Text(stringResource(R.string.hives_apiary_position_settings)) }
+            }
+        }
+    }
+    if (explaining) {
+        AlertDialog(
+            onDismissRequest = { explaining = false },
+            title = { Text(stringResource(R.string.hives_apiary_position_why_title)) },
+            text = { Text(stringResource(R.string.hives_apiary_position_why)) },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        explaining = false
+                        request.launch(arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION))
+                    },
+                ) { Text(stringResource(R.string.hives_apiary_position_continue)) }
+            },
+            dismissButton = { TextButton(onClick = { explaining = false }) { Text(stringResource(UiR.string.core_ui_cancel)) } },
+        )
+    }
+}
+
+private fun PositionMessage.text(): Int = when (this) {
+    PositionMessage.APPROXIMATE -> R.string.hives_apiary_position_approximate
+    PositionMessage.NO_PERMISSION -> R.string.hives_apiary_position_denied
+    PositionMessage.TIMED_OUT -> R.string.hives_apiary_position_timed_out
+    PositionMessage.LOCATION_OFF -> R.string.hives_apiary_position_off
 }
 
 @Composable
