@@ -26,6 +26,11 @@ import de.oswaldpitscheider.hivedirector.core.model.repository.HiveRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.InspectionRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.Placing
 import de.oswaldpitscheider.hivedirector.core.model.repository.TaskRepository
+import de.oswaldpitscheider.hivedirector.core.model.repository.TemplateRepository
+import de.oswaldpitscheider.hivedirector.core.model.validation.InspectionTemplateInput
+import de.oswaldpitscheider.hivedirector.core.model.validation.TaskTemplateInput
+import de.oswaldpitscheider.hivedirector.core.model.validation.TemplateInput
+import de.oswaldpitscheider.hivedirector.core.model.validation.TreatmentTemplateInput
 import de.oswaldpitscheider.hivedirector.core.model.validation.PersonInput
 import de.oswaldpitscheider.hivedirector.core.model.repository.SettingsRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.PersonRepository
@@ -101,6 +106,9 @@ class ScreenshotTest {
     lateinit var persons: PersonRepository
 
     @Inject
+    lateinit var templates: TemplateRepository
+
+    @Inject
     lateinit var settings: SettingsRepository
 
     /** Texts of the treatment and tasks in the sample, per language. */
@@ -110,6 +118,9 @@ class ScreenshotTest {
         val colonyTask: String,
         val generalTask: String,
         val honeyType: String,
+        /** TP-01: names of two templates; the task template is named like the colony task. */
+        val treatmentTemplate: String,
+        val inspectionTemplate: String,
     )
 
     @Before
@@ -175,7 +186,7 @@ class ScreenshotTest {
             ColonyInput(name = "Waldhonig", queenYear = 2024),
         ),
         inspectionNotes = "Sanftmütig, viel Pollen eingetragen",
-        care = CareSample("Oxalsäure", "50 ml träufeln", "Honigraum aufsetzen", "Gläser bestellen", "Blütenhonig"),
+        care = CareSample("Oxalsäure", "50 ml träufeln", "Honigraum aufsetzen", "Gläser bestellen", "Blütenhonig", "Träufeln", "Kurze Durchsicht"),
     )
 
     private fun englishTour() = tour(
@@ -196,7 +207,7 @@ class ScreenshotTest {
             ColonyInput(name = "Forest honey", queenYear = 2024),
         ),
         inspectionNotes = "Calm, bringing in lots of pollen",
-        care = CareSample("Oxalic acid", "50 ml trickled", "Add honey super", "Order jars", "Blossom honey"),
+        care = CareSample("Oxalic acid", "50 ml trickled", "Add honey super", "Order jars", "Blossom honey", "Trickle", "Quick check"),
     )
 
     /**
@@ -252,6 +263,14 @@ class ScreenshotTest {
             treatments.create(TreatmentInput(first, today.minusDays(3), product = care.product, dose = care.dose, withdrawalDays = 14))
             tasks.create(TaskInput(created[1].value.meta.id, today.plusDays(2), care.colonyTask))
             tasks.create(TaskInput(dueDate = today.plusDays(9), title = care.generalTask, personId = maria.meta.id))
+            // TP-01, TP-10: templates, two of them quick actions.
+            templates.create(
+                TemplateInput(care.treatmentTemplate, quickAction = true, content = TreatmentTemplateInput(care.product, care.dose, lengthDays = 1, withdrawalDays = 14)),
+            )
+            templates.create(
+                TemplateInput(care.inspectionTemplate, quickAction = true, content = InspectionTemplateInput(strength = 4, eggsSeen = true, queenSeen = true)),
+            )
+            templates.create(TemplateInput(care.colonyTask, content = TaskTemplateInput(care.colonyTask, dueInDays = 7)))
             val batch = (harvest.createBatch(HarvestBatchInput(BATCH_CODE, today.minusDays(20), honeyType = care.honeyType)) as WriteResult.Saved).value
             harvest.createEntry(HarvestEntryInput(batch.meta.id, first, "18,4"))
             harvest.createEntry(HarvestEntryInput(batch.meta.id, created[1].value.meta.id, "12,75"))
@@ -383,6 +402,13 @@ class ScreenshotTest {
         clickShown(HivesR.string.hives_migrate)
         composeRule.waitForText(composeRule.activity.getString(HivesR.string.hives_migrate_target))
         capture(locale, "17-migrate")
+
+        // TP-01: the templates, reached from the More menu.
+        clickTab(R.string.nav_more)
+        clickTab(R.string.nav_more)
+        clickText(R.string.more_templates)
+        composeRule.waitForText(care.treatmentTemplate)
+        capture(locale, "19-templates")
     }
 
     /** A tap on an area of the bottom bar; its label may also be a screen's title. */

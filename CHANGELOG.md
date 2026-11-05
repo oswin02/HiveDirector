@@ -16,6 +16,8 @@ How to write entries (docs/04-architecture/tech-stack-and-build.md#release-notes
 
 ## [Unreleased]
 
+## [0.16.0] – 2026-11-05
+
 ### Deutsch
 
 #### Neu

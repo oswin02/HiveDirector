@@ -37,9 +37,9 @@ Updated with every release. More screens follow as they are built.
 |---|---|---|---|
 | <img src="docs/screenshots/en-13-sync.png" width="240" alt="Choosing a sync folder"> | <img src="docs/screenshots/en-14-about.png" width="240" alt="Version, privacy note, error report, license and libraries"> | <img src="docs/screenshots/en-15-people.png" width="240" alt="People of the operation, with this phone's person"> | <img src="docs/screenshots/en-16-round.png" width="240" alt="A round through an apiary, colony by colony"> |
 
-| Migrate |
-|---|
-| <img src="docs/screenshots/en-17-migrate.png" width="240" alt="Migrating the hives of an apiary to another one"> |
+| Migrate | Templates |
+|---|---|
+| <img src="docs/screenshots/en-17-migrate.png" width="240" alt="Migrating the hives of an apiary to another one"> | <img src="docs/screenshots/en-19-templates.png" width="240" alt="Templates for treatments, tasks and inspections, with quick actions"> |
 
 <details>
 <summary>Deutsch</summary>
