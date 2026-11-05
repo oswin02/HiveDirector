@@ -19,6 +19,7 @@ How to write entries (docs/04-architecture/tech-stack-and-build.md#release-notes
 ### Deutsch
 
 #### Neu
+- In der Völkerliste des Bereichs „Völker“ wählst du Völker jetzt wie am Bienenstand durch langes Drücken aus, auch von mehreren Ständen: Behandeln, Aufgabe, Vorlage und Wandern gelten dann für alle ausgewählten Völker. Im Menü „⋮“ wählt „Alle angezeigten wählen“ die aktiven Völker, die die Liste mit Suche und Filtern zeigt.
 - Du siehst am Bienenstand, was heute schon durchgesehen ist: Ein Volk mit einer Durchsicht von heute trägt ein Häkchen, oben steht „7 von 24 heute durchgesehen“, und der Filter „Heute offen“ zeigt nur die Völker, die noch fehlen. Welches Volk du als Nächstes aufmachst, entscheidest du: antippen, Etikett scannen oder mehrere auswählen.
 
 #### Verbessert
@@ -32,6 +33,7 @@ How to write entries (docs/04-architecture/tech-stack-and-build.md#release-notes
 ### English
 
 #### New
+- In the colony list of the area "Colonies" you select colonies by a long press, as at an apiary, also from several apiaries: Treat, Task, Template and Migrate then apply to all selected colonies. In the "⋮" menu, "Select all shown" selects the active colonies the list shows with its search and filters.
 - At an apiary you see what is already inspected today: a colony with an inspection from today carries a tick, the top says "7 of 24 inspected today", and the filter "Open today" shows only the colonies still missing. You decide which colony to open next: tap it, scan its label or select several.
 
 #### Improved

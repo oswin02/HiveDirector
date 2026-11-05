@@ -24,18 +24,7 @@ import de.oswaldpitscheider.hivedirector.feature.hives.migrate.MigrateSource
 import java.util.UUID
 import de.oswaldpitscheider.hivedirector.core.ui.R as UiR
 
-/**
- * What the colony list of one apiary offers besides the cards (LF-17): editing the apiary, migrating it or its selected
- * hives, and working on selected colonies. The screens belong to other features.
- */
-class ApiaryActions(
-    val edit: () -> Unit,
-    /** WA-12: migrates the whole apiary or the hives of the selected colonies. */
-    val migrate: (MigrateSource) -> Unit,
-    val selecting: SelectingActions,
-)
-
-/** What the colony list of an apiary does with selected colonies (WA-08 to WA-10). */
+/** What a colony list does with selected colonies (WA-08 to WA-10, WA-19) and at an apiary; the screens belong to other features. */
 class SelectingActions(
     val scan: (apiaryId: UUID) -> Unit,
     val treat: (colonyIds: List<UUID>) -> Unit,
@@ -46,9 +35,18 @@ class SelectingActions(
     val scanWithTemplate: () -> Unit,
 )
 
-/** LF-17: the actions of an apiary that are not used at every visit, in the menu of the top bar. */
+/**
+ * LF-17, LF-19: the menu of the top bar. In the list of all colonies ([apiaryId] null) it only selects all; at an apiary
+ * it also edits and migrates the apiary and selects or scans with a template.
+ */
 @Composable
-internal fun ApiaryMenu(apiaryId: UUID, actions: ApiaryActions, onSelectAll: () -> Unit) {
+internal fun ColonyListMenu(
+    apiaryId: UUID?,
+    selecting: SelectingActions,
+    onEditApiary: (() -> Unit)?,
+    onMigrate: (MigrateSource) -> Unit,
+    onSelectAll: () -> Unit,
+) {
     var open by remember { mutableStateOf(false) }
     IconButton(onClick = { open = true }) {
         Icon(painterResource(UiR.drawable.ic_more_vert), stringResource(UiR.string.core_ui_more_actions))
@@ -57,11 +55,15 @@ internal fun ApiaryMenu(apiaryId: UUID, actions: ApiaryActions, onSelectAll: () 
         @Composable
         fun item(text: Int, action: () -> Unit) =
             DropdownMenuItem(text = { Text(stringResource(text)) }, onClick = { open = false; action() })
-        item(R.string.hives_apiary_edit, actions.edit)
-        item(R.string.hives_migrate) { actions.migrate(MigrateSource.Apiary(apiaryId)) }
-        item(R.string.hives_selection_all, onSelectAll)
-        item(R.string.hives_selection_scan) { actions.selecting.scan(apiaryId) }
-        item(R.string.hives_scan_with_template, actions.selecting.scanWithTemplate)
+        if (apiaryId != null) {
+            onEditApiary?.let { item(R.string.hives_apiary_edit, it) }
+            item(R.string.hives_migrate) { onMigrate(MigrateSource.Apiary(apiaryId)) }
+            item(R.string.hives_selection_all, onSelectAll)
+            item(R.string.hives_selection_scan) { selecting.scan(apiaryId) }
+            item(R.string.hives_scan_with_template, selecting.scanWithTemplate)
+        } else {
+            item(R.string.hives_selection_all_shown, onSelectAll)
+        }
     }
 }
 

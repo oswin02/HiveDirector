@@ -68,19 +68,21 @@ import de.oswaldpitscheider.hivedirector.core.ui.R as UiR
 internal fun ColonyListScreen(
     onAdd: () -> Unit,
     onOpen: (UUID) -> Unit,
+    /** WA-08 to WA-10, WA-19: what is done with selected colonies, in every colony list. */
+    selecting: SelectingActions,
+    /** WA-12: migrates the hives of an apiary or of the selected colonies. */
+    onMigrate: (MigrateSource) -> Unit,
     apiaryId: UUID? = null,
     onBack: (() -> Unit)? = null,
-    /** WA-08 to WA-12, LF-17: only for the colonies of one apiary. */
-    apiary: ApiaryActions? = null,
+    /** LF-17: edits the apiary; only for the colonies of one apiary. */
+    onEditApiary: (() -> Unit)? = null,
     viewModel: ColonyListViewModel = hiltViewModel(key = "colonies/$apiaryId"),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    LaunchedEffect(apiaryId) { if (apiaryId != null) viewModel.setApiary(apiaryId) }
+    LaunchedEffect(apiaryId) { if (apiaryId != null) viewModel.showApiary(apiaryId) }
     val title = state.apiaries.firstOrNull { it.first == apiaryId }?.second ?: stringResource(R.string.hives_colonies)
     val selected = state.selected
-    // The actions of an apiary need its id; both come together (WA-08).
-    val atApiary = if (apiaryId != null && apiary != null) apiaryId to apiary else null
-    val inSelection = atApiary != null && selected.isNotEmpty()
+    val inSelection = selected.isNotEmpty()
     BackHandler(enabled = inSelection, onBack = viewModel::clearSelection)
     val navigate = rememberNavigate()
     ReadableScaffold(
@@ -95,21 +97,20 @@ internal fun ColonyListScreen(
                 IconButton(onClick = onAdd) {
                     Icon(painterResource(UiR.drawable.ic_add), stringResource(R.string.hives_colony_add))
                 }
-                atApiary?.let { (id, actions) -> ApiaryMenu(id, actions, onSelectAll = { viewModel.selectAllActive(id) }) }
+                ColonyListMenu(apiaryId, selecting, onEditApiary, onMigrate, onSelectAll = viewModel::selectAll)
             }
         },
     ) { padding ->
         Column(Modifier.padding(padding)) {
-            FilterChips(state.filter, atApiary != null, viewModel::setFilter)
+            FilterChips(state.filter, apiaryId != null, viewModel::setFilter)
             Column(Modifier.padding(horizontal = 16.dp, vertical = 4.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 state.todayProgress?.let { TodayProgressText(it) }
-                if (inSelection && atApiary != null) {
-                    val (_, actions) = atApiary
+                if (inSelection) {
                     SelectionBar(
-                        onTreat = { actions.selecting.treat(selected) },
-                        onTask = { actions.selecting.task(selected) },
-                        onTemplate = { actions.selecting.template(selected) },
-                        onMigrate = { actions.migrate(MigrateSource.Colonies(selected)) },
+                        onTreat = { selecting.treat(selected) },
+                        onTask = { selecting.task(selected) },
+                        onTemplate = { selecting.template(selected) },
+                        onMigrate = { onMigrate(MigrateSource.Colonies(selected)) },
                     )
                 }
                 SearchField(state.query, viewModel::setQuery)
@@ -129,12 +130,12 @@ internal fun ColonyListScreen(
                     groups.forEach { group ->
                         item(key = group.apiaryName ?: "") { ApiaryHeader(group.apiaryName ?: stringResource(R.string.hives_group_no_apiary)) }
                         items(group.colonies, key = { it.id }) { colony ->
-                            // WA-08: at an apiary, a long press starts selecting; while selecting, a tap selects.
-                            val toggle = atApiary?.let { (id, _) -> { viewModel.toggleSelection(id, colony.id) } }
+                            // WA-08, WA-19, LF-19: a long press starts selecting; while selecting, a tap selects.
+                            val toggle = { viewModel.toggleSelection(colony.id) }
                             ColonyCard(
                                 colony = colony,
                                 selected = colony.id in selected,
-                                onClick = { if (inSelection && toggle != null) toggle() else onOpen(colony.id) },
+                                onClick = { if (inSelection) toggle() else onOpen(colony.id) },
                                 onLongClick = toggle,
                             )
                         }

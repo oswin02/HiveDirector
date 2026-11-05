@@ -156,6 +156,7 @@
         <item quantity="one">Inspection in %d day</item>
         <item quantity="other">Inspection in %d days</item>
     </plurals>
+    <string name="hives_selection_all_shown">Select all shown</string>
     <string name="hives_selection_all">All active</string>
     <string name="hives_selection_scan">Select by scan</string>
     <string name="hives_selection_treat">Treat</string>

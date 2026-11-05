@@ -119,19 +119,28 @@ class ColonyListViewModel @Inject constructor(
     private val query = MutableStateFlow("")
     private val apiaryId = MutableStateFlow<UUID?>(null)
 
+    /** WA-08, WA-19: where the selection is made: the apiary of the list, or null in the list of all colonies. */
+    private val scope = MutableStateFlow<UUID?>(null)
+
     private val apiaryOptions = apiaries.observeAll().map { list -> list.map { it.meta.id to it.name } }
 
     /** The rows last built, for selecting all active colonies of an apiary whatever the search (WA-08). */
     @Volatile
     private var latestRows: List<ColonyRow> = emptyList()
 
+    /** The rows the list shows, after search and filters, for selecting all of them (WA-19). */
+    @Volatile
+    private var latestShown: List<ColonyRow> = emptyList()
+
     /** AL-10: the geo link of each apiary with coordinates. */
     private val apiaryLinks = apiaries.observeAll().map { list -> list.mapNotNull { apiary -> apiary.navigateLink()?.let { apiary.meta.id to it } }.toMap() }
 
-    private val optionsAndSelection = combine(apiaryOptions, selection.selected, apiaryLinks) { options, selected, links -> Triple(options, selected, links) }
+    private data class Around(val options: List<Pair<UUID, String>>, val selected: ColonySelection.Selected?, val links: Map<UUID, String>, val scope: UUID?)
+
+    private val optionsAndSelection = combine(apiaryOptions, selection.selected, apiaryLinks, scope) { options, selected, links, scope -> Around(options, selected, links, scope) }
 
     val state: StateFlow<ColonyListState> =
-        combine(groups, filter, query, apiaryId, optionsAndSelection) { rows, filter, query, apiaryId, (options, selected, links) ->
+        combine(groups, filter, query, apiaryId, optionsAndSelection) { rows, filter, query, apiaryId, (options, selected, links, scope) ->
             latestRows = rows
             val shown = rows.filter { row ->
                 when (filter) {
@@ -142,13 +151,14 @@ class ColonyListViewModel @Inject constructor(
                     (apiaryId == null || row.apiaryId == apiaryId) &&
                     row.matches(query)
             }
+            latestShown = shown
             val grouped = shown.groupBy({ it.apiaryName }, { it.item })
                 .map { (apiaryName, colonies) -> ColonyGroup(apiaryName, colonies) }
                 // By apiary name; the group without an apiary last.
                 .sortedWith(compareBy(nullsLast(NaturalOrder)) { it.apiaryName })
             ColonyListState(
                 filter = filter, query = query, apiaryId = apiaryId, apiaries = options, content = grouped.toScreenState(),
-                selected = selected?.takeIf { it.apiaryId == apiaryId }?.colonyIds.orEmpty(),
+                selected = selected?.takeIf { it.apiaryId == scope }?.colonyIds.orEmpty(),
                 navigateLink = apiaryId?.let(links::get),
                 todayProgress = apiaryId?.let { rows.todayProgress(it) },
             )
@@ -171,11 +181,23 @@ class ColonyListViewModel @Inject constructor(
     }
 
     /** WA-08: tapping a colony at an apiary selects it, or deselects it. */
-    fun toggleSelection(apiaryId: UUID, colonyId: UUID) = selection.toggle(apiaryId, colonyId)
+    /** WA-08, WA-19: tapping a colony while selecting, or a long press, selects it or deselects it. */
+    fun toggleSelection(colonyId: UUID) = selection.toggle(scope.value, colonyId)
 
-    /** WA-08: all active colonies of the apiary at once, by hive number. */
-    fun selectAllActive(apiaryId: UUID) {
-        selection.add(apiaryId, latestRows.filter { it.apiaryId == apiaryId && it.item.status == ColonyStatus.ACTIVE }.map { it.item.id })
+    /** The list of one apiary (LO-04): shows only that apiary and selects at it. */
+    fun showApiary(apiaryId: UUID) {
+        this.apiaryId.value = apiaryId
+        scope.value = apiaryId
+    }
+
+    /**
+     * WA-08: all active colonies of the apiary at once, by hive number, whatever the search. WA-19: in the list of all
+     * colonies the active ones the list shows.
+     */
+    fun selectAll() {
+        val apiary = scope.value
+        val rows = if (apiary != null) latestRows.filter { it.apiaryId == apiary } else latestShown
+        selection.add(apiary, rows.filter { it.item.status == ColonyStatus.ACTIVE }.map { it.item.id })
     }
 
     fun clearSelection() = selection.clear()

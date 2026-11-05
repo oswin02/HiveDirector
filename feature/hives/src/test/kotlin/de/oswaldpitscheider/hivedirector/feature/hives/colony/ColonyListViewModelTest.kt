@@ -231,14 +231,14 @@ class ColonyListViewModelTest {
         colonies.colonies.value = listOf(linde, akazie, dead)
         colonies.placements.value = listOf(placement(linde, v2, "2026-04-01"), placement(akazie, v1, "2026-04-01"), placement(dead, v3, "2026-04-01"))
         hives.hives.value = listOf(v1, v2, v3)
-        viewModel.setApiary(orchard.meta.id)
+        viewModel.showApiary(orchard.meta.id)
 
         viewModel.state.test {
             do { val item = awaitItem() } while (item.content == ScreenState.Loading)
-            viewModel.toggleSelection(orchard.meta.id, linde.meta.id)
+            viewModel.toggleSelection(linde.meta.id)
             assertEquals(listOf(linde.meta.id), awaitItem().selected)
 
-            viewModel.selectAllActive(orchard.meta.id)
+            viewModel.selectAll()
             assertEquals(listOf(linde.meta.id, akazie.meta.id), awaitItem().selected)
 
             viewModel.clearSelection()
@@ -338,6 +338,86 @@ class ColonyListViewModelTest {
             val searched = awaitItem()
             assertEquals(listOf("Raps"), searched.names())
             assertEquals(TodayProgress(inspected = 1, of = 3), searched.todayProgress)
+        }
+    }
+
+    /** Two apiaries: Obstwiese with Linde and a dead colony, Waldrand with Akazie. */
+    private fun twoApiaries(): Triple<java.util.UUID, java.util.UUID, List<java.util.UUID>> {
+        val orchard = apiary("Obstwiese")
+        val forest = apiary("Waldrand")
+        apiaries.apiaries.value = listOf(orchard, forest)
+        val v1 = hive("V-1", apiaryId = orchard.meta.id)
+        val v2 = hive("V-2", apiaryId = forest.meta.id)
+        val v3 = hive("V-3", apiaryId = orchard.meta.id)
+        val linde = colony("Linde")
+        val akazie = colony("Akazie")
+        val dead = colony("Tot", status = ColonyStatus.DEAD)
+        colonies.colonies.value = listOf(linde, akazie, dead)
+        colonies.placements.value = listOf(placement(linde, v1, "2026-04-01"), placement(akazie, v2, "2026-04-01"), placement(dead, v3, "2026-04-01"))
+        hives.hives.value = listOf(v1, v2, v3)
+        return Triple(orchard.meta.id, forest.meta.id, listOf(linde.meta.id, akazie.meta.id, dead.meta.id))
+    }
+
+    @Test
+    fun `WA-19 in the list of all colonies colonies of several apiaries are selected, without an apiary`() = runTest {
+        val (_, _, ids) = twoApiaries()
+        val (linde, akazie) = ids
+
+        viewModel.state.test {
+            do { val item = awaitItem() } while (item.content == ScreenState.Loading)
+            viewModel.toggleSelection(akazie)
+            assertEquals(listOf(akazie), awaitItem().selected)
+
+            viewModel.toggleSelection(linde)
+            assertEquals(listOf(akazie, linde), awaitItem().selected)
+            assertNull(selection.selected.value?.apiaryId)
+
+            viewModel.toggleSelection(akazie)
+            assertEquals(listOf(linde), awaitItem().selected)
+        }
+    }
+
+    @Test
+    fun `WA-19 Select all selects the active colonies the list shows, as searched and filtered`() = runTest {
+        val (orchard, _, ids) = twoApiaries()
+        val (linde, akazie) = ids
+
+        viewModel.state.test {
+            do { val item = awaitItem() } while (item.content == ScreenState.Loading)
+            viewModel.selectAll()
+            assertEquals(setOf(linde, akazie), awaitItem().selected.toSet())
+
+            viewModel.clearSelection()
+            awaitItem()
+            viewModel.setApiary(orchard)
+            awaitItem()
+            viewModel.selectAll()
+            assertEquals(listOf(linde), awaitItem().selected)
+
+            viewModel.clearSelection()
+            awaitItem()
+            viewModel.setApiary(null)
+            awaitItem()
+            viewModel.setQuery("Aka")
+            awaitItem()
+            viewModel.selectAll()
+            assertEquals(listOf(akazie), awaitItem().selected)
+        }
+    }
+
+    @Test
+    fun `WA-19 a selection at an apiary does not count in the list of all colonies, and the next selection replaces it`() = runTest {
+        val (orchard, _, ids) = twoApiaries()
+        val (linde, akazie) = ids
+        selection.add(orchard, listOf(linde))
+
+        viewModel.state.test {
+            var latest: ColonyListState
+            do { latest = awaitItem() } while (latest.content == ScreenState.Loading)
+            assertEquals(emptyList<java.util.UUID>(), latest.selected)
+
+            viewModel.toggleSelection(akazie)
+            assertEquals(listOf(akazie), awaitItem().selected)
         }
     }
 
