@@ -77,7 +77,7 @@ internal fun HiveListScreen(
                 AppTopBar(stringResource(R.string.hives_hives), onBack) {
                     // LF-20: labels for hives not recorded yet, a symbol in the top bar.
                     IconButton(onClick = onLabelsInAdvance) {
-                        Icon(painterResource(UiR.drawable.ic_label), stringResource(R.string.hives_labels_in_advance))
+                        Icon(painterResource(UiR.drawable.ic_print), stringResource(R.string.hives_labels_in_advance))
                     }
                     IconButton(onClick = onAdd) {
                         Icon(painterResource(UiR.drawable.ic_add), stringResource(R.string.hives_hive_add))
