@@ -54,6 +54,7 @@ Each file records one decision that shaped the project, with the alternatives th
 | [0045](0045-label-preview-in-the-background.md) | The label preview is built in the background while typing, without a button | accepted |
 | [0046](0046-colony-history-with-rows-from-the-features.md) | The colony history takes its rows from the features | accepted |
 | [0047](0047-label-colour-by-hive-type.md) | Labels show the colour of their hive type | accepted |
+| [0048](0048-type-in-the-code-of-labels-printed-in-advance.md) | Labels printed in advance carry their hive type in the code | accepted |
 
 ## Writing a New Record
 - File name: `NNNN-short-title.md`, numbered in order. Numbers are never reused.
