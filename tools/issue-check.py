@@ -70,7 +70,10 @@ def roadmap_states():
 
 def ids_in_tests():
     ids = set()
-    for path in glob.glob(os.path.join(ROOT, "**", "src", "test*", "**", "*.kt"), recursive=True):
+    # Kotlin tests of the modules, and the Python tests of the tools, e.g. for the pages in web/.
+    paths = glob.glob(os.path.join(ROOT, "**", "src", "test*", "**", "*.kt"), recursive=True)
+    paths += glob.glob(os.path.join(ROOT, "tools", "test_*.py"))
+    for path in paths:
         if f"{os.sep}build{os.sep}" in path:
             continue
         with open(path, encoding="utf-8") as f:
