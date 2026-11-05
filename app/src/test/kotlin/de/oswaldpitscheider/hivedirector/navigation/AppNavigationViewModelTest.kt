@@ -1,7 +1,9 @@
 package de.oswaldpitscheider.hivedirector.navigation
 
+import de.oswaldpitscheider.hivedirector.core.model.calculation.Redirect
 import de.oswaldpitscheider.hivedirector.core.model.calculation.RedirectSource
 import de.oswaldpitscheider.hivedirector.core.model.calculation.ShortLinkPosition
+import de.oswaldpitscheider.hivedirector.core.model.diagnostics.ErrorArea
 import de.oswaldpitscheider.hivedirector.core.testing.FakeErrorLog
 import de.oswaldpitscheider.hivedirector.core.testing.MainDispatcherExtension
 import de.oswaldpitscheider.hivedirector.feature.hives.ApiariesRoute
@@ -25,15 +27,18 @@ class AppNavigationViewModelTest {
     private var gate: CompletableDeferred<Unit>? = null
     private var answers: Map<String, String?> = mapOf("https://maps.app.goo.gl/AbCdEf123" to pin)
 
+    private val log = FakeErrorLog()
+
     private val navigation by lazy {
         AppNavigationViewModel(
-            FakeErrorLog(),
+            log,
             ShortLinkPosition(
                 RedirectSource { url ->
                     asked += url
                     gate?.await()
-                    answers[url]
+                    answers[url]?.let { Redirect.To(it) } ?: Redirect.None(404)
                 },
+                retryDelayMillis = 0,
             ),
         )
     }
@@ -116,5 +121,32 @@ class AppNavigationViewModelTest {
         navigation.openSharedText(null)
 
         assertTrue(navigation.noPositionShared.value)
+    }
+
+    @Test
+    fun `AL-05 a look-up without a position is written to the error log with its reason, without the link`() {
+        answers = emptyMap()
+
+        navigation.openSharedText("Hof 1\nhttps://maps.app.goo.gl/AbCdEf123")
+
+        assertEquals(listOf(ErrorArea.SHORT_LINK to "Shared short link gave no position: answered HTTP 404 at step 1, twice"), log.problems)
+    }
+
+    @Test
+    fun `AL-05 a look-up that finds a position writes nothing to the error log`() {
+        navigation.openSharedText("https://maps.app.goo.gl/AbCdEf123")
+
+        assertTrue(log.problems.isEmpty())
+    }
+
+    @Test
+    fun `AL-05 a cancelled look-up writes nothing to the error log`() {
+        gate = CompletableDeferred()
+        navigation.openSharedText("https://maps.app.goo.gl/AbCdEf123")
+
+        navigation.cancelLookup()
+        gate?.complete(Unit)
+
+        assertTrue(log.problems.isEmpty())
     }
 }

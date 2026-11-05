@@ -2,6 +2,7 @@ package de.oswaldpitscheider.hivedirector.core.model.calculation
 
 import java.net.URI
 import java.net.URISyntaxException
+import kotlinx.coroutines.delay
 import java.net.URLDecoder
 
 /** Where Google Maps' shortener may be asked, and which redirects may be followed (AL-05, ADR 0052). */
@@ -27,26 +28,62 @@ object ShortLinks {
         }
 }
 
-/** The answer of one address to a request: the address its redirect leads to, or null when it does not redirect or fails. */
+/** What one request to an address answered (AL-05). */
+sealed interface Redirect {
+    /** The address answered with a redirect to [location]. */
+    data class To(val location: String) : Redirect
+
+    /** The address answered, but not with a redirect, or without saying where to; [status] is the HTTP status. */
+    data class None(val status: Int) : Redirect
+
+    /** No answer: no connection or a time-out; [cause] is the class name of the exception, for the error log. */
+    data class Unreachable(val cause: String) : Redirect
+}
+
+/** Asks an address once, without following its redirect. */
 fun interface RedirectSource {
-    suspend fun redirectOf(url: String): String?
+    suspend fun redirectOf(url: String): Redirect
+}
+
+/** The result of looking up a shared short link. */
+sealed interface ShortLinkLookup {
+    data class Found(val point: GeoPoint) : ShortLinkLookup
+
+    /** [reason] says what stopped the look-up, with no address of a place in it; it goes to the error log. */
+    data class Failed(val reason: String) : ShortLinkLookup
 }
 
 /** AL-05: the position a shared Google Maps short link leads to, found by following its redirects. */
-class ShortLinkPosition(private val redirects: RedirectSource) {
-    /** Null when [text] holds no short link, the link does not lead to a position, or the redirects fail. */
-    suspend fun of(text: String): GeoPoint? {
-        var url = ShortLinks.find(text) ?: return null
-        repeat(MAX_REDIRECTS) {
-            val location = redirects.redirectOf(url) ?: return null
-            val next = absolute(url, location) ?: return null
+class ShortLinkPosition(private val redirects: RedirectSource, private val retryDelayMillis: Long = RETRY_DELAY_MILLIS) {
+    /**
+     * Follows the redirects of the short link in [text]. A link just made may not be known yet, so a first step that
+     * answers without a redirect is asked once more after a short while.
+     */
+    suspend fun of(text: String): ShortLinkLookup {
+        var url = ShortLinks.find(text) ?: return ShortLinkLookup.Failed("no short link in the text")
+        for (step in 1..MAX_REDIRECTS) {
+            var answer = redirects.redirectOf(url)
+            var twice = false
+            if (step == 1 && answer is Redirect.None) {
+                delay(retryDelayMillis)
+                answer = redirects.redirectOf(url)
+                twice = true
+            }
+            val location = when (answer) {
+                is Redirect.To -> answer.location
+                is Redirect.None -> return ShortLinkLookup.Failed("answered HTTP ${answer.status} at step $step" + if (twice) ", twice" else "")
+                is Redirect.Unreachable -> return ShortLinkLookup.Failed("no connection at step $step (${answer.cause})")
+            }
+            val next = absolute(url, location) ?: return ShortLinkLookup.Failed("redirect address not readable at step $step")
             // A consent page of Google carries the address it continues to.
             val target = continueOf(next) ?: next
-            PositionText.shared(target)?.let { return it }
-            if (!ShortLinks.mayFollow(target)) return null
+            PositionText.shared(target)?.let { return ShortLinkLookup.Found(it) }
+            if (!ShortLinks.mayFollow(target)) {
+                return ShortLinkLookup.Failed("redirect to ${ShortLinks.parse(target)?.host ?: "an unreadable address"} not followed at step $step")
+            }
             url = target
         }
-        return null
+        return ShortLinkLookup.Failed("no position after $MAX_REDIRECTS redirects")
     }
 
     /** A redirect may name a path only; it is read against the address that sent it. */
@@ -59,5 +96,6 @@ class ShortLinkPosition(private val redirects: RedirectSource) {
 
     companion object {
         const val MAX_REDIRECTS = 5
+        const val RETRY_DELAY_MILLIS = 2_000L
     }
 }

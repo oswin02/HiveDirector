@@ -6,7 +6,9 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import de.oswaldpitscheider.hivedirector.core.model.calculation.GeoPoint
 import de.oswaldpitscheider.hivedirector.core.model.calculation.PositionText
 import de.oswaldpitscheider.hivedirector.core.model.calculation.ShortLinks
+import de.oswaldpitscheider.hivedirector.core.model.calculation.ShortLinkLookup
 import de.oswaldpitscheider.hivedirector.core.model.calculation.ShortLinkPosition
+import de.oswaldpitscheider.hivedirector.core.model.diagnostics.ErrorArea
 import de.oswaldpitscheider.hivedirector.core.model.diagnostics.ErrorLog
 import de.oswaldpitscheider.hivedirector.core.model.diagnostics.Steps
 import de.oswaldpitscheider.hivedirector.feature.hives.SharedPositionRoute
@@ -21,7 +23,7 @@ import javax.inject.Inject
 
 /** Keeps the back stack across configuration changes such as rotation; every screen shown goes to the trail (ER-08). */
 @HiltViewModel
-class AppNavigationViewModel @Inject constructor(log: ErrorLog, private val shortLinks: ShortLinkPosition) : ViewModel() {
+class AppNavigationViewModel @Inject constructor(private val log: ErrorLog, private val shortLinks: ShortLinkPosition) : ViewModel() {
     val backStack = AppBackStack { log.step(Steps.screen(screenName(it))) }
 
     /** LO-11, RM-36: the daily notification opens the due overview. */
@@ -57,7 +59,14 @@ class AppNavigationViewModel @Inject constructor(log: ErrorLog, private val shor
                 lookup = viewModelScope.launch {
                     val found = shortLinks.of(text)
                     _resolvingShared.value = false
-                    if (found == null) _noPositionShared.value = true else openSharedPosition(found)
+                    when (found) {
+                        is ShortLinkLookup.Found -> openSharedPosition(found.point)
+                        is ShortLinkLookup.Failed -> {
+                            // The reason holds no address of a place (ER-02); it tells why the link led nowhere.
+                            log.problem(ErrorArea.SHORT_LINK, "Shared short link gave no position: ${found.reason}")
+                            _noPositionShared.value = true
+                        }
+                    }
                 }
             }
             else -> _noPositionShared.value = true

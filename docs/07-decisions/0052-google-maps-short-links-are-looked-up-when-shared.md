@@ -9,7 +9,8 @@ Date: 2026-11-05. Status: accepted. Amends [ADR 0051](0051-no-map-position-from-
 - When a shared text holds a link of Google Maps' shortener (`https://maps.app.goo.gl/…` or `https://goo.gl/maps/…`) and no coordinates, the app asks that address where it leads and reads the coordinates from the address it is sent to (AL-05).
 - It does so only when the text is shared to the app, never in the background, and reads only the redirects, not the page: at most five redirects, a time limit of 10 seconds for each, no cookies, no data about the beekeeper or the records, only a plain `User-Agent` naming the app.
 - It follows a redirect only to the shortener and to Google's own map and consent addresses, never to any other host.
-- Without a connection, or when the answer holds no position, the message with the way to copy the coordinates stays (AL-04, AL-05).
+- A first step that answers without a redirect is asked once more after two seconds, because a short link just made may not be known yet. No connection is not asked again.
+- Without a connection, or when the answer holds no position, the message with the way to copy the coordinates stays (AL-04, AL-05). Every look-up that ends without a position is written to the error log with its reason, e.g. "answered HTTP 404 at step 1, twice" or "no connection at step 1 (UnknownHostException)", never with the link or an address of a place (ER-01, ER-02).
 - Nothing else in the app goes on the internet. There is still no map.
 
 ## Alternatives

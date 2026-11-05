@@ -1,8 +1,7 @@
 package de.oswaldpitscheider.hivedirector.core.data.network
 
+import de.oswaldpitscheider.hivedirector.core.model.calculation.Redirect
 import de.oswaldpitscheider.hivedirector.core.model.calculation.RedirectSource
-import de.oswaldpitscheider.hivedirector.core.model.diagnostics.ErrorArea
-import de.oswaldpitscheider.hivedirector.core.model.diagnostics.ErrorLog
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.IOException
@@ -12,13 +11,14 @@ import javax.inject.Inject
 
 /**
  * Asks an address once and reads where its redirect leads, without following it and without reading the page (AL-05,
- * ADR 0052). It sends only a plain `User-Agent` naming the app, no cookies and no data of the beekeeper.
+ * ADR 0052). It sends only a plain `User-Agent` naming the app, no cookies and no data of the beekeeper. What went wrong
+ * is returned, so the caller writes it to the error log once, with the whole look-up (ER-01).
  */
-class HttpRedirectSource(private val log: ErrorLog, private val timeoutMillis: Int) : RedirectSource {
+class HttpRedirectSource(private val timeoutMillis: Int) : RedirectSource {
     @Inject
-    constructor(log: ErrorLog) : this(log, TIMEOUT_MILLIS)
+    constructor() : this(TIMEOUT_MILLIS)
 
-    override suspend fun redirectOf(url: String): String? = withContext(Dispatchers.IO) {
+    override suspend fun redirectOf(url: String): Redirect = withContext(Dispatchers.IO) {
         try {
             val connection = URL(url).openConnection() as HttpURLConnection
             try {
@@ -26,14 +26,15 @@ class HttpRedirectSource(private val log: ErrorLog, private val timeoutMillis: I
                 connection.connectTimeout = timeoutMillis
                 connection.readTimeout = timeoutMillis
                 connection.setRequestProperty("User-Agent", USER_AGENT)
-                if (connection.responseCode in REDIRECTS) connection.getHeaderField("Location") else null
+                val status = connection.responseCode
+                val location = if (status in REDIRECTS) connection.getHeaderField("Location") else null
+                if (location != null) Redirect.To(location) else Redirect.None(status)
             } finally {
                 connection.disconnect()
             }
         } catch (e: IOException) {
-            // Without a connection the beekeeper gets the message with the way to copy the coordinates; the log keeps no address.
-            log.problem(ErrorArea.SHORT_LINK, "Short link not reached: ${e.javaClass.simpleName}")
-            null
+            // Returned, not lost: the caller writes the cause to the error log with the look-up that failed.
+            Redirect.Unreachable(e.javaClass.simpleName)
         }
     }
 
