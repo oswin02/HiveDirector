@@ -18,6 +18,7 @@ import de.oswaldpitscheider.hivedirector.core.model.RecordMeta
 import de.oswaldpitscheider.hivedirector.core.model.Person
 import de.oswaldpitscheider.hivedirector.core.model.HiveType
 import de.oswaldpitscheider.hivedirector.core.model.OwnHiveType
+import de.oswaldpitscheider.hivedirector.core.model.LabelColour
 import de.oswaldpitscheider.hivedirector.core.model.Task
 import de.oswaldpitscheider.hivedirector.core.model.Scale1to5
 import de.oswaldpitscheider.hivedirector.core.model.Treatment
@@ -39,7 +40,7 @@ object SyncFixtures {
     val apiary = Apiary(meta(1), "Linde", "Hang über dem Dorf", 46.6714, 11.1528, null)
     /** Format 3: the hive's apiary is in [stay] (WA-11). */
     val hive = Hive(meta(2), HiveNumber("V-2026-014"), "Linden 3", null, HiveStatus.ACTIVE, null, type = HiveType.DADANT)
-    val ownType = OwnHiveType(meta(14), "Warré")
+    val ownType = OwnHiveType(meta(14), "Warré", LabelColour.OLIVE)
     val typedHive = Hive(meta(15), HiveNumber("V-2026-015"), null, null, HiveStatus.ACTIVE, null, ownTypeId = ownType.meta.id)
     val colony = Colony(
         meta(3), "Akazie", ColonyOrigin.SWARM, "Schwarm vom Nachbarn", 2025, true, "Carnica",

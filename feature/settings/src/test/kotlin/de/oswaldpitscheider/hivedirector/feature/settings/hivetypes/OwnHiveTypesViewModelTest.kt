@@ -1,5 +1,7 @@
 package de.oswaldpitscheider.hivedirector.feature.settings.hivetypes
 
+import de.oswaldpitscheider.hivedirector.core.model.LabelColour
+import de.oswaldpitscheider.hivedirector.core.model.OwnHiveType
 import de.oswaldpitscheider.hivedirector.core.model.validation.ValidationError
 import de.oswaldpitscheider.hivedirector.core.testing.FakeHiveRepository
 import de.oswaldpitscheider.hivedirector.core.testing.FakeOwnHiveTypeRepository
@@ -31,7 +33,7 @@ class OwnHiveTypesViewModelTest {
         hives.hives.value = listOf(hive("V-1", ownTypeId = warre.meta.id), hive("V-2", ownTypeId = warre.meta.id))
 
         assertEquals(
-            listOf(OwnTypeRow(box2.meta.id, "Box 2", 0), OwnTypeRow(box10.meta.id, "Box 10", 0), OwnTypeRow(warre.meta.id, "Warré", 2)),
+            listOf(OwnTypeRow(box2.meta.id, "Box 2", 0, LabelColour.TEAL), OwnTypeRow(box10.meta.id, "Box 10", 0, LabelColour.TEAL), OwnTypeRow(warre.meta.id, "Warré", 2, LabelColour.TEAL)),
             viewModel.state.value.types,
         )
     }
@@ -72,5 +74,21 @@ class OwnHiveTypesViewModelTest {
         viewModel.delete()
         assertNull(viewModel.state.value.form)
         assertEquals(listOf("Warré"), viewModel.state.value.types.map { it.name })
+    }
+
+    @Test
+    fun `HT-10 a new type is offered the first free colour, the picked colour is saved and shown`() {
+        types.types.value = listOf(OwnHiveType(warre.meta, "Warré", LabelColour.TEAL))
+
+        viewModel.startAdd()
+        assertEquals(LabelColour.BROWN, viewModel.state.value.form?.colour)
+        viewModel.edit("Box")
+        viewModel.pickColour(LabelColour.GREY)
+        viewModel.save()
+
+        assertEquals(LabelColour.GREY, types.types.value.single { it.name == "Box" }.colour)
+        assertEquals(listOf(LabelColour.GREY, LabelColour.TEAL), viewModel.state.value.types.map { it.colour })
+        viewModel.startEdit(warre.meta.id)
+        assertEquals(LabelColour.TEAL, viewModel.state.value.form?.colour)
     }
 }

@@ -14,6 +14,7 @@ import de.oswaldpitscheider.hivedirector.core.model.HiveStay
 import de.oswaldpitscheider.hivedirector.core.model.calculation.HiveStays
 import de.oswaldpitscheider.hivedirector.core.model.HiveStatus
 import de.oswaldpitscheider.hivedirector.core.model.HiveType
+import de.oswaldpitscheider.hivedirector.core.model.LabelColour
 import de.oswaldpitscheider.hivedirector.core.model.Inspection
 import de.oswaldpitscheider.hivedirector.core.model.OwnHiveType
 import de.oswaldpitscheider.hivedirector.core.model.QueenCells
@@ -277,7 +278,7 @@ object SyncFileCodec {
             "notes" to record.notes.json(),
             "doneAt" to record.doneAt.json(),
         )
-        is OwnHiveType -> listOf("name" to record.name.json())
+        is OwnHiveType -> listOf("name" to record.name.json(), "colour" to record.colour.json())
     }
 
     private fun decodeItem(kind: RecordKind, o: JsonObject): SyncItem {
@@ -329,7 +330,7 @@ object SyncFileCodec {
                 meta, o.uuidOrNull("colonyId"), o.date("dueDate"), o.string("title"), o.stringOrNull("notes"),
                 o.instantOrNull("doneAt"), o.uuidOrNull("apiaryId"), o.uuidOrNull("personId"),
             )
-            RecordKind.OWN_HIVE_TYPE -> OwnHiveType(meta, o.string("name"))
+            RecordKind.OWN_HIVE_TYPE -> OwnHiveType(meta, o.string("name"), o.code("colour", LabelColour::fromCode))
         }
         return SyncItem.Live(record)
     }

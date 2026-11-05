@@ -144,6 +144,8 @@ data class TaskEntity(
 data class OwnHiveTypeEntity(
     @Embedded val meta: MetaColumns,
     val name: String,
+    /** HT-10: the code of the label colour. */
+    val colour: String,
 )
 
 /** Since version 3 (WA-01). */

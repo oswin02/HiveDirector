@@ -186,7 +186,9 @@ class SyncFileCodecTest {
         val root = json(text)
 
         assertEquals("ownHiveTypes", root.keys.last())
-        assertEquals("\"Warré\"", root["ownHiveTypes"]!!.jsonArray.single().jsonObject["name"].toString())
+        val warre = root["ownHiveTypes"]!!.jsonArray.single().jsonObject
+        assertEquals("\"Warré\"", warre["name"].toString())
+        assertEquals("\"OLIVE\"", warre["colour"].toString())
         val hives = root["hives"]!!.jsonArray.map { it.jsonObject }.filter { it.containsKey("number") }
         assertEquals(listOf("id", "version", "updatedAt", "updatedBy", "deletedAt", "number", "name", "status", "notes", "type", "ownTypeId"), hives.first().keys.toList())
         assertEquals(listOf("\"DADANT\"", "null"), hives.map { it["type"].toString() })

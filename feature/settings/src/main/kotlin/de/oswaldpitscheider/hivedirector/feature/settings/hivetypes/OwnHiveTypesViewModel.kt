@@ -3,6 +3,9 @@ package de.oswaldpitscheider.hivedirector.feature.settings.hivetypes
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import de.oswaldpitscheider.hivedirector.core.model.LabelColour
+import de.oswaldpitscheider.hivedirector.core.model.calculation.LabelColours
+import kotlinx.coroutines.flow.first
 import de.oswaldpitscheider.hivedirector.core.model.repository.OwnHiveTypeRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.WriteResult
 import de.oswaldpitscheider.hivedirector.core.model.validation.OwnHiveTypeInput
@@ -17,12 +20,14 @@ import kotlinx.coroutines.launch
 import java.util.UUID
 import javax.inject.Inject
 
-data class OwnTypeRow(val id: UUID, val name: String, val hives: Int)
+data class OwnTypeRow(val id: UUID, val name: String, val hives: Int, val colour: LabelColour = LabelColour.TEAL)
 
 /** The dialog for adding ([id] null) or editing an own type. */
 data class OwnTypeForm(
     val id: UUID? = null,
     val name: String = "",
+    /** HT-10: the label colour. */
+    val colour: LabelColour = LabelColour.TEAL,
     val error: ValidationError? = null,
     /** HT-06: deleting was refused because this many hives have the type. */
     val inUseBy: Int? = null,
@@ -41,19 +46,22 @@ class OwnHiveTypesViewModel @Inject constructor(private val types: OwnHiveTypeRe
     private val form = MutableStateFlow<OwnTypeForm?>(null)
 
     val state: StateFlow<OwnHiveTypesState> = combine(types.observeAll(), types.observeUsage(), form) { list, usage, form ->
-        OwnHiveTypesState(loading = false, types = list.map { OwnTypeRow(it.meta.id, it.name, usage[it.meta.id] ?: 0) }, form = form)
+        OwnHiveTypesState(loading = false, types = list.map { OwnTypeRow(it.meta.id, it.name, usage[it.meta.id] ?: 0, it.colour) }, form = form)
     }.stateIn(viewModelScope, SharingStarted.Eagerly, OwnHiveTypesState())
 
+    /** HT-10: a new type is offered the first free colour. */
     fun startAdd() {
-        form.value = OwnTypeForm()
+        viewModelScope.launch { form.value = OwnTypeForm(colour = LabelColours.suggest(types.observeAll().first())) }
     }
 
     fun startEdit(id: UUID) {
         val row = state.value.types.find { it.id == id } ?: return
-        form.value = OwnTypeForm(id = row.id, name = row.name)
+        form.value = OwnTypeForm(id = row.id, name = row.name, colour = row.colour)
     }
 
     fun edit(name: String) = form.update { it?.copy(name = name, error = null, inUseBy = null) }
+
+    fun pickColour(colour: LabelColour) = form.update { it?.copy(colour = colour) }
 
     fun cancel() {
         form.value = null
@@ -61,7 +69,7 @@ class OwnHiveTypesViewModel @Inject constructor(private val types: OwnHiveTypeRe
 
     fun save() {
         val current = form.value ?: return
-        val input = OwnHiveTypeInput(current.name)
+        val input = OwnHiveTypeInput(current.name, current.colour)
         viewModelScope.launch {
             val result = if (current.id == null) types.create(input) else types.update(current.id, input)
             when (result) {

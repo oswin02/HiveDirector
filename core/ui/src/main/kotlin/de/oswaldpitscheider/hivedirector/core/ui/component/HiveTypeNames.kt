@@ -4,6 +4,7 @@ import androidx.annotation.StringRes
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import de.oswaldpitscheider.hivedirector.core.model.HiveType
+import de.oswaldpitscheider.hivedirector.core.model.LabelColour
 import de.oswaldpitscheider.hivedirector.core.model.calculation.HiveTypeChoice
 import de.oswaldpitscheider.hivedirector.core.model.calculation.HiveTypeLabel
 import de.oswaldpitscheider.hivedirector.core.ui.R
@@ -33,4 +34,19 @@ fun hiveTypeText(choice: HiveTypeChoice): String = when (choice) {
     is HiveTypeChoice.Predefined -> stringResource(choice.type.nameRes())
     is HiveTypeChoice.Own -> choice.name
     HiveTypeChoice.None -> stringResource(R.string.core_ui_hive_type_none)
+}
+
+/** HT-10: the name of a label colour, for screen readers. */
+@StringRes
+fun LabelColour.nameRes(): Int = when (this) {
+    LabelColour.BLUE -> R.string.core_ui_colour_blue
+    LabelColour.GREEN -> R.string.core_ui_colour_green
+    LabelColour.RED -> R.string.core_ui_colour_red
+    LabelColour.PURPLE -> R.string.core_ui_colour_purple
+    LabelColour.ORANGE -> R.string.core_ui_colour_orange
+    LabelColour.PINK -> R.string.core_ui_colour_pink
+    LabelColour.TEAL -> R.string.core_ui_colour_teal
+    LabelColour.BROWN -> R.string.core_ui_colour_brown
+    LabelColour.OLIVE -> R.string.core_ui_colour_olive
+    LabelColour.GREY -> R.string.core_ui_colour_grey
 }

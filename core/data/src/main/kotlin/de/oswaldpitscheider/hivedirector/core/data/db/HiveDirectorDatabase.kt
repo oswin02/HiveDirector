@@ -139,7 +139,7 @@ abstract class HiveDirectorDatabase : RoomDatabase() {
                 db.execSQL("ALTER TABLE `hive` ADD COLUMN `type` TEXT")
                 db.execSQL("ALTER TABLE `hive` ADD COLUMN `ownTypeId` TEXT")
                 db.execSQL(
-                    "CREATE TABLE IF NOT EXISTS `own_hive_type` (`name` TEXT NOT NULL, `id` TEXT NOT NULL, `version` INTEGER NOT NULL, " +
+                    "CREATE TABLE IF NOT EXISTS `own_hive_type` (`name` TEXT NOT NULL, `colour` TEXT NOT NULL, `id` TEXT NOT NULL, `version` INTEGER NOT NULL, " +
                         "`updatedAt` INTEGER NOT NULL, `updatedBy` TEXT NOT NULL, `deletedAt` INTEGER, `syncedVersion` INTEGER, PRIMARY KEY(`id`))",
                 )
             }

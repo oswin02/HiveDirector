@@ -1,5 +1,20 @@
 package de.oswaldpitscheider.hivedirector.feature.settings.hivetypes
 
+import de.oswaldpitscheider.hivedirector.core.ui.component.nameRes
+import de.oswaldpitscheider.hivedirector.core.model.LabelColour
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.border
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
@@ -60,6 +75,7 @@ internal fun OwnHiveTypesScreen(onBack: () -> Unit, viewModel: OwnHiveTypesViewM
             if (state.types.isEmpty()) item { EmptyMessage(stringResource(R.string.settings_own_hive_types_empty)) }
             items(state.types, key = { it.id }) { row ->
                 ListItem(
+                    leadingContent = { ColourDot(row.colour) },
                     headlineContent = { Text(row.name) },
                     supportingContent = { Text(pluralStringResource(R.plurals.settings_own_hive_types_hives, row.hives, row.hives)) },
                     modifier = Modifier.clickable { viewModel.startEdit(row.id) },
@@ -71,6 +87,7 @@ internal fun OwnHiveTypesScreen(onBack: () -> Unit, viewModel: OwnHiveTypesViewM
     state.form?.let { form -> OwnTypeDialog(form, viewModel) }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun OwnTypeDialog(form: OwnTypeForm, viewModel: OwnHiveTypesViewModel) {
     AlertDialog(
@@ -84,6 +101,17 @@ private fun OwnTypeDialog(form: OwnTypeForm, viewModel: OwnHiveTypesViewModel) {
                     onValueChange = viewModel::edit,
                     error = form.error?.let { errorText(it) },
                 )
+                // HT-10: the label colour from the palette.
+                Text(stringResource(R.string.settings_own_hive_types_colour), style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(top = 12.dp))
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(vertical = 8.dp)) {
+                    LabelColour.entries.forEach { colour ->
+                        ColourDot(
+                            colour,
+                            selected = colour == form.colour,
+                            modifier = Modifier.selectable(selected = colour == form.colour, onClick = { viewModel.pickColour(colour) }),
+                        )
+                    }
+                }
                 if (form.id != null) {
                     TextButton(onClick = viewModel::delete) { Text(stringResource(R.string.settings_own_hive_types_delete)) }
                 }
@@ -98,6 +126,20 @@ private fun OwnTypeDialog(form: OwnTypeForm, viewModel: OwnHiveTypesViewModel) {
         },
         confirmButton = { TextButton(onClick = viewModel::save) { Text(stringResource(R.string.settings_own_hive_types_save)) } },
         dismissButton = { TextButton(onClick = viewModel::cancel) { Text(stringResource(R.string.settings_own_hive_types_cancel)) } },
+    )
+}
+
+/** HT-10: a palette colour; a ring marks the picked one. */
+@Composable
+private fun ColourDot(colour: LabelColour, modifier: Modifier = Modifier, selected: Boolean = false) {
+    val name = stringResource(colour.nameRes())
+    Box(
+        modifier
+            .size(32.dp)
+            .clip(CircleShape)
+            .background(Color(0xFF000000 or colour.rgb.toLong()))
+            .border(if (selected) 3.dp else 0.dp, MaterialTheme.colorScheme.onSurface, CircleShape)
+            .semantics { contentDescription = name },
     )
 }
 

@@ -19,6 +19,7 @@ import de.oswaldpitscheider.hivedirector.core.model.RecordMeta
 import de.oswaldpitscheider.hivedirector.core.model.Person
 import de.oswaldpitscheider.hivedirector.core.model.HiveType
 import de.oswaldpitscheider.hivedirector.core.model.OwnHiveType
+import de.oswaldpitscheider.hivedirector.core.model.LabelColour
 import de.oswaldpitscheider.hivedirector.core.model.Task
 import de.oswaldpitscheider.hivedirector.core.model.Scale1to5
 import de.oswaldpitscheider.hivedirector.core.model.Treatment
@@ -51,9 +52,9 @@ fun HiveEntity.toDomain(apiaryId: UUID? = null) = Hive(
     type?.let { decode(it, "hive type", HiveType::fromCode) }, ownTypeId,
 )
 
-fun OwnHiveType.toEntity(syncedVersion: Int?) = OwnHiveTypeEntity(meta.toColumns(syncedVersion), name)
+fun OwnHiveType.toEntity(syncedVersion: Int?) = OwnHiveTypeEntity(meta.toColumns(syncedVersion), name, colour.code)
 
-fun OwnHiveTypeEntity.toDomain() = OwnHiveType(meta.toDomain(), name)
+fun OwnHiveTypeEntity.toDomain() = OwnHiveType(meta.toDomain(), name, decode(colour, "label colour", LabelColour::fromCode))
 
 fun Colony.toEntity(syncedVersion: Int?) = ColonyEntity(
     meta.toColumns(syncedVersion), name, origin?.code, originNotes, queenYear, queenMarked, queenNotes,

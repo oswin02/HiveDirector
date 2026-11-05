@@ -34,4 +34,14 @@
     <string name="core_ui_hive_type_deleted">Deleted type</string>
     <string name="core_ui_hive_type_none">No type</string>
     <string name="core_ui_hive_type">Hive type</string>
+    <string name="core_ui_colour_blue">Blue</string>
+    <string name="core_ui_colour_green">Green</string>
+    <string name="core_ui_colour_red">Red</string>
+    <string name="core_ui_colour_purple">Purple</string>
+    <string name="core_ui_colour_orange">Orange</string>
+    <string name="core_ui_colour_pink">Pink</string>
+    <string name="core_ui_colour_teal">Teal</string>
+    <string name="core_ui_colour_brown">Brown</string>
+    <string name="core_ui_colour_olive">Olive</string>
+    <string name="core_ui_colour_grey">Grey</string>
 </resources>

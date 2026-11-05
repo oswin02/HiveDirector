@@ -34,4 +34,14 @@
     <string name="core_ui_hive_type_deleted">Gelöschter Typ</string>
     <string name="core_ui_hive_type_none">Kein Typ</string>
     <string name="core_ui_hive_type">Beutentyp</string>
+    <string name="core_ui_colour_blue">Blau</string>
+    <string name="core_ui_colour_green">Grün</string>
+    <string name="core_ui_colour_red">Rot</string>
+    <string name="core_ui_colour_purple">Lila</string>
+    <string name="core_ui_colour_orange">Orange</string>
+    <string name="core_ui_colour_pink">Rosa</string>
+    <string name="core_ui_colour_teal">Petrol</string>
+    <string name="core_ui_colour_brown">Braun</string>
+    <string name="core_ui_colour_olive">Oliv</string>
+    <string name="core_ui_colour_grey">Grau</string>
 </resources>

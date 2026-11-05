@@ -6,6 +6,8 @@ import java.util.UUID
 data class OwnHiveType(
     override val meta: RecordMeta,
     val name: String,
+    /** HT-10: the label colour (QR-37). */
+    val colour: LabelColour = LabelColour.TEAL,
 ) : SyncedRecord {
     override val parentId: UUID? get() = null
 

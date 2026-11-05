@@ -3,6 +3,7 @@ package de.oswaldpitscheider.hivedirector.core.data.repository
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import de.oswaldpitscheider.hivedirector.core.data.DatabaseTest
 import de.oswaldpitscheider.hivedirector.core.model.OwnHiveType
+import de.oswaldpitscheider.hivedirector.core.model.LabelColour
 import de.oswaldpitscheider.hivedirector.core.model.repository.WriteResult
 import de.oswaldpitscheider.hivedirector.core.model.validation.HiveInput
 import de.oswaldpitscheider.hivedirector.core.model.validation.OwnHiveTypeInput
@@ -70,5 +71,14 @@ class RoomOwnHiveTypeRepositoryTest : DatabaseTest() {
         hives.delete(hive.meta.id)
 
         assertEquals(WriteResult.Saved(Unit), types.delete(warre.meta.id))
+    }
+
+    @Test
+    fun `HT-10 an own type keeps its colour, also when it changes`() = runTest {
+        val warre = (types.create(OwnHiveTypeInput("Warré", LabelColour.OLIVE)) as WriteResult.Saved).value
+        assertEquals(LabelColour.OLIVE, types.observeAll().first().single().colour)
+
+        types.update(warre.meta.id, OwnHiveTypeInput("Warré", LabelColour.GREY))
+        assertEquals(LabelColour.GREY, types.observeAll().first().single().colour)
     }
 }

@@ -76,4 +76,5 @@
     </plurals>
     <string name="settings_labels_app_line">Zeile mit App-Symbol und hivedirector.app</string>
     <string name="settings_labels_type_line">Beutentyp</string>
+    <string name="settings_own_hive_types_colour">Farbe auf dem Etikett</string>
 </resources>

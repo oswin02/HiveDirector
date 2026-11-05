@@ -76,4 +76,5 @@
     </plurals>
     <string name="settings_labels_app_line">Line with the app icon and hivedirector.app</string>
     <string name="settings_labels_type_line">Hive type</string>
+    <string name="settings_own_hive_types_colour">Label colour</string>
 </resources>
