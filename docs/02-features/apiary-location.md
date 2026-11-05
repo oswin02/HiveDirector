@@ -1,14 +1,13 @@
-# Feature – Apiary Location and Map
+# Feature – Apiary Position and Navigation
 
-As of: 2026-11-04. Status: draft. Taken up from the backlog (EXT-10) for milestone M18 on 2026-11-04. Agreed with the project owner on 2026-11-04: with a map based on OpenStreetMap ([ADR 0044](../07-decisions/0044-map-with-openstreetmap.md)).
+As of: 2026-11-05. Status: binding. Taken up from the backlog (EXT-10) for milestone M18 on 2026-11-04. On 2026-11-05 the map was dropped from it: the owner chose a position from the phone, navigation through the map app and coordinates handed over by map apps, without a map in HiveDirector ([ADR 0051](../07-decisions/0051-no-map-position-from-gps-and-other-apps.md), replacing [ADR 0044](../07-decisions/0044-map-with-openstreetmap.md)). The map continues as EXT-18 in the [backlog](../08-delivery/backlog.md).
 
-The beekeeper records where an apiary is without typing coordinates, sees the apiaries on a map and gets there with one tap. Apiaries already have optional coordinates (HM-01, HM-02, HM-04); this spec fills them and uses them. The map is the first feature that loads data from the internet; everything else keeps working without a connection. Everything here belongs to the beekeeping and stays free ([ADR 0036](../07-decisions/0036-business-area-is-premium.md)).
+The beekeeper records where an apiary is without typing coordinates and gets there with one tap. Apiaries already have optional coordinates (HM-01, HM-02, HM-04); this spec fills them and uses them. Nothing here loads data from the internet. Everything belongs to the beekeeping and stays free ([ADR 0036](../07-decisions/0036-business-area-is-premium.md)).
 
 ## User Stories
 - As a beekeeper standing at my apiary, I take its position with one tap.
-- As a beekeeper at home, I place an apiary on the map where I know it is.
+- As a beekeeper at home, I copy a place from my map app and the apiary has its position.
 - As a new helper, I tap "Navigate" and my map app takes me to the apiary.
-- As a migratory beekeeper, I see all my apiaries on one map.
 
 ## Acceptance Criteria
 
@@ -18,22 +17,30 @@ The beekeeper records where an apiary is without typing coordinates, sees the ap
 | AL-01 | The apiary edit offers "Use current position", which sets the apiary's latitude and longitude from the phone's location (HM-02, HM-04). The position is taken only on this tap, never in the background, and stored nowhere else. |
 | AL-02 | Before the first position, the app explains why it asks for the location permission. It asks for the precise location; with only the approximate one it still takes the position and says that it may be off by up to some kilometres. Without the permission, the field shows how to grant it, and the coordinates can still be typed. |
 | AL-03 | When the phone finds no position within 30 seconds, or its location is switched off, a message says so and the coordinates stay as they were. While it searches, the button shows a progress indicator and can be cancelled. |
-| AL-04 | The apiary edit offers "Pick on map": the map opens at the apiary's coordinates, otherwise at the phone's position when allowed, otherwise over the operation's other apiaries or the whole of Europe. A tap places the marker, dragging moves it, "Done" takes its position as the coordinates. |
 
-### Navigation and Map
+### Coordinates From Other Apps
 | ID | Criterion |
 |---|---|
-| AL-10 | An apiary with coordinates offers "Navigate" on its colony list and on the map. It hands a standard geo link with the coordinates and the apiary's name to Android, which opens the map app the beekeeper chose or lets them choose. Without any app for geo links, a message says so. |
-| AL-11 | The apiary overview opens a map of all apiaries with coordinates, each a marker with its name. Tapping a marker shows its name, the number of active colonies and the overdue inspections (LO-04), with "Open" for its colony list and "Navigate" (AL-10). The map says how many apiaries have no coordinates. |
-| AL-12 | The map shows OpenStreetMap data with the attribution "© OpenStreetMap contributors" visible at all times, linking to the licence. |
-| AL-13 | Map tiles are loaded only while a map is open. Tiles loaded once are kept on the phone, up to 100 MB, so a map seen before also shows without a connection; without a connection and without kept tiles, the map shows the markers on an empty background with a hint. The kept tiles are not part of the sync file or the Android backup. |
-| AL-14 | The privacy note (AB-05) and the privacy policy say that opening a map loads map tiles from the map server, which sees the phone's internet address and the area shown, and that the phone's position is never sent anywhere. |
+| AL-04 | The apiary edit offers "Paste coordinates": it reads the clipboard only on this tap and sets latitude and longitude when the text holds a pair of coordinates in decimal degrees, latitude first, e.g. `46.7152, 11.6562`. The pair is separated by a comma, a semicolon, a space or a line break; the decimal separator is a point, or a comma when the pair is separated by a semicolon or a line break (`46,7152; 11,6562`). Values outside −90 to 90 and −180 to 180 (HM-04) and other texts change nothing and show a message that says how to copy coordinates, e.g. in Google Maps by pressing a point and tapping the coordinates. |
+| AL-05 | HiveDirector accepts a place shared to it from a map app. It reads the position from a `geo:` link, an OpenStreetMap link (`mlat` and `mlon`, or `#map=zoom/latitude/longitude`), a Google Maps address that contains the coordinates (`@latitude,longitude`, `!3d…!4d…` or `query=latitude,longitude`), or coordinates as in AL-04. It then asks for which apiary, a new one or an existing one, and opens that apiary's edit with latitude and longitude filled in; nothing is saved before "Save". Shared text without a position, such as a short link, shows a message that says how to copy the coordinates (AL-04). The app opens no connection to find out where a link leads. |
+
+### Navigation
+| ID | Criterion |
+|---|---|
+| AL-10 | An apiary with coordinates offers "Navigate" on its colony list and in the apiary overview. It hands a standard geo link with the coordinates and the apiary's name to Android, which opens the map app the beekeeper chose or lets them choose. Without any app for geo links, a message says so. |
+
+### Privacy
+| ID | Criterion |
+|---|---|
+| AL-14 | The privacy note (AB-05) and the privacy policy say that the phone's position is taken only when the beekeeper taps for it, is kept only as the apiary's coordinates, and leaves the phone only as part of the apiary in the user's own sync folder. |
 
 ## Changed Criteria
-- AB-05: the privacy note adds the map server (AL-14).
+- AB-05: the privacy note adds the position (AL-14).
 
 ## Out of Scope
-- Downloading map areas in advance for apiaries without reception
+- A map in the app: placing an apiary on it, one map of all apiaries, map tiles and their cache (EXT-18)
+- Resolving short links of map apps over the internet
+- Downloading map areas in advance
 - Routes, distances and travel times inside the app
 - Positions of single hives, and tracking the phone's position over time
 - Areas or boundaries of apiaries, e.g. for flight radius or forage

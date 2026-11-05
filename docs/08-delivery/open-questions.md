@@ -84,6 +84,5 @@ Questions about the extensions in the [backlog](backlog.md). They need answers o
 ### EXT-06 Photos per Inspection
 - How many photos per inspection, and are they synced or kept on the device only?
 
-### EXT-10 Apiary Location and Map
-Taken up in M18 ([apiary location and map](../02-features/apiary-location.md)); the other questions were answered there.
-- **Tile server** ([ADR 0044](../07-decisions/0044-map-with-openstreetmap.md)): which server provides the map tiles, and on which terms? The OpenStreetMap Foundation's own tile server allows light use by apps that identify themselves and do not download areas in advance, but gives no guarantee; a commercial provider (with an API key and a free tier) or an own server are the alternatives. Needed before M18 is built.
+### EXT-10 Apiary Position and Navigation
+Taken up in M18 ([apiary position and navigation](../02-features/apiary-location.md)); the other questions were answered there. The tile server question is closed: M18 has no map ([ADR 0051](../07-decisions/0051-no-map-position-from-gps-and-other-apps.md)); it returns with EXT-18 in the [backlog](backlog.md).

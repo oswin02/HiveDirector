@@ -62,7 +62,7 @@ The work at the apiary itself (rounds, actions for many colonies, migration, peo
 - LF-04: the colony card shows the display name (LO-08), sorted by hive number (LO-07).
 
 ## Out of Scope
-- A map of all apiaries; comes with M18 ([apiary location and map](apiary-location.md))
+- A map of all apiaries; not built, see EXT-18 in the [backlog](../08-delivery/backlog.md) ([apiary position and navigation](apiary-location.md))
 - Rounds, actions for many colonies, migration, people and tasks: M13 ([working at the apiary](working-at-the-apiary.md))
 - The folders of persons and of the management (sync format 2 defines them; they are used by the business modules)
 - Splitting the beekeeping data into several files, e.g. per year

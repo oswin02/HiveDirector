@@ -9,7 +9,7 @@ This document is the binding basis for all work in the repository. If code and t
 - UI: Jetpack Compose
 - Minimum version: Android 12 (API 31)
 - Local storage: Room database on the device, works offline
-- Offline first: every feature works without a connection. The map of the apiaries (M18) loads map tiles from the internet while it is open and keeps them on the device; the phone's position is never sent anywhere ([ADR 0044](../07-decisions/0044-map-with-openstreetmap.md)).
+- Offline first: every feature works without a connection. The phone's position is taken only when the beekeeper taps for it and is never sent anywhere except in the apiary's coordinates through the user's own sync folder (AL-14, [ADR 0051](../07-decisions/0051-no-map-position-from-gps-and-other-apps.md)).
 - Notifications: scheduled locally, without a server
 - App name: HiveDirector
 - Package name: de.oswaldpitscheider.hivedirector

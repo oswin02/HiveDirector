@@ -50,13 +50,14 @@ Each file records one decision that shaped the project, with the alternatives th
 | [0041](0041-recent-entries-first.md) | Screens show the recent entries, the rest is one tap away | accepted |
 | [0042](0042-hive-types-as-codes-and-own-records.md) | Predefined hive types as codes, own types as synced records | accepted |
 | [0043](0043-withdrawal-days-in-templates.md) | A treatment template may carry the beekeeper's own withdrawal days | accepted |
-| [0044](0044-map-with-openstreetmap.md) | A map with OpenStreetMap data, the first feature using the internet | accepted |
+| [0044](0044-map-with-openstreetmap.md) | A map with OpenStreetMap data, the first feature using the internet | superseded by 0051 |
 | [0045](0045-label-preview-in-the-background.md) | The label preview is built in the background while typing, without a button | accepted |
 | [0046](0046-colony-history-with-rows-from-the-features.md) | The colony history takes its rows from the features | accepted |
 | [0047](0047-label-colour-by-hive-type.md) | Labels show the colour of their hive type | accepted |
 | [0048](0048-type-in-the-code-of-labels-printed-in-advance.md) | Labels printed in advance carry their hive type in the code | accepted |
 | [0049](0049-coloured-label-with-notches-and-readable-text.md) | Coloured labels with thumbtack notches and text that stays readable | accepted |
 | [0050](0050-release-waits-for-ci-instead-of-testing-again.md) | The release waits for the CI instead of testing again | accepted |
+| [0051](0051-no-map-position-from-gps-and-other-apps.md) | No map in the app: position from the phone, navigation and coordinates through other apps | accepted |
 
 ## Writing a New Record
 - File name: `NNNN-short-title.md`, numbered in order. Numbers are never reused.

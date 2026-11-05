@@ -298,7 +298,6 @@ These live on each device, never in the sync file. They are kept in two stores:
 | Reminder time of day | Settings | When due notifications are shown. Default 08:00 (RM-31). |
 | Label page layout | Settings | Label width and height, page margin and gap between labels, in whole mm. Columns and rows are not stored: as many labels as fit on A4 (210 × 297 mm). Default: labels 60 × 65 mm, margin 10 mm, gap 0 mm, which gives 3 × 4 labels edge to edge (QR-11, QR-17). Label sides 40–200 mm (QR-40), margin and gap 0–50 mm; at least one label must fit (QR-14). |
 | Label lines | Settings | Whether labels show the line with the app icon (default on, QR-29) and the hive type (default off, QR-30). |
-| Map tiles | Own cache | Map tiles loaded while a map was open, at most 100 MB, oldest removed first (AL-13). In the app's no-backup cache folder; may be deleted by Android at any time. |
 | This device's person | Device state | The person new inspections, treatments and tasks get, and whose tasks "Only mine" shows (WA-02, WA-04). Not in the backup, since a restored phone may belong to someone else. |
 | Only mine | Settings | The "Only mine" filter of the due overview and the notification. Default off (WA-04). |
 | Theme mode | Settings | Like the system, light or dark. Default like the system (LF-09). |

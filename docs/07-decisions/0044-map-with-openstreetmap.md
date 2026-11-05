@@ -1,6 +1,6 @@
 # 0044 – A Map With OpenStreetMap Data, the First Feature Using the Internet
 
-Date: 2026-11-04. Status: accepted. Extends the "offline first" principle of the [requirements](../01-product/requirements.md#technology).
+Date: 2026-11-04. Status: superseded by [ADR 0051](0051-no-map-position-from-gps-and-other-apps.md) on 2026-11-05. Extended the "offline first" principle of the [requirements](../01-product/requirements.md#technology).
 
 ## Context
 Apiaries have coordinates (HM-01), but nobody types coordinates. The beekeeper wants to place an apiary on a map and see all apiaries on one map ([apiary location and map](../02-features/apiary-location.md), AL-04, AL-11). A map needs map data that the app cannot ship for all of Europe. Up to now HiveDirector sends nothing anywhere except through ML Kit and the user's own sync folder, and the privacy note says so (AB-05). The internet permission is already in the app because ML Kit declares it.

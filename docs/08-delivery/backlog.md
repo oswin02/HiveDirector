@@ -23,13 +23,14 @@ IDs (`EXT-NN`) are stable and never reused.
 | EXT-07 | Further sync providers: WebDAV/Nextcloud directly, Dropbox and OneDrive SDKs | See [requirements – later](../01-product/requirements.md#later) and [ADR 0002](../07-decisions/0002-saf-instead-of-drive-api.md) |
 | EXT-08 | Templates, batch scanning and quick actions | **Taken up in M17** ([templates and quick actions](../02-features/templates-and-quick-actions.md)) |
 | EXT-09 | Hive types: Dadant, Zander, nucleus box, mating nuc and own types | **Taken up in M16** ([hive types and labels](../02-features/hive-types-and-labels.md)) |
-| EXT-10 | Apiary location and navigation | **Taken up in M18** ([apiary location and map](../02-features/apiary-location.md)) |
+| EXT-10 | Apiary location and navigation | **Taken up in M18** ([apiary position and navigation](../02-features/apiary-location.md)), without a map |
 | EXT-11 | Income, expenses and invoices | New records Booking and Invoice; receipts as attachments; business folder; **business area, premium** |
 | EXT-12 | Material and stock | New records Item and stock booking; **business area, premium** |
 | EXT-13 | Honey stock and sales | Uses harvest batches; new records Product, Sale, Customer; feeds EXT-11; **business area, premium** |
 | EXT-14 | Evaluations | Key figures per apiary, colony and year from existing records; **business area, premium** |
 | EXT-15 | Queens, breeding and pedigree | New synced record Queen with mother, origin and line; performance per line; calculated on the device; **business area, premium** |
 | EXT-16 | Opt-in data pool and comparisons | Beekeepers who opt in share data for comparisons across operations; needs a server of the developer, which changes [ADR 0001](../07-decisions/0001-no-backend-file-sync.md); **premium, opt-in** |
+| EXT-18 | Map of the apiaries | Placing an apiary on a map and one map of all apiaries; dropped from M18 ([ADR 0051](../07-decisions/0051-no-map-position-from-gps-and-other-apps.md)); needs a tile server decision first |
 | EXT-17 | Nicer labels that also advertise the app | **Taken up in M16** ([hive types and labels](../02-features/hive-types-and-labels.md)) |
 
 ## Shared Foundations
@@ -39,7 +40,7 @@ Several extensions need the same building blocks. Decide them once, before the f
 - **Folders per area:** sync format 2 ([ADR 0032](../07-decisions/0032-sync-format-2.md)) keeps the beekeeping data, the data of each person and the business data in separate folders. EXT-01 and EXT-02 write into the person's folder, EXT-11 to EXT-14 into the business folder.
 - **Premium:** the business area (EXT-01, EXT-02, EXT-11 to EXT-14) is offered as a premium subscription ([ADR 0036](../07-decisions/0036-business-area-is-premium.md)). These extensions live in their own feature modules under the "Business" tab, so the subscription can unlock them as a whole.
 - **Attachments (for EXT-03, EXT-06):** photos and PDFs are binary and do not belong in the JSON sync file. Likely approach: files in a subfolder next to the sync file, referenced by UUID and content hash from a synced record. Needs one decision record and a new `formatVersion` of the sync format.
-- **Network access (for EXT-05):** the second feature that loads data from the internet, after the map of M18 ([ADR 0044](../07-decisions/0044-map-with-openstreetmap.md)). Allowed under the "offline first" principle as long as fetched data is cached and every other feature keeps working without a connection.
+- **Network access (for EXT-05):** the first feature that loads data from the internet (M18 decided against a map, [ADR 0051](../07-decisions/0051-no-map-position-from-gps-and-other-apps.md)). Allowed under the "offline first" principle as long as fetched data is cached and every other feature keeps working without a connection.
 
 ## EXT-01 – Time Tracking per Person
 **Goal:** Record working time per person, e.g. for inspections, harvest, treatments or general work, to see the effort per apiary, colony or season.
@@ -102,7 +103,7 @@ Taken up on 2026-11-04 in milestone M17: see [templates and quick actions](../02
 Taken up on 2026-11-04 in milestone M16: see [hive types and labels](../02-features/hive-types-and-labels.md). The open questions were answered there.
 
 ## EXT-10 – Apiary Location and Navigation
-Taken up on 2026-11-04 in milestone M18: see [apiary location and map](../02-features/apiary-location.md). The open questions were answered there.
+Taken up on 2026-11-04 in milestone M18: see [apiary position and navigation](../02-features/apiary-location.md). On 2026-11-05 the map was dropped from it ([ADR 0051](../07-decisions/0051-no-map-position-from-gps-and-other-apps.md)); it continues as EXT-18.
 
 ## EXT-11 – Income, Expenses and Invoices
 **Goal:** The management keeps the operation's books in the app: what came in, what went out, with receipts, and writes invoices.
@@ -167,3 +168,16 @@ Taken up on 2026-11-04 in milestone M18: see [apiary location and map](../02-fea
 
 ## EXT-17 – Nicer Labels That Also Advertise the App
 Taken up on 2026-11-04 in milestone M16: see [hive types and labels](../02-features/hive-types-and-labels.md). The open questions were answered there.
+
+## EXT-18 – Map of the Apiaries
+**Goal:** The beekeeper places an apiary on a map and sees all apiaries on one map, instead of leaving the app for a map app.
+
+**Rough content:**
+- Place an apiary by a tap on the map, and one map of all apiaries with name, active colonies and overdue inspections per marker
+- The former plan: OpenStreetMap data with MapLibre, the attribution, a tile cache of at most 100 MB ([ADR 0044](../07-decisions/0044-map-with-openstreetmap.md), the former AL-04 and AL-11 to AL-13)
+- An export of all apiaries as a GPX file for a map app is a smaller alternative for the overview
+
+**Open questions:**
+- Which tile server or provider, and on which terms: the OpenStreetMap Foundation's server allows only light use by apps that identify themselves and no offline use; hosted providers and Google Maps need an account and an API key and add privacy statements ([ADR 0051](../07-decisions/0051-no-map-position-from-gps-and-other-apps.md))
+- The first feature that loads data from the internet; the privacy note and the Play Console answers change with it
+

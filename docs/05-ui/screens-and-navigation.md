@@ -76,8 +76,8 @@ flowchart LR
     templates --> tedit["Template edit"]
     templates -- scan with template --> tscan["Scan with template"]
     acolonies -- scan with template --> tscan
-    overview -- map --> map["Apiary map"]
-    aedit -- pick on map --> map
+    share["Share sheet of a map app"] -- place shared --> ashare["Choose apiary for a shared position"]
+    ashare --> aedit
     more --> about["About"]
 ```
 
@@ -106,8 +106,8 @@ flowchart LR
 | Due overview | Tab | Due items grouped into overdue, this week and later, with an icon per kind and a date chip; tasks done in the last 14 days below, "Show all done" for the rest (WA-16); tasks for several colonies of one apiary in one row (WA-17); mark a task done or open again, add task; a task shows its apiary and person; a hint when notifications are not allowed; inspections due at one apiary in one row, filter by apiary, number of items per group; "Only mine" once there are people | RM-20, RM-21, RM-32, RM-37, LF-06, LF-07, LO-09, LO-10, WA-03, WA-04, WA-16, WA-17 |
 | Done tasks | Due overview (show all done) | All done tasks, the most recently done first, tasks for several colonies of one apiary in one row; open a task or mark it open again | WA-16, WA-17, RM-21 |
 | Task edit | Due overview, colony detail, notification | Title, date (may be in the future), colony or apiary, person in charge (this device's person for a new task), notes; delete for an existing task | RM-20, RM-36, WA-02, WA-03 |
-| Apiary overview / edit | Apiaries (start screen) | Apiaries with location, number of active colonies, overdue inspections and running withdrawal periods; an apiary shows its colonies, editing from there; the map of all apiaries; in the edit "Use current position" and "Pick on map" | HM-01–04, LO-04, AL-01–04, AL-11 |
-| Apiary map | Apiary overview (map), apiary edit (pick on map) | All apiaries with coordinates as markers, a marker shows name, active colonies and overdue inspections with "Open" and "Navigate"; the number of apiaries without coordinates; when picking, a marker to place and drag and "Done"; OpenStreetMap attribution, hint without connection | AL-04, AL-10–AL-13 |
+| Apiary overview / edit | Apiaries (start screen) | Apiaries with location, number of active colonies, overdue inspections and running withdrawal periods; an apiary shows its colonies, editing from there; "Navigate" for an apiary with coordinates; in the edit "Use current position" and "Paste coordinates" | HM-01–04, LO-04, AL-01–04, AL-10 |
+| Choose apiary for a shared position | Android's share sheet (a place shared to HiveDirector) | "New apiary" and the existing apiaries; the choice opens that apiary's edit with latitude and longitude filled in, saved only with "Save"; a message for shared text without a position | AL-05 |
 | People | More | People of the operation, add, rename, mark inactive; "This is me" | WA-01, WA-02 |
 | Templates | More | Templates by kind and name in their order, reorder, add, mark as quick action; "Scan with template" | TP-01, TP-10, TP-21 |
 | Template edit | Templates | Kind (only for a new template), name, the fields of the kind; for a treatment the withdrawal days empty with a line that they come from the product label; delete | TP-01–TP-04 |
