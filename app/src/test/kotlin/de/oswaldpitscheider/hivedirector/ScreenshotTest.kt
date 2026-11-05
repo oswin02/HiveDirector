@@ -298,7 +298,10 @@ class ScreenshotTest {
         capture(locale, "7-colony-detail")
 
         // HM-42: "Show all" opens the colony history, grouped by year; an inspection opens from there.
-        composeRule.onAllNodes(hasText(composeRule.activity.getString(UiR.string.core_ui_show_all))).onFirst().performScrollTo().performClick()
+        // The sections of the colony load on their own; the button shows once the inspections are there.
+        val showAll = hasText(composeRule.activity.getString(UiR.string.core_ui_show_all))
+        composeRule.waitFor(showAll)
+        composeRule.onAllNodes(showAll).onFirst().performScrollTo().performClick()
         composeRule.waitForText(composeRule.activity.getString(HivesR.string.hives_colony_full_history))
         capture(locale, "18-colony-history")
 
