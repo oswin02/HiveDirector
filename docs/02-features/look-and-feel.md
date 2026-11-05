@@ -1,6 +1,6 @@
 # Feature – Look and Feel
 
-As of: 2026-11-05. Status: binding. Agreed with the project owner on 2026-11-01 for milestone M10, from the rendered proposals A, B and C in [#71](https://github.com/oswin02/HiveDirector/issues/71).
+As of: 2026-11-05. Status: binding. Agreed with the project owner on 2026-11-01 for milestone M10 (LF-12 to LF-18 on 2026-11-05 after using 0.17.0), from the rendered proposals A, B and C in [#71](https://github.com/oswin02/HiveDirector/issues/71).
 
 How the app looks and what it shows at a glance: its own honey colours, the queen as a coloured badge, colonies as cards with their state, and the due items grouped by urgency. The colour decision is [ADR 0029](../07-decisions/0029-honey-colours-by-default.md).
 
@@ -9,6 +9,7 @@ How the app looks and what it shows at a glance: its own honey colours, the quee
 - As a beekeeper, I see in the colony list which colony needs attention, without opening it.
 - As a beekeeper, I see at once what is overdue and what comes this week.
 - As a beekeeper, I choose a light or dark app, e.g. light in the bright apiary, whatever the phone uses.
+- As a beekeeper, I find the same kind of action in the same place on every screen.
 
 ## Acceptance Criteria
 | ID | Criterion |
@@ -24,6 +25,13 @@ How the app looks and what it shows at a glance: its own honey colours, the quee
 | LF-09 | Under "Appearance" in the settings, the beekeeper chooses "Like the system", "Light" or "Dark"; "Like the system" is the default and follows Android's dark theme. The choice applies at once to the whole app, the system bars included, and is a device setting carried by Android's backup. |
 | LF-10 | When the keyboard is open, the field being edited and the buttons of the screen or dialog stay visible or can be scrolled to; the keyboard never covers them. In a compact window the bottom bar makes way while the keyboard is open. |
 | LF-11 | A row with a label and a value that can be tapped, such as the hive of a colony or the colony in a hive, stands on a card in the secondary container colour with an arrow at its end, and with an icon of what it opens where there is one; rows that cannot be tapped stay plain. |
+| LF-12 | Creating a new record is the "+" in the top bar at the top right, on every list. A floating button is used only for scanning. |
+| LF-13 | Delete is in the edit form of a record and always asks for confirmation first (ConfirmDeleteDialog). |
+| LF-14 | Records of the operation (apiaries, colonies, hives, inspections, treatments, tasks, templates, batches) are edited on a screen with Save and Delete (FormActions); small lists that hold only a name and a few values (people, own hive types, harvest entries) in a dialog with the shared Save and Cancel texts. |
+| LF-15 | The same kind of action has the same emphasis: one filled button for the main action of a screen, outlined buttons for the others. |
+| LF-16 | Forms in the settings save as the other forms do: with a button, and the screen closes or the change is confirmed in the same way everywhere. |
+| LF-17 | The colony list of an apiary holds no row of buttons. "Navigate" (only with coordinates) and "+" are symbols in the top bar; "Edit apiary", "Migrate apiary", "Select all active", "Select by scanning" and "Scan with template" are in the menu of the top bar. With colonies selected, the actions for them stand in a bar below the top bar. |
+| LF-18 | In the apiary form the position is taken with symbols at the coordinate fields ("Use current position", "Paste coordinates"), not with buttons of their own; below the fields only Save and Delete stand. While the phone searches, the symbol shows progress and cancels. |
 
 ## Out of Scope
 - A choice between several colour themes

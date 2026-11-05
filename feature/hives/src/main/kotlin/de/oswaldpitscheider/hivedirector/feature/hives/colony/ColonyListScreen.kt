@@ -3,7 +3,6 @@ package de.oswaldpitscheider.hivedirector.feature.hives.colony
 import de.oswaldpitscheider.hivedirector.core.ui.layout.ReadableScaffold
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.draw.clip
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.activity.compose.BackHandler
@@ -23,7 +22,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.Button
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -72,29 +70,29 @@ internal fun ColonyListScreen(
     onOpen: (UUID) -> Unit,
     apiaryId: UUID? = null,
     onBack: (() -> Unit)? = null,
-    onEditApiary: (() -> Unit)? = null,
     onHives: (() -> Unit)? = null,
     onApiaries: (() -> Unit)? = null,
-    /** WA-05: only for the colonies of one apiary. */
-    /** WA-08 to WA-10: only for the colonies of one apiary. */
-    selecting: SelectingActions? = null,
-    /** WA-12: migrates the whole apiary or the hives of the selected colonies; only for the colonies of one apiary. */
-    onMigrate: ((MigrateSource) -> Unit)? = null,
+    /** WA-08 to WA-12, LF-17: only for the colonies of one apiary. */
+    apiary: ApiaryActions? = null,
     viewModel: ColonyListViewModel = hiltViewModel(key = "colonies/$apiaryId"),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     LaunchedEffect(apiaryId) { if (apiaryId != null) viewModel.setApiary(apiaryId) }
     val title = state.apiaries.firstOrNull { it.first == apiaryId }?.second ?: stringResource(R.string.hives_colonies)
     val selected = state.selected
-    val inSelection = apiaryId != null && selecting != null && selected.isNotEmpty()
+    // The actions of an apiary need its id; both come together (WA-08).
+    val atApiary = if (apiaryId != null && apiary != null) apiaryId to apiary else null
+    val inSelection = atApiary != null && selected.isNotEmpty()
     BackHandler(enabled = inSelection, onBack = viewModel::clearSelection)
+    val navigate = rememberNavigate()
     ReadableScaffold(
         topBar = {
             if (inSelection) {
                 AppTopBar(stringResource(R.string.hives_selected, selected.size), onBack = viewModel::clearSelection)
             } else AppTopBar(title, onBack) {
-                onEditApiary?.let { edit ->
-                    IconButton(onClick = edit) { Icon(painterResource(UiR.drawable.ic_edit), stringResource(R.string.hives_apiary_edit)) }
+                // AL-10: only an apiary with coordinates can be navigated to.
+                state.navigateLink?.let { link ->
+                    IconButton(onClick = { navigate(link) }) { Icon(painterResource(UiR.drawable.ic_directions), stringResource(R.string.hives_navigate)) }
                 }
                 onApiaries?.let { apiaries ->
                     IconButton(onClick = apiaries) { Icon(painterResource(UiR.drawable.ic_location_on), stringResource(R.string.hives_apiaries)) }
@@ -105,65 +103,21 @@ internal fun ColonyListScreen(
                 IconButton(onClick = onAdd) {
                     Icon(painterResource(UiR.drawable.ic_add), stringResource(R.string.hives_colony_add))
                 }
+                atApiary?.let { (id, actions) -> ApiaryMenu(id, actions, onSelectAll = { viewModel.selectAllActive(id) }) }
             }
         },
     ) { padding ->
-        val navigate = rememberNavigate()
         Column(Modifier.padding(padding)) {
-            Row(Modifier.padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                FilterChip(
-                    selected = state.filter == ColonyFilter.ACTIVE,
-                    onClick = { viewModel.setFilter(ColonyFilter.ACTIVE) },
-                    label = { Text(stringResource(R.string.hives_filter_active)) },
-                )
-                FilterChip(
-                    selected = state.filter == ColonyFilter.ALL,
-                    onClick = { viewModel.setFilter(ColonyFilter.ALL) },
-                    label = { Text(stringResource(R.string.hives_filter_all)) },
-                )
-                // WA-07: only at an apiary.
-                if (apiaryId != null) {
-                    FilterChip(
-                        selected = state.filter == ColonyFilter.OPEN_TODAY,
-                        onClick = { viewModel.setFilter(ColonyFilter.OPEN_TODAY) },
-                        label = { Text(stringResource(R.string.hives_filter_open_today)) },
-                    )
-                }
-            }
+            FilterChips(state.filter, atApiary != null, viewModel::setFilter)
             Column(Modifier.padding(horizontal = 16.dp, vertical = 4.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                // WA-06: what is done today at this apiary.
-                state.todayProgress?.let { progress ->
-                    Text(
-                        stringResource(R.string.hives_today_progress, progress.inspected, progress.of),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-                if (!inSelection && apiaryId != null) {
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-                        onMigrate?.let { migrate ->
-                            OutlinedButton(onClick = { migrate(MigrateSource.Apiary(apiaryId)) }, modifier = Modifier.weight(1f)) {
-                                Text(stringResource(R.string.hives_migrate))
-                            }
-                        }
-                    }
-                    // AL-10: only an apiary with coordinates can be navigated to.
-                    state.navigateLink?.let { link ->
-                        OutlinedButton(onClick = { navigate(link) }, modifier = Modifier.fillMaxWidth()) {
-                            Text(stringResource(R.string.hives_navigate))
-                        }
-                    }
-                }
-                if (apiaryId != null && selecting != null) {
+                state.todayProgress?.let { TodayProgressText(it) }
+                if (inSelection && atApiary != null) {
+                    val (_, actions) = atApiary
                     SelectionBar(
-                        inSelection = inSelection,
-                        onAll = { viewModel.selectAllActive(apiaryId) },
-                        onScan = { selecting.scan(apiaryId) },
-                        onTreat = { selecting.treat(selected) },
-                        onTask = { selecting.task(selected) },
-                        onTemplate = { selecting.template(selected) },
-                        onScanWithTemplate = selecting.scanWithTemplate,
-                        onMigrate = onMigrate?.let { migrate -> { migrate(MigrateSource.Colonies(selected)) } },
+                        onTreat = { actions.selecting.treat(selected) },
+                        onTask = { actions.selecting.task(selected) },
+                        onTemplate = { actions.selecting.template(selected) },
+                        onMigrate = { actions.migrate(MigrateSource.Colonies(selected)) },
                     )
                 }
                 SearchField(state.query, viewModel::setQuery)
@@ -184,7 +138,7 @@ internal fun ColonyListScreen(
                         item(key = group.apiaryName ?: "") { ApiaryHeader(group.apiaryName ?: stringResource(R.string.hives_group_no_apiary)) }
                         items(group.colonies, key = { it.id }) { colony ->
                             // WA-08: at an apiary, a long press starts selecting; while selecting, a tap selects.
-                            val toggle = if (apiaryId != null && selecting != null) ({ viewModel.toggleSelection(apiaryId, colony.id) }) else null
+                            val toggle = atApiary?.let { (id, _) -> { viewModel.toggleSelection(id, colony.id) } }
                             ColonyCard(
                                 colony = colony,
                                 selected = colony.id in selected,
@@ -199,6 +153,22 @@ internal fun ColonyListScreen(
     }
 }
 
+/** LF-04, WA-07: active, all and, at an apiary, the colonies still open today. */
+@Composable
+private fun FilterChips(current: ColonyFilter, atApiary: Boolean, onSelect: (ColonyFilter) -> Unit) {
+    Row(Modifier.padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        ColonyFilter.entries.filter { it != ColonyFilter.OPEN_TODAY || atApiary }.forEach { filter ->
+            FilterChip(selected = current == filter, onClick = { onSelect(filter) }, label = { Text(stringResource(filter.label())) })
+        }
+    }
+}
+
+private fun ColonyFilter.label(): Int = when (this) {
+    ColonyFilter.ACTIVE -> R.string.hives_filter_active
+    ColonyFilter.ALL -> R.string.hives_filter_all
+    ColonyFilter.OPEN_TODAY -> R.string.hives_filter_open_today
+}
+
 /** LF-04: the apiary of a group of colonies, with an icon. */
 @Composable
 private fun ApiaryHeader(name: String) {
@@ -207,46 +177,6 @@ private fun ApiaryHeader(name: String) {
         Spacer(Modifier.width(8.dp))
         Text(name, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary)
     }
-}
-
-/** What the colony list of an apiary does with selected colonies (WA-08 to WA-10); the screens belong to other features. */
-class SelectingActions(
-    val scan: (apiaryId: UUID) -> Unit,
-    val treat: (colonyIds: List<UUID>) -> Unit,
-    val task: (colonyIds: List<UUID>) -> Unit,
-    /** TP-20: one record of a template for each of the colonies. */
-    val template: (colonyIds: List<UUID>) -> Unit,
-    /** TP-21: scans hive after hive and gives each colony a record of a template. */
-    val scanWithTemplate: () -> Unit,
-)
-
-/** WA-08: select all active colonies or by scanning; with a selection, treat them, give them a task or migrate them. */
-@Composable
-private fun SelectionBar(
-    inSelection: Boolean,
-    onAll: () -> Unit,
-    onScan: () -> Unit,
-    onTreat: () -> Unit,
-    onTask: () -> Unit,
-    onTemplate: () -> Unit,
-    onScanWithTemplate: () -> Unit,
-    onMigrate: (() -> Unit)?,
-) {
-    if (inSelection) {
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-            Button(onClick = onTreat, modifier = Modifier.weight(1f)) { Text(stringResource(R.string.hives_selection_treat)) }
-            Button(onClick = onTask, modifier = Modifier.weight(1f)) { Text(stringResource(R.string.hives_selection_task)) }
-        }
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-            Button(onClick = onTemplate, modifier = Modifier.weight(1f)) { Text(stringResource(R.string.hives_selection_template)) }
-            onMigrate?.let { Button(onClick = it, modifier = Modifier.weight(1f)) { Text(stringResource(R.string.hives_migrate)) } }
-        }
-    }
-    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-        OutlinedButton(onClick = onAll, modifier = Modifier.weight(1f)) { Text(stringResource(R.string.hives_selection_all)) }
-        OutlinedButton(onClick = onScan, modifier = Modifier.weight(1f)) { Text(stringResource(R.string.hives_selection_scan)) }
-    }
-    OutlinedButton(onClick = onScanWithTemplate, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.hives_scan_with_template)) }
 }
 
 /** LF-03 to LF-05: queen badge, name, hive, latest inspection, strength and notes; WA-08: marked when selected. */

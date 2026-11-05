@@ -1,0 +1,95 @@
+package de.oswaldpitscheider.hivedirector.feature.hives.colony
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.material3.Button
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import de.oswaldpitscheider.hivedirector.feature.hives.R
+import de.oswaldpitscheider.hivedirector.feature.hives.migrate.MigrateSource
+import java.util.UUID
+import de.oswaldpitscheider.hivedirector.core.ui.R as UiR
+
+/**
+ * What the colony list of one apiary offers besides the cards (LF-17): editing the apiary, migrating it or its selected
+ * hives, and working on selected colonies. The screens belong to other features.
+ */
+class ApiaryActions(
+    val edit: () -> Unit,
+    /** WA-12: migrates the whole apiary or the hives of the selected colonies. */
+    val migrate: (MigrateSource) -> Unit,
+    val selecting: SelectingActions,
+)
+
+/** What the colony list of an apiary does with selected colonies (WA-08 to WA-10). */
+class SelectingActions(
+    val scan: (apiaryId: UUID) -> Unit,
+    val treat: (colonyIds: List<UUID>) -> Unit,
+    val task: (colonyIds: List<UUID>) -> Unit,
+    /** TP-20: one record of a template for each of the colonies. */
+    val template: (colonyIds: List<UUID>) -> Unit,
+    /** TP-21: scans hive after hive and gives each colony a record of a template. */
+    val scanWithTemplate: () -> Unit,
+)
+
+/** LF-17: the actions of an apiary that are not used at every visit, in the menu of the top bar. */
+@Composable
+internal fun ApiaryMenu(apiaryId: UUID, actions: ApiaryActions, onSelectAll: () -> Unit) {
+    var open by remember { mutableStateOf(false) }
+    IconButton(onClick = { open = true }) {
+        Icon(painterResource(UiR.drawable.ic_more_vert), stringResource(UiR.string.core_ui_more_actions))
+    }
+    DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+        @Composable
+        fun item(text: Int, action: () -> Unit) =
+            DropdownMenuItem(text = { Text(stringResource(text)) }, onClick = { open = false; action() })
+        item(R.string.hives_apiary_edit, actions.edit)
+        item(R.string.hives_migrate) { actions.migrate(MigrateSource.Apiary(apiaryId)) }
+        item(R.string.hives_selection_all, onSelectAll)
+        item(R.string.hives_selection_scan) { actions.selecting.scan(apiaryId) }
+        item(R.string.hives_scan_with_template, actions.selecting.scanWithTemplate)
+    }
+}
+
+/** WA-06: what is done today at this apiary. */
+@Composable
+internal fun TodayProgressText(progress: TodayProgress) {
+    Text(
+        stringResource(R.string.hives_today_progress, progress.inspected, progress.of),
+        style = MaterialTheme.typography.bodyMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+}
+
+/** WA-09, WA-10, TP-20, WA-12: with colonies selected, treat them, give them a task, apply a template or migrate their hives. */
+@Composable
+internal fun SelectionBar(
+    onTreat: () -> Unit,
+    onTask: () -> Unit,
+    onTemplate: () -> Unit,
+    onMigrate: () -> Unit,
+) {
+    val spacing = Arrangement.spacedBy(8.dp)
+    Row(horizontalArrangement = spacing, modifier = Modifier.fillMaxWidth()) {
+        Button(onClick = onTreat, modifier = Modifier.weight(1f)) { Text(stringResource(R.string.hives_selection_treat)) }
+        Button(onClick = onTask, modifier = Modifier.weight(1f)) { Text(stringResource(R.string.hives_selection_task)) }
+    }
+    Row(horizontalArrangement = spacing, modifier = Modifier.fillMaxWidth()) {
+        Button(onClick = onTemplate, modifier = Modifier.weight(1f)) { Text(stringResource(R.string.hives_selection_template)) }
+        Button(onClick = onMigrate, modifier = Modifier.weight(1f)) { Text(stringResource(R.string.hives_migrate)) }
+    }
+}

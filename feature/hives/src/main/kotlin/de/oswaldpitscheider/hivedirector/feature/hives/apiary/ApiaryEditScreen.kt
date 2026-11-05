@@ -3,10 +3,8 @@ package de.oswaldpitscheider.hivedirector.feature.hives.apiary
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -14,18 +12,19 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.runtime.MutableState
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.res.painterResource
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.platform.LocalClipboard
 import kotlinx.coroutines.launch
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import android.Manifest
 import android.content.Intent
@@ -67,6 +66,7 @@ internal fun ApiaryEditScreen(
     LaunchedEffect(state.closed) { if (state.closed) onClose() }
 
     val title = if (state.isNew) R.string.hives_apiary_new else R.string.hives_apiary_edit
+    val position = rememberPositionHandle(state, onTake = viewModel::takePosition, onCancel = viewModel::cancelPosition, onPaste = viewModel::pasteCoordinates)
     ReadableScaffold(topBar = { AppTopBar(stringResource(title), onClose) }) { padding ->
         if (state.loading) {
             LoadingIndicator(Modifier.padding(padding))
@@ -84,18 +84,19 @@ internal fun ApiaryEditScreen(
                 viewModel.update(form.copy(name = it))
             }
             FormField(R.string.hives_apiary_location, form.locationText) { viewModel.update(form.copy(locationText = it)) }
-            FormField(R.string.hives_apiary_latitude, form.latitude, state.errors[ApiaryField.LATITUDE]) {
+            FormField(R.string.hives_apiary_latitude, form.latitude, state.errors[ApiaryField.LATITUDE], trailing = { position.TakeSymbol() }) {
                 viewModel.update(form.copy(latitude = it))
             }
-            FormField(R.string.hives_apiary_longitude, form.longitude, state.errors[ApiaryField.LONGITUDE]) {
+            FormField(R.string.hives_apiary_longitude, form.longitude, state.errors[ApiaryField.LONGITUDE], trailing = { position.PasteSymbol() }) {
                 viewModel.update(form.copy(longitude = it))
             }
-            PositionControls(state, onTake = viewModel::takePosition, onCancel = viewModel::cancelPosition, onPaste = viewModel::pasteCoordinates)
+            position.Message()
             FormField(R.string.hives_apiary_notes, form.notes, singleLine = false) { viewModel.update(form.copy(notes = it)) }
             FormActions(viewModel::save, onDelete = if (state.isNew) null else viewModel::requestDelete)
         }
     }
 
+    position.ExplainDialog()
     if (state.confirmingDelete) {
         ConfirmDeleteDialog(
             title = stringResource(R.string.hives_apiary_delete_title),
@@ -107,77 +108,98 @@ internal fun ApiaryEditScreen(
 }
 
 /**
- * AL-01 to AL-03: "Use current position" below the coordinates. Before the first permission request a dialog explains why
- * the location is needed; while the phone searches, the button shows progress and cancels; a message says what happened.
+ * AL-01 to AL-04, LF-18: the position is taken with a symbol at the latitude ("Use current position") and one at the
+ * longitude ("Paste coordinates"). Before the first permission request a dialog explains why the location is needed;
+ * while the phone searches, the symbol shows progress and cancels; a message says what happened.
  */
-@Composable
-private fun PositionControls(state: ApiaryEditState, onTake: () -> Unit, onCancel: () -> Unit, onPaste: (String?) -> Unit) {
-    val context = LocalContext.current
-    var explaining by rememberSaveable { mutableStateOf(false) }
-    val clipboard = LocalClipboard.current
-    val scope = rememberCoroutineScope()
-    val request = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
-        // Without any permission the provider answers "not allowed", which shows the way to the settings.
-        onTake()
-    }
-    fun allowed() = listOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION)
-        .any { ContextCompat.checkSelfPermission(context, it) == PackageManager.PERMISSION_GRANTED }
-
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+private class PositionHandle(
+    private val state: ApiaryEditState,
+    private val take: () -> Unit,
+    private val cancel: () -> Unit,
+    private val paste: () -> Unit,
+    private val explaining: MutableState<Boolean>,
+    private val openSettings: () -> Unit,
+    private val request: () -> Unit,
+) {
+    /** At the latitude field. */
+    @Composable
+    fun TakeSymbol() {
         if (state.searching) {
-            OutlinedButton(onClick = onCancel, modifier = Modifier.fillMaxWidth()) {
-                CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
-                Spacer(Modifier.width(12.dp))
-                Text(stringResource(R.string.hives_apiary_position_searching))
-                Spacer(Modifier.width(12.dp))
-                Text(stringResource(UiR.string.core_ui_cancel))
+            IconButton(onClick = cancel) {
+                CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
             }
         } else {
-            OutlinedButton(onClick = { if (allowed()) onTake() else explaining = true }, modifier = Modifier.fillMaxWidth()) {
-                Text(stringResource(R.string.hives_apiary_use_position))
-            }
-        }
-        // AL-04: the clipboard is read only on this tap.
-        OutlinedButton(
-            onClick = {
-                scope.launch {
-                    val text = clipboard.getClipEntry()?.clipData?.takeIf { it.itemCount > 0 }?.getItemAt(0)?.coerceToText(context)?.toString()
-                    onPaste(text)
-                }
-            },
-            modifier = Modifier.fillMaxWidth(),
-        ) { Text(stringResource(R.string.hives_apiary_paste)) }
-        state.positionMessage?.let { message ->
-            Text(
-                stringResource(message.text()),
-                style = MaterialTheme.typography.bodyMedium,
-                color = if (message == PositionMessage.APPROXIMATE) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.error,
-            )
-            if (message == PositionMessage.NO_PERMISSION) {
-                TextButton(
-                    onClick = {
-                        context.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:${context.packageName}")))
-                    },
-                ) { Text(stringResource(R.string.hives_apiary_position_settings)) }
+            IconButton(onClick = take) {
+                Icon(painterResource(UiR.drawable.ic_my_location), stringResource(R.string.hives_apiary_use_position))
             }
         }
     }
-    if (explaining) {
+
+    /** At the longitude field. */
+    @Composable
+    fun PasteSymbol() {
+        IconButton(onClick = paste) {
+            Icon(painterResource(UiR.drawable.ic_content_paste), stringResource(R.string.hives_apiary_paste))
+        }
+    }
+
+    @Composable
+    fun Message() {
+        val message = state.positionMessage ?: return
+        Text(
+            stringResource(message.text()),
+            style = MaterialTheme.typography.bodyMedium,
+            color = if (message == PositionMessage.APPROXIMATE) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.error,
+        )
+        if (message == PositionMessage.NO_PERMISSION) {
+            TextButton(onClick = openSettings) { Text(stringResource(R.string.hives_apiary_position_settings)) }
+        }
+    }
+
+    @Composable
+    fun ExplainDialog() {
+        if (!explaining.value) return
         AlertDialog(
-            onDismissRequest = { explaining = false },
+            onDismissRequest = { explaining.value = false },
             title = { Text(stringResource(R.string.hives_apiary_position_why_title)) },
             text = { Text(stringResource(R.string.hives_apiary_position_why)) },
             confirmButton = {
-                TextButton(
-                    onClick = {
-                        explaining = false
-                        request.launch(arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION))
-                    },
-                ) { Text(stringResource(R.string.hives_apiary_position_continue)) }
+                TextButton(onClick = { explaining.value = false; request() }) { Text(stringResource(R.string.hives_apiary_position_continue)) }
             },
-            dismissButton = { TextButton(onClick = { explaining = false }) { Text(stringResource(UiR.string.core_ui_cancel)) } },
+            dismissButton = { TextButton(onClick = { explaining.value = false }) { Text(stringResource(UiR.string.core_ui_cancel)) } },
         )
     }
+}
+
+@Composable
+private fun rememberPositionHandle(state: ApiaryEditState, onTake: () -> Unit, onCancel: () -> Unit, onPaste: (String?) -> Unit): PositionHandle {
+    val context = LocalContext.current
+    val explaining = rememberSaveable { mutableStateOf(false) }
+    val clipboard = LocalClipboard.current
+    val scope = rememberCoroutineScope()
+    val permissions = arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION)
+    val launcher = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
+        // Without any permission the provider answers "not allowed", which shows the way to the settings.
+        onTake()
+    }
+    fun allowed() = permissions.any { ContextCompat.checkSelfPermission(context, it) == PackageManager.PERMISSION_GRANTED }
+    return PositionHandle(
+        state = state,
+        take = { if (allowed()) onTake() else explaining.value = true },
+        cancel = onCancel,
+        // AL-04: the clipboard is read only on this tap.
+        paste = {
+            scope.launch {
+                val text = clipboard.getClipEntry()?.clipData?.takeIf { it.itemCount > 0 }?.getItemAt(0)?.coerceToText(context)?.toString()
+                onPaste(text)
+            }
+        },
+        explaining = explaining,
+        openSettings = {
+            context.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:${context.packageName}")))
+        },
+        request = { launcher.launch(permissions) },
+    )
 }
 
 private fun PositionMessage.text(): Int = when (this) {
@@ -194,6 +216,7 @@ private fun FormField(
     value: String,
     error: ValidationError? = null,
     singleLine: Boolean = true,
+    trailing: (@Composable () -> Unit)? = null,
     onValueChange: (String) -> Unit,
 ) {
     FormTextField(
@@ -202,5 +225,6 @@ private fun FormField(
         onValueChange = onValueChange,
         error = error?.let { stringResource(it.message()) },
         singleLine = singleLine,
+        trailing = trailing,
     )
 }

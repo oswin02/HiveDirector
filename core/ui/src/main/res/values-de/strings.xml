@@ -4,6 +4,7 @@
     <string name="core_ui_loading">Wird geladen …</string>
     <string name="core_ui_empty">Noch nichts da</string>
     <string name="core_ui_back">Zurück</string>
+    <string name="core_ui_more_actions">Weitere Aktionen</string>
     <string name="core_ui_save">Speichern</string>
     <string name="core_ui_delete">Löschen</string>
     <string name="core_ui_cancel">Abbrechen</string>

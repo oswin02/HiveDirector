@@ -289,7 +289,7 @@ class ScreenshotTest {
         // LO-04: an apiary opens its colonies; editing the apiary is reached from there.
         composeRule.onNode(hasText(first)).performClick()
         composeRule.waitForText(colonySample.first().name!!)
-        composeRule.onNode(hasContentDescription(composeRule.activity.getString(HivesR.string.hives_apiary_edit))).performClick()
+        clickInMenu(HivesR.string.hives_apiary_edit)
         composeRule.waitForText(sample.first().locationText!!)
         capture(locale, "3-apiary-edit")
 
@@ -398,7 +398,7 @@ class ScreenshotTest {
         clickTab(R.string.nav_apiaries)
         composeRule.waitForText(first)
         composeRule.onNode(hasText(first)).performClick()
-        clickShown(HivesR.string.hives_migrate)
+        clickInMenu(HivesR.string.hives_migrate)
         composeRule.waitForText(composeRule.activity.getString(HivesR.string.hives_migrate_target))
         capture(locale, "17-migrate")
 
@@ -417,6 +417,12 @@ class ScreenshotTest {
     }
 
     /** Waits until the entry is shown, then taps its text; list entries merge their text into the row. */
+    /** LF-17: an action of the apiary is in the menu of the top bar. */
+    private fun clickInMenu(resId: Int) {
+        composeRule.onNode(hasContentDescription(composeRule.activity.getString(UiR.string.core_ui_more_actions))).performClick()
+        clickShown(resId)
+    }
+
     private fun clickShown(resId: Int) {
         val text = composeRule.activity.getString(resId)
         composeRule.waitForText(text)

@@ -17,6 +17,7 @@ import de.oswaldpitscheider.hivedirector.feature.hives.colony.ColonyHistoryRows
 import de.oswaldpitscheider.hivedirector.feature.hives.colony.ColonyHistoryScreen
 import de.oswaldpitscheider.hivedirector.feature.hives.colony.ColonyListScreen
 import de.oswaldpitscheider.hivedirector.feature.hives.colony.MoveColonyScreen
+import de.oswaldpitscheider.hivedirector.feature.hives.colony.ApiaryActions
 import de.oswaldpitscheider.hivedirector.feature.hives.colony.SelectingActions
 import de.oswaldpitscheider.hivedirector.feature.hives.hive.HiveDetailScreen
 import de.oswaldpitscheider.hivedirector.feature.hives.hive.HiveEditScreen
@@ -112,9 +113,11 @@ fun EntryProviderScope<NavKey>.hivesEntries(
             onOpen = { navigate(ColonyDetailRoute(it)) },
             apiaryId = route.apiaryId,
             onBack = back,
-            onEditApiary = { navigate(ApiaryEditRoute(route.apiaryId)) },
-            selecting = selecting,
-            onMigrate = { navigate(MigrateRoute(it)) },
+            apiary = ApiaryActions(
+                edit = { navigate(ApiaryEditRoute(route.apiaryId)) },
+                migrate = { navigate(MigrateRoute(it)) },
+                selecting = selecting,
+            ),
         )
     }
     entry<ColonyDetailRoute> { route ->

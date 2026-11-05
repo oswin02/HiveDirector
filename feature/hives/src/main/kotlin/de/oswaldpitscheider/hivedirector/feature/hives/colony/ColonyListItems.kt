@@ -15,10 +15,6 @@ import de.oswaldpitscheider.hivedirector.core.model.calculation.SeasonIntervals
 import java.time.LocalDate
 import java.util.UUID
 
-/**
- * The cards of the colony list with the name of their apiary (LF-04, LF-05), in natural order of their hive's
- * number, colonies without a hive last by name (LO-07).
- */
 /** A card with what the list filters and groups by (LO-06). */
 internal data class ColonyRow(val apiaryId: UUID?, val apiaryName: String?, val hiveNumber: String?, val item: ColonyListItem) {
     /** LO-06: the display name or the hive number contains [query], ignoring case. */
@@ -26,6 +22,10 @@ internal data class ColonyRow(val apiaryId: UUID?, val apiaryName: String?, val 
         query.isBlank() || listOfNotNull(item.name, hiveNumber).any { it.contains(query.trim(), ignoreCase = true) }
 }
 
+/**
+ * The cards of the colony list with the name of their apiary (LF-04, LF-05), in natural order of their hive's
+ * number, colonies without a hive last by name (LO-07).
+ */
 internal object ColonyListItems {
     fun build(
         colonies: List<Colony>,

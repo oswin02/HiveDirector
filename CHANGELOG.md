@@ -22,6 +22,9 @@ How to write entries (docs/04-architecture/tech-stack-and-build.md#release-notes
 - Du siehst am Bienenstand, was heute schon durchgesehen ist: Ein Volk mit einer Durchsicht von heute trägt ein Häkchen, oben steht „7 von 24 heute durchgesehen“, und der Filter „Heute offen“ zeigt nur die Völker, die noch fehlen. Welches Volk du als Nächstes aufmachst, entscheidest du: antippen, Etikett scannen oder mehrere auswählen.
 
 #### Verbessert
+- Das „+“ zum Anlegen eines Bienenstands steht jetzt wie überall oben rechts in der Leiste, nicht mehr als runder Knopf unten rechts.
+- Die Völkerliste eines Bienenstands ist aufgeräumt: Oben stehen nur noch „Navigieren“ (bei Ständen mit Koordinaten) und „+“, alles andere (Stand bearbeiten, Stand wandern, Alle aktiven wählen, Per Scan wählen, Mit Vorlage scannen) ist im Menü „⋮“. Die Knopfreihe über der Liste entfällt.
+- Im Bienenstand-Formular nehmen zwei Symbole an den Koordinatenfeldern die Position vom Handy (Standort-Symbol) oder aus der Zwischenablage (Einfügen-Symbol); die breiten Knöpfe entfallen.
 - Der „Durchgang“ mit „Speichern und weiter“ ist entfallen, weil die Reihenfolge der Durchsichten am Stand deine Sache ist. Nach dem Speichern einer Durchsicht bist du wieder in der Völkerliste.
 
 ### English
@@ -30,6 +33,9 @@ How to write entries (docs/04-architecture/tech-stack-and-build.md#release-notes
 - At an apiary you see what is already inspected today: a colony with an inspection from today carries a tick, the top says "7 of 24 inspected today", and the filter "Open today" shows only the colonies still missing. You decide which colony to open next: tap it, scan its label or select several.
 
 #### Improved
+- The "+" for a new apiary is now at the top right of the bar, like everywhere else, no longer a round button at the bottom right.
+- The colony list of an apiary is tidier: the top shows only "Navigate" (for apiaries with coordinates) and "+"; everything else (edit apiary, migrate apiary, select all active, select by scan, scan with template) is in the "⋮" menu. The row of buttons above the list is gone.
+- In the apiary form two symbols at the coordinate fields take the position from the phone (location symbol) or from the clipboard (paste symbol); the wide buttons are gone.
 - The "round" with "Save and next" is gone, because the order of the inspections at the apiary is up to you. After saving an inspection you are back in the colony list.
 
 ## [0.17.0] – 2026-11-05

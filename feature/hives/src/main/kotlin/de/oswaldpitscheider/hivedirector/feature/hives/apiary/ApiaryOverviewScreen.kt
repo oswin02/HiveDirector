@@ -4,11 +4,9 @@ import de.oswaldpitscheider.hivedirector.core.ui.layout.ReadableScaffold
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -48,10 +46,11 @@ internal fun ApiaryOverviewScreen(
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     ReadableScaffold(
-        topBar = { AppTopBar(stringResource(R.string.hives_apiaries), onBack) },
-        floatingActionButton = {
-            FloatingActionButton(onClick = onAdd) {
-                Icon(painterResource(UiR.drawable.ic_add), stringResource(R.string.hives_apiary_add))
+        topBar = {
+            AppTopBar(stringResource(R.string.hives_apiaries), onBack) {
+                IconButton(onClick = onAdd) {
+                    Icon(painterResource(UiR.drawable.ic_add), stringResource(R.string.hives_apiary_add))
+                }
             }
         },
     ) { padding ->
@@ -66,7 +65,7 @@ internal fun ApiaryOverviewScreen(
                 }
             },
         ) { apiaries ->
-            LazyColumn(contentPadding = PaddingValues(bottom = 88.dp)) {
+            LazyColumn {
                 item { Shortcuts(onAllColonies, onAllHives) }
                 items(apiaries, key = { it.id }) { apiary -> ApiaryRow(apiary, onNavigate = navigate) { onOpen(apiary.id) } }
             }
