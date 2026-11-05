@@ -96,7 +96,7 @@ class CreateColonyFlowTest {
     @Test
     fun `HM-40 the hive of a new colony is picked by scanning its label`() {
         code = QrCode.encode(bigBlue)
-        composeRule.onNode(hasContentDescription(text(HivesR.string.hives_colony_add))).performClick()
+        composeRule.waitFor(hasContentDescription(text(HivesR.string.hives_colony_add))).performClick()
 
         composeRule.onNode(hasContentDescription(text(HivesR.string.hives_scan_hive))).performClick()
 
@@ -109,7 +109,7 @@ class CreateColonyFlowTest {
 
     @Test
     fun `HM-20 and HM-21 a new colony placed in a hive opens with that hive`() {
-        composeRule.onNode(hasContentDescription(text(HivesR.string.hives_colony_add))).performClick()
+        composeRule.waitFor(hasContentDescription(text(HivesR.string.hives_colony_add))).performClick()
 
         composeRule.onNode(hasSetTextAction() and hasText(text(HivesR.string.hives_colony_name))).performTextInput("Linde")
         composeRule.onNode(hasText(text(HivesR.string.hives_colony_no_hive))).performClick()
