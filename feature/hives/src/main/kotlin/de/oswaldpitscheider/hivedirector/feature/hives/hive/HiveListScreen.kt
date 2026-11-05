@@ -75,6 +75,10 @@ internal fun HiveListScreen(
                 AppTopBar(stringResource(R.string.hives_selected, selection.size), onBack = viewModel::clearSelection)
             } else {
                 AppTopBar(stringResource(R.string.hives_hives), onBack) {
+                    // LF-20: labels for hives not recorded yet, a symbol in the top bar.
+                    IconButton(onClick = onLabelsInAdvance) {
+                        Icon(painterResource(UiR.drawable.ic_label), stringResource(R.string.hives_labels_in_advance))
+                    }
                     IconButton(onClick = onAdd) {
                         Icon(painterResource(UiR.drawable.ic_add), stringResource(R.string.hives_hive_add))
                     }
@@ -104,14 +108,12 @@ internal fun HiveListScreen(
                 state = state,
                 empty = {
                     LazyColumn {
-                        item { AdvanceItem(onLabelsInAdvance) }
                         val filtered = query.isNotBlank() || apiaryId != null || typeFilter != null
                         item { EmptyMessage(stringResource(if (filtered) UiR.string.core_ui_no_matches else R.string.hives_hives_empty)) }
                     }
                 },
             ) { hives ->
                 LazyColumn {
-                    if (!selecting) item { AdvanceItem(onLabelsInAdvance) }
                     items(hives, key = { it.id }) { hive ->
                         val selected = hive.id in selection
                         ListItem(
@@ -146,17 +148,6 @@ private fun TypeFilterField(choices: List<HiveTypeChoice>, selected: HiveTypeCho
         selected = selected,
         onSelect = onSelect,
     )
-}
-
-/** QR-19: labels for hives not recorded yet. */
-@Composable
-private fun AdvanceItem(onClick: () -> Unit) {
-    ListItem(
-        headlineContent = { Text(stringResource(R.string.hives_labels_in_advance)) },
-        supportingContent = { Text(stringResource(R.string.hives_labels_in_advance_hint)) },
-        modifier = Modifier.clickable(onClick = onClick),
-    )
-    HorizontalDivider()
 }
 
 @Composable

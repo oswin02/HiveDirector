@@ -357,9 +357,7 @@ class ScreenshotTest {
         clickTab(R.string.nav_more)
         clickTab(R.string.nav_more)
         clickText(R.string.more_hives)
-        val inAdvance = composeRule.activity.getString(HivesR.string.hives_labels_in_advance)
-        composeRule.waitForText(inAdvance)
-        composeRule.onNode(hasText(inAdvance), useUnmergedTree = true).performClick()
+        composeRule.waitFor(hasContentDescription(composeRule.activity.getString(HivesR.string.hives_labels_in_advance))).performClick()
         // The preview is prepared in the background (QR-35).
         composeRule.waitFor(hasContentDescription(composeRule.activity.getString(LabelsR.string.labels_page_preview, 1)))
         capture(locale, "12-labels-in-advance")
