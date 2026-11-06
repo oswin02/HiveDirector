@@ -4,6 +4,7 @@ import android.Manifest
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
@@ -21,6 +22,10 @@ import de.oswaldpitscheider.hivedirector.core.model.HiveStatus
 import de.oswaldpitscheider.hivedirector.core.model.QueenCells
 import de.oswaldpitscheider.hivedirector.core.model.repository.ApiaryRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.ColonyRepository
+import de.oswaldpitscheider.hivedirector.core.model.Grams
+import de.oswaldpitscheider.hivedirector.core.model.repository.HarvestContainerRepository
+import de.oswaldpitscheider.hivedirector.core.model.repository.HarvestExtractionRepository
+import de.oswaldpitscheider.hivedirector.core.model.repository.HarvestRemovalRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.HarvestRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.HiveRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.InspectionRepository
@@ -39,7 +44,10 @@ import de.oswaldpitscheider.hivedirector.core.model.repository.WriteResult
 import de.oswaldpitscheider.hivedirector.core.model.validation.ApiaryInput
 import de.oswaldpitscheider.hivedirector.core.model.validation.ColonyInput
 import de.oswaldpitscheider.hivedirector.core.model.validation.HarvestBatchInput
+import de.oswaldpitscheider.hivedirector.core.model.validation.HarvestContainerInput
 import de.oswaldpitscheider.hivedirector.core.model.validation.HarvestEntryInput
+import de.oswaldpitscheider.hivedirector.core.model.validation.HarvestExtractionInput
+import de.oswaldpitscheider.hivedirector.core.model.validation.HarvestRemovalInput
 import de.oswaldpitscheider.hivedirector.core.model.validation.HiveInput
 import de.oswaldpitscheider.hivedirector.core.model.validation.InspectionInput
 import de.oswaldpitscheider.hivedirector.core.model.validation.TaskInput
@@ -55,7 +63,9 @@ import org.robolectric.shadows.ShadowAlarmManager
 import java.io.File
 import java.time.LocalDate
 import javax.inject.Inject
+import de.oswaldpitscheider.hivedirector.feature.harvest.R as HarvestR
 import de.oswaldpitscheider.hivedirector.feature.hives.R as HivesR
+import de.oswaldpitscheider.hivedirector.feature.settings.R as SettingsR
 import de.oswaldpitscheider.hivedirector.feature.inspections.R as InspectionsR
 import de.oswaldpitscheider.hivedirector.feature.labels.R as LabelsR
 import de.oswaldpitscheider.hivedirector.feature.about.R as AboutR
@@ -106,6 +116,15 @@ class ScreenshotTest {
     lateinit var persons: PersonRepository
 
     @Inject
+    lateinit var removals: HarvestRemovalRepository
+
+    @Inject
+    lateinit var extractions: HarvestExtractionRepository
+
+    @Inject
+    lateinit var containers: HarvestContainerRepository
+
+    @Inject
     lateinit var templates: TemplateRepository
 
     @Inject
@@ -121,6 +140,8 @@ class ScreenshotTest {
         /** TP-01: names of two templates; the task template is named like the colony task. */
         val treatmentTemplate: String,
         val inspectionTemplate: String,
+        /** HV-26: the name of the container of the batch. */
+        val container: String,
     )
 
     @Before
@@ -186,7 +207,7 @@ class ScreenshotTest {
             ColonyInput(name = "Waldhonig", queenYear = 2024),
         ),
         inspectionNotes = "Sanftmütig, viel Pollen eingetragen",
-        care = CareSample("Oxalsäure", "50 ml träufeln", "Honigraum aufsetzen", "Gläser bestellen", "Blütenhonig", "Träufeln", "Kurze Durchsicht"),
+        care = CareSample("Oxalsäure", "50 ml träufeln", "Honigraum aufsetzen", "Gläser bestellen", "Blütenhonig", "Träufeln", "Kurze Durchsicht", "Eimer 1"),
     )
 
     private fun englishTour() = tour(
@@ -207,7 +228,7 @@ class ScreenshotTest {
             ColonyInput(name = "Forest honey", queenYear = 2024),
         ),
         inspectionNotes = "Calm, bringing in lots of pollen",
-        care = CareSample("Oxalic acid", "50 ml trickled", "Add honey super", "Order jars", "Blossom honey", "Trickle", "Quick check"),
+        care = CareSample("Oxalic acid", "50 ml trickled", "Add honey super", "Order jars", "Blossom honey", "Trickle", "Quick check", "Bucket 1"),
     )
 
     /**
@@ -271,7 +292,13 @@ class ScreenshotTest {
                 TemplateInput(care.inspectionTemplate, quickAction = true, content = InspectionTemplateInput(strength = 4, eggsSeen = true, queenSeen = true)),
             )
             templates.create(TemplateInput(care.colonyTask, content = TaskTemplateInput(care.colonyTask, dueInDays = 7)))
-            val batch = (harvest.createBatch(HarvestBatchInput(BATCH_CODE, today.minusDays(20), honeyType = care.honeyType)) as WriteResult.Saved).value
+            // HV-26: the batch is in a container.
+            val bucket = (containers.create(HarvestContainerInput(care.container)) as WriteResult.Saved).value
+            val batch = (harvest.createBatch(HarvestBatchInput(BATCH_CODE, today.minusDays(20), honeyType = care.honeyType, containerId = bucket.meta.id)) as WriteResult.Saved).value
+            // HV-12, HV-22: an extraction of the batch, and two removals that wait for theirs.
+            extractions.record(HarvestExtractionInput(batch.meta.id, today.minusDays(19), maria.meta.id, "21,5"), emptySet())
+            removals.create(HarvestRemovalInput(created[0].value.meta.id, today.minusDays(1), "6", honeyType = care.honeyType, personId = maria.meta.id), Grams(2_250))
+            removals.create(HarvestRemovalInput(created[1].value.meta.id, today.minusDays(1), amountKg = "11,5", honeyType = care.honeyType, personId = maria.meta.id), null)
             harvest.createEntry(HarvestEntryInput(batch.meta.id, first, "18,4"))
             harvest.createEntry(HarvestEntryInput(batch.meta.id, created[1].value.meta.id, "12,75"))
             harvest.createEntry(HarvestEntryInput(batch.meta.id, amountKg = "6,2"))
@@ -405,6 +432,24 @@ class ScreenshotTest {
         clickText(R.string.more_templates)
         composeRule.waitForText(care.treatmentTemplate)
         capture(locale, "19-templates")
+
+        // HV-15, HV-21: the honey harvest with the removals waiting for their extraction, and the list of them.
+        clickTab(R.string.nav_more)
+        clickTab(R.string.nav_more)
+        clickText(R.string.more_harvest)
+        composeRule.waitForText(composeRule.activity.getString(HarvestR.string.harvest_not_extracted))
+        capture(locale, "20-honey-harvest")
+        composeRule.onNode(hasText(composeRule.activity.getString(HarvestR.string.harvest_not_extracted))).performClick()
+        composeRule.waitForText(care.honeyType)
+        capture(locale, "21-not-extracted")
+
+        // HT-11: every hive type can be edited in the settings.
+        clickTab(R.string.nav_more)
+        clickTab(R.string.nav_more)
+        clickText(R.string.more_settings)
+        composeRule.waitFor(hasText(composeRule.activity.getString(SettingsR.string.settings_hive_types)) and hasClickAction()).performScrollTo().performClick()
+        composeRule.waitForText("Dadant")
+        capture(locale, "22-hive-types")
     }
 
     /** A tap on an area of the bottom bar; its label may also be a screen's title. */

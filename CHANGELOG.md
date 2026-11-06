@@ -18,6 +18,12 @@ How to write entries (docs/04-architecture/tech-stack-and-build.md#release-notes
 
 ### Deutsch
 
+### English
+
+## [0.18.0] – 2026-11-06
+
+### Deutsch
+
 #### Neu
 - Behälter: Unter „Mehr“ → „Honigernte“ → „Behälter“ legst du Behälter an (Eimer, Fass …), benennst sie um und löschst sie. Beim Anlegen einer Charge kannst du einen freien Behälter angeben, auch durch Scannen seines Etiketts. Mit „Behälter geleert“ wird er wieder frei, und die Charge merkt sich ihren Behälter und das Leerdatum. Die Behälter haben QR-Etiketten (auch auf Vorrat, z. B. „Eimer-001“ bis „Eimer-010“): Das Scannen öffnet die Charge im Behälter, bei einem freien Behälter eine neue Charge, und ein Etikett ohne Behälter bietet an, ihn anzulegen. Die Handykamera öffnet die App mit dem Link.
 - Schleudern: In der Honigernte unter „Mehr“ siehst du oben „Noch nicht geschleudert“ mit den Entnahmen, die auf die Schleuderung warten, nach Stand sortiert. In einer Charge erfasst du mit „Schleuderung erfassen“ Datum, Person, die geschleuderten Entnahmen und die tatsächliche Menge in kg, vorbelegt mit der Schätzung der Entnahmen. Eine Charge kann mehrere Schleuderungen enthalten; ihre Summe ist die Summe der Schleuderungen. Bringen Entnahmen eine andere Sorte mit als die Charge, fragt die App, ob die Sorte der Charge geändert wird. Beim Volk steht bei einer Entnahme jetzt der Code der Charge. Löschst du eine Charge oder eine Schleuderung, warten die Entnahmen wieder auf die Schleuderung.

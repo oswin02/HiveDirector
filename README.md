@@ -33,13 +33,17 @@ Updated with every release. More screens follow as they are built.
 |---|---|---|
 | <img src="docs/screenshots/en-11-harvest-batch.png" width="240" alt="Harvest batch with total and entries per colony"> | <img src="docs/screenshots/en-4-hives.png" width="240" alt="List of hives"> | <img src="docs/screenshots/en-12-labels-in-advance.png" width="240" alt="Printing labels in advance for new hives"> |
 
-| Sync | About | People | Round |
+| Sync | About | People | Inspected today |
 |---|---|---|---|
-| <img src="docs/screenshots/en-13-sync.png" width="240" alt="Choosing a sync folder"> | <img src="docs/screenshots/en-14-about.png" width="240" alt="Version, privacy note, error report, license and libraries"> | <img src="docs/screenshots/en-15-people.png" width="240" alt="People of the operation, with this phone's person"> | <img src="docs/screenshots/en-16-round.png" width="240" alt="A round through an apiary, colony by colony"> |
+| <img src="docs/screenshots/en-13-sync.png" width="240" alt="Choosing a sync folder"> | <img src="docs/screenshots/en-14-about.png" width="240" alt="Version, privacy note, error report, license and libraries"> | <img src="docs/screenshots/en-15-people.png" width="240" alt="People of the operation, with this phone's person"> | <img src="docs/screenshots/en-16-today.png" width="240" alt="Colonies of an apiary with the ones inspected today ticked"> |
 
 | Migrate | Templates |
 |---|---|
 | <img src="docs/screenshots/en-17-migrate.png" width="240" alt="Migrating the hives of an apiary to another one"> | <img src="docs/screenshots/en-19-templates.png" width="240" alt="Templates for treatments, tasks and inspections, with quick actions"> |
+
+| Honey harvest | Not extracted yet | Hive types |
+|---|---|---|
+| <img src="docs/screenshots/en-20-honey-harvest.png" width="240" alt="Honey harvest with the removals waiting for their extraction"> | <img src="docs/screenshots/en-21-not-extracted.png" width="240" alt="Removals not extracted yet, with the estimated amounts"> | <img src="docs/screenshots/en-22-hive-types.png" width="240" alt="Every hive type with colour, removal and the weight of a honey comb"> |
 
 <details>
 <summary>Deutsch</summary>
@@ -56,13 +60,17 @@ Updated with every release. More screens follow as they are built.
 |---|---|---|
 | <img src="docs/screenshots/de-11-harvest-batch.png" width="240" alt="Charge mit Gesamtmenge und Einträgen je Volk"> | <img src="docs/screenshots/de-4-hives.png" width="240" alt="Liste der Beuten"> | <img src="docs/screenshots/de-12-labels-in-advance.png" width="240" alt="Etiketten auf Vorrat für neue Beuten drucken"> |
 
-| Synchronisation | Über die App | Personen | Durchgang |
+| Synchronisation | Über die App | Personen | Heute durchgesehen |
 |---|---|---|---|
-| <img src="docs/screenshots/de-13-sync.png" width="240" alt="Sync-Ordner wählen"> | <img src="docs/screenshots/de-14-about.png" width="240" alt="Version, Datenschutzhinweis, Fehlerbericht, Lizenz und Bibliotheken"> | <img src="docs/screenshots/de-15-people.png" width="240" alt="Personen im Betrieb, mit der Person dieses Handys"> | <img src="docs/screenshots/de-16-round.png" width="240" alt="Durchgang durch einen Stand, Volk für Volk"> |
+| <img src="docs/screenshots/de-13-sync.png" width="240" alt="Sync-Ordner wählen"> | <img src="docs/screenshots/de-14-about.png" width="240" alt="Version, Datenschutzhinweis, Fehlerbericht, Lizenz und Bibliotheken"> | <img src="docs/screenshots/de-15-people.png" width="240" alt="Personen im Betrieb, mit der Person dieses Handys"> | <img src="docs/screenshots/de-16-today.png" width="240" alt="Völker eines Stands mit Häkchen bei den heute durchgesehenen"> |
 
 | Wandern |
 |---|
 | <img src="docs/screenshots/de-17-migrate.png" width="240" alt="Die Beuten eines Stands an einen anderen wandern"> |
+
+| Honigernte | Noch nicht geschleudert | Beutentypen |
+|---|---|---|
+| <img src="docs/screenshots/de-20-honey-harvest.png" width="240" alt="Honigernte mit den Entnahmen, die auf die Schleuderung warten"> | <img src="docs/screenshots/de-21-not-extracted.png" width="240" alt="Entnahmen, die noch nicht geschleudert sind, mit geschätzter Menge"> | <img src="docs/screenshots/de-22-hive-types.png" width="240" alt="Alle Beutentypen mit Farbe, Entnahme und Gewicht einer Honigwabe"> |
 
 </details>
 
