@@ -185,7 +185,6 @@ class ColonyListViewModel @Inject constructor(
         this.apiaryId.value = apiaryId
     }
 
-    /** WA-08: tapping a colony at an apiary selects it, or deselects it. */
     /** WA-08, WA-19: tapping a colony while selecting, or a long press, selects it or deselects it. */
     fun toggleSelection(colonyId: UUID) = selection.toggle(scope.value, colonyId)
 

@@ -148,8 +148,13 @@ class HiveListViewModel @Inject constructor(
         val ids = _selection.value
         viewModelScope.launch {
             val result = hives.deleteAll(ids)
-            _delete.value = if (result is WriteResult.Rejected) HiveListDelete.Blocked(ids.size) else null
-            if (result !is WriteResult.Rejected) clearSelection()
+            if (result is WriteResult.Rejected) {
+                // A colony moved in meanwhile (sync): say how many hives hold one now.
+                requestDelete()
+            } else {
+                _delete.value = null
+                clearSelection()
+            }
         }
     }
 
@@ -164,8 +169,7 @@ class HiveListViewModel @Inject constructor(
 
 }
 
-/** The rows of the hive list (HM-13, HM-15, HM-34). */
-/** A row with what the list filters by (LO-06). */
+/** A row of the hive list with what it filters by (HM-13, HM-15, HM-34, LO-06). */
 internal data class HiveRow(val apiaryId: UUID?, val number: String, val item: HiveListItem, val hive: Hive) {
     /** LO-06: the number or the name contains [query], ignoring case. */
     fun matches(query: String): Boolean =
