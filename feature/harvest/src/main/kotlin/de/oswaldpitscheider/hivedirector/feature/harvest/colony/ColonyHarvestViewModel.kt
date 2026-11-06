@@ -11,6 +11,7 @@ import de.oswaldpitscheider.hivedirector.core.model.Grams
 import de.oswaldpitscheider.hivedirector.core.model.TimeZoneProvider
 import de.oswaldpitscheider.hivedirector.core.model.HarvestEntry
 import de.oswaldpitscheider.hivedirector.core.model.calculation.HoneyRemovals
+import de.oswaldpitscheider.hivedirector.core.model.repository.HarvestExtractionRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.HarvestRemovalRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.HarvestRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.HiveTypeSettingRepository
@@ -40,8 +41,10 @@ data class RemovalRow(
     val amount: Grams?,
     val amountEntered: Boolean,
     val honeyType: String?,
-    /** The removal went into an extraction (HV-22). */
+    /** The removal went into an extraction that still exists (HV-22). */
     val extracted: Boolean,
+    /** The code of the batch of that extraction (HV-12); null while it is open. */
+    val batchCode: String? = null,
 )
 
 data class ColonyHarvestState(
@@ -64,6 +67,7 @@ class ColonyHarvestViewModel @AssistedInject constructor(
     @Assisted private val colonyId: UUID,
     harvest: HarvestRepository,
     removals: HarvestRemovalRepository,
+    extractions: HarvestExtractionRepository,
     colonies: ColonyRepository,
     hives: HiveRepository,
     ownTypes: OwnHiveTypeRepository,
@@ -83,12 +87,12 @@ class ColonyHarvestViewModel @AssistedInject constructor(
 
     // Eagerly: the section stays current while the colony detail is on the back stack.
     val state: StateFlow<ColonyHarvestState> = combine(
-        combine(harvest.observeEntriesOfColony(colonyId), harvest.observeBatches(), removals.observeOfColony(colonyId), ::Triple),
+        combine(harvest.observeEntriesOfColony(colonyId), harvest.observeBatches(), removals.observeOfColony(colonyId), extractions.observeAll(), ::Quad),
         ApiaryOnDate.observe(colonies.observePlacements(colonyId), hives.observeAllStays(), apiaries.observeAll()),
         combine(colonies.observeOpenPlacements(), hives.observeAll(), ownTypes.observeAll(), typeSettings.observeAll()) { placements, hiveList, own, changed ->
             HoneyRemovals.allowed(colonyId, placements, hiveList, own, changed)
         },
-    ) { (entries, batches, removalList), apiaryOn, canRecord ->
+    ) { (entries, batches, removalList, extractionList), apiaryOn, canRecord ->
         val byBatch = entries.groupBy { it.batchId }
         val rows = batches.filter { it.meta.id in byBatch }
             .sortedByDescending { it.date }
@@ -103,8 +107,10 @@ class ColonyHarvestViewModel @AssistedInject constructor(
         val years = yearly.map { (year, grams) -> YearRow(year, Grams(grams)) }.sortedByDescending { it.year }
         ColonyHarvestState(
             loading = false,
-            removals = removalList.filter { it.date.year >= firstYear }.map {
-                RemovalRow(it.meta.id, it.date, it.combs, it.amount, it.amountEntered, it.honeyType, it.extractionId != null)
+            removals = removalList.filter { it.date.year >= firstYear }.map { removal ->
+                val batchId = extractionList.firstOrNull { it.meta.id == removal.extractionId }?.batchId
+                val code = batches.firstOrNull { it.meta.id == batchId }?.code
+                RemovalRow(removal.meta.id, removal.date, removal.combs, removal.amount, removal.amountEntered, removal.honeyType, batchId != null, code)
             },
             canRecord = canRecord,
             batches = rows.filter { it.date.year >= firstYear },
@@ -115,3 +121,5 @@ class ColonyHarvestViewModel @AssistedInject constructor(
 }
 
 private fun List<HarvestEntry>.sum(): Grams = Grams(sumOf { it.amount.value })
+
+private data class Quad<A, B, C, D>(val first: A, val second: B, val third: C, val fourth: D)

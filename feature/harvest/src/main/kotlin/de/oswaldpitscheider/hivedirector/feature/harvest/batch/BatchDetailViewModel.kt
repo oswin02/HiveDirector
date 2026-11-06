@@ -9,7 +9,11 @@ import dagger.assisted.AssistedInject
 import dagger.hilt.android.lifecycle.HiltViewModel
 import de.oswaldpitscheider.hivedirector.core.model.Grams
 import de.oswaldpitscheider.hivedirector.core.model.HarvestBatch
+import de.oswaldpitscheider.hivedirector.core.model.calculation.HarvestRemovals
 import de.oswaldpitscheider.hivedirector.core.model.calculation.HarvestTotals
+import de.oswaldpitscheider.hivedirector.core.model.repository.HarvestExtractionRepository
+import de.oswaldpitscheider.hivedirector.core.model.repository.HarvestRemovalRepository
+import de.oswaldpitscheider.hivedirector.core.model.repository.PersonRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.ColonyRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.ApiaryRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.HiveRepository
@@ -27,6 +31,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import java.time.LocalDate
 import java.util.Locale
 import java.util.UUID
 
@@ -42,7 +47,17 @@ sealed interface EntrySource {
 
 data class EntryRow(val id: UUID, val source: EntrySource, val amount: Grams)
 
-data class BatchContent(val batch: HarvestBatch, val total: Grams, val entries: List<EntryRow>)
+/** HV-22, HV-25: an extraction of the batch with who did it and how many removals went into it. */
+data class ExtractionRow(val id: UUID, val date: LocalDate, val personName: String?, val amount: Grams, val removals: Int)
+
+data class BatchContent(
+    val batch: HarvestBatch,
+    val total: Grams,
+    val entries: List<EntryRow>,
+    val extractions: List<ExtractionRow> = emptyList(),
+    /** HV-22: the estimated sum of the removals in the extractions; null while there are none. */
+    val estimate: Grams? = null,
+)
 
 /** The amount as typed; null colony means the whole extractor. */
 data class EntryForm(val colonyId: UUID? = null, val amountKg: String = "")
@@ -71,6 +86,9 @@ data class BatchDetailState(
 class BatchDetailViewModel @AssistedInject constructor(
     @Assisted private val id: UUID,
     private val harvest: HarvestRepository,
+    extractions: HarvestExtractionRepository,
+    removals: HarvestRemovalRepository,
+    persons: PersonRepository,
     colonies: ColonyRepository,
     hives: HiveRepository,
     apiaries: ApiaryRepository,
@@ -86,7 +104,7 @@ class BatchDetailViewModel @AssistedInject constructor(
 
     val state: StateFlow<BatchDetailState> = combine(
         harvest.observeBatch(id),
-        harvest.observeEntries(id),
+        combine(harvest.observeEntries(id), extractions.observeOfBatch(id), removals.observeAll(), persons.observeAll(), ::Quad),
         combine(
             colonies.observeAll(),
             colonies.observeDisplayNames(),
@@ -94,7 +112,7 @@ class BatchDetailViewModel @AssistedInject constructor(
             ::Triple,
         ),
         dialog,
-    ) { batch, entries, (colonyList, displayNames, apiaryOn), dialog ->
+    ) { batch, (entries, extractionList, removalList, people), (colonyList, displayNames, apiaryOn), dialog ->
         val live = colonyList.map { it.meta.id }.toSet()
         // LO-07, LO-08: by display name in natural order, colonies without one last.
         options = listOf<Pair<UUID?, String?>>(null to "") +
@@ -109,7 +127,19 @@ class BatchDetailViewModel @AssistedInject constructor(
                 }
                 EntryRow(entry.meta.id, source, entry.amount)
             }
-            BatchDetailState(loading = false, content = BatchContent(batch, HarvestTotals.batchTotal(batch, entries), rows), dialog = dialog)
+            val names = people.associate { it.meta.id to it.name }
+            val extractionRows = extractionList.map { extraction ->
+                ExtractionRow(extraction.meta.id, extraction.date, extraction.personId?.let(names::get), extraction.amount, HarvestRemovals.of(extraction.meta.id, removalList).size)
+            }
+            val taken = extractionList.flatMap { HarvestRemovals.of(it.meta.id, removalList) }
+            BatchDetailState(
+                loading = false,
+                content = BatchContent(
+                    batch, HarvestTotals.batchTotal(batch, entries, extractionList), rows, extractionRows,
+                    estimate = taken.takeIf { it.isNotEmpty() }?.let(HarvestRemovals::estimatedSum),
+                ),
+                dialog = dialog,
+            )
         }
     }.stateIn(viewModelScope, SharingStarted.Eagerly, BatchDetailState())
 
@@ -157,3 +187,5 @@ private fun List<Pair<UUID?, String?>>.after(colonyId: UUID?): UUID? {
     val index = indexOfFirst { it.first == colonyId }
     return getOrNull(index + 1)?.first
 }
+
+private data class Quad<A, B, C, D>(val first: A, val second: B, val third: C, val fourth: D)

@@ -13,4 +13,7 @@ const val VISIBLE_TASK = "deletedAt IS NULL AND (colonyId IS NULL OR colonyId IN
 const val VISIBLE_STAY = "deletedAt IS NULL AND hiveId IN (SELECT id FROM hive WHERE deletedAt IS NULL)"
 
 /** Live and its batch is live. */
+const val VISIBLE_HARVEST_EXTRACTION = "deletedAt IS NULL AND batchId IN (SELECT id FROM harvest_batch WHERE deletedAt IS NULL)"
+
+/** Live and its batch is live. */
 const val VISIBLE_HARVEST_ENTRY = "deletedAt IS NULL AND batchId IN (SELECT id FROM harvest_batch WHERE deletedAt IS NULL)"

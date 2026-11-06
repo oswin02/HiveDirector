@@ -22,6 +22,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -44,6 +45,9 @@ import de.oswaldpitscheider.hivedirector.core.ui.R as UiR
 internal fun BatchDetailScreen(
     id: UUID,
     onEdit: () -> Unit,
+    /** HV-22: records an extraction in this batch. */
+    onRecordExtraction: () -> Unit,
+    onOpenExtraction: (UUID) -> Unit,
     onClose: () -> Unit,
     viewModel: BatchDetailViewModel = hiltViewModel<BatchDetailViewModel, BatchDetailViewModel.Factory>(
         key = "batch-detail/$id",
@@ -72,6 +76,38 @@ internal fun BatchDetailScreen(
             batch.extractorName?.let { FactItem(stringResource(R.string.harvest_batch_extractor), it) }
             batch.honeyType?.let { FactItem(stringResource(R.string.harvest_batch_honey_type), it) }
             batch.notes?.let { FactItem(stringResource(R.string.harvest_batch_notes), it) }
+
+            content.estimate?.let {
+                Text(
+                    stringResource(R.string.harvest_estimate_of_removals, kilograms(it)),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            // HV-22, HV-25: the runs of extracting; the amount of the batch is their sum and the entries below.
+            Text(stringResource(R.string.harvest_extractions), style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(top = 16.dp))
+            Button(onClick = onRecordExtraction, modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp)) {
+                Text(stringResource(R.string.harvest_extraction_record))
+            }
+            if (content.extractions.isEmpty()) {
+                Text(stringResource(R.string.harvest_extractions_empty), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+            content.extractions.forEach { row ->
+                ListItem(
+                    headlineContent = { Text(dates.format(row.date)) },
+                    supportingContent = {
+                        Text(
+                            listOfNotNull(
+                                row.personName,
+                                row.removals.takeIf { it > 0 }?.let { pluralStringResource(R.plurals.harvest_extraction_removals_count, it, it) },
+                            ).joinToString(" · "),
+                        )
+                    },
+                    trailingContent = { Text(kilograms(row.amount)) },
+                    modifier = Modifier.clickable { onOpenExtraction(row.id) },
+                )
+                HorizontalDivider()
+            }
 
             Text(stringResource(R.string.harvest_entries), style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(top = 16.dp))
             Button(onClick = viewModel::addEntry, modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp)) {

@@ -16,6 +16,7 @@ import de.oswaldpitscheider.hivedirector.core.model.HiveStatus
 import de.oswaldpitscheider.hivedirector.core.model.HiveType
 import de.oswaldpitscheider.hivedirector.core.model.LabelColour
 import de.oswaldpitscheider.hivedirector.core.model.Inspection
+import de.oswaldpitscheider.hivedirector.core.model.HarvestExtraction
 import de.oswaldpitscheider.hivedirector.core.model.HarvestRemoval
 import de.oswaldpitscheider.hivedirector.core.model.HiveTypeSetting
 import de.oswaldpitscheider.hivedirector.core.model.OwnHiveType
@@ -128,7 +129,7 @@ object SyncFileCodec {
         val own = (root["ownHiveTypes"] as? JsonArray).orEmpty().map {
             JsonObject((it as JsonObject) + ("removalAllowed" to JsonPrimitive(true)) + ("combWeightGrams" to JsonNull))
         }
-        return JsonObject(root + ("ownHiveTypes" to JsonArray(own)) + ("hiveTypeSettings" to JsonArray(emptyList())) + ("harvestRemovals" to JsonArray(emptyList())))
+        return JsonObject(root + ("ownHiveTypes" to JsonArray(own)) + ("hiveTypeSettings" to JsonArray(emptyList())) + ("harvestRemovals" to JsonArray(emptyList())) + ("harvestExtractions" to JsonArray(emptyList())))
     }
 
     /** The oldest version that is still read. */
@@ -312,6 +313,13 @@ object SyncFileCodec {
             "personId" to record.personId.json(),
             "extractionId" to record.extractionId.json(),
         )
+        // Format 6 (HV-22): one run of extracting combs.
+        is HarvestExtraction -> listOf(
+            "batchId" to record.batchId.json(),
+            "date" to record.date.json(),
+            "personId" to record.personId.json(),
+            "amountGrams" to JsonPrimitive(record.amount.value),
+        )
         // Format 6 (HT-11): a null field keeps the default of the type.
         is HiveTypeSetting -> listOf(
             "code" to record.code.json(),
@@ -407,6 +415,7 @@ object SyncFileCodec {
                 meta, o.uuid("colonyId"), o.date("date"), o.intOrNull("combs"), o.intOrNull("amountGrams")?.let(::Grams),
                 o.boolean("amountEntered"), o.stringOrNull("honeyType"), o.uuidOrNull("personId"), o.uuidOrNull("extractionId"),
             )
+            RecordKind.HARVEST_EXTRACTION -> HarvestExtraction(meta, o.uuid("batchId"), o.date("date"), o.uuidOrNull("personId"), Grams(o.int("amountGrams")))
             RecordKind.HIVE_TYPE_SETTING -> HiveTypeSetting(
                 meta, o.code("code", HiveType::fromCode), o.stringOrNull("name"), o.codeOrNull("colour", LabelColour::fromCode),
                 o.booleanOrNull("removalAllowed"), o.intOrNull("combWeightGrams")?.let(::Grams),

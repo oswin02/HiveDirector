@@ -17,6 +17,7 @@ import de.oswaldpitscheider.hivedirector.core.model.QueenCells
 import de.oswaldpitscheider.hivedirector.core.model.RecordMeta
 import de.oswaldpitscheider.hivedirector.core.model.Person
 import de.oswaldpitscheider.hivedirector.core.model.HiveType
+import de.oswaldpitscheider.hivedirector.core.model.HarvestExtraction
 import de.oswaldpitscheider.hivedirector.core.model.HarvestRemoval
 import de.oswaldpitscheider.hivedirector.core.model.HiveTypeSetting
 import de.oswaldpitscheider.hivedirector.core.model.OwnHiveType
@@ -73,6 +74,8 @@ object SyncFixtures {
         meta(19), colony.meta.id, LocalDate.of(2026, 7, 10), combs = 6, amount = Grams(13_500), amountEntered = false,
         honeyType = "Linde", personId = person.meta.id,
     )
+    /** Format 6 (HV-22): one extraction of the batch, with the removal that went into it. */
+    val extraction = HarvestExtraction(meta(20), batch.meta.id, LocalDate.of(2026, 7, 12), person.meta.id, Grams(38_500))
     /** Format 5 (TP-01): one template of every kind. */
     val treatmentTemplate = Template(
         meta(16), "Oxalsäure träufeln", 0, quickAction = true,
@@ -92,7 +95,7 @@ object SyncFixtures {
 
     val allRecords = listOf(
         apiary, hive, typedHive, colony, placement, stay, inspection, treatment, batch, entry, person, task, apiaryTask, ownType,
-        treatmentTemplate, inspectionTemplate, taskTemplate, typeSetting, removal,
+        treatmentTemplate, inspectionTemplate, taskTemplate, typeSetting, removal, extraction,
     )
 
     val file = SyncFile(

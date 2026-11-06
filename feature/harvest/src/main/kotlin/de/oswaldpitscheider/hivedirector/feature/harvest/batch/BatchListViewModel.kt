@@ -4,7 +4,10 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import de.oswaldpitscheider.hivedirector.core.model.Grams
+import de.oswaldpitscheider.hivedirector.core.model.calculation.HarvestRemovals
 import de.oswaldpitscheider.hivedirector.core.model.calculation.HarvestTotals
+import de.oswaldpitscheider.hivedirector.core.model.repository.HarvestExtractionRepository
+import de.oswaldpitscheider.hivedirector.core.model.repository.HarvestRemovalRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.HarvestRepository
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -16,15 +19,27 @@ import javax.inject.Inject
 
 data class BatchRow(val id: UUID, val code: String, val date: LocalDate, val total: Grams)
 
-data class BatchListState(val loading: Boolean = true, val rows: List<BatchRow> = emptyList())
+data class BatchListState(
+    val loading: Boolean = true,
+    val rows: List<BatchRow> = emptyList(),
+    /** HV-15, HV-21: how many removals are in no extraction. */
+    val notExtracted: Int = 0,
+)
 
-/** The harvest batches, newest extraction first, each with its total (HV-06). */
+/** The harvest batches, newest first, each with its total (HV-06), and how many removals wait for an extraction (HV-21). */
 @HiltViewModel
-class BatchListViewModel @Inject constructor(harvest: HarvestRepository) : ViewModel() {
-    val state: StateFlow<BatchListState> = combine(harvest.observeBatches(), harvest.observeAllEntries()) { batches, entries ->
+class BatchListViewModel @Inject constructor(
+    harvest: HarvestRepository,
+    extractions: HarvestExtractionRepository,
+    removals: HarvestRemovalRepository,
+) : ViewModel() {
+    val state: StateFlow<BatchListState> = combine(
+        harvest.observeBatches(), harvest.observeAllEntries(), extractions.observeAll(), removals.observeAll(),
+    ) { batches, entries, extractionList, removalList ->
         BatchListState(
             loading = false,
-            rows = batches.sortedByDescending { it.date }.map { BatchRow(it.meta.id, it.code, it.date, HarvestTotals.batchTotal(it, entries)) },
+            rows = batches.sortedByDescending { it.date }.map { BatchRow(it.meta.id, it.code, it.date, HarvestTotals.batchTotal(it, entries, extractionList)) },
+            notExtracted = HarvestRemovals.open(removalList, extractionList).size,
         )
     }.stateIn(viewModelScope, SharingStarted.Eagerly, BatchListState())
 }

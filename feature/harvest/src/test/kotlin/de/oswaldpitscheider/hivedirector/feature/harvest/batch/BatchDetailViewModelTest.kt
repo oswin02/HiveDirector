@@ -1,6 +1,15 @@
 package de.oswaldpitscheider.hivedirector.feature.harvest.batch
 
 import de.oswaldpitscheider.hivedirector.core.model.Grams
+import de.oswaldpitscheider.hivedirector.core.model.HarvestExtraction
+import de.oswaldpitscheider.hivedirector.core.model.HarvestRemoval
+import de.oswaldpitscheider.hivedirector.core.testing.FakeHarvestExtractionRepository
+import de.oswaldpitscheider.hivedirector.core.testing.FakeHarvestRemovalRepository
+import de.oswaldpitscheider.hivedirector.core.testing.FakePersonRepository
+import de.oswaldpitscheider.hivedirector.core.testing.person
+import de.oswaldpitscheider.hivedirector.core.testing.testMeta
+import java.time.LocalDate
+import java.util.UUID
 import de.oswaldpitscheider.hivedirector.core.model.validation.ValidationError
 import de.oswaldpitscheider.hivedirector.core.testing.FakeApiaryRepository
 import de.oswaldpitscheider.hivedirector.core.testing.FakeColonyRepository
@@ -48,7 +57,11 @@ class BatchDetailViewModelTest {
     @AfterEach
     fun tearDown() = Locale.setDefault(default)
 
-    private fun detail() = BatchDetailViewModel(sept.meta.id, harvest, colonies, hives, apiaries)
+    private val removals = FakeHarvestRemovalRepository()
+    private val extractions = FakeHarvestExtractionRepository(removals, harvest)
+    private val persons = FakePersonRepository()
+
+    private fun detail() = BatchDetailViewModel(sept.meta.id, harvest, extractions, removals, persons, colonies, hives, apiaries)
 
     private val BatchDetailViewModel.content get() = state.value.content!!
 
@@ -172,5 +185,40 @@ class BatchDetailViewModelTest {
         harvest.batches.value = emptyList()
 
         assertTrue(detail().state.value.closed)
+    }
+
+    @Test
+    fun `HV-22 HV-25 the extractions are listed newest first with date, person and amount, and count in the total`() {
+        val anna = person("Anna")
+        persons.persons.value = listOf(anna)
+        harvest.entries.value = listOf(entry(sept, 2_000))
+        extractions.extractions.value = listOf(
+            HarvestExtraction(testMeta(), sept.meta.id, LocalDate.of(2026, 9, 5), anna.meta.id, Grams(20_000)),
+            HarvestExtraction(testMeta(), sept.meta.id, LocalDate.of(2026, 9, 6), null, Grams(10_500)),
+            HarvestExtraction(testMeta(), UUID.randomUUID(), LocalDate.of(2026, 9, 7), null, Grams(99_000)),
+        )
+
+        val content = detail().content
+
+        assertEquals(listOf(LocalDate.of(2026, 9, 6), LocalDate.of(2026, 9, 5)), content.extractions.map { it.date })
+        assertEquals(listOf(null, "Anna"), content.extractions.map { it.personName })
+        assertEquals(listOf(Grams(10_500), Grams(20_000)), content.extractions.map { it.amount })
+        assertEquals(Grams(32_500), content.total)
+    }
+
+    @Test
+    fun `HV-22 the estimated sum of the removals in the extractions is shown next to the total`() {
+        val extraction = HarvestExtraction(testMeta(), sept.meta.id, LocalDate.of(2026, 9, 5), null, Grams(20_000))
+        extractions.extractions.value = listOf(extraction)
+        removals.removals.value = listOf(
+            HarvestRemoval(testMeta(), linde.meta.id, LocalDate.of(2026, 9, 4), 5, Grams(10_000), extractionId = extraction.meta.id),
+            HarvestRemoval(testMeta(), akazie.meta.id, LocalDate.of(2026, 9, 4), 4, Grams(9_000), extractionId = extraction.meta.id),
+            HarvestRemoval(testMeta(), akazie.meta.id, LocalDate.of(2026, 9, 4), 4, Grams(7_000)),
+        )
+
+        val content = detail().content
+
+        assertEquals(Grams(19_000), content.estimate)
+        assertEquals(listOf(2), content.extractions.map { it.removals })
     }
 }

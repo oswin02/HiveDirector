@@ -61,4 +61,32 @@
     <string name="harvest_error_combs_format">Gib eine ganze Zahl ein.</string>
     <string name="harvest_scan_removals">Entnahmen scannen</string>
     <string name="harvest_removal_estimate_live">Schätzung: ca. %1$s</string>
+    <string name="harvest_extractions">Schleuderungen</string>
+    <string name="harvest_extraction_record">Schleuderung erfassen</string>
+    <string name="harvest_extraction_new">Schleuderung</string>
+    <string name="harvest_extraction_edit">Schleuderung bearbeiten</string>
+    <string name="harvest_extraction_date">Datum</string>
+    <string name="harvest_extraction_removals">Geschleuderte Entnahmen</string>
+    <string name="harvest_extraction_removals_none">Keine Entnahme wartet. Die Menge kannst du trotzdem eintragen.</string>
+    <string name="harvest_extraction_amount">Menge in kg</string>
+    <string name="harvest_extraction_estimate">Schätzung der gewählten Entnahmen: ca. %1$s</string>
+    <string name="harvest_extraction_delete_title">Schleuderung löschen?</string>
+    <string name="harvest_extraction_delete_text">Ihre Entnahmen sind dann wieder nicht geschleudert.</string>
+    <string name="harvest_extractions_empty">Noch keine Schleuderung</string>
+    <plurals name="harvest_extraction_removals_count">
+        <item quantity="one">%1$d Entnahme</item>
+        <item quantity="other">%1$d Entnahmen</item>
+    </plurals>
+    <string name="harvest_estimate_of_removals">Schätzung der Entnahmen: ca. %1$s</string>
+    <string name="harvest_type_question_title">Sorte ändern?</string>
+    <string name="harvest_type_question_text">Die Charge hat die Sorte „%1$s“, aber Entnahmen einer anderen Sorte sind dazugekommen. Welche Sorte soll die Charge haben?</string>
+    <string name="harvest_type_question_text_none">Die Charge hat noch keine Sorte, und Entnahmen mehrerer Sorten sind dazugekommen. Welche Sorte soll die Charge haben?</string>
+    <string name="harvest_type_keep">Beibehalten</string>
+    <string name="harvest_not_extracted">Noch nicht geschleudert</string>
+    <plurals name="harvest_not_extracted_count">
+        <item quantity="one">%1$d Entnahme wartet auf die Schleuderung</item>
+        <item quantity="other">%1$d Entnahmen warten auf die Schleuderung</item>
+    </plurals>
+    <string name="harvest_not_extracted_empty">Alle Entnahmen sind geschleudert.</string>
+    <string name="harvest_apiary_none">Kein Stand</string>
 </resources>

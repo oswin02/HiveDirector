@@ -102,4 +102,7 @@ enum class ValidationError {
 
     /** HV-13: the combs are 1 to 99. */
     COMBS_OUT_OF_RANGE,
+
+    /** HV-22: a removal chosen for an extraction is not there, or belongs to another extraction. */
+    REMOVAL_NOT_AVAILABLE,
 }

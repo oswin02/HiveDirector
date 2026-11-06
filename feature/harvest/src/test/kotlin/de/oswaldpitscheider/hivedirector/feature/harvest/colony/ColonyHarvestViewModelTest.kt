@@ -42,10 +42,11 @@ class ColonyHarvestViewModelTest {
     private val apiaries = FakeApiaryRepository().apply { apiaries.value = emptyList() }
 
     private val removals = FakeHarvestRemovalRepository()
+    private val extractions = de.oswaldpitscheider.hivedirector.core.testing.FakeHarvestExtractionRepository(removals, harvest)
     private val ownTypes = FakeOwnHiveTypeRepository(hives)
     private val typeSettings = FakeHiveTypeSettingRepository()
 
-    private fun harvestOf() = ColonyHarvestViewModel(linde.meta.id, harvest, removals, colonies, hives, ownTypes, typeSettings, apiaries, TEST_CLOCK, TEST_ZONE)
+    private fun harvestOf() = ColonyHarvestViewModel(linde.meta.id, harvest, removals, extractions, colonies, hives, ownTypes, typeSettings, apiaries, TEST_CLOCK, TEST_ZONE)
 
     @Test
     fun `HM-41 the detail shows the harvest of this and last year and says when there is older harvest`() {
@@ -139,6 +140,26 @@ class ColonyHarvestViewModelTest {
         colonies.placements.value = listOf(placement(linde, nuc, "2026-04-01"))
 
         assertFalse(harvestOf().state.value.canRecord)
+    }
+
+    @Test
+    fun `HV-12 a removal that went into an extraction shows the code of its batch, a deleted extraction frees it`() {
+        val july = batch("2026-07-A", "2026-07-10")
+        harvest.batches.value = listOf(july)
+        val extraction = de.oswaldpitscheider.hivedirector.core.model.HarvestExtraction(testMeta(), july.meta.id, LocalDate.of(2026, 7, 12), null, Grams(30_000))
+        extractions.extractions.value = listOf(extraction)
+        removals.removals.value = listOf(
+            removal(linde.meta.id, "2026-07-10", combs = 6, grams = 13_500).copy(extractionId = extraction.meta.id),
+            removal(linde.meta.id, "2026-07-01", combs = 3, grams = 6_750),
+        )
+
+        assertEquals(listOf("2026-07-A", null), harvestOf().state.value.removals.map { it.batchCode })
+        assertEquals(listOf(true, false), harvestOf().state.value.removals.map { it.extracted })
+
+        extractions.extractions.value = emptyList()
+
+        assertEquals(listOf(null, null), harvestOf().state.value.removals.map { it.batchCode })
+        assertEquals(listOf(false, false), harvestOf().state.value.removals.map { it.extracted })
     }
 
     private fun removal(colonyId: UUID, date: String, combs: Int, grams: Int) =

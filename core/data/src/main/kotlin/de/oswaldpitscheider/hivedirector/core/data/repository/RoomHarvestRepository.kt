@@ -66,8 +66,9 @@ class RoomHarvestRepository @Inject constructor(
             val row = batches.findLive(id) ?: return@withTransaction WriteResult.NotFound
             val batch = row.toDomain()
             batches.update(batch.copy(meta = stamp.delete(batch.meta)).toEntity(row.meta.syncedVersion))
-            // HV-08: the entries share the batch's deletedAt, so they can be restored together (ADR 0010).
+            // HV-08, HV-24: the entries and extractions share the batch's deletedAt, so they can be restored together (ADR 0010).
             entries.deleteLiveOfBatch(id, stamp.at, stamp.by)
+            db.harvestExtractionDao().deleteLiveOfBatch(id, stamp.at, stamp.by)
             WriteResult.Saved(Unit)
         }
     }

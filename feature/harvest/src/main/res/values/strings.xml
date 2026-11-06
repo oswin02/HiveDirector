@@ -61,4 +61,32 @@
     <string name="harvest_error_combs_format">Enter a whole number.</string>
     <string name="harvest_scan_removals">Scan removals</string>
     <string name="harvest_removal_estimate_live">Estimate: about %1$s</string>
+    <string name="harvest_extractions">Extractions</string>
+    <string name="harvest_extraction_record">Record extraction</string>
+    <string name="harvest_extraction_new">Extraction</string>
+    <string name="harvest_extraction_edit">Edit extraction</string>
+    <string name="harvest_extraction_date">Date</string>
+    <string name="harvest_extraction_removals">Removals extracted</string>
+    <string name="harvest_extraction_removals_none">No removal is waiting. You can enter the amount anyway.</string>
+    <string name="harvest_extraction_amount">Amount in kg</string>
+    <string name="harvest_extraction_estimate">Estimate of the chosen removals: about %1$s</string>
+    <string name="harvest_extraction_delete_title">Delete extraction?</string>
+    <string name="harvest_extraction_delete_text">Its removals are not extracted yet again.</string>
+    <string name="harvest_extractions_empty">No extraction yet</string>
+    <plurals name="harvest_extraction_removals_count">
+        <item quantity="one">%1$d removal</item>
+        <item quantity="other">%1$d removals</item>
+    </plurals>
+    <string name="harvest_estimate_of_removals">Estimate of the removals: about %1$s</string>
+    <string name="harvest_type_question_title">Change the honey type?</string>
+    <string name="harvest_type_question_text">The batch has the honey type “%1$s”, but removals of another type went in. Which type should the batch have?</string>
+    <string name="harvest_type_question_text_none">The batch has no honey type yet, and removals of several types went in. Which type should the batch have?</string>
+    <string name="harvest_type_keep">Keep</string>
+    <string name="harvest_not_extracted">Not extracted yet</string>
+    <plurals name="harvest_not_extracted_count">
+        <item quantity="one">%1$d removal waits for an extraction</item>
+        <item quantity="other">%1$d removals wait for an extraction</item>
+    </plurals>
+    <string name="harvest_not_extracted_empty">All removals are extracted.</string>
+    <string name="harvest_apiary_none">No apiary</string>
 </resources>

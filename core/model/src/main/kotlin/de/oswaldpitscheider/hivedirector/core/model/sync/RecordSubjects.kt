@@ -8,6 +8,7 @@ import de.oswaldpitscheider.hivedirector.core.model.HarvestEntry
 import de.oswaldpitscheider.hivedirector.core.model.Hive
 import de.oswaldpitscheider.hivedirector.core.model.HiveStay
 import de.oswaldpitscheider.hivedirector.core.model.Inspection
+import de.oswaldpitscheider.hivedirector.core.model.HarvestExtraction
 import de.oswaldpitscheider.hivedirector.core.model.HarvestRemoval
 import de.oswaldpitscheider.hivedirector.core.model.HiveTypeSetting
 import de.oswaldpitscheider.hivedirector.core.model.OwnHiveType
@@ -44,6 +45,7 @@ internal object RecordSubjects {
             is Treatment -> named(record.colonyId)
             is HarvestEntry -> named(record.batchId)
             is HarvestRemoval -> named(record.colonyId)
+            is HarvestExtraction -> named(record.batchId)
         }
     }
 
@@ -53,6 +55,7 @@ internal object RecordSubjects {
         is ColonyPlacement -> record.from
         is HiveStay -> record.from
         is HarvestRemoval -> record.date
+        is HarvestExtraction -> record.date
         is Task -> record.dueDate
         else -> null
     }

@@ -153,6 +153,16 @@ data class OwnHiveTypeEntity(
     val combWeightGrams: Int? = null,
 )
 
+/** Since version 7 (HV-22): one run of extracting combs, a part of a batch. */
+@Entity(tableName = "harvest_extraction", primaryKeys = ["id"])
+data class HarvestExtractionEntity(
+    @Embedded val meta: MetaColumns,
+    val batchId: UUID,
+    val date: LocalDate,
+    val personId: UUID?,
+    val amountGrams: Int,
+)
+
 /** Since version 7 (HV-12): honey taken from a colony before the extraction. */
 @Entity(tableName = "harvest_removal", primaryKeys = ["id"])
 data class HarvestRemovalEntity(

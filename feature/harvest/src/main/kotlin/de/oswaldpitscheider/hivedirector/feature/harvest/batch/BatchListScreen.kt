@@ -14,6 +14,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -32,6 +33,7 @@ internal fun BatchListScreen(
     onAdd: () -> Unit,
     onOpen: (UUID) -> Unit,
     /** HV-14: starts the scan mode for removals. */
+    onNotExtracted: () -> Unit,
     onScanRemovals: () -> Unit,
     onBack: () -> Unit,
     viewModel: BatchListViewModel = hiltViewModel()) {
@@ -46,22 +48,30 @@ internal fun BatchListScreen(
             }
         },
     ) { padding ->
-        when {
-            state.loading -> LoadingIndicator(Modifier.padding(padding))
-            state.rows.isEmpty() -> EmptyMessage(stringResource(R.string.harvest_batches_empty), Modifier.padding(padding))
-            else -> {
-                val dates = rememberDateFormatter()
-                LazyColumn(Modifier.padding(padding)) {
-                    items(state.rows, key = { it.id }) { row ->
-                        ListItem(
-                            headlineContent = { Text(row.code) },
-                            supportingContent = { Text(dates.format(row.date)) },
-                            trailingContent = { Text(kilograms(row.total)) },
-                            modifier = Modifier.clickable { onOpen(row.id) },
-                        )
-                        HorizontalDivider()
-                    }
-                }
+        if (state.loading) {
+            LoadingIndicator(Modifier.padding(padding))
+            return@ReadableScaffold
+        }
+        val dates = rememberDateFormatter()
+        LazyColumn(Modifier.padding(padding)) {
+            // HV-15, HV-21: the removals waiting for an extraction come first.
+            item {
+                ListItem(
+                    headlineContent = { Text(stringResource(R.string.harvest_not_extracted)) },
+                    supportingContent = { Text(pluralStringResource(R.plurals.harvest_not_extracted_count, state.notExtracted, state.notExtracted)) },
+                    modifier = Modifier.clickable(onClick = onNotExtracted),
+                )
+                HorizontalDivider()
+            }
+            if (state.rows.isEmpty()) item { EmptyMessage(stringResource(R.string.harvest_batches_empty)) }
+            items(state.rows, key = { it.id }) { row ->
+                ListItem(
+                    headlineContent = { Text(row.code) },
+                    supportingContent = { Text(dates.format(row.date)) },
+                    trailingContent = { Text(kilograms(row.total)) },
+                    modifier = Modifier.clickable { onOpen(row.id) },
+                )
+                HorizontalDivider()
             }
         }
     }

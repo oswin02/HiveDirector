@@ -18,6 +18,9 @@ interface HarvestRemovalDao {
     @Query("SELECT * FROM harvest_removal WHERE id = :id AND deletedAt IS NULL")
     suspend fun findLive(id: UUID): HarvestRemovalEntity?
 
+    @Query("SELECT * FROM harvest_removal WHERE extractionId = :extractionId AND deletedAt IS NULL")
+    suspend fun liveOfExtraction(extractionId: UUID): List<HarvestRemovalEntity>
+
     @Insert
     suspend fun insert(removal: HarvestRemovalEntity)
 

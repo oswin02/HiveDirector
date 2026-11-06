@@ -98,7 +98,7 @@ private fun RemovalListItem(row: RemovalRow, date: String, modifier: Modifier) {
                 listOfNotNull(
                     date,
                     row.honeyType,
-                    stringResource(if (row.extracted) R.string.harvest_removal_extracted else R.string.harvest_removal_not_extracted),
+                    row.batchCode ?: stringResource(if (row.extracted) R.string.harvest_removal_extracted else R.string.harvest_removal_not_extracted),
                 ).joinToString(" · "),
             )
         },

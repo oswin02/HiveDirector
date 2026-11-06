@@ -9,6 +9,8 @@ import de.oswaldpitscheider.hivedirector.core.model.Hive
 import de.oswaldpitscheider.hivedirector.core.model.HiveNumber
 import de.oswaldpitscheider.hivedirector.core.model.HiveType
 import de.oswaldpitscheider.hivedirector.core.model.Grams
+import de.oswaldpitscheider.hivedirector.core.model.HarvestBatch
+import de.oswaldpitscheider.hivedirector.core.model.HarvestExtraction
 import de.oswaldpitscheider.hivedirector.core.model.HarvestRemoval
 import de.oswaldpitscheider.hivedirector.core.model.HiveTypeSetting
 import de.oswaldpitscheider.hivedirector.core.model.LabelColour
@@ -118,6 +120,18 @@ class RoomSyncStoreTest : DatabaseTest() {
             HarvestRemoval(RecordMeta(ids.newId(), 2, now, device, null), colony, java.time.LocalDate.of(2026, 7, 11), null, Grams(11_500), true, null, null, ids.newId()),
         )
         val items = removals.map { SyncItem.Live(it) }
+
+        store.save(items, LocalRecords.NONE, purgeBefore = now.minusSeconds(1))
+
+        assertEquals(items.toSet(), store.read().items.toSet())
+        assertEquals(0, store.observeUnsynced().first())
+    }
+
+    @Test
+    fun `HV-22 extractions are saved from the file with their batch and read back`() = runTest {
+        val batch = HarvestBatch(RecordMeta(ids.newId(), 1, now, device, null), "2026-07-A", java.time.LocalDate.of(2026, 7, 1))
+        val extraction = HarvestExtraction(RecordMeta(ids.newId(), 1, now, device, null), batch.meta.id, java.time.LocalDate.of(2026, 7, 12), ids.newId(), Grams(38_500))
+        val items = listOf(SyncItem.Live(batch), SyncItem.Live(extraction))
 
         store.save(items, LocalRecords.NONE, purgeBefore = now.minusSeconds(1))
 
