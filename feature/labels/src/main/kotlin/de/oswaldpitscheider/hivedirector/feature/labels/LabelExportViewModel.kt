@@ -1,7 +1,9 @@
 package de.oswaldpitscheider.hivedirector.feature.labels
 
 import de.oswaldpitscheider.hivedirector.core.model.calculation.HiveTypes
+import de.oswaldpitscheider.hivedirector.core.model.HiveTypeSetting
 import de.oswaldpitscheider.hivedirector.core.model.OwnHiveType
+import de.oswaldpitscheider.hivedirector.core.model.repository.HiveTypeSettingRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.OwnHiveTypeRepository
 import de.oswaldpitscheider.hivedirector.core.model.calculation.LabelColours
 import de.oswaldpitscheider.hivedirector.core.model.calculation.HiveTypeLabel
@@ -90,6 +92,7 @@ class LabelExportViewModel @AssistedInject constructor(
     private val hives: HiveRepository,
     private val settings: SettingsRepository,
     private val types: OwnHiveTypeRepository,
+    private val typeSettings: HiveTypeSettingRepository,
     private val ids: IdGenerator,
     private val writer: LabelPdfWriter,
     private val log: ErrorLog,
@@ -106,6 +109,7 @@ class LabelExportViewModel @AssistedInject constructor(
 
     private var existing: List<Hive> = emptyList()
     private var ownTypes: List<OwnHiveType> = emptyList()
+    private var changedTypes: List<HiveTypeSetting> = emptyList()
     private var typeLine = false
     private var appLine = true
     private var previewJob: Job? = null
@@ -115,10 +119,11 @@ class LabelExportViewModel @AssistedInject constructor(
             val page = settings.labelPage.first()
             existing = hives.observeAll().first()
             ownTypes = types.observeAll().first()
+            changedTypes = typeSettings.observeAll().first()
             typeLine = settings.labelTypeLine.first()
             appLine = settings.labelAppLine.first()
             if (hiveIds == null) {
-                _state.update { it.copy(loading = false, page = page, typeChoices = HiveTypes.choices(ownTypes)) }
+                _state.update { it.copy(loading = false, page = page, typeChoices = HiveTypes.choices(ownTypes, changedTypes)) }
                 showAdvance(AdvanceForm(prefix = DEFAULT_PREFIX, from = "1", to = page.labelsPerPage.toString()), pause = false)
             } else {
                 val byId = existing.associateBy { it.meta.id }
@@ -128,8 +133,8 @@ class LabelExportViewModel @AssistedInject constructor(
                         code = QrCode.encode(hive),
                         title = hive.displayName,
                         number = hive.number.value.takeIf { it != hive.displayName },
-                        type = HiveTypes.label(hive, names).takeIf { typeLine },
-                        colour = LabelColours.of(hive, ownTypes),
+                        type = HiveTypes.label(hive, names, changedTypes).takeIf { typeLine },
+                        colour = LabelColours.of(hive, ownTypes, changedTypes),
                         appLine = appLine,
                     )
                 }
@@ -187,12 +192,12 @@ class LabelExportViewModel @AssistedInject constructor(
                     HiveTypeChoice.None -> null
                 }
                 val label = when (val type = form.type) {
-                    is HiveTypeChoice.Predefined -> HiveTypeLabel.Predefined(type.type)
+                    is HiveTypeChoice.Predefined -> HiveTypeLabel.Predefined(type.type, type.name)
                     is HiveTypeChoice.Own -> HiveTypeLabel.Own(type.name)
                     HiveTypeChoice.None -> null
                 }
                 val colour = when (val type = form.type) {
-                    is HiveTypeChoice.Predefined -> LabelColours.of(type.type)
+                    is HiveTypeChoice.Predefined -> LabelColours.of(type.type, changedTypes.firstOrNull { it.code == type.type })
                     is HiveTypeChoice.Own -> ownTypes.firstOrNull { it.meta.id == type.id }?.colour?.rgb ?: LabelColours.HONEY
                     HiveTypeChoice.None -> LabelColours.HONEY
                 }

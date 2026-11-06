@@ -11,6 +11,7 @@ import de.oswaldpitscheider.hivedirector.core.model.HiveStatus
 import de.oswaldpitscheider.hivedirector.core.model.repository.ApiaryRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.ColonyRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.HiveRepository
+import de.oswaldpitscheider.hivedirector.core.model.repository.HiveTypeSettingRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.OwnHiveTypeRepository
 import de.oswaldpitscheider.hivedirector.core.model.calculation.HiveTypeChoice
 import de.oswaldpitscheider.hivedirector.core.model.calculation.HiveTypes
@@ -20,6 +21,7 @@ import de.oswaldpitscheider.hivedirector.core.model.validation.ValidationError
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -69,6 +71,7 @@ class HiveEditViewModel @AssistedInject constructor(
     private val hives: HiveRepository,
     apiaries: ApiaryRepository,
     types: OwnHiveTypeRepository,
+    typeSettings: HiveTypeSettingRepository,
     private val colonies: ColonyRepository,
 ) : ViewModel() {
 
@@ -90,12 +93,14 @@ class HiveEditViewModel @AssistedInject constructor(
             }
         }
         viewModelScope.launch {
-            types.observeAll().collect { list -> _state.update { it.copy(typeChoices = HiveTypes.choices(list)) } }
+            combine(types.observeAll(), typeSettings.observeAll(), ::Pair).collect { (list, changed) ->
+                _state.update { it.copy(typeChoices = HiveTypes.choices(list, changed)) }
+            }
         }
         if (id != null) {
             viewModelScope.launch {
                 val hive = hives.observe(id).first()
-                val choices = HiveTypes.choices(types.observeAll().first())
+                val choices = HiveTypes.choices(types.observeAll().first(), typeSettings.observeAll().first())
                 if (hive != null && hive.type == null && HiveTypes.choiceOf(hive, choices) == null) deletedOwnTypeId = hive.ownTypeId
                 _state.update {
                     if (hive == null) it.copy(loading = false, closed = true) else it.copy(loading = false, form = hive.toForm(choices))

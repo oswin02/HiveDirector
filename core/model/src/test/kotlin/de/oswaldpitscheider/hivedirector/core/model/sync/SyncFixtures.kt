@@ -17,6 +17,7 @@ import de.oswaldpitscheider.hivedirector.core.model.QueenCells
 import de.oswaldpitscheider.hivedirector.core.model.RecordMeta
 import de.oswaldpitscheider.hivedirector.core.model.Person
 import de.oswaldpitscheider.hivedirector.core.model.HiveType
+import de.oswaldpitscheider.hivedirector.core.model.HiveTypeSetting
 import de.oswaldpitscheider.hivedirector.core.model.OwnHiveType
 import de.oswaldpitscheider.hivedirector.core.model.LabelColour
 import de.oswaldpitscheider.hivedirector.core.model.Task
@@ -28,7 +29,7 @@ import java.time.Instant
 import java.time.LocalDate
 import java.util.UUID
 
-/** Fixed records of every kind, matching the example file of the current format, `sync/format-v5.json`. */
+/** Fixed records of every kind, matching the example file of the current format, `sync/format-v6.json`. */
 object SyncFixtures {
     val DEVICE_A: UUID = UUID.fromString("0b6e1f2a-5c1d-4d8e-9a77-2f3c4b5d6e7f")
     val DEVICE_B: UUID = UUID.fromString("7c1d2e3f-4a5b-4c6d-8e9f-0a1b2c3d4e5f")
@@ -42,7 +43,9 @@ object SyncFixtures {
     val apiary = Apiary(meta(1), "Linde", "Hang über dem Dorf", 46.6714, 11.1528, null)
     /** Format 3: the hive's apiary is in [stay] (WA-11). */
     val hive = Hive(meta(2), HiveNumber("V-2026-014"), "Linden 3", null, HiveStatus.ACTIVE, null, type = HiveType.DADANT)
-    val ownType = OwnHiveType(meta(14), "Warré", LabelColour.OLIVE)
+    val ownType = OwnHiveType(meta(14), "Warré", LabelColour.OLIVE, removalAllowed = false, combWeight = Grams(1_800))
+    /** Format 6 (HT-11): the changes of a predefined type. */
+    val typeSetting = HiveTypeSetting(meta(18), HiveType.DADANT, "Dadant 12", LabelColour.TEAL, removalAllowed = true, combWeight = Grams(2_250))
     val typedHive = Hive(meta(15), HiveNumber("V-2026-015"), null, null, HiveStatus.ACTIVE, null, ownTypeId = ownType.meta.id)
     val colony = Colony(
         meta(3), "Akazie", ColonyOrigin.SWARM, "Schwarm vom Nachbarn", 2025, true, "Carnica",
@@ -83,7 +86,7 @@ object SyncFixtures {
 
     val allRecords = listOf(
         apiary, hive, typedHive, colony, placement, stay, inspection, treatment, batch, entry, person, task, apiaryTask, ownType,
-        treatmentTemplate, inspectionTemplate, taskTemplate,
+        treatmentTemplate, inspectionTemplate, taskTemplate, typeSetting,
     )
 
     val file = SyncFile(

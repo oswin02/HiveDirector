@@ -226,7 +226,7 @@ class LabelTexts(val appName: String, val appSite: String, val typeName: (HiveTy
             appSite = context.getString(R.string.labels_app_site),
             typeName = { label ->
                 when (label) {
-                    is HiveTypeLabel.Predefined -> context.getString(label.type.nameRes())
+                    is HiveTypeLabel.Predefined -> label.name ?: context.getString(label.type.nameRes())
                     is HiveTypeLabel.Own -> label.name
                     HiveTypeLabel.DeletedOwn -> context.getString(UiR.string.core_ui_hive_type_deleted)
                 }

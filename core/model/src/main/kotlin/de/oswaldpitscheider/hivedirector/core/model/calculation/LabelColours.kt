@@ -1,6 +1,7 @@
 package de.oswaldpitscheider.hivedirector.core.model.calculation
 
 import de.oswaldpitscheider.hivedirector.core.model.Hive
+import de.oswaldpitscheider.hivedirector.core.model.HiveTypeSetting
 import de.oswaldpitscheider.hivedirector.core.model.HiveType
 import de.oswaldpitscheider.hivedirector.core.model.LabelColour
 import de.oswaldpitscheider.hivedirector.core.model.OwnHiveType
@@ -22,9 +23,12 @@ object LabelColours {
 
     fun of(type: HiveType): Int = colourOf(type).rgb
 
+    /** HT-11: the colour changed in the setting of the type, else the fixed one. */
+    fun of(type: HiveType, setting: HiveTypeSetting?): Int = (setting?.colour ?: colourOf(type)).rgb
+
     /** QR-37: the predefined type wins over an own type, which only a damaged file adds as well (HT-01). */
-    fun of(hive: Hive, ownTypes: List<OwnHiveType>): Int {
-        hive.type?.let { return of(it) }
+    fun of(hive: Hive, ownTypes: List<OwnHiveType>, settings: List<HiveTypeSetting> = emptyList()): Int {
+        hive.type?.let { type -> return of(type, settings.firstOrNull { it.code == type }) }
         val own = hive.ownTypeId ?: return HONEY
         return ownTypes.firstOrNull { it.meta.id == own }?.colour?.rgb ?: HONEY
     }

@@ -8,6 +8,9 @@ import de.oswaldpitscheider.hivedirector.core.model.Person
 import de.oswaldpitscheider.hivedirector.core.model.Hive
 import de.oswaldpitscheider.hivedirector.core.model.HiveNumber
 import de.oswaldpitscheider.hivedirector.core.model.HiveType
+import de.oswaldpitscheider.hivedirector.core.model.Grams
+import de.oswaldpitscheider.hivedirector.core.model.HiveTypeSetting
+import de.oswaldpitscheider.hivedirector.core.model.LabelColour
 import de.oswaldpitscheider.hivedirector.core.model.OwnHiveType
 import de.oswaldpitscheider.hivedirector.core.model.RecordMeta
 import de.oswaldpitscheider.hivedirector.core.model.QueenCells
@@ -85,6 +88,20 @@ class RoomSyncStoreTest : DatabaseTest() {
             ),
         )
         val items = templates.map { SyncItem.Live(it) }
+
+        store.save(items, LocalRecords.NONE, purgeBefore = now.minusSeconds(1))
+
+        assertEquals(items.toSet(), store.read().items.toSet())
+        assertEquals(0, store.observeUnsynced().first())
+    }
+
+    @Test
+    fun `HT-11 the settings of predefined types and the new fields of own types are saved from the file and read back`() = runTest {
+        val warre = OwnHiveType(RecordMeta(ids.newId(), 1, now, device, null), "Warré", removalAllowed = false, combWeight = Grams(1_800))
+        val dadant = HiveTypeSetting(
+            RecordMeta(HiveTypeSetting.idOf(HiveType.DADANT), 2, now, device, null), HiveType.DADANT, "Dadant 12", LabelColour.TEAL, true, Grams(2_250),
+        )
+        val items = listOf(SyncItem.Live(warre), SyncItem.Live(dadant))
 
         store.save(items, LocalRecords.NONE, purgeBefore = now.minusSeconds(1))
 

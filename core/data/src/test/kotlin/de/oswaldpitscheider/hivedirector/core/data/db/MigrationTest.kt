@@ -162,6 +162,26 @@ class MigrationTest {
         db.close()
     }
 
+    @Test
+    fun `HT-11 migration 6 to 7 keeps the own types with removal allowed and adds the settings of the predefined types`() {
+        helper.createDatabase(DB_NAME, 6).apply {
+            execSQL("INSERT INTO own_hive_type (name, colour, id, version, updatedAt, updatedBy, syncedVersion) VALUES ('Warré', 'OLIVE', 't1', 3, 1000, 'd1', 3)")
+            close()
+        }
+
+        val db = helper.runMigrationsAndValidate(DB_NAME, 7, true, *HiveDirectorDatabase.MIGRATIONS)
+
+        db.query("SELECT name, removalAllowed, combWeightGrams, version, syncedVersion FROM own_hive_type WHERE id = 't1'").use {
+            it.moveToFirst()
+            assertEquals(listOf("Warré", "1", null, "3", "3"), (0 until it.columnCount).map(it::getString))
+        }
+        db.query("SELECT COUNT(*) FROM hive_type_setting").use {
+            it.moveToFirst()
+            assertEquals(0, it.getInt(0))
+        }
+        db.close()
+    }
+
     private companion object {
         const val DB_NAME = "migration-test"
     }

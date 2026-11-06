@@ -5,6 +5,9 @@ import de.oswaldpitscheider.hivedirector.core.testing.FakeOwnHiveTypeRepository
 import de.oswaldpitscheider.hivedirector.core.model.calculation.HiveTypeLabel
 import de.oswaldpitscheider.hivedirector.core.model.calculation.HiveTypeChoice
 import de.oswaldpitscheider.hivedirector.core.model.HiveType
+import de.oswaldpitscheider.hivedirector.core.model.HiveTypeSetting
+import de.oswaldpitscheider.hivedirector.core.testing.testMeta
+import de.oswaldpitscheider.hivedirector.core.testing.FakeHiveTypeSettingRepository
 import de.oswaldpitscheider.hivedirector.core.testing.FakeColonyRepository
 import de.oswaldpitscheider.hivedirector.core.testing.FakeHiveRepository
 import de.oswaldpitscheider.hivedirector.core.model.HiveStatus
@@ -41,7 +44,9 @@ class HiveDetailViewModelTest {
 
     private val types = FakeOwnHiveTypeRepository(hives)
 
-    private fun detailOf(id: UUID) = HiveDetailViewModel(id, hives, colonies, apiaries, types)
+    private val typeSettings = FakeHiveTypeSettingRepository()
+
+    private fun detailOf(id: UUID) = HiveDetailViewModel(id, hives, colonies, apiaries, types, typeSettings)
 
     private val HiveDetailViewModel.detail get() = (state.value.content as ScreenState.Content).value
 
@@ -227,5 +232,14 @@ class HiveDetailViewModelTest {
         assertEquals(HiveTypeLabel.Own("Warré flach"), ownDetail.detail.type)
         assertEquals(HiveTypeLabel.DeletedOwn, detailOf(gone.meta.id).detail.type)
         assertNull(detailOf(none.meta.id).detail.type)
+    }
+
+    @Test
+    fun `HT-11 the changed name of a predefined type shows on the hive`() {
+        val dadant = hive("V-1").copy(type = HiveType.DADANT)
+        hives.hives.value = listOf(dadant)
+        typeSettings.settings.value = listOf(HiveTypeSetting(testMeta(), HiveType.DADANT, name = "Dadant 12"))
+
+        assertEquals(HiveTypeLabel.Predefined(HiveType.DADANT, "Dadant 12"), detailOf(dadant.meta.id).detail.type)
     }
 }

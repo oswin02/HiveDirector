@@ -15,6 +15,7 @@ import de.oswaldpitscheider.hivedirector.core.model.calculation.RECENT_ENTRIES
 import de.oswaldpitscheider.hivedirector.core.model.repository.ApiaryRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.ColonyRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.HiveRepository
+import de.oswaldpitscheider.hivedirector.core.model.repository.HiveTypeSettingRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.OwnHiveTypeRepository
 import de.oswaldpitscheider.hivedirector.core.model.calculation.HiveTypeLabel
 import de.oswaldpitscheider.hivedirector.core.model.calculation.HiveTypes
@@ -78,6 +79,7 @@ class HiveDetailViewModel @AssistedInject constructor(
     colonies: ColonyRepository,
     apiaries: ApiaryRepository,
     types: OwnHiveTypeRepository,
+    typeSettings: HiveTypeSettingRepository,
 ) : ViewModel() {
 
     @AssistedFactory
@@ -93,8 +95,9 @@ class HiveDetailViewModel @AssistedInject constructor(
         combine(colonies.observeAll(), colonies.observeOpenPlacements(), ::Pair),
         colonies.observePlacementsOfHive(id),
         combine(apiaries.observeAll(), hives.observeStays(id), ::Pair),
-        combine(hives.observeAll(), showAll, types.observeAll(), ::Triple),
-    ) { hive, (colonyList, open), placements, (apiaryList, stays), (hiveList, all, ownTypes) ->
+        combine(hives.observeAll(), showAll, combine(types.observeAll(), typeSettings.observeAll(), ::Pair), ::Triple),
+    ) { hive, (colonyList, open), placements, (apiaryList, stays), (hiveList, all, typeRecords) ->
+        val (ownTypes, changedTypes) = typeRecords
         val (allPlacements, allStays) = all
         if (hive == null) return@combine null
         val retired = hive.status == HiveStatus.RETIRED
@@ -108,7 +111,7 @@ class HiveDetailViewModel @AssistedInject constructor(
             apiaryName = hive.apiaryId?.let(apiaryNames::get),
             retired = retired,
             notes = hive.notes,
-            type = HiveTypes.label(hive, ownTypes.associate { it.meta.id to it.name }),
+            type = HiveTypes.label(hive, ownTypes.associate { it.meta.id to it.name }, changedTypes),
             qrContent = QrCode.encode(hive),
             currentColonyId = colonyId,
             currentColony = colonyId?.let(colonyNames::get),

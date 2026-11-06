@@ -2,6 +2,7 @@ package de.oswaldpitscheider.hivedirector.core.data.repository
 
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import de.oswaldpitscheider.hivedirector.core.data.DatabaseTest
+import de.oswaldpitscheider.hivedirector.core.model.Grams
 import de.oswaldpitscheider.hivedirector.core.model.OwnHiveType
 import de.oswaldpitscheider.hivedirector.core.model.LabelColour
 import de.oswaldpitscheider.hivedirector.core.model.repository.WriteResult
@@ -80,5 +81,15 @@ class RoomOwnHiveTypeRepositoryTest : DatabaseTest() {
 
         types.update(warre.meta.id, OwnHiveTypeInput("Warré", LabelColour.GREY))
         assertEquals(LabelColour.GREY, types.observeAll().first().single().colour)
+    }
+
+    @Test
+    fun `HT-12 HV-20 an own type keeps whether honey can be removed and the weight of its honey comb`() = runTest {
+        val warre = (types.create(OwnHiveTypeInput("Warré", removalAllowed = false, combWeightKg = "1,8")) as WriteResult.Saved).value
+        assertEquals(listOf(false, Grams(1_800)), listOf(warre.removalAllowed, warre.combWeight))
+
+        val changed = (types.update(warre.meta.id, OwnHiveTypeInput("Warré", removalAllowed = true)) as WriteResult.Saved).value
+
+        assertEquals(listOf(true, null), listOf(changed.removalAllowed, changed.combWeight))
     }
 }

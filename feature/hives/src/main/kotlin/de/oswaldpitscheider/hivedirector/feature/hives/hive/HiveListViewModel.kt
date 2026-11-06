@@ -8,12 +8,14 @@ import de.oswaldpitscheider.hivedirector.core.model.Colony
 import de.oswaldpitscheider.hivedirector.core.model.ColonyPlacement
 import de.oswaldpitscheider.hivedirector.core.model.Hive
 import de.oswaldpitscheider.hivedirector.core.model.HiveStatus
+import de.oswaldpitscheider.hivedirector.core.model.HiveTypeSetting
 import de.oswaldpitscheider.hivedirector.core.model.calculation.HiveNumbers
 import de.oswaldpitscheider.hivedirector.core.model.calculation.NaturalOrder
 import de.oswaldpitscheider.hivedirector.core.model.calculation.Placements
 import de.oswaldpitscheider.hivedirector.core.model.repository.ApiaryRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.ColonyRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.HiveRepository
+import de.oswaldpitscheider.hivedirector.core.model.repository.HiveTypeSettingRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.OwnHiveTypeRepository
 import de.oswaldpitscheider.hivedirector.core.model.calculation.HiveTypeChoice
 import de.oswaldpitscheider.hivedirector.core.model.calculation.HiveTypeLabel
@@ -67,6 +69,7 @@ class HiveListViewModel @Inject constructor(
     colonies: ColonyRepository,
     apiaries: ApiaryRepository,
     types: OwnHiveTypeRepository,
+    typeSettings: HiveTypeSettingRepository,
     @param:ComputationDispatcher private val computation: CoroutineDispatcher,
 ) : ViewModel() {
     private val _query = MutableStateFlow("")
@@ -81,8 +84,8 @@ class HiveListViewModel @Inject constructor(
     /** HT-08: the type the list is limited to; null for all. */
     val typeFilter: StateFlow<HiveTypeChoice?> = _typeFilter.asStateFlow()
 
-    private val rows = combine(hives.observeAll(), colonies.observeAll(), colonies.observeOpenPlacements(), types.observeAll()) { hiveList, colonyList, open, ownTypes ->
-        HiveListItems.build(hiveList, colonyList, open, ownTypes.associate { it.meta.id to it.name })
+    private val rows = combine(hives.observeAll(), colonies.observeAll(), colonies.observeOpenPlacements(), types.observeAll(), typeSettings.observeAll()) { hiveList, colonyList, open, ownTypes, changed ->
+        HiveListItems.build(hiveList, colonyList, open, ownTypes.associate { it.meta.id to it.name }, changed)
     }.flowOn(computation).stateIn(viewModelScope, SharingStarted.Eagerly, null)
 
     val state: StateFlow<ScreenState<List<HiveListItem>>> =
@@ -159,7 +162,7 @@ class HiveListViewModel @Inject constructor(
     }
 
     /** HT-03, HT-08: the types to filter by and to give the selected hives, "No type" last. */
-    val typeChoices: StateFlow<List<HiveTypeChoice>> = types.observeAll().map(HiveTypes::choices)
+    val typeChoices: StateFlow<List<HiveTypeChoice>> = combine(types.observeAll(), typeSettings.observeAll(), HiveTypes::choices)
         .stateIn(viewModelScope, SharingStarted.Eagerly, HiveTypes.choices(emptyList()))
 
     /** HT-08: null shows all types. */
@@ -177,7 +180,7 @@ internal data class HiveRow(val apiaryId: UUID?, val number: String, val item: H
 }
 
 internal object HiveListItems {
-    fun build(hives: List<Hive>, colonies: List<Colony>, open: List<ColonyPlacement>, ownTypeNames: Map<UUID, String> = emptyMap()): List<HiveRow> {
+    fun build(hives: List<Hive>, colonies: List<Colony>, open: List<ColonyPlacement>, ownTypeNames: Map<UUID, String> = emptyMap(), settings: List<HiveTypeSetting> = emptyList()): List<HiveRow> {
         val colonyNames = colonies.associate { it.meta.id to it.name }
         val shared = HiveNumbers.shared(hives)
         return hives.sortedWith(compareBy(NaturalOrder) { it.number.value }).map { hive ->
@@ -188,7 +191,7 @@ internal object HiveListItems {
                 retired = hive.status == HiveStatus.RETIRED,
                 colonyName = Placements.currentColony(hive.meta.id, open)?.let(colonyNames::get),
                 sharedNumber = hive.meta.id in shared,
-                type = HiveTypes.label(hive, ownTypeNames),
+                type = HiveTypes.label(hive, ownTypeNames, settings),
             ), hive)
         }
     }

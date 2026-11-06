@@ -23,7 +23,7 @@ fun HiveType.nameRes(): Int = when (this) {
 /** HT-07: what a hive shows as its type, "deleted type" for an own type deleted elsewhere (HT-06). */
 @Composable
 fun hiveTypeText(label: HiveTypeLabel): String = when (label) {
-    is HiveTypeLabel.Predefined -> stringResource(label.type.nameRes())
+    is HiveTypeLabel.Predefined -> label.name ?: stringResource(label.type.nameRes())
     is HiveTypeLabel.Own -> label.name
     HiveTypeLabel.DeletedOwn -> stringResource(R.string.core_ui_hive_type_deleted)
 }
@@ -31,7 +31,7 @@ fun hiveTypeText(label: HiveTypeLabel): String = when (label) {
 /** HT-03, HT-08: a type to pick, or "No type". */
 @Composable
 fun hiveTypeText(choice: HiveTypeChoice): String = when (choice) {
-    is HiveTypeChoice.Predefined -> stringResource(choice.type.nameRes())
+    is HiveTypeChoice.Predefined -> choice.name ?: stringResource(choice.type.nameRes())
     is HiveTypeChoice.Own -> choice.name
     HiveTypeChoice.None -> stringResource(R.string.core_ui_hive_type_none)
 }

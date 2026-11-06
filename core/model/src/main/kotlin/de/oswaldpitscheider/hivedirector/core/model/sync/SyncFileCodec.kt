@@ -16,6 +16,7 @@ import de.oswaldpitscheider.hivedirector.core.model.HiveStatus
 import de.oswaldpitscheider.hivedirector.core.model.HiveType
 import de.oswaldpitscheider.hivedirector.core.model.LabelColour
 import de.oswaldpitscheider.hivedirector.core.model.Inspection
+import de.oswaldpitscheider.hivedirector.core.model.HiveTypeSetting
 import de.oswaldpitscheider.hivedirector.core.model.OwnHiveType
 import de.oswaldpitscheider.hivedirector.core.model.QueenCells
 import de.oswaldpitscheider.hivedirector.core.model.Person
@@ -57,13 +58,13 @@ object SyncFileCodec {
      * record kinds of working at the apiary (format 3), the hive types (sync format, "Format 4", ADR 0042) and the
      * templates (format 5, TP-01).
      */
-    const val FORMAT_VERSION = 5
+    const val FORMAT_VERSION = 6
 
     /**
      * Upgrade steps for older files: the step at key n turns version n into n + 1. Format 1 has none: the app had
      * no users when format 2 replaced it, so a file of format 1 is not read (LO-03).
      */
-    private val upgrades: Map<Int, (JsonObject) -> JsonObject> = mapOf(2 to ::upgradeFrom2, 3 to ::upgradeFrom3, 4 to ::upgradeFrom4)
+    private val upgrades: Map<Int, (JsonObject) -> JsonObject> = mapOf(2 to ::upgradeFrom2, 3 to ::upgradeFrom3, 4 to ::upgradeFrom4, 5 to ::upgradeFrom5)
 
     /** WA-01 to WA-03: reminders become tasks, nothing has a person yet. WA-11: the apiary of a hive becomes a stay. */
     private fun upgradeFrom2(root: JsonObject): JsonObject {
@@ -120,6 +121,14 @@ object SyncFileCodec {
 
     /** TP-01: there are no templates yet. */
     private fun upgradeFrom4(root: JsonObject): JsonObject = JsonObject(root + ("templates" to JsonArray(emptyList())))
+
+    /** HT-11, HT-12: no predefined type was changed yet, and honey can be removed from every own type. */
+    private fun upgradeFrom5(root: JsonObject): JsonObject {
+        val own = (root["ownHiveTypes"] as? JsonArray).orEmpty().map {
+            JsonObject((it as JsonObject) + ("removalAllowed" to JsonPrimitive(true)) + ("combWeightGrams" to JsonNull))
+        }
+        return JsonObject(root + ("ownHiveTypes" to JsonArray(own)) + ("hiveTypeSettings" to JsonArray(emptyList())))
+    }
 
     /** The oldest version that is still read. */
     private const val OLDEST_READ = 2
@@ -285,7 +294,20 @@ object SyncFileCodec {
             "notes" to record.notes.json(),
             "doneAt" to record.doneAt.json(),
         )
-        is OwnHiveType -> listOf("name" to record.name.json(), "colour" to record.colour.json())
+        is OwnHiveType -> listOf(
+            "name" to record.name.json(),
+            "colour" to record.colour.json(),
+            "removalAllowed" to JsonPrimitive(record.removalAllowed),
+            "combWeightGrams" to record.combWeight?.value.json(),
+        )
+        // Format 6 (HT-11): a null field keeps the default of the type.
+        is HiveTypeSetting -> listOf(
+            "code" to record.code.json(),
+            "name" to record.name.json(),
+            "colour" to record.colour.json(),
+            "removalAllowed" to record.removalAllowed.json(),
+            "combWeightGrams" to record.combWeight?.value.json(),
+        )
         // Format 5 (TP-01): every field of every kind; fields of another kind are null.
         is Template -> {
             val treatment = record.content as? TemplateContent.Treatment
@@ -366,7 +388,13 @@ object SyncFileCodec {
                 meta, o.uuidOrNull("colonyId"), o.date("dueDate"), o.string("title"), o.stringOrNull("notes"),
                 o.instantOrNull("doneAt"), o.uuidOrNull("apiaryId"), o.uuidOrNull("personId"),
             )
-            RecordKind.OWN_HIVE_TYPE -> OwnHiveType(meta, o.string("name"), o.code("colour", LabelColour::fromCode))
+            RecordKind.OWN_HIVE_TYPE -> OwnHiveType(
+                meta, o.string("name"), o.code("colour", LabelColour::fromCode), o.boolean("removalAllowed"), o.intOrNull("combWeightGrams")?.let(::Grams),
+            )
+            RecordKind.HIVE_TYPE_SETTING -> HiveTypeSetting(
+                meta, o.code("code", HiveType::fromCode), o.stringOrNull("name"), o.codeOrNull("colour", LabelColour::fromCode),
+                o.booleanOrNull("removalAllowed"), o.intOrNull("combWeightGrams")?.let(::Grams),
+            )
             RecordKind.TEMPLATE -> Template(
                 meta, o.string("name"), o.int("position"), o.boolean("quickAction"),
                 when (o.code("kind", TemplateKind::fromCode)) {
@@ -394,6 +422,8 @@ object SyncFileCodec {
     private fun Instant?.json(): JsonElement = this?.let(instantFormat::format).json()
     private fun LocalDate?.json(): JsonElement = this?.toString().json()
     private fun StableCode?.json(): JsonElement = this?.code.json()
+    private fun Int?.json(): JsonElement = this?.let(::JsonPrimitive) ?: JsonNull
+    private fun Boolean?.json(): JsonElement = this?.let(::JsonPrimitive) ?: JsonNull
 
     /** The value of [key], or null for JSON null. A missing key is an error. */
     private fun JsonObject.primitiveOrNull(key: String): JsonPrimitive? {

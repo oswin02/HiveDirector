@@ -16,4 +16,5 @@ fun <T : SyncedRecord> T.withMeta(meta: RecordMeta): T = when (this as SyncedRec
     is Task -> (this as Task).copy(meta = meta)
     is OwnHiveType -> (this as OwnHiveType).copy(meta = meta)
     is Template -> (this as Template).copy(meta = meta)
+    is HiveTypeSetting -> (this as HiveTypeSetting).copy(meta = meta)
 } as T

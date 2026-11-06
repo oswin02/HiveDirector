@@ -6,6 +6,9 @@ import de.oswaldpitscheider.hivedirector.core.testing.FakeOwnHiveTypeRepository
 import de.oswaldpitscheider.hivedirector.core.model.calculation.HiveTypeLabel
 import de.oswaldpitscheider.hivedirector.core.model.calculation.HiveTypeChoice
 import de.oswaldpitscheider.hivedirector.core.model.HiveType
+import de.oswaldpitscheider.hivedirector.core.model.HiveTypeSetting
+import de.oswaldpitscheider.hivedirector.core.testing.testMeta
+import de.oswaldpitscheider.hivedirector.core.testing.FakeHiveTypeSettingRepository
 import de.oswaldpitscheider.hivedirector.core.testing.FakeHiveRepository
 import de.oswaldpitscheider.hivedirector.core.model.HiveStatus
 import de.oswaldpitscheider.hivedirector.core.model.validation.ValidationError
@@ -36,9 +39,11 @@ class HiveEditViewModelTest {
 
     private val colonies = FakeColonyRepository()
 
-    private fun newHive() = HiveEditViewModel(id = null, hives = hives, apiaries = apiaries, types = types, colonies = colonies)
+    private val typeSettings = FakeHiveTypeSettingRepository()
 
-    private fun edit(id: UUID) = HiveEditViewModel(id = id, hives = hives, apiaries = apiaries, types = types, colonies = colonies)
+    private fun newHive() = HiveEditViewModel(id = null, hives = hives, apiaries = apiaries, types = types, typeSettings = typeSettings, colonies = colonies)
+
+    private fun edit(id: UUID) = HiveEditViewModel(id = id, hives = hives, apiaries = apiaries, types = types, typeSettings = typeSettings, colonies = colonies)
 
     private val saved get() = hives.hives.value.orEmpty()
 
@@ -253,5 +258,14 @@ class HiveEditViewModelTest {
 
         assertFalse(viewModel.state.value.confirmingDelete)
         assertTrue(hives.deleted.isEmpty())
+    }
+
+    @Test
+    fun `HT-11 the picker offers the changed name of a predefined type`() {
+        typeSettings.settings.value = listOf(HiveTypeSetting(testMeta(), HiveType.ZANDER, name = "Zander 2"))
+
+        val choices = newHive().state.value.typeChoices
+
+        assertEquals(HiveTypeChoice.Predefined(HiveType.ZANDER, "Zander 2"), choices[1])
     }
 }

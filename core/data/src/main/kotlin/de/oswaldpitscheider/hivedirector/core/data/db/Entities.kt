@@ -1,5 +1,6 @@
 package de.oswaldpitscheider.hivedirector.core.data.db
 
+import androidx.room.ColumnInfo
 import androidx.room.Embedded
 import androidx.room.Entity
 import androidx.room.Index
@@ -146,6 +147,21 @@ data class OwnHiveTypeEntity(
     val name: String,
     /** HT-10: the code of the label colour. */
     val colour: String,
+    /** Since version 7 (HT-12). */
+    @ColumnInfo(defaultValue = "1") val removalAllowed: Boolean = true,
+    /** Since version 7 (HV-20): grams of a full honey comb. */
+    val combWeightGrams: Int? = null,
+)
+
+/** Since version 7 (HT-11): the changes of a predefined hive type; a null column keeps the default of the type. */
+@Entity(tableName = "hive_type_setting", primaryKeys = ["id"])
+data class HiveTypeSettingEntity(
+    @Embedded val meta: MetaColumns,
+    val code: String,
+    val name: String? = null,
+    val colour: String? = null,
+    val removalAllowed: Boolean? = null,
+    val combWeightGrams: Int? = null,
 )
 
 /** Since version 6 (TP-01): one row for every kind; the columns of another kind are null. */

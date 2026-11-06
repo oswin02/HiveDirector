@@ -18,6 +18,7 @@ import de.oswaldpitscheider.hivedirector.core.model.QueenCells
 import de.oswaldpitscheider.hivedirector.core.model.RecordMeta
 import de.oswaldpitscheider.hivedirector.core.model.Person
 import de.oswaldpitscheider.hivedirector.core.model.HiveType
+import de.oswaldpitscheider.hivedirector.core.model.HiveTypeSetting
 import de.oswaldpitscheider.hivedirector.core.model.OwnHiveType
 import de.oswaldpitscheider.hivedirector.core.model.LabelColour
 import de.oswaldpitscheider.hivedirector.core.model.Task
@@ -55,9 +56,20 @@ fun HiveEntity.toDomain(apiaryId: UUID? = null) = Hive(
     type?.let { decode(it, "hive type", HiveType::fromCode) }, ownTypeId,
 )
 
-fun OwnHiveType.toEntity(syncedVersion: Int?) = OwnHiveTypeEntity(meta.toColumns(syncedVersion), name, colour.code)
+fun OwnHiveType.toEntity(syncedVersion: Int?) =
+    OwnHiveTypeEntity(meta.toColumns(syncedVersion), name, colour.code, removalAllowed, combWeight?.value)
 
-fun OwnHiveTypeEntity.toDomain() = OwnHiveType(meta.toDomain(), name, decode(colour, "label colour", LabelColour::fromCode))
+fun OwnHiveTypeEntity.toDomain() = OwnHiveType(
+    meta.toDomain(), name, decode(colour, "label colour", LabelColour::fromCode), removalAllowed, combWeightGrams?.let(::Grams),
+)
+
+fun HiveTypeSetting.toEntity(syncedVersion: Int?) =
+    HiveTypeSettingEntity(meta.toColumns(syncedVersion), code.code, name, colour?.code, removalAllowed, combWeight?.value)
+
+fun HiveTypeSettingEntity.toDomain() = HiveTypeSetting(
+    meta.toDomain(), decode(code, "hive type", HiveType::fromCode), name, colour?.let { decode(it, "label colour", LabelColour::fromCode) },
+    removalAllowed, combWeightGrams?.let(::Grams),
+)
 
 fun Template.toEntity(syncedVersion: Int?): TemplateEntity {
     val treatment = content as? TemplateContent.Treatment

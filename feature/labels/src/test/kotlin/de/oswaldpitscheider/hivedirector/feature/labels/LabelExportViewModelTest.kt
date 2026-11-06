@@ -2,6 +2,8 @@ package de.oswaldpitscheider.hivedirector.feature.labels
 
 import de.oswaldpitscheider.hivedirector.core.testing.testMeta
 import de.oswaldpitscheider.hivedirector.core.testing.FakeOwnHiveTypeRepository
+import de.oswaldpitscheider.hivedirector.core.model.HiveTypeSetting
+import de.oswaldpitscheider.hivedirector.core.testing.FakeHiveTypeSettingRepository
 import de.oswaldpitscheider.hivedirector.core.model.calculation.LabelColours
 import de.oswaldpitscheider.hivedirector.core.model.calculation.HiveTypeLabel
 import de.oswaldpitscheider.hivedirector.core.model.calculation.HiveTypeChoice
@@ -64,7 +66,9 @@ class LabelExportViewModelTest {
 
     private val types = FakeOwnHiveTypeRepository(hives)
 
-    private fun exportOf(hiveIds: List<UUID>?) = LabelExportViewModel(hiveIds, hives, settings, types, ids, writer, log, computation)
+    private val typeSettings = FakeHiveTypeSettingRepository()
+
+    private fun exportOf(hiveIds: List<UUID>?) = LabelExportViewModel(hiveIds, hives, settings, types, typeSettings, ids, writer, log, computation)
 
     private fun preview(state: LabelExportState) = state.preview.flatten().map { it.content }
 
@@ -238,6 +242,22 @@ class LabelExportViewModelTest {
         val on = exportOf(listOf(zander.meta.id, own.meta.id, plain.meta.id)).state.value.labels
         assertEquals(listOf(HiveTypeLabel.Predefined(HiveType.ZANDER), HiveTypeLabel.Own("Warré"), null), on.map { it.type })
         assertEquals(listOf(false, false, false), on.map { it.appLine })
+    }
+
+    @Test
+    fun `HT-11 a label takes the colour and the name of the setting of its predefined type, also in advance`() {
+        typeSettings.settings.value = listOf(HiveTypeSetting(testMeta(), HiveType.ZANDER, name = "Zander 2", colour = LabelColour.GREY))
+        val zander = hive("V-4", name = "Zander 1", type = HiveType.ZANDER)
+        hives.hives.value = listOf(zander)
+        settings.labelTypeLine.value = true
+
+        val label = exportOf(listOf(zander.meta.id)).state.value.labels.single()
+        assertEquals(LabelColour.GREY.rgb, label.colour)
+        assertEquals(HiveTypeLabel.Predefined(HiveType.ZANDER, "Zander 2"), label.type)
+
+        val advance = exportOf(null)
+        advance.updateAdvance(advance.state.value.advance!!.copy(type = HiveTypeChoice.Predefined(HiveType.ZANDER)))
+        assertEquals(LabelColour.GREY.rgb, advance.state.value.labels.first().colour)
     }
 
     @Test

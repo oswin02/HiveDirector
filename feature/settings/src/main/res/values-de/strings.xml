@@ -48,7 +48,7 @@
     <string name="settings_people_error_missing">Gib einen Namen ein.</string>
     <string name="settings_people_error_too_long">Höchstens 60 Zeichen.</string>
     <string name="settings_hive_types">Beutentypen</string>
-    <string name="settings_hive_types_hint">Dadant, Zander, Deutsch Normalmaß, Langstroth, Ablegerkasten und Begattungskästchen gibt es immer. Eigene Kistenmaße legst du hier an; jedes Handy des Betriebs bekommt sie mit dem Abgleich.</string>
+    <string name="settings_hive_types_hint">Name, Etikettenfarbe, ob Honig entnommen wird, und das Gewicht einer vollen Honigwabe kannst du bei jedem Beutentyp ändern. Dadant, Zander, Deutsch Normalmaß, Langstroth, Ablegerkasten und Begattungskästchen gibt es immer. Eigene Kistenmaße legst du hier an; jedes Handy des Betriebs bekommt sie mit dem Abgleich.</string>
     <string name="settings_own_hive_types">Eigene Beutentypen</string>
     <string name="settings_own_hive_types_empty">Noch keine eigenen Beutentypen</string>
     <string name="settings_own_hive_types_add">Beutentyp hinzufügen</string>
@@ -72,4 +72,16 @@
     <string name="settings_labels_type_line">Beutentyp</string>
     <string name="settings_own_hive_types_colour">Farbe auf dem Etikett</string>
     <string name="settings_saved">Gespeichert</string>
+    <string name="settings_hive_types_name_default">Leer zeigt „%1$s“</string>
+    <string name="settings_hive_types_removal_allowed">Honig wird entnommen</string>
+    <string name="settings_hive_types_comb_weight">Gewicht einer vollen Honigwabe (kg)</string>
+    <string name="settings_hive_types_comb_weight_hint">Für die Schätzung einer Entnahme; leer lassen für keines</string>
+    <string name="settings_hive_types_reset">Auf Standard zurücksetzen</string>
+    <string name="settings_hive_types_no_removal">Es wird kein Honig entnommen</string>
+    <string name="settings_hive_types_no_weight">Kein Gewicht einer Honigwabe eingetragen</string>
+    <string name="settings_hive_types_weight_per_comb">%1$s kg je volle Honigwabe</string>
+    <string name="settings_hive_types_error_decimals">Höchstens zwei Nachkommastellen.</string>
+    <string name="settings_hive_types_error_positive">Das Gewicht muss größer als 0 sein.</string>
+    <string name="settings_hive_types_error_large">Dieses Gewicht ist zu groß.</string>
+    <string name="settings_hive_types_error_format">Gib das Gewicht in kg ein, z. B. 2,5.</string>
 </resources>

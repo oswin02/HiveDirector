@@ -121,7 +121,7 @@ internal fun SettingsScreen(
             // HT-04: the own hive types have their own screen.
             SectionTitle(R.string.settings_hive_types)
             OutlinedButton(onClick = onOwnHiveTypes, modifier = Modifier.fillMaxWidth()) {
-                Text(stringResource(R.string.settings_own_hive_types))
+                Text(stringResource(R.string.settings_hive_types))
             }
             HorizontalDivider()
 

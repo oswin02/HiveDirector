@@ -1,12 +1,16 @@
 package de.oswaldpitscheider.hivedirector.core.model.calculation
 
+import de.oswaldpitscheider.hivedirector.core.model.Grams
 import de.oswaldpitscheider.hivedirector.core.model.Hive
+import de.oswaldpitscheider.hivedirector.core.model.HiveTypeSetting
+import de.oswaldpitscheider.hivedirector.core.model.LabelColour
 import de.oswaldpitscheider.hivedirector.core.model.HiveNumber
 import de.oswaldpitscheider.hivedirector.core.model.HiveType
 import de.oswaldpitscheider.hivedirector.core.model.OwnHiveType
 import de.oswaldpitscheider.hivedirector.core.model.testMeta
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNull
+import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import java.util.UUID
 
@@ -47,5 +51,47 @@ class HiveTypesTest {
         assertEquals(listOf(none), listOf(zander, own, none).filter { HiveTypes.matches(HiveTypeChoice.None, it) })
         assertEquals(HiveTypeChoice.Own(box2.meta.id, "Box 2"), HiveTypes.choiceOf(own, HiveTypes.choices(listOf(box2))))
         assertEquals(HiveTypeChoice.None, HiveTypes.choiceOf(none, HiveTypes.choices(listOf(box2))))
+    }
+
+    @Test
+    fun `HT-12 honey can be removed from every predefined type except the nucleus box and the mating nuc`() {
+        assertEquals(
+            listOf(true, true, true, true, false, false),
+            HiveType.entries.map { HiveTypes.removalAllowed(it, null) },
+        )
+    }
+
+    @Test
+    fun `HT-11 the setting of a predefined type decides about removal, weight, name and colour`() {
+        val setting = HiveTypeSetting(testMeta(), HiveType.NUCLEUS_BOX, "Kleinst", LabelColour.GREY, true, Grams(1_800))
+
+        assertTrue(HiveTypes.removalAllowed(HiveType.NUCLEUS_BOX, setting))
+        assertEquals(Grams(1_800), HiveTypes.combWeight(HiveType.NUCLEUS_BOX, setting))
+        assertNull(HiveTypes.combWeight(HiveType.NUCLEUS_BOX, null))
+        assertEquals("Kleinst", HiveTypes.name(HiveType.NUCLEUS_BOX, setting))
+        assertNull(HiveTypes.name(HiveType.NUCLEUS_BOX, null))
+        assertEquals(LabelColour.GREY.rgb, LabelColours.of(HiveType.NUCLEUS_BOX, setting))
+        assertEquals(LabelColour.ORANGE.rgb, LabelColours.of(HiveType.NUCLEUS_BOX, null))
+    }
+
+    @Test
+    fun `HT-11 a hive takes the label colour of the setting of its predefined type`() {
+        val setting = HiveTypeSetting(testMeta(), HiveType.DADANT, colour = LabelColour.OLIVE)
+        val hive = hive(HiveType.DADANT)
+
+        assertEquals(LabelColour.OLIVE.rgb, LabelColours.of(hive, emptyList(), listOf(setting)))
+        assertEquals(LabelColour.BLUE.rgb, LabelColours.of(hive, emptyList()))
+    }
+
+    @Test
+    fun `HT-11 a changed name of a predefined type shows in the choices and on the hive`() {
+        val setting = HiveTypeSetting(testMeta(), HiveType.DADANT, name = "Dadant 12")
+
+        val choices = HiveTypes.choices(emptyList(), listOf(setting))
+
+        assertEquals(HiveTypeChoice.Predefined(HiveType.DADANT, "Dadant 12"), choices.first())
+        assertEquals(HiveTypeChoice.Predefined(HiveType.ZANDER), choices[1])
+        assertEquals(HiveTypeLabel.Predefined(HiveType.DADANT, "Dadant 12"), HiveTypes.label(hive(HiveType.DADANT), emptyMap(), listOf(setting)))
+        assertEquals(HiveTypeLabel.Predefined(HiveType.DADANT), HiveTypes.label(hive(HiveType.DADANT), emptyMap()))
     }
 }

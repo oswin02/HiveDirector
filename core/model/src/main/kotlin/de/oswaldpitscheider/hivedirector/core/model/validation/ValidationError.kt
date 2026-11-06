@@ -64,6 +64,9 @@ enum class ValidationError {
     AMOUNT_TOO_MANY_DECIMALS,
     AMOUNT_NOT_POSITIVE,
     AMOUNT_TOO_LARGE,
+
+    /** HV-20: the weight of a comb has at most two decimals. */
+    WEIGHT_TOO_MANY_DECIMALS,
     TITLE_MISSING,
 
     /** TP-02: the length of a treatment template is 1 to 60 days. */

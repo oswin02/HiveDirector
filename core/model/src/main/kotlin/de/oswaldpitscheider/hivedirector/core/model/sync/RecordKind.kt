@@ -8,6 +8,7 @@ import de.oswaldpitscheider.hivedirector.core.model.HarvestEntry
 import de.oswaldpitscheider.hivedirector.core.model.Hive
 import de.oswaldpitscheider.hivedirector.core.model.HiveStay
 import de.oswaldpitscheider.hivedirector.core.model.Inspection
+import de.oswaldpitscheider.hivedirector.core.model.HiveTypeSetting
 import de.oswaldpitscheider.hivedirector.core.model.OwnHiveType
 import de.oswaldpitscheider.hivedirector.core.model.Person
 import de.oswaldpitscheider.hivedirector.core.model.Task
@@ -32,6 +33,8 @@ enum class RecordKind(val arrayName: String) {
     OWN_HIVE_TYPE("ownHiveTypes"),
     /** Format 5 (TP-01): written after all other arrays. */
     TEMPLATE("templates"),
+    /** Format 6 (HT-11): written after all other arrays. */
+    HIVE_TYPE_SETTING("hiveTypeSettings"),
     ;
 
     companion object {
@@ -49,6 +52,7 @@ enum class RecordKind(val arrayName: String) {
             is Task -> TASK
             is OwnHiveType -> OWN_HIVE_TYPE
             is Template -> TEMPLATE
+            is HiveTypeSetting -> HIVE_TYPE_SETTING
         }
     }
 }

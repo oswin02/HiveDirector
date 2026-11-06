@@ -8,6 +8,10 @@ data class OwnHiveType(
     val name: String,
     /** HT-10: the label colour (QR-37). */
     val colour: LabelColour = LabelColour.TEAL,
+    /** HT-12, HV-18: honey can be removed from hives of this type. */
+    val removalAllowed: Boolean = true,
+    /** HV-20: the weight of a full honey comb; null while none is set. */
+    val combWeight: Grams? = null,
 ) : SyncedRecord {
     override val parentId: UUID? get() = null
 

@@ -4,12 +4,15 @@ import de.oswaldpitscheider.hivedirector.core.testing.ownType
 import de.oswaldpitscheider.hivedirector.core.testing.FakeOwnHiveTypeRepository
 import de.oswaldpitscheider.hivedirector.core.model.calculation.HiveTypeLabel
 import de.oswaldpitscheider.hivedirector.core.model.calculation.HiveTypeChoice
-import de.oswaldpitscheider.hivedirector.core.model.HiveType
 import de.oswaldpitscheider.hivedirector.core.testing.FakeApiaryRepository
 import de.oswaldpitscheider.hivedirector.core.testing.FakeColonyRepository
 import de.oswaldpitscheider.hivedirector.core.testing.FakeHiveRepository
 import app.cash.turbine.test
 import de.oswaldpitscheider.hivedirector.core.model.HiveStatus
+import de.oswaldpitscheider.hivedirector.core.model.HiveType
+import de.oswaldpitscheider.hivedirector.core.model.HiveTypeSetting
+import de.oswaldpitscheider.hivedirector.core.testing.testMeta
+import de.oswaldpitscheider.hivedirector.core.testing.FakeHiveTypeSettingRepository
 import de.oswaldpitscheider.hivedirector.core.ui.state.ScreenState
 import de.oswaldpitscheider.hivedirector.core.testing.MainDispatcherExtension
 import de.oswaldpitscheider.hivedirector.core.testing.RecordingDispatcher
@@ -34,7 +37,8 @@ class HiveListViewModelTest {
     private val computation = RecordingDispatcher()
     private val apiaries = FakeApiaryRepository().apply { apiaries.value = emptyList() }
     private val types = FakeOwnHiveTypeRepository(hives)
-    private val viewModel by lazy { HiveListViewModel(hives, colonies, apiaries, types, computation) }
+    private val typeSettings = FakeHiveTypeSettingRepository()
+    private val viewModel by lazy { HiveListViewModel(hives, colonies, apiaries, types, typeSettings, computation) }
 
     @Test
     fun `the list is loading until the hives are read`() = runTest {
@@ -298,5 +302,20 @@ class HiveListViewModelTest {
             assertEquals(null, viewModel.delete.value)
             cancelAndIgnoreRemainingEvents()
         }
+    }
+
+    @Test
+    fun `HT-11 the changed name of a predefined type shows in the rows and in the choices of the filter`() = runTest {
+        typeSettings.settings.value = listOf(HiveTypeSetting(testMeta(), HiveType.DADANT, name = "Dadant 12"))
+        hives.hives.value = listOf(hive("V-1").copy(type = HiveType.DADANT))
+
+        viewModel.state.test {
+            var item = awaitItem()
+            while (item == ScreenState.Loading) item = awaitItem()
+            val shown = (item as ScreenState.Content).value.single().type
+            assertEquals(HiveTypeLabel.Predefined(HiveType.DADANT, "Dadant 12"), shown)
+            cancelAndIgnoreRemainingEvents()
+        }
+        assertEquals(HiveTypeChoice.Predefined(HiveType.DADANT, "Dadant 12"), viewModel.typeChoices.value.first())
     }
 }

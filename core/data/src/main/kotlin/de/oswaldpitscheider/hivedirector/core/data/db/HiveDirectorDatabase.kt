@@ -25,6 +25,7 @@ import java.util.UUID
         HiveStayEntity::class,
         OwnHiveTypeEntity::class,
         TemplateEntity::class,
+        HiveTypeSettingEntity::class,
     ],
     version = HiveDirectorDatabase.VERSION,
     exportSchema = true,
@@ -53,6 +54,8 @@ abstract class HiveDirectorDatabase : RoomDatabase() {
 
     abstract fun templateDao(): TemplateDao
 
+    abstract fun hiveTypeSettingDao(): HiveTypeSettingDao
+
     abstract fun harvestBatchDao(): HarvestBatchDao
 
     abstract fun harvestEntryDao(): HarvestEntryDao
@@ -60,7 +63,7 @@ abstract class HiveDirectorDatabase : RoomDatabase() {
     abstract fun syncDao(): SyncDao
 
     companion object {
-        const val VERSION = 6
+        const val VERSION = 7
 
         /** LO-08: a colony's name becomes optional. SQLite cannot drop NOT NULL, so the table is rebuilt. */
         private val MIGRATION_1_2 = object : Migration(1, 2) {
@@ -162,7 +165,20 @@ abstract class HiveDirectorDatabase : RoomDatabase() {
             }
         }
 
+        /** HT-11, HT-12, HV-20: the settings of the predefined hive types, and removal and comb weight of the own ones. */
+        private val MIGRATION_6_7 = object : Migration(6, 7) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE `own_hive_type` ADD COLUMN `removalAllowed` INTEGER NOT NULL DEFAULT 1")
+                db.execSQL("ALTER TABLE `own_hive_type` ADD COLUMN `combWeightGrams` INTEGER")
+                db.execSQL(
+                    "CREATE TABLE IF NOT EXISTS `hive_type_setting` (`code` TEXT NOT NULL, `name` TEXT, `colour` TEXT, `removalAllowed` INTEGER, " +
+                        "`combWeightGrams` INTEGER, `id` TEXT NOT NULL, `version` INTEGER NOT NULL, `updatedAt` INTEGER NOT NULL, " +
+                        "`updatedBy` TEXT NOT NULL, `deletedAt` INTEGER, `syncedVersion` INTEGER, PRIMARY KEY(`id`))",
+                )
+            }
+        }
+
         /** Every schema change adds its migration here, with a test in MigrationTest. */
-        val MIGRATIONS: Array<Migration> = arrayOf(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6)
+        val MIGRATIONS: Array<Migration> = arrayOf(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7)
     }
 }
