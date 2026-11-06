@@ -102,18 +102,24 @@ class RoomColonyRepository @Inject constructor(
         }
     }
 
-    override suspend fun delete(id: UUID): WriteResult<Unit> {
+    override suspend fun delete(id: UUID): WriteResult<Unit> = deleteAll(listOf(id))
+
+    override suspend fun deleteAll(ids: List<UUID>): WriteResult<Unit> {
         val stamp = stamp(clock, devices)
         return db.withTransaction {
-            val row = colonies.findLive(id) ?: return@withTransaction WriteResult.NotFound
-            val colony = row.toDomain()
-            colonies.update(colony.copy(meta = stamp.delete(colony.meta)).toEntity(row.meta.syncedVersion))
-            // HM-25: the cascade shares the colony's deletedAt, so it can be restored together (ADR 0010).
-            // Harvest entries keep their soft reference.
-            placements.deleteLiveOfColony(id, stamp.at, stamp.by)
-            db.inspectionDao().deleteLiveOfColony(id, stamp.at, stamp.by)
-            db.treatmentDao().deleteLiveOfColony(id, stamp.at, stamp.by)
-            db.taskDao().deleteLiveOfColony(id, stamp.at, stamp.by)
+            // LF-21: all or none, so every colony is looked up before the first one is written.
+            val rows = ids.distinct().map { colonies.findLive(it) ?: return@withTransaction WriteResult.NotFound }
+            rows.forEach { row ->
+                val colony = row.toDomain()
+                val id = colony.meta.id
+                colonies.update(colony.copy(meta = stamp.delete(colony.meta)).toEntity(row.meta.syncedVersion))
+                // HM-25: the cascade shares the colony's deletedAt, so it can be restored together (ADR 0010).
+                // Harvest entries keep their soft reference.
+                placements.deleteLiveOfColony(id, stamp.at, stamp.by)
+                db.inspectionDao().deleteLiveOfColony(id, stamp.at, stamp.by)
+                db.treatmentDao().deleteLiveOfColony(id, stamp.at, stamp.by)
+                db.taskDao().deleteLiveOfColony(id, stamp.at, stamp.by)
+            }
             WriteResult.Saved(Unit)
         }
     }

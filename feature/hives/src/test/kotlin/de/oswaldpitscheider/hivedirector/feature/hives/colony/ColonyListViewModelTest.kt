@@ -450,4 +450,48 @@ class ColonyListViewModelTest {
         assertNull(linkWith(forest.meta.id))
         assertNull(linkWith(null))
     }
+
+    @Test
+    fun `LF-21 deleting the selected colonies asks once, then deletes all of them and clears the selection`() = runTest {
+        val linde = colony("Linde")
+        val akazie = colony("Akazie")
+        val birke = colony("Birke")
+        colonies.colonies.value = listOf(linde, akazie, birke)
+        hives.hives.value = emptyList()
+        viewModel.state.test {
+            do { val item = awaitItem() } while (item.content == ScreenState.Loading)
+            viewModel.toggleSelection(linde.meta.id)
+            viewModel.toggleSelection(akazie.meta.id)
+
+            viewModel.requestDelete()
+            do { val asking = awaitItem() } while (!asking.confirmingDelete)
+            assertTrue(colonies.deleted.isEmpty())
+
+            viewModel.confirmDelete()
+            do { val after = awaitItem() } while (after.confirmingDelete || after.selected.isNotEmpty())
+            assertEquals(setOf(linde.meta.id, akazie.meta.id), colonies.deleted.toSet())
+            cancelAndIgnoreRemainingEvents()
+        }
+    }
+
+    @Test
+    fun `LF-21 cancelling the question deletes nothing and keeps the selection`() = runTest {
+        val linde = colony("Linde")
+        colonies.colonies.value = listOf(linde)
+        hives.hives.value = emptyList()
+        viewModel.state.test {
+            do { val item = awaitItem() } while (item.content == ScreenState.Loading)
+            viewModel.toggleSelection(linde.meta.id)
+            viewModel.requestDelete()
+            do { val asking = awaitItem() } while (!asking.confirmingDelete)
+
+            viewModel.dismissDelete()
+
+            val state = awaitItem()
+            assertEquals(false, state.confirmingDelete)
+            assertEquals(listOf(linde.meta.id), state.selected)
+            assertTrue(colonies.deleted.isEmpty())
+            cancelAndIgnoreRemainingEvents()
+        }
+    }
 }

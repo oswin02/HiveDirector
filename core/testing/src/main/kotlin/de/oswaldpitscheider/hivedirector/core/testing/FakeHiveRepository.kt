@@ -73,11 +73,13 @@ class FakeHiveRepository : HiveRepository {
         }
     }
 
-    override suspend fun delete(id: UUID): WriteResult<Unit> {
-        if (hives.value.orEmpty().none { it.meta.id == id }) return WriteResult.NotFound
-        if (id in occupied) return WriteResult.Rejected(setOf(ValidationError.HIVE_OCCUPIED))
-        deleted += id
-        hives.value = hives.value.orEmpty().filterNot { it.meta.id == id }
+    override suspend fun delete(id: UUID): WriteResult<Unit> = deleteAll(listOf(id))
+
+    override suspend fun deleteAll(ids: List<UUID>): WriteResult<Unit> {
+        if (ids.any { id -> hives.value.orEmpty().none { it.meta.id == id } }) return WriteResult.NotFound
+        if (ids.any { it in occupied }) return WriteResult.Rejected(setOf(ValidationError.HIVE_OCCUPIED))
+        deleted += ids
+        hives.value = hives.value.orEmpty().filterNot { it.meta.id in ids }
         return WriteResult.Saved(Unit)
     }
 

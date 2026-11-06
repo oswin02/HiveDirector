@@ -37,6 +37,15 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 
+/** LF-21: what the hive list asks or says about deleting the selected hives. */
+sealed interface HiveListDelete {
+    /** The question with the number of hives. */
+    data class Confirm(val count: Int) : HiveListDelete
+
+    /** HM-16: [occupied] of the selected hives hold a colony, so none is deleted. */
+    data class Blocked(val occupied: Int) : HiveListDelete
+}
+
 /** One row of the hive list (HM-15, HM-34). */
 data class HiveListItem(
     val id: UUID,
@@ -117,6 +126,32 @@ class HiveListViewModel @Inject constructor(
     fun toggleSelection(id: UUID) = _selection.update { if (id in it) it - id else it + id }
 
     fun clearSelection() = _selection.update { emptyList() }
+
+    private val _delete = MutableStateFlow<HiveListDelete?>(null)
+
+    /** LF-21: the question or the message shown while deleting the selected hives; null otherwise. */
+    val delete: StateFlow<HiveListDelete?> = _delete.asStateFlow()
+
+    /** LF-21, HM-16: asks, or says how many of the selected hives hold a colony instead of deleting any. */
+    fun requestDelete() {
+        val selected = _selection.value.toSet()
+        val occupied = rows.value.orEmpty().count { it.item.id in selected && it.item.colonyName != null }
+        _delete.value = if (occupied > 0) HiveListDelete.Blocked(occupied) else HiveListDelete.Confirm(selected.size)
+    }
+
+    fun dismissDelete() {
+        _delete.value = null
+    }
+
+    /** LF-21: deletes the selected hives, all or none. */
+    fun confirmDelete() {
+        val ids = _selection.value
+        viewModelScope.launch {
+            val result = hives.deleteAll(ids)
+            _delete.value = if (result is WriteResult.Rejected) HiveListDelete.Blocked(ids.size) else null
+            if (result !is WriteResult.Rejected) clearSelection()
+        }
+    }
 
     /** HT-03, HT-08: the types to filter by and to give the selected hives, "No type" last. */
     val typeChoices: StateFlow<List<HiveTypeChoice>> = types.observeAll().map(HiveTypes::choices)

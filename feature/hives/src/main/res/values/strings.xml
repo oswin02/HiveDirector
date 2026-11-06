@@ -209,4 +209,19 @@
     <string name="hives_shared_position_new">New apiary</string>
     <string name="hives_navigate">Navigate</string>
     <string name="hives_navigate_no_app">No app for map links found. Install a map app.</string>
+    <plurals name="hives_delete_colonies_title">
+        <item quantity="one">Delete %1$d colony?</item>
+        <item quantity="other">Delete %1$d colonies?</item>
+    </plurals>
+    <string name="hives_delete_colonies_text">Their placements, inspections, treatments and tasks are deleted too. Harvest entries are kept.</string>
+    <plurals name="hives_delete_hives_title">
+        <item quantity="one">Delete %1$d hive?</item>
+        <item quantity="other">Delete %1$d hives?</item>
+    </plurals>
+    <string name="hives_delete_hives_text">Their placement history and inspections are kept.</string>
+    <string name="hives_delete_hives_blocked_title">Hives cannot be deleted</string>
+    <plurals name="hives_delete_hives_blocked_text">
+        <item quantity="one">%1$d of the selected hives holds a colony. Move the colony or change its status first. Nothing was deleted.</item>
+        <item quantity="other">%1$d of the selected hives hold a colony. Move the colonies or change their status first. Nothing was deleted.</item>
+    </plurals>
 </resources>

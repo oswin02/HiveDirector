@@ -38,6 +38,9 @@ interface ColonyRepository {
     /** Deletes the colony with its placements, inspections, treatments and tasks, all with the same `deletedAt` (HM-25). */
     suspend fun delete(id: UUID): WriteResult<Unit>
 
+    /** LF-21: deletes several colonies as [delete] does, all or none: one that is not there ends it with `NotFound`. */
+    suspend fun deleteAll(ids: List<UUID>): WriteResult<Unit>
+
     /** Places a colony without an open placement in a hive (HM-31, HM-32, HM-36, HM-37). */
     suspend fun place(colonyId: UUID, placing: Placing): WriteResult<ColonyPlacement>
 

@@ -31,6 +31,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
 import java.util.UUID
 import javax.inject.Inject
 
@@ -73,11 +74,13 @@ data class ColonyListState(
     /** AL-10: the geo link for "Navigate" of the apiary shown; null without coordinates or for all apiaries. */
     val navigateLink: String? = null,
     val todayProgress: TodayProgress? = null,
+    /** LF-21: the question before the selected colonies are deleted. */
+    val confirmingDelete: Boolean = false,
 )
 
 @HiltViewModel
 class ColonyListViewModel @Inject constructor(
-    colonies: ColonyRepository,
+    private val colonies: ColonyRepository,
     hives: HiveRepository,
     apiaries: ApiaryRepository,
     inspections: InspectionRepository,
@@ -117,6 +120,7 @@ class ColonyListViewModel @Inject constructor(
     )
 
     private val query = MutableStateFlow("")
+    private val confirmingDelete = MutableStateFlow(false)
     private val apiaryId = MutableStateFlow<UUID?>(null)
 
     /** WA-08, WA-19: where the selection is made: the apiary of the list, or null in the list of all colonies. */
@@ -135,12 +139,12 @@ class ColonyListViewModel @Inject constructor(
     /** AL-10: the geo link of each apiary with coordinates. */
     private val apiaryLinks = apiaries.observeAll().map { list -> list.mapNotNull { apiary -> apiary.navigateLink()?.let { apiary.meta.id to it } }.toMap() }
 
-    private data class Around(val options: List<Pair<UUID, String>>, val selected: ColonySelection.Selected?, val links: Map<UUID, String>, val scope: UUID?)
+    private data class Around(val options: List<Pair<UUID, String>>, val selected: ColonySelection.Selected?, val links: Map<UUID, String>, val scope: UUID?, val confirmingDelete: Boolean)
 
-    private val optionsAndSelection = combine(apiaryOptions, selection.selected, apiaryLinks, scope) { options, selected, links, scope -> Around(options, selected, links, scope) }
+    private val optionsAndSelection = combine(apiaryOptions, selection.selected, apiaryLinks, scope, confirmingDelete) { options, selected, links, scope, confirming -> Around(options, selected, links, scope, confirming) }
 
     val state: StateFlow<ColonyListState> =
-        combine(groups, filter, query, apiaryId, optionsAndSelection) { rows, filter, query, apiaryId, (options, selected, links, scope) ->
+        combine(groups, filter, query, apiaryId, optionsAndSelection) { rows, filter, query, apiaryId, (options, selected, links, scope, confirming) ->
             latestRows = rows
             val shown = rows.filter { row ->
                 when (filter) {
@@ -161,6 +165,7 @@ class ColonyListViewModel @Inject constructor(
                 selected = selected?.takeIf { it.apiaryId == scope }?.colonyIds.orEmpty(),
                 navigateLink = apiaryId?.let(links::get),
                 todayProgress = apiaryId?.let { rows.todayProgress(it) },
+                confirmingDelete = confirming,
             )
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), ColonyListState())
 
@@ -201,6 +206,25 @@ class ColonyListViewModel @Inject constructor(
     }
 
     fun clearSelection() = selection.clear()
+
+    /** LF-21: asks before the selected colonies are deleted. */
+    fun requestDelete() {
+        confirmingDelete.value = true
+    }
+
+    fun dismissDelete() {
+        confirmingDelete.value = false
+    }
+
+    /** LF-21, HM-25: deletes the selected colonies with their records, all or none. */
+    fun confirmDelete() {
+        val ids = selection.selected.value?.takeIf { it.apiaryId == scope.value }?.colonyIds.orEmpty()
+        viewModelScope.launch {
+            colonies.deleteAll(ids)
+            selection.clear()
+            confirmingDelete.value = false
+        }
+    }
 
     fun setFilter(filter: ColonyFilter) {
         this.filter.value = filter

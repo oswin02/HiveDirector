@@ -39,6 +39,8 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import de.oswaldpitscheider.hivedirector.core.ui.component.ApiaryFilterField
 import de.oswaldpitscheider.hivedirector.core.ui.component.AppTopBar
+import de.oswaldpitscheider.hivedirector.core.ui.component.ConfirmDeleteDialog
+import de.oswaldpitscheider.hivedirector.core.ui.component.NoticeDialog
 import de.oswaldpitscheider.hivedirector.core.ui.component.SearchField
 import de.oswaldpitscheider.hivedirector.core.ui.component.SearchableListDialog
 import de.oswaldpitscheider.hivedirector.core.ui.state.EmptyMessage
@@ -67,12 +69,18 @@ internal fun HiveListScreen(
     val selection by viewModel.selection.collectAsStateWithLifecycle()
     val typeChoices by viewModel.typeChoices.collectAsStateWithLifecycle()
     val typeFilter by viewModel.typeFilter.collectAsStateWithLifecycle()
+    val delete by viewModel.delete.collectAsStateWithLifecycle()
     val selecting = selection.isNotEmpty()
     BackHandler(enabled = selecting, onBack = viewModel::clearSelection)
     ReadableScaffold(
         topBar = {
             if (selecting) {
-                AppTopBar(stringResource(R.string.hives_selected, selection.size), onBack = viewModel::clearSelection)
+                AppTopBar(stringResource(R.string.hives_selected, selection.size), onBack = viewModel::clearSelection) {
+                    // LF-21: deletes the selected hives after one question.
+                    IconButton(onClick = viewModel::requestDelete) {
+                        Icon(painterResource(UiR.drawable.ic_delete), stringResource(UiR.string.core_ui_delete))
+                    }
+                }
             } else {
                 AppTopBar(stringResource(R.string.hives_hives), onBack) {
                     // LF-20: labels for hives not recorded yet, a symbol in the top bar.
@@ -87,6 +95,20 @@ internal fun HiveListScreen(
             }
         },
     ) { padding ->
+        when (val dialog = delete) {
+            is HiveListDelete.Confirm -> ConfirmDeleteDialog(
+                title = pluralStringResource(R.plurals.hives_delete_hives_title, dialog.count, dialog.count),
+                text = stringResource(R.string.hives_delete_hives_text),
+                onConfirm = viewModel::confirmDelete,
+                onDismiss = viewModel::dismissDelete,
+            )
+            is HiveListDelete.Blocked -> NoticeDialog(
+                title = stringResource(R.string.hives_delete_hives_blocked_title),
+                text = pluralStringResource(R.plurals.hives_delete_hives_blocked_text, dialog.occupied, dialog.occupied),
+                onDismiss = viewModel::dismissDelete,
+            )
+            null -> Unit
+        }
         Column(Modifier.padding(padding)) {
             if (selecting) {
                 // LF-19: the actions for the selection stand in a bar below the top bar.

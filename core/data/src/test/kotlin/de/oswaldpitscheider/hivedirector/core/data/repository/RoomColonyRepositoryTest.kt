@@ -134,6 +134,34 @@ class RoomColonyRepositoryTest : DatabaseTest() {
     }
 
     @Test
+    fun `LF-21 several colonies are deleted together with their records`() = runTest {
+        val hive = hive("V-1")
+        val first = colony("Linde", placing = Placing(hive.meta.id, earlier))
+        val second = colony("Akazie")
+        val kept = colony("Birke")
+        val inspection = insertInspection(second.meta.id, hive.meta.id, today)
+        later()
+
+        assertEquals(WriteResult.Saved(Unit), colonies.deleteAll(listOf(first.meta.id, second.meta.id)))
+
+        val deletedAt = now.toEpochMilli().toString()
+        assertEquals(deletedAt, column("colony", first.meta.id, "deletedAt"))
+        assertEquals(deletedAt, column("colony", second.meta.id, "deletedAt"))
+        assertEquals(deletedAt, column("colony_placement", placementId(first.meta.id), "deletedAt"))
+        assertEquals(deletedAt, column("inspection", inspection, "deletedAt"))
+        assertNull(column("colony", kept.meta.id, "deletedAt"))
+    }
+
+    @Test
+    fun `LF-21 a colony that is not there deletes none of the selected`() = runTest {
+        val linde = colony("Linde")
+
+        assertEquals(WriteResult.NotFound, colonies.deleteAll(listOf(linde.meta.id, UUID.randomUUID())))
+
+        assertNull(column("colony", linde.meta.id, "deletedAt"))
+    }
+
+    @Test
     fun `HM-25 records deleted earlier keep their own deletedAt`() = runTest {
         val hive = hive("V-1")
         val colony = colony()

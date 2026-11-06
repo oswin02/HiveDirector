@@ -209,4 +209,19 @@
     <string name="hives_shared_position_new">Neuer Bienenstand</string>
     <string name="hives_navigate">Navigieren</string>
     <string name="hives_navigate_no_app">Keine App für Kartenlinks gefunden. Installiere eine Karten-App.</string>
+    <plurals name="hives_delete_colonies_title">
+        <item quantity="one">%1$d Volk löschen?</item>
+        <item quantity="other">%1$d Völker löschen?</item>
+    </plurals>
+    <string name="hives_delete_colonies_text">Belegungen, Durchsichten, Behandlungen und Aufgaben werden mitgelöscht. Ernteposten bleiben erhalten.</string>
+    <plurals name="hives_delete_hives_title">
+        <item quantity="one">%1$d Beute löschen?</item>
+        <item quantity="other">%1$d Beuten löschen?</item>
+    </plurals>
+    <string name="hives_delete_hives_text">Belegungsverlauf und Durchsichten bleiben erhalten.</string>
+    <string name="hives_delete_hives_blocked_title">Beuten können nicht gelöscht werden</string>
+    <plurals name="hives_delete_hives_blocked_text">
+        <item quantity="one">%1$d der ausgewählten Beuten enthält ein Volk. Setze das Volk zuerst um oder ändere seinen Status. Es wurde nichts gelöscht.</item>
+        <item quantity="other">%1$d der ausgewählten Beuten enthalten ein Volk. Setze die Völker zuerst um oder ändere ihren Status. Es wurde nichts gelöscht.</item>
+    </plurals>
 </resources>

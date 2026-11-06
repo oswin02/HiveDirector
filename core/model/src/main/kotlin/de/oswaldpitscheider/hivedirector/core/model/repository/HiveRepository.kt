@@ -42,4 +42,7 @@ interface HiveRepository {
 
     /** Rejects a hive with an open placement (HM-16). Placements and inspections are kept (HM-18). */
     suspend fun delete(id: UUID): WriteResult<Unit>
+
+    /** LF-21: deletes several hives as [delete] does, all or none: one with an open placement rejects them all. */
+    suspend fun deleteAll(ids: List<UUID>): WriteResult<Unit>
 }

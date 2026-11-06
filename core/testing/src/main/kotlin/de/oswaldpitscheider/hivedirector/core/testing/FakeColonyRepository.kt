@@ -77,11 +77,13 @@ class FakeColonyRepository : ColonyRepository {
         }
     }
 
-    override suspend fun delete(id: UUID): WriteResult<Unit> {
-        if (colonies.value.none { it.meta.id == id }) return WriteResult.NotFound
-        deleted += id
-        colonies.value = colonies.value.filterNot { it.meta.id == id }
-        placements.value = placements.value.filterNot { it.colonyId == id }
+    override suspend fun delete(id: UUID): WriteResult<Unit> = deleteAll(listOf(id))
+
+    override suspend fun deleteAll(ids: List<UUID>): WriteResult<Unit> {
+        if (ids.any { id -> colonies.value.none { it.meta.id == id } }) return WriteResult.NotFound
+        deleted += ids
+        colonies.value = colonies.value.filterNot { it.meta.id in ids }
+        placements.value = placements.value.filterNot { it.colonyId in ids }
         return WriteResult.Saved(Unit)
     }
 

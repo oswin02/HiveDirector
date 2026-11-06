@@ -142,6 +142,28 @@ class RoomHiveRepositoryTest : DatabaseTest() {
     }
 
     @Test
+    fun `LF-21 several hives are deleted together`() = runTest {
+        val first = create("V-1")
+        val second = create("V-2")
+        val kept = create("V-3")
+
+        assertEquals(WriteResult.Saved(Unit), hives.deleteAll(listOf(first.meta.id, second.meta.id)))
+
+        assertEquals(listOf(kept.meta.id), hives.observeAll().first().map { it.meta.id })
+    }
+
+    @Test
+    fun `LF-21 one hive with a colony stops the deletion of all selected hives`() = runTest {
+        val empty = create("V-1")
+        val full = create("V-2")
+        insertPlacement(colony, full.meta.id, day)
+
+        assertEquals(occupied, hives.deleteAll(listOf(empty.meta.id, full.meta.id)))
+
+        assertEquals(2, hives.observeAll().first().size)
+    }
+
+    @Test
     fun `HM-16 closed and deleted placements do not block retiring or deleting`() = runTest {
         val hive = create("V-1")
         insertPlacement(colony, hive.meta.id, day, to = day.plusDays(10))

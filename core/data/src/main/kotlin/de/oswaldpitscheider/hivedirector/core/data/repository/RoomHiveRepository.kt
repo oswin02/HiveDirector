@@ -87,17 +87,22 @@ class RoomHiveRepository @Inject constructor(
         }
     }
 
-    override suspend fun delete(id: UUID): WriteResult<Unit> {
+    override suspend fun delete(id: UUID): WriteResult<Unit> = deleteAll(listOf(id))
+
+    override suspend fun deleteAll(ids: List<UUID>): WriteResult<Unit> {
         val stamp = stamp(clock, devices)
         return db.withTransaction {
-            val row = hives.findLive(id) ?: return@withTransaction WriteResult.NotFound
-            if (hives.hasOpenPlacement(id)) return@withTransaction WriteResult.Rejected(setOf(ValidationError.HIVE_OCCUPIED))
-            // HM-18: placements and inspections keep their soft reference to the deleted hive.
-            val hive = row.toDomain()
-            val deleted = stamp.delete(hive.meta)
-            hives.update(hive.copy(meta = deleted).toEntity(row.meta.syncedVersion))
-            // The stays go with their hive, with the same deletedAt, so a cancelled deletion brings them back (SY-18).
-            stays.deleteLiveOfHive(id, checkNotNull(deleted.deletedAt), deleted.updatedBy)
+            // LF-21: all or none, so every hive is checked before the first one is written.
+            val rows = ids.distinct().map { hives.findLive(it) ?: return@withTransaction WriteResult.NotFound }
+            if (rows.any { hives.hasOpenPlacement(it.meta.id) }) return@withTransaction WriteResult.Rejected(setOf(ValidationError.HIVE_OCCUPIED))
+            rows.forEach { row ->
+                // HM-18: placements and inspections keep their soft reference to the deleted hive.
+                val hive = row.toDomain()
+                val deleted = stamp.delete(hive.meta)
+                hives.update(hive.copy(meta = deleted).toEntity(row.meta.syncedVersion))
+                // The stays go with their hive, with the same deletedAt, so a cancelled deletion brings them back (SY-18).
+                stays.deleteLiveOfHive(hive.meta.id, checkNotNull(deleted.deletedAt), deleted.updatedBy)
+            }
             WriteResult.Saved(Unit)
         }
     }

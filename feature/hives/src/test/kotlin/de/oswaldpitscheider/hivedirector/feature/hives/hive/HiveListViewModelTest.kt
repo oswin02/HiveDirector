@@ -250,4 +250,53 @@ class HiveListViewModelTest {
         }
         assertEquals(HiveType.entries.size + 2, viewModel.typeChoices.value.size)
     }
+
+    @Test
+    fun `LF-21 deleting the selected hives asks once with the number, then deletes all of them and clears the selection`() = runTest {
+        val v1 = hive("V-1")
+        val v2 = hive("V-2")
+        val v3 = hive("V-3")
+        hives.hives.value = listOf(v1, v2, v3)
+        viewModel.state.test {
+            do { val item = awaitItem() } while (item == ScreenState.Loading)
+            viewModel.toggleSelection(v1.meta.id)
+            viewModel.toggleSelection(v2.meta.id)
+
+            viewModel.requestDelete()
+            assertEquals(HiveListDelete.Confirm(2), viewModel.delete.value)
+            assertEquals(emptyList<UUID>(), hives.deleted)
+
+            viewModel.confirmDelete()
+            assertEquals(setOf(v1.meta.id, v2.meta.id), hives.deleted.toSet())
+            assertEquals(null, viewModel.delete.value)
+            assertEquals(emptyList<UUID>(), viewModel.selection.value)
+            cancelAndIgnoreRemainingEvents()
+        }
+    }
+
+    @Test
+    fun `LF-21 a selection with hives that hold a colony deletes nothing and says how many`() = runTest {
+        val v1 = hive("V-1")
+        val v2 = hive("V-2")
+        val v3 = hive("V-3")
+        val linde = colony("Linde")
+        val akazie = colony("Akazie")
+        colonies.colonies.value = listOf(linde, akazie)
+        colonies.placements.value = listOf(placement(linde, v2, from = "2026-05-01"), placement(akazie, v3, from = "2026-05-01"))
+        hives.hives.value = listOf(v1, v2, v3)
+        viewModel.state.test {
+            do { val item = awaitItem() } while (item == ScreenState.Loading)
+            listOf(v1, v2, v3).forEach { viewModel.toggleSelection(it.meta.id) }
+
+            viewModel.requestDelete()
+
+            assertEquals(HiveListDelete.Blocked(2), viewModel.delete.value)
+            assertEquals(emptyList<UUID>(), hives.deleted)
+            assertEquals(3, viewModel.selection.value.size)
+
+            viewModel.dismissDelete()
+            assertEquals(null, viewModel.delete.value)
+            cancelAndIgnoreRemainingEvents()
+        }
+    }
 }

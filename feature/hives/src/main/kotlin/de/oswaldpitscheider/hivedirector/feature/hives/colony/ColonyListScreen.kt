@@ -45,6 +45,7 @@ import de.oswaldpitscheider.hivedirector.core.model.ColonyStatus
 import de.oswaldpitscheider.hivedirector.core.model.Scale1to5
 import de.oswaldpitscheider.hivedirector.core.ui.component.ApiaryFilterField
 import de.oswaldpitscheider.hivedirector.core.ui.component.AppTopBar
+import de.oswaldpitscheider.hivedirector.core.ui.component.ConfirmDeleteDialog
 import de.oswaldpitscheider.hivedirector.core.ui.component.NoteChip
 import de.oswaldpitscheider.hivedirector.core.ui.component.NoteTone
 import de.oswaldpitscheider.hivedirector.core.ui.component.QueenBadge
@@ -88,7 +89,12 @@ internal fun ColonyListScreen(
     ReadableScaffold(
         topBar = {
             if (inSelection) {
-                AppTopBar(stringResource(R.string.hives_selected, selected.size), onBack = viewModel::clearSelection)
+                AppTopBar(stringResource(R.string.hives_selected, selected.size), onBack = viewModel::clearSelection) {
+                    // LF-21: deletes the selected colonies after one question.
+                    IconButton(onClick = viewModel::requestDelete) {
+                        Icon(painterResource(UiR.drawable.ic_delete), stringResource(UiR.string.core_ui_delete))
+                    }
+                }
             } else AppTopBar(title, onBack) {
                 // AL-10: only an apiary with coordinates can be navigated to.
                 state.navigateLink?.let { link ->
@@ -101,6 +107,14 @@ internal fun ColonyListScreen(
             }
         },
     ) { padding ->
+        if (state.confirmingDelete) {
+            ConfirmDeleteDialog(
+                title = pluralStringResource(R.plurals.hives_delete_colonies_title, selected.size, selected.size),
+                text = stringResource(R.string.hives_delete_colonies_text),
+                onConfirm = viewModel::confirmDelete,
+                onDismiss = viewModel::dismissDelete,
+            )
+        }
         Column(Modifier.padding(padding)) {
             FilterChips(state.filter, apiaryId != null, viewModel::setFilter)
             Column(Modifier.padding(horizontal = 16.dp, vertical = 4.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
