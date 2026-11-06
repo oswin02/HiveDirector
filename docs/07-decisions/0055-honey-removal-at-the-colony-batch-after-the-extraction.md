@@ -1,6 +1,6 @@
 # 0055 – Honey Removal at the Colony, the Batch After the Extraction
 
-Date: 2026-11-06. Status: accepted (proposed to the owner on 2026-11-06, to be confirmed with the specification).
+Date: 2026-11-06. Status: accepted (proposed to the owner on 2026-11-06, to be confirmed with the specification). Amended by [ADR 0057](0057-extractions-and-containers.md).
 
 ## Context
 The honey harvest is its own area under More: a batch first, then the amount per colony in it ([honey harvest](../02-features/harvest.md)). The owner asked on 2026-11-05 for the workflow of a treatment or an inspection, and described the real process on 2026-11-06: the honey is fetched at an apiary and the removal is written down per colony. All combs are then extracted together, and the honey goes into a container that gets the batch number. One container can hold the honey of several extraction runs. So the amount per colony is known when the combs are taken, but the batch only after the extraction, and the kilograms only as an estimate until the container is weighed.

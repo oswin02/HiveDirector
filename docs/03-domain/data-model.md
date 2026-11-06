@@ -59,8 +59,10 @@ erDiagram
     OwnHiveType |o..o{ Hive : "ownTypeId"
     Colony ||..o{ HarvestRemoval : "colonyId"
     Person |o..o{ HarvestRemoval : "personId"
-    Person |o..o{ HarvestBatch : "personId"
-    HarvestBatch |o..o{ HarvestRemoval : "batchId"
+    HarvestBatch ||--o{ HarvestExtraction : "batchId"
+    Person |o..o{ HarvestExtraction : "personId"
+    HarvestExtraction |o..o{ HarvestRemoval : "extractionId"
+    HarvestContainer |o..o{ HarvestBatch : "containerId"
     Person |o..o{ Template : "personId"
 ```
 
@@ -173,9 +175,10 @@ Records that a colony lives in a hive, and keeps the history when it moves.
 |---|---|---|---|
 | `code` | String | yes | Batch code printed on the jars, e.g. `2026-07-A`. Unique among live batches on the device, ignoring case; saving a duplicate is rejected. |
 | `date` | LocalDate | yes | Extraction date |
-| `extractorName` | String | no | |
+| `extractorName` | String | no | No longer asked; values of earlier versions stay |
 | `honeyType` | String | no | E.g. spring honey, forest honey |
-| `personId` | UUID | no | Who extracted the honey (HV-25); a new batch gets this device's person |
+| `containerId` | UUID | no | Soft reference to the container (HV-26); kept after the container is emptied or deleted |
+| `emptiedOn` | LocalDate | no | The day the container was emptied (HV-27) |
 | `notes` | String | no | |
 
 ### HarvestEntry
@@ -224,6 +227,25 @@ The changes the beekeeper made to a predefined hive type (HT-11). One record per
 | `removalAllowed` | Boolean | no | Empty: true, except for `NUCLEUS_BOX` and `MATING_NUC` (HT-12) |
 | `combWeightGrams` | Int > 0 | no | A full honey comb of this type (HV-20) |
 
+### HarvestContainer
+A container for honey (HV-26, [ADR 0057](../07-decisions/0057-extractions-and-containers.md)).
+
+| Field | Type | Required | Notes |
+|---|---|---|---|
+| `name` | String | yes | 1–20 characters after trimming; unique among live containers, ignoring case |
+
+- A container holds the batch that names it and has no `emptiedOn`; without such a batch it is free. Nothing else is stored about its state.
+
+### HarvestExtraction
+One run of extracting combs (HV-22), a part of a batch.
+
+| Field | Type | Required | Notes |
+|---|---|---|---|
+| `batchId` | UUID | yes | Hard reference: the parent |
+| `date` | LocalDate | yes | Not in the future |
+| `personId` | UUID | no | Who extracted (WA-02, HV-25); a new extraction gets this device's person |
+| `amountGrams` | Int > 0 | yes | Entered by the beekeeper, preset with the estimate (HV-22) |
+
 ### HarvestRemoval
 Honey taken from a colony, before the extraction ([ADR 0055](../07-decisions/0055-honey-removal-at-the-colony-batch-after-the-extraction.md), HV-12).
 
@@ -235,7 +257,8 @@ Honey taken from a colony, before the extraction ([ADR 0055](../07-decisions/005
 | `amountGrams` | Int > 0 | no | The amount entered in kg (HV-13), or `combs` times the weight of the type when saved (HV-17); empty without both |
 | `amountEntered` | Boolean | yes | True when `amountGrams` was entered, false when it is an estimate. At least one of `combs` and an entered amount is given. |
 | `personId` | UUID | no | Who took the honey (WA-02, HV-25); a new removal gets this device's person |
-| `batchId` | UUID | no | Soft reference; empty while the removal is in no batch (HV-21). A deleted batch leaves the removal open (HV-24). |
+| `honeyType` | String | no | HV-23 |
+| `extractionId` | UUID | no | Soft reference; empty while the removal is in no extraction (HV-21). A deleted extraction leaves the removal open (HV-24). |
 
 ### Template
 A prepared treatment, task or inspection (TP-01, [templates and quick actions](../02-features/templates-and-quick-actions.md)). Records created from it do not refer to it (TP-05).
@@ -298,11 +321,13 @@ Every reference between records is either hard or soft. This decides what happen
 | `ColonyPlacement.hiveId` | soft | Kept; shown as "deleted hive" |
 | `Inspection.hiveId` | soft | Kept; shown as "deleted hive" |
 | `HarvestRemoval.colonyId` | soft | Kept; shown as "deleted colony" and counted in estimates (HV-24) |
-| `HarvestRemoval.batchId` | soft | Kept; a deleted batch leaves the removal open (HV-24) |
+| `HarvestRemoval.extractionId` | soft | Kept; a deleted extraction leaves the removal open (HV-24) |
+| `HarvestExtraction.batchId` | hard | Deleted with it (cascade) |
+| `HarvestBatch.containerId` | soft | Kept; shown as "deleted container" (HV-26) |
 | `HarvestEntry.colonyId` | soft | Kept; shown as "deleted colony" and counted in totals |
 | `HiveStay.apiaryId` | soft | The open stays end on the day of the deletion (HM-03); the history shows "deleted apiary" |
 | `Task.apiaryId` | soft | Kept; the task shows no apiary |
-| `Task.personId`, `Inspection.personId`, `Treatment.personId`, `Template.personId`, `HarvestRemoval.personId`, `HarvestBatch.personId` | soft | People are not deleted, only marked inactive (WA-01) |
+| `Task.personId`, `Inspection.personId`, `Treatment.personId`, `Template.personId`, `HarvestRemoval.personId`, `HarvestExtraction.personId` | soft | People are not deleted, only marked inactive (WA-01) |
 | `Hive.ownTypeId` | soft | Kept; the hive shows "deleted type" (HT-06) |
 
 The parent of a record is the target of its hard reference.
@@ -311,7 +336,7 @@ The parent of a record is the target of its hard reference.
 - Deleting means setting `deletedAt` and increasing `version`. The record stays as a tombstone.
 - A cascade gives the parent and all records deleted with it the same `deletedAt`. This is how a cascade is recognised later (see [sync format](../04-architecture/sync-format.md#cascade-restore)).
 - Deleting a colony also deletes its placements, inspections, treatments and tasks, each as its own tombstone. Harvest entries keep their `colonyId` and show "deleted colony", so harvest totals stay correct.
-- Deleting a harvest batch also deletes its entries.
+- Deleting a harvest batch also deletes its entries and extractions; the removals of the extractions are open again.
 - Deleting an apiary ends the open stays of its hives on that day. The hives and their history are kept (HM-03).
 - Deleting a hive also deletes its stays.
 - A hive can only be deleted when it has no open placement. Its closed placements and the inspections that reference it are kept and show "deleted hive".
@@ -352,7 +377,7 @@ Apps updated from a version before 0.8.0 kept everything in the settings store. 
 | 0.11 (M12) | `Colony.name` optional; database version 2 (LO-08, [ADR 0034](../07-decisions/0034-colony-known-by-its-hive.md)) |
 | 0.12 (M13) | `Person`, `HiveStay`; `Reminder` becomes `Task` with `apiaryId` and `personId`; `personId` on inspections and treatments; `Hive.apiaryId` replaced by stays. Database versions 3 and 4 convert the data, including each hive's apiary into an open stay; sync format 3 ([sync format](../04-architecture/sync-format.md)). In the app, `Hive.apiaryId` remains as the current apiary, read from the open stay. |
 | 0.15 (M16) | `Hive.type`, `Hive.ownTypeId`, `OwnHiveType` with `colour` ([ADR 0042](../07-decisions/0042-hive-types-as-codes-and-own-records.md)); database version 5 adds them empty; sync format 4 |
-| next release (M19) | `HarvestRemoval`, `HiveTypeSetting`, `HarvestBatch.personId`, `OwnHiveType.removalAllowed` and `combWeightGrams` ([ADR 0055](../07-decisions/0055-honey-removal-at-the-colony-batch-after-the-extraction.md), [ADR 0056](../07-decisions/0056-all-hive-types-editable-through-synced-settings.md)); database version 7 adds the tables empty and the two columns with their defaults; sync format 6 |
+| next release (M19) | `HarvestRemoval`, `HarvestExtraction`, `HarvestContainer`, `HiveTypeSetting`, `HarvestBatch.containerId` and `emptiedOn`, `OwnHiveType.removalAllowed` and `combWeightGrams` ([ADR 0055](../07-decisions/0055-honey-removal-at-the-colony-batch-after-the-extraction.md), [ADR 0056](../07-decisions/0056-all-hive-types-editable-through-synced-settings.md)); database version 7 adds the tables empty and the two columns with their defaults; sync format 6 |
 | 0.16 (M17) | `Template` ([templates and quick actions](../02-features/templates-and-quick-actions.md)); database version 6 adds the table empty; sync format 5 |
 | M17 | `Template`; a database migration adds the table; sync format 5 |
 
