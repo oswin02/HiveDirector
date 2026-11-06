@@ -36,4 +36,28 @@
     <string name="harvest_kind">Honigernte</string>
     <string name="harvest_entry_delete_title">Eintrag löschen?</string>
     <string name="harvest_entry_delete_text">Der Eintrag wird aus der Charge entfernt.</string>
+    <string name="harvest_removal_record">Entnahme erfassen</string>
+    <string name="harvest_removal_new">Honigentnahme</string>
+    <string name="harvest_removal_edit">Honigentnahme bearbeiten</string>
+    <string name="harvest_removal_date">Datum</string>
+    <string name="harvest_removal_combs">Volle Waben aus dem Honigraum</string>
+    <string name="harvest_removal_combs_hint">Zähle nur volle Waben; halb gefüllte werden zusammengezählt, aus 6 halben werden 3.</string>
+    <string name="harvest_removal_combs_dadant">Bei Dadant zählt eine volle Wabe aus dem Brutraum als 2.</string>
+    <string name="harvest_removal_amount">Gewogene Menge in kg (freiwillig)</string>
+    <string name="harvest_removal_amount_hint">Wenn du den Honig gewogen hast, trag es hier ein; es gilt statt der Waben.</string>
+    <string name="harvest_removal_honey_type">Sorte</string>
+    <string name="harvest_removal_no_weight">Für diesen Beutentyp ist kein Gewicht einer vollen Honigwabe eingetragen, deshalb gibt es keine Schätzung. Trag es in den Einstellungen unter Beutentypen ein.</string>
+    <string name="harvest_removal_not_allowed">Aus diesem Beutentyp wird kein Honig entnommen.</string>
+    <string name="harvest_removal_delete_title">Entnahme löschen?</string>
+    <string name="harvest_removal_delete_text">Die Entnahme wird beim Volk gelöscht.</string>
+    <string name="harvest_removal_not_extracted">Noch nicht geschleudert</string>
+    <string name="harvest_removal_extracted">Geschleudert</string>
+    <string name="harvest_removal_estimate">ca. %1$s</string>
+    <plurals name="harvest_removal_combs_count">
+        <item quantity="one">%1$d Wabe</item>
+        <item quantity="other">%1$d Waben</item>
+    </plurals>
+    <string name="harvest_error_combs_missing">Gib die vollen Waben oder die gewogenen kg ein.</string>
+    <string name="harvest_error_combs_range">Gib 1 bis 99 Waben ein.</string>
+    <string name="harvest_error_combs_format">Gib eine ganze Zahl ein.</string>
 </resources>

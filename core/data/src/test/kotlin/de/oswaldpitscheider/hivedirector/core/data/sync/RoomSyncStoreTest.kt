@@ -9,6 +9,7 @@ import de.oswaldpitscheider.hivedirector.core.model.Hive
 import de.oswaldpitscheider.hivedirector.core.model.HiveNumber
 import de.oswaldpitscheider.hivedirector.core.model.HiveType
 import de.oswaldpitscheider.hivedirector.core.model.Grams
+import de.oswaldpitscheider.hivedirector.core.model.HarvestRemoval
 import de.oswaldpitscheider.hivedirector.core.model.HiveTypeSetting
 import de.oswaldpitscheider.hivedirector.core.model.LabelColour
 import de.oswaldpitscheider.hivedirector.core.model.OwnHiveType
@@ -102,6 +103,21 @@ class RoomSyncStoreTest : DatabaseTest() {
             RecordMeta(HiveTypeSetting.idOf(HiveType.DADANT), 2, now, device, null), HiveType.DADANT, "Dadant 12", LabelColour.TEAL, true, Grams(2_250),
         )
         val items = listOf(SyncItem.Live(warre), SyncItem.Live(dadant))
+
+        store.save(items, LocalRecords.NONE, purgeBefore = now.minusSeconds(1))
+
+        assertEquals(items.toSet(), store.read().items.toSet())
+        assertEquals(0, store.observeUnsynced().first())
+    }
+
+    @Test
+    fun `HV-12 removals are saved from the file and read back`() = runTest {
+        val colony = ids.newId()
+        val removals = listOf(
+            HarvestRemoval(RecordMeta(ids.newId(), 1, now, device, null), colony, java.time.LocalDate.of(2026, 7, 10), 6, Grams(13_500), false, "Linde", ids.newId(), null),
+            HarvestRemoval(RecordMeta(ids.newId(), 2, now, device, null), colony, java.time.LocalDate.of(2026, 7, 11), null, Grams(11_500), true, null, null, ids.newId()),
+        )
+        val items = removals.map { SyncItem.Live(it) }
 
         store.save(items, LocalRecords.NONE, purgeBefore = now.minusSeconds(1))
 

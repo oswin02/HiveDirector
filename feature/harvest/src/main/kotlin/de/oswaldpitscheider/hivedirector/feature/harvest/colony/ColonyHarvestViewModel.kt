@@ -10,7 +10,11 @@ import de.oswaldpitscheider.hivedirector.core.model.Clock
 import de.oswaldpitscheider.hivedirector.core.model.Grams
 import de.oswaldpitscheider.hivedirector.core.model.TimeZoneProvider
 import de.oswaldpitscheider.hivedirector.core.model.HarvestEntry
+import de.oswaldpitscheider.hivedirector.core.model.calculation.HoneyRemovals
+import de.oswaldpitscheider.hivedirector.core.model.repository.HarvestRemovalRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.HarvestRepository
+import de.oswaldpitscheider.hivedirector.core.model.repository.HiveTypeSettingRepository
+import de.oswaldpitscheider.hivedirector.core.model.repository.OwnHiveTypeRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.ColonyRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.ApiaryRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.HiveRepository
@@ -27,8 +31,25 @@ data class ColonyBatchRow(val batchId: UUID, val code: String, val date: LocalDa
 
 data class YearRow(val year: Int, val amount: Grams)
 
+/** HV-12: a removal of the colony as the section shows it. */
+data class RemovalRow(
+    val id: UUID,
+    val date: LocalDate,
+    val combs: Int?,
+    /** The estimate or the amount entered (HV-17); null while neither exists. */
+    val amount: Grams?,
+    val amountEntered: Boolean,
+    val honeyType: String?,
+    /** The removal went into an extraction (HV-22). */
+    val extracted: Boolean,
+)
+
 data class ColonyHarvestState(
     val loading: Boolean = true,
+    /** HV-12: the latest removals, newest first. */
+    val removals: List<RemovalRow> = emptyList(),
+    /** HV-18: honey can be removed from the colony's hive type; false hides the button "Record removal". */
+    val canRecord: Boolean = true,
     /** Newest first. */
     val batches: List<ColonyBatchRow> = emptyList(),
     /** Newest first. */
@@ -42,8 +63,11 @@ data class ColonyHarvestState(
 class ColonyHarvestViewModel @AssistedInject constructor(
     @Assisted private val colonyId: UUID,
     harvest: HarvestRepository,
+    removals: HarvestRemovalRepository,
     colonies: ColonyRepository,
     hives: HiveRepository,
+    ownTypes: OwnHiveTypeRepository,
+    typeSettings: HiveTypeSettingRepository,
     apiaries: ApiaryRepository,
     clock: Clock,
     zones: TimeZoneProvider,
@@ -59,22 +83,33 @@ class ColonyHarvestViewModel @AssistedInject constructor(
 
     // Eagerly: the section stays current while the colony detail is on the back stack.
     val state: StateFlow<ColonyHarvestState> = combine(
-        harvest.observeEntriesOfColony(colonyId),
-        harvest.observeBatches(),
+        combine(harvest.observeEntriesOfColony(colonyId), harvest.observeBatches(), removals.observeOfColony(colonyId), ::Triple),
         ApiaryOnDate.observe(colonies.observePlacements(colonyId), hives.observeAllStays(), apiaries.observeAll()),
-    ) { entries, batches, apiaryOn ->
+        combine(colonies.observeOpenPlacements(), hives.observeAll(), ownTypes.observeAll(), typeSettings.observeAll()) { placements, hiveList, own, changed ->
+            HoneyRemovals.allowed(colonyId, placements, hiveList, own, changed)
+        },
+    ) { (entries, batches, removalList), apiaryOn, canRecord ->
         val byBatch = entries.groupBy { it.batchId }
         val rows = batches.filter { it.meta.id in byBatch }
             .sortedByDescending { it.date }
             .map { batch ->
                 ColonyBatchRow(batch.meta.id, batch.code, batch.date, byBatch.getValue(batch.meta.id).sum(), apiaryOn.of(colonyId, batch.date))
             }
-        val years = rows.groupBy { it.date.year }.map { (year, list) -> YearRow(year, Grams(list.sumOf { it.amount.value })) }.sortedByDescending { it.year }
+        // HV-07: per year, the entries of the colony in batches plus the amounts of its removals.
+        val yearly = rows.groupBy { it.date.year }.mapValues { (_, list) -> list.sumOf { it.amount.value } }.toMutableMap()
+        removalList.groupBy { it.date.year }.forEach { (year, list) ->
+            yearly[year] = (yearly[year] ?: 0) + list.sumOf { it.amount?.value ?: 0 }
+        }
+        val years = yearly.map { (year, grams) -> YearRow(year, Grams(grams)) }.sortedByDescending { it.year }
         ColonyHarvestState(
             loading = false,
+            removals = removalList.filter { it.date.year >= firstYear }.map {
+                RemovalRow(it.meta.id, it.date, it.combs, it.amount, it.amountEntered, it.honeyType, it.extractionId != null)
+            },
+            canRecord = canRecord,
             batches = rows.filter { it.date.year >= firstYear },
             years = years.filter { it.year >= firstYear },
-            more = rows.any { it.date.year < firstYear },
+            more = rows.any { it.date.year < firstYear } || removalList.any { it.date.year < firstYear },
         )
     }.stateIn(viewModelScope, SharingStarted.Eagerly, ColonyHarvestState())
 }

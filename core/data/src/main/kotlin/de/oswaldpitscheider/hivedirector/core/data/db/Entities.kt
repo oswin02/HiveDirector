@@ -153,6 +153,20 @@ data class OwnHiveTypeEntity(
     val combWeightGrams: Int? = null,
 )
 
+/** Since version 7 (HV-12): honey taken from a colony before the extraction. */
+@Entity(tableName = "harvest_removal", primaryKeys = ["id"])
+data class HarvestRemovalEntity(
+    @Embedded val meta: MetaColumns,
+    val colonyId: UUID,
+    val date: LocalDate,
+    val combs: Int? = null,
+    val amountGrams: Int? = null,
+    val amountEntered: Boolean = false,
+    val honeyType: String? = null,
+    val personId: UUID? = null,
+    val extractionId: UUID? = null,
+)
+
 /** Since version 7 (HT-11): the changes of a predefined hive type; a null column keeps the default of the type. */
 @Entity(tableName = "hive_type_setting", primaryKeys = ["id"])
 data class HiveTypeSettingEntity(

@@ -8,9 +8,11 @@ import dagger.assisted.AssistedInject
 import dagger.hilt.android.lifecycle.HiltViewModel
 import de.oswaldpitscheider.hivedirector.core.model.HarvestBatch
 import de.oswaldpitscheider.hivedirector.core.model.HarvestEntry
+import de.oswaldpitscheider.hivedirector.core.model.HarvestRemoval
 import de.oswaldpitscheider.hivedirector.core.model.Inspection
 import de.oswaldpitscheider.hivedirector.core.model.Treatment
 import de.oswaldpitscheider.hivedirector.core.model.repository.ColonyRepository
+import de.oswaldpitscheider.hivedirector.core.model.repository.HarvestRemovalRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.HarvestRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.HiveRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.InspectionRepository
@@ -38,6 +40,11 @@ sealed interface ColonyHistoryEntry {
         override val date: LocalDate get() = batch.date
     }
 
+    /** HV-12: a honey removal of the colony. */
+    data class OfRemoval(val removal: HarvestRemoval) : ColonyHistoryEntry {
+        override val date: LocalDate get() = removal.date
+    }
+
     /** [hiveName] is null for a deleted hive (HM-18). */
     data class OfPlacement(val hiveName: String?, val from: LocalDate, val to: LocalDate?) : ColonyHistoryEntry {
         override val date: LocalDate get() = from
@@ -60,6 +67,7 @@ class ColonyHistoryViewModel @AssistedInject constructor(
     inspections: InspectionRepository,
     treatments: TreatmentRepository,
     harvest: HarvestRepository,
+    removals: HarvestRemovalRepository,
 ) : ViewModel() {
 
     @AssistedFactory
@@ -71,15 +79,16 @@ class ColonyHistoryViewModel @AssistedInject constructor(
     val state: StateFlow<ColonyHistoryState> = combine(
         inspections.observeOfColony(colonyId),
         treatments.observeOfColony(colonyId),
-        combine(harvest.observeEntriesOfColony(colonyId), harvest.observeBatches(), ::Pair),
+        combine(harvest.observeEntriesOfColony(colonyId), harvest.observeBatches(), removals.observeOfColony(colonyId), ::Triple),
         colonies.observePlacements(colonyId),
         hives.observeAll(),
-    ) { inspectionList, treatmentList, (entries, batches), placements, hiveList ->
+    ) { inspectionList, treatmentList, (entries, batches, removalList), placements, hiveList ->
         val batchById = batches.associateBy { it.meta.id }
         val hiveNames = hiveList.associate { it.meta.id to it.displayName }
         val all = inspectionList.map { ColonyHistoryEntry.OfInspection(it) } +
             treatmentList.map { ColonyHistoryEntry.OfTreatment(it) } +
             entries.mapNotNull { entry -> batchById[entry.batchId]?.let { ColonyHistoryEntry.OfHarvest(entry, it) } } +
+            removalList.map { ColonyHistoryEntry.OfRemoval(it) } +
             placements.map { ColonyHistoryEntry.OfPlacement(hiveNames[it.hiveId], it.from, it.to) }
         val years = all.sortedByDescending { it.date }
             .groupBy { it.date.year }

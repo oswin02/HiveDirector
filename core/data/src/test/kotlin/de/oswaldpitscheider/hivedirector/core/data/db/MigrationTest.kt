@@ -179,6 +179,10 @@ class MigrationTest {
             it.moveToFirst()
             assertEquals(0, it.getInt(0))
         }
+        db.query("SELECT COUNT(*) FROM harvest_removal").use {
+            it.moveToFirst()
+            assertEquals(0, it.getInt(0))
+        }
         db.close()
     }
 

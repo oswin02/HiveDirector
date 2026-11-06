@@ -36,4 +36,28 @@
     <string name="harvest_kind">Harvest</string>
     <string name="harvest_entry_delete_title">Delete entry?</string>
     <string name="harvest_entry_delete_text">The entry is removed from the batch.</string>
+    <string name="harvest_removal_record">Record removal</string>
+    <string name="harvest_removal_new">Honey removal</string>
+    <string name="harvest_removal_edit">Edit honey removal</string>
+    <string name="harvest_removal_date">Date</string>
+    <string name="harvest_removal_combs">Full combs of the honey chamber</string>
+    <string name="harvest_removal_combs_hint">Count only full combs; combs that are half full are added up, 6 half-full combs are 3.</string>
+    <string name="harvest_removal_combs_dadant">With Dadant, a full comb from the brood chamber counts as 2.</string>
+    <string name="harvest_removal_amount">Weighed amount in kg (optional)</string>
+    <string name="harvest_removal_amount_hint">If you weighed the honey, enter it here; it counts instead of the combs.</string>
+    <string name="harvest_removal_honey_type">Honey type</string>
+    <string name="harvest_removal_no_weight">No weight of a full honey comb is set for this hive type, so there is no estimate. Set it in the settings under Hive types.</string>
+    <string name="harvest_removal_not_allowed">Honey is not removed from this hive type.</string>
+    <string name="harvest_removal_delete_title">Delete removal?</string>
+    <string name="harvest_removal_delete_text">The removal is deleted from the colony.</string>
+    <string name="harvest_removal_not_extracted">Not extracted yet</string>
+    <string name="harvest_removal_extracted">Extracted</string>
+    <string name="harvest_removal_estimate">about %1$s</string>
+    <plurals name="harvest_removal_combs_count">
+        <item quantity="one">%1$d comb</item>
+        <item quantity="other">%1$d combs</item>
+    </plurals>
+    <string name="harvest_error_combs_missing">Enter the full combs or the weighed kg.</string>
+    <string name="harvest_error_combs_range">Enter 1 to 99 combs.</string>
+    <string name="harvest_error_combs_format">Enter a whole number.</string>
 </resources>

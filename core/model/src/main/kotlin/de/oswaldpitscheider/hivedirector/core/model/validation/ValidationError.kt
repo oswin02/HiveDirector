@@ -96,4 +96,10 @@ enum class ValidationError {
     /** QR-19: more labels than can be printed at once. */
     LABEL_RANGE_TOO_LARGE,
     NUMBER_INVALID_FORMAT,
+
+    /** HV-13: neither combs nor an amount in kg. */
+    REMOVAL_AMOUNT_MISSING,
+
+    /** HV-13: the combs are 1 to 99. */
+    COMBS_OUT_OF_RANGE,
 }

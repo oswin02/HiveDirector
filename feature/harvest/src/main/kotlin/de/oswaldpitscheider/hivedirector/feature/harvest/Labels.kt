@@ -25,6 +25,9 @@ internal fun ValidationError.message(): Int = when (this) {
     ValidationError.BATCH_CODE_MISSING -> R.string.harvest_error_code_missing
     ValidationError.BATCH_CODE_TAKEN -> R.string.harvest_error_code_taken
     ValidationError.DATE_IN_FUTURE -> UiR.string.core_ui_error_date_future
+    ValidationError.REMOVAL_AMOUNT_MISSING -> R.string.harvest_error_combs_missing
+    ValidationError.COMBS_OUT_OF_RANGE -> R.string.harvest_error_combs_range
+    ValidationError.NUMBER_INVALID_FORMAT -> R.string.harvest_error_combs_format
     ValidationError.AMOUNT_INVALID_FORMAT -> R.string.harvest_error_amount_format
     ValidationError.AMOUNT_TOO_MANY_DECIMALS -> R.string.harvest_error_amount_decimals
     ValidationError.AMOUNT_NOT_POSITIVE -> R.string.harvest_error_amount_positive

@@ -2,7 +2,7 @@
   "formatVersion": 1,
   "database": {
     "version": 7,
-    "identityHash": "c1b5772cf8e62cfbbbed5893623aee46",
+    "identityHash": "0103ee06be7da84f29170b2bea80b234",
     "entities": [
       {
         "tableName": "apiary",
@@ -1303,11 +1303,100 @@
             "id"
           ]
         }
+      },
+      {
+        "tableName": "harvest_removal",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`colonyId` TEXT NOT NULL, `date` TEXT NOT NULL, `combs` INTEGER, `amountGrams` INTEGER, `amountEntered` INTEGER NOT NULL, `honeyType` TEXT, `personId` TEXT, `extractionId` TEXT, `id` TEXT NOT NULL, `version` INTEGER NOT NULL, `updatedAt` INTEGER NOT NULL, `updatedBy` TEXT NOT NULL, `deletedAt` INTEGER, `syncedVersion` INTEGER, PRIMARY KEY(`id`))",
+        "fields": [
+          {
+            "fieldPath": "colonyId",
+            "columnName": "colonyId",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "date",
+            "columnName": "date",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "combs",
+            "columnName": "combs",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "amountGrams",
+            "columnName": "amountGrams",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "amountEntered",
+            "columnName": "amountEntered",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "honeyType",
+            "columnName": "honeyType",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "personId",
+            "columnName": "personId",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "extractionId",
+            "columnName": "extractionId",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "meta.id",
+            "columnName": "id",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "meta.version",
+            "columnName": "version",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "meta.updatedAt",
+            "columnName": "updatedAt",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "meta.updatedBy",
+            "columnName": "updatedBy",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "meta.deletedAt",
+            "columnName": "deletedAt",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "meta.syncedVersion",
+            "columnName": "syncedVersion",
+            "affinity": "INTEGER"
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "id"
+          ]
+        }
       }
     ],
     "setupQueries": [
       "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
-      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, 'c1b5772cf8e62cfbbbed5893623aee46')"
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '0103ee06be7da84f29170b2bea80b234')"
     ]
   }
 }

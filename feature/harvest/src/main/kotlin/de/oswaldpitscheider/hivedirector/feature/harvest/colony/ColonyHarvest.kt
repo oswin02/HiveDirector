@@ -2,20 +2,24 @@ package de.oswaldpitscheider.hivedirector.feature.harvest.colony
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import de.oswaldpitscheider.hivedirector.core.model.HarvestBatch
 import de.oswaldpitscheider.hivedirector.core.model.HarvestEntry
+import de.oswaldpitscheider.hivedirector.core.model.HarvestRemoval
 import de.oswaldpitscheider.hivedirector.core.ui.component.FactItem
 import de.oswaldpitscheider.hivedirector.core.ui.component.ShowAllButton
 import de.oswaldpitscheider.hivedirector.core.ui.component.rememberDateFormatter
@@ -30,6 +34,8 @@ import java.util.UUID
 @Composable
 fun ColonyHarvest(
     colonyId: UUID,
+    onRecord: () -> Unit,
+    onOpenRemoval: (UUID) -> Unit,
     onOpenBatch: (UUID) -> Unit,
     onShowAll: () -> Unit,
     viewModel: ColonyHarvestViewModel = hiltViewModel<ColonyHarvestViewModel, ColonyHarvestViewModel.Factory>(
@@ -38,7 +44,7 @@ fun ColonyHarvest(
     ),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    if (state.batches.isEmpty() && !state.more) return
+    if (state.loading || (state.batches.isEmpty() && state.removals.isEmpty() && !state.more && !state.canRecord)) return
     val dates = rememberDateFormatter()
     Column {
         Text(
@@ -46,6 +52,16 @@ fun ColonyHarvest(
             style = MaterialTheme.typography.titleMedium,
             modifier = Modifier.padding(top = 16.dp),
         )
+        // HV-12, LF-15: recording a removal is an outlined button, as for treatments; HV-18: not for a hive type without removal.
+        if (state.canRecord) {
+            OutlinedButton(onClick = onRecord, modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp)) {
+                Text(stringResource(R.string.harvest_removal_record))
+            }
+        }
+        state.removals.forEach { row ->
+            RemovalListItem(row, dates.format(row.date), Modifier.clickable { onOpenRemoval(row.id) })
+            HorizontalDivider()
+        }
         state.years.forEach { FactItem(stringResource(R.string.harvest_colony_year, it.year), kilograms(it.amount)) }
         state.batches.forEach { row ->
             ListItem(
@@ -68,5 +84,48 @@ fun HarvestHistoryRow(entry: HarvestEntry, batch: HarvestBatch) {
         headlineContent = { Text(rememberDateFormatter().format(batch.date)) },
         supportingContent = { Text(batch.code) },
         trailingContent = { Text(kilograms(entry.amount)) },
+    )
+}
+
+/** HV-12: date, combs and honey type, the estimate as "about … kg", and whether the honey was extracted already. */
+@Composable
+private fun RemovalListItem(row: RemovalRow, date: String, modifier: Modifier) {
+    ListItem(
+        overlineContent = { Text(stringResource(R.string.harvest_removal_new)) },
+        headlineContent = { Text(removalSummary(row)) },
+        supportingContent = {
+            Text(
+                listOfNotNull(
+                    date,
+                    row.honeyType,
+                    stringResource(if (row.extracted) R.string.harvest_removal_extracted else R.string.harvest_removal_not_extracted),
+                ).joinToString(" · "),
+            )
+        },
+        trailingContent = { removalAmount(row)?.let { Text(it) } },
+        modifier = modifier,
+    )
+}
+
+@Composable
+private fun removalSummary(row: RemovalRow): String =
+    row.combs?.let { pluralStringResource(R.plurals.harvest_removal_combs_count, it, it) } ?: stringResource(R.string.harvest_removal_new)
+
+/** The amount of a removal: the estimate as "about … kg", an amount entered as it is; null while there is none. */
+@Composable
+private fun removalAmount(row: RemovalRow): String? = row.amount?.let { amount ->
+    if (row.amountEntered) kilograms(amount) else stringResource(R.string.harvest_removal_estimate, kilograms(amount))
+}
+
+/** HV-12: a honey removal in the colony history (HM-42). */
+@Composable
+fun HarvestRemovalHistoryRow(removal: HarvestRemoval, onOpen: () -> Unit) {
+    val row = RemovalRow(removal.meta.id, removal.date, removal.combs, removal.amount, removal.amountEntered, removal.honeyType, removal.extractionId != null)
+    ListItem(
+        overlineContent = { Text(stringResource(R.string.harvest_removal_new)) },
+        headlineContent = { Text(rememberDateFormatter().format(removal.date)) },
+        supportingContent = { Text(listOfNotNull(removalSummary(row), removal.honeyType).joinToString(" · ")) },
+        trailingContent = { removalAmount(row)?.let { Text(it) } },
+        modifier = Modifier.clickable(onClick = onOpen),
     )
 }

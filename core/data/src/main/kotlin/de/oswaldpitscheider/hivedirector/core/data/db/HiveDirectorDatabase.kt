@@ -26,6 +26,7 @@ import java.util.UUID
         OwnHiveTypeEntity::class,
         TemplateEntity::class,
         HiveTypeSettingEntity::class,
+        HarvestRemovalEntity::class,
     ],
     version = HiveDirectorDatabase.VERSION,
     exportSchema = true,
@@ -55,6 +56,8 @@ abstract class HiveDirectorDatabase : RoomDatabase() {
     abstract fun templateDao(): TemplateDao
 
     abstract fun hiveTypeSettingDao(): HiveTypeSettingDao
+
+    abstract fun harvestRemovalDao(): HarvestRemovalDao
 
     abstract fun harvestBatchDao(): HarvestBatchDao
 
@@ -174,6 +177,12 @@ abstract class HiveDirectorDatabase : RoomDatabase() {
                     "CREATE TABLE IF NOT EXISTS `hive_type_setting` (`code` TEXT NOT NULL, `name` TEXT, `colour` TEXT, `removalAllowed` INTEGER, " +
                         "`combWeightGrams` INTEGER, `id` TEXT NOT NULL, `version` INTEGER NOT NULL, `updatedAt` INTEGER NOT NULL, " +
                         "`updatedBy` TEXT NOT NULL, `deletedAt` INTEGER, `syncedVersion` INTEGER, PRIMARY KEY(`id`))",
+                )
+                db.execSQL(
+                    "CREATE TABLE IF NOT EXISTS `harvest_removal` (`colonyId` TEXT NOT NULL, `date` TEXT NOT NULL, `combs` INTEGER, " +
+                        "`amountGrams` INTEGER, `amountEntered` INTEGER NOT NULL, `honeyType` TEXT, `personId` TEXT, `extractionId` TEXT, " +
+                        "`id` TEXT NOT NULL, `version` INTEGER NOT NULL, `updatedAt` INTEGER NOT NULL, `updatedBy` TEXT NOT NULL, " +
+                        "`deletedAt` INTEGER, `syncedVersion` INTEGER, PRIMARY KEY(`id`))",
                 )
             }
         }

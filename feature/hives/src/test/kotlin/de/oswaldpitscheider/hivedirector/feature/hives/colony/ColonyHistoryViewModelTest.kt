@@ -13,11 +13,15 @@ import de.oswaldpitscheider.hivedirector.core.testing.hive
 import de.oswaldpitscheider.hivedirector.core.testing.inspection
 import de.oswaldpitscheider.hivedirector.core.testing.placement
 import de.oswaldpitscheider.hivedirector.core.testing.treatment
+import de.oswaldpitscheider.hivedirector.core.model.Grams
+import de.oswaldpitscheider.hivedirector.core.model.HarvestRemoval
+import de.oswaldpitscheider.hivedirector.core.testing.FakeHarvestRemovalRepository
+import de.oswaldpitscheider.hivedirector.core.testing.testMeta
 import org.junit.jupiter.api.Assertions.assertEquals
+import java.time.LocalDate
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.extension.RegisterExtension
-import java.time.LocalDate
 
 class ColonyHistoryViewModelTest {
 
@@ -34,7 +38,9 @@ class ColonyHistoryViewModelTest {
     private val treatments = FakeTreatmentRepository()
     private val harvest = FakeHarvestRepository()
 
-    private fun historyOf() = ColonyHistoryViewModel(linde.meta.id, colonies, hives, inspections, treatments, harvest)
+    private val removals = FakeHarvestRemovalRepository()
+
+    private fun historyOf() = ColonyHistoryViewModel(linde.meta.id, colonies, hives, inspections, treatments, harvest, removals)
 
     @Test
     fun `HM-42 all records of the colony in one list, newest first, grouped by year`() {
@@ -76,5 +82,15 @@ class ColonyHistoryViewModelTest {
         harvest.entries.value = emptyList()
 
         assertTrue(historyOf().state.value.years.isEmpty())
+    }
+
+    @Test
+    fun `HV-12 the removals of the colony are part of its history, by their date`() {
+        val mine = HarvestRemoval(testMeta(), linde.meta.id, LocalDate.of(2026, 7, 10), 6, Grams(13_500))
+        removals.removals.value = listOf(mine, HarvestRemoval(testMeta(), akazie.meta.id, LocalDate.of(2026, 7, 11), 3))
+
+        val years = historyOf().state.value.years
+
+        assertEquals(listOf(ColonyHistoryEntry.OfRemoval(mine)), years.single().entries)
     }
 }

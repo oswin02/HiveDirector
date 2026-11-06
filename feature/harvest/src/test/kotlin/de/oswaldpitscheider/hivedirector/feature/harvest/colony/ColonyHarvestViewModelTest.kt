@@ -1,6 +1,15 @@
 package de.oswaldpitscheider.hivedirector.feature.harvest.colony
 
+import de.oswaldpitscheider.hivedirector.core.model.HarvestRemoval
+import de.oswaldpitscheider.hivedirector.core.model.HiveType
+import de.oswaldpitscheider.hivedirector.core.testing.FakeHarvestRemovalRepository
+import de.oswaldpitscheider.hivedirector.core.testing.FakeHiveTypeSettingRepository
+import de.oswaldpitscheider.hivedirector.core.testing.FakeOwnHiveTypeRepository
+import de.oswaldpitscheider.hivedirector.core.testing.testMeta
+import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
+import java.time.LocalDate
+import java.util.UUID
 import de.oswaldpitscheider.hivedirector.core.testing.TEST_ZONE
 import de.oswaldpitscheider.hivedirector.core.testing.TEST_CLOCK
 import de.oswaldpitscheider.hivedirector.core.model.Grams
@@ -29,8 +38,14 @@ class ColonyHarvestViewModelTest {
     private val harvest = FakeHarvestRepository()
     private val linde = colony("Linde")
     private val colonies = FakeColonyRepository()
-    private val hives = FakeHiveRepository()
+    private val hives = FakeHiveRepository().apply { hives.value = emptyList() }
     private val apiaries = FakeApiaryRepository().apply { apiaries.value = emptyList() }
+
+    private val removals = FakeHarvestRemovalRepository()
+    private val ownTypes = FakeOwnHiveTypeRepository(hives)
+    private val typeSettings = FakeHiveTypeSettingRepository()
+
+    private fun harvestOf() = ColonyHarvestViewModel(linde.meta.id, harvest, removals, colonies, hives, ownTypes, typeSettings, apiaries, TEST_CLOCK, TEST_ZONE)
 
     @Test
     fun `HM-41 the detail shows the harvest of this and last year and says when there is older harvest`() {
@@ -40,7 +55,7 @@ class ColonyHarvestViewModelTest {
         harvest.batches.value = listOf(old, last, now)
         harvest.entries.value = listOf(entry(old, 5_000, linde), entry(last, 6_000, linde), entry(now, 7_000, linde))
 
-        val state = ColonyHarvestViewModel(linde.meta.id, harvest, colonies, hives, apiaries, TEST_CLOCK, TEST_ZONE).state.value
+        val state = harvestOf().state.value
 
         assertEquals(listOf("2026-07-A", "2025-07-A"), state.batches.map { it.code })
         assertEquals(listOf(2026, 2025), state.years.map { it.year })
@@ -60,7 +75,7 @@ class ColonyHarvestViewModelTest {
         harvest.batches.value = listOf(june, august)
         harvest.entries.value = listOf(entry(june, 10_000, linde), entry(august, 8_000, linde))
 
-        val state = ColonyHarvestViewModel(linde.meta.id, harvest, colonies, hives, apiaries, TEST_CLOCK, TEST_ZONE).state.value
+        val state = harvestOf().state.value
 
         assertEquals(listOf("Obstwiese", "Waldrand"), state.batches.map { it.apiaryName })
     }
@@ -80,10 +95,52 @@ class ColonyHarvestViewModelTest {
             entry(july, 5_000, colony("Akazie")),
         )
 
-        val state = ColonyHarvestViewModel(linde.meta.id, harvest, colonies, hives, apiaries, TEST_CLOCK, TEST_ZONE).state.value
+        val state = harvestOf().state.value
 
         assertEquals(listOf("2026-07-A", "2026-06-A", "2025-05-A"), state.batches.map { it.code })
         assertEquals(listOf(Grams(8_000), Grams(12_500), Grams(9_000)), state.batches.map { it.amount })
         assertEquals(listOf(2026 to Grams(20_500), 2025 to Grams(9_000)), state.years.map { it.year to it.amount })
     }
+
+    @Test
+    fun `HV-12 the latest removals of the colony come first, with combs and the estimate, and say whether they were extracted`() {
+        removals.removals.value = listOf(
+            removal(linde.meta.id, "2026-07-01", combs = 3, grams = 6_750),
+            removal(linde.meta.id, "2026-07-10", combs = 6, grams = 13_500),
+            removal(colony("Akazie").meta.id, "2026-07-11", combs = 9, grams = 20_000),
+        )
+
+        val state = harvestOf().state.value
+
+        assertEquals(listOf(6, 3), state.removals.map { it.combs })
+        assertEquals(listOf(Grams(13_500), Grams(6_750)), state.removals.map { it.amount })
+        assertEquals(listOf(false, false), state.removals.map { it.extracted })
+    }
+
+    @Test
+    fun `HV-07 the yearly amount counts the removals and the entries of the colony`() {
+        val july = batch("2026-07-A", "2026-07-01")
+        harvest.batches.value = listOf(july)
+        harvest.entries.value = listOf(entry(july, 5_000, linde))
+        removals.removals.value = listOf(removal(linde.meta.id, "2026-08-01", combs = 4, grams = 9_000))
+
+        assertEquals(listOf(YearRow(2026, Grams(14_000))), harvestOf().state.value.years)
+    }
+
+    @Test
+    fun `HV-18 the button to record a removal is offered unless the hive type forbids it`() {
+        val dadant = hive("V-1", type = HiveType.DADANT)
+        hives.hives.value = listOf(dadant)
+        colonies.placements.value = listOf(placement(linde, dadant, "2026-04-01"))
+        assertTrue(harvestOf().state.value.canRecord)
+
+        val nuc = hive("N-1", type = HiveType.NUCLEUS_BOX)
+        hives.hives.value = listOf(nuc)
+        colonies.placements.value = listOf(placement(linde, nuc, "2026-04-01"))
+
+        assertFalse(harvestOf().state.value.canRecord)
+    }
+
+    private fun removal(colonyId: UUID, date: String, combs: Int, grams: Int) =
+        HarvestRemoval(testMeta(), colonyId, LocalDate.parse(date), combs, Grams(grams))
 }

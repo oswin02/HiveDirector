@@ -17,6 +17,7 @@ import de.oswaldpitscheider.hivedirector.core.model.QueenCells
 import de.oswaldpitscheider.hivedirector.core.model.RecordMeta
 import de.oswaldpitscheider.hivedirector.core.model.Person
 import de.oswaldpitscheider.hivedirector.core.model.HiveType
+import de.oswaldpitscheider.hivedirector.core.model.HarvestRemoval
 import de.oswaldpitscheider.hivedirector.core.model.HiveTypeSetting
 import de.oswaldpitscheider.hivedirector.core.model.OwnHiveType
 import de.oswaldpitscheider.hivedirector.core.model.LabelColour
@@ -67,6 +68,11 @@ object SyncFixtures {
     val task = Task(meta(9), colony.meta.id, LocalDate.of(2026, 8, 1), "Honigraum", null, AT, personId = person.meta.id)
     val apiaryTask = Task(meta(12), null, LocalDate.of(2026, 8, 2), "Durchsicht", null, null, apiaryId = apiary.meta.id)
 
+    /** Format 6 (HV-12): one removal in combs, with an estimate. */
+    val removal = HarvestRemoval(
+        meta(19), colony.meta.id, LocalDate.of(2026, 7, 10), combs = 6, amount = Grams(13_500), amountEntered = false,
+        honeyType = "Linde", personId = person.meta.id,
+    )
     /** Format 5 (TP-01): one template of every kind. */
     val treatmentTemplate = Template(
         meta(16), "Oxalsäure träufeln", 0, quickAction = true,
@@ -86,7 +92,7 @@ object SyncFixtures {
 
     val allRecords = listOf(
         apiary, hive, typedHive, colony, placement, stay, inspection, treatment, batch, entry, person, task, apiaryTask, ownType,
-        treatmentTemplate, inspectionTemplate, taskTemplate, typeSetting,
+        treatmentTemplate, inspectionTemplate, taskTemplate, typeSetting, removal,
     )
 
     val file = SyncFile(

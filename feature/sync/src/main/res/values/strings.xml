@@ -50,6 +50,7 @@
     <string name="sync_kind_own_hive_type">Own hive type</string>
     <string name="sync_kind_template">Template</string>
     <string name="sync_kind_hive_type_setting">Hive type setting</string>
+    <string name="sync_kind_harvest_removal">Honey removal</string>
     <string name="sync_notice_two_open_stays">%1$s stands at two apiaries at once. Please check its apiaries.</string>
     <string name="sync_notice_stays_overlap">The apiaries of %1$s overlap in time. Please check them.</string>
     <string name="sync_notice_hive_with_two_types">%1$s had two hive types; the predefined one is shown. Please pick its type again.</string>

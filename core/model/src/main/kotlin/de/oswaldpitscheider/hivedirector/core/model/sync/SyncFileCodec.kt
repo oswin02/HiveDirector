@@ -16,6 +16,7 @@ import de.oswaldpitscheider.hivedirector.core.model.HiveStatus
 import de.oswaldpitscheider.hivedirector.core.model.HiveType
 import de.oswaldpitscheider.hivedirector.core.model.LabelColour
 import de.oswaldpitscheider.hivedirector.core.model.Inspection
+import de.oswaldpitscheider.hivedirector.core.model.HarvestRemoval
 import de.oswaldpitscheider.hivedirector.core.model.HiveTypeSetting
 import de.oswaldpitscheider.hivedirector.core.model.OwnHiveType
 import de.oswaldpitscheider.hivedirector.core.model.QueenCells
@@ -127,7 +128,7 @@ object SyncFileCodec {
         val own = (root["ownHiveTypes"] as? JsonArray).orEmpty().map {
             JsonObject((it as JsonObject) + ("removalAllowed" to JsonPrimitive(true)) + ("combWeightGrams" to JsonNull))
         }
-        return JsonObject(root + ("ownHiveTypes" to JsonArray(own)) + ("hiveTypeSettings" to JsonArray(emptyList())))
+        return JsonObject(root + ("ownHiveTypes" to JsonArray(own)) + ("hiveTypeSettings" to JsonArray(emptyList())) + ("harvestRemovals" to JsonArray(emptyList())))
     }
 
     /** The oldest version that is still read. */
@@ -300,6 +301,17 @@ object SyncFileCodec {
             "removalAllowed" to JsonPrimitive(record.removalAllowed),
             "combWeightGrams" to record.combWeight?.value.json(),
         )
+        // Format 6 (HV-12): honey taken from a colony before the extraction.
+        is HarvestRemoval -> listOf(
+            "colonyId" to record.colonyId.json(),
+            "date" to record.date.json(),
+            "combs" to record.combs.json(),
+            "amountGrams" to record.amount?.value.json(),
+            "amountEntered" to JsonPrimitive(record.amountEntered),
+            "honeyType" to record.honeyType.json(),
+            "personId" to record.personId.json(),
+            "extractionId" to record.extractionId.json(),
+        )
         // Format 6 (HT-11): a null field keeps the default of the type.
         is HiveTypeSetting -> listOf(
             "code" to record.code.json(),
@@ -390,6 +402,10 @@ object SyncFileCodec {
             )
             RecordKind.OWN_HIVE_TYPE -> OwnHiveType(
                 meta, o.string("name"), o.code("colour", LabelColour::fromCode), o.boolean("removalAllowed"), o.intOrNull("combWeightGrams")?.let(::Grams),
+            )
+            RecordKind.HARVEST_REMOVAL -> HarvestRemoval(
+                meta, o.uuid("colonyId"), o.date("date"), o.intOrNull("combs"), o.intOrNull("amountGrams")?.let(::Grams),
+                o.boolean("amountEntered"), o.stringOrNull("honeyType"), o.uuidOrNull("personId"), o.uuidOrNull("extractionId"),
             )
             RecordKind.HIVE_TYPE_SETTING -> HiveTypeSetting(
                 meta, o.code("code", HiveType::fromCode), o.stringOrNull("name"), o.codeOrNull("colour", LabelColour::fromCode),

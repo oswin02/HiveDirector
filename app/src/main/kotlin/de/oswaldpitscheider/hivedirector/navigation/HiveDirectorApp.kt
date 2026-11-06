@@ -39,7 +39,9 @@ import androidx.window.core.layout.WindowSizeClass
 import de.oswaldpitscheider.hivedirector.R
 import de.oswaldpitscheider.hivedirector.feature.harvest.BatchDetailRoute
 import de.oswaldpitscheider.hivedirector.feature.harvest.BatchListRoute
+import de.oswaldpitscheider.hivedirector.feature.harvest.RemovalEditRoute
 import de.oswaldpitscheider.hivedirector.feature.harvest.colony.ColonyHarvest
+import de.oswaldpitscheider.hivedirector.feature.harvest.colony.HarvestRemovalHistoryRow
 import de.oswaldpitscheider.hivedirector.feature.harvest.colony.HarvestHistoryRow
 import de.oswaldpitscheider.hivedirector.feature.harvest.harvestEntries
 import de.oswaldpitscheider.hivedirector.feature.hives.ColonyDetailRoute
@@ -192,6 +194,7 @@ fun HiveDirectorApp(
                         inspection = { InspectionHistoryRow(it, onOpen = { id -> backStack.navigate(InspectionEditRoute(it.colonyId, id)) }) },
                         treatment = { TreatmentHistoryRow(it, onOpen = { id -> backStack.navigate(TreatmentEditRoute(it.colonyId, id)) }) },
                         harvest = { entry, batch -> HarvestHistoryRow(entry, batch) },
+                        removal = { HarvestRemovalHistoryRow(it, onOpen = { backStack.navigate(RemovalEditRoute(it.colonyId, it.meta.id)) }) },
                     ),
                 )
                 inspectionsEntries(back = { backStack.back() })
@@ -274,7 +277,13 @@ private fun ColonySections(colonyId: UUID, navigate: (NavKey) -> Unit) {
             onOpenTreatment = { navigate(TreatmentEditRoute(colonyId, it)) },
             onShowAll = showAll,
         )
-        ColonyHarvest(colonyId = colonyId, onOpenBatch = { navigate(BatchDetailRoute(it)) }, onShowAll = showAll)
+        ColonyHarvest(
+            colonyId = colonyId,
+            onRecord = { navigate(RemovalEditRoute(colonyId, null)) },
+            onOpenRemoval = { navigate(RemovalEditRoute(colonyId, it)) },
+            onOpenBatch = { navigate(BatchDetailRoute(it)) },
+            onShowAll = showAll,
+        )
     }
 }
 

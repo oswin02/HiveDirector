@@ -23,6 +23,7 @@ import de.oswaldpitscheider.hivedirector.core.data.repository.RoomInspectionRepo
 import de.oswaldpitscheider.hivedirector.core.data.repository.RoomPersonRepository
 import de.oswaldpitscheider.hivedirector.core.data.location.AndroidPositionProvider
 import de.oswaldpitscheider.hivedirector.core.data.network.HttpRedirectSource
+import de.oswaldpitscheider.hivedirector.core.data.repository.RoomHarvestRemovalRepository
 import de.oswaldpitscheider.hivedirector.core.data.repository.RoomHiveTypeSettingRepository
 import de.oswaldpitscheider.hivedirector.core.data.repository.RoomOwnHiveTypeRepository
 import de.oswaldpitscheider.hivedirector.core.data.repository.RoomTemplateApplier
@@ -49,6 +50,7 @@ import de.oswaldpitscheider.hivedirector.core.model.repository.PersonRepository
 import de.oswaldpitscheider.hivedirector.core.model.PositionProvider
 import de.oswaldpitscheider.hivedirector.core.model.calculation.RedirectSource
 import de.oswaldpitscheider.hivedirector.core.model.calculation.ShortLinkPosition
+import de.oswaldpitscheider.hivedirector.core.model.repository.HarvestRemovalRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.HiveTypeSettingRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.OwnHiveTypeRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.TemplateApplier
@@ -162,6 +164,9 @@ abstract class RepositoryModule {
 
     @Binds @Singleton
     abstract fun ownHiveTypes(impl: RoomOwnHiveTypeRepository): OwnHiveTypeRepository
+
+    @Binds @Singleton
+    abstract fun harvestRemovals(impl: RoomHarvestRemovalRepository): HarvestRemovalRepository
 
     @Binds @Singleton
     abstract fun hiveTypeSettings(impl: RoomHiveTypeSettingRepository): HiveTypeSettingRepository

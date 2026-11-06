@@ -18,6 +18,7 @@ import de.oswaldpitscheider.hivedirector.core.model.QueenCells
 import de.oswaldpitscheider.hivedirector.core.model.RecordMeta
 import de.oswaldpitscheider.hivedirector.core.model.Person
 import de.oswaldpitscheider.hivedirector.core.model.HiveType
+import de.oswaldpitscheider.hivedirector.core.model.HarvestRemoval
 import de.oswaldpitscheider.hivedirector.core.model.HiveTypeSetting
 import de.oswaldpitscheider.hivedirector.core.model.OwnHiveType
 import de.oswaldpitscheider.hivedirector.core.model.LabelColour
@@ -61,6 +62,14 @@ fun OwnHiveType.toEntity(syncedVersion: Int?) =
 
 fun OwnHiveTypeEntity.toDomain() = OwnHiveType(
     meta.toDomain(), name, decode(colour, "label colour", LabelColour::fromCode), removalAllowed, combWeightGrams?.let(::Grams),
+)
+
+fun HarvestRemoval.toEntity(syncedVersion: Int?) = HarvestRemovalEntity(
+    meta.toColumns(syncedVersion), colonyId, date, combs, amount?.value, amountEntered, honeyType, personId, extractionId,
+)
+
+fun HarvestRemovalEntity.toDomain() = HarvestRemoval(
+    meta.toDomain(), colonyId, date, combs, amountGrams?.let(::Grams), amountEntered, honeyType, personId, extractionId,
 )
 
 fun HiveTypeSetting.toEntity(syncedVersion: Int?) =

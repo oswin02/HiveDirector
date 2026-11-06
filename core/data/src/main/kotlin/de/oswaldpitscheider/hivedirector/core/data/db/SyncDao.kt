@@ -128,6 +128,15 @@ interface SyncDao {
     @Query("DELETE FROM own_hive_type WHERE deletedAt IS NOT NULL AND deletedAt < :before")
     suspend fun purgeOwnHiveTypes(before: Instant)
 
+    @Query("SELECT * FROM harvest_removal")
+    suspend fun allHarvestRemovals(): List<HarvestRemovalEntity>
+
+    @Upsert
+    suspend fun upsertHarvestRemovals(rows: List<HarvestRemovalEntity>)
+
+    @Query("DELETE FROM harvest_removal WHERE deletedAt IS NOT NULL AND deletedAt < :before")
+    suspend fun purgeHarvestRemovals(before: Instant)
+
     @Query("SELECT * FROM hive_type_setting")
     suspend fun allHiveTypeSettings(): List<HiveTypeSettingEntity>
 
