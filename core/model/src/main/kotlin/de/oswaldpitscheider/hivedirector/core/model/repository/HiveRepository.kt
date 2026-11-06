@@ -2,7 +2,6 @@ package de.oswaldpitscheider.hivedirector.core.model.repository
 
 import de.oswaldpitscheider.hivedirector.core.model.Hive
 import de.oswaldpitscheider.hivedirector.core.model.HiveStay
-import de.oswaldpitscheider.hivedirector.core.model.HiveType
 import de.oswaldpitscheider.hivedirector.core.model.validation.HiveInput
 import kotlinx.coroutines.flow.Flow
 import java.time.LocalDate

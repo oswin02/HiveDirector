@@ -11,7 +11,7 @@ The first version (MVP) covers:
 
 - **Hive management:** create colonies and hives with location, origin and status.
 - **Inspections:** record colony strength, brood, queen, food stores and notes for each inspection.
-- **Honey harvest:** log quantities per colony or extractor, with date and batch.
+- **Honey harvest:** note the honey you take from each colony in full combs or kg, with an estimate from the weight of a comb per hive type; scan hive after hive; record the extractions of a batch, with its containers and their QR labels.
 - **Tasks and reminders:** local notifications for the next inspection, the end of a withdrawal period and your tasks, with intervals you set per colony.
 - **Working at the apiary:** people and who is in charge, what is inspected today at an apiary, treatments and tasks for many colonies at once, and migrating hives with a history of where they stood.
 - **QR codes:** every hive gets a QR code that the phone's camera opens as a link. Print the labels as a PDF on plain A4 paper, also in advance for new hives, and scan a hive's code to open its colony straight away.
@@ -124,7 +124,7 @@ export ANDROID_HOME=$HOME/Android/Sdk
 | `feature/inspections/` | Inspection screen, and the next due date and inspection history on the colony page |
 | `feature/reminders/` | Treatments, tasks, both for many colonies, the Due tab and the notifications |
 | `feature/settings/` | Settings: notification time, season intervals, permissions, labels, people, own hive types |
-| `feature/harvest/` | Honey harvest: batches, entries per colony, harvest on the colony page |
+| `feature/harvest/` | Honey harvest: removals per colony, extractions, batches, containers, harvest on the colony page |
 | `feature/labels/` | Coloured QR labels as PDF, for selected hives or in advance |
 | `feature/scanner/` | In-app QR scanner, selecting by scan, labels opened as links |
 | `feature/templates/` | Templates for treatments, tasks and inspections |

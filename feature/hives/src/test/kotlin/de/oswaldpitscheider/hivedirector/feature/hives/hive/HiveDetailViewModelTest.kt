@@ -3,7 +3,6 @@ package de.oswaldpitscheider.hivedirector.feature.hives.hive
 import de.oswaldpitscheider.hivedirector.core.testing.ownType
 import de.oswaldpitscheider.hivedirector.core.testing.FakeOwnHiveTypeRepository
 import de.oswaldpitscheider.hivedirector.core.model.calculation.HiveTypeLabel
-import de.oswaldpitscheider.hivedirector.core.model.calculation.HiveTypeChoice
 import de.oswaldpitscheider.hivedirector.core.model.HiveType
 import de.oswaldpitscheider.hivedirector.core.model.HiveTypeSetting
 import de.oswaldpitscheider.hivedirector.core.testing.testMeta

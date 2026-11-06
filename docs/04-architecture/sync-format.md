@@ -1,6 +1,6 @@
 # HiveDirector – Sync Format
 
-As of: 2026-11-05. Status: binding; format 5 (M17) is in place.
+As of: 2026-11-06. Status: binding; format 6 (M19) is in place.
 
 This document describes the JSON file that devices share through the user's cloud storage, and how a sync run works. It describes format 2, which replaced format 1 (up to 0.10) in M12, and format 3, which adds the record kinds of M13 (see [format 3](#format-3)). Formats 4 and 5 add the hive types of M16 and the templates of M17 (see [format 4](#format-4) and [format 5](#format-5)). The records inside the file are described in the [data model](../03-domain/data-model.md). The binding rules are in the [requirements](../01-product/requirements.md).
 
@@ -24,7 +24,7 @@ This document describes the JSON file that devices share through the user's clou
 ```json
 {
   "format": "hivedirector-sync",
-  "formatVersion": 3,
+  "formatVersion": 6,
   "writtenAt": "2026-10-20T07:15:30.123Z",
   "writtenBy": "0b6e1f2a-5c1d-4d8e-9a77-2f3c4b5d6e7f",
   "devices": {
@@ -38,12 +38,14 @@ This document describes the JSON file that devices share through the user's clou
   "treatments": [],
   "harvestBatches": [],
   "harvestEntries": [],
+  "persons": [],
+  "tasks": [],
+  "ownHiveTypes": [],
+  "templates": [],
+  "hiveTypeSettings": [],
   "harvestRemovals": [],
   "harvestExtractions": [],
-  "harvestContainers": [],
-  "hiveTypeSettings": [],
-  "persons": [],
-  "tasks": []
+  "harvestContainers": []
 }
 ```
 
@@ -233,6 +235,7 @@ SAF gives no file locking. Two devices can write at nearly the same time:
 | 3 | M13: the record kinds of working at the apiary, see [format 3](#format-3); files of format 2 are upgraded |
 | 4 | M16: hive types, see [format 4](#format-4); files of format 3 are upgraded |
 | 5 | M17: templates, see [format 5](#format-5); files of format 4 are upgraded |
+| 6 | M19: honey removals, see [format 6](#format-6); files of format 5 are upgraded |
 
 ## Format 2
 Decided in [ADR 0032](../07-decisions/0032-sync-format-2.md); the app had not been released, so there is no upgrade step from format 1: a file `hivedirector-sync.json` is not looked at, and content of format 1 is reported as damaged (LO-03).
@@ -260,6 +263,13 @@ Adds the templates of M17 ([templates and quick actions](../02-features/template
 
 - **Record kinds.** As format 4, plus `templates`, written after all other arrays. Each template has `kind`, `name`, `position`, `quickAction` and then every field of every kind (`product`, `dose`, `lengthDays`, `withdrawalDays`, `title`, `dueInDays`, `personId`, the inspection values, `notes`); the fields of another kind are `null`.
 - **Upgrade from format 4.** `templates` starts empty.
+
+## Format 6
+Adds the honey removal of M19 ([honey harvest](../02-features/harvest.md), [ADR 0055](../07-decisions/0055-honey-removal-at-the-colony-batch-after-the-extraction.md), [ADR 0056](../07-decisions/0056-all-hive-types-editable-through-synced-settings.md), [ADR 0057](../07-decisions/0057-extractions-and-containers.md)). *Done in M19 (0.18).*
+
+- **Record kinds.** As format 5, plus `hiveTypeSettings`, `harvestRemovals`, `harvestExtractions` and `harvestContainers`, written after all other arrays in this order. `hiveTypeSettings` has `code`, `name`, `colour`, `removalAllowed` and `combWeightGrams`, a null field keeping the default of the type; `harvestRemovals` has `colonyId`, `date`, `combs`, `amountGrams`, `amountEntered`, `honeyType`, `personId` and `extractionId`; `harvestExtractions` has `batchId`, `date`, `personId` and `amountGrams`; `harvestContainers` has `name`. `ownHiveTypes` gain `removalAllowed` and `combWeightGrams`, `harvestBatches` gain `containerId` and `emptiedOn`.
+- **Upgrade from format 5.** The four new arrays start empty; every own type gets `removalAllowed` true and `combWeightGrams` null; every batch gets `containerId` and `emptiedOn` as `null`.
+- **Checks.** A removal whose extraction is deleted counts as open; an extraction of a deleted batch is hidden with the batch (cascade, SY-18).
 
 ## Tests
 Run against a fake file, never against real cloud storage.

@@ -39,7 +39,7 @@ class ContainerLabelsViewModel @AssistedInject constructor(
     private val ids: IdGenerator,
     writer: LabelPdfWriter,
     log: ErrorLog,
-    @param:ComputationDispatcher computation: CoroutineDispatcher,
+    @ComputationDispatcher computation: CoroutineDispatcher,
 ) : ViewModel() {
 
     @AssistedFactory

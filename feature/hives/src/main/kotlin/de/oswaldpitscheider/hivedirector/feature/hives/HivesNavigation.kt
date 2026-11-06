@@ -7,7 +7,6 @@ import androidx.navigation3.runtime.NavKey
 import de.oswaldpitscheider.hivedirector.feature.hives.apiary.ApiaryEditScreen
 import de.oswaldpitscheider.hivedirector.feature.hives.apiary.SharedPositionScreen
 import de.oswaldpitscheider.hivedirector.feature.hives.apiary.ApiaryOverviewScreen
-import de.oswaldpitscheider.hivedirector.feature.hives.apiary.ApiaryOverviewViewModel
 import de.oswaldpitscheider.hivedirector.feature.hives.colony.ColonyDetailScreen
 import de.oswaldpitscheider.hivedirector.feature.hives.colony.ColonyEditScreen
 import de.oswaldpitscheider.hivedirector.feature.hives.colony.ColonyHistoryRows

@@ -2,7 +2,6 @@ package de.oswaldpitscheider.hivedirector
 
 import android.content.Intent
 import android.net.Uri
-import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
