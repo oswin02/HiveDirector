@@ -88,6 +88,7 @@ Questions about the extensions in the [backlog](backlog.md). They need answers o
 - Combs are entered as whole numbers, and half-full ones are added up by the beekeeper (6 half-full = 3). Are half combs (0.5 steps) needed?
 - No weight is preset for any hive type, because it depends on the frames of the operation. Should the app suggest a typical weight per type?
 - The weight of a type is synced, so all phones of an operation estimate alike ([ADR 0056](../07-decisions/0056-all-hive-types-editable-through-synced-settings.md)); a removal keeps the estimate it was saved with. Should a changed weight offer to recalculate the open removals?
+- A batch has one extraction person. If several people extract into the same container, which one is named? Assumed: the one who started it.
 - Does the batch date mean the day the container was started, or the last extraction run? Assumed: the day it was started.
 
 ### EXT-10 Apiary Position and Navigation

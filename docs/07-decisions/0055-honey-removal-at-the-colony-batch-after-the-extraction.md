@@ -9,6 +9,7 @@ The honey harvest is its own area under More: a batch first, then the amount per
 - A new synced record **HarvestRemoval** records what is taken from a colony: date, the number of full combs of the honey chamber or an amount the beekeeper weighed in kg, the amount (estimated or entered) and, once known, the batch. It is recorded from the colony, or in a scan mode that goes from hive to hive.
 - The estimate is the number of combs times the weight of a full honey comb of the colony's hive type (HV-20), saved with the removal. Only full combs of the honey chamber count; half-full combs are added up to full ones (HV-16).
 - A removal has no batch at first. In the batch, the beekeeper adds the open removals that went into the container, and corrects the real amount in the batch. The colony keeps showing the estimate.
+- The person who removed the honey is on the removal, the person who extracted it on the batch (HV-25), because they are often different people.
 - The existing **HarvestBatch** (the container with its code) and **HarvestEntry** (an amount in a batch, with or without a colony) stay as they are, so the batches and entries of earlier versions keep working. The batch total is still the sum of its entries (HV-06); the estimate of the added removals is shown next to it and can be taken over as an entry.
 - Hive types that allow no removal (nucleus box, mating nuc) get no removal button (HV-18).
 

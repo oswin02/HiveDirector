@@ -58,6 +58,8 @@ erDiagram
     Colony |o..o{ HarvestEntry : "colonyId"
     OwnHiveType |o..o{ Hive : "ownTypeId"
     Colony ||..o{ HarvestRemoval : "colonyId"
+    Person |o..o{ HarvestRemoval : "personId"
+    Person |o..o{ HarvestBatch : "personId"
     HarvestBatch |o..o{ HarvestRemoval : "batchId"
     Person |o..o{ Template : "personId"
 ```
@@ -173,6 +175,7 @@ Records that a colony lives in a hive, and keeps the history when it moves.
 | `date` | LocalDate | yes | Extraction date |
 | `extractorName` | String | no | |
 | `honeyType` | String | no | E.g. spring honey, forest honey |
+| `personId` | UUID | no | Who extracted the honey (HV-25); a new batch gets this device's person |
 | `notes` | String | no | |
 
 ### HarvestEntry
@@ -231,6 +234,7 @@ Honey taken from a colony, before the extraction ([ADR 0055](../07-decisions/005
 | `combs` | Int 1–99 | no | Full combs of the honey chamber (HV-16); empty when the amount was entered in kg |
 | `amountGrams` | Int > 0 | no | The amount entered in kg (HV-13), or `combs` times the weight of the type when saved (HV-17); empty without both |
 | `amountEntered` | Boolean | yes | True when `amountGrams` was entered, false when it is an estimate. At least one of `combs` and an entered amount is given. |
+| `personId` | UUID | no | Who took the honey (WA-02, HV-25); a new removal gets this device's person |
 | `batchId` | UUID | no | Soft reference; empty while the removal is in no batch (HV-21). A deleted batch leaves the removal open (HV-24). |
 
 ### Template
@@ -298,7 +302,7 @@ Every reference between records is either hard or soft. This decides what happen
 | `HarvestEntry.colonyId` | soft | Kept; shown as "deleted colony" and counted in totals |
 | `HiveStay.apiaryId` | soft | The open stays end on the day of the deletion (HM-03); the history shows "deleted apiary" |
 | `Task.apiaryId` | soft | Kept; the task shows no apiary |
-| `Task.personId`, `Inspection.personId`, `Treatment.personId`, `Template.personId` | soft | People are not deleted, only marked inactive (WA-01) |
+| `Task.personId`, `Inspection.personId`, `Treatment.personId`, `Template.personId`, `HarvestRemoval.personId`, `HarvestBatch.personId` | soft | People are not deleted, only marked inactive (WA-01) |
 | `Hive.ownTypeId` | soft | Kept; the hive shows "deleted type" (HT-06) |
 
 The parent of a record is the target of its hard reference.
@@ -348,7 +352,7 @@ Apps updated from a version before 0.8.0 kept everything in the settings store. 
 | 0.11 (M12) | `Colony.name` optional; database version 2 (LO-08, [ADR 0034](../07-decisions/0034-colony-known-by-its-hive.md)) |
 | 0.12 (M13) | `Person`, `HiveStay`; `Reminder` becomes `Task` with `apiaryId` and `personId`; `personId` on inspections and treatments; `Hive.apiaryId` replaced by stays. Database versions 3 and 4 convert the data, including each hive's apiary into an open stay; sync format 3 ([sync format](../04-architecture/sync-format.md)). In the app, `Hive.apiaryId` remains as the current apiary, read from the open stay. |
 | 0.15 (M16) | `Hive.type`, `Hive.ownTypeId`, `OwnHiveType` with `colour` ([ADR 0042](../07-decisions/0042-hive-types-as-codes-and-own-records.md)); database version 5 adds them empty; sync format 4 |
-| next release (M19) | `HarvestRemoval`, `HiveTypeSetting`, `OwnHiveType.removalAllowed` and `combWeightGrams` ([ADR 0055](../07-decisions/0055-honey-removal-at-the-colony-batch-after-the-extraction.md), [ADR 0056](../07-decisions/0056-all-hive-types-editable-through-synced-settings.md)); database version 7 adds the tables empty and the two columns with their defaults; sync format 6 |
+| next release (M19) | `HarvestRemoval`, `HiveTypeSetting`, `HarvestBatch.personId`, `OwnHiveType.removalAllowed` and `combWeightGrams` ([ADR 0055](../07-decisions/0055-honey-removal-at-the-colony-batch-after-the-extraction.md), [ADR 0056](../07-decisions/0056-all-hive-types-editable-through-synced-settings.md)); database version 7 adds the tables empty and the two columns with their defaults; sync format 6 |
 | 0.16 (M17) | `Template` ([templates and quick actions](../02-features/templates-and-quick-actions.md)); database version 6 adds the table empty; sync format 5 |
 | M17 | `Template`; a database migration adds the table; sync format 5 |
 
