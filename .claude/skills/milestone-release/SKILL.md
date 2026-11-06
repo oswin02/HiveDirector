@@ -22,3 +22,4 @@ Before a milestone is released, check the whole repository, report every finding
 - When the user asks for a release `vX.Y.Z` in between: the same steps with that version, screenshots included, then tag. The user may also tag themselves.
 - Every new tag gets fresh screenshots in the tagged commit. When a new screen is worth showing, add a step for it to `ScreenshotTest` in the same task.
 - The user pushes commit and tag with `git push github main --follow-tags`; that starts the release build.
+- Make no further commit before that push. The release build waits for the CI of the tagged commit, and GitHub runs the CI only on the newest commit of a push; a tag below it gets no CI and the release fails (0.18.0).

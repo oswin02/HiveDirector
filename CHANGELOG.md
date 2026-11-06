@@ -18,11 +18,21 @@ How to write entries (docs/04-architecture/tech-stack-and-build.md#release-notes
 
 ### Deutsch
 
+### English
+
+## [0.18.1] – 2026-11-06
+
+### Deutsch
+
+Version 0.18.0 wurde nicht veröffentlicht; 0.18.1 enthält alle ihre Neuerungen: Honigentnahme beim Volk, Schleuderungen, Behälter mit Etiketten und bearbeitbare Beutentypen.
+
 #### Behoben
 - Eine Honigentnahme zeigt beim Volk neben dem Datum, wer den Honig entnommen hat.
 - Während die App den Standort des Bienenstands sucht, sagt der Bildschirmleser das an.
 
 ### English
+
+Version 0.18.0 was not published; 0.18.1 contains everything it brought: honey removal at the colony, extractions, containers with labels and editable hive types.
 
 #### Fixed
 - A honey removal shows on the colony, next to its date, who removed the honey.
