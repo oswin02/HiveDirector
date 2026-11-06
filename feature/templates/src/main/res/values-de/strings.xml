@@ -5,7 +5,7 @@
     <string name="templates_empty">Noch keine Vorlagen. Mit einer Vorlage hältst du eine Behandlung, eine Aufgabe oder eine Durchsicht, die du oft machst, mit wenigen Tippern fest.</string>
     <string name="templates_move_up">Nach oben</string>
     <string name="templates_move_down">Nach unten</string>
-    <string name="templates_quick_action">Schnellaktion</string>
+    <string name="templates_quick_action">Als Schnellaktion anzeigen</string>
     <string name="templates_quick_action_hint">Als Knopf auf der Seite des Volks</string>
     <string name="templates_kind_treatment">Behandlung</string>
     <string name="templates_kind_task">Aufgabe</string>

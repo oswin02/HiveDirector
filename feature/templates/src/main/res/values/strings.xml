@@ -5,7 +5,7 @@
     <string name="templates_empty">No templates yet. A template records a treatment, a task or an inspection you do often with a few taps.</string>
     <string name="templates_move_up">Move up</string>
     <string name="templates_move_down">Move down</string>
-    <string name="templates_quick_action">Quick action</string>
+    <string name="templates_quick_action">Show as quick action</string>
     <string name="templates_quick_action_hint">Shown as a button on the colony page</string>
     <string name="templates_kind_treatment">Treatment</string>
     <string name="templates_kind_task">Task</string>

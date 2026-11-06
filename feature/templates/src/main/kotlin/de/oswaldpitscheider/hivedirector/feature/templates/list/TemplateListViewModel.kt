@@ -5,7 +5,6 @@ import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import de.oswaldpitscheider.hivedirector.core.model.Template
 import de.oswaldpitscheider.hivedirector.core.model.repository.TemplateRepository
-import de.oswaldpitscheider.hivedirector.core.model.validation.TemplateInput
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.map
@@ -26,11 +25,6 @@ class TemplateListViewModel @Inject constructor(private val templates: TemplateR
     fun moveUp(id: UUID) = move(id, -1)
 
     fun moveDown(id: UUID) = move(id, +1)
-
-    fun setQuickAction(id: UUID, quickAction: Boolean) {
-        val template = state.value.templates.find { it.meta.id == id } ?: return
-        viewModelScope.launch { templates.update(id, TemplateInput.of(template).copy(quickAction = quickAction)) }
-    }
 
     private fun move(id: UUID, by: Int) {
         val ids = state.value.templates.map { it.meta.id }.toMutableList()
