@@ -38,6 +38,8 @@ This document describes the JSON file that devices share through the user's clou
   "treatments": [],
   "harvestBatches": [],
   "harvestEntries": [],
+  "harvestRemovals": [],
+  "hiveTypeSettings": [],
   "persons": [],
   "tasks": []
 }

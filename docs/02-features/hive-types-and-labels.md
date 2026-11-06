@@ -27,6 +27,8 @@ Every hive gets a type, so the beekeeper sees at a glance what box a colony live
 | HT-06 | An own type that a live hive has cannot be deleted; the app says how many hives have it. A hive whose own type was deleted on another device shows "deleted type" until another type is picked. |
 | HT-07 | The hive detail and the rows of the hive list show the type; a hive without a type shows none. |
 | HT-08 | The hive list can be filtered by type, together with the search and the apiary filter (LO-06): any predefined or own type, or "No type". |
+| HT-11 | The settings list all hive types, the predefined ones in their order (HT-02) and the own ones (HT-04), and opening one edits it ([ADR 0056](../07-decisions/0056-all-hive-types-editable-through-synced-settings.md)): its name (HT-04 rules), its label colour (HT-10), "Honey can be removed" (HV-18) and the weight of a full honey comb in kilograms (HV-20). A predefined type cannot be deleted, so its code stays valid in labels (QR-38); "Reset" returns it to its defaults. A change of a predefined type is synced; changes made on two phones are merged like any record. |
+| HT-12 | By default honey can be removed from every type except the nucleus box and the mating nuc; no type has a weight. The name of a predefined type that was not changed is shown in the app's language (HT-02). |
 | HT-10 | Every type has a label colour (QR-37). The predefined types have fixed colours. An own type gets one of ten palette colours, picked when it is added or edited; a new own type is offered the first palette colour that no predefined and no other live own type has, or the first palette colour when all are taken. |
 
 ### Label Design
@@ -52,6 +54,8 @@ Every hive gets a type, so the beekeeper sees at a glance what box a colony live
 | QR-36 | While the PDF is written for sharing or saving, a progress indicator says so and sharing and saving are disabled, so the PDF is not written twice. |
 
 ## Changed Criteria
+- HT-02, HT-05, HT-07, QR-37: the name and the colour shown for a predefined type are those of its setting when it has one (HT-11).
+- HT-04: the list in the settings also holds the predefined types (HT-11); only own types are added and deleted.
 - HT-09 is removed (2026-11-05): giving the selected hives a type at once was not needed; the type is set in the hive edit (HT-03).
 - QR-13: the display name stays on every label; QR-28 adds what is shown around it.
 - QR-14: the pure layout function also places the text lines (QR-32).

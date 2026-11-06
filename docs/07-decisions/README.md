@@ -61,6 +61,8 @@ Each file records one decision that shaped the project, with the alternatives th
 | [0052](0052-google-maps-short-links-are-looked-up-when-shared.md) | A shared Google Maps short link is looked up with one request | accepted |
 | [0053](0053-inspections-in-the-beekeepers-order-instead-of-a-round.md) | Inspections in the beekeeper's order instead of a round | accepted |
 | [0054](0054-colonies-and-apiaries-as-separate-areas.md) | Colonies and Apiaries as separate areas | accepted |
+| [0055](0055-honey-removal-at-the-colony-batch-after-the-extraction.md) | Honey removal at the colony, the batch after the extraction | accepted |
+| [0056](0056-all-hive-types-editable-through-synced-settings.md) | All hive types editable through synced settings | accepted, amends 0042 |
 
 ## Writing a New Record
 - File name: `NNNN-short-title.md`, numbered in order. Numbers are never reused.

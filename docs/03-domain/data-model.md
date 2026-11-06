@@ -57,6 +57,8 @@ erDiagram
     HarvestBatch ||--o{ HarvestEntry : "batchId"
     Colony |o..o{ HarvestEntry : "colonyId"
     OwnHiveType |o..o{ Hive : "ownTypeId"
+    Colony ||..o{ HarvestRemoval : "colonyId"
+    HarvestBatch |o..o{ HarvestRemoval : "batchId"
     Person |o..o{ Template : "personId"
 ```
 
@@ -206,6 +208,31 @@ A hive type defined by the operation, in addition to the predefined ones (HT-04,
 
 - An own type that a live hive refers to cannot be deleted on the device (HT-06).
 
+- Two more fields, `removalAllowed` (Boolean, default true) and `combWeightGrams` (Int > 0, no weight when empty), tell whether honey is removed from the type and how much a full honey comb weighs (HV-18, HV-20, [ADR 0056](../07-decisions/0056-all-hive-types-editable-through-synced-settings.md)).
+
+### HiveTypeSetting
+The changes the beekeeper made to a predefined hive type (HT-11). One record per type code, made on the first edit; its `id` is a name-based UUID of the code, so phones that edit the same type write the same record.
+
+| Field | Type | Required | Notes |
+|---|---|---|---|
+| `code` | HiveType | yes | `DADANT`, `ZANDER`, … (HT-02) |
+| `name` | String | no | 1–20 characters (QR-41); empty shows the name of the app's language |
+| `colour` | LabelColour | no | Empty keeps the fixed colour of the type (QR-37) |
+| `removalAllowed` | Boolean | no | Empty: true, except for `NUCLEUS_BOX` and `MATING_NUC` (HT-12) |
+| `combWeightGrams` | Int > 0 | no | A full honey comb of this type (HV-20) |
+
+### HarvestRemoval
+Honey taken from a colony, before the extraction ([ADR 0055](../07-decisions/0055-honey-removal-at-the-colony-batch-after-the-extraction.md), HV-12).
+
+| Field | Type | Required | Notes |
+|---|---|---|---|
+| `colonyId` | UUID | yes | Soft reference |
+| `date` | LocalDate | yes | Not in the future |
+| `combs` | Int 1–99 | no | Full combs of the honey chamber (HV-16); empty when the amount was entered in kg |
+| `amountGrams` | Int > 0 | no | The amount entered in kg (HV-13), or `combs` times the weight of the type when saved (HV-17); empty without both |
+| `amountEntered` | Boolean | yes | True when `amountGrams` was entered, false when it is an estimate. At least one of `combs` and an entered amount is given. |
+| `batchId` | UUID | no | Soft reference; empty while the removal is in no batch (HV-21). A deleted batch leaves the removal open (HV-24). |
+
 ### Template
 A prepared treatment, task or inspection (TP-01, [templates and quick actions](../02-features/templates-and-quick-actions.md)). Records created from it do not refer to it (TP-05).
 
@@ -266,6 +293,8 @@ Every reference between records is either hard or soft. This decides what happen
 | `HarvestEntry.batchId` | hard | Deleted with it (cascade) |
 | `ColonyPlacement.hiveId` | soft | Kept; shown as "deleted hive" |
 | `Inspection.hiveId` | soft | Kept; shown as "deleted hive" |
+| `HarvestRemoval.colonyId` | soft | Kept; shown as "deleted colony" and counted in estimates (HV-24) |
+| `HarvestRemoval.batchId` | soft | Kept; a deleted batch leaves the removal open (HV-24) |
 | `HarvestEntry.colonyId` | soft | Kept; shown as "deleted colony" and counted in totals |
 | `HiveStay.apiaryId` | soft | The open stays end on the day of the deletion (HM-03); the history shows "deleted apiary" |
 | `Task.apiaryId` | soft | Kept; the task shows no apiary |
@@ -319,6 +348,7 @@ Apps updated from a version before 0.8.0 kept everything in the settings store. 
 | 0.11 (M12) | `Colony.name` optional; database version 2 (LO-08, [ADR 0034](../07-decisions/0034-colony-known-by-its-hive.md)) |
 | 0.12 (M13) | `Person`, `HiveStay`; `Reminder` becomes `Task` with `apiaryId` and `personId`; `personId` on inspections and treatments; `Hive.apiaryId` replaced by stays. Database versions 3 and 4 convert the data, including each hive's apiary into an open stay; sync format 3 ([sync format](../04-architecture/sync-format.md)). In the app, `Hive.apiaryId` remains as the current apiary, read from the open stay. |
 | 0.15 (M16) | `Hive.type`, `Hive.ownTypeId`, `OwnHiveType` with `colour` ([ADR 0042](../07-decisions/0042-hive-types-as-codes-and-own-records.md)); database version 5 adds them empty; sync format 4 |
+| next release (M19) | `HarvestRemoval`, `HiveTypeSetting`, `OwnHiveType.removalAllowed` and `combWeightGrams` ([ADR 0055](../07-decisions/0055-honey-removal-at-the-colony-batch-after-the-extraction.md), [ADR 0056](../07-decisions/0056-all-hive-types-editable-through-synced-settings.md)); database version 7 adds the tables empty and the two columns with their defaults; sync format 6 |
 | 0.16 (M17) | `Template` ([templates and quick actions](../02-features/templates-and-quick-actions.md)); database version 6 adds the table empty; sync format 5 |
 | M17 | `Template`; a database migration adds the table; sync format 5 |
 

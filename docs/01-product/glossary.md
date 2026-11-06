@@ -14,8 +14,9 @@ English terms are used in code, documents and the English UI. German terms are u
 | Inspection | Durchsicht | One look into a colony on a given day |
 | Treatment | Behandlung | A varroa or other treatment with a withdrawal period |
 | Withdrawal period | Wartezeit | Number of days after a treatment before honey may be harvested again. Taken from the product label. |
-| Harvest batch | Erntecharge | One extraction run, identified by a batch code |
+| Harvest batch | Erntecharge | A container of honey with its batch code; it can hold the honey of several extraction runs |
 | Harvest entry | Ernteposten | An amount within a batch, for one colony or for the whole extractor |
+| Honey removal | Honigentnahme | Full combs of the honey chamber taken from a colony at an apiary, before the extraction; with an estimated amount |
 | Extractor | Schleuder | The honey extractor used for a batch |
 | Task | Aufgabe | Something to do by a date, for a colony, an apiary or neither, optionally with a person in charge; up to 0.11 "reminder" |
 | Person | Person | Someone who works in the operation; not an account |
