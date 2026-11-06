@@ -15,6 +15,7 @@ English terms are used in code, documents and the English UI. German terms are u
 | Treatment | Behandlung | A varroa or other treatment with a withdrawal period |
 | Withdrawal period | Wartezeit | Number of days after a treatment before honey may be harvested again. Taken from the product label. |
 | Harvest batch | Erntecharge | Honey with a batch code and a honey type, in a container; it can hold several extractions |
+| Container label | Behälteretikett | A label with a QR code for a container (QR-42) |
 | Extraction | Schleuderung | One run of extracting combs, by one person, with the amount in kg |
 | Container | Behälter | A vessel the beekeeper creates; it holds a batch until it is emptied, the batch remembers it |
 | Harvest entry | Ernteposten | An amount within a batch, for one colony or for the whole extractor |

@@ -46,6 +46,18 @@ Printing labels is an MVP flow with a Compose UI test (see [testing strategy](..
 | QR-26 | Opening a label's link outside the app, e.g. with the phone's camera, starts HiveDirector and handles the link like a scan in the app (QR-22–QR-25, QR-27). The app claims the links as verified Android App Links; the domain serves the verification file ([ADR 0038](../07-decisions/0038-qr-code-is-a-link.md)). |
 | QR-27 | Saving the offer of QR-25 with a new colony saves the hive, a colony without name or other fields and its placement from today in one transaction, then opens the colony as after a scan of an occupied hive (QR-22, IN-08). With an existing colony, the hive and the colony's placement from today are saved in one transaction and the colony opens. With nothing, only the hive is saved and the hive opens. Either everything is saved or nothing. |
 
+### Container Labels
+*Added 2026-11-06 ([ADR 0058](../07-decisions/0058-container-labels.md)):* containers (HV-26) get QR codes and labels like hives.
+
+| ID | Criterion |
+|---|---|
+| QR-42 | The QR code of a container is the link `https://hivedirector.app/c/<container UUID>?n=<name>`, the name percent-encoded, e.g. `https://hivedirector.app/c/3f2a9c1e-…?n=Eimer%201`. Generating and parsing are implemented once in `core/model` with JVM unit tests; the parser of hive codes (QR-03) rejects a container link and the other way round. The app and the website claim the path `/c/` like `/h/` (QR-26, QR-34). |
+| QR-43 | Under More → Honey harvest → "Containers" the labels of the selected containers are printed in the label design (QR-28), in a colour of their own (QR-37 does not apply), with the name in large letters and no type line; with nothing selected, labels of containers in advance (QR-44). Layout, sizes, preview and sharing are those of the hive labels (QR-11 to QR-17, QR-35, QR-36). |
+| QR-44 | Labels of containers in advance take a prefix and a range ("Eimer", 1 to 10) and make a new UUID for each, as labels of hives in advance (QR-19, QR-20); the container is created when its label is scanned first (QR-47). |
+| QR-45 | A scanned code of a container that exists opens its batch: the one in it now, else the container with the choice to start a batch in it (HV-26). Where a screen asks for a container, e.g. when a batch is started (HV-26), scanning picks it. |
+| QR-46 | Opening a container link outside the app starts HiveDirector and handles the link like a scan (QR-45, QR-47). The page of the website explains that this is a container label of HiveDirector, as for hives (QR-34). |
+| QR-47 | A valid container code whose UUID belongs to no container offers to create the container with the name and UUID from the code; the name can be changed before (HV-26: unique, 1–20 characters). A deleted container shows a notice and creates nothing, as a deleted hive (QR-24). |
+
 ## Out of Scope
 - Printing directly to a printer without PDF
 - Other barcode formats

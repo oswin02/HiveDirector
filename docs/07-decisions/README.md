@@ -64,6 +64,7 @@ Each file records one decision that shaped the project, with the alternatives th
 | [0055](0055-honey-removal-at-the-colony-batch-after-the-extraction.md) | Honey removal at the colony, the batch after the extraction | accepted |
 | [0056](0056-all-hive-types-editable-through-synced-settings.md) | All hive types editable through synced settings | accepted, amends 0042 |
 | [0057](0057-extractions-and-containers.md) | Extractions and containers | accepted, amends 0055 |
+| [0058](0058-container-labels.md) | Container labels | accepted, extends 0038 and 0057 |
 
 ## Writing a New Record
 - File name: `NNNN-short-title.md`, numbered in order. Numbers are never reused.
