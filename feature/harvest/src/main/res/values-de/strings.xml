@@ -89,4 +89,27 @@
     </plurals>
     <string name="harvest_not_extracted_empty">Alle Entnahmen sind geschleudert.</string>
     <string name="harvest_apiary_none">Kein Stand</string>
+    <string name="harvest_containers">Behälter</string>
+    <string name="harvest_containers_hint">Gefäße, die du mit einer Charge füllst. Eine Charge merkt sich ihren Behälter, auch wenn er geleert wird.</string>
+    <string name="harvest_containers_empty">Noch keine Behälter</string>
+    <string name="harvest_container_add">Behälter hinzufügen</string>
+    <string name="harvest_container_new">Neuer Behälter</string>
+    <string name="harvest_container_edit">Behälter bearbeiten</string>
+    <string name="harvest_container_name">Name</string>
+    <string name="harvest_container_free">Frei</string>
+    <string name="harvest_container_in_use">Enthält %1$s</string>
+    <string name="harvest_container_delete_title">Behälter löschen?</string>
+    <string name="harvest_container_delete_text">Chargen, die darin waren, behalten ihn als „gelöschter Behälter“.</string>
+    <string name="harvest_container_error_missing">Gib einen Namen ein.</string>
+    <string name="harvest_container_error_long">Höchstens 20 Zeichen.</string>
+    <string name="harvest_container_error_taken">Ein anderer Behälter hat diesen Namen.</string>
+    <string name="harvest_container_labels">Etiketten drucken</string>
+    <string name="harvest_container_labels_in_advance">Etiketten auf Vorrat</string>
+    <string name="harvest_container_select">Für Etiketten auswählen</string>
+    <string name="harvest_batch_container">Behälter</string>
+    <string name="harvest_batch_container_none">Kein Behälter</string>
+    <string name="harvest_batch_container_scan">Behälter scannen</string>
+    <string name="harvest_batch_container_deleted">Gelöschter Behälter</string>
+    <string name="harvest_batch_container_emptied">%1$s, geleert am %2$s</string>
+    <string name="harvest_batch_container_empty">Behälter geleert</string>
 </resources>

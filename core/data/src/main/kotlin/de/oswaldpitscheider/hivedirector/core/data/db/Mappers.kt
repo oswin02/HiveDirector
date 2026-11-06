@@ -18,6 +18,7 @@ import de.oswaldpitscheider.hivedirector.core.model.QueenCells
 import de.oswaldpitscheider.hivedirector.core.model.RecordMeta
 import de.oswaldpitscheider.hivedirector.core.model.Person
 import de.oswaldpitscheider.hivedirector.core.model.HiveType
+import de.oswaldpitscheider.hivedirector.core.model.HarvestContainer
 import de.oswaldpitscheider.hivedirector.core.model.HarvestExtraction
 import de.oswaldpitscheider.hivedirector.core.model.HarvestRemoval
 import de.oswaldpitscheider.hivedirector.core.model.HiveTypeSetting
@@ -145,9 +146,13 @@ fun TreatmentEntity.toDomain() =
     Treatment(meta.toDomain(), colonyId, date, endDate, product, dose, withdrawalDays, notes, personId)
 
 fun HarvestBatch.toEntity(syncedVersion: Int?) =
-    HarvestBatchEntity(meta.toColumns(syncedVersion), code, date, extractorName, honeyType, notes)
+    HarvestBatchEntity(meta.toColumns(syncedVersion), code, date, extractorName, honeyType, notes, containerId, emptiedOn)
 
-fun HarvestBatchEntity.toDomain() = HarvestBatch(meta.toDomain(), code, date, extractorName, honeyType, notes)
+fun HarvestBatchEntity.toDomain() = HarvestBatch(meta.toDomain(), code, date, extractorName, honeyType, notes, containerId, emptiedOn)
+
+fun HarvestContainer.toEntity(syncedVersion: Int?) = HarvestContainerEntity(meta.toColumns(syncedVersion), name)
+
+fun HarvestContainerEntity.toDomain() = HarvestContainer(meta.toDomain(), name)
 
 fun HarvestEntry.toEntity(syncedVersion: Int?) =
     HarvestEntryEntity(meta.toColumns(syncedVersion), batchId, colonyId, amount.value)

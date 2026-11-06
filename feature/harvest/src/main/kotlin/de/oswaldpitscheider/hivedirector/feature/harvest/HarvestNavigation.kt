@@ -5,6 +5,7 @@ import androidx.navigation3.runtime.NavKey
 import de.oswaldpitscheider.hivedirector.feature.harvest.batch.BatchDetailScreen
 import de.oswaldpitscheider.hivedirector.feature.harvest.batch.BatchEditScreen
 import de.oswaldpitscheider.hivedirector.feature.harvest.batch.BatchListScreen
+import de.oswaldpitscheider.hivedirector.feature.harvest.batch.ContainersScreen
 import de.oswaldpitscheider.hivedirector.feature.harvest.batch.ExtractionEditScreen
 import de.oswaldpitscheider.hivedirector.feature.harvest.batch.OpenRemovalsScreen
 import de.oswaldpitscheider.hivedirector.feature.harvest.colony.RemovalEditScreen
@@ -15,7 +16,7 @@ data object BatchListRoute : NavKey
 data class BatchDetailRoute(val id: UUID) : NavKey
 
 /** Batch edit; a null [id] creates a new batch. */
-data class BatchEditRoute(val id: UUID?) : NavKey
+data class BatchEditRoute(val id: UUID?, val containerId: UUID? = null) : NavKey
 
 /** HV-13, HV-19: honey removal of [colonyId]; a null [id] records a new one. */
 data class RemovalEditRoute(val colonyId: UUID, val id: UUID?) : NavKey
@@ -26,13 +27,25 @@ data class ExtractionEditRoute(val batchId: UUID, val id: UUID?) : NavKey
 /** HV-21: the removals that are in no extraction. */
 data object OpenRemovalsRoute : NavKey
 
+/** HV-26: the containers of the honey harvest. */
+data object ContainersRoute : NavKey
+
 /** Screens of this feature, wired into the app's navigation by `:app` (ADR 0018). */
-fun EntryProviderScope<NavKey>.harvestEntries(navigate: (NavKey) -> Unit, back: () -> Unit, scanRemovals: () -> Unit) {
+fun EntryProviderScope<NavKey>.harvestEntries(
+    navigate: (NavKey) -> Unit,
+    back: () -> Unit,
+    scanRemovals: () -> Unit,
+    /** QR-43, QR-44: prints the labels of containers; null prints labels in advance. */
+    printContainerLabels: (List<UUID>?) -> Unit,
+    /** QR-45: scans a container for the batch form; the container comes back through `PickedContainer`. */
+    scanContainer: () -> Unit,
+) {
     entry<BatchListRoute> {
         BatchListScreen(
             onAdd = { navigate(BatchEditRoute(null)) },
             onOpen = { navigate(BatchDetailRoute(it)) },
             onNotExtracted = { navigate(OpenRemovalsRoute) },
+            onContainers = { navigate(ContainersRoute) },
             onScanRemovals = scanRemovals,
             onBack = back,
         )
@@ -46,12 +59,15 @@ fun EntryProviderScope<NavKey>.harvestEntries(navigate: (NavKey) -> Unit, back: 
             onClose = back,
         )
     }
+    entry<ContainersRoute> { ContainersScreen(onPrintLabels = printContainerLabels, onBack = back) }
     entry<ExtractionEditRoute> { route -> ExtractionEditScreen(route.batchId, route.id, onClose = back) }
     entry<OpenRemovalsRoute> { OpenRemovalsScreen(onOpen = { colonyId, id -> navigate(RemovalEditRoute(colonyId, id)) }, onBack = back) }
     entry<RemovalEditRoute> { route -> RemovalEditScreen(route.colonyId, route.id, onClose = back) }
     entry<BatchEditRoute> { route ->
         BatchEditScreen(
             id = route.id,
+            containerId = route.containerId,
+            onScanContainer = scanContainer,
             // A new batch opens its detail in place of the form, so back returns to the list.
             onCreated = { created ->
                 back()

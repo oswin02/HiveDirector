@@ -15,9 +15,7 @@ import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
 import dagger.hilt.android.lifecycle.HiltViewModel
 import de.oswaldpitscheider.hivedirector.core.data.di.ComputationDispatcher
-import de.oswaldpitscheider.hivedirector.core.model.diagnostics.ErrorArea
 import de.oswaldpitscheider.hivedirector.core.model.diagnostics.ErrorLog
-import de.oswaldpitscheider.hivedirector.core.model.diagnostics.Steps
 import de.oswaldpitscheider.hivedirector.core.model.Hive
 import de.oswaldpitscheider.hivedirector.core.model.IdGenerator
 import de.oswaldpitscheider.hivedirector.core.model.QrCode
@@ -28,17 +26,13 @@ import de.oswaldpitscheider.hivedirector.core.model.validation.AdvanceLabelsInpu
 import de.oswaldpitscheider.hivedirector.core.model.validation.Validated
 import de.oswaldpitscheider.hivedirector.core.model.validation.ValidationError
 import de.oswaldpitscheider.hivedirector.core.model.validation.parseWholeNumber
-import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 import java.io.OutputStream
 import java.util.UUID
 
@@ -104,7 +98,8 @@ class LabelExportViewModel @AssistedInject constructor(
         fun create(hiveIds: List<UUID>?): LabelExportViewModel
     }
 
-    private val _state = MutableStateFlow(LabelExportState())
+    private val sheet = LabelSheet(viewModelScope, writer, log, computation)
+    private val _state = sheet.state
     val state: StateFlow<LabelExportState> = _state.asStateFlow()
 
     private var existing: List<Hive> = emptyList()
@@ -112,7 +107,6 @@ class LabelExportViewModel @AssistedInject constructor(
     private var changedTypes: List<HiveTypeSetting> = emptyList()
     private var typeLine = false
     private var appLine = true
-    private var previewJob: Job? = null
 
     init {
         viewModelScope.launch {
@@ -144,30 +138,10 @@ class LabelExportViewModel @AssistedInject constructor(
         }
     }
 
-    /**
-     * Runs [write], which shares or saves the PDF, while the state says so (QR-36). Returns null when an export is
-     * running already. A success leaves a step (ER-08), a failure is logged and shown by the screen (ER-03).
-     */
-    suspend fun <T> export(saved: Boolean, write: suspend () -> T): Result<T>? {
-        if (_state.value.exporting) return null
-        _state.update { it.copy(exporting = true) }
-        try {
-            return runCatching { write() }
-                .onSuccess { log.step(if (saved) Steps.LABELS_SAVED else Steps.LABELS_SHARED) }
-                .onFailure {
-                    if (it is CancellationException) throw it
-                    log.error(ErrorArea.LABELS, it)
-                }
-        } finally {
-            _state.update { it.copy(exporting = false) }
-        }
-    }
+    suspend fun <T> export(saved: Boolean, write: suspend () -> T): Result<T>? = sheet.export(saved, write)
 
     /** QR-10, QR-16: writes exactly the labels of the preview. */
-    fun writePdf(out: OutputStream) {
-        val current = _state.value
-        writer.write(current.page, current.labels, out)
-    }
+    fun writePdf(out: OutputStream) = sheet.writePdf(out)
 
     /** QR-19: new numbers and new UUIDs for every change of prefix or range; the preview follows the pause (QR-35). */
     fun updateAdvance(form: AdvanceForm) = showAdvance(form, pause = true)
@@ -210,21 +184,9 @@ class LabelExportViewModel @AssistedInject constructor(
         buildPreview(pause)
     }
 
-    /** QR-35: prepares the pages of the current labels off the main thread; a newer call drops an older one. */
-    private fun buildPreview(pause: Boolean) {
-        previewJob?.cancel()
-        val current = _state.value
-        _state.update { it.copy(preview = emptyList(), building = current.labels.isNotEmpty()) }
-        if (current.labels.isEmpty()) return
-        previewJob = viewModelScope.launch {
-            if (pause) delay(TYPING_PAUSE_MS)
-            val pages = withContext(computation) { PlacedLabel.pages(current.page, current.labels) }
-            _state.update { it.copy(preview = pages, building = false) }
-        }
-    }
+    private fun buildPreview(pause: Boolean) = sheet.buildPreview(pause)
 
     private companion object {
         const val DEFAULT_PREFIX = "V-"
-        const val TYPING_PAUSE_MS = 500L
     }
 }

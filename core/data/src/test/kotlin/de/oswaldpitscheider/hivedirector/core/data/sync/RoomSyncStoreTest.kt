@@ -10,6 +10,7 @@ import de.oswaldpitscheider.hivedirector.core.model.HiveNumber
 import de.oswaldpitscheider.hivedirector.core.model.HiveType
 import de.oswaldpitscheider.hivedirector.core.model.Grams
 import de.oswaldpitscheider.hivedirector.core.model.HarvestBatch
+import de.oswaldpitscheider.hivedirector.core.model.HarvestContainer
 import de.oswaldpitscheider.hivedirector.core.model.HarvestExtraction
 import de.oswaldpitscheider.hivedirector.core.model.HarvestRemoval
 import de.oswaldpitscheider.hivedirector.core.model.HiveTypeSetting
@@ -132,6 +133,21 @@ class RoomSyncStoreTest : DatabaseTest() {
         val batch = HarvestBatch(RecordMeta(ids.newId(), 1, now, device, null), "2026-07-A", java.time.LocalDate.of(2026, 7, 1))
         val extraction = HarvestExtraction(RecordMeta(ids.newId(), 1, now, device, null), batch.meta.id, java.time.LocalDate.of(2026, 7, 12), ids.newId(), Grams(38_500))
         val items = listOf(SyncItem.Live(batch), SyncItem.Live(extraction))
+
+        store.save(items, LocalRecords.NONE, purgeBefore = now.minusSeconds(1))
+
+        assertEquals(items.toSet(), store.read().items.toSet())
+        assertEquals(0, store.observeUnsynced().first())
+    }
+
+    @Test
+    fun `HV-26 containers and the container of a batch are saved from the file and read back`() = runTest {
+        val container = HarvestContainer(RecordMeta(ids.newId(), 1, now, device, null), "Eimer 1")
+        val batch = HarvestBatch(
+            RecordMeta(ids.newId(), 1, now, device, null), "2026-07-A", java.time.LocalDate.of(2026, 7, 1),
+            containerId = container.meta.id, emptiedOn = java.time.LocalDate.of(2026, 7, 20),
+        )
+        val items = listOf(SyncItem.Live(container), SyncItem.Live(batch))
 
         store.save(items, LocalRecords.NONE, purgeBefore = now.minusSeconds(1))
 

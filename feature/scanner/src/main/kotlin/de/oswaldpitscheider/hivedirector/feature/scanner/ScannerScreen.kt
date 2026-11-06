@@ -34,6 +34,7 @@ import dagger.hilt.android.EntryPointAccessors
 import dagger.hilt.components.SingletonComponent
 import de.oswaldpitscheider.hivedirector.core.ui.R as UiR
 import de.oswaldpitscheider.hivedirector.core.ui.component.AppTopBar
+import de.oswaldpitscheider.hivedirector.core.model.validation.ValidationError
 import de.oswaldpitscheider.hivedirector.core.ui.component.FormTextField
 import de.oswaldpitscheider.hivedirector.core.ui.component.NoticeDialog
 import de.oswaldpitscheider.hivedirector.core.ui.component.PickerField
@@ -88,6 +89,7 @@ internal fun ScanDialogs(state: ScanState, viewModel: ScanViewModel, onDismiss: 
     state.notice?.let { notice ->
         NoticeDialog(noticeText(notice), onDismiss = onDismiss)
     }
+    state.newContainer?.let { form -> NewContainerDialog(form, viewModel::updateNewContainer, viewModel::createContainer, viewModel::dismiss) }
     state.newHive?.let { form ->
         NewHiveDialog(form, state.apiaries, state.typeChoices, state.freeColonies, viewModel::updateNewHive, viewModel::createHive, onDismiss)
     }
@@ -102,6 +104,8 @@ internal fun noticeText(notice: ScanNotice): String = when (notice) {
     ScanNotice.NotAtApiary -> stringResource(R.string.scanner_notice_not_at_apiary)
     ScanNotice.HiveOccupied -> stringResource(R.string.scanner_notice_occupied)
     ScanNotice.HiveRetired -> stringResource(R.string.scanner_notice_retired)
+    ScanNotice.DeletedContainer -> stringResource(R.string.scanner_notice_deleted_container)
+    ScanNotice.ContainerInUse -> stringResource(R.string.scanner_notice_container_in_use)
     ScanNotice.UnknownLabel -> stringResource(R.string.scanner_notice_unknown_label)
     ScanNotice.HiveWithoutColony -> stringResource(R.string.scanner_notice_no_colony)
     is ScanNotice.RemovalNotAllowed -> stringResource(R.string.scanner_notice_removal_not_allowed, colonyLabel(notice.colony))
@@ -175,4 +179,27 @@ private fun OccupantChoices(form: NewHiveForm, freeColonies: List<Pair<UUID, Str
             onSelect = { onChange(form.copy(colonyId = it)) },
         )
     }
+}
+
+/** QR-47: a label no container was created for offers its container; the name from the label can be changed. */
+@Composable
+internal fun NewContainerDialog(form: NewContainerForm, onChange: (NewContainerForm) -> Unit, onCreate: () -> Unit, onDismiss: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.scanner_new_container_title)) },
+        text = {
+            Column {
+                Text(stringResource(R.string.scanner_new_container_text))
+                FormTextField(
+                    label = stringResource(R.string.scanner_new_container_name),
+                    value = form.name,
+                    onValueChange = { onChange(form.copy(name = it, error = null)) },
+                    error = form.error?.let { stringResource(if (it == ValidationError.CONTAINER_NAME_TAKEN) R.string.scanner_new_container_taken else R.string.scanner_new_container_invalid) },
+                    maxLength = 20,
+                )
+            }
+        },
+        confirmButton = { TextButton(onClick = onCreate) { Text(stringResource(R.string.scanner_new_container_create)) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(UiR.string.core_ui_cancel)) } },
+    )
 }

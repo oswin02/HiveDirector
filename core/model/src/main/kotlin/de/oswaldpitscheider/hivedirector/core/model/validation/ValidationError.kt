@@ -105,4 +105,10 @@ enum class ValidationError {
 
     /** HV-22: a removal chosen for an extraction is not there, or belongs to another extraction. */
     REMOVAL_NOT_AVAILABLE,
+
+    /** HV-26: another live container has this name. */
+    CONTAINER_NAME_TAKEN,
+
+    /** HV-26: a batch can only name a container that is free. */
+    CONTAINER_NOT_FREE,
 }

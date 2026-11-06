@@ -6,7 +6,13 @@ import de.oswaldpitscheider.hivedirector.core.model.calculation.HiveTypeChoice
 import de.oswaldpitscheider.hivedirector.core.model.HiveType
 import de.oswaldpitscheider.hivedirector.core.model.ColonyStatus
 import de.oswaldpitscheider.hivedirector.core.model.HiveNumber
+import de.oswaldpitscheider.hivedirector.core.model.HarvestContainer
+import de.oswaldpitscheider.hivedirector.core.testing.FakeHarvestContainerRepository
+import de.oswaldpitscheider.hivedirector.core.testing.FakeHarvestRepository
+import de.oswaldpitscheider.hivedirector.core.testing.batch
+import de.oswaldpitscheider.hivedirector.core.testing.testMeta
 import de.oswaldpitscheider.hivedirector.core.model.QrCode
+import de.oswaldpitscheider.hivedirector.core.model.validation.ValidationError
 import de.oswaldpitscheider.hivedirector.core.testing.FakeApiaryRepository
 import de.oswaldpitscheider.hivedirector.core.testing.FakeColonyRepository
 import de.oswaldpitscheider.hivedirector.core.testing.FakeErrorLog
@@ -47,7 +53,9 @@ class ScanViewModelTest {
 
     private val log = FakeErrorLog()
     private val types = FakeOwnHiveTypeRepository(hives)
-    private val scan = ScanViewModel(hives, colonies, apiaries, types, FakeHiveSetup(hives, colonies), log)
+    private val containers = FakeHarvestContainerRepository()
+    private val harvest = FakeHarvestRepository()
+    private val scan = ScanViewModel(hives, colonies, apiaries, types, FakeHiveSetup(hives, colonies), containers, harvest, log)
 
     @Test
     fun `QR-22 and IN-08 and WA-18 a hive with a colony opens the colony for an inspection, whatever the colony list shows`() {
@@ -212,5 +220,69 @@ class ScanViewModelTest {
 
         scan.onCode(QrCode.encode(HiveNumber("V-010"), UUID.randomUUID()))
         assertEquals(HiveTypeChoice.None, scan.state.value.newHive?.type)
+    }
+
+    @Test
+    fun `QR-45 a container that holds a batch opens that batch`() {
+        val bucket = HarvestContainer(testMeta(), "Eimer 1")
+        containers.containers.value = listOf(bucket)
+        val held = batch("2026-07-A", "2026-07-10").copy(containerId = bucket.meta.id)
+        harvest.batches.value = listOf(held)
+
+        scan.onCode(QrCode.encodeContainer("Eimer 1", bucket.meta.id))
+
+        assertEquals(ScanNavigation.Batch(held.meta.id), scan.state.value.navigation)
+    }
+
+    @Test
+    fun `QR-45 a free container opens the form for a new batch in it`() {
+        val barrel = HarvestContainer(testMeta(), "Fass")
+        containers.containers.value = listOf(barrel)
+
+        scan.onCode(QrCode.encodeContainer("Fass", barrel.meta.id))
+
+        assertEquals(ScanNavigation.NewBatch(barrel.meta.id), scan.state.value.navigation)
+    }
+
+    @Test
+    fun `QR-47 an unknown container offers to create it with the name from the label, which can be changed`() {
+        val id = UUID.randomUUID()
+        scan.onCode(QrCode.encodeContainer("Eimer 7", id))
+
+        assertEquals("Eimer 7", scan.state.value.newContainer?.name)
+        scan.updateNewContainer(scan.state.value.newContainer!!.copy(name = "Eimer 8"))
+        scan.createContainer()
+
+        assertEquals(listOf("Eimer 8"), containers.containers.value.map { it.name })
+        assertEquals(id, containers.containers.value.single().meta.id)
+        assertEquals(ScanNavigation.NewBatch(id), scan.state.value.navigation)
+        assertNull(scan.state.value.newContainer)
+    }
+
+    @Test
+    fun `QR-47 a taken name stays in the offer with its message, a deleted container shows a notice`() {
+        containers.containers.value = listOf(HarvestContainer(testMeta(), "Eimer 7"))
+        scan.onCode(QrCode.encodeContainer("Eimer 7", UUID.randomUUID()))
+        scan.createContainer()
+
+        assertEquals(ValidationError.CONTAINER_NAME_TAKEN, scan.state.value.newContainer?.error)
+        scan.dismiss()
+
+        val gone = UUID.randomUUID()
+        containers.deleted += gone
+        scan.onCode(QrCode.encodeContainer("Eimer 9", gone))
+
+        assertEquals(ScanNotice.DeletedContainer, scan.state.value.notice)
+        assertNull(scan.state.value.newContainer)
+    }
+
+    @Test
+    fun `QR-42 a hive code is still handled as a hive`() {
+        val v1 = hive("V-1")
+        hives.hives.value = listOf(v1)
+
+        scan.onCode(QrCode.encode(v1))
+
+        assertEquals(ScanNavigation.Hive(v1.meta.id, null), scan.state.value.navigation)
     }
 }

@@ -34,6 +34,7 @@ internal fun BatchListScreen(
     onOpen: (UUID) -> Unit,
     /** HV-14: starts the scan mode for removals. */
     onNotExtracted: () -> Unit,
+    onContainers: () -> Unit,
     onScanRemovals: () -> Unit,
     onBack: () -> Unit,
     viewModel: BatchListViewModel = hiltViewModel()) {
@@ -61,6 +62,10 @@ internal fun BatchListScreen(
                     supportingContent = { Text(pluralStringResource(R.plurals.harvest_not_extracted_count, state.notExtracted, state.notExtracted)) },
                     modifier = Modifier.clickable(onClick = onNotExtracted),
                 )
+                HorizontalDivider()
+            }
+            item {
+                ListItem(headlineContent = { Text(stringResource(R.string.harvest_containers)) }, modifier = Modifier.clickable(onClick = onContainers))
                 HorizontalDivider()
             }
             if (state.rows.isEmpty()) item { EmptyMessage(stringResource(R.string.harvest_batches_empty)) }

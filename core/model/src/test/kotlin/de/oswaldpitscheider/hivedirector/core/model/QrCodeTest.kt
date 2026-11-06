@@ -1,6 +1,7 @@
 package de.oswaldpitscheider.hivedirector.core.model
 
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.ValueSource
@@ -93,5 +94,30 @@ class QrCodeTest {
         assertEquals(QrCode.Valid("V-001", hiveId), QrCode.parse(QrCode.encode(HiveNumber("V-001"), hiveId)))
         assertEquals(QrCode.Valid("V-001", hiveId), QrCode.parse("https://hivedirector.app/h/$hiveId?n=V-001&t=WARRE"))
         assertEquals(QrCode.Valid("V-001", hiveId), QrCode.parse("https://hivedirector.app/h/$hiveId?t=&n=V-001"))
+    }
+
+    @Test
+    fun `QR-42 the code of a container is the hive link with the kind c and the name percent-encoded`() {
+        val id = UUID.fromString("3f2a9c1e-7b4d-4c2a-9e1f-0a1b2c3d4e5f")
+
+        assertEquals("https://hivedirector.app/h/3f2a9c1e-7b4d-4c2a-9e1f-0a1b2c3d4e5f?n=Eimer%201&k=c", QrCode.encodeContainer("Eimer 1", id))
+        assertEquals(QrCode.ContainerCode("Eimer 1", id), QrCode.parse(QrCode.encodeContainer("Eimer 1", id)))
+        assertEquals(QrCode.ContainerCode("Fass ü&1", id), QrCode.parse(QrCode.encodeContainer("Fass ü&1", id)))
+    }
+
+    @Test
+    fun `QR-42 a container code is no hive code and a hive code is no container code`() {
+        val id = UUID.randomUUID()
+
+        assertTrue(QrCode.parse(QrCode.encodeContainer("Eimer 1", id)) !is QrCode.Valid)
+        assertEquals(QrCode.Valid(number = "V-1", hiveId = id), QrCode.parse(QrCode.encode(HiveNumber("V-1"), id)))
+        assertEquals(QrCode.Valid(number = "V-1", hiveId = id), QrCode.parse("https://hivedirector.app/h/$id?n=V-1&k=x"))
+    }
+
+    @Test
+    fun `QR-42 a container code needs a name and a valid UUID`() {
+        assertEquals(QrCode.NotHiveDirectorCode, QrCode.parse("https://hivedirector.app/h/${UUID.randomUUID()}?k=c"))
+        assertEquals(QrCode.NotHiveDirectorCode, QrCode.parse("https://hivedirector.app/h/1-2-3-4-5?n=Eimer&k=c"))
+        assertEquals(QrCode.NotHiveDirectorCode, QrCode.parse("https://example.org/h/${UUID.randomUUID()}?n=Eimer&k=c"))
     }
 }

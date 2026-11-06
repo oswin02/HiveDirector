@@ -81,4 +81,13 @@
     <string name="scanner_notice_removal_not_allowed">No honey is removed from the hive type of %1$s.</string>
     <string name="scanner_removal_change_hint">This colony has a removal from this run. Change it here.</string>
     <string name="scanner_removal_estimate">Estimate: about %1$s kg</string>
+    <string name="scanner_notice_deleted_container">This container was deleted.</string>
+    <string name="scanner_notice_container_in_use">This container holds a batch. Pick a free one.</string>
+    <string name="scanner_new_container_title">New container?</string>
+    <string name="scanner_new_container_text">No container has this label yet. Create it with this name; it is the same everywhere.</string>
+    <string name="scanner_new_container_name">Name</string>
+    <string name="scanner_new_container_create">Create</string>
+    <string name="scanner_new_container_taken">Another container has this name.</string>
+    <string name="scanner_new_container_invalid">Enter a name of 1 to 20 characters.</string>
+    <string name="scanner_pick_container_hint">Scan the label of a free container.</string>
 </resources>

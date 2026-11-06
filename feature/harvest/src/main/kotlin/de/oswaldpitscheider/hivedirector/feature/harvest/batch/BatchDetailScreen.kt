@@ -75,6 +75,21 @@ internal fun BatchDetailScreen(
             FactItem(stringResource(R.string.harvest_batch_date), dates.format(batch.date))
             batch.extractorName?.let { FactItem(stringResource(R.string.harvest_batch_extractor), it) }
             batch.honeyType?.let { FactItem(stringResource(R.string.harvest_batch_honey_type), it) }
+            content.container?.let { container ->
+                val name = when (container) {
+                    is ContainerLabel.Named -> container.name
+                    ContainerLabel.Deleted -> stringResource(R.string.harvest_batch_container_deleted)
+                }
+                FactItem(
+                    stringResource(R.string.harvest_batch_container),
+                    content.emptiedOn?.let { stringResource(R.string.harvest_batch_container_emptied, name, dates.format(it)) } ?: name,
+                )
+                if (content.canEmpty) {
+                    OutlinedButton(onClick = viewModel::emptyContainer, modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp)) {
+                        Text(stringResource(R.string.harvest_batch_container_empty))
+                    }
+                }
+            }
             batch.notes?.let { FactItem(stringResource(R.string.harvest_batch_notes), it) }
 
             content.estimate?.let {

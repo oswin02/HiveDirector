@@ -28,4 +28,7 @@
     <string name="labels_error_number_long">Die Nummern wären länger als 32 Zeichen.</string>
     <string name="labels_error_failed">Das PDF konnte nicht geschrieben werden.</string>
     <string name="labels_app_name">Verwaltet mit HiveDirector</string>
+    <string name="container_labels_title">Behälteretiketten</string>
+    <string name="container_labels_in_advance_title">Behälteretiketten auf Vorrat</string>
+    <string name="container_labels_in_advance_hint">Druckt Etiketten mit neuen Codes; ein Behälter entsteht, wenn sein Etikett zum ersten Mal gescannt wird.</string>
 </resources>

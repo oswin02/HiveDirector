@@ -8,6 +8,7 @@ import de.oswaldpitscheider.hivedirector.core.model.HarvestEntry
 import de.oswaldpitscheider.hivedirector.core.model.Hive
 import de.oswaldpitscheider.hivedirector.core.model.HiveStay
 import de.oswaldpitscheider.hivedirector.core.model.Inspection
+import de.oswaldpitscheider.hivedirector.core.model.HarvestContainer
 import de.oswaldpitscheider.hivedirector.core.model.HarvestExtraction
 import de.oswaldpitscheider.hivedirector.core.model.HarvestRemoval
 import de.oswaldpitscheider.hivedirector.core.model.HiveTypeSetting
@@ -41,6 +42,8 @@ enum class RecordKind(val arrayName: String) {
     HARVEST_REMOVAL("harvestRemovals"),
     /** Format 6 (HV-22): written after all other arrays. */
     HARVEST_EXTRACTION("harvestExtractions"),
+    /** Format 6 (HV-26): written after all other arrays. */
+    HARVEST_CONTAINER("harvestContainers"),
     ;
 
     companion object {
@@ -61,6 +64,7 @@ enum class RecordKind(val arrayName: String) {
             is HiveTypeSetting -> HIVE_TYPE_SETTING
             is HarvestRemoval -> HARVEST_REMOVAL
             is HarvestExtraction -> HARVEST_EXTRACTION
+            is HarvestContainer -> HARVEST_CONTAINER
         }
     }
 }

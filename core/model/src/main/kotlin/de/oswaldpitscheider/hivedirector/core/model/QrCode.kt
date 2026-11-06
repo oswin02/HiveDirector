@@ -5,7 +5,7 @@ import java.net.URLEncoder
 import java.util.UUID
 
 /**
- * Content of a hive's QR label: the link `https://hivedirector.app/h/<hive UUID>?n=<hive number>` (QR-01,
+ * Content of a hive's QR label (or, with `k=c`, of a container's, QR-42): the link `https://hivedirector.app/h/<hive UUID>?n=<hive number>` (QR-01,
  * ADR 0038), for a label printed in advance with `&t=<type>` (QR-38, ADR 0048), which opens the app from the phone's camera (QR-26). The code is never stored; it is generated from
  * the hive whenever needed.
  */
@@ -18,12 +18,17 @@ object QrCode {
     private const val SCHEME = "https://"
     private const val NUMBER = "n"
     private const val TYPE = "t"
+    private const val KIND = "k"
+    private const val CONTAINER = "c"
     private val CANONICAL_UUID = Regex("[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}")
 
     sealed interface ParseResult
 
     /** [hiveId] decides which hive is meant. [number] is only a human-readable check and may differ from the stored one. */
     data class Valid(val number: String, val hiveId: UUID, val type: TypeHint? = null) : ParseResult
+
+    /** QR-42: the code of a container: [containerId] decides which container is meant, [name] is a human-readable check. */
+    data class ContainerCode(val name: String, val containerId: UUID) : ParseResult
 
     /** QR-38: the hive type a label printed in advance carries for the first scan. */
     sealed interface TypeHint {
@@ -46,6 +51,10 @@ object QrCode {
         return "$SCHEME$HOST$PATH_PREFIX$hiveId?$NUMBER=${percentEncode(number.value)}$typeParameter"
     }
 
+    /** QR-42: the link of a container, the hive link with the kind `k=c`. */
+    fun encodeContainer(name: String, containerId: UUID): String =
+        "$SCHEME$HOST$PATH_PREFIX$containerId?$NUMBER=${percentEncode(name)}&$KIND=$CONTAINER"
+
     /** QR-03: only links to a hive on [HOST]; everything else, the old `HD|…` format included, is not a code. */
     fun parse(text: String): ParseResult {
         if (!text.startsWith(SCHEME, ignoreCase = true)) return NotHiveDirectorCode
@@ -60,6 +69,7 @@ object QrCode {
         val parameters = query.split('&')
         val number = parameters.firstOrNull { it.startsWith("$NUMBER=") }?.substringAfter('=')
             ?.let(::percentDecode)?.takeIf { it.isNotEmpty() } ?: return NotHiveDirectorCode
+        if (parameters.contains("$KIND=$CONTAINER")) return ContainerCode(number, UUID.fromString(id))
         val type = parameters.firstOrNull { it.startsWith("$TYPE=") }?.substringAfter('=')?.let(::typeHint)
         return Valid(number = number, hiveId = UUID.fromString(id), type = type)
     }

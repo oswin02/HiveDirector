@@ -115,7 +115,7 @@ internal fun LabelExportScreen(
 
 /** Summary, sharing and saving; both wait while the preview is prepared or the PDF written (QR-35, QR-36). */
 @Composable
-private fun Actions(state: LabelExportState, onShare: () -> Unit, onSave: () -> Unit) {
+internal fun Actions(state: LabelExportState, onShare: () -> Unit, onSave: () -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         val pages = pluralStringResource(R.plurals.labels_pages, state.pages, state.pages)
         Text(pluralStringResource(R.plurals.labels_summary, state.labels.size, state.labels.size, pages), style = MaterialTheme.typography.titleMedium)
@@ -129,7 +129,7 @@ private fun Actions(state: LabelExportState, onShare: () -> Unit, onSave: () -> 
     }
 }
 
-private fun LazyListScope.previewPages(state: LabelExportState) {
+internal fun LazyListScope.previewPages(state: LabelExportState) {
     if (state.building) {
         item(key = "building") { ProgressNote(stringResource(R.string.labels_building_preview)) }
     } else {

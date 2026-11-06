@@ -8,6 +8,10 @@ import de.oswaldpitscheider.hivedirector.core.testing.TEST_CLOCK
 import de.oswaldpitscheider.hivedirector.core.testing.TEST_ZONE
 import de.oswaldpitscheider.hivedirector.core.testing.TODAY
 import de.oswaldpitscheider.hivedirector.core.testing.batch
+import de.oswaldpitscheider.hivedirector.core.model.HarvestContainer
+import de.oswaldpitscheider.hivedirector.core.model.PickedContainer
+import de.oswaldpitscheider.hivedirector.core.testing.FakeHarvestContainerRepository
+import de.oswaldpitscheider.hivedirector.core.testing.testMeta
 import de.oswaldpitscheider.hivedirector.core.testing.entry
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
@@ -25,7 +29,10 @@ class BatchEditViewModelTest {
 
     private val harvest = FakeHarvestRepository()
 
-    private fun editOf(id: UUID? = null) = BatchEditViewModel(id, harvest, TEST_CLOCK, TEST_ZONE)
+    private val containers = FakeHarvestContainerRepository()
+    private val picked = PickedContainer()
+
+    private fun editOf(id: UUID? = null, containerId: UUID? = null) = BatchEditViewModel(id, containerId, harvest, containers, picked, TEST_CLOCK, TEST_ZONE)
 
     private fun BatchEditViewModel.change(block: BatchForm.() -> BatchForm) = update(state.value.form.block())
 
@@ -120,5 +127,68 @@ class BatchEditViewModelTest {
         assertTrue(harvest.batches.value.isEmpty())
         assertTrue(harvest.entries.value.isEmpty())
         assertTrue(edit.state.value.deleted)
+    }
+
+    @Test
+    fun `HV-26 a new batch can name a free container, containers that hold a batch are not offered`() {
+        val bucket = HarvestContainer(testMeta(), "Eimer 1")
+        val barrel = HarvestContainer(testMeta(), "Fass")
+        containers.containers.value = listOf(bucket, barrel)
+        harvest.batches.value = listOf(batch("2026-06-A", "2026-06-01").copy(containerId = bucket.meta.id))
+        val vm = editOf()
+
+        assertEquals(listOf("Fass"), vm.state.value.containers.map { it.name })
+        vm.update(vm.state.value.form.copy(code = "2026-07-A", containerId = barrel.meta.id))
+        vm.save()
+
+        assertEquals(barrel.meta.id, harvest.batches.value.first { it.code == "2026-07-A" }.containerId)
+    }
+
+    @Test
+    fun `HV-26 the container is not required`() {
+        containers.containers.value = listOf(HarvestContainer(testMeta(), "Fass"))
+        val vm = editOf()
+        vm.update(vm.state.value.form.copy(code = "2026-07-A"))
+
+        vm.save()
+
+        assertNull(harvest.batches.value.single().containerId)
+    }
+
+    @Test
+    fun `HV-26 a container picked by scanning its label is taken once`() {
+        val barrel = HarvestContainer(testMeta(), "Fass")
+        containers.containers.value = listOf(barrel)
+        val vm = editOf()
+
+        picked.pick(barrel.meta.id)
+
+        assertEquals(barrel.meta.id, vm.state.value.form.containerId)
+        assertNull(picked.container.value)
+    }
+
+    @Test
+    fun `HV-27 editing a batch keeps its container and the day it was emptied`() {
+        val bucket = HarvestContainer(testMeta(), "Eimer 1")
+        containers.containers.value = listOf(bucket)
+        val emptied = batch("2026-06-A", "2026-06-01").copy(containerId = bucket.meta.id, emptiedOn = java.time.LocalDate.of(2026, 6, 10))
+        harvest.batches.value = listOf(emptied)
+        val vm = editOf(emptied.meta.id)
+
+        vm.update(vm.state.value.form.copy(honeyType = "Linden"))
+        vm.save()
+
+        val saved = harvest.batches.value.single()
+        assertEquals(listOf(bucket.meta.id, emptied.emptiedOn, "Linden"), listOf(saved.containerId, saved.emptiedOn, saved.honeyType))
+    }
+
+    @Test
+    fun `QR-45 a batch started from the scan of a free container names that container`() {
+        val barrel = HarvestContainer(testMeta(), "Fass")
+        containers.containers.value = listOf(barrel)
+
+        val vm = editOf(containerId = barrel.meta.id)
+
+        assertEquals(barrel.meta.id, vm.state.value.form.containerId)
     }
 }

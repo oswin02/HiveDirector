@@ -14,6 +14,7 @@ import de.oswaldpitscheider.hivedirector.core.model.Hive
 import de.oswaldpitscheider.hivedirector.core.model.Inspection
 import de.oswaldpitscheider.hivedirector.core.model.HiveStay
 import de.oswaldpitscheider.hivedirector.core.model.Person
+import de.oswaldpitscheider.hivedirector.core.model.HarvestContainer
 import de.oswaldpitscheider.hivedirector.core.model.HarvestExtraction
 import de.oswaldpitscheider.hivedirector.core.model.HarvestRemoval
 import de.oswaldpitscheider.hivedirector.core.model.HiveTypeSetting
@@ -82,6 +83,7 @@ class RoomSyncStore @Inject constructor(private val db: HiveDirectorDatabase) {
             dao.upsertOwnHiveTypes(records.filterIsInstance<OwnHiveType>().map { it.toEntity(it.meta.version) })
             dao.upsertTemplates(records.filterIsInstance<Template>().map { it.toEntity(it.meta.version) })
             dao.upsertHiveTypeSettings(records.filterIsInstance<HiveTypeSetting>().map { it.toEntity(it.meta.version) })
+            dao.upsertHarvestContainers(records.filterIsInstance<HarvestContainer>().map { it.toEntity(it.meta.version) })
             dao.upsertHarvestExtractions(records.filterIsInstance<HarvestExtraction>().map { it.toEntity(it.meta.version) })
             dao.upsertHarvestRemovals(records.filterIsInstance<HarvestRemoval>().map { it.toEntity(it.meta.version) })
 
@@ -101,6 +103,7 @@ class RoomSyncStore @Inject constructor(private val db: HiveDirectorDatabase) {
             dao.purgeHiveTypeSettings(purgeBefore)
             dao.purgeHarvestRemovals(purgeBefore)
             dao.purgeHarvestExtractions(purgeBefore)
+            dao.purgeHarvestContainers(purgeBefore)
         }
     }
 
@@ -125,5 +128,6 @@ class RoomSyncStore @Inject constructor(private val db: HiveDirectorDatabase) {
             dao.allTemplates().map { it.toDomain() to it.meta } +
             dao.allHiveTypeSettings().map { it.toDomain() to it.meta } +
             dao.allHarvestRemovals().map { it.toDomain() to it.meta } +
-            dao.allHarvestExtractions().map { it.toDomain() to it.meta }
+            dao.allHarvestExtractions().map { it.toDomain() to it.meta } +
+            dao.allHarvestContainers().map { it.toDomain() to it.meta }
 }

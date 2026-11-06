@@ -212,7 +212,7 @@ class ExtractionEditViewModel @AssistedInject constructor(
     }
 }
 
-private fun HarvestBatch.toInput(honeyType: String) = HarvestBatchInput(code, date, extractorName, honeyType, notes)
+private fun HarvestBatch.toInput(honeyType: String) = HarvestBatchInput(code, date, extractorName, honeyType, notes, containerId, emptiedOn)
 
 /** An amount as it is typed again: kg with a point, no trailing zeros. */
 private fun Grams.toKilograms(): String = BigDecimal(value).movePointLeft(3).stripTrailingZeros().toPlainString()

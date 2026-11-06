@@ -39,7 +39,7 @@ class HiveDirectorDatabaseTest {
             tables.containsAll(
                 listOf(
                     "apiary", "hive", "colony", "colony_placement", "inspection",
-                    "treatment", "harvest_batch", "harvest_entry", "task", "person", "hive_stay", "hive_type_setting", "harvest_removal", "harvest_extraction",
+                    "treatment", "harvest_batch", "harvest_entry", "task", "person", "hive_stay", "hive_type_setting", "harvest_removal", "harvest_extraction", "harvest_container",
                 ),
             ),
         )

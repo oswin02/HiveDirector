@@ -117,6 +117,17 @@ data class HarvestBatchEntity(
     val extractorName: String?,
     val honeyType: String?,
     val notes: String?,
+    /** Since version 7 (HV-26). */
+    val containerId: UUID? = null,
+    /** Since version 7 (HV-27). */
+    val emptiedOn: LocalDate? = null,
+)
+
+/** Since version 7 (HV-26): a container of honey. */
+@Entity(tableName = "harvest_container", primaryKeys = ["id"])
+data class HarvestContainerEntity(
+    @Embedded val meta: MetaColumns,
+    val name: String,
 )
 
 @Entity(tableName = "harvest_entry", primaryKeys = ["id"], indices = [Index("batchId"), Index("colonyId")])

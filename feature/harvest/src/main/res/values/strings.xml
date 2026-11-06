@@ -89,4 +89,27 @@
     </plurals>
     <string name="harvest_not_extracted_empty">All removals are extracted.</string>
     <string name="harvest_apiary_none">No apiary</string>
+    <string name="harvest_containers">Containers</string>
+    <string name="harvest_containers_hint">Vessels you fill with a batch. A batch remembers its container after the container is emptied.</string>
+    <string name="harvest_containers_empty">No containers yet</string>
+    <string name="harvest_container_add">Add container</string>
+    <string name="harvest_container_new">New container</string>
+    <string name="harvest_container_edit">Edit container</string>
+    <string name="harvest_container_name">Name</string>
+    <string name="harvest_container_free">Free</string>
+    <string name="harvest_container_in_use">Holds %1$s</string>
+    <string name="harvest_container_delete_title">Delete container?</string>
+    <string name="harvest_container_delete_text">Batches that were in it keep its name as “deleted container”.</string>
+    <string name="harvest_container_error_missing">Enter a name.</string>
+    <string name="harvest_container_error_long">At most 20 characters.</string>
+    <string name="harvest_container_error_taken">Another container has this name.</string>
+    <string name="harvest_container_labels">Print labels</string>
+    <string name="harvest_container_labels_in_advance">Labels in advance</string>
+    <string name="harvest_container_select">Select for labels</string>
+    <string name="harvest_batch_container">Container</string>
+    <string name="harvest_batch_container_none">No container</string>
+    <string name="harvest_batch_container_scan">Scan container</string>
+    <string name="harvest_batch_container_deleted">Deleted container</string>
+    <string name="harvest_batch_container_emptied">%1$s, emptied on %2$s</string>
+    <string name="harvest_batch_container_empty">Container emptied</string>
 </resources>

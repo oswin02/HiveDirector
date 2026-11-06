@@ -8,6 +8,11 @@ import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import de.oswaldpitscheider.hivedirector.core.model.ColonyStatus
 import de.oswaldpitscheider.hivedirector.core.model.QrCode
+import de.oswaldpitscheider.hivedirector.core.model.validation.HarvestContainerInput
+import de.oswaldpitscheider.hivedirector.core.model.repository.HarvestRepository
+import de.oswaldpitscheider.hivedirector.core.model.repository.HarvestContainerRepository
+import de.oswaldpitscheider.hivedirector.core.model.calculation.ContainerScans
+import de.oswaldpitscheider.hivedirector.core.model.calculation.ContainerScan
 import de.oswaldpitscheider.hivedirector.core.model.calculation.ScanOutcome
 import de.oswaldpitscheider.hivedirector.core.model.calculation.ScanResolver
 import de.oswaldpitscheider.hivedirector.core.model.diagnostics.ErrorLog
@@ -32,6 +37,12 @@ import javax.inject.Inject
 sealed interface ScanNavigation {
     /** [printedNumber] is the number on the label when it differs from the stored one (QR-23). */
     data class Colony(val colonyId: UUID, val printedNumber: String?) : ScanNavigation
+
+    /** QR-45: the batch that is in the scanned container. */
+    data class Batch(val batchId: UUID) : ScanNavigation
+
+    /** QR-45: the scanned container is free; a batch is started in it. */
+    data class NewBatch(val containerId: UUID) : ScanNavigation
 
     data class Hive(val hiveId: UUID, val printedNumber: String?) : ScanNavigation
 }
@@ -62,12 +73,21 @@ sealed interface ScanNotice {
     /** TP-21: while scanning with a template, a hive without a colony. */
     data object HiveWithoutColony : ScanNotice
 
+    /** QR-47: the container of the label was deleted. */
+    data object DeletedContainer : ScanNotice
+
+    /** QR-45: while picking a container for a batch, one that holds a batch. */
+    data object ContainerInUse : ScanNotice
+
     /** TP-21: while scanning with a template, a colony that has its record from this batch already. */
     /** HV-14: the colony lives in a hive of a type that forbids honey removals; [colony] is its display name. */
     data class RemovalNotAllowed(val colony: String?) : ScanNotice
 
     data class AlreadyRecorded(val colony: String?) : ScanNotice
 }
+
+/** QR-47: the container offered for a label no container was created for; the name can be changed. */
+data class NewContainerForm(val name: String, val error: ValidationError? = null)
 
 /** QR-25: what lives in the hive offered for a new label. */
 enum class OccupantChoice { NEW_COLONY, EXISTING, NOTHING }
@@ -90,6 +110,7 @@ data class ScanState(
     val navigation: ScanNavigation? = null,
     val notice: ScanNotice? = null,
     val newHive: NewHiveForm? = null,
+    val newContainer: NewContainerForm? = null,
     /** "No apiary" first, then the apiaries by name. */
     val apiaries: List<Pair<UUID?, String>> = listOf(null to ""),
     /** QR-25: active colonies without a hive, with their display name (null without a name). */
@@ -98,7 +119,7 @@ data class ScanState(
     val typeChoices: List<HiveTypeChoice> = emptyList(),
 ) {
     /** While something is shown, further codes in front of the camera are ignored. */
-    val busy: Boolean get() = navigation != null || notice != null || newHive != null
+    val busy: Boolean get() = navigation != null || notice != null || newHive != null || newContainer != null
 }
 
 /** Handles scanned codes (QR-22–QR-25, QR-27, IN-08, IN-09, ADR 0015, ADR 0024, ADR 0040). */
@@ -109,6 +130,8 @@ class ScanViewModel @Inject constructor(
     private val apiaries: ApiaryRepository,
     private val types: OwnHiveTypeRepository,
     private val setup: HiveSetup,
+    private val containers: HarvestContainerRepository,
+    private val harvest: HarvestRepository,
     private val log: ErrorLog,
 ) : ViewModel() {
 
@@ -116,12 +139,16 @@ class ScanViewModel @Inject constructor(
     val state: StateFlow<ScanState> = _state.asStateFlow()
 
     private var newHiveId: UUID? = null
+    private var newContainerId: UUID? = null
 
     fun onCode(text: String) {
         if (_state.value.busy) return
         // Block further codes at once; the camera reports the same code many times a second.
         _state.update { it.copy(notice = null) }
         viewModelScope.launch {
+            // QR-42: a container code has the kind c; every other text goes on as a hive code.
+            val container = (QrCode.parse(text) as? QrCode.ContainerCode)?.containerId
+            if (container != null) return@launch handleContainer(text, container)
             val live = hives.observeAll().first()
             val id = (QrCode.parse(text) as? QrCode.Valid)?.hiveId
             val deleted = if (id != null && hives.isDeleted(id)) setOf(id) else emptySet()
@@ -136,6 +163,38 @@ class ScanViewModel @Inject constructor(
                 is ScanOutcome.NumberTaken -> notice(ScanNotice.NumberTaken(outcome.number.value, outcome.owner.displayName))
                 ScanOutcome.DeletedHive -> notice(ScanNotice.DeletedHive)
                 ScanOutcome.NotHiveDirectorCode -> notice(ScanNotice.NotHiveDirectorCode)
+            }
+        }
+    }
+
+    /** QR-45, QR-47: the batch in the container, a new batch in a free one, the offer to create it, or a notice. */
+    private suspend fun handleContainer(text: String, containerId: UUID) {
+        val deleted = if (containers.isDeleted(containerId)) setOf(containerId) else emptySet()
+        val outcome = ContainerScans.resolve(text, containers.observeAll().first(), harvest.observeBatches().first(), deleted)
+        log.step(Steps.scanned(outcome::class.simpleName ?: "unknown"))
+        when (outcome) {
+            is ContainerScan.Holds -> navigate(ScanNavigation.Batch(outcome.batchId))
+            is ContainerScan.Free -> navigate(ScanNavigation.NewBatch(outcome.container.meta.id))
+            is ContainerScan.Unknown -> {
+                newContainerId = outcome.containerId
+                _state.update { it.copy(newContainer = NewContainerForm(outcome.name)) }
+            }
+            ContainerScan.Deleted -> notice(ScanNotice.DeletedContainer)
+            ContainerScan.NotContainer -> notice(ScanNotice.NotHiveDirectorCode)
+        }
+    }
+
+    fun updateNewContainer(form: NewContainerForm) = _state.update { it.copy(newContainer = form) }
+
+    /** QR-47: the container keeps the UUID of its label; a batch is started in it. */
+    fun createContainer() {
+        val form = _state.value.newContainer ?: return
+        val id = newContainerId ?: return
+        viewModelScope.launch {
+            when (val result = containers.create(HarvestContainerInput(form.name), id)) {
+                is WriteResult.Saved -> _state.update { it.copy(newContainer = null, navigation = ScanNavigation.NewBatch(id)) }
+                is WriteResult.Rejected -> _state.update { it.copy(newContainer = form.copy(error = result.errors.first())) }
+                WriteResult.NotFound -> _state.update { it.copy(newContainer = null) }
             }
         }
     }
@@ -169,7 +228,7 @@ class ScanViewModel @Inject constructor(
     }
 
     /** Closes a notice or the offer of a new hive; scanning goes on. */
-    fun dismiss() = _state.update { it.copy(notice = null, newHive = null) }
+    fun dismiss() = _state.update { it.copy(notice = null, newHive = null, newContainer = null) }
 
     fun navigated() = _state.update { it.copy(navigation = null) }
 

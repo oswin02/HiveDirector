@@ -165,6 +165,7 @@ class MigrationTest {
     @Test
     fun `HT-11 migration 6 to 7 keeps the own types with removal allowed and adds the settings of the predefined types`() {
         helper.createDatabase(DB_NAME, 6).apply {
+            execSQL("INSERT INTO harvest_batch (code, date, id, version, updatedAt, updatedBy, syncedVersion) VALUES ('2026-07-A', '2026-07-01', 'b1', 2, 1000, 'd1', 2)")
             execSQL("INSERT INTO own_hive_type (name, colour, id, version, updatedAt, updatedBy, syncedVersion) VALUES ('Warré', 'OLIVE', 't1', 3, 1000, 'd1', 3)")
             close()
         }
@@ -175,6 +176,10 @@ class MigrationTest {
             it.moveToFirst()
             assertEquals(listOf("Warré", "1", null, "3", "3"), (0 until it.columnCount).map(it::getString))
         }
+        db.query("SELECT code, containerId, emptiedOn, version FROM harvest_batch WHERE id = 'b1'").use {
+            it.moveToFirst()
+            assertEquals(listOf("2026-07-A", null, null, "2"), (0 until it.columnCount).map(it::getString))
+        }
         db.query("SELECT COUNT(*) FROM hive_type_setting").use {
             it.moveToFirst()
             assertEquals(0, it.getInt(0))
@@ -184,6 +189,10 @@ class MigrationTest {
             assertEquals(0, it.getInt(0))
         }
         db.query("SELECT COUNT(*) FROM harvest_extraction").use {
+            it.moveToFirst()
+            assertEquals(0, it.getInt(0))
+        }
+        db.query("SELECT COUNT(*) FROM harvest_container").use {
             it.moveToFirst()
             assertEquals(0, it.getInt(0))
         }

@@ -1,6 +1,8 @@
 package de.oswaldpitscheider.hivedirector.feature.harvest.batch
 
 import de.oswaldpitscheider.hivedirector.core.model.Grams
+import de.oswaldpitscheider.hivedirector.core.model.HarvestContainer
+import de.oswaldpitscheider.hivedirector.core.testing.FakeHarvestContainerRepository
 import de.oswaldpitscheider.hivedirector.core.model.HarvestExtraction
 import de.oswaldpitscheider.hivedirector.core.model.HarvestRemoval
 import de.oswaldpitscheider.hivedirector.core.testing.FakeHarvestExtractionRepository
@@ -61,7 +63,10 @@ class BatchDetailViewModelTest {
     private val extractions = FakeHarvestExtractionRepository(removals, harvest)
     private val persons = FakePersonRepository()
 
-    private fun detail() = BatchDetailViewModel(sept.meta.id, harvest, extractions, removals, persons, colonies, hives, apiaries)
+    private val containers = FakeHarvestContainerRepository()
+    private val today = java.time.LocalDate.of(2026, 9, 20)
+
+    private fun detail() = BatchDetailViewModel(sept.meta.id, harvest, extractions, removals, persons, containers, colonies, hives, apiaries, de.oswaldpitscheider.hivedirector.core.model.Clock { today.atTime(10, 0).toInstant(java.time.ZoneOffset.UTC) }, de.oswaldpitscheider.hivedirector.core.testing.TEST_ZONE)
 
     private val BatchDetailViewModel.content get() = state.value.content!!
 
@@ -220,5 +225,35 @@ class BatchDetailViewModelTest {
 
         assertEquals(Grams(19_000), content.estimate)
         assertEquals(listOf(2), content.extractions.map { it.removals })
+    }
+
+    @Test
+    fun `HV-26 the batch shows its container, a deleted one as deleted`() {
+        val bucket = HarvestContainer(testMeta(), "Eimer 1")
+        containers.containers.value = listOf(bucket)
+        harvest.batches.value = listOf(sept.copy(containerId = bucket.meta.id))
+        assertEquals(ContainerLabel.Named("Eimer 1"), detail().content.container)
+
+        containers.containers.value = emptyList()
+        assertEquals(ContainerLabel.Deleted, detail().content.container)
+
+        harvest.batches.value = listOf(sept)
+        assertNull(detail().content.container)
+    }
+
+    @Test
+    fun `HV-27 container emptied frees the container today, once, and the batch keeps it`() {
+        val bucket = HarvestContainer(testMeta(), "Eimer 1")
+        containers.containers.value = listOf(bucket)
+        harvest.batches.value = listOf(sept.copy(containerId = bucket.meta.id))
+        val vm = detail()
+        assertEquals(true, vm.content.canEmpty)
+
+        vm.emptyContainer()
+
+        val saved = harvest.batches.value.single()
+        assertEquals(listOf(bucket.meta.id, today), listOf(saved.containerId, saved.emptiedOn))
+        assertEquals(false, vm.content.canEmpty)
+        assertEquals(today, vm.content.emptiedOn)
     }
 }

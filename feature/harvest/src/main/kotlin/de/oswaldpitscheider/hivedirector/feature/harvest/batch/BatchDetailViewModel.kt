@@ -11,7 +11,11 @@ import de.oswaldpitscheider.hivedirector.core.model.Grams
 import de.oswaldpitscheider.hivedirector.core.model.HarvestBatch
 import de.oswaldpitscheider.hivedirector.core.model.calculation.HarvestRemovals
 import de.oswaldpitscheider.hivedirector.core.model.calculation.HarvestTotals
+import de.oswaldpitscheider.hivedirector.core.model.Clock
+import de.oswaldpitscheider.hivedirector.core.model.TimeZoneProvider
+import de.oswaldpitscheider.hivedirector.core.model.repository.HarvestContainerRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.HarvestExtractionRepository
+import de.oswaldpitscheider.hivedirector.core.model.validation.HarvestBatchInput
 import de.oswaldpitscheider.hivedirector.core.model.repository.HarvestRemovalRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.PersonRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.ColonyRepository
@@ -47,6 +51,13 @@ sealed interface EntrySource {
 
 data class EntryRow(val id: UUID, val source: EntrySource, val amount: Grams)
 
+/** HV-26: the container of the batch; a deleted one stays named by the batch. */
+sealed interface ContainerLabel {
+    data class Named(val name: String) : ContainerLabel
+
+    data object Deleted : ContainerLabel
+}
+
 /** HV-22, HV-25: an extraction of the batch with who did it and how many removals went into it. */
 data class ExtractionRow(val id: UUID, val date: LocalDate, val personName: String?, val amount: Grams, val removals: Int)
 
@@ -57,6 +68,11 @@ data class BatchContent(
     val extractions: List<ExtractionRow> = emptyList(),
     /** HV-22: the estimated sum of the removals in the extractions; null while there are none. */
     val estimate: Grams? = null,
+    /** HV-26: null for a batch in no container. */
+    val container: ContainerLabel? = null,
+    /** HV-27: the batch is in a container that was not emptied yet. */
+    val canEmpty: Boolean = false,
+    val emptiedOn: LocalDate? = null,
 )
 
 /** The amount as typed; null colony means the whole extractor. */
@@ -89,10 +105,15 @@ class BatchDetailViewModel @AssistedInject constructor(
     extractions: HarvestExtractionRepository,
     removals: HarvestRemovalRepository,
     persons: PersonRepository,
+    containers: HarvestContainerRepository,
     colonies: ColonyRepository,
     hives: HiveRepository,
     apiaries: ApiaryRepository,
+    clock: Clock,
+    zones: TimeZoneProvider,
 ) : ViewModel() {
+
+    private val today = clock.now().atZone(zones.zone()).toLocalDate()
 
     @AssistedFactory
     interface Factory {
@@ -104,7 +125,7 @@ class BatchDetailViewModel @AssistedInject constructor(
 
     val state: StateFlow<BatchDetailState> = combine(
         harvest.observeBatch(id),
-        combine(harvest.observeEntries(id), extractions.observeOfBatch(id), removals.observeAll(), persons.observeAll(), ::Quad),
+        combine(harvest.observeEntries(id), extractions.observeOfBatch(id), removals.observeAll(), combine(persons.observeAll(), containers.observeAll(), ::Pair), ::Quad),
         combine(
             colonies.observeAll(),
             colonies.observeDisplayNames(),
@@ -112,7 +133,8 @@ class BatchDetailViewModel @AssistedInject constructor(
             ::Triple,
         ),
         dialog,
-    ) { batch, (entries, extractionList, removalList, people), (colonyList, displayNames, apiaryOn), dialog ->
+    ) { batch, (entries, extractionList, removalList, peopleAndContainers), (colonyList, displayNames, apiaryOn), dialog ->
+        val (people, containerList) = peopleAndContainers
         val live = colonyList.map { it.meta.id }.toSet()
         // LO-07, LO-08: by display name in natural order, colonies without one last.
         options = listOf<Pair<UUID?, String?>>(null to "") +
@@ -137,11 +159,23 @@ class BatchDetailViewModel @AssistedInject constructor(
                 content = BatchContent(
                     batch, HarvestTotals.batchTotal(batch, entries, extractionList), rows, extractionRows,
                     estimate = taken.takeIf { it.isNotEmpty() }?.let(HarvestRemovals::estimatedSum),
+                    container = batch.containerId?.let { containerId -> containerList.firstOrNull { it.meta.id == containerId }?.let { ContainerLabel.Named(it.name) } ?: ContainerLabel.Deleted },
+                    canEmpty = batch.containerId != null && batch.emptiedOn == null,
+                    emptiedOn = batch.emptiedOn,
                 ),
                 dialog = dialog,
             )
         }
     }.stateIn(viewModelScope, SharingStarted.Eagerly, BatchDetailState())
+
+    /** HV-27: the container is free from today; the batch keeps it. */
+    fun emptyContainer() {
+        viewModelScope.launch {
+            val batch = harvest.observeBatch(id).first() ?: return@launch
+            if (batch.containerId == null || batch.emptiedOn != null) return@launch
+            harvest.updateBatch(id, HarvestBatchInput(batch.code, batch.date, batch.extractorName, batch.honeyType, batch.notes, batch.containerId, today))
+        }
+    }
 
     fun addEntry() = dialog.update { EntryDialog(entryId = null, form = EntryForm(), colonies = options) }
 

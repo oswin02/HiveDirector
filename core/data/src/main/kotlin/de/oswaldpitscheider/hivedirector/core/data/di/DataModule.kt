@@ -23,6 +23,7 @@ import de.oswaldpitscheider.hivedirector.core.data.repository.RoomInspectionRepo
 import de.oswaldpitscheider.hivedirector.core.data.repository.RoomPersonRepository
 import de.oswaldpitscheider.hivedirector.core.data.location.AndroidPositionProvider
 import de.oswaldpitscheider.hivedirector.core.data.network.HttpRedirectSource
+import de.oswaldpitscheider.hivedirector.core.data.repository.RoomHarvestContainerRepository
 import de.oswaldpitscheider.hivedirector.core.data.repository.RoomHarvestExtractionRepository
 import de.oswaldpitscheider.hivedirector.core.data.repository.RoomHarvestRemovalRepository
 import de.oswaldpitscheider.hivedirector.core.data.repository.RoomHiveTypeSettingRepository
@@ -38,6 +39,7 @@ import de.oswaldpitscheider.hivedirector.core.data.settings.settingsDataStore
 import de.oswaldpitscheider.hivedirector.core.model.Clock
 import de.oswaldpitscheider.hivedirector.core.model.DeviceIdProvider
 import de.oswaldpitscheider.hivedirector.core.model.ColonySelection
+import de.oswaldpitscheider.hivedirector.core.model.PickedContainer
 import de.oswaldpitscheider.hivedirector.core.model.PickedHive
 import de.oswaldpitscheider.hivedirector.core.model.IdGenerator
 import de.oswaldpitscheider.hivedirector.core.model.TimeZoneProvider
@@ -51,6 +53,7 @@ import de.oswaldpitscheider.hivedirector.core.model.repository.PersonRepository
 import de.oswaldpitscheider.hivedirector.core.model.PositionProvider
 import de.oswaldpitscheider.hivedirector.core.model.calculation.RedirectSource
 import de.oswaldpitscheider.hivedirector.core.model.calculation.ShortLinkPosition
+import de.oswaldpitscheider.hivedirector.core.model.repository.HarvestContainerRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.HarvestExtractionRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.HarvestRemovalRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.HiveTypeSettingRepository
@@ -122,6 +125,11 @@ object DataModule {
     @Singleton
     fun pickedHive(): PickedHive = PickedHive()
 
+    /** QR-45: the container picked by scanning, handed from the scanner to the batch form. */
+    @Provides
+    @Singleton
+    fun pickedContainer(): PickedContainer = PickedContainer()
+
     /** Asked on every write, so "today" follows the zone the device is in now. */
     @Provides
     fun zones(): TimeZoneProvider = TimeZoneProvider { ZoneId.systemDefault() }
@@ -166,6 +174,9 @@ abstract class RepositoryModule {
 
     @Binds @Singleton
     abstract fun ownHiveTypes(impl: RoomOwnHiveTypeRepository): OwnHiveTypeRepository
+
+    @Binds @Singleton
+    abstract fun harvestContainers(impl: RoomHarvestContainerRepository): HarvestContainerRepository
 
     @Binds @Singleton
     abstract fun harvestExtractions(impl: RoomHarvestExtractionRepository): HarvestExtractionRepository

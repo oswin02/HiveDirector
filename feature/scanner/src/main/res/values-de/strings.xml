@@ -81,4 +81,13 @@
     <string name="scanner_notice_removal_not_allowed">Aus dem Beutentyp von %1$s wird kein Honig entnommen.</string>
     <string name="scanner_removal_change_hint">Dieses Volk hat schon eine Entnahme in diesem Durchgang. Ändere sie hier.</string>
     <string name="scanner_removal_estimate">Schätzung: ca. %1$s kg</string>
+    <string name="scanner_notice_deleted_container">Dieser Behälter wurde gelöscht.</string>
+    <string name="scanner_notice_container_in_use">In diesem Behälter ist eine Charge. Wähle einen freien.</string>
+    <string name="scanner_new_container_title">Neuer Behälter?</string>
+    <string name="scanner_new_container_text">Für dieses Etikett gibt es noch keinen Behälter. Lege ihn mit diesem Namen an; er gilt überall.</string>
+    <string name="scanner_new_container_name">Name</string>
+    <string name="scanner_new_container_create">Anlegen</string>
+    <string name="scanner_new_container_taken">Ein anderer Behälter hat diesen Namen.</string>
+    <string name="scanner_new_container_invalid">Gib einen Namen mit 1 bis 20 Zeichen ein.</string>
+    <string name="scanner_pick_container_hint">Scanne das Etikett eines freien Behälters.</string>
 </resources>

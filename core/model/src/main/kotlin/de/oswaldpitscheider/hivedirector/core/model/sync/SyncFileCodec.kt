@@ -16,6 +16,7 @@ import de.oswaldpitscheider.hivedirector.core.model.HiveStatus
 import de.oswaldpitscheider.hivedirector.core.model.HiveType
 import de.oswaldpitscheider.hivedirector.core.model.LabelColour
 import de.oswaldpitscheider.hivedirector.core.model.Inspection
+import de.oswaldpitscheider.hivedirector.core.model.HarvestContainer
 import de.oswaldpitscheider.hivedirector.core.model.HarvestExtraction
 import de.oswaldpitscheider.hivedirector.core.model.HarvestRemoval
 import de.oswaldpitscheider.hivedirector.core.model.HiveTypeSetting
@@ -129,7 +130,10 @@ object SyncFileCodec {
         val own = (root["ownHiveTypes"] as? JsonArray).orEmpty().map {
             JsonObject((it as JsonObject) + ("removalAllowed" to JsonPrimitive(true)) + ("combWeightGrams" to JsonNull))
         }
-        return JsonObject(root + ("ownHiveTypes" to JsonArray(own)) + ("hiveTypeSettings" to JsonArray(emptyList())) + ("harvestRemovals" to JsonArray(emptyList())) + ("harvestExtractions" to JsonArray(emptyList())))
+        val batches = (root["harvestBatches"] as? JsonArray).orEmpty().map {
+            JsonObject((it as JsonObject) + ("containerId" to JsonNull) + ("emptiedOn" to JsonNull))
+        }
+        return JsonObject(root + ("harvestBatches" to JsonArray(batches)) + ("ownHiveTypes" to JsonArray(own)) + ("hiveTypeSettings" to JsonArray(emptyList())) + ("harvestRemovals" to JsonArray(emptyList())) + ("harvestExtractions" to JsonArray(emptyList())) + ("harvestContainers" to JsonArray(emptyList())))
     }
 
     /** The oldest version that is still read. */
@@ -277,7 +281,11 @@ object SyncFileCodec {
             "extractorName" to record.extractorName.json(),
             "honeyType" to record.honeyType.json(),
             "notes" to record.notes.json(),
+            "containerId" to record.containerId.json(),
+            "emptiedOn" to record.emptiedOn.json(),
         )
+        // Format 6 (HV-26): a container of honey.
+        is HarvestContainer -> listOf("name" to record.name.json())
         is HarvestEntry -> listOf(
             "batchId" to record.batchId.json(),
             "colonyId" to record.colonyId.json(),
@@ -400,8 +408,9 @@ object SyncFileCodec {
             )
             RecordKind.HARVEST_BATCH -> HarvestBatch(
                 meta, o.string("code"), o.date("date"), o.stringOrNull("extractorName"), o.stringOrNull("honeyType"),
-                o.stringOrNull("notes"),
+                o.stringOrNull("notes"), o.uuidOrNull("containerId"), o.dateOrNull("emptiedOn"),
             )
+            RecordKind.HARVEST_CONTAINER -> HarvestContainer(meta, o.string("name"))
             RecordKind.HARVEST_ENTRY -> HarvestEntry(meta, o.uuid("batchId"), o.uuidOrNull("colonyId"), Grams(o.int("amountGrams")))
             RecordKind.PERSON -> Person(meta, o.string("name"), o.boolean("active"))
             RecordKind.TASK -> Task(

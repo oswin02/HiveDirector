@@ -28,6 +28,7 @@ import java.util.UUID
         HiveTypeSettingEntity::class,
         HarvestRemovalEntity::class,
         HarvestExtractionEntity::class,
+        HarvestContainerEntity::class,
     ],
     version = HiveDirectorDatabase.VERSION,
     exportSchema = true,
@@ -61,6 +62,8 @@ abstract class HiveDirectorDatabase : RoomDatabase() {
     abstract fun harvestRemovalDao(): HarvestRemovalDao
 
     abstract fun harvestExtractionDao(): HarvestExtractionDao
+
+    abstract fun harvestContainerDao(): HarvestContainerDao
 
     abstract fun harvestBatchDao(): HarvestBatchDao
 
@@ -176,6 +179,12 @@ abstract class HiveDirectorDatabase : RoomDatabase() {
             override fun migrate(db: SupportSQLiteDatabase) {
                 db.execSQL("ALTER TABLE `own_hive_type` ADD COLUMN `removalAllowed` INTEGER NOT NULL DEFAULT 1")
                 db.execSQL("ALTER TABLE `own_hive_type` ADD COLUMN `combWeightGrams` INTEGER")
+                db.execSQL("ALTER TABLE `harvest_batch` ADD COLUMN `containerId` TEXT")
+                db.execSQL("ALTER TABLE `harvest_batch` ADD COLUMN `emptiedOn` TEXT")
+                db.execSQL(
+                    "CREATE TABLE IF NOT EXISTS `harvest_container` (`name` TEXT NOT NULL, `id` TEXT NOT NULL, `version` INTEGER NOT NULL, " +
+                        "`updatedAt` INTEGER NOT NULL, `updatedBy` TEXT NOT NULL, `deletedAt` INTEGER, `syncedVersion` INTEGER, PRIMARY KEY(`id`))",
+                )
                 db.execSQL(
                     "CREATE TABLE IF NOT EXISTS `hive_type_setting` (`code` TEXT NOT NULL, `name` TEXT, `colour` TEXT, `removalAllowed` INTEGER, " +
                         "`combWeightGrams` INTEGER, `id` TEXT NOT NULL, `version` INTEGER NOT NULL, `updatedAt` INTEGER NOT NULL, " +

@@ -11,6 +11,9 @@ object LabelColours {
     /** A hive without a type, an own type deleted elsewhere, and labels printed in advance. */
     const val HONEY = 0xF2B33D
 
+    /** QR-43: the frame colour of the labels of containers, none of the colours of the hive types. */
+    const val CONTAINER = 0x78909C
+
     /** The fixed colours of the predefined types, in the palette (ADR 0047). */
     private fun colourOf(type: HiveType): LabelColour = when (type) {
         HiveType.DADANT -> LabelColour.BLUE

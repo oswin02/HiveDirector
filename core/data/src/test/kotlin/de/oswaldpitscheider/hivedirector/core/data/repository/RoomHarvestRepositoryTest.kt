@@ -10,6 +10,7 @@ import de.oswaldpitscheider.hivedirector.core.model.calculation.HarvestTotals
 import de.oswaldpitscheider.hivedirector.core.model.repository.WriteResult
 import de.oswaldpitscheider.hivedirector.core.model.validation.ColonyInput
 import de.oswaldpitscheider.hivedirector.core.model.validation.HarvestBatchInput
+import de.oswaldpitscheider.hivedirector.core.model.validation.HarvestContainerInput
 import de.oswaldpitscheider.hivedirector.core.model.validation.HarvestEntryInput
 import de.oswaldpitscheider.hivedirector.core.model.validation.ValidationError
 import kotlinx.coroutines.flow.first
@@ -27,6 +28,7 @@ import java.util.UUID
 class RoomHarvestRepositoryTest : DatabaseTest() {
 
     private val harvest by lazy { RoomHarvestRepository(db, clock, ids, devices, { ZoneOffset.UTC }) }
+    private val containerRepo by lazy { RoomHarvestContainerRepository(db, clock, ids, devices) }
     private val colonies by lazy { RoomColonyRepository(db, clock, ids, devices, { ZoneOffset.UTC }) }
 
     private val june1 = LocalDate.of(2026, 6, 1)
@@ -183,5 +185,43 @@ class RoomHarvestRepositoryTest : DatabaseTest() {
         assertEquals(emptyList<HarvestEntry>(), harvest.observeEntries(batch.meta.id).first())
         assertEquals(WriteResult.NotFound, harvest.updateEntry(entry.meta.id, HarvestEntryInput(batch.meta.id, amountKg = "2")))
         assertEquals(WriteResult.NotFound, harvest.deleteEntry(entry.meta.id))
+    }
+
+    @Test
+    fun `HV-26 a batch can name a free container, not a container another batch holds`() = runTest {
+        val bucket = (containerRepo.create(HarvestContainerInput("Eimer 1")) as WriteResult.Saved).value
+        val first = (harvest.createBatch(HarvestBatchInput("2026-07-A", june1, containerId = bucket.meta.id)) as WriteResult.Saved).value
+
+        val second = harvest.createBatch(HarvestBatchInput("2026-07-B", june1, containerId = bucket.meta.id))
+        val unknown = harvest.createBatch(HarvestBatchInput("2026-07-C", june1, containerId = UUID.randomUUID()))
+
+        assertEquals(bucket.meta.id, first.containerId)
+        assertEquals(WriteResult.Rejected(setOf(ValidationError.CONTAINER_NOT_FREE)), second)
+        assertEquals(WriteResult.Rejected(setOf(ValidationError.CONTAINER_NOT_FREE)), unknown)
+    }
+
+    @Test
+    fun `HV-27 an emptied container is free again and its batch keeps it, also after the container is deleted`() = runTest {
+        val bucket = (containerRepo.create(HarvestContainerInput("Eimer 1")) as WriteResult.Saved).value
+        val first = (harvest.createBatch(HarvestBatchInput("2026-07-A", june1, containerId = bucket.meta.id)) as WriteResult.Saved).value
+        later()
+
+        val emptied = (harvest.updateBatch(first.meta.id, HarvestBatchInput("2026-07-A", june1, containerId = bucket.meta.id, emptiedOn = june1.plusDays(5))) as WriteResult.Saved).value
+        val next = harvest.createBatch(HarvestBatchInput("2026-08-A", june1, containerId = bucket.meta.id))
+        containerRepo.delete(bucket.meta.id)
+
+        assertEquals(listOf(bucket.meta.id, june1.plusDays(5)), listOf(emptied.containerId, emptied.emptiedOn))
+        assertTrue(next is WriteResult.Saved)
+        assertEquals(bucket.meta.id, harvest.observeBatch(first.meta.id).first()!!.containerId)
+    }
+
+    @Test
+    fun `HV-27 the batch in a container can be changed without the container counting as taken, and emptying obeys the dates`() = runTest {
+        val bucket = (containerRepo.create(HarvestContainerInput("Eimer 1")) as WriteResult.Saved).value
+        val batch = (harvest.createBatch(HarvestBatchInput("2026-07-A", june1, containerId = bucket.meta.id)) as WriteResult.Saved).value
+
+        assertTrue(harvest.updateBatch(batch.meta.id, HarvestBatchInput("2026-07-A", june1, honeyType = "Linden", containerId = bucket.meta.id)) is WriteResult.Saved)
+        assertEquals(WriteResult.Rejected(setOf(ValidationError.END_BEFORE_START)), harvest.updateBatch(batch.meta.id, HarvestBatchInput("2026-07-A", june1, containerId = bucket.meta.id, emptiedOn = june1.minusDays(1))))
+        assertEquals(WriteResult.Rejected(setOf(ValidationError.DATE_IN_FUTURE)), harvest.updateBatch(batch.meta.id, HarvestBatchInput("2026-07-A", june1, containerId = bucket.meta.id, emptiedOn = LocalDate.of(2999, 1, 1))))
     }
 }

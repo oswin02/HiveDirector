@@ -56,7 +56,7 @@ class RoomHarvestRepository @Inject constructor(
         val stamp = stamp(clock, devices)
         return db.withTransaction {
             val row = batches.findLive(id) ?: return@withTransaction WriteResult.NotFound
-            validate(input, stamp.touch(row.meta.toDomain()), stamp.today(zones.zone())).saveWith { batches.update(it.toEntity(row.meta.syncedVersion)) }
+            validate(input, stamp.touch(row.meta.toDomain()), stamp.today(zones.zone()), row.containerId).saveWith { batches.update(it.toEntity(row.meta.syncedVersion)) }
         }
     }
 
@@ -99,9 +99,15 @@ class RoomHarvestRepository @Inject constructor(
         }
     }
 
-    private suspend fun validate(input: HarvestBatchInput, meta: RecordMeta, today: LocalDate): Validated<HarvestBatch> {
+    private suspend fun validate(input: HarvestBatchInput, meta: RecordMeta, today: LocalDate, previousContainerId: UUID? = null): Validated<HarvestBatch> {
         val others = batches.findAllLive().filter { it.meta.id != meta.id }
+        val containerId = input.containerId
+        // HV-26: a free container; HV-27: an emptied batch holds none. The container a batch names already may be gone.
+        val unusable = containerId != null && input.emptiedOn == null &&
+            (others.any { it.containerId == containerId && it.emptiedOn == null } ||
+                (containerId != previousContainerId && db.harvestContainerDao().findLive(containerId) == null))
         return input.toEntity(meta, today).withRules {
+            if (unusable) add(ValidationError.CONTAINER_NOT_FREE)
             // HV-02, compared in Kotlin because SQLite ignores case for ASCII letters only.
             val code = input.code?.trim()
             if (code != null && others.any { it.code.equals(code, ignoreCase = true) }) add(ValidationError.BATCH_CODE_TAKEN)

@@ -7,6 +7,8 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.OutlinedButton
+import de.oswaldpitscheider.hivedirector.core.ui.component.PickerField
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -29,11 +31,15 @@ import java.util.UUID
 @Composable
 internal fun BatchEditScreen(
     id: UUID?,
+    /** QR-45: the free container whose scan started this batch. */
+    containerId: UUID?,
+    /** QR-45: scans the label of a container; the container comes back through `PickedContainer`. */
+    onScanContainer: () -> Unit,
     onCreated: (UUID) -> Unit,
     onClose: () -> Unit,
     viewModel: BatchEditViewModel = hiltViewModel<BatchEditViewModel, BatchEditViewModel.Factory>(
-        key = "batch/$id",
-        creationCallback = { it.create(id) },
+        key = "batch/$id/$containerId",
+        creationCallback = { it.create(id, containerId) },
     ),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -77,6 +83,18 @@ internal fun BatchEditScreen(
                 error = messages[BatchField.DATE],
                 onPick = { update(form.copy(date = it)) },
             )
+            // HV-26: the container is not required; QR-45: a scan picks it.
+            Column {
+                PickerField(
+                    label = stringResource(R.string.harvest_batch_container),
+                    options = listOf<Pair<UUID?, String>>(null to stringResource(R.string.harvest_batch_container_none)) + state.containers.map { it.meta.id as UUID? to it.name },
+                    selected = form.containerId,
+                    onSelect = { update(form.copy(containerId = it)) },
+                )
+                if (state.isNew) {
+                    OutlinedButton(onClick = onScanContainer, modifier = Modifier.padding(top = 8.dp)) { Text(stringResource(R.string.harvest_batch_container_scan)) }
+                }
+            }
             FormTextField(stringResource(R.string.harvest_batch_extractor), form.extractorName, { update(form.copy(extractorName = it)) })
             FormTextField(stringResource(R.string.harvest_batch_honey_type), form.honeyType, { update(form.copy(honeyType = it)) })
             FormTextField(stringResource(R.string.harvest_batch_notes), form.notes, { update(form.copy(notes = it)) }, singleLine = false)

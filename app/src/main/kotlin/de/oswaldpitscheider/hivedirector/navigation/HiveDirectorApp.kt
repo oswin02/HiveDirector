@@ -39,6 +39,7 @@ import androidx.window.core.layout.WindowSizeClass
 import de.oswaldpitscheider.hivedirector.R
 import de.oswaldpitscheider.hivedirector.feature.harvest.BatchDetailRoute
 import de.oswaldpitscheider.hivedirector.feature.harvest.BatchListRoute
+import de.oswaldpitscheider.hivedirector.feature.harvest.BatchEditRoute
 import de.oswaldpitscheider.hivedirector.feature.harvest.RemovalEditRoute
 import de.oswaldpitscheider.hivedirector.feature.harvest.colony.ColonyHarvest
 import de.oswaldpitscheider.hivedirector.feature.harvest.colony.HarvestRemovalHistoryRow
@@ -54,6 +55,7 @@ import de.oswaldpitscheider.hivedirector.feature.inspections.InspectionEditRoute
 import de.oswaldpitscheider.hivedirector.feature.hives.colony.SelectingActions
 import de.oswaldpitscheider.hivedirector.feature.reminders.BatchTaskRoute
 import de.oswaldpitscheider.hivedirector.feature.reminders.BatchTreatmentRoute
+import de.oswaldpitscheider.hivedirector.feature.labels.ContainerLabelsRoute
 import de.oswaldpitscheider.hivedirector.feature.labels.LabelExportRoute
 import de.oswaldpitscheider.hivedirector.feature.labels.labelsEntries
 import de.oswaldpitscheider.hivedirector.feature.inspections.history.ColonyInspections
@@ -68,6 +70,7 @@ import de.oswaldpitscheider.hivedirector.feature.reminders.colony.ColonyWithdraw
 import de.oswaldpitscheider.hivedirector.feature.reminders.permission.NotificationPermissionStatus
 import de.oswaldpitscheider.hivedirector.feature.reminders.remindersEntries
 import de.oswaldpitscheider.hivedirector.feature.scanner.ScanNavigation
+import de.oswaldpitscheider.hivedirector.feature.scanner.ScanContainerPickRoute
 import de.oswaldpitscheider.hivedirector.feature.scanner.ScanRemovalRoute
 import de.oswaldpitscheider.hivedirector.feature.scanner.ScanTemplateRoute
 import de.oswaldpitscheider.hivedirector.feature.scanner.ScanPickRoute
@@ -173,6 +176,9 @@ fun HiveDirectorApp(
                                 backStack.navigate(ColonyDetailRoute(target.colonyId, fromScan = true, printedNumber = target.printedNumber))
                             is ScanNavigation.Hive ->
                                 backStack.navigate(HiveDetailRoute(target.hiveId, fromScan = true, printedNumber = target.printedNumber))
+                            // QR-45: the batch in the container, or a new batch in a free one.
+                            is ScanNavigation.Batch -> backStack.navigate(BatchDetailRoute(target.batchId))
+                            is ScanNavigation.NewBatch -> backStack.navigate(BatchEditRoute(null, target.containerId))
                         }
                     },
                 )
@@ -206,7 +212,13 @@ fun HiveDirectorApp(
                     openColony = { backStack.navigate(ColonyDetailRoute(it)) },
                 )
                 settingsEntries(back = { backStack.back() }, navigate = { backStack.navigate(it) }, permissions = { NotificationPermissionStatus() })
-                harvestEntries(navigate = backStack::navigate, back = { backStack.back() }, scanRemovals = { backStack.navigate(ScanRemovalRoute) })
+                harvestEntries(
+                    navigate = backStack::navigate,
+                    back = { backStack.back() },
+                    scanRemovals = { backStack.navigate(ScanRemovalRoute) },
+                    printContainerLabels = { backStack.navigate(ContainerLabelsRoute(it)) },
+                    scanContainer = { backStack.navigate(ScanContainerPickRoute) },
+                )
                 labelsEntries(back = { backStack.back() })
                 templatesEntries(
                     navigate = backStack::navigate,
