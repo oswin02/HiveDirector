@@ -19,9 +19,14 @@ data class BatchEditRoute(val id: UUID?) : NavKey
 data class RemovalEditRoute(val colonyId: UUID, val id: UUID?) : NavKey
 
 /** Screens of this feature, wired into the app's navigation by `:app` (ADR 0018). */
-fun EntryProviderScope<NavKey>.harvestEntries(navigate: (NavKey) -> Unit, back: () -> Unit) {
+fun EntryProviderScope<NavKey>.harvestEntries(navigate: (NavKey) -> Unit, back: () -> Unit, scanRemovals: () -> Unit) {
     entry<BatchListRoute> {
-        BatchListScreen(onAdd = { navigate(BatchEditRoute(null)) }, onOpen = { navigate(BatchDetailRoute(it)) }, onBack = back)
+        BatchListScreen(
+            onAdd = { navigate(BatchEditRoute(null)) },
+            onOpen = { navigate(BatchDetailRoute(it)) },
+            onScanRemovals = scanRemovals,
+            onBack = back,
+        )
     }
     entry<BatchDetailRoute> { route ->
         BatchDetailScreen(id = route.id, onEdit = { navigate(BatchEditRoute(route.id)) }, onClose = back)

@@ -12,7 +12,7 @@ import de.oswaldpitscheider.hivedirector.core.model.HarvestRemoval
 import de.oswaldpitscheider.hivedirector.core.model.Person
 import de.oswaldpitscheider.hivedirector.core.model.TimeZoneProvider
 import de.oswaldpitscheider.hivedirector.core.model.calculation.HoneyRemovals
-import de.oswaldpitscheider.hivedirector.core.model.calculation.NaturalOrder
+import de.oswaldpitscheider.hivedirector.core.model.calculation.HoneyTypes
 import de.oswaldpitscheider.hivedirector.core.model.calculation.PersonChoices
 import de.oswaldpitscheider.hivedirector.core.model.repository.ColonyRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.HarvestRemovalRepository
@@ -116,9 +116,7 @@ class RemovalEditViewModel @AssistedInject constructor(
         }
         viewModelScope.launch {
             combine(removals.observeAll(), harvest.observeBatches()) { removalList, batches ->
-                (removalList.mapNotNull { it.honeyType } + batches.mapNotNull { it.honeyType })
-                    .distinctBy { it.lowercase() }
-                    .sortedWith(NaturalOrder)
+                HoneyTypes.used(removalList.map { it.honeyType }, batches.map { it.honeyType })
             }.collect { types -> _state.update { it.copy(honeyTypes = types) } }
         }
         if (id == null) {

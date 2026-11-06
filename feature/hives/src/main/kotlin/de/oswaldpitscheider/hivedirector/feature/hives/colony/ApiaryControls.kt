@@ -33,6 +33,8 @@ class SelectingActions(
     val template: (colonyIds: List<UUID>) -> Unit,
     /** TP-21: scans hive after hive and gives each colony a record of a template. */
     val scanWithTemplate: () -> Unit,
+    /** HV-14: scans hive after hive and records the honey removal of each colony. */
+    val scanRemovals: () -> Unit,
 )
 
 /**
@@ -61,8 +63,10 @@ internal fun ColonyListMenu(
             item(R.string.hives_selection_all, onSelectAll)
             item(R.string.hives_selection_scan) { selecting.scan(apiaryId) }
             item(R.string.hives_scan_with_template, selecting.scanWithTemplate)
+            item(R.string.hives_scan_removals, selecting.scanRemovals)
         } else {
             item(R.string.hives_selection_all_shown, onSelectAll)
+            item(R.string.hives_scan_removals, selecting.scanRemovals)
         }
     }
 }

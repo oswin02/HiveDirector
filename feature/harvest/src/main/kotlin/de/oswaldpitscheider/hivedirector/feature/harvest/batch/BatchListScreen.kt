@@ -28,11 +28,20 @@ import de.oswaldpitscheider.hivedirector.core.ui.R as UiR
 
 /** Harvest batches, newest first, with their totals (HV-06). Reached from the More tab. */
 @Composable
-internal fun BatchListScreen(onAdd: () -> Unit, onOpen: (UUID) -> Unit, onBack: () -> Unit, viewModel: BatchListViewModel = hiltViewModel()) {
+internal fun BatchListScreen(
+    onAdd: () -> Unit,
+    onOpen: (UUID) -> Unit,
+    /** HV-14: starts the scan mode for removals. */
+    onScanRemovals: () -> Unit,
+    onBack: () -> Unit,
+    viewModel: BatchListViewModel = hiltViewModel()) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     ReadableScaffold(
         topBar = {
             AppTopBar(stringResource(R.string.harvest_title), onBack = onBack) {
+                IconButton(onClick = onScanRemovals) {
+                    Icon(painterResource(UiR.drawable.ic_qr_code_scanner), stringResource(R.string.harvest_scan_removals))
+                }
                 IconButton(onClick = onAdd) { Icon(painterResource(UiR.drawable.ic_add), stringResource(R.string.harvest_batch_add)) }
             }
         },

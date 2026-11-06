@@ -59,4 +59,5 @@
     <string name="harvest_error_combs_missing">Enter the full combs or the weighed kg.</string>
     <string name="harvest_error_combs_range">Enter 1 to 99 combs.</string>
     <string name="harvest_error_combs_format">Enter a whole number.</string>
+    <string name="harvest_scan_removals">Scan removals</string>
 </resources>

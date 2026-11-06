@@ -68,6 +68,7 @@ import de.oswaldpitscheider.hivedirector.feature.reminders.colony.ColonyWithdraw
 import de.oswaldpitscheider.hivedirector.feature.reminders.permission.NotificationPermissionStatus
 import de.oswaldpitscheider.hivedirector.feature.reminders.remindersEntries
 import de.oswaldpitscheider.hivedirector.feature.scanner.ScanNavigation
+import de.oswaldpitscheider.hivedirector.feature.scanner.ScanRemovalRoute
 import de.oswaldpitscheider.hivedirector.feature.scanner.ScanTemplateRoute
 import de.oswaldpitscheider.hivedirector.feature.scanner.ScanPickRoute
 import de.oswaldpitscheider.hivedirector.feature.scanner.ScanSelectRoute
@@ -187,6 +188,7 @@ fun HiveDirectorApp(
                         task = { backStack.navigate(BatchTaskRoute(it)) },
                         template = { backStack.navigate(BatchTemplateRoute(it)) },
                         scanWithTemplate = { backStack.navigate(ScanTemplateRoute(null)) },
+                        scanRemovals = { backStack.navigate(ScanRemovalRoute) },
                     ),
                     colonyNotices = { colonyId, fromScan -> ColonyNotices(colonyId, fromScan, backStack::navigate) },
                     colonySections = { colonyId -> ColonySections(colonyId, backStack::navigate) },
@@ -204,7 +206,7 @@ fun HiveDirectorApp(
                     openColony = { backStack.navigate(ColonyDetailRoute(it)) },
                 )
                 settingsEntries(back = { backStack.back() }, navigate = { backStack.navigate(it) }, permissions = { NotificationPermissionStatus() })
-                harvestEntries(navigate = backStack::navigate, back = { backStack.back() })
+                harvestEntries(navigate = backStack::navigate, back = { backStack.back() }, scanRemovals = { backStack.navigate(ScanRemovalRoute) })
                 labelsEntries(back = { backStack.back() })
                 templatesEntries(
                     navigate = backStack::navigate,

@@ -63,6 +63,9 @@ sealed interface ScanNotice {
     data object HiveWithoutColony : ScanNotice
 
     /** TP-21: while scanning with a template, a colony that has its record from this batch already. */
+    /** HV-14: the colony lives in a hive of a type that forbids honey removals; [colony] is its display name. */
+    data class RemovalNotAllowed(val colony: String?) : ScanNotice
+
     data class AlreadyRecorded(val colony: String?) : ScanNotice
 }
 

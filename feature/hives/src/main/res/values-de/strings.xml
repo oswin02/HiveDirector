@@ -224,4 +224,5 @@
         <item quantity="one">%1$d der ausgewählten Beuten enthält ein Volk. Setze das Volk zuerst um oder ändere seinen Status. Es wurde nichts gelöscht.</item>
         <item quantity="other">%1$d der ausgewählten Beuten enthalten ein Volk. Setze die Völker zuerst um oder ändere ihren Status. Es wurde nichts gelöscht.</item>
     </plurals>
+    <string name="hives_scan_removals">Entnahmen scannen</string>
 </resources>

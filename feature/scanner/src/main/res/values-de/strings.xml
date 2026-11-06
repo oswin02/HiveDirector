@@ -57,4 +57,26 @@
     </plurals>
     <string name="scanner_template_kept">Inzwischen geändert, behalten für:</string>
     <string name="scanner_notice_unknown_label">Für dieses Etikett wurde noch keine Beute angelegt. Scanne es zuerst einmal mit dem normalen Scanner. Das Scannen geht weiter.</string>
+    <string name="scanner_removal_title">Entnahmen scannen</string>
+    <string name="scanner_removal_date">Datum</string>
+    <string name="scanner_removal_honey_type">Sorte</string>
+    <string name="scanner_removal_hint">Scanne das Etikett einer Beute und gib dann die vollen Waben oder die kg ein.</string>
+    <string name="scanner_removal_last">Entnahme gespeichert: %1$s</string>
+    <string name="scanner_removal_combs">Volle Waben aus dem Honigraum</string>
+    <string name="scanner_removal_combs_hint">Halb gefüllte Waben werden zusammengezählt, aus 6 halben werden 3.</string>
+    <string name="scanner_removal_amount">Gewogene Menge in kg (freiwillig)</string>
+    <string name="scanner_removal_skip">Kein Honig genommen</string>
+    <plurals name="scanner_removal_saved">
+        <item quantity="one">%1$d Entnahme gespeichert</item>
+        <item quantity="other">%1$d Entnahmen gespeichert</item>
+    </plurals>
+    <plurals name="scanner_removal_removed">
+        <item quantity="one">%1$d Entnahme gelöscht</item>
+        <item quantity="other">%1$d Entnahmen gelöscht</item>
+    </plurals>
+    <string name="scanner_removal_error_missing">Gib die vollen Waben oder die gewogenen kg ein.</string>
+    <string name="scanner_removal_error_range">Gib 1 bis 99 Waben ein.</string>
+    <string name="scanner_removal_error_positive">Die Menge muss größer als 0 sein.</string>
+    <string name="scanner_removal_error_amount">Gib die Menge in kg ein, z. B. 12,5 (höchstens drei Nachkommastellen).</string>
+    <string name="scanner_notice_removal_not_allowed">Aus dem Beutentyp von %1$s wird kein Honig entnommen.</string>
 </resources>

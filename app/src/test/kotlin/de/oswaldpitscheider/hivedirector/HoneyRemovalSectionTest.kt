@@ -5,7 +5,11 @@ import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.captureToImage
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.performClick
@@ -31,7 +35,10 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import java.time.LocalDate
 import javax.inject.Inject
+import de.oswaldpitscheider.hivedirector.core.ui.R as UiR
 import de.oswaldpitscheider.hivedirector.feature.harvest.R as HarvestR
+import de.oswaldpitscheider.hivedirector.feature.hives.R as HivesR
+import de.oswaldpitscheider.hivedirector.feature.scanner.R as ScannerR
 import de.oswaldpitscheider.hivedirector.feature.inspections.R as InspectionsR
 import de.oswaldpitscheider.hivedirector.feature.reminders.R as RemindersR
 
@@ -96,6 +103,24 @@ class HoneyRemovalSectionTest {
 
         composeRule.waitForText(text(HarvestR.string.harvest_removal_combs_hint))
         composeRule.onAllNodes(hasText("brood", substring = true, ignoreCase = true)).assertCountEquals(0)
+    }
+
+    @Test
+    fun `HV-14 scan removals is in the menu of the colony list and a symbol of the honey harvest overview`() {
+        composeRule.waitForText("Linde")
+        composeRule.onNode(hasContentDescription(text(UiR.string.core_ui_more_actions))).performClick()
+        composeRule.waitForText(text(HivesR.string.hives_scan_removals))
+
+        composeRule.onNode(hasText(text(HivesR.string.hives_scan_removals))).performClick()
+        composeRule.waitForText(text(ScannerR.string.scanner_removal_title))
+    }
+
+    @Test
+    fun `HV-14 the honey harvest overview has the symbol to scan removals`() {
+        composeRule.waitFor(hasText(text(R.string.nav_more)) and SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Tab)).performClick()
+        composeRule.waitFor(hasText(text(R.string.more_harvest))).performClick()
+
+        composeRule.waitFor(hasContentDescription(text(HarvestR.string.harvest_scan_removals)))
     }
 
     private fun button(resId: Int): SemanticsNodeInteraction =

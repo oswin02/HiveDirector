@@ -104,6 +104,7 @@ internal fun noticeText(notice: ScanNotice): String = when (notice) {
     ScanNotice.HiveRetired -> stringResource(R.string.scanner_notice_retired)
     ScanNotice.UnknownLabel -> stringResource(R.string.scanner_notice_unknown_label)
     ScanNotice.HiveWithoutColony -> stringResource(R.string.scanner_notice_no_colony)
+    is ScanNotice.RemovalNotAllowed -> stringResource(R.string.scanner_notice_removal_not_allowed, colonyLabel(notice.colony))
     is ScanNotice.AlreadyRecorded -> stringResource(R.string.scanner_notice_recorded, colonyLabel(notice.colony))
 }
 
