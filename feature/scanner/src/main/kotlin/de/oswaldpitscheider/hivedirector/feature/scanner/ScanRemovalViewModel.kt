@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import de.oswaldpitscheider.hivedirector.core.model.Clock
+import de.oswaldpitscheider.hivedirector.core.model.Grams
 import de.oswaldpitscheider.hivedirector.core.model.Person
 import de.oswaldpitscheider.hivedirector.core.model.QrCode
 import de.oswaldpitscheider.hivedirector.core.model.TimeZoneProvider
@@ -31,6 +32,8 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import java.time.Duration
+import java.time.Instant
 import java.time.LocalDate
 import java.util.UUID
 import javax.inject.Inject
@@ -41,8 +44,8 @@ data class RemovalSetup(val date: LocalDate, val personId: UUID? = null, val hon
 /** The combs or kg typed for the scanned hive (HV-13). */
 data class RemovalEntry(val combs: String = "", val amountKg: String = "")
 
-/** The colony of the hive just scanned, waiting for its amount. */
-data class PendingRemoval(val colony: ScanColonyLine)
+/** The colony of the hive just scanned, waiting for its amount; [removalId] is set when it changes a removal of this run. */
+data class PendingRemoval(val colony: ScanColonyLine, val removalId: UUID? = null)
 
 /** The colonies with a removal, the notices of the run, and what "Undo all" did (HV-14). */
 data class ScanRemovalSummary(
@@ -88,7 +91,7 @@ class ScanRemovalViewModel @Inject constructor(
     private val typeSettings: HiveTypeSettingRepository,
     persons: PersonRepository,
     settings: SettingsRepository,
-    clock: Clock,
+    private val clock: Clock,
     zones: TimeZoneProvider,
     private val log: ErrorLog,
 ) : ViewModel() {
@@ -98,11 +101,15 @@ class ScanRemovalViewModel @Inject constructor(
     private val _state = MutableStateFlow(ScanRemovalState(today = today, setup = RemovalSetup(today)))
     val state: StateFlow<ScanRemovalState> = _state.asStateFlow()
 
-    /** The last code handled; the camera keeps seeing it, so it is taken once until another code comes. */
+    /** The last code handled and when the camera last saw it; as long as it stays in front of the camera it counts once. */
     private var lastCode: String? = null
+    private var lastSeen: Instant = Instant.MIN
 
-    /** The removals of this run with the colony of each, for the summary and "Undo all". */
-    private val recorded = LinkedHashMap<UUID, UUID>()
+    /** A removal made in this run, as it was last saved. */
+    private class Recorded(val colonyId: UUID, val version: Int)
+
+    /** The removals of this run, for changing them, for the summary and for "Undo all". */
+    private val recorded = LinkedHashMap<UUID, Recorded>()
     private val notices = mutableListOf<ScanNotice>()
 
     init {
@@ -131,10 +138,17 @@ class ScanRemovalViewModel @Inject constructor(
 
     fun setEntry(entry: RemovalEntry) = _state.update { it.copy(entry = entry, entryError = null) }
 
-    /** The colony living in the scanned hive waits for its amount, or a notice says why not. */
+    /**
+     * The colony living in the scanned hive waits for its amount, or a notice says why not. A colony with a removal from
+     * this run opens that removal for changing. The camera sees a label many times while it is held in front of it;
+     * only after it was out of sight for a moment does it count again.
+     */
     fun onCode(text: String) {
+        val now = clock.now()
+        val inSight = text == lastCode && Duration.between(lastSeen, now) < OUT_OF_SIGHT
+        lastSeen = now
         val current = _state.value
-        if (!current.scanning || current.pending != null || current.notice != null || current.summary != null || text == lastCode) return
+        if (!current.scanning || current.pending != null || current.notice != null || current.summary != null || inSight) return
         lastCode = text
         viewModelScope.launch {
             val code = QrCode.parse(text) as? QrCode.Valid ?: return@launch notice(ScanNotice.NotHiveDirectorCode)
@@ -144,10 +158,17 @@ class ScanRemovalViewModel @Inject constructor(
             val placements = colonies.observeOpenPlacements().first()
             val colonyId = Placements.currentColony(hive.meta.id, placements) ?: return@launch notice(ScanNotice.HiveWithoutColony)
             val names = colonies.observeDisplayNames().first()
-            if (colonyId in recorded.values) return@launch notice(ScanNotice.AlreadyRecorded(names[colonyId]))
             val allowed = HoneyRemovals.allowed(colonyId, placements, hiveList, ownTypes.observeAll().first(), typeSettings.observeAll().first())
             if (!allowed) return@launch notice(ScanNotice.RemovalNotAllowed(names[colonyId]))
-            _state.update { it.copy(pending = PendingRemoval(ScanColonyLine(colonyId, names[colonyId])), entry = RemovalEntry(), entryError = null) }
+            val line = ScanColonyLine(colonyId, names[colonyId])
+            val earlier = recorded.entries.firstOrNull { it.value.colonyId == colonyId }?.key
+            val removal = earlier?.let { id -> removals.observeAll().first().find { it.meta.id == id } }
+            if (removal == null) {
+                _state.update { it.copy(pending = PendingRemoval(line), entry = RemovalEntry(), entryError = null) }
+            } else {
+                val entry = RemovalEntry(removal.combs?.toString().orEmpty(), if (removal.amountEntered) removal.amount?.toKilogramsInput().orEmpty() else "")
+                _state.update { it.copy(pending = PendingRemoval(line, removal.meta.id), entry = entry, entryError = null) }
+            }
         }
     }
 
@@ -160,9 +181,10 @@ class ScanRemovalViewModel @Inject constructor(
             val placements = colonies.observeOpenPlacements().first()
             val weight = HoneyRemovals.combWeight(colonyId, placements, hives.observeAll().first(), ownTypes.observeAll().first(), typeSettings.observeAll().first())
             val input = HarvestRemovalInput(colonyId, current.setup.date, current.entry.combs, current.entry.amountKg, current.setup.honeyType, current.setup.personId)
-            when (val result = removals.create(input, weight)) {
+            val result = pending.removalId?.let { removals.update(it, input, weight) } ?: removals.create(input, weight)
+            when (result) {
                 is WriteResult.Saved -> {
-                    recorded[result.value.meta.id] = colonyId
+                    recorded[result.value.meta.id] = Recorded(colonyId, result.value.meta.version)
                     log.step(Steps.scanned("HoneyRemoval"))
                     _state.update { it.copy(pending = null, lastSaved = pending.colony, confirmations = it.confirmations + 1, entryError = null) }
                 }
@@ -185,7 +207,7 @@ class ScanRemovalViewModel @Inject constructor(
                 it.copy(
                     scanning = false,
                     pending = null,
-                    summary = ScanRemovalSummary(recorded.values.map { colony -> ScanColonyLine(colony, names[colony]) }, notices.toList()),
+                    summary = ScanRemovalSummary(recorded.values.map { ScanColonyLine(it.colonyId, names[it.colonyId]) }, notices.toList()),
                 )
             }
         }
@@ -198,9 +220,9 @@ class ScanRemovalViewModel @Inject constructor(
             val live = removals.observeAll().first().associateBy { it.meta.id }
             var removed = 0
             val kept = mutableListOf<ScanColonyLine>()
-            recorded.keys.forEach { id ->
+            recorded.forEach { (id, saved) ->
                 val removal = live[id] ?: return@forEach
-                if (removal.meta.version == 1) {
+                if (removal.meta.version == saved.version) {
                     removals.delete(id)
                     removed++
                 } else {
@@ -211,8 +233,16 @@ class ScanRemovalViewModel @Inject constructor(
         }
     }
 
+    private companion object {
+        /** A label that was not seen for this long and appears again was held in front of the camera again. */
+        val OUT_OF_SIGHT: Duration = Duration.ofMillis(1_500)
+    }
+
     private fun notice(notice: ScanNotice) {
         notices += notice
         _state.update { it.copy(notice = notice) }
     }
 }
+
+/** A weight as it is typed again: kg with a point, no trailing zeros. */
+private fun Grams.toKilogramsInput(): String = java.math.BigDecimal(value).movePointLeft(3).stripTrailingZeros().toPlainString()

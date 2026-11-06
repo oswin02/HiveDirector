@@ -126,6 +126,8 @@ private fun EntryPanel(state: ScanRemovalState, pending: PendingRemoval, viewMod
         title = { Text(colonyLabel(pending.colony.name)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                // A colony scanned again changes the removal it has from this run.
+                if (pending.removalId != null) Text(stringResource(R.string.scanner_removal_change_hint), style = MaterialTheme.typography.bodyMedium)
                 FormTextField(
                     label = stringResource(R.string.scanner_removal_combs),
                     value = entry.combs,

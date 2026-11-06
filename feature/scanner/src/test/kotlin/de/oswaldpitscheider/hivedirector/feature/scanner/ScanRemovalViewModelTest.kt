@@ -1,5 +1,6 @@
 package de.oswaldpitscheider.hivedirector.feature.scanner
 
+import de.oswaldpitscheider.hivedirector.core.model.Clock
 import de.oswaldpitscheider.hivedirector.core.model.Grams
 import de.oswaldpitscheider.hivedirector.core.model.HiveType
 import de.oswaldpitscheider.hivedirector.core.model.HiveTypeSetting
@@ -15,7 +16,6 @@ import de.oswaldpitscheider.hivedirector.core.testing.FakeOwnHiveTypeRepository
 import de.oswaldpitscheider.hivedirector.core.testing.FakePersonRepository
 import de.oswaldpitscheider.hivedirector.core.testing.FakeSettingsRepository
 import de.oswaldpitscheider.hivedirector.core.testing.MainDispatcherExtension
-import de.oswaldpitscheider.hivedirector.core.testing.TEST_CLOCK
 import de.oswaldpitscheider.hivedirector.core.testing.TEST_ZONE
 import de.oswaldpitscheider.hivedirector.core.testing.TODAY
 import de.oswaldpitscheider.hivedirector.core.testing.colony
@@ -29,6 +29,7 @@ import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.extension.RegisterExtension
+import java.time.Instant
 
 // HV-14: scanning hive after hive and entering the combs or kg of each removal.
 class ScanRemovalViewModelTest {
@@ -59,9 +60,19 @@ class ScanRemovalViewModelTest {
     private val harvest = FakeHarvestRepository()
     private val log = FakeErrorLog()
 
+    /** The wall clock of the test; the camera sees the same label for as long as it is held in front of it. */
+    private var now: Instant = Instant.parse("2026-10-31T10:00:00Z")
+    private val clock = Clock { now }
+
     private fun scan() = ScanRemovalViewModel(
-        removals, harvest, hives, colonies, ownTypes, typeSettings, persons, settings, TEST_CLOCK, TEST_ZONE, log,
+        removals, harvest, hives, colonies, ownTypes, typeSettings, persons, settings, clock, TEST_ZONE, log,
     )
+
+    /** The label is taken away for a moment and held in front of the camera again. */
+    private fun ScanRemovalViewModel.again(code: String) {
+        now = now.plusSeconds(3)
+        onCode(code)
+    }
 
     private fun ScanRemovalViewModel.started(): ScanRemovalViewModel = also { it.start() }
 
@@ -167,19 +178,85 @@ class ScanRemovalViewModelTest {
     }
 
     @Test
-    fun `HV-14 the camera seeing the same code twice does not ask twice, and a colony recorded in this run shows a notice`() {
+    fun `HV-14 the camera seeing the label of a hive that is still held in front of it asks only once`() {
         val vm = scan().started()
-        vm.onCode(QrCode.encode(dadant1))
         vm.onCode(QrCode.encode(dadant1))
         vm.setEntry(vm.state.value.entry.copy(combs = "3"))
         vm.save()
 
-        vm.onCode(QrCode.encode(dadant2))
-        vm.skip()
+        now = now.plusMillis(500)
+        vm.onCode(QrCode.encode(dadant1))
+        now = now.plusMillis(500)
         vm.onCode(QrCode.encode(dadant1))
 
-        assertEquals(ScanNotice.AlreadyRecorded("Linde"), vm.state.value.notice)
+        assertNull(vm.state.value.pending)
+        assertNull(vm.state.value.notice)
         assertEquals(1, removals.removals.value.size)
+    }
+
+    @Test
+    fun `HV-14 a colony scanned again changes its removal, also after another colony was done in between`() {
+        val vm = scan().started()
+        vm.onCode(QrCode.encode(dadant1))
+        vm.setEntry(vm.state.value.entry.copy(combs = "3"))
+        vm.save()
+        vm.again(QrCode.encode(dadant2))
+        vm.setEntry(vm.state.value.entry.copy(combs = "4"))
+        vm.save()
+
+        vm.again(QrCode.encode(dadant1))
+
+        assertEquals("Linde", vm.state.value.pending?.colony?.name)
+        assertEquals("3", vm.state.value.entry.combs)
+        vm.setEntry(vm.state.value.entry.copy(combs = "5"))
+        vm.save()
+
+        assertEquals(setOf(linde.meta.id to 5, akazie.meta.id to 4), removals.removals.value.map { it.colonyId to it.combs }.toSet())
+        assertEquals(Grams(10_000), removals.removals.value.first { it.colonyId == linde.meta.id }.amount)
+        assertEquals(2, removals.removals.value.size)
+        assertNull(vm.state.value.pending)
+    }
+
+    @Test
+    fun `HV-14 the same label held again right after saving changes that removal`() {
+        val vm = scan().started()
+        vm.onCode(QrCode.encode(dadant1))
+        vm.setEntry(vm.state.value.entry.copy(combs = "3"))
+        vm.save()
+
+        vm.again(QrCode.encode(dadant1))
+
+        assertEquals("3", vm.state.value.entry.combs)
+        assertEquals("Linde", vm.state.value.pending?.colony?.name)
+    }
+
+    @Test
+    fun `HV-14 a hive skipped and held again after a pause asks again`() {
+        val vm = scan().started()
+        vm.onCode(QrCode.encode(dadant1))
+        vm.skip()
+
+        vm.again(QrCode.encode(dadant1))
+
+        assertEquals("", vm.state.value.entry.combs)
+        assertEquals("Linde", vm.state.value.pending?.colony?.name)
+    }
+
+    @Test
+    fun `HV-14 a removal changed during the run is still deleted by undo all`() {
+        val vm = scan().started()
+        vm.onCode(QrCode.encode(dadant1))
+        vm.setEntry(vm.state.value.entry.copy(combs = "3"))
+        vm.save()
+        vm.again(QrCode.encode(dadant1))
+        vm.setEntry(vm.state.value.entry.copy(combs = "5"))
+        vm.save()
+        vm.finish()
+
+        vm.undoAll()
+
+        assertEquals(emptyList<Any>(), removals.removals.value)
+        assertEquals(1, vm.state.value.summary?.undone?.removed)
     }
 
     @Test
