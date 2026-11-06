@@ -1,4 +1,4 @@
-package de.oswaldpitscheider.hivedirector.core.testing
+package de.oswaldpitscheider.hivedirector.feature.sync
 
 import de.oswaldpitscheider.hivedirector.core.model.sync.SyncService
 import de.oswaldpitscheider.hivedirector.core.model.sync.SyncStatus

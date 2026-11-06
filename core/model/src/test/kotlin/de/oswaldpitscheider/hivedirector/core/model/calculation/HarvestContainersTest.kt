@@ -34,4 +34,14 @@ class HarvestContainersTest {
 
         assertEquals(listOf(bucket1), HarvestContainers.free(listOf(bucket1), listOf(gone)))
     }
+
+    @Test
+    fun `HV-26 a new batch is offered the free containers, a batch being edited also its own`() {
+        val full = batch("A", bucket1)
+        val other = batch("B", bucket2)
+        val all = listOf(bucket1, bucket2, bucket3)
+
+        assertEquals(listOf(bucket3), HarvestContainers.offered(all, listOf(full, other), batchId = null))
+        assertEquals(listOf(bucket1, bucket3), HarvestContainers.offered(all, listOf(full, other), batchId = full.meta.id))
+    }
 }

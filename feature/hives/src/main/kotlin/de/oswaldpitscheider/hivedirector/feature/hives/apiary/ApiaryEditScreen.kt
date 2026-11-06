@@ -36,6 +36,8 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -132,7 +134,9 @@ private class PositionHandle(
     @Composable
     fun TakeSymbol() {
         if (state.searching) {
-            IconButton(onClick = cancel) {
+            // AL-01: while the phone looks, screen readers say so; a tap cancels.
+            val searching = stringResource(R.string.hives_apiary_position_searching)
+            IconButton(onClick = cancel, modifier = Modifier.semantics { contentDescription = searching }) {
                 CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
             }
         } else {

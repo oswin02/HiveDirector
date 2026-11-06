@@ -72,4 +72,23 @@ class ScanResolverTest {
     fun `QR-24 a code whose number is not a valid hive number is not a HiveDirector code`() {
         assertEquals(ScanOutcome.NotHiveDirectorCode, resolve("https://hivedirector.app/h/${UUID.randomUUID()}?n=%20V-1%20"))
     }
+
+    private fun colonyOf(text: String, deleted: Set<UUID> = emptySet()) =
+        ScanResolver.colonyOf(text, hives = listOf(blue, empty), deletedHiveIds = deleted, placements = placements)
+
+    @Test
+    fun `HV-14 TP-21 scanning hive after hive finds the colony living in the hive`() {
+        assertEquals(ColonyScan.Found(blue, linde), colonyOf(QrCode.encode(blue)))
+    }
+
+    @Test
+    fun `HV-14 TP-21 an empty hive, a deleted hive, an unknown label and a foreign code each give their notice`() {
+        val gone = UUID.randomUUID()
+
+        assertEquals(ColonyScan.HiveWithoutColony, colonyOf(QrCode.encode(empty)))
+        assertEquals(ColonyScan.DeletedHive, colonyOf(QrCode.encode(HiveNumber("V-9"), gone), deleted = setOf(gone)))
+        assertEquals(ColonyScan.UnknownLabel, colonyOf(QrCode.encode(HiveNumber("V-9"), UUID.randomUUID())))
+        assertEquals(ColonyScan.NotHiveDirectorCode, colonyOf("https://example.org"))
+        assertEquals(ColonyScan.NotHiveDirectorCode, colonyOf(QrCode.encodeContainer("Eimer 1", UUID.randomUUID())))
+    }
 }

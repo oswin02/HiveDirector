@@ -1,4 +1,4 @@
-package de.oswaldpitscheider.hivedirector.core.testing
+package de.oswaldpitscheider.hivedirector.feature.hives
 
 import de.oswaldpitscheider.hivedirector.core.model.PositionProvider
 import de.oswaldpitscheider.hivedirector.core.model.PositionResult

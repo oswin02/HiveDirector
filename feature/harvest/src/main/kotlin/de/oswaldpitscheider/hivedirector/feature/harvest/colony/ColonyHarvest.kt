@@ -87,7 +87,7 @@ fun HarvestHistoryRow(entry: HarvestEntry, batch: HarvestBatch) {
     )
 }
 
-/** HV-12: date, combs and honey type, the estimate as "about … kg", and whether the honey was extracted already. */
+/** HV-12: date, person (HV-25), combs and honey type, the estimate as "about … kg", and whether the honey was extracted already. */
 @Composable
 private fun RemovalListItem(row: RemovalRow, date: String, modifier: Modifier) {
     ListItem(
@@ -97,6 +97,7 @@ private fun RemovalListItem(row: RemovalRow, date: String, modifier: Modifier) {
             Text(
                 listOfNotNull(
                     date,
+                    row.personName,
                     row.honeyType,
                     row.batchCode ?: stringResource(if (row.extracted) R.string.harvest_removal_extracted else R.string.harvest_removal_not_extracted),
                 ).joinToString(" · "),

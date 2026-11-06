@@ -8,7 +8,6 @@ import de.oswaldpitscheider.hivedirector.core.model.sync.SyncNotices
 import de.oswaldpitscheider.hivedirector.core.model.sync.SyncStatus
 import de.oswaldpitscheider.hivedirector.core.testing.FakeSettingsRepository
 import de.oswaldpitscheider.hivedirector.core.testing.FakeSyncFolder
-import de.oswaldpitscheider.hivedirector.core.testing.FakeSyncService
 import de.oswaldpitscheider.hivedirector.core.testing.MainDispatcherExtension
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse

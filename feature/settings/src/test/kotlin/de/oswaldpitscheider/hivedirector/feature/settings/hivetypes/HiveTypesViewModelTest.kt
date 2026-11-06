@@ -16,7 +16,7 @@ import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.extension.RegisterExtension
 
-class OwnHiveTypesViewModelTest {
+class HiveTypesViewModelTest {
 
     @JvmField
     @RegisterExtension
@@ -25,7 +25,7 @@ class OwnHiveTypesViewModelTest {
     private val hives = FakeHiveRepository()
     private val types = FakeOwnHiveTypeRepository(hives)
     private val settings = FakeHiveTypeSettingRepository()
-    private val viewModel by lazy { OwnHiveTypesViewModel(types, settings) }
+    private val viewModel by lazy { HiveTypesViewModel(types, settings) }
 
     private val warre = ownType("Warré")
     private val box10 = ownType("Box 10")

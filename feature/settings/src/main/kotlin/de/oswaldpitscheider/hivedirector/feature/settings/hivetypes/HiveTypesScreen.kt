@@ -1,26 +1,19 @@
 package de.oswaldpitscheider.hivedirector.feature.settings.hivetypes
 
-import de.oswaldpitscheider.hivedirector.core.model.OwnHiveType
-import de.oswaldpitscheider.hivedirector.core.ui.component.nameRes
-import de.oswaldpitscheider.hivedirector.core.model.LabelColour
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.draw.clip
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.selection.selectable
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.border
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -32,22 +25,29 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.compose.ui.platform.LocalConfiguration
 import de.oswaldpitscheider.hivedirector.core.model.Grams
+import de.oswaldpitscheider.hivedirector.core.model.LabelColour
+import de.oswaldpitscheider.hivedirector.core.model.OwnHiveType
 import de.oswaldpitscheider.hivedirector.core.model.calculation.HiveTypeChoice
 import de.oswaldpitscheider.hivedirector.core.model.validation.ValidationError
-import de.oswaldpitscheider.hivedirector.core.ui.component.SwitchRow
-import de.oswaldpitscheider.hivedirector.core.ui.component.hiveTypeText
-import de.oswaldpitscheider.hivedirector.core.ui.format.formatKilograms
 import de.oswaldpitscheider.hivedirector.core.ui.component.AppTopBar
 import de.oswaldpitscheider.hivedirector.core.ui.component.ConfirmDeleteDialog
 import de.oswaldpitscheider.hivedirector.core.ui.component.FormTextField
+import de.oswaldpitscheider.hivedirector.core.ui.component.SwitchRow
+import de.oswaldpitscheider.hivedirector.core.ui.component.hiveTypeText
+import de.oswaldpitscheider.hivedirector.core.ui.component.nameRes
+import de.oswaldpitscheider.hivedirector.core.ui.format.formatKilograms
 import de.oswaldpitscheider.hivedirector.core.ui.layout.ReadableScaffold
 import de.oswaldpitscheider.hivedirector.core.ui.state.EmptyMessage
 import de.oswaldpitscheider.hivedirector.core.ui.state.LoadingIndicator
@@ -56,7 +56,7 @@ import de.oswaldpitscheider.hivedirector.core.ui.R as UiR
 
 /** The own hive types of the operation: add, rename, delete while no hive has them (HT-04 to HT-06). */
 @Composable
-internal fun OwnHiveTypesScreen(onBack: () -> Unit, viewModel: OwnHiveTypesViewModel = hiltViewModel()) {
+internal fun HiveTypesScreen(onBack: () -> Unit, viewModel: HiveTypesViewModel = hiltViewModel()) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     ReadableScaffold(
         topBar = {
@@ -115,7 +115,7 @@ internal fun OwnHiveTypesScreen(onBack: () -> Unit, viewModel: OwnHiveTypesViewM
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun OwnTypeDialog(form: OwnTypeForm, viewModel: OwnHiveTypesViewModel) {
+private fun OwnTypeDialog(form: OwnTypeForm, viewModel: HiveTypesViewModel) {
     AlertDialog(
         onDismissRequest = viewModel::cancel,
         title = {

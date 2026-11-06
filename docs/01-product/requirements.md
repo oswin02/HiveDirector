@@ -1,6 +1,6 @@
 # HiveDirector – Requirements
 
-As of: 2026-11-04. Status: binding. Source: agreed with the project owner.
+As of: 2026-11-06. Status: binding. Source: agreed with the project owner.
 
 This document is the binding basis for all work in the repository. If code and this document contradict each other, the document applies until it is explicitly changed.
 
@@ -59,7 +59,7 @@ How these rules are applied per layer is described in the [testing strategy](../
 ## Hives and QR Codes
 - Every hive is identified by a QR code.
 - A colony (Volk) can move to another hive (Beute). The hive keeps its QR code; the colony is reassigned.
-- QR code content: hive number and UUID, separated by a delimiter. Format: `HD|<hive number>|<UUID>`, e.g. `HD|V-2026-014|3f2a…`. The format is defined centrally in the code and has unit tests for generating and parsing.
+- QR code content: a link with the hive's UUID and number, `https://hivedirector.app/h/<UUID>?n=<hive number>`, so the phone's camera opens the app (QR-01, [ADR 0038](../07-decisions/0038-qr-code-is-a-link.md)). *Changed 2026-11-02:* previously `HD|<hive number>|<UUID>`. The format is defined centrally in the code and has unit tests for generating and parsing.
 - The UUID is decisive when scanning. The hive number serves as a human-readable check.
 - When a hive is created, the app generates the QR code automatically. A hive created from a label printed in advance keeps the UUID of that label.
 - PDF export: a grid of labels on a plain A4 page, as many as fit for the chosen label size. The labels are cut apart, laminated with a foil margin and fixed to the hive, e.g. with thumbtacks. Label size, number per page, margins and gaps are configurable.

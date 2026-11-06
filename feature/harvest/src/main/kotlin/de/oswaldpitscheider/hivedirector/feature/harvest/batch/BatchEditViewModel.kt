@@ -10,9 +10,9 @@ import de.oswaldpitscheider.hivedirector.core.model.Clock
 import de.oswaldpitscheider.hivedirector.core.model.HarvestBatch
 import de.oswaldpitscheider.hivedirector.core.model.HarvestContainer
 import de.oswaldpitscheider.hivedirector.core.model.PickedContainer
+import de.oswaldpitscheider.hivedirector.core.model.TimeZoneProvider
 import de.oswaldpitscheider.hivedirector.core.model.calculation.HarvestContainers
 import de.oswaldpitscheider.hivedirector.core.model.repository.HarvestContainerRepository
-import de.oswaldpitscheider.hivedirector.core.model.TimeZoneProvider
 import de.oswaldpitscheider.hivedirector.core.model.repository.HarvestRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.WriteResult
 import de.oswaldpitscheider.hivedirector.core.model.validation.HarvestBatchInput
@@ -84,10 +84,7 @@ class BatchEditViewModel @AssistedInject constructor(
 
     init {
         viewModelScope.launch {
-            combine(containers.observeAll(), harvest.observeBatches()) { all, batches ->
-                val own = batches.firstOrNull { it.meta.id == id }?.containerId
-                all.filter { container -> container.meta.id == own || container in HarvestContainers.free(all, batches.filter { it.meta.id != id }) }
-            }.collect { offered -> _state.update { it.copy(containers = offered) } }
+            combine(containers.observeAll(), harvest.observeBatches()) { all, batches -> HarvestContainers.offered(all, batches, id) }.collect { offered -> _state.update { it.copy(containers = offered) } }
         }
         // QR-45: the container a scan picked; an old pick is not taken.
         picked.clear()

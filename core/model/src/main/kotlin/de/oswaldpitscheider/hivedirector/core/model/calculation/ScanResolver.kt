@@ -22,6 +22,23 @@ sealed interface ScanOutcome {
     data object NotHiveDirectorCode : ScanOutcome
 }
 
+/** Which colony a scanned hive label leads to, for the modes that scan hive after hive (HV-14, TP-21). */
+sealed interface ColonyScan {
+    data class Found(val hive: Hive, val colonyId: UUID) : ColonyScan
+
+    /** No colony; the scan gives a notice. */
+    sealed interface Missing : ColonyScan
+
+    data object HiveWithoutColony : Missing
+
+    data object DeletedHive : Missing
+
+    /** A label printed in advance that no hive was created for yet. */
+    data object UnknownLabel : Missing
+
+    data object NotHiveDirectorCode : Missing
+}
+
 object ScanResolver {
     /**
      * [hives] are the live hives, [deletedHiveIds] the hives deleted on this device or by sync, [placements] the
@@ -45,5 +62,14 @@ object ScanResolver {
         val number = HiveNumber(code.number)
         val owner = hives.find { it.number.value.equals(number.value, ignoreCase = true) }
         return if (owner != null) ScanOutcome.NumberTaken(number, owner) else ScanOutcome.CreateHive(number, code.hiveId)
+    }
+
+    /** The colony living in the scanned hive, or why there is none; the arguments are those of [resolve]. */
+    fun colonyOf(text: String, hives: List<Hive>, deletedHiveIds: Set<UUID>, placements: List<ColonyPlacement>): ColonyScan {
+        val code = QrCode.parse(text) as? QrCode.Valid ?: return ColonyScan.NotHiveDirectorCode
+        val hive = hives.find { it.meta.id == code.hiveId }
+            ?: return if (code.hiveId in deletedHiveIds) ColonyScan.DeletedHive else ColonyScan.UnknownLabel
+        val colonyId = Placements.currentColony(hive.meta.id, placements) ?: return ColonyScan.HiveWithoutColony
+        return ColonyScan.Found(hive, colonyId)
     }
 }

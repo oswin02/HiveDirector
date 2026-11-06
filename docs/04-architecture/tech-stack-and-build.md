@@ -1,6 +1,6 @@
 # HiveDirector – Tech Stack and Build
 
-As of: 2026-11-05. Status: binding for the parts in place; libraries marked *(planned)* are not added yet.
+As of: 2026-11-06. Status: binding.
 
 The exact versions live in [`gradle/libs.versions.toml`](../../gradle/libs.versions.toml). This document says what is used and why, not which patch version. When rebuilding, take the newest stable versions and update this list if a major version changes.
 

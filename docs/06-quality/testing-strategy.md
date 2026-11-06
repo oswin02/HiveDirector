@@ -1,6 +1,6 @@
 # HiveDirector – Testing Strategy
 
-As of: 2026-11-04. Status: binding for the rules taken from the [requirements](../01-product/requirements.md#test-driven-development-tdd); the rest is draft.
+As of: 2026-11-06. Status: binding for the rules taken from the [requirements](../01-product/requirements.md#test-driven-development-tdd); the rest is draft.
 
 ## Workflow
 - Strict test-driven development: red, green, refactor.
@@ -31,7 +31,7 @@ As of: 2026-11-04. Status: binding for the rules taken from the [requirements](.
 These lists are minimum coverage. They come from the specification documents.
 
 - Merge, sync file and sync run: see [sync format – tests](../04-architecture/sync-format.md#tests).
-- QR code: generate and parse round trip; rejection of wrong prefix, wrong part count, invalid UUID, empty text (QR-01–03).
+- QR code: generate and parse round trip for hives and containers; rejection of another host or path, an invalid UUID, a missing number or name, the old format `HD|…` and empty text (QR-01–03, QR-42).
 - Label layout: labels per row and column for several sizes, positions for the default page, multi-page, layout that does not fit, labels edge to edge (QR-11, QR-14, QR-15, QR-17).
 - Due dates: interval override, season default at period boundaries, no inspection yet, no placement, non-active colony (RM-01–04).
 - Withdrawal end: start date plus days, end date plus days, zero days (RM-12).

@@ -1,6 +1,6 @@
 # HiveDirector – Open Questions
 
-As of: 2026-11-04. Status: draft.
+As of: 2026-11-06. Status: draft.
 
 All open points in one place. When a question is answered, move the answer into the right document (and a decision record if there were real alternatives), then delete the question here.
 
@@ -84,17 +84,12 @@ Questions about the extensions in the [backlog](backlog.md). They need answers o
 ### EXT-06 Photos per Inspection
 - How many photos per inspection, and are they synced or kept on the device only?
 
-### Honey Removal (HV-12 to HV-24)
+### Honey Removal (HV-12 to HV-27)
 - Combs are entered as whole numbers, and half-full ones are added up by the beekeeper (6 half-full = 3). Are half combs (0.5 steps) needed?
 - No weight is preset for any hive type, because it depends on the frames of the operation. Should the app suggest a typical weight per type?
 - The weight of a type is synced, so all phones of an operation estimate alike ([ADR 0056](../07-decisions/0056-all-hive-types-editable-through-synced-settings.md)); a removal keeps the estimate it was saved with. Should a changed weight offer to recalculate the open removals?
 - A container can only hold one batch at a time. Is that enough, or can two batches share a container? Assumed: one.
 - The honey type of a removal is free text with the earlier types offered. Should the types become a list of their own, as hive types are?
-- Does the batch date mean the day the container was started, or the last extraction run? Assumed: the day it was started.
 
 ### EXT-10 Apiary Position and Navigation
 Taken up in M18 ([apiary position and navigation](../02-features/apiary-location.md)); the other questions were answered there. The tile server question is closed: M18 has no map ([ADR 0051](../07-decisions/0051-no-map-position-from-gps-and-other-apps.md)); it returns with EXT-18 in the [backlog](backlog.md).
-
-### Honey Harvest from the Colony (HV-12 to HV-15)
-- Do the honey type and the batch code stay one value per batch, as now (assumed), or should each harvest of a colony have its own?
-- Should the batch be chosen by its date automatically (the latest batch of that day), or always picked by the beekeeper?

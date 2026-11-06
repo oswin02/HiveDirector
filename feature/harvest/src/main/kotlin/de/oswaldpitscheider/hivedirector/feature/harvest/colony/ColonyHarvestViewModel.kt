@@ -16,6 +16,7 @@ import de.oswaldpitscheider.hivedirector.core.model.repository.HarvestRemovalRep
 import de.oswaldpitscheider.hivedirector.core.model.repository.HarvestRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.HiveTypeSettingRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.OwnHiveTypeRepository
+import de.oswaldpitscheider.hivedirector.core.model.repository.PersonRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.ColonyRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.ApiaryRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.HiveRepository
@@ -45,6 +46,8 @@ data class RemovalRow(
     val extracted: Boolean,
     /** The code of the batch of that extraction (HV-12); null while it is open. */
     val batchCode: String? = null,
+    /** HV-25: who removed the honey; null when nobody was given. */
+    val personName: String? = null,
 )
 
 data class ColonyHarvestState(
@@ -73,6 +76,7 @@ class ColonyHarvestViewModel @AssistedInject constructor(
     ownTypes: OwnHiveTypeRepository,
     typeSettings: HiveTypeSettingRepository,
     apiaries: ApiaryRepository,
+    persons: PersonRepository,
     clock: Clock,
     zones: TimeZoneProvider,
 ) : ViewModel() {
@@ -92,7 +96,9 @@ class ColonyHarvestViewModel @AssistedInject constructor(
         combine(colonies.observeOpenPlacements(), hives.observeAll(), ownTypes.observeAll(), typeSettings.observeAll()) { placements, hiveList, own, changed ->
             HoneyRemovals.allowed(colonyId, placements, hiveList, own, changed)
         },
-    ) { (entries, batches, removalList, extractionList), apiaryOn, canRecord ->
+        persons.observeAll(),
+    ) { (entries, batches, removalList, extractionList), apiaryOn, canRecord, people ->
+        val names = people.associate { it.meta.id to it.name }
         val byBatch = entries.groupBy { it.batchId }
         val rows = batches.filter { it.meta.id in byBatch }
             .sortedByDescending { it.date }
@@ -110,7 +116,10 @@ class ColonyHarvestViewModel @AssistedInject constructor(
             removals = removalList.filter { it.date.year >= firstYear }.map { removal ->
                 val batchId = extractionList.firstOrNull { it.meta.id == removal.extractionId }?.batchId
                 val code = batches.firstOrNull { it.meta.id == batchId }?.code
-                RemovalRow(removal.meta.id, removal.date, removal.combs, removal.amount, removal.amountEntered, removal.honeyType, batchId != null, code)
+                RemovalRow(
+                    removal.meta.id, removal.date, removal.combs, removal.amount, removal.amountEntered, removal.honeyType, batchId != null, code,
+                    removal.personId?.let(names::get),
+                )
             },
             canRecord = canRecord,
             batches = rows.filter { it.date.year >= firstYear },

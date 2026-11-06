@@ -1,6 +1,6 @@
 # Feature – Apiary Position and Navigation
 
-As of: 2026-11-05. Status: binding. Taken up from the backlog (EXT-10) for milestone M18 on 2026-11-04. On 2026-11-05 the map was dropped from it: the owner chose a position from the phone, navigation through the map app and coordinates handed over by map apps, without a map in HiveDirector ([ADR 0051](../07-decisions/0051-no-map-position-from-gps-and-other-apps.md), replacing [ADR 0044](../07-decisions/0044-map-with-openstreetmap.md)); a shared Google Maps short link is looked up with one request ([ADR 0052](../07-decisions/0052-google-maps-short-links-are-looked-up-when-shared.md)). The map continues as EXT-18 in the [backlog](../08-delivery/backlog.md).
+As of: 2026-11-06. Status: binding. Taken up from the backlog (EXT-10) for milestone M18 on 2026-11-04. On 2026-11-05 the map was dropped from it: the owner chose a position from the phone, navigation through the map app and coordinates handed over by map apps, without a map in HiveDirector ([ADR 0051](../07-decisions/0051-no-map-position-from-gps-and-other-apps.md), replacing [ADR 0044](../07-decisions/0044-map-with-openstreetmap.md)); a shared Google Maps short link is looked up with one request ([ADR 0052](../07-decisions/0052-google-maps-short-links-are-looked-up-when-shared.md)). The map continues as EXT-18 in the [backlog](../08-delivery/backlog.md).
 
 The beekeeper records where an apiary is without typing coordinates and gets there with one tap. Apiaries already have optional coordinates (HM-01, HM-02, HM-04); this spec fills them and uses them. Apart from looking up a shared Google Maps short link (AL-05), nothing here loads data from the internet. Everything belongs to the beekeeping and stays free ([ADR 0036](../07-decisions/0036-business-area-is-premium.md)).
 
@@ -28,6 +28,9 @@ The beekeeper records where an apiary is without typing coordinates and gets the
 | ID | Criterion |
 |---|---|
 | AL-10 | An apiary with coordinates offers "Navigate" on its colony list and in the apiary overview. It hands a standard geo link with the coordinates and the apiary's name to Android, which opens the map app the beekeeper chose or lets them choose. Without any app for geo links, a message says so. |
+| AL-11 | *Removed 2026-11-05:* a map of all apiaries from the apiary overview; EXT-18 ([ADR 0051](../07-decisions/0051-no-map-position-from-gps-and-other-apps.md)). |
+| AL-12 | *Removed 2026-11-05:* the attribution of the OpenStreetMap data; EXT-18. |
+| AL-13 | *Removed 2026-11-05:* loading and caching map tiles; EXT-18. |
 
 ### Privacy
 | ID | Criterion |
@@ -35,6 +38,7 @@ The beekeeper records where an apiary is without typing coordinates and gets the
 | AL-14 | The privacy note (AB-05) and the privacy policy say that the phone's position is taken only when the beekeeper taps for it, is kept only as the apiary's coordinates, and leaves the phone only as part of the apiary in the user's own sync folder; and that sharing a Google Maps short link makes the app ask Google where the link leads, which sees the phone's internet address and that link (AL-05). |
 
 ## Changed Criteria
+- AL-04: up to 2026-11-05, while this spec was a draft and nothing was built, AL-04 placed an apiary on a map; it now pastes coordinates. This is the one ID given a new meaning; the map placement continues in EXT-18.
 - AB-05: the privacy note adds the position (AL-14).
 
 ## Out of Scope

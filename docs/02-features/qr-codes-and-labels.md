@@ -1,11 +1,11 @@
 # Feature – QR Codes and Labels
 
-As of: 2026-11-04. Status: binding. Derived from the requirements and the data model; criteria beyond them were confirmed by the project owner on 2026-10-29.
+As of: 2026-11-06. Status: binding. Derived from the requirements and the data model; criteria beyond them were confirmed by the project owner on 2026-10-29.
 
 Printing labels is an MVP flow with a Compose UI test (see [testing strategy](../06-quality/testing-strategy.md)). Format decision: [ADR 0038](../07-decisions/0038-qr-code-is-a-link.md), replacing [ADR 0004](../07-decisions/0004-qr-code-format.md). Scan target: [ADR 0015](../07-decisions/0015-scan-opens-colony.md). Labels in advance: [ADR 0024](../07-decisions/0024-labels-in-advance.md). Hive and colony at the first scan: [ADR 0040](../07-decisions/0040-scan-sets-up-hive-and-colony.md). The label design (QR-28 to QR-34) is specified in [hive types and labels](hive-types-and-labels.md).
 
 ## User Stories
-- As a beekeeper, I print QR labels for my hives on a plain A4 page, cut them apart, spread them on a laminating pouch with room for the foil margin and the thumbtacks, laminate them and cut them out.
+- As a beekeeper, I print QR labels for my hives on a plain A4 page, cut them apart, laminate them and fix them to the hive with thumbtacks in the notches of the corners (QR-28).
 - As a beekeeper, I print a page of labels for hives I have not recorded yet, and record each hive when I first scan its label.
 - As a beekeeper, when I scan the label of a new hive that already holds bees, I record the hive and its colony in one go and can start the inspection right away.
 - As a beekeeper, I scan the QR code on a hive and land directly on that hive and its colony.
@@ -53,7 +53,7 @@ Printing labels is an MVP flow with a Compose UI test (see [testing strategy](..
 |---|---|
 | QR-42 | The QR code of a container is the link `https://hivedirector.app/h/<container UUID>?n=<name>&k=c`, the name percent-encoded, e.g. `https://hivedirector.app/h/3f2a9c1e-…?n=Eimer%201&k=c`: the path of the hive codes with the kind `k=c`. Generating and parsing are implemented once in `core/model` with JVM unit tests. The parser tells the kinds apart: a code without `k` is a hive (QR-03), a code with `k=c` a container, and the flows of one kind reject the other. App Links and website stay as for hives (QR-26, QR-34). |
 | QR-43 | Under More → Honey harvest → "Containers" the labels of the selected containers are printed in the label design (QR-28), in a colour of their own (QR-37 does not apply), with the name in large letters and no type line; with nothing selected, labels of containers in advance (QR-44). Layout, sizes, preview and sharing are those of the hive labels (QR-11 to QR-17, QR-35, QR-36). |
-| QR-44 | Labels of containers in advance take a prefix and a range ("Eimer", 1 to 10) and make a new UUID for each, as labels of hives in advance (QR-19, QR-20); the container is created when its label is scanned first (QR-47). |
+| QR-44 | Labels of containers in advance take a prefix and a range ("Eimer", 1 to 10) and make a new UUID for each, as labels of hives in advance (QR-19); the container is created when its label is scanned first (QR-47). |
 | QR-45 | A scanned code of a container that exists opens its batch: the one in it now, else the container with the choice to start a batch in it (HV-26). Where a screen asks for a container, e.g. when a batch is started (HV-26), scanning picks it. |
 | QR-46 | Opening a container link outside the app starts HiveDirector and handles the link like a scan (QR-45, QR-47), through the App Link of the hive codes (QR-26). The page of the website for these links is the one of the hive labels. |
 | QR-47 | A valid container code whose UUID belongs to no container offers to create the container with the name and UUID from the code; the name can be changed before (HV-26: unique, 1–20 characters). A deleted container shows a notice and creates nothing, as a deleted hive (QR-24). |

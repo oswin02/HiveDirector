@@ -1,4 +1,4 @@
-package de.oswaldpitscheider.hivedirector.core.testing
+package de.oswaldpitscheider.hivedirector.feature.scanner
 
 import de.oswaldpitscheider.hivedirector.core.model.repository.HiveSetUp
 import de.oswaldpitscheider.hivedirector.core.model.repository.HiveSetup
@@ -7,6 +7,8 @@ import de.oswaldpitscheider.hivedirector.core.model.repository.Placing
 import de.oswaldpitscheider.hivedirector.core.model.repository.WriteResult
 import de.oswaldpitscheider.hivedirector.core.model.validation.ColonyInput
 import de.oswaldpitscheider.hivedirector.core.model.validation.HiveInput
+import de.oswaldpitscheider.hivedirector.core.testing.FakeColonyRepository
+import de.oswaldpitscheider.hivedirector.core.testing.FakeHiveRepository
 import java.util.UUID
 
 /** Writes through the fakes; a rejected placement restores both, like the real transaction (QR-27). */

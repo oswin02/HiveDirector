@@ -6,12 +6,11 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import de.oswaldpitscheider.hivedirector.core.model.Clock
 import de.oswaldpitscheider.hivedirector.core.model.Grams
 import de.oswaldpitscheider.hivedirector.core.model.Person
-import de.oswaldpitscheider.hivedirector.core.model.QrCode
 import de.oswaldpitscheider.hivedirector.core.model.TimeZoneProvider
+import de.oswaldpitscheider.hivedirector.core.model.calculation.ColonyScan
 import de.oswaldpitscheider.hivedirector.core.model.calculation.HoneyRemovals
 import de.oswaldpitscheider.hivedirector.core.model.calculation.HoneyTypes
 import de.oswaldpitscheider.hivedirector.core.model.calculation.PersonChoices
-import de.oswaldpitscheider.hivedirector.core.model.calculation.Placements
 import de.oswaldpitscheider.hivedirector.core.model.diagnostics.ErrorLog
 import de.oswaldpitscheider.hivedirector.core.model.diagnostics.Steps
 import de.oswaldpitscheider.hivedirector.core.model.repository.ColonyRepository
@@ -151,12 +150,13 @@ class ScanRemovalViewModel @Inject constructor(
         if (!current.scanning || current.pending != null || current.notice != null || current.summary != null || inSight) return
         lastCode = text
         viewModelScope.launch {
-            val code = QrCode.parse(text) as? QrCode.Valid ?: return@launch notice(ScanNotice.NotHiveDirectorCode)
-            val hiveList = hives.observeAll().first()
-            val hive = hiveList.find { it.meta.id == code.hiveId }
-                ?: return@launch notice(if (hives.isDeleted(code.hiveId)) ScanNotice.DeletedHive else ScanNotice.UnknownLabel)
-            val placements = colonies.observeOpenPlacements().first()
-            val colonyId = Placements.currentColony(hive.meta.id, placements) ?: return@launch notice(ScanNotice.HiveWithoutColony)
+            val lookup = lookUpColony(text, hives, colonies)
+            val colonyId = when (val scan = lookup.colony) {
+                is ColonyScan.Found -> scan.colonyId
+                is ColonyScan.Missing -> return@launch notice(scan.notice())
+            }
+            val hiveList = lookup.hives
+            val placements = lookup.placements
             val names = colonies.observeDisplayNames().first()
             val own = ownTypes.observeAll().first()
             val changed = typeSettings.observeAll().first()

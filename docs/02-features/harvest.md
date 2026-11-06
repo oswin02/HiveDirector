@@ -5,7 +5,8 @@ As of: 2026-11-06. Status: binding. Derived from the requirements and the data m
 Fields: [data model](../03-domain/data-model.md#harvestbatch).
 
 ## User Stories
-- As a beekeeper, I record an extraction run as a batch with a batch code, so I can print the code on the jars.
+- As a beekeeper at the apiary, I write down per colony how many full honey combs I took, also by scanning hive after hive, and see an estimate in kg.
+- As a beekeeper, I record the extraction runs into a batch with a batch code and a container, so I can print the code on the jars, and correct the estimate with the weighed amount.
 - As a beekeeper, I record how much honey came from each colony, or only the total of the extractor if I did not weigh per colony.
 - As a beekeeper, I see the total of a batch and the harvest per colony.
 

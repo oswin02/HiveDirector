@@ -131,10 +131,10 @@ export ANDROID_HOME=$HOME/Android/Sdk
 | `feature/hives/` | Screens for apiaries, hives, colonies, moving colonies and migrating hives |
 | `feature/inspections/` | Inspection screen, and the next due date and inspection history on the colony page |
 | `feature/reminders/` | Treatments, tasks, both for many colonies, the Due tab and the notifications |
-| `feature/settings/` | Settings: notification time, season intervals, permissions, labels, people, own hive types |
+| `feature/settings/` | Settings: notification time, season intervals, permissions, labels, people, hive types |
 | `feature/harvest/` | Honey harvest: removals per colony, extractions, batches, containers, harvest on the colony page |
-| `feature/labels/` | Coloured QR labels as PDF, for selected hives or in advance |
-| `feature/scanner/` | In-app QR scanner, selecting by scan, labels opened as links |
+| `feature/labels/` | Coloured QR labels as PDF, for selected hives and containers or in advance |
+| `feature/scanner/` | In-app QR scanner, selecting by scan, scanning hive after hive for removals and templates, container labels, labels opened as links |
 | `feature/templates/` | Templates for treatments, tasks and inspections |
 | `feature/sync/` | Sync screen: folder, state, notices |
 | `feature/about/` | About screen: version, license, libraries, privacy note, error report |

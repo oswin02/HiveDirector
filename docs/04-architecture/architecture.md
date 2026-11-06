@@ -1,6 +1,6 @@
 # HiveDirector – Architecture
 
-As of: 2026-11-05. Status: binding for goals, modules and dependency rules (decisions: [ADR 0005](../07-decisions/0005-multi-module-clean-architecture.md), [ADR 0007](../07-decisions/0007-feature-modules-from-the-start.md)). Layers and key components are a draft: names may change while building, the responsibilities may not.
+As of: 2026-11-06. Status: binding for goals, modules and dependency rules (decisions: [ADR 0005](../07-decisions/0005-multi-module-clean-architecture.md), [ADR 0007](../07-decisions/0007-feature-modules-from-the-start.md)). Layers and key components are a draft: names may change while building, the responsibilities may not.
 
 ## Goals
 - Business logic is plain Kotlin and testable on the JVM, without an emulator.
@@ -24,7 +24,7 @@ As of: 2026-11-05. Status: binding for goals, modules and dependency rules (deci
 | `:feature:scanner` | library, compose, hilt | Feature | CameraX + ML Kit scanner, camera permission, scan result handling, selecting colonies by scan, opening a label's link, creating a hive from a label printed in advance, scanning hive after hive for removals, picking and creating containers from their labels, scanning hive after hive with a template (TP-21) | in place |
 | `:feature:templates` | library, compose, hilt | Feature | Templates for treatments, tasks and inspections: list, order, edit (TP-01 to TP-04), the quick actions of the colony detail with undo (TP-10, TP-11), a template for the selected colonies with the summary (TP-20 to TP-23); the inspection values of a template come from a slot filled by `:feature:inspections` | in place |
 | `:feature:sync` | library, compose, hilt | Feature | Sync screen, folder selection with a lasting permission, notices, the dot on "More" | in place |
-| `:feature:settings` | library, compose, hilt | Feature | Season intervals, reminder time, permission status (filled in by `:feature:reminders`); label page layout and what the labels show; people of the operation; own hive types | in place |
+| `:feature:settings` | library, compose, hilt | Feature | Season intervals, reminder time, permission status (filled in by `:feature:reminders`); label page layout and what the labels show; people of the operation; all hive types with their colour, removals and comb weight | in place |
 | `:feature:about` | library, compose, hilt | Feature | About screen: version, license, third-party libraries, privacy note, error report (show, share, delete) | in place |
 
 Namespace root: `de.oswaldpitscheider.hivedirector`. Module packages follow the module path: `…hivedirector.core.model`, `…hivedirector.feature.hives`, and so on.
@@ -63,21 +63,21 @@ flowchart LR
 |---|---|---|
 | `Clock`, `IdGenerator`, `DeviceIdProvider`, `TimeZoneProvider` | model (interface), data (impl) | Make time, UUIDs, device ID and the current time zone injectable and testable |
 | `RecordMeta` | model | Common fields `id`, `version`, `updatedAt`, `updatedBy`, `deletedAt` and the rules to touch and delete a record |
-| `QrCode` | model | `encode(hive)` and `parse(text)` for the format `HD\|<number>\|<uuid>` |
+| `QrCode` | model | Encodes and parses the label links of hives and containers (`https://hivedirector.app/h/<UUID>?n=…`, with `&k=c` for a container) |
 | `QrImage` | core:ui | Renders QR content to an image with ZXing core |
 | `ScreenState`, `StateContent` | core:ui | Loading, content and empty state of a screen, and the composable that shows each of them |
 | `LabelLayout` | model | Calculates label rectangles on A4 pages from the label page settings |
 | `DueDateCalculator` | model | Next inspection due, end of withdrawal period, season default for today |
 | `SeasonIntervals` | model | Season default intervals as periods by start day ([ADR 0016](../07-decisions/0016-season-periods-by-start-date.md)) |
-| `Placements`, `QueenColour`, `HarvestTotals` | model | Current hive and colony, hive on a date, queen marking colour, batch total |
+| `Placements`, `QueenColour`, `HarvestTotals`, `HoneyRemovals`, `HarvestContainers` | model | Current hive and colony, hive on a date, queen marking colour, batch total, whether honey can be removed and its estimate, what the containers hold |
 | `SyncMerge` | model | Pure `merge(local, remote, base) -> MergeResult(records, notices)`; `base` holds the per-record `syncedVersion` |
 | `SyncFileCodec` | model | JSON ↔ sync snapshot with kotlinx-serialization, deterministic output, format version upgrades |
 | `SyncRunner` | data | Runs the sync steps from the [sync format](sync-format.md#a-sync-run), one at a time |
 | `SettingsRepository` | model (interface), data (impl, DataStore) | Device-local settings from the [data model](../03-domain/data-model.md#device-local-data-not-synced) |
 | `ReminderScheduler` | model (interface), feature:reminders (impl) | Reschedules all notifications from current data: one exact alarm on the next day with something due ([ADR 0022](../07-decisions/0022-one-daily-alarm.md)). Called on every data change, by the alarm itself and after restart, time change and app update |
-| `ScanResolver` | model | What a scanned text leads to: colony, hive, new hive or notice (QR-22–QR-25) |
+| `ScanResolver`, `ContainerScans` | model | What a scanned text leads to: colony, hive, new hive or notice (QR-22–QR-25); the colony for the modes that scan hive after hive (HV-14, TP-21); the batch or offer of a container (QR-45, QR-47) |
 | `DueItems`, `NotificationPlan` | model | Everything due (RM-37) and when the daily alarm rings (RM-31, RM-38, RM-39) |
-| Repositories | model (interface), data (impl) | One per aggregate: apiaries, hives with their stays, colonies with placements, inspections, treatments, harvest, tasks, people |
+| Repositories | model (interface), data (impl) | One per aggregate: apiaries, hives with their stays, colonies with placements, inspections, treatments, harvest batches with entries, honey removals, extractions, containers, tasks, people, own hive types, hive type settings, templates |
 | `ErrorLog` | model (interface, rules, report text), data (impl, file) | Keeps errors, crashes and the trail of the last actions on the device; every place that catches an error reports it ([ADR 0030](../07-decisions/0030-local-error-log-shared-by-the-user.md)) |
 
 ## Cross-Cutting Rules

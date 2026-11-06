@@ -1,6 +1,6 @@
 # HiveDirector – Vision
 
-As of: 2026-11-02. Status: draft (derived from the requirements and the README).
+As of: 2026-11-06. Status: draft (derived from the requirements and the README).
 
 ## Purpose
 HiveDirector is a universal beekeeping app for Android. Beekeepers use it at the apiary to keep track of their hives, colonies, inspections, treatments and honey harvests, and to be reminded when the next inspection or the end of a withdrawal period is due.
@@ -42,7 +42,6 @@ Planned extensions after the MVP are collected in the [backlog](../08-delivery/b
 - Direct WebDAV/Nextcloud, Dropbox or OneDrive SDK integration (see [requirements](requirements.md#later))
 - Merging cloud conflict copies of the sync file
 - Statistics and charts
-- Quick presets for inspections (e.g. "all normal")
 - Sharing data between different beekeeping operations or associations. Sharing within one operation, by several people using the same sync folder, is part of the MVP.
 - iOS, web or desktop versions
 - Languages other than German and English

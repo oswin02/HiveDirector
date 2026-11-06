@@ -1,28 +1,28 @@
 package de.oswaldpitscheider.hivedirector.feature.scanner
 
-import de.oswaldpitscheider.hivedirector.core.model.calculation.HiveTypes
-import de.oswaldpitscheider.hivedirector.core.model.repository.OwnHiveTypeRepository
-import de.oswaldpitscheider.hivedirector.core.model.calculation.HiveTypeChoice
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import de.oswaldpitscheider.hivedirector.core.model.ColonyStatus
 import de.oswaldpitscheider.hivedirector.core.model.QrCode
-import de.oswaldpitscheider.hivedirector.core.model.validation.HarvestContainerInput
-import de.oswaldpitscheider.hivedirector.core.model.repository.HarvestRepository
-import de.oswaldpitscheider.hivedirector.core.model.repository.HarvestContainerRepository
-import de.oswaldpitscheider.hivedirector.core.model.calculation.ContainerScans
 import de.oswaldpitscheider.hivedirector.core.model.calculation.ContainerScan
+import de.oswaldpitscheider.hivedirector.core.model.calculation.ContainerScans
+import de.oswaldpitscheider.hivedirector.core.model.calculation.HiveTypeChoice
+import de.oswaldpitscheider.hivedirector.core.model.calculation.HiveTypes
 import de.oswaldpitscheider.hivedirector.core.model.calculation.ScanOutcome
 import de.oswaldpitscheider.hivedirector.core.model.calculation.ScanResolver
 import de.oswaldpitscheider.hivedirector.core.model.diagnostics.ErrorLog
 import de.oswaldpitscheider.hivedirector.core.model.diagnostics.Steps
 import de.oswaldpitscheider.hivedirector.core.model.repository.ApiaryRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.ColonyRepository
+import de.oswaldpitscheider.hivedirector.core.model.repository.HarvestContainerRepository
+import de.oswaldpitscheider.hivedirector.core.model.repository.HarvestRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.HiveRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.HiveSetup
 import de.oswaldpitscheider.hivedirector.core.model.repository.Occupant
+import de.oswaldpitscheider.hivedirector.core.model.repository.OwnHiveTypeRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.WriteResult
+import de.oswaldpitscheider.hivedirector.core.model.validation.HarvestContainerInput
 import de.oswaldpitscheider.hivedirector.core.model.validation.ValidationError
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -147,13 +147,9 @@ class ScanViewModel @Inject constructor(
         _state.update { it.copy(notice = null) }
         viewModelScope.launch {
             // QR-42: a container code has the kind c; every other text goes on as a hive code.
-            val container = (QrCode.parse(text) as? QrCode.ContainerCode)?.containerId
-            if (container != null) return@launch handleContainer(text, container)
-            val live = hives.observeAll().first()
-            val id = (QrCode.parse(text) as? QrCode.Valid)?.hiveId
-            val deleted = if (id != null && hives.isDeleted(id)) setOf(id) else emptySet()
-            val placements = colonies.observeOpenPlacements().first()
-            val outcome = ScanResolver.resolve(text, live, deleted, placements)
+            val container = QrCode.parse(text) as? QrCode.ContainerCode
+            if (container != null) return@launch handleContainer(text, container.containerId)
+            val outcome = ScanResolver.resolve(text, hives.observeAll().first(), hives.deletedHiveOf(text), colonies.observeOpenPlacements().first())
             // ER-08: what the scan led to, never the code, which holds the hive number.
             log.step(Steps.scanned(outcome::class.simpleName ?: "unknown"))
             when (outcome) {

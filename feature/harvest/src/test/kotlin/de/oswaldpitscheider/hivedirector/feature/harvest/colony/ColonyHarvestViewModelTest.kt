@@ -1,33 +1,36 @@
 package de.oswaldpitscheider.hivedirector.feature.harvest.colony
 
+import de.oswaldpitscheider.hivedirector.core.model.Grams
 import de.oswaldpitscheider.hivedirector.core.model.HarvestRemoval
 import de.oswaldpitscheider.hivedirector.core.model.HiveType
-import de.oswaldpitscheider.hivedirector.core.testing.FakeHarvestRemovalRepository
-import de.oswaldpitscheider.hivedirector.core.testing.FakeHiveTypeSettingRepository
-import de.oswaldpitscheider.hivedirector.core.testing.FakeOwnHiveTypeRepository
-import de.oswaldpitscheider.hivedirector.core.testing.testMeta
-import org.junit.jupiter.api.Assertions.assertFalse
-import org.junit.jupiter.api.Assertions.assertTrue
-import java.time.LocalDate
-import java.util.UUID
-import de.oswaldpitscheider.hivedirector.core.testing.TEST_ZONE
-import de.oswaldpitscheider.hivedirector.core.testing.TEST_CLOCK
-import de.oswaldpitscheider.hivedirector.core.model.Grams
 import de.oswaldpitscheider.hivedirector.core.testing.FakeApiaryRepository
 import de.oswaldpitscheider.hivedirector.core.testing.FakeColonyRepository
+import de.oswaldpitscheider.hivedirector.core.testing.FakeHarvestRemovalRepository
 import de.oswaldpitscheider.hivedirector.core.testing.FakeHarvestRepository
 import de.oswaldpitscheider.hivedirector.core.testing.FakeHiveRepository
-import de.oswaldpitscheider.hivedirector.core.testing.apiary
-import de.oswaldpitscheider.hivedirector.core.testing.hive
-import de.oswaldpitscheider.hivedirector.core.testing.placement
-import de.oswaldpitscheider.hivedirector.core.testing.stay
+import de.oswaldpitscheider.hivedirector.core.testing.FakeHiveTypeSettingRepository
+import de.oswaldpitscheider.hivedirector.core.testing.FakeOwnHiveTypeRepository
+import de.oswaldpitscheider.hivedirector.core.testing.FakePersonRepository
 import de.oswaldpitscheider.hivedirector.core.testing.MainDispatcherExtension
+import de.oswaldpitscheider.hivedirector.core.testing.TEST_CLOCK
+import de.oswaldpitscheider.hivedirector.core.testing.TEST_ZONE
+import de.oswaldpitscheider.hivedirector.core.testing.apiary
 import de.oswaldpitscheider.hivedirector.core.testing.batch
 import de.oswaldpitscheider.hivedirector.core.testing.colony
 import de.oswaldpitscheider.hivedirector.core.testing.entry
+import de.oswaldpitscheider.hivedirector.core.testing.hive
+import de.oswaldpitscheider.hivedirector.core.testing.person
+import de.oswaldpitscheider.hivedirector.core.testing.placement
+import de.oswaldpitscheider.hivedirector.core.testing.stay
+import de.oswaldpitscheider.hivedirector.core.testing.testMeta
+import de.oswaldpitscheider.hivedirector.feature.harvest.FakeHarvestExtractionRepository
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.extension.RegisterExtension
+import java.time.LocalDate
+import java.util.UUID
 
 class ColonyHarvestViewModelTest {
 
@@ -42,11 +45,12 @@ class ColonyHarvestViewModelTest {
     private val apiaries = FakeApiaryRepository().apply { apiaries.value = emptyList() }
 
     private val removals = FakeHarvestRemovalRepository()
-    private val extractions = de.oswaldpitscheider.hivedirector.core.testing.FakeHarvestExtractionRepository(removals, harvest)
+    private val extractions = FakeHarvestExtractionRepository(removals, harvest)
     private val ownTypes = FakeOwnHiveTypeRepository(hives)
     private val typeSettings = FakeHiveTypeSettingRepository()
+    private val persons = FakePersonRepository()
 
-    private fun harvestOf() = ColonyHarvestViewModel(linde.meta.id, harvest, removals, extractions, colonies, hives, ownTypes, typeSettings, apiaries, TEST_CLOCK, TEST_ZONE)
+    private fun harvestOf() = ColonyHarvestViewModel(linde.meta.id, harvest, removals, extractions, colonies, hives, ownTypes, typeSettings, apiaries, persons, TEST_CLOCK, TEST_ZONE)
 
     @Test
     fun `HM-41 the detail shows the harvest of this and last year and says when there is older harvest`() {
@@ -160,6 +164,20 @@ class ColonyHarvestViewModelTest {
 
         assertEquals(listOf(null, null), harvestOf().state.value.removals.map { it.batchCode })
         assertEquals(listOf(false, false), harvestOf().state.value.removals.map { it.extracted })
+    }
+
+    @Test
+    fun `HV-25 a removal shows the person who removed the honey next to its date`() {
+        val anna = person("Anna")
+        persons.persons.value = listOf(anna)
+        removals.removals.value = listOf(
+            removal(linde.meta.id, "2026-07-01", combs = 3, grams = 6_750).copy(personId = anna.meta.id),
+            removal(linde.meta.id, "2026-06-01", combs = 2, grams = 4_500),
+        )
+
+        val state = harvestOf().state.value
+
+        assertEquals(listOf("Anna", null), state.removals.map { it.personName })
     }
 
     private fun removal(colonyId: UUID, date: String, combs: Int, grams: Int) =

@@ -1,6 +1,6 @@
 # Feature – Hive Management
 
-As of: 2026-11-04. Status: binding. Derived from the requirements and the data model; criteria beyond them were confirmed by the project owner on 2026-10-29.
+As of: 2026-11-06. Status: binding. Derived from the requirements and the data model; criteria beyond them were confirmed by the project owner on 2026-10-29.
 
 Covers apiaries, hives, colonies and placements. Fields and rules: [data model](../03-domain/data-model.md). Terms: [glossary](../01-product/glossary.md).
 
@@ -82,8 +82,8 @@ sequenceDiagram
 ### Detail Screens
 | ID | Criterion |
 |---|---|
-| HM-41 | Below the header and its facts, the colony detail shows in this order: the open tasks, the latest three inspections, the treatments that are running or started in the current calendar year, the harvest of the current and the previous year (per batch and per year, HV-07) and the latest three placements. A section that leaves out older entries ends with "Show all", which opens the colony history ([ADR 0041](../07-decisions/0041-recent-entries-first.md)). |
-| HM-42 | The colony history lists all inspections, treatments, harvest entries and placements of the colony in one list, newest first, grouped by year with a heading per year. Each entry shows its kind, its date and its key values; tapping an inspection or a treatment opens it for editing. |
+| HM-41 | Below the header and its facts, the colony detail shows in this order: the open tasks, the latest three inspections, the treatments that are running or started in the current calendar year, the honey harvest with the latest removals and the harvest of the current and the previous year (HV-12, HV-07) and the latest three placements. A section that leaves out older entries ends with "Show all", which opens the colony history ([ADR 0041](../07-decisions/0041-recent-entries-first.md)). |
+| HM-42 | The colony history lists all inspections, treatments, honey removals, harvest entries and placements of the colony in one list, newest first, grouped by year with a heading per year. Each entry shows its kind, its date and its key values; tapping an inspection or a treatment opens it for editing. |
 | HM-43 | The hive detail shows the latest three placements (HM-34) and the latest three stays (WA-11). A list that leaves out older entries ends with "Show all", which shows the whole list on the hive detail. |
 
 ## Out of Scope

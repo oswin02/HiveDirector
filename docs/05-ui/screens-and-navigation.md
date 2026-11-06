@@ -1,6 +1,6 @@
 # HiveDirector – Screens and Navigation
 
-As of: 2026-11-05. Status: binding for the principles and the navigation structure (agreed 2026-10-29). The screen list is guidance; details may be refined while each screen is built, and changes are recorded here.
+As of: 2026-11-06. Status: binding for the principles and the navigation structure (agreed 2026-10-29). The screen list is guidance; details may be refined while each screen is built, and changes are recorded here.
 
 ## Principles
 - Material 3 in the app's honey colours, light and dark theme, like the system or as chosen in the settings (LF-09); Android's dynamic colours (Material You) only when switched on in the settings (LF-01, [ADR 0029](../07-decisions/0029-honey-colours-by-default.md)). Top bars tinted in the primary container colour (LF-02). The [look and feel](../02-features/look-and-feel.md) spec describes the queen badge, the colony cards and the due groups.
@@ -67,10 +67,19 @@ flowchart LR
     due --> redit
     due -- show all done --> donetasks["Done tasks"]
     more --> harvest["Harvest batches"]
+    harvest --> bdetail["Batch detail"]
+    bdetail --> extraction["Record extraction"]
+    harvest --> open["Not extracted yet"]
+    harvest --> containers["Containers"]
+    containers --> clabels["Container labels"]
+    cdetail --> removal["Record removal"]
+    harvest -- scan removals --> sremovals["Scan removals"]
+    acolonies -- scan removals --> sremovals
+    scanner -- container --> bdetail
     more --> syncscreen["Sync"]
     more --> people["People"]
     more --> settings["Settings"]
-    settings --> hivetypes["Own hive types"]
+    settings --> hivetypes["Hive types"]
     more --> templates["Templates"]
     templates --> tedit["Template edit"]
     templates -- scan with template --> tscan["Scan with template"]
@@ -83,18 +92,18 @@ flowchart LR
 ## Screens
 | Screen | Reached from | Shows / does | Criteria |
 |---|---|---|---|
-| Colony list | Colonies (all colonies), apiary overview (the colonies of an apiary) | Cards grouped by apiary, filter active/all, queen badge, latest inspection and strength, notes for withdrawal period and due inspection, add colony; search and apiary filter, sorted by hive number; for the colonies of an apiary "n of m inspected today", the filter "Open today", "Migrate" for the whole apiary, and selecting colonies (long press, then tap; all active; by scan) to treat them, give them a task, apply a template or migrate their hives; "Scan with template"; "Navigate" for an apiary with coordinates; trash symbol while selecting | HM-20, HM-23, LF-03, LF-04, LF-05, LO-06, LO-07, LO-08, WA-05, WA-06, WA-07, WA-08, WA-12, TP-20, TP-21, AL-10, LF-21 |
+| Colony list | Colonies (all colonies), apiary overview (the colonies of an apiary) | Cards grouped by apiary, filter active/all, queen badge, latest inspection and strength, notes for withdrawal period and due inspection, add colony; search and apiary filter, sorted by hive number; for the colonies of an apiary "n of m inspected today", the filter "Open today", "Migrate" for the whole apiary, and selecting colonies (long press, then tap; all active; by scan) to treat them, give them a task, apply a template or migrate their hives; "Scan with template", "Scan removals"; "Navigate" for an apiary with coordinates; trash symbol while selecting | HM-20, HM-23, LF-03, LF-04, LF-05, LO-06, LO-07, LO-08, WA-05, WA-06, WA-07, WA-08, WA-12, TP-20, TP-21, AL-10, LF-21, HV-14 |
 | Select by scan | Colony list of an apiary (select by scan) | Camera that keeps scanning; each colony of the apiary is added with a short vibration, the number selected, a notice for other hives; done returns to the list | WA-08 |
 | Record removal | Colony detail ("Record removal"), scan mode "Scan removals" | The date, person, honey type and the full combs or the kg of the colony; a hint on how to count; in the scan mode, back to the scanner after saving and a summary with "Undo all" at the end | HV-12, HV-13, HV-14, HV-16, HV-18, HV-23 |
 | Not extracted yet | Honey harvest (More) | The open removals by apiary, with colony, date, combs or kg, honey type and estimate; edit and delete | HV-15, HV-19, HV-21 |
 | Record extraction | Batch detail | Date, person, the open removals that were extracted, the amount in kg preset with their estimate; the question about a changed honey type | HV-22, HV-23, HV-25 |
 | Containers | Honey harvest (More) | The containers with the batch each holds; add, rename, delete; "Container emptied" is in the batch | HV-26, HV-27 |
-| Hive types | Settings | All hive types: name, colour, whether honey can be removed and the weight of a full honey comb; "Reset" for the predefined ones | HT-11, HT-12, HV-20 |
+| Hive types | Settings | All hive types, the predefined ones first, then the own ones: name, label colour, whether honey can be removed and the weight of a full honey comb; "Reset" for the predefined ones; own types are added and deleted (not while a hive has them) | HT-04–HT-06, HT-10–HT-12, HV-20 |
 | Treat colonies | Colony list of an apiary (selection) | The treatment fields once for all selected colonies, withdrawal days empty; a summary of how many treatments were saved | WA-09, RM-11 |
 | Task for colonies | Colony list of an apiary (selection) | Title, due date, person in charge and notes once for all selected colonies; a summary of how many tasks were created | WA-10 |
 | Migrate | Colony list of an apiary (migrate, or the selection), hive detail | The number of hives and where they stand; target apiary, "back to <apiary>" first and picked when the hives came from there on one day, or a new apiary by name; the date (today, not in the future); a summary of how many hives moved where | WA-12, WA-13, WA-15 |
-| Colony detail | Colony list, scan (occupied hive), notification | Header card with queen badge, name, hive, apiary and status (LF-08); active withdrawal period below it; after a scan "record inspection" at the top (IN-08) and a hint when the label shows an old number (QR-23); current hive, queen info and colour, next due, inspection history and treatments, each with its person (WA-02) and the apiary on its date (WA-14), open tasks with their person, harvest per batch and per year with the apiary on the batch date (WA-14); actions: inspect, move, treat, add task, edit, delete; up to four quick actions next to "Record inspection", more under "More actions", a saved one with "Undo" (TP-10, TP-11); the sections are limited to the recent entries, each with "Show all" for the colony history (HM-41) | HM-18, HM-23, HM-25, HM-33, IN-10, IN-12, RM-13, RM-36, HV-07, QR-22, LF-03, LF-08, WA-02, WA-14, HM-41, TP-10, TP-11 |
-| Colony history | Colony detail (show all) | All inspections, treatments, harvest entries and placements of the colony in one list, newest first, grouped by year; an inspection or treatment opens for editing | HM-42, IN-10, HV-07, HM-33 |
+| Colony detail | Colony list, scan (occupied hive), notification | Header card with queen badge, name, hive, apiary and status (LF-08); active withdrawal period below it; after a scan "record inspection" at the top (IN-08) and a hint when the label shows an old number (QR-23); current hive, queen info and colour, next due, inspection history and treatments, each with its person (WA-02) and the apiary on its date (WA-14), open tasks with their person, the honey harvest with the latest removals, each with its person, "Record removal" unless the hive type forbids it, and the harvest per batch and per year with the apiary on the batch date (WA-14); actions: inspect, move, treat, add task, edit, delete; up to four quick actions next to "Record inspection", more under "More actions", a saved one with "Undo" (TP-10, TP-11); the sections are limited to the recent entries, each with "Show all" for the colony history (HM-41) | HM-18, HM-23, HM-25, HM-33, IN-10, IN-12, RM-13, RM-36, HV-07, HV-12, HV-18, HV-25, QR-22, LF-03, LF-08, WA-02, WA-14, HM-41, TP-10, TP-11 |
+| Colony history | Colony detail (show all) | All inspections, treatments, honey removals, harvest entries and placements of the colony in one list, newest first, grouped by year; an inspection or treatment opens for editing | HM-42, IN-10, HV-07, HV-12, HM-33 |
 | Colony edit | Colony list/detail, hive detail (put in colony) | Create or edit a colony, optional direct placement, the hive already chosen when coming from an empty hive; the hive picker has a scan button (HM-40); queen year picked from a list (current year back to six years ago, each with its marking colour, plus an older stored year) | HM-20–23, HM-24, HM-26, HM-27, HM-39, HM-40 |
 | Move colony | Colony detail | Pick a free hive, from the list or by scanning its label, and a date; places a colony without a hive | HM-30–32, HM-36–38, HM-40 |
 | Inspection edit | Colony detail (inspect, or an entry of the history) | Date, scales, brood, queen, queen cells, food, person (this device's person for a new one), notes; "Fill from template" for the empty fields; delete for an existing inspection | IN-01–07, IN-11, WA-02, TP-12 |
@@ -104,7 +113,8 @@ flowchart LR
 | Put in colony | Hive detail (put in colony, an existing colony) | The hive, an active colony without a hive picked from a list, the date (today, not in the future) | HM-39, HM-36 |
 | Hive edit | Hive list/detail | Number, name, type (predefined, own, none), status, notes; the apiary only for a new hive, an existing one migrates (WA-13) | HM-10–12, HM-17, WA-13, HT-01–03, HT-06 |
 | Label export | Hive list (selection, or "labels in advance") | For labels in advance: prefix, number range and hive type; preview of the label pages in the label design, built in the background with a progress indicator; share or save the PDF, with a progress indicator while it is written | QR-10, QR-13, QR-15–17, QR-19, LS-04, QR-28, QR-31–33, QR-35–38 |
-| Scanner | Scan button | Camera preview, permission explanation; notices for foreign or deleted codes; for a label printed in advance the offer to create the hive, with its type (preselected from the code) and a new colony, an existing colony without a hive or nothing in it | QR-20–25, QR-27, IN-08, IN-09, QR-39 |
+| Container labels | Containers (selection, or labels in advance) | The labels of the selected containers in their own colour, or labels in advance from a prefix and a range; preview, share or save as for hive labels | QR-43, QR-44 |
+| Scanner | Scan button | Camera preview, permission explanation; notices for foreign or deleted codes; for a label printed in advance the offer to create the hive, with its type (preselected from the code) and a new colony, an existing colony without a hive or nothing in it; a container code opens the batch in it, a free container with a new batch, an unknown container label the offer to create it | QR-20–25, QR-27, IN-08, IN-09, QR-39, QR-45, QR-47 |
 | Scan for a hive picker | Colony edit, move colony (scan button of the hive picker) | Camera preview; a free hive is chosen and the picker shown again; an unknown label offers the hive with its type, without the question about the colony; notices for occupied, retired, deleted and foreign codes | HM-40 |
 | Due overview | Tab | Due items grouped into overdue, this week and later, with an icon per kind and a date chip; tasks done in the last 14 days below, "Show all done" for the rest (WA-16); tasks for several colonies of one apiary in one row (WA-17); mark a task done or open again, add task; a task shows its apiary and person; a hint when notifications are not allowed; inspections due at one apiary in one row, filter by apiary, number of items per group; "Only mine" once there are people | RM-20, RM-21, RM-32, RM-37, LF-06, LF-07, LO-09, LO-10, WA-03, WA-04, WA-16, WA-17 |
 | Done tasks | Due overview (show all done) | All done tasks, the most recently done first, tasks for several colonies of one apiary in one row; open a task or mark it open again | WA-16, WA-17, RM-21 |
@@ -116,16 +126,15 @@ flowchart LR
 | Template edit | Templates | Kind (only for a new template), name, the fields of the kind; for a treatment the withdrawal days empty with a line that they come from the product label; delete | TP-01–TP-04 |
 | Apply template | Colony list of an apiary (with colonies selected) | The template chosen from the list; for a treatment without withdrawal days they are asked once (empty field); a summary lists the colonies with a record and those without, with "Undo all" | TP-20, TP-22, TP-23 |
 | Scan with template | Templates, colony list of an apiary | Camera that keeps scanning; each colony gets the record with a short vibration and its name, notices for other hives; for a treatment without withdrawal days they are asked once first; at the end a summary with "Undo all" | TP-21–TP-23 |
-| Harvest batch list | More | Batches, newest first, with code, date and total; add batch | HV-06 |
-| Harvest batch detail | Batch list | Code, date, extractor, honey type, total, entries (per colony with the apiary on the batch date, whole extractor or deleted colony); add or edit an entry in a dialog with "save and next"; edit, delete | HV-03–06, HV-08, HV-09, WA-14 |
-| Harvest batch edit | Batch list, batch detail | Code, extraction date (not in the future), extractor, honey type, notes | HV-01, HV-02, HV-11 |
+| Harvest batch list | More | Batches, newest first, with code, date and total; add batch; "Not extracted yet", "Containers" and "Scan removals" | HV-06, HV-14, HV-15 |
+| Harvest batch detail | Batch list, scan of a container | Code, date, honey type, container and the day it was emptied, total and the estimated sum of the removals; the extractions with date, person and amount, "Record extraction"; entries (per colony with the apiary on the batch date, whole extractor or deleted colony) in a dialog with "save and next"; "Container emptied"; edit, delete | HV-03–06, HV-08, HV-09, HV-22, HV-24, HV-27, WA-14 |
+| Harvest batch edit | Batch list, batch detail, scan of a free container | Code, date (not in the future), honey type, container (only free ones, also by scanning its label), notes | HV-01, HV-02, HV-11, HV-26, QR-45 |
 | Sync | More | Folder, last sync, state (idle, running, error), sync now, choose or disconnect folder, notices of the last sync | SY-01, SY-02, SY-06–SY-13, SY-17–SY-20 |
-| Settings | More | Season intervals, reminder time, permissions with explanation, label page layout with the line with the app icon and the type line, own hive types, wallpaper colours, light or dark | RM-03, RM-31, RM-32, RM-33, QR-11, QR-29, QR-30, LF-01, LF-09 |
-| Own hive types | Settings | The operation's own hive types by name with their label colour; add, rename, pick the colour, delete (not while a hive has it) | HT-04–HT-06, HT-10 |
+| Settings | More | Season intervals, reminder time, permissions with explanation, label page layout with the line with the app icon and the type line, hive types, wallpaper colours, light or dark | RM-03, RM-31, RM-32, RM-33, QR-11, QR-29, QR-30, LF-01, LF-09 |
 | About | More | App name and version, license, privacy note, error report (show, share, delete), third-party libraries; a library opens its license text | AB-02–AB-05, ER-05–ER-07, AL-14 |
 
 ## MVP Flows (with Compose UI tests)
 1. **Create a colony:** Colonies tab → add → name → optional hive → save → colony detail.
 2. **Record an inspection:** Scan hive → colony detail → inspect → fields → save → history shows the new entry.
 3. **Set a task:** Due tab → add → title and date → save → listed in the due overview (WA-03; up to 0.11 "set a reminder").
-4. **Print labels:** Hives tab → select hives → export labels → PDF shared.
+4. **Print labels:** More → Hives → select hives → export labels → PDF shared.

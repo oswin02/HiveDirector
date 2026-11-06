@@ -1,8 +1,8 @@
 # Feature – Hive Types and Nicer Labels
 
-As of: 2026-11-05. Status: binding. Taken up from the backlog (EXT-09, EXT-17) for milestone M16 on 2026-11-04. Agreed with the project owner on 2026-11-04: own types are a synced list, the advertising line on the labels can be switched off and is on by default; the label preview is built in the background while the beekeeper types, without a button ([ADR 0045](../07-decisions/0045-label-preview-in-the-background.md)). On 2026-11-05: labels show the colour of their hive type, and the app icon on them is in colour ([ADR 0047](../07-decisions/0047-label-colour-by-hive-type.md)); labels printed in advance can carry a type in their code ([ADR 0048](../07-decisions/0048-type-in-the-code-of-labels-printed-in-advance.md)); the label is filled with the colour and has notches for thumbtacks, and its text stays readable ([ADR 0049](../07-decisions/0049-coloured-label-with-notches-and-readable-text.md)).
+As of: 2026-11-06. Status: binding. Taken up from the backlog (EXT-09, EXT-17) for milestone M16 on 2026-11-04 and agreed with the project owner on 2026-11-04 and 2026-11-05; the decisions are [ADR 0042](../07-decisions/0042-hive-types-as-codes-and-own-records.md), [ADR 0045](../07-decisions/0045-label-preview-in-the-background.md) and [ADR 0047](../07-decisions/0047-label-colour-by-hive-type.md) to [ADR 0049](../07-decisions/0049-coloured-label-with-notches-and-readable-text.md); M19 added the settings of every type ([ADR 0056](../07-decisions/0056-all-hive-types-editable-through-synced-settings.md)).
 
-Every hive gets a type, so the beekeeper sees at a glance what box a colony lives in, and the labels get a design that looks good on the hive and tells other beekeepers where the app comes from. Hive types: [ADR 0042](../07-decisions/0042-hive-types-as-codes-and-own-records.md). Fields: [data model](../03-domain/data-model.md#hive). The label criteria continue the [QR codes and labels](qr-codes-and-labels.md) numbering. Everything here belongs to the beekeeping and stays free ([ADR 0036](../07-decisions/0036-business-area-is-premium.md)).
+Every hive gets a type, so the beekeeper sees at a glance what box a colony lives in, and the labels get a design that looks good on the hive and tells other beekeepers where the app comes from. Fields: [data model](../03-domain/data-model.md#hive). The label criteria continue the [QR codes and labels](qr-codes-and-labels.md) numbering. Everything here belongs to the beekeeping and stays free ([ADR 0036](../07-decisions/0036-business-area-is-premium.md)).
 
 ## User Stories
 - As a beekeeper, I see whether a colony lives in a Dadant box, a Zander box or a mating nuc, without walking to the hive.
@@ -27,9 +27,10 @@ Every hive gets a type, so the beekeeper sees at a glance what box a colony live
 | HT-06 | An own type that a live hive has cannot be deleted; the app says how many hives have it. A hive whose own type was deleted on another device shows "deleted type" until another type is picked. |
 | HT-07 | The hive detail and the rows of the hive list show the type; a hive without a type shows none. |
 | HT-08 | The hive list can be filtered by type, together with the search and the apiary filter (LO-06): any predefined or own type, or "No type". |
+| HT-09 | *Removed 2026-11-05:* giving the selected hives a type at once was not needed; the type is set in the hive edit (HT-03). |
+| HT-10 | Every type has a label colour (QR-37). The predefined types have fixed colours. An own type gets one of ten palette colours, picked when it is added or edited; a new own type is offered the first palette colour that no predefined and no other live own type has, or the first palette colour when all are taken. |
 | HT-11 | The settings list all hive types, the predefined ones in their order (HT-02) and the own ones (HT-04), and opening one edits it ([ADR 0056](../07-decisions/0056-all-hive-types-editable-through-synced-settings.md)): its name (HT-04 rules), its label colour (HT-10), "Honey can be removed" (HV-18) and the weight of a full honey comb in kilograms (HV-20). A predefined type cannot be deleted, so its code stays valid in labels (QR-38); "Reset" returns it to its defaults. A change of a predefined type is synced; changes made on two phones are merged like any record. |
 | HT-12 | By default honey can be removed from every type except the nucleus box and the mating nuc; no type has a weight. The name of a predefined type that was not changed is shown in the app's language (HT-02). |
-| HT-10 | Every type has a label colour (QR-37). The predefined types have fixed colours. An own type gets one of ten palette colours, picked when it is added or edited; a new own type is offered the first palette colour that no predefined and no other live own type has, or the first palette colour when all are taken. |
 
 ### Label Design
 | ID | Criterion |
@@ -56,7 +57,6 @@ Every hive gets a type, so the beekeeper sees at a glance what box a colony live
 ## Changed Criteria
 - HT-02, HT-05, HT-07, QR-37: the name and the colour shown for a predefined type are those of its setting when it has one (HT-11).
 - HT-04: the list in the settings also holds the predefined types (HT-11); only own types are added and deleted.
-- HT-09 is removed (2026-11-05): giving the selected hives a type at once was not needed; the type is set in the hive edit (HT-03).
 - QR-13: the display name stays on every label; QR-28 adds what is shown around it.
 - QR-14: the pure layout function also places the text lines (QR-32).
 - QR-01, QR-03: a label printed in advance with a type adds `&t=<type>` to the link (QR-38); parsing accepts the parameter and ignores a value it does not know.
@@ -66,7 +66,7 @@ Every hive gets a type, so the beekeeper sees at a glance what box a colony live
 - HM-17: a number is entered with 1–20 characters (QR-41); stored numbers of up to 32 characters stay valid.
 
 ## Out of Scope
-- A different number of frames per type, e.g. for brood frames (IN-04); the type changes no other value
+- A different number of frames per type, e.g. for brood frames (IN-04); besides its name and colour, the type sets only whether honey can be removed and the weight of a full honey comb (HT-11)
 - The hive type in the code of an existing hive's label; only labels printed in advance carry it, as a hint for the first scan (QR-38)
 - Own logos on the labels; colours other than those of QR-37
 - Printing directly to a printer without PDF

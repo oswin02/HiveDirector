@@ -8,18 +8,18 @@ import de.oswaldpitscheider.hivedirector.core.model.HiveType
 import de.oswaldpitscheider.hivedirector.core.model.HiveTypeSetting
 import de.oswaldpitscheider.hivedirector.core.model.LabelColour
 import de.oswaldpitscheider.hivedirector.core.model.calculation.HiveTypes
-import de.oswaldpitscheider.hivedirector.core.model.repository.HiveTypeSettingRepository
-import de.oswaldpitscheider.hivedirector.core.model.validation.HiveTypeSettingInput
 import de.oswaldpitscheider.hivedirector.core.model.calculation.LabelColours
-import kotlinx.coroutines.flow.first
+import de.oswaldpitscheider.hivedirector.core.model.repository.HiveTypeSettingRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.OwnHiveTypeRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.WriteResult
+import de.oswaldpitscheider.hivedirector.core.model.validation.HiveTypeSettingInput
 import de.oswaldpitscheider.hivedirector.core.model.validation.OwnHiveTypeInput
 import de.oswaldpitscheider.hivedirector.core.model.validation.ValidationError
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -56,7 +56,7 @@ data class OwnTypeForm(
     val confirmingDelete: Boolean = false,
 )
 
-data class OwnHiveTypesState(
+data class HiveTypesState(
     val loading: Boolean = true,
     val types: List<OwnTypeRow> = emptyList(),
     val predefined: List<PredefinedTypeRow> = emptyList(),
@@ -65,21 +65,21 @@ data class OwnHiveTypesState(
 
 /** The own hive types of the operation (HT-04 to HT-06). */
 @HiltViewModel
-class OwnHiveTypesViewModel @Inject constructor(
+class HiveTypesViewModel @Inject constructor(
     private val types: OwnHiveTypeRepository,
     private val settings: HiveTypeSettingRepository,
 ) : ViewModel() {
 
     private val form = MutableStateFlow<OwnTypeForm?>(null)
 
-    val state: StateFlow<OwnHiveTypesState> = combine(types.observeAll(), types.observeUsage(), settings.observeAll(), form) { list, usage, changed, form ->
-        OwnHiveTypesState(
+    val state: StateFlow<HiveTypesState> = combine(types.observeAll(), types.observeUsage(), settings.observeAll(), form) { list, usage, changed, form ->
+        HiveTypesState(
             loading = false,
             types = list.map { OwnTypeRow(it.meta.id, it.name, usage[it.meta.id] ?: 0, it.colour) },
             predefined = HiveType.entries.map { type -> predefinedRow(type, changed.firstOrNull { it.code == type }) },
             form = form,
         )
-    }.stateIn(viewModelScope, SharingStarted.Eagerly, OwnHiveTypesState())
+    }.stateIn(viewModelScope, SharingStarted.Eagerly, HiveTypesState())
 
     /** HT-10: a new type is offered the first free colour. */
     fun startAdd() {

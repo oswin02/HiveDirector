@@ -10,7 +10,7 @@ import de.oswaldpitscheider.hivedirector.core.model.Clock
 import de.oswaldpitscheider.hivedirector.core.model.Template
 import de.oswaldpitscheider.hivedirector.core.model.TemplateContent
 import de.oswaldpitscheider.hivedirector.core.model.TimeZoneProvider
-import de.oswaldpitscheider.hivedirector.core.model.QrCode
+import de.oswaldpitscheider.hivedirector.core.model.calculation.ColonyScan
 import de.oswaldpitscheider.hivedirector.core.model.diagnostics.ErrorLog
 import de.oswaldpitscheider.hivedirector.core.model.diagnostics.Steps
 import de.oswaldpitscheider.hivedirector.core.model.repository.AppliedRecord
@@ -143,11 +143,10 @@ class ScanTemplateViewModel @AssistedInject constructor(
         if (!current.scanning || current.notice != null || current.summary != null || text == lastCode) return
         lastCode = text
         viewModelScope.launch {
-            val code = QrCode.parse(text) as? QrCode.Valid ?: return@launch notice(ScanNotice.NotHiveDirectorCode)
-            val hive = hives.observeAll().first().find { it.meta.id == code.hiveId }
-                ?: return@launch notice(if (hives.isDeleted(code.hiveId)) ScanNotice.DeletedHive else ScanNotice.UnknownLabel)
-            val colonyId = colonies.observeOpenPlacements().first().singleOrNull { it.hiveId == hive.meta.id }?.colonyId
-                ?: return@launch notice(ScanNotice.HiveWithoutColony)
+            val colonyId = when (val scan = lookUpColony(text, hives, colonies).colony) {
+                is ColonyScan.Found -> scan.colonyId
+                is ColonyScan.Missing -> return@launch notice(scan.notice())
+            }
             val names = colonies.observeDisplayNames().first()
             if (recorded.any { it.colonyId == colonyId }) return@launch notice(ScanNotice.AlreadyRecorded(names[colonyId]))
             val today = clock.now().atZone(zones.zone()).toLocalDate()

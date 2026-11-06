@@ -18,7 +18,15 @@ How to write entries (docs/04-architecture/tech-stack-and-build.md#release-notes
 
 ### Deutsch
 
+#### Behoben
+- Eine Honigentnahme zeigt beim Volk neben dem Datum, wer den Honig entnommen hat.
+- Während die App den Standort des Bienenstands sucht, sagt der Bildschirmleser das an.
+
 ### English
+
+#### Fixed
+- A honey removal shows on the colony, next to its date, who removed the honey.
+- While the app looks for the apiary's position, screen readers say so.
 
 ## [0.18.0] – 2026-11-06
 

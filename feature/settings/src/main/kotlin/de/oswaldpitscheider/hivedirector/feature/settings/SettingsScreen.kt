@@ -1,10 +1,5 @@
 package de.oswaldpitscheider.hivedirector.feature.settings
 
-import de.oswaldpitscheider.hivedirector.core.ui.component.SwitchRow
-import de.oswaldpitscheider.hivedirector.core.ui.layout.LocalSnackbarHostState
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.remember
-import de.oswaldpitscheider.hivedirector.core.ui.layout.ReadableScaffold
 import android.content.res.Configuration
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
@@ -29,8 +24,10 @@ import androidx.compose.material3.TimeInput
 import androidx.compose.material3.TimePicker
 import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -47,6 +44,9 @@ import de.oswaldpitscheider.hivedirector.core.ui.component.AppTopBar
 import de.oswaldpitscheider.hivedirector.core.ui.component.DropdownField
 import de.oswaldpitscheider.hivedirector.core.ui.component.FactItem
 import de.oswaldpitscheider.hivedirector.core.ui.component.FormTextField
+import de.oswaldpitscheider.hivedirector.core.ui.component.SwitchRow
+import de.oswaldpitscheider.hivedirector.core.ui.layout.LocalSnackbarHostState
+import de.oswaldpitscheider.hivedirector.core.ui.layout.ReadableScaffold
 import de.oswaldpitscheider.hivedirector.core.ui.state.LoadingIndicator
 import java.time.LocalTime
 import java.time.Month
@@ -59,7 +59,7 @@ import de.oswaldpitscheider.hivedirector.core.ui.R as UiR
 @Composable
 internal fun SettingsScreen(
     onClose: () -> Unit,
-    onOwnHiveTypes: () -> Unit,
+    onHiveTypes: () -> Unit,
     permissions: @Composable () -> Unit,
     viewModel: SettingsViewModel = hiltViewModel(),
 ) {
@@ -118,9 +118,9 @@ internal fun SettingsScreen(
             }
             HorizontalDivider()
 
-            // HT-04: the own hive types have their own screen.
+            // HT-11: all hive types have their own screen.
             SectionTitle(R.string.settings_hive_types)
-            OutlinedButton(onClick = onOwnHiveTypes, modifier = Modifier.fillMaxWidth()) {
+            OutlinedButton(onClick = onHiveTypes, modifier = Modifier.fillMaxWidth()) {
                 Text(stringResource(R.string.settings_hive_types))
             }
             HorizontalDivider()

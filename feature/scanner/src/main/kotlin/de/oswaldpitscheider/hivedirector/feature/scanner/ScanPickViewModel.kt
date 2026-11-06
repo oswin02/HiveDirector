@@ -1,14 +1,12 @@
 package de.oswaldpitscheider.hivedirector.feature.scanner
 
-import de.oswaldpitscheider.hivedirector.core.model.calculation.HiveTypes
-import de.oswaldpitscheider.hivedirector.core.model.calculation.HiveTypeChoice
-import de.oswaldpitscheider.hivedirector.core.model.repository.OwnHiveTypeRepository
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import de.oswaldpitscheider.hivedirector.core.model.HiveStatus
 import de.oswaldpitscheider.hivedirector.core.model.PickedHive
-import de.oswaldpitscheider.hivedirector.core.model.QrCode
+import de.oswaldpitscheider.hivedirector.core.model.calculation.HiveTypeChoice
+import de.oswaldpitscheider.hivedirector.core.model.calculation.HiveTypes
 import de.oswaldpitscheider.hivedirector.core.model.calculation.ScanOutcome
 import de.oswaldpitscheider.hivedirector.core.model.calculation.ScanResolver
 import de.oswaldpitscheider.hivedirector.core.model.diagnostics.ErrorLog
@@ -16,6 +14,7 @@ import de.oswaldpitscheider.hivedirector.core.model.diagnostics.Steps
 import de.oswaldpitscheider.hivedirector.core.model.repository.ApiaryRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.ColonyRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.HiveRepository
+import de.oswaldpitscheider.hivedirector.core.model.repository.OwnHiveTypeRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.WriteResult
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -61,9 +60,7 @@ class ScanPickViewModel @Inject constructor(
         if (_state.value.busy) return
         viewModelScope.launch {
             val live = hives.observeAll().first()
-            val id = (QrCode.parse(text) as? QrCode.Valid)?.hiveId
-            val deleted = if (id != null && hives.isDeleted(id)) setOf(id) else emptySet()
-            when (val outcome = ScanResolver.resolve(text, live, deleted, colonies.observeOpenPlacements().first())) {
+            when (val outcome = ScanResolver.resolve(text, live, hives.deletedHiveOf(text), colonies.observeOpenPlacements().first())) {
                 is ScanOutcome.OpenHive -> {
                     val retired = live.find { it.meta.id == outcome.hiveId }?.status == HiveStatus.RETIRED
                     if (retired) notice(ScanNotice.HiveRetired) else pick(outcome.hiveId)
