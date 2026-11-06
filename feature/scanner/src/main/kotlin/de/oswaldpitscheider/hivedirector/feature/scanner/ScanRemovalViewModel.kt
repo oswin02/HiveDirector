@@ -45,7 +45,7 @@ data class RemovalSetup(val date: LocalDate, val personId: UUID? = null, val hon
 data class RemovalEntry(val combs: String = "", val amountKg: String = "")
 
 /** The colony of the hive just scanned, waiting for its amount; [removalId] is set when it changes a removal of this run. */
-data class PendingRemoval(val colony: ScanColonyLine, val removalId: UUID? = null)
+data class PendingRemoval(val colony: ScanColonyLine, val removalId: UUID? = null, val combWeight: Grams? = null)
 
 /** The colonies with a removal, the notices of the run, and what "Undo all" did (HV-14). */
 data class ScanRemovalSummary(
@@ -158,16 +158,19 @@ class ScanRemovalViewModel @Inject constructor(
             val placements = colonies.observeOpenPlacements().first()
             val colonyId = Placements.currentColony(hive.meta.id, placements) ?: return@launch notice(ScanNotice.HiveWithoutColony)
             val names = colonies.observeDisplayNames().first()
-            val allowed = HoneyRemovals.allowed(colonyId, placements, hiveList, ownTypes.observeAll().first(), typeSettings.observeAll().first())
+            val own = ownTypes.observeAll().first()
+            val changed = typeSettings.observeAll().first()
+            val allowed = HoneyRemovals.allowed(colonyId, placements, hiveList, own, changed)
+            val weight = HoneyRemovals.combWeight(colonyId, placements, hiveList, own, changed)
             if (!allowed) return@launch notice(ScanNotice.RemovalNotAllowed(names[colonyId]))
             val line = ScanColonyLine(colonyId, names[colonyId])
             val earlier = recorded.entries.firstOrNull { it.value.colonyId == colonyId }?.key
             val removal = earlier?.let { id -> removals.observeAll().first().find { it.meta.id == id } }
             if (removal == null) {
-                _state.update { it.copy(pending = PendingRemoval(line), entry = RemovalEntry(), entryError = null) }
+                _state.update { it.copy(pending = PendingRemoval(line, combWeight = weight), entry = RemovalEntry(), entryError = null) }
             } else {
                 val entry = RemovalEntry(removal.combs?.toString().orEmpty(), if (removal.amountEntered) removal.amount?.toKilogramsInput().orEmpty() else "")
-                _state.update { it.copy(pending = PendingRemoval(line, removal.meta.id), entry = entry, entryError = null) }
+                _state.update { it.copy(pending = PendingRemoval(line, removal.meta.id, weight), entry = entry, entryError = null) }
             }
         }
     }
@@ -178,8 +181,7 @@ class ScanRemovalViewModel @Inject constructor(
         val pending = current.pending ?: return
         val colonyId = pending.colony.colonyId
         viewModelScope.launch {
-            val placements = colonies.observeOpenPlacements().first()
-            val weight = HoneyRemovals.combWeight(colonyId, placements, hives.observeAll().first(), ownTypes.observeAll().first(), typeSettings.observeAll().first())
+            val weight = pending.combWeight
             val input = HarvestRemovalInput(colonyId, current.setup.date, current.entry.combs, current.entry.amountKg, current.setup.honeyType, current.setup.personId)
             val result = pending.removalId?.let { removals.update(it, input, weight) } ?: removals.create(input, weight)
             when (result) {

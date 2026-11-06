@@ -47,4 +47,6 @@
     <string name="core_ui_colour_grey">Grau</string>
     <string name="core_ui_done">Fertig</string>
     <string name="core_ui_undo_all">Alles rückgängig</string>
+    <string name="core_ui_fewer">Weniger</string>
+    <string name="core_ui_more">Mehr</string>
 </resources>

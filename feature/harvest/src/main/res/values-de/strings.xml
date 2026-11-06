@@ -60,4 +60,5 @@
     <string name="harvest_error_combs_range">Gib 1 bis 99 Waben ein.</string>
     <string name="harvest_error_combs_format">Gib eine ganze Zahl ein.</string>
     <string name="harvest_scan_removals">Entnahmen scannen</string>
+    <string name="harvest_removal_estimate_live">Schätzung: ca. %1$s</string>
 </resources>

@@ -33,7 +33,12 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dagger.hilt.android.EntryPointAccessors
+import androidx.compose.ui.platform.LocalConfiguration
+import de.oswaldpitscheider.hivedirector.core.model.HarvestRemoval
+import de.oswaldpitscheider.hivedirector.core.model.calculation.HoneyRemovals
 import de.oswaldpitscheider.hivedirector.core.model.validation.ValidationError
+import de.oswaldpitscheider.hivedirector.core.ui.component.CountField
+import de.oswaldpitscheider.hivedirector.core.ui.format.formatKilograms
 import de.oswaldpitscheider.hivedirector.core.ui.component.AppTopBar
 import de.oswaldpitscheider.hivedirector.core.ui.component.BatchSummaryDialog
 import de.oswaldpitscheider.hivedirector.core.ui.component.DateField
@@ -121,6 +126,7 @@ private fun Scanning(state: ScanRemovalState, viewModel: ScanRemovalViewModel) {
 @Composable
 private fun EntryPanel(state: ScanRemovalState, pending: PendingRemoval, viewModel: ScanRemovalViewModel) {
     val entry = state.entry
+    val estimate = HoneyRemovals.estimate(entry.combs, pending.combWeight)
     androidx.compose.material3.AlertDialog(
         onDismissRequest = viewModel::skip,
         title = { Text(colonyLabel(pending.colony.name)) },
@@ -128,19 +134,24 @@ private fun EntryPanel(state: ScanRemovalState, pending: PendingRemoval, viewMod
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 // A colony scanned again changes the removal it has from this run.
                 if (pending.removalId != null) Text(stringResource(R.string.scanner_removal_change_hint), style = MaterialTheme.typography.bodyMedium)
-                FormTextField(
+                CountField(
                     label = stringResource(R.string.scanner_removal_combs),
                     value = entry.combs,
                     onValueChange = { viewModel.setEntry(entry.copy(combs = it)) },
+                    range = HarvestRemoval.COMBS,
                     error = state.entryError?.takeIf { it.isCombsError() }?.let { stringResource(it.message()) },
-                    wholeNumber = true,
                     hint = stringResource(R.string.scanner_removal_combs_hint),
                 )
+                // HV-17: the estimate follows the combs while they are typed.
+                estimate?.let {
+                    Text(stringResource(R.string.scanner_removal_estimate, formatKilograms(it, LocalConfiguration.current.locales[0])), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.primary)
+                }
                 FormTextField(
                     label = stringResource(R.string.scanner_removal_amount),
                     value = entry.amountKg,
                     onValueChange = { viewModel.setEntry(entry.copy(amountKg = it)) },
                     error = state.entryError?.takeIf { !it.isCombsError() }?.let { stringResource(it.message()) },
+                    placeholder = estimate?.let { formatKilograms(it, LocalConfiguration.current.locales[0]) },
                 )
             }
         },

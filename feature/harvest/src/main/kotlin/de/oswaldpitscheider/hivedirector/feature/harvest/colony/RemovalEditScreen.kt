@@ -18,7 +18,10 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import de.oswaldpitscheider.hivedirector.core.model.HarvestRemoval
+import de.oswaldpitscheider.hivedirector.core.model.calculation.HoneyRemovals
 import de.oswaldpitscheider.hivedirector.core.ui.component.AppTopBar
+import de.oswaldpitscheider.hivedirector.core.ui.component.CountField
 import de.oswaldpitscheider.hivedirector.core.ui.component.ConfirmDeleteDialog
 import de.oswaldpitscheider.hivedirector.core.ui.component.DateField
 import de.oswaldpitscheider.hivedirector.core.ui.component.FormActions
@@ -28,6 +31,7 @@ import de.oswaldpitscheider.hivedirector.core.ui.component.colonyLabel
 import de.oswaldpitscheider.hivedirector.core.ui.layout.ReadableScaffold
 import de.oswaldpitscheider.hivedirector.core.ui.state.LoadingIndicator
 import de.oswaldpitscheider.hivedirector.feature.harvest.R
+import de.oswaldpitscheider.hivedirector.feature.harvest.kilograms
 import de.oswaldpitscheider.hivedirector.feature.harvest.message
 import java.util.UUID
 import de.oswaldpitscheider.hivedirector.core.ui.R as UiR
@@ -55,6 +59,7 @@ internal fun RemovalEditScreen(
         }
         val form = state.form
         val update = viewModel::update
+        val estimate = HoneyRemovals.estimate(form.combs, state.combWeight)
         Column(
             modifier = Modifier.padding(padding).verticalScroll(rememberScrollState()).padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -89,13 +94,17 @@ internal fun RemovalEditScreen(
                 }
             }
             Column {
-                FormTextField(
+                CountField(
                     label = stringResource(R.string.harvest_removal_combs),
                     value = form.combs,
                     onValueChange = { update(form.copy(combs = it)) },
+                    range = HarvestRemoval.COMBS,
                     error = state.errors[RemovalField.COMBS]?.let { stringResource(it.message()) },
-                    wholeNumber = true,
                 )
+                // HV-17: the estimate follows the combs while they are typed.
+                estimate?.let {
+                    Text(stringResource(R.string.harvest_removal_estimate_live, kilograms(it)), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.primary)
+                }
                 // HV-16: only full combs of the honey chamber count.
                 Text(stringResource(R.string.harvest_removal_combs_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 // HV-17: without a weight of the hive type there is no estimate.
@@ -109,6 +118,7 @@ internal fun RemovalEditScreen(
                 onValueChange = { update(form.copy(amountKg = it)) },
                 error = state.errors[RemovalField.AMOUNT]?.let { stringResource(it.message()) },
                 hint = stringResource(R.string.harvest_removal_amount_hint),
+                placeholder = estimate?.let { kilograms(it) },
             )
             FormActions(viewModel::save, onDelete = if (state.isNew) null else viewModel::requestDelete)
         }

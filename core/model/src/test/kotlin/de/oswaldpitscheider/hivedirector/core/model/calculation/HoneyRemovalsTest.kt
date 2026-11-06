@@ -49,6 +49,19 @@ class HoneyRemovalsTest {
     }
 
     @Test
+    fun `HV-17 the estimate shown while typing is the combs times the weight, only for valid combs`() {
+        val weight = Grams(2_250)
+
+        assertEquals(Grams(13_500), HoneyRemovals.estimate("6", weight))
+        assertEquals(Grams(13_500), HoneyRemovals.estimate(" 6 ", weight))
+        assertNull(HoneyRemovals.estimate("6", null))
+        assertNull(HoneyRemovals.estimate("", weight))
+        assertNull(HoneyRemovals.estimate("0", weight))
+        assertNull(HoneyRemovals.estimate("100", weight))
+        assertNull(HoneyRemovals.estimate("viele", weight))
+    }
+
+    @Test
     fun `HV-17 the weight of a full honey comb comes from the setting of the hive type`() {
         val dadant = hive(HiveType.DADANT)
         val own = hive(own = warre.meta.id)

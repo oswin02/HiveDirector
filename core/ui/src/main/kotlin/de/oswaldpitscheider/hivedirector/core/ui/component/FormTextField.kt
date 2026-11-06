@@ -22,11 +22,15 @@ fun FormTextField(
     hint: String? = null,
     /** QR-41: the field takes no more characters; null for no limit. */
     maxLength: Int? = null,
+    /** Shown in grey while the field is empty, e.g. a suggestion. */
+    placeholder: String? = null,
+    modifier: Modifier = Modifier,
 ) {
     OutlinedTextField(
         value = value,
         onValueChange = { typed -> onValueChange(if (maxLength == null) typed else limitInput(value, typed, maxLength)) },
         label = { Text(label) },
+        placeholder = placeholder?.let { { Text(it) } },
         isError = error != null,
         supportingText = (error ?: hint)?.let { { Text(it) } },
         singleLine = singleLine,
@@ -34,7 +38,7 @@ fun FormTextField(
             keyboardType = if (wholeNumber) KeyboardType.Number else KeyboardType.Unspecified,
             imeAction = if (singleLine) ImeAction.Next else ImeAction.Default,
         ),
-        modifier = Modifier.fillMaxWidth(),
+        modifier = modifier.fillMaxWidth(),
     )
 }
 

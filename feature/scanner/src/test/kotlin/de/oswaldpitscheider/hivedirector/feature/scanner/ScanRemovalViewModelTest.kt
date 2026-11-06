@@ -111,6 +111,7 @@ class ScanRemovalViewModelTest {
 
         vm.onCode(QrCode.encode(dadant1))
         assertEquals("Linde", vm.state.value.pending?.colony?.name)
+        assertEquals(Grams(2_000), vm.state.value.pending?.combWeight)
         assertEquals(emptyList<Any>(), removals.removals.value)
 
         vm.setEntry(vm.state.value.entry.copy(combs = "6"))

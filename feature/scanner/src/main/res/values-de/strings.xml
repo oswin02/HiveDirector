@@ -80,4 +80,5 @@
     <string name="scanner_removal_error_amount">Gib die Menge in kg ein, z. B. 12,5 (höchstens drei Nachkommastellen).</string>
     <string name="scanner_notice_removal_not_allowed">Aus dem Beutentyp von %1$s wird kein Honig entnommen.</string>
     <string name="scanner_removal_change_hint">Dieses Volk hat schon eine Entnahme in diesem Durchgang. Ändere sie hier.</string>
+    <string name="scanner_removal_estimate">Schätzung: ca. %1$s kg</string>
 </resources>

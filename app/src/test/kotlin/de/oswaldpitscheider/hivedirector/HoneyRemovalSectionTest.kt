@@ -22,10 +22,12 @@ import de.oswaldpitscheider.hivedirector.core.model.Hive
 import de.oswaldpitscheider.hivedirector.core.model.HiveType
 import de.oswaldpitscheider.hivedirector.core.model.repository.ColonyRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.HiveRepository
+import de.oswaldpitscheider.hivedirector.core.model.repository.HiveTypeSettingRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.Placing
 import de.oswaldpitscheider.hivedirector.core.model.repository.WriteResult
 import de.oswaldpitscheider.hivedirector.core.model.validation.ColonyInput
 import de.oswaldpitscheider.hivedirector.core.model.validation.HiveInput
+import de.oswaldpitscheider.hivedirector.core.model.validation.HiveTypeSettingInput
 import org.junit.Assert.assertNotEquals
 import org.junit.Before
 import org.junit.Rule
@@ -61,10 +63,14 @@ class HoneyRemovalSectionTest {
     @Inject
     lateinit var colonies: ColonyRepository
 
+    @Inject
+    lateinit var typeSettings: HiveTypeSettingRepository
+
     @Before
     fun setUp() {
         hiltRule.inject()
         composeRule.seed {
+            typeSettings.save(HiveTypeSettingInput(HiveType.DADANT, combWeightKg = "2"))
             val dadant = (hives.create(HiveInput(number = "V-1", type = HiveType.DADANT)) as WriteResult.Saved<Hive>).value
             val nuc = (hives.create(HiveInput(number = "N-1", type = HiveType.NUCLEUS_BOX)) as WriteResult.Saved<Hive>).value
             colonies.create(ColonyInput(name = "Linde"), Placing(dadant.meta.id, LocalDate.now().minusYears(1)))
@@ -121,6 +127,20 @@ class HoneyRemovalSectionTest {
         composeRule.waitFor(hasText(text(R.string.more_harvest))).performClick()
 
         composeRule.waitFor(hasContentDescription(text(HarvestR.string.harvest_scan_removals)))
+    }
+
+    @Test
+    fun `HV-13 HV-17 plus and minus change the combs by one, and the estimate follows`() {
+        composeRule.waitForText("Linde")
+        composeRule.onNode(hasText("Linde")).performClick()
+        button(HarvestR.string.harvest_removal_record).performClick()
+        composeRule.waitForText(text(HarvestR.string.harvest_removal_combs))
+
+        repeat(3) { composeRule.onNode(hasContentDescription(text(UiR.string.core_ui_more))).performClick() }
+        composeRule.waitForText("Estimate: about 6 kg")
+
+        composeRule.onNode(hasContentDescription(text(UiR.string.core_ui_fewer))).performClick()
+        composeRule.waitForText("Estimate: about 4 kg")
     }
 
     private fun button(resId: Int): SemanticsNodeInteraction =

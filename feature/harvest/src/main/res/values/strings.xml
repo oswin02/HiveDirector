@@ -60,4 +60,5 @@
     <string name="harvest_error_combs_range">Enter 1 to 99 combs.</string>
     <string name="harvest_error_combs_format">Enter a whole number.</string>
     <string name="harvest_scan_removals">Scan removals</string>
+    <string name="harvest_removal_estimate_live">Estimate: about %1$s</string>
 </resources>

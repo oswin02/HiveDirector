@@ -80,4 +80,5 @@
     <string name="scanner_removal_error_amount">Enter the amount in kg, e.g. 12,5 (at most three decimals).</string>
     <string name="scanner_notice_removal_not_allowed">No honey is removed from the hive type of %1$s.</string>
     <string name="scanner_removal_change_hint">This colony has a removal from this run. Change it here.</string>
+    <string name="scanner_removal_estimate">Estimate: about %1$s kg</string>
 </resources>
