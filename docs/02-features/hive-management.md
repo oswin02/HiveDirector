@@ -33,7 +33,7 @@ Covers apiaries, hives, colonies and placements. Fields and rules: [data model](
 | HM-13 | Two live hives with the same number that arrive through sync are both kept and shown with a warning. |
 | HM-14 | When a hive is created, its QR code is available immediately (see [QR codes](qr-codes-and-labels.md)). |
 | HM-15 | The hive's display name is `name`, or `number` if `name` is empty. |
-| HM-16 | A hive with an open placement cannot be set to `RETIRED` or deleted. The app explains why. |
+| HM-16 | A hive with an open placement cannot be set to `RETIRED` or deleted. The app explains why. Deleting several selected hives (LF-21) stops all of them when one holds a colony. |
 | HM-17 | A hive number is trimmed and must have 1–32 characters. Other values are rejected with a message. |
 | HM-18 | Deleting a hive keeps its closed placements and the inspections that reference it. They show "deleted hive". |
 
@@ -45,7 +45,7 @@ Covers apiaries, hives, colonies and placements. Fields and rules: [data model](
 | HM-22 | `inspectionIntervalDays` accepts 1–60 or empty. Other values are rejected. |
 | HM-23 | The queen marking colour is shown, calculated from `queenYear` (1/6 white, 2/7 yellow, 3/8 red, 4/9 green, 5/0 blue). Without `queenYear` no colour is shown. |
 | HM-24 | When a colony leaves `ACTIVE`, its open placement is closed with today's date. |
-| HM-25 | Deleting a colony also deletes its placements, inspections, treatments and tasks (up to 0.11: reminders). Harvest entries stay and show "deleted colony". |
+| HM-25 | Deleting a colony also deletes its placements, inspections, treatments and tasks (up to 0.11: reminders). Harvest entries stay and show "deleted colony". Several selected colonies are deleted the same way, all or none (LF-21). |
 | HM-26 | `queenYear` accepts 2000 to the current year or empty. Other values are rejected. |
 | HM-27 | The colony status can change between any two values, including back to `ACTIVE`. Returning to `ACTIVE` does not reopen a placement. |
 

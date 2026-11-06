@@ -2,7 +2,7 @@
 
 Universal beekeeping app for Android: keep track of your hives, colonies, inspections, honey harvests and treatments, right at the apiary.
 
-> **Status:** feature-complete MVP, preparing the Google Play release. Colonies, hives with their types, apiaries, inspections, treatments, tasks, people, rounds, migration, the honey harvest, coloured QR labels, templates with quick actions, the position of apiaries and navigation to them, the scanner and sync work.
+> **Status:** feature-complete MVP, preparing the Google Play release. Colonies, hives with their types, apiaries, inspections, treatments, tasks, people, migration, the honey harvest, coloured QR labels, templates with quick actions, the position of apiaries and navigation to them, the scanner and sync work.
 
 ## For users
 
@@ -13,7 +13,7 @@ The first version (MVP) covers:
 - **Inspections:** record colony strength, brood, queen, food stores and notes for each inspection.
 - **Honey harvest:** log quantities per colony or extractor, with date and batch.
 - **Tasks and reminders:** local notifications for the next inspection, the end of a withdrawal period and your tasks, with intervals you set per colony.
-- **Working at the apiary:** people and who is in charge, rounds through an apiary, treatments and tasks for many colonies at once, and migrating hives with a history of where they stood.
+- **Working at the apiary:** people and who is in charge, what is inspected today at an apiary, treatments and tasks for many colonies at once, and migrating hives with a history of where they stood.
 - **QR codes:** every hive gets a QR code that the phone's camera opens as a link. Print the labels as a PDF on plain A4 paper, also in advance for new hives, and scan a hive's code to open its colony straight away.
 - **Tablets and Chromebooks:** a navigation rail at the side and content at a readable width.
 - **Large operations:** an overview by apiary, search and filters, natural sorting, one daily notification and a compressed sync file keep a hundred apiaries and a thousand colonies manageable.
@@ -121,7 +121,7 @@ export ANDROID_HOME=$HOME/Android/Sdk
 | `core/ui/` | Theme, shared components, QR code image, amounts in kg |
 | `core/testing/` | Fakes and test data shared by the tests of several modules |
 | `feature/hives/` | Screens for apiaries, hives, colonies, moving colonies and migrating hives |
-| `feature/inspections/` | Inspection screen, rounds, and the next due date and inspection history on the colony page |
+| `feature/inspections/` | Inspection screen, and the next due date and inspection history on the colony page |
 | `feature/reminders/` | Treatments, tasks, both for many colonies, the Due tab and the notifications |
 | `feature/settings/` | Settings: notification time, season intervals, permissions, labels, people, own hive types |
 | `feature/harvest/` | Honey harvest: batches, entries per colony, harvest on the colony page |

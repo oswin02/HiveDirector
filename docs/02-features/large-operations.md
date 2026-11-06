@@ -15,7 +15,7 @@ A phone is roughly three to five times slower than that computer.
 
 **Reference data:** 100 apiaries, 1500 hives, 1000 colonies; two years of records: 30,000 inspections, 3,000 treatments, 3,000 placements, 200 tasks.
 
-The work at the apiary itself (rounds, actions for many colonies, migration, people, tasks) follows in M13 ([working at the apiary](working-at-the-apiary.md)).
+The work at the apiary itself (what is inspected today, actions for many colonies, migration, people, tasks) follows in M13 ([working at the apiary](working-at-the-apiary.md)).
 
 ## User Stories
 - As a professional beekeeper, I open the app and see my apiaries at once, with what each of them needs, also with a thousand colonies.
@@ -67,6 +67,6 @@ The work at the apiary itself (rounds, actions for many colonies, migration, peo
 
 ## Out of Scope
 - A map of all apiaries; not built, see EXT-18 in the [backlog](../08-delivery/backlog.md) ([apiary position and navigation](apiary-location.md))
-- Rounds, actions for many colonies, migration, people and tasks: M13 ([working at the apiary](working-at-the-apiary.md))
+- Actions for many colonies, migration, people and tasks: M13 ([working at the apiary](working-at-the-apiary.md))
 - The folders of persons and of the management (sync format 2 defines them; they are used by the business modules)
 - Splitting the beekeeping data into several files, e.g. per year
