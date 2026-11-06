@@ -9,7 +9,6 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import de.oswaldpitscheider.hivedirector.core.model.Clock
 import de.oswaldpitscheider.hivedirector.core.model.Grams
 import de.oswaldpitscheider.hivedirector.core.model.HarvestRemoval
-import de.oswaldpitscheider.hivedirector.core.model.HiveType
 import de.oswaldpitscheider.hivedirector.core.model.Person
 import de.oswaldpitscheider.hivedirector.core.model.TimeZoneProvider
 import de.oswaldpitscheider.hivedirector.core.model.calculation.HoneyRemovals
@@ -68,8 +67,6 @@ data class RemovalEditState(
     val combWeight: Grams? = null,
     /** HV-18: honey can be removed from the hive type of the colony. */
     val allowed: Boolean = true,
-    /** HV-16: the colony lives in a Dadant hive, where a full comb of the brood chamber counts as 2. */
-    val broodCombCountsTwice: Boolean = false,
     /** HV-23: the honey types used before, each once. */
     val honeyTypes: List<String> = emptyList(),
 ) {
@@ -112,14 +109,9 @@ class RemovalEditViewModel @AssistedInject constructor(
             combine(
                 colonies.observeOpenPlacements(), hives.observeAll(), ownTypes.observeAll(), typeSettings.observeAll(),
             ) { placements, hiveList, own, changed ->
-                val hive = HoneyRemovals.hiveOf(colonyId, placements, hiveList)
-                Triple(
-                    HoneyRemovals.combWeight(colonyId, placements, hiveList, own, changed),
-                    HoneyRemovals.allowed(colonyId, placements, hiveList, own, changed),
-                    hive?.type == HiveType.DADANT,
-                )
-            }.collect { (weight, allowed, dadant) ->
-                _state.update { it.copy(combWeight = weight, allowed = allowed, broodCombCountsTwice = dadant) }
+                HoneyRemovals.combWeight(colonyId, placements, hiveList, own, changed) to HoneyRemovals.allowed(colonyId, placements, hiveList, own, changed)
+            }.collect { (weight, allowed) ->
+                _state.update { it.copy(combWeight = weight, allowed = allowed) }
             }
         }
         viewModelScope.launch {

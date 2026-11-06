@@ -94,14 +94,6 @@ class RemovalEditViewModelTest {
     }
 
     @Test
-    fun `HV-16 the hint for Dadant tells that a full comb of the brood chamber counts as 2`() {
-        assertTrue(form().state.value.broodCombCountsTwice)
-        colonies.placements.value = emptyList()
-
-        assertFalse(form().state.value.broodCombCountsTwice)
-    }
-
-    @Test
     fun `HV-13 the amount weighed in kg is saved as it is`() {
         val form = form()
 

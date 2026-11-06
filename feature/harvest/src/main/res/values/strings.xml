@@ -42,7 +42,6 @@
     <string name="harvest_removal_date">Date</string>
     <string name="harvest_removal_combs">Full combs of the honey chamber</string>
     <string name="harvest_removal_combs_hint">Count only full combs; combs that are half full are added up, 6 half-full combs are 3.</string>
-    <string name="harvest_removal_combs_dadant">With Dadant, a full comb from the brood chamber counts as 2.</string>
     <string name="harvest_removal_amount">Weighed amount in kg (optional)</string>
     <string name="harvest_removal_amount_hint">If you weighed the honey, enter it here; it counts instead of the combs.</string>
     <string name="harvest_removal_honey_type">Honey type</string>

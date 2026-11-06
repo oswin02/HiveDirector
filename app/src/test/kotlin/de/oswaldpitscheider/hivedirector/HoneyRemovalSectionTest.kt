@@ -88,6 +88,16 @@ class HoneyRemovalSectionTest {
         composeRule.onAllNodes(hasText(text(HarvestR.string.harvest_removal_record))).assertCountEquals(0)
     }
 
+    @Test
+    fun `HV-16 the removal form says that only full combs of the honey chamber count, and nothing about the brood chamber`() {
+        composeRule.waitForText("Linde")
+        composeRule.onNode(hasText("Linde")).performClick()
+        button(HarvestR.string.harvest_removal_record).performClick()
+
+        composeRule.waitForText(text(HarvestR.string.harvest_removal_combs_hint))
+        composeRule.onAllNodes(hasText("brood", substring = true, ignoreCase = true)).assertCountEquals(0)
+    }
+
     private fun button(resId: Int): SemanticsNodeInteraction =
         composeRule.waitFor(hasText(text(resId)) and hasClickAction()).also { it.performScrollTo() }
 

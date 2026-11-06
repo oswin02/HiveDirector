@@ -98,9 +98,6 @@ internal fun RemovalEditScreen(
                 )
                 // HV-16: only full combs of the honey chamber count.
                 Text(stringResource(R.string.harvest_removal_combs_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                if (state.broodCombCountsTwice) {
-                    Text(stringResource(R.string.harvest_removal_combs_dadant), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                }
                 // HV-17: without a weight of the hive type there is no estimate.
                 if (state.combWeight == null) {
                     Text(stringResource(R.string.harvest_removal_no_weight), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
