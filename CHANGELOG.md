@@ -18,7 +18,17 @@ How to write entries (docs/04-architecture/tech-stack-and-build.md#release-notes
 
 ### Deutsch
 
+#### Verbessert
+- Die Etiketten zeigen im farbigen Bereich ein Wabenmuster in Größe echter Bienenwaben.
+- Der QR-Code sitzt in der Mitte des Etiketts. Oben steht groß die Beutennummer, darunter der Name der Beute; ohne Namen steht die Nummer mittig über dem QR-Code. Die Zeile unter dem QR-Code zeigt nur noch den Beutentyp.
+- Die Ansicht einer Beute zeigt keinen QR-Code mehr; er nahm viel Platz ein und wird ohnehin vom Etikett gelesen.
+
 ### English
+
+#### Improved
+- Labels show a honeycomb pattern in the coloured area, with cells the size of real honeycomb.
+- The QR code sits in the middle of the label. The hive number stands large at the top with the hive's name below it; without a name the number stands centred above the QR code. The line below the QR code shows only the hive type.
+- The hive view no longer shows the QR code; it took much room and is read from the label anyway.
 
 ## [0.18.1] – 2026-11-06
 

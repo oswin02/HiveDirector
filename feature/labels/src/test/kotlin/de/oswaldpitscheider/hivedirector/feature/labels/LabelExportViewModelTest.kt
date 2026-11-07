@@ -12,6 +12,8 @@ import de.oswaldpitscheider.hivedirector.core.model.LabelColour
 import de.oswaldpitscheider.hivedirector.core.model.HiveType
 import de.oswaldpitscheider.hivedirector.core.model.IdGenerator
 import de.oswaldpitscheider.hivedirector.core.model.QrCode
+import de.oswaldpitscheider.hivedirector.core.model.repository.WriteResult
+import de.oswaldpitscheider.hivedirector.core.model.validation.HiveInput
 import de.oswaldpitscheider.hivedirector.core.model.calculation.LabelPage
 import de.oswaldpitscheider.hivedirector.core.model.validation.ValidationError
 import de.oswaldpitscheider.hivedirector.core.model.diagnostics.ErrorArea
@@ -83,6 +85,15 @@ class LabelExportViewModelTest {
             state.labels,
         )
         assertNull(state.advance)
+    }
+
+    @Test
+    fun `HM-14 a hive just created can be printed at once`() = test {
+        val created = (hives.create(HiveInput(number = "V-014")) as WriteResult.Saved).value
+
+        val state = exportOf(listOf(created.meta.id)).state.value
+
+        assertEquals(listOf(LabelContent(QrCode.encode(created), "V-014")), state.labels)
     }
 
     @Test

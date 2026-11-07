@@ -65,6 +65,7 @@ Each file records one decision that shaped the project, with the alternatives th
 | [0056](0056-all-hive-types-editable-through-synced-settings.md) | All hive types editable through synced settings | accepted, amends 0042 |
 | [0057](0057-extractions-and-containers.md) | Extractions and containers | accepted, amends 0055 |
 | [0058](0058-container-labels.md) | Container labels | accepted, extends 0038 and 0057 |
+| [0059](0059-honeycomb-pattern-on-labels.md) | Honeycomb pattern on the labels | accepted, extends 0049 |
 
 ## Writing a New Record
 - File name: `NNNN-short-title.md`, numbered in order. Numbers are never reused.

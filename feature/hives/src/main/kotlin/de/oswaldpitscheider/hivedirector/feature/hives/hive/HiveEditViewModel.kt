@@ -54,7 +54,7 @@ data class HiveEditState(
     /** HT-03: the types to pick from, "No type" last. */
     val typeChoices: List<HiveTypeChoice> = emptyList(),
     val errors: Map<HiveField, ValidationError> = emptyMap(),
-    /** Set when a new hive was saved, so its detail with the QR code can open (HM-14). */
+    /** Set when a new hive was saved, so its detail can open (HM-14). */
     val createdId: UUID? = null,
     /** The screen should close: saved, or the hive no longer exists. */
     val closed: Boolean = false,

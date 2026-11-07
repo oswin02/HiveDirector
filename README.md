@@ -126,7 +126,7 @@ export ANDROID_HOME=$HOME/Android/Sdk
 | `app/` | Android application: entry point, Hilt setup, bottom bar and navigation, logging of crashes and opened screens |
 | `core/model/` | Pure Kotlin domain model, tested on the plain JVM, including the sync file format and the error report |
 | `core/data/` | Local database, device settings, the sync run and the error log file (Android library) |
-| `core/ui/` | Theme, shared components, QR code image, amounts in kg |
+| `core/ui/` | Theme, shared components, QR matrix of the labels, amounts in kg |
 | `core/testing/` | Fakes and test data shared by the tests of several modules |
 | `feature/hives/` | Screens for apiaries, hives, colonies, moving colonies and migrating hives |
 | `feature/inspections/` | Inspection screen, and the next due date and inspection history on the colony page |

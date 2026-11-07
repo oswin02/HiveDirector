@@ -35,10 +35,10 @@ import kotlinx.coroutines.launch
 import java.io.OutputStream
 import java.util.UUID
 
-/** What one label shows: the QR code content and the name below it (QR-13). */
 /**
- * What one label shows (QR-13, QR-28): the code, the display name, the number when it differs from the name, the
- * type when the type line is on (QR-30), the frame colour as 0xRRGGBB (QR-37) and whether the app line is on (QR-29).
+ * What one label shows (QR-13, QR-28): the code, the display name, the number when it differs from the name (then the
+ * number stands on top and the name below it), the type when the type line is on (QR-30), the frame colour as
+ * 0xRRGGBB (QR-37) and whether the app line is on (QR-29).
  */
 data class LabelContent(
     val code: String,

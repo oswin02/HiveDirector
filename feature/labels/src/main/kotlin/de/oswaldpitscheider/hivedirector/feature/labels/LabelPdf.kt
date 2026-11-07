@@ -18,13 +18,14 @@ import de.oswaldpitscheider.hivedirector.core.model.calculation.HiveTypeLabel
 import android.graphics.pdf.PdfDocument
 import android.text.TextPaint
 import android.text.TextUtils
+import de.oswaldpitscheider.hivedirector.core.model.calculation.HoneycombPattern
 import de.oswaldpitscheider.hivedirector.core.model.calculation.LabelLines
 import de.oswaldpitscheider.hivedirector.core.model.calculation.LabelPage
 import java.io.OutputStream
 
 /**
  * Writes the labels as a PDF of A4 pages (QR-10, QR-15): each label filled with its type colour (QR-37) with notches
- * for thumbtacks and a thin cutting frame (QR-17, QR-28), the name, the QR code on a white field, number and type and
+ * for thumbtacks, a honeycomb pattern (QR-48) and a thin cutting frame (QR-17, QR-28), the number, the name, the QR code on a white field, the type and
  * the band with the app icon, placed by [LabelLines] (QR-32) in readable sizes and colours (QR-31). Positions on the
  * page come from [PlacedLabel.pages] (QR-14).
  */
@@ -60,11 +61,15 @@ object LabelPdf {
         return pages.size
     }
 
-    const val NAME_MIN_PT = 8f
-    const val DETAILS_MIN_PT = 6.5f
+    const val NUMBER_MIN_PT = 8f
+    const val NAME_MIN_PT = 6.5f
+    const val TYPE_MIN_PT = 6.5f
     const val APP_MIN_PT = 5.5f
 
     private const val FIELD_RADIUS_MM = 2f
+
+    /** QR-48: the plain label colour around each letter, on each side. */
+    private const val HALO_MM = 0.5f
 
     private val cut = Paint().apply {
         style = Paint.Style.STROKE
@@ -73,6 +78,12 @@ object LabelPdf {
     }
     private val fill = Paint().apply {
         style = Paint.Style.FILL
+        isAntiAlias = true
+    }
+    private val honeycomb = Paint().apply {
+        style = Paint.Style.STROKE
+        strokeWidth = mmToPoints(HoneycombPattern.LINE_MM)
+        strokeJoin = Paint.Join.ROUND
         isAntiAlias = true
     }
     private val white = Paint().apply {
@@ -125,7 +136,8 @@ object LabelPdf {
         val top = points(rect.yMm)
         fun x(mm: Float) = left + pointsOf(mm)
         fun y(mm: Float) = top + pointsOf(mm)
-        val lines = LabelLines.place(rect.widthMm, rect.heightMm, label.number != null || label.type != null, label.appLine && texts.appName.isNotEmpty())
+        // QR-28: a label with a name that differs from the number shows the number on top and the name below it.
+        val lines = LabelLines.place(rect.widthMm, rect.heightMm, name = label.number != null, type = label.type != null, appLine = label.appLine && texts.appName.isNotEmpty())
 
         // QR-28, QR-37: the type colour with a notch for a thumbtack at each corner; white behind it.
         val shape = Path()
@@ -137,6 +149,13 @@ object LabelPdf {
         canvas.clipPath(shape)
         fill.color = color(label.colour)
         canvas.drawRect(left, top, left + points(rect.widthMm), top + points(rect.heightMm), fill)
+        // QR-48: the honeycomb in the colour of the band; the band and the QR field cover it.
+        val cells = Path()
+        HoneycombPattern.lines(rect.widthMm.toFloat(), rect.heightMm.toFloat()).forEach { line ->
+            line.forEachIndexed { i, (px, py) -> if (i == 0) cells.moveTo(x(px), y(py)) else cells.lineTo(x(px), y(py)) }
+        }
+        honeycomb.color = color(LabelColours.band(label.colour))
+        canvas.drawPath(cells, honeycomb)
         lines.appBand?.let { band ->
             fill.color = color(LabelColours.band(label.colour))
             canvas.drawRect(left, y(band.topMm), left + points(rect.widthMm), top + points(rect.heightMm), fill)
@@ -158,25 +177,23 @@ object LabelPdf {
             }
         }
 
-        // QR-31: black or white, whichever contrasts more with the colour behind.
+        // QR-31: black or white, whichever contrasts more with the colour behind; QR-48: a halo of the plain colour
+        // keeps the honeycomb away from the letters.
         val ink = color(LabelColours.textOn(label.colour))
-        drawText(canvas, fit(label.title, box(lines.name).width(), box(lines.name).height(), NAME_MIN_PT, bold = true), box(lines.name, left, top), ink)
-        lines.details?.let { details -> drawDetails(canvas, label, texts, box(details, left, top), ink) }
+        val halo = color(label.colour)
+        drawLine(canvas, label.number ?: label.title, box(lines.number, left, top), NUMBER_MIN_PT, ink, halo)
+        lines.name?.let { name -> drawLine(canvas, label.title, box(name, left, top), NAME_MIN_PT, ink, halo) }
+        val type = label.type?.let(texts.typeName)
+        if (type != null) lines.type?.let { room -> drawLine(canvas, type, box(room, left, top), TYPE_MIN_PT, ink, halo) }
         lines.appBand?.let { band -> drawAppBand(canvas, texts, box(band.text, left, top), color(LabelColours.textOn(LabelColours.band(label.colour)))) }
     }
 
     private fun box(b: TextBox, left: Float = 0f, top: Float = 0f) =
         RectF(left + pointsOf(b.xMm), top + pointsOf(b.topMm), left + pointsOf(b.xMm + b.widthMm), top + pointsOf(b.topMm + b.heightMm))
 
-    /** QR-32: number and type in one line; when they do not fit at the minimum, the type goes first. */
-    private fun drawDetails(canvas: Canvas, label: LabelContent, texts: LabelTexts, room: RectF, ink: Int) {
-        val type = label.type?.let(texts.typeName)
-        val both = listOfNotNull(label.number, type).joinToString(" · ")
-        val fitted = fit(both, room.width(), room.height(), DETAILS_MIN_PT, bold = true).let { full ->
-            if (full.shortened && label.number != null && type != null) fit(label.number, room.width(), room.height(), DETAILS_MIN_PT, bold = true) else full
-        }
-        drawText(canvas, fitted, room, ink)
-    }
+    /** QR-32: one line in the largest size that fits its room, not below [min]. */
+    private fun drawLine(canvas: Canvas, value: String, room: RectF, min: Float, ink: Int, halo: Int) =
+        drawText(canvas, fit(value, room.width(), room.height(), min, bold = true), room, ink, halo = halo)
 
     /** QR-28: the app icon in colour (QR-31) and the two lines "Managed with HiveDirector" and "hivedirector.app". */
     private fun drawAppBand(canvas: Canvas, texts: LabelTexts, room: RectF, ink: Int) {
@@ -205,13 +222,23 @@ object LabelPdf {
         drawText(canvas, second, RectF(textLeft, room.top + half, textLeft + textWidth, room.bottom), ink, Paint.Align.LEFT, bold = false)
     }
 
-    private fun drawText(canvas: Canvas, fitted: Fitted, room: RectF, ink: Int, align: Paint.Align = Paint.Align.CENTER, bold: Boolean = true) {
+    /** [halo]: drawn around the letters first, in this colour (QR-48); null for none. */
+    private fun drawText(canvas: Canvas, fitted: Fitted, room: RectF, ink: Int, align: Paint.Align = Paint.Align.CENTER, bold: Boolean = true, halo: Int? = null) {
         text.typeface = if (bold) Typeface.DEFAULT_BOLD else Typeface.DEFAULT
         text.textSize = fitted.size
-        text.color = ink
         text.textAlign = align
         val x = if (align == Paint.Align.CENTER) room.centerX() else room.left
-        canvas.drawText(fitted.text, x, room.centerY() - (text.ascent() + text.descent()) / 2, text)
+        val baseline = room.centerY() - (text.ascent() + text.descent()) / 2
+        if (halo != null) {
+            text.color = halo
+            text.style = Paint.Style.STROKE
+            text.strokeJoin = Paint.Join.ROUND
+            text.strokeWidth = mmToPoints(HALO_MM) * 2
+            canvas.drawText(fitted.text, x, baseline, text)
+            text.style = Paint.Style.FILL
+        }
+        text.color = ink
+        canvas.drawText(fitted.text, x, baseline, text)
         text.textAlign = Paint.Align.CENTER
     }
 }

@@ -10,9 +10,6 @@ import de.oswaldpitscheider.hivedirector.core.testing.FakeHiveTypeSettingReposit
 import de.oswaldpitscheider.hivedirector.core.testing.FakeColonyRepository
 import de.oswaldpitscheider.hivedirector.core.testing.FakeHiveRepository
 import de.oswaldpitscheider.hivedirector.core.model.HiveStatus
-import de.oswaldpitscheider.hivedirector.core.model.QrCode
-import de.oswaldpitscheider.hivedirector.core.model.repository.WriteResult
-import de.oswaldpitscheider.hivedirector.core.model.validation.HiveInput
 import de.oswaldpitscheider.hivedirector.core.ui.state.ScreenState
 import de.oswaldpitscheider.hivedirector.core.testing.MainDispatcherExtension
 import de.oswaldpitscheider.hivedirector.core.testing.apiary
@@ -110,16 +107,6 @@ class HiveDetailViewModelTest {
         assertFalse(viewModel.detail.morePlacements)
         assertEquals(4, viewModel.detail.stays.size)
         assertFalse(viewModel.detail.moreStays)
-    }
-
-    @Test
-    fun `HM-14 a new hive shows its QR code right away`() = runTest {
-        hives.hives.value = emptyList()
-        val created = (hives.create(HiveInput(number = "V-014")) as WriteResult.Saved).value
-
-        val viewModel = detailOf(created.meta.id)
-
-        assertEquals(QrCode.encode(created), viewModel.detail.qrContent)
     }
 
     @Test

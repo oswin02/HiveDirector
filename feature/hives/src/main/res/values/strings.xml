@@ -51,7 +51,6 @@
     <string name="hives_since">since %1$s</string>
     <string name="hives_period">%1$s – %2$s</string>
     <string name="hives_deleted_colony">Deleted colony</string>
-    <string name="hives_qr_description">QR code of hive %1$s</string>
     <string name="hives_hive_delete_title">Delete hive?</string>
     <string name="hives_hive_delete_text">Its placement history and inspections are kept.</string>
     <string name="hives_hive_delete_blocked_title">Hive cannot be deleted</string>

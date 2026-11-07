@@ -8,7 +8,6 @@ import dagger.assisted.AssistedInject
 import dagger.hilt.android.lifecycle.HiltViewModel
 import de.oswaldpitscheider.hivedirector.core.model.ColonyStatus
 import de.oswaldpitscheider.hivedirector.core.model.HiveStatus
-import de.oswaldpitscheider.hivedirector.core.model.QrCode
 import de.oswaldpitscheider.hivedirector.core.model.calculation.HiveNumbers
 import de.oswaldpitscheider.hivedirector.core.model.calculation.Placements
 import de.oswaldpitscheider.hivedirector.core.model.calculation.RECENT_ENTRIES
@@ -44,8 +43,6 @@ data class HiveDetail(
     val notes: String?,
     /** HT-07: null for a hive without a type. */
     val type: HiveTypeLabel? = null,
-    /** HM-14: generated from number and id whenever shown, never stored. */
-    val qrContent: String,
     /** HM-34: the colony living in the hive, or null when it is empty. */
     val currentColonyId: UUID?,
     val currentColony: String?,
@@ -110,7 +107,6 @@ class HiveDetailViewModel @AssistedInject constructor(
             retired = retired,
             notes = hive.notes,
             type = HiveTypes.label(hive, ownTypes.associate { it.meta.id to it.name }, changedTypes),
-            qrContent = QrCode.encode(hive),
             currentColonyId = colonyId,
             currentColony = colonyId?.let(colonyNames::get),
             history = placements.recent(allPlacements).map { PlacementRow(colonyNames[it.colonyId], it.from, it.to, deleted = it.colonyId !in colonyNames) },

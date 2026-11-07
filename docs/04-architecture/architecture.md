@@ -1,6 +1,6 @@
 # HiveDirector – Architecture
 
-As of: 2026-11-06. Status: binding for goals, modules and dependency rules (decisions: [ADR 0005](../07-decisions/0005-multi-module-clean-architecture.md), [ADR 0007](../07-decisions/0007-feature-modules-from-the-start.md)). Layers and key components are a draft: names may change while building, the responsibilities may not.
+As of: 2026-11-07. Status: binding for goals, modules and dependency rules (decisions: [ADR 0005](../07-decisions/0005-multi-module-clean-architecture.md), [ADR 0007](../07-decisions/0007-feature-modules-from-the-start.md)). Layers and key components are a draft: names may change while building, the responsibilities may not.
 
 ## Goals
 - Business logic is plain Kotlin and testable on the JVM, without an emulator.
@@ -14,7 +14,7 @@ As of: 2026-11-06. Status: binding for goals, modules and dependency rules (deci
 | `:app` | `hivedirector.android.application`, `.android.compose`, `.hilt` | Android app | Entry point, Hilt setup, top-level navigation (bottom bar or navigation rail, scan button; LS-01, LS-02), wiring of feature routes, logging of crashes and opened screens to the error log | in place |
 | `:core:model` | `hivedirector.jvm.library` | Pure Kotlin/JVM | Domain entities and value types, validation, calculations, QR content format, label layout, merge, sync file codec, error log rules and report text, repository and service interfaces, the colony selection of this device (`ColonySelection`; WA-08), the interface that makes records from a template for many colonies in one transaction (`TemplateApplier`; TP-20) | in place |
 | `:core:data` | `hivedirector.android.library`, `.hilt` | Android library | Room database, DAOs, repository implementations, sync file access via SAF, sync runner, DataStore settings, the error log file and the trail of record changes, the phone's position from Android's location service (`PositionProvider`, AL-01) | in place |
-| `:core:ui` | `hivedirector.android.library`, `.android.compose` | Android library | Theme (honey colours, Android's dynamic colours when chosen, light or dark; LF-01, LF-09), common components (top bar, queen badge, note chip, fact item, search field, apiary filter, searchable picker, confirm and notice dialogs, save and delete buttons of a form, `ReadableScaffold` with the width limit of LS-03 and LS-04), QR code image (ZXing), sharing a file from the cache (labels, error report), string resources shared by several features | in place |
+| `:core:ui` | `hivedirector.android.library`, `.android.compose` | Android library | Theme (honey colours, Android's dynamic colours when chosen, light or dark; LF-01, LF-09), common components (top bar, queen badge, note chip, fact item, search field, apiary filter, searchable picker, confirm and notice dialogs, save and delete buttons of a form, `ReadableScaffold` with the width limit of LS-03 and LS-04), the QR matrix of the labels (ZXing), sharing a file from the cache (labels, error report), string resources shared by several features | in place |
 | `:core:testing` | `hivedirector.jvm.library` | Pure Kotlin/JVM, test code only | Fakes of the repository interfaces, test data and the main dispatcher extension shared by the tests of several modules; used as `testImplementation` only | in place |
 | `:feature:hives` | library, compose, hilt | Feature | Apiaries with their position (from the phone, pasted or shared from a map app) and navigation, hives with their history of apiaries, colonies, placements, selecting colonies, migrating hives | in place |
 | `:feature:inspections` | library, compose, hilt | Feature | Inspection edit and the inspection section of the colony detail (next due date, history) | in place |
@@ -64,7 +64,7 @@ flowchart LR
 | `Clock`, `IdGenerator`, `DeviceIdProvider`, `TimeZoneProvider` | model (interface), data (impl) | Make time, UUIDs, device ID and the current time zone injectable and testable |
 | `RecordMeta` | model | Common fields `id`, `version`, `updatedAt`, `updatedBy`, `deletedAt` and the rules to touch and delete a record |
 | `QrCode` | model | Encodes and parses the label links of hives and containers (`https://hivedirector.app/h/<UUID>?n=…`, with `&k=c` for a container) |
-| `QrImage` | core:ui | Renders QR content to an image with ZXing core |
+| `QrMatrix` | core:ui | Turns QR content into the matrix of modules the labels draw, with ZXing core |
 | `ScreenState`, `StateContent` | core:ui | Loading, content and empty state of a screen, and the composable that shows each of them |
 | `LabelLayout` | model | Calculates label rectangles on A4 pages from the label page settings |
 | `DueDateCalculator` | model | Next inspection due, end of withdrawal period, season default for today |

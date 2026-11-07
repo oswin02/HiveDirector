@@ -40,7 +40,7 @@ import de.oswaldpitscheider.hivedirector.feature.hives.R
 import de.oswaldpitscheider.hivedirector.feature.hives.message
 import java.util.UUID
 
-/** [onCreated] opens a new hive's detail with its QR code (HM-14); [onClose] returns otherwise. */
+/** [onCreated] opens a new hive's detail (HM-14); [onClose] returns otherwise. */
 @Composable
 internal fun HiveEditScreen(
     id: UUID?,

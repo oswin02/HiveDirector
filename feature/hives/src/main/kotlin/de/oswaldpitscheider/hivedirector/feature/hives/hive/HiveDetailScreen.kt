@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
@@ -25,7 +24,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -37,7 +35,6 @@ import de.oswaldpitscheider.hivedirector.core.ui.component.FactItem
 import de.oswaldpitscheider.hivedirector.core.ui.component.ShowAllButton
 import de.oswaldpitscheider.hivedirector.core.ui.component.colonyLabel
 import de.oswaldpitscheider.hivedirector.core.ui.layout.ReadableScaffold
-import de.oswaldpitscheider.hivedirector.core.ui.qr.QrImage
 import de.oswaldpitscheider.hivedirector.core.ui.state.ScreenState
 import de.oswaldpitscheider.hivedirector.core.ui.state.StateContent
 import de.oswaldpitscheider.hivedirector.feature.hives.R
@@ -121,13 +118,6 @@ private fun HiveDetailContent(
         printedNumber?.let { ScanHint(stringResource(R.string.hives_scan_number_differs, it)) }
         // HM-13: two hives with the same number can arrive through sync; both are kept.
         if (hive.sharedNumber) ScanHint(stringResource(R.string.hives_number_shared))
-        QrImage(
-            content = hive.qrContent,
-            contentDescription = stringResource(R.string.hives_qr_description, hive.number),
-            modifier = Modifier
-                .size(200.dp)
-                .align(Alignment.CenterHorizontally),
-        )
         FactItem(stringResource(R.string.hives_hive_number), hive.number)
         // HT-07: a hive without a type shows none.
         hive.type?.let { FactItem(stringResource(UiR.string.core_ui_hive_type), hiveTypeText(it)) }

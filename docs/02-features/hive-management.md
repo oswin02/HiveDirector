@@ -1,6 +1,6 @@
 # Feature – Hive Management
 
-As of: 2026-11-06. Status: binding. Derived from the requirements and the data model; criteria beyond them were confirmed by the project owner on 2026-10-29.
+As of: 2026-11-07. Status: binding. Derived from the requirements and the data model; criteria beyond them were confirmed by the project owner on 2026-10-29.
 
 Covers apiaries, hives, colonies and placements. Fields and rules: [data model](../03-domain/data-model.md). Terms: [glossary](../01-product/glossary.md).
 
@@ -31,7 +31,7 @@ Covers apiaries, hives, colonies and placements. Fields and rules: [data model](
 | HM-11 | A hive number containing `\|` is rejected with a message. |
 | HM-12 | A hive number already used by another live (not deleted) hive on the device, ignoring case, is rejected with a message. |
 | HM-13 | Two live hives with the same number that arrive through sync are both kept and shown with a warning. |
-| HM-14 | When a hive is created, its QR code is available immediately (see [QR codes](qr-codes-and-labels.md)). |
+| HM-14 | When a hive is created, its label can be printed at once (QR-10, see [QR codes](qr-codes-and-labels.md)). *Changed 2026-11-07:* the hive detail no longer shows the QR code; it took much room and was of no use, as the code is read from the label. |
 | HM-15 | The hive's display name is `name`, or `number` if `name` is empty. |
 | HM-16 | A hive with an open placement cannot be set to `RETIRED` or deleted. The app explains why. Deleting several selected hives (LF-21) stops all of them when one holds a colony. |
 | HM-17 | A hive number is trimmed and must have 1–32 characters. Other values are rejected with a message. |

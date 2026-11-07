@@ -51,7 +51,6 @@
     <string name="hives_since">seit %1$s</string>
     <string name="hives_period">%1$s – %2$s</string>
     <string name="hives_deleted_colony">Gelöschtes Volk</string>
-    <string name="hives_qr_description">QR-Code der Beute %1$s</string>
     <string name="hives_hive_delete_title">Beute löschen?</string>
     <string name="hives_hive_delete_text">Belegungsverlauf und Durchsichten bleiben erhalten.</string>
     <string name="hives_hive_delete_blocked_title">Beute kann nicht gelöscht werden</string>
