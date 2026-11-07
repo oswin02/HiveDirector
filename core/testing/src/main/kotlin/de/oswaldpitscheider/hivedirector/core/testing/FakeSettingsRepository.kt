@@ -1,5 +1,6 @@
 package de.oswaldpitscheider.hivedirector.core.testing
 
+import de.oswaldpitscheider.hivedirector.core.model.LabelCodes
 import de.oswaldpitscheider.hivedirector.core.model.ThemeMode
 import de.oswaldpitscheider.hivedirector.core.model.calculation.LabelPage
 import de.oswaldpitscheider.hivedirector.core.model.calculation.SeasonIntervals
@@ -83,6 +84,12 @@ class FakeSettingsRepository : SettingsRepository {
 
     override suspend fun setLabelTypeLine(on: Boolean) {
         labelTypeLine.value = on
+    }
+
+    override val labelCodes = MutableStateFlow(LabelCodes.ANY_CAMERA)
+
+    override suspend fun setLabelCodes(value: LabelCodes) {
+        labelCodes.value = value
     }
 
     override val onlyMine = MutableStateFlow(false)

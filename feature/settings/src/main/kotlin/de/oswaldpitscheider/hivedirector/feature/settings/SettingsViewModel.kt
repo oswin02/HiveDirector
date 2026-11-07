@@ -3,6 +3,7 @@ package de.oswaldpitscheider.hivedirector.feature.settings
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import de.oswaldpitscheider.hivedirector.core.model.LabelCodes
 import de.oswaldpitscheider.hivedirector.core.model.ThemeMode
 import de.oswaldpitscheider.hivedirector.core.model.calculation.LabelPage
 import de.oswaldpitscheider.hivedirector.core.model.calculation.SeasonIntervals
@@ -57,6 +58,8 @@ data class SettingsState(
     val labelAppLine: Boolean = true,
     /** QR-30: the hive type on the labels. */
     val labelTypeLine: Boolean = false,
+    /** QR-49: who can read new labels. */
+    val labelCodes: LabelCodes = LabelCodes.ANY_CAMERA,
 ) {
     /** Columns and rows for the typed label page (QR-11); null while it is not valid. */
     val labelGrid: Pair<Int, Int>? get() = (labelPage.toInput()?.toLabelPage() as? Validated.Valid)?.value?.let { it.columns to it.rows }
@@ -92,6 +95,9 @@ class SettingsViewModel @Inject constructor(private val settings: SettingsReposi
         }
         viewModelScope.launch {
             settings.labelTypeLine.collect { on -> _state.update { it.copy(labelTypeLine = on) } }
+        }
+        viewModelScope.launch {
+            settings.labelCodes.collect { codes -> _state.update { it.copy(labelCodes = codes) } }
         }
     }
 
@@ -164,13 +170,16 @@ class SettingsViewModel @Inject constructor(private val settings: SettingsReposi
         viewModelScope.launch { settings.setThemeMode(mode) }
     }
 
-    /** LF-01: applies at once, the whole app changes its colours. */
     fun setLabelAppLine(on: Boolean) {
         viewModelScope.launch { settings.setLabelAppLine(on) }
     }
 
     fun setLabelTypeLine(on: Boolean) {
         viewModelScope.launch { settings.setLabelTypeLine(on) }
+    }
+
+    fun setLabelCodes(codes: LabelCodes) {
+        viewModelScope.launch { settings.setLabelCodes(codes) }
     }
 
     fun setWallpaperColours(on: Boolean) {

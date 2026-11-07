@@ -1,5 +1,6 @@
 package de.oswaldpitscheider.hivedirector.feature.settings
 
+import de.oswaldpitscheider.hivedirector.core.model.LabelCodes
 import de.oswaldpitscheider.hivedirector.core.model.ThemeMode
 import de.oswaldpitscheider.hivedirector.core.model.calculation.LabelPage
 import de.oswaldpitscheider.hivedirector.core.model.calculation.SeasonIntervals
@@ -160,5 +161,16 @@ class SettingsViewModelTest {
         assertTrue(settings.labelTypeLine.value)
         assertFalse(vm.state.value.labelAppLine)
         assertTrue(vm.state.value.labelTypeLine)
+    }
+
+    @Test
+    fun `QR-49 the choice who reads the labels shows the stored one and saves a change`() {
+        val vm = settingsOf()
+        assertEquals(LabelCodes.ANY_CAMERA, vm.state.value.labelCodes)
+
+        vm.setLabelCodes(LabelCodes.APP_ONLY)
+
+        assertEquals(LabelCodes.APP_ONLY, settings.labelCodes.value)
+        assertEquals(LabelCodes.APP_ONLY, vm.state.value.labelCodes)
     }
 }

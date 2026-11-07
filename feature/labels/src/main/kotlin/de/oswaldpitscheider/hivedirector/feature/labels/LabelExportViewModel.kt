@@ -1,13 +1,5 @@
 package de.oswaldpitscheider.hivedirector.feature.labels
 
-import de.oswaldpitscheider.hivedirector.core.model.calculation.HiveTypes
-import de.oswaldpitscheider.hivedirector.core.model.HiveTypeSetting
-import de.oswaldpitscheider.hivedirector.core.model.OwnHiveType
-import de.oswaldpitscheider.hivedirector.core.model.repository.HiveTypeSettingRepository
-import de.oswaldpitscheider.hivedirector.core.model.repository.OwnHiveTypeRepository
-import de.oswaldpitscheider.hivedirector.core.model.calculation.LabelColours
-import de.oswaldpitscheider.hivedirector.core.model.calculation.HiveTypeLabel
-import de.oswaldpitscheider.hivedirector.core.model.calculation.HiveTypeChoice
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.assisted.Assisted
@@ -15,12 +7,21 @@ import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
 import dagger.hilt.android.lifecycle.HiltViewModel
 import de.oswaldpitscheider.hivedirector.core.data.di.ComputationDispatcher
-import de.oswaldpitscheider.hivedirector.core.model.diagnostics.ErrorLog
 import de.oswaldpitscheider.hivedirector.core.model.Hive
+import de.oswaldpitscheider.hivedirector.core.model.HiveTypeSetting
 import de.oswaldpitscheider.hivedirector.core.model.IdGenerator
+import de.oswaldpitscheider.hivedirector.core.model.LabelCodes
+import de.oswaldpitscheider.hivedirector.core.model.OwnHiveType
 import de.oswaldpitscheider.hivedirector.core.model.QrCode
+import de.oswaldpitscheider.hivedirector.core.model.calculation.HiveTypeChoice
+import de.oswaldpitscheider.hivedirector.core.model.calculation.HiveTypeLabel
+import de.oswaldpitscheider.hivedirector.core.model.calculation.HiveTypes
+import de.oswaldpitscheider.hivedirector.core.model.calculation.LabelColours
 import de.oswaldpitscheider.hivedirector.core.model.calculation.LabelPage
+import de.oswaldpitscheider.hivedirector.core.model.diagnostics.ErrorLog
 import de.oswaldpitscheider.hivedirector.core.model.repository.HiveRepository
+import de.oswaldpitscheider.hivedirector.core.model.repository.HiveTypeSettingRepository
+import de.oswaldpitscheider.hivedirector.core.model.repository.OwnHiveTypeRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.SettingsRepository
 import de.oswaldpitscheider.hivedirector.core.model.validation.AdvanceLabelsInput
 import de.oswaldpitscheider.hivedirector.core.model.validation.Validated
@@ -107,9 +108,13 @@ class LabelExportViewModel @AssistedInject constructor(
     private var typeLine = false
     private var appLine = true
 
+    /** QR-49: a link or the short code for the app only. */
+    private var codes = LabelCodes.ANY_CAMERA
+
     init {
         viewModelScope.launch {
             val page = settings.labelPage.first()
+            codes = settings.labelCodes.first()
             existing = hives.observeAll().first()
             ownTypes = types.observeAll().first()
             changedTypes = typeSettings.observeAll().first()
@@ -123,7 +128,7 @@ class LabelExportViewModel @AssistedInject constructor(
                 val names = ownTypes.associate { it.meta.id to it.name }
                 val labels = hiveIds.mapNotNull(byId::get).map { hive ->
                     LabelContent(
-                        code = QrCode.encode(hive),
+                        code = QrCode.encode(hive, codes),
                         title = hive.displayName,
                         number = hive.number.value.takeIf { it != hive.displayName },
                         type = HiveTypes.label(hive, names, changedTypes).takeIf { typeLine },
@@ -175,7 +180,7 @@ class LabelExportViewModel @AssistedInject constructor(
                     HiveTypeChoice.None -> LabelColours.HONEY
                 }
                 val labels = result.value.numbers.map { number ->
-                    LabelContent(QrCode.encode(number, ids.newId(), hint), number.value, type = label.takeIf { typeLine }, colour = colour, appLine = appLine)
+                    LabelContent(QrCode.encode(number, ids.newId(), hint, codes), number.value, type = label.takeIf { typeLine }, colour = colour, appLine = appLine)
                 }
                 _state.update { it.copy(advance = form, labels = labels, skipped = result.value.skipped.map { s -> s.value }, error = null) }
             }

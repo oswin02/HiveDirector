@@ -130,7 +130,7 @@ flowchart LR
 | Harvest batch detail | Batch list, scan of a container | Code, date, honey type, container and the day it was emptied, total and the estimated sum of the removals; the extractions with date, person and amount, "Record extraction"; entries (per colony with the apiary on the batch date, whole extractor or deleted colony) in a dialog with "save and next"; "Container emptied"; edit, delete | HV-03–06, HV-08, HV-09, HV-22, HV-24, HV-27, WA-14 |
 | Harvest batch edit | Batch list, batch detail, scan of a free container | Code, date (not in the future), honey type, container (only free ones, also by scanning its label), notes | HV-01, HV-02, HV-11, HV-26, QR-45 |
 | Sync | More | Folder, last sync, state (idle, running, error), sync now, choose or disconnect folder, notices of the last sync | SY-01, SY-02, SY-06–SY-13, SY-17–SY-20 |
-| Settings | More | Season intervals, reminder time, permissions with explanation, label page layout with the line with the app icon and the type line, hive types, wallpaper colours, light or dark | RM-03, RM-31, RM-32, RM-33, QR-11, QR-29, QR-30, LF-01, LF-09 |
+| Settings | More | Season intervals, reminder time, permissions with explanation, label page layout with the line with the app icon, the type line and whether any camera reads the labels, hive types, wallpaper colours, light or dark | RM-03, RM-31, RM-32, RM-33, QR-11, QR-29, QR-30, QR-49, LF-01, LF-09 |
 | About | More | App name and version, license, privacy note, error report (show, share, delete), third-party libraries; a library opens its license text | AB-02–AB-05, ER-05–ER-07, AL-14 |
 
 ## MVP Flows (with Compose UI tests)

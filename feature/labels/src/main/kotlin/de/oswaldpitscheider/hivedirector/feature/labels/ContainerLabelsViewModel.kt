@@ -8,6 +8,7 @@ import dagger.assisted.AssistedInject
 import dagger.hilt.android.lifecycle.HiltViewModel
 import de.oswaldpitscheider.hivedirector.core.data.di.ComputationDispatcher
 import de.oswaldpitscheider.hivedirector.core.model.IdGenerator
+import de.oswaldpitscheider.hivedirector.core.model.LabelCodes
 import de.oswaldpitscheider.hivedirector.core.model.QrCode
 import de.oswaldpitscheider.hivedirector.core.model.calculation.LabelColours
 import de.oswaldpitscheider.hivedirector.core.model.diagnostics.ErrorLog
@@ -54,9 +55,13 @@ class ContainerLabelsViewModel @AssistedInject constructor(
     private var existing: List<String> = emptyList()
     private var appLine = true
 
+    /** QR-49: a link or the short code for the app only. */
+    private var codes = LabelCodes.ANY_CAMERA
+
     init {
         viewModelScope.launch {
             val page = settings.labelPage.first()
+            codes = settings.labelCodes.first()
             val live = containers.observeAll().first()
             existing = live.map { it.name }
             appLine = settings.labelAppLine.first()
@@ -66,7 +71,7 @@ class ContainerLabelsViewModel @AssistedInject constructor(
             } else {
                 val byId = live.associateBy { it.meta.id }
                 val labels = containerIds.mapNotNull(byId::get).map { container ->
-                    LabelContent(QrCode.encodeContainer(container.name, container.meta.id), container.name, colour = LabelColours.CONTAINER, appLine = appLine)
+                    LabelContent(QrCode.encodeContainer(container.name, container.meta.id, codes), container.name, colour = LabelColours.CONTAINER, appLine = appLine)
                 }
                 _state.update { it.copy(loading = false, page = page, labels = labels) }
                 sheet.buildPreview(pause = false)
@@ -93,7 +98,7 @@ class ContainerLabelsViewModel @AssistedInject constructor(
                 is Validated.Invalid -> _state.update { it.copy(advance = form, labels = emptyList(), skipped = emptyList(), error = result.errors.first()) }
                 is Validated.Valid -> {
                     val labels = result.value.numbers.map { name ->
-                        LabelContent(QrCode.encodeContainer(name.value, ids.newId()), name.value, colour = LabelColours.CONTAINER, appLine = appLine)
+                        LabelContent(QrCode.encodeContainer(name.value, ids.newId(), codes), name.value, colour = LabelColours.CONTAINER, appLine = appLine)
                     }
                     _state.update { it.copy(advance = form, labels = labels, skipped = result.value.skipped.map { s -> s.value }, error = null) }
                 }

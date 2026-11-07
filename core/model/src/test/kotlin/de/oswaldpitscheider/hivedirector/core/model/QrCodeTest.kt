@@ -120,4 +120,60 @@ class QrCodeTest {
         assertEquals(QrCode.NotHiveDirectorCode, QrCode.parse("https://hivedirector.app/h/1-2-3-4-5?n=Eimer&k=c"))
         assertEquals(QrCode.NotHiveDirectorCode, QrCode.parse("https://example.org/h/${UUID.randomUUID()}?n=Eimer&k=c"))
     }
+
+    @Test
+    fun `QR-50 a code for the app only is HD, the UUID in base32 and the number`() {
+        assertEquals("HD:H4VJYHT3JVGCVHQ7BINSYPKOL4:V-2026-014", QrCode.encode(hive, LabelCodes.APP_ONLY))
+    }
+
+    @Test
+    fun `QR-49 the link stays the default`() {
+        assertEquals(QrCode.encode(hive), QrCode.encode(hive, LabelCodes.ANY_CAMERA))
+        assertTrue(QrCode.encode(hive).startsWith("https://"))
+    }
+
+    @Test
+    fun `QR-50 QR-03 codes for the app only read back, with the type hint, in any case`() {
+        val own = UUID.randomUUID()
+        val dadant = QrCode.encode(HiveNumber("V-1"), hiveId, QrCode.TypeHint.Predefined(HiveType.DADANT), LabelCodes.APP_ONLY)
+        val mine = QrCode.encode(HiveNumber("V-2"), hiveId, QrCode.TypeHint.Own(own), LabelCodes.APP_ONLY)
+
+        assertEquals(QrCode.Valid("V-2026-014", hiveId), QrCode.parse(QrCode.encode(hive, LabelCodes.APP_ONLY)))
+        assertEquals(QrCode.Valid("V-1", hiveId, QrCode.TypeHint.Predefined(HiveType.DADANT)), QrCode.parse(dadant))
+        assertEquals(QrCode.Valid("V-2", hiveId, QrCode.TypeHint.Own(own)), QrCode.parse(mine))
+        assertEquals(QrCode.Valid("v-2026-014", hiveId), QrCode.parse("hd:h4vjyht3jvgcvhq7binsypkol4:v-2026-014"))
+    }
+
+    @Test
+    fun `QR-50 the number is taken as it is, colons and spaces included`() {
+        val code = QrCode.encode(HiveNumber("A: 7"), hiveId, codes = LabelCodes.APP_ONLY)
+
+        assertEquals(QrCode.Valid("A: 7", hiveId), QrCode.parse(code))
+    }
+
+    @Test
+    fun `QR-50 a container code for the app only is HC, the UUID in base32 and the name`() {
+        val code = QrCode.encodeContainer("Eimer 1", hiveId, LabelCodes.APP_ONLY)
+
+        assertEquals("HC:H4VJYHT3JVGCVHQ7BINSYPKOL4:Eimer 1", code)
+        assertEquals(QrCode.ContainerCode("Eimer 1", hiveId), QrCode.parse(code))
+    }
+
+    @Test
+    fun `QR-50 an unknown type hint is ignored, the code stays valid`() {
+        assertEquals(QrCode.Valid("V-1", hiveId), QrCode.parse("HD:H4VJYHT3JVGCVHQ7BINSYPKOL4/KORB:V-1"))
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = ["HD:H4VJYHT3JVGCVHQ7BINSYPKOL4:", "HD:H4VJYHT3JVGCVHQ7BINSYPKO:V-1", "HD:H4VJYHT3JVGCVHQ7BINSYPKOL1:V-1", "HD:H4VJYHT3JVGCVHQ7BINSYPKOL4", "HC:H4VJYHT3JVGCVHQ7BINSYPKOL4:", "HX:H4VJYHT3JVGCVHQ7BINSYPKOL4:V-1"])
+    fun `QR-50 broken codes for the app only are not HiveDirector codes`(text: String) {
+        assertEquals(QrCode.NotHiveDirectorCode, QrCode.parse(text))
+    }
+
+    @Test
+    fun `QR-51 codes for the app only use error correction Q, links M`() {
+        assertEquals(QrCode.Correction.Q, QrCode.correction(QrCode.encode(hive, LabelCodes.APP_ONLY)))
+        assertEquals(QrCode.Correction.Q, QrCode.correction(QrCode.encodeContainer("Eimer", hiveId, LabelCodes.APP_ONLY)))
+        assertEquals(QrCode.Correction.M, QrCode.correction(QrCode.encode(hive)))
+    }
 }

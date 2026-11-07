@@ -1,27 +1,28 @@
 package de.oswaldpitscheider.hivedirector.feature.labels
 
-import de.oswaldpitscheider.hivedirector.core.testing.testMeta
-import de.oswaldpitscheider.hivedirector.core.testing.FakeOwnHiveTypeRepository
-import de.oswaldpitscheider.hivedirector.core.model.HiveTypeSetting
-import de.oswaldpitscheider.hivedirector.core.testing.FakeHiveTypeSettingRepository
-import de.oswaldpitscheider.hivedirector.core.model.calculation.LabelColours
-import de.oswaldpitscheider.hivedirector.core.model.calculation.HiveTypeLabel
-import de.oswaldpitscheider.hivedirector.core.model.calculation.HiveTypeChoice
-import de.oswaldpitscheider.hivedirector.core.model.OwnHiveType
-import de.oswaldpitscheider.hivedirector.core.model.LabelColour
 import de.oswaldpitscheider.hivedirector.core.model.HiveType
+import de.oswaldpitscheider.hivedirector.core.model.HiveTypeSetting
 import de.oswaldpitscheider.hivedirector.core.model.IdGenerator
+import de.oswaldpitscheider.hivedirector.core.model.LabelCodes
+import de.oswaldpitscheider.hivedirector.core.model.LabelColour
+import de.oswaldpitscheider.hivedirector.core.model.OwnHiveType
 import de.oswaldpitscheider.hivedirector.core.model.QrCode
+import de.oswaldpitscheider.hivedirector.core.model.calculation.HiveTypeChoice
+import de.oswaldpitscheider.hivedirector.core.model.calculation.HiveTypeLabel
+import de.oswaldpitscheider.hivedirector.core.model.calculation.LabelColours
+import de.oswaldpitscheider.hivedirector.core.model.calculation.LabelPage
+import de.oswaldpitscheider.hivedirector.core.model.diagnostics.ErrorArea
 import de.oswaldpitscheider.hivedirector.core.model.repository.WriteResult
 import de.oswaldpitscheider.hivedirector.core.model.validation.HiveInput
-import de.oswaldpitscheider.hivedirector.core.model.calculation.LabelPage
 import de.oswaldpitscheider.hivedirector.core.model.validation.ValidationError
-import de.oswaldpitscheider.hivedirector.core.model.diagnostics.ErrorArea
 import de.oswaldpitscheider.hivedirector.core.testing.FakeErrorLog
 import de.oswaldpitscheider.hivedirector.core.testing.FakeHiveRepository
+import de.oswaldpitscheider.hivedirector.core.testing.FakeHiveTypeSettingRepository
+import de.oswaldpitscheider.hivedirector.core.testing.FakeOwnHiveTypeRepository
 import de.oswaldpitscheider.hivedirector.core.testing.FakeSettingsRepository
 import de.oswaldpitscheider.hivedirector.core.testing.MainDispatcherExtension
 import de.oswaldpitscheider.hivedirector.core.testing.hive
+import de.oswaldpitscheider.hivedirector.core.testing.testMeta
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.async
@@ -85,6 +86,17 @@ class LabelExportViewModelTest {
             state.labels,
         )
         assertNull(state.advance)
+    }
+
+    @Test
+    fun `QR-49 QR-50 with labels for the app only, selected hives and labels in advance get the short code`() {
+        settings.labelCodes.value = LabelCodes.APP_ONLY
+
+        val selected = exportOf(listOf(blue.meta.id)).state.value.labels
+        val advance = exportOf(null).state.value.labels
+
+        assertEquals(listOf(QrCode.encode(blue, LabelCodes.APP_ONLY)), selected.map { it.code })
+        assertTrue(advance.isNotEmpty() && advance.all { it.code.startsWith("HD:") })
     }
 
     @Test

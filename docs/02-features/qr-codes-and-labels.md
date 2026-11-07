@@ -18,7 +18,7 @@ Printing labels is an MVP flow with a Compose UI test (see [testing strategy](..
 |---|---|
 | QR-01 | The QR code content is the link `https://hivedirector.app/h/<hive UUID>?n=<hive number>`, the number percent-encoded, e.g. `https://hivedirector.app/h/3f2a9c1e-…?n=V-2026-014`. *Changed 2026-11-02:* previously `HD\|<number>\|<UUID>` ([ADR 0038](../07-decisions/0038-qr-code-is-a-link.md)). |
 | QR-02 | Generating and parsing are implemented once, centrally, in `core/model`, with JVM unit tests for both directions. |
-| QR-03 | Parsing accepts only `https` links to the host `hivedirector.app` (any case) with the path `/h/<UUID>`, a valid UUID and a non-empty number `n`. Everything else, the old format `HD\|…` included, is reported as "not a HiveDirector code". |
+| QR-03 | Parsing accepts only `https` links to the host `hivedirector.app` (any case) with the path `/h/<UUID>`, a valid UUID and a non-empty number `n`. Everything else, the old format `HD\|…` included, is reported as "not a HiveDirector code". *Changed 2026-11-07:* codes for the app only (QR-50) are accepted too, whatever the setting of QR-49. |
 | QR-04 | The QR code is not stored. It is generated from the hive's number and UUID whenever needed. |
 
 ### Label Page
@@ -57,6 +57,15 @@ Printing labels is an MVP flow with a Compose UI test (see [testing strategy](..
 | QR-45 | A scanned code of a container that exists opens its batch: the one in it now, else the container with the choice to start a batch in it (HV-26). Where a screen asks for a container, e.g. when a batch is started (HV-26), scanning picks it. |
 | QR-46 | Opening a container link outside the app starts HiveDirector and handles the link like a scan (QR-45, QR-47), through the App Link of the hive codes (QR-26). The page of the website for these links is the one of the hive labels. |
 | QR-47 | A valid container code whose UUID belongs to no container offers to create the container with the name and UUID from the code; the name can be changed before (HV-26: unique, 1–20 characters). A deleted container shows a notice and creates nothing, as a deleted hive (QR-24). |
+
+### Codes for the App Only
+*Added 2026-11-07 ([ADR 0060](../07-decisions/0060-labels-for-the-app-only.md)):* a shorter code that only HiveDirector reads, with bigger modules and more error correction.
+
+| ID | Criterion |
+|---|---|
+| QR-49 | The label page layout in the settings chooses whether new labels can be read "with any camera" (the link of QR-01 and QR-42, the default) or "with HiveDirector only" (QR-50), with a line that says what each means. The choice is device-local and applies to the labels of hives, of containers and in advance. |
+| QR-50 | A code for the app only is `HD:` and the hive UUID in base32 (26 characters `A`–`Z` and `2`–`7`, without padding), for a label in advance with a type `/` and the type hint of QR-38 (the code of a predefined type, or the UUID of an own type in base32), then `:` and the hive number as it is, e.g. `HD:H4VJYHT3JVGCVHQ7BINSYPKOL4:V-2026-014`. A container is `HC:`, its UUID in base32, `:` and its name. Parsing accepts both prefixes in any case, rejects an invalid UUID and an empty number or name, and ignores a type hint it does not know; generating and parsing are implemented in `core/model` with JVM unit tests. |
+| QR-51 | QR codes for the app only use error correction level Q (25 % of the code may be damaged); links stay at level M. On the default label (QR-11) a code for the app only has 29 × 29 modules instead of 37 × 37. |
 
 ## Out of Scope
 - Printing directly to a printer without PDF

@@ -3,6 +3,7 @@ package de.oswaldpitscheider.hivedirector.core.data.settings
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
+import de.oswaldpitscheider.hivedirector.core.model.LabelCodes
 import de.oswaldpitscheider.hivedirector.core.model.ThemeMode
 import de.oswaldpitscheider.hivedirector.core.model.calculation.LabelPage
 import de.oswaldpitscheider.hivedirector.core.model.calculation.SeasonIntervals
@@ -124,6 +125,14 @@ class DataStoreSettingsRepository(
 
     override suspend fun setLabelTypeLine(on: Boolean) {
         dataStore.edit { it[SettingsKeys.LABEL_TYPE_LINE] = on }
+    }
+
+    override val labelCodes: Flow<LabelCodes> = dataStore.read { prefs ->
+        prefs[SettingsKeys.LABEL_CODES]?.let { stored -> LabelCodes.entries.firstOrNull { it.name == stored } } ?: LabelCodes.ANY_CAMERA
+    }
+
+    override suspend fun setLabelCodes(value: LabelCodes) {
+        dataStore.edit { it[SettingsKeys.LABEL_CODES] = value.name }
     }
 
     override val onlyMine: Flow<Boolean> = dataStore.read { it[SettingsKeys.ONLY_MINE] ?: false }

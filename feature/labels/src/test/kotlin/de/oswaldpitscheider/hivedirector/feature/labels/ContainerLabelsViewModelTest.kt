@@ -2,6 +2,7 @@ package de.oswaldpitscheider.hivedirector.feature.labels
 
 import de.oswaldpitscheider.hivedirector.core.model.HarvestContainer
 import de.oswaldpitscheider.hivedirector.core.model.IdGenerator
+import de.oswaldpitscheider.hivedirector.core.model.LabelCodes
 import de.oswaldpitscheider.hivedirector.core.model.QrCode
 import de.oswaldpitscheider.hivedirector.core.model.calculation.LabelColours
 import de.oswaldpitscheider.hivedirector.core.model.validation.ValidationError
@@ -56,6 +57,15 @@ class ContainerLabelsViewModelTest {
         assertEquals(listOf(LabelColours.CONTAINER, LabelColours.CONTAINER), state.labels.map { it.colour })
         assertEquals(listOf(null, null), state.labels.map { it.type })
         assertEquals(listOf(null, null), state.labels.map { it.number })
+    }
+
+    @Test
+    fun `QR-49 QR-50 with labels for the app only, containers get the short code`() {
+        settings.labelCodes.value = LabelCodes.APP_ONLY
+
+        val codes = labelsOf(listOf(bucket.meta.id)).state.value.labels.map { it.code }
+
+        assertEquals(listOf(QrCode.encodeContainer("Eimer 1", bucket.meta.id, LabelCodes.APP_ONLY)), codes)
     }
 
     @Test

@@ -15,6 +15,7 @@ internal object SettingsKeys {
     val LAST_AREA = stringPreferencesKey("lastArea")
     val LABEL_APP_LINE = booleanPreferencesKey("labelAppLine")
     val LABEL_TYPE_LINE = booleanPreferencesKey("labelTypeLine")
+    val LABEL_CODES = stringPreferencesKey("labelCodes")
 }
 
 /** Keys in the device state, which Android's backup leaves out (SY-21). Renaming one loses the stored value. */

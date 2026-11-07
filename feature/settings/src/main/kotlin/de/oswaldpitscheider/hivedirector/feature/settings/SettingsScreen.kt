@@ -38,6 +38,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import de.oswaldpitscheider.hivedirector.core.model.LabelCodes
 import de.oswaldpitscheider.hivedirector.core.model.ThemeMode
 import de.oswaldpitscheider.hivedirector.core.model.validation.ValidationError
 import de.oswaldpitscheider.hivedirector.core.ui.component.AppTopBar
@@ -192,6 +193,10 @@ private fun LabelPageSection(state: SettingsState, viewModel: SettingsViewModel)
     // QR-29, QR-30: what the labels show besides the QR code and the name.
     SwitchRow(stringResource(R.string.settings_labels_app_line), state.labelAppLine, viewModel::setLabelAppLine)
     SwitchRow(stringResource(R.string.settings_labels_type_line), state.labelTypeLine, viewModel::setLabelTypeLine)
+    // QR-49: a short code for the app only, or the link any camera opens.
+    val appOnly = state.labelCodes == LabelCodes.APP_ONLY
+    SwitchRow(stringResource(R.string.settings_labels_app_only), appOnly, onCheckedChange = { on -> viewModel.setLabelCodes(if (on) LabelCodes.APP_ONLY else LabelCodes.ANY_CAMERA) })
+    Hint(stringResource(if (appOnly) R.string.settings_labels_app_only_on else R.string.settings_labels_app_only_off))
     val update = viewModel::updateLabelPage
     NumberPair(
         R.string.settings_labels_width to Triple(form.labelWidthMm, errors[LabelPageField.WIDTH]) { v: String -> update(form.copy(labelWidthMm = v)) },

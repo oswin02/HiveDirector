@@ -18,12 +18,18 @@ How to write entries (docs/04-architecture/tech-stack-and-build.md#release-notes
 
 ### Deutsch
 
+#### Neu
+- In den Einstellungen der Etiketten lässt sich wählen, dass neue Etiketten nur mit HiveDirector lesbar sind. Ihr QR-Code ist dann kürzer, größer und robuster gegen Schmutz; die normale Handykamera öffnet die App damit aber nicht. Beide Arten von Etiketten liest die App immer.
+
 #### Verbessert
 - Die Etiketten zeigen im farbigen Bereich ein Wabenmuster in Größe echter Bienenwaben.
 - Der QR-Code sitzt in der Mitte des Etiketts. Oben steht groß die Beutennummer, darunter der Name der Beute; ohne Namen steht die Nummer mittig über dem QR-Code. Die Zeile unter dem QR-Code zeigt nur noch den Beutentyp.
 - Die Ansicht einer Beute zeigt keinen QR-Code mehr; er nahm viel Platz ein und wird ohnehin vom Etikett gelesen.
 
 ### English
+
+#### New
+- In the label settings, new labels can be made readable with HiveDirector only. Their QR code is then shorter, bigger and sturdier against dirt, but the phone's normal camera does not open the app with it. The app always reads both kinds of labels.
 
 #### Improved
 - Labels show a honeycomb pattern in the coloured area, with cells the size of real honeycomb.

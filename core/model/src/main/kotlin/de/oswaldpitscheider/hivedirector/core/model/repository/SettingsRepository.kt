@@ -1,5 +1,6 @@
 package de.oswaldpitscheider.hivedirector.core.model.repository
 
+import de.oswaldpitscheider.hivedirector.core.model.LabelCodes
 import de.oswaldpitscheider.hivedirector.core.model.ThemeMode
 import de.oswaldpitscheider.hivedirector.core.model.calculation.LabelPage
 import de.oswaldpitscheider.hivedirector.core.model.calculation.SeasonIntervals
@@ -36,6 +37,11 @@ interface SettingsRepository {
     val labelTypeLine: Flow<Boolean>
 
     suspend fun setLabelTypeLine(on: Boolean)
+
+    /** QR-49: whether new labels can be read with any camera or with HiveDirector only; any camera until changed. */
+    val labelCodes: Flow<LabelCodes>
+
+    suspend fun setLabelCodes(value: LabelCodes)
 
     /** Light, dark or like the system; like the system until chosen (LF-09). */
     val themeMode: Flow<ThemeMode>

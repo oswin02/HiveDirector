@@ -70,6 +70,9 @@
     </plurals>
     <string name="settings_labels_app_line">Zeile mit App-Symbol und hivedirector.app</string>
     <string name="settings_labels_type_line">Beutentyp</string>
+    <string name="settings_labels_app_only">Nur mit HiveDirector lesbar</string>
+    <string name="settings_labels_app_only_on">Neue Etiketten tragen einen kurzen Code: größer und robuster auf dem Etikett, aber die Handykamera öffnet die App nicht.</string>
+    <string name="settings_labels_app_only_off">Neue Etiketten tragen einen Link: jede Handykamera öffnet HiveDirector, und wer die App nicht hat, findet sie.</string>
     <string name="settings_own_hive_types_colour">Farbe auf dem Etikett</string>
     <string name="settings_saved">Gespeichert</string>
     <string name="settings_hive_types_name_default">Leer zeigt „%1$s“</string>

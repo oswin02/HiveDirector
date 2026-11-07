@@ -1,24 +1,25 @@
 package de.oswaldpitscheider.hivedirector.core.data.settings
 
-import org.junit.Assert.assertTrue
-import de.oswaldpitscheider.hivedirector.core.model.sync.SyncedFile
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
+import de.oswaldpitscheider.hivedirector.core.model.LabelCodes
 import de.oswaldpitscheider.hivedirector.core.model.ThemeMode
 import de.oswaldpitscheider.hivedirector.core.model.calculation.LabelPage
 import de.oswaldpitscheider.hivedirector.core.model.calculation.SeasonIntervals
 import de.oswaldpitscheider.hivedirector.core.model.calculation.SeasonPeriod
+import de.oswaldpitscheider.hivedirector.core.model.sync.SyncNotice
+import de.oswaldpitscheider.hivedirector.core.model.sync.SyncNotices
+import de.oswaldpitscheider.hivedirector.core.model.sync.SyncedFile
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
-import de.oswaldpitscheider.hivedirector.core.model.sync.SyncNotice
-import de.oswaldpitscheider.hivedirector.core.model.sync.SyncNotices
 import kotlinx.coroutines.test.runTest
+import org.junit.Assert.assertTrue
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Test
@@ -256,5 +257,16 @@ class DataStoreSettingsRepositoryTest {
 
         assertEquals(false, settings.labelAppLine.first())
         assertEquals(true, settings.labelTypeLine.first())
+    }
+
+    @Test
+    fun `QR-49 labels can be read with any camera until switched to the app only`() = runTest {
+        val settings = DataStoreSettingsRepository(store(), device())
+
+        assertEquals(LabelCodes.ANY_CAMERA, settings.labelCodes.first())
+
+        settings.setLabelCodes(LabelCodes.APP_ONLY)
+
+        assertEquals(LabelCodes.APP_ONLY, settings.labelCodes.first())
     }
 }
