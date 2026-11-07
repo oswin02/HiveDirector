@@ -48,7 +48,7 @@
     <string name="settings_people_error_missing">Gib einen Namen ein.</string>
     <string name="settings_people_error_too_long">Höchstens 60 Zeichen.</string>
     <string name="settings_hive_types">Beutentypen</string>
-    <string name="settings_hive_types_hint">Name, Etikettenfarbe, ob Honig entnommen wird, und das Gewicht einer vollen Honigwabe kannst du bei jedem Beutentyp ändern. Dadant, Zander, Deutsch Normalmaß, Langstroth, Ablegerkasten und Begattungskästchen gibt es immer. Eigene Kistenmaße legst du hier an; jedes Handy des Betriebs bekommt sie mit dem Abgleich.</string>
+    <string name="settings_hive_types_hint">Name, Etikettenfarbe, ob Honig entnommen wird, das Gewicht einer vollen Honigwabe, die Etikettengröße und den Präfix für Etiketten auf Vorrat kannst du bei jedem Beutentyp ändern. Dadant, Zander, Deutsch Normalmaß, Langstroth, Ablegerkasten und Begattungskästchen gibt es immer. Eigene Kistenmaße legst du hier an; jedes Handy des Betriebs bekommt sie mit dem Abgleich.</string>
     <string name="settings_own_hive_types">Eigene Beutentypen</string>
     <string name="settings_own_hive_types_empty">Noch keine eigenen Beutentypen</string>
     <string name="settings_own_hive_types_add">Beutentyp hinzufügen</string>

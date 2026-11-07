@@ -48,7 +48,7 @@
     <string name="settings_people_error_missing">Enter a name.</string>
     <string name="settings_people_error_too_long">At most 60 characters.</string>
     <string name="settings_hive_types">Hive types</string>
-    <string name="settings_hive_types_hint">Change name, label colour, whether honey is removed and the weight of a full honey comb of any hive type. Dadant, Zander, Deutsch Normalmaß, Langstroth, nucleus box and mating nuc are always there. Add your own box sizes here; every phone of the operation gets them with the sync.</string>
+    <string name="settings_hive_types_hint">Change name, label colour, whether honey is removed, the weight of a full honey comb, the label size and the prefix for labels in advance of any hive type. Dadant, Zander, Deutsch Normalmaß, Langstroth, nucleus box and mating nuc are always there. Add your own box sizes here; every phone of the operation gets them with the sync.</string>
     <string name="settings_own_hive_types">Own hive types</string>
     <string name="settings_own_hive_types_empty">No own hive types yet</string>
     <string name="settings_own_hive_types_add">Add hive type</string>

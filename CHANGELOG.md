@@ -18,6 +18,12 @@ How to write entries (docs/04-architecture/tech-stack-and-build.md#release-notes
 
 ### Deutsch
 
+### English
+
+## [0.19.0] – 2026-11-07
+
+### Deutsch
+
 #### Neu
 - Jeder Beutentyp kann eine eigene Etikettengröße haben, zum Beispiel kleinere Etiketten für Begattungskästchen. Werden Etiketten verschiedener Größe zusammen gedruckt, bekommt jede Größe eigene Seiten.
 - Jeder Beutentyp hat einen eigenen Präfix für Etiketten auf Vorrat, etwa DA- für Dadant oder BK- für Begattungskästchen. Wählst du beim Drucken auf Vorrat einen Typ, steht sein Präfix schon im Feld.
@@ -26,9 +32,9 @@ How to write entries (docs/04-architecture/tech-stack-and-build.md#release-notes
 
 #### Verbessert
 - Die Etiketten zeigen im farbigen Bereich ein Wabenmuster in Größe echter Bienenwaben.
-- Die Zeile mit dem App-Symbol passt jetzt auch auf kleinere Etiketten, sie wird dafür niedriger.
-- Auch auf kleinen Etiketten bleibt der QR-Code mittig; die Nummer wird dafür kleiner.
 - Der QR-Code sitzt in der Mitte des Etiketts. Oben steht groß die Beutennummer, darunter der Name der Beute; ohne Namen steht die Nummer mittig über dem QR-Code. Der Beutentyp steht als schmale Leiste am linken Rand, von unten nach oben gelesen, und macht den QR-Code größer.
+- Auch auf kleinen Etiketten bleibt der QR-Code mittig; die Nummer wird dafür kleiner.
+- Die Zeile mit dem App-Symbol passt jetzt auch auf kleinere Etiketten, sie wird dafür niedriger.
 - Die Ansicht einer Beute zeigt keinen QR-Code mehr; er nahm viel Platz ein und wird ohnehin vom Etikett gelesen.
 
 ### English
@@ -41,9 +47,9 @@ How to write entries (docs/04-architecture/tech-stack-and-build.md#release-notes
 
 #### Improved
 - Labels show a honeycomb pattern in the coloured area, with cells the size of real honeycomb.
-- The line with the app icon now fits smaller labels too; it is shorter there.
-- On small labels too the QR code stays in the middle; the number gets smaller for it.
 - The QR code sits in the middle of the label. The hive number stands large at the top with the hive's name below it; without a name the number stands centred above the QR code. The hive type is a narrow strip along the left edge, read from the bottom up, which makes the QR code bigger.
+- On small labels too the QR code stays in the middle; the number gets smaller for it.
+- The line with the app icon now fits smaller labels too; it is shorter there.
 - The hive view no longer shows the QR code; it took much room and is read from the label anyway.
 
 ## [0.18.1] – 2026-11-06
