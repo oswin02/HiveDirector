@@ -1,6 +1,6 @@
 # Feature – Working at the Apiary
 
-As of: 2026-11-05. Status: binding. Agreed with the project owner on 2026-11-02 for milestone M13, together with [large operations](large-operations.md) (M12). Version 0.11 was already released, so the database (versions 3 and 4) and the sync file (format 3) convert its records.
+As of: 2026-11-07. Status: binding. Agreed with the project owner on 2026-11-02 for milestone M13, together with [large operations](large-operations.md) (M12). Version 0.11 was already released, so the database (versions 3 and 4) and the sync file (format 3) convert its records.
 
 A professional operation works by apiary: a team drives out, goes through 20 to 40 colonies one after another, treats the whole apiary, and migrates hives to a crop and back. Up to 0.10 every colony had to be found and opened on its own, every treatment was one form per colony, a hive's apiary was only its current value, and nobody knew who did what. This spec adds people, tasks, an overview of what was inspected today, actions for many colonies and migration with a history of apiaries. Everything here belongs to the beekeeping and stays free ([ADR 0036](../07-decisions/0036-business-area-is-premium.md)).
 
@@ -39,7 +39,7 @@ Replaces the rounds of 2026-11-02 ([ADR 0053](../07-decisions/0053-inspections-i
 ### Actions for Many Colonies
 | ID | Criterion |
 |---|---|
-| WA-08 | At an apiary, the beekeeper selects colonies: all active ones at once, by tapping, or by scanning hive after hive. Each scan adds the colony and confirms it with a short vibration; a hive without a colony or of another apiary shows a notice and scanning goes on. |
+| WA-08 | At an apiary, the beekeeper selects colonies: all active ones at once, by tapping, or by scanning hive after hive. Each scan adds the colony and confirms it with a short vibration; a hive without a colony or of another apiary shows a notice and scanning goes on. Hives of other apiaries are scanned to move them to this apiary with WA-20. |
 | WA-09 | For the selected colonies, one form records a treatment: one treatment per colony with the same product, dose, dates and withdrawal days. The withdrawal days are entered once and never pre-filled (RM-11). A summary says how many treatments were saved. |
 | WA-10 | For the selected colonies, one form creates a task per colony, with the same title, due date and person. |
 
@@ -56,6 +56,7 @@ Replaces the rounds of 2026-11-02 ([ADR 0053](../07-decisions/0053-inspections-i
 | WA-13 | Changing the apiary of a single hive is a migration of that hive with a date, not an edit of a field. |
 | WA-14 | Inspections, treatments and harvest entries with a colony show the apiary where the colony's hive stood on their date; it is calculated from the placements and the stays, not stored. |
 | WA-15 | When the hives chosen for a migration all came to their apiary from the same apiary on the same day, the target is offered as "back to <apiary>". |
+| WA-20 | *Added 2026-11-07 ([ADR 0063](../07-decisions/0063-scan-hives-to-the-target-apiary.md)):* The menu of an apiary offers "Move hives here by scan". The beekeeper scans hive after hive of any other apiary; each new hive is counted and confirmed with a short vibration, and the number scanned is shown. A hive of this apiary, a deleted hive, a label no hive was created for and a code in another format show a notice, and scanning goes on; a hive scanned again is counted once. A hive without a colony is moved as well (WA-12 moves hives with their colonies). "Done" with at least one hive opens the migration (WA-12) of these hives with this apiary already chosen as target and the date of today; nothing moves before the beekeeper saves it. Without a hive, "Done" returns to the list. |
 
 ## Changed Criteria
 - HM-03: deleting an apiary closes the open stays of its hives on that day; the hives keep their history (WA-11).
