@@ -1,6 +1,6 @@
 # HiveDirector – Roadmap
 
-As of: 2026-11-06. Status: draft.
+As of: 2026-11-07. Status: draft.
 
 The order in which the app is built, from an empty repository to the MVP. Each milestone ends with `./gradlew test` passing, with a passing test for every acceptance criterion assigned to it, and with the milestone check from `CLAUDE.md` before its release. Later milestones build on earlier ones; do not skip ahead.
 
@@ -26,15 +26,16 @@ The order in which the app is built, from an empty repository to the MVP. Each m
 | M17 | Templates and quick actions | Templates for treatments, tasks and inspections; quick actions on the colony detail; a template for the selected colonies or by scanning hive after hive, with undo ([templates and quick actions](../02-features/templates-and-quick-actions.md), [ADR 0043](../07-decisions/0043-withdrawal-days-in-templates.md)); from EXT-08 | TP-* | done |
 | M18 | Apiary position and navigation | Position of an apiary from the phone, coordinates pasted or shared from a map app, navigation with the beekeeper's map app; no map in the app ([apiary position and navigation](../02-features/apiary-location.md), [ADR 0051](../07-decisions/0051-no-map-position-from-gps-and-other-apps.md)); from EXT-10 | AL-* | done |
 | M19 | Honey removal | Honey removal per colony in full honey combs or kg, with an estimate from the weight of a full comb per hive type; the batch is given after the extraction with extractions of their own and containers; all hive types editable in the settings, with removal switched off for nucleus boxes and mating nuc ([honey harvest](../02-features/harvest.md), [ADR 0055](../07-decisions/0055-honey-removal-at-the-colony-batch-after-the-extraction.md), [ADR 0056](../07-decisions/0056-all-hive-types-editable-through-synced-settings.md)) | HV-12 to HV-27, HT-11, HT-12 | done |
+| M20 | Label sizes per type | Label size and prefix for labels in advance per hive type, container types with their own size and prefix, labels of several sizes on pages per size ([ADR 0062](../07-decisions/0062-label-size-and-prefix-per-type.md)) | HT-13, HT-14, HV-28, HV-29, QR-52, QR-53 | done |
 
 Green milestones are done. When a milestone's state changes in the table, change the `class` line too.
 
 ```mermaid
 flowchart LR
     M0["M0 Project skeleton"] --> M1["M1 Domain core"] --> M2["M2 Persistence"] --> M3["M3 App shell and<br/>hive management"]
-    M3 --> M4["M4 Inspections"] --> M5["M5 Treatments and<br/>reminders"] --> M6["M6 Honey harvest"] --> M7["M7 QR labels and<br/>scanner"] --> M8["M8 Sync"] --> M9["M9 Release readiness"] --> M10["M10 Look and feel"] --> M11["M11 Error report"] --> M12["M12 Large operations"] --> M13["M13 Working at<br/>the apiary"] --> M14["M14 Large screens"] --> M15["M15 Smoother setup"] --> M16["M16 Hive types and<br/>nicer labels"] --> M17["M17 Templates and<br/>quick actions"] --> M18["M18 Apiary position<br/>and navigation"] --> M19["M19 Honey removal"]
+    M3 --> M4["M4 Inspections"] --> M5["M5 Treatments and<br/>reminders"] --> M6["M6 Honey harvest"] --> M7["M7 QR labels and<br/>scanner"] --> M8["M8 Sync"] --> M9["M9 Release readiness"] --> M10["M10 Look and feel"] --> M11["M11 Error report"] --> M12["M12 Large operations"] --> M13["M13 Working at<br/>the apiary"] --> M14["M14 Large screens"] --> M15["M15 Smoother setup"] --> M16["M16 Hive types and<br/>nicer labels"] --> M17["M17 Templates and<br/>quick actions"] --> M18["M18 Apiary position<br/>and navigation"] --> M19["M19 Honey removal"] --> M20["M20 Label sizes<br/>per type"]
     classDef done fill:#c8e6c9,stroke:#2e7d32,color:#000
-    class M0,M1,M2,M3,M4,M5,M6,M7,M8,M9,M10,M11,M12,M13,M14,M15,M16,M17,M18,M19 done
+    class M0,M1,M2,M3,M4,M5,M6,M7,M8,M9,M10,M11,M12,M13,M14,M15,M16,M17,M18,M19,M20 done
 ```
 
 ## After the MVP

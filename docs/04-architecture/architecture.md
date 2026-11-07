@@ -19,7 +19,7 @@ As of: 2026-11-07. Status: binding for goals, modules and dependency rules (deci
 | `:feature:hives` | library, compose, hilt | Feature | Apiaries with their position (from the phone, pasted or shared from a map app) and navigation, hives with their history of apiaries, colonies, placements, selecting colonies, migrating hives | in place |
 | `:feature:inspections` | library, compose, hilt | Feature | Inspection edit and the inspection section of the colony detail (next due date, history) | in place |
 | `:feature:reminders` | library, compose, hilt | Feature | Treatments, tasks, treatments and tasks for many colonies, due overview, notification scheduling, boot receiver, notification permissions | in place |
-| `:feature:harvest` | library, compose, hilt | Feature | Honey removals, extractions, batches, entries and containers, and the harvest section of the colony detail | in place |
+| `:feature:harvest` | library, compose, hilt | Feature | Honey removals, extractions, batches, entries, containers and container types, and the harvest section of the colony detail | in place |
 | `:feature:labels` | library, compose, hilt | Feature | Label page export (PDF) for selected hives and containers and in advance, in the colour of the hive type | in place |
 | `:feature:scanner` | library, compose, hilt | Feature | CameraX + ML Kit scanner, camera permission, scan result handling, selecting colonies by scan, opening a label's link, creating a hive from a label printed in advance, scanning hive after hive for removals, picking and creating containers from their labels, scanning hive after hive with a template (TP-21) | in place |
 | `:feature:templates` | library, compose, hilt | Feature | Templates for treatments, tasks and inspections: list, order, edit (TP-01 to TP-04), the quick actions of the colony detail with undo (TP-10, TP-11), a template for the selected colonies with the summary (TP-20 to TP-23); the inspection values of a template come from a slot filled by `:feature:inspections` | in place |
@@ -70,6 +70,7 @@ flowchart LR
 | `DueDateCalculator` | model | Next inspection due, end of withdrawal period, season default for today |
 | `SeasonIntervals` | model | Season default intervals as periods by start day ([ADR 0016](../07-decisions/0016-season-periods-by-start-date.md)) |
 | `Placements`, `QueenColour`, `HarvestTotals`, `HoneyRemovals`, `HarvestContainers` | model | Current hive and colony, hive on a date, queen marking colour, batch total, whether honey can be removed and its estimate, what the containers hold |
+| `LabelSizes`, `LabelGroups`, `HiveTypePrefixes` | model | The label size and the prefix of a type, and the pages per size when labels of several sizes are printed together (HT-13, HT-14, QR-52) |
 | `SyncMerge` | model | Pure `merge(local, remote, base) -> MergeResult(records, notices)`; `base` holds the per-record `syncedVersion` |
 | `SyncFileCodec` | model | JSON ↔ sync snapshot with kotlinx-serialization, deterministic output, format version upgrades |
 | `SyncRunner` | data | Runs the sync steps from the [sync format](sync-format.md#a-sync-run), one at a time |
@@ -77,7 +78,7 @@ flowchart LR
 | `ReminderScheduler` | model (interface), feature:reminders (impl) | Reschedules all notifications from current data: one exact alarm on the next day with something due ([ADR 0022](../07-decisions/0022-one-daily-alarm.md)). Called on every data change, by the alarm itself and after restart, time change and app update |
 | `ScanResolver`, `ContainerScans` | model | What a scanned text leads to: colony, hive, new hive or notice (QR-22–QR-25); the colony for the modes that scan hive after hive (HV-14, TP-21); the batch or offer of a container (QR-45, QR-47) |
 | `DueItems`, `NotificationPlan` | model | Everything due (RM-37) and when the daily alarm rings (RM-31, RM-38, RM-39) |
-| Repositories | model (interface), data (impl) | One per aggregate: apiaries, hives with their stays, colonies with placements, inspections, treatments, harvest batches with entries, honey removals, extractions, containers, tasks, people, own hive types, hive type settings, templates |
+| Repositories | model (interface), data (impl) | One per aggregate: apiaries, hives with their stays, colonies with placements, inspections, treatments, harvest batches with entries, honey removals, extractions, containers, container types, tasks, people, own hive types, hive type settings, templates |
 | `ErrorLog` | model (interface, rules, report text), data (impl, file) | Keeps errors, crashes and the trail of the last actions on the device; every place that catches an error reports it ([ADR 0030](../07-decisions/0030-local-error-log-shared-by-the-user.md)) |
 
 ## Cross-Cutting Rules

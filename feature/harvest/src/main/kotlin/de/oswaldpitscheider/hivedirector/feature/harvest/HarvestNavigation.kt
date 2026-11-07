@@ -5,6 +5,7 @@ import androidx.navigation3.runtime.NavKey
 import de.oswaldpitscheider.hivedirector.feature.harvest.batch.BatchDetailScreen
 import de.oswaldpitscheider.hivedirector.feature.harvest.batch.BatchEditScreen
 import de.oswaldpitscheider.hivedirector.feature.harvest.batch.BatchListScreen
+import de.oswaldpitscheider.hivedirector.feature.harvest.batch.ContainerTypesScreen
 import de.oswaldpitscheider.hivedirector.feature.harvest.batch.ContainersScreen
 import de.oswaldpitscheider.hivedirector.feature.harvest.batch.ExtractionEditScreen
 import de.oswaldpitscheider.hivedirector.feature.harvest.batch.OpenRemovalsScreen
@@ -29,6 +30,9 @@ data object OpenRemovalsRoute : NavKey
 
 /** HV-26: the containers of the honey harvest. */
 data object ContainersRoute : NavKey
+
+/** HV-28: the container types. */
+data object ContainerTypesRoute : NavKey
 
 /** Screens of this feature, wired into the app's navigation by `:app` (ADR 0018). */
 fun EntryProviderScope<NavKey>.harvestEntries(
@@ -59,7 +63,8 @@ fun EntryProviderScope<NavKey>.harvestEntries(
             onClose = back,
         )
     }
-    entry<ContainersRoute> { ContainersScreen(onPrintLabels = printContainerLabels, onBack = back) }
+    entry<ContainersRoute> { ContainersScreen(onPrintLabels = printContainerLabels, onContainerTypes = { navigate(ContainerTypesRoute) }, onBack = back) }
+    entry<ContainerTypesRoute> { ContainerTypesScreen(onBack = back) }
     entry<ExtractionEditRoute> { route -> ExtractionEditScreen(route.batchId, route.id, onClose = back) }
     entry<OpenRemovalsRoute> { OpenRemovalsScreen(onOpen = { colonyId, id -> navigate(RemovalEditRoute(colonyId, id)) }, onBack = back) }
     entry<RemovalEditRoute> { route -> RemovalEditScreen(route.colonyId, route.id, onClose = back) }

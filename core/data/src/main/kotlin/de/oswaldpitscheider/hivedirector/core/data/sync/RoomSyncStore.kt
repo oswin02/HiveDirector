@@ -8,20 +8,21 @@ import de.oswaldpitscheider.hivedirector.core.data.db.toEntity
 import de.oswaldpitscheider.hivedirector.core.model.Apiary
 import de.oswaldpitscheider.hivedirector.core.model.Colony
 import de.oswaldpitscheider.hivedirector.core.model.ColonyPlacement
+import de.oswaldpitscheider.hivedirector.core.model.ContainerType
 import de.oswaldpitscheider.hivedirector.core.model.HarvestBatch
-import de.oswaldpitscheider.hivedirector.core.model.HarvestEntry
-import de.oswaldpitscheider.hivedirector.core.model.Hive
-import de.oswaldpitscheider.hivedirector.core.model.Inspection
-import de.oswaldpitscheider.hivedirector.core.model.HiveStay
-import de.oswaldpitscheider.hivedirector.core.model.Person
 import de.oswaldpitscheider.hivedirector.core.model.HarvestContainer
+import de.oswaldpitscheider.hivedirector.core.model.HarvestEntry
 import de.oswaldpitscheider.hivedirector.core.model.HarvestExtraction
 import de.oswaldpitscheider.hivedirector.core.model.HarvestRemoval
+import de.oswaldpitscheider.hivedirector.core.model.Hive
+import de.oswaldpitscheider.hivedirector.core.model.HiveStay
 import de.oswaldpitscheider.hivedirector.core.model.HiveTypeSetting
+import de.oswaldpitscheider.hivedirector.core.model.Inspection
 import de.oswaldpitscheider.hivedirector.core.model.OwnHiveType
-import de.oswaldpitscheider.hivedirector.core.model.Template
-import de.oswaldpitscheider.hivedirector.core.model.Task
+import de.oswaldpitscheider.hivedirector.core.model.Person
 import de.oswaldpitscheider.hivedirector.core.model.SyncedRecord
+import de.oswaldpitscheider.hivedirector.core.model.Task
+import de.oswaldpitscheider.hivedirector.core.model.Template
 import de.oswaldpitscheider.hivedirector.core.model.Treatment
 import de.oswaldpitscheider.hivedirector.core.model.sync.SyncItem
 import kotlinx.coroutines.flow.Flow
@@ -84,6 +85,7 @@ class RoomSyncStore @Inject constructor(private val db: HiveDirectorDatabase) {
             dao.upsertTemplates(records.filterIsInstance<Template>().map { it.toEntity(it.meta.version) })
             dao.upsertHiveTypeSettings(records.filterIsInstance<HiveTypeSetting>().map { it.toEntity(it.meta.version) })
             dao.upsertHarvestContainers(records.filterIsInstance<HarvestContainer>().map { it.toEntity(it.meta.version) })
+            dao.upsertContainerTypes(records.filterIsInstance<ContainerType>().map { it.toEntity(it.meta.version) })
             dao.upsertHarvestExtractions(records.filterIsInstance<HarvestExtraction>().map { it.toEntity(it.meta.version) })
             dao.upsertHarvestRemovals(records.filterIsInstance<HarvestRemoval>().map { it.toEntity(it.meta.version) })
 
@@ -104,6 +106,7 @@ class RoomSyncStore @Inject constructor(private val db: HiveDirectorDatabase) {
             dao.purgeHarvestRemovals(purgeBefore)
             dao.purgeHarvestExtractions(purgeBefore)
             dao.purgeHarvestContainers(purgeBefore)
+            dao.purgeContainerTypes(purgeBefore)
         }
     }
 
@@ -129,5 +132,6 @@ class RoomSyncStore @Inject constructor(private val db: HiveDirectorDatabase) {
             dao.allHiveTypeSettings().map { it.toDomain() to it.meta } +
             dao.allHarvestRemovals().map { it.toDomain() to it.meta } +
             dao.allHarvestExtractions().map { it.toDomain() to it.meta } +
-            dao.allHarvestContainers().map { it.toDomain() to it.meta }
+            dao.allHarvestContainers().map { it.toDomain() to it.meta } +
+            dao.allContainerTypes().map { it.toDomain() to it.meta }
 }

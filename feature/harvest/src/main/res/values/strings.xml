@@ -112,4 +112,25 @@
     <string name="harvest_batch_container_deleted">Deleted container</string>
     <string name="harvest_batch_container_emptied">%1$s, emptied on %2$s</string>
     <string name="harvest_batch_container_empty">Container emptied</string>
+    <string name="harvest_container_types">Container types</string>
+    <string name="harvest_container_type_add">Add container type</string>
+    <string name="harvest_container_types_hint">Kinds of containers, such as buckets or barrels. Each has a prefix for labels in advance and, if you like, its own label size.</string>
+    <string name="harvest_container_types_empty">No container types yet</string>
+    <string name="harvest_container_type_new">New container type</string>
+    <string name="harvest_container_type_edit">Edit container type</string>
+    <string name="harvest_container_type_name">Name</string>
+    <string name="harvest_container_type_size">%1$d × %2$d mm</string>
+    <string name="harvest_container_type_delete_title">Delete container type?</string>
+    <string name="harvest_container_type_delete_text">The type is removed from the list.</string>
+    <string name="harvest_container_type_error_taken">This container type already exists.</string>
+    <string name="harvest_container_type">Container type</string>
+    <string name="harvest_container_no_type">No type</string>
+    <plurals name="harvest_container_type_containers">
+        <item quantity="one">%d container</item>
+        <item quantity="other">%d containers</item>
+    </plurals>
+    <plurals name="harvest_container_type_in_use">
+        <item quantity="one">%d container has this type, so it cannot be deleted.</item>
+        <item quantity="other">%d containers have this type, so it cannot be deleted.</item>
+    </plurals>
 </resources>

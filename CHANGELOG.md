@@ -19,6 +19,9 @@ How to write entries (docs/04-architecture/tech-stack-and-build.md#release-notes
 ### Deutsch
 
 #### Neu
+- Jeder Beutentyp kann eine eigene Etikettengröße haben, zum Beispiel kleinere Etiketten für Begattungskästchen. Werden Etiketten verschiedener Größe zusammen gedruckt, bekommt jede Größe eigene Seiten.
+- Jeder Beutentyp hat einen eigenen Präfix für Etiketten auf Vorrat, etwa DA- für Dadant oder BK- für Begattungskästchen. Wählst du beim Drucken auf Vorrat einen Typ, steht sein Präfix schon im Feld.
+- Neu sind Behältertypen wie Eimer oder Fass, mit Präfix und Etikettengröße. Jedem Behälter kannst du einen Typ geben.
 - In den Einstellungen der Etiketten lässt sich wählen, dass neue Etiketten nur mit HiveDirector lesbar sind. Ihr QR-Code ist dann kürzer, größer und robuster gegen Schmutz; die normale Handykamera öffnet die App damit aber nicht. Beide Arten von Etiketten liest die App immer.
 
 #### Verbessert
@@ -31,6 +34,9 @@ How to write entries (docs/04-architecture/tech-stack-and-build.md#release-notes
 ### English
 
 #### New
+- Every hive type can have its own label size, for example smaller labels for mating nucs. When labels of different sizes are printed together, each size gets its own pages.
+- Every hive type has its own prefix for labels in advance, such as DA- for Dadant or BK- for mating nucs. When you pick a type for labels in advance, its prefix is already filled in.
+- New container types, such as bucket or barrel, with a prefix and a label size. You can give each container a type.
 - In the label settings, new labels can be made readable with HiveDirector only. Their QR code is then shorter, bigger and sturdier against dirt, but the phone's normal camera does not open the app with it. The app always reads both kinds of labels.
 
 #### Improved

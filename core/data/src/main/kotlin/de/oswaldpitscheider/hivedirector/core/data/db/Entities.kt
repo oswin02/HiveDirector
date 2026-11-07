@@ -22,7 +22,7 @@ data class ApiaryEntity(
 )
 
 /** Up to version 3 with an `apiaryId`; since version 4 the apiary is in [HiveStayEntity] (WA-11). */
-@Entity(tableName = "hive", primaryKeys = ["id"])
+@Entity(tableName = "hive", primaryKeys = ["id"], indices = [Index("ownTypeId")])
 data class HiveEntity(
     @Embedded val meta: MetaColumns,
     val number: String,
@@ -109,7 +109,7 @@ data class TreatmentEntity(
     val personId: UUID?,
 )
 
-@Entity(tableName = "harvest_batch", primaryKeys = ["id"])
+@Entity(tableName = "harvest_batch", primaryKeys = ["id"], indices = [Index("containerId")])
 data class HarvestBatchEntity(
     @Embedded val meta: MetaColumns,
     val code: String,
@@ -124,10 +124,22 @@ data class HarvestBatchEntity(
 )
 
 /** Since version 7 (HV-26): a container of honey. */
-@Entity(tableName = "harvest_container", primaryKeys = ["id"])
+@Entity(tableName = "harvest_container", primaryKeys = ["id"], indices = [Index("typeId")])
 data class HarvestContainerEntity(
     @Embedded val meta: MetaColumns,
     val name: String,
+    /** Since version 8 (HV-29). */
+    val typeId: UUID? = null,
+)
+
+/** Since version 8 (HV-28): a kind of container with its prefix and label size. */
+@Entity(tableName = "container_type", primaryKeys = ["id"])
+data class ContainerTypeEntity(
+    @Embedded val meta: MetaColumns,
+    val name: String,
+    val prefix: String,
+    val labelWidthMm: Int? = null,
+    val labelHeightMm: Int? = null,
 )
 
 @Entity(tableName = "harvest_entry", primaryKeys = ["id"], indices = [Index("batchId"), Index("colonyId")])
@@ -162,10 +174,15 @@ data class OwnHiveTypeEntity(
     @ColumnInfo(defaultValue = "1") val removalAllowed: Boolean = true,
     /** Since version 7 (HV-20): grams of a full honey comb. */
     val combWeightGrams: Int? = null,
+    /** Since version 8 (HT-14); filled from the name by the migration. */
+    @ColumnInfo(defaultValue = "") val prefix: String = "",
+    /** Since version 8 (HT-13). */
+    val labelWidthMm: Int? = null,
+    val labelHeightMm: Int? = null,
 )
 
 /** Since version 7 (HV-22): one run of extracting combs, a part of a batch. */
-@Entity(tableName = "harvest_extraction", primaryKeys = ["id"])
+@Entity(tableName = "harvest_extraction", primaryKeys = ["id"], indices = [Index("batchId"), Index("personId")])
 data class HarvestExtractionEntity(
     @Embedded val meta: MetaColumns,
     val batchId: UUID,
@@ -175,7 +192,7 @@ data class HarvestExtractionEntity(
 )
 
 /** Since version 7 (HV-12): honey taken from a colony before the extraction. */
-@Entity(tableName = "harvest_removal", primaryKeys = ["id"])
+@Entity(tableName = "harvest_removal", primaryKeys = ["id"], indices = [Index("colonyId"), Index("personId"), Index("extractionId")])
 data class HarvestRemovalEntity(
     @Embedded val meta: MetaColumns,
     val colonyId: UUID,
@@ -197,10 +214,14 @@ data class HiveTypeSettingEntity(
     val colour: String? = null,
     val removalAllowed: Boolean? = null,
     val combWeightGrams: Int? = null,
+    /** Since version 8 (HT-13, HT-14). */
+    val prefix: String? = null,
+    val labelWidthMm: Int? = null,
+    val labelHeightMm: Int? = null,
 )
 
 /** Since version 6 (TP-01): one row for every kind; the columns of another kind are null. */
-@Entity(tableName = "template", primaryKeys = ["id"])
+@Entity(tableName = "template", primaryKeys = ["id"], indices = [Index("personId")])
 data class TemplateEntity(
     @Embedded val meta: MetaColumns,
     val kind: String,

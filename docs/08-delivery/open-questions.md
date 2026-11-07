@@ -1,6 +1,6 @@
 # HiveDirector – Open Questions
 
-As of: 2026-11-06. Status: draft.
+As of: 2026-11-07. Status: draft.
 
 All open points in one place. When a question is answered, move the answer into the right document (and a decision record if there were real alternatives), then delete the question here.
 
@@ -89,6 +89,7 @@ Questions about the extensions in the [backlog](backlog.md). They need answers o
 - No weight is preset for any hive type, because it depends on the frames of the operation. Should the app suggest a typical weight per type?
 - The weight of a type is synced, so all phones of an operation estimate alike ([ADR 0056](../07-decisions/0056-all-hive-types-editable-through-synced-settings.md)); a removal keeps the estimate it was saved with. Should a changed weight offer to recalculate the open removals?
 - A container can only hold one batch at a time. Is that enough, or can two batches share a container? Assumed: one.
+- Transferring honey from one container into another: wanted by the owner for later (2026-11-07). Does the batch move with its whole amount and a date, and does the old container become free? Not specified yet.
 - The honey type of a removal is free text with the earlier types offered. Should the types become a list of their own, as hive types are?
 
 ### EXT-10 Apiary Position and Navigation

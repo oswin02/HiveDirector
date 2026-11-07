@@ -58,6 +58,14 @@ Printing labels is an MVP flow with a Compose UI test (see [testing strategy](..
 | QR-46 | Opening a container link outside the app starts HiveDirector and handles the link like a scan (QR-45, QR-47), through the App Link of the hive codes (QR-26). The page of the website for these links is the one of the hive labels. |
 | QR-47 | A valid container code whose UUID belongs to no container offers to create the container with the name and UUID from the code; the name can be changed before (HV-26: unique, 1–20 characters). A deleted container shows a notice and creates nothing, as a deleted hive (QR-24). |
 
+### Labels of Several Sizes
+*Added 2026-11-07 ([ADR 0062](../07-decisions/0062-label-size-and-prefix-per-type.md)):* labels take the size of their type (HT-13, HV-29).
+
+| ID | Criterion |
+|---|---|
+| QR-52 | Labels of different sizes printed together are put on pages per size: each size starts on a new page with its own grid (QR-11, QR-14), in the order in which the size first appears among the selected labels; margin and gap are those of the settings. The preview shows the same pages, and the count names all labels and pages. |
+| QR-53 | In the form for labels in advance (QR-19, QR-38), picking a type presets the prefix with the type's prefix (HT-14), unless the beekeeper changed the prefix, and the labels take the type's size (HT-13); without a type the prefix is `V-` and the size that of the settings. The form for labels of containers in advance (QR-44) offers the container types (HV-28) in the same way, "No type" by default, with `Eimer-` without a type. |
+
 ### Codes for the App Only
 *Added 2026-11-07 ([ADR 0060](../07-decisions/0060-labels-for-the-app-only.md)):* a shorter code that only HiveDirector reads, with bigger modules and more error correction.
 
@@ -66,6 +74,10 @@ Printing labels is an MVP flow with a Compose UI test (see [testing strategy](..
 | QR-49 | The label page layout in the settings chooses whether new labels can be read "with any camera" (the link of QR-01 and QR-42, the default) or "with HiveDirector only" (QR-50), with a line that says what each means. The choice is device-local and applies to the labels of hives, of containers and in advance. |
 | QR-50 | A code for the app only is `HD:` and the hive UUID in base32 (26 characters `A`–`Z` and `2`–`7`, without padding), for a label in advance with a type `/` and the type hint of QR-38 (the code of a predefined type, or the UUID of an own type in base32), then `:` and the hive number as it is, e.g. `HD:H4VJYHT3JVGCVHQ7BINSYPKOL4:V-2026-014`. A container is `HC:`, its UUID in base32, `:` and its name. Parsing accepts both prefixes in any case, rejects an invalid UUID and an empty number or name, and ignores a type hint it does not know; generating and parsing are implemented in `core/model` with JVM unit tests. |
 | QR-51 | QR codes for the app only use error correction level Q (25 % of the code may be damaged); links stay at level M. On the default label (QR-11) a code for the app only has 29 × 29 modules instead of 37 × 37. |
+
+## Changed Criteria
+- QR-44: the form offers the container types, whose prefix and size the labels take (QR-53).
+- QR-11: the label size of the settings applies to labels whose type has no size of its own (QR-52).
 
 ## Out of Scope
 - Printing directly to a printer without PDF

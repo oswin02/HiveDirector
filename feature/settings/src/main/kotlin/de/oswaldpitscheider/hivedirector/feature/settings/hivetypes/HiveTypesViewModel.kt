@@ -7,10 +7,13 @@ import de.oswaldpitscheider.hivedirector.core.model.Grams
 import de.oswaldpitscheider.hivedirector.core.model.HiveType
 import de.oswaldpitscheider.hivedirector.core.model.HiveTypeSetting
 import de.oswaldpitscheider.hivedirector.core.model.LabelColour
+import de.oswaldpitscheider.hivedirector.core.model.LabelSize
+import de.oswaldpitscheider.hivedirector.core.model.calculation.HiveTypePrefixes
 import de.oswaldpitscheider.hivedirector.core.model.calculation.HiveTypes
 import de.oswaldpitscheider.hivedirector.core.model.calculation.LabelColours
 import de.oswaldpitscheider.hivedirector.core.model.repository.HiveTypeSettingRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.OwnHiveTypeRepository
+import de.oswaldpitscheider.hivedirector.core.model.repository.SettingsRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.WriteResult
 import de.oswaldpitscheider.hivedirector.core.model.validation.HiveTypeSettingInput
 import de.oswaldpitscheider.hivedirector.core.model.validation.OwnHiveTypeInput
@@ -26,7 +29,16 @@ import kotlinx.coroutines.launch
 import java.util.UUID
 import javax.inject.Inject
 
-data class OwnTypeRow(val id: UUID, val name: String, val hives: Int, val colour: LabelColour = LabelColour.TEAL)
+data class OwnTypeRow(
+    val id: UUID,
+    val name: String,
+    val hives: Int,
+    val colour: LabelColour = LabelColour.TEAL,
+    /** HT-14. */
+    val prefix: String = "",
+    /** HT-13: null uses the label page of the settings. */
+    val labelSize: LabelSize? = null,
+)
 
 /** HT-11: a predefined type as it is now; [name] is null while it shows the name in the app's language (HT-12). */
 data class PredefinedTypeRow(
@@ -35,6 +47,10 @@ data class PredefinedTypeRow(
     val colour: LabelColour,
     val removalAllowed: Boolean,
     val combWeight: Grams?,
+    /** HT-14: the changed prefix or the default of the type. */
+    val prefix: String = "",
+    /** HT-13: null uses the label page of the settings. */
+    val labelSize: LabelSize? = null,
 )
 
 /** The dialog for adding ([id] null) or editing an own type, or for editing the predefined [type]. */
@@ -50,6 +66,13 @@ data class OwnTypeForm(
     /** HV-20: the weight of a full honey comb in kg, as typed; empty for none. */
     val combWeight: String = "",
     val weightError: ValidationError? = null,
+    /** HT-14: the prefix as typed; empty for a new own type takes the suggestion from the name. */
+    val prefix: String = "",
+    /** HT-13: the label size in mm as typed; both empty for none. */
+    val labelWidth: String = "",
+    val labelHeight: String = "",
+    val sizeError: ValidationError? = null,
+    val prefixError: ValidationError? = null,
     /** HT-06: deleting was refused because this many hives have the type. */
     val inUseBy: Int? = null,
     /** LF-13: the deletion waits for the confirmation. */
@@ -68,6 +91,8 @@ data class HiveTypesState(
 class HiveTypesViewModel @Inject constructor(
     private val types: OwnHiveTypeRepository,
     private val settings: HiveTypeSettingRepository,
+    /** HT-13, QR-14: the label page of the settings, for the check that a type's labels fit on A4. */
+    private val labelSettings: SettingsRepository,
 ) : ViewModel() {
 
     private val form = MutableStateFlow<OwnTypeForm?>(null)
@@ -75,7 +100,7 @@ class HiveTypesViewModel @Inject constructor(
     val state: StateFlow<HiveTypesState> = combine(types.observeAll(), types.observeUsage(), settings.observeAll(), form) { list, usage, changed, form ->
         HiveTypesState(
             loading = false,
-            types = list.map { OwnTypeRow(it.meta.id, it.name, usage[it.meta.id] ?: 0, it.colour) },
+            types = list.map { OwnTypeRow(it.meta.id, it.name, usage[it.meta.id] ?: 0, it.colour, HiveTypePrefixes.of(it), it.labelSize) },
             predefined = HiveType.entries.map { type -> predefinedRow(type, changed.firstOrNull { it.code == type }) },
             form = form,
         )
@@ -92,6 +117,8 @@ class HiveTypesViewModel @Inject constructor(
             form.value = OwnTypeForm(
                 id = type.meta.id, name = type.name, colour = type.colour,
                 removalAllowed = type.removalAllowed, combWeight = type.combWeight?.toInput().orEmpty(),
+                prefix = HiveTypePrefixes.of(type), labelWidth = type.labelSize?.widthMm?.toString().orEmpty(),
+                labelHeight = type.labelSize?.heightMm?.toString().orEmpty(),
             )
         }
     }
@@ -102,6 +129,8 @@ class HiveTypesViewModel @Inject constructor(
         form.value = OwnTypeForm(
             type = type, name = row.name.orEmpty(), colour = row.colour,
             removalAllowed = row.removalAllowed, combWeight = row.combWeight?.toInput().orEmpty(),
+            prefix = row.prefix, labelWidth = row.labelSize?.widthMm?.toString().orEmpty(),
+            labelHeight = row.labelSize?.heightMm?.toString().orEmpty(),
         )
     }
 
@@ -113,6 +142,10 @@ class HiveTypesViewModel @Inject constructor(
 
     fun pickColour(colour: LabelColour) = form.update { it?.copy(colour = colour) }
 
+    fun editPrefix(prefix: String) = form.update { it?.copy(prefix = prefix, prefixError = null) }
+
+    fun editLabelSize(width: String, height: String) = form.update { it?.copy(labelWidth = width, labelHeight = height, sizeError = null) }
+
     fun cancel() {
         form.value = null
     }
@@ -120,8 +153,11 @@ class HiveTypesViewModel @Inject constructor(
     fun save() {
         val current = form.value ?: return
         current.type?.let { return savePredefined(current, it) }
-        val input = OwnHiveTypeInput(current.name, current.colour, current.removalAllowed, current.combWeight)
         viewModelScope.launch {
+            val input = OwnHiveTypeInput(
+                current.name, current.colour, current.removalAllowed, current.combWeight, current.prefix,
+                current.labelWidth, current.labelHeight, labelSettings.labelPage.first(),
+            )
             val result = if (current.id == null) types.create(input) else types.update(current.id, input)
             when (result) {
                 is WriteResult.Saved -> form.value = null
@@ -139,9 +175,12 @@ class HiveTypesViewModel @Inject constructor(
             colour = current.colour.takeIf { it != defaultColour(type) },
             removalAllowed = current.removalAllowed.takeIf { it != HiveTypes.removalAllowed(type, null) },
             combWeightKg = current.combWeight,
+            prefix = current.prefix.trim().takeIf { it != HiveTypePrefixes.of(type, null) },
+            labelWidthMm = current.labelWidth,
+            labelHeightMm = current.labelHeight,
         )
         viewModelScope.launch {
-            when (val result = settings.save(input)) {
+            when (val result = settings.save(input.copy(labelPage = labelSettings.labelPage.first()))) {
                 is WriteResult.Saved, WriteResult.NotFound -> form.value = null
                 is WriteResult.Rejected -> form.update { it?.withErrors(result.errors) }
             }
@@ -186,16 +225,27 @@ private fun predefinedRow(type: HiveType, setting: HiveTypeSetting?) = Predefine
     colour = setting?.colour ?: defaultColour(type),
     removalAllowed = HiveTypes.removalAllowed(type, setting),
     combWeight = HiveTypes.combWeight(type, setting),
+    prefix = HiveTypePrefixes.of(type, setting),
+    labelSize = setting?.labelSize,
 )
 
 /** A weight as it is typed again: kg with a point, up to two decimals, no trailing zeros. */
 private fun Grams.toInput(): String = java.math.BigDecimal(value).movePointLeft(3).stripTrailingZeros().toPlainString()
 
-/** The weight errors belong to the weight field, every other one to the name. */
-private fun OwnTypeForm.withErrors(errors: Set<ValidationError>): OwnTypeForm {
-    val weight = errors.firstOrNull { it in WEIGHT_ERRORS }
-    return copy(error = errors.firstOrNull { it !in WEIGHT_ERRORS }, weightError = weight)
-}
+/** The weight, size and prefix errors belong to their fields, every other one to the name. */
+private fun OwnTypeForm.withErrors(errors: Set<ValidationError>): OwnTypeForm = copy(
+    error = errors.firstOrNull { it !in WEIGHT_ERRORS && it !in SIZE_ERRORS && it !in PREFIX_ERRORS },
+    weightError = errors.firstOrNull { it in WEIGHT_ERRORS },
+    sizeError = errors.firstOrNull { it in SIZE_ERRORS },
+    prefixError = errors.firstOrNull { it in PREFIX_ERRORS },
+)
+
+private val SIZE_ERRORS = setOf(
+    ValidationError.LABEL_SIZE_INCOMPLETE, ValidationError.LABEL_WIDTH_OUT_OF_RANGE, ValidationError.LABEL_HEIGHT_OUT_OF_RANGE,
+    ValidationError.LABELS_DO_NOT_FIT, ValidationError.NUMBER_INVALID_FORMAT,
+)
+
+private val PREFIX_ERRORS = setOf(ValidationError.PREFIX_TOO_LONG, ValidationError.PREFIX_INVALID)
 
 private val WEIGHT_ERRORS = setOf(
     ValidationError.WEIGHT_TOO_MANY_DECIMALS, ValidationError.AMOUNT_INVALID_FORMAT, ValidationError.AMOUNT_TOO_MANY_DECIMALS,

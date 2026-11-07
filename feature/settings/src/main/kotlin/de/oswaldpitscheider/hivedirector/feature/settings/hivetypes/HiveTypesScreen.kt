@@ -38,13 +38,16 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import de.oswaldpitscheider.hivedirector.core.model.Grams
 import de.oswaldpitscheider.hivedirector.core.model.LabelColour
+import de.oswaldpitscheider.hivedirector.core.model.LabelSize
 import de.oswaldpitscheider.hivedirector.core.model.OwnHiveType
 import de.oswaldpitscheider.hivedirector.core.model.calculation.HiveTypeChoice
+import de.oswaldpitscheider.hivedirector.core.model.calculation.HiveTypePrefixes
 import de.oswaldpitscheider.hivedirector.core.model.validation.ValidationError
 import de.oswaldpitscheider.hivedirector.core.ui.component.AppTopBar
 import de.oswaldpitscheider.hivedirector.core.ui.component.ConfirmDeleteDialog
 import de.oswaldpitscheider.hivedirector.core.ui.component.FormTextField
 import de.oswaldpitscheider.hivedirector.core.ui.component.SwitchRow
+import de.oswaldpitscheider.hivedirector.core.ui.component.TypeLabelFields
 import de.oswaldpitscheider.hivedirector.core.ui.component.hiveTypeText
 import de.oswaldpitscheider.hivedirector.core.ui.component.nameRes
 import de.oswaldpitscheider.hivedirector.core.ui.format.formatKilograms
@@ -85,7 +88,7 @@ internal fun HiveTypesScreen(onBack: () -> Unit, viewModel: HiveTypesViewModel =
                 ListItem(
                     leadingContent = { ColourDot(row.colour) },
                     headlineContent = { Text(row.name ?: hiveTypeText(HiveTypeChoice.Predefined(row.type))) },
-                    supportingContent = { Text(honeySummary(row.removalAllowed, row.combWeight)) },
+                    supportingContent = { Text(listOf(honeySummary(row.removalAllowed, row.combWeight), labelSummary(row.prefix, row.labelSize)).joinToString(" · ")) },
                     modifier = Modifier.clickable { viewModel.startEditPredefined(row.type) },
                 )
                 HorizontalDivider()
@@ -103,7 +106,9 @@ internal fun HiveTypesScreen(onBack: () -> Unit, viewModel: HiveTypesViewModel =
                 ListItem(
                     leadingContent = { ColourDot(row.colour) },
                     headlineContent = { Text(row.name) },
-                    supportingContent = { Text(pluralStringResource(R.plurals.settings_own_hive_types_hives, row.hives, row.hives)) },
+                    supportingContent = {
+                        Text(listOf(pluralStringResource(R.plurals.settings_own_hive_types_hives, row.hives, row.hives), labelSummary(row.prefix, row.labelSize)).joinToString(" · "))
+                    },
                     modifier = Modifier.clickable { viewModel.startEdit(row.id) },
                 )
                 HorizontalDivider()
@@ -158,6 +163,17 @@ private fun OwnTypeDialog(form: OwnTypeForm, viewModel: HiveTypesViewModel) {
                     error = form.weightError?.let { weightErrorText(it) },
                     hint = stringResource(R.string.settings_hive_types_comb_weight_hint),
                 )
+                // HT-13, HT-14: the prefix for labels in advance and the label size of the type.
+                TypeLabelFields(
+                    prefix = form.prefix,
+                    onPrefix = viewModel::editPrefix,
+                    width = form.labelWidth,
+                    height = form.labelHeight,
+                    onSize = viewModel::editLabelSize,
+                    prefixError = form.prefixError,
+                    sizeError = form.sizeError,
+                    prefixPlaceholder = form.name.takeIf { form.type == null && it.isNotBlank() }?.let(HiveTypePrefixes::suggest),
+                )
                 if (form.type != null) {
                     TextButton(onClick = viewModel::reset) { Text(stringResource(R.string.settings_hive_types_reset)) }
                 }
@@ -206,6 +222,11 @@ private fun errorText(error: ValidationError): String = when (error) {
     ValidationError.OWN_TYPE_NAME_TAKEN -> stringResource(R.string.settings_own_hive_types_error_taken)
     else -> stringResource(R.string.settings_own_hive_types_error_missing)
 }
+
+/** HT-13, HT-14: the prefix and, when the type has one, its label size. */
+@Composable
+private fun labelSummary(prefix: String, size: LabelSize?): String =
+    listOfNotNull(prefix, size?.let { stringResource(R.string.settings_hive_types_label_size, it.widthMm, it.heightMm) }).joinToString(" · ")
 
 @Composable
 private fun honeySummary(removalAllowed: Boolean, weight: Grams?): String = when {

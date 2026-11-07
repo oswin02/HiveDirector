@@ -14,54 +14,56 @@ import dagger.hilt.components.SingletonComponent
 import de.oswaldpitscheider.hivedirector.core.data.RandomIdGenerator
 import de.oswaldpitscheider.hivedirector.core.data.SystemClock
 import de.oswaldpitscheider.hivedirector.core.data.db.HiveDirectorDatabase
-import de.oswaldpitscheider.hivedirector.core.data.repository.RoomApiaryRepository
-import de.oswaldpitscheider.hivedirector.core.data.repository.RoomColonyRepository
-import de.oswaldpitscheider.hivedirector.core.data.repository.RoomHarvestRepository
-import de.oswaldpitscheider.hivedirector.core.data.repository.RoomHiveRepository
-import de.oswaldpitscheider.hivedirector.core.data.repository.RoomHiveSetup
-import de.oswaldpitscheider.hivedirector.core.data.repository.RoomInspectionRepository
-import de.oswaldpitscheider.hivedirector.core.data.repository.RoomPersonRepository
 import de.oswaldpitscheider.hivedirector.core.data.location.AndroidPositionProvider
 import de.oswaldpitscheider.hivedirector.core.data.network.HttpRedirectSource
+import de.oswaldpitscheider.hivedirector.core.data.repository.RoomApiaryRepository
+import de.oswaldpitscheider.hivedirector.core.data.repository.RoomColonyRepository
+import de.oswaldpitscheider.hivedirector.core.data.repository.RoomContainerTypeRepository
 import de.oswaldpitscheider.hivedirector.core.data.repository.RoomHarvestContainerRepository
 import de.oswaldpitscheider.hivedirector.core.data.repository.RoomHarvestExtractionRepository
 import de.oswaldpitscheider.hivedirector.core.data.repository.RoomHarvestRemovalRepository
+import de.oswaldpitscheider.hivedirector.core.data.repository.RoomHarvestRepository
+import de.oswaldpitscheider.hivedirector.core.data.repository.RoomHiveRepository
+import de.oswaldpitscheider.hivedirector.core.data.repository.RoomHiveSetup
 import de.oswaldpitscheider.hivedirector.core.data.repository.RoomHiveTypeSettingRepository
+import de.oswaldpitscheider.hivedirector.core.data.repository.RoomInspectionRepository
 import de.oswaldpitscheider.hivedirector.core.data.repository.RoomOwnHiveTypeRepository
+import de.oswaldpitscheider.hivedirector.core.data.repository.RoomPersonRepository
+import de.oswaldpitscheider.hivedirector.core.data.repository.RoomTaskRepository
 import de.oswaldpitscheider.hivedirector.core.data.repository.RoomTemplateApplier
 import de.oswaldpitscheider.hivedirector.core.data.repository.RoomTemplateRepository
-import de.oswaldpitscheider.hivedirector.core.data.repository.RoomTaskRepository
 import de.oswaldpitscheider.hivedirector.core.data.repository.RoomTreatmentRepository
 import de.oswaldpitscheider.hivedirector.core.data.settings.DataStoreDeviceIdProvider
 import de.oswaldpitscheider.hivedirector.core.data.settings.DataStoreSettingsRepository
 import de.oswaldpitscheider.hivedirector.core.data.settings.deviceDataStore
 import de.oswaldpitscheider.hivedirector.core.data.settings.settingsDataStore
 import de.oswaldpitscheider.hivedirector.core.model.Clock
-import de.oswaldpitscheider.hivedirector.core.model.DeviceIdProvider
 import de.oswaldpitscheider.hivedirector.core.model.ColonySelection
+import de.oswaldpitscheider.hivedirector.core.model.DeviceIdProvider
+import de.oswaldpitscheider.hivedirector.core.model.IdGenerator
 import de.oswaldpitscheider.hivedirector.core.model.PickedContainer
 import de.oswaldpitscheider.hivedirector.core.model.PickedHive
-import de.oswaldpitscheider.hivedirector.core.model.IdGenerator
-import de.oswaldpitscheider.hivedirector.core.model.TimeZoneProvider
-import de.oswaldpitscheider.hivedirector.core.model.repository.ApiaryRepository
-import de.oswaldpitscheider.hivedirector.core.model.repository.ColonyRepository
-import de.oswaldpitscheider.hivedirector.core.model.repository.HarvestRepository
-import de.oswaldpitscheider.hivedirector.core.model.repository.HiveRepository
-import de.oswaldpitscheider.hivedirector.core.model.repository.HiveSetup
-import de.oswaldpitscheider.hivedirector.core.model.repository.InspectionRepository
-import de.oswaldpitscheider.hivedirector.core.model.repository.PersonRepository
 import de.oswaldpitscheider.hivedirector.core.model.PositionProvider
+import de.oswaldpitscheider.hivedirector.core.model.TimeZoneProvider
 import de.oswaldpitscheider.hivedirector.core.model.calculation.RedirectSource
 import de.oswaldpitscheider.hivedirector.core.model.calculation.ShortLinkPosition
+import de.oswaldpitscheider.hivedirector.core.model.repository.ApiaryRepository
+import de.oswaldpitscheider.hivedirector.core.model.repository.ColonyRepository
+import de.oswaldpitscheider.hivedirector.core.model.repository.ContainerTypeRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.HarvestContainerRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.HarvestExtractionRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.HarvestRemovalRepository
+import de.oswaldpitscheider.hivedirector.core.model.repository.HarvestRepository
+import de.oswaldpitscheider.hivedirector.core.model.repository.HiveRepository
+import de.oswaldpitscheider.hivedirector.core.model.repository.HiveSetup
 import de.oswaldpitscheider.hivedirector.core.model.repository.HiveTypeSettingRepository
+import de.oswaldpitscheider.hivedirector.core.model.repository.InspectionRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.OwnHiveTypeRepository
+import de.oswaldpitscheider.hivedirector.core.model.repository.PersonRepository
+import de.oswaldpitscheider.hivedirector.core.model.repository.SettingsRepository
+import de.oswaldpitscheider.hivedirector.core.model.repository.TaskRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.TemplateApplier
 import de.oswaldpitscheider.hivedirector.core.model.repository.TemplateRepository
-import de.oswaldpitscheider.hivedirector.core.model.repository.TaskRepository
-import de.oswaldpitscheider.hivedirector.core.model.repository.SettingsRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.TreatmentRepository
 import java.time.ZoneId
 import javax.inject.Qualifier
@@ -177,6 +179,9 @@ abstract class RepositoryModule {
 
     @Binds @Singleton
     abstract fun harvestContainers(impl: RoomHarvestContainerRepository): HarvestContainerRepository
+
+    @Binds @Singleton
+    abstract fun containerTypes(impl: RoomContainerTypeRepository): ContainerTypeRepository
 
     @Binds @Singleton
     abstract fun harvestExtractions(impl: RoomHarvestExtractionRepository): HarvestExtractionRepository

@@ -32,6 +32,14 @@ Every hive gets a type, so the beekeeper sees at a glance what box a colony live
 | HT-11 | The settings list all hive types, the predefined ones in their order (HT-02) and the own ones (HT-04), and opening one edits it ([ADR 0056](../07-decisions/0056-all-hive-types-editable-through-synced-settings.md)): its name (HT-04 rules), its label colour (HT-10), "Honey can be removed" (HV-18) and the weight of a full honey comb in kilograms (HV-20). A predefined type cannot be deleted, so its code stays valid in labels (QR-38); "Reset" returns it to its defaults. A change of a predefined type is synced; changes made on two phones are merged like any record. |
 | HT-12 | By default honey can be removed from every type except the nucleus box and the mating nuc; no type has a weight. The name of a predefined type that was not changed is shown in the app's language (HT-02). |
 
+### Label Size and Prefix per Type
+*Added 2026-11-07 ([ADR 0062](../07-decisions/0062-label-size-and-prefix-per-type.md)):* each type prints its own size of label and numbers its labels in advance with its own prefix.
+
+| ID | Criterion |
+|---|---|
+| HT-13 | Every hive type has an optional label size, width and height in whole millimetres, set in its edit (HT-11): both or none, each 40–200 mm (QR-40), and a size with which no label fits on A4 is rejected (QR-14). The labels of a hive take the size of its type; a type without a size and a hive without a type use the label page of the settings (QR-11). The size is synced with the type. |
+| HT-14 | Every hive type has a prefix for labels printed in advance (QR-53), 1–10 characters, trimmed, without `\|` (HM-11), set in its edit. The predefined types default to `DA-` (Dadant), `ZA-` (Zander), `DN-` (Deutsch Normalmaß), `LA-` (Langstroth), `AB-` (nucleus box) and `BK-` (mating nuc), and "Reset" returns to them (HT-11). A new own type is offered the first two characters of its name in capitals and `-`. The prefix is synced with the type. |
+
 ### Label Design
 | ID | Criterion |
 |---|---|
@@ -56,6 +64,8 @@ Every hive gets a type, so the beekeeper sees at a glance what box a colony live
 | QR-36 | While the PDF is written for sharing or saving, a progress indicator says so and sharing and saving are disabled, so the PDF is not written twice. |
 
 ## Changed Criteria
+- HT-11: the edit of a type also holds its label size (HT-13) and its prefix (HT-14).
+- QR-11: the label size of the settings applies to hives whose type has no size of its own (HT-13).
 - HT-02, HT-05, HT-07, QR-37: the name and the colour shown for a predefined type are those of its setting when it has one (HT-11).
 - HT-04: the list in the settings also holds the predefined types (HT-11); only own types are added and deleted.
 - QR-13: every label shows the number and, when the hive has one, the name (QR-28).

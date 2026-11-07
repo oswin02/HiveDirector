@@ -87,4 +87,5 @@
     <string name="settings_hive_types_error_positive">The weight must be greater than 0.</string>
     <string name="settings_hive_types_error_large">This weight is too large.</string>
     <string name="settings_hive_types_error_format">Enter the weight in kg, e.g. 2,5.</string>
+    <string name="settings_hive_types_label_size">%1$d × %2$d mm</string>
 </resources>

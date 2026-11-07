@@ -5,33 +5,36 @@ import de.oswaldpitscheider.hivedirector.core.model.Colony
 import de.oswaldpitscheider.hivedirector.core.model.ColonyOrigin
 import de.oswaldpitscheider.hivedirector.core.model.ColonyPlacement
 import de.oswaldpitscheider.hivedirector.core.model.ColonyStatus
+import de.oswaldpitscheider.hivedirector.core.model.ContainerType
 import de.oswaldpitscheider.hivedirector.core.model.Grams
 import de.oswaldpitscheider.hivedirector.core.model.HarvestBatch
-import de.oswaldpitscheider.hivedirector.core.model.HarvestEntry
-import de.oswaldpitscheider.hivedirector.core.model.Hive
-import de.oswaldpitscheider.hivedirector.core.model.HiveNumber
-import de.oswaldpitscheider.hivedirector.core.model.HiveStay
-import de.oswaldpitscheider.hivedirector.core.model.calculation.HiveStays
-import de.oswaldpitscheider.hivedirector.core.model.HiveStatus
-import de.oswaldpitscheider.hivedirector.core.model.HiveType
-import de.oswaldpitscheider.hivedirector.core.model.LabelColour
-import de.oswaldpitscheider.hivedirector.core.model.Inspection
 import de.oswaldpitscheider.hivedirector.core.model.HarvestContainer
+import de.oswaldpitscheider.hivedirector.core.model.HarvestEntry
 import de.oswaldpitscheider.hivedirector.core.model.HarvestExtraction
 import de.oswaldpitscheider.hivedirector.core.model.HarvestRemoval
+import de.oswaldpitscheider.hivedirector.core.model.Hive
+import de.oswaldpitscheider.hivedirector.core.model.HiveNumber
+import de.oswaldpitscheider.hivedirector.core.model.HiveStatus
+import de.oswaldpitscheider.hivedirector.core.model.HiveStay
+import de.oswaldpitscheider.hivedirector.core.model.HiveType
 import de.oswaldpitscheider.hivedirector.core.model.HiveTypeSetting
+import de.oswaldpitscheider.hivedirector.core.model.Inspection
+import de.oswaldpitscheider.hivedirector.core.model.LabelColour
+import de.oswaldpitscheider.hivedirector.core.model.LabelSize
 import de.oswaldpitscheider.hivedirector.core.model.OwnHiveType
-import de.oswaldpitscheider.hivedirector.core.model.QueenCells
 import de.oswaldpitscheider.hivedirector.core.model.Person
+import de.oswaldpitscheider.hivedirector.core.model.QueenCells
 import de.oswaldpitscheider.hivedirector.core.model.RecordMeta
+import de.oswaldpitscheider.hivedirector.core.model.Scale1to5
+import de.oswaldpitscheider.hivedirector.core.model.StableCode
+import de.oswaldpitscheider.hivedirector.core.model.SyncedRecord
 import de.oswaldpitscheider.hivedirector.core.model.Task
 import de.oswaldpitscheider.hivedirector.core.model.Template
 import de.oswaldpitscheider.hivedirector.core.model.TemplateContent
 import de.oswaldpitscheider.hivedirector.core.model.TemplateKind
-import de.oswaldpitscheider.hivedirector.core.model.Scale1to5
-import de.oswaldpitscheider.hivedirector.core.model.StableCode
-import de.oswaldpitscheider.hivedirector.core.model.SyncedRecord
 import de.oswaldpitscheider.hivedirector.core.model.Treatment
+import de.oswaldpitscheider.hivedirector.core.model.calculation.HiveStays
+import de.oswaldpitscheider.hivedirector.core.model.calculation.HiveTypePrefixes
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
@@ -61,13 +64,13 @@ object SyncFileCodec {
      * record kinds of working at the apiary (format 3), the hive types (sync format, "Format 4", ADR 0042) and the
      * templates (format 5, TP-01).
      */
-    const val FORMAT_VERSION = 6
+    const val FORMAT_VERSION = 7
 
     /**
      * Upgrade steps for older files: the step at key n turns version n into n + 1. Format 1 has none: the app had
      * no users when format 2 replaced it, so a file of format 1 is not read (LO-03).
      */
-    private val upgrades: Map<Int, (JsonObject) -> JsonObject> = mapOf(2 to ::upgradeFrom2, 3 to ::upgradeFrom3, 4 to ::upgradeFrom4, 5 to ::upgradeFrom5)
+    private val upgrades: Map<Int, (JsonObject) -> JsonObject> = mapOf(2 to ::upgradeFrom2, 3 to ::upgradeFrom3, 4 to ::upgradeFrom4, 5 to ::upgradeFrom5, 6 to ::upgradeFrom6)
 
     /** WA-01 to WA-03: reminders become tasks, nothing has a person yet. WA-11: the apiary of a hive becomes a stay. */
     private fun upgradeFrom2(root: JsonObject): JsonObject {
@@ -134,6 +137,22 @@ object SyncFileCodec {
             JsonObject((it as JsonObject) + ("containerId" to JsonNull) + ("emptiedOn" to JsonNull))
         }
         return JsonObject(root + ("harvestBatches" to JsonArray(batches)) + ("ownHiveTypes" to JsonArray(own)) + ("hiveTypeSettings" to JsonArray(emptyList())) + ("harvestRemovals" to JsonArray(emptyList())) + ("harvestExtractions" to JsonArray(emptyList())) + ("harvestContainers" to JsonArray(emptyList())))
+    }
+
+    /** Format 7 (HT-13, HT-14, HV-28): own types get a prefix from their name; nothing has a label size or a container type yet. */
+    private fun upgradeFrom6(root: JsonObject): JsonObject {
+        val sizes = mapOf("labelWidthMm" to JsonNull, "labelHeightMm" to JsonNull)
+        val own = (root["ownHiveTypes"] as? JsonArray).orEmpty().map {
+            val type = it as JsonObject
+            val name = (type["name"] as? JsonPrimitive)?.content.orEmpty()
+            JsonObject(type + ("prefix" to JsonPrimitive(HiveTypePrefixes.suggest(name))) + sizes)
+        }
+        val settings = (root["hiveTypeSettings"] as? JsonArray).orEmpty().map { JsonObject((it as JsonObject) + ("prefix" to JsonNull) + sizes) }
+        val containers = (root["harvestContainers"] as? JsonArray).orEmpty().map { JsonObject((it as JsonObject) + ("typeId" to JsonNull)) }
+        return JsonObject(
+            root + ("ownHiveTypes" to JsonArray(own)) + ("hiveTypeSettings" to JsonArray(settings)) +
+                ("harvestContainers" to JsonArray(containers)) + ("containerTypes" to JsonArray(emptyList())),
+        )
     }
 
     /** The oldest version that is still read. */
@@ -285,7 +304,9 @@ object SyncFileCodec {
             "emptiedOn" to record.emptiedOn.json(),
         )
         // Format 6 (HV-26): a container of honey.
-        is HarvestContainer -> listOf("name" to record.name.json())
+        is HarvestContainer -> listOf("name" to record.name.json(), "typeId" to record.typeId.json())
+        // Format 7 (HV-28): a kind of container.
+        is ContainerType -> listOf("name" to record.name.json(), "prefix" to record.prefix.json()) + record.labelSize.json()
         is HarvestEntry -> listOf(
             "batchId" to record.batchId.json(),
             "colonyId" to record.colonyId.json(),
@@ -309,7 +330,9 @@ object SyncFileCodec {
             "colour" to record.colour.json(),
             "removalAllowed" to JsonPrimitive(record.removalAllowed),
             "combWeightGrams" to record.combWeight?.value.json(),
-        )
+            // Format 7 (HT-13, HT-14).
+            "prefix" to record.prefix.json(),
+        ) + record.labelSize.json()
         // Format 6 (HV-12): honey taken from a colony before the extraction.
         is HarvestRemoval -> listOf(
             "colonyId" to record.colonyId.json(),
@@ -335,7 +358,9 @@ object SyncFileCodec {
             "colour" to record.colour.json(),
             "removalAllowed" to record.removalAllowed.json(),
             "combWeightGrams" to record.combWeight?.value.json(),
-        )
+            // Format 7 (HT-13, HT-14).
+            "prefix" to record.prefix.json(),
+        ) + record.labelSize.json()
         // Format 5 (TP-01): every field of every kind; fields of another kind are null.
         is Template -> {
             val treatment = record.content as? TemplateContent.Treatment
@@ -410,7 +435,8 @@ object SyncFileCodec {
                 meta, o.string("code"), o.date("date"), o.stringOrNull("extractorName"), o.stringOrNull("honeyType"),
                 o.stringOrNull("notes"), o.uuidOrNull("containerId"), o.dateOrNull("emptiedOn"),
             )
-            RecordKind.HARVEST_CONTAINER -> HarvestContainer(meta, o.string("name"))
+            RecordKind.HARVEST_CONTAINER -> HarvestContainer(meta, o.string("name"), o.uuidOrNull("typeId"))
+            RecordKind.CONTAINER_TYPE -> ContainerType(meta, o.string("name"), o.string("prefix"), o.labelSize())
             RecordKind.HARVEST_ENTRY -> HarvestEntry(meta, o.uuid("batchId"), o.uuidOrNull("colonyId"), Grams(o.int("amountGrams")))
             RecordKind.PERSON -> Person(meta, o.string("name"), o.boolean("active"))
             RecordKind.TASK -> Task(
@@ -419,6 +445,7 @@ object SyncFileCodec {
             )
             RecordKind.OWN_HIVE_TYPE -> OwnHiveType(
                 meta, o.string("name"), o.code("colour", LabelColour::fromCode), o.boolean("removalAllowed"), o.intOrNull("combWeightGrams")?.let(::Grams),
+                o.string("prefix"), o.labelSize(),
             )
             RecordKind.HARVEST_REMOVAL -> HarvestRemoval(
                 meta, o.uuid("colonyId"), o.date("date"), o.intOrNull("combs"), o.intOrNull("amountGrams")?.let(::Grams),
@@ -427,7 +454,7 @@ object SyncFileCodec {
             RecordKind.HARVEST_EXTRACTION -> HarvestExtraction(meta, o.uuid("batchId"), o.date("date"), o.uuidOrNull("personId"), Grams(o.int("amountGrams")))
             RecordKind.HIVE_TYPE_SETTING -> HiveTypeSetting(
                 meta, o.code("code", HiveType::fromCode), o.stringOrNull("name"), o.codeOrNull("colour", LabelColour::fromCode),
-                o.booleanOrNull("removalAllowed"), o.intOrNull("combWeightGrams")?.let(::Grams),
+                o.booleanOrNull("removalAllowed"), o.intOrNull("combWeightGrams")?.let(::Grams), o.stringOrNull("prefix"), o.labelSize(),
             )
             RecordKind.TEMPLATE -> Template(
                 meta, o.string("name"), o.int("position"), o.boolean("quickAction"),
@@ -452,6 +479,15 @@ object SyncFileCodec {
     // --- Values. Every key must be present; null only where the field is optional. ---
 
     private fun String?.json(): JsonElement = this?.let(::JsonPrimitive) ?: JsonNull
+
+    /** Format 7 (HT-13): a label size as two fields, both null for none. */
+    private fun LabelSize?.json(): List<Pair<String, JsonElement>> =
+        listOf("labelWidthMm" to this?.widthMm.json(), "labelHeightMm" to this?.heightMm.json())
+
+    private fun JsonObject.labelSize(): LabelSize? {
+        val width = intOrNull("labelWidthMm") ?: return null
+        return intOrNull("labelHeightMm")?.let { LabelSize(width, it) }
+    }
     private fun UUID?.json(): JsonElement = this?.toString().json()
     private fun Instant?.json(): JsonElement = this?.let(instantFormat::format).json()
     private fun LocalDate?.json(): JsonElement = this?.toString().json()

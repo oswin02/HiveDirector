@@ -3,20 +3,21 @@ package de.oswaldpitscheider.hivedirector.core.model.sync
 import de.oswaldpitscheider.hivedirector.core.model.Apiary
 import de.oswaldpitscheider.hivedirector.core.model.Colony
 import de.oswaldpitscheider.hivedirector.core.model.ColonyPlacement
+import de.oswaldpitscheider.hivedirector.core.model.ContainerType
 import de.oswaldpitscheider.hivedirector.core.model.HarvestBatch
-import de.oswaldpitscheider.hivedirector.core.model.HarvestEntry
-import de.oswaldpitscheider.hivedirector.core.model.Hive
-import de.oswaldpitscheider.hivedirector.core.model.HiveStay
-import de.oswaldpitscheider.hivedirector.core.model.Inspection
 import de.oswaldpitscheider.hivedirector.core.model.HarvestContainer
+import de.oswaldpitscheider.hivedirector.core.model.HarvestEntry
 import de.oswaldpitscheider.hivedirector.core.model.HarvestExtraction
 import de.oswaldpitscheider.hivedirector.core.model.HarvestRemoval
+import de.oswaldpitscheider.hivedirector.core.model.Hive
+import de.oswaldpitscheider.hivedirector.core.model.HiveStay
 import de.oswaldpitscheider.hivedirector.core.model.HiveTypeSetting
+import de.oswaldpitscheider.hivedirector.core.model.Inspection
 import de.oswaldpitscheider.hivedirector.core.model.OwnHiveType
-import de.oswaldpitscheider.hivedirector.core.model.Template
 import de.oswaldpitscheider.hivedirector.core.model.Person
-import de.oswaldpitscheider.hivedirector.core.model.Task
 import de.oswaldpitscheider.hivedirector.core.model.SyncedRecord
+import de.oswaldpitscheider.hivedirector.core.model.Task
+import de.oswaldpitscheider.hivedirector.core.model.Template
 import de.oswaldpitscheider.hivedirector.core.model.Treatment
 import java.util.UUID
 
@@ -48,6 +49,7 @@ internal object RecordSubjects {
             is HarvestRemoval -> named(record.colonyId)
             is HarvestExtraction -> named(record.batchId)
             is HarvestContainer -> record.name
+            is ContainerType -> record.name
         }
     }
 

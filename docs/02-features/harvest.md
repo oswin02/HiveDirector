@@ -47,11 +47,20 @@ Fields: [data model](../03-domain/data-model.md#harvestbatch).
 | HV-26 | The beekeeper creates containers under More → Honey harvest → "Containers": a name of 1–20 characters, unique among the live containers, ignoring case; containers are renamed and deleted there. A new batch can name a container (HV-01), not required; only containers that hold no batch at the moment are offered, and scanning the label of a container picks it (QR-45). Containers have QR labels (QR-42 to QR-47). A batch remembers its container, also after the container is emptied or deleted (then shown as "deleted container"). |
 | HV-27 | A batch in a container is emptied with "Container emptied" (date today, not in the future): the container is free again for the next batch, and the batch keeps the container and the date it was emptied on. |
 
+### Container Types
+*Added 2026-11-07 ([ADR 0062](../07-decisions/0062-label-size-and-prefix-per-type.md)):* containers of different kinds, such as buckets and barrels, get labels of their own size and prefix.
+
+| ID | Criterion |
+|---|---|
+| HV-28 | Under More → Honey harvest → Containers, "Container types" lists the container types by name: name (1–20 characters, unique among the live container types, ignoring case), prefix (as HT-14, offered from the name) and an optional label size (as HT-13); they are added, edited and deleted there. A type that a live container has cannot be deleted; the app says how many containers have it. A container whose type was deleted on another device shows "deleted type" and uses the label page of the settings. |
+| HV-29 | A container has an optional container type, picked when it is added or renamed (HV-26), "No type" by default; a container created from a scanned label (QR-47) has none. The labels of a container take the size of its type (HT-13). |
+
 The batch date is the day the container was started. Extractions carry the amounts of the runs; entries (HV-03) stay for amounts per colony or for the whole extractor without a date, and count in the total as well.
 
 For HV-04 and HV-20, both a comma and a point are accepted as decimal separator (`12,5` and `12.5`), whatever the app language. Thousands separators are not accepted.
 
 ## Changed Criteria
+- HV-26: a container also has an optional container type (HV-29).
 - HV-07: the colony view shows the removals (HV-12) and, per year, the estimated amount of its removals plus the entries recorded for the colony in batches; amounts from removals are marked as estimates.
 
 ## Out of Scope

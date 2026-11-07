@@ -16,6 +16,10 @@ data class HiveTypeSetting(
     val removalAllowed: Boolean? = null,
     /** HV-20: the weight of a full honey comb; null while none is set. */
     val combWeight: Grams? = null,
+    /** HT-14: null keeps the default prefix of the type. */
+    val prefix: String? = null,
+    /** HT-13: null uses the label page of the settings. */
+    val labelSize: LabelSize? = null,
 ) : SyncedRecord {
     override val parentId: UUID? get() = null
 

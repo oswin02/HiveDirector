@@ -11,13 +11,17 @@ import de.oswaldpitscheider.hivedirector.core.model.Hive
 import de.oswaldpitscheider.hivedirector.core.model.HiveTypeSetting
 import de.oswaldpitscheider.hivedirector.core.model.IdGenerator
 import de.oswaldpitscheider.hivedirector.core.model.LabelCodes
+import de.oswaldpitscheider.hivedirector.core.model.LabelSize
 import de.oswaldpitscheider.hivedirector.core.model.OwnHiveType
 import de.oswaldpitscheider.hivedirector.core.model.QrCode
 import de.oswaldpitscheider.hivedirector.core.model.calculation.HiveTypeChoice
 import de.oswaldpitscheider.hivedirector.core.model.calculation.HiveTypeLabel
+import de.oswaldpitscheider.hivedirector.core.model.calculation.HiveTypePrefixes
 import de.oswaldpitscheider.hivedirector.core.model.calculation.HiveTypes
 import de.oswaldpitscheider.hivedirector.core.model.calculation.LabelColours
+import de.oswaldpitscheider.hivedirector.core.model.calculation.LabelGroups
 import de.oswaldpitscheider.hivedirector.core.model.calculation.LabelPage
+import de.oswaldpitscheider.hivedirector.core.model.calculation.LabelSizes
 import de.oswaldpitscheider.hivedirector.core.model.diagnostics.ErrorLog
 import de.oswaldpitscheider.hivedirector.core.model.repository.HiveRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.HiveTypeSettingRepository
@@ -48,10 +52,19 @@ data class LabelContent(
     val type: HiveTypeLabel? = null,
     val colour: Int = LabelColours.HONEY,
     val appLine: Boolean = true,
+    /** HT-13, HV-29: the label size of the type; null uses the label page of the settings (QR-52). */
+    val size: LabelSize? = null,
 )
 
 /** Prefix and range of the labels printed in advance, as typed (QR-19). */
-data class AdvanceForm(val prefix: String, val from: String, val to: String, val type: HiveTypeChoice = HiveTypeChoice.None)
+data class AdvanceForm(
+    val prefix: String,
+    val from: String,
+    val to: String,
+    val type: HiveTypeChoice = HiveTypeChoice.None,
+    /** QR-53: the container type of labels of containers in advance; null for none. */
+    val containerTypeId: UUID? = null,
+)
 
 data class LabelExportState(
     val loading: Boolean = true,
@@ -62,6 +75,8 @@ data class LabelExportState(
     val advance: AdvanceForm? = null,
     /** QR-38: the types to pick for labels in advance. */
     val typeChoices: List<HiveTypeChoice> = emptyList(),
+    /** QR-53: the container types to pick for labels of containers in advance, id and name. */
+    val containerTypeChoices: List<Pair<UUID, String>> = emptyList(),
     /** Numbers left out because a live hive has them (QR-19). */
     val skipped: List<String> = emptyList(),
     val error: ValidationError? = null,
@@ -72,7 +87,8 @@ data class LabelExportState(
     /** The PDF is being written (QR-36). */
     val exporting: Boolean = false,
 ) {
-    val pages: Int get() = if (labels.isEmpty()) 0 else (labels.size + page.labelsPerPage - 1) / page.labelsPerPage
+    /** QR-52: every size starts on its own pages. */
+    val pages: Int get() = LabelGroups.pageCount(page, labels.map { it.size })
 }
 
 /**
@@ -134,6 +150,7 @@ class LabelExportViewModel @AssistedInject constructor(
                         type = HiveTypes.label(hive, names, changedTypes).takeIf { typeLine },
                         colour = LabelColours.of(hive, ownTypes, changedTypes),
                         appLine = appLine,
+                        size = LabelSizes.of(hive, ownTypes, changedTypes),
                     )
                 }
                 _state.update { it.copy(loading = false, page = page, labels = labels) }
@@ -148,7 +165,26 @@ class LabelExportViewModel @AssistedInject constructor(
     fun writePdf(out: OutputStream) = sheet.writePdf(out)
 
     /** QR-19: new numbers and new UUIDs for every change of prefix or range; the preview follows the pause (QR-35). */
-    fun updateAdvance(form: AdvanceForm) = showAdvance(form, pause = true)
+    fun updateAdvance(form: AdvanceForm) {
+        // QR-53: a newly picked type brings its prefix, unless the beekeeper typed a prefix of their own.
+        val before = _state.value.advance
+        val preset = if (before != null && form.type != before.type && form.prefix == prefixOf(before.type)) form.copy(prefix = prefixOf(form.type)) else form
+        showAdvance(preset, pause = true)
+    }
+
+    /** HT-14: the prefix of a type for labels in advance; `V-` without a type. */
+    private fun prefixOf(type: HiveTypeChoice): String = when (type) {
+        is HiveTypeChoice.Predefined -> HiveTypePrefixes.of(type.type, changedTypes.firstOrNull { it.code == type.type })
+        is HiveTypeChoice.Own -> ownTypes.firstOrNull { it.meta.id == type.id }?.let(HiveTypePrefixes::of) ?: DEFAULT_PREFIX
+        HiveTypeChoice.None -> DEFAULT_PREFIX
+    }
+
+    /** HT-13: the label size of a type; null uses the label page of the settings. */
+    private fun sizeOf(type: HiveTypeChoice): LabelSize? = when (type) {
+        is HiveTypeChoice.Predefined -> changedTypes.firstOrNull { it.code == type.type }?.labelSize
+        is HiveTypeChoice.Own -> ownTypes.firstOrNull { it.meta.id == type.id }?.labelSize
+        HiveTypeChoice.None -> null
+    }
 
     private fun showAdvance(form: AdvanceForm, pause: Boolean) {
         val from = parseWholeNumber(form.from)
@@ -179,8 +215,9 @@ class LabelExportViewModel @AssistedInject constructor(
                     is HiveTypeChoice.Own -> ownTypes.firstOrNull { it.meta.id == type.id }?.colour?.rgb ?: LabelColours.HONEY
                     HiveTypeChoice.None -> LabelColours.HONEY
                 }
+                val size = sizeOf(form.type)
                 val labels = result.value.numbers.map { number ->
-                    LabelContent(QrCode.encode(number, ids.newId(), hint, codes), number.value, type = label.takeIf { typeLine }, colour = colour, appLine = appLine)
+                    LabelContent(QrCode.encode(number, ids.newId(), hint, codes), number.value, type = label.takeIf { typeLine }, colour = colour, appLine = appLine, size = size)
                 }
                 _state.update { it.copy(advance = form, labels = labels, skipped = result.value.skipped.map { s -> s.value }, error = null) }
             }

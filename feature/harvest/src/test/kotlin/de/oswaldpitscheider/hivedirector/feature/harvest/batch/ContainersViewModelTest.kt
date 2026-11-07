@@ -1,7 +1,9 @@
 package de.oswaldpitscheider.hivedirector.feature.harvest.batch
 
+import de.oswaldpitscheider.hivedirector.core.model.ContainerType
 import de.oswaldpitscheider.hivedirector.core.model.HarvestContainer
 import de.oswaldpitscheider.hivedirector.core.model.validation.ValidationError
+import de.oswaldpitscheider.hivedirector.core.testing.FakeContainerTypeRepository
 import de.oswaldpitscheider.hivedirector.core.testing.FakeHarvestContainerRepository
 import de.oswaldpitscheider.hivedirector.core.testing.FakeHarvestRepository
 import de.oswaldpitscheider.hivedirector.core.testing.MainDispatcherExtension
@@ -23,7 +25,8 @@ class ContainersViewModelTest {
     private val harvest = FakeHarvestRepository()
     private val bucket = HarvestContainer(testMeta(), "Eimer 2")
     private val barrel = HarvestContainer(testMeta(), "Eimer 10")
-    private val vm by lazy { ContainersViewModel(containers, harvest) }
+    private val types = FakeContainerTypeRepository(containers)
+    private val vm by lazy { ContainersViewModel(containers, harvest, types) }
 
     init {
         containers.containers.value = listOf(barrel, bucket)
@@ -91,5 +94,32 @@ class ContainersViewModelTest {
         vm.clearSelection()
 
         assertEquals(emptyList<Any>(), vm.state.value.selected)
+    }
+
+    @Test
+    fun `HV-29 a container gets a type when it is added, the type is shown and can be changed back to none`() {
+        val eimer = ContainerType(testMeta(), "Eimer", "EI-")
+        types.types.value = listOf(eimer)
+
+        vm.startAdd()
+        vm.edit("Eimer 3")
+        vm.pickType(eimer.meta.id)
+        vm.save()
+
+        val added = containers.containers.value.single { it.name == "Eimer 3" }
+        assertEquals(eimer.meta.id, added.typeId)
+        assertEquals("Eimer", vm.state.value.rows.single { it.name == "Eimer 3" }.typeName)
+        vm.startEdit(added.meta.id)
+        assertEquals(eimer.meta.id, vm.state.value.form?.typeId)
+        vm.pickType(null)
+        vm.save()
+        assertNull(containers.containers.value.single { it.name == "Eimer 3" }.typeId)
+    }
+
+    @Test
+    fun `HV-28 a container whose type was deleted elsewhere shows deleted type`() {
+        containers.containers.value = listOf(bucket.copy(typeId = java.util.UUID.randomUUID()))
+
+        assertEquals(true, vm.state.value.rows.single().typeDeleted)
     }
 }

@@ -112,4 +112,25 @@
     <string name="harvest_batch_container_deleted">Gelöschter Behälter</string>
     <string name="harvest_batch_container_emptied">%1$s, geleert am %2$s</string>
     <string name="harvest_batch_container_empty">Behälter geleert</string>
+    <string name="harvest_container_types">Behältertypen</string>
+    <string name="harvest_container_type_add">Behältertyp hinzufügen</string>
+    <string name="harvest_container_types_hint">Arten von Behältern, etwa Eimer oder Fässer. Jede hat einen Präfix für Etiketten auf Vorrat und, wenn du willst, eine eigene Etikettengröße.</string>
+    <string name="harvest_container_types_empty">Noch keine Behältertypen</string>
+    <string name="harvest_container_type_new">Neuer Behältertyp</string>
+    <string name="harvest_container_type_edit">Behältertyp bearbeiten</string>
+    <string name="harvest_container_type_name">Name</string>
+    <string name="harvest_container_type_size">%1$d × %2$d mm</string>
+    <string name="harvest_container_type_delete_title">Behältertyp löschen?</string>
+    <string name="harvest_container_type_delete_text">Der Typ verschwindet aus der Liste.</string>
+    <string name="harvest_container_type_error_taken">Diesen Behältertyp gibt es schon.</string>
+    <string name="harvest_container_type">Behältertyp</string>
+    <string name="harvest_container_no_type">Kein Typ</string>
+    <plurals name="harvest_container_type_containers">
+        <item quantity="one">%d Behälter</item>
+        <item quantity="other">%d Behälter</item>
+    </plurals>
+    <plurals name="harvest_container_type_in_use">
+        <item quantity="one">%d Behälter hat diesen Typ, darum kann er nicht gelöscht werden.</item>
+        <item quantity="other">%d Behälter haben diesen Typ, darum kann er nicht gelöscht werden.</item>
+    </plurals>
 </resources>

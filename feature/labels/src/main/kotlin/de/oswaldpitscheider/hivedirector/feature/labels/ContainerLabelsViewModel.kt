@@ -7,11 +7,14 @@ import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
 import dagger.hilt.android.lifecycle.HiltViewModel
 import de.oswaldpitscheider.hivedirector.core.data.di.ComputationDispatcher
+import de.oswaldpitscheider.hivedirector.core.model.ContainerType
 import de.oswaldpitscheider.hivedirector.core.model.IdGenerator
 import de.oswaldpitscheider.hivedirector.core.model.LabelCodes
 import de.oswaldpitscheider.hivedirector.core.model.QrCode
 import de.oswaldpitscheider.hivedirector.core.model.calculation.LabelColours
+import de.oswaldpitscheider.hivedirector.core.model.calculation.LabelSizes
 import de.oswaldpitscheider.hivedirector.core.model.diagnostics.ErrorLog
+import de.oswaldpitscheider.hivedirector.core.model.repository.ContainerTypeRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.HarvestContainerRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.SettingsRepository
 import de.oswaldpitscheider.hivedirector.core.model.validation.AdvanceLabelsInput
@@ -36,6 +39,7 @@ import java.util.UUID
 class ContainerLabelsViewModel @AssistedInject constructor(
     @Assisted private val containerIds: List<UUID>?,
     private val containers: HarvestContainerRepository,
+    private val types: ContainerTypeRepository,
     private val settings: SettingsRepository,
     private val ids: IdGenerator,
     writer: LabelPdfWriter,
@@ -55,6 +59,9 @@ class ContainerLabelsViewModel @AssistedInject constructor(
     private var existing: List<String> = emptyList()
     private var appLine = true
 
+    /** HV-28: the container types, for the size of each label and for labels in advance (QR-53). */
+    private var typeList: List<ContainerType> = emptyList()
+
     /** QR-49: a link or the short code for the app only. */
     private var codes = LabelCodes.ANY_CAMERA
 
@@ -64,14 +71,18 @@ class ContainerLabelsViewModel @AssistedInject constructor(
             codes = settings.labelCodes.first()
             val live = containers.observeAll().first()
             existing = live.map { it.name }
+            typeList = types.observeAll().first()
             appLine = settings.labelAppLine.first()
             if (containerIds == null) {
-                _state.update { it.copy(loading = false, page = page) }
+                _state.update { it.copy(loading = false, page = page, containerTypeChoices = typeList.map { type -> type.meta.id to type.name }) }
                 showAdvance(AdvanceForm(prefix = DEFAULT_PREFIX, from = "1", to = page.labelsPerPage.toString()), pause = false)
             } else {
                 val byId = live.associateBy { it.meta.id }
                 val labels = containerIds.mapNotNull(byId::get).map { container ->
-                    LabelContent(QrCode.encodeContainer(container.name, container.meta.id, codes), container.name, colour = LabelColours.CONTAINER, appLine = appLine)
+                    LabelContent(
+                        QrCode.encodeContainer(container.name, container.meta.id, codes), container.name, colour = LabelColours.CONTAINER, appLine = appLine,
+                        size = LabelSizes.of(container, typeList),
+                    )
                 }
                 _state.update { it.copy(loading = false, page = page, labels = labels) }
                 sheet.buildPreview(pause = false)
@@ -85,7 +96,15 @@ class ContainerLabelsViewModel @AssistedInject constructor(
     fun writePdf(out: OutputStream) = sheet.writePdf(out)
 
     /** QR-44: new names and new UUIDs for every change of prefix or range; the preview follows the pause (QR-35). */
-    fun updateAdvance(form: AdvanceForm) = showAdvance(form, pause = true)
+    fun updateAdvance(form: AdvanceForm) {
+        // QR-53: a newly picked type brings its prefix, unless the beekeeper typed a prefix of their own.
+        val before = _state.value.advance
+        val changedType = before != null && form.containerTypeId != before.containerTypeId
+        val preset = if (changedType && form.prefix == prefixOf(before.containerTypeId)) form.copy(prefix = prefixOf(form.containerTypeId)) else form
+        showAdvance(preset, pause = true)
+    }
+
+    private fun prefixOf(typeId: UUID?): String = typeList.firstOrNull { it.meta.id == typeId }?.prefix ?: DEFAULT_PREFIX
 
     private fun showAdvance(form: AdvanceForm, pause: Boolean) {
         val from = parseWholeNumber(form.from)
@@ -97,8 +116,9 @@ class ContainerLabelsViewModel @AssistedInject constructor(
             when (val result = input.toLabels(existing.toSet())) {
                 is Validated.Invalid -> _state.update { it.copy(advance = form, labels = emptyList(), skipped = emptyList(), error = result.errors.first()) }
                 is Validated.Valid -> {
+                    val size = typeList.firstOrNull { it.meta.id == form.containerTypeId }?.labelSize
                     val labels = result.value.numbers.map { name ->
-                        LabelContent(QrCode.encodeContainer(name.value, ids.newId(), codes), name.value, colour = LabelColours.CONTAINER, appLine = appLine)
+                        LabelContent(QrCode.encodeContainer(name.value, ids.newId(), codes), name.value, colour = LabelColours.CONTAINER, appLine = appLine, size = size)
                     }
                     _state.update { it.copy(advance = form, labels = labels, skipped = result.value.skipped.map { s -> s.value }, error = null) }
                 }

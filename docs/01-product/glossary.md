@@ -17,6 +17,7 @@ English terms are used in code, documents and the English UI. German terms are u
 | Harvest batch | Erntecharge | Honey with a batch code and a honey type, in a container; it can hold several extractions |
 | Container label | Behälteretikett | A label with a QR code for a container (QR-42) |
 | Extraction | Schleuderung | One run of extracting combs, by one person, with the amount in kg |
+| Container type | Behältertyp | A kind of container, such as a bucket or a barrel, with its prefix and label size |
 | Container | Behälter | A vessel the beekeeper creates; it holds a batch until it is emptied, the batch remembers it |
 | Harvest entry | Ernteposten | An amount within a batch, for one colony or for the whole extractor |
 | Honey removal | Honigentnahme | Full combs of the honey chamber taken from a colony at an apiary, before the extraction; with an estimated amount |

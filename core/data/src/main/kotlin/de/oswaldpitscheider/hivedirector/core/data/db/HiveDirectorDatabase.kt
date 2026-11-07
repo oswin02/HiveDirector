@@ -6,6 +6,7 @@ import androidx.room.TypeConverters
 import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 import de.oswaldpitscheider.hivedirector.core.model.calculation.HiveStays
+import de.oswaldpitscheider.hivedirector.core.model.calculation.HiveTypePrefixes
 import java.time.Instant
 import java.time.ZoneOffset
 import java.util.UUID
@@ -29,6 +30,7 @@ import java.util.UUID
         HarvestRemovalEntity::class,
         HarvestExtractionEntity::class,
         HarvestContainerEntity::class,
+        ContainerTypeEntity::class,
     ],
     version = HiveDirectorDatabase.VERSION,
     exportSchema = true,
@@ -65,6 +67,8 @@ abstract class HiveDirectorDatabase : RoomDatabase() {
 
     abstract fun harvestContainerDao(): HarvestContainerDao
 
+    abstract fun containerTypeDao(): ContainerTypeDao
+
     abstract fun harvestBatchDao(): HarvestBatchDao
 
     abstract fun harvestEntryDao(): HarvestEntryDao
@@ -72,7 +76,7 @@ abstract class HiveDirectorDatabase : RoomDatabase() {
     abstract fun syncDao(): SyncDao
 
     companion object {
-        const val VERSION = 7
+        const val VERSION = 8
 
         /** LO-08: a colony's name becomes optional. SQLite cannot drop NOT NULL, so the table is rebuilt. */
         private val MIGRATION_1_2 = object : Migration(1, 2) {
@@ -204,7 +208,38 @@ abstract class HiveDirectorDatabase : RoomDatabase() {
             }
         }
 
+        /**
+         * HT-13, HT-14, HV-28, HV-29: label size and prefix of the types, the container types; own types get a prefix
+         * from their name. ADR 0017: the reference columns since version 5 get the indices they missed.
+         */
+        private val MIGRATION_7_8 = object : Migration(7, 8) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE `own_hive_type` ADD COLUMN `prefix` TEXT NOT NULL DEFAULT ''")
+                db.execSQL("ALTER TABLE `own_hive_type` ADD COLUMN `labelWidthMm` INTEGER")
+                db.execSQL("ALTER TABLE `own_hive_type` ADD COLUMN `labelHeightMm` INTEGER")
+                // Kotlin capitals, because SQLite's UPPER changes ASCII letters only.
+                val names = db.query("SELECT id, name FROM own_hive_type").use { cursor ->
+                    buildList { while (cursor.moveToNext()) add(cursor.getString(0) to cursor.getString(1)) }
+                }
+                names.forEach { (id, name) -> db.execSQL("UPDATE `own_hive_type` SET `prefix` = ? WHERE `id` = ?", arrayOf(HiveTypePrefixes.suggest(name), id)) }
+                db.execSQL("ALTER TABLE `hive_type_setting` ADD COLUMN `prefix` TEXT")
+                db.execSQL("ALTER TABLE `hive_type_setting` ADD COLUMN `labelWidthMm` INTEGER")
+                db.execSQL("ALTER TABLE `hive_type_setting` ADD COLUMN `labelHeightMm` INTEGER")
+                db.execSQL("ALTER TABLE `harvest_container` ADD COLUMN `typeId` TEXT")
+                db.execSQL(
+                    "CREATE TABLE IF NOT EXISTS `container_type` (`name` TEXT NOT NULL, `prefix` TEXT NOT NULL, `labelWidthMm` INTEGER, " +
+                        "`labelHeightMm` INTEGER, `id` TEXT NOT NULL, `version` INTEGER NOT NULL, `updatedAt` INTEGER NOT NULL, " +
+                        "`updatedBy` TEXT NOT NULL, `deletedAt` INTEGER, `syncedVersion` INTEGER, PRIMARY KEY(`id`))",
+                )
+                listOf(
+                    "hive" to "ownTypeId", "harvest_batch" to "containerId", "harvest_container" to "typeId",
+                    "harvest_extraction" to "batchId", "harvest_extraction" to "personId", "harvest_removal" to "colonyId",
+                    "harvest_removal" to "personId", "harvest_removal" to "extractionId", "template" to "personId",
+                ).forEach { (table, column) -> db.execSQL("CREATE INDEX IF NOT EXISTS `index_${table}_$column` ON `$table` (`$column`)") }
+            }
+        }
+
         /** Every schema change adds its migration here, with a test in MigrationTest. */
-        val MIGRATIONS: Array<Migration> = arrayOf(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7)
+        val MIGRATIONS: Array<Migration> = arrayOf(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8)
     }
 }

@@ -84,7 +84,7 @@ enum class ValidationError {
     /** TP-01: the kind of a template does not change after saving. */
     TEMPLATE_KIND_CHANGED,
 
-    /** QR-11: label sides 20–200 mm, margin and gap 0–50 mm. */
+    /** QR-11, QR-40: label sides 40–200 mm, margin and gap 0–50 mm. */
     LABEL_WIDTH_OUT_OF_RANGE,
     LABEL_HEIGHT_OUT_OF_RANGE,
     LABEL_MARGIN_OUT_OF_RANGE,
@@ -111,4 +111,19 @@ enum class ValidationError {
 
     /** HV-26: a batch can only name a container that is free. */
     CONTAINER_NOT_FREE,
+
+    /** HT-13: a label size needs both sides, or none. */
+    LABEL_SIZE_INCOMPLETE,
+
+    /** HT-14: a prefix has at most 10 characters. */
+    PREFIX_TOO_LONG,
+
+    /** HT-14: a prefix contains no `|` (HM-11). */
+    PREFIX_INVALID,
+
+    /** HV-28: another live container type has this name. */
+    CONTAINER_TYPE_NAME_TAKEN,
+
+    /** HV-28: a container type that a live container has cannot be deleted. */
+    CONTAINER_TYPE_IN_USE,
 }

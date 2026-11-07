@@ -137,6 +137,15 @@ interface SyncDao {
     @Query("DELETE FROM harvest_container WHERE deletedAt IS NOT NULL AND deletedAt < :before")
     suspend fun purgeHarvestContainers(before: Instant)
 
+    @Query("SELECT * FROM container_type")
+    suspend fun allContainerTypes(): List<ContainerTypeEntity>
+
+    @Upsert
+    suspend fun upsertContainerTypes(rows: List<ContainerTypeEntity>)
+
+    @Query("DELETE FROM container_type WHERE deletedAt IS NOT NULL AND deletedAt < :before")
+    suspend fun purgeContainerTypes(before: Instant)
+
     @Query("SELECT * FROM harvest_extraction")
     suspend fun allHarvestExtractions(): List<HarvestExtractionEntity>
 

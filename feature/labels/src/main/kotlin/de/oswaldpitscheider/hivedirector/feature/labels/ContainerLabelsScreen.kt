@@ -23,6 +23,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import de.oswaldpitscheider.hivedirector.core.ui.component.AppTopBar
+import de.oswaldpitscheider.hivedirector.core.ui.component.DropdownField
 import de.oswaldpitscheider.hivedirector.core.ui.component.FormTextField
 import de.oswaldpitscheider.hivedirector.core.ui.layout.ContentWidth
 import de.oswaldpitscheider.hivedirector.core.ui.layout.ReadableScaffold
@@ -95,6 +96,15 @@ internal fun ContainerLabelsScreen(
 private fun AdvanceFields(form: AdvanceForm, state: LabelExportState, onChange: (AdvanceForm) -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text(stringResource(R.string.container_labels_in_advance_hint), style = MaterialTheme.typography.bodyMedium)
+        // QR-53: a container type brings its prefix and label size.
+        if (state.containerTypeChoices.isNotEmpty()) {
+            DropdownField(
+                label = stringResource(R.string.container_labels_type),
+                options = listOf<Pair<UUID?, String>>(null to stringResource(R.string.container_labels_no_type)) + state.containerTypeChoices,
+                selected = form.containerTypeId,
+                onSelect = { onChange(form.copy(containerTypeId = it)) },
+            )
+        }
         FormTextField(stringResource(R.string.labels_prefix), form.prefix, { onChange(form.copy(prefix = it)) }, maxLength = 17)
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Column(Modifier.weight(1f)) { FormTextField(stringResource(R.string.labels_from), form.from, { onChange(form.copy(from = it)) }, wholeNumber = true) }

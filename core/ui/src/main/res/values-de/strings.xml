@@ -49,4 +49,15 @@
     <string name="core_ui_undo_all">Alles rückgängig</string>
     <string name="core_ui_fewer">Weniger</string>
     <string name="core_ui_more">Mehr</string>
+    <string name="core_ui_type_prefix">Präfix für Etiketten auf Vorrat</string>
+    <string name="core_ui_type_prefix_hint">Zum Beispiel DA- für Nummern wie DA-001</string>
+    <string name="core_ui_type_label_width">Etikettbreite (mm)</string>
+    <string name="core_ui_type_label_height">Etiketthöhe (mm)</string>
+    <string name="core_ui_type_label_size_hint">Leer für die Größe aus den Einstellungen</string>
+    <string name="core_ui_type_prefix_error_too_long">Höchstens 10 Zeichen.</string>
+    <string name="core_ui_type_prefix_error_invalid">Kein | im Präfix.</string>
+    <string name="core_ui_type_label_size_error_incomplete">Breite und Höhe eingeben, oder beides leer lassen.</string>
+    <string name="core_ui_type_label_size_error_range">Seiten von 40 bis 200 mm.</string>
+    <string name="core_ui_type_label_size_error_fit">Mit dieser Größe passt kein Etikett auf A4.</string>
+    <string name="core_ui_type_label_size_error_format">Ganze Millimeter, z. B. 50.</string>
 </resources>

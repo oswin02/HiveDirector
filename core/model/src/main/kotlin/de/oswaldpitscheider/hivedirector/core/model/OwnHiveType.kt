@@ -12,6 +12,10 @@ data class OwnHiveType(
     val removalAllowed: Boolean = true,
     /** HV-20: the weight of a full honey comb; null while none is set. */
     val combWeight: Grams? = null,
+    /** HT-14: empty only for types from before the prefix; they use the suggestion from their name. */
+    val prefix: String = "",
+    /** HT-13: null uses the label page of the settings. */
+    val labelSize: LabelSize? = null,
 ) : SyncedRecord {
     override val parentId: UUID? get() = null
 

@@ -202,4 +202,34 @@ class MigrationTest {
     private companion object {
         const val DB_NAME = "migration-test"
     }
+
+    @Test
+    fun `HT-13 HT-14 HV-28 migration 7 to 8 gives the own types a prefix from their name and adds the container types`() {
+        helper.createDatabase(DB_NAME, 7).apply {
+            execSQL("INSERT INTO own_hive_type (name, colour, removalAllowed, id, version, updatedAt, updatedBy, syncedVersion) VALUES ('Warré', 'OLIVE', 1, 't1', 3, 1000, 'd1', 3)")
+            execSQL("INSERT INTO hive_type_setting (code, name, id, version, updatedAt, updatedBy, syncedVersion) VALUES ('DADANT', 'Dadant 12', 's1', 2, 1000, 'd1', 2)")
+            execSQL("INSERT INTO harvest_container (name, id, version, updatedAt, updatedBy, syncedVersion) VALUES ('Eimer 1', 'c1', 1, 1000, 'd1', 1)")
+            close()
+        }
+
+        val db = helper.runMigrationsAndValidate(DB_NAME, 8, true, *HiveDirectorDatabase.MIGRATIONS)
+
+        db.query("SELECT name, prefix, labelWidthMm, labelHeightMm, version, syncedVersion FROM own_hive_type WHERE id = 't1'").use {
+            it.moveToFirst()
+            assertEquals(listOf("Warré", "WA-", null, null, "3", "3"), (0 until it.columnCount).map(it::getString))
+        }
+        db.query("SELECT code, prefix, labelWidthMm, labelHeightMm, version FROM hive_type_setting WHERE id = 's1'").use {
+            it.moveToFirst()
+            assertEquals(listOf("DADANT", null, null, null, "2"), (0 until it.columnCount).map(it::getString))
+        }
+        db.query("SELECT name, typeId, version FROM harvest_container WHERE id = 'c1'").use {
+            it.moveToFirst()
+            assertEquals(listOf("Eimer 1", null, "1"), (0 until it.columnCount).map(it::getString))
+        }
+        db.query("SELECT COUNT(*) FROM container_type").use {
+            it.moveToFirst()
+            assertEquals(0, it.getInt(0))
+        }
+        db.close()
+    }
 }

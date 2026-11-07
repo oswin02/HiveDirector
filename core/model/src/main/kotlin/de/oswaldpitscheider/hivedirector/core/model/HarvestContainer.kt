@@ -7,6 +7,8 @@ data class HarvestContainer(
     override val meta: RecordMeta,
     /** 1–20 characters; unique among the live containers, ignoring case. */
     val name: String,
+    /** HV-29: the container type, a soft reference. */
+    val typeId: UUID? = null,
 ) : SyncedRecord {
     override val parentId: UUID? get() = null
 

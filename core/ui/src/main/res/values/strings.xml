@@ -49,4 +49,15 @@
     <string name="core_ui_undo_all">Undo all</string>
     <string name="core_ui_fewer">Fewer</string>
     <string name="core_ui_more">More</string>
+    <string name="core_ui_type_prefix">Prefix for labels in advance</string>
+    <string name="core_ui_type_prefix_hint">For example DA- for numbers like DA-001</string>
+    <string name="core_ui_type_label_width">Label width (mm)</string>
+    <string name="core_ui_type_label_height">Label height (mm)</string>
+    <string name="core_ui_type_label_size_hint">Empty for the size of the settings</string>
+    <string name="core_ui_type_prefix_error_too_long">At most 10 characters.</string>
+    <string name="core_ui_type_prefix_error_invalid">No | in the prefix.</string>
+    <string name="core_ui_type_label_size_error_incomplete">Enter width and height, or neither.</string>
+    <string name="core_ui_type_label_size_error_range">Sides from 40 to 200 mm.</string>
+    <string name="core_ui_type_label_size_error_fit">With this size no label fits on A4.</string>
+    <string name="core_ui_type_label_size_error_format">Whole millimetres, e.g. 50.</string>
 </resources>

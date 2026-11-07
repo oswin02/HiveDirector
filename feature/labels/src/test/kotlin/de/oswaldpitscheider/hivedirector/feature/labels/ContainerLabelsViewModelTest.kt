@@ -1,11 +1,14 @@
 package de.oswaldpitscheider.hivedirector.feature.labels
 
+import de.oswaldpitscheider.hivedirector.core.model.ContainerType
 import de.oswaldpitscheider.hivedirector.core.model.HarvestContainer
 import de.oswaldpitscheider.hivedirector.core.model.IdGenerator
 import de.oswaldpitscheider.hivedirector.core.model.LabelCodes
+import de.oswaldpitscheider.hivedirector.core.model.LabelSize
 import de.oswaldpitscheider.hivedirector.core.model.QrCode
 import de.oswaldpitscheider.hivedirector.core.model.calculation.LabelColours
 import de.oswaldpitscheider.hivedirector.core.model.validation.ValidationError
+import de.oswaldpitscheider.hivedirector.core.testing.FakeContainerTypeRepository
 import de.oswaldpitscheider.hivedirector.core.testing.FakeErrorLog
 import de.oswaldpitscheider.hivedirector.core.testing.FakeHarvestContainerRepository
 import de.oswaldpitscheider.hivedirector.core.testing.FakeSettingsRepository
@@ -46,7 +49,9 @@ class ContainerLabelsViewModelTest {
         containers.containers.value = listOf(bucket, barrel)
     }
 
-    private fun labelsOf(containerIds: List<UUID>?) = ContainerLabelsViewModel(containerIds, containers, settings, ids, writer, log, computation)
+    private val types = FakeContainerTypeRepository(containers)
+
+    private fun labelsOf(containerIds: List<UUID>?) = ContainerLabelsViewModel(containerIds, containers, types, settings, ids, writer, log, computation)
 
     @Test
     fun `QR-43 the labels of the selected containers carry the container code, the name and the colour of containers`() {
@@ -112,5 +117,34 @@ class ContainerLabelsViewModelTest {
 
         assertEquals(listOf("Eimer 1"), written.single().map { it.title })
         assertNull(vm.state.value.advance)
+    }
+
+    @Test
+    fun `HV-29 QR-52 a container's label takes the size of its type`() {
+        val eimer = ContainerType(testMeta(), "Eimer", "EI-", LabelSize(45, 50))
+        types.types.value = listOf(eimer)
+        containers.containers.value = listOf(bucket.copy(typeId = eimer.meta.id), barrel)
+
+        val state = labelsOf(listOf(bucket.meta.id, barrel.meta.id)).state.value
+
+        assertEquals(listOf(LabelSize(45, 50), null), state.labels.map { it.size })
+        assertEquals(2, state.pages)
+    }
+
+    @Test
+    fun `QR-53 picking a container type for labels in advance presets its prefix and size, without a type Eimer-`() {
+        val fass = ContainerType(testMeta(), "Fass", "FA-", LabelSize(90, 65))
+        types.types.value = listOf(fass)
+        val vm = labelsOf(null)
+        assertEquals("Eimer-", vm.state.value.advance?.prefix)
+        assertEquals(listOf(fass.meta.id to "Fass"), vm.state.value.containerTypeChoices)
+
+        vm.updateAdvance(vm.state.value.advance!!.copy(containerTypeId = fass.meta.id))
+
+        assertEquals("FA-", vm.state.value.advance?.prefix)
+        assertEquals("FA-001", vm.state.value.labels.first().title)
+        assertEquals(LabelSize(90, 65), vm.state.value.labels.first().size)
+        vm.updateAdvance(vm.state.value.advance!!.copy(containerTypeId = null))
+        assertEquals("Eimer-", vm.state.value.advance?.prefix)
     }
 }

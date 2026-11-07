@@ -17,7 +17,9 @@ import de.oswaldpitscheider.hivedirector.core.model.QueenCells
 import de.oswaldpitscheider.hivedirector.core.model.RecordMeta
 import de.oswaldpitscheider.hivedirector.core.model.Person
 import de.oswaldpitscheider.hivedirector.core.model.HiveType
+import de.oswaldpitscheider.hivedirector.core.model.ContainerType
 import de.oswaldpitscheider.hivedirector.core.model.HarvestContainer
+import de.oswaldpitscheider.hivedirector.core.model.LabelSize
 import de.oswaldpitscheider.hivedirector.core.model.HarvestExtraction
 import de.oswaldpitscheider.hivedirector.core.model.HarvestRemoval
 import de.oswaldpitscheider.hivedirector.core.model.HiveTypeSetting
@@ -46,9 +48,9 @@ object SyncFixtures {
     val apiary = Apiary(meta(1), "Linde", "Hang über dem Dorf", 46.6714, 11.1528, null)
     /** Format 3: the hive's apiary is in [stay] (WA-11). */
     val hive = Hive(meta(2), HiveNumber("V-2026-014"), "Linden 3", null, HiveStatus.ACTIVE, null, type = HiveType.DADANT)
-    val ownType = OwnHiveType(meta(14), "Warré", LabelColour.OLIVE, removalAllowed = false, combWeight = Grams(1_800))
+    val ownType = OwnHiveType(meta(14), "Warré", LabelColour.OLIVE, removalAllowed = false, combWeight = Grams(1_800), prefix = "W-", labelSize = LabelSize(50, 55))
     /** Format 6 (HT-11): the changes of a predefined type. */
-    val typeSetting = HiveTypeSetting(meta(18), HiveType.DADANT, "Dadant 12", LabelColour.TEAL, removalAllowed = true, combWeight = Grams(2_250))
+    val typeSetting = HiveTypeSetting(meta(18), HiveType.DADANT, "Dadant 12", LabelColour.TEAL, removalAllowed = true, combWeight = Grams(2_250), prefix = "D-", labelSize = LabelSize(70, 75))
     val typedHive = Hive(meta(15), HiveNumber("V-2026-015"), null, null, HiveStatus.ACTIVE, null, ownTypeId = ownType.meta.id)
     val colony = Colony(
         meta(3), "Akazie", ColonyOrigin.SWARM, "Schwarm vom Nachbarn", 2025, true, "Carnica",
@@ -67,7 +69,9 @@ object SyncFixtures {
     )
     val batch = HarvestBatch(meta(7), "2026-07-A", LocalDate.of(2026, 7, 1), "Anna", "Blüte", null, containerId = id(21), emptiedOn = LocalDate.of(2026, 7, 20))
     /** Format 6 (HV-26): a container of honey. */
-    val container = HarvestContainer(meta(21), "Eimer 1")
+    val container = HarvestContainer(meta(21), "Eimer 1", typeId = id(22))
+    /** Format 7 (HV-28): a kind of container with its prefix and label size. */
+    val containerType = ContainerType(meta(22), "Eimer", "EI-", LabelSize(45, 50))
     val entry = HarvestEntry(meta(8), batch.meta.id, colony.meta.id, Grams(12_500))
     val task = Task(meta(9), colony.meta.id, LocalDate.of(2026, 8, 1), "Honigraum", null, AT, personId = person.meta.id)
     val apiaryTask = Task(meta(12), null, LocalDate.of(2026, 8, 2), "Durchsicht", null, null, apiaryId = apiary.meta.id)
@@ -98,7 +102,7 @@ object SyncFixtures {
 
     val allRecords = listOf(
         apiary, hive, typedHive, colony, placement, stay, inspection, treatment, batch, entry, person, task, apiaryTask, ownType,
-        treatmentTemplate, inspectionTemplate, taskTemplate, typeSetting, removal, extraction, container,
+        treatmentTemplate, inspectionTemplate, taskTemplate, typeSetting, removal, extraction, container, containerType,
     )
 
     val file = SyncFile(

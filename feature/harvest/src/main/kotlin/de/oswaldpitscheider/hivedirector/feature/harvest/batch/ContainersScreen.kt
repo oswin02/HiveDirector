@@ -1,11 +1,15 @@
 package de.oswaldpitscheider.hivedirector.feature.harvest.batch
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -19,13 +23,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import androidx.activity.compose.BackHandler
-import androidx.compose.material3.Checkbox
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import de.oswaldpitscheider.hivedirector.core.model.validation.ValidationError
 import de.oswaldpitscheider.hivedirector.core.ui.component.AppTopBar
 import de.oswaldpitscheider.hivedirector.core.ui.component.ConfirmDeleteDialog
+import de.oswaldpitscheider.hivedirector.core.ui.component.DropdownField
 import de.oswaldpitscheider.hivedirector.core.ui.component.FormTextField
 import de.oswaldpitscheider.hivedirector.core.ui.layout.ReadableScaffold
 import de.oswaldpitscheider.hivedirector.core.ui.state.EmptyMessage
@@ -40,7 +43,12 @@ import de.oswaldpitscheider.hivedirector.core.ui.R as UiR
  */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-internal fun ContainersScreen(onPrintLabels: (List<UUID>?) -> Unit, onBack: () -> Unit, viewModel: ContainersViewModel = hiltViewModel()) {
+internal fun ContainersScreen(
+    onPrintLabels: (List<UUID>?) -> Unit,
+    onContainerTypes: () -> Unit,
+    onBack: () -> Unit,
+    viewModel: ContainersViewModel = hiltViewModel(),
+) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val selecting = state.selected.isNotEmpty()
     BackHandler(enabled = selecting, onBack = viewModel::clearSelection)
@@ -77,6 +85,17 @@ internal fun ContainersScreen(onPrintLabels: (List<UUID>?) -> Unit, onBack: () -
                     modifier = Modifier.padding(16.dp),
                 )
             }
+            // HV-28: the container types have their own list.
+            if (!selecting) {
+                item {
+                    ListItem(
+                        headlineContent = { Text(stringResource(R.string.harvest_container_types)) },
+                        trailingContent = { Icon(painterResource(UiR.drawable.ic_chevron_right), contentDescription = null) },
+                        modifier = Modifier.clickable(onClick = onContainerTypes),
+                    )
+                    HorizontalDivider()
+                }
+            }
             if (state.rows.isEmpty()) item { EmptyMessage(stringResource(R.string.harvest_containers_empty)) }
             items(state.rows, key = { it.id }) { row ->
                 ListItem(
@@ -86,7 +105,12 @@ internal fun ContainersScreen(onPrintLabels: (List<UUID>?) -> Unit, onBack: () -
                         null
                     },
                     headlineContent = { Text(row.name) },
-                    supportingContent = { Text(row.batchCode?.let { stringResource(R.string.harvest_container_in_use, it) } ?: stringResource(R.string.harvest_container_free)) },
+                    supportingContent = {
+                        val holds = row.batchCode?.let { stringResource(R.string.harvest_container_in_use, it) } ?: stringResource(R.string.harvest_container_free)
+                        // HV-29: the type, or that it was deleted (HV-28).
+                        val type = if (row.typeDeleted) stringResource(UiR.string.core_ui_hive_type_deleted) else row.typeName
+                        Text(listOfNotNull(type, holds).joinToString(" · "))
+                    },
                     modifier = Modifier.combinedClickable(
                         onLongClickLabel = stringResource(R.string.harvest_container_select),
                         onLongClick = { viewModel.toggleSelection(row.id) },
@@ -97,22 +121,31 @@ internal fun ContainersScreen(onPrintLabels: (List<UUID>?) -> Unit, onBack: () -
             }
         }
     }
-    state.form?.let { form -> ContainerDialog(form, viewModel) }
+    state.form?.let { form -> ContainerDialog(form, state.types, viewModel) }
 }
 
 @Composable
-private fun ContainerDialog(form: ContainerForm, viewModel: ContainersViewModel) {
+private fun ContainerDialog(form: ContainerForm, types: List<ContainerTypeChoice>, viewModel: ContainersViewModel) {
     AlertDialog(
         onDismissRequest = viewModel::cancel,
         title = { Text(stringResource(if (form.id == null) R.string.harvest_container_new else R.string.harvest_container_edit)) },
         text = {
-            FormTextField(
-                label = stringResource(R.string.harvest_container_name),
-                value = form.name,
-                onValueChange = viewModel::edit,
-                error = form.error?.let { stringResource(it.message()) },
-                maxLength = 20,
-            )
+            Column {
+                FormTextField(
+                    label = stringResource(R.string.harvest_container_name),
+                    value = form.name,
+                    onValueChange = viewModel::edit,
+                    error = form.error?.let { stringResource(it.message()) },
+                    maxLength = 20,
+                )
+                // HV-29: an optional container type.
+                DropdownField(
+                    label = stringResource(R.string.harvest_container_type),
+                    options = listOf<Pair<UUID?, String>>(null to stringResource(R.string.harvest_container_no_type)) + types.map { it.id to it.name },
+                    selected = form.typeId,
+                    onSelect = viewModel::pickType,
+                )
+            }
         },
         confirmButton = { TextButton(onClick = viewModel::save) { Text(stringResource(UiR.string.core_ui_save)) } },
         dismissButton = {

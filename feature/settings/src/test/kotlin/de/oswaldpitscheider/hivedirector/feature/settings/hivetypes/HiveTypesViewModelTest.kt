@@ -3,11 +3,14 @@ package de.oswaldpitscheider.hivedirector.feature.settings.hivetypes
 import de.oswaldpitscheider.hivedirector.core.model.Grams
 import de.oswaldpitscheider.hivedirector.core.model.HiveType
 import de.oswaldpitscheider.hivedirector.core.model.LabelColour
+import de.oswaldpitscheider.hivedirector.core.model.LabelSize
 import de.oswaldpitscheider.hivedirector.core.model.OwnHiveType
+import de.oswaldpitscheider.hivedirector.core.model.calculation.LabelPage
 import de.oswaldpitscheider.hivedirector.core.model.validation.ValidationError
 import de.oswaldpitscheider.hivedirector.core.testing.FakeHiveRepository
 import de.oswaldpitscheider.hivedirector.core.testing.FakeHiveTypeSettingRepository
 import de.oswaldpitscheider.hivedirector.core.testing.FakeOwnHiveTypeRepository
+import de.oswaldpitscheider.hivedirector.core.testing.FakeSettingsRepository
 import de.oswaldpitscheider.hivedirector.core.testing.MainDispatcherExtension
 import de.oswaldpitscheider.hivedirector.core.testing.hive
 import de.oswaldpitscheider.hivedirector.core.testing.ownType
@@ -25,7 +28,8 @@ class HiveTypesViewModelTest {
     private val hives = FakeHiveRepository()
     private val types = FakeOwnHiveTypeRepository(hives)
     private val settings = FakeHiveTypeSettingRepository()
-    private val viewModel by lazy { HiveTypesViewModel(types, settings) }
+    private val labelSettings = FakeSettingsRepository()
+    private val viewModel by lazy { HiveTypesViewModel(types, settings, labelSettings) }
 
     private val warre = ownType("Warré")
     private val box10 = ownType("Box 10")
@@ -37,7 +41,7 @@ class HiveTypesViewModelTest {
         hives.hives.value = listOf(hive("V-1", ownTypeId = warre.meta.id), hive("V-2", ownTypeId = warre.meta.id))
 
         assertEquals(
-            listOf(OwnTypeRow(box2.meta.id, "Box 2", 0, LabelColour.TEAL), OwnTypeRow(box10.meta.id, "Box 10", 0, LabelColour.TEAL), OwnTypeRow(warre.meta.id, "Warré", 2, LabelColour.TEAL)),
+            listOf(OwnTypeRow(box2.meta.id, "Box 2", 0, LabelColour.TEAL, "BO-"), OwnTypeRow(box10.meta.id, "Box 10", 0, LabelColour.TEAL, "BO-"), OwnTypeRow(warre.meta.id, "Warré", 2, LabelColour.TEAL, "WA-")),
             viewModel.state.value.types,
         )
     }
@@ -197,5 +201,57 @@ class HiveTypesViewModelTest {
         viewModel.requestDelete()
 
         assertEquals(false, viewModel.state.value.form?.confirmingDelete)
+    }
+
+    @Test
+    fun `HT-14 a predefined type shows its default prefix, a changed prefix is saved and reset returns it`() {
+        viewModel.startEditPredefined(HiveType.MATING_NUC)
+        assertEquals("BK-", viewModel.state.value.form?.prefix)
+
+        viewModel.editPrefix("BG-")
+        viewModel.save()
+
+        assertEquals("BG-", settings.settings.value.single().prefix)
+        assertEquals("BG-", viewModel.state.value.predefined.first { it.type == HiveType.MATING_NUC }.prefix)
+        viewModel.startEditPredefined(HiveType.MATING_NUC)
+        viewModel.reset()
+        assertEquals("BK-", viewModel.state.value.predefined.first { it.type == HiveType.MATING_NUC }.prefix)
+    }
+
+    @Test
+    fun `HT-14 a predefined type left at its default prefix keeps no prefix of its own`() {
+        viewModel.startEditPredefined(HiveType.DADANT)
+        viewModel.edit("Dadant 12")
+        viewModel.save()
+
+        assertNull(settings.settings.value.single().prefix)
+    }
+
+    @Test
+    fun `HT-13 a type saves its label size, and a size that does not fit with the margin of the settings is shown at the size`() {
+        labelSettings.labelPage.value = LabelPage(60, 65, marginMm = 10, gapMm = 0)
+        viewModel.startEditPredefined(HiveType.MATING_NUC)
+        viewModel.editLabelSize(width = "200", height = "50")
+        viewModel.save()
+        assertEquals(ValidationError.LABELS_DO_NOT_FIT, viewModel.state.value.form?.sizeError)
+
+        viewModel.editLabelSize(width = "45", height = "50")
+        viewModel.save()
+
+        assertEquals(LabelSize(45, 50), settings.settings.value.single().labelSize)
+        assertEquals(LabelSize(45, 50), viewModel.state.value.predefined.first { it.type == HiveType.MATING_NUC }.labelSize)
+    }
+
+    @Test
+    fun `HT-13 HT-14 a new own type takes the prefix from its name, its size and prefix show again when it is edited`() {
+        viewModel.startAdd()
+        viewModel.edit("Warré")
+        viewModel.editLabelSize(width = "50", height = "55")
+        viewModel.save()
+
+        val saved = types.types.value.single()
+        assertEquals(listOf("WA-", LabelSize(50, 55)), listOf(saved.prefix, saved.labelSize))
+        viewModel.startEdit(saved.meta.id)
+        assertEquals(listOf("WA-", "50", "55"), viewModel.state.value.form!!.let { listOf(it.prefix, it.labelWidth, it.labelHeight) })
     }
 }

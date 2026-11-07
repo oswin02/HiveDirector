@@ -18,7 +18,9 @@ import de.oswaldpitscheider.hivedirector.core.model.QueenCells
 import de.oswaldpitscheider.hivedirector.core.model.RecordMeta
 import de.oswaldpitscheider.hivedirector.core.model.Person
 import de.oswaldpitscheider.hivedirector.core.model.HiveType
+import de.oswaldpitscheider.hivedirector.core.model.ContainerType
 import de.oswaldpitscheider.hivedirector.core.model.HarvestContainer
+import de.oswaldpitscheider.hivedirector.core.model.LabelSize
 import de.oswaldpitscheider.hivedirector.core.model.HarvestExtraction
 import de.oswaldpitscheider.hivedirector.core.model.HarvestRemoval
 import de.oswaldpitscheider.hivedirector.core.model.HiveTypeSetting
@@ -59,12 +61,17 @@ fun HiveEntity.toDomain(apiaryId: UUID? = null) = Hive(
     type?.let { decode(it, "hive type", HiveType::fromCode) }, ownTypeId,
 )
 
-fun OwnHiveType.toEntity(syncedVersion: Int?) =
-    OwnHiveTypeEntity(meta.toColumns(syncedVersion), name, colour.code, removalAllowed, combWeight?.value)
+fun OwnHiveType.toEntity(syncedVersion: Int?) = OwnHiveTypeEntity(
+    meta.toColumns(syncedVersion), name, colour.code, removalAllowed, combWeight?.value, prefix, labelSize?.widthMm, labelSize?.heightMm,
+)
 
 fun OwnHiveTypeEntity.toDomain() = OwnHiveType(
     meta.toDomain(), name, decode(colour, "label colour", LabelColour::fromCode), removalAllowed, combWeightGrams?.let(::Grams),
+    prefix, labelSize(labelWidthMm, labelHeightMm),
 )
+
+/** HT-13: both sides or no size. */
+private fun labelSize(width: Int?, height: Int?): LabelSize? = if (width != null && height != null) LabelSize(width, height) else null
 
 fun HarvestExtraction.toEntity(syncedVersion: Int?) = HarvestExtractionEntity(meta.toColumns(syncedVersion), batchId, date, personId, amount.value)
 
@@ -78,12 +85,13 @@ fun HarvestRemovalEntity.toDomain() = HarvestRemoval(
     meta.toDomain(), colonyId, date, combs, amountGrams?.let(::Grams), amountEntered, honeyType, personId, extractionId,
 )
 
-fun HiveTypeSetting.toEntity(syncedVersion: Int?) =
-    HiveTypeSettingEntity(meta.toColumns(syncedVersion), code.code, name, colour?.code, removalAllowed, combWeight?.value)
+fun HiveTypeSetting.toEntity(syncedVersion: Int?) = HiveTypeSettingEntity(
+    meta.toColumns(syncedVersion), code.code, name, colour?.code, removalAllowed, combWeight?.value, prefix, labelSize?.widthMm, labelSize?.heightMm,
+)
 
 fun HiveTypeSettingEntity.toDomain() = HiveTypeSetting(
     meta.toDomain(), decode(code, "hive type", HiveType::fromCode), name, colour?.let { decode(it, "label colour", LabelColour::fromCode) },
-    removalAllowed, combWeightGrams?.let(::Grams),
+    removalAllowed, combWeightGrams?.let(::Grams), prefix, labelSize(labelWidthMm, labelHeightMm),
 )
 
 fun Template.toEntity(syncedVersion: Int?): TemplateEntity {
@@ -150,9 +158,14 @@ fun HarvestBatch.toEntity(syncedVersion: Int?) =
 
 fun HarvestBatchEntity.toDomain() = HarvestBatch(meta.toDomain(), code, date, extractorName, honeyType, notes, containerId, emptiedOn)
 
-fun HarvestContainer.toEntity(syncedVersion: Int?) = HarvestContainerEntity(meta.toColumns(syncedVersion), name)
+fun HarvestContainer.toEntity(syncedVersion: Int?) = HarvestContainerEntity(meta.toColumns(syncedVersion), name, typeId)
 
-fun HarvestContainerEntity.toDomain() = HarvestContainer(meta.toDomain(), name)
+fun HarvestContainerEntity.toDomain() = HarvestContainer(meta.toDomain(), name, typeId)
+
+fun ContainerType.toEntity(syncedVersion: Int?) =
+    ContainerTypeEntity(meta.toColumns(syncedVersion), name, prefix, labelSize?.widthMm, labelSize?.heightMm)
+
+fun ContainerTypeEntity.toDomain() = ContainerType(meta.toDomain(), name, prefix, labelSize(labelWidthMm, labelHeightMm))
 
 fun HarvestEntry.toEntity(syncedVersion: Int?) =
     HarvestEntryEntity(meta.toColumns(syncedVersion), batchId, colonyId, amount.value)

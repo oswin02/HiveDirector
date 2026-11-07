@@ -1,6 +1,6 @@
 # HiveDirector – Data Model
 
-As of: 2026-11-07. Status: binding; the honey removal of M19 is in place (database version 7).
+As of: 2026-11-07. Status: binding; the honey removal of M19 is in place. The label size and prefix per type and the container types of M20 are in place (database version 8).
 
 This document describes the domain model behind the MVP features in the [requirements](../01-product/requirements.md). If the two disagree, the requirements apply. The JSON representation used for sync is described in the [sync format](../04-architecture/sync-format.md).
 
@@ -63,6 +63,7 @@ erDiagram
     Person |o..o{ HarvestExtraction : "personId"
     HarvestExtraction |o..o{ HarvestRemoval : "extractionId"
     HarvestContainer |o..o{ HarvestBatch : "containerId"
+    ContainerType |o..o{ HarvestContainer : "typeId"
     Person |o..o{ Template : "personId"
 ```
 
@@ -215,6 +216,7 @@ A hive type defined by the operation, in addition to the predefined ones (HT-04,
 - An own type that a live hive refers to cannot be deleted on the device (HT-06).
 
 - Two more fields, `removalAllowed` (Boolean, default true) and `combWeightGrams` (Int > 0, no weight when empty), tell whether honey is removed from the type and how much a full honey comb weighs (HV-18, HV-20, [ADR 0056](../07-decisions/0056-all-hive-types-editable-through-synced-settings.md)).
+- `prefix` (String, 1–10 characters, no `|`) numbers the labels of the type printed in advance (HT-14); `labelWidthMm` and `labelHeightMm` (Int, 40–200, both or none) are its label size (HT-13, [ADR 0062](../07-decisions/0062-label-size-and-prefix-per-type.md)).
 
 ### HiveTypeSetting
 The changes the beekeeper made to a predefined hive type (HT-11). One record per type code, made on the first edit; its `id` is a name-based UUID of the code, so phones that edit the same type write the same record.
@@ -226,6 +228,8 @@ The changes the beekeeper made to a predefined hive type (HT-11). One record per
 | `colour` | LabelColour | no | Empty keeps the fixed colour of the type (QR-37) |
 | `removalAllowed` | Boolean | no | Empty: true, except for `NUCLEUS_BOX` and `MATING_NUC` (HT-12) |
 | `combWeightGrams` | Int > 0 | no | A full honey comb of this type (HV-20) |
+| `prefix` | String | no | 1–10 characters, no `\|`; empty keeps the default of the type (HT-14) |
+| `labelWidthMm`, `labelHeightMm` | Int | no | 40–200 each, both or none; none uses the label page of the settings (HT-13) |
 
 ### HarvestContainer
 A container for honey (HV-26, [ADR 0057](../07-decisions/0057-extractions-and-containers.md)).
@@ -233,8 +237,20 @@ A container for honey (HV-26, [ADR 0057](../07-decisions/0057-extractions-and-co
 | Field | Type | Required | Notes |
 |---|---|---|---|
 | `name` | String | yes | 1–20 characters after trimming; unique among live containers, ignoring case |
+| `typeId` | UUID → ContainerType | no | Soft reference (HV-29) |
 
 - A container holds the batch that names it and has no `emptiedOn`; without such a batch it is free. Nothing else is stored about its state.
+
+### ContainerType
+A kind of container, such as a bucket or a barrel (HV-28, [ADR 0062](../07-decisions/0062-label-size-and-prefix-per-type.md)).
+
+| Field | Type | Required | Notes |
+|---|---|---|---|
+| `name` | String | yes | 1–20 characters after trimming; unique among live container types, ignoring case |
+| `prefix` | String | yes | 1–10 characters, no `\|`; offered from the name (HV-28) |
+| `labelWidthMm`, `labelHeightMm` | Int | no | 40–200 each, both or none; none uses the label page of the settings (HT-13) |
+
+- A container type that a live container refers to cannot be deleted on the device (HV-28).
 
 ### HarvestExtraction
 One run of extracting combs (HV-22), a part of a batch.
@@ -329,6 +345,7 @@ Every reference between records is either hard or soft. This decides what happen
 | `Task.apiaryId` | soft | Kept; the task shows no apiary |
 | `Task.personId`, `Inspection.personId`, `Treatment.personId`, `Template.personId`, `HarvestRemoval.personId`, `HarvestExtraction.personId` | soft | People are not deleted, only marked inactive (WA-01) |
 | `Hive.ownTypeId` | soft | Kept; the hive shows "deleted type" (HT-06) |
+| `HarvestContainer.typeId` | soft | Kept; the container shows "deleted type" (HV-28) |
 
 The parent of a record is the target of its hard reference.
 
@@ -380,6 +397,7 @@ Apps updated from a version before 0.8.0 kept everything in the settings store. 
 | 0.15 (M16) | `Hive.type`, `Hive.ownTypeId`, `OwnHiveType` with `colour` ([ADR 0042](../07-decisions/0042-hive-types-as-codes-and-own-records.md)); database version 5 adds them empty; sync format 4 |
 | 0.16 (M17) | `Template` ([templates and quick actions](../02-features/templates-and-quick-actions.md)); database version 6 adds the table empty; sync format 5 |
 | 0.18 (M19) | `HarvestRemoval`, `HarvestExtraction`, `HarvestContainer`, `HiveTypeSetting`, `HarvestBatch.containerId` and `emptiedOn`, `OwnHiveType.removalAllowed` and `combWeightGrams` ([ADR 0055](../07-decisions/0055-honey-removal-at-the-colony-batch-after-the-extraction.md), [ADR 0056](../07-decisions/0056-all-hive-types-editable-through-synced-settings.md)); database version 7 adds the tables empty and the two columns with their defaults; sync format 6 |
+| M20 | `ContainerType`; `HarvestContainer.typeId`; `prefix`, `labelWidthMm` and `labelHeightMm` on `OwnHiveType` and `HiveTypeSetting` ([ADR 0062](../07-decisions/0062-label-size-and-prefix-per-type.md)); database version 8 adds the table and the columns, own types get a prefix from their name; sync format 7 |
 
 ## Open Questions
 Open points about the data model are collected in [open questions](../08-delivery/open-questions.md).

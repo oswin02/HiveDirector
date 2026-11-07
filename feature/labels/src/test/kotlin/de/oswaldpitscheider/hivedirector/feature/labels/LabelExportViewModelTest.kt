@@ -5,6 +5,7 @@ import de.oswaldpitscheider.hivedirector.core.model.HiveTypeSetting
 import de.oswaldpitscheider.hivedirector.core.model.IdGenerator
 import de.oswaldpitscheider.hivedirector.core.model.LabelCodes
 import de.oswaldpitscheider.hivedirector.core.model.LabelColour
+import de.oswaldpitscheider.hivedirector.core.model.LabelSize
 import de.oswaldpitscheider.hivedirector.core.model.OwnHiveType
 import de.oswaldpitscheider.hivedirector.core.model.QrCode
 import de.oswaldpitscheider.hivedirector.core.model.calculation.HiveTypeChoice
@@ -301,5 +302,38 @@ class LabelExportViewModelTest {
         assertEquals(HiveTypeLabel.Predefined(HiveType.NUCLEUS_BOX), label.type)
         assertNull(label.number)
         assertEquals(QrCode.TypeHint.Predefined(HiveType.NUCLEUS_BOX), (QrCode.parse(label.code) as QrCode.Valid).type)
+    }
+
+    @Test
+    fun `HT-13 QR-52 each hive's label takes the size of its type, and every size starts on its own pages`() {
+        val nuc = LabelSize(45, 50)
+        typeSettings.settings.value = listOf(HiveTypeSetting(testMeta(), HiveType.MATING_NUC, labelSize = nuc))
+        val small = hive("BK-1", type = HiveType.MATING_NUC)
+        hives.hives.value = listOf(blue, plain, small)
+
+        val state = exportOf(listOf(blue.meta.id, small.meta.id, plain.meta.id)).state.value
+
+        assertEquals(listOf(null, nuc, null), state.labels.map { it.size })
+        assertEquals(2, state.pages)
+    }
+
+    @Test
+    fun `QR-53 HT-14 picking a type for labels in advance presets its prefix and size, unless the prefix was changed`() {
+        typeSettings.settings.value = listOf(HiveTypeSetting(testMeta(), HiveType.MATING_NUC, labelSize = LabelSize(45, 50)))
+        val viewModel = exportOf(null)
+        assertEquals("V-", viewModel.state.value.advance?.prefix)
+
+        viewModel.updateAdvance(viewModel.state.value.advance!!.copy(type = HiveTypeChoice.Predefined(HiveType.MATING_NUC)))
+
+        assertEquals("BK-", viewModel.state.value.advance?.prefix)
+        assertEquals("BK-001", viewModel.state.value.labels.first().title)
+        assertEquals(LabelSize(45, 50), viewModel.state.value.labels.first().size)
+        viewModel.updateAdvance(viewModel.state.value.advance!!.copy(prefix = "X-"))
+        viewModel.updateAdvance(viewModel.state.value.advance!!.copy(type = HiveTypeChoice.Predefined(HiveType.DADANT)))
+        assertEquals("X-", viewModel.state.value.advance?.prefix)
+        viewModel.updateAdvance(viewModel.state.value.advance!!.copy(prefix = "DA-"))
+        viewModel.updateAdvance(viewModel.state.value.advance!!.copy(type = HiveTypeChoice.None))
+        assertEquals("V-", viewModel.state.value.advance?.prefix)
+        assertNull(viewModel.state.value.labels.first().size)
     }
 }

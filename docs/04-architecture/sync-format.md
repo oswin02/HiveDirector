@@ -1,8 +1,8 @@
 # HiveDirector – Sync Format
 
-As of: 2026-11-06. Status: binding; format 6 (M19) is in place.
+As of: 2026-11-07. Status: binding; format 7 (M20) is in place.
 
-This document describes the JSON file that devices share through the user's cloud storage, and how a sync run works. It describes format 2, which replaced format 1 (up to 0.10) in M12, and format 3, which adds the record kinds of M13 (see [format 3](#format-3)). Formats 4, 5 and 6 add the hive types of M16, the templates of M17 and the honey removal of M19 (see [format 4](#format-4), [format 5](#format-5) and [format 6](#format-6)). The records inside the file are described in the [data model](../03-domain/data-model.md). The binding rules are in the [requirements](../01-product/requirements.md).
+This document describes the JSON file that devices share through the user's cloud storage, and how a sync run works. It describes format 2, which replaced format 1 (up to 0.10) in M12, and format 3, which adds the record kinds of M13 (see [format 3](#format-3)). Formats 4 to 7 add the hive types of M16, the templates of M17, the honey removal of M19 and the label sizes and container types of M20 (see [format 4](#format-4) to [format 7](#format-7)). The records inside the file are described in the [data model](../03-domain/data-model.md). The binding rules are in the [requirements](../01-product/requirements.md).
 
 ## The File
 - Name: `hivedirector-bees.json.gz`, in the folder the user selected through the system dialog (the beekeeping area, LO-03).
@@ -236,6 +236,7 @@ SAF gives no file locking. Two devices can write at nearly the same time:
 | 4 | M16: hive types, see [format 4](#format-4); files of format 3 are upgraded |
 | 5 | M17: templates, see [format 5](#format-5); files of format 4 are upgraded |
 | 6 | M19: honey removals, see [format 6](#format-6); files of format 5 are upgraded |
+| 7 | M20: label sizes, prefixes and container types, see [format 7](#format-7); files of format 6 are upgraded |
 
 ## Format 2
 Decided in [ADR 0032](../07-decisions/0032-sync-format-2.md); the app had not been released, so there is no upgrade step from format 1: a file `hivedirector-sync.json` is not looked at, and content of format 1 is reported as damaged (LO-03).
@@ -270,6 +271,13 @@ Adds the honey removal of M19 ([honey harvest](../02-features/harvest.md), [ADR 
 - **Record kinds.** As format 5, plus `hiveTypeSettings`, `harvestRemovals`, `harvestExtractions` and `harvestContainers`, written after all other arrays in this order. `hiveTypeSettings` has `code`, `name`, `colour`, `removalAllowed` and `combWeightGrams`, a null field keeping the default of the type; `harvestRemovals` has `colonyId`, `date`, `combs`, `amountGrams`, `amountEntered`, `honeyType`, `personId` and `extractionId`; `harvestExtractions` has `batchId`, `date`, `personId` and `amountGrams`; `harvestContainers` has `name`. `ownHiveTypes` gain `removalAllowed` and `combWeightGrams`, `harvestBatches` gain `containerId` and `emptiedOn`.
 - **Upgrade from format 5.** The four new arrays start empty; every own type gets `removalAllowed` true and `combWeightGrams` null; every batch gets `containerId` and `emptiedOn` as `null`.
 - **Checks.** A removal whose extraction is deleted counts as open; an extraction of a deleted batch is hidden with the batch (cascade, SY-18).
+
+## Format 7
+Adds the label size and prefix per type and the container types of M20 ([hive types and labels](../02-features/hive-types-and-labels.md), [honey harvest](../02-features/harvest.md), [ADR 0062](../07-decisions/0062-label-size-and-prefix-per-type.md)).
+
+- **Record kinds.** As format 6, plus `containerTypes`, written after all other arrays, with `name`, `prefix`, `labelWidthMm` and `labelHeightMm`. Own types and hive type settings get `prefix`, `labelWidthMm` and `labelHeightMm` after their other fields, a null field of a setting keeping the default of the type; containers get `typeId`.
+- **Upgrade from format 6.** `containerTypes` starts empty; every own type gets the first two characters of its name in capitals and `-` as `prefix` and `null` sizes; every hive type setting gets `null` for the three fields; every container gets `typeId` as `null`.
+- **Checks.** A container whose type is deleted shows "deleted type" (HV-28).
 
 ## Tests
 Run against a fake file, never against real cloud storage.
