@@ -139,7 +139,8 @@ class LabelPdfTest {
 
         assertTrue(fits("V-2026-Obstwiese-014", lines.number, LabelPdf.NUMBER_MIN_PT))
         assertTrue(fits("Wildblumenwiese Nord", lines.name!!, LabelPdf.NAME_MIN_PT))
-        assertTrue(fits("Deutsch Normalmaß 20", lines.type!!, LabelPdf.TYPE_MIN_PT))
+        val strip = lines.type!!
+        assertTrue(LabelPdf.fit("Deutsch Normalmaß 20", LabelPdf.mmToPoints(strip.heightMm), LabelPdf.mmToPoints(strip.widthMm), LabelPdf.TYPE_MIN_PT, bold = false).let { it.size >= LabelPdf.TYPE_MIN_PT && !it.shortened })
     }
 
     @Test

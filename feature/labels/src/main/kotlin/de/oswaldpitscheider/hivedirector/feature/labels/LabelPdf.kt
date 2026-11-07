@@ -184,7 +184,7 @@ object LabelPdf {
         drawLine(canvas, label.number ?: label.title, box(lines.number, left, top), NUMBER_MIN_PT, ink, halo)
         lines.name?.let { name -> drawLine(canvas, label.title, box(name, left, top), NAME_MIN_PT, ink, halo) }
         val type = label.type?.let(texts.typeName)
-        if (type != null) lines.type?.let { room -> drawLine(canvas, type, box(room, left, top), TYPE_MIN_PT, ink, halo) }
+        if (type != null) lines.type?.let { strip -> drawStrip(canvas, type, box(strip, left, top), ink, halo) }
         lines.appBand?.let { band -> drawAppBand(canvas, texts, box(band.text, left, top), color(LabelColours.textOn(LabelColours.band(label.colour)))) }
     }
 
@@ -194,6 +194,19 @@ object LabelPdf {
     /** QR-32: one line in the largest size that fits its room, not below [min]. */
     private fun drawLine(canvas: Canvas, value: String, room: RectF, min: Float, ink: Int, halo: Int) =
         drawText(canvas, fit(value, room.width(), room.height(), min, bold = true), room, ink, halo = halo)
+
+    /** QR-28: the type along the left edge, small and read from the bottom to the top. */
+    private fun drawStrip(canvas: Canvas, value: String, strip: RectF, ink: Int, halo: Int) {
+        val cx = strip.centerX()
+        val cy = strip.centerY()
+        // Laid out as a line of the strip's length, then turned a quarter back.
+        val line = RectF(cx - strip.height() / 2, cy - strip.width() / 2, cx + strip.height() / 2, cy + strip.width() / 2)
+        val fitted = fit(value, line.width(), line.height(), TYPE_MIN_PT, bold = false)
+        canvas.save()
+        canvas.rotate(-90f, cx, cy)
+        drawText(canvas, fitted, line, ink, bold = false, halo = halo)
+        canvas.restore()
+    }
 
     /** QR-28: the app icon in colour (QR-31) and the two lines "Managed with HiveDirector" and "hivedirector.app". */
     private fun drawAppBand(canvas: Canvas, texts: LabelTexts, room: RectF, ink: Int) {

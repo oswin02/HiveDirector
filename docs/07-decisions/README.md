@@ -67,6 +67,7 @@ Each file records one decision that shaped the project, with the alternatives th
 | [0058](0058-container-labels.md) | Container labels | accepted, extends 0038 and 0057 |
 | [0059](0059-honeycomb-pattern-on-labels.md) | Honeycomb pattern on the labels | accepted, extends 0049 |
 | [0060](0060-labels-for-the-app-only.md) | Labels readable by the app only | accepted, extends 0038 |
+| [0061](0061-type-strip-at-the-label-edge.md) | The hive type along the label edge | accepted, changes 0049 and QR-30 |
 
 ## Writing a New Record
 - File name: `NNNN-short-title.md`, numbered in order. Numbers are never reused.
