@@ -94,3 +94,12 @@ Questions about the extensions in the [backlog](backlog.md). They need answers o
 
 ### EXT-10 Apiary Position and Navigation
 Taken up in M18 ([apiary position and navigation](../02-features/apiary-location.md)); the other questions were answered there. The tile server question is closed: M18 has no map ([ADR 0051](../07-decisions/0051-no-map-position-from-gps-and-other-apps.md)); it returns with EXT-18 in the [backlog](backlog.md).
+
+### EXT-19 AI-assisted Varroa Detection
+- Where does the trained model come from: who trains it, on which labelled diaper images, and under which licence? YOLO models from Ultralytics are AGPL, which has to be checked against the licence of the app.
+- TensorFlow Lite or ONNX Runtime Mobile? What do they and OpenCV cost in APK size, and is a model download or a dynamic feature module needed?
+- Is stitching needed at all, or is one image with a reference frame or marker enough?
+- Which accuracy is acceptable (false positives and negatives), and can the beekeeper correct the result by hand?
+- Are the photos kept (overlap with EXT-06 and attachments in sync) or only the count?
+- How does the count connect to the existing varroa count, and how is the time span of the mite fall entered?
+- Which note makes clear that the result is an aid and not an official treatment decision?

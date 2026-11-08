@@ -31,6 +31,7 @@ IDs (`EXT-NN`) are stable and never reused.
 | EXT-15 | Queens, breeding and pedigree | New synced record Queen with mother, origin and line; performance per line; calculated on the device; **business area, premium** |
 | EXT-16 | Opt-in data pool and comparisons | Beekeepers who opt in share data for comparisons across operations; needs a server of the developer, which changes [ADR 0001](../07-decisions/0001-no-backend-file-sync.md); **premium, opt-in** |
 | EXT-18 | Map of the apiaries | Placing an apiary on a map and one map of all apiaries; dropped from M18 ([ADR 0051](../07-decisions/0051-no-map-position-from-gps-and-other-apps.md)); needs a tile server decision first |
+| EXT-19 | AI-assisted varroa detection on diaper images | Camera capture, image stitching, an offline detection model on the device; feeds the varroa count; overlaps with EXT-06 (photos) |
 | EXT-17 | Nicer labels that also advertise the app | **Taken up in M16** ([hive types and labels](../02-features/hive-types-and-labels.md)) |
 
 ## Shared Foundations
@@ -181,3 +182,14 @@ Taken up on 2026-11-04 in milestone M16: see [hive types and labels](../02-featu
 - Which tile server or provider, and on which terms: the OpenStreetMap Foundation's server allows only light use by apps that identify themselves and no offline use; hosted providers and Google Maps need an account and an API key and add privacy statements ([ADR 0051](../07-decisions/0051-no-map-position-from-gps-and-other-apps.md))
 - A map would load data from the internet whenever it is open, where M18 only makes a single request per shared short link; the privacy note and the Play Console answers change with it
 
+## EXT-19 – AI-assisted Varroa Detection
+**Goal:** The beekeeper photographs the varroa diaper (Windel) with the phone. The app counts the fallen mites on the device and marks them on the image, so the natural mite fall per day can be recorded without counting by hand.
+
+**Rough content (a first sketch, proposed by the owner on 2026-11-07):**
+- Capture: a guided shot of 4–6 overlapping images with CameraX, with forced autofocus and the torch switched on automatically
+- Stitching: the images are merged into one high-resolution image with OpenCV (Android SDK, `Stitcher` in panorama mode); memory-heavy, so it runs in a background queue and never blocks the UI
+- Detection: an object-detection model (e.g. YOLOv8/YOLOv11) runs offline on the device, with TensorFlow Lite (GPU/NNAPI) or ONNX Runtime Mobile; if the stitched image is too large for the model, it is cut into tiles
+- Result: the detected mites are drawn as red circles on the image; the count can feed the varroa count of an inspection
+- Images are shown in Compose with Coil
+
+**Affects:** a new feature module, native libraries (APK size), the privacy note (camera, nothing leaves the device), possibly attachments in sync (EXT-06).
