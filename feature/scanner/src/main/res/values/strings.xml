@@ -90,4 +90,12 @@
     <string name="scanner_new_container_taken">Another container has this name.</string>
     <string name="scanner_new_container_invalid">Enter a name of 1 to 20 characters.</string>
     <string name="scanner_pick_container_hint">Scan the label of a free container.</string>
+    <string name="scanner_notice_already_at_apiary">This hive already stands at this apiary. Scanning goes on.</string>
+    <string name="scanner_move_title">Move hives here by scan</string>
+    <string name="scanner_move_hint">Scan the hives from other apiaries that you bring here. Nothing moves until you save the migration.</string>
+    <string name="scanner_move_done">Done</string>
+    <plurals name="scanner_move_count">
+        <item quantity="one">%d hive scanned</item>
+        <item quantity="other">%d hives scanned</item>
+    </plurals>
 </resources>

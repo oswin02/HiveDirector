@@ -224,4 +224,5 @@
         <item quantity="other">%1$d of the selected hives hold a colony. Move the colonies or change their status first. Nothing was deleted.</item>
     </plurals>
     <string name="hives_scan_removals">Scan removals</string>
+    <string name="hives_move_by_scan">Move hives here by scan</string>
 </resources>

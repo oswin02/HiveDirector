@@ -45,11 +45,17 @@ sealed interface ScanNavigation {
     data class NewBatch(val containerId: UUID) : ScanNavigation
 
     data class Hive(val hiveId: UUID, val printedNumber: String?) : ScanNavigation
+
+    /** WA-20: the migration of the scanned hives to the apiary the scanning was started at. */
+    data class MoveHives(val apiaryId: UUID, val hiveIds: List<UUID>) : ScanNavigation
 }
 
 /** A scan that leads nowhere; the scanner keeps running once it is dismissed (QR-24, QR-25). */
 sealed interface ScanNotice {
     data object NotHiveDirectorCode : ScanNotice
+
+    /** WA-20: the scanned hive stands at the apiary the hives are moved to. */
+    data object AlreadyAtApiary : ScanNotice
 
     data object DeletedHive : ScanNotice
 

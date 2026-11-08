@@ -2,34 +2,34 @@ package de.oswaldpitscheider.hivedirector.navigation
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.material3.Badge
-import androidx.compose.material3.Button
-import androidx.compose.material3.FloatingActionButton
-import androidx.compose.material3.Icon
-import androidx.compose.material3.Text
-import androidx.compose.material3.adaptive.currentWindowAdaptiveInfoV2
-import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteItem
-import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffold
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.isImeVisible
-import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteType
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.isImeVisible
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Badge
+import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.unit.dp
+import androidx.compose.material3.adaptive.currentWindowAdaptiveInfoV2
+import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteItem
+import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffold
+import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteType
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
 import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.entryProvider
@@ -37,60 +37,63 @@ import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
 import androidx.window.core.layout.WindowSizeClass
 import de.oswaldpitscheider.hivedirector.R
+import de.oswaldpitscheider.hivedirector.core.ui.component.NoticeDialog
+import de.oswaldpitscheider.hivedirector.feature.about.AboutRoute
+import de.oswaldpitscheider.hivedirector.feature.about.aboutEntries
 import de.oswaldpitscheider.hivedirector.feature.harvest.BatchDetailRoute
-import de.oswaldpitscheider.hivedirector.feature.harvest.BatchListRoute
 import de.oswaldpitscheider.hivedirector.feature.harvest.BatchEditRoute
+import de.oswaldpitscheider.hivedirector.feature.harvest.BatchListRoute
 import de.oswaldpitscheider.hivedirector.feature.harvest.RemovalEditRoute
 import de.oswaldpitscheider.hivedirector.feature.harvest.colony.ColonyHarvest
-import de.oswaldpitscheider.hivedirector.feature.harvest.colony.HarvestRemovalHistoryRow
 import de.oswaldpitscheider.hivedirector.feature.harvest.colony.HarvestHistoryRow
+import de.oswaldpitscheider.hivedirector.feature.harvest.colony.HarvestRemovalHistoryRow
 import de.oswaldpitscheider.hivedirector.feature.harvest.harvestEntries
 import de.oswaldpitscheider.hivedirector.feature.hives.ColonyDetailRoute
 import de.oswaldpitscheider.hivedirector.feature.hives.ColonyHistoryRoute
-import de.oswaldpitscheider.hivedirector.feature.hives.colony.ColonyHistoryRows
 import de.oswaldpitscheider.hivedirector.feature.hives.HiveDetailRoute
 import de.oswaldpitscheider.hivedirector.feature.hives.HiveListRoute
-import de.oswaldpitscheider.hivedirector.feature.hives.hivesEntries
-import de.oswaldpitscheider.hivedirector.feature.inspections.InspectionEditRoute
+import de.oswaldpitscheider.hivedirector.feature.hives.MigrateRoute
+import de.oswaldpitscheider.hivedirector.feature.hives.colony.ColonyHistoryRows
 import de.oswaldpitscheider.hivedirector.feature.hives.colony.SelectingActions
-import de.oswaldpitscheider.hivedirector.feature.reminders.BatchTaskRoute
-import de.oswaldpitscheider.hivedirector.feature.reminders.BatchTreatmentRoute
-import de.oswaldpitscheider.hivedirector.feature.labels.ContainerLabelsRoute
-import de.oswaldpitscheider.hivedirector.feature.labels.LabelExportRoute
-import de.oswaldpitscheider.hivedirector.feature.labels.labelsEntries
+import de.oswaldpitscheider.hivedirector.feature.hives.hivesEntries
+import de.oswaldpitscheider.hivedirector.feature.hives.migrate.MigrateSource
+import de.oswaldpitscheider.hivedirector.feature.inspections.InspectionEditRoute
+import de.oswaldpitscheider.hivedirector.feature.inspections.edit.InspectionTemplateFields
 import de.oswaldpitscheider.hivedirector.feature.inspections.history.ColonyInspections
 import de.oswaldpitscheider.hivedirector.feature.inspections.history.InspectionHistoryRow
 import de.oswaldpitscheider.hivedirector.feature.inspections.inspectionsEntries
+import de.oswaldpitscheider.hivedirector.feature.labels.ContainerLabelsRoute
+import de.oswaldpitscheider.hivedirector.feature.labels.LabelExportRoute
+import de.oswaldpitscheider.hivedirector.feature.labels.labelsEntries
+import de.oswaldpitscheider.hivedirector.feature.reminders.BatchTaskRoute
+import de.oswaldpitscheider.hivedirector.feature.reminders.BatchTreatmentRoute
 import de.oswaldpitscheider.hivedirector.feature.reminders.TaskEditRoute
 import de.oswaldpitscheider.hivedirector.feature.reminders.TreatmentEditRoute
 import de.oswaldpitscheider.hivedirector.feature.reminders.colony.ColonyTasks
 import de.oswaldpitscheider.hivedirector.feature.reminders.colony.ColonyTreatments
-import de.oswaldpitscheider.hivedirector.feature.reminders.colony.TreatmentHistoryRow
 import de.oswaldpitscheider.hivedirector.feature.reminders.colony.ColonyWithdrawalNotice
+import de.oswaldpitscheider.hivedirector.feature.reminders.colony.TreatmentHistoryRow
 import de.oswaldpitscheider.hivedirector.feature.reminders.permission.NotificationPermissionStatus
 import de.oswaldpitscheider.hivedirector.feature.reminders.remindersEntries
-import de.oswaldpitscheider.hivedirector.feature.scanner.ScanNavigation
 import de.oswaldpitscheider.hivedirector.feature.scanner.ScanContainerPickRoute
-import de.oswaldpitscheider.hivedirector.feature.scanner.ScanRemovalRoute
-import de.oswaldpitscheider.hivedirector.feature.scanner.ScanTemplateRoute
+import de.oswaldpitscheider.hivedirector.feature.scanner.ScanMoveRoute
+import de.oswaldpitscheider.hivedirector.feature.scanner.ScanNavigation
 import de.oswaldpitscheider.hivedirector.feature.scanner.ScanPickRoute
+import de.oswaldpitscheider.hivedirector.feature.scanner.ScanRemovalRoute
 import de.oswaldpitscheider.hivedirector.feature.scanner.ScanSelectRoute
+import de.oswaldpitscheider.hivedirector.feature.scanner.ScanTemplateRoute
 import de.oswaldpitscheider.hivedirector.feature.scanner.ScannerRoute
 import de.oswaldpitscheider.hivedirector.feature.scanner.scannerEntries
 import de.oswaldpitscheider.hivedirector.feature.settings.PeopleRoute
 import de.oswaldpitscheider.hivedirector.feature.settings.SettingsRoute
-import de.oswaldpitscheider.hivedirector.feature.about.AboutRoute
-import de.oswaldpitscheider.hivedirector.feature.about.aboutEntries
+import de.oswaldpitscheider.hivedirector.feature.settings.settingsEntries
 import de.oswaldpitscheider.hivedirector.feature.sync.SyncRoute
+import de.oswaldpitscheider.hivedirector.feature.sync.syncEntries
+import de.oswaldpitscheider.hivedirector.feature.sync.unreadSyncNotices
 import de.oswaldpitscheider.hivedirector.feature.templates.BatchTemplateRoute
 import de.oswaldpitscheider.hivedirector.feature.templates.TemplatesRoute
 import de.oswaldpitscheider.hivedirector.feature.templates.quick.ColonyQuickActions
 import de.oswaldpitscheider.hivedirector.feature.templates.templatesEntries
-import de.oswaldpitscheider.hivedirector.feature.inspections.edit.InspectionTemplateFields
-import de.oswaldpitscheider.hivedirector.feature.sync.syncEntries
-import de.oswaldpitscheider.hivedirector.feature.sync.unreadSyncNotices
-import de.oswaldpitscheider.hivedirector.feature.settings.settingsEntries
-import de.oswaldpitscheider.hivedirector.core.ui.component.NoticeDialog
 import java.util.UUID
 import de.oswaldpitscheider.hivedirector.core.ui.R as UiR
 import de.oswaldpitscheider.hivedirector.feature.inspections.R as InspectionsR
@@ -179,6 +182,8 @@ fun HiveDirectorApp(
                             // QR-45: the batch in the container, or a new batch in a free one.
                             is ScanNavigation.Batch -> backStack.navigate(BatchDetailRoute(target.batchId))
                             is ScanNavigation.NewBatch -> backStack.navigate(BatchEditRoute(null, target.containerId))
+                            // WA-20: the scanned hives go to the migration with this apiary as target.
+                            is ScanNavigation.MoveHives -> backStack.navigate(MigrateRoute(MigrateSource.Hives(target.hiveIds), target.apiaryId))
                         }
                     },
                 )
@@ -195,6 +200,7 @@ fun HiveDirectorApp(
                         template = { backStack.navigate(BatchTemplateRoute(it)) },
                         scanWithTemplate = { backStack.navigate(ScanTemplateRoute(null)) },
                         scanRemovals = { backStack.navigate(ScanRemovalRoute) },
+                        moveByScan = { backStack.navigate(ScanMoveRoute(it)) },
                     ),
                     colonyNotices = { colonyId, fromScan -> ColonyNotices(colonyId, fromScan, backStack::navigate) },
                     colonySections = { colonyId -> ColonySections(colonyId, backStack::navigate) },

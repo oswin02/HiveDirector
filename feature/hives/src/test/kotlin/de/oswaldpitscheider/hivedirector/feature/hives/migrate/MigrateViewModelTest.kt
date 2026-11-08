@@ -44,7 +44,7 @@ class MigrateViewModelTest {
         hives.hives.value = listOf(v1, v2, v3)
     }
 
-    private fun migrate(source: MigrateSource) = MigrateViewModel(source, hives, apiaries, colonies, selection, TEST_CLOCK, TEST_ZONE)
+    private fun migrate(source: MigrateSource, target: java.util.UUID? = null) = MigrateViewModel(source, target, hives, apiaries, colonies, selection, TEST_CLOCK, TEST_ZONE)
 
     private fun apiaryOf(number: String) = hives.hives.value.orEmpty().single { it.number.value == number }.apiaryId
 
@@ -200,5 +200,22 @@ class MigrateViewModelTest {
 
         assertEquals(0, state.hiveCount)
         assertFalse(state.canSave)
+    }
+
+    @Test
+    fun `WA-20 hives scanned from several apiaries open the migration with this apiary as target and the date of today`() {
+        hives.stays.value = listOf(stay(v1, orchard, from = "2026-04-01", to = "2026-07-10"), stay(v1, forest, from = "2026-07-10"))
+
+        val viewModel = migrate(MigrateSource.Hives(listOf(v1.meta.id, v3.meta.id)), target = meadow.meta.id)
+        val state = viewModel.state.value
+
+        assertEquals(2, state.hiveCount)
+        assertEquals(MigrateTarget.Existing(meadow.meta.id), state.target)
+        assertEquals(TODAY, state.date)
+        assertEquals(forest.meta.id, apiaryOf("V-1"))
+
+        viewModel.save()
+
+        assertEquals(listOf(meadow.meta.id, meadow.meta.id), listOf(apiaryOf("V-1"), apiaryOf("V-3")))
     }
 }

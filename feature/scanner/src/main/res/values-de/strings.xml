@@ -90,4 +90,12 @@
     <string name="scanner_new_container_taken">Ein anderer Behälter hat diesen Namen.</string>
     <string name="scanner_new_container_invalid">Gib einen Namen mit 1 bis 20 Zeichen ein.</string>
     <string name="scanner_pick_container_hint">Scanne das Etikett eines freien Behälters.</string>
+    <string name="scanner_notice_already_at_apiary">Diese Beute steht schon an diesem Stand. Das Scannen geht weiter.</string>
+    <string name="scanner_move_title">Beuten hierher scannen</string>
+    <string name="scanner_move_hint">Scanne die Beuten anderer Stände, die du hierher bringst. Nichts wandert, bevor du die Wanderung speicherst.</string>
+    <string name="scanner_move_done">Fertig</string>
+    <plurals name="scanner_move_count">
+        <item quantity="one">%d Beute gescannt</item>
+        <item quantity="other">%d Beuten gescannt</item>
+    </plurals>
 </resources>

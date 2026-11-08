@@ -69,10 +69,14 @@ data class MigrateState(
     val canSave: Boolean get() = hiveCount > 0 && target != null && result == null
 }
 
-/** Moves hives with their colonies to another apiary on a date (WA-12, WA-13, WA-15). */
+/**
+ * Moves hives with their colonies to another apiary on a date (WA-12, WA-13, WA-15). [presetTarget] is the apiary
+ * chosen already, e.g. the one the hives were scanned at (WA-20); null offers the way back first.
+ */
 @HiltViewModel(assistedFactory = MigrateViewModel.Factory::class)
 class MigrateViewModel @AssistedInject constructor(
     @Assisted private val source: MigrateSource,
+    @Assisted private val presetTarget: UUID?,
     private val hives: HiveRepository,
     private val apiaries: ApiaryRepository,
     private val colonies: ColonyRepository,
@@ -83,7 +87,7 @@ class MigrateViewModel @AssistedInject constructor(
 
     @AssistedFactory
     interface Factory {
-        fun create(source: MigrateSource): MigrateViewModel
+        fun create(source: MigrateSource, presetTarget: UUID?): MigrateViewModel
     }
 
     private val _state = MutableStateFlow(MigrateState(date = clock.now().atZone(zones.zone()).toLocalDate()))
@@ -118,7 +122,7 @@ class MigrateViewModel @AssistedInject constructor(
                     fromName = (source as? MigrateSource.Apiary)?.let { from -> apiaryList.find { it.meta.id == from.id }?.name },
                     targets = targets,
                     backTo = backTo,
-                    target = backTo?.let(MigrateTarget::Existing),
+                    target = (presetTarget?.takeIf { id -> targets.any { it.first == MigrateTarget.Existing(id) } } ?: backTo)?.let(MigrateTarget::Existing),
                 )
             }
         }

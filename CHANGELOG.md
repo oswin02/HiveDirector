@@ -18,7 +18,13 @@ How to write entries (docs/04-architecture/tech-stack-and-build.md#release-notes
 
 ### Deutsch
 
+#### Neu
+- Am Zielstand bringst du Beuten von mehreren anderen Ständen auf einmal her: Im Menü des Stands „Beuten hierher scannen“ wählen, die Beuten scannen und mit „Fertig“ die Wanderung öffnen, in der dieser Stand und das heutige Datum schon gewählt sind. Gewandert wird erst beim Speichern.
+
 ### English
+
+#### New
+- At the target apiary you bring hives from several other apiaries at once: pick "Move hives here by scan" in the apiary's menu, scan the hives and open the migration with "Done", with this apiary and today's date already chosen. Nothing moves until you save it.
 
 ## [0.19.0] – 2026-11-07
 

@@ -102,6 +102,7 @@ internal fun noticeText(notice: ScanNotice): String = when (notice) {
     is ScanNotice.NumberTaken -> stringResource(R.string.scanner_notice_taken, notice.number, notice.owner)
     is ScanNotice.Rejected -> stringResource(R.string.scanner_notice_rejected)
     ScanNotice.NotAtApiary -> stringResource(R.string.scanner_notice_not_at_apiary)
+    ScanNotice.AlreadyAtApiary -> stringResource(R.string.scanner_notice_already_at_apiary)
     ScanNotice.HiveOccupied -> stringResource(R.string.scanner_notice_occupied)
     ScanNotice.HiveRetired -> stringResource(R.string.scanner_notice_retired)
     ScanNotice.DeletedContainer -> stringResource(R.string.scanner_notice_deleted_container)
