@@ -148,9 +148,15 @@ internal fun ColonyListScreen(
                     contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 88.dp),
                     verticalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
-                    item(key = "tasks") { apiaryTasks() }
-                    groups.forEach { group ->
-                        item(key = group.apiaryName ?: "") { ApiaryHeader(group.apiaryName ?: stringResource(R.string.hives_group_no_apiary)) }
+                    groups.forEachIndexed { index, group ->
+                        item(key = group.apiaryName ?: "") {
+                            // WA-21: the tasks of the apiary above its colonies, in the first item, so that without tasks
+                            // the list keeps its spacing.
+                            Column {
+                                if (index == 0) apiaryTasks()
+                                ApiaryHeader(group.apiaryName ?: stringResource(R.string.hives_group_no_apiary))
+                            }
+                        }
                         items(group.colonies, key = { it.id }) { colony ->
                             // WA-08, WA-19, LF-19: a long press starts selecting; while selecting, a tap selects.
                             val toggle = { viewModel.toggleSelection(colony.id) }

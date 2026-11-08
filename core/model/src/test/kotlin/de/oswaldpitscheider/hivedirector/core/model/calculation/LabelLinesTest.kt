@@ -72,7 +72,7 @@ class LabelLinesTest {
         val label = lines(60, 40)
 
         assertTrue(label.name!!.bottom() <= label.qrTopMm - label.fieldMm)
-        assertTrue(label.number.bottom() <= label.name!!.topMm)
+        assertTrue(label.number.bottom() <= label.name.topMm)
     }
 
     @Test

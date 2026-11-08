@@ -1,5 +1,6 @@
 package de.oswaldpitscheider.hivedirector.core.model.calculation
 
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
@@ -143,6 +144,7 @@ class ShortLinkPositionTest {
         assertEquals(1, redirects.calls)
     }
 
+    @OptIn(ExperimentalCoroutinesApi::class)
     @Test
     fun `AL-05 a first step that answers without a redirect is asked once more after a short while`() = runTest {
         val answers = ArrayDeque(listOf<Redirect>(Redirect.None(404), redirectTo(pin)))

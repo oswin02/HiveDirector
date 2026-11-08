@@ -18,6 +18,12 @@ How to write entries (docs/04-architecture/tech-stack-and-build.md#release-notes
 
 ### Deutsch
 
+### English
+
+## [0.21.0] – 2026-11-08
+
+### Deutsch
+
 #### Neu
 - Jede Kameraansicht hat ein Taschenlampen-Symbol. So lassen sich Etiketten auch am Abend, im Schatten oder im Bienenhaus scannen. Beim Öffnen ist die Lampe aus.
 - Ein Stand zeigt über seinen Völkern die offenen Aufgaben, die ihn betreffen, etwa Mähen oder den Zaun richten. Im Menü des Stands legst du eine neue an, der Stand ist dann schon eingetragen.
