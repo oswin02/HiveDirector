@@ -173,9 +173,9 @@ fun HarvestEntry.toEntity(syncedVersion: Int?) =
 fun HarvestEntryEntity.toDomain() = HarvestEntry(meta.toDomain(), batchId, colonyId, Grams(amountGrams))
 
 fun Task.toEntity(syncedVersion: Int?) =
-    TaskEntity(meta.toColumns(syncedVersion), colonyId, dueDate, title, notes, doneAt, apiaryId, personId)
+    TaskEntity(meta.toColumns(syncedVersion), colonyId, dueDate, title, notes, doneAt, apiaryId, personId, containerId)
 
-fun TaskEntity.toDomain() = Task(meta.toDomain(), colonyId, dueDate, title, notes, doneAt, apiaryId, personId)
+fun TaskEntity.toDomain() = Task(meta.toDomain(), colonyId, dueDate, title, notes, doneAt, apiaryId, personId, containerId)
 
 fun Person.toEntity(syncedVersion: Int?) = PersonEntity(meta.toColumns(syncedVersion), name, active)
 

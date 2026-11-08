@@ -6,6 +6,9 @@ import de.oswaldpitscheider.hivedirector.core.model.validation.ValidationError
 import de.oswaldpitscheider.hivedirector.core.testing.CHANGED_AT
 import de.oswaldpitscheider.hivedirector.core.testing.FakeApiaryRepository
 import de.oswaldpitscheider.hivedirector.core.testing.FakeColonyRepository
+import de.oswaldpitscheider.hivedirector.core.testing.FakeHarvestContainerRepository
+import de.oswaldpitscheider.hivedirector.core.model.HarvestContainer
+import de.oswaldpitscheider.hivedirector.core.testing.testMeta
 import de.oswaldpitscheider.hivedirector.core.testing.FakePersonRepository
 import de.oswaldpitscheider.hivedirector.core.testing.FakeSettingsRepository
 import de.oswaldpitscheider.hivedirector.core.testing.apiary
@@ -36,6 +39,7 @@ class TaskEditViewModelTest {
     private val apiaries = FakeApiaryRepository().apply { apiaries.value = emptyList() }
     private val persons = FakePersonRepository()
     private val settings = FakeSettingsRepository()
+    private val containers = FakeHarvestContainerRepository()
     private val linde = colony("Linde")
     private val akazie = colony("Akazie")
 
@@ -44,7 +48,7 @@ class TaskEditViewModelTest {
     }
 
     private fun editOf(id: UUID? = null, colonyId: UUID? = null, subject: TaskSubject? = colonyId?.let(TaskSubject::Colony)) =
-        TaskEditViewModel(id, subject, tasks, colonies, apiaries, persons, settings, TEST_CLOCK, TEST_ZONE)
+        TaskEditViewModel(id, subject, tasks, colonies, apiaries, containers, persons, settings, TEST_CLOCK, TEST_ZONE)
 
     private fun TaskEditViewModel.change(block: TaskForm.() -> TaskForm) = update(state.value.form.block())
 
@@ -180,5 +184,51 @@ class TaskEditViewModelTest {
 
         assertEquals(old.meta.id, edit.state.value.form.personId)
         assertEquals(listOf(null, old.meta.id), edit.state.value.persons.map { it.first })
+    }
+
+    @Test
+    fun `HV-30 a task names a container from the live ones, and picking one clears colony and apiary`() {
+        val eimer2 = HarvestContainer(testMeta(), "Eimer 2")
+        val eimer10 = HarvestContainer(testMeta(), "Eimer 10")
+        containers.containers.value = listOf(eimer10, eimer2)
+        val edit = editOf(colonyId = linde.meta.id)
+        assertEquals(listOf(null, eimer2.meta.id, eimer10.meta.id), edit.state.value.containers.map { it.first })
+
+        edit.pickContainer(eimer2.meta.id)
+        edit.change { copy(title = "Rühren") }
+        edit.save()
+
+        assertEquals(eimer2.meta.id, saved.containerId)
+        assertNull(saved.colonyId)
+        assertNull(saved.apiaryId)
+    }
+
+    @Test
+    fun `HV-30 picking a colony or an apiary clears the container`() {
+        val edit = editOf(subject = TaskSubject.Container(UUID.randomUUID()))
+        edit.pickColony(linde.meta.id)
+        assertNull(edit.state.value.form.containerId)
+
+        val other = editOf(subject = TaskSubject.Container(UUID.randomUUID()))
+        other.pickApiary(UUID.randomUUID())
+        assertNull(other.state.value.form.containerId)
+    }
+
+    @Test
+    fun `HV-31 a task added at a container has the container chosen`() {
+        val eimer = HarvestContainer(testMeta(), "Eimer 1")
+        containers.containers.value = listOf(eimer)
+
+        assertEquals(eimer.meta.id, editOf(subject = TaskSubject.Container(eimer.meta.id)).state.value.form.containerId)
+    }
+
+    @Test
+    fun `HV-30 the task's own container is still offered after it was deleted, without a name`() {
+        val gone = UUID.randomUUID()
+        tasks.tasks.value = listOf(task("Rühren", "2026-11-05").copy(containerId = gone))
+
+        val edit = editOf(id = tasks.tasks.value.single().meta.id)
+
+        assertEquals(listOf<Pair<UUID?, String?>>(null to "", gone to null), edit.state.value.containers)
     }
 }

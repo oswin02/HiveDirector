@@ -151,7 +151,7 @@ data class HarvestEntryEntity(
 )
 
 /** The table `reminder` until version 2 (WA-03). */
-@Entity(tableName = "task", primaryKeys = ["id"], indices = [Index("colonyId"), Index("apiaryId"), Index("personId")])
+@Entity(tableName = "task", primaryKeys = ["id"], indices = [Index("colonyId"), Index("apiaryId"), Index("personId"), Index("containerId")])
 data class TaskEntity(
     @Embedded val meta: MetaColumns,
     val colonyId: UUID?,
@@ -161,6 +161,8 @@ data class TaskEntity(
     val doneAt: Instant?,
     val apiaryId: UUID?,
     val personId: UUID?,
+    /** Since version 9 (HV-30). */
+    val containerId: UUID?,
 )
 
 /** Since version 5 (HT-04). */

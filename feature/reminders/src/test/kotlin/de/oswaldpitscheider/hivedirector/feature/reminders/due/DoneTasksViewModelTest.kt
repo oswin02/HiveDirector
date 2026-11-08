@@ -2,6 +2,9 @@ package de.oswaldpitscheider.hivedirector.feature.reminders.due
 
 import de.oswaldpitscheider.hivedirector.core.testing.FakeApiaryRepository
 import de.oswaldpitscheider.hivedirector.core.testing.FakeColonyRepository
+import de.oswaldpitscheider.hivedirector.core.testing.FakeHarvestContainerRepository
+import de.oswaldpitscheider.hivedirector.core.model.HarvestContainer
+import de.oswaldpitscheider.hivedirector.core.testing.testMeta
 import de.oswaldpitscheider.hivedirector.core.testing.FakeHiveRepository
 import de.oswaldpitscheider.hivedirector.core.testing.FakeTaskRepository
 import de.oswaldpitscheider.hivedirector.core.testing.MainDispatcherExtension
@@ -35,7 +38,9 @@ class DoneTasksViewModelTest {
     private val hives = FakeHiveRepository().apply { hives.value = listOf(v1, v2) }
     private val apiaries = FakeApiaryRepository().apply { apiaries.value = listOf(orchard) }
 
-    private fun doneTasks() = DoneTasksViewModel(tasks, colonies, hives, apiaries, TEST_ZONE)
+    private val containers = FakeHarvestContainerRepository()
+
+    private fun doneTasks() = DoneTasksViewModel(tasks, colonies, hives, apiaries, containers, TEST_ZONE)
 
     @Test
     fun `WA-16 and WA-17 all done tasks, most recently done first, tasks for several colonies in one row`() {
@@ -60,5 +65,16 @@ class DoneTasksViewModelTest {
         viewModel.setDone(listOf(old.meta.id), false)
 
         assertEquals(emptyList<DoneEntry>(), viewModel.state.value.done)
+    }
+
+    @Test
+    fun `HV-30 a done task of a container shows the container`() {
+        val eimer = HarvestContainer(testMeta(), "Eimer 1")
+        containers.containers.value = listOf(eimer)
+        tasks.tasks.value = listOf(task("Rühren", "2026-11-05", doneAt = Instant.parse("2026-11-05T10:00:00Z")).copy(containerId = eimer.meta.id))
+
+        val entry = doneTasks().state.value.done.single() as DoneEntry.Single
+
+        assertEquals(ContainerLabel("Eimer 1"), entry.row.container)
     }
 }

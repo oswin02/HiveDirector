@@ -56,4 +56,15 @@ class SubjectTasksViewModelTest {
 
         assertTrue(state.tasks.isEmpty())
     }
+
+    @Test
+    fun `HV-31 the container shows its own open tasks`() {
+        val eimer = java.util.UUID.randomUUID()
+        tasks.tasks.value = listOf(
+            task("Rühren", "2026-11-05").copy(containerId = eimer),
+            task("Mähen", "2026-11-05").copy(apiaryId = waldrand.meta.id),
+        )
+
+        assertEquals(listOf("Rühren"), tasksOf(TaskSubject.Container(eimer)).state.value.tasks.map { it.title })
+    }
 }

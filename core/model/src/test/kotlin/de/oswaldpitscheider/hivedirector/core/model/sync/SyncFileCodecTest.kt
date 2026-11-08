@@ -54,7 +54,7 @@ class SyncFileCodecTest {
         val text = SyncFileCodec.encode(file)
         val apiary = json(text)["apiaries"]!!.jsonArray.single().jsonObject
 
-        assertTrue(text.startsWith("{\"format\":\"hivedirector-sync\",\"formatVersion\":7,\"writtenAt\":"), text.take(80))
+        assertTrue(text.startsWith("{\"format\":\"hivedirector-sync\",\"formatVersion\":8,\"writtenAt\":"), text.take(80))
         assertFalse(text.trimEnd().contains('\n'))
         assertEquals("null", apiary["notes"].toString())
         assertEquals(
@@ -148,9 +148,9 @@ class SyncFileCodecTest {
         val tasks = root["tasks"]!!.jsonArray.map { it.jsonObject }
         assertEquals(
             listOf("id", "version", "updatedAt", "updatedBy", "deletedAt", "colonyId", "apiaryId", "dueDate", "title", "personId", "notes", "doneAt"),
-            tasks.first().keys.toList(),
+            tasks.first().keys.toList().dropLast(1),
         )
-        assertEquals("\"${SyncFixtures.apiary.meta.id}\"", tasks.last()["apiaryId"].toString())
+        assertEquals("\"${SyncFixtures.apiary.meta.id}\"", tasks.single { it["title"].toString() == "\"Durchsicht\"" }["apiaryId"].toString())
     }
 
     @Test
@@ -344,11 +344,31 @@ class SyncFileCodecTest {
         records.filterIsInstance<HarvestContainer>().forEach { assertEquals(null, it.typeId) }
     }
 
-    /** Files before the containers (HV-26) hold batches that are in no container. */
+    @Test
+    fun `HV-30 format 8 gives every task its container after its other fields`() {
+        val tasks = json(SyncFileCodec.encode(file))["tasks"]!!.jsonArray.map { it.jsonObject }
+
+        tasks.forEach { assertEquals("containerId", it.keys.last()) }
+        assertEquals("\"${SyncFixtures.id(21)}\"", tasks.single { it["title"].toString() == "\"Rühren\"" }["containerId"].toString())
+    }
+
+    @Test
+    fun `HV-30 a file of format 7 is read, and its tasks name no container`() {
+        val read = (SyncFileCodec.decode(example(7)) as SyncDecodeResult.Ok).file
+        val tasks = read.items.mapNotNull { (it as? SyncItem.Live)?.record as? Task }
+
+        assertTrue(tasks.isNotEmpty())
+        tasks.forEach { assertEquals(null, it.containerId) }
+    }
+
+    /** Files before the containers (HV-26) hold batches that are in no container, and no task of a container (HV-30). */
     private fun SyncFile.withoutBatchContainers(): SyncFile = copy(
-        items = items.map { item ->
-            val record = (item as? SyncItem.Live)?.record
-            if (record is HarvestBatch) SyncItem.Live(record.copy(containerId = null, emptiedOn = null)) else item
+        items = items.mapNotNull { item ->
+            when (val record = (item as? SyncItem.Live)?.record) {
+                is HarvestBatch -> SyncItem.Live(record.copy(containerId = null, emptiedOn = null))
+                is Task -> item.takeIf { record.containerId == null }
+                else -> item
+            }
         },
     )
 }

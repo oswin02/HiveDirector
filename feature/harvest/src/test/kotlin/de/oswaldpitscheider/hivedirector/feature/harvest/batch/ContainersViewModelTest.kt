@@ -7,6 +7,9 @@ import de.oswaldpitscheider.hivedirector.core.testing.FakeContainerTypeRepositor
 import de.oswaldpitscheider.hivedirector.core.testing.FakeHarvestContainerRepository
 import de.oswaldpitscheider.hivedirector.core.testing.FakeHarvestRepository
 import de.oswaldpitscheider.hivedirector.core.testing.MainDispatcherExtension
+import de.oswaldpitscheider.hivedirector.core.testing.FakeTaskRepository
+import de.oswaldpitscheider.hivedirector.core.testing.task
+import de.oswaldpitscheider.hivedirector.core.testing.CHANGED_AT
 import de.oswaldpitscheider.hivedirector.core.testing.batch
 import de.oswaldpitscheider.hivedirector.core.testing.testMeta
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -26,7 +29,8 @@ class ContainersViewModelTest {
     private val bucket = HarvestContainer(testMeta(), "Eimer 2")
     private val barrel = HarvestContainer(testMeta(), "Eimer 10")
     private val types = FakeContainerTypeRepository(containers)
-    private val vm by lazy { ContainersViewModel(containers, harvest, types) }
+    private val tasks = FakeTaskRepository()
+    private val vm by lazy { ContainersViewModel(containers, harvest, types, tasks) }
 
     init {
         containers.containers.value = listOf(barrel, bucket)
@@ -121,5 +125,16 @@ class ContainersViewModelTest {
         containers.containers.value = listOf(bucket.copy(typeId = java.util.UUID.randomUUID()))
 
         assertEquals(true, vm.state.value.rows.single().typeDeleted)
+    }
+
+    @Test
+    fun `HV-31 the list shows the number of open tasks of each container`() {
+        tasks.tasks.value = listOf(
+            task("Rühren", "2026-11-05").copy(containerId = bucket.meta.id),
+            task("Abfüllen", "2026-11-09").copy(containerId = bucket.meta.id),
+            task("Reinigen", "2026-11-01", doneAt = CHANGED_AT).copy(containerId = barrel.meta.id),
+        )
+
+        assertEquals(listOf(2, 0), vm.state.value.rows.map { it.openTasks })
     }
 }

@@ -75,8 +75,13 @@ private fun DoneTaskRow(row: DoneRow, showColony: Boolean, onOpenTask: (UUID) ->
             )
         },
         headlineContent = { Text(if (showColony) colonyLabel(row.colonyName) else row.title) },
-        supportingContent = { Text(dates.format(row.dueDate)) },
+        // HV-30: a task of a container names it.
+        supportingContent = { Text(listOfNotNull(row.container?.let { containerText(it) }, dates.format(row.dueDate)).joinToString(" · ")) },
         modifier = Modifier.padding(start = if (indent) 24.dp else 0.dp).clickable { onOpenTask(row.id) },
     )
     HorizontalDivider()
 }
+
+/** HV-30: the name of a task's container, or "Deleted container". */
+@Composable
+internal fun containerText(label: ContainerLabel): String = label.name ?: stringResource(R.string.reminders_task_container_deleted)

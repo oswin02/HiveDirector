@@ -32,6 +32,10 @@
     <string name="reminders_task_notes">Notizen</string>
     <string name="reminders_task_apiary">Bienenstand</string>
     <string name="reminders_task_no_apiary">Kein Bienenstand</string>
+    <!-- HV-30 -->
+    <string name="reminders_task_container">Honigbehälter</string>
+    <string name="reminders_task_no_container">Kein Behälter</string>
+    <string name="reminders_task_container_deleted">Gelöschter Behälter</string>
     <string name="reminders_task_person">Zuständig</string>
     <string name="reminders_task_anyone">Alle</string>
     <string name="reminders_task_delete_title">Aufgabe löschen?</string>

@@ -76,7 +76,7 @@ abstract class HiveDirectorDatabase : RoomDatabase() {
     abstract fun syncDao(): SyncDao
 
     companion object {
-        const val VERSION = 8
+        const val VERSION = 9
 
         /** LO-08: a colony's name becomes optional. SQLite cannot drop NOT NULL, so the table is rebuilt. */
         private val MIGRATION_1_2 = object : Migration(1, 2) {
@@ -239,7 +239,15 @@ abstract class HiveDirectorDatabase : RoomDatabase() {
             }
         }
 
+        /** HV-30: a task can name a honey container. */
+        private val MIGRATION_8_9 = object : Migration(8, 9) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE `task` ADD COLUMN `containerId` TEXT")
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_task_containerId` ON `task` (`containerId`)")
+            }
+        }
+
         /** Every schema change adds its migration here, with a test in MigrationTest. */
-        val MIGRATIONS: Array<Migration> = arrayOf(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8)
+        val MIGRATIONS: Array<Migration> = arrayOf(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9)
     }
 }

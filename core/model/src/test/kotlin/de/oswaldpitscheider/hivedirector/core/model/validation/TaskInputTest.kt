@@ -1,7 +1,7 @@
 package de.oswaldpitscheider.hivedirector.core.model.validation
 
 import de.oswaldpitscheider.hivedirector.core.model.testMeta
-import de.oswaldpitscheider.hivedirector.core.model.validation.ValidationError.COLONY_AND_APIARY
+import de.oswaldpitscheider.hivedirector.core.model.validation.ValidationError.TOO_MANY_SUBJECTS
 import de.oswaldpitscheider.hivedirector.core.model.validation.ValidationError.TITLE_MISSING
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNull
@@ -42,6 +42,17 @@ class TaskInputTest {
     @Test
     fun `WA-03 a task names a colony or an apiary, not both`() {
         TaskInput(dueDate = TODAY, title = "x", colonyId = UUID.randomUUID(), apiaryId = UUID.randomUUID())
-            .toEntity(testMeta()).assertRejectedWithExactly(COLONY_AND_APIARY)
+            .toEntity(testMeta()).assertRejectedWithExactly(TOO_MANY_SUBJECTS)
+    }
+
+    @Test
+    fun `HV-30 a task names a container, but not together with a colony or an apiary`() {
+        val container = UUID.randomUUID()
+
+        assertEquals(container, TaskInput(dueDate = TODAY, title = "Rühren", containerId = container).toEntity(testMeta()).valid().containerId)
+        TaskInput(dueDate = TODAY, title = "x", colonyId = UUID.randomUUID(), containerId = container)
+            .toEntity(testMeta()).assertRejectedWithExactly(TOO_MANY_SUBJECTS)
+        TaskInput(dueDate = TODAY, title = "x", apiaryId = UUID.randomUUID(), containerId = container)
+            .toEntity(testMeta()).assertRejectedWithExactly(TOO_MANY_SUBJECTS)
     }
 }

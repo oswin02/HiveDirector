@@ -7,6 +7,11 @@ import de.oswaldpitscheider.hivedirector.core.model.calculation.HarvestContainer
 import de.oswaldpitscheider.hivedirector.core.model.repository.ContainerTypeRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.HarvestContainerRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.HarvestRepository
+import de.oswaldpitscheider.hivedirector.core.model.repository.TaskRepository
+import de.oswaldpitscheider.hivedirector.core.model.ContainerType
+import de.oswaldpitscheider.hivedirector.core.model.HarvestBatch
+import de.oswaldpitscheider.hivedirector.core.model.HarvestContainer
+import de.oswaldpitscheider.hivedirector.core.model.Task
 import de.oswaldpitscheider.hivedirector.core.model.repository.WriteResult
 import de.oswaldpitscheider.hivedirector.core.model.validation.HarvestContainerInput
 import de.oswaldpitscheider.hivedirector.core.model.validation.ValidationError
@@ -29,6 +34,8 @@ data class ContainerRow(
     val typeName: String? = null,
     /** HV-28: the type was deleted on another device. */
     val typeDeleted: Boolean = false,
+    /** HV-31: the number of its open tasks. */
+    val openTasks: Int = 0,
 )
 
 /** HV-29: a container type the dialog offers. */
@@ -61,17 +68,24 @@ class ContainersViewModel @Inject constructor(
     private val containers: HarvestContainerRepository,
     harvest: HarvestRepository,
     types: ContainerTypeRepository,
+    tasks: TaskRepository,
 ) : ViewModel() {
 
     private val form = MutableStateFlow<ContainerForm?>(null)
     private val selected = MutableStateFlow<List<UUID>>(emptyList())
 
-    val state: StateFlow<ContainersState> = combine(containers.observeAll(), harvest.observeBatches(), types.observeAll(), form, selected) { list, batches, typeList, form, selected ->
+    private val lists = combine(containers.observeAll(), harvest.observeBatches(), types.observeAll(), tasks.observeOpen(), ::ContainerLists)
+
+    val state: StateFlow<ContainersState> = combine(lists, form, selected) { (list, batches, typeList, open), form, selected ->
         val names = typeList.associate { it.meta.id to it.name }
+        val openTasks = open.mapNotNull { it.containerId }.groupingBy { it }.eachCount()
         ContainersState(
             loading = false,
             rows = list.map {
-                ContainerRow(it.meta.id, it.name, HarvestContainers.holding(it.meta.id, batches)?.code, names[it.typeId], it.typeId != null && it.typeId !in names)
+                ContainerRow(
+                    it.meta.id, it.name, HarvestContainers.holding(it.meta.id, batches)?.code, names[it.typeId], it.typeId != null && it.typeId !in names,
+                    openTasks[it.meta.id] ?: 0,
+                )
             },
             form = form,
             types = typeList.map { ContainerTypeChoice(it.meta.id, it.name) },
@@ -130,3 +144,10 @@ class ContainersViewModel @Inject constructor(
         selected.value = emptyList()
     }
 }
+
+private data class ContainerLists(
+    val containers: List<HarvestContainer>,
+    val batches: List<HarvestBatch>,
+    val types: List<ContainerType>,
+    val openTasks: List<Task>,
+)

@@ -1,10 +1,12 @@
 package de.oswaldpitscheider.hivedirector.feature.harvest
 
+import androidx.compose.runtime.Composable
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
 import de.oswaldpitscheider.hivedirector.feature.harvest.batch.BatchDetailScreen
 import de.oswaldpitscheider.hivedirector.feature.harvest.batch.BatchEditScreen
 import de.oswaldpitscheider.hivedirector.feature.harvest.batch.BatchListScreen
+import de.oswaldpitscheider.hivedirector.feature.harvest.batch.ContainerScreen
 import de.oswaldpitscheider.hivedirector.feature.harvest.batch.ContainerTypesScreen
 import de.oswaldpitscheider.hivedirector.feature.harvest.batch.ContainersScreen
 import de.oswaldpitscheider.hivedirector.feature.harvest.batch.ExtractionEditScreen
@@ -34,6 +36,9 @@ data object ContainersRoute : NavKey
 /** HV-28: the container types. */
 data object ContainerTypesRoute : NavKey
 
+/** HV-31: one container with its batch and its tasks. */
+data class ContainerRoute(val id: UUID) : NavKey
+
 /** Screens of this feature, wired into the app's navigation by `:app` (ADR 0018). */
 fun EntryProviderScope<NavKey>.harvestEntries(
     navigate: (NavKey) -> Unit,
@@ -43,6 +48,8 @@ fun EntryProviderScope<NavKey>.harvestEntries(
     printContainerLabels: (List<UUID>?) -> Unit,
     /** QR-45: scans a container for the batch form; the container comes back through `PickedContainer`. */
     scanContainer: () -> Unit,
+    /** HV-31, HV-32: the open tasks of a container with "Add task", from the tasks feature. */
+    containerTasks: @Composable (containerId: UUID) -> Unit,
 ) {
     entry<BatchListRoute> {
         BatchListScreen(
@@ -61,9 +68,25 @@ fun EntryProviderScope<NavKey>.harvestEntries(
             onRecordExtraction = { navigate(ExtractionEditRoute(route.id, null)) },
             onOpenExtraction = { navigate(ExtractionEditRoute(route.id, it)) },
             onClose = back,
+            containerTasks = containerTasks,
         )
     }
-    entry<ContainersRoute> { ContainersScreen(onPrintLabels = printContainerLabels, onContainerTypes = { navigate(ContainerTypesRoute) }, onBack = back) }
+    entry<ContainersRoute> {
+        ContainersScreen(
+            onPrintLabels = printContainerLabels,
+            onContainerTypes = { navigate(ContainerTypesRoute) },
+            onOpen = { navigate(ContainerRoute(it)) },
+            onBack = back,
+        )
+    }
+    entry<ContainerRoute> { route ->
+        ContainerScreen(
+            id = route.id,
+            onOpenBatch = { navigate(BatchDetailRoute(it)) },
+            onClose = back,
+            tasks = { containerTasks(route.id) },
+        )
+    }
     entry<ContainerTypesRoute> { ContainerTypesScreen(onBack = back) }
     entry<ExtractionEditRoute> { route -> ExtractionEditScreen(route.batchId, route.id, onClose = back) }
     entry<OpenRemovalsRoute> { OpenRemovalsScreen(onOpen = { colonyId, id -> navigate(RemovalEditRoute(colonyId, id)) }, onBack = back) }

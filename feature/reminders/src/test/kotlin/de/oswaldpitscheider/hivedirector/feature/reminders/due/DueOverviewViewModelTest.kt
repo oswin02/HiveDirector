@@ -3,6 +3,9 @@ package de.oswaldpitscheider.hivedirector.feature.reminders.due
 import de.oswaldpitscheider.hivedirector.core.testing.CHANGED_AT
 import de.oswaldpitscheider.hivedirector.core.testing.FakeApiaryRepository
 import de.oswaldpitscheider.hivedirector.core.testing.FakeColonyRepository
+import de.oswaldpitscheider.hivedirector.core.testing.FakeHarvestContainerRepository
+import de.oswaldpitscheider.hivedirector.core.model.HarvestContainer
+import de.oswaldpitscheider.hivedirector.core.testing.testMeta
 import de.oswaldpitscheider.hivedirector.core.testing.FakeHiveRepository
 import de.oswaldpitscheider.hivedirector.core.testing.FakeInspectionRepository
 import de.oswaldpitscheider.hivedirector.core.testing.FakePersonRepository
@@ -50,12 +53,14 @@ class DueOverviewViewModelTest {
     private val computation = RecordingDispatcher()
     private val settings = FakeSettingsRepository()
     private val persons = FakePersonRepository()
+    private val containers = FakeHarvestContainerRepository()
 
     private fun overview() = DueOverviewViewModel(
         DueItemsSource(colonies, inspections, treatments, tasks, settings, hives, computation),
         tasks,
         apiaries,
         persons,
+        containers,
         settings,
         TEST_CLOCK,
         TEST_ZONE,
@@ -284,5 +289,20 @@ class DueOverviewViewModelTest {
         assertEquals(orchard.meta.id, row.apiaryId)
         assertEquals("Obstwiese", row.apiaryName)
         assertEquals("Anna", row.personName)
+    }
+
+    @Test
+    fun `HV-30 a task of a container shows the container, or that it was deleted, as a single row`() {
+        val eimer = HarvestContainer(testMeta(), "Eimer 1")
+        containers.containers.value = listOf(eimer)
+        val stir = task("Rühren", "2026-11-05").copy(containerId = eimer.meta.id)
+        val bottle = task("Abfüllen", "2026-11-05").copy(containerId = java.util.UUID.randomUUID())
+        tasks.tasks.value = listOf(stir, bottle)
+
+        val rows = overview().state.value.due.filter { it.kind == DueKind.TASK }
+
+        assertEquals(ContainerLabel("Eimer 1"), rows.single { it.taskId == stir.meta.id }.container)
+        assertEquals(ContainerLabel(null), rows.single { it.taskId == bottle.meta.id }.container)
+        assertEquals(listOf(null, null), rows.map { it.groupKey })
     }
 }

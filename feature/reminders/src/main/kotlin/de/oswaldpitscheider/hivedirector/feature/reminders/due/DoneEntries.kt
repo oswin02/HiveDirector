@@ -6,8 +6,14 @@ import java.time.LocalDate
 import java.time.ZoneId
 import java.util.UUID
 
-/** One done task; [colonyName] is the colony it was for, shown inside a group (WA-17). */
-data class DoneRow(val id: UUID, val title: String, val dueDate: LocalDate, val colonyName: String? = null)
+/** HV-30: the container a task is about; [name] is null when the container was deleted. */
+data class ContainerLabel(val name: String?)
+
+/** HV-30: the container of [task] by [containerNames] of the live containers, or null for a task without one. */
+internal fun containerOf(task: Task, containerNames: Map<UUID, String>): ContainerLabel? = task.containerId?.let { ContainerLabel(containerNames[it]) }
+
+/** One done task; [colonyName] is the colony it was for, shown inside a group (WA-17); [container] its container (HV-30). */
+data class DoneRow(val id: UUID, val title: String, val dueDate: LocalDate, val colonyName: String? = null, val container: ContainerLabel? = null)
 
 /** A line of the done tasks (RM-21, WA-16, WA-17). */
 sealed interface DoneEntry {
@@ -37,10 +43,11 @@ internal fun doneEntries(
     apiaryOf: Map<UUID, UUID>,
     apiaryNames: Map<UUID, String>,
     colonyNames: Map<UUID, String>,
+    containerNames: Map<UUID, String>,
     zone: ZoneId,
     open: Set<String>,
 ): List<DoneEntry> = TaskGroups.groupBy(done) { TaskGroups.key(it, apiaryOf, zone) }.flatMap { group ->
-    val rows = group.map { DoneRow(it.meta.id, it.title, it.dueDate, it.colonyId?.let(colonyNames::get)) }
+    val rows = group.map { DoneRow(it.meta.id, it.title, it.dueDate, it.colonyId?.let(colonyNames::get), containerOf(it, containerNames)) }
     val key = TaskGroups.key(group.first(), apiaryOf, zone)
     val doneOn = key?.doneOn
     if (group.size == 1 || doneOn == null) {

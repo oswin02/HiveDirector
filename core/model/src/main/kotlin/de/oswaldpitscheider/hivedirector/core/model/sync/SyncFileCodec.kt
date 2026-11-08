@@ -64,13 +64,13 @@ object SyncFileCodec {
      * record kinds of working at the apiary (format 3), the hive types (sync format, "Format 4", ADR 0042) and the
      * templates (format 5, TP-01).
      */
-    const val FORMAT_VERSION = 7
+    const val FORMAT_VERSION = 8
 
     /**
      * Upgrade steps for older files: the step at key n turns version n into n + 1. Format 1 has none: the app had
      * no users when format 2 replaced it, so a file of format 1 is not read (LO-03).
      */
-    private val upgrades: Map<Int, (JsonObject) -> JsonObject> = mapOf(2 to ::upgradeFrom2, 3 to ::upgradeFrom3, 4 to ::upgradeFrom4, 5 to ::upgradeFrom5, 6 to ::upgradeFrom6)
+    private val upgrades: Map<Int, (JsonObject) -> JsonObject> = mapOf(2 to ::upgradeFrom2, 3 to ::upgradeFrom3, 4 to ::upgradeFrom4, 5 to ::upgradeFrom5, 6 to ::upgradeFrom6, 7 to ::upgradeFrom7)
 
     /** WA-01 to WA-03: reminders become tasks, nothing has a person yet. WA-11: the apiary of a hive becomes a stay. */
     private fun upgradeFrom2(root: JsonObject): JsonObject {
@@ -153,6 +153,12 @@ object SyncFileCodec {
             root + ("ownHiveTypes" to JsonArray(own)) + ("hiveTypeSettings" to JsonArray(settings)) +
                 ("harvestContainers" to JsonArray(containers)) + ("containerTypes" to JsonArray(emptyList())),
         )
+    }
+
+    /** Format 8 (HV-30): no task names a container yet. */
+    private fun upgradeFrom7(root: JsonObject): JsonObject {
+        val tasks = (root["tasks"] as? JsonArray).orEmpty().map { JsonObject((it as JsonObject) + ("containerId" to JsonNull)) }
+        return JsonObject(root + ("tasks" to JsonArray(tasks)))
     }
 
     /** The oldest version that is still read. */
@@ -324,6 +330,7 @@ object SyncFileCodec {
             "personId" to record.personId.json(),
             "notes" to record.notes.json(),
             "doneAt" to record.doneAt.json(),
+            "containerId" to record.containerId.json(),
         )
         is OwnHiveType -> listOf(
             "name" to record.name.json(),
@@ -441,7 +448,7 @@ object SyncFileCodec {
             RecordKind.PERSON -> Person(meta, o.string("name"), o.boolean("active"))
             RecordKind.TASK -> Task(
                 meta, o.uuidOrNull("colonyId"), o.date("dueDate"), o.string("title"), o.stringOrNull("notes"),
-                o.instantOrNull("doneAt"), o.uuidOrNull("apiaryId"), o.uuidOrNull("personId"),
+                o.instantOrNull("doneAt"), o.uuidOrNull("apiaryId"), o.uuidOrNull("personId"), o.uuidOrNull("containerId"),
             )
             RecordKind.OWN_HIVE_TYPE -> OwnHiveType(
                 meta, o.string("name"), o.code("colour", LabelColour::fromCode), o.boolean("removalAllowed"), o.intOrNull("combWeightGrams")?.let(::Grams),

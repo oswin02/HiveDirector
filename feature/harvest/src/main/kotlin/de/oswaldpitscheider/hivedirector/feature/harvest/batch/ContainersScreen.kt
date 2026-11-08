@@ -21,6 +21,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -38,7 +39,7 @@ import java.util.UUID
 import de.oswaldpitscheider.hivedirector.core.ui.R as UiR
 
 /**
- * The containers (HV-26): add, rename and delete in a dialog; a long press selects containers for labels (QR-43), and the
+ * The containers (HV-26): added in a dialog, a tap opens one (HV-31); a long press selects containers for labels (QR-43), and the
  * top bar prints them, or prints labels in advance while nothing is selected (QR-44).
  */
 @OptIn(ExperimentalFoundationApi::class)
@@ -46,6 +47,8 @@ import de.oswaldpitscheider.hivedirector.core.ui.R as UiR
 internal fun ContainersScreen(
     onPrintLabels: (List<UUID>?) -> Unit,
     onContainerTypes: () -> Unit,
+    /** HV-31: opens a container. */
+    onOpen: (UUID) -> Unit,
     onBack: () -> Unit,
     viewModel: ContainersViewModel = hiltViewModel(),
 ) {
@@ -109,12 +112,14 @@ internal fun ContainersScreen(
                         val holds = row.batchCode?.let { stringResource(R.string.harvest_container_in_use, it) } ?: stringResource(R.string.harvest_container_free)
                         // HV-29: the type, or that it was deleted (HV-28).
                         val type = if (row.typeDeleted) stringResource(UiR.string.core_ui_hive_type_deleted) else row.typeName
-                        Text(listOfNotNull(type, holds).joinToString(" · "))
+                        // HV-31: and how many open tasks it has.
+                        val tasks = row.openTasks.takeIf { it > 0 }?.let { pluralStringResource(R.plurals.harvest_container_open_tasks, it, it) }
+                        Text(listOfNotNull(type, holds, tasks).joinToString(" · "))
                     },
                     modifier = Modifier.combinedClickable(
                         onLongClickLabel = stringResource(R.string.harvest_container_select),
                         onLongClick = { viewModel.toggleSelection(row.id) },
-                        onClick = { if (selecting) viewModel.toggleSelection(row.id) else viewModel.startEdit(row.id) },
+                        onClick = { if (selecting) viewModel.toggleSelection(row.id) else onOpen(row.id) },
                     ),
                 )
                 HorizontalDivider()
@@ -125,7 +130,7 @@ internal fun ContainersScreen(
 }
 
 @Composable
-private fun ContainerDialog(form: ContainerForm, types: List<ContainerTypeChoice>, viewModel: ContainersViewModel) {
+internal fun ContainerDialog(form: ContainerForm, types: List<ContainerTypeChoice>, viewModel: ContainersViewModel) {
     AlertDialog(
         onDismissRequest = viewModel::cancel,
         title = { Text(stringResource(if (form.id == null) R.string.harvest_container_new else R.string.harvest_container_edit)) },

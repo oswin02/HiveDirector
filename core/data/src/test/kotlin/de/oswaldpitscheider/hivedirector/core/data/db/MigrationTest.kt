@@ -232,4 +232,20 @@ class MigrationTest {
         }
         db.close()
     }
+
+    @Test
+    fun `HV-30 migration 8 to 9 keeps the tasks without a container`() {
+        helper.createDatabase(DB_NAME, 8).apply {
+            execSQL("INSERT INTO task (dueDate, title, id, version, updatedAt, updatedBy, syncedVersion) VALUES ('2026-11-10', 'Rühren', 't1', 2, 1000, 'd1', 2)")
+            close()
+        }
+
+        val db = helper.runMigrationsAndValidate(DB_NAME, 9, true, *HiveDirectorDatabase.MIGRATIONS)
+
+        db.query("SELECT title, containerId, version, syncedVersion FROM task WHERE id = 't1'").use {
+            it.moveToFirst()
+            assertEquals(listOf("Rühren", null, "2", "2"), (0 until it.columnCount).map(it::getString))
+        }
+        db.close()
+    }
 }

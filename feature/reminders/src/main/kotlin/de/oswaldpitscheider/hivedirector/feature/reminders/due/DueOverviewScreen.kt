@@ -252,8 +252,9 @@ private fun DueItemCard(row: DueRow, group: DueGroup, date: String, onClick: () 
         DueKind.WITHDRAWAL -> stringResource(R.string.reminders_due_withdrawal, row.title.orEmpty())
         DueKind.TASK -> row.title.orEmpty()
     }
-    // The inspection names the colony in its headline already. WA-03: a task names its apiary and person.
-    val colony = listOfNotNull(row.colonyName?.takeIf { row.kind != DueKind.INSPECTION } ?: row.apiaryName, row.personName)
+    // The inspection names the colony in its headline already. WA-03, HV-30: a task names its apiary or container and person.
+    val subject = row.colonyName?.takeIf { row.kind != DueKind.INSPECTION } ?: row.apiaryName ?: row.container?.let { containerText(it) }
+    val colony = listOfNotNull(subject, row.personName)
         .joinToString(" · ").ifEmpty { null }
     val markDone = stringResource(R.string.reminders_mark_done)
     Card(

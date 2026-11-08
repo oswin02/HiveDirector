@@ -49,6 +49,8 @@ internal fun BatchDetailScreen(
     onRecordExtraction: () -> Unit,
     onOpenExtraction: (UUID) -> Unit,
     onClose: () -> Unit,
+    /** HV-32: the open tasks of a container, from another feature. */
+    containerTasks: @Composable (containerId: UUID) -> Unit = {},
     viewModel: BatchDetailViewModel = hiltViewModel<BatchDetailViewModel, BatchDetailViewModel.Factory>(
         key = "batch-detail/$id",
         creationCallback = { it.create(id) },
@@ -91,6 +93,8 @@ internal fun BatchDetailScreen(
                 }
             }
             batch.notes?.let { FactItem(stringResource(R.string.harvest_batch_notes), it) }
+            // HV-32: the work on the container while the batch is in it.
+            content.tasksOf?.let { containerTasks(it) }
 
             content.estimate?.let {
                 Text(

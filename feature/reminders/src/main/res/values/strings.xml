@@ -32,6 +32,10 @@
     <string name="reminders_task_notes">Notes</string>
     <string name="reminders_task_apiary">Apiary</string>
     <string name="reminders_task_no_apiary">No apiary</string>
+    <!-- HV-30 -->
+    <string name="reminders_task_container">Honey container</string>
+    <string name="reminders_task_no_container">No container</string>
+    <string name="reminders_task_container_deleted">Deleted container</string>
     <string name="reminders_task_person">In charge</string>
     <string name="reminders_task_anyone">Anyone</string>
     <string name="reminders_task_delete_title">Delete task?</string>

@@ -12,7 +12,7 @@ enum class ValidationError {
     /** HT-01: a hive has a predefined or an own type, not both. */
     HIVE_TWO_TYPES,
     /** WA-03: a task names a colony or an apiary, not both. */
-    COLONY_AND_APIARY,
+    TOO_MANY_SUBJECTS,
     COORDINATES_INCOMPLETE,
     LATITUDE_OUT_OF_RANGE,
     LONGITUDE_OUT_OF_RANGE,

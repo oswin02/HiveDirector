@@ -76,6 +76,9 @@ object SyncFixtures {
     val task = Task(meta(9), colony.meta.id, LocalDate.of(2026, 8, 1), "Honigraum", null, AT, personId = person.meta.id)
     val apiaryTask = Task(meta(12), null, LocalDate.of(2026, 8, 2), "Durchsicht", null, null, apiaryId = apiary.meta.id)
 
+    /** Format 8 (HV-30): a task of a container. */
+    val containerTask = Task(meta(24), null, LocalDate.of(2026, 8, 3), "Rühren", null, null, containerId = id(21))
+
     /** Format 6 (HV-12): one removal in combs, with an estimate. */
     val removal = HarvestRemoval(
         meta(19), colony.meta.id, LocalDate.of(2026, 7, 10), combs = 6, amount = Grams(13_500), amountEntered = false,
@@ -101,7 +104,7 @@ object SyncFixtures {
     val tombstone = SyncItem.Tombstone(RecordKind.HIVE, meta(10, version = 4, deletedAt = AT))
 
     val allRecords = listOf(
-        apiary, hive, typedHive, colony, placement, stay, inspection, treatment, batch, entry, person, task, apiaryTask, ownType,
+        apiary, hive, typedHive, colony, placement, stay, inspection, treatment, batch, entry, person, task, apiaryTask, containerTask, ownType,
         treatmentTemplate, inspectionTemplate, taskTemplate, typeSetting, removal, extraction, container, containerType,
     )
 

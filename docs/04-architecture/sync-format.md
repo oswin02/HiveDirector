@@ -1,6 +1,6 @@
 # HiveDirector – Sync Format
 
-As of: 2026-11-07. Status: binding; format 7 (M20) is in place, format 8 (M22) is planned.
+As of: 2026-11-07. Status: binding; format 8 (M22) is in place.
 
 This document describes the JSON file that devices share through the user's cloud storage, and how a sync run works. It describes format 2, which replaced format 1 (up to 0.10) in M12, and format 3, which adds the record kinds of M13 (see [format 3](#format-3)). Formats 4 to 8 add the hive types of M16, the templates of M17, the honey removal of M19, the label sizes and container types of M20 and the tasks of containers of M22 (see [format 4](#format-4) to [format 8](#format-8)). The records inside the file are described in the [data model](../03-domain/data-model.md). The binding rules are in the [requirements](../01-product/requirements.md).
 
@@ -281,7 +281,7 @@ Adds the label size and prefix per type and the container types of M20 ([hive ty
 - **Checks.** A container whose type is deleted shows "deleted type" (HV-28).
 
 ## Format 8
-Adds the tasks of containers of M22 ([honey harvest](../02-features/harvest.md), [ADR 0064](../07-decisions/0064-tasks-of-apiaries-and-containers.md)).
+Adds the tasks of containers of M22 ([honey harvest](../02-features/harvest.md), [ADR 0064](../07-decisions/0064-tasks-of-apiaries-and-containers.md)). *Done in M22.*
 
 - **Record kinds.** As format 7; tasks get `containerId` after their other fields.
 - **Upgrade from format 7.** Every task gets `containerId` as `null`.

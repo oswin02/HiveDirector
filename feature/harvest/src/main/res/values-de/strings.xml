@@ -98,6 +98,11 @@
     <string name="harvest_container_name">Name</string>
     <string name="harvest_container_free">Frei</string>
     <string name="harvest_container_in_use">Enthält %1$s</string>
+    <!-- HV-31 -->
+    <plurals name="harvest_container_open_tasks">
+        <item quantity="one">%1$d offene Aufgabe</item>
+        <item quantity="other">%1$d offene Aufgaben</item>
+    </plurals>
     <string name="harvest_container_delete_title">Behälter löschen?</string>
     <string name="harvest_container_delete_text">Chargen, die darin waren, behalten ihn als „gelöschter Behälter“.</string>
     <string name="harvest_container_error_missing">Gib einen Namen ein.</string>

@@ -228,6 +228,14 @@ fun HiveDirectorApp(
                     scanRemovals = { backStack.navigate(ScanRemovalRoute) },
                     printContainerLabels = { backStack.navigate(ContainerLabelsRoute(it)) },
                     scanContainer = { backStack.navigate(ScanContainerPickRoute) },
+                    containerTasks = { containerId ->
+                        val subject = TaskSubject.Container(containerId)
+                        SubjectTasks(
+                            subject,
+                            onOpenTask = { backStack.navigate(TaskEditRoute(it)) },
+                            onAddTask = { backStack.navigate(TaskEditRoute(null, subject)) },
+                        )
+                    },
                 )
                 labelsEntries(back = { backStack.back() })
                 templatesEntries(

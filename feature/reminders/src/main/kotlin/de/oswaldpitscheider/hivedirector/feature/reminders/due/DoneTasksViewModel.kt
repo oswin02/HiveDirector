@@ -6,6 +6,7 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import de.oswaldpitscheider.hivedirector.core.model.TimeZoneProvider
 import de.oswaldpitscheider.hivedirector.core.model.calculation.ColonyApiaries
 import de.oswaldpitscheider.hivedirector.core.model.repository.ApiaryRepository
+import de.oswaldpitscheider.hivedirector.core.model.repository.HarvestContainerRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.ColonyRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.HiveRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.TaskRepository
@@ -28,6 +29,7 @@ class DoneTasksViewModel @Inject constructor(
     colonies: ColonyRepository,
     hives: HiveRepository,
     apiaries: ApiaryRepository,
+    containers: HarvestContainerRepository,
     zones: TimeZoneProvider,
 ) : ViewModel() {
 
@@ -39,11 +41,12 @@ class DoneTasksViewModel @Inject constructor(
         tasks.observeDone(),
         apiaryOf,
         apiaries.observeAll(),
-        colonies.observeDisplayNames(),
+        combine(colonies.observeDisplayNames(), containers.observeAll(), ::Pair),
         expanded,
-    ) { done, colonyApiaries, apiaryList, names, open ->
+    ) { done, colonyApiaries, apiaryList, (names, containerList), open ->
         val apiaryNames = apiaryList.associate { it.meta.id to it.name }
-        DoneTasksState(loading = false, done = doneEntries(done, colonyApiaries, apiaryNames, names, zones.zone(), open))
+        val containerNames = containerList.associate { it.meta.id to it.name }
+        DoneTasksState(loading = false, done = doneEntries(done, colonyApiaries, apiaryNames, names, containerNames, zones.zone(), open))
     }.stateIn(viewModelScope, SharingStarted.Eagerly, DoneTasksState())
 
     /** WA-17: shows or hides the tasks of a group. */

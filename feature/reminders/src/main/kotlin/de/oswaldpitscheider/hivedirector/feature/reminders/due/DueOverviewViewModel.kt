@@ -8,6 +8,7 @@ import de.oswaldpitscheider.hivedirector.core.model.TimeZoneProvider
 import de.oswaldpitscheider.hivedirector.core.model.calculation.DueItem
 import de.oswaldpitscheider.hivedirector.core.model.calculation.TaskGroups
 import de.oswaldpitscheider.hivedirector.core.model.repository.ApiaryRepository
+import de.oswaldpitscheider.hivedirector.core.model.repository.HarvestContainerRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.PersonRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.SettingsRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.TaskRepository
@@ -17,6 +18,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import java.time.LocalDate
 import java.time.ZoneId
@@ -45,6 +47,8 @@ data class DueRow(
     val apiaryName: String? = null,
     /** WA-03: the person in charge of a task. */
     val personName: String? = null,
+    /** HV-30: the container a task is about. */
+    val container: ContainerLabel? = null,
     /** WA-17: tasks with the same key are one row; null for a row that is never grouped. */
     val groupKey: TaskGroups.Key? = null,
 )
@@ -74,6 +78,7 @@ class DueOverviewViewModel @Inject constructor(
     private val tasks: TaskRepository,
     apiaries: ApiaryRepository,
     persons: PersonRepository,
+    containers: HarvestContainerRepository,
     private val settings: SettingsRepository,
     clock: Clock,
     zones: TimeZoneProvider,
@@ -89,11 +94,14 @@ class DueOverviewViewModel @Inject constructor(
 
     private val lookups = combine(apiaries.observeAll(), persons.observeAll(), settings.onlyMine, ::Triple)
 
+    /** HV-30: the names of the live containers. */
+    private val containerNames = containers.observeAll().map { list -> list.associate { it.meta.id to it.name } }
+
     val state: StateFlow<DueOverviewState> =
-        combine(items, tasks.observeDone(), lookups, expanded, apiaryFilter) { (items, apiaryOf, names), done, (apiaryList, people, onlyMine), open, filter ->
+        combine(items, combine(tasks.observeDone(), containerNames, ::Pair), lookups, expanded, apiaryFilter) { (items, apiaryOf, names), (done, containerNames), (apiaryList, people, onlyMine), open, filter ->
             val apiaryNames = apiaryList.associate { it.meta.id to it.name }
             val personNames = people.associate { it.meta.id to it.name }
-            val due = items.map { it.toRow(names, apiaryOf, apiaryNames, personNames, zone) }.filter { filter == null || it.apiaryId == filter }
+            val due = items.map { it.toRow(names, apiaryOf, apiaryNames, personNames, containerNames, zone) }.filter { filter == null || it.apiaryId == filter }
             // WA-16: the tasks done in the last days; the rest is in the list of all done tasks.
             val recentlyDone = TaskGroups.recentlyDone(done, today, zone)
             DueOverviewState(
@@ -101,7 +109,7 @@ class DueOverviewViewModel @Inject constructor(
                 due = due,
                 groups = due.groupBy { DueGroup.of(it.date, today) }.toSortedMap()
                     .map { (group, rows) -> DueGroupRows(group, entries(group, rows, apiaryNames, open)) },
-                done = doneEntries(recentlyDone, apiaryOf, apiaryNames, names, zone, open),
+                done = doneEntries(recentlyDone, apiaryOf, apiaryNames, names, containerNames, zone, open),
                 moreDone = recentlyDone.size < done.size,
                 apiaries = apiaryList.map { it.meta.id to it.name },
                 apiaryId = filter,
@@ -170,6 +178,7 @@ private fun DueItem.toRow(
     apiaryOf: Map<UUID, UUID>,
     apiaryNames: Map<UUID, String>,
     personNames: Map<UUID, String>,
+    containerNames: Map<UUID, String>,
     zone: ZoneId,
 ): DueRow = when (this) {
     is DueItem.InspectionDue ->
@@ -183,6 +192,7 @@ private fun DueItem.toRow(
             apiaryId = task.apiaryId ?: colonyId?.let(apiaryOf::get),
             apiaryName = task.apiaryId?.let(apiaryNames::get),
             personName = task.personId?.let(personNames::get),
+            container = containerOf(task, containerNames),
             groupKey = TaskGroups.key(task, apiaryOf, zone),
         )
     }

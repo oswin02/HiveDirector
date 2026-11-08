@@ -256,4 +256,17 @@ class BatchDetailViewModelTest {
         assertEquals(false, vm.content.canEmpty)
         assertEquals(today, vm.content.emptiedOn)
     }
+
+    @Test
+    fun `HV-32 the batch shows the tasks of its container as long as it is in it`() {
+        val bucket = HarvestContainer(testMeta(), "Eimer 1")
+        containers.containers.value = listOf(bucket)
+        harvest.batches.value = listOf(sept.copy(containerId = bucket.meta.id))
+        val vm = detail()
+        assertEquals(bucket.meta.id, vm.content.tasksOf)
+
+        vm.emptyContainer()
+
+        assertNull(vm.content.tasksOf)
+    }
 }

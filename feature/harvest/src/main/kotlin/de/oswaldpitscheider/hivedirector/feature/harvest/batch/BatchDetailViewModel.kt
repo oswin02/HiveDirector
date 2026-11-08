@@ -73,6 +73,8 @@ data class BatchContent(
     /** HV-27: the batch is in a container that was not emptied yet. */
     val canEmpty: Boolean = false,
     val emptiedOn: LocalDate? = null,
+    /** HV-32: the container whose open tasks the batch shows while it is in it; null otherwise. */
+    val tasksOf: UUID? = null,
 )
 
 /** The amount as typed; null colony means the whole extractor. */
@@ -162,6 +164,7 @@ class BatchDetailViewModel @AssistedInject constructor(
                     container = batch.containerId?.let { containerId -> containerList.firstOrNull { it.meta.id == containerId }?.let { ContainerLabel.Named(it.name) } ?: ContainerLabel.Deleted },
                     canEmpty = batch.containerId != null && batch.emptiedOn == null,
                     emptiedOn = batch.emptiedOn,
+                    tasksOf = batch.containerId?.takeIf { batch.emptiedOn == null },
                 ),
                 dialog = dialog,
             )
