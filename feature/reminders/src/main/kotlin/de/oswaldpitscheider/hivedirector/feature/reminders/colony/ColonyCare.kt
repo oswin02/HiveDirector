@@ -62,25 +62,28 @@ fun ColonyTasks(
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     if (state.loading) return
-    val dates = rememberDateFormatter()
     Column {
         SectionTitle(stringResource(R.string.reminders_colony_tasks))
         OutlinedButton(onClick = onAddTask, modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp)) {
             Text(stringResource(R.string.reminders_task_add))
         }
-        state.tasks.forEach { row ->
-            val date = dates.format(row.dueDate)
-            ListItem(
-                headlineContent = { Text(row.title) },
-                supportingContent = {
-                    val due = if (row.overdue) stringResource(R.string.reminders_due_overdue, date) else date
-                    Text(listOfNotNull(due, row.personName).joinToString(" · "))
-                },
-                modifier = Modifier.clickable { onOpenTask(row.id) },
-            )
-            HorizontalDivider()
-        }
+        state.tasks.forEach { OpenTaskItem(it, onOpenTask) }
     }
+}
+
+/** An open task with its due date, marked when overdue, and its person in charge (HM-41, WA-21, HV-31). */
+@Composable
+internal fun OpenTaskItem(row: OpenTaskRow, onOpen: (UUID) -> Unit) {
+    val date = rememberDateFormatter().format(row.dueDate)
+    ListItem(
+        headlineContent = { Text(row.title) },
+        supportingContent = {
+            val due = if (row.overdue) stringResource(R.string.reminders_due_overdue, date) else date
+            Text(listOfNotNull(due, row.personName).joinToString(" · "))
+        },
+        modifier = Modifier.clickable { onOpen(row.id) },
+    )
+    HorizontalDivider()
 }
 
 /**
@@ -141,7 +144,7 @@ private fun treatmentPeriod(from: LocalDate, to: LocalDate?): String {
 }
 
 @Composable
-private fun SectionTitle(text: String) {
+internal fun SectionTitle(text: String) {
     Text(text, style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(top = 16.dp))
 }
 

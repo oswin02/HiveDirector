@@ -15,7 +15,12 @@ import dagger.hilt.android.testing.HiltAndroidRule
 import dagger.hilt.android.testing.HiltAndroidTest
 import dagger.hilt.android.testing.HiltTestApplication
 import de.oswaldpitscheider.hivedirector.core.model.repository.ApiaryRepository
+import de.oswaldpitscheider.hivedirector.core.model.repository.TaskRepository
+import de.oswaldpitscheider.hivedirector.core.model.repository.WriteResult
 import de.oswaldpitscheider.hivedirector.core.model.validation.ApiaryInput
+import de.oswaldpitscheider.hivedirector.core.model.validation.TaskInput
+import java.time.LocalDate
+import java.util.UUID
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
@@ -25,6 +30,7 @@ import org.robolectric.annotation.Config
 import javax.inject.Inject
 import de.oswaldpitscheider.hivedirector.core.ui.R as UiR
 import de.oswaldpitscheider.hivedirector.feature.hives.R as HivesR
+import de.oswaldpitscheider.hivedirector.feature.reminders.R as RemindersR
 
 /**
  * Where the buttons of the apiary screens stand (LF-12, LF-17, LF-18): the "+" in the top bar, the actions of an
@@ -45,12 +51,17 @@ class ApiaryScreensLayoutTest {
     @Inject
     lateinit var apiaries: ApiaryRepository
 
+    @Inject
+    lateinit var tasks: TaskRepository
+
+    private lateinit var waldrand: UUID
+
     @Before
     fun setUp() {
         hiltRule.inject()
-        composeRule.seed {
+        waldrand = composeRule.seed {
             apiaries.create(ApiaryInput(name = "Obstwiese", latitude = 46.5, longitude = 11.3))
-            apiaries.create(ApiaryInput(name = "Waldrand"))
+            (apiaries.create(ApiaryInput(name = "Waldrand")) as WriteResult.Saved).value.meta.id
         }
     }
 
@@ -89,6 +100,21 @@ class ApiaryScreensLayoutTest {
 
         composeRule.waitFor(hasContentDescription(text(UiR.string.core_ui_more_actions)))
         composeRule.onAllNodes(hasContentDescription(text(HivesR.string.hives_navigate))).assertCountEquals(0)
+    }
+
+    @Test
+    fun `WA-21 WA-22 the colony list of an apiary shows its open tasks and adds one with the apiary chosen`() {
+        composeRule.seed { tasks.create(TaskInput(apiaryId = waldrand, dueDate = LocalDate.of(2030, 1, 1), title = "Zaun richten")) }
+        openApiaries()
+        composeRule.waitForText("Waldrand")
+        composeRule.onNode(hasText("Waldrand")).performClick()
+
+        composeRule.waitForText("Zaun richten")
+        composeRule.onNode(hasContentDescription(text(UiR.string.core_ui_more_actions))).performClick()
+        composeRule.onNode(hasText(text(HivesR.string.hives_apiary_add_task))).performClick()
+
+        composeRule.waitForText(text(RemindersR.string.reminders_task_new))
+        composeRule.onNode(hasText("Waldrand")).assertExists()
     }
 
     @Test

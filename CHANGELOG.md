@@ -20,11 +20,13 @@ How to write entries (docs/04-architecture/tech-stack-and-build.md#release-notes
 
 #### Neu
 - Jede Kameraansicht hat ein Taschenlampen-Symbol. So lassen sich Etiketten auch am Abend, im Schatten oder im Bienenhaus scannen. Beim Öffnen ist die Lampe aus.
+- Ein Stand zeigt über seinen Völkern die offenen Aufgaben, die ihn betreffen, etwa Mähen oder den Zaun richten. Im Menü des Stands legst du eine neue an, der Stand ist dann schon eingetragen.
 
 ### English
 
 #### New
 - Every camera view has a torch symbol, so labels can be scanned in the evening, in shade or in a hive house. The torch is off when the view opens.
+- An apiary shows its open tasks above its colonies, such as mowing or mending the fence. Its menu adds a new one with the apiary already chosen.
 
 ## [0.20.0] – 2026-11-08
 

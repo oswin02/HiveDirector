@@ -224,5 +224,7 @@
         <item quantity="other">%1$d der ausgewählten Beuten enthalten ein Volk. Setze die Völker zuerst um oder ändere ihren Status. Es wurde nichts gelöscht.</item>
     </plurals>
     <string name="hives_scan_removals">Entnahmen scannen</string>
+    <!-- WA-22 -->
+    <string name="hives_apiary_add_task">Aufgabe hinzufügen</string>
     <string name="hives_move_by_scan">Beuten hierher scannen</string>
 </resources>

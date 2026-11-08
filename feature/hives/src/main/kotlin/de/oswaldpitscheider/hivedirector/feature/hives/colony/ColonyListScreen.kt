@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -77,6 +78,8 @@ internal fun ColonyListScreen(
     onBack: (() -> Unit)? = null,
     /** LF-17: edits the apiary; only for the colonies of one apiary. */
     onEditApiary: (() -> Unit)? = null,
+    /** WA-21: the open tasks of the apiary above its colonies, from another feature. */
+    apiaryTasks: @Composable () -> Unit = {},
     viewModel: ColonyListViewModel = hiltViewModel(key = "colonies/$apiaryId"),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -134,13 +137,18 @@ internal fun ColonyListScreen(
                 state = state.content,
                 empty = {
                     val filtered = state.query.isNotBlank() || (apiaryId == null && state.apiaryId != null)
-                    EmptyMessage(stringResource(if (filtered) UiR.string.core_ui_no_matches else R.string.hives_colonies_empty))
+                    // WA-21: the tasks of an apiary stay in view when it has no colonies.
+                    Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
+                        Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp)) { apiaryTasks() }
+                        EmptyMessage(stringResource(if (filtered) UiR.string.core_ui_no_matches else R.string.hives_colonies_empty))
+                    }
                 },
             ) { groups ->
                 LazyColumn(
                     contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 88.dp),
                     verticalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
+                    item(key = "tasks") { apiaryTasks() }
                     groups.forEach { group ->
                         item(key = group.apiaryName ?: "") { ApiaryHeader(group.apiaryName ?: stringResource(R.string.hives_group_no_apiary)) }
                         items(group.colonies, key = { it.id }) { colony ->

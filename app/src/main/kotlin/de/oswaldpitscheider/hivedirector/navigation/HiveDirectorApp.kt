@@ -1,5 +1,6 @@
 package de.oswaldpitscheider.hivedirector.navigation
 
+import de.oswaldpitscheider.hivedirector.core.model.TaskSubject
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -68,6 +69,7 @@ import de.oswaldpitscheider.hivedirector.feature.labels.labelsEntries
 import de.oswaldpitscheider.hivedirector.feature.reminders.BatchTaskRoute
 import de.oswaldpitscheider.hivedirector.feature.reminders.BatchTreatmentRoute
 import de.oswaldpitscheider.hivedirector.feature.reminders.TaskEditRoute
+import de.oswaldpitscheider.hivedirector.feature.reminders.subject.SubjectTasks
 import de.oswaldpitscheider.hivedirector.feature.reminders.TreatmentEditRoute
 import de.oswaldpitscheider.hivedirector.feature.reminders.colony.ColonyTasks
 import de.oswaldpitscheider.hivedirector.feature.reminders.colony.ColonyTreatments
@@ -201,9 +203,11 @@ fun HiveDirectorApp(
                         scanWithTemplate = { backStack.navigate(ScanTemplateRoute(null)) },
                         scanRemovals = { backStack.navigate(ScanRemovalRoute) },
                         moveByScan = { backStack.navigate(ScanMoveRoute(it)) },
+                        addTask = { backStack.navigate(TaskEditRoute(null, TaskSubject.Apiary(it))) },
                     ),
                     colonyNotices = { colonyId, fromScan -> ColonyNotices(colonyId, fromScan, backStack::navigate) },
                     colonySections = { colonyId -> ColonySections(colonyId, backStack::navigate) },
+                    apiaryTasks = { apiaryId -> SubjectTasks(TaskSubject.Apiary(apiaryId), onOpenTask = { backStack.navigate(TaskEditRoute(it)) }) },
                     historyRows = ColonyHistoryRows(
                         inspection = { InspectionHistoryRow(it, onOpen = { id -> backStack.navigate(InspectionEditRoute(it.colonyId, id)) }) },
                         treatment = { TreatmentHistoryRow(it, onOpen = { id -> backStack.navigate(TreatmentEditRoute(it.colonyId, id)) }) },
@@ -282,7 +286,7 @@ private fun ColonyNotices(colonyId: UUID, fromScan: Boolean, navigate: (NavKey) 
 private fun ColonySections(colonyId: UUID, navigate: (NavKey) -> Unit) {
     val showAll = { navigate(ColonyHistoryRoute(colonyId)) }
     Column {
-        ColonyTasks(colonyId = colonyId, onAddTask = { navigate(TaskEditRoute(null, colonyId)) }, onOpenTask = { navigate(TaskEditRoute(it)) })
+        ColonyTasks(colonyId = colonyId, onAddTask = { navigate(TaskEditRoute(null, TaskSubject.Colony(colonyId))) }, onOpenTask = { navigate(TaskEditRoute(it)) })
         ColonyInspections(
             colonyId = colonyId,
             onAdd = { navigate(InspectionEditRoute(colonyId, null)) },

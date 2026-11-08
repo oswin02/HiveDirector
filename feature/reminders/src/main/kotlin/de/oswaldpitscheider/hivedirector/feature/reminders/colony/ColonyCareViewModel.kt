@@ -37,7 +37,7 @@ data class TreatmentRow(
 )
 
 /** [personName]: the person in charge, or null for anyone (WA-03). */
-data class ColonyTaskRow(val id: UUID, val title: String, val dueDate: LocalDate, val overdue: Boolean, val personName: String? = null)
+data class OpenTaskRow(val id: UUID, val title: String, val dueDate: LocalDate, val overdue: Boolean, val personName: String? = null)
 
 data class ColonyCareState(
     val loading: Boolean = true,
@@ -48,7 +48,7 @@ data class ColonyCareState(
     /** HM-41: older treatments are left out; "Show all" opens the colony history. */
     val moreTreatments: Boolean = false,
     /** Open tasks of the colony, by due date. */
-    val tasks: List<ColonyTaskRow> = emptyList(),
+    val tasks: List<OpenTaskRow> = emptyList(),
 )
 
 /** Treatments, the active withdrawal period and the open tasks of a colony, shown on its detail. */
@@ -93,7 +93,7 @@ class ColonyCareViewModel @AssistedInject constructor(
                 )
             },
             tasks = open.filter { it.colonyId == colonyId }.sortedBy { it.dueDate }.map {
-                ColonyTaskRow(it.meta.id, it.title, it.dueDate, overdue = it.dueDate < today, personName = it.personId?.let(names::get))
+                OpenTaskRow(it.meta.id, it.title, it.dueDate, overdue = it.dueDate < today, personName = it.personId?.let(names::get))
             },
         )
     }.stateIn(viewModelScope, SharingStarted.Eagerly, ColonyCareState())

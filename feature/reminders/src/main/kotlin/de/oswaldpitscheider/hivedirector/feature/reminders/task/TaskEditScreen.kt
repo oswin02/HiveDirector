@@ -25,16 +25,17 @@ import de.oswaldpitscheider.hivedirector.core.ui.layout.ReadableScaffold
 import de.oswaldpitscheider.hivedirector.core.ui.state.LoadingIndicator
 import de.oswaldpitscheider.hivedirector.feature.reminders.R
 import de.oswaldpitscheider.hivedirector.feature.reminders.message
+import de.oswaldpitscheider.hivedirector.core.model.TaskSubject
 import java.util.UUID
 
 @Composable
 internal fun TaskEditScreen(
     id: UUID?,
-    colonyId: UUID?,
+    subject: TaskSubject?,
     onClose: () -> Unit,
     viewModel: TaskEditViewModel = hiltViewModel<TaskEditViewModel, TaskEditViewModel.Factory>(
-        key = "task/$id/$colonyId",
-        creationCallback = { it.create(id, colonyId) },
+        key = "task/$id/$subject",
+        creationCallback = { it.create(id, subject) },
     ),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()

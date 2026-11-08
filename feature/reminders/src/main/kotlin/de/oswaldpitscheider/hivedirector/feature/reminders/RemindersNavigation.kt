@@ -8,6 +8,7 @@ import de.oswaldpitscheider.hivedirector.feature.reminders.due.DoneTasksScreen
 import de.oswaldpitscheider.hivedirector.feature.reminders.due.DueOverviewScreen
 import de.oswaldpitscheider.hivedirector.feature.reminders.task.TaskEditScreen
 import de.oswaldpitscheider.hivedirector.feature.reminders.treatment.TreatmentEditScreen
+import de.oswaldpitscheider.hivedirector.core.model.TaskSubject
 import java.util.UUID
 
 /** Start screen of the Due tab (RM-37). */
@@ -19,8 +20,8 @@ data object DoneTasksRoute : NavKey
 /** Treatment edit of a colony; a null [id] records a new treatment, filled from the template [templateId] when given (TP-11). */
 data class TreatmentEditRoute(val colonyId: UUID, val id: UUID?, val templateId: UUID? = null) : NavKey
 
-/** Task edit; a null [id] creates a new task, for [colonyId] if given. */
-data class TaskEditRoute(val id: UUID?, val colonyId: UUID? = null) : NavKey
+/** Task edit; a null [id] creates a new task, about [subject] if given (WA-22). */
+data class TaskEditRoute(val id: UUID?, val subject: TaskSubject? = null) : NavKey
 
 /** WA-09: one treatment for each of [colonyIds]. */
 data class BatchTreatmentRoute(val colonyIds: List<UUID>) : NavKey
@@ -43,7 +44,7 @@ fun EntryProviderScope<NavKey>.remindersEntries(navigate: (NavKey) -> Unit, back
     }
     entry<DoneTasksRoute> { DoneTasksScreen(onOpenTask = { navigate(TaskEditRoute(it)) }, onClose = back) }
     entry<TreatmentEditRoute> { route -> TreatmentEditScreen(colonyId = route.colonyId, id = route.id, templateId = route.templateId, onClose = back) }
-    entry<TaskEditRoute> { route -> TaskEditScreen(id = route.id, colonyId = route.colonyId, onClose = back) }
+    entry<TaskEditRoute> { route -> TaskEditScreen(id = route.id, subject = route.subject, onClose = back) }
     entry<BatchTreatmentRoute> { route -> BatchTreatmentScreen(route.colonyIds, onClose = back) }
     entry<BatchTaskRoute> { route -> BatchTaskScreen(route.colonyIds, onClose = back) }
 }

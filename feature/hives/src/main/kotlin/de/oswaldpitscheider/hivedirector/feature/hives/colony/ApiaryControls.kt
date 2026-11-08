@@ -37,11 +37,13 @@ class SelectingActions(
     val scanRemovals: () -> Unit,
     /** WA-20: scans the hives of other apiaries to move them to this one. */
     val moveByScan: (apiaryId: UUID) -> Unit,
+    /** WA-22: adds a task with the apiary chosen. */
+    val addTask: (apiaryId: UUID) -> Unit,
 )
 
 /**
  * LF-17, LF-19: the menu of the top bar. In the list of all colonies ([apiaryId] null) it only selects all; at an apiary
- * it also edits and migrates the apiary, selects, moves hives here by scan (WA-20) and scans with a template.
+ * it also edits the apiary, adds a task to it (WA-22), migrates it, selects, moves hives here by scan (WA-20) and scans with a template.
  */
 @Composable
 internal fun ColonyListMenu(
@@ -61,6 +63,7 @@ internal fun ColonyListMenu(
             DropdownMenuItem(text = { Text(stringResource(text)) }, onClick = { open = false; action() })
         if (apiaryId != null) {
             onEditApiary?.let { item(R.string.hives_apiary_edit, it) }
+            item(R.string.hives_apiary_add_task) { selecting.addTask(apiaryId) }
             item(R.string.hives_migrate) { onMigrate(MigrateSource.Apiary(apiaryId)) }
             item(R.string.hives_selection_all, onSelectAll)
             item(R.string.hives_selection_scan) { selecting.scan(apiaryId) }

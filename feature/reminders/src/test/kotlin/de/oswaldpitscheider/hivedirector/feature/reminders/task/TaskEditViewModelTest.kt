@@ -1,6 +1,7 @@
 package de.oswaldpitscheider.hivedirector.feature.reminders.task
 
 import de.oswaldpitscheider.hivedirector.core.model.Task
+import de.oswaldpitscheider.hivedirector.core.model.TaskSubject
 import de.oswaldpitscheider.hivedirector.core.model.validation.ValidationError
 import de.oswaldpitscheider.hivedirector.core.testing.CHANGED_AT
 import de.oswaldpitscheider.hivedirector.core.testing.FakeApiaryRepository
@@ -42,8 +43,8 @@ class TaskEditViewModelTest {
         colonies.colonies.value = listOf(linde, akazie)
     }
 
-    private fun editOf(id: UUID? = null, colonyId: UUID? = null) =
-        TaskEditViewModel(id, colonyId, tasks, colonies, apiaries, persons, settings, TEST_CLOCK, TEST_ZONE)
+    private fun editOf(id: UUID? = null, colonyId: UUID? = null, subject: TaskSubject? = colonyId?.let(TaskSubject::Colony)) =
+        TaskEditViewModel(id, subject, tasks, colonies, apiaries, persons, settings, TEST_CLOCK, TEST_ZONE)
 
     private fun TaskEditViewModel.change(block: TaskForm.() -> TaskForm) = update(state.value.form.block())
 
@@ -62,6 +63,20 @@ class TaskEditViewModelTest {
         assertEquals(TODAY.plusDays(30), saved.dueDate)
         assertNull(saved.colonyId)
         assertNull(saved.notes)
+    }
+
+    @Test
+    fun `WA-22 a task added at an apiary has the apiary chosen, which can be changed`() {
+        val waldrand = apiary("Waldrand")
+        apiaries.apiaries.value = listOf(waldrand)
+        val edit = editOf(subject = TaskSubject.Apiary(waldrand.meta.id))
+        assertEquals(waldrand.meta.id, edit.state.value.form.apiaryId)
+        edit.change { copy(title = "Mähen") }
+
+        edit.save()
+
+        assertEquals(waldrand.meta.id, saved.apiaryId)
+        assertNull(saved.colonyId)
     }
 
     @Test

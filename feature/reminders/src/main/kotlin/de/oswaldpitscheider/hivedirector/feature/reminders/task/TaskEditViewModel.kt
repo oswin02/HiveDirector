@@ -9,6 +9,7 @@ import dagger.assisted.AssistedInject
 import dagger.hilt.android.lifecycle.HiltViewModel
 import de.oswaldpitscheider.hivedirector.core.model.Clock
 import de.oswaldpitscheider.hivedirector.core.model.Task
+import de.oswaldpitscheider.hivedirector.core.model.TaskSubject
 import de.oswaldpitscheider.hivedirector.core.model.TimeZoneProvider
 import de.oswaldpitscheider.hivedirector.core.model.Person
 import de.oswaldpitscheider.hivedirector.core.model.calculation.PersonChoices
@@ -64,13 +65,13 @@ data class TaskEditState(
 }
 
 /**
- * Creates a task when [id] is null, for [colonyId] if given, otherwise edits it (RM-20). The done
+ * Creates a task when [id] is null, about [subject] if given (RM-20, WA-22), otherwise edits it. The done
  * state is not part of the form; it changes only in the due overview (RM-21).
  */
 @HiltViewModel(assistedFactory = TaskEditViewModel.Factory::class)
 class TaskEditViewModel @AssistedInject constructor(
-    @Assisted("id") private val id: UUID?,
-    @Assisted("colonyId") colonyId: UUID?,
+    @Assisted private val id: UUID?,
+    @Assisted subject: TaskSubject?,
     private val tasks: TaskRepository,
     colonies: ColonyRepository,
     apiaries: ApiaryRepository,
@@ -82,13 +83,17 @@ class TaskEditViewModel @AssistedInject constructor(
 
     @AssistedFactory
     interface Factory {
-        fun create(@Assisted("id") id: UUID?, @Assisted("colonyId") colonyId: UUID?): TaskEditViewModel
+        fun create(id: UUID?, subject: TaskSubject?): TaskEditViewModel
     }
 
     private val _state = MutableStateFlow(
         TaskEditState(
             isNew = id == null,
-            form = TaskForm(dueDate = clock.now().atZone(zones.zone()).toLocalDate(), colonyId = colonyId),
+            form = TaskForm(
+                dueDate = clock.now().atZone(zones.zone()).toLocalDate(),
+                colonyId = (subject as? TaskSubject.Colony)?.id,
+                apiaryId = (subject as? TaskSubject.Apiary)?.id,
+            ),
             loading = id != null,
         ),
     )

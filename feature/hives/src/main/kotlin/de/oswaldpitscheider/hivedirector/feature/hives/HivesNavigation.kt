@@ -74,7 +74,7 @@ data class ApiaryEditRoute(val id: UUID?, val latitude: Double? = null, val long
 /**
  * Screens of this feature, wired into the app's navigation by `:app` (ADR 0018). [colonyNotices] and
  * [colonySections] show the parts of a colony's detail that belong to other features: notices at the top,
- * sections such as inspections and treatments below the facts. [scanHive] opens the scanner for a hive picker,
+ * sections such as inspections and treatments below the facts; [apiaryTasks] the open tasks of an apiary (WA-21). [scanHive] opens the scanner for a hive picker,
  * which hands the hive back through `PickedHive` (HM-40).
  */
 fun EntryProviderScope<NavKey>.hivesEntries(
@@ -86,6 +86,7 @@ fun EntryProviderScope<NavKey>.hivesEntries(
     selecting: SelectingActions,
     colonyNotices: @Composable (colonyId: UUID, fromScan: Boolean) -> Unit,
     colonySections: @Composable (colonyId: UUID) -> Unit,
+    apiaryTasks: @Composable (apiaryId: UUID) -> Unit,
     historyRows: ColonyHistoryRows,
 ) {
     entry<ApiariesRoute> { ApiaryOverview(navigate, onBack = null) }
@@ -106,6 +107,7 @@ fun EntryProviderScope<NavKey>.hivesEntries(
             apiaryId = route.apiaryId,
             onBack = back,
             onEditApiary = { navigate(ApiaryEditRoute(route.apiaryId)) },
+            apiaryTasks = { apiaryTasks(route.apiaryId) },
         )
     }
     entry<ColonyDetailRoute> { route ->

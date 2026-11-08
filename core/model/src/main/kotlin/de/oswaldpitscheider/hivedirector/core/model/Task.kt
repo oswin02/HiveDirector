@@ -23,3 +23,19 @@ data class Task(
 ) : SyncedRecord {
     override val parentId: UUID? get() = colonyId
 }
+
+/** What a task is about (WA-03, ADR 0064): a task names at most one subject. */
+sealed interface TaskSubject {
+    val id: UUID
+
+    /** Whether [task] is about this subject. */
+    fun of(task: Task): Boolean
+
+    data class Colony(override val id: UUID) : TaskSubject {
+        override fun of(task: Task) = task.colonyId == id
+    }
+
+    data class Apiary(override val id: UUID) : TaskSubject {
+        override fun of(task: Task) = task.apiaryId == id
+    }
+}
