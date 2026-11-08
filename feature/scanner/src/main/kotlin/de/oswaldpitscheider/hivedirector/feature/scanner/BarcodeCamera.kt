@@ -7,10 +7,13 @@ import dagger.Module
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
 
-/** The camera preview that reports every QR code it reads. The UI tests replace it, as Robolectric has no camera. */
+/**
+ * The camera preview that reports every QR code it reads, says whether the phone has a torch and switches it as told
+ * (QR-54). The UI tests replace it, as Robolectric has no camera.
+ */
 interface BarcodeCamera {
     @Composable
-    fun Preview(onCode: (String) -> Unit, modifier: Modifier)
+    fun Preview(onCode: (String) -> Unit, torchOn: Boolean, onTorchAvailable: (Boolean) -> Unit, modifier: Modifier)
 }
 
 @Module

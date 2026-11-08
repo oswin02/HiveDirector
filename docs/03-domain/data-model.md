@@ -1,6 +1,6 @@
 # HiveDirector – Data Model
 
-As of: 2026-11-07. Status: binding; the honey removal of M19 is in place. The label size and prefix per type and the container types of M20 are in place (database version 8).
+As of: 2026-11-08. Status: binding; the honey removal of M19 is in place. The label size and prefix per type and the container types of M20 are in place (database version 8). The tasks of containers of M22 are planned (database version 9).
 
 This document describes the domain model behind the MVP features in the [requirements](../01-product/requirements.md). If the two disagree, the requirements apply. The JSON representation used for sync is described in the [sync format](../04-architecture/sync-format.md).
 
@@ -51,6 +51,7 @@ erDiagram
     Colony ||--o{ Treatment : "colonyId"
     Colony |o--o{ Task : "colonyId"
     Apiary |o..o{ Task : "apiaryId"
+    HarvestContainer |o..o{ Task : "containerId"
     Person |o..o{ Task : "personId"
     Person |o..o{ Inspection : "personId"
     Person |o..o{ Treatment : "personId"
@@ -198,7 +199,8 @@ Created by the user; up to 0.11 called Reminder ([ADR 0035](../07-decisions/0035
 | Field | Type | Required | Notes |
 |---|---|---|---|
 | `colonyId` | UUID | no | The colony the task is about |
-| `apiaryId` | UUID | no | The apiary the task is about; never together with `colonyId` |
+| `apiaryId` | UUID | no | The apiary the task is about |
+| `containerId` | UUID | no | The honey container the task is about (HV-30); a task names at most one of `colonyId`, `apiaryId` and `containerId` |
 | `dueDate` | LocalDate | yes | May be in the future |
 | `title` | String | yes | |
 | `personId` | UUID | no | The person in charge; empty for anyone (WA-03) |
@@ -343,6 +345,7 @@ Every reference between records is either hard or soft. This decides what happen
 | `HarvestEntry.colonyId` | soft | Kept; shown as "deleted colony" and counted in totals |
 | `HiveStay.apiaryId` | soft | The open stays end on the day of the deletion (HM-03); the history shows "deleted apiary" |
 | `Task.apiaryId` | soft | Kept; the task shows no apiary |
+| `Task.containerId` | soft | Kept; shown as "deleted container" (HV-30) |
 | `Task.personId`, `Inspection.personId`, `Treatment.personId`, `Template.personId`, `HarvestRemoval.personId`, `HarvestExtraction.personId` | soft | People are not deleted, only marked inactive (WA-01) |
 | `Hive.ownTypeId` | soft | Kept; the hive shows "deleted type" (HT-06) |
 | `HarvestContainer.typeId` | soft | Kept; the container shows "deleted type" (HV-28) |
@@ -398,6 +401,7 @@ Apps updated from a version before 0.8.0 kept everything in the settings store. 
 | 0.16 (M17) | `Template` ([templates and quick actions](../02-features/templates-and-quick-actions.md)); database version 6 adds the table empty; sync format 5 |
 | 0.18 (M19) | `HarvestRemoval`, `HarvestExtraction`, `HarvestContainer`, `HiveTypeSetting`, `HarvestBatch.containerId` and `emptiedOn`, `OwnHiveType.removalAllowed` and `combWeightGrams` ([ADR 0055](../07-decisions/0055-honey-removal-at-the-colony-batch-after-the-extraction.md), [ADR 0056](../07-decisions/0056-all-hive-types-editable-through-synced-settings.md)); database version 7 adds the tables empty and the two columns with their defaults; sync format 6 |
 | M20 | `ContainerType`; `HarvestContainer.typeId`; `prefix`, `labelWidthMm` and `labelHeightMm` on `OwnHiveType` and `HiveTypeSetting` ([ADR 0062](../07-decisions/0062-label-size-and-prefix-per-type.md)); database version 8 adds the table and the columns, own types get a prefix from their name; sync format 7 |
+| M22 | `Task.containerId` ([ADR 0064](../07-decisions/0064-tasks-of-apiaries-and-containers.md)); database version 9 adds the column empty; sync format 8 |
 
 ## Open Questions
 Open points about the data model are collected in [open questions](../08-delivery/open-questions.md).

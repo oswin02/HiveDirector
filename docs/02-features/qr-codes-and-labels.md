@@ -1,6 +1,6 @@
 # Feature – QR Codes and Labels
 
-As of: 2026-11-07. Status: binding. Derived from the requirements and the data model; criteria beyond them were confirmed by the project owner on 2026-10-29.
+As of: 2026-11-08. Status: binding. Derived from the requirements and the data model; criteria beyond them were confirmed by the project owner on 2026-10-29.
 
 Printing labels is an MVP flow with a Compose UI test (see [testing strategy](../06-quality/testing-strategy.md)). Format decision: [ADR 0038](../07-decisions/0038-qr-code-is-a-link.md), replacing [ADR 0004](../07-decisions/0004-qr-code-format.md). Scan target: [ADR 0015](../07-decisions/0015-scan-opens-colony.md). Labels in advance: [ADR 0024](../07-decisions/0024-labels-in-advance.md). Hive and colony at the first scan: [ADR 0040](../07-decisions/0040-scan-sets-up-hive-and-colony.md). The label design (QR-28 to QR-34) is specified in [hive types and labels](hive-types-and-labels.md).
 
@@ -10,6 +10,7 @@ Printing labels is an MVP flow with a Compose UI test (see [testing strategy](..
 - As a beekeeper, when I scan the label of a new hive that already holds bees, I record the hive and its colony in one go and can start the inspection right away.
 - As a beekeeper, I scan the QR code on a hive and land directly on that hive and its colony.
 - As a beekeeper, I point my phone's camera at a label and HiveDirector opens with that hive, without opening the app first.
+- As a beekeeper scanning in poor light, in the evening, in shade or in a hive house, I switch the phone's torch on from the scanner.
 
 ## Acceptance Criteria
 
@@ -45,6 +46,7 @@ Printing labels is an MVP flow with a Compose UI test (see [testing strategy](..
 | QR-25 | A valid code whose UUID belongs to no hive offers to create the hive with the number and UUID from the code; name and apiary can be added. The offer also asks what lives in the hive: a new colony (preselected), an existing active colony without a hive (offered only when one exists, picked from a searchable list), or nothing. If a live hive already has that number, ignoring case, the hive is not created and the notice names that hive. *Changed 2026-11-04:* previously the offer created only the hive ([ADR 0040](../07-decisions/0040-scan-sets-up-hive-and-colony.md)). |
 | QR-26 | Opening a label's link outside the app, e.g. with the phone's camera, starts HiveDirector and handles the link like a scan in the app (QR-22–QR-25, QR-27). The app claims the links as verified Android App Links; the domain serves the verification file ([ADR 0038](../07-decisions/0038-qr-code-is-a-link.md)). |
 | QR-27 | Saving the offer of QR-25 with a new colony saves the hive, a colony without name or other fields and its placement from today in one transaction, then opens the colony as after a scan of an occupied hive (QR-22, IN-08). With an existing colony, the hive and the colony's placement from today are saved in one transaction and the colony opens. With nothing, only the hive is saved and the hive opens. Either everything is saved or nothing. |
+| QR-54 | *Added 2026-11-08:* Every camera view of the app (the scanner, "Select by scan", "Scan with template", "Scan removals", "Move hives here by scan" and the scan of a container for a batch) has a torch symbol that switches the phone's torch on and off. The torch is off whenever a camera view opens and goes off when it closes. The symbol shows whether the torch is on, and screen readers say so. A phone without a torch shows no symbol. |
 
 ### Container Labels
 *Added 2026-11-06 ([ADR 0058](../07-decisions/0058-container-labels.md)):* containers (HV-26) get QR codes and labels like hives.

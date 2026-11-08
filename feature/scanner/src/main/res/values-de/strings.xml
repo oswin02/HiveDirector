@@ -2,6 +2,8 @@
 <resources>
     <string name="scanner_title">Beute scannen</string>
     <string name="scanner_hint">Halte das QR-Etikett einer Beute in den Rahmen.</string>
+    <!-- QR-54 -->
+    <string name="scanner_torch">Taschenlampe</string>
     <string name="scanner_camera_title">Kamera zum Scannen</string>
     <string name="scanner_camera_why">Um das QR-Etikett einer Beute zu lesen, braucht HiveDirector die Kamera. Das Bild bleibt auf deinem Handy und wird nicht gespeichert.</string>
     <string name="scanner_camera_allow">Kamera erlauben</string>

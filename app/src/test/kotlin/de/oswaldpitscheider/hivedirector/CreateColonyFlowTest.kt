@@ -65,7 +65,7 @@ class CreateColonyFlowTest {
     @JvmField
     val camera: BarcodeCamera = object : BarcodeCamera {
         @Composable
-        override fun Preview(onCode: (String) -> Unit, modifier: Modifier) {
+        override fun Preview(onCode: (String) -> Unit, torchOn: Boolean, onTorchAvailable: (Boolean) -> Unit, modifier: Modifier) {
             LaunchedEffect(Unit) { onCode(code) }
         }
     }

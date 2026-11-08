@@ -1,6 +1,6 @@
 # Feature – Honey Harvest
 
-As of: 2026-11-06. Status: binding. Derived from the requirements and the data model; criteria beyond them were confirmed by the project owner on 2026-10-29.
+As of: 2026-11-08. Status: binding. Derived from the requirements and the data model; criteria beyond them were confirmed by the project owner on 2026-10-29.
 
 Fields: [data model](../03-domain/data-model.md#harvestbatch).
 
@@ -9,6 +9,7 @@ Fields: [data model](../03-domain/data-model.md#harvestbatch).
 - As a beekeeper, I record the extraction runs into a batch with a batch code and a container, so I can print the code on the jars, and correct the estimate with the weighed amount.
 - As a beekeeper, I record how much honey came from each colony, or only the total of the extractor if I did not weigh per colony.
 - As a beekeeper, I see the total of a batch and the harvest per colony.
+- As a beekeeper, I note work on a honey container, such as stirring or bottling, and see it when I scan or open the container.
 
 ## Acceptance Criteria
 | ID | Criterion |
@@ -55,12 +56,22 @@ Fields: [data model](../03-domain/data-model.md#harvestbatch).
 | HV-28 | Under More → Honey harvest → Containers, "Container types" lists the container types by name: name (1–20 characters, unique among the live container types, ignoring case), prefix (as HT-14, offered from the name) and an optional label size (as HT-13); they are added, edited and deleted there. A type that a live container has cannot be deleted; the app says how many containers have it. A container whose type was deleted on another device shows "deleted type" and uses the label page of the settings. |
 | HV-29 | A container has an optional container type, picked when it is added or renamed (HV-26), "No type" by default; a container created from a scanned label (QR-47) has none. The labels of a container take the size of its type (HT-13). |
 
+### Tasks of a Container
+*Added 2026-11-08 ([ADR 0064](../07-decisions/0064-tasks-of-apiaries-and-containers.md)):* work on the honey, such as stirring creamed honey or bottling, belongs to the container it is in.
+
+| ID | Criterion |
+|---|---|
+| HV-30 | A task (WA-03) can name a container instead of a colony or an apiary. The task form offers the live containers by name, and the task's own container also when it was deleted. The due overview and the list of done tasks show the container's name with the task; a deleted container is shown as "deleted container", and its tasks stay. Tasks with a container are single rows (WA-17). |
+| HV-31 | Tapping a container in the list of containers (HV-26) opens the container: its name and type, the batch it holds, which opens on a tap, or "free", and its open tasks, the earliest due first, with due date, marked when overdue, and person in charge; tapping a task opens it. "Add task" opens the task form with this container already chosen. Renaming, the type and deleting are in the edit symbol of its top bar (HV-26, HV-29). The list of containers shows the number of open tasks of each container. |
+| HV-32 | The batch detail shows the open tasks of its container as in HV-31, with "Add task", as long as the batch is in it (HV-27). |
+
 The batch date is the day the container was started. Extractions carry the amounts of the runs; entries (HV-03) stay for amounts per colony or for the whole extractor without a date, and count in the total as well.
 
 For HV-04 and HV-20, both a comma and a point are accepted as decimal separator (`12,5` and `12.5`), whatever the app language. Thousands separators are not accepted.
 
 ## Changed Criteria
 - HV-26: a container also has an optional container type (HV-29).
+- HV-26: tapping a container opens it (HV-31); renaming and deleting moved into its top bar.
 - HV-07: the colony view shows the removals (HV-12) and, per year, the estimated amount of its removals plus the entries recorded for the colony in batches; amounts from removals are marked as estimates.
 
 ## Out of Scope

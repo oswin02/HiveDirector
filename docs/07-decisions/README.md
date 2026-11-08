@@ -1,6 +1,6 @@
 # Decision Records
 
-As of: 2026-11-04. Status: binding.
+As of: 2026-11-08. Status: binding.
 
 Each file records one decision that shaped the project, with the alternatives that were rejected. They keep a rebuild from silently choosing differently.
 
@@ -70,6 +70,7 @@ Each file records one decision that shaped the project, with the alternatives th
 | [0061](0061-type-strip-at-the-label-edge.md) | The hive type along the label edge | accepted, changes 0049 and QR-30 |
 | [0062](0062-label-size-and-prefix-per-type.md) | Label size and prefix per type | accepted, extends 0042 and 0056 |
 | [0063](0063-scan-hives-to-the-target-apiary.md) | Scan hives to the target apiary | accepted, extends WA-08 and WA-12 |
+| [0064](0064-tasks-of-apiaries-and-containers.md) | Tasks of apiaries and containers | accepted, extends WA-03 and HV-26 |
 
 ## Writing a New Record
 - File name: `NNNN-short-title.md`, numbered in order. Numbers are never reused.

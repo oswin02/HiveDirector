@@ -1,8 +1,8 @@
 # HiveDirector – Sync Format
 
-As of: 2026-11-07. Status: binding; format 7 (M20) is in place.
+As of: 2026-11-07. Status: binding; format 7 (M20) is in place, format 8 (M22) is planned.
 
-This document describes the JSON file that devices share through the user's cloud storage, and how a sync run works. It describes format 2, which replaced format 1 (up to 0.10) in M12, and format 3, which adds the record kinds of M13 (see [format 3](#format-3)). Formats 4 to 7 add the hive types of M16, the templates of M17, the honey removal of M19 and the label sizes and container types of M20 (see [format 4](#format-4) to [format 7](#format-7)). The records inside the file are described in the [data model](../03-domain/data-model.md). The binding rules are in the [requirements](../01-product/requirements.md).
+This document describes the JSON file that devices share through the user's cloud storage, and how a sync run works. It describes format 2, which replaced format 1 (up to 0.10) in M12, and format 3, which adds the record kinds of M13 (see [format 3](#format-3)). Formats 4 to 8 add the hive types of M16, the templates of M17, the honey removal of M19, the label sizes and container types of M20 and the tasks of containers of M22 (see [format 4](#format-4) to [format 8](#format-8)). The records inside the file are described in the [data model](../03-domain/data-model.md). The binding rules are in the [requirements](../01-product/requirements.md).
 
 ## The File
 - Name: `hivedirector-bees.json.gz`, in the folder the user selected through the system dialog (the beekeeping area, LO-03).
@@ -237,6 +237,7 @@ SAF gives no file locking. Two devices can write at nearly the same time:
 | 5 | M17: templates, see [format 5](#format-5); files of format 4 are upgraded |
 | 6 | M19: honey removals, see [format 6](#format-6); files of format 5 are upgraded |
 | 7 | M20: label sizes, prefixes and container types, see [format 7](#format-7); files of format 6 are upgraded |
+| 8 | M22: tasks of containers, see [format 8](#format-8); files of format 7 are upgraded |
 
 ## Format 2
 Decided in [ADR 0032](../07-decisions/0032-sync-format-2.md); the app had not been released, so there is no upgrade step from format 1: a file `hivedirector-sync.json` is not looked at, and content of format 1 is reported as damaged (LO-03).
@@ -278,6 +279,13 @@ Adds the label size and prefix per type and the container types of M20 ([hive ty
 - **Record kinds.** As format 6, plus `containerTypes`, written after all other arrays, with `name`, `prefix`, `labelWidthMm` and `labelHeightMm`. Own types and hive type settings get `prefix`, `labelWidthMm` and `labelHeightMm` after their other fields, a null field of a setting keeping the default of the type; containers get `typeId`.
 - **Upgrade from format 6.** `containerTypes` starts empty; every own type gets the first two characters of its name in capitals and `-` as `prefix` and `null` sizes; every hive type setting gets `null` for the three fields; every container gets `typeId` as `null`.
 - **Checks.** A container whose type is deleted shows "deleted type" (HV-28).
+
+## Format 8
+Adds the tasks of containers of M22 ([honey harvest](../02-features/harvest.md), [ADR 0064](../07-decisions/0064-tasks-of-apiaries-and-containers.md)).
+
+- **Record kinds.** As format 7; tasks get `containerId` after their other fields.
+- **Upgrade from format 7.** Every task gets `containerId` as `null`.
+- **Checks.** A task whose container is deleted shows "deleted container" (HV-30).
 
 ## Tests
 Run against a fake file, never against real cloud storage.

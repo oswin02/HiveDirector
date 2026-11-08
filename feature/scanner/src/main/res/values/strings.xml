@@ -2,6 +2,8 @@
 <resources>
     <string name="scanner_title">Scan hive</string>
     <string name="scanner_hint">Hold the QR label of a hive in the frame.</string>
+    <!-- QR-54 -->
+    <string name="scanner_torch">Torch</string>
     <string name="scanner_camera_title">Camera for scanning</string>
     <string name="scanner_camera_why">To read the QR label of a hive, HiveDirector needs the camera. The picture stays on your phone and is not stored.</string>
     <string name="scanner_camera_allow">Allow camera</string>

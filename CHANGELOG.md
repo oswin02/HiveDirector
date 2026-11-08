@@ -18,7 +18,13 @@ How to write entries (docs/04-architecture/tech-stack-and-build.md#release-notes
 
 ### Deutsch
 
+#### Neu
+- Jede Kameraansicht hat ein Taschenlampen-Symbol. So lassen sich Etiketten auch am Abend, im Schatten oder im Bienenhaus scannen. Beim Öffnen ist die Lampe aus.
+
 ### English
+
+#### New
+- Every camera view has a torch symbol, so labels can be scanned in the evening, in shade or in a hive house. The torch is off when the view opens.
 
 ## [0.20.0] – 2026-11-08
 

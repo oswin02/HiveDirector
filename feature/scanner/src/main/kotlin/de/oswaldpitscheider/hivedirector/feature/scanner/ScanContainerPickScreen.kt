@@ -9,16 +9,13 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import dagger.hilt.android.EntryPointAccessors
 import de.oswaldpitscheider.hivedirector.core.ui.component.AppTopBar
 import de.oswaldpitscheider.hivedirector.core.ui.component.NoticeDialog
 
@@ -26,14 +23,12 @@ import de.oswaldpitscheider.hivedirector.core.ui.component.NoticeDialog
 @Composable
 internal fun ScanContainerPickScreen(onClose: () -> Unit, viewModel: ScanContainerPickViewModel = hiltViewModel()) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    val context = LocalContext.current
-    val camera = remember { EntryPointAccessors.fromApplication(context.applicationContext, ScannerEntryPoint::class.java).camera() }
     LaunchedEffect(state.closed) { if (state.closed) onClose() }
 
     Scaffold(topBar = { AppTopBar(stringResource(R.string.scanner_title), onBack = onClose) }) { padding ->
         Box(Modifier.padding(padding).fillMaxSize()) {
             CameraPermissionGate {
-                camera.Preview(onCode = viewModel::onCode, modifier = Modifier.fillMaxSize())
+                ScanCamera(onCode = viewModel::onCode)
                 Text(
                     stringResource(R.string.scanner_pick_container_hint),
                     color = Color.White,

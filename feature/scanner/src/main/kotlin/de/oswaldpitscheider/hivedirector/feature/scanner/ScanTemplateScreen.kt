@@ -19,19 +19,16 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import dagger.hilt.android.EntryPointAccessors
 import de.oswaldpitscheider.hivedirector.core.model.TemplateKind
 import de.oswaldpitscheider.hivedirector.core.ui.component.AppTopBar
 import de.oswaldpitscheider.hivedirector.core.ui.component.BatchSummaryDialog
@@ -110,11 +107,9 @@ private fun Days(state: ScanTemplateState, viewModel: ScanTemplateViewModel) {
 
 @Composable
 private fun Scanning(state: ScanTemplateState, viewModel: ScanTemplateViewModel) {
-    val context = LocalContext.current
-    val camera = remember { EntryPointAccessors.fromApplication(context.applicationContext, ScannerEntryPoint::class.java).camera() }
     CameraPermissionGate {
         Box(Modifier.fillMaxSize()) {
-            camera.Preview(onCode = viewModel::onCode, modifier = Modifier.fillMaxSize())
+            ScanCamera(onCode = viewModel::onCode)
             Column(
                 Modifier.align(Alignment.BottomCenter).fillMaxWidth().background(Color.Black.copy(alpha = 0.5f)).padding(16.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
