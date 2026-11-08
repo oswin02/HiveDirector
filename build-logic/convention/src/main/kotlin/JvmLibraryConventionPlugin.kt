@@ -1,4 +1,5 @@
 import de.oswaldpitscheider.hivedirector.buildlogic.ProjectConfig
+import de.oswaldpitscheider.hivedirector.buildlogic.configureJvmCoverage
 import de.oswaldpitscheider.hivedirector.buildlogic.configureKotlinJvmTarget
 import de.oswaldpitscheider.hivedirector.buildlogic.configureUnitTesting
 import org.gradle.api.Plugin
@@ -18,5 +19,6 @@ class JvmLibraryConventionPlugin : Plugin<Project> {
 
         configureKotlinJvmTarget()
         configureUnitTesting()
+        configureJvmCoverage()
     }
 }

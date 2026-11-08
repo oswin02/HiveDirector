@@ -130,4 +130,36 @@ class TemplateEditViewModelTest {
         assertTrue(edit.state.value.closed)
         assertEquals(emptyList<Any>(), templates.templates.value)
     }
+
+    @Test
+    fun `TP-03 TP-04 an existing task or inspection template shows its values`() {
+        val hans = person("Hans")
+        persons.persons.value = listOf(hans)
+        val task = template("Super", TemplateContent.Task("Add honey super", 7, hans.meta.id, "two frames"))
+        val short = template("Short", TemplateContent.Inspection(strength = Scale1to5(4), queenSeen = true, notes = "calm"))
+        templates.templates.value = listOf(task, short)
+
+        assertEquals(
+            TemplateForm(TemplateKind.TASK, "Super", false, title = "Add honey super", dueInDays = "7", personId = hans.meta.id, notes = "two frames"),
+            editOf(task.meta.id).state.value.form,
+        )
+        val inspection = editOf(short.meta.id).state.value.form
+        assertEquals(listOf("calm", 4, true), listOf(inspection.notes, inspection.inspection.strength, inspection.inspection.queenSeen))
+        assertEquals(null, inspection.inspection.notes)
+    }
+
+    @Test
+    fun `TP-02 TP-03 a number that is no whole number shows a message at its field and saves nothing`() {
+        val edit = editOf()
+        edit.change { copy(name = "Trickle", product = "Oxalic acid", withdrawalDays = "2,5") }
+
+        edit.save()
+
+        assertEquals(mapOf(TemplateField.WITHDRAWAL_DAYS to ValidationError.NUMBER_INVALID_FORMAT), edit.state.value.errors)
+        edit.change { copy(kind = TemplateKind.TASK, title = "Add honey super", withdrawalDays = "2,5", dueInDays = "x") }
+        edit.save()
+        assertEquals(mapOf(TemplateField.DUE_IN_DAYS to ValidationError.NUMBER_INVALID_FORMAT), edit.state.value.errors)
+        assertTrue(templates.templates.value.isEmpty())
+    }
 }
+

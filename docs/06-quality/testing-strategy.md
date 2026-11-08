@@ -1,6 +1,6 @@
 # HiveDirector – Testing Strategy
 
-As of: 2026-11-06. Status: binding for the rules taken from the [requirements](../01-product/requirements.md#test-driven-development-tdd); the rest is draft.
+As of: 2026-11-08. Status: binding for the rules taken from the [requirements](../01-product/requirements.md#test-driven-development-tdd); the rest is draft.
 
 ## Workflow
 - Strict test-driven development: red, green, refactor.
@@ -38,6 +38,13 @@ These lists are minimum coverage. They come from the specification documents.
 - Queen colour: one test per final digit (HM-23).
 - Placement: move in one transaction, second open placement rejected, closing on status change (HM-24, HM-30–32).
 - Deleting: cascades and tombstones as described in the [data model](../03-domain/data-model.md#deleting).
+
+## Coverage
+Measured on demand, not in every build ([ADR 0065](../07-decisions/0065-coverage-with-jacoco-on-demand.md)):
+
+- `./gradlew coverageReport -Pcoverage` runs the JVM and Robolectric tests with JaCoCo and writes a report per module to `build/reports/coverage/`; `python3 tools/coverage-summary.py` prints line and branch coverage per module.
+- `python3 tools/criteria-check.py` lists the acceptance criteria without a test named with their ID, and IDs in tests that no document has.
+- No threshold fails the build. At the end of a milestone, uncovered business logic in `core/model`, `core/data` and the ViewModels gets a test or an issue; screens are covered by the flow tests and the screenshot test.
 
 ## Naming and Layout
 - Test classes mirror the class under test: `QrCodeTest` for `QrCode`.

@@ -1,6 +1,8 @@
 import com.android.build.api.dsl.ApplicationExtension
 import de.oswaldpitscheider.hivedirector.buildlogic.ProjectConfig
+import de.oswaldpitscheider.hivedirector.buildlogic.configureAndroidCoverage
 import de.oswaldpitscheider.hivedirector.buildlogic.configureAndroidUnitTesting
+import de.oswaldpitscheider.hivedirector.buildlogic.coverageOn
 import de.oswaldpitscheider.hivedirector.buildlogic.configureKotlinJvmTarget
 import org.gradle.api.Plugin
 import org.gradle.api.Project
@@ -11,6 +13,8 @@ class AndroidApplicationConventionPlugin : Plugin<Project> {
         pluginManager.apply("com.android.application")
 
         extensions.configure<ApplicationExtension> {
+            // ADR 0065: the JaCoCo agent for the debug unit tests, only with -Pcoverage.
+            buildTypes.getByName("debug").enableUnitTestCoverage = coverageOn
             compileSdk = ProjectConfig.COMPILE_SDK
             defaultConfig {
                 minSdk = ProjectConfig.MIN_SDK
@@ -25,5 +29,6 @@ class AndroidApplicationConventionPlugin : Plugin<Project> {
 
         configureKotlinJvmTarget()
         configureAndroidUnitTesting()
+        configureAndroidCoverage()
     }
 }

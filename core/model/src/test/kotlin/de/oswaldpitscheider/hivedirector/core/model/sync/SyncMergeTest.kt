@@ -214,4 +214,19 @@ class SyncMergeTest {
             assertEquals(result.common(), merge(result, b).items.common())
         }
     }
+
+    @Test
+    fun `the winner of a merge takes the common fields and keeps every other field, for every record kind`() {
+        val records = SyncFixtures.file.items.mapNotNull { (it as? SyncItem.Live)?.record }
+        val meta = RecordMeta(UUID.randomUUID(), 9, SyncFixtures.AT, UUID.randomUUID(), deletedAt = null)
+
+        assertEquals(RecordKind.entries.toSet(), records.map { RecordKind.of(it) }.toSet())
+        records.forEach { record ->
+            val copy = record.withMeta(meta)
+            assertEquals(meta, copy.meta)
+            assertEquals(record, copy.withMeta(record.meta))
+            assertEquals(record::class, copy::class)
+        }
+    }
 }
+

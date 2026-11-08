@@ -71,6 +71,7 @@ Each file records one decision that shaped the project, with the alternatives th
 | [0062](0062-label-size-and-prefix-per-type.md) | Label size and prefix per type | accepted, extends 0042 and 0056 |
 | [0063](0063-scan-hives-to-the-target-apiary.md) | Scan hives to the target apiary | accepted, extends WA-08 and WA-12 |
 | [0064](0064-tasks-of-apiaries-and-containers.md) | Tasks of apiaries and containers | accepted, extends WA-03 and HV-26 |
+| [0065](0065-coverage-with-jacoco-on-demand.md) | Coverage with JaCoCo, on demand | accepted |
 
 ## Writing a New Record
 - File name: `NNNN-short-title.md`, numbered in order. Numbers are never reused.

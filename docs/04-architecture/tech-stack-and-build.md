@@ -1,6 +1,6 @@
 # HiveDirector – Tech Stack and Build
 
-As of: 2026-11-06. Status: binding.
+As of: 2026-11-08. Status: binding.
 
 The exact versions live in [`gradle/libs.versions.toml`](../../gradle/libs.versions.toml). This document says what is used and why, not which patch version. When rebuilding, take the newest stable versions and update this list if a major version changes.
 
@@ -49,6 +49,7 @@ The exact versions live in [`gradle/libs.versions.toml`](../../gradle/libs.versi
 | Room migrations | Room testing (`MigrationTestHelper`) on Robolectric |
 | UI | Compose UI test on Robolectric for the MVP flows; Espresso pinned to a version that runs on current Android in Robolectric |
 | Screenshots | Roborazzi on Robolectric, `:app` only ([ADR 0020](../07-decisions/0020-screenshots-per-release.md)) |
+| Coverage | JaCoCo from Gradle and the Android Gradle plugin, only with `-Pcoverage` ([ADR 0065](../07-decisions/0065-coverage-with-jacoco-on-demand.md)) |
 
 ## Build Structure
 - Multi-module Gradle build with Kotlin DSL and a version catalog (`gradle/libs.versions.toml`).
@@ -73,6 +74,7 @@ The exact versions live in [`gradle/libs.versions.toml`](../../gradle/libs.versi
 ./gradlew assembleDebug   # debug APK in app/build/outputs/apk/debug/
 ./gradlew assembleRelease # release APK, signed only if the signing properties exist
 ./gradlew bundleRelease   # release App Bundle (AAB) for Google Play, signed the same way
+./gradlew coverageReport -Pcoverage  # tests with JaCoCo, a coverage report per module (ADR 0065)
 ```
 
 Command-line builds need `JAVA_HOME` (JDK 17 or newer, e.g. Android Studio's bundled JBR) and `ANDROID_HOME` (Android SDK with platform 37).
