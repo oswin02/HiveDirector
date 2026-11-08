@@ -22,7 +22,7 @@ class ColonyNamesTest {
     }
 
     @Test
-    fun `LO-08 without a name and a hive there is no display name, the screen says Colony without name`() {
+    fun `LO-08 without a name and a hive there is no display name`() {
         assertNull(ColonyNames.displayName(Colony(testMeta(), name = null), null))
     }
 

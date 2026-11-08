@@ -144,6 +144,7 @@ class AppNavigationViewModelTest {
     fun `AL-05 a look-up that finds a position writes nothing to the error log`() {
         navigation.openSharedText("https://maps.app.goo.gl/AbCdEf123")
 
+        assertEquals(listOf(ColonyListRoute, SharedPositionRoute(46.5, 11.25)), entries)
         assertTrue(log.problems.isEmpty())
     }
 

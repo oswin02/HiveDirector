@@ -15,13 +15,15 @@ class HarvestExtractionInputTest {
     private val today = LocalDate.of(2026, 7, 12)
     private val batch = UUID.randomUUID()
 
-    private fun input(kg: String = "38,5", date: LocalDate = today) = HarvestExtractionInput(batch, date, UUID.randomUUID(), kg)
+    private val person = UUID.randomUUID()
+
+    private fun input(kg: String = "38,5", date: LocalDate = today) = HarvestExtractionInput(batch, date, person, kg)
 
     @Test
     fun `HV-22 an extraction has a date, a person and an amount in kg`() {
         val extraction = input().toEntity(testMeta(), today).valid()
 
-        assertEquals(listOf(batch, today, Grams(38_500)), listOf(extraction.batchId, extraction.date, extraction.amount))
+        assertEquals(listOf(batch, today, person, Grams(38_500)), listOf(extraction.batchId, extraction.date, extraction.personId, extraction.amount))
     }
 
     @Test

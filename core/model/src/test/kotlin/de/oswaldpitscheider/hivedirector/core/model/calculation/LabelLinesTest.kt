@@ -48,7 +48,7 @@ class LabelLinesTest {
     }
 
     @Test
-    fun `QR-28 the QR code is centred on the label, between the row of the number and the row of the band`() {
+    fun `QR-28 the QR code is centred on the label, with and without name, type and app line`() {
         listOf(60 to 65, 70 to 80, 100 to 120).forEach { (width, height) ->
             listOf(true, false).forEach { wanted ->
                 val label = lines(width, height, name = wanted, type = wanted, appLine = wanted)

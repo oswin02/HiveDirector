@@ -124,14 +124,18 @@ class FileErrorLogTest {
     }
 
     @Test
-    fun `reporting never throws, even when the file cannot be written`() {
+    fun `reporting never throws, even when the file cannot be written`() = runTest {
         val blocked = File(File(context.noBackupFilesDir, "not-a-folder").apply { delete(); writeText("x") }, "log.json")
         val log = FileErrorLog(blocked, clock, "0.10.0", direct)
 
+        // Reaching the end without an exception is the point; the entries stay in memory for this session's report.
         log.error(ErrorArea.CRASH, IllegalStateException("boom"))
         log.step("Sync started")
 
-        assertTrue(true)
+        assertFalse(blocked.exists())
+        val content = log.content.first()
+        assertEquals(listOf(ErrorArea.CRASH), content.errors.map { it.area })
+        assertEquals("Sync started", content.trail.last().action)
     }
 
     private fun entry(at: Instant) = ErrorEntry(at, "0.9.0", ErrorArea.SYNC, "java.io.IOException", null, "")

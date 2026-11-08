@@ -407,6 +407,8 @@ class SyncRunnerTest : DatabaseTest() {
         withContext(Dispatchers.Default) {
             withTimeout(10_000) { while (folder.reads < 3 || a.runner.status.value != SyncStatus.Idle) delay(10) }
         }
+        // Real time once more: a third run would start within this pause. Nothing on a test clock can show that no
+        // run follows, so this short wait stays; if the test ever wobbles, lengthen it rather than drop it.
         delay(100)
 
         // Two runs in all: the first reads the file and again to check what it wrote; the second finds the file
