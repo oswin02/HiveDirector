@@ -18,6 +18,12 @@ How to write entries (docs/04-architecture/tech-stack-and-build.md#release-notes
 
 ### Deutsch
 
+### English
+
+## [0.20.0] – 2026-11-08
+
+### Deutsch
+
 #### Neu
 - Am Zielstand bringst du Beuten von mehreren anderen Ständen auf einmal her: Im Menü des Stands „Beuten hierher scannen“ wählen, die Beuten scannen und mit „Fertig“ die Wanderung öffnen, in der dieser Stand und das heutige Datum schon gewählt sind. Gewandert wird erst beim Speichern.
 
