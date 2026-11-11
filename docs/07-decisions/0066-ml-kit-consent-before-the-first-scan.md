@@ -20,3 +20,6 @@ The scanner uses Google ML Kit ([QR-20](../02-features/qr-codes-and-labels.md)).
 - The scanner needs a first-use screen and a stored answer; every camera view checks the answer.
 - ML Kit must not run before the answer is yes. The implementation checks, on a device, that the app sends nothing to Google before it (for example by watching the network traffic) and, if ML Kit starts by itself at app start, stops that.
 - A beekeeper who declines cannot scan, and the flows that offer scanning must stay usable by hand.
+
+## Check
+On 2026-11-11, in the emulator (Android 17 with Google Play services, debug build, fresh data): after the app had run for one minute and then stayed on the consent screen for two minutes, the app's network use stayed at zero bytes and the log showed no ML Kit, camera or telemetry activity of the app. After the beekeeper agreed, ML Kit started, the camera opened and, about 40 seconds later, the app sent a request to `firebaselogging.googleapis.com` (2.1 kB sent, 5.9 kB received). The check shows destinations and volume, not content, and ran on one system image; repeat it when ML Kit is updated.
