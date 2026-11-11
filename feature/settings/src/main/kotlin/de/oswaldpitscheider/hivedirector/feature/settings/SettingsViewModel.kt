@@ -56,6 +56,8 @@ data class SettingsState(
     val themeMode: ThemeMode = ThemeMode.SYSTEM,
     /** QR-29: the line with the app icon on the labels. */
     val labelAppLine: Boolean = true,
+    /** QR-56: the consent for Google's scanning library. */
+    val scannerConsent: Boolean = false,
     /** QR-30: the hive type on the labels. */
     val labelTypeLine: Boolean = false,
     /** QR-49: who can read new labels. */
@@ -89,6 +91,9 @@ class SettingsViewModel @Inject constructor(private val settings: SettingsReposi
         }
         viewModelScope.launch {
             settings.wallpaperColours.collect { on -> _state.update { it.copy(wallpaperColours = on) } }
+        }
+        viewModelScope.launch {
+            settings.scannerConsent.collect { agreed -> _state.update { it.copy(scannerConsent = agreed) } }
         }
         viewModelScope.launch {
             settings.labelAppLine.collect { on -> _state.update { it.copy(labelAppLine = on) } }
@@ -168,6 +173,11 @@ class SettingsViewModel @Inject constructor(private val settings: SettingsReposi
     /** LF-09: applies at once to the whole app. */
     fun setThemeMode(mode: ThemeMode) {
         viewModelScope.launch { settings.setThemeMode(mode) }
+    }
+
+    /** QR-56: withdraws the consent as easily as it was given (QR-55). */
+    fun setScannerConsent(agreed: Boolean) {
+        viewModelScope.launch { settings.setScannerConsent(agreed) }
     }
 
     fun setLabelAppLine(on: Boolean) {

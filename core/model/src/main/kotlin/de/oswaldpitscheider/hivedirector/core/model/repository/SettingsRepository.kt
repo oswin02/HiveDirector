@@ -53,6 +53,14 @@ interface SettingsRepository {
 
     suspend fun setWallpaperColours(on: Boolean)
 
+    /**
+     * QR-55, QR-56: whether the beekeeper agreed to the data Google's scanning library sends; false until given.
+     * Device state, so it is neither synced nor part of Android's backup (ADR 0066).
+     */
+    val scannerConsent: Flow<Boolean>
+
+    suspend fun setScannerConsent(agreed: Boolean)
+
     /** Persisted SAF folder URI of the sync file; null until chosen. */
     val syncFolder: Flow<String?>
 

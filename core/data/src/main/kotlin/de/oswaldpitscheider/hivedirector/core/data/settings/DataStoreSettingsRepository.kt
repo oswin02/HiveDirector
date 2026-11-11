@@ -65,6 +65,12 @@ class DataStoreSettingsRepository(
         dataStore.edit { it[SettingsKeys.WALLPAPER_COLOURS] = on }
     }
 
+    override val scannerConsent: Flow<Boolean> = device.read { it[DeviceKeys.SCANNER_CONSENT] ?: false }
+
+    override suspend fun setScannerConsent(agreed: Boolean) {
+        device.edit { it[DeviceKeys.SCANNER_CONSENT] = agreed }
+    }
+
     override val syncFolder: Flow<String?> = device.read { it[DeviceKeys.SYNC_FOLDER] }
 
     override suspend fun setSyncFolder(uri: String?) {

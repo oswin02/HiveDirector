@@ -30,8 +30,10 @@ Sources: the merged release manifest (permissions: camera, internet and network 
 
 | Data type | Collected | Shared | Processed ephemerally | Required or optional | Purposes |
 |---|---|---|---|---|---|
-| App info and performance → Diagnostics | Yes (ML Kit: API, latency, image format, input and output size) | No | No | Required | Analytics |
-| Device or other IDs | Yes (ML Kit: per-installation identifier, not intended to identify a user or device) | No | No | Required | Analytics |
+| App info and performance → Diagnostics | Yes (ML Kit: API, latency, image format, input and output size) | No | No | Optional | Analytics |
+| Device or other IDs | Yes (ML Kit: per-installation identifier, not intended to identify a user or device) | No | No | Optional | Analytics |
+
+Both rows are optional since QR-55 ([ADR 0066](../docs/07-decisions/0066-ml-kit-consent-before-the-first-scan.md)): the app uses ML Kit only after the beekeeper agreed before the first scan, can be used without scanning, and the beekeeper can withdraw the agreement in the settings (QR-56). Check on a device that nothing goes to Google before the agreement, before you fill in the form.
 
 Network: the app goes on the internet itself for one thing, only on the beekeeper's action: when a Google Maps short link (`maps.app.goo.gl`) is shared to it, it asks Google where the link leads (AL-05, [ADR 0052](../docs/07-decisions/0052-google-maps-short-links-are-looked-up-when-shared.md)). The request carries the link and the phone's IP address and no data of the app. The developer receives nothing; decide whether to add this under "Location" or "Device or other IDs" as shared with a third party (Google) when you fill in the form; it is not stored by the app.
 

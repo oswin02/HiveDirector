@@ -25,6 +25,7 @@ internal object DeviceKeys {
     val LAST_SUCCESSFUL_SYNC = longPreferencesKey("lastSuccessfulSyncMillis")
     val SYNC_NOTICES = stringPreferencesKey("syncNotices")
     val MY_PERSON = stringPreferencesKey("myPerson")
+    val SCANNER_CONSENT = booleanPreferencesKey("scannerConsent")
     val SYNCED_FILE_FINGERPRINT = stringPreferencesKey("syncedFileFingerprint")
     val SYNCED_FILE_LAST_SYNC = longPreferencesKey("syncedFileLastSyncMillis")
 

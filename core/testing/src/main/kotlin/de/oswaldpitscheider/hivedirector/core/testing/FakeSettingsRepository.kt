@@ -68,6 +68,12 @@ class FakeSettingsRepository : SettingsRepository {
         lastSyncedFile.value = value
     }
 
+    override val scannerConsent = MutableStateFlow(false)
+
+    override suspend fun setScannerConsent(agreed: Boolean) {
+        scannerConsent.value = agreed
+    }
+
     override val myPerson = MutableStateFlow<UUID?>(null)
 
     override suspend fun setMyPerson(id: UUID?) {

@@ -149,6 +149,20 @@ class SettingsViewModelTest {
     }
 
     @Test
+    fun `QR-56 the switch for the scanner data shows the consent and withdraws it`() {
+        val vm = settingsOf()
+        assertFalse(vm.state.value.scannerConsent)
+
+        vm.setScannerConsent(true)
+        assertTrue(settings.scannerConsent.value)
+        assertTrue(vm.state.value.scannerConsent)
+
+        vm.setScannerConsent(false)
+        assertFalse(settings.scannerConsent.value)
+        assertFalse(vm.state.value.scannerConsent)
+    }
+
+    @Test
     fun `QR-29 QR-30 the switches for the line with the app icon and the type line show the stored choice and save a change`() {
         val vm = settingsOf()
         assertTrue(vm.state.value.labelAppLine)

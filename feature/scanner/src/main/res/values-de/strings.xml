@@ -1,5 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <!-- QR-55 -->
+    <string name="scanner_consent_title">Scan-Bibliothek von Google</string>
+    <string name="scanner_consent_why">Zum Lesen der QR-Codes nutzt HiveDirector die Scan-Bibliothek von Google (ML Kit). Nach deiner Zustimmung schickt sie Angaben zu ihrer Nutzung und Geschwindigkeit an Google, etwa Handymodell, App-Version und eine zufällige Kennung dieser Installation. Bilder und Inhalte deiner Einträge werden nicht gesendet. Ohne deine Zustimmung bleibt die Kamera aus. Du kannst später hier oder in den Einstellungen zustimmen.</string>
+    <string name="scanner_consent_agree">Zustimmen</string>
     <string name="scanner_title">Beute scannen</string>
     <string name="scanner_hint">Halte das QR-Etikett einer Beute in den Rahmen.</string>
     <!-- QR-54 -->

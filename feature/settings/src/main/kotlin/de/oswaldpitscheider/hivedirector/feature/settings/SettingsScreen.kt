@@ -96,6 +96,9 @@ internal fun SettingsScreen(
             )
             Hint(stringResource(R.string.settings_reminder_time_hint))
             permissions()
+            // QR-56: the consent for Google's scanning library.
+            SwitchRow(stringResource(R.string.settings_scanner_consent), state.scannerConsent, viewModel::setScannerConsent)
+            Hint(stringResource(R.string.settings_scanner_consent_hint))
             HorizontalDivider()
 
             SectionTitle(R.string.settings_seasons)

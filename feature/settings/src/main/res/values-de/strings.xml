@@ -1,5 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <!-- QR-56 -->
+    <string name="settings_scanner_consent">Scannerdaten</string>
+    <string name="settings_scanner_consent_hint">Die Scan-Bibliothek von Google darf Angaben zu ihrer Nutzung senden. Ohne sie bleibt die Kamera aus.</string>
     <string name="settings_title">Einstellungen</string>
     <string name="settings_reminder_time">Uhrzeit der Benachrichtigungen</string>
     <string name="settings_reminder_time_hint">Fälliges wird an seinem Tag zu dieser Uhrzeit gemeldet.</string>

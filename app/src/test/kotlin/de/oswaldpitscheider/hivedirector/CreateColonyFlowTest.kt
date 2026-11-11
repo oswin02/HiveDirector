@@ -22,6 +22,7 @@ import de.oswaldpitscheider.hivedirector.core.model.Hive
 import de.oswaldpitscheider.hivedirector.core.model.HiveNumber
 import de.oswaldpitscheider.hivedirector.core.model.QrCode
 import de.oswaldpitscheider.hivedirector.core.model.repository.HiveRepository
+import de.oswaldpitscheider.hivedirector.core.model.repository.SettingsRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.WriteResult
 import de.oswaldpitscheider.hivedirector.core.model.validation.HiveInput
 import org.junit.Assert.assertEquals
@@ -59,6 +60,9 @@ class CreateColonyFlowTest {
     @Inject
     lateinit var hives: HiveRepository
 
+    @Inject
+    lateinit var settings: SettingsRepository
+
     private var code = ""
 
     @BindValue
@@ -76,6 +80,8 @@ class CreateColonyFlowTest {
     fun setUp() {
         hiltRule.inject()
         shadowOf(composeRule.activity.application).grantPermissions(Manifest.permission.CAMERA)
+        // The beekeeper has agreed to the data of the scanning library before (QR-55).
+        composeRule.seed { settings.setScannerConsent(true) }
         composeRule.seed { bigBlue = (hives.create(HiveInput(number = "V-1", name = "Big blue")) as WriteResult.Saved<Hive>).value }
     }
 

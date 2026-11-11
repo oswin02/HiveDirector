@@ -1,5 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <!-- QR-55 -->
+    <string name="scanner_consent_title">Google scanning library</string>
+    <string name="scanner_consent_why">To read QR codes, HiveDirector uses the scanning library from Google (ML Kit). After you agree, it sends data about its use and speed to Google, such as the phone model, the app version and a random ID of this installation. It sends no images and no content of your records. Without your agreement the camera stays off. You can agree later here or in the settings.</string>
+    <string name="scanner_consent_agree">Agree</string>
     <string name="scanner_title">Scan hive</string>
     <string name="scanner_hint">Hold the QR label of a hive in the frame.</string>
     <!-- QR-54 -->

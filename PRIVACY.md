@@ -1,13 +1,13 @@
 # HiveDirector – Datenschutzerklärung / Privacy Policy
 
-Stand / Effective: 2026-11-05
+Stand / Effective: 2026-11-11
 
 [Deutsch](#deutsch) · [English](#english)
 
 ## Deutsch
 
 ### Verantwortlicher
-Oswald Pitscheider, hivedirector@proton.me
+Oswald Pitscheider, Bachtröglweg 55, 39050 Völs am Schlern, Italien, hivedirector@proton.me
 
 ### Kurz gesagt
 HiveDirector hat kein Konto, keinen eigenen Server und keine Werbung. Der Entwickler erhält keine deiner Daten. Was du in der App erfasst, bleibt auf deinem Gerät, in einem Ordner, den du selbst für die Synchronisation wählst, und in der Android-Sicherung deines Google-Kontos.
@@ -35,7 +35,7 @@ Den Standort deines Handys liest die App nur, wenn du im Bienenstand-Formular au
 Ein QR-Etikett enthält einen Link auf `hivedirector.app` mit der Kennung und der Nummer der Beute. Ist HiveDirector installiert, öffnet Android den Link direkt in der App; dabei wird nichts übertragen. Android prüft dazu gelegentlich die Datei `hivedirector.app/.well-known/assetlinks.json`, ohne Angaben über dich. Öffnest du den Link auf einem Gerät ohne App, lädt dein Browser die Webseite. Sie wird über GitHub Pages (GitHub Inc.) und Cloudflare (Cloudflare Inc.) ausgeliefert, die dabei wie jeder Webserver deine IP-Adresse, Browserangaben und den aufgerufenen Link mit Kennung und Nummer der Beute verarbeiten, für den Betrieb und die Sicherheit der Seite. Die Webseite setzt keine Cookies und hat keine Analyse. Der Entwickler wertet diese Angaben nicht aus.
 
 ### Google ML Kit
-Zum Erkennen der QR-Codes nutzt die App die Bibliothek ML Kit von Google. ML Kit sendet Angaben zu Nutzung und Leistung an Google, etwa Gerätemodell, Android- und App-Version, die verwendete Funktion, Bildformat und Verarbeitungszeit sowie eine zufällige Kennung pro Installation. Bilder und Inhalte der QR-Codes werden nicht übertragen. Google verwendet die Angaben für Diagnose und Statistik und gibt sie nicht an Dritte weiter. Details: https://developers.google.com/ml-kit/android-data-disclosure
+Zum Erkennen der QR-Codes nutzt die App die Bibliothek ML Kit von Google. Die App verwendet sie erst, nachdem du vor dem ersten Scan zugestimmt hast; ohne Zustimmung bleibt die Kamera aus, und alle anderen Teile der App funktionieren weiter. Die Zustimmung speichert die App nur auf diesem Gerät (nicht im Sync-Ordner, nicht in der Android-Sicherung), und du kannst sie in den Einstellungen unter „Scannerdaten“ jederzeit zurücknehmen. Rechtsgrundlage ist deine Einwilligung (Art. 6 Abs. 1 lit. a DSGVO). ML Kit sendet Angaben zu Nutzung und Leistung an Google, etwa Gerätemodell, Android- und App-Version, die verwendete Funktion, Bildformat und Verarbeitungszeit sowie eine zufällige Kennung pro Installation. Bilder und Inhalte der QR-Codes werden nicht übertragen. Google verwendet die Angaben für Diagnose und Statistik und gibt sie nicht an Dritte weiter. Details: https://developers.google.com/ml-kit/android-data-disclosure
 
 ### Fehlerprotokoll
 Die App protokolliert auf deinem Gerät Fehler, Abstürze und die letzten 50 Schritte davor, etwa welcher Bildschirm geöffnet oder welche Art von Einträgen geändert wurde. Inhalte deiner Einträge, die Geräte-ID sowie Ordner- und Dateiadressen stehen nicht darin. Das Protokoll umfasst höchstens 200 Fehler der letzten 30 Tage, wird nicht synchronisiert und ist nicht Teil der Android-Sicherung. Es verlässt dein Gerät nur, wenn du unter „Über“ den Fehlerbericht selbst teilst, und nur an den Empfänger, den du wählst. Du kannst es dort jederzeit löschen.
@@ -55,7 +55,7 @@ Da der Entwickler keine personenbezogenen Daten von dir erhält, kann er sie wed
 ## English
 
 ### Controller
-Oswald Pitscheider, hivedirector@proton.me
+Oswald Pitscheider, Bachtröglweg 55, 39050 Völs am Schlern, Italy, hivedirector@proton.me
 
 ### In short
 HiveDirector has no account, no server of its own and no advertising. The developer receives none of your data. What you record in the app stays on your device, in a folder you choose yourself for the sync, and in the Android backup of your Google account.
@@ -83,7 +83,7 @@ The app reads your phone's location only when you tap "Use current position" in 
 A QR label holds a link to `hivedirector.app` with the identifier and the number of the hive. With HiveDirector installed, Android opens the link right in the app; nothing is transmitted. For this, Android checks the file `hivedirector.app/.well-known/assetlinks.json` from time to time, without data about you. If you open the link on a device without the app, your browser loads the website. It is served through GitHub Pages (GitHub Inc.) and Cloudflare (Cloudflare Inc.), which, like any web server, process your IP address, browser details and the opened link with the hive's identifier and number, to run and secure the site. The website sets no cookies and has no analytics. The developer does not evaluate this data.
 
 ### Google ML Kit
-To recognise the QR codes, the app uses Google's ML Kit library. ML Kit sends usage and performance data to Google, such as the device model, Android and app version, the feature used, image format and processing time, and a random identifier per installation. Images and the content of the QR codes are not transmitted. Google uses the data for diagnostics and statistics and does not pass it on to third parties. Details: https://developers.google.com/ml-kit/android-data-disclosure
+To recognise the QR codes, the app uses Google's ML Kit library. The app uses it only after you agreed before your first scan; without your agreement the camera stays off and all other parts of the app keep working. The app keeps the agreement on this device only (not in the sync folder, not in the Android backup), and you can withdraw it at any time in the settings under "Scanner data". The legal basis is your consent (Art. 6(1)(a) GDPR). ML Kit sends usage and performance data to Google, such as the device model, Android and app version, the feature used, image format and processing time, and a random identifier per installation. Images and the content of the QR codes are not transmitted. Google uses the data for diagnostics and statistics and does not pass it on to third parties. Details: https://developers.google.com/ml-kit/android-data-disclosure
 
 ### Error log
 The app logs errors, crashes and the last 50 steps before them on your device, such as which screen was opened or which kind of records was changed. It holds no content of your records, not the device ID and no folder or file addresses. The log keeps at most 200 errors of the last 30 days, is not synced and is not part of the Android backup. It leaves your device only when you share the error report under "About" yourself, and only to the recipient you choose. You can delete it there at any time.

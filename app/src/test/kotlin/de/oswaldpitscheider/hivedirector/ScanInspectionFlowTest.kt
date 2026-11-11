@@ -22,6 +22,7 @@ import de.oswaldpitscheider.hivedirector.core.model.QrCode
 import de.oswaldpitscheider.hivedirector.core.model.repository.ColonyRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.HiveRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.Placing
+import de.oswaldpitscheider.hivedirector.core.model.repository.SettingsRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.WriteResult
 import de.oswaldpitscheider.hivedirector.core.model.validation.ColonyInput
 import de.oswaldpitscheider.hivedirector.core.model.validation.HiveInput
@@ -36,6 +37,7 @@ import org.robolectric.annotation.Config
 import javax.inject.Inject
 import de.oswaldpitscheider.hivedirector.core.ui.R as UiR
 import de.oswaldpitscheider.hivedirector.feature.inspections.R as InspectionsR
+import de.oswaldpitscheider.hivedirector.feature.scanner.R as ScannerR
 
 /**
  * MVP flow "record an inspection" via scan: scan hive → colony detail → inspect → fields → save → history shows the
@@ -70,6 +72,9 @@ class ScanInspectionFlowTest {
     @Inject
     lateinit var colonies: ColonyRepository
 
+    @Inject
+    lateinit var settings: SettingsRepository
+
     @Before
     fun setUp() {
         hiltRule.inject()
@@ -82,7 +87,19 @@ class ScanInspectionFlowTest {
     }
 
     @Test
+    fun `QR-55 the first scan asks for the consent, then the scan works`() {
+        composeRule.onNode(hasContentDescription(text(R.string.scan_hive))).performClick()
+
+        composeRule.waitForText(text(ScannerR.string.scanner_consent_why))
+        composeRule.onNode(hasText(text(ScannerR.string.scanner_consent_agree))).performClick()
+
+        composeRule.waitForText(text(InspectionsR.string.inspections_add))
+    }
+
+    @Test
     fun `IN-08 and QR-22 a scanned hive leads to a new inspection of its colony in one tap`() {
+        // The beekeeper has agreed to the data of the scanning library before (QR-55).
+        composeRule.seed { settings.setScannerConsent(true) }
         composeRule.onNode(hasContentDescription(text(R.string.scan_hive))).performClick()
 
         // One tap after the scan: the inspection of the colony living in the hive.

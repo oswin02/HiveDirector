@@ -1,5 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <!-- QR-56 -->
+    <string name="settings_scanner_consent">Scanner data</string>
+    <string name="settings_scanner_consent_hint">Allow Google\'s scanning library to send data about its use. Without it the camera stays off.</string>
     <string name="settings_title">Settings</string>
     <string name="settings_reminder_time">Time of notifications</string>
     <string name="settings_reminder_time_hint">Due items are notified at this time on their day.</string>

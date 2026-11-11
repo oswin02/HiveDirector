@@ -19,6 +19,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runTest
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNull
@@ -186,6 +187,23 @@ class DataStoreSettingsRepositoryTest {
         val after = DataStoreSettingsRepository(store(), device())
 
         assertEquals(LocalTime.of(7, 15), after.reminderTime.first())
+    }
+
+    @Test
+    fun `QR-55 QR-56 the scanner consent starts as not given, is kept in the device state and can be withdrawn`() = runTest {
+        val dataStore = store()
+        val device = device()
+        val settings = DataStoreSettingsRepository(dataStore, device)
+
+        assertFalse(settings.scannerConsent.first())
+
+        settings.setScannerConsent(true)
+
+        assertTrue(settings.scannerConsent.first())
+        assertEquals(true, device.data.first()[booleanPreferencesKey("scannerConsent")])
+        assertNull(dataStore.data.first()[booleanPreferencesKey("scannerConsent")])
+        settings.setScannerConsent(false)
+        assertFalse(settings.scannerConsent.first())
     }
 
     @Test

@@ -26,7 +26,9 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.LifecycleResumeEffect
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 
 /** What the scanner asks for while the camera is not allowed (QR-21). */
 enum class CameraStep {
@@ -37,9 +39,19 @@ enum class CameraStep {
     SETTINGS,
 }
 
-/** Shows [content] once the camera is allowed; before, explains why it is needed and asks (QR-21). */
+/**
+ * Shows [content] once the beekeeper agreed to the data of Google's scanning library (QR-55) and the camera is allowed;
+ * before, explains why each is needed and asks (QR-21). Every camera view of the app goes through here.
+ */
 @Composable
 internal fun CameraPermissionGate(content: @Composable () -> Unit) {
+    val consent: ScannerConsentViewModel = hiltViewModel()
+    val agreed by consent.agreed.collectAsStateWithLifecycle()
+    ScannerConsentGate(agreed, consent::agree) { CameraPermissionRequest(content) }
+}
+
+@Composable
+private fun CameraPermissionRequest(content: @Composable () -> Unit) {
     val context = LocalContext.current
     fun granted() = ContextCompat.checkSelfPermission(context, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED
     var allowed by remember { mutableStateOf(granted()) }
