@@ -1,6 +1,6 @@
 # Decision Records
 
-As of: 2026-11-08. Status: binding.
+As of: 2026-11-11. Status: binding.
 
 Each file records one decision that shaped the project, with the alternatives that were rejected. They keep a rebuild from silently choosing differently.
 
@@ -72,6 +72,8 @@ Each file records one decision that shaped the project, with the alternatives th
 | [0063](0063-scan-hives-to-the-target-apiary.md) | Scan hives to the target apiary | accepted, extends WA-08 and WA-12 |
 | [0064](0064-tasks-of-apiaries-and-containers.md) | Tasks of apiaries and containers | accepted, extends WA-03 and HV-26 |
 | [0065](0065-coverage-with-jacoco-on-demand.md) | Coverage with JaCoCo, on demand | accepted |
+| [0066](0066-ml-kit-consent-before-the-first-scan.md) | ML Kit only after consent before the first scan | accepted, extends QR-20 and QR-21 |
+| [0067](0067-support-period-of-five-years-or-more.md) | Support period of five years or more | accepted |
 
 ## Writing a New Record
 - File name: `NNNN-short-title.md`, numbered in order. Numbers are never reused.

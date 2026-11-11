@@ -1,6 +1,6 @@
 # Feature – About the App
 
-As of: 2026-11-04. Status: binding. Agreed with the project owner on 2026-11-01 for milestone M9.
+As of: 2026-11-11. Status: binding. Agreed with the project owner on 2026-11-01 for milestone M9.
 
 What the app tells about itself: its icon, its version, its license, the libraries it is built from and how it handles data. The license decision is [ADR 0025](../07-decisions/0025-proprietary-license.md), the list of libraries [ADR 0027](../07-decisions/0027-third-party-notices-from-build.md). The error report on the same screen is specified in [error report](error-report.md).
 
@@ -9,6 +9,7 @@ What the app tells about itself: its icon, its version, its license, the librari
 - As a beekeeper, I can see which version I have, for example when I report a problem.
 - As a beekeeper, I can read under which terms I use the app and which libraries it contains.
 - As a beekeeper, I can read in the app what happens with my data.
+- As a beekeeper, I can see who provides the app, how to reach them, and for how long the app gets security updates.
 
 ## Acceptance Criteria
 | ID | Criterion |
@@ -17,7 +18,11 @@ What the app tells about itself: its icon, its version, its license, the librari
 | AB-02 | "About" is reachable from "More". It shows the app name and the installed version name. |
 | AB-03 | The about screen shows the app's license, word for word as in the repository's `LICENSE` file. The license is written in English only; it is shown in English in both languages. |
 | AB-04 | The about screen lists the third-party libraries in the app with their license names. Tapping a library shows its license text. The list is generated from the build, so it cannot fall behind the dependencies. |
-| AB-05 | The about screen shows a short privacy note in the app's language: no account, no advertising, no data sent to the developer; data stays on the device, in the user's own sync folder and in the Android backup (SY-21); the camera is used only for scanning, and the image never leaves the device; Google's scanning library (ML Kit) sends usage and performance data without images to Google; errors are logged on the device and leave it only when the beekeeper shares the error report (ER-07). *Changed 2026-11-05:* also that the phone's position is taken only on a tap and stays on the phone, apart from the apiary's coordinates in the sync folder, and that a shared Google Maps short link is looked up at Google (AL-14). |
+| AB-05 | The about screen shows a short privacy note in the app's language: no account, no advertising, no data sent to the developer; data stays on the device, in the user's own sync folder and in the Android backup (SY-21); the camera is used only for scanning, and the image never leaves the device; Google's scanning library (ML Kit) sends usage and performance data without images to Google; errors are logged on the device and leave it only when the beekeeper shares the error report (ER-07). *Changed 2026-11-05:* also that the phone's position is taken only on a tap and stays on the phone, apart from the apiary's coordinates in the sync folder, and that a shared Google Maps short link is looked up at Google (AL-14). *Changed 2026-11-11:* Google's scanning library is used only after the beekeeper agreed to it (QR-55). |
+| AB-06 | *Added 2026-11-11:* The about screen has a section "Legal notice" with the provider's name, postal address and e-mail address: Oswald Pitscheider, Bachtröglweg 55, 39050 Völs am Schlern, Italy, hivedirector@proton.me. The text is the same in both languages. The tax code of the provider is not shown; a VAT number is added when the provider has one, at the latest when the premium subscription is sold (M25). |
+| AB-07 | *Added 2026-11-11:* The website `hivedirector.app` shows the same legal notice on a page of its own, linked from the start page and from the page for label links, in German on German phones and in English elsewhere. |
+| AB-08 | *Added 2026-11-11:* The about screen states the support period: security updates are free of charge for at least five years after the release of a version, and for as long as the app is available in the store ([ADR 0067](../07-decisions/0067-support-period-of-five-years-or-more.md)). The store listing says the same. |
+| AB-09 | *Added 2026-11-11:* The legal notice says that the treatment records of the app support the beekeeper's own bookkeeping and are not the official record of veterinary medicines. Neither the app nor the store listing presents them as the official register. |
 
 ## Out of Scope
 - Links to a website, a store page or a feedback form; the error report is shared through Android's share sheet (ER-05)

@@ -1,6 +1,6 @@
 # Feature – QR Codes and Labels
 
-As of: 2026-11-08. Status: binding. Derived from the requirements and the data model; criteria beyond them were confirmed by the project owner on 2026-10-29.
+As of: 2026-11-11. Status: binding. Derived from the requirements and the data model; criteria beyond them were confirmed by the project owner on 2026-10-29.
 
 Printing labels is an MVP flow with a Compose UI test (see [testing strategy](../06-quality/testing-strategy.md)). Format decision: [ADR 0038](../07-decisions/0038-qr-code-is-a-link.md), replacing [ADR 0004](../07-decisions/0004-qr-code-format.md). Scan target: [ADR 0015](../07-decisions/0015-scan-opens-colony.md). Labels in advance: [ADR 0024](../07-decisions/0024-labels-in-advance.md). Hive and colony at the first scan: [ADR 0040](../07-decisions/0040-scan-sets-up-hive-and-colony.md). The label design (QR-28 to QR-34) is specified in [hive types and labels](hive-types-and-labels.md).
 
@@ -11,6 +11,7 @@ Printing labels is an MVP flow with a Compose UI test (see [testing strategy](..
 - As a beekeeper, I scan the QR code on a hive and land directly on that hive and its colony.
 - As a beekeeper, I point my phone's camera at a label and HiveDirector opens with that hive, without opening the app first.
 - As a beekeeper scanning in poor light, in the evening, in shade or in a hive house, I switch the phone's torch on from the scanner.
+- As a beekeeper, I decide whether Google's scanning library may send its usage data, before I scan for the first time, and I can take the decision back.
 
 ## Acceptance Criteria
 
@@ -47,6 +48,8 @@ Printing labels is an MVP flow with a Compose UI test (see [testing strategy](..
 | QR-26 | Opening a label's link outside the app, e.g. with the phone's camera, starts HiveDirector and handles the link like a scan in the app (QR-22–QR-25, QR-27). The app claims the links as verified Android App Links; the domain serves the verification file ([ADR 0038](../07-decisions/0038-qr-code-is-a-link.md)). |
 | QR-27 | Saving the offer of QR-25 with a new colony saves the hive, a colony without name or other fields and its placement from today in one transaction, then opens the colony as after a scan of an occupied hive (QR-22, IN-08). With an existing colony, the hive and the colony's placement from today are saved in one transaction and the colony opens. With nothing, only the hive is saved and the hive opens. Either everything is saved or nothing. |
 | QR-54 | *Added 2026-11-08:* Every camera view of the app (the scanner, "Select by scan", "Scan with template", "Scan removals", "Move hives here by scan" and the scan of a container for a batch) has a torch symbol that switches the phone's torch on and off. The torch is off whenever a camera view opens and goes off when it closes. The symbol shows whether the torch is on, and screen readers say so. A phone without a torch shows no symbol. |
+| QR-55 | *Added 2026-11-11:* Before the first scan, together with the explanation of the camera permission (QR-21), the app explains that Google's scanning library (ML Kit) sends usage and performance data without images, and a random installation ID, to Google, and asks for consent ([ADR 0066](../07-decisions/0066-ml-kit-consent-before-the-first-scan.md)). Until the beekeeper agrees, no camera view opens and the app does not use ML Kit. Declining shows why the camera views are off and offers to agree later; all other parts of the app keep working. The answer is kept on the device only, not synced and not in the Android backup. |
+| QR-56 | *Added 2026-11-11:* "Settings" has a switch "Scanner data" that shows the consent of QR-55 and withdraws it as easily as it was given. After the withdrawal the camera views are off again as in QR-55. |
 
 ### Container Labels
 *Added 2026-11-06 ([ADR 0058](../07-decisions/0058-container-labels.md)):* containers (HV-26) get QR codes and labels like hives.

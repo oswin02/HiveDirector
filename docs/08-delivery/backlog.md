@@ -73,6 +73,8 @@ Several extensions need the same building blocks. Decide them once, before the f
 - Register view per year and export as PDF
 - The app still never suggests withdrawal periods (see [requirements](../01-product/requirements.md#reminders)).
 
+**Open:** bees are food-producing animals, so owners must keep records of veterinary medicines (Regulation (EU) 2019/6, Art. 108); Italy adds its own electronic records and the yearly census in the Banca Dati Apistica. Until this extension answers which format an official register needs, the app does not present its treatments as that register (AB-09).
+
 **Affects:** data model (Medicine purchase, Attachment; Treatment gets a reference), sync format (attachments), camera/file picker, new feature module or extension of `:feature:reminders`.
 
 ## EXT-04 – General Calendar
