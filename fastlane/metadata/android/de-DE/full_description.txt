@@ -34,4 +34,8 @@ SYNCHRONISATION OHNE KONTO
 DEINE DATEN BLEIBEN DEINE
 Alles funktioniert offline auf deinem Handy. Die Sync-Datei nutzt ein offenes JSON-Format, du bist also nie an die App gebunden.
 
+Die Behandlungen in HiveDirector dienen deiner eigenen Buchführung. Sie sind nicht das amtliche Register der Tierarzneimittel und ersetzen es nicht.
+
+Sicherheitsupdates sind kostenlos: mindestens fünf Jahre nach dem Erscheinen einer Version und so lange, wie die App im Store erhältlich ist.
+
 HiveDirector gibt es auf Deutsch und Englisch.

@@ -1,4 +1,4 @@
-"""Checks the pages of hivedirector.app in web/ (QR-34). Run: python3 -m unittest discover -s tools"""
+"""Checks the pages of hivedirector.app in web/ (QR-34, AB-07). Run: python3 -m unittest discover -s tools"""
 import os
 import re
 import unittest
@@ -30,8 +30,21 @@ class WebPagesTest(unittest.TestCase):
         self.assertIn("Beutenetikett", label)
         self.assertIn("hive label", label)
 
-    def test_the_pages_load_nothing_from_other_hosts(self):
+    def test_ab_07_the_legal_page_names_the_provider_in_german_and_english(self):
+        legal = page("legal/index.html")
+        for part in ("Oswald Pitscheider", "Bachtröglweg 55", "39050 Völs am Schlern", "hivedirector@proton.me"):
+            self.assertIn(part, legal)
+        self.assertIn('lang="de"', legal)
+        self.assertIn('lang="en"', legal)
+        self.assertIn("Impressum", legal)
+        self.assertIn("Legal notice", legal)
+
+    def test_ab_07_the_start_page_and_the_label_page_link_to_the_legal_page(self):
         for name in ("index.html", "404.html"):
+            self.assertIn('href="/legal/"', page(name), name)
+
+    def test_the_pages_load_nothing_from_other_hosts(self):
+        for name in ("index.html", "404.html", "legal/index.html"):
             sources = re.findall(r'(?:src|href)="([^"]+)"', page(name))
             self.assertEqual([], [s for s in sources if s.startswith("http") and not s.startswith(PLAY)], name)
 

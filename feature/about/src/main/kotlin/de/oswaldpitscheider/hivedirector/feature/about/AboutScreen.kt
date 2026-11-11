@@ -54,6 +54,7 @@ internal fun AboutScreen(onClose: () -> Unit, viewModel: AboutViewModel = hiltVi
                 Section(stringResource(R.string.about_privacy_title))
                 Paragraph(stringResource(R.string.about_privacy))
             }
+            item { LegalNoticeSection() }
             item {
                 Section(stringResource(R.string.about_report_title))
                 ErrorReportSection(state.errorCount, onShow = viewModel::showReport, onDelete = { confirmingDelete = true })

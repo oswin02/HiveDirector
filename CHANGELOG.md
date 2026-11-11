@@ -18,7 +18,13 @@ How to write entries (docs/04-architecture/tech-stack-and-build.md#release-notes
 
 ### Deutsch
 
+#### Neu
+- „Über die App“ zeigt jetzt das Impressum und sagt, wie lange es kostenlose Sicherheitsupdates gibt: mindestens fünf Jahre nach dem Erscheinen einer Version und so lange, wie die App im Store ist. Dort steht auch, dass die Behandlungen in HiveDirector nicht das amtliche Register der Tierarzneimittel sind. Das Impressum gibt es auch auf hivedirector.app.
+
 ### English
+
+#### New
+- "About" now shows the legal notice and says how long security updates are free of charge: at least five years after the release of a version, and as long as the app is in the store. It also says that the treatment records in HiveDirector are not the official record of veterinary medicines. The legal notice is on hivedirector.app too.
 
 ## [0.21.0] – 2026-11-08
 

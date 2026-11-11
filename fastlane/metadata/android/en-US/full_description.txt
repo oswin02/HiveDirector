@@ -34,4 +34,8 @@ SYNC WITHOUT AN ACCOUNT
 YOUR DATA STAYS YOURS
 Everything works offline on your phone. The sync file uses an open JSON format, so you are never locked in.
 
+The treatment records in HiveDirector support your own bookkeeping. They are not the official record of veterinary medicines and do not replace it.
+
+Security updates are free of charge for at least five years after the release of a version, and for as long as the app is available in the store.
+
 HiveDirector is available in German and English.

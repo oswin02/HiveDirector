@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>HiveDirector – Impressum / Legal notice</title>
+  <style>
+    :root { color-scheme: light dark; --honey: #F2B33D; --brown: #5A3A1B; }
+    body { margin: 0; font-family: system-ui, sans-serif; line-height: 1.5; background: #FFF8EC; color: #2B1D0E; }
+    @media (prefers-color-scheme: dark) { body { background: #1E1710; color: #F5E9D6; } }
+    header { background: var(--honey); color: var(--brown); padding: 24px 16px; text-align: center; }
+    header a { color: inherit; text-decoration: none; }
+    header h1 { margin: 0; font-size: 1.8rem; }
+    main { max-width: 640px; margin: 0 auto; padding: 16px; }
+    address { font-style: normal; }
+    nav { text-align: right; font-size: 0.9rem; }
+    nav a { color: inherit; margin-left: 12px; }
+    [hidden] { display: none; }
+  </style>
+  <script>
+    // Shows the German text on German phones and the English one elsewhere; without scripts both are shown.
+    function showLanguage(lang) {
+      document.querySelectorAll("section[lang]").forEach(function (s) { s.hidden = s.lang !== lang; });
+    }
+    document.addEventListener("DOMContentLoaded", function () {
+      showLanguage((navigator.language || "en").toLowerCase().indexOf("de") === 0 ? "de" : "en");
+    });
+  </script>
+</head>
+<body>
+  <header>
+    <h1><a href="/">HiveDirector</a></h1>
+  </header>
+  <main>
+    <nav><a href="#" onclick="showLanguage('de'); return false;">Deutsch</a><a href="#" onclick="showLanguage('en'); return false;">English</a></nav>
+    <section lang="de">
+      <h2>Impressum</h2>
+      <address>
+        Oswald Pitscheider<br>
+        Bachtröglweg 55<br>
+        39050 Völs am Schlern<br>
+        Italien<br>
+        <a href="mailto:hivedirector@proton.me">hivedirector@proton.me</a>
+      </address>
+      <p>Die Behandlungen in HiveDirector dienen deiner eigenen Buchführung. Sie sind nicht das amtliche Register der Tierarzneimittel und ersetzen es nicht.</p>
+      <p>Sicherheitsupdates sind kostenlos: mindestens fünf Jahre nach dem Erscheinen einer Version und so lange, wie die App im Store erhältlich ist.</p>
+      <p><a href="/privacy/">Datenschutzerklärung</a></p>
+    </section>
+    <section lang="en">
+      <h2>Legal notice</h2>
+      <address>
+        Oswald Pitscheider<br>
+        Bachtröglweg 55<br>
+        39050 Völs am Schlern<br>
+        Italy<br>
+        <a href="mailto:hivedirector@proton.me">hivedirector@proton.me</a>
+      </address>
+      <p>The treatment records in HiveDirector support your own bookkeeping. They are not the official record of veterinary medicines and do not replace it.</p>
+      <p>Security updates are free of charge for at least five years after the release of a version, and for as long as the app is available in the store.</p>
+      <p><a href="/privacy/">Privacy policy</a></p>
+    </section>
+  </main>
+</body>
+</html>
