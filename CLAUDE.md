@@ -25,6 +25,18 @@ Android app for beekeeping (Kotlin/Gradle).
 - Do not delete files without asking explicitly first.
 - Keep a clean software architecture, do not shy refactoring to keep the repository clean.
 
+## Model Tiers
+Pick the model by task. The names stand for the current model of that tier.
+- **Opus – plan and architect:** architecture and module boundaries, data model and sync design, specs and ADRs, migration design, hard bugs. For a task that spans several modules or changes a spec, use `/model opusplan` (Opus plans, Sonnet implements).
+- **Sonnet – default:** TDD feature work, tests, repositories, ViewModels, validation, refactoring, review of results.
+- **Haiku – mechanical work:** bulk edits with a clear pattern (German and English string resources, renames across files, boilerplate mappers), reading and summarizing files.
+
+Rules:
+- The plan and the user's approval stay mandatory (see Workflow). If the current model does not fit the task, say so in the plan and propose the switch; never switch silently.
+- Fixing a failing test or build: after two failed attempts, stop, write down what was tried and what is known, and hand over to Opus. Never weaken or delete a test to get green.
+- Start subagents (for example Haiku for bulk edits) only for work named in the approved plan. They follow every rule of this file: TDD, no commits, no pushes, no deletions, nothing from Sensitive Data. The main session reviews their result before it counts.
+- Run at most one Gradle build at a time, also with subagents. `./gradlew test` runs once, in the main session.
+
 ## Error Log
 Every feature feeds the error log ([ADR 0030](docs/07-decisions/0030-local-error-log-shared-by-the-user.md), [error report](docs/02-features/error-report.md)):
 - Every new `catch` or `runCatching` that handles an error reports it with `ErrorLog.error(area, e)`, or `ErrorLog.problem(area, text)` for a failure without an exception. A new area gets its own `ErrorArea`. Parsing user input that may simply be invalid is not an error.
