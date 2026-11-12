@@ -19,6 +19,7 @@ Before a milestone is released, check the whole repository, report every finding
 
 ## Release
 - At the end of every milestone, release automatically ([ADR 0019](../../../docs/07-decisions/0019-release-at-milestone-end.md)): if `[Unreleased]` has entries, rename it to `[0.Y.0] – YYYY-MM-DD` (next minor version), add a new empty `[Unreleased]`, check with `python3 tools/release-notes.py 0.Y.0`, update the screenshots with `./gradlew recordScreenshots` and check them under `docs/screenshots/` ([ADR 0020](../../../docs/07-decisions/0020-screenshots-per-release.md)), commit both, and create the annotated tag `git tag -a v0.Y.0 -m "HiveDirector 0.Y.0"`. Without entries, no tag.
+- Before the tag, renew the `Expires` date of `web/.well-known/security.txt` (a date within the next year, the tests in `tools/` fail once it is past) and copy `web/` to the website repository when it changed (cyber resilience, ADR 0068).
 - When the user asks for a release `vX.Y.Z` in between: the same steps with that version, screenshots included, then tag. The user may also tag themselves.
 - Every new tag gets fresh screenshots in the tagged commit. When a new screen is worth showing, add a step for it to `ScreenshotTest` in the same task.
 - The user pushes commit and tag with `git push github main --follow-tags`; that starts the release build.

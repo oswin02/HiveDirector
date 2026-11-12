@@ -5,6 +5,17 @@ plugins {
     alias(libs.plugins.roborazzi)
     // ADR 0027: writes the third-party library list into R.raw.aboutlibraries.
     alias(libs.plugins.aboutlibraries.android)
+    // ADR 0068: the SBOM attached to every release.
+    alias(libs.plugins.cyclonedx)
+}
+
+// ADR 0068: the SBOM of the release build: what the release app is made of, without the test tools. Its path is
+// build/reports/cyclonedx-direct/bom.json; the release workflow attaches it to the GitHub release.
+tasks.named<org.cyclonedx.gradle.CyclonedxDirectTask>("cyclonedxDirectBom") {
+    includeConfigs.set(listOf("releaseRuntimeClasspath"))
+    projectType.set(org.cyclonedx.model.Component.Type.APPLICATION)
+    componentName.set("HiveDirector")
+    componentVersion.set(providers.gradleProperty("HIVEDIRECTOR_VERSION_NAME").orElse("unspecified"))
 }
 
 // Release signing is read from ~/.gradle/gradle.properties and never stored in the repo.

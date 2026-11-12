@@ -9,6 +9,7 @@ plugins {
     alias(libs.plugins.androidx.room) apply false
     alias(libs.plugins.roborazzi) apply false
     alias(libs.plugins.aboutlibraries.android) apply false
+    alias(libs.plugins.cyclonedx) apply false
 }
 
 // ADR 0065: with -Pcoverage, one report over all modules, so that a class counts as run by the tests of any module.

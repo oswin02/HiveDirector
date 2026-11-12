@@ -3,6 +3,7 @@
 - `index.html`: the start page, what HiveDirector is, with the link to Google Play (QR-34).
 - `404.html`: served by static hosting for every unknown path; for a label link `/h/<UUID>` opened without the app it explains the hive label, with the same link (QR-34). Both pages show German on German phones and English elsewhere.
 - `legal/index.html`: the legal notice (Impressum) in German and English, linked from both pages above (AB-07). It names the provider like the about screen (AB-06).
+- `security/index.html` and `.well-known/security.txt`: how to report a vulnerability, in German and English, and the machine-readable contact (RFC 9116). Renew the `Expires` date of `security.txt` at every release ([cyber resilience](../docs/06-quality/cyber-resilience.md)).
 - `icon.png`: the store icon, copied from `fastlane/metadata/android/en-US/images/icon.png`.
 
 The QR codes on the labels link to `https://hivedirector.app/h/<hive UUID>?n=<hive number>` ([ADR 0038](../docs/07-decisions/0038-qr-code-is-a-link.md)). For Android to open these links directly in HiveDirector (QR-26), the domain must serve [`.well-known/assetlinks.json`](.well-known/assetlinks.json) at exactly `https://hivedirector.app/.well-known/assetlinks.json`, with the content type `application/json` and without a redirect.

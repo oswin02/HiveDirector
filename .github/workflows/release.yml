@@ -1,6 +1,6 @@
-# Builds a signed release APK and App Bundle for a tag vX.Y.Z and attaches them to a GitHub release.
+# Builds a signed release APK and App Bundle and the SBOM for a tag vX.Y.Z and attaches them to a GitHub release.
 # See docs/07-decisions/0013-release-apk-from-ci.md, 0014-release-notes-from-changelog.md, 0028-play-upload-by-hand.md,
-# 0050-release-waits-for-ci-instead-of-testing-again.md
+# 0050-release-waits-for-ci-instead-of-testing-again.md, 0068-security-tooling.md
 # and docs/04-architecture/tech-stack-and-build.md.
 name: Release
 
@@ -35,7 +35,7 @@ jobs:
           echo "name=$major.$minor.$patch" >> "$GITHUB_OUTPUT"
           echo "code=$((major * 10000 + minor * 100 + patch))" >> "$GITHUB_OUTPUT"
 
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
 
       # Fails before anything is built if CHANGELOG.md has no complete section for this version.
       # See docs/07-decisions/0014-release-notes-from-changelog.md.
@@ -47,12 +47,12 @@ jobs:
           python3 tools/release-notes.py "$VERSION" > "$RUNNER_TEMP/release-notes.md"
 
       # The Gradle daemon is pinned to JDK 25 (gradle/gradle-daemon-jvm.properties).
-      - uses: actions/setup-java@v5
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5.7.0
         with:
           distribution: temurin
           java-version: 25
 
-      - uses: gradle/actions/setup-gradle@v5
+      - uses: gradle/actions/setup-gradle@0723195856401067f7a2779048b490ace7a47d7c # v5.0.2
 
       - name: Restore keystore
         env:
@@ -64,7 +64,7 @@ jobs:
           fi
           echo "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/release.jks"
 
-      - name: Build release APK and App Bundle
+      - name: Build release APK, App Bundle and SBOM
         env:
           ORG_GRADLE_PROJECT_HIVEDIRECTOR_KEYSTORE_FILE: ${{ runner.temp }}/release.jks
           ORG_GRADLE_PROJECT_HIVEDIRECTOR_STORE_PASSWORD: ${{ secrets.HIVEDIRECTOR_STORE_PASSWORD }}
@@ -72,7 +72,7 @@ jobs:
           ORG_GRADLE_PROJECT_HIVEDIRECTOR_KEY_PASSWORD: ${{ secrets.HIVEDIRECTOR_KEY_PASSWORD }}
           ORG_GRADLE_PROJECT_HIVEDIRECTOR_VERSION_NAME: ${{ steps.version.outputs.name }}
           ORG_GRADLE_PROJECT_HIVEDIRECTOR_VERSION_CODE: ${{ steps.version.outputs.code }}
-        run: ./gradlew assembleRelease bundleRelease
+        run: ./gradlew assembleRelease bundleRelease cyclonedxDirectBom
 
       # Without signing values the build silently produces an unsigned APK and bundle; this step fails then.
       - name: Verify signature and prepare files
@@ -89,6 +89,8 @@ jobs:
           mkdir -p dist
           cp "$apk" "dist/HiveDirector-$VERSION.apk"
           cp "$aab" "dist/HiveDirector-$VERSION.aab"
+          # The SBOM of the release build (ADR 0068, docs/06-quality/cyber-resilience.md).
+          cp app/build/reports/cyclonedx-direct/bom.json "dist/HiveDirector-$VERSION.cdx.json"
           (cd dist && sha256sum "HiveDirector-$VERSION.apk" > "HiveDirector-$VERSION.apk.sha256" \
             && sha256sum "HiveDirector-$VERSION.aab" > "HiveDirector-$VERSION.aab.sha256")
 
@@ -120,7 +122,8 @@ jobs:
         run: |
           gh release create "$TAG" --title "HiveDirector $VERSION" --notes-file "$RUNNER_TEMP/release-notes.md" --verify-tag \
             "dist/HiveDirector-$VERSION.apk" "dist/HiveDirector-$VERSION.apk.sha256" \
-            "dist/HiveDirector-$VERSION.aab" "dist/HiveDirector-$VERSION.aab.sha256"
+            "dist/HiveDirector-$VERSION.aab" "dist/HiveDirector-$VERSION.aab.sha256" \
+            "dist/HiveDirector-$VERSION.cdx.json"
 
       - name: Remove keystore
         if: always()

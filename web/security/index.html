@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>HiveDirector – Sicherheit / Security</title>
+  <style>
+    :root { color-scheme: light dark; --honey: #F2B33D; --brown: #5A3A1B; }
+    body { margin: 0; font-family: system-ui, sans-serif; line-height: 1.5; background: #FFF8EC; color: #2B1D0E; }
+    @media (prefers-color-scheme: dark) { body { background: #1E1710; color: #F5E9D6; } }
+    header { background: var(--honey); color: var(--brown); padding: 24px 16px; text-align: center; }
+    header a { color: inherit; text-decoration: none; }
+    header h1 { margin: 0; font-size: 1.8rem; }
+    main { max-width: 640px; margin: 0 auto; padding: 16px; }
+    nav { text-align: right; font-size: 0.9rem; }
+    nav a { color: inherit; margin-left: 12px; }
+    [hidden] { display: none; }
+  </style>
+  <script>
+    // Shows the German text on German phones and the English one elsewhere; without scripts both are shown.
+    function showLanguage(lang) {
+      document.querySelectorAll("section[lang]").forEach(function (s) { s.hidden = s.lang !== lang; });
+    }
+    document.addEventListener("DOMContentLoaded", function () {
+      showLanguage((navigator.language || "en").toLowerCase().indexOf("de") === 0 ? "de" : "en");
+    });
+  </script>
+</head>
+<body>
+  <header>
+    <h1><a href="/">HiveDirector</a></h1>
+  </header>
+  <main>
+    <nav><a href="#" onclick="showLanguage('de'); return false;">Deutsch</a><a href="#" onclick="showLanguage('en'); return false;">English</a></nav>
+    <section lang="de">
+      <h2>Sicherheitslücke melden</h2>
+      <p>Sicherheitslücke in HiveDirector gefunden? Bitte schreibe an <a href="mailto:hivedirector@proton.me">hivedirector@proton.me</a> (Deutsch, Englisch oder Italienisch).</p>
+      <ul>
+        <li>Nenne die App-Version, deine Android-Version und die Schritte, mit denen sich das Problem nachstellen lässt.</li>
+        <li>Bitte halte die Einzelheiten geheim, bis eine Korrektur erschienen ist, und rühre keine Daten anderer Personen an.</li>
+        <li>Wir bestätigen deine Meldung innerhalb von 7 Tagen, bewerten sie innerhalb von 14 Tagen und streben eine Korrektur oder Entscheidung innerhalb von 90 Tagen an; eine aktiv ausgenutzte Lücke behandeln wir sofort.</li>
+        <li>Wir gehen nicht gegen Personen vor, die sich an diese Richtlinie halten. Auf Wunsch nennen wir dich in den Release-Notizen.</li>
+      </ul>
+      <p>HiveDirector hat keinen Server und kein Konto. Die App speichert Daten nur auf dem Handy und im Sync-Ordner, den du selbst wählst.</p>
+      <p><a href="/legal/">Impressum</a></p>
+    </section>
+    <section lang="en">
+      <h2>Report a vulnerability</h2>
+      <p>Found a security vulnerability in HiveDirector? Please write to <a href="mailto:hivedirector@proton.me">hivedirector@proton.me</a> (German, English or Italian).</p>
+      <ul>
+        <li>Tell us the app version, your Android version and the steps to reproduce the problem.</li>
+        <li>Please keep the details private until a fix is released, and do not touch data of other people.</li>
+        <li>We confirm your report within 7 days, give a first assessment within 14 days and aim for a fix or a decision within 90 days; an actively exploited vulnerability is handled at once.</li>
+        <li>We take no action against anyone who follows this policy. On request, we name you in the release notes.</li>
+      </ul>
+      <p>HiveDirector has no server and no account. The app only keeps data on the phone and in the sync folder you choose yourself.</p>
+      <p><a href="/legal/">Legal notice</a></p>
+    </section>
+  </main>
+</body>
+</html>
