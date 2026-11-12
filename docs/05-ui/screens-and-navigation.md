@@ -138,7 +138,8 @@ flowchart LR
 | Template edit | Templates | Kind (only for a new template), name, the fields of the kind; for a treatment the withdrawal days empty with a line that they come from the product label; delete | TP-01–TP-04 |
 | Treatment register | More | The year with its treatments and purchases, change of year, export as PDF, add purchase; a line states that it is the beekeeper's own record | TR-04–TR-06 |
 | Purchase edit | Treatment register, treatment edit | Product, active ingredient, batch, date, supplier, quantity, notes and up to 5 receipts (camera, image or PDF); delete | TR-01–TR-03, TR-07 |
-| Photos | Inspection edit and details | A row of small pictures, "Add photo" (camera or gallery), full-screen view with swiping, share and remove | PH-01–PH-04 |
+| Camera for photos | Inspection edit | The camera in the app: preview, shutter, number of photos taken, Done; stays open for several photos; asks for the camera permission with its own explanation | PH-01, AT-11 |
+| Photos | Inspection edit and details | A row of small pictures, "Add photo" (camera or gallery), full-screen view with swiping, share and remove (asks first); the hint that photos are lost without sync | PH-01–PH-04, AT-07, AT-08 |
 | Apply template | Colony list of an apiary (with colonies selected) | The template chosen from the list; for a treatment without withdrawal days they are asked once (empty field); a summary lists the colonies with a record and those without, with "Undo all" | TP-20, TP-22, TP-23 |
 | Scan with template | Templates, colony list of an apiary | Camera that keeps scanning; each colony gets the record with a short vibration and its name, notices for other hives; for a treatment without withdrawal days they are asked once first; at the end a summary with "Undo all" | TP-21–TP-23 |
 | Harvest batch list | More | Batches, newest first, with code, date and total; add batch; "Not extracted yet", "Containers" and "Scan removals" | HV-06, HV-14, HV-15 |

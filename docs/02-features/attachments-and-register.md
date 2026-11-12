@@ -1,6 +1,6 @@
 # Feature – Attachments, Photos and Treatment Register
 
-As of: 2026-11-12. Status: binding. Taken up from the backlog (EXT-06, EXT-03 and the shared foundation "attachments") for milestone M24 on 2026-11-12. Decisions of the owner: attachments are synced; at most 10 photos per inspection, shrunk to 1600 px; receipts are attached, not read (no OCR); the register is the beekeeper's own documentation, not an official format ([ADR 0069](../07-decisions/0069-attachments-as-files-next-to-the-sync-file.md)).
+As of: 2026-11-12. Status: binding. Taken up from the backlog (EXT-06, EXT-03 and the shared foundation "attachments") for milestone M24 on 2026-11-12. Decisions of the owner: attachments are synced; photos are taken directly in the app (2026-11-12); at most 10 photos per inspection, shrunk to 1600 px; receipts are attached, not read (no OCR); the register is the beekeeper's own documentation, not an official format ([ADR 0069](../07-decisions/0069-attachments-as-files-next-to-the-sync-file.md)).
 
 Photos and receipts are files, and files do not belong in the sync file. They lie in a folder `attachments` next to it and are referenced by a synced record. The beekeeper photographs what they see at a colony and keeps the proof of purchase for their medicines. Everything belongs to the beekeeping and stays free ([ADR 0036](../07-decisions/0036-business-area-is-premium.md)).
 
@@ -25,13 +25,13 @@ Photos and receipts are files, and files do not belong in the sync file. They li
 | AT-08 | The beekeeper can remove an attachment after a confirmation. When no attachment record, live or deleted, refers to a file any more, the file is removed from the phone and, a week after its last change, from the folder `attachments` (the phone that wrote it lists it in the sync file a little later). |
 | AT-09 | Deleting an inspection, a colony (with its inspections) or a medicine purchase deletes its attachments with it; cancelling that deletion by a later change brings them back with it (SY-18). |
 | AT-10 | The sync screen shows how many attachments this phone has and how much space they use, and how many are still to be loaded. |
-| AT-11 | No new permission is asked: the camera is the system camera app, files come from the system picker. The privacy note says that photos and receipts stay on the phone and in the folder the beekeeper chose. |
+| AT-11 | Photos and receipts are taken with the camera in the app, which uses the camera permission the scanner has; files come from the system picker. No further permission is asked, and the scanning library of Google (ML Kit) takes no part, so its consent (QR-55) does not apply. The privacy note says that the camera is used also for photos, and that photos and receipts stay on the phone and in the folder the beekeeper chose. |
 | AT-12 | A sync file of the new format makes an older app ask for an update and not write (SY-08). A file of the format before is upgraded without attachments. |
 
 ### Photos per Inspection
 | ID | Criterion |
 |---|---|
-| PH-01 | The inspection edit offers "Add photo": take one with the system camera, or choose one or several from the gallery. An inspection holds at most 10 photos; beyond that, a message says so. |
+| PH-01 | The inspection edit offers "Add photo": take one or several in a row with the camera in the app, or choose one or several from the gallery. Before the first photo the app explains why it asks for the camera, as the scanner does (QR-21). An inspection holds at most 10 photos; beyond that, a message says so. |
 | PH-02 | The photos of an inspection are shown as a row of small pictures in the edit and in the inspection's details. A tap opens one full screen; swiping goes to the next. |
 | PH-03 | A photo can be removed in the full-screen view after a confirmation (AT-08) and shared as a file with other apps. |
 | PH-04 | A photo can be added to an inspection that is already saved, also one that came from another phone by sync. The photos keep the order in which they were added. |

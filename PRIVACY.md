@@ -26,7 +26,7 @@ Wenn du einen Ordner wählst, schreibt die App deine Einträge, die Personen und
 Android kann die Einträge und Einstellungen in der Sicherung deines Google-Kontos speichern und beim Wechsel auf ein neues Gerät übertragen. Die Geräte-ID, der Sync-Ordner und die Person dieses Geräts sind davon ausgenommen. Du kannst die Sicherung in den Android-Einstellungen abschalten. Es gelten die Bedingungen von Google.
 
 ### Kamera
-Die Kamera wird zum Scannen der QR-Etiketten verwendet. Die Erkennung läuft auf dem Gerät. Die Bilder des Scanners werden weder gespeichert noch übertragen. Fotos für Inspektionen und Belege nimmst du auf Tipp mit der Kamera-App deines Handys auf; HiveDirector braucht dafür keine weitere Berechtigung.
+Die Kamera wird zum Scannen der QR-Etiketten und für Fotos verwendet. Die Erkennung läuft auf dem Gerät. Die Bilder des Scanners werden weder gespeichert noch übertragen. Fotos für Inspektionen und Belege nimmst du auf Tipp mit der Kamera in der App auf, mit derselben Kameraberechtigung; ML Kit von Google ist daran nicht beteiligt.
 
 ### Fotos und Belege
 Fotos, die du einer Inspektion hinzufügst, und Belege, die du dem Kauf eines Arzneimittels anhängst, werden verkleinert (Fotos auf 1600 Pixel, ohne die Angaben, die die Kamera hinzufügt, etwa Zeit und Ort) und im Speicher der App auf deinem Gerät aufbewahrt. Nutzt du die Synchronisation, werden sie zusätzlich in den Ordner `attachments` neben der Sync-Datei im gewählten Ordner geschrieben, damit deine anderen Geräte sie sehen. Die App sendet sie an niemanden. Ohne Sync-Ordner gehen sie mit dem Handy verloren, sofern die Android-Sicherung sie nicht mitnimmt. Wird ein Foto oder Beleg gelöscht, wird seine Datei vom Handy und nach einer Woche aus dem Sync-Ordner entfernt.
@@ -77,7 +77,7 @@ When you choose a folder, the app writes your records, the people and the device
 Android may keep the records and settings in the backup of your Google account and move them to a new device. The device ID, the sync folder and this device's person are excluded. You can turn the backup off in Android's settings. Google's terms apply.
 
 ### Camera
-The camera is used to scan the QR labels. Recognition runs on the device. Images of the scanner are neither stored nor transmitted. Photos for inspections and receipts are taken with the camera app of your phone, on your tap; HiveDirector asks for no further permission for this.
+The camera is used to scan the QR labels and to take photos. Recognition runs on the device. Images of the scanner are neither stored nor transmitted. Photos for inspections and receipts are taken with the camera in the app, on your tap, with the same camera permission; Google's ML Kit takes no part in this.
 
 ### Photos and receipts
 Photos you add to an inspection and receipts you attach to a purchase of a medicine are shrunk (photos to 1600 pixels, without the information the camera adds, such as time and place) and kept in the app's storage on your device. If you use the sync, they are also written to the folder `attachments` next to the sync file in the folder you chose, so your other devices see them. The app sends them to nobody. Without a sync folder they are lost with the phone, unless Android's backup carries them. When a photo or receipt is deleted, its file is removed from the phone and, after a week, from the sync folder.
