@@ -16,7 +16,7 @@ IDs (`EXT-NN`) are stable and never reused.
 |---|---|---|
 | EXT-01 | Time tracking per person | New records; uses Person (M13); each person sees only their own; **business area, premium** |
 | EXT-02 | Vehicle logbook for several vehicles and people | New entities Vehicle and Trip; uses Person (M13) and apiaries; each person sees only their own; **business area, premium** |
-| EXT-03 | Varroa treatment register with purchase receipts | **Taken up in M24** ([attachments and register](../02-features/attachments-and-register.md)) |
+| EXT-03 | Treatment register for measures against varroa, with purchase receipts | **Taken up in M24** ([attachments and register](../02-features/attachments-and-register.md)) |
 | EXT-04 | General calendar for events | Overlaps with reminders and the due overview |
 | EXT-05 | Growing degree sum (Grünland-Temperatursumme) for weather stations in South Tyrol | First feature with internet access; external data source |
 | EXT-06 | Photos per inspection | **Taken up in M24** ([attachments and register](../02-features/attachments-and-register.md)) |
@@ -63,8 +63,8 @@ Several extensions need the same building blocks. Decide them once, before the f
 
 **Affects:** data model (Vehicle, Trip, Person), sync format, new feature module `:feature:logbook`.
 
-## EXT-03 – Varroa Treatment Register
-**Goal:** A complete register of varroa treatments, including proof of purchase of the medicines used.
+## EXT-03 – Treatment Register
+**Goal:** A complete register of the measures against varroa, including proof of purchase of the medicines used. It is a treatment register, not a register of varroa.
 
 **Rough content:**
 - Medicines with name, active ingredient, batch number, purchase date, supplier, quantity

@@ -2,12 +2,12 @@
 
 As of: 2026-11-12. Status: binding. Taken up from the backlog (EXT-06, EXT-03 and the shared foundation "attachments") for milestone M24 on 2026-11-12. Decisions of the owner: attachments are synced; photos are taken directly in the app (2026-11-12); at most 10 photos per inspection, shrunk to 1600 px; receipts are attached, not read (no OCR); the register is the beekeeper's own documentation, not an official format ([ADR 0069](../07-decisions/0069-attachments-as-files-next-to-the-sync-file.md)).
 
-Photos and receipts are files, and files do not belong in the sync file. They lie in a folder `attachments` next to it and are referenced by a synced record. The beekeeper photographs what they see at a colony and keeps the proof of purchase for their medicines. Everything belongs to the beekeeping and stays free ([ADR 0036](../07-decisions/0036-business-area-is-premium.md)).
+Photos and receipts are files, and files do not belong in the sync file. They lie in a folder `attachments` next to it and are referenced by a synced record. The beekeeper photographs what they see at a colony and keeps the proof of purchase for their medicines. The treatment register lists the measures against varroa that are recorded as treatments. Everything belongs to the beekeeping and stays free ([ADR 0036](../07-decisions/0036-business-area-is-premium.md)).
 
 ## User Stories
 - As a beekeeper at the hive, I take a photo of the brood frame and it is part of the inspection.
 - As a beekeeper, my helper sees my photos on their phone after the next sync.
-- As a beekeeper, I keep the receipt of every medicine I bought and link it to the treatments.
+- As a beekeeper, I keep the receipt of every medicine I bought and link it to the treatments, the measures against varroa.
 - As a beekeeper, I print or hand over the year's treatments with batch numbers when somebody asks for them.
 
 ## Acceptance Criteria
@@ -44,7 +44,7 @@ Photos and receipts are files, and files do not belong in the sync file. They li
 | TR-01 | A medicine purchase has a product (required), an active ingredient, a batch number, a purchase date (required, not in the future), a supplier, a quantity as free text and notes. It is created and edited under "Treatment register" in the More area. |
 | TR-02 | A purchase holds up to 5 receipts, each taken with the camera or chosen as an image or PDF (AT-03). |
 | TR-03 | A treatment can name the purchase its medicine came from ("Medicine from"). The list of purchases is sorted by date, newest first, and can be searched by product. Choosing a purchase fills an empty product with the purchase's product. The dose and the withdrawal period stay the beekeeper's entry: the app never suggests a withdrawal period. |
-| TR-04 | The register shows one year, the current one first: all treatments of the year (date, colony, product, dose, withdrawal days, batch, supplier, person) and all purchases of the year (date, product, batch, supplier, quantity, number of receipts). The year can be changed. |
+| TR-04 | The register shows one year, the current one first: all treatments of the year, the measures against varroa (date, colony, product, dose, withdrawal days, batch, supplier, person) and all purchases of the year (date, product, batch, supplier, quantity, number of receipts). The year can be changed. |
 | TR-05 | The register is exported as PDF. It holds both lists of TR-04; receipts that are images follow as pages, receipts that are PDFs are listed by name. The PDF is made with Android's own classes, without a new library, and handed to the share sheet; nothing is sent by the app. |
 | TR-06 | Register and PDF state that they are the beekeeper's own record and not the official register (AB-09). |
 | TR-07 | Deleting a purchase keeps the treatments that name it; they show no purchase. Its receipts are deleted with it (AT-09). |
@@ -53,5 +53,5 @@ Photos and receipts are files, and files do not belong in the sync file. They li
 ## Out of Scope
 - Reading text from receipts or photos (OCR), and recognising varroa on images (EXT-19).
 - Photos on records other than inspections (colonies, hives, apiaries), and videos.
-- The official register of an authority and its format (open point in the [backlog](../08-delivery/backlog.md#ext-03--varroa-treatment-register), AB-09).
+- The official register of an authority and its format (open point in the [backlog](../08-delivery/backlog.md#ext-03--treatment-register), AB-09).
 - Compressing PDF receipts.
