@@ -22,7 +22,6 @@ All open points in one place. When a question is answered, move the answer into 
 Questions about the extensions in the [backlog](backlog.md). They need answers only when the extension is taken up.
 
 ### Shared Foundations
-- **Attachments (EXT-03, EXT-06):** Store photos and PDFs as files in a subfolder next to the sync file, referenced by UUID and hash? Size limits and image compression?
 - **Business folder and person folders:** how a device connects several folders (the shared beekeeping folder, its own person folder, and for the management the business folder and all person folders), and how a person folder is created and shared with the management (sync format 2, [ADR 0032](../07-decisions/0032-sync-format-2.md)). Needed before the first business module.
 
 ### EXT-01 Time Tracking
@@ -66,9 +65,11 @@ Questions about the extensions in the [backlog](backlog.md). They need answers o
 - How many operations per region are needed before comparisons are shown?
 - Legal check: consent, deletion, controller, data processing; is the data still personal after reduction? A data protection impact assessment and EU hosting; the Data Act if hive scales or other sensors are connected.
 
-### EXT-03 Treatment Register
-- Does the register have to follow an officially required format (e.g. for veterinary inspections in Italy/South Tyrol), or is it for own documentation only?
-- Should text from receipts be read automatically (OCR), or is attaching the image enough?
+### Attachments and Treatment Register (M24, [spec](../02-features/attachments-and-register.md))
+Decided on 2026-11-12: attachments are synced, 10 photos of 1600 px per inspection, receipts attached without OCR, the register is the beekeeper's own record ([ADR 0069](../07-decisions/0069-attachments-as-files-next-to-the-sync-file.md)). Still open:
+- Which format does an official register need (Regulation (EU) 2019/6 Art. 108, Italy and South Tyrol)? Until then the register says it is not that (AB-09, TR-06).
+- Do the attachments on the phone come with Android's backup? Its size limit is small; AT-07 only warns the beekeeper without a sync folder.
+- Should the app warn when the attachments in the cloud folder pass a size (e.g. 1 GB)? AT-10 only shows the amount.
 
 ### EXT-04 Calendar
 - Does the calendar replace, extend or only display the reminders and the due overview from the MVP?
@@ -78,9 +79,6 @@ Questions about the extensions in the [backlog](backlog.md). They need answers o
 - Is the assumed calculation (January × 0.5, February × 0.75, from March × 1, threshold 200 °C) the one you want?
 - Data source: open weather data of the Autonomous Province of Bolzano – South Tyrol? Which stations?
 - How often should data be fetched, and is a comparison with previous years needed?
-
-### EXT-06 Photos per Inspection
-- How many photos per inspection, and are they synced or kept on the device only?
 
 ### Honey Removal (HV-12 to HV-27)
 - Combs are entered as whole numbers, and half-full ones are added up by the beekeeper (6 half-full = 3). Are half combs (0.5 steps) needed?

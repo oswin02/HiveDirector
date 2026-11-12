@@ -1,0 +1,57 @@
+# Feature – Attachments, Photos and Treatment Register
+
+As of: 2026-11-12. Status: binding. Taken up from the backlog (EXT-06, EXT-03 and the shared foundation "attachments") for milestone M24 on 2026-11-12. Decisions of the owner: attachments are synced; at most 10 photos per inspection, shrunk to 1600 px; receipts are attached, not read (no OCR); the register is the beekeeper's own documentation, not an official format ([ADR 0069](../07-decisions/0069-attachments-as-files-next-to-the-sync-file.md)).
+
+Photos and receipts are files, and files do not belong in the sync file. They lie in a folder `attachments` next to it and are referenced by a synced record. The beekeeper photographs what they see at a colony and keeps the proof of purchase for their medicines. Everything belongs to the beekeeping and stays free ([ADR 0036](../07-decisions/0036-business-area-is-premium.md)).
+
+## User Stories
+- As a beekeeper at the hive, I take a photo of the brood frame and it is part of the inspection.
+- As a beekeeper, my helper sees my photos on their phone after the next sync.
+- As a beekeeper, I keep the receipt of every medicine I bought and link it to the treatments.
+- As a beekeeper, I print or hand over the year's treatments with batch numbers when somebody asks for them.
+
+## Acceptance Criteria
+
+### Attachments
+| ID | Criterion |
+|---|---|
+| AT-01 | A file the beekeeper adds is copied into the app's own storage. The original (gallery, files) is never changed or deleted. |
+| AT-02 | A photo is shrunk to at most 1600 pixels on its longer side and stored as JPEG (quality 85). The stored file carries no EXIF data, so neither the time nor a location of the picture leaves the phone. |
+| AT-03 | A receipt may be an image or a PDF. An image is shrunk to at most 2000 pixels on its longer side and stored as JPEG; a PDF is stored unchanged and may be up to 10 MB. Other file types, and a PDF over 10 MB, are refused with a message that says why. |
+| AT-04 | With a sync folder, each file is written to the subfolder `attachments` next to the sync file, named by the SHA-256 hash of its content and its ending (`<hash>.jpg`, `<hash>.pdf`). The file is written before the sync file lists it. Two attachments with the same content share one file. |
+| AT-05 | After a merge, the files that the attachments in the sync file name and this phone does not have are loaded from the folder. Until a file has arrived, the attachment shows a placeholder "Loading". When loading fails (no connection, folder lost), the next sync tries again and the error goes to the error log. |
+| AT-06 | A loaded file is checked against its hash. A file that does not match is discarded; the attachment shows "Attachment damaged" and the problem goes to the error log. |
+| AT-07 | Without a sync folder, attachments stay on the phone. When the first one is added, the app says that photos and receipts are lost with the phone unless sync is switched on, and offers to set it up. The message is shown once. |
+| AT-08 | The beekeeper can remove an attachment after a confirmation. When no attachment record, live or deleted, refers to a file any more, the file is removed from the phone and from the folder `attachments`. |
+| AT-09 | Deleting an inspection, a colony (with its inspections) or a medicine purchase deletes its attachments with it; cancelling that deletion by a later change brings them back with it (SY-18). |
+| AT-10 | The sync screen shows how many attachments this phone has and how much space they use, and how many are still to be loaded. |
+| AT-11 | No new permission is asked: the camera is the system camera app, files come from the system picker. The privacy note says that photos and receipts stay on the phone and in the folder the beekeeper chose. |
+| AT-12 | A sync file of the new format makes an older app ask for an update and not write (SY-08). A file of the format before is upgraded without attachments. |
+
+### Photos per Inspection
+| ID | Criterion |
+|---|---|
+| PH-01 | The inspection edit offers "Add photo": take one with the system camera, or choose one or several from the gallery. An inspection holds at most 10 photos; beyond that, a message says so. |
+| PH-02 | The photos of an inspection are shown as a row of small pictures in the edit and in the inspection's details. A tap opens one full screen; swiping goes to the next. |
+| PH-03 | A photo can be removed in the full-screen view after a confirmation (AT-08) and shared as a file with other apps. |
+| PH-04 | A photo can be added to an inspection that is already saved, also one that came from another phone by sync. The photos keep the order in which they were added. |
+| PH-05 | The colony history marks an inspection with photos and shows how many. |
+| PH-06 | Adding a photo works without a connection and does not wait for a sync. |
+
+### Treatment Register
+| ID | Criterion |
+|---|---|
+| TR-01 | A medicine purchase has a product (required), an active ingredient, a batch number, a purchase date (required, not in the future), a supplier, a quantity as free text and notes. It is created and edited under "Treatment register" in the More area. |
+| TR-02 | A purchase holds up to 5 receipts, each taken with the camera or chosen as an image or PDF (AT-03). |
+| TR-03 | A treatment can name the purchase its medicine came from ("Medicine from"). The list of purchases is sorted by date, newest first, and can be searched by product. Choosing a purchase fills an empty product with the purchase's product. The dose and the withdrawal period stay the beekeeper's entry: the app never suggests a withdrawal period. |
+| TR-04 | The register shows one year, the current one first: all treatments of the year (date, colony, product, dose, withdrawal days, batch, supplier, person) and all purchases of the year (date, product, batch, supplier, quantity, number of receipts). The year can be changed. |
+| TR-05 | The register is exported as PDF. It holds both lists of TR-04; receipts that are images follow as pages, receipts that are PDFs are listed by name. The PDF is made with Android's own classes, without a new library, and handed to the share sheet; nothing is sent by the app. |
+| TR-06 | Register and PDF state that they are the beekeeper's own record and not the official register (AB-09). |
+| TR-07 | Deleting a purchase keeps the treatments that name it; they show no purchase. Its receipts are deleted with it (AT-09). |
+| TR-08 | Purchases, receipts and the link from a treatment are synced like all records (SY-01 to SY-21). |
+
+## Out of Scope
+- Reading text from receipts or photos (OCR), and recognising varroa on images (EXT-19).
+- Photos on records other than inspections (colonies, hives, apiaries), and videos.
+- The official register of an authority and its format (open point in the [backlog](../08-delivery/backlog.md#ext-03--varroa-treatment-register), AB-09).
+- Compressing PDF receipts.

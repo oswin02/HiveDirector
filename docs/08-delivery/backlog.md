@@ -16,10 +16,10 @@ IDs (`EXT-NN`) are stable and never reused.
 |---|---|---|
 | EXT-01 | Time tracking per person | New records; uses Person (M13); each person sees only their own; **business area, premium** |
 | EXT-02 | Vehicle logbook for several vehicles and people | New entities Vehicle and Trip; uses Person (M13) and apiaries; each person sees only their own; **business area, premium** |
-| EXT-03 | Varroa treatment register with purchase receipts | Extends Treatment; binary attachments in sync |
+| EXT-03 | Varroa treatment register with purchase receipts | **Taken up in M24** ([attachments and register](../02-features/attachments-and-register.md)) |
 | EXT-04 | General calendar for events | Overlaps with reminders and the due overview |
 | EXT-05 | Growing degree sum (Grünland-Temperatursumme) for weather stations in South Tyrol | First feature with internet access; external data source |
-| EXT-06 | Photos per inspection | Binary attachments in sync |
+| EXT-06 | Photos per inspection | **Taken up in M24** ([attachments and register](../02-features/attachments-and-register.md)) |
 | EXT-07 | Further sync providers: WebDAV/Nextcloud directly, Dropbox and OneDrive SDKs | See [requirements – later](../01-product/requirements.md#later) and [ADR 0002](../07-decisions/0002-saf-instead-of-drive-api.md) |
 | EXT-08 | Templates, batch scanning and quick actions | **Taken up in M17** ([templates and quick actions](../02-features/templates-and-quick-actions.md)) |
 | EXT-09 | Hive types: Dadant, Zander, nucleus box, mating nuc and own types | **Taken up in M16** ([hive types and labels](../02-features/hive-types-and-labels.md)) |

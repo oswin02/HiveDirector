@@ -24,7 +24,7 @@ This document describes the JSON file that devices share through the user's clou
 ```json
 {
   "format": "hivedirector-sync",
-  "formatVersion": 6,
+  "formatVersion": 9,
   "writtenAt": "2026-10-20T07:15:30.123Z",
   "writtenBy": "0b6e1f2a-5c1d-4d8e-9a77-2f3c4b5d6e7f",
   "devices": {
@@ -45,7 +45,10 @@ This document describes the JSON file that devices share through the user's clou
   "hiveTypeSettings": [],
   "harvestRemovals": [],
   "harvestExtractions": [],
-  "harvestContainers": []
+  "harvestContainers": [],
+  "containerTypes": [],
+  "attachments": [],
+  "medicinePurchases": []
 }
 ```
 
@@ -238,6 +241,7 @@ SAF gives no file locking. Two devices can write at nearly the same time:
 | 6 | M19: honey removals, see [format 6](#format-6); files of format 5 are upgraded |
 | 7 | M20: label sizes, prefixes and container types, see [format 7](#format-7); files of format 6 are upgraded |
 | 8 | M22: tasks of containers, see [format 8](#format-8); files of format 7 are upgraded |
+| 9 | M24: attachments and medicine purchases, see [format 9](#format-9); files of format 8 are upgraded |
 
 ## Format 2
 Decided in [ADR 0032](../07-decisions/0032-sync-format-2.md); the app had not been released, so there is no upgrade step from format 1: a file `hivedirector-sync.json` is not looked at, and content of format 1 is reported as damaged (LO-03).
@@ -286,6 +290,14 @@ Adds the tasks of containers of M22 ([honey harvest](../02-features/harvest.md),
 - **Record kinds.** As format 7; tasks get `containerId` after their other fields.
 - **Upgrade from format 7.** Every task gets `containerId` as `null`.
 - **Checks.** A task whose container is deleted shows "deleted container" (HV-30).
+
+## Format 9
+Adds the attachments of M24 ([attachments and register](../02-features/attachments-and-register.md), [ADR 0069](../07-decisions/0069-attachments-as-files-next-to-the-sync-file.md)).
+
+- **Record kinds.** As format 8, plus `attachments` and `medicinePurchases`, written after all other arrays in this order. `attachments` has `inspectionId`, `purchaseId`, `kind`, `hash`, `mimeType`, `sizeBytes`, `fileName` and `position`; `medicinePurchases` has `product`, `activeIngredient`, `batchNumber`, `purchasedOn`, `supplier`, `quantity` and `notes`. `treatments` gain `purchaseId` after their other fields.
+- **Upgrade from format 8.** The two new arrays start empty; every treatment gets `purchaseId` as `null`.
+- **Files.** The content of an attachment is the file `attachments/<hash>.<ending>` in the folder of the sync file (`.jpg` for `image/jpeg`, `.pdf` for `application/pdf`). It is not part of the JSON and not merged: a name is the SHA-256 of the content, so a file never changes. A sync run (1) writes the files of local attachments that are not in the folder yet, (2) merges and writes the sync file, (3) loads the files of attachments that are missing on the device and checks their hash (AT-04 to AT-06). A failed load does not fail the sync; it is tried again in the next run. After the tombstone cleanup, files that no attachment record refers to any more are removed from the device and from the folder (AT-08).
+- **Checks.** An attachment whose parent is deleted is hidden with it (cascade, AT-09; SY-15 for one that arrives later).
 
 ## Tests
 Run against a fake file, never against real cloud storage.

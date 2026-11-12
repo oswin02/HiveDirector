@@ -75,6 +75,7 @@ Each file records one decision that shaped the project, with the alternatives th
 | [0066](0066-ml-kit-consent-before-the-first-scan.md) | ML Kit only after consent before the first scan | accepted, extends QR-20 and QR-21 |
 | [0067](0067-support-period-of-five-years-or-more.md) | Support period of five years or more | accepted |
 | [0068](0068-security-tooling.md) | Security tooling: mail contact, Dependabot, CycloneDX, pinned actions | accepted |
+| [0069](0069-attachments-as-files-next-to-the-sync-file.md) | Attachments as files next to the sync file | accepted |
 
 ## Writing a New Record
 - File name: `NNNN-short-title.md`, numbered in order. Numbers are never reused.

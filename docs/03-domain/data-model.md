@@ -66,6 +66,9 @@ erDiagram
     HarvestContainer |o..o{ HarvestBatch : "containerId"
     ContainerType |o..o{ HarvestContainer : "typeId"
     Person |o..o{ Template : "personId"
+    Inspection ||--o{ Attachment : "inspectionId"
+    MedicinePurchase ||--o{ Attachment : "purchaseId"
+    MedicinePurchase |o..o{ Treatment : "purchaseId"
 ```
 
 ### Apiary
@@ -170,6 +173,34 @@ Records that a colony lives in a hive, and keeps the history when it moves.
 | `dose` | String | no | Free text, e.g. "50 ml" |
 | `withdrawalDays` | Int ≥ 0 | yes | Taken from the product label by the user. The app never suggests a value. |
 | `personId` | UUID | no | Who treated (WA-02); a new treatment gets this device's person |
+| `purchaseId` | UUID | no | The medicine purchase it came from (TR-03) |
+| `notes` | String | no | |
+
+### Attachment
+A photo or receipt. The content is a file next to the sync file, see [ADR 0069](../07-decisions/0069-attachments-as-files-next-to-the-sync-file.md).
+
+| Field | Type | Required | Notes |
+|---|---|---|---|
+| `inspectionId` | UUID | one of the two | The inspection a photo belongs to (PH-01) |
+| `purchaseId` | UUID | one of the two | The medicine purchase a receipt belongs to (TR-02) |
+| `kind` | AttachmentKind | yes | `PHOTO`, `RECEIPT` |
+| `hash` | String | yes | SHA-256 of the file, 64 hexadecimal characters; names the file |
+| `mimeType` | String | yes | `image/jpeg` or `application/pdf` |
+| `sizeBytes` | Int | yes | |
+| `fileName` | String | no | Name of the chosen file, for PDFs in the register (TR-05) |
+| `position` | Int ≥ 0 | yes | Order within the inspection or purchase |
+
+At most 10 photos per inspection (PH-01) and 5 receipts per purchase (TR-02). Exactly one of `inspectionId` and `purchaseId` is set, matching `kind`.
+
+### MedicinePurchase
+| Field | Type | Required | Notes |
+|---|---|---|---|
+| `product` | String | yes | As written on the package |
+| `activeIngredient` | String | no | |
+| `batchNumber` | String | no | |
+| `purchasedOn` | LocalDate | yes | Not in the future |
+| `supplier` | String | no | |
+| `quantity` | String | no | Free text, e.g. "2 × 10 strips" |
 | `notes` | String | no | |
 
 ### HarvestBatch
@@ -344,6 +375,9 @@ Every reference between records is either hard or soft. This decides what happen
 | `HarvestBatch.containerId` | soft | Kept; shown as "deleted container" (HV-26) |
 | `HarvestEntry.colonyId` | soft | Kept; shown as "deleted colony" and counted in totals |
 | `HiveStay.apiaryId` | soft | The open stays end on the day of the deletion (HM-03); the history shows "deleted apiary" |
+| `Attachment.inspectionId` | hard | Deleted with it (cascade, AT-09) |
+| `Attachment.purchaseId` | hard | Deleted with it (cascade, TR-07) |
+| `Treatment.purchaseId` | soft | Kept; the treatment shows no purchase (TR-07) |
 | `Task.apiaryId` | soft | Kept; the task shows no apiary |
 | `Task.containerId` | soft | Kept; shown as "deleted container" (HV-30) |
 | `Task.personId`, `Inspection.personId`, `Treatment.personId`, `Template.personId`, `HarvestRemoval.personId`, `HarvestExtraction.personId` | soft | People are not deleted, only marked inactive (WA-01) |
@@ -402,6 +436,7 @@ Apps updated from a version before 0.8.0 kept everything in the settings store. 
 | 0.18 (M19) | `HarvestRemoval`, `HarvestExtraction`, `HarvestContainer`, `HiveTypeSetting`, `HarvestBatch.containerId` and `emptiedOn`, `OwnHiveType.removalAllowed` and `combWeightGrams` ([ADR 0055](../07-decisions/0055-honey-removal-at-the-colony-batch-after-the-extraction.md), [ADR 0056](../07-decisions/0056-all-hive-types-editable-through-synced-settings.md)); database version 7 adds the tables empty and the two columns with their defaults; sync format 6 |
 | M20 | `ContainerType`; `HarvestContainer.typeId`; `prefix`, `labelWidthMm` and `labelHeightMm` on `OwnHiveType` and `HiveTypeSetting` ([ADR 0062](../07-decisions/0062-label-size-and-prefix-per-type.md)); database version 8 adds the table and the columns, own types get a prefix from their name; sync format 7 |
 | M22 | `Task.containerId` ([ADR 0064](../07-decisions/0064-tasks-of-apiaries-and-containers.md)); database version 9 adds the column empty; sync format 8 |
+| M24 | `Attachment`, `MedicinePurchase`, `Treatment.purchaseId` ([attachments and register](../02-features/attachments-and-register.md), [ADR 0069](../07-decisions/0069-attachments-as-files-next-to-the-sync-file.md)); database version 10 adds the tables and the column empty; sync format 9 |
 
 ## Open Questions
 Open points about the data model are collected in [open questions](../08-delivery/open-questions.md).
