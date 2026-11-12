@@ -1,6 +1,6 @@
 # HiveDirector – Screens and Navigation
 
-As of: 2026-11-08. Status: binding for the principles and the navigation structure (agreed 2026-10-29). The screen list is guidance; details may be refined while each screen is built, and changes are recorded here.
+As of: 2026-11-12. Status: binding for the principles and the navigation structure (agreed 2026-10-29). The screen list is guidance; details may be refined while each screen is built, and changes are recorded here.
 
 ## Principles
 - Material 3 in the app's honey colours, light and dark theme, like the system or as chosen in the settings (LF-09); Android's dynamic colours (Material You) only when switched on in the settings (LF-01, [ADR 0029](../07-decisions/0029-honey-colours-by-default.md)). Top bars tinted in the primary container colour (LF-02). The [look and feel](../02-features/look-and-feel.md) spec describes the queen badge, the colony cards and the due groups.

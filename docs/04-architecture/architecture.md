@@ -1,6 +1,6 @@
 # HiveDirector – Architecture
 
-As of: 2026-11-08. Status: binding for goals, modules and dependency rules (decisions: [ADR 0005](../07-decisions/0005-multi-module-clean-architecture.md), [ADR 0007](../07-decisions/0007-feature-modules-from-the-start.md)). Layers and key components are a draft: names may change while building, the responsibilities may not.
+As of: 2026-11-12. Status: binding for goals, modules and dependency rules (decisions: [ADR 0005](../07-decisions/0005-multi-module-clean-architecture.md), [ADR 0007](../07-decisions/0007-feature-modules-from-the-start.md)). Layers and key components are a draft: names may change while building, the responsibilities may not.
 
 ## Goals
 - Business logic is plain Kotlin and testable on the JVM, without an emulator.
@@ -21,11 +21,11 @@ As of: 2026-11-08. Status: binding for goals, modules and dependency rules (deci
 | `:feature:reminders` | library, compose, hilt | Feature | Treatments, tasks, treatments and tasks for many colonies, the open tasks of an apiary or a container for other features, due overview, notification scheduling, boot receiver, notification permissions | in place |
 | `:feature:harvest` | library, compose, hilt | Feature | Honey removals, extractions, batches, entries, containers with a screen each and container types, and the harvest section of the colony detail | in place |
 | `:feature:labels` | library, compose, hilt | Feature | Label page export (PDF) for selected hives and containers and in advance, in the colour of the hive type | in place |
-| `:feature:scanner` | library, compose, hilt | Feature | CameraX + ML Kit scanner with the torch in every camera view, camera permission, scan result handling, selecting colonies by scan, opening a label's link, creating a hive from a label printed in advance, scanning hive after hive for removals, picking and creating containers from their labels, scanning hive after hive with a template (TP-21) | in place |
+| `:feature:scanner` | library, compose, hilt | Feature | CameraX + ML Kit scanner with the torch in every camera view, the consent for Google's scanning library and the camera permission before any camera view (QR-55), scan result handling, selecting colonies by scan, opening a label's link, creating a hive from a label printed in advance, scanning hive after hive for removals, picking and creating containers from their labels, scanning hive after hive with a template (TP-21) | in place |
 | `:feature:templates` | library, compose, hilt | Feature | Templates for treatments, tasks and inspections: list, order, edit (TP-01 to TP-04), the quick actions of the colony detail with undo (TP-10, TP-11), a template for the selected colonies with the summary (TP-20 to TP-23); the inspection values of a template come from a slot filled by `:feature:inspections` | in place |
 | `:feature:sync` | library, compose, hilt | Feature | Sync screen, folder selection with a lasting permission, notices, the dot on "More" | in place |
-| `:feature:settings` | library, compose, hilt | Feature | Season intervals, reminder time, permission status (filled in by `:feature:reminders`); label page layout and what the labels show; people of the operation; all hive types with their colour, removals and comb weight | in place |
-| `:feature:about` | library, compose, hilt | Feature | About screen: version, license, third-party libraries, privacy note, error report (show, share, delete) | in place |
+| `:feature:settings` | library, compose, hilt | Feature | Season intervals, reminder time, permission status (filled in by `:feature:reminders`); label page layout and what the labels show; the switch for the scanner data consent (QR-56); people of the operation; all hive types with their colour, removals and comb weight | in place |
+| `:feature:about` | library, compose, hilt | Feature | About screen: version, license, third-party libraries, privacy note, legal notice with the support period, error report (show, share, delete) | in place |
 
 Namespace root: `de.oswaldpitscheider.hivedirector`. Module packages follow the module path: `…hivedirector.core.model`, `…hivedirector.feature.hives`, and so on.
 

@@ -76,7 +76,7 @@ Updated with every release. More screens follow as they are built.
 
 ### Your data stays yours
 - Everything is stored on your phone and works offline.
-- No HiveDirector account, no HiveDirector server and no advertising. Google's scanning library (ML Kit) sends usage and performance data without images to Google; see the [privacy policy](PRIVACY.md).
+- No HiveDirector account, no HiveDirector server and no advertising. Google's scanning library (ML Kit) is used only after you agreed before the first scan, and then sends usage and performance data without images to Google; see the [privacy policy](PRIVACY.md).
 - Optional sync uses a JSON file in your own cloud storage: Google Drive, or any folder app such as Nextcloud or OneDrive.
 
 ### Requirements
@@ -140,10 +140,12 @@ export ANDROID_HOME=$HOME/Android/Sdk
 | `feature/about/` | About screen: version, license, libraries, privacy note, error report |
 | `build-logic/` | Gradle convention plugins shared by all modules |
 | `gradle/libs.versions.toml` | All dependency and plugin versions |
-| `tools/` | Helper scripts: issue check, release notes, store text check, app icon generator, checks of the web pages |
-| `web/` | Files for `hivedirector.app`: start page, page for label links, App Links verification |
+| `tools/` | Helper scripts: issue check, release notes, store text check, app icon generator, checks of the web pages and the security files |
+| `web/` | Files for `hivedirector.app`: start page, page for label links, legal notice, security page, `security.txt`, App Links verification |
 | `fastlane/` | Google Play store texts and images, answers for the Play Console forms |
 | `PRIVACY.md` | Privacy policy, in German and English |
+| `SECURITY.md` | How to report a security vulnerability ([cyber resilience](docs/06-quality/cyber-resilience.md)) |
+| `.github/` | CI and release workflows, Dependabot configuration |
 | `CHANGELOG.md` | Changes per version for users, in German and English; source of the release notes |
 | `docs/` | Full project specification: requirements, features, data model, architecture, decisions, roadmap ([start here](docs/README.md)) |
 

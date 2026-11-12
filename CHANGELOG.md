@@ -18,6 +18,12 @@ How to write entries (docs/04-architecture/tech-stack-and-build.md#release-notes
 
 ### Deutsch
 
+### English
+
+## [0.22.0] – 2026-11-12
+
+### Deutsch
+
 #### Neu
 - „Über die App“ zeigt jetzt das Impressum und sagt, wie lange es kostenlose Sicherheitsupdates gibt: mindestens fünf Jahre nach dem Erscheinen einer Version und so lange, wie die App im Store ist. Dort steht auch, dass die Behandlungen in HiveDirector nicht das amtliche Register der Tierarzneimittel sind. Das Impressum gibt es auch auf hivedirector.app.
 - Vor dem ersten Scan fragt die App, ob die Scan-Bibliothek von Google Angaben zu ihrer Nutzung senden darf. Ohne deine Zustimmung bleibt die Kamera aus, alles andere funktioniert weiter. In den Einstellungen unter „Scannerdaten“ nimmst du die Zustimmung jederzeit zurück.
