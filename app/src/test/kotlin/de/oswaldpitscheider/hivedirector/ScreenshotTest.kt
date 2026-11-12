@@ -179,12 +179,19 @@ class ScreenshotTest {
     @Config(qualifiers = "en-w800dp-h1280dp-xhdpi")
     fun `LS-06 English on a 10-inch tablet`() = tablet("tablet10", ::englishTour)
 
-    /** Runs [tour] but keeps only the store selection, named `<locale>-<size>-<screen>.png`. */
+    /** Runs [tour] up to the last picture of the store selection and keeps only these, named `<locale>-<size>-<screen>.png`. */
     private fun tablet(size: String, tour: () -> Unit) {
         shotPrefix = "$size-"
         onlyShots = STORE_SHOTS
-        tour()
+        try {
+            tour()
+        } catch (_: TourDone) {
+            // The tablet tour stops after its last picture; the rest of the tour would only add waiting time (#155).
+        }
     }
+
+    private class TourDone : RuntimeException()
+    private val pending = mutableSetOf<String>()
 
     private var shotPrefix = ""
     private var onlyShots: Set<String>? = null
@@ -478,8 +485,13 @@ class ScreenshotTest {
     }
 
     private fun capture(locale: String, name: String) {
-        if (onlyShots?.contains(name) == false) return
+        val only = onlyShots
+        if (only != null) {
+            if (name !in only) return
+            pending.add(name)
+        }
         composeRule.onRoot().captureRoboImage(File(screenshotDir, "$locale-$shotPrefix$name.png").path)
+        if (only != null && pending.containsAll(only)) throw TourDone()
     }
 
     private companion object {

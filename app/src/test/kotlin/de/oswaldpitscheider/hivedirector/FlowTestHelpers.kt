@@ -50,6 +50,6 @@ internal fun <T> ComposeTestRule.seed(block: suspend () -> T): T {
 }
 
 /** How long a test waits for a screen to show what the database delivers; generous, because a loaded machine makes it slow. */
-private const val WAIT_TIMEOUT_MILLIS = 15_000L
+private const val WAIT_TIMEOUT_MILLIS = 30_000L
 
 private const val SEED_TIMEOUT_NANOS = 60_000_000_000L
