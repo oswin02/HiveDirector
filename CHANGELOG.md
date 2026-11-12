@@ -18,6 +18,12 @@ How to write entries (docs/04-architecture/tech-stack-and-build.md#release-notes
 
 ### Deutsch
 
+### English
+
+## [0.23.0] – 2026-11-12
+
+### Deutsch
+
 #### Neu
 - Fotos bei der Inspektion: Nimm bis zu 10 Fotos direkt in der App auf oder wähle sie aus der Galerie. Die Fotos erscheinen als kleine Bilder im Formular, lassen sich im Vollbild ansehen, teilen und entfernen, und der Verlauf des Volks zeigt, wie viele Fotos eine Inspektion hat.
 - Behandlungsregister unter „Mehr“: Erfasse den Kauf deiner Arzneimittel mit Produkt, Wirkstoff, Charge, Lieferant und Menge und hänge bis zu 5 Belege an, als Foto mit der Kamera, als Bild oder als PDF aus dem Speicher deines Handys. Bei einer Behandlung wählst du „Arzneimittel aus“ dem Kauf. Das Register zeigt ein Jahr mit allen Behandlungen und Käufen und lässt sich als PDF teilen, mit den Bildbelegen. Es ist deine eigene Aufzeichnung, nicht das amtliche Register.
