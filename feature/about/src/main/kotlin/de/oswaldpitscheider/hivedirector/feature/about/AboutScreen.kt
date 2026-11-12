@@ -125,7 +125,7 @@ private fun Header(versionName: String) {
 }
 
 @Composable
-private fun Section(title: String) {
+internal fun Section(title: String) {
     Text(
         title,
         style = MaterialTheme.typography.titleMedium,
@@ -134,8 +134,13 @@ private fun Section(title: String) {
 }
 
 @Composable
-private fun Paragraph(text: String) {
+internal fun BodyText(text: String) {
     Text(text, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp))
+}
+
+@Composable
+private fun Paragraph(text: String) {
+    BodyText(text)
     HorizontalDivider(Modifier.padding(top = 8.dp))
 }
 
