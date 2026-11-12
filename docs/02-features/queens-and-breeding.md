@@ -1,0 +1,91 @@
+# Feature – Queens and Breeding (Part 1)
+
+As of: 2026-11-12. Status: **draft**, part 1 of 2. Taken up from the backlog (EXT-15) for milestone M27 on 2026-11-12. The owner breeds queens for the own need and for sale, with the Königinnenzüchter Südtirol / Südtiroler Imkerbund, and wants the Körung (testing for breeding suitability) in the app. Traits and scales follow the guide *Die Körung der Bienenrasse Carnica* of the Verband Bayerischer Carnicazüchter (VBC, 06.2016, © Gerhard Rischbeck); the guide is not copied into the repository. That Südtirol applies the same rules is an assumption ([open questions](../08-delivery/open-questions.md#ext-15-queens-breeding-and-pedigree)). Decision: [ADR 0072](../07-decisions/0072-queen-as-a-record-of-its-own.md). Premium as part of the business area ([ADR 0036](../07-decisions/0036-business-area-is-premium.md)).
+
+**Part 2** (after the answers of the Obmann): queen rearing with the development days, sale of queens, export for the association, breeding value and selection.
+
+The app does not measure wings or judge the Körung. The Körstelle does that. The app records what the beekeeper observes (guide chapter 2) and the results the Körstelle returns (chapter 3), calculates the values of the guide on the device and shows whether they lie within the limits of the guide. The result of the association counts, not the app's.
+
+## User Stories
+- As a breeder, I keep each queen as a record with year, marking, mother, father or drone source, line and mating.
+- As a breeder, I see the current queen of a colony and every queen it ever had, and I move a queen to another colony without losing her record.
+- As a breeder, I see the pedigree of a queen over several generations.
+- As a breeder, I rate gentleness and calmness on the comb at every inspection, so a season gives an average.
+- As a breeder, I record needle tests and powdered sugar tests and see the percentages.
+- As a breeder, I record the result of the Körstelle for a queen and see it against the limits.
+
+## Acceptance Criteria
+
+### Queen
+| ID | Criterion |
+|---|---|
+| QN-01 | A queen can be saved with only a year or only a number. All other fields are optional. Fields: stud-book number, year (2000 to the current year), marked, clipped, breed (`CARNICA`, `BUCKFAST`, `LIGUSTICA`, `MELLIFERA`, `OTHER`), line (text), origin (`OWN_REARING`, `BREEDER`, `MATING_STATION`, `PURCHASED`, `SWARM`, `UNKNOWN`), notes, status. |
+| QN-02 | The marking colour is calculated from the year (HM-23) and shown on the queen, in the colony list and on the colony. Without a year no colour is shown. |
+| QN-03 | The status is `ACTIVE`, `REPLACED`, `DEAD`, `SOLD` or `LOST`, with a date. It can change between any two values. |
+| QN-04 | The stud-book number is unique among the queens of the operation, ignoring case and spaces. A duplicate is rejected with a message. |
+| QN-05 | The mother is chosen from the own queens or given as a text for a queen from outside. Not both. A queen cannot be her own mother or the mother of her own ancestors. |
+| QN-06 | The father is `QUEEN` (insemination with a known father), `DRONE_COLONY` (a colony or mating station of known drones), `UNKNOWN` (own stand) or empty, with a text or a reference to an own queen. |
+| QN-07 | The mating is `MATING_STATION`, `OWN_STAND`, `INSEMINATION` or empty, with the name of the station or the date. |
+| QN-08 | The pedigree of a queen shows her mother and grandmothers as far as they are known, with year, number and line, up to the limit decided in the open questions (until then 5 generations). A mother outside the operation ends the chain. |
+| QN-09 | The daughters of a queen are listed on her page. |
+
+### Queens and Colonies
+| ID | Criterion |
+|---|---|
+| QN-10 | A queen is assigned to a colony with a start date. A colony has at most one queen at a time. Assigning a second one closes the first one at the new start date. |
+| QN-11 | The colony shows its current queen and its queen history, newest first, with the dates. |
+| QN-12 | Moving a queen to another colony closes her assignment and opens a new one on the same day; the old colony has no queen from then on. The queen keeps her record. |
+| QN-13 | Closing an assignment because the queen died or was replaced sets her status (QN-03) at the same time, unless the beekeeper declines. |
+| QN-14 | The queen of an inspection, test or result is the one assigned to the colony on its date. Changing an assignment later does not change what was recorded. |
+| QN-15 | Migration: every existing colony with `queenYear`, `queenMarked` or `queenNotes` gets a queen with these values and an assignment starting at the colony's creation date. Colonies without them get none. A test migrates from the old schema version. |
+| QN-16 | The colony list and the colony detail show the queen badge and the colour from the current queen; without a queen no badge. HM-23 is met through the queen. |
+
+### Traits at the Inspection (guide 2.1, 2.2, 2.6)
+| ID | Criterion |
+|---|---|
+| BT-01 | An inspection can record gentleness (Sanftmut), calmness on the comb (Wabensitz) and swarming tendency (Schwarmtrieb) as 1 to 4 in steps of 0.5, or empty. Other values are rejected. 4 is the best (very gentle, firm on the comb, no queen cells). |
+| BT-02 | Each trait has a short description of the four scores at hand while recording (text of the guide in own words). |
+| BT-03 | The three traits are fields of the templates and quick actions ([templates](templates-and-quick-actions.md)) like the other inspection fields. |
+| BT-04 | Per colony and season the app shows the average of gentleness and calmness and the number of recordings; below 4 recordings it says that the guide asks for 4 to 5. |
+| BT-05 | Per colony and season the swarming tendency counts as the lowest recorded value. Emergency queen cells (`EMERGENCY`, `SUPERSEDURE`) do not lower it (guide 2.6). |
+
+### Yearly Assessment (guide 2.3 to 2.5, 2.7)
+| ID | Criterion |
+|---|---|
+| BT-06 | A colony has per year a breeding assessment with spring development (1 to 4, steps of 0.5), colony strength at the start of the early flow (1 to 4), colony strength at in-wintering and at out-wintering (unit decided in the open questions). All fields are optional. |
+| BT-07 | The winter hardiness quotient is out-wintering divided by in-wintering. It is shown with the score 4 (about 1), 3 (about 0.75), 2 (about 0.5) or 1 (0.25 or less, or dead), assigned to the nearest. Without both values no quotient. |
+| BT-08 | The yield of a colony and year is the sum of the honey removals in kg (harvest). The yield quotient is the colony's yield divided by the average of all colonies of the operation in that year with a removal. |
+
+### Varroa Tolerance (guide 2.8)
+| ID | Criterion |
+|---|---|
+| BT-09 | A needle test records colony, date, the number of cells tested (default 100) and the cells completely cleared after 24 hours. It shows the percentage cleared. The cleared count cannot exceed the cells tested. |
+| BT-10 | A powdered sugar test records colony, date, weight of the container with bees, empty weight and the mites counted. It calculates the weight of the bees and their number (about 100 bees per 10 g) and the infestation in percent, rounded to one place (example of the guide: 152.4 g, 83.0 g, 5 mites gives 0.9 %). A gross weight below the empty weight is rejected. |
+| BT-11 | Both tests are listed on the colony with their date and result, and attached to the queen of that date (QN-14). |
+| BT-12 | A colony can be marked as excluded from breeding with the reason `CHALKBROOD`, `STONEBROOD` or `OTHER`. The mark shows on the colony and on the queen. The beekeeper removes it. |
+
+### Körung Result (guide 3)
+| ID | Criterion |
+|---|---|
+| KO-01 | A Körung result is recorded for a queen with the date, the kind (`FULL`, `PARTIAL_1`, `PARTIAL_2`), the sample (queen's wing, workers, drones) and the number of individuals per sample. Wing indices cannot be calculated in the app; the app only stores them. |
+| KO-02 | The result stores means of cubital index, hantel index and discoidal shift, and the shares of hair length (`SHORT`, `MEDIUM`, `LONG`), felt band width (`BROAD` = F, `EQUAL` = ff, `NARROW` = f), shell marks (`O/e`, `E`, `R`) for workers and drones and hair colour (grey, yellow, brown, black). Every share is 0 to 100 and the shares of one trait add up to 100 (±1). |
+| KO-03 | The result shows each trait against the limit of the guide: long hair at most 30 %, large corners (`E`) at most 30 %, rings 0 %, hair colour 100 % grey. The felt band width is shown without a verdict (the guide's limit is ambiguous; open question). The wording says "within the limits of the guide", not "approved". |
+| KO-04 | The percentages of a sample are calculated from counts as entered: 35 short, 15 medium of 50 give 70 % and 30 %. |
+| KO-05 | A result can carry an attachment, such as the paper of the Körstelle ([attachments](attachments-and-register.md)). |
+| KO-06 | A queen's page lists her results, newest first, and the tests and traits of the colonies she headed. |
+
+### Premium and Sync
+| ID | Criterion |
+|---|---|
+| QN-17 | Recording a queen with year, marking and notes and assigning her to a colony stays free whatever the gate says. The breeding functions (pedigree, traits and tests per queen, Körung result, evaluations) belong to the business area and follow its gate ([business area](business-area.md) BU-02). |
+| QN-18 | Queens, assignments, assessments, tests and results sync like the other records of the beekeeping file ([sync](sync.md)); two devices that change the same queen merge by the rules of the sync. Two open assignments of one colony after a sync leave the one with the latest start (as SY-19 for placements). |
+| QN-19 | Reading and writing the new records adds their changes to the error trail without content (error log); the new tables are in `RecordChangeTrail.TABLES`. |
+
+## Out of Scope (part 1)
+- Measuring wings from photos or the Pexa evaluation
+- Queen rearing with development days, sale of queens, export, breeding value (part 2)
+- Mating stations as records of their own (open question)
+- Data from the association's database (open question: interface of Beebreed.de)
+
+## Open Points
+See [open questions – EXT-15](../08-delivery/open-questions.md#ext-15-queens-breeding-and-pedigree). Criteria that depend on the answers (units, limits, years) are marked in the text.

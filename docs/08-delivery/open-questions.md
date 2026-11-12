@@ -52,9 +52,19 @@ Questions about the extensions in the [backlog](backlog.md). They need answers o
 - Charts in the app, or tables and export only?
 
 ### EXT-15 Queens, Breeding and Pedigree
-- Which traits are recorded per inspection or per year (gentleness, calmness on the comb, swarming, hygiene), and on which scale?
-- Is a queen moved between colonies (e.g. when requeening), or does a new queen always mean a new record?
+- **Decided 2026-11-12 in the draft ([queens and breeding](../02-features/queens-and-breeding.md), [ADR 0072](../07-decisions/0072-queen-as-a-record-of-its-own.md)):** the traits and scales follow the guide "Die Körung der Bienenrasse Carnica" of the Verband Bayerischer Carnicazüchter (VBC, 06.2016); a queen is a record of her own and moves between colonies through an assignment history. Both wait for the owner's confirmation of the draft.
+- **Assumption to confirm with the Obmann of the Königinnenzüchter Südtirol:** the Südtirol association applies the VBC rules unchanged (same database Beebreed.de). Which deviations are there (test sites, mating stations, deadlines)?
+- The VBC guide does not say: how many years and how many test colonies, the minimum values of the traits scored 1 to 4, how the breeding value is calculated (probably in Beebreed.de), the rules of mating stations and artificial insemination. Ask the Obmann for the full Körordnung.
+- Does Beebreed.de have an import or export (file format, interface)? Until then the app records the data and shows it in a table to key in.
+- In which unit is the colony strength at in- and out-wintering recorded for the quotient of the winter hardiness (Liebefeld method: occupied bee streets, estimated bees)?
+- Does the Körstelle give a result per queen as a document (paper, PDF) that is to be attached (M24)?
 - Export of breeding data, e.g. to a breeding association or a breeding database?
+- **Rules of the Südtiroler Imkerbund (needed before the specification):** the Körordnung with traits, scales, test years, number of test colonies and the form of the result; the owner provides the document.
+- Which export format does the association take (paper form, spreadsheet, a database)?
+- Queen sale: what must be recorded for traceability (buyer, date, queen number, health certificate)? Is the sale of queens a sale of goods like honey (EXT-11/EXT-13), and what does the law of the sale ask (#99)?
+- Artificial insemination: which data (semen source, date, instrument operator) belong to the record?
+- Mating stations: only a name and a place, or a record with its registration and its drone colonies?
+- Pedigree: warning for inbreeding, and how far back (generations)?
 
 ### EXT-16 Opt-in Data Pool and Comparisons
 - Is the developer willing to run a server, and who hosts it (EU)?

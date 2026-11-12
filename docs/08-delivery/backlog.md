@@ -28,7 +28,7 @@ IDs (`EXT-NN`) are stable and never reused.
 | EXT-12 | Material and stock | New records Item and stock booking; **business area, premium** |
 | EXT-13 | Honey stock and sales | Uses harvest batches; new records Product, Sale, Customer; feeds EXT-11; **business area, premium** |
 | EXT-14 | Evaluations | Key figures per apiary, colony and year from existing records; **business area, premium** |
-| EXT-15 | Queens, breeding and pedigree | New synced record Queen with mother, origin and line; performance per line; calculated on the device; **business area, premium** |
+| EXT-15 | Queens, breeding and pedigree | New synced record Queen with mother, origin and line; queen rearing, mating, performance testing and selection (Körung) of the Südtiroler Imkerbund, sale of queens; calculated on the device; **business area, premium; milestone M27** |
 | EXT-16 | Opt-in data pool and comparisons | Beekeepers who opt in share data for comparisons across operations; needs a server of the developer, which changes [ADR 0001](../07-decisions/0001-no-backend-file-sync.md); **premium, opt-in** |
 | EXT-18 | Map of the apiaries | Placing an apiary on a map and one map of all apiaries; dropped from M18 ([ADR 0051](../07-decisions/0051-no-map-position-from-gps-and-other-apps.md)); needs a tile server decision first |
 | EXT-19 | AI-assisted varroa detection on diaper images | Camera capture, image stitching, an offline detection model on the device; feeds the varroa count; overlaps with EXT-06 (photos) |
@@ -155,7 +155,13 @@ Taken up on 2026-11-04 in milestone M18: see [apiary position and navigation](..
 - The queen as a record of her own: year, marking (HM-23), mother queen, origin (own rearing, breeder, mating station), line, notes; the colony shows its current queen and its queen history
 - Pedigree of a queen over several generations
 - Performance per queen and per line, from the colonies' records: yield, strength, gentleness, swarming, winter survival, treatments
+- Queen rearing: choice of the breeder colony, grafting date, starter and finisher colonies, mating nucs; the fixed development days (capping, emergence, mating flight, egg laying) as reminders
+- Mating: mating station, mating at the own stand, artificial insemination; the father is a known queen, a drone colony or unknown
+- Performance testing over several years with several test colonies and the traits and scales of the rules of the Südtiroler Imkerbund; selection (Körung) and its result per queen; export for the association
+- Sale of queens: buyer, date, traceability from the sale back to the pedigree, invoice through EXT-11
 - All calculated on the device; no data leaves it (contrast EXT-16)
+
+**Taken up in M27** (decided 2026-11-12: the breeding is a block of its own, apart from M26). The owner breeds for the own need and for sale, with the Südtiroler Imkerbund.
 
 **Affects:** data model and sync format (Queen; Colony references its queen; queen changes as history), inspections (traits such as gentleness), new feature module `:feature:queens`. Premium as part of the business area ([ADR 0036](../07-decisions/0036-business-area-is-premium.md)).
 
