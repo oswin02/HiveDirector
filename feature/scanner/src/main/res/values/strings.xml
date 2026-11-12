@@ -9,9 +9,19 @@
     <!-- QR-54 -->
     <string name="scanner_torch">Torch</string>
     <string name="scanner_camera_title">Camera for scanning</string>
+    <string name="scanner_camera_title_photo">Camera for photos</string>
     <string name="scanner_camera_why">To read the QR label of a hive, HiveDirector needs the camera. The picture stays on your phone and is not stored.</string>
+    <string name="scanner_camera_why_photo">To take photos for an inspection, HiveDirector needs the camera. The photos stay on your phone and in the sync folder you chose.</string>
     <string name="scanner_camera_allow">Allow camera</string>
     <string name="scanner_camera_denied">The camera is not allowed. Allow it for HiveDirector under Permissions in the app settings.</string>
+    <string name="scanner_photo_take">Take photo</string>
+    <string name="scanner_photo_done">Done</string>
+    <string name="scanner_photo_full">An inspection holds at most 10 photos.</string>
+    <string name="scanner_photo_failed">The photo could not be taken.</string>
+    <plurals name="scanner_photo_count">
+        <item quantity="one">%d photo taken</item>
+        <item quantity="other">%d photos taken</item>
+    </plurals>
     <string name="scanner_camera_settings">Open app settings</string>
     <string name="scanner_notice_foreign">This is not a HiveDirector label.</string>
     <string name="scanner_notice_deleted">This hive has been deleted.</string>

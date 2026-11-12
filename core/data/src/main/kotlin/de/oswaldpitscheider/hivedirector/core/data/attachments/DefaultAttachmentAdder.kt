@@ -47,6 +47,14 @@ class DefaultAttachmentAdder @Inject constructor(
         }
     }
 
+    override suspend fun remove(id: UUID): Boolean {
+        val attachment = attachments.find(id) ?: return false
+        if (attachments.delete(id) !is WriteResult.Saved) return false
+        // With a sync folder the file stays, so the deletion can reach the other phones; a sync run removes it later (AT-08).
+        if (settings.syncFolder.first() == null && attachment.fileKey !in attachments.liveFileKeys()) files.delete(attachment.fileKey)
+        return true
+    }
+
     /** AT-07: asked once, for the first attachment without a sync folder. */
     private suspend fun noSyncHint(): Boolean {
         if (settings.syncFolder.first() != null || settings.attachmentHintSeen.first()) return false

@@ -9,9 +9,19 @@
     <!-- QR-54 -->
     <string name="scanner_torch">Taschenlampe</string>
     <string name="scanner_camera_title">Kamera zum Scannen</string>
+    <string name="scanner_camera_title_photo">Kamera für Fotos</string>
     <string name="scanner_camera_why">Um das QR-Etikett einer Beute zu lesen, braucht HiveDirector die Kamera. Das Bild bleibt auf deinem Handy und wird nicht gespeichert.</string>
+    <string name="scanner_camera_why_photo">Für Fotos einer Inspektion braucht HiveDirector die Kamera. Die Fotos bleiben auf deinem Handy und in dem Sync-Ordner, den du gewählt hast.</string>
     <string name="scanner_camera_allow">Kamera erlauben</string>
     <string name="scanner_camera_denied">Die Kamera ist nicht erlaubt. Erlaube sie für HiveDirector in den App-Einstellungen unter Berechtigungen.</string>
+    <string name="scanner_photo_take">Foto aufnehmen</string>
+    <string name="scanner_photo_done">Fertig</string>
+    <string name="scanner_photo_full">Eine Inspektion hat höchstens 10 Fotos.</string>
+    <string name="scanner_photo_failed">Das Foto konnte nicht aufgenommen werden.</string>
+    <plurals name="scanner_photo_count">
+        <item quantity="one">%d Foto aufgenommen</item>
+        <item quantity="other">%d Fotos aufgenommen</item>
+    </plurals>
     <string name="scanner_camera_settings">App-Einstellungen öffnen</string>
     <string name="scanner_notice_foreign">Das ist kein HiveDirector-Etikett.</string>
     <string name="scanner_notice_deleted">Diese Beute wurde gelöscht.</string>

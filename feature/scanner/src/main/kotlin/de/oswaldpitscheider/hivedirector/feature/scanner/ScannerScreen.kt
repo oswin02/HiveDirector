@@ -43,6 +43,8 @@ import java.util.UUID
 @InstallIn(SingletonComponent::class)
 internal interface ScannerEntryPoint {
     fun camera(): BarcodeCamera
+
+    fun photoCamera(): PhotoCamera
 }
 
 /** The in-app scanner (QR-20, QR-21) and what a scan leads to (QR-22–QR-25). */

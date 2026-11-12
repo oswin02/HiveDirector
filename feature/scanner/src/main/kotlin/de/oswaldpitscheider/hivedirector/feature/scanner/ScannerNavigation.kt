@@ -15,6 +15,9 @@ data object ScanPickRoute : NavKey
 /** QR-45: picks a free container for a batch by scanning its label; the batch form takes it through `PickedContainer`. */
 data object ScanContainerPickRoute : NavKey
 
+/** PH-01: the camera in the app takes photos for an inspection; [remaining] is how many still fit. The inspection takes them through `CapturedPhotos`. */
+data class PhotoCaptureRoute(val remaining: Int) : NavKey
+
 /** WA-08: selects the colonies of an apiary by scanning hive after hive. */
 data class ScanSelectRoute(val apiaryId: java.util.UUID) : NavKey
 
@@ -40,4 +43,5 @@ fun EntryProviderScope<NavKey>.scannerEntries(back: () -> Unit, open: (ScanNavig
     entry<ScanPickRoute> { ScanPickScreen(onClose = back) }
     entry<ScanContainerPickRoute> { ScanContainerPickScreen(onClose = back) }
     entry<ScanRemovalRoute> { ScanRemovalScreen(onClose = back) }
+    entry<PhotoCaptureRoute> { key -> PhotoCaptureScreen(key.remaining, onClose = back) }
 }

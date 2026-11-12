@@ -16,6 +16,12 @@ interface AttachmentRepository {
     /** How many live photos each inspection has; inspections without are missing (PH-05). */
     fun observePhotoCounts(): Flow<Map<UUID, Int>>
 
+    /** A live attachment by its id, or null. */
+    suspend fun find(id: UUID): Attachment?
+
+    /** The file keys of all live attachments (AT-08). */
+    suspend fun liveFileKeys(): Set<String>
+
     /** Adds the attachment at the end. Rejects an 11th photo of an inspection and a 6th receipt of a purchase (PH-01, TR-02). */
     suspend fun add(input: AttachmentInput): WriteResult<Attachment>
 

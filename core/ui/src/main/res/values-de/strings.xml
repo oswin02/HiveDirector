@@ -8,6 +8,11 @@
     <string name="core_ui_save">Speichern</string>
     <string name="core_ui_delete">Löschen</string>
     <string name="core_ui_cancel">Abbrechen</string>
+    <string name="core_ui_attachment_loading">Wird geladen</string>
+    <string name="core_ui_attachment_damaged">Anhang beschädigt</string>
+    <string name="core_ui_attachment_close">Schließen</string>
+    <string name="core_ui_attachment_share">Teilen</string>
+    <string name="core_ui_attachment_position">%1$d / %2$d</string>
     <string name="core_ui_edit">Bearbeiten</string>
     <string name="core_ui_ok">OK</string>
     <!-- LO-08 -->

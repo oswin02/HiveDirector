@@ -31,7 +31,7 @@ class AttachmentImporter @Inject constructor(
     override suspend fun import(kind: AttachmentKind, uri: String): ImportResult = withContext(Dispatchers.IO) {
         val uri = Uri.parse(uri)
         try {
-            val type = context.contentResolver.getType(uri)
+            val type = context.contentResolver.getType(uri) ?: typeOfFile(uri)
             when {
                 type == Attachment.MIME_PDF && kind == AttachmentKind.RECEIPT -> pdf(uri)
                 type?.startsWith("image/") == true -> image(uri, if (kind == AttachmentKind.PHOTO) Attachment.PHOTO_LONG_SIDE_PX else Attachment.RECEIPT_LONG_SIDE_PX)
@@ -47,6 +47,15 @@ class AttachmentImporter @Inject constructor(
             log.error(ErrorArea.ATTACHMENTS, e)
             ImportResult.Failed(ImportError.UNREADABLE)
         }
+    }
+
+    /** A file address, e.g. of a photo the camera in the app stored in the cache, has no type of its own: it comes from the ending. */
+    private fun typeOfFile(uri: Uri): String? = if (uri.scheme != "file") null else when (uri.lastPathSegment?.substringAfterLast('.', "")?.lowercase()) {
+        "jpg", "jpeg" -> Attachment.MIME_JPEG
+        "png" -> "image/png"
+        "webp" -> "image/webp"
+        "pdf" -> Attachment.MIME_PDF
+        else -> null
     }
 
     private fun pdf(uri: Uri): ImportResult {

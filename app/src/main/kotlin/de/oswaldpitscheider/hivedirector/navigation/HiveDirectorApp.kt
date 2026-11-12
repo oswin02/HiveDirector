@@ -77,6 +77,7 @@ import de.oswaldpitscheider.hivedirector.feature.reminders.colony.ColonyWithdraw
 import de.oswaldpitscheider.hivedirector.feature.reminders.colony.TreatmentHistoryRow
 import de.oswaldpitscheider.hivedirector.feature.reminders.permission.NotificationPermissionStatus
 import de.oswaldpitscheider.hivedirector.feature.reminders.remindersEntries
+import de.oswaldpitscheider.hivedirector.feature.scanner.PhotoCaptureRoute
 import de.oswaldpitscheider.hivedirector.feature.scanner.ScanContainerPickRoute
 import de.oswaldpitscheider.hivedirector.feature.scanner.ScanMoveRoute
 import de.oswaldpitscheider.hivedirector.feature.scanner.ScanNavigation
@@ -215,7 +216,11 @@ fun HiveDirectorApp(
                         removal = { HarvestRemovalHistoryRow(it, onOpen = { backStack.navigate(RemovalEditRoute(it.colonyId, it.meta.id)) }) },
                     ),
                 )
-                inspectionsEntries(back = { backStack.back() })
+                inspectionsEntries(
+                    back = { backStack.back() },
+                    takePhoto = { backStack.navigate(PhotoCaptureRoute(it)) },
+                    openSync = { backStack.navigate(SyncRoute) },
+                )
                 remindersEntries(
                     navigate = backStack::navigate,
                     back = { backStack.back() },

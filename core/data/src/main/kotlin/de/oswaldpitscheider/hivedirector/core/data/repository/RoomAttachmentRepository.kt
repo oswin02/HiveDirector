@@ -38,6 +38,10 @@ class RoomAttachmentRepository @Inject constructor(
     /** AT-10: every live attachment, the files of which this device keeps or still has to load. */
     fun observeAllLive(): Flow<List<Attachment>> = attachments.observeAllLive().map { rows -> rows.map { it.toDomain() } }
 
+    override suspend fun find(id: UUID): Attachment? = attachments.findLive(id)?.toDomain()
+
+    override suspend fun liveFileKeys(): Set<String> = attachments.allIncludingDeleted().filter { it.meta.deletedAt == null }.map { it.toDomain().fileKey }.toSet()
+
     override suspend fun add(input: AttachmentInput): WriteResult<Attachment> {
         val stamp = stamp(clock, devices)
         return db.withTransaction {

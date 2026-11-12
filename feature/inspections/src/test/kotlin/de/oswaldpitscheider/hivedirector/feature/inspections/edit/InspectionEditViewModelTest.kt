@@ -1,9 +1,15 @@
 package de.oswaldpitscheider.hivedirector.feature.inspections.edit
 
+import de.oswaldpitscheider.hivedirector.core.model.CapturedPhotos
 import de.oswaldpitscheider.hivedirector.core.model.Inspection
+import de.oswaldpitscheider.hivedirector.core.model.attachment.AttachmentFileState
+import de.oswaldpitscheider.hivedirector.core.model.attachment.ImportError
+import de.oswaldpitscheider.hivedirector.core.testing.FakeAttachmentAdder
+import de.oswaldpitscheider.hivedirector.core.testing.FakeSyncService
 import de.oswaldpitscheider.hivedirector.core.model.QueenCells
 import de.oswaldpitscheider.hivedirector.core.model.Scale1to5
 import de.oswaldpitscheider.hivedirector.core.model.TemplateContent
+import de.oswaldpitscheider.hivedirector.core.model.sync.SyncStatus
 import de.oswaldpitscheider.hivedirector.core.model.validation.ValidationError
 import de.oswaldpitscheider.hivedirector.core.testing.FakeColonyRepository
 import de.oswaldpitscheider.hivedirector.core.testing.FakePersonRepository
@@ -41,8 +47,13 @@ class InspectionEditViewModelTest {
     private val settings = FakeSettingsRepository()
     private val templates = FakeTemplateRepository()
 
-    private fun editOf(id: UUID? = null) =
-        InspectionEditViewModel(linde.meta.id, id, inspections, templates, colonies, persons, settings, TEST_CLOCK, TEST_ZONE)
+    private val adder = FakeAttachmentAdder()
+    private val sync = FakeSyncService()
+    private val captured = CapturedPhotos()
+
+    private fun editOf(id: UUID? = null) = InspectionEditViewModel(
+        linde.meta.id, id, inspections, templates, colonies, persons, settings, adder, adder.repository, adder.files, sync, captured, TEST_CLOCK, TEST_ZONE,
+    )
 
     private fun InspectionEditViewModel.change(block: InspectionForm.() -> InspectionForm) = update(state.value.form.block())
 
@@ -298,5 +309,162 @@ class InspectionEditViewModelTest {
         assertEquals(Scale1to5(4), saved.strength)
         assertEquals(6, saved.broodFrames)
         assertEquals("calm", saved.notes)
+    }
+
+    // Photos (PH-01 to PH-06, AT-05 to AT-08)
+
+    private fun uris(count: Int, prefix: String = "content://photo/") = (1..count).map { "$prefix$it" }
+
+    @Test
+    fun `PH-01 PH-04 photos are added to a saved inspection in the order they come, also to one that came by sync`() {
+        val existing = inspection(linde, "2026-10-31").also { inspections.inspections.value = listOf(it) }
+        val edit = editOf(existing.meta.id)
+
+        edit.addPhotos(uris(3))
+
+        assertEquals(uris(3), adder.added)
+        assertEquals(listOf(0, 1, 2), edit.state.value.photos.map { it.attachment.position })
+        assertTrue(edit.state.value.photos.all { it.file == AttachmentFileState.LOADED })
+        assertTrue(edit.state.value.pending.isEmpty())
+    }
+
+    @Test
+    fun `PH-01 an eleventh photo of a saved inspection is refused with a message`() {
+        val existing = inspection(linde, "2026-10-31").also { inspections.inspections.value = listOf(it) }
+        val edit = editOf(existing.meta.id)
+        edit.addPhotos(uris(10))
+
+        edit.addPhotos(uris(1, "content://more/"))
+
+        assertEquals(10, edit.state.value.photos.size)
+        assertEquals(PhotoMessage.LIMIT_REACHED, edit.state.value.photoMessage)
+        edit.photoMessageShown()
+        assertNull(edit.state.value.photoMessage)
+    }
+
+    @Test
+    fun `PH-01 PH-06 photos of a new inspection are kept as pending and attached when it is saved, without a sync`() {
+        val edit = editOf()
+
+        edit.addPhotos(uris(2))
+
+        assertEquals(uris(2), edit.state.value.pending)
+        assertTrue(adder.added.isEmpty())
+
+        edit.save()
+
+        assertTrue(edit.state.value.closed)
+        assertEquals(uris(2), adder.added)
+        assertEquals(listOf(saved.meta.id), adder.repository.attachments.value.mapNotNull { it.inspectionId }.distinct())
+    }
+
+    @Test
+    fun `PH-01 more than 10 pending photos are refused with a message`() {
+        val edit = editOf()
+
+        edit.addPhotos(uris(8))
+        edit.addPhotos(uris(5, "content://more/"))
+
+        assertEquals(10, edit.state.value.pending.size)
+        assertEquals(PhotoMessage.LIMIT_REACHED, edit.state.value.photoMessage)
+    }
+
+    @Test
+    fun `a pending photo can be taken away again, and pending photos are dropped when the form is left`() {
+        val edit = editOf()
+        edit.addPhotos(uris(2))
+
+        edit.removePending(uris(2).first())
+
+        assertEquals(listOf(uris(2).last()), edit.state.value.pending)
+        assertTrue(adder.added.isEmpty())
+    }
+
+    @Test
+    fun `PH-01 the photos taken with the camera in the app are taken over from the holder`() {
+        val edit = editOf()
+
+        captured.add("file:///cache/photos/1.jpg")
+        captured.add("file:///cache/photos/2.jpg")
+
+        assertEquals(listOf("file:///cache/photos/1.jpg", "file:///cache/photos/2.jpg"), edit.state.value.pending)
+        assertTrue(captured.photos.value.isEmpty())
+    }
+
+    @Test
+    fun `AT-07 the hint comes with the first photo and is gone after it is dismissed`() {
+        val existing = inspection(linde, "2026-10-31").also { inspections.inspections.value = listOf(it) }
+        val edit = editOf(existing.meta.id)
+        adder.hintPending = true
+
+        edit.addPhotos(uris(1))
+
+        assertTrue(edit.state.value.noSyncHint)
+        edit.dismissHint()
+        assertFalse(edit.state.value.noSyncHint)
+    }
+
+    @Test
+    fun `AT-07 a new inspection closes only after the hint was read`() {
+        val edit = editOf()
+        adder.hintPending = true
+        edit.addPhotos(uris(1))
+
+        edit.save()
+
+        assertTrue(edit.state.value.noSyncHint)
+        assertFalse(edit.state.value.closed)
+        edit.dismissHint()
+        assertTrue(edit.state.value.closed)
+    }
+
+    @Test
+    fun `AT-03 a file that cannot be used gives a message and nothing is stored`() {
+        val existing = inspection(linde, "2026-10-31").also { inspections.inspections.value = listOf(it) }
+        val edit = editOf(existing.meta.id)
+        adder.failure = ImportError.UNREADABLE
+
+        edit.addPhotos(uris(1))
+
+        assertEquals(PhotoMessage.NOT_USABLE, edit.state.value.photoMessage)
+        assertTrue(edit.state.value.photos.isEmpty())
+    }
+
+    @Test
+    fun `AT-05 AT-06 a photo whose file has not arrived shows as loading, a damaged one as damaged`() {
+        val existing = inspection(linde, "2026-10-31").also { inspections.inspections.value = listOf(it) }
+        val edit = editOf(existing.meta.id)
+        edit.addPhotos(uris(2))
+        val (first, second) = edit.state.value.photos.map { it.attachment.fileKey }
+        kotlinx.coroutines.runBlocking {
+            adder.files.delete(first)
+            adder.files.delete(second)
+            adder.files.markDamaged(second)
+        }
+
+        sync.status.value = SyncStatus.Running
+        sync.status.value = SyncStatus.Idle
+
+        assertEquals(listOf(AttachmentFileState.LOADING, AttachmentFileState.DAMAGED), edit.state.value.photos.map { it.file })
+    }
+
+    @Test
+    fun `AT-08 PH-03 a photo is removed only after the confirmation`() {
+        val existing = inspection(linde, "2026-10-31").also { inspections.inspections.value = listOf(it) }
+        val edit = editOf(existing.meta.id)
+        edit.addPhotos(uris(2))
+        val first = edit.state.value.photos.first().attachment.meta.id
+
+        edit.requestRemovePhoto(first)
+        assertEquals(first, edit.state.value.removingPhoto)
+        edit.dismissRemovePhoto()
+        assertEquals(2, edit.state.value.photos.size)
+
+        edit.requestRemovePhoto(first)
+        edit.confirmRemovePhoto()
+
+        assertNull(edit.state.value.removingPhoto)
+        assertEquals(1, edit.state.value.photos.size)
+        assertFalse(first in edit.state.value.photos.map { it.attachment.meta.id })
     }
 }

@@ -31,6 +31,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import de.oswaldpitscheider.hivedirector.feature.scanner.BarcodeCamera
+import de.oswaldpitscheider.hivedirector.feature.scanner.PhotoCamera
 import de.oswaldpitscheider.hivedirector.feature.scanner.ScannerModule
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
@@ -72,6 +73,14 @@ class CreateColonyFlowTest {
         override fun Preview(onCode: (String) -> Unit, torchOn: Boolean, onTorchAvailable: (Boolean) -> Unit, modifier: Modifier) {
             LaunchedEffect(Unit) { onCode(code) }
         }
+    }
+
+    /** PH-01: Robolectric has no camera; the photo camera of the app is not used in this flow. */
+    @BindValue
+    @JvmField
+    val photoCamera: PhotoCamera = object : PhotoCamera {
+        @Composable
+        override fun Preview(takeSignal: Int, outputDir: java.io.File, onSaved: (String) -> Unit, onError: (Throwable) -> Unit, modifier: Modifier) = Unit
     }
 
     private lateinit var bigBlue: Hive

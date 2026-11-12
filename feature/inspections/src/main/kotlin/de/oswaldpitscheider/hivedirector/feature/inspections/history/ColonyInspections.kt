@@ -86,8 +86,15 @@ fun ColonyInspections(
 
 /** HM-42: an inspection in the colony history, with its kind, date and key values; tapping opens it. */
 @Composable
-fun InspectionHistoryRow(inspection: Inspection, onOpen: (UUID) -> Unit) {
-    val row = inspection.toRow(personName = null, apiaryName = null)
+fun InspectionHistoryRow(inspection: Inspection, onOpen: (UUID) -> Unit, counts: PhotoCountsViewModel = hiltViewModel()) {
+    val photoCounts by counts.counts.collectAsStateWithLifecycle()
+    InspectionHistoryRowContent(inspection, photoCounts[inspection.meta.id] ?: 0, onOpen)
+}
+
+/** PH-05: the row with the number of photos of the inspection. */
+@Composable
+internal fun InspectionHistoryRowContent(inspection: Inspection, photoCount: Int, onOpen: (UUID) -> Unit) {
+    val row = inspection.toRow(personName = null, apiaryName = null, photoCount = photoCount)
     val summary = summary(row)
     ListItem(
         overlineContent = { Text(stringResource(R.string.inspections_kind)) },
@@ -110,4 +117,6 @@ private fun summary(row: InspectionRow): String = listOfNotNull(
     row.queenCells?.takeIf { it != QueenCells.NONE }?.let { stringResource(it.label()) },
     row.queenlessSuspected?.takeIf { it }?.let { stringResource(R.string.inspections_summary_queenless) },
     row.foodStores?.let { stringResource(R.string.inspections_summary_food, it) },
+    // PH-05
+    row.photoCount.takeIf { it > 0 }?.let { pluralStringResource(R.plurals.inspections_summary_photos, it, it) },
 ).joinToString(" · ")

@@ -21,4 +21,8 @@ interface BarcodeCamera {
 interface ScannerModule {
     @Binds
     fun camera(impl: MlKitBarcodeCamera): BarcodeCamera
+
+    /** PH-01: the camera that takes photos. */
+    @Binds
+    fun photoCamera(impl: CameraXPhotoCamera): PhotoCamera
 }

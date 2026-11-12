@@ -22,4 +22,10 @@ sealed interface AddResult {
 /** Adds a photo to an inspection or a receipt to a purchase from a file the beekeeper took or chose (PH-01, TR-02). */
 interface AttachmentAdder {
     suspend fun add(kind: AttachmentKind, ownerId: UUID, uri: String): AddResult
+
+    /**
+     * AT-08: removes the attachment. Without a sync folder its file goes at once when no other live attachment uses it; with
+     * one, a sync run removes it later, because the deletion must reach the other phones first. False when it is gone.
+     */
+    suspend fun remove(id: UUID): Boolean
 }

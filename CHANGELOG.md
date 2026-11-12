@@ -18,7 +18,15 @@ How to write entries (docs/04-architecture/tech-stack-and-build.md#release-notes
 
 ### Deutsch
 
+#### Neu
+- Fotos bei der Inspektion: Nimm bis zu 10 Fotos direkt in der App auf oder wähle sie aus der Galerie. Die Fotos erscheinen als kleine Bilder im Formular, lassen sich im Vollbild ansehen, teilen und entfernen, und der Verlauf des Volks zeigt, wie viele Fotos eine Inspektion hat.
+- Mit der Synchronisation sehen auch deine anderen Geräte die Fotos. Ohne Sync-Ordner weist die App einmal darauf hin, dass die Fotos mit dem Handy verloren gehen.
+
 ### English
+
+#### New
+- Photos for inspections: take up to 10 photos right in the app or choose them from the gallery. The photos show as small pictures in the form, can be viewed full screen, shared and removed, and the colony history shows how many photos an inspection has.
+- With sync, your other devices see the photos too. Without a sync folder, the app tells you once that photos are lost with the phone.
 
 ## [0.22.0] – 2026-11-12
 

@@ -120,6 +120,15 @@ class AttachmentImporterTest {
     }
 
     @Test
+    fun `PH-01 a photo that the camera in the app stored as a file is shrunk like any other`() = runTest {
+        image("camera.jpg", 4000, 3000)
+
+        val file = ok(AttachmentKind.PHOTO, Uri.fromFile(File(dir, "camera.jpg")))
+
+        assertEquals(1600 to 1200, sizeOf(file.bytes))
+    }
+
+    @Test
     fun `AT-03 a receipt image is shrunk to 2000 pixels`() = runTest {
         assertEquals(2000 to 1500, sizeOf(ok(AttachmentKind.RECEIPT, image("receipt.jpg", 4000, 3000)).bytes))
     }

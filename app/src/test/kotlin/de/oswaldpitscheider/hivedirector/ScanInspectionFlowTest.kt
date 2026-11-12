@@ -27,6 +27,7 @@ import de.oswaldpitscheider.hivedirector.core.model.repository.WriteResult
 import de.oswaldpitscheider.hivedirector.core.model.validation.ColonyInput
 import de.oswaldpitscheider.hivedirector.core.model.validation.HiveInput
 import de.oswaldpitscheider.hivedirector.feature.scanner.BarcodeCamera
+import de.oswaldpitscheider.hivedirector.feature.scanner.PhotoCamera
 import de.oswaldpitscheider.hivedirector.feature.scanner.ScannerModule
 import org.junit.Before
 import org.junit.Rule
@@ -64,6 +65,14 @@ class ScanInspectionFlowTest {
         override fun Preview(onCode: (String) -> Unit, torchOn: Boolean, onTorchAvailable: (Boolean) -> Unit, modifier: Modifier) {
             LaunchedEffect(Unit) { onCode(code) }
         }
+    }
+
+    /** PH-01: Robolectric has no camera; the photo camera of the app is not used in this flow. */
+    @BindValue
+    @JvmField
+    val photoCamera: PhotoCamera = object : PhotoCamera {
+        @Composable
+        override fun Preview(takeSignal: Int, outputDir: java.io.File, onSaved: (String) -> Unit, onError: (Throwable) -> Unit, modifier: Modifier) = Unit
     }
 
     @Inject

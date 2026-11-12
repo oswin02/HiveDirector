@@ -25,11 +25,17 @@ import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
+import de.oswaldpitscheider.hivedirector.core.model.Attachment
+import de.oswaldpitscheider.hivedirector.core.model.AttachmentKind
+import de.oswaldpitscheider.hivedirector.core.model.validation.AttachmentInput
+import de.oswaldpitscheider.hivedirector.core.testing.FakeAttachmentRepository
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.extension.RegisterExtension
 import java.time.LocalDate
 
 class ColonyInspectionsViewModelTest {
+
+    private val photos = FakeAttachmentRepository()
 
     @JvmField
     @RegisterExtension
@@ -46,7 +52,7 @@ class ColonyInspectionsViewModelTest {
     private val linde = colony("Linde").also { colonies.colonies.value = listOf(it) }
 
     private fun sectionOf() =
-        ColonyInspectionsViewModel(linde.meta.id, inspections, colonies, persons, hives, apiaries, settings, TEST_CLOCK, TEST_ZONE)
+        ColonyInspectionsViewModel(linde.meta.id, inspections, colonies, persons, hives, apiaries, settings, photos, TEST_CLOCK, TEST_ZONE)
 
     @Test
     fun `HM-41 the detail shows the latest three inspections and says when there are more`() {
@@ -156,5 +162,19 @@ class ColonyInspectionsViewModelTest {
         )
 
         assertEquals(listOf("Hans", null), sectionOf().state.value.rows.map { it.personName })
+    }
+
+    @Test
+    fun `PH-05 an inspection with photos shows how many it has, one without shows none`() {
+        val withPhotos = inspection(linde, "2026-06-01").also { inspections.inspections.value = listOf(it, inspection(linde, "2026-05-01")) }
+        kotlinx.coroutines.runBlocking {
+            repeat(2) { n ->
+                photos.add(AttachmentInput(inspectionId = withPhotos.meta.id, kind = AttachmentKind.PHOTO, hash = "%064x".format(n), mimeType = Attachment.MIME_JPEG, sizeBytes = 1))
+            }
+        }
+
+        val rows = sectionOf().state.value.rows
+
+        assertEquals(listOf(2, 0), rows.map { it.photoCount })
     }
 }

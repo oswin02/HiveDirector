@@ -39,4 +39,18 @@
     <string name="inspections_summary_queenless">Queenless?</string>
     <string name="inspections_kind">Inspection</string>
     <string name="inspections_fill_from_template">Fill from template</string>
+    <string name="inspections_photos">Photos (%1$d of %2$d)</string>
+    <string name="inspections_photo_take">Take photo</string>
+    <string name="inspections_photo_gallery">Choose from gallery</string>
+    <string name="inspections_photo_limit">An inspection holds at most 10 photos.</string>
+    <string name="inspections_photo_not_usable">This file cannot be used as a photo.</string>
+    <string name="inspections_photo_remove_title">Remove photo?</string>
+    <string name="inspections_photo_remove_text">The photo is removed from this inspection.</string>
+    <string name="inspections_photo_hint_title">Photos without sync</string>
+    <string name="inspections_photo_hint_text">Without a sync folder, your photos are lost with this phone. Set up sync to keep them and to see them on your other devices.</string>
+    <string name="inspections_photo_hint_setup">Set up sync</string>
+    <plurals name="inspections_summary_photos">
+        <item quantity="one">%d photo</item>
+        <item quantity="other">%d photos</item>
+    </plurals>
 </resources>

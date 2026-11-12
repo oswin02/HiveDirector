@@ -1,5 +1,11 @@
 package de.oswaldpitscheider.hivedirector.feature.inspections.edit
 
+import android.content.Context
+import android.content.Intent
+import android.net.Uri
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -22,7 +28,13 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.core.content.FileProvider
+import de.oswaldpitscheider.hivedirector.core.model.Attachment
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import java.io.File
 import androidx.compose.ui.unit.dp
 import de.oswaldpitscheider.hivedirector.core.model.Template
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -48,6 +60,8 @@ internal fun InspectionEditScreen(
     colonyId: UUID,
     id: UUID?,
     onClose: () -> Unit,
+    onTakePhoto: (remaining: Int) -> Unit,
+    onOpenSync: () -> Unit,
     viewModel: InspectionEditViewModel = hiltViewModel<InspectionEditViewModel, InspectionEditViewModel.Factory>(
         key = "$colonyId/$id",
         creationCallback = { it.create(colonyId, id) },
@@ -70,6 +84,7 @@ internal fun InspectionEditScreen(
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             InspectionFields(state, viewModel)
+            InspectionPhotos(state, viewModel, onTakePhoto, onOpenSync)
             FormActions(viewModel::save, onDelete = if (state.isNew) null else viewModel::requestDelete)
         }
     }
@@ -82,6 +97,44 @@ internal fun InspectionEditScreen(
             onDismiss = viewModel::dismissDelete,
         )
     }
+}
+
+/** The photos block with the camera, the gallery and sharing wired to Android (PH-01 to PH-03). */
+@Composable
+private fun InspectionPhotos(state: InspectionEditState, viewModel: InspectionEditViewModel, onTakePhoto: (Int) -> Unit, onOpenSync: () -> Unit) {
+    val context = LocalContext.current
+    val gallery = rememberLauncherForActivityResult(ActivityResultContracts.PickMultipleVisualMedia()) { uris ->
+        viewModel.addPhotos(uris.map { it.toString() })
+    }
+    InspectionPhotosSection(
+        state = state,
+        actions = PhotoActions(
+            loadSaved = viewModel::photoBytes,
+            loadPending = { uri -> withContext(Dispatchers.IO) { context.contentResolver.openInputStream(Uri.parse(uri))?.use { it.readBytes() } } },
+            onTake = { onTakePhoto(Attachment.MAX_PHOTOS_PER_INSPECTION - state.photoCount) },
+            onGallery = { gallery.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) },
+            onShare = { sharePhoto(context, it) },
+            onRequestRemove = viewModel::requestRemovePhoto,
+            onConfirmRemove = viewModel::confirmRemovePhoto,
+            onDismissRemove = viewModel::dismissRemovePhoto,
+            onRemovePending = viewModel::removePending,
+            onDismissHint = viewModel::dismissHint,
+            onOpenSync = onOpenSync,
+            onMessageShown = viewModel::photoMessageShown,
+        ),
+    )
+}
+
+/** PH-03: hands the stored file of a photo to the share sheet. */
+private fun sharePhoto(context: Context, photo: PhotoItem) {
+    val file = File(File(context.filesDir, "attachments"), photo.attachment.fileKey)
+    if (!file.exists()) return
+    val uri = FileProvider.getUriForFile(context, "${context.packageName}.photos", file)
+    val send = Intent(Intent.ACTION_SEND)
+        .setType(photo.attachment.mimeType)
+        .putExtra(Intent.EXTRA_STREAM, uri)
+        .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+    context.startActivity(Intent.createChooser(send, null))
 }
 
 /** The fields of an inspection. */

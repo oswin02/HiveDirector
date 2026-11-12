@@ -40,6 +40,7 @@ import de.oswaldpitscheider.hivedirector.core.data.settings.DataStoreDeviceIdPro
 import de.oswaldpitscheider.hivedirector.core.data.settings.DataStoreSettingsRepository
 import de.oswaldpitscheider.hivedirector.core.data.settings.deviceDataStore
 import de.oswaldpitscheider.hivedirector.core.data.settings.settingsDataStore
+import de.oswaldpitscheider.hivedirector.core.model.CapturedPhotos
 import de.oswaldpitscheider.hivedirector.core.model.Clock
 import de.oswaldpitscheider.hivedirector.core.model.ColonySelection
 import de.oswaldpitscheider.hivedirector.core.model.DeviceIdProvider
@@ -137,6 +138,11 @@ object DataModule {
     @Provides
     @Singleton
     fun pickedContainer(): PickedContainer = PickedContainer()
+
+    /** PH-01: the photos taken in the app, handed from the camera screen to the inspection. */
+    @Provides
+    @Singleton
+    fun capturedPhotos(): CapturedPhotos = CapturedPhotos()
 
     /** Asked on every write, so "today" follows the zone the device is in now. */
     @Provides

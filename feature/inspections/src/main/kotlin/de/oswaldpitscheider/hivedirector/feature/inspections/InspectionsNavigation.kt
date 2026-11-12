@@ -8,7 +8,12 @@ import java.util.UUID
 /** Inspection edit of a colony; a null [id] records a new inspection. */
 data class InspectionEditRoute(val colonyId: UUID, val id: UUID?) : NavKey
 
-/** Screens of this feature, wired into the app's navigation by `:app` (ADR 0018). */
-fun EntryProviderScope<NavKey>.inspectionsEntries(back: () -> Unit) {
-    entry<InspectionEditRoute> { route -> InspectionEditScreen(colonyId = route.colonyId, id = route.id, onClose = back) }
+/**
+ * Screens of this feature, wired into the app's navigation by `:app` (ADR 0018). [takePhoto] opens the camera in the app
+ * for [remaining] more photos (PH-01), [openSync] the sync screen (AT-07).
+ */
+fun EntryProviderScope<NavKey>.inspectionsEntries(back: () -> Unit, takePhoto: (remaining: Int) -> Unit, openSync: () -> Unit) {
+    entry<InspectionEditRoute> { route ->
+        InspectionEditScreen(colonyId = route.colonyId, id = route.id, onClose = back, onTakePhoto = takePhoto, onOpenSync = openSync)
+    }
 }

@@ -50,8 +50,17 @@ internal fun CameraPermissionGate(content: @Composable () -> Unit) {
     ScannerConsentGate(agreed, consent::agree) { CameraPermissionRequest(content) }
 }
 
+/** PH-01: the camera for photos; only the permission is asked, Google's scanning library takes no part. */
 @Composable
-private fun CameraPermissionRequest(content: @Composable () -> Unit) {
+internal fun PhotoCameraPermissionGate(content: @Composable () -> Unit) =
+    CameraPermissionRequest(content, why = R.string.scanner_camera_why_photo, title = R.string.scanner_camera_title_photo)
+
+@Composable
+private fun CameraPermissionRequest(
+    content: @Composable () -> Unit,
+    why: Int = R.string.scanner_camera_why,
+    title: Int = R.string.scanner_camera_title,
+) {
     val context = LocalContext.current
     fun granted() = ContextCompat.checkSelfPermission(context, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED
     var allowed by remember { mutableStateOf(granted()) }
@@ -71,6 +80,8 @@ private fun CameraPermissionRequest(content: @Composable () -> Unit) {
     } else {
         CameraExplanation(
             step = step,
+            why = why,
+            title = title,
             onAllow = {
                 when (step) {
                     CameraStep.ASK -> request.launch(Manifest.permission.CAMERA)
@@ -85,13 +96,19 @@ private fun CameraPermissionRequest(content: @Composable () -> Unit) {
 }
 
 @Composable
-internal fun CameraExplanation(step: CameraStep, onAllow: () -> Unit, modifier: Modifier = Modifier) {
+internal fun CameraExplanation(
+    step: CameraStep,
+    onAllow: () -> Unit,
+    modifier: Modifier = Modifier,
+    why: Int = R.string.scanner_camera_why,
+    title: Int = R.string.scanner_camera_title,
+) {
     val (text, button) = when (step) {
-        CameraStep.ASK -> R.string.scanner_camera_why to R.string.scanner_camera_allow
+        CameraStep.ASK -> why to R.string.scanner_camera_allow
         CameraStep.SETTINGS -> R.string.scanner_camera_denied to R.string.scanner_camera_settings
     }
     Column(modifier, verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Text(stringResource(R.string.scanner_camera_title), style = MaterialTheme.typography.titleMedium)
+        Text(stringResource(title), style = MaterialTheme.typography.titleMedium)
         Text(stringResource(text), style = MaterialTheme.typography.bodyMedium)
         Button(onClick = onAllow) { Text(stringResource(button)) }
     }

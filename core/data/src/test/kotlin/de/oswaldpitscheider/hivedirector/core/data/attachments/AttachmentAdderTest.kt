@@ -125,4 +125,44 @@ class AttachmentAdderTest : DatabaseTest() {
         assertEquals(AddResult.OwnerNotFound, result)
         assertTrue(files.keys().isEmpty())
     }
+
+    @Test
+    fun `AT-08 a removed photo is gone and, without a sync folder, so is its file`() = runTest {
+        val inspection = inspection()
+        val photo = (adder.add(AttachmentKind.PHOTO, inspection.meta.id, "content://camera/1") as AddResult.Added).attachment
+
+        assertTrue(adder.remove(photo.meta.id))
+
+        assertTrue(repository.observePhotos(inspection.meta.id).first().isEmpty())
+        assertTrue(files.keys().isEmpty())
+    }
+
+    @Test
+    fun `AT-08 a file that another photo still uses stays`() = runTest {
+        val inspection = inspection()
+        val first = (adder.add(AttachmentKind.PHOTO, inspection.meta.id, "content://camera/same") as AddResult.Added).attachment
+        val second = (adder.add(AttachmentKind.PHOTO, inspection.meta.id, "content://camera/same") as AddResult.Added).attachment
+
+        adder.remove(first.meta.id)
+        assertEquals(setOf(second.fileKey), files.keys())
+
+        adder.remove(second.meta.id)
+        assertTrue(files.keys().isEmpty())
+    }
+
+    @Test
+    fun `AT-08 with a sync folder the file stays until a sync run removes it, since the deletion must reach the other phones`() = runTest {
+        settings.syncFolder.value = "content://folder"
+        val inspection = inspection()
+        val photo = (adder.add(AttachmentKind.PHOTO, inspection.meta.id, "content://camera/1") as AddResult.Added).attachment
+
+        assertTrue(adder.remove(photo.meta.id))
+
+        assertEquals(setOf(photo.fileKey), files.keys())
+    }
+
+    @Test
+    fun `AT-08 removing an unknown photo changes nothing`() = runTest {
+        assertFalse(adder.remove(UUID.randomUUID()))
+    }
 }
