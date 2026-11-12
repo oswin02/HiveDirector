@@ -8,6 +8,8 @@ The vision and [ADR 0001](0001-no-backend-file-sync.md) described HiveDirector a
 ## Decision
 HiveDirector is proprietary software. The `LICENSE` file in the repository is the license; the app shows it word for word (AB-03). Third-party components keep their own licenses and are listed in the app (AB-04, [ADR 0027](0027-third-party-notices-from-build.md)). The sync file stays open, documented JSON ([sync format](../04-architecture/sync-format.md)), so beekeepers are never locked in.
 
+*Changed 2026-11-12:* sections 6 and 7 of the license say that the exclusion of warranty applies only as far as the law permits, and name liability for defective products towards natural persons as one that cannot be limited (Directive (EU) 2024/2853, products placed on the market from 2026-12-09).
+
 ## Alternatives
 - **GNU GPL v3.0, as first planned:** anyone could build, change and pass on the app, provided the source stays open. It does not fit the owner's plans for distribution and possible paid terms. Rejected.
 - **A permissive license (MIT, Apache 2.0):** even fewer restrictions than the GPL. Rejected for the same reason.
