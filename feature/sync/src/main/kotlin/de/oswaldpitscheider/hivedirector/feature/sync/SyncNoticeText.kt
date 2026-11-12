@@ -21,7 +21,7 @@ internal fun noticeText(notice: SyncNotice): String = when (notice) {
     }
     is SyncNotice.ChangeLostToDeletion -> stringResource(R.string.sync_notice_change_lost, subject(notice.subject))
     is SyncNotice.ChangeOverwritten -> stringResource(R.string.sync_notice_change_overwritten, subject(notice.subject))
-    is SyncNotice.DuplicateHiveNumber -> stringResource(R.string.sync_notice_duplicate_number, notice.number, notice.hives.size)
+    is SyncNotice.DuplicateHiveNumber -> pluralStringResource(R.plurals.sync_notice_duplicate_number, notice.hives.size, notice.number, notice.hives.size)
     is SyncNotice.TwoOpenPlacements -> stringResource(R.string.sync_notice_two_open, subject(notice.subject))
     is SyncNotice.PlacementsOverlap -> stringResource(R.string.sync_notice_overlap, subject(notice.subject))
     is SyncNotice.TwoOpenStays -> stringResource(R.string.sync_notice_two_open_stays, subject(notice.subject))

@@ -15,6 +15,7 @@ fun FormTextField(
     label: String,
     value: String,
     onValueChange: (String) -> Unit,
+    modifier: Modifier = Modifier,
     error: String? = null,
     singleLine: Boolean = true,
     wholeNumber: Boolean = false,
@@ -24,7 +25,6 @@ fun FormTextField(
     maxLength: Int? = null,
     /** Shown in grey while the field is empty, e.g. a suggestion. */
     placeholder: String? = null,
-    modifier: Modifier = Modifier,
 ) {
     OutlinedTextField(
         value = value,

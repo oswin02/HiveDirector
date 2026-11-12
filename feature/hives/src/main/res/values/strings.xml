@@ -68,7 +68,10 @@
     <string name="hives_filter_active">Active</string>
     <string name="hives_filter_open_today">Open today</string>
     <string name="hives_inspected_today">Inspected today</string>
-    <string name="hives_today_progress">%1$d of %2$d inspected today</string>
+    <plurals name="hives_today_progress">
+        <item quantity="one">%1$d of %2$d inspected today</item>
+        <item quantity="other">%1$d of %2$d inspected today</item>
+    </plurals>
     <string name="hives_filter_all">All</string>
     <string name="hives_group_no_apiary">Without apiary</string>
     <string name="hives_colony_name">Name</string>
@@ -121,7 +124,10 @@
     <string name="hives_move_no_free">There is no free hive.</string>
     <string name="hives_error_date_before_move_in">The colony only moved into its current hive after this date.</string>
     <string name="hives_error_overlap">The hive or the colony was elsewhere on this date. Choose a later date.</string>
-    <string name="hives_selected">%1$d selected</string>
+    <plurals name="hives_selected">
+        <item quantity="one">%1$d selected</item>
+        <item quantity="other">%1$d selected</item>
+    </plurals>
     <string name="hives_print_labels">Print labels</string>
     <string name="hives_select_for_labels">Select for labels</string>
     <string name="hives_labels_in_advance">Labels in advance</string>

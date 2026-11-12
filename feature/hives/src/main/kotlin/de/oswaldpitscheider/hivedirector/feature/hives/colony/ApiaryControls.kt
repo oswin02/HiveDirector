@@ -17,6 +17,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import de.oswaldpitscheider.hivedirector.feature.hives.R
@@ -81,7 +82,7 @@ internal fun ColonyListMenu(
 @Composable
 internal fun TodayProgressText(progress: TodayProgress) {
     Text(
-        stringResource(R.string.hives_today_progress, progress.inspected, progress.of),
+        pluralStringResource(R.plurals.hives_today_progress, progress.inspected, progress.inspected, progress.of),
         style = MaterialTheme.typography.bodyMedium,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
     )

@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <string name="harvest_title">Honigernte</string>
     <string name="harvest_batches_empty">Noch keine Chargen</string>
     <string name="harvest_batch_add">Charge anlegen</string>
     <string name="harvest_batch_new">Neue Charge</string>
     <string name="harvest_batch_edit">Charge bearbeiten</string>
     <string name="harvest_batch_code">Chargennummer</string>
-    <string name="harvest_batch_code_hint">Steht auf den Gläsern, z. B. 2026-07-A</string>
+    <string name="harvest_batch_code_hint" tools:ignore="TypographyDashes">Steht auf den Gläsern, z. B. 2026-07-A</string>
     <string name="harvest_batch_date">Schleuderdatum</string>
     <string name="harvest_batch_extractor">Schleuder</string>
     <string name="harvest_batch_honey_type">Honigsorte</string>

@@ -53,7 +53,7 @@ class ColonySelectionTest {
 
         composeRule.onNode(hasText("Linde")).performTouchInput { longClick() }
 
-        composeRule.waitForText(composeRule.activity.getString(HivesR.string.hives_selected, 1))
+        composeRule.waitForText(composeRule.activity.resources.getQuantityString(HivesR.plurals.hives_selected, 1, 1))
         listOf(HivesR.string.hives_selection_treat, HivesR.string.hives_selection_task, HivesR.string.hives_selection_template, HivesR.string.hives_migrate)
             .forEach { composeRule.onNode(hasText(text(it))).assertExists() }
     }
@@ -68,7 +68,7 @@ class ColonySelectionTest {
         composeRule.onAllNodes(hasText(text(HivesR.string.hives_selection_scan))).assertCountEquals(0)
         composeRule.onNode(hasText(text(HivesR.string.hives_selection_all_shown))).performClick()
 
-        composeRule.waitForText(composeRule.activity.getString(HivesR.string.hives_selected, 2))
+        composeRule.waitForText(composeRule.activity.resources.getQuantityString(HivesR.plurals.hives_selected, 2, 2))
     }
 
     private fun text(resId: Int) = composeRule.activity.getString(resId)

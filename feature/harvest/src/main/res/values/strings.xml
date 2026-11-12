@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <string name="harvest_title">Honey harvest</string>
     <string name="harvest_batches_empty">No batches yet</string>
     <string name="harvest_batch_add">Add batch</string>
     <string name="harvest_batch_new">New batch</string>
     <string name="harvest_batch_edit">Edit batch</string>
     <string name="harvest_batch_code">Batch code</string>
-    <string name="harvest_batch_code_hint">Printed on the jars, e.g. 2026-07-A</string>
+    <string name="harvest_batch_code_hint" tools:ignore="TypographyDashes">Printed on the jars, e.g. 2026-07-A</string>
     <string name="harvest_batch_date">Extraction date</string>
     <string name="harvest_batch_extractor">Extractor</string>
     <string name="harvest_batch_honey_type">Honey type</string>

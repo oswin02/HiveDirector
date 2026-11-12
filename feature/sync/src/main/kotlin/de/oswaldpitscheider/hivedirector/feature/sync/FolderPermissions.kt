@@ -2,7 +2,7 @@ package de.oswaldpitscheider.hivedirector.feature.sync
 
 import android.content.Context
 import android.content.Intent
-import android.net.Uri
+import androidx.core.net.toUri
 import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn
@@ -25,12 +25,12 @@ class AndroidFolderPermissions @Inject constructor(
     private val log: ErrorLog,
 ) : FolderPermissions {
     override fun persist(uri: String) {
-        context.contentResolver.takePersistableUriPermission(Uri.parse(uri), FLAGS)
+        context.contentResolver.takePersistableUriPermission(uri.toUri(), FLAGS)
     }
 
     override fun release(uri: String) {
         // The permission may already be gone, e.g. after "Connection lost" (SY-06); logged all the same (ER-03).
-        runCatching { context.contentResolver.releasePersistableUriPermission(Uri.parse(uri), FLAGS) }
+        runCatching { context.contentResolver.releasePersistableUriPermission(uri.toUri(), FLAGS) }
             .onFailure { log.error(ErrorArea.SYNC_FOLDER, it) }
     }
 

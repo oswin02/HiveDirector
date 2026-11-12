@@ -24,7 +24,7 @@ navigation3 = "1.2.1"
 lifecycle = "2.11.0"
 documentfile = "1.1.0"
 hiltLifecycle = "1.4.0"
-roborazzi = "1.78.0"
+roborazzi = "1.79.0"
 espresso = "3.7.0"
 aboutlibraries = "15.3.0"
 

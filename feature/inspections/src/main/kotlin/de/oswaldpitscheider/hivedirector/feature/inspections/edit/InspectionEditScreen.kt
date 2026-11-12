@@ -2,7 +2,6 @@ package de.oswaldpitscheider.hivedirector.feature.inspections.edit
 
 import android.content.Context
 import android.content.Intent
-import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
@@ -31,6 +30,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.core.content.FileProvider
+import androidx.core.net.toUri
 import de.oswaldpitscheider.hivedirector.core.model.Attachment
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -110,7 +110,7 @@ private fun InspectionPhotos(state: InspectionEditState, viewModel: InspectionEd
         state = state,
         actions = PhotoActions(
             loadSaved = viewModel::photoBytes,
-            loadPending = { uri -> withContext(Dispatchers.IO) { context.contentResolver.openInputStream(Uri.parse(uri))?.use { it.readBytes() } } },
+            loadPending = { uri -> withContext(Dispatchers.IO) { context.contentResolver.openInputStream(uri.toUri())?.use { it.readBytes() } } },
             onTake = { onTakePhoto(Attachment.MAX_PHOTOS_PER_INSPECTION - state.photoCount) },
             onGallery = { gallery.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) },
             onShare = { sharePhoto(context, it) },

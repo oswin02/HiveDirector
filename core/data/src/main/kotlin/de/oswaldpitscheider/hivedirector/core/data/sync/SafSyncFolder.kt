@@ -1,7 +1,7 @@
 package de.oswaldpitscheider.hivedirector.core.data.sync
 
 import android.content.Context
-import android.net.Uri
+import androidx.core.net.toUri
 import androidx.documentfile.provider.DocumentFile
 import dagger.hilt.android.qualifiers.ApplicationContext
 import de.oswaldpitscheider.hivedirector.core.model.diagnostics.ErrorArea
@@ -110,7 +110,7 @@ class SafSyncFolder @Inject constructor(
 
     /** The folder, or null when the permission is gone or the folder was moved or deleted. */
     private fun folder(uri: String): DocumentFile? = try {
-        DocumentFile.fromTreeUri(context, Uri.parse(uri))?.takeIf { it.exists() && it.isDirectory }
+        DocumentFile.fromTreeUri(context, uri.toUri())?.takeIf { it.exists() && it.isDirectory }
     } catch (e: SecurityException) {
         lost(e, null)
     } catch (e: IllegalArgumentException) {

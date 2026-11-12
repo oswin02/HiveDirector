@@ -68,7 +68,10 @@
     <string name="hives_filter_active">Aktiv</string>
     <string name="hives_filter_open_today">Heute offen</string>
     <string name="hives_inspected_today">Heute durchgesehen</string>
-    <string name="hives_today_progress">%1$d von %2$d heute durchgesehen</string>
+    <plurals name="hives_today_progress">
+        <item quantity="one">%1$d von %2$d heute durchgesehen</item>
+        <item quantity="other">%1$d von %2$d heute durchgesehen</item>
+    </plurals>
     <string name="hives_filter_all">Alle</string>
     <string name="hives_group_no_apiary">Ohne Bienenstand</string>
     <string name="hives_colony_name">Name</string>
@@ -121,7 +124,10 @@
     <string name="hives_move_no_free">Es gibt keine freie Beute.</string>
     <string name="hives_error_date_before_move_in">Das Volk ist erst nach diesem Datum in seine jetzige Beute eingezogen.</string>
     <string name="hives_error_overlap">Die Beute oder das Volk war an diesem Datum anders belegt. Wähle ein späteres Datum.</string>
-    <string name="hives_selected">%1$d ausgewählt</string>
+    <plurals name="hives_selected">
+        <item quantity="one">%1$d ausgewählt</item>
+        <item quantity="other">%1$d ausgewählt</item>
+    </plurals>
     <string name="hives_print_labels">Etiketten drucken</string>
     <string name="hives_select_for_labels">Für Etiketten auswählen</string>
     <string name="hives_labels_in_advance">Etiketten auf Vorrat</string>

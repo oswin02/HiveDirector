@@ -92,7 +92,7 @@ internal fun ColonyListScreen(
     ReadableScaffold(
         topBar = {
             if (inSelection) {
-                AppTopBar(stringResource(R.string.hives_selected, selected.size), onBack = viewModel::clearSelection) {
+                AppTopBar(pluralStringResource(R.plurals.hives_selected, selected.size, selected.size), onBack = viewModel::clearSelection) {
                     // LF-21: deletes the selected colonies after one question.
                     IconButton(onClick = viewModel::requestDelete) {
                         Icon(painterResource(UiR.drawable.ic_delete), stringResource(UiR.string.core_ui_delete))

@@ -16,6 +16,8 @@ import android.graphics.RectF
 import android.graphics.drawable.Drawable
 import de.oswaldpitscheider.hivedirector.core.model.calculation.HiveTypeLabel
 import android.graphics.pdf.PdfDocument
+import androidx.core.graphics.withClip
+import androidx.core.graphics.withRotation
 import android.text.TextPaint
 import android.text.TextUtils
 import de.oswaldpitscheider.hivedirector.core.model.calculation.HoneycombPattern
@@ -145,22 +147,21 @@ object LabelPdf {
             if (i == 0) shape.moveTo(x(px), y(py)) else shape.lineTo(x(px), y(py))
         }
         shape.close()
-        canvas.save()
-        canvas.clipPath(shape)
-        fill.color = color(label.colour)
-        canvas.drawRect(left, top, left + points(rect.widthMm), top + points(rect.heightMm), fill)
-        // QR-48: the honeycomb in the colour of the band; the band and the QR field cover it.
-        val cells = Path()
-        HoneycombPattern.lines(rect.widthMm.toFloat(), rect.heightMm.toFloat()).forEach { line ->
-            line.forEachIndexed { i, (px, py) -> if (i == 0) cells.moveTo(x(px), y(py)) else cells.lineTo(x(px), y(py)) }
+        canvas.withClip(shape) {
+            fill.color = color(label.colour)
+            canvas.drawRect(left, top, left + points(rect.widthMm), top + points(rect.heightMm), fill)
+            // QR-48: the honeycomb in the colour of the band; the band and the QR field cover it.
+            val cells = Path()
+            HoneycombPattern.lines(rect.widthMm.toFloat(), rect.heightMm.toFloat()).forEach { line ->
+                line.forEachIndexed { i, (px, py) -> if (i == 0) cells.moveTo(x(px), y(py)) else cells.lineTo(x(px), y(py)) }
+            }
+            honeycomb.color = color(LabelColours.band(label.colour))
+            canvas.drawPath(cells, honeycomb)
+            lines.appBand?.let { band ->
+                fill.color = color(LabelColours.band(label.colour))
+                canvas.drawRect(left, y(band.topMm), left + points(rect.widthMm), top + points(rect.heightMm), fill)
+            }
         }
-        honeycomb.color = color(LabelColours.band(label.colour))
-        canvas.drawPath(cells, honeycomb)
-        lines.appBand?.let { band ->
-            fill.color = color(LabelColours.band(label.colour))
-            canvas.drawRect(left, y(band.topMm), left + points(rect.widthMm), top + points(rect.heightMm), fill)
-        }
-        canvas.restore()
         canvas.drawRect(left, top, left + points(rect.widthMm), top + points(rect.heightMm), cut)
 
         // QR-31: the QR code black on a white field; the matrix includes its quiet zone of four modules.
@@ -202,10 +203,9 @@ object LabelPdf {
         // Laid out as a line of the strip's length, then turned a quarter back.
         val line = RectF(cx - strip.height() / 2, cy - strip.width() / 2, cx + strip.height() / 2, cy + strip.width() / 2)
         val fitted = fit(value, line.width(), line.height(), TYPE_MIN_PT, bold = false)
-        canvas.save()
-        canvas.rotate(-90f, cx, cy)
-        drawText(canvas, fitted, line, ink, bold = false, halo = halo)
-        canvas.restore()
+        canvas.withRotation(-90f, cx, cy) {
+            drawText(canvas, fitted, line, ink, bold = false, halo = halo)
+        }
     }
 
     /** QR-28: the app icon in colour (QR-31) and the two lines "Managed with HiveDirector" and "hivedirector.app". */

@@ -135,8 +135,8 @@ private fun attachmentsText(status: AttachmentStatus): String {
     val parts = buildList {
         add(pluralStringResource(R.plurals.sync_attachments_count, status.count, status.count))
         add(Formatter.formatShortFileSize(context, status.bytes))
-        if (status.toLoad > 0) add(stringResource(R.string.sync_attachments_to_load, status.toLoad))
-        if (status.damaged > 0) add(stringResource(R.string.sync_attachments_damaged, status.damaged))
+        if (status.toLoad > 0) add(pluralStringResource(R.plurals.sync_attachments_to_load, status.toLoad, status.toLoad))
+        if (status.damaged > 0) add(pluralStringResource(R.plurals.sync_attachments_damaged, status.damaged, status.damaged))
     }
     return parts.joinToString(" · ")
 }

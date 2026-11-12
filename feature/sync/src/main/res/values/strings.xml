@@ -13,8 +13,14 @@
         <item quantity="one">%d file</item>
         <item quantity="other">%d files</item>
     </plurals>
-    <string name="sync_attachments_to_load">%d still to load</string>
-    <string name="sync_attachments_damaged">%d damaged</string>
+    <plurals name="sync_attachments_to_load">
+        <item quantity="one">%d still to load</item>
+        <item quantity="other">%d still to load</item>
+    </plurals>
+    <plurals name="sync_attachments_damaged">
+        <item quantity="one">%d damaged</item>
+        <item quantity="other">%d damaged</item>
+    </plurals>
     <string name="sync_state">State</string>
     <string name="sync_state_idle">Ready</string>
     <string name="sync_state_running">Syncing…</string>
@@ -34,7 +40,10 @@
     </plurals>
     <string name="sync_notice_change_lost">%1$s was deleted. A change to it was lost.</string>
     <string name="sync_notice_change_overwritten">%1$s was changed on two devices at the same time. Only one of the two changes was kept.</string>
-    <string name="sync_notice_duplicate_number">%2$d hives have the number %1$s. Give one of them a new number.</string>
+    <plurals name="sync_notice_duplicate_number">
+        <item quantity="one">%2$d hive has the number %1$s. Give it a new number.</item>
+        <item quantity="other">%2$d hives have the number %1$s. Give one of them a new number.</item>
+    </plurals>
     <string name="sync_notice_two_open">%1$s has two open placements. Please check and end one of them.</string>
     <string name="sync_notice_overlap">The placements of %1$s overlap in time. Please check them.</string>
     <string name="sync_notice_deleted_hive">%1$s lives in a deleted hive according to the data. Move it to another hive.</string>

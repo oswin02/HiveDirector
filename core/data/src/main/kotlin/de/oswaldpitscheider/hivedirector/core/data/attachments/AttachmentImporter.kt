@@ -5,6 +5,7 @@ import android.graphics.Bitmap
 import android.graphics.ImageDecoder
 import android.net.Uri
 import android.provider.OpenableColumns
+import androidx.core.net.toUri
 import dagger.hilt.android.qualifiers.ApplicationContext
 import de.oswaldpitscheider.hivedirector.core.model.Attachment
 import de.oswaldpitscheider.hivedirector.core.model.AttachmentKind
@@ -29,7 +30,7 @@ class AttachmentImporter @Inject constructor(
     private val log: ErrorLog,
 ) : AttachmentImport {
     override suspend fun import(kind: AttachmentKind, uri: String): ImportResult = withContext(Dispatchers.IO) {
-        val uri = Uri.parse(uri)
+        val uri = uri.toUri()
         try {
             val type = context.contentResolver.getType(uri) ?: typeOfFile(uri)
             when {
