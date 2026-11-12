@@ -69,6 +69,12 @@ erDiagram
     Inspection ||--o{ Attachment : "inspectionId"
     MedicinePurchase ||--o{ Attachment : "purchaseId"
     MedicinePurchase |o..o{ Treatment : "purchaseId"
+    Person ||..o{ TimeEntry : "personId"
+    Apiary |o..o{ TimeEntry : "apiaryId"
+    Colony |o..o{ TimeEntry : "colonyId"
+    Person ||..o{ Trip : "personId"
+    Vehicle ||..o{ Trip : "vehicleId"
+    Apiary |o..o{ Trip : "fromApiaryId, toApiaryId"
 ```
 
 ### Apiary
@@ -338,6 +344,42 @@ Someone who works in the operation (WA-01). Not an account: anyone with the sync
 | `name` | String | yes | 1–60 characters after trimming |
 | `active` | Boolean | yes | An inactive person is no longer offered but stays on the records |
 
+### Vehicle
+A vehicle of the operation (VL-01). Lives in the beekeeping file ([ADR 0070](../07-decisions/0070-person-folders-and-vehicles-in-the-beekeeping-file.md)).
+
+| Field | Type | Required | Notes |
+|---|---|---|---|
+| `name` | String | yes | 1–60 characters after trimming |
+| `plate` | String | no | Licence plate |
+| `active` | Boolean | yes | An inactive vehicle is no longer offered but stays on the trips |
+
+### TimeEntry
+Working time of a person (TT-01). Lives in the person's file.
+
+| Field | Type | Required | Notes |
+|---|---|---|---|
+| `personId` | UUID | yes | The person who worked |
+| `date` | LocalDate | yes | Not in the future |
+| `durationMinutes` | Int | yes | 1–1440 |
+| `activity` | Enum | yes | `INSPECTION`, `TREATMENT`, `HARVEST`, `HONEY_PROCESSING`, `FEEDING`, `APIARY_WORK`, `WORKSHOP`, `ADMINISTRATION`, `OTHER` |
+| `apiaryId` | UUID | no | Not together with `colonyId` |
+| `colonyId` | UUID | no | Not together with `apiaryId` |
+| `notes` | String | no | |
+
+### Trip
+A trip with a vehicle (VL-02). Lives in the person's file.
+
+| Field | Type | Required | Notes |
+|---|---|---|---|
+| `personId` | UUID | yes | The driver |
+| `vehicleId` | UUID | yes | |
+| `date` | LocalDate | yes | Not in the future |
+| `distanceKm` | Int | yes | ≥ 1; the difference of the readings when both are given (VL-03) |
+| `startKm`, `endKm` | Int | no | Odometer readings, both or none; `endKm` ≥ `startKm` |
+| `fromApiaryId`, `toApiaryId` | UUID | no | Start and destination as an apiary |
+| `fromText`, `toText` | String | no | Start and destination as free text, when no apiary is chosen |
+| `purpose` | String | no | |
+
 ## Calculated Values
 These values are never stored, so they cannot conflict during sync. Each calculation gets JVM unit tests.
 
@@ -378,6 +420,8 @@ Every reference between records is either hard or soft. This decides what happen
 | `Attachment.inspectionId` | hard | Deleted with it (cascade, AT-09) |
 | `Attachment.purchaseId` | hard | Deleted with it (cascade, TR-07) |
 | `Treatment.purchaseId` | soft | Kept; the treatment shows no purchase (TR-07) |
+| `TimeEntry.apiaryId`, `TimeEntry.colonyId`, `Trip.fromApiaryId`, `Trip.toApiaryId`, `Trip.vehicleId` | soft | Kept; shown as "Unknown apiary", "Unknown colony" or "Unknown vehicle" (BU-07) |
+| `TimeEntry.personId`, `Trip.personId` | soft | People are not deleted, only marked inactive |
 | `Task.apiaryId` | soft | Kept; the task shows no apiary |
 | `Task.containerId` | soft | Kept; shown as "deleted container" (HV-30) |
 | `Task.personId`, `Inspection.personId`, `Treatment.personId`, `Template.personId`, `HarvestRemoval.personId`, `HarvestExtraction.personId` | soft | People are not deleted, only marked inactive (WA-01) |
@@ -415,6 +459,8 @@ These live on each device, never in the sync file. They are kept in two stores:
 | Only mine | Settings | The "Only mine" filter of the due overview and the notification. Default off (WA-04). |
 | Theme mode | Settings | Like the system, light or dark. Default like the system (LF-09). |
 | Wallpaper colours | Settings | Use Android's dynamic colours instead of the honey colours. Default off (LF-01). |
+| Person folders | Device state | Persisted SAF folder URI per connected person (BU-04). Empty until connected. |
+| Running timer | Device state | Start instant, activity and apiary of the timer of the time tracking; empty when none runs (TT-03). |
 | Sync folder | Device state | Persisted SAF folder URI. Empty until chosen. |
 | Last synced file | Device state | Fingerprint of the sync file after the last successful sync and this device's `lastSyncAt` in it, so a run without changes can stop early ([ADR 0039](../07-decisions/0039-skip-unchanged-sync.md)). |
 | Last successful sync | Device state | For the status display only. The 180-day notice uses this device's `lastSyncAt` in the sync file. |
@@ -437,6 +483,7 @@ Apps updated from a version before 0.8.0 kept everything in the settings store. 
 | M20 | `ContainerType`; `HarvestContainer.typeId`; `prefix`, `labelWidthMm` and `labelHeightMm` on `OwnHiveType` and `HiveTypeSetting` ([ADR 0062](../07-decisions/0062-label-size-and-prefix-per-type.md)); database version 8 adds the table and the columns, own types get a prefix from their name; sync format 7 |
 | M22 | `Task.containerId` ([ADR 0064](../07-decisions/0064-tasks-of-apiaries-and-containers.md)); database version 9 adds the column empty; sync format 8 |
 | M24 | `Attachment`, `MedicinePurchase`, `Treatment.purchaseId` ([attachments and register](../02-features/attachments-and-register.md), [ADR 0069](../07-decisions/0069-attachments-as-files-next-to-the-sync-file.md)); database version 10 adds the tables and the column empty; sync format 9 |
+| M25 | `Vehicle` (beekeeping file), `TimeEntry` and `Trip` (person files) ([business area](../02-features/business-area.md), [ADR 0070](../07-decisions/0070-person-folders-and-vehicles-in-the-beekeeping-file.md)); database version 11 adds the three tables empty; sync format 10 |
 
 ## Open Questions
 Open points about the data model are collected in [open questions](../08-delivery/open-questions.md).

@@ -44,7 +44,7 @@ flowchart LR
 | SY-10 | Two open placements for one colony or hive, open placements in a deleted hive, duplicate hive numbers, and live records with a deleted parent are shown as notices. |
 | SY-11 | If this device has not synced for more than 180 days, the user is told that data may be missing. The sync still runs. |
 | SY-12 | The sync screen shows the selected folder, the time of the last successful sync, and the current state (idle, running, error). |
-| SY-13 | The user can disconnect the sync folder. Local data stays. |
+| SY-13 | The user can disconnect the sync folder. Local data stays. Person folders (BU-04 to BU-08, [business area](business-area.md)) are further folders with the same rules. |
 | SY-14 | Settings that are device-local (see [data model](../03-domain/data-model.md#device-local-data-not-synced)) are never written to the sync file. |
 | SY-15 | A live record whose parent (the target of a hard reference, see [data model](../03-domain/data-model.md#references)) is deleted (e.g. an inspection added on one device after the colony was deleted on another) stays hidden and is listed in the sync notice. It does not bring the parent back. |
 | SY-16 | Several people can use the same sync folder (shared through their cloud storage), each on their own devices. No HiveDirector account is involved. |

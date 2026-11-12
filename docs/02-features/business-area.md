@@ -1,0 +1,62 @@
+# Feature – Business Area: Foundation, Time Tracking and Vehicle Logbook
+
+As of: 2026-11-12. Status: binding. Taken up from the backlog (EXT-01, EXT-02 and the shared foundations "business folder and person folders" and "premium") for milestone M25 on 2026-11-12. Decisions of the owner: the business area is a premium subscription ([ADR 0036](../07-decisions/0036-business-area-is-premium.md)); until the sale is legally settled (#99) the area is open as a preview and only the gate is built ([ADR 0071](../07-decisions/0071-premium-gate-as-a-port-open-as-a-preview.md)); the time tracking has fixed activity types, a duration or a timer, and records hours only; the vehicle logbook records distances and purpose, no costs; each person's data lies in a folder of their own ([ADR 0070](../07-decisions/0070-person-folders-and-vehicles-in-the-beekeeping-file.md), [ADR 0032](../07-decisions/0032-sync-format-2.md)).
+
+An operation with staff wants to know how many hours go into which apiary and how many kilometres the vehicles drive. This spec adds the **Business** area to the bottom bar, the sync of person folders, the working hours of a person and a logbook for several vehicles and people. The money, stock and sales modules follow in M26 and use the same foundation.
+
+## User Stories
+- As a beekeeper, I enter how long I worked at an apiary, or I start a timer when I arrive and stop it when I leave.
+- As a member of staff, I see only my own hours and trips, and the management sees the ones of all persons whose folder it connects.
+- As the head of an operation, I see the hours per apiary and per person for a month and hand them to my tax advisor as a table.
+- As a driver, I note a trip with the vehicle, the kilometres and the purpose in a few taps.
+- As the head of an operation, I see how many kilometres each vehicle drove in a year.
+
+## Acceptance Criteria
+
+### The Business Area
+| ID | Criterion |
+|---|---|
+| BU-01 | The bottom bar and the navigation rail have the area "Business" after "Due". Its start page lists the modules "Time" and "Logbook" ("Vehicle logbook"). Further business modules (M26) add their entries there. |
+| BU-02 | Access to the business area goes through a gate ([ADR 0071](../07-decisions/0071-premium-gate-as-a-port-open-as-a-preview.md)). In version 0.24 the gate is open and the start page says once and always at its top that the area is a preview and becomes part of a paid subscription later. When the gate is closed, the area shows only a page about the subscription; records already there stay, keep syncing and can be exported, but none can be added or changed. |
+| BU-03 | Everything about the bees stays usable whatever the gate says (hives, colonies, inspections, treatments, harvest, tasks, labels, sync). No beekeeping module depends on a business module; a build check fails when one does. |
+
+### Person Folders
+| ID | Criterion |
+|---|---|
+| BU-04 | The sync screen lists the connected folders: "Beekeeping" as before and one entry per connected person. "Connect person folder" asks for a person and, through the system folder dialog, a folder. The person's records lie in the file `hivedirector-person-<person id>.json.gz` in it. |
+| BU-05 | A device offers "Connect person folder" for its own person (WA-02) and, for the management, for any active person; there are no accounts, so who sees whose data is decided by the folders a device is given in the storage app. Without "This is me" only the choice of a person is offered, with a hint. A person has at most one folder per device. |
+| BU-06 | Each connected folder syncs on its own with the rules SY-01 to SY-21, at the same moments (SY-04) and in the same run. When one folder fails (permission gone, file damaged, newer format), the others still sync, and the sync screen shows the state of each folder. |
+| BU-07 | A person's file holds only the records of that person (time entries and trips). Records refer from a person's file to beekeeping data (apiary, colony, vehicle), never the other way. When the referred record is not on the device, the entry shows "Unknown apiary" (or colony or vehicle) instead of failing. |
+| BU-08 | Disconnecting a person folder keeps the records on the device, as SY-13 does for the beekeeping folder. The sync screen offers to remove the records of other persons from the device in the same dialog. |
+| BU-09 | Vehicles are records of the beekeeping file, so every device offers them. They hold no personal data. |
+
+### Time Tracking
+| ID | Criterion |
+|---|---|
+| TT-01 | A time entry has the person, a date that is not in the future, a duration of 1 to 1440 minutes, an activity, optionally an apiary or a colony (not both), and notes. The person is the device's person (WA-02) and cannot be changed on a normal device; a device that has connected other persons' folders offers the choice. |
+| TT-02 | The activities are a fixed list: inspection, treatment, harvest, honey processing, feeding, work at the apiary, workshop, administration, other. The list is not editable. |
+| TT-03 | The duration is entered in hours and minutes. Alternatively the beekeeper starts a timer with an activity and optionally an apiary, and stops it later; the stop opens the entry with the elapsed time rounded up to whole minutes, which can be changed before saving. Only one timer runs per device. It is stored on the device and survives a restart of the app. A timer older than 24 hours is not turned into an entry: the stop asks for the duration. |
+| TT-04 | The list of the time entries is newest first, one month at a time with the sum of the month; it shows the entries of the device's person. Where the device has records of other persons, a filter chooses one person or all. |
+| TT-05 | Totals for a month or a year are shown per activity and per apiary, and where the device has several persons per person. |
+| TT-06 | An entry can be changed and deleted by its owner's device. Deleting follows the sync rules for deleted records (SY-09). |
+| TT-07 | Entries are exported for a month or a year as CSV through the share dialog, with the columns date, person, activity, apiary, colony, minutes, hours (decimal) and notes. |
+| TT-08 | The app records only the hours the person enters or the timer they start. It records no location and no times of day outside the timer, and nobody sees the hours of a person unless they connected that person's folder. A short notice says so when a person folder is connected first and below the first time entry; it points out that the operation may have to inform its staff and agree on the use of such records with them. |
+
+### Vehicle Logbook
+| ID | Criterion |
+|---|---|
+| VL-01 | Vehicles are added, renamed and marked inactive in the logbook: a name of 1 to 60 characters and optionally the licence plate. An inactive vehicle is no longer offered but stays on the trips. |
+| VL-02 | A trip has the person, the vehicle, a date that is not in the future, the distance, optionally the odometer reading at the start and at the end, a start and a destination, and a purpose. Start and destination are an apiary or free text. The person is the device's person as in TT-01. |
+| VL-03 | The distance is entered in whole kilometres, or it is the difference of the two odometer readings, which must then both be given with the end not below the start. A distance of 0 is refused. |
+| VL-04 | After choosing the vehicle the start reading is suggested from the end reading of the vehicle's latest trip. |
+| VL-05 | The purpose is free text; the last five purposes are offered for a quick choice. |
+| VL-06 | The list of the trips is newest first, one year at a time, with the totals per vehicle, and where the device has several persons per person; a filter chooses a vehicle or a person. |
+| VL-07 | A trip can be changed and deleted by its owner's device. |
+| VL-08 | The trips of a year are exported as CSV and as a PDF with the totals per vehicle, through the share dialog. |
+| VL-09 | The logbook is the operation's own record. The app does not claim that it meets the formal requirements of an official logbook of the tax authority; the logbook says so in one line. |
+
+## Out of Scope
+- The purchase of the subscription (Google Play Billing), its price and period, and the terms ([#99](https://github.com/oswin02/HiveDirector/issues/99), [open questions](../08-delivery/open-questions.md#business)).
+- The business folder and its file (M26: the first business data).
+- Costs and fuel of trips (they belong to the expenses, EXT-11), the position of the vehicle, automatic recording of hours or trips.
+- Approval of hours by the management, wages, payroll.

@@ -76,6 +76,8 @@ Each file records one decision that shaped the project, with the alternatives th
 | [0067](0067-support-period-of-five-years-or-more.md) | Support period of five years or more | accepted |
 | [0068](0068-security-tooling.md) | Security tooling: mail contact, Dependabot, CycloneDX, pinned actions | accepted |
 | [0069](0069-attachments-as-files-next-to-the-sync-file.md) | Attachments as files next to the sync file | accepted |
+| [0070](0070-person-folders-and-vehicles-in-the-beekeeping-file.md) | Person folders, and vehicles in the beekeeping file | accepted |
+| [0071](0071-premium-gate-as-a-port-open-as-a-preview.md) | The premium gate is a port, and it is open as a preview | accepted |
 
 ## Writing a New Record
 - File name: `NNNN-short-title.md`, numbered in order. Numbers are never reused.

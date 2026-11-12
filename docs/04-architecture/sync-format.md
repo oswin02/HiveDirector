@@ -242,6 +242,7 @@ SAF gives no file locking. Two devices can write at nearly the same time:
 | 7 | M20: label sizes, prefixes and container types, see [format 7](#format-7); files of format 6 are upgraded |
 | 8 | M22: tasks of containers, see [format 8](#format-8); files of format 7 are upgraded |
 | 9 | M24: attachments and medicine purchases, see [format 9](#format-9); files of format 8 are upgraded |
+| 10 | M25: vehicles, the person file with time entries and trips, see [format 10](#format-10); files of format 9 are upgraded |
 
 ## Format 2
 Decided in [ADR 0032](../07-decisions/0032-sync-format-2.md); the app had not been released, so there is no upgrade step from format 1: a file `hivedirector-sync.json` is not looked at, and content of format 1 is reported as damaged (LO-03).
@@ -298,6 +299,15 @@ Adds the attachments of M24 ([attachments and register](../02-features/attachmen
 - **Upgrade from format 8.** The two new arrays start empty; every treatment gets `purchaseId` as `null`.
 - **Files.** The content of an attachment is the file `attachments/<hash>.<ending>` in the folder of the sync file (`.jpg` for `image/jpeg`, `.pdf` for `application/pdf`). It is not part of the JSON and not merged: a name is the SHA-256 of the content, so a file never changes. A sync run (1) writes the files of local attachments that are not in the folder yet, (2) merges and writes the sync file, (3) loads the files of attachments that are missing on the device and checks their hash (AT-04 to AT-06). A failed load does not fail the sync; it is tried again in the next run. Every run writes again the files of local attachments that the folder lacks. After the tombstone cleanup, files that no attachment record refers to any more are removed from the device, and from the folder when they were last changed more than a week ago, because the device that wrote a file lists it in the sync file only a little later (AT-08). A file without a known time of change stays.
 - **Checks.** An attachment whose parent is deleted is hidden with it (cascade, AT-09; SY-15 for one that arrives later).
+
+## Format 10
+Adds the business area of M25 ([business area](../02-features/business-area.md), [ADR 0070](../07-decisions/0070-person-folders-and-vehicles-in-the-beekeeping-file.md)).
+
+- **Header.** Every file gets `area` (`bees` or `person`) after `formatVersion`; a person file gets `personId` after it. A file whose `area` or `personId` does not match the folder it was connected as is rejected like a damaged file (SY-07) and not written.
+- **Beekeeping file** (`hivedirector-bees.json.gz`). As format 9, plus the array `vehicles` (`name`, `plate`, `active`), written last.
+- **Person file** (`hivedirector-person-<person id>.json.gz`, BU-04). The same structure with the header, `devices` and the arrays `timeEntries` (`personId`, `date`, `durationMinutes`, `activity`, `apiaryId`, `colonyId`, `notes`) and `trips` (`personId`, `vehicleId`, `date`, `distanceKm`, `startKm`, `endKm`, `fromApiaryId`, `fromText`, `toApiaryId`, `toText`, `purpose`), in this order. It contains only records with its `personId`; records of other persons are not written to it and, if found in it, are ignored.
+- **Upgrade from format 9.** The beekeeping file gets `area` `bees` and an empty `vehicles`. There are no person files before format 10.
+- **Merge and run.** Each connected folder is merged with the rules of the [merge](#merge) on its own; a sync run does this folder by folder, and a failing folder does not stop the others (BU-06). The tombstone cleanup runs for all files. Soft references into the beekeeping file are not checked across files (BU-07).
 
 ## Tests
 Run against a fake file, never against real cloud storage.

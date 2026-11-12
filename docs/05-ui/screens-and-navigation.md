@@ -17,13 +17,14 @@ As of: 2026-11-12. Status: binding for the principles and the navigation structu
 - Every field can be read by screen readers with its label and value, also fields that open a picker (dates).
 
 ## Navigation Structure
-Bottom navigation with the areas **Colonies**, **Apiaries**, **Due** and **More**, plus a floating scan button ([ADR 0054](../07-decisions/0054-colonies-and-apiaries-as-separate-areas.md), LO-05, LO-14 to LO-17); **Business** follows with the first business module. Up to 0.10 the areas were Colonies, Hives, Due and More; from 0.11 to 0.17 Apiaries (with the colony list as start for one apiary), Due and More. From medium window width (600 dp) a navigation rail at the left edge instead, with the scan button at its top (LS-01, LS-02).
+Bottom navigation with the areas **Colonies**, **Apiaries**, **Due**, **Business** (from M25, BU-01) and **More**, plus a floating scan button ([ADR 0054](../07-decisions/0054-colonies-and-apiaries-as-separate-areas.md), LO-05, LO-14 to LO-17); **Business** follows with the first business module. Up to 0.10 the areas were Colonies, Hives, Due and More; from 0.11 to 0.17 Apiaries (with the colony list as start for one apiary), Due and More. From medium window width (600 dp) a navigation rail at the left edge instead, with the scan button at its top (LS-01, LS-02).
 
 | Area | Start screen | Purpose |
 |---|---|---|
 | Colonies | Colony list of all colonies | Colonies grouped by apiary with search and filters; opens a colony (LO-14) |
 | Apiaries | Apiary overview | Every apiary with what it needs; opens the colonies of an apiary and the work there (LO-15) |
 | Due | Due overview | Inspections due, treatment withdrawal ends, tasks (RM-37, WA-03) |
+| Business | Business start page | The modules Time and Logbook, the preview note while the gate is open, the page about the subscription when it is closed (BU-01, BU-02) |
 | More | Menu | Top bar (LF-02); hives, harvest, templates, sync, people, settings, about, scrollable; a dot on the area and on the sync entry while there are unread sync notices (SY-20) |
 
 Each area keeps its own history. Tapping the active area returns to its start screen. Back on the start screen of another area goes to Colonies; back on Colonies leaves the app. The app opens on the area used last (LO-16). The scan button is shown on the start screens of the areas and on the colony list of an apiary (LS-02).
@@ -133,6 +134,11 @@ flowchart LR
 | Task edit | Due overview, colony detail, colony list of an apiary, container, batch detail, notification | Title, date (may be in the future), colony, apiary or container, person in charge (this device's person for a new task), notes; delete for an existing task | RM-20, RM-36, WA-02, WA-03, WA-22, HV-30 |
 | Apiary overview / edit | Apiaries | Apiaries with location, number of active colonies, overdue inspections and running withdrawal periods; an apiary shows its colonies, editing from there; "Navigate" for an apiary with coordinates; in the edit "Use current position" and "Paste coordinates" | HM-01–04, LO-04, AL-01–04, AL-10 |
 | Choose apiary for a shared position | Android's share sheet (a place shared to HiveDirector) | "New apiary" and the existing apiaries; the choice opens that apiary's edit with latitude and longitude filled in, saved only with "Save"; a message for shared text without a position | AL-05 |
+| Time | Business | The entries of a month with the sum, change of month, filter by person, add entry, start or stop the timer, totals per activity and apiary, CSV export, the notice about the use of the hours | TT-01–TT-08 |
+| Time entry edit | Time | Date, hours and minutes, activity, apiary or colony, notes; with the timer the elapsed time | TT-01–TT-03, TT-06 |
+| Vehicle logbook | Business | The trips of a year with the totals per vehicle, filters, add trip, vehicles, CSV and PDF export, a line that it is no official logbook | VL-01–VL-09 |
+| Trip edit | Vehicle logbook | Vehicle, date, distance or odometer readings, start and destination, purpose with the last five | VL-02–VL-05, VL-07 |
+| Sync folders | Sync | The connected folders with the state of each, connect or disconnect a person folder | BU-04–BU-08 |
 | People | More | People of the operation, add, rename, mark inactive; "This is me" | WA-01, WA-02 |
 | Templates | More | Templates by kind and name in their order, reorder, add, mark as quick action; "Scan with template" | TP-01, TP-10, TP-21 |
 | Template edit | Templates | Kind (only for a new template), name, the fields of the kind; for a treatment the withdrawal days empty with a line that they come from the product label; delete | TP-01–TP-04 |

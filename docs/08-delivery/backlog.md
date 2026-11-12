@@ -14,8 +14,8 @@ IDs (`EXT-NN`) are stable and never reused.
 ## Overview
 | ID | Extension | Main impact |
 |---|---|---|
-| EXT-01 | Time tracking per person | New records; uses Person (M13); each person sees only their own; **business area, premium** |
-| EXT-02 | Vehicle logbook for several vehicles and people | New entities Vehicle and Trip; uses Person (M13) and apiaries; each person sees only their own; **business area, premium** |
+| EXT-01 | Time tracking per person | **Taken up in M25** ([business area](../02-features/business-area.md)) |
+| EXT-02 | Vehicle logbook for several vehicles and people | **Taken up in M25** ([business area](../02-features/business-area.md)) |
 | EXT-03 | Treatment register for measures against varroa, with purchase receipts | **Taken up in M24** ([attachments and register](../02-features/attachments-and-register.md)) |
 | EXT-04 | General calendar for events | Overlaps with reminders and the due overview |
 | EXT-05 | Growing degree sum (Grünland-Temperatursumme) for weather stations in South Tyrol | First feature with internet access; external data source |
