@@ -14,7 +14,7 @@ Read the folders in numeric order. Each folder builds on the ones before it.
 | 03 | [`03-domain/`](03-domain/) | Which data exists and which rules apply to it | [Data model](03-domain/data-model.md) |
 | 04 | [`04-architecture/`](04-architecture/) | How the code is organised and built | [Architecture](04-architecture/architecture.md), [Tech stack and build](04-architecture/tech-stack-and-build.md), [Sync format](04-architecture/sync-format.md) |
 | 05 | [`05-ui/`](05-ui/) | What the user sees | [Screens and navigation](05-ui/screens-and-navigation.md) |
-| 06 | [`06-quality/`](06-quality/) | How correctness is proven | [Testing strategy](06-quality/testing-strategy.md) |
+| 06 | [`06-quality/`](06-quality/) | How correctness is proven | [Testing strategy](06-quality/testing-strategy.md), [Cyber resilience](06-quality/cyber-resilience.md) |
 | 07 | [`07-decisions/`](07-decisions/) | Why things are the way they are | [Decision records](07-decisions/README.md) |
 | 08 | [`08-delivery/`](08-delivery/) | In which order to build, and what is still open | [Roadmap](08-delivery/roadmap.md), [Backlog](08-delivery/backlog.md), [Open questions](08-delivery/open-questions.md) |
 

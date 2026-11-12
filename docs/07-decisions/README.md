@@ -74,6 +74,7 @@ Each file records one decision that shaped the project, with the alternatives th
 | [0065](0065-coverage-with-jacoco-on-demand.md) | Coverage with JaCoCo, on demand | accepted |
 | [0066](0066-ml-kit-consent-before-the-first-scan.md) | ML Kit only after consent before the first scan | accepted, extends QR-20 and QR-21 |
 | [0067](0067-support-period-of-five-years-or-more.md) | Support period of five years or more | accepted |
+| [0068](0068-security-tooling.md) | Security tooling: mail contact, Dependabot, CycloneDX, pinned actions | accepted |
 
 ## Writing a New Record
 - File name: `NNNN-short-title.md`, numbered in order. Numbers are never reused.

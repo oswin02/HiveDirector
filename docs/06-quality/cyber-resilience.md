@@ -1,0 +1,76 @@
+# HiveDirector – Cyber Resilience
+
+As of: 2026-11-12. Status: draft. The decisions in it were agreed with the project owner on 2026-11-12. The legal reading is based on summaries of Regulation (EU) 2024/2847 (Cyber Resilience Act, CRA) and has not been checked against the text or by a lawyer; check the points marked *to check* before relying on them.
+
+How HiveDirector meets the CRA and what it does about security vulnerabilities. The tools are chosen in [ADR 0068](../07-decisions/0068-security-tooling.md), the support period in [ADR 0067](../07-decisions/0067-support-period-of-five-years-or-more.md). The checklist is [issue #97](https://github.com/oswin02/HiveDirector/issues/97).
+
+## Role and Scope
+- HiveDirector is a product with digital elements that is offered on Google Play, and the premium subscription ([ADR 0036](../07-decisions/0036-business-area-is-premium.md)) makes it a commercial activity. The CRA is treated as applying.
+- The manufacturer is the owner of the project, Oswald Pitscheider (name and address as in the legal notice, AB-06).
+- The product is in no "important" or "critical" class. The conformity assessment is an internal check by the manufacturer (*to check*).
+- Dates: the duty to report actively exploited vulnerabilities and severe incidents applies since 2026-09-11, all other duties from 2027-12-11. The app is not yet public on Google Play (2026-11-11); this process must work before it is.
+
+## Reporting a Vulnerability
+- Reports go to **hivedirector@proton.me**, in German, English or Italian. The address is in `SECURITY.md`, in `/.well-known/security.txt` and on the page `/security/` of `hivedirector.app` (the repository is private, so the website is the public place).
+- The policy asks reporters to give the app version and the steps to reproduce, to keep details private until a fix is out, and not to touch other people's data. It promises not to take action against reporters who follow it.
+- Response targets (proposed): confirmation within 7 days, a first assessment within 14 days, a fix or a decision within 90 days; an actively exploited vulnerability is handled at once.
+
+## Handling and Reporting Duty
+1. **Receive and confirm.** Write down date, reporter, version and the report in a private log (not in the public repository).
+2. **Assess.** Reproduce, decide severity and whether the vulnerability is actively exploited.
+3. **Fix.** Change the code test-first, release a new version, state the fix in the release notes in plain words.
+4. **Report to the authorities** when a vulnerability is actively exploited or an incident is severe (CRA Art. 14): an early warning within 24 hours of becoming aware, a notification within 72 hours, a final report 14 days after a fix or measure is available (for incidents: one month after the notification). Reports go through ENISA's single reporting platform, which routes them to the national CSIRT as well (*to check on the ENISA website: whether the platform is live and its address; the sources disagreed*).
+5. **Inform users.** Release notes and the store listing; for a serious case also a notice on the website.
+6. **Close.** Add the case to the log and check whether the risk assessment below needs a change.
+
+## Software Bill of Materials
+- Every release has a machine-readable SBOM in the CycloneDX JSON format, generated from the Gradle build, attached to the GitHub release as `HiveDirector-X.Y.Z.cdx.json`.
+- The list of libraries in the about screen ([ADR 0027](../07-decisions/0027-third-party-notices-from-build.md)) is for users and is not the SBOM.
+- Which format the CRA expects in detail is set by its Annex I Part II and the later technical guidance (*to check*).
+
+## Dependencies
+- Dependabot watches the Gradle dependencies and the GitHub Actions weekly and reports known vulnerabilities.
+- Security updates go into the next release; for an actively exploited vulnerability the release is made at once.
+- Every GitHub Action is pinned by its commit SHA, with the version as a comment, so a changed action cannot enter a release build unnoticed.
+
+## Support Period
+Security updates are free of charge for at least five years after the release of a version, and as long as the app is in the store ([ADR 0067](../07-decisions/0067-support-period-of-five-years-or-more.md), AB-08).
+
+## Risk Assessment (draft)
+The app has no server and no account ([ADR 0001](../07-decisions/0001-no-backend-file-sync.md)). The developer receives no user data, which limits what can go wrong.
+
+| Surface | Threat | Measure |
+|---|---|---|
+| Records on the phone | Another app or person reads them | App-private storage; no export besides the sync file and the user's own share actions; Android's backup carries records but not the device state (SY-21) |
+| Sync file in the user's folder | People with access to the folder read or change it | Not encrypted; the folder belongs to the user and the privacy policy says who sees it; a damaged file, a file of another format or one from a newer app version is rejected and nothing is written (SY-07, SY-08) |
+| QR labels and their links | A forged label creates or opens records | A scan opens records and creates none without the beekeeper's confirmation (QR-25); the UUID decides; unknown codes only show a notice; links are verified App Links (QR-26) |
+| Google Maps short links | A shared link leads somewhere harmful | The app only follows links of Google hosts, with a few redirects, and sends no records (AL-05, AL-14) |
+| Camera and scanning library | Data goes to Google unasked | Consent before the first scan, withdrawable (QR-55, QR-56, [ADR 0066](../07-decisions/0066-ml-kit-consent-before-the-first-scan.md)); checked in the emulator |
+| Position of the phone | Position leaks | Read only on a tap, never in the background, never sent by the app (AL-14) |
+| Error report | Content of records leaks | No record content, addresses replaced, shared only by the beekeeper (ER-02) |
+| Third-party libraries | A known vulnerability in a dependency | SBOM and Dependabot, see above |
+| Build and release | A changed tool or stolen key puts bad code into a release | Actions pinned by SHA; keystore and passwords outside the repository, in CI secrets; Google Play delivers the app |
+
+Review this table at the end of every milestone and after every report.
+
+## Technical Documentation
+What the technical documentation consists of, and where it lives:
+- The specification in `docs/` (requirements, features, data model, architecture, decisions) and this document, in the repository.
+- The SBOM of each release, on its GitHub release.
+- The test results of every change, in the CI runs; `./gradlew test` passes before a task counts as done.
+- The log of reported vulnerabilities (private, with the owner).
+
+The documentation and the EU declaration of conformity are kept for ten years or for the support period, whichever is longer (*to check*). The repository is private on GitHub: keep a copy of the documentation and of each release outside GitHub as well.
+
+## Declaration of Conformity and CE Marking
+Due before the product is made available after 2027-12-11. Content and form follow the Regulation's annexes, and the owner has to sign it. Nothing is prepared yet; the open point is in [open questions](../08-delivery/open-questions.md#security-and-compliance).
+
+## Not Part of This Step
+- Gradle dependency verification (checksums of all libraries).
+- Shrinking the release build with R8.
+
+Both are possible later and need their own issues.
+
+## Upkeep
+- Renew the `Expires` date of `security.txt` at every release; it must never be more than a year ahead.
+- Check the points marked *to check* before the app goes public.
