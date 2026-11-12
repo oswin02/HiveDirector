@@ -14,6 +14,7 @@ enum class TopLevelDestination(val root: NavKey, @param:StringRes val label: Int
     COLONIES(ColonyListRoute, R.string.nav_colonies, UiR.drawable.ic_emoji_nature),
     APIARIES(ApiariesRoute, R.string.nav_apiaries, UiR.drawable.ic_location_on),
     DUE(DueOverviewRoute, R.string.nav_due, UiR.drawable.ic_event_upcoming),
+    BUSINESS(BusinessRoute, R.string.nav_business, UiR.drawable.ic_work),
     MORE(MoreRoute, R.string.nav_more, UiR.drawable.ic_menu),
     ;
 

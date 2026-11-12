@@ -37,7 +37,7 @@ The work at the apiary itself (what is inspected today, actions for many colonie
 | ID | Criterion |
 |---|---|
 | LO-04 | The apiary overview lists every apiary with its number of active colonies, the number of overdue inspections and of running withdrawal periods; apiaries with overdue inspections come first, then by name. Tapping an apiary shows its colonies; editing the apiary is reached from there. |
-| LO-05 | *Changed 2026-11-05 ([ADR 0054](../07-decisions/0054-colonies-and-apiaries-as-separate-areas.md)):* The bottom bar has the areas "Colonies", "Apiaries", "Due" and "More"; the area "Business" is added with the first business module. Each area always shows what its name says. The scan button stays on the start screens of the areas. |
+| LO-05 | *Changed 2026-11-05 ([ADR 0054](../07-decisions/0054-colonies-and-apiaries-as-separate-areas.md)):* The bottom bar has the areas "Colonies", "Apiaries", "Due", "Business" (from M25, BU-01) and "More". Each area always shows what its name says. The scan button stays on the start screens of the areas. |
 | LO-14 | "Colonies" starts with the colony list of all colonies, grouped by apiary, with the search, the filter by apiary and the filters active, all (LO-06, LF-04). |
 | LO-15 | "Apiaries" always starts with the apiary overview (LO-04), also with one apiary or none. |
 | LO-16 | The app opens on the area used last. At the first start it opens on "Colonies" for up to three apiaries, else on "Apiaries". The area used last is a device setting. |

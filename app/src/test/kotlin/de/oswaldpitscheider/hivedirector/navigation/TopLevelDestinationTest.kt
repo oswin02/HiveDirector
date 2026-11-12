@@ -6,13 +6,13 @@ import de.oswaldpitscheider.hivedirector.feature.reminders.DueOverviewRoute
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 
-// Screens and navigation, ADR 0054: the areas Colonies, Apiaries, Due and More.
+// Screens and navigation, ADR 0054: the areas Colonies, Apiaries, Due, Business and More.
 class TopLevelDestinationTest {
 
     @Test
-    fun `LO-05 the bottom bar has the areas colonies, apiaries, due and more`() {
+    fun `LO-05 the bottom bar has the areas colonies, apiaries, due, business and more`() {
         assertEquals(
-            listOf(TopLevelDestination.COLONIES, TopLevelDestination.APIARIES, TopLevelDestination.DUE, TopLevelDestination.MORE),
+            listOf(TopLevelDestination.COLONIES, TopLevelDestination.APIARIES, TopLevelDestination.DUE, TopLevelDestination.BUSINESS, TopLevelDestination.MORE),
             TopLevelDestination.entries,
         )
     }
@@ -24,6 +24,6 @@ class TopLevelDestinationTest {
 
     @Test
     fun `LO-05 every area has its own start screen`() {
-        assertEquals(listOf(ColonyListRoute, ApiariesRoute, DueOverviewRoute, MoreRoute), TopLevelDestination.entries.map { it.root })
+        assertEquals(listOf(ColonyListRoute, ApiariesRoute, DueOverviewRoute, BusinessRoute, MoreRoute), TopLevelDestination.entries.map { it.root })
     }
 }

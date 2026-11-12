@@ -162,6 +162,7 @@ fun HiveDirectorApp(
                 rememberViewModelStoreNavEntryDecorator(),
             ),
             entryProvider = entryProvider {
+                entry<BusinessRoute> { BusinessStartRoute(onOpen = backStack::navigate) }
                 entry<MoreRoute> {
                     MoreScreen(
                         onHives = { backStack.navigate(HiveListRoute) },
