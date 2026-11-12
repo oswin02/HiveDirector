@@ -63,13 +63,13 @@ What the technical documentation consists of, and where it lives:
 The documentation and the EU declaration of conformity are kept for ten years or for the support period, whichever is longer (*to check*). The repository is private on GitHub: keep a copy of the documentation and of each release outside GitHub as well.
 
 ## Declaration of Conformity and CE Marking
-Due before the product is made available after 2027-12-11. Content and form follow the Regulation's annexes, and the owner has to sign it. Nothing is prepared yet; the open point is in [open questions](../08-delivery/open-questions.md#security-and-compliance).
+Due before the product is made available after 2027-12-11. Content and form follow the Regulation's annexes, and the owner has to sign it. Nothing is prepared yet; it is tracked in [#144](https://github.com/oswin02/HiveDirector/issues/144), the open point is in [open questions](../08-delivery/open-questions.md#security-and-compliance).
 
 ## Not Part of This Step
-- Gradle dependency verification (checksums of all libraries).
-- Shrinking the release build with R8.
+- Gradle dependency verification (checksums of all libraries), [#145](https://github.com/oswin02/HiveDirector/issues/145).
+- Shrinking the release build with R8, [#146](https://github.com/oswin02/HiveDirector/issues/146).
 
-Both are possible later and need their own issues.
+Both are possible later.
 
 ## Upkeep
 - Renew the `Expires` date of `security.txt` at every release; it must never be more than a year ahead.
