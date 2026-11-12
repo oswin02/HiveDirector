@@ -30,6 +30,9 @@ import de.oswaldpitscheider.hivedirector.core.model.Template
 import de.oswaldpitscheider.hivedirector.core.model.TemplateContent
 import de.oswaldpitscheider.hivedirector.core.model.Scale1to5
 import de.oswaldpitscheider.hivedirector.core.model.Treatment
+import de.oswaldpitscheider.hivedirector.core.model.Attachment
+import de.oswaldpitscheider.hivedirector.core.model.AttachmentKind
+import de.oswaldpitscheider.hivedirector.core.model.MedicinePurchase
 import java.time.Instant
 import java.time.LocalDate
 import java.util.UUID
@@ -65,7 +68,7 @@ object SyncFixtures {
     )
     val treatment = Treatment(
         meta(6), colony.meta.id, LocalDate.of(2026, 7, 20), LocalDate.of(2026, 7, 24), "Oxalsäure", "50 ml", 0, null,
-        personId = person.meta.id,
+        personId = person.meta.id, purchaseId = id(25),
     )
     val batch = HarvestBatch(meta(7), "2026-07-A", LocalDate.of(2026, 7, 1), "Anna", "Blüte", null, containerId = id(21), emptiedOn = LocalDate.of(2026, 7, 20))
     /** Format 6 (HV-26): a container of honey. */
@@ -78,6 +81,21 @@ object SyncFixtures {
 
     /** Format 8 (HV-30): a task of a container. */
     val containerTask = Task(meta(24), null, LocalDate.of(2026, 8, 3), "Rühren", null, null, containerId = id(21))
+
+    /** Format 9 (TR-01): a purchase of a medicine, with a receipt. */
+    val purchase = MedicinePurchase(
+        meta(25), "Oxalsäure 3,5 %", "Oxalsäure-Dihydrat", "B-2026-17", LocalDate.of(2026, 7, 1), "Imkereibedarf Huber", "2 × 1 l", null,
+    )
+    /** Format 9 (PH-01): a photo of the inspection. */
+    val photo = Attachment(
+        meta(26), inspectionId = inspection.meta.id, purchaseId = null, kind = AttachmentKind.PHOTO,
+        hash = "a".repeat(64), mimeType = "image/jpeg", sizeBytes = 412_000, fileName = null, position = 0,
+    )
+    /** Format 9 (TR-02): a receipt of the purchase. */
+    val receipt = Attachment(
+        meta(27), inspectionId = null, purchaseId = purchase.meta.id, kind = AttachmentKind.RECEIPT,
+        hash = "b".repeat(64), mimeType = "application/pdf", sizeBytes = 88_000, fileName = "rechnung.pdf", position = 0,
+    )
 
     /** Format 6 (HV-12): one removal in combs, with an estimate. */
     val removal = HarvestRemoval(
@@ -105,7 +123,7 @@ object SyncFixtures {
 
     val allRecords = listOf(
         apiary, hive, typedHive, colony, placement, stay, inspection, treatment, batch, entry, person, task, apiaryTask, containerTask, ownType,
-        treatmentTemplate, inspectionTemplate, taskTemplate, typeSetting, removal, extraction, container, containerType,
+        treatmentTemplate, inspectionTemplate, taskTemplate, typeSetting, removal, extraction, container, containerType, photo, receipt, purchase,
     )
 
     val file = SyncFile(

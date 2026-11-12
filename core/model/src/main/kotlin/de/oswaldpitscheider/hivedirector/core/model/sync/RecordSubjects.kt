@@ -1,6 +1,8 @@
 package de.oswaldpitscheider.hivedirector.core.model.sync
 
 import de.oswaldpitscheider.hivedirector.core.model.Apiary
+import de.oswaldpitscheider.hivedirector.core.model.Attachment
+import de.oswaldpitscheider.hivedirector.core.model.MedicinePurchase
 import de.oswaldpitscheider.hivedirector.core.model.Colony
 import de.oswaldpitscheider.hivedirector.core.model.ColonyPlacement
 import de.oswaldpitscheider.hivedirector.core.model.ContainerType
@@ -50,6 +52,8 @@ internal object RecordSubjects {
             is HarvestExtraction -> named(record.batchId)
             is HarvestContainer -> record.name
             is ContainerType -> record.name
+            is Attachment -> named(record.parentId)
+            is MedicinePurchase -> record.product
         }
     }
 
@@ -61,6 +65,7 @@ internal object RecordSubjects {
         is HarvestRemoval -> record.date
         is HarvestExtraction -> record.date
         is Task -> record.dueDate
+        is MedicinePurchase -> record.purchasedOn
         else -> null
     }
 }

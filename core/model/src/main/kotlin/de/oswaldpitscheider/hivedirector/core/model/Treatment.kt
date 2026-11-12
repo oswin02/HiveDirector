@@ -19,6 +19,8 @@ data class Treatment(
     val notes: String? = null,
     /** Soft reference: who treated (WA-02). */
     val personId: UUID? = null,
+    /** Soft reference: the medicine purchase it came from (TR-03). */
+    val purchaseId: UUID? = null,
 ) : SyncedRecord {
     override val parentId: UUID? get() = colonyId
 }

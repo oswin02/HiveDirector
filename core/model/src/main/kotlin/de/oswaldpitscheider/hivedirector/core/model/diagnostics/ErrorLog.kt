@@ -10,6 +10,7 @@ enum class ErrorArea(val label: String) {
     SYNC_FOLDER("Sync folder"),
     LABELS("Labels"),
     SHORT_LINK("Short link"),
+    ATTACHMENTS("Attachments"),
     NOTIFICATIONS("Notifications"),
     CRASH("Crash"),
 }

@@ -1,6 +1,8 @@
 package de.oswaldpitscheider.hivedirector.core.model.sync
 
 import de.oswaldpitscheider.hivedirector.core.model.Apiary
+import de.oswaldpitscheider.hivedirector.core.model.Attachment
+import de.oswaldpitscheider.hivedirector.core.model.MedicinePurchase
 import de.oswaldpitscheider.hivedirector.core.model.Colony
 import de.oswaldpitscheider.hivedirector.core.model.ColonyPlacement
 import de.oswaldpitscheider.hivedirector.core.model.ContainerType
@@ -47,6 +49,10 @@ enum class RecordKind(val arrayName: String) {
     HARVEST_CONTAINER("harvestContainers"),
     /** Format 7 (HV-28): written after all other arrays. */
     CONTAINER_TYPE("containerTypes"),
+    /** Format 9 (AT-04): written after all other arrays. */
+    ATTACHMENT("attachments"),
+    /** Format 9 (TR-01): written after all other arrays. */
+    MEDICINE_PURCHASE("medicinePurchases"),
     ;
 
     companion object {
@@ -69,6 +75,8 @@ enum class RecordKind(val arrayName: String) {
             is HarvestExtraction -> HARVEST_EXTRACTION
             is HarvestContainer -> HARVEST_CONTAINER
             is ContainerType -> CONTAINER_TYPE
+            is Attachment -> ATTACHMENT
+            is MedicinePurchase -> MEDICINE_PURCHASE
         }
     }
 }

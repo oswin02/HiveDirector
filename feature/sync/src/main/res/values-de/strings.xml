@@ -8,6 +8,13 @@
     <string name="sync_folder_unreachable">Nicht erreichbar</string>
     <string name="sync_last">Letzte Synchronisation</string>
     <string name="sync_last_never">Noch nie</string>
+    <string name="sync_attachments">Anhänge</string>
+    <plurals name="sync_attachments_count">
+        <item quantity="one">%d Datei</item>
+        <item quantity="other">%d Dateien</item>
+    </plurals>
+    <string name="sync_attachments_to_load">%d noch zu laden</string>
+    <string name="sync_attachments_damaged">%d beschädigt</string>
     <string name="sync_state">Status</string>
     <string name="sync_state_idle">Bereit</string>
     <string name="sync_state_running">Synchronisiert …</string>
@@ -54,6 +61,8 @@
     <string name="sync_kind_harvest_extraction">Schleuderung</string>
     <string name="sync_kind_harvest_container">Behälter</string>
     <string name="sync_kind_container_type">Behältertyp</string>
+    <string name="sync_kind_attachment">Anhang</string>
+    <string name="sync_kind_medicine_purchase">Arzneimittelkauf</string>
     <string name="sync_notice_two_open_stays">%1$s steht gleichzeitig an zwei Ständen. Bitte prüfe ihre Stände.</string>
     <string name="sync_notice_stays_overlap">Die Stände von %1$s überschneiden sich zeitlich. Bitte prüfe sie.</string>
     <string name="sync_notice_hive_with_two_types">%1$s hatte zwei Beutentypen; angezeigt wird der vordefinierte. Bitte wähle ihren Typ neu.</string>

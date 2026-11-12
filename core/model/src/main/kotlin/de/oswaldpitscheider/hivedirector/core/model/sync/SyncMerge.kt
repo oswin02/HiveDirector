@@ -67,8 +67,8 @@ object SyncMerge {
     private class Cancellation(val deletedAt: Instant, val winner: RecordMeta)
 
     /**
-     * Children deleted in the same cascade as a parent whose deletion was cancelled come back with it.
-     * Returns the number of restored children per parent.
+     * Children deleted in the same cascade as a parent whose deletion was cancelled come back with it, and so do their
+     * children (a colony's inspections and their photos). Returns the number of restored records per cancelled parent.
      */
     private fun restoreCascades(
         localById: Map<UUID, SyncItem>,
@@ -78,25 +78,37 @@ object SyncMerge {
         notices: MutableMap<UUID, (Map<UUID, SyncItem>) -> SyncNotice>,
     ): Map<UUID, Int> {
         val counts = mutableMapOf<UUID, Int>()
-        for (id in result.keys.toList()) {
-            val l = localById[id] ?: continue
-            val r = remoteById[id] ?: continue
-            if (l.meta.isDeleted == r.meta.isDeleted) continue
-            val alive = (if (l.meta.isDeleted) r else l) as? SyncItem.Live ?: continue
-            val dead = if (l.meta.isDeleted) l else r
-            val parentId = alive.record.parentId ?: continue
-            val parent = cancelled[parentId] ?: continue
-            if (dead.meta.deletedAt != parent.deletedAt) continue
+        // A restored child is itself a parent whose deletion was cancelled, with the root of the chain for the count.
+        val parents = LinkedHashMap<UUID, Pair<Cancellation, UUID>>()
+        cancelled.forEach { (id, cancellation) -> parents[id] = cancellation to id }
+        val done = mutableSetOf<UUID>()
+        var progress = true
+        while (progress) {
+            progress = false
+            for (id in result.keys.toList()) {
+                if (id in done) continue
+                val l = localById[id] ?: continue
+                val r = remoteById[id] ?: continue
+                if (l.meta.isDeleted == r.meta.isDeleted) continue
+                val alive = (if (l.meta.isDeleted) r else l) as? SyncItem.Live ?: continue
+                val dead = if (l.meta.isDeleted) l else r
+                val parentId = alive.record.parentId ?: continue
+                val (parent, root) = parents[parentId] ?: continue
+                if (dead.meta.deletedAt != parent.deletedAt) continue
 
-            if (result.getValue(id).meta.isDeleted) {
-                // The restore is a change later than the deletion, so every other device keeps it too.
-                val meta = RecordMeta(id, maxOf(l.meta.version, r.meta.version) + 1, parent.winner.updatedAt, parent.winner.updatedBy, null)
-                result[id] = SyncItem.Live(alive.record.withMeta(meta))
-            } else {
-                // Already restored on another device: counted with the parent, no notice of its own.
-                notices.remove(id)
+                if (result.getValue(id).meta.isDeleted) {
+                    // The restore is a change later than the deletion, so every other device keeps it too.
+                    val meta = RecordMeta(id, maxOf(l.meta.version, r.meta.version) + 1, parent.winner.updatedAt, parent.winner.updatedBy, null)
+                    result[id] = SyncItem.Live(alive.record.withMeta(meta))
+                } else {
+                    // Already restored on another device: counted with the parent, no notice of its own.
+                    notices.remove(id)
+                }
+                counts[root] = (counts[root] ?: 0) + 1
+                parents[id] = parent to root
+                done += id
+                progress = true
             }
-            counts[parentId] = (counts[parentId] ?: 0) + 1
         }
         return counts
     }

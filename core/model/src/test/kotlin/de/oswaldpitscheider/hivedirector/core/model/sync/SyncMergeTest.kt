@@ -148,6 +148,20 @@ class SyncMergeTest {
     }
 
     @Test
+    fun `AT-09 SY-18 a cancelled deletion of a colony also restores the photos of its inspections, deleted in the same cascade`() {
+        val photo = SyncFixtures.photo.copy(inspectionId = inspection.meta.id)
+        val photoDeleted = photo.deletedAt(2, t10)
+        val local = live(colonyEdited, inspection.at(1, SyncFixtures.AT), photo.at(1, SyncFixtures.AT))
+        val remote = listOf(tombstone(colonyDeleted), tombstone(inspectionDeleted), tombstone(photoDeleted))
+
+        val result = merge(local, remote, base = mapOf(colony.meta.id to 2, inspection.meta.id to 1, photo.meta.id to 1))
+
+        val restored = photo.withMeta(RecordMeta(photo.meta.id, 3, t11, DEVICE_B, null))
+        assertEquals(SyncItem.Live(restored), result.items.single { it.meta.id == photo.meta.id })
+        assertEquals(listOf(SyncNotice.DeletionCancelled(subject(colony, "Robinie"), restored = 2)), result.notices)
+    }
+
+    @Test
     fun `SY-18 children deleted on their own stay deleted when the parent's deletion is cancelled`() {
         val local = live(colonyEdited, treatment.at(1, SyncFixtures.AT))
         val remote = listOf(tombstone(colonyDeleted), tombstone(treatmentOnItsOwn))

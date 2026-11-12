@@ -21,4 +21,6 @@ fun <T : SyncedRecord> T.withMeta(meta: RecordMeta): T = when (this as SyncedRec
     is HarvestExtraction -> (this as HarvestExtraction).copy(meta = meta)
     is HarvestContainer -> (this as HarvestContainer).copy(meta = meta)
     is ContainerType -> (this as ContainerType).copy(meta = meta)
+    is Attachment -> (this as Attachment).copy(meta = meta)
+    is MedicinePurchase -> (this as MedicinePurchase).copy(meta = meta)
 } as T

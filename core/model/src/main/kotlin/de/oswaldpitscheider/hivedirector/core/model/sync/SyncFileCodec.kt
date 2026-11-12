@@ -5,7 +5,10 @@ import de.oswaldpitscheider.hivedirector.core.model.Colony
 import de.oswaldpitscheider.hivedirector.core.model.ColonyOrigin
 import de.oswaldpitscheider.hivedirector.core.model.ColonyPlacement
 import de.oswaldpitscheider.hivedirector.core.model.ColonyStatus
+import de.oswaldpitscheider.hivedirector.core.model.Attachment
+import de.oswaldpitscheider.hivedirector.core.model.AttachmentKind
 import de.oswaldpitscheider.hivedirector.core.model.ContainerType
+import de.oswaldpitscheider.hivedirector.core.model.MedicinePurchase
 import de.oswaldpitscheider.hivedirector.core.model.Grams
 import de.oswaldpitscheider.hivedirector.core.model.HarvestBatch
 import de.oswaldpitscheider.hivedirector.core.model.HarvestContainer
@@ -64,13 +67,13 @@ object SyncFileCodec {
      * record kinds of working at the apiary (format 3), the hive types (sync format, "Format 4", ADR 0042) and the
      * templates (format 5, TP-01).
      */
-    const val FORMAT_VERSION = 8
+    const val FORMAT_VERSION = 9
 
     /**
      * Upgrade steps for older files: the step at key n turns version n into n + 1. Format 1 has none: the app had
      * no users when format 2 replaced it, so a file of format 1 is not read (LO-03).
      */
-    private val upgrades: Map<Int, (JsonObject) -> JsonObject> = mapOf(2 to ::upgradeFrom2, 3 to ::upgradeFrom3, 4 to ::upgradeFrom4, 5 to ::upgradeFrom5, 6 to ::upgradeFrom6, 7 to ::upgradeFrom7)
+    private val upgrades: Map<Int, (JsonObject) -> JsonObject> = mapOf(2 to ::upgradeFrom2, 3 to ::upgradeFrom3, 4 to ::upgradeFrom4, 5 to ::upgradeFrom5, 6 to ::upgradeFrom6, 7 to ::upgradeFrom7, 8 to ::upgradeFrom8)
 
     /** WA-01 to WA-03: reminders become tasks, nothing has a person yet. WA-11: the apiary of a hive becomes a stay. */
     private fun upgradeFrom2(root: JsonObject): JsonObject {
@@ -159,6 +162,14 @@ object SyncFileCodec {
     private fun upgradeFrom7(root: JsonObject): JsonObject {
         val tasks = (root["tasks"] as? JsonArray).orEmpty().map { JsonObject((it as JsonObject) + ("containerId" to JsonNull)) }
         return JsonObject(root + ("tasks" to JsonArray(tasks)))
+    }
+
+    /** Format 9 (AT-12): no attachments and no purchases yet, and no treatment names a purchase. */
+    private fun upgradeFrom8(root: JsonObject): JsonObject {
+        val treatments = (root["treatments"] as? JsonArray).orEmpty().map { JsonObject((it as JsonObject) + ("purchaseId" to JsonNull)) }
+        return JsonObject(
+            root + ("treatments" to JsonArray(treatments)) + ("attachments" to JsonArray(emptyList())) + ("medicinePurchases" to JsonArray(emptyList())),
+        )
     }
 
     /** The oldest version that is still read. */
@@ -299,6 +310,7 @@ object SyncFileCodec {
             "withdrawalDays" to JsonPrimitive(record.withdrawalDays),
             "notes" to record.notes.json(),
             "personId" to record.personId.json(),
+            "purchaseId" to record.purchaseId.json(),
         )
         is HarvestBatch -> listOf(
             "code" to record.code.json(),
@@ -313,6 +325,27 @@ object SyncFileCodec {
         is HarvestContainer -> listOf("name" to record.name.json(), "typeId" to record.typeId.json())
         // Format 7 (HV-28): a kind of container.
         is ContainerType -> listOf("name" to record.name.json(), "prefix" to record.prefix.json()) + record.labelSize.json()
+        // Format 9 (AT-04): a photo or a receipt; the file is next to the sync file.
+        is Attachment -> listOf(
+            "inspectionId" to record.inspectionId.json(),
+            "purchaseId" to record.purchaseId.json(),
+            "kind" to record.kind.code.json(),
+            "hash" to record.hash.json(),
+            "mimeType" to record.mimeType.json(),
+            "sizeBytes" to JsonPrimitive(record.sizeBytes),
+            "fileName" to record.fileName.json(),
+            "position" to JsonPrimitive(record.position),
+        )
+        // Format 9 (TR-01): a purchase of a medicine.
+        is MedicinePurchase -> listOf(
+            "product" to record.product.json(),
+            "activeIngredient" to record.activeIngredient.json(),
+            "batchNumber" to record.batchNumber.json(),
+            "purchasedOn" to record.purchasedOn.json(),
+            "supplier" to record.supplier.json(),
+            "quantity" to record.quantity.json(),
+            "notes" to record.notes.json(),
+        )
         is HarvestEntry -> listOf(
             "batchId" to record.batchId.json(),
             "colonyId" to record.colonyId.json(),
@@ -437,6 +470,7 @@ object SyncFileCodec {
             RecordKind.TREATMENT -> Treatment(
                 meta, o.uuid("colonyId"), o.date("date"), o.dateOrNull("endDate"), o.string("product"),
                 o.stringOrNull("dose"), o.int("withdrawalDays"), o.stringOrNull("notes"), o.uuidOrNull("personId"),
+                o.uuidOrNull("purchaseId"),
             )
             RecordKind.HARVEST_BATCH -> HarvestBatch(
                 meta, o.string("code"), o.date("date"), o.stringOrNull("extractorName"), o.stringOrNull("honeyType"),
@@ -444,6 +478,14 @@ object SyncFileCodec {
             )
             RecordKind.HARVEST_CONTAINER -> HarvestContainer(meta, o.string("name"), o.uuidOrNull("typeId"))
             RecordKind.CONTAINER_TYPE -> ContainerType(meta, o.string("name"), o.string("prefix"), o.labelSize())
+            RecordKind.ATTACHMENT -> Attachment(
+                meta, o.uuidOrNull("inspectionId"), o.uuidOrNull("purchaseId"), o.code("kind", AttachmentKind::fromCode), o.string("hash"),
+                o.string("mimeType"), o.int("sizeBytes"), o.stringOrNull("fileName"), o.int("position"),
+            )
+            RecordKind.MEDICINE_PURCHASE -> MedicinePurchase(
+                meta, o.string("product"), o.stringOrNull("activeIngredient"), o.stringOrNull("batchNumber"), o.date("purchasedOn"),
+                o.stringOrNull("supplier"), o.stringOrNull("quantity"), o.stringOrNull("notes"),
+            )
             RecordKind.HARVEST_ENTRY -> HarvestEntry(meta, o.uuid("batchId"), o.uuidOrNull("colonyId"), Grams(o.int("amountGrams")))
             RecordKind.PERSON -> Person(meta, o.string("name"), o.boolean("active"))
             RecordKind.TASK -> Task(

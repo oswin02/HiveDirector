@@ -126,4 +126,19 @@ enum class ValidationError {
 
     /** HV-28: a container type that a live container has cannot be deleted. */
     CONTAINER_TYPE_IN_USE,
+
+    /** AT-01: a photo belongs to exactly one inspection, a receipt to exactly one purchase. */
+    ATTACHMENT_OWNER_INVALID,
+
+    /** AT-04: the hash is 64 lowercase hexadecimal characters. */
+    ATTACHMENT_HASH_INVALID,
+
+    /** AT-03: only JPEG and PDF; a photo is always a JPEG. */
+    ATTACHMENT_TYPE_NOT_ALLOWED,
+
+    /** AT-03: a PDF is at most 10 MB. */
+    ATTACHMENT_TOO_LARGE,
+
+    /** PH-01, TR-02: an inspection holds at most 10 photos, a purchase at most 5 receipts. */
+    TOO_MANY_ATTACHMENTS,
 }

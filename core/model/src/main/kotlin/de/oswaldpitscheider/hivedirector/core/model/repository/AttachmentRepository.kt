@@ -1,0 +1,24 @@
+package de.oswaldpitscheider.hivedirector.core.model.repository
+
+import de.oswaldpitscheider.hivedirector.core.model.Attachment
+import de.oswaldpitscheider.hivedirector.core.model.validation.AttachmentInput
+import kotlinx.coroutines.flow.Flow
+import java.util.UUID
+
+/** The photos and receipts (AT-01 to AT-12, ADR 0069). Reads return live records only. */
+interface AttachmentRepository {
+    /** The photos of an inspection in the order they were added (PH-04). */
+    fun observePhotos(inspectionId: UUID): Flow<List<Attachment>>
+
+    /** The receipts of a purchase in the order they were added. */
+    fun observeReceipts(purchaseId: UUID): Flow<List<Attachment>>
+
+    /** How many live photos each inspection has; inspections without are missing (PH-05). */
+    fun observePhotoCounts(): Flow<Map<UUID, Int>>
+
+    /** Adds the attachment at the end. Rejects an 11th photo of an inspection and a 6th receipt of a purchase (PH-01, TR-02). */
+    suspend fun add(input: AttachmentInput): WriteResult<Attachment>
+
+    /** AT-08: deletes the record; the file stays until no record refers to it. */
+    suspend fun delete(id: UUID): WriteResult<Unit>
+}
