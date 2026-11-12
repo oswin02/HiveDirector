@@ -18,7 +18,13 @@ How to write entries (docs/04-architecture/tech-stack-and-build.md#release-notes
 
 ### Deutsch
 
+#### Neu
+- Bei Behandlungen für viele Völker wählst du jetzt einmal „Arzneimittel aus“ dem Kauf: im Formular für mehrere Völker, beim Anwenden einer Vorlage auf ausgewählte Völker und beim Scannen mit einer Behandlungsvorlage. Jede Behandlung der Runde nennt dann diesen Kauf. Die Auswahl erscheint nur, solange Käufe erfasst sind; beim Scannen kommt dafür ein Schritt vor der Kamera.
+
 ### English
+
+#### New
+- For treatments of many colonies you now choose "Medicine from" the purchase once: in the form for several colonies, when applying a template to selected colonies and when scanning with a treatment template. Every treatment of the round then names that purchase. The choice only shows while purchases are recorded; when scanning, there is one step before the camera for it.
 
 ## [0.23.0] – 2026-11-12
 
