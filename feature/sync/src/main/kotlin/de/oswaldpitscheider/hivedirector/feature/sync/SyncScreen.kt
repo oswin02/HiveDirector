@@ -8,7 +8,12 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.Checkbox
+import androidx.compose.foundation.layout.Row
+import androidx.compose.ui.Alignment
+import java.util.UUID
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.HorizontalDivider
@@ -38,6 +43,7 @@ import de.oswaldpitscheider.hivedirector.core.ui.component.ConfirmDialog
 import de.oswaldpitscheider.hivedirector.core.ui.component.FactItem
 import de.oswaldpitscheider.hivedirector.core.ui.layout.ReadableScaffold
 import de.oswaldpitscheider.hivedirector.core.ui.state.LoadingIndicator
+import de.oswaldpitscheider.hivedirector.core.ui.R as UiR
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
@@ -50,6 +56,15 @@ internal fun SyncScreen(onClose: () -> Unit, viewModel: SyncViewModel = hiltView
     // SY-02, SY-03: the system dialog offers every folder provider: Drive, Nextcloud, OneDrive, local storage.
     val chooseFolder = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
         uri?.let { viewModel.choose(it.toString()) }
+    }
+    // BU-04, BU-05: first the person, then the folder from the system dialog.
+    var choosingPerson by rememberSaveable { mutableStateOf(false) }
+    var personForFolder by rememberSaveable { mutableStateOf<String?>(null) }
+    var disconnectingPerson by rememberSaveable { mutableStateOf<String?>(null) }
+    val choosePersonFolder = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
+        val person = personForFolder
+        if (uri != null && person != null) viewModel.connectPersonFolder(UUID.fromString(person), uri.toString())
+        personForFolder = null
     }
     LaunchedEffect(state.notices) { if (state.notices.isNotEmpty()) viewModel.noticesSeen() }
 
@@ -78,12 +93,65 @@ internal fun SyncScreen(onClose: () -> Unit, viewModel: SyncViewModel = hiltView
                     onDisconnect = { confirmingDisconnect = true },
                 )
             }
+            HorizontalDivider()
+            PersonFolders(
+                state = state,
+                onConnect = { choosingPerson = true },
+                onDisconnect = { disconnectingPerson = it },
+            )
             if (state.notices.isNotEmpty()) {
                 HorizontalDivider()
                 Text(stringResource(R.string.sync_notices), style = MaterialTheme.typography.titleMedium)
                 state.notices.forEach { Notice(noticeText(it)) }
             }
         }
+    }
+
+    if (choosingPerson) {
+        AlertDialog(
+            onDismissRequest = { choosingPerson = false },
+            title = { Text(stringResource(R.string.sync_person_choose)) },
+            text = {
+                Column {
+                    state.connectablePersons.forEach { person ->
+                        TextButton(
+                            onClick = {
+                                choosingPerson = false
+                                personForFolder = person.meta.id.toString()
+                                choosePersonFolder.launch(null)
+                            },
+                            modifier = Modifier.fillMaxWidth(),
+                        ) { Text(person.name) }
+                    }
+                }
+            },
+            confirmButton = {},
+            dismissButton = { TextButton(onClick = { choosingPerson = false }) { Text(stringResource(UiR.string.core_ui_cancel)) } },
+        )
+    }
+
+    disconnectingPerson?.let { person ->
+        var removeOthers by rememberSaveable { mutableStateOf(false) }
+        AlertDialog(
+            onDismissRequest = { disconnectingPerson = null },
+            title = { Text(stringResource(R.string.sync_person_disconnect_title)) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(stringResource(R.string.sync_person_disconnect_text))
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Checkbox(checked = removeOthers, onCheckedChange = { removeOthers = it })
+                        Text(stringResource(R.string.sync_person_remove_others))
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    disconnectingPerson = null
+                    viewModel.disconnectPersonFolder(UUID.fromString(person), removeOthers)
+                }) { Text(stringResource(R.string.sync_disconnect)) }
+            },
+            dismissButton = { TextButton(onClick = { disconnectingPerson = null }) { Text(stringResource(UiR.string.core_ui_cancel)) } },
+        )
     }
 
     if (confirmingDisconnect) {
@@ -97,6 +165,32 @@ internal fun SyncScreen(onClose: () -> Unit, viewModel: SyncViewModel = hiltView
             },
             onDismiss = { confirmingDisconnect = false },
         )
+    }
+}
+
+/** BU-04 to BU-06, BU-08: the connected person folders and the way to connect another. */
+@Composable
+private fun PersonFolders(state: SyncScreenState, onConnect: () -> Unit, onDisconnect: (String) -> Unit) {
+    Text(stringResource(R.string.sync_person_folders), style = MaterialTheme.typography.titleMedium)
+    Text(stringResource(R.string.sync_person_explanation), style = MaterialTheme.typography.bodyMedium)
+    state.personFolders.forEach { entry ->
+        Card(modifier = Modifier.fillMaxWidth()) {
+            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text(entry.personName ?: stringResource(R.string.sync_person_unknown), style = MaterialTheme.typography.titleSmall)
+                FactItem(label = stringResource(R.string.sync_folder), value = entry.folderName ?: stringResource(R.string.sync_folder_unreachable))
+                FactItem(label = stringResource(R.string.sync_state), value = stringResource(statusLabel(entry.status)))
+                (entry.status as? SyncStatus.Failed)?.let { Notice(stringResource(errorText(it.error))) }
+                TextButton(onClick = { onDisconnect(entry.person.toString()) }) { Text(stringResource(R.string.sync_disconnect)) }
+            }
+        }
+    }
+    // BU-05: without This is me only the choice of a person is offered, with a hint.
+    if (state.thisIsMeMissing) Text(stringResource(R.string.sync_person_this_is_me), style = MaterialTheme.typography.bodySmall)
+    OutlinedButton(onClick = onConnect, enabled = state.connectablePersons.isNotEmpty(), modifier = Modifier.fillMaxWidth()) {
+        Text(stringResource(R.string.sync_person_connect))
+    }
+    if (state.connectablePersons.isEmpty() && state.personFolders.isEmpty()) {
+        Text(stringResource(R.string.sync_person_add_people), style = MaterialTheme.typography.bodySmall)
     }
 }
 

@@ -85,6 +85,27 @@ class DataStoreSettingsRepository(
         }
     }
 
+    override val personFolders: Flow<Map<UUID, String>> = device.read { prefs -> parsePersonFolders(prefs[DeviceKeys.PERSON_FOLDERS]) }
+
+    override suspend fun connectPersonFolder(person: UUID, uri: String) = editPersonFolders { it + (person to uri) }
+
+    override suspend fun disconnectPersonFolder(person: UUID) = editPersonFolders { it - person }
+
+    /** Reads and writes in one edit, so two changes at once cannot lose one. */
+    private suspend fun editPersonFolders(change: (Map<UUID, String>) -> Map<UUID, String>) {
+        device.edit { prefs ->
+            val next = change(parsePersonFolders(prefs[DeviceKeys.PERSON_FOLDERS]))
+            if (next.isEmpty()) prefs.remove(DeviceKeys.PERSON_FOLDERS) else prefs[DeviceKeys.PERSON_FOLDERS] = next.entries.joinToString("\n") { (id, uri) -> "$id $uri" }
+        }
+    }
+
+    /** A URI holds no space (it is percent-encoded); a line that does not fit is ignored. */
+    private fun parsePersonFolders(text: String?): Map<UUID, String> = text.orEmpty().lines().mapNotNull { line ->
+        val id = line.substringBefore(' ', "").let { runCatching { UUID.fromString(it) }.getOrNull() }
+        val uri = line.substringAfter(' ', "")
+        if (id != null && uri.isNotEmpty()) id to uri else null
+    }.toMap()
+
     override val lastSuccessfulSync: Flow<Instant?> = device.read { prefs ->
         prefs[DeviceKeys.LAST_SUCCESSFUL_SYNC]?.let(Instant::ofEpochMilli)
     }

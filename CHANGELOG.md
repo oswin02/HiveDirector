@@ -21,12 +21,14 @@ How to write entries (docs/04-architecture/tech-stack-and-build.md#release-notes
 #### Neu
 - Bei Behandlungen für viele Völker wählst du jetzt einmal „Arzneimittel aus“ dem Kauf: im Formular für mehrere Völker, beim Anwenden einer Vorlage auf ausgewählte Völker und beim Scannen mit einer Behandlungsvorlage. Jede Behandlung der Runde nennt dann diesen Kauf. Die Auswahl erscheint nur, solange Käufe erfasst sind; beim Scannen kommt dafür ein Schritt vor der Kamera.
 - Neuer Bereich „Business“ in der unteren Leiste, vorerst als Vorschau: Er wird später Teil eines kostenpflichtigen Abos, alles rund um deine Bienen bleibt kostenlos.
+- Sync mit Personenordnern: Die Arbeitszeiten und Fahrten einer Person können in einem eigenen Ordner liegen, den du auf dem Sync-Bildschirm pro Person verbindest. So sieht nur, wer den Ordner bekommt, die Einträge dieser Person.
 
 ### English
 
 #### New
 - For treatments of many colonies you now choose "Medicine from" the purchase once: in the form for several colonies, when applying a template to selected colonies and when scanning with a treatment template. Every treatment of the round then names that purchase. The choice only shows while purchases are recorded; when scanning, there is one step before the camera for it.
 - New area "Business" in the bottom bar, as a preview for now: it will become part of a paid subscription later, everything about your bees stays free.
+- Sync with person folders: the working hours and trips of a person can lie in a folder of their own, which you connect per person on the sync screen. That way only those who get the folder see that person's records.
 
 ## [0.23.0] – 2026-11-12
 

@@ -3,7 +3,12 @@ package de.oswaldpitscheider.hivedirector.feature.sync
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import de.oswaldpitscheider.hivedirector.core.model.Person
+import de.oswaldpitscheider.hivedirector.core.model.repository.PersonRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.SettingsRepository
+import de.oswaldpitscheider.hivedirector.core.model.sync.PersonalRecords
+import de.oswaldpitscheider.hivedirector.core.model.sync.SyncArea
+import de.oswaldpitscheider.hivedirector.core.model.sync.SyncNotices
 import de.oswaldpitscheider.hivedirector.core.model.sync.AttachmentOverview
 import de.oswaldpitscheider.hivedirector.core.model.sync.AttachmentStatus
 import de.oswaldpitscheider.hivedirector.core.model.sync.SyncFolder
@@ -19,6 +24,7 @@ import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import java.time.Instant
+import java.util.UUID
 import javax.inject.Inject
 
 data class SyncScreenState(
@@ -32,7 +38,16 @@ data class SyncScreenState(
     val notices: List<SyncNotice> = emptyList(),
     /** AT-10 */
     val attachments: AttachmentStatus = AttachmentStatus.NONE,
+    /** BU-04, BU-06: the connected person folders, by the person's name. */
+    val personFolders: List<PersonFolderState> = emptyList(),
+    /** BU-05: the active people without a folder, who can be chosen for "Connect person folder". */
+    val connectablePersons: List<Person> = emptyList(),
+    /** BU-05: this device has no person yet, so the screen hints at "This is me". */
+    val thisIsMeMissing: Boolean = false,
 )
+
+/** A connected person folder and how its last sync went (BU-04, BU-06). */
+data class PersonFolderState(val person: UUID, val personName: String?, val folderName: String?, val status: SyncStatus)
 
 /** The sync screen: folder, last sync, state and notices (SY-01, SY-02, SY-12, SY-13, SY-20). */
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -43,18 +58,34 @@ class SyncViewModel @Inject constructor(
     private val folder: SyncFolder,
     private val permissions: FolderPermissions,
     attachments: AttachmentOverview,
+    persons: PersonRepository,
+    private val personalRecords: PersonalRecords,
 ) : ViewModel() {
 
     private val chosenFolder = settings.syncFolder.mapLatest { uri -> uri to uri?.let { folder.displayName(it) } }
 
+    /** The person folders with the name of their folder; a folder that cannot be reached has none. */
+    private val personFolderNames = settings.personFolders.mapLatest { folders -> folders.mapValues { (_, uri) -> folder.displayName(uri) } }
+
+    private val sync = combine(chosenFolder, settings.lastSuccessfulSync, service.status, settings.syncNotices, attachments.status) { a, b, c, d, e ->
+        listOf(a, b, c, d, e)
+    }
+
     // Eagerly, so a sync that ends while the screen is open shows at once.
     val state: StateFlow<SyncScreenState> = combine(
-        chosenFolder,
-        settings.lastSuccessfulSync,
-        service.status,
-        settings.syncNotices,
-        attachments.status,
-    ) { (uri, name), lastSync, status, notices, attachmentStatus ->
+        sync,
+        personFolderNames,
+        service.folderStates,
+        persons.observeAll(),
+        settings.myPerson,
+    ) { main, folderNames, folderStates, people, me ->
+        @Suppress("UNCHECKED_CAST")
+        val (uri, name) = main[0] as Pair<String?, String?>
+        val lastSync = main[1] as Instant?
+        val status = main[2] as SyncStatus
+        val notices = main[3] as SyncNotices
+        val attachmentStatus = main[4] as AttachmentStatus
+        val named = people.associateBy { it.meta.id }
         SyncScreenState(
             loading = false,
             folderUri = uri,
@@ -64,6 +95,11 @@ class SyncViewModel @Inject constructor(
             status = if (uri == null) SyncStatus.Idle else status,
             notices = notices.notices,
             attachments = attachmentStatus,
+            personFolders = folderNames.map { (person, folderName) ->
+                PersonFolderState(person, named[person]?.name, folderName, folderStates[SyncArea.Person(person)] ?: SyncStatus.Idle)
+            }.sortedBy { it.personName },
+            connectablePersons = people.filter { it.active && it.meta.id !in folderNames },
+            thisIsMeMissing = me == null,
         )
     }.stateIn(viewModelScope, SharingStarted.Eagerly, SyncScreenState())
 
@@ -74,6 +110,25 @@ class SyncViewModel @Inject constructor(
             permissions.persist(uri)
             settings.setSyncFolder(uri)
             service.requestSync()
+        }
+    }
+
+    /** BU-04, BU-05: the folder of a person from the system dialog; a person has one folder, a new one replaces the old. */
+    fun connectPersonFolder(person: UUID, uri: String) {
+        viewModelScope.launch {
+            settings.personFolders.first()[person]?.takeIf { it != uri }?.let(permissions::release)
+            permissions.persist(uri)
+            settings.connectPersonFolder(person, uri)
+            service.requestSync()
+        }
+    }
+
+    /** BU-08: gives up the folder of a person; the records stay, on request except the ones of this device's person. */
+    fun disconnectPersonFolder(person: UUID, removeOthers: Boolean) {
+        viewModelScope.launch {
+            settings.personFolders.first()[person]?.let(permissions::release)
+            settings.disconnectPersonFolder(person)
+            if (removeOthers) personalRecords.removeExcept(settings.myPerson.first())
         }
     }
 

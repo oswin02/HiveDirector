@@ -35,7 +35,11 @@ import de.oswaldpitscheider.hivedirector.core.model.Task
 import de.oswaldpitscheider.hivedirector.core.model.Template
 import de.oswaldpitscheider.hivedirector.core.model.TemplateContent
 import de.oswaldpitscheider.hivedirector.core.model.TemplateKind
+import de.oswaldpitscheider.hivedirector.core.model.ActivityType
+import de.oswaldpitscheider.hivedirector.core.model.TimeEntry
+import de.oswaldpitscheider.hivedirector.core.model.Trip
 import de.oswaldpitscheider.hivedirector.core.model.Treatment
+import de.oswaldpitscheider.hivedirector.core.model.Vehicle
 import de.oswaldpitscheider.hivedirector.core.model.calculation.HiveStays
 import de.oswaldpitscheider.hivedirector.core.model.calculation.HiveTypePrefixes
 import kotlinx.serialization.SerializationException
@@ -67,13 +71,13 @@ object SyncFileCodec {
      * record kinds of working at the apiary (format 3), the hive types (sync format, "Format 4", ADR 0042) and the
      * templates (format 5, TP-01).
      */
-    const val FORMAT_VERSION = 9
+    const val FORMAT_VERSION = 10
 
     /**
      * Upgrade steps for older files: the step at key n turns version n into n + 1. Format 1 has none: the app had
      * no users when format 2 replaced it, so a file of format 1 is not read (LO-03).
      */
-    private val upgrades: Map<Int, (JsonObject) -> JsonObject> = mapOf(2 to ::upgradeFrom2, 3 to ::upgradeFrom3, 4 to ::upgradeFrom4, 5 to ::upgradeFrom5, 6 to ::upgradeFrom6, 7 to ::upgradeFrom7, 8 to ::upgradeFrom8)
+    private val upgrades: Map<Int, (JsonObject) -> JsonObject> = mapOf(2 to ::upgradeFrom2, 3 to ::upgradeFrom3, 4 to ::upgradeFrom4, 5 to ::upgradeFrom5, 6 to ::upgradeFrom6, 7 to ::upgradeFrom7, 8 to ::upgradeFrom8, 9 to ::upgradeFrom9)
 
     /** WA-01 to WA-03: reminders become tasks, nothing has a person yet. WA-11: the apiary of a hive becomes a stay. */
     private fun upgradeFrom2(root: JsonObject): JsonObject {
@@ -172,6 +176,13 @@ object SyncFileCodec {
         )
     }
 
+    /** Format 10 (BU-04, BU-09): the file says which area it holds, and there are no vehicles yet. */
+    private fun upgradeFrom9(root: JsonObject): JsonObject =
+        JsonObject(root + ("area" to JsonPrimitive(AREA_BEES)) + ("vehicles" to JsonArray(emptyList())))
+
+    private const val AREA_BEES = "bees"
+    private const val AREA_PERSON = "person"
+
     /** The oldest version that is still read. */
     private const val OLDEST_READ = 2
 
@@ -183,21 +194,42 @@ object SyncFileCodec {
         val root = LinkedHashMap<String, JsonElement>()
         root["format"] = JsonPrimitive(FORMAT)
         root["formatVersion"] = JsonPrimitive(FORMAT_VERSION)
+        when (val area = file.area) {
+            SyncArea.Bees -> root["area"] = JsonPrimitive(AREA_BEES)
+            is SyncArea.Person -> {
+                root["area"] = JsonPrimitive(AREA_PERSON)
+                root["personId"] = area.id.json()
+            }
+        }
         root["writtenAt"] = file.writtenAt.json()
         root["writtenBy"] = file.writtenBy.json()
         root["devices"] = JsonObject(
             file.devices.entries.sortedBy { it.key.toString() }
                 .associate { (device, lastSync) -> device.toString() to JsonObject(mapOf("lastSyncAt" to lastSync.json())) },
         )
-        RecordKind.entries.forEach { kind ->
+        kindsOf(file.area).forEach { kind ->
             root[kind.arrayName] = JsonArray(
-                file.items.filter { it.kind == kind }.sortedBy { it.meta.id.toString() }.map(::encodeItem),
+                file.items.filter { it.kind == kind && belongsTo(file.area, it) }.sortedBy { it.meta.id.toString() }.map(::encodeItem),
             )
         }
         return json.encodeToString(JsonObject.serializer(), JsonObject(root)) + "\n"
     }
 
-    fun decode(text: String): SyncDecodeResult {
+    /** The record kinds a file of [area] holds: the personal ones in a person file, all others in the beekeeping file. */
+    private fun kindsOf(area: SyncArea): List<RecordKind> = RecordKind.entries.filter { it.personal == (area is SyncArea.Person) }
+
+    /** BU-04: a person file holds only the records of its person. A tombstone has no content to tell, it is kept. */
+    private fun belongsTo(area: SyncArea, item: SyncItem): Boolean {
+        if (area !is SyncArea.Person || item !is SyncItem.Live) return true
+        return when (val record = item.record) {
+            is TimeEntry -> record.personId == area.id
+            is Trip -> record.personId == area.id
+            else -> true
+        }
+    }
+
+    /** Reads the file of the [expected] area; a file of another area, or of another person, is damaged for this folder (BU-04). */
+    fun decode(text: String, expected: SyncArea = SyncArea.Bees): SyncDecodeResult {
         // The file comes from outside: anything that does not match the format makes it damaged.
         val root = try {
             Json.parseToJsonElement(text) as? JsonObject
@@ -211,22 +243,30 @@ object SyncFileCodec {
         if (version < OLDEST_READ) return SyncDecodeResult.Damaged("format version $version is no longer read")
         return try {
             val current = (version until FORMAT_VERSION).fold(root) { content, from -> upgrades.getValue(from)(content) }
-            SyncDecodeResult.Ok(read(current))
+            if (areaOf(current) != expected) return SyncDecodeResult.Damaged("file of another area")
+            SyncDecodeResult.Ok(read(current, expected))
         } catch (e: RuntimeException) {
             // Only the kind of error: parser messages may quote the file and with it content of records (ER-02).
             SyncDecodeResult.Damaged("records unreadable (${e::class.qualifiedName})")
         }
     }
 
-    private fun read(root: JsonObject): SyncFile = SyncFile(
+    private fun areaOf(root: JsonObject): SyncArea? = when (root.stringOrNull("area")) {
+        AREA_BEES -> SyncArea.Bees
+        AREA_PERSON -> root.uuidOrNull("personId")?.let { SyncArea.Person(it) }
+        else -> null
+    }
+
+    private fun read(root: JsonObject, area: SyncArea): SyncFile = SyncFile(
         writtenAt = root.instantOrNull("writtenAt"),
         writtenBy = root.uuidOrNull("writtenBy"),
         devices = root.getValue("devices").jsonObject.entries.associate { (device, entry) ->
             UUID.fromString(device) to entry.jsonObject.instant("lastSyncAt")
         },
-        items = RecordKind.entries.flatMap { kind ->
+        items = kindsOf(area).flatMap { kind ->
             root.getValue(kind.arrayName).jsonArray.map { decodeItem(kind, it.jsonObject) }
-        },
+        }.filter { belongsTo(area, it) },
+        area = area,
     )
 
     // --- Records ---
@@ -345,6 +385,34 @@ object SyncFileCodec {
             "supplier" to record.supplier.json(),
             "quantity" to record.quantity.json(),
             "notes" to record.notes.json(),
+        )
+        // Format 10 (VL-01, TT-01, VL-02).
+        is Vehicle -> listOf(
+            "name" to record.name.json(),
+            "plate" to record.plate.json(),
+            "active" to JsonPrimitive(record.active),
+        )
+        is TimeEntry -> listOf(
+            "personId" to record.personId.json(),
+            "date" to record.date.json(),
+            "durationMinutes" to JsonPrimitive(record.durationMinutes),
+            "activity" to record.activity.code.json(),
+            "apiaryId" to record.apiaryId.json(),
+            "colonyId" to record.colonyId.json(),
+            "notes" to record.notes.json(),
+        )
+        is Trip -> listOf(
+            "personId" to record.personId.json(),
+            "vehicleId" to record.vehicleId.json(),
+            "date" to record.date.json(),
+            "distanceKm" to JsonPrimitive(record.distanceKm),
+            "startKm" to record.startKm.json(),
+            "endKm" to record.endKm.json(),
+            "fromApiaryId" to record.fromApiaryId.json(),
+            "fromText" to record.fromText.json(),
+            "toApiaryId" to record.toApiaryId.json(),
+            "toText" to record.toText.json(),
+            "purpose" to record.purpose.json(),
         )
         is HarvestEntry -> listOf(
             "batchId" to record.batchId.json(),
@@ -485,6 +553,15 @@ object SyncFileCodec {
             RecordKind.MEDICINE_PURCHASE -> MedicinePurchase(
                 meta, o.string("product"), o.stringOrNull("activeIngredient"), o.stringOrNull("batchNumber"), o.date("purchasedOn"),
                 o.stringOrNull("supplier"), o.stringOrNull("quantity"), o.stringOrNull("notes"),
+            )
+            RecordKind.VEHICLE -> Vehicle(meta, o.string("name"), o.stringOrNull("plate"), o.boolean("active"))
+            RecordKind.TIME_ENTRY -> TimeEntry(
+                meta, o.uuid("personId"), o.date("date"), o.int("durationMinutes"), o.code("activity", ActivityType::fromCode),
+                o.uuidOrNull("apiaryId"), o.uuidOrNull("colonyId"), o.stringOrNull("notes"),
+            )
+            RecordKind.TRIP -> Trip(
+                meta, o.uuid("personId"), o.uuid("vehicleId"), o.date("date"), o.int("distanceKm"), o.intOrNull("startKm"), o.intOrNull("endKm"),
+                o.uuidOrNull("fromApiaryId"), o.stringOrNull("fromText"), o.uuidOrNull("toApiaryId"), o.stringOrNull("toText"), o.stringOrNull("purpose"),
             )
             RecordKind.HARVEST_ENTRY -> HarvestEntry(meta, o.uuid("batchId"), o.uuidOrNull("colonyId"), Grams(o.int("amountGrams")))
             RecordKind.PERSON -> Person(meta, o.string("name"), o.boolean("active"))

@@ -270,4 +270,26 @@ class MigrationTest {
         }
         db.close()
     }
+
+    @Test
+    fun `BU-04 BU-09 migration 10 to 11 keeps the treatments and adds the vehicles, time entries and trips empty`() {
+        helper.createDatabase(DB_NAME, 10).apply {
+            execSQL("INSERT INTO treatment (colonyId, date, product, withdrawalDays, id, version, updatedAt, updatedBy, syncedVersion) VALUES ('c1', '2026-07-20', 'Oxalsäure', 0, 'r1', 3, 1000, 'd1', 3)")
+            close()
+        }
+
+        val db = helper.runMigrationsAndValidate(DB_NAME, 11, true, *HiveDirectorDatabase.MIGRATIONS)
+
+        db.query("SELECT product, version FROM treatment WHERE id = 'r1'").use {
+            it.moveToFirst()
+            assertEquals(listOf("Oxalsäure", "3"), (0 until it.columnCount).map(it::getString))
+        }
+        listOf("vehicle", "time_entry", "trip").forEach { table ->
+            db.query("SELECT COUNT(*) FROM $table").use {
+                it.moveToFirst()
+                assertEquals(0, it.getInt(0))
+            }
+        }
+        db.close()
+    }
 }

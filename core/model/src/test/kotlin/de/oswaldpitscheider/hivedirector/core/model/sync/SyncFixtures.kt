@@ -29,6 +29,10 @@ import de.oswaldpitscheider.hivedirector.core.model.Task
 import de.oswaldpitscheider.hivedirector.core.model.Template
 import de.oswaldpitscheider.hivedirector.core.model.TemplateContent
 import de.oswaldpitscheider.hivedirector.core.model.Scale1to5
+import de.oswaldpitscheider.hivedirector.core.model.ActivityType
+import de.oswaldpitscheider.hivedirector.core.model.TimeEntry
+import de.oswaldpitscheider.hivedirector.core.model.Trip
+import de.oswaldpitscheider.hivedirector.core.model.Vehicle
 import de.oswaldpitscheider.hivedirector.core.model.Treatment
 import de.oswaldpitscheider.hivedirector.core.model.Attachment
 import de.oswaldpitscheider.hivedirector.core.model.AttachmentKind
@@ -97,6 +101,15 @@ object SyncFixtures {
         hash = "b".repeat(64), mimeType = "application/pdf", sizeBytes = 88_000, fileName = "rechnung.pdf", position = 0,
     )
 
+    /** Format 10 (VL-01): a vehicle, in the beekeeping file. */
+    val vehicle = Vehicle(meta(28), "Transporter", "BZ 123 AB", active = true)
+    /** Format 10 (TT-01): working time of [person], in the person file. */
+    val timeEntry = TimeEntry(meta(29), person.meta.id, LocalDate.of(2026, 8, 1), 135, ActivityType.INSPECTION, apiary.meta.id, null, "Honigraum")
+    /** Format 10 (VL-02): a trip of [person] with the [vehicle]. */
+    val trip = Trip(
+        meta(30), person.meta.id, vehicle.meta.id, LocalDate.of(2026, 8, 1), 42, 10_000, 10_042, apiary.meta.id, null, null, "Lager", "Honigraum",
+    )
+
     /** Format 6 (HV-12): one removal in combs, with an estimate. */
     val removal = HarvestRemoval(
         meta(19), colony.meta.id, LocalDate.of(2026, 7, 10), combs = 6, amount = Grams(13_500), amountEntered = false,
@@ -123,7 +136,7 @@ object SyncFixtures {
 
     val allRecords = listOf(
         apiary, hive, typedHive, colony, placement, stay, inspection, treatment, batch, entry, person, task, apiaryTask, containerTask, ownType,
-        treatmentTemplate, inspectionTemplate, taskTemplate, typeSetting, removal, extraction, container, containerType, photo, receipt, purchase,
+        treatmentTemplate, inspectionTemplate, taskTemplate, typeSetting, removal, extraction, container, containerType, photo, receipt, purchase, vehicle,
     )
 
     val file = SyncFile(
@@ -132,5 +145,14 @@ object SyncFixtures {
         devices = mapOf(DEVICE_A to AT, DEVICE_B to Instant.parse("2026-10-01T06:00:00Z")),
         // In file order: by kind, then by id.
         items = allRecords.map { SyncItem.Live(it) }.let { it.take(2) + tombstone + it.drop(2) },
+    )
+
+    /** BU-04: the file of one person, in its own folder. */
+    val personFile = SyncFile(
+        writtenAt = AT,
+        writtenBy = DEVICE_A,
+        devices = mapOf(DEVICE_A to AT),
+        items = listOf(timeEntry, trip).map { SyncItem.Live(it) },
+        area = SyncArea.Person(person.meta.id),
     )
 }

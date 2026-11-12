@@ -20,7 +20,8 @@ interface SyncDao {
             "UNION ALL SELECT id, version FROM hive_type_setting UNION ALL SELECT id, version FROM harvest_removal " +
             "UNION ALL SELECT id, version FROM harvest_extraction UNION ALL SELECT id, version FROM harvest_container " +
             "UNION ALL SELECT id, version FROM container_type UNION ALL SELECT id, version FROM attachment " +
-            "UNION ALL SELECT id, version FROM medicine_purchase",
+            "UNION ALL SELECT id, version FROM medicine_purchase UNION ALL SELECT id, version FROM vehicle " +
+            "UNION ALL SELECT id, version FROM time_entry UNION ALL SELECT id, version FROM trip",
     )
     suspend fun versions(): List<RecordVersion>
 
@@ -204,18 +205,65 @@ interface SyncDao {
     @Query("DELETE FROM template WHERE deletedAt IS NOT NULL AND deletedAt < :before")
     suspend fun purgeTemplates(before: Instant)
 
-    /** Records changed since the last sync, or never synced (SY-04). */
-    @Query(UNSYNCED_COUNT)
+    @Query("SELECT * FROM vehicle")
+    suspend fun allVehicles(): List<VehicleEntity>
+
+    @Upsert
+    suspend fun upsertVehicles(rows: List<VehicleEntity>)
+
+    @Query("DELETE FROM vehicle WHERE deletedAt IS NOT NULL AND deletedAt < :before")
+    suspend fun purgeVehicles(before: Instant)
+
+    @Query("SELECT * FROM time_entry")
+    suspend fun allTimeEntries(): List<TimeEntryEntity>
+
+    @Upsert
+    suspend fun upsertTimeEntries(rows: List<TimeEntryEntity>)
+
+    @Query("DELETE FROM time_entry WHERE deletedAt IS NOT NULL AND deletedAt < :before")
+    suspend fun purgeTimeEntries(before: Instant)
+
+    @Query("SELECT * FROM trip")
+    suspend fun allTrips(): List<TripEntity>
+
+    @Upsert
+    suspend fun upsertTrips(rows: List<TripEntity>)
+
+    @Query("DELETE FROM trip WHERE deletedAt IS NOT NULL AND deletedAt < :before")
+    suspend fun purgeTrips(before: Instant)
+
+    /** BU-04: removes the hours and trips of every person but [keep] from this device only, without tombstones. */
+    @Query("DELETE FROM time_entry WHERE personId != :keep")
+    suspend fun removeTimeEntriesExcept(keep: java.util.UUID)
+
+    @Query("DELETE FROM trip WHERE personId != :keep")
+    suspend fun removeTripsExcept(keep: java.util.UUID)
+
+    @Query("DELETE FROM time_entry")
+    suspend fun removeAllTimeEntries()
+
+    @Query("DELETE FROM trip")
+    suspend fun removeAllTrips()
+
+    /** Records of any area changed since the last sync, or never synced: the reason to start a sync (SY-04). */
+    @Query(UNSYNCED_ALL)
     fun observeUnsynced(): Flow<Int>
 
-    /** ADR 0039: the same count once, for the start of a sync run. */
-    @Query(UNSYNCED_COUNT)
-    suspend fun unsyncedCount(): Int
+    /** ADR 0039: the same count of the beekeeping file, once, for the start of its sync run. */
+    @Query(UNSYNCED_BEES)
+    suspend fun unsyncedBees(): Int
+
+    /** ADR 0039: the same count of the file of one person. */
+    @Query(
+        "SELECT (SELECT COUNT(*) FROM time_entry WHERE personId = :personId AND (" + UNSYNCED + ")) + " +
+            "(SELECT COUNT(*) FROM trip WHERE personId = :personId AND (" + UNSYNCED + "))",
+    )
+    suspend fun unsyncedOfPerson(personId: java.util.UUID): Int
 }
 
 private const val UNSYNCED = "syncedVersion IS NULL OR syncedVersion != version"
 
-private const val UNSYNCED_COUNT = "SELECT " +
+private const val UNSYNCED_BEES = "SELECT " +
     "(SELECT COUNT(*) FROM apiary WHERE " + UNSYNCED + ") + " +
     "(SELECT COUNT(*) FROM hive WHERE " + UNSYNCED + ") + " +
     "(SELECT COUNT(*) FROM colony WHERE " + UNSYNCED + ") + " +
@@ -235,7 +283,13 @@ private const val UNSYNCED_COUNT = "SELECT " +
     "(SELECT COUNT(*) FROM harvest_container WHERE " + UNSYNCED + ") + " +
     "(SELECT COUNT(*) FROM container_type WHERE " + UNSYNCED + ") + " +
     "(SELECT COUNT(*) FROM attachment WHERE " + UNSYNCED + ") + " +
-    "(SELECT COUNT(*) FROM medicine_purchase WHERE " + UNSYNCED + ")"
+    "(SELECT COUNT(*) FROM medicine_purchase WHERE " + UNSYNCED + ") + " +
+    "(SELECT COUNT(*) FROM vehicle WHERE " + UNSYNCED + ")"
+
+/** BU-04: the files of the persons count too, so a change of the hours starts a sync. */
+private const val UNSYNCED_ALL = UNSYNCED_BEES + " + " +
+    "(SELECT COUNT(*) FROM time_entry WHERE " + UNSYNCED + ") + " +
+    "(SELECT COUNT(*) FROM trip WHERE " + UNSYNCED + ")"
 
 /** A record's id and version (LO-02). */
 data class RecordVersion(val id: java.util.UUID, val version: Int)

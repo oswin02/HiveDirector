@@ -50,6 +50,16 @@ class FakeSettingsRepository : SettingsRepository {
         syncFolder.value = uri
     }
 
+    override val personFolders = MutableStateFlow<Map<UUID, String>>(emptyMap())
+
+    override suspend fun connectPersonFolder(person: UUID, uri: String) {
+        personFolders.value = personFolders.value + (person to uri)
+    }
+
+    override suspend fun disconnectPersonFolder(person: UUID) {
+        personFolders.value = personFolders.value - person
+    }
+
     override val lastSuccessfulSync = MutableStateFlow<Instant?>(null)
 
     override suspend fun setLastSuccessfulSync(at: Instant) {

@@ -231,7 +231,7 @@ class SyncMergeTest {
 
     @Test
     fun `the winner of a merge takes the common fields and keeps every other field, for every record kind`() {
-        val records = SyncFixtures.file.items.mapNotNull { (it as? SyncItem.Live)?.record }
+        val records = (SyncFixtures.file.items + SyncFixtures.personFile.items).mapNotNull { (it as? SyncItem.Live)?.record }
         val meta = RecordMeta(UUID.randomUUID(), 9, SyncFixtures.AT, UUID.randomUUID(), deletedAt = null)
 
         assertEquals(RecordKind.entries.toSet(), records.map { RecordKind.of(it) }.toSet())

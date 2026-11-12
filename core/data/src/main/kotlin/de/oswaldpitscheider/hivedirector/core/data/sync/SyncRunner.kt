@@ -10,6 +10,7 @@ import de.oswaldpitscheider.hivedirector.core.model.repository.SettingsRepositor
 import de.oswaldpitscheider.hivedirector.core.model.sync.FolderRead
 import de.oswaldpitscheider.hivedirector.core.model.sync.SyncChecks
 import de.oswaldpitscheider.hivedirector.core.model.sync.SyncDecodeResult
+import de.oswaldpitscheider.hivedirector.core.model.sync.SyncArea
 import de.oswaldpitscheider.hivedirector.core.model.sync.SyncError
 import de.oswaldpitscheider.hivedirector.core.model.sync.SyncFile
 import de.oswaldpitscheider.hivedirector.core.model.sync.SyncFileCodec
@@ -48,6 +49,9 @@ class SyncRunner @Inject constructor(
     private val _status = MutableStateFlow<SyncStatus>(SyncStatus.Idle)
     override val status: StateFlow<SyncStatus> = _status.asStateFlow()
 
+    private val _folderStates = MutableStateFlow<Map<SyncArea, SyncStatus>>(emptyMap())
+    override val folderStates: StateFlow<Map<SyncArea, SyncStatus>> = _folderStates.asStateFlow()
+
     // Conflated: requests during a run collapse into exactly one more run (SY-05).
     private val requests = Channel<Unit>(Channel.CONFLATED)
 
@@ -61,43 +65,63 @@ class SyncRunner @Inject constructor(
         scope.launch { SyncTrigger.afterLocalChanges(store.observeUnsynced()).collect { requestSync() } }
     }
 
-    /** One sync run. Returns the state it ends in. */
+    /**
+     * One sync run: the beekeeping folder and then every connected person folder, each with its own file (BU-04). A
+     * folder that fails does not stop the others (BU-06). Returns the state it ends in: the first failure, else idle.
+     */
     suspend fun syncOnce(): SyncStatus {
-        val uri = settings.syncFolder.first() ?: return SyncStatus.Idle.also { _status.value = it }
+        val targets = buildList {
+            settings.syncFolder.first()?.let { add(SyncArea.Bees to it) }
+            settings.personFolders.first().entries.sortedBy { it.key.toString() }.forEach { (person, uri) -> add(SyncArea.Person(person) to uri) }
+        }
+        if (targets.isEmpty()) return SyncStatus.Idle.also { _status.value = it; _folderStates.value = emptyMap() }
         _status.value = SyncStatus.Running
         log.step(Steps.SYNC_STARTED)
-        val end = run(uri)
+        val outcomes = targets.map { (area, uri) -> area to run(area, uri) }
+        // SY-20: the notices of all folders together; a run that stopped early or failed leaves the earlier notices.
+        val fresh = outcomes.filter { it.second.notices != null }
+        if (fresh.isNotEmpty()) {
+            val kept = if (outcomes.first().let { it.first == SyncArea.Bees && it.second.notices == null }) settings.syncNotices.first().notices else emptyList()
+            val all = kept + fresh.flatMap { it.second.notices.orEmpty() }
+            settings.setSyncNotices(SyncNotices(all, unread = all.isNotEmpty()))
+        }
+        _folderStates.value = outcomes.associate { (area, outcome) -> area to outcome.status }
+        val end = outcomes.map { it.second.status }.firstOrNull { it is SyncStatus.Failed } ?: SyncStatus.Idle
         log.step(Steps.syncEnded(end.describe()))
         _status.value = end
         return end
     }
 
-    private suspend fun run(uri: String): SyncStatus {
+    /** What one folder's run ended in; [notices] is null when the run left the notices of the last sync alone. */
+    private data class Outcome(val status: SyncStatus, val notices: List<SyncNotice>? = null)
+
+    private suspend fun run(area: SyncArea, uri: String): Outcome {
         // 1.-2. Read and check the file. Local data stays untouched until it is known to be usable.
-        val read = folder.read(uri)
+        val read = folder.read(uri, area)
         val now = clock.now()
         // ADR 0039: the file this device left behind, nothing changed here, and its last sync in it is recent.
-        val fingerprint = (read as? FolderRead.Content)?.let { SyncedFile.fingerprint(it.text) }
-        val last = settings.lastSyncedFile.first()
+        // Remembered for the beekeeping file only; the small files of the persons are read and compared every time.
+        val fingerprint = (read as? FolderRead.Content)?.takeIf { area == SyncArea.Bees }?.let { SyncedFile.fingerprint(it.text) }
+        val last = if (area == SyncArea.Bees) settings.lastSyncedFile.first() else null
         if (fingerprint != null && last != null && last.fingerprint == fingerprint &&
-            !last.lastSyncAt.isBefore(now.minus(LAST_SYNC_REFRESH)) && store.unsyncedCount() == 0
+            !last.lastSyncAt.isBefore(now.minus(LAST_SYNC_REFRESH)) && store.unsyncedCount(area) == 0
         ) {
             loadMissingFiles(uri)
             settings.setLastSuccessfulSync(now)
-            return SyncStatus.Idle
+            return Outcome(SyncStatus.Idle)
         }
         val remote = when (read) {
-            FolderRead.Lost -> return folderLost()
-            FolderRead.Missing -> SyncFile.EMPTY
-            is FolderRead.Content -> when (val decoded = SyncFileCodec.decode(read.text)) {
+            FolderRead.Lost -> return Outcome(folderLost())
+            FolderRead.Missing -> SyncFile.EMPTY.copy(area = area)
+            is FolderRead.Content -> when (val decoded = SyncFileCodec.decode(read.text, area)) {
                 is SyncDecodeResult.Ok -> decoded.file
                 is SyncDecodeResult.Damaged -> {
                     log.problem(ErrorArea.SYNC, "Sync file damaged: ${decoded.reason}")
-                    return SyncStatus.Failed(SyncError.FILE_DAMAGED)
+                    return Outcome(SyncStatus.Failed(SyncError.FILE_DAMAGED))
                 }
                 is SyncDecodeResult.TooNew -> {
                     log.problem(ErrorArea.SYNC, "Sync file needs a newer app: format version ${decoded.formatVersion}")
-                    return SyncStatus.Failed(SyncError.UPDATE_NEEDED)
+                    return Outcome(SyncStatus.Failed(SyncError.UPDATE_NEEDED))
                 }
             }
         }
@@ -105,22 +129,22 @@ class SyncRunner @Inject constructor(
         val cutoff = now.minus(TOMBSTONE_LIFETIME)
 
         // 3.-5. Merge, then save locally and drop old tombstones in one transaction.
-        val local = store.read()
+        val local = store.read(area)
         val merged = SyncMerge.merge(local.items, remote.items, local.base)
         val kept = merged.items.filterNot { item -> item.meta.deletedAt?.isBefore(cutoff) == true }
         store.save(kept, local, cutoff)
 
         // Format 9: the files of the attachments go to the folder before the sync file lists them (AT-04).
         val live = kept.mapNotNull { (it as? SyncItem.Live)?.record as? Attachment }
-        if (!attachments.push(uri, live)) return folderLost()
+        if (area == SyncArea.Bees && !attachments.push(uri, live)) return Outcome(folderLost())
 
         // 6.-7. Write the file and read it back, unless it holds these records already (LO-02).
         val inFile = kept.map { it.asInFile() }
         val lastSyncInFile = remote.devices[device]
         val upToDate = lastSyncInFile != null && !lastSyncInFile.isBefore(now.minus(LAST_SYNC_REFRESH)) &&
             inFile.size == remote.items.size && inFile.toSet() == remote.items.toSet()
-        val written = if (upToDate) null else SyncFileCodec.encode(SyncFile(now, device, remote.devices + (device to now), inFile))
-        val verified = written == null || write(uri, written) ?: return folderLost()
+        val written = if (upToDate) null else SyncFileCodec.encode(SyncFile(now, device, remote.devices + (device to now), inFile, area))
+        val verified = written == null || write(uri, written, area) ?: return Outcome(folderLost())
 
         val notices = buildList {
             if (remote.devices[device]?.isBefore(cutoff) == true) add(SyncNotice.LongTimeNoSync)
@@ -128,20 +152,23 @@ class SyncRunner @Inject constructor(
             addAll(SyncChecks.check(kept))
             if (!verified) add(SyncNotice.VerifyFailed)
         }
-        settings.setSyncNotices(SyncNotices(notices, unread = notices.isNotEmpty()))
         // 8. Remember the file now in the folder; one that read back differently is not trusted.
-        settings.setLastSyncedFile(
-            when {
-                !verified -> null
-                written != null -> SyncedFile(SyncedFile.fingerprint(written), now)
-                else -> fingerprint?.let { SyncedFile(it, lastSyncInFile!!) }
-            },
-        )
+        if (area == SyncArea.Bees) {
+            settings.setLastSyncedFile(
+                when {
+                    !verified -> null
+                    written != null -> SyncedFile(SyncedFile.fingerprint(written), now)
+                    else -> fingerprint?.let { SyncedFile(it, lastSyncInFile!!) }
+                },
+            )
+        }
         settings.setLastSuccessfulSync(now)
         // Format 9: load the files this device lacks, then remove the ones nobody refers to (AT-05, AT-08). Neither fails the sync.
-        attachments.pull(uri, live)
-        attachments.clean(uri, store.attachmentKeys())
-        return SyncStatus.Idle
+        if (area == SyncArea.Bees) {
+            attachments.pull(uri, live)
+            attachments.clean(uri, store.attachmentKeys())
+        }
+        return Outcome(SyncStatus.Idle, notices)
     }
 
     /** A run that finds nothing to merge still retries the files that were not delivered before (AT-05). */
@@ -151,9 +178,9 @@ class SyncRunner @Inject constructor(
     }
 
     /** Writes the file and reads it back; null when the folder cannot be written, else whether it reads back the same. */
-    private suspend fun write(uri: String, text: String): Boolean? {
-        if (!folder.write(uri, text)) return null
-        val verified = (folder.read(uri) as? FolderRead.Content)?.text == text
+    private suspend fun write(uri: String, text: String, area: SyncArea): Boolean? {
+        if (!folder.write(uri, text, area)) return null
+        val verified = (folder.read(uri, area) as? FolderRead.Content)?.text == text
         if (!verified) log.problem(ErrorArea.SYNC, "Sync file read back differs from what was written")
         return verified
     }

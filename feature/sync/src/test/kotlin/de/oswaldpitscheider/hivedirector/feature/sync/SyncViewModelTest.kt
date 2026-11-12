@@ -8,7 +8,11 @@ import de.oswaldpitscheider.hivedirector.core.model.sync.SyncNotice
 import de.oswaldpitscheider.hivedirector.core.model.sync.SyncNotices
 import de.oswaldpitscheider.hivedirector.core.model.sync.SyncStatus
 import de.oswaldpitscheider.hivedirector.core.testing.FakeAttachmentOverview
+import de.oswaldpitscheider.hivedirector.core.testing.FakePersonRepository
+import de.oswaldpitscheider.hivedirector.core.testing.FakePersonalRecords
 import de.oswaldpitscheider.hivedirector.core.testing.FakeSettingsRepository
+import de.oswaldpitscheider.hivedirector.core.testing.person
+import de.oswaldpitscheider.hivedirector.core.model.sync.SyncArea
 import de.oswaldpitscheider.hivedirector.core.testing.FakeSyncService
 import de.oswaldpitscheider.hivedirector.core.testing.FakeSyncFolder
 import de.oswaldpitscheider.hivedirector.core.testing.MainDispatcherExtension
@@ -31,6 +35,8 @@ class SyncViewModelTest {
     private val service = FakeSyncService()
     private val folder = FakeSyncFolder()
     private val attachments = FakeAttachmentOverview()
+    private val people = FakePersonRepository()
+    private val personalRecords = FakePersonalRecords()
     private val permissions = object : FolderPermissions {
         val held = mutableListOf<String>()
         override fun persist(uri: String) {
@@ -40,7 +46,7 @@ class SyncViewModelTest {
             held -= uri
         }
     }
-    private val viewModel by lazy { SyncViewModel(settings, service, folder, permissions, attachments) }
+    private val viewModel by lazy { SyncViewModel(settings, service, folder, permissions, attachments, people, personalRecords) }
     private val state get() = viewModel.state.value
 
     private val drive = "content://com.google.android.apps.docs.storage/tree/acc%3D1%3Bdoc%3Dencoded%3DHiveDirector"
@@ -132,5 +138,85 @@ class SyncViewModelTest {
         attachments.status.value = AttachmentStatus(count = 12, bytes = 4_800_000, toLoad = 3, damaged = 1)
 
         assertEquals(AttachmentStatus(12, 4_800_000, 3, 1), state.attachments)
+    }
+
+    private val hans = person("Hans")
+    private val anna = person("Anna")
+    private val gone = person("Franz", active = false)
+
+    @Test
+    fun `BU-04 a person folder is kept with a lasting permission, remembered for its person and synced right away`() {
+        people.persons.value = listOf(hans)
+
+        viewModel.connectPersonFolder(hans.meta.id, drive)
+
+        assertEquals(listOf(drive), permissions.held)
+        assertEquals(mapOf(hans.meta.id to drive), settings.personFolders.value)
+        assertEquals(1, service.requests)
+    }
+
+    @Test
+    fun `BU-04 BU-06 the screen lists the person folders with their person and the state of each`() {
+        people.persons.value = listOf(hans, anna)
+        settings.personFolders.value = mapOf(hans.meta.id to drive, anna.meta.id to nextcloud)
+        service.folderStates.value = mapOf(
+            SyncArea.Person(hans.meta.id) to SyncStatus.Idle,
+            SyncArea.Person(anna.meta.id) to SyncStatus.Failed(SyncError.CONNECTION_LOST),
+        )
+
+        assertEquals(
+            listOf(
+                PersonFolderState(anna.meta.id, "Anna", "HiveDirector", SyncStatus.Failed(SyncError.CONNECTION_LOST)),
+                PersonFolderState(hans.meta.id, "Hans", "HiveDirector", SyncStatus.Idle),
+            ),
+            state.personFolders,
+        )
+    }
+
+    @Test
+    fun `BU-05 any active person without a folder can be chosen, and without This is me the screen hints at it`() {
+        people.persons.value = listOf(hans, anna, gone)
+        settings.personFolders.value = mapOf(hans.meta.id to drive)
+
+        assertEquals(listOf(anna.meta.id), state.connectablePersons.map { it.meta.id })
+        assertTrue(state.thisIsMeMissing)
+
+        settings.myPerson.value = hans.meta.id
+
+        assertFalse(state.thisIsMeMissing)
+    }
+
+    @Test
+    fun `BU-05 a person has one folder only, a new one replaces the old and gives up its permission`() {
+        people.persons.value = listOf(hans)
+        viewModel.connectPersonFolder(hans.meta.id, drive)
+
+        viewModel.connectPersonFolder(hans.meta.id, nextcloud)
+
+        assertEquals(mapOf(hans.meta.id to nextcloud), settings.personFolders.value)
+        assertEquals(listOf(nextcloud), permissions.held)
+    }
+
+    @Test
+    fun `BU-08 disconnecting a person folder gives up the folder and its permission, and the records stay`() {
+        people.persons.value = listOf(hans)
+        viewModel.connectPersonFolder(hans.meta.id, drive)
+
+        viewModel.disconnectPersonFolder(hans.meta.id, removeOthers = false)
+
+        assertEquals(emptyMap<UUID, String>(), settings.personFolders.value)
+        assertEquals(emptyList<String>(), permissions.held)
+        assertEquals(emptyList<UUID?>(), personalRecords.removed)
+    }
+
+    @Test
+    fun `BU-08 on request the hours and trips of the other persons are removed from this phone too`() {
+        people.persons.value = listOf(hans, anna)
+        settings.myPerson.value = hans.meta.id
+        viewModel.connectPersonFolder(anna.meta.id, nextcloud)
+
+        viewModel.disconnectPersonFolder(anna.meta.id, removeOthers = true)
+
+        assertEquals(listOf<UUID?>(hans.meta.id), personalRecords.removed)
     }
 }

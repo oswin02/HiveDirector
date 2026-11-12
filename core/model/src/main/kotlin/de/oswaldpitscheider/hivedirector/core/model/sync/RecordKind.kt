@@ -20,10 +20,13 @@ import de.oswaldpitscheider.hivedirector.core.model.Person
 import de.oswaldpitscheider.hivedirector.core.model.SyncedRecord
 import de.oswaldpitscheider.hivedirector.core.model.Task
 import de.oswaldpitscheider.hivedirector.core.model.Template
+import de.oswaldpitscheider.hivedirector.core.model.TimeEntry
+import de.oswaldpitscheider.hivedirector.core.model.Trip
 import de.oswaldpitscheider.hivedirector.core.model.Treatment
+import de.oswaldpitscheider.hivedirector.core.model.Vehicle
 
 /** The record types of the sync file, in the order of their arrays. */
-enum class RecordKind(val arrayName: String) {
+enum class RecordKind(val arrayName: String, val personal: Boolean = false) {
     APIARY("apiaries"),
     HIVE("hives"),
     COLONY("colonies"),
@@ -53,6 +56,12 @@ enum class RecordKind(val arrayName: String) {
     ATTACHMENT("attachments"),
     /** Format 9 (TR-01): written after all other arrays. */
     MEDICINE_PURCHASE("medicinePurchases"),
+    /** Format 10 (VL-01): written after all other arrays, in the beekeeping file. */
+    VEHICLE("vehicles"),
+    /** Format 10 (TT-01): in the file of a person. */
+    TIME_ENTRY("timeEntries", personal = true),
+    /** Format 10 (VL-02): in the file of a person. */
+    TRIP("trips", personal = true),
     ;
 
     companion object {
@@ -77,6 +86,9 @@ enum class RecordKind(val arrayName: String) {
             is ContainerType -> CONTAINER_TYPE
             is Attachment -> ATTACHMENT
             is MedicinePurchase -> MEDICINE_PURCHASE
+            is Vehicle -> VEHICLE
+            is TimeEntry -> TIME_ENTRY
+            is Trip -> TRIP
         }
     }
 }

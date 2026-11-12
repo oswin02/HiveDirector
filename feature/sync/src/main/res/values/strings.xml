@@ -21,6 +21,16 @@
         <item quantity="one">%d damaged</item>
         <item quantity="other">%d damaged</item>
     </plurals>
+    <string name="sync_person_folders">Person folders</string>
+    <string name="sync_person_explanation">The working hours and trips of a person lie in a folder of their own, so that only those who get the folder in the storage app can read them. Everyone who is to see a person\'s records connects that person\'s folder.</string>
+    <string name="sync_person_connect">Connect person folder</string>
+    <string name="sync_person_choose">Whose folder?</string>
+    <string name="sync_person_unknown">Unknown person</string>
+    <string name="sync_person_this_is_me">Choose \"This is me\" under More → People to connect your own folder.</string>
+    <string name="sync_person_add_people">Add people under More → People first.</string>
+    <string name="sync_person_disconnect_title">Disconnect this folder?</string>
+    <string name="sync_person_disconnect_text">The records of this person stay on this phone and in the folder.</string>
+    <string name="sync_person_remove_others">Also remove the hours and trips of other people from this phone</string>
     <string name="sync_state">State</string>
     <string name="sync_state_idle">Ready</string>
     <string name="sync_state_running">Syncing…</string>
@@ -72,6 +82,9 @@
     <string name="sync_kind_container_type">Container type</string>
     <string name="sync_kind_attachment">Attachment</string>
     <string name="sync_kind_medicine_purchase">Medicine purchase</string>
+    <string name="sync_kind_vehicle">Vehicle</string>
+    <string name="sync_kind_time_entry">Time entry</string>
+    <string name="sync_kind_trip">Trip</string>
     <string name="sync_notice_two_open_stays">%1$s stands at two apiaries at once. Please check its apiaries.</string>
     <string name="sync_notice_stays_overlap">The apiaries of %1$s overlap in time. Please check them.</string>
     <string name="sync_notice_hive_with_two_types">%1$s had two hive types; the predefined one is shown. Please pick its type again.</string>

@@ -33,6 +33,9 @@ import java.util.UUID
         ContainerTypeEntity::class,
         AttachmentEntity::class,
         MedicinePurchaseEntity::class,
+        VehicleEntity::class,
+        TimeEntryEntity::class,
+        TripEntity::class,
     ],
     version = HiveDirectorDatabase.VERSION,
     exportSchema = true,
@@ -82,7 +85,7 @@ abstract class HiveDirectorDatabase : RoomDatabase() {
     abstract fun syncDao(): SyncDao
 
     companion object {
-        const val VERSION = 10
+        const val VERSION = 11
 
         /** LO-08: a colony's name becomes optional. SQLite cannot drop NOT NULL, so the table is rebuilt. */
         private val MIGRATION_1_2 = object : Migration(1, 2) {
@@ -274,7 +277,34 @@ abstract class HiveDirectorDatabase : RoomDatabase() {
             }
         }
 
+        /** BU-04, BU-09: vehicles in the beekeeping file, time entries and trips in the files of the persons. */
+        private val MIGRATION_10_11 = object : Migration(10, 11) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    "CREATE TABLE IF NOT EXISTS `vehicle` (`name` TEXT NOT NULL, `plate` TEXT, `active` INTEGER NOT NULL, `id` TEXT NOT NULL, " +
+                        "`version` INTEGER NOT NULL, `updatedAt` INTEGER NOT NULL, `updatedBy` TEXT NOT NULL, `deletedAt` INTEGER, " +
+                        "`syncedVersion` INTEGER, PRIMARY KEY(`id`))",
+                )
+                db.execSQL(
+                    "CREATE TABLE IF NOT EXISTS `time_entry` (`personId` TEXT NOT NULL, `date` TEXT NOT NULL, `durationMinutes` INTEGER NOT NULL, " +
+                        "`activity` TEXT NOT NULL, `apiaryId` TEXT, `colonyId` TEXT, `notes` TEXT, `id` TEXT NOT NULL, `version` INTEGER NOT NULL, " +
+                        "`updatedAt` INTEGER NOT NULL, `updatedBy` TEXT NOT NULL, `deletedAt` INTEGER, `syncedVersion` INTEGER, PRIMARY KEY(`id`))",
+                )
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_time_entry_personId` ON `time_entry` (`personId`)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_time_entry_date` ON `time_entry` (`date`)")
+                db.execSQL(
+                    "CREATE TABLE IF NOT EXISTS `trip` (`personId` TEXT NOT NULL, `vehicleId` TEXT NOT NULL, `date` TEXT NOT NULL, " +
+                        "`distanceKm` INTEGER NOT NULL, `startKm` INTEGER, `endKm` INTEGER, `fromApiaryId` TEXT, `fromText` TEXT, `toApiaryId` TEXT, " +
+                        "`toText` TEXT, `purpose` TEXT, `id` TEXT NOT NULL, `version` INTEGER NOT NULL, `updatedAt` INTEGER NOT NULL, " +
+                        "`updatedBy` TEXT NOT NULL, `deletedAt` INTEGER, `syncedVersion` INTEGER, PRIMARY KEY(`id`))",
+                )
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_trip_personId` ON `trip` (`personId`)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_trip_vehicleId` ON `trip` (`vehicleId`)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_trip_date` ON `trip` (`date`)")
+            }
+        }
+
         /** Every schema change adds its migration here, with a test in MigrationTest. */
-        val MIGRATIONS: Array<Migration> = arrayOf(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9, MIGRATION_9_10)
+        val MIGRATIONS: Array<Migration> = arrayOf(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9, MIGRATION_9_10, MIGRATION_10_11)
     }
 }

@@ -6,6 +6,9 @@ import kotlinx.coroutines.flow.StateFlow
 interface SyncService {
     val status: StateFlow<SyncStatus>
 
+    /** The state of the last run per connected folder: the beekeeping folder and the person folders (BU-06). */
+    val folderStates: StateFlow<Map<SyncArea, SyncStatus>>
+
     /** Starts a sync, or schedules exactly one more when one is running (SY-05). */
     fun requestSync()
 }

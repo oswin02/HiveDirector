@@ -11,6 +11,8 @@ data class SyncFile(
     /** Last successful sync per device ID, for the 180-day notice. */
     val devices: Map<UUID, Instant>,
     val items: List<SyncItem>,
+    /** Which part of the data the file holds (BU-04). */
+    val area: SyncArea = SyncArea.Bees,
 ) {
     companion object {
         val EMPTY = SyncFile(writtenAt = null, writtenBy = null, devices = emptyMap(), items = emptyList())

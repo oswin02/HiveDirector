@@ -1,16 +1,27 @@
 package de.oswaldpitscheider.hivedirector.core.testing
 
 import de.oswaldpitscheider.hivedirector.core.model.sync.FolderRead
+import de.oswaldpitscheider.hivedirector.core.model.sync.SyncArea
 import de.oswaldpitscheider.hivedirector.core.model.sync.SyncFolder
 import kotlinx.coroutines.CompletableDeferred
 
-/** A sync folder in memory: one file that several devices can share, like a cloud folder. */
+/**
+ * A sync folder in memory: one file per area that several devices can share, like a cloud folder. The folder's URI
+ * does not matter; the area names the file (BU-04).
+ */
 class FakeSyncFolder : SyncFolder {
-    /** The content of the sync file; null while there is none. */
-    var text: String? = null
+    private val files = mutableMapOf<SyncArea, String>()
 
-    /** True when the folder permission is gone (SY-06). */
+    /** The content of the beekeeping sync file; null while there is none. */
+    var text: String?
+        get() = files[SyncArea.Bees]
+        set(value) = put(SyncArea.Bees, value)
+
+    /** True when the folder permission is gone (SY-06), for every area. */
     var lost = false
+
+    /** The areas whose folder permission is gone (SY-06, BU-06). */
+    val lostAreas = mutableSetOf<SyncArea>()
 
     var reads = 0
         private set
@@ -23,20 +34,28 @@ class FakeSyncFolder : SyncFolder {
     /** When set, every read waits for it, so a test can hold a sync in the middle. */
     var gate: CompletableDeferred<Unit>? = null
 
-    override suspend fun read(uri: String): FolderRead {
+    fun text(area: SyncArea): String? = files[area]
+
+    fun put(area: SyncArea, text: String?) {
+        if (text == null) files.remove(area) else files[area] = text
+    }
+
+    private fun isLost(area: SyncArea) = lost || area in lostAreas
+
+    override suspend fun read(uri: String, area: SyncArea): FolderRead {
         reads++
         gate?.await()
         return when {
-            lost -> FolderRead.Lost
-            text == null -> FolderRead.Missing
-            else -> FolderRead.Content(text!!)
+            isLost(area) -> FolderRead.Lost
+            files[area] == null -> FolderRead.Missing
+            else -> FolderRead.Content(files.getValue(area))
         }
     }
 
-    override suspend fun write(uri: String, text: String): Boolean {
-        if (lost) return false
+    override suspend fun write(uri: String, text: String, area: SyncArea): Boolean {
+        if (isLost(area)) return false
         writes++
-        this.text = onWrite(text)
+        files[area] = onWrite(text)
         return true
     }
 

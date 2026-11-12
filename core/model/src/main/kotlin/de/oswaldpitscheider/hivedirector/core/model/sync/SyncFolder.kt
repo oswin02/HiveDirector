@@ -2,11 +2,11 @@ package de.oswaldpitscheider.hivedirector.core.model.sync
 
 /** The sync file in the folder the user chose (SAF on Android, a fake in tests). */
 interface SyncFolder {
-    /** Reads the sync file `hivedirector-bees.json.gz` from the folder [uri], unpacked (LO-03). */
-    suspend fun read(uri: String): FolderRead
+    /** Reads the sync file of [area] from the folder [uri], unpacked (LO-03, BU-04). */
+    suspend fun read(uri: String, area: SyncArea = SyncArea.Bees): FolderRead
 
     /** Writes the file, packed with gzip; false when the folder can no longer be reached (SY-06). */
-    suspend fun write(uri: String, text: String): Boolean
+    suspend fun write(uri: String, text: String, area: SyncArea = SyncArea.Bees): Boolean
 
     /** The folder's name for the sync screen, or null when it cannot be reached. */
     suspend fun displayName(uri: String): String?

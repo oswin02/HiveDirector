@@ -21,7 +21,11 @@ import de.oswaldpitscheider.hivedirector.core.model.HiveType
 import de.oswaldpitscheider.hivedirector.core.model.Attachment
 import de.oswaldpitscheider.hivedirector.core.model.AttachmentKind
 import de.oswaldpitscheider.hivedirector.core.model.ContainerType
+import de.oswaldpitscheider.hivedirector.core.model.ActivityType
 import de.oswaldpitscheider.hivedirector.core.model.MedicinePurchase
+import de.oswaldpitscheider.hivedirector.core.model.TimeEntry
+import de.oswaldpitscheider.hivedirector.core.model.Trip
+import de.oswaldpitscheider.hivedirector.core.model.Vehicle
 import de.oswaldpitscheider.hivedirector.core.model.HarvestContainer
 import de.oswaldpitscheider.hivedirector.core.model.LabelSize
 import de.oswaldpitscheider.hivedirector.core.model.HarvestExtraction
@@ -167,6 +171,22 @@ fun MedicinePurchase.toEntity(syncedVersion: Int?) =
 
 fun MedicinePurchaseEntity.toDomain() =
     MedicinePurchase(meta.toDomain(), product, activeIngredient, batchNumber, purchasedOn, supplier, quantity, notes)
+
+fun Vehicle.toEntity(syncedVersion: Int?) = VehicleEntity(meta.toColumns(syncedVersion), name, plate, active)
+
+fun VehicleEntity.toDomain() = Vehicle(meta.toDomain(), name, plate, active)
+
+fun TimeEntry.toEntity(syncedVersion: Int?) =
+    TimeEntryEntity(meta.toColumns(syncedVersion), personId, date, durationMinutes, activity.code, apiaryId, colonyId, notes)
+
+fun TimeEntryEntity.toDomain() =
+    TimeEntry(meta.toDomain(), personId, date, durationMinutes, checkNotNull(ActivityType.fromCode(activity)), apiaryId, colonyId, notes)
+
+fun Trip.toEntity(syncedVersion: Int?) =
+    TripEntity(meta.toColumns(syncedVersion), personId, vehicleId, date, distanceKm, startKm, endKm, fromApiaryId, fromText, toApiaryId, toText, purpose)
+
+fun TripEntity.toDomain() =
+    Trip(meta.toDomain(), personId, vehicleId, date, distanceKm, startKm, endKm, fromApiaryId, fromText, toApiaryId, toText, purpose)
 
 fun HarvestBatch.toEntity(syncedVersion: Int?) =
     HarvestBatchEntity(meta.toColumns(syncedVersion), code, date, extractorName, honeyType, notes, containerId, emptiedOn)

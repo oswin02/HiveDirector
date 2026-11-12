@@ -9,6 +9,7 @@ import de.oswaldpitscheider.hivedirector.core.model.diagnostics.ErrorLog
 import de.oswaldpitscheider.hivedirector.core.model.sync.AttachmentFolder
 import de.oswaldpitscheider.hivedirector.core.model.sync.FolderRead
 import de.oswaldpitscheider.hivedirector.core.model.sync.SyncFileCompression
+import de.oswaldpitscheider.hivedirector.core.model.sync.SyncArea
 import de.oswaldpitscheider.hivedirector.core.model.sync.SyncFolder
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -25,9 +26,9 @@ class SafSyncFolder @Inject constructor(
     private val log: ErrorLog,
 ) : SyncFolder, AttachmentFolder {
 
-    override suspend fun read(uri: String): FolderRead = withContext(Dispatchers.IO) {
+    override suspend fun read(uri: String, area: SyncArea): FolderRead = withContext(Dispatchers.IO) {
         val folder = folder(uri) ?: return@withContext FolderRead.Lost
-        val file = folder.findFile(FILE_NAME) ?: return@withContext FolderRead.Missing
+        val file = folder.findFile(area.fileName) ?: return@withContext FolderRead.Missing
         try {
             context.contentResolver.openInputStream(file.uri)?.use { input ->
                 val bytes = input.readBytes()
@@ -41,10 +42,10 @@ class SafSyncFolder @Inject constructor(
         }
     }
 
-    override suspend fun write(uri: String, text: String): Boolean = withContext(Dispatchers.IO) {
+    override suspend fun write(uri: String, text: String, area: SyncArea): Boolean = withContext(Dispatchers.IO) {
         val folder = folder(uri) ?: return@withContext false
         try {
-            val file = folder.findFile(FILE_NAME) ?: folder.createFile(MIME_TYPE, FILE_NAME) ?: return@withContext false
+            val file = folder.findFile(area.fileName) ?: folder.createFile(MIME_TYPE, area.fileName) ?: return@withContext false
             // "wt" truncates, so a shorter file leaves nothing of the old one behind.
             context.contentResolver.openOutputStream(file.uri, "wt")?.use { it.write(SyncFileCompression.compress(text)) } ?: return@withContext false
             true
@@ -125,7 +126,7 @@ class SafSyncFolder @Inject constructor(
 
     companion object {
         /** The beekeeping area of sync format 2 (LO-03, ADR 0032); a file of format 1 is not looked at. */
-        const val FILE_NAME = "hivedirector-bees.json.gz"
+        val FILE_NAME = SyncArea.Bees.fileName
         private const val MIME_TYPE = "application/gzip"
 
         /** AT-04: the files of the attachments, next to the sync file. */

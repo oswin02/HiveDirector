@@ -302,4 +302,25 @@ class DataStoreSettingsRepositoryTest {
 
         assertEquals(LabelCodes.APP_ONLY, settings.labelCodes.first())
     }
+
+    @Test
+    fun `BU-04 the person folders are empty until connected, kept in the device state and can be disconnected one by one`() = runTest {
+        val dataStore = store()
+        val device = device()
+        val settings = DataStoreSettingsRepository(dataStore, device)
+        val hans = java.util.UUID.fromString("00000000-0000-4000-8000-000000000011")
+        val anna = java.util.UUID.fromString("00000000-0000-4000-8000-000000000012")
+
+        assertEquals(emptyMap<java.util.UUID, String>(), settings.personFolders.first())
+
+        settings.connectPersonFolder(hans, "content://tree/hans%3A1")
+        settings.connectPersonFolder(anna, "content://tree/anna")
+
+        assertEquals(mapOf(hans to "content://tree/hans%3A1", anna to "content://tree/anna"), DataStoreSettingsRepository(dataStore, device).personFolders.first())
+        assertTrue(dataStore.data.first().asMap().isEmpty())
+        settings.disconnectPersonFolder(hans)
+        assertEquals(mapOf(anna to "content://tree/anna"), settings.personFolders.first())
+        settings.disconnectPersonFolder(anna)
+        assertEquals(emptyMap<java.util.UUID, String>(), settings.personFolders.first())
+    }
 }

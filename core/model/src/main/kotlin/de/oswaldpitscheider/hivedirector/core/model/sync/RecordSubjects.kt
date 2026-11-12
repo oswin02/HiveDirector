@@ -20,7 +20,10 @@ import de.oswaldpitscheider.hivedirector.core.model.Person
 import de.oswaldpitscheider.hivedirector.core.model.SyncedRecord
 import de.oswaldpitscheider.hivedirector.core.model.Task
 import de.oswaldpitscheider.hivedirector.core.model.Template
+import de.oswaldpitscheider.hivedirector.core.model.TimeEntry
+import de.oswaldpitscheider.hivedirector.core.model.Trip
 import de.oswaldpitscheider.hivedirector.core.model.Treatment
+import de.oswaldpitscheider.hivedirector.core.model.Vehicle
 import java.util.UUID
 
 /** Names a record for a notice: its own name, or for a child the name of its colony or batch. */
@@ -54,6 +57,9 @@ internal object RecordSubjects {
             is ContainerType -> record.name
             is Attachment -> named(record.parentId)
             is MedicinePurchase -> record.product
+            is Vehicle -> record.name
+            // The hours and trips of a person name nothing: notices must not show them (ER-02, TT-08).
+            is TimeEntry, is Trip -> null
         }
     }
 
@@ -66,6 +72,8 @@ internal object RecordSubjects {
         is HarvestExtraction -> record.date
         is Task -> record.dueDate
         is MedicinePurchase -> record.purchasedOn
+        is TimeEntry -> record.date
+        is Trip -> record.date
         else -> null
     }
 }

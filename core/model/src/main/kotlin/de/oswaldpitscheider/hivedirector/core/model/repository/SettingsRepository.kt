@@ -74,6 +74,16 @@ interface SettingsRepository {
 
     suspend fun setSyncFolder(uri: String?)
 
+    /**
+     * BU-04: the connected person folders (SAF folder URI per person), besides the beekeeping folder. Device state, so
+     * neither synced nor part of Android's backup.
+     */
+    val personFolders: Flow<Map<UUID, String>>
+
+    suspend fun connectPersonFolder(person: UUID, uri: String)
+
+    suspend fun disconnectPersonFolder(person: UUID)
+
     /** End of the last successful sync on this device, for the status display; null before the first one. */
     val lastSuccessfulSync: Flow<Instant?>
 

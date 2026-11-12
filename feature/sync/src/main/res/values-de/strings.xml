@@ -21,6 +21,16 @@
         <item quantity="one">%d beschädigt</item>
         <item quantity="other">%d beschädigt</item>
     </plurals>
+    <string name="sync_person_folders">Personenordner</string>
+    <string name="sync_person_explanation">Die Arbeitszeiten und Fahrten einer Person liegen in einem eigenen Ordner, damit nur lesen kann, wer den Ordner in der Speicher-App bekommt. Wer die Einträge einer Person sehen soll, verbindet den Ordner dieser Person.</string>
+    <string name="sync_person_connect">Personenordner verbinden</string>
+    <string name="sync_person_choose">Wessen Ordner?</string>
+    <string name="sync_person_unknown">Unbekannte Person</string>
+    <string name="sync_person_this_is_me">Wähle unter Mehr → Personen „Das bin ich“, um deinen eigenen Ordner zu verbinden.</string>
+    <string name="sync_person_add_people">Lege zuerst unter Mehr → Personen Personen an.</string>
+    <string name="sync_person_disconnect_title">Diesen Ordner trennen?</string>
+    <string name="sync_person_disconnect_text">Die Einträge dieser Person bleiben auf diesem Telefon und im Ordner.</string>
+    <string name="sync_person_remove_others">Auch Arbeitszeiten und Fahrten anderer Personen von diesem Telefon entfernen</string>
     <string name="sync_state">Status</string>
     <string name="sync_state_idle">Bereit</string>
     <string name="sync_state_running">Synchronisiert …</string>
@@ -72,6 +82,9 @@
     <string name="sync_kind_container_type">Behältertyp</string>
     <string name="sync_kind_attachment">Anhang</string>
     <string name="sync_kind_medicine_purchase">Arzneimittelkauf</string>
+    <string name="sync_kind_vehicle">Fahrzeug</string>
+    <string name="sync_kind_time_entry">Zeiteintrag</string>
+    <string name="sync_kind_trip">Fahrt</string>
     <string name="sync_notice_two_open_stays">%1$s steht gleichzeitig an zwei Ständen. Bitte prüfe ihre Stände.</string>
     <string name="sync_notice_stays_overlap">Die Stände von %1$s überschneiden sich zeitlich. Bitte prüfe sie.</string>
     <string name="sync_notice_hive_with_two_types">%1$s hatte zwei Beutentypen; angezeigt wird der vordefinierte. Bitte wähle ihren Typ neu.</string>

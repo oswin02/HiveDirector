@@ -25,7 +25,11 @@ import de.oswaldpitscheider.hivedirector.core.model.Person
 import de.oswaldpitscheider.hivedirector.core.model.SyncedRecord
 import de.oswaldpitscheider.hivedirector.core.model.Task
 import de.oswaldpitscheider.hivedirector.core.model.Template
+import de.oswaldpitscheider.hivedirector.core.model.TimeEntry
+import de.oswaldpitscheider.hivedirector.core.model.Trip
 import de.oswaldpitscheider.hivedirector.core.model.Treatment
+import de.oswaldpitscheider.hivedirector.core.model.Vehicle
+import de.oswaldpitscheider.hivedirector.core.model.sync.SyncArea
 import de.oswaldpitscheider.hivedirector.core.model.sync.SyncItem
 import kotlinx.coroutines.flow.Flow
 import java.time.Instant
@@ -50,7 +54,8 @@ data class LocalRecords(
 class RoomSyncStore @Inject constructor(private val db: HiveDirectorDatabase) {
     private val dao = db.syncDao()
 
-    suspend fun read(): LocalRecords = db.withTransaction { rows() }.let { rows ->
+    /** The records of one [area] (BU-04): the beekeeping data, or the hours and trips of one person. */
+    suspend fun read(area: SyncArea = SyncArea.Bees): LocalRecords = db.withTransaction { rows() }.filter { (record, _) -> record.isIn(area) }.let { rows ->
         LocalRecords(
             items = rows.map { (record, _) -> SyncItem.Live(record) },
             base = rows.mapNotNull { (record, meta) -> meta.syncedVersion?.let { record.meta.id to it } }.toMap(),
@@ -90,6 +95,9 @@ class RoomSyncStore @Inject constructor(private val db: HiveDirectorDatabase) {
             dao.upsertContainerTypes(records.filterIsInstance<ContainerType>().map { it.toEntity(it.meta.version) })
             dao.upsertAttachments(records.filterIsInstance<Attachment>().map { it.toEntity(it.meta.version) })
             dao.upsertMedicinePurchases(records.filterIsInstance<MedicinePurchase>().map { it.toEntity(it.meta.version) })
+            dao.upsertVehicles(records.filterIsInstance<Vehicle>().map { it.toEntity(it.meta.version) })
+            dao.upsertTimeEntries(records.filterIsInstance<TimeEntry>().map { it.toEntity(it.meta.version) })
+            dao.upsertTrips(records.filterIsInstance<Trip>().map { it.toEntity(it.meta.version) })
             dao.upsertHarvestExtractions(records.filterIsInstance<HarvestExtraction>().map { it.toEntity(it.meta.version) })
             dao.upsertHarvestRemovals(records.filterIsInstance<HarvestRemoval>().map { it.toEntity(it.meta.version) })
 
@@ -113,6 +121,9 @@ class RoomSyncStore @Inject constructor(private val db: HiveDirectorDatabase) {
             dao.purgeContainerTypes(purgeBefore)
             dao.purgeAttachments(purgeBefore)
             dao.purgeMedicinePurchases(purgeBefore)
+            dao.purgeVehicles(purgeBefore)
+            dao.purgeTimeEntries(purgeBefore)
+            dao.purgeTrips(purgeBefore)
         }
     }
 
@@ -124,8 +135,30 @@ class RoomSyncStore @Inject constructor(private val db: HiveDirectorDatabase) {
 
     fun observeUnsynced(): Flow<Int> = dao.observeUnsynced()
 
-    /** ADR 0039: records changed since the last sync, or never synced. */
-    suspend fun unsyncedCount(): Int = dao.unsyncedCount()
+    /** ADR 0039: records of [area] changed since the last sync, or never synced. */
+    suspend fun unsyncedCount(area: SyncArea = SyncArea.Bees): Int = when (area) {
+        SyncArea.Bees -> dao.unsyncedBees()
+        is SyncArea.Person -> dao.unsyncedOfPerson(area.id)
+    }
+
+    /**
+     * BU-08: removes the hours and trips of the persons but [keep] from this device only; the folder and the other
+     * devices keep them. Without [keep] it removes all of them.
+     */
+    suspend fun removePersonalRecordsExcept(keep: UUID?) = db.withTransaction {
+        if (keep == null) {
+            dao.removeAllTimeEntries()
+            dao.removeAllTrips()
+        } else {
+            dao.removeTimeEntriesExcept(keep)
+            dao.removeTripsExcept(keep)
+        }
+    }
+
+    private fun SyncedRecord.isIn(area: SyncArea): Boolean = when (area) {
+        SyncArea.Bees -> this !is TimeEntry && this !is Trip
+        is SyncArea.Person -> (this is TimeEntry && personId == area.id) || (this is Trip && personId == area.id)
+    }
 
     private suspend fun rows(): List<Pair<SyncedRecord, MetaColumns>> =
         dao.allApiaries().map { it.toDomain() to it.meta } +
@@ -147,5 +180,8 @@ class RoomSyncStore @Inject constructor(private val db: HiveDirectorDatabase) {
             dao.allHarvestContainers().map { it.toDomain() to it.meta } +
             dao.allContainerTypes().map { it.toDomain() to it.meta } +
             dao.allAttachments().map { it.toDomain() to it.meta } +
-            dao.allMedicinePurchases().map { it.toDomain() to it.meta }
+            dao.allMedicinePurchases().map { it.toDomain() to it.meta } +
+            dao.allVehicles().map { it.toDomain() to it.meta } +
+            dao.allTimeEntries().map { it.toDomain() to it.meta } +
+            dao.allTrips().map { it.toDomain() to it.meta }
 }

@@ -82,7 +82,7 @@ class HiveDirectorDatabaseTest {
     private companion object {
         val TABLES = listOf(
             "apiary", "hive", "colony", "colony_placement", "inspection",
-            "treatment", "harvest_batch", "harvest_entry", "task", "person", "hive_stay",
+            "treatment", "harvest_batch", "harvest_entry", "task", "person", "hive_stay", "vehicle", "time_entry", "trip",
         )
     }
 }

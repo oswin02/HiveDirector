@@ -25,6 +25,9 @@ internal object DeviceKeys {
     val LAST_SUCCESSFUL_SYNC = longPreferencesKey("lastSuccessfulSyncMillis")
     val SYNC_NOTICES = stringPreferencesKey("syncNotices")
     val MY_PERSON = stringPreferencesKey("myPerson")
+
+    /** One line per connected person folder: the person ID, a space, the folder URI (BU-04). */
+    val PERSON_FOLDERS = stringPreferencesKey("personFolders")
     val SCANNER_CONSENT = booleanPreferencesKey("scannerConsent")
     val ATTACHMENT_HINT_SEEN = booleanPreferencesKey("attachmentHintSeen")
     val SYNCED_FILE_FINGERPRINT = stringPreferencesKey("syncedFileFingerprint")

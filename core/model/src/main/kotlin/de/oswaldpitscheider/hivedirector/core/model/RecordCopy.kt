@@ -23,4 +23,7 @@ fun <T : SyncedRecord> T.withMeta(meta: RecordMeta): T = when (this as SyncedRec
     is ContainerType -> (this as ContainerType).copy(meta = meta)
     is Attachment -> (this as Attachment).copy(meta = meta)
     is MedicinePurchase -> (this as MedicinePurchase).copy(meta = meta)
+    is Vehicle -> (this as Vehicle).copy(meta = meta)
+    is TimeEntry -> (this as TimeEntry).copy(meta = meta)
+    is Trip -> (this as Trip).copy(meta = meta)
 } as T
