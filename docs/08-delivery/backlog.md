@@ -32,6 +32,7 @@ IDs (`EXT-NN`) are stable and never reused.
 | EXT-16 | Opt-in data pool and comparisons | Beekeepers who opt in share data for comparisons across operations; needs a server of the developer, which changes [ADR 0001](../07-decisions/0001-no-backend-file-sync.md); **premium, opt-in** |
 | EXT-18 | Map of the apiaries | Placing an apiary on a map and one map of all apiaries; dropped from M18 ([ADR 0051](../07-decisions/0051-no-map-position-from-gps-and-other-apps.md)); needs a tile server decision first |
 | EXT-19 | AI-assisted varroa detection on diaper images | Camera capture, image stitching, an offline detection model on the device; feeds the varroa count; overlaps with EXT-06 (photos) |
+| EXT-20 | Feeding as a record of its own | New record Feeding with feed and amount; a template kind of its own, so the scan mode of TP-21 works for it; later linked to material and stock (EXT-12) |
 | EXT-17 | Nicer labels that also advertise the app | **Taken up in M16** ([hive types and labels](../02-features/hive-types-and-labels.md)) |
 
 ## Shared Foundations
@@ -195,3 +196,16 @@ Taken up on 2026-11-04 in milestone M16: see [hive types and labels](../02-featu
 - Images are shown in Compose with Coil
 
 **Affects:** a new feature module, native libraries (APK size), the privacy note (camera, nothing leaves the device), possibly attachments in sync (EXT-06).
+
+## EXT-20 – Feeding
+**Goal:** Feeding is recorded as a record of its own, not as a task or a note, so the beekeeper can see what each colony was fed and when, and feed many colonies in one go.
+
+**Rough content (asked for on 2026-11-12):**
+- Record Feeding with date, colony, feed (type, e.g. sugar syrup 3:2, fondant) and amount (litres or kilograms), person and notes
+- A template kind "Feeding" ([templates and quick actions](../02-features/templates-and-quick-actions.md)), so it works as a quick action, for the colonies selected at an apiary (TP-20) and scanning hive after hive (TP-21), without a mode of its own
+- A history of feedings on the colony detail; totals per colony and season
+- Later a link to material and stock (EXT-12), where the feed is taken from the stock
+
+**Open:** which feeds and units are offered (own list, or free text like the product of a treatment); whether a feeding sets back reminders (the inspection date does not move).
+
+**Affects:** data model (Feeding), sync format, templates (new kind), colony detail, the due overview (no change planned).
