@@ -1,0 +1,56 @@
+package de.oswaldpitscheider.hivedirector.core.data.attachments
+
+import de.oswaldpitscheider.hivedirector.core.model.Attachment
+import de.oswaldpitscheider.hivedirector.core.model.AttachmentKind
+import de.oswaldpitscheider.hivedirector.core.model.attachment.AddResult
+import de.oswaldpitscheider.hivedirector.core.model.attachment.AttachmentAdder
+import de.oswaldpitscheider.hivedirector.core.model.attachment.AttachmentImport
+import de.oswaldpitscheider.hivedirector.core.model.attachment.ImportResult
+import de.oswaldpitscheider.hivedirector.core.model.repository.AttachmentRepository
+import de.oswaldpitscheider.hivedirector.core.model.repository.SettingsRepository
+import de.oswaldpitscheider.hivedirector.core.model.repository.WriteResult
+import de.oswaldpitscheider.hivedirector.core.model.sync.AttachmentFiles
+import de.oswaldpitscheider.hivedirector.core.model.validation.AttachmentInput
+import kotlinx.coroutines.flow.first
+import java.util.UUID
+import javax.inject.Inject
+
+/** The file first, then the record, so no record ever names a file this phone does not have (AT-01, PH-06). */
+class DefaultAttachmentAdder @Inject constructor(
+    private val importer: AttachmentImport,
+    private val files: AttachmentFiles,
+    private val attachments: AttachmentRepository,
+    private val settings: SettingsRepository,
+) : AttachmentAdder {
+
+    override suspend fun add(kind: AttachmentKind, ownerId: UUID, uri: String): AddResult {
+        val file = when (val imported = importer.import(kind, uri)) {
+            is ImportResult.Ok -> imported.file
+            is ImportResult.Failed -> return AddResult.NotImported(imported.error)
+        }
+        val key = Attachment.fileKey(file.hash, file.mimeType)
+        val alreadyThere = key in files.keys()
+        files.put(key, file.bytes)
+        val input = AttachmentInput(
+            inspectionId = ownerId.takeIf { kind == AttachmentKind.PHOTO },
+            purchaseId = ownerId.takeIf { kind == AttachmentKind.RECEIPT },
+            kind = kind,
+            hash = file.hash,
+            mimeType = file.mimeType,
+            sizeBytes = file.sizeBytes,
+            fileName = file.fileName,
+        )
+        return when (val written = attachments.add(input)) {
+            is WriteResult.Saved -> AddResult.Added(written.value, noSyncHint = noSyncHint())
+            is WriteResult.Rejected -> AddResult.Rejected(written.errors).also { if (!alreadyThere) files.delete(key) }
+            WriteResult.NotFound -> AddResult.OwnerNotFound.also { if (!alreadyThere) files.delete(key) }
+        }
+    }
+
+    /** AT-07: asked once, for the first attachment without a sync folder. */
+    private suspend fun noSyncHint(): Boolean {
+        if (settings.syncFolder.first() != null || settings.attachmentHintSeen.first()) return false
+        settings.setAttachmentHintSeen()
+        return true
+    }
+}

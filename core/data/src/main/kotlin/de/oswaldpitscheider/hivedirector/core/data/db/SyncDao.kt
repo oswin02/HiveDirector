@@ -16,7 +16,11 @@ interface SyncDao {
             "UNION ALL SELECT id, version FROM treatment UNION ALL SELECT id, version FROM harvest_batch " +
             "UNION ALL SELECT id, version FROM harvest_entry UNION ALL SELECT id, version FROM task " +
             "UNION ALL SELECT id, version FROM person UNION ALL SELECT id, version FROM hive_stay " +
-            "UNION ALL SELECT id, version FROM own_hive_type UNION ALL SELECT id, version FROM template",
+            "UNION ALL SELECT id, version FROM own_hive_type UNION ALL SELECT id, version FROM template " +
+            "UNION ALL SELECT id, version FROM hive_type_setting UNION ALL SELECT id, version FROM harvest_removal " +
+            "UNION ALL SELECT id, version FROM harvest_extraction UNION ALL SELECT id, version FROM harvest_container " +
+            "UNION ALL SELECT id, version FROM container_type UNION ALL SELECT id, version FROM attachment " +
+            "UNION ALL SELECT id, version FROM medicine_purchase",
     )
     suspend fun versions(): List<RecordVersion>
 
@@ -146,6 +150,24 @@ interface SyncDao {
     @Query("DELETE FROM container_type WHERE deletedAt IS NOT NULL AND deletedAt < :before")
     suspend fun purgeContainerTypes(before: Instant)
 
+    @Query("SELECT * FROM attachment")
+    suspend fun allAttachments(): List<AttachmentEntity>
+
+    @Upsert
+    suspend fun upsertAttachments(rows: List<AttachmentEntity>)
+
+    @Query("DELETE FROM attachment WHERE deletedAt IS NOT NULL AND deletedAt < :before")
+    suspend fun purgeAttachments(before: Instant)
+
+    @Query("SELECT * FROM medicine_purchase")
+    suspend fun allMedicinePurchases(): List<MedicinePurchaseEntity>
+
+    @Upsert
+    suspend fun upsertMedicinePurchases(rows: List<MedicinePurchaseEntity>)
+
+    @Query("DELETE FROM medicine_purchase WHERE deletedAt IS NOT NULL AND deletedAt < :before")
+    suspend fun purgeMedicinePurchases(before: Instant)
+
     @Query("SELECT * FROM harvest_extraction")
     suspend fun allHarvestExtractions(): List<HarvestExtractionEntity>
 
@@ -206,7 +228,14 @@ private const val UNSYNCED_COUNT = "SELECT " +
     "(SELECT COUNT(*) FROM person WHERE " + UNSYNCED + ") + " +
     "(SELECT COUNT(*) FROM hive_stay WHERE " + UNSYNCED + ") + " +
     "(SELECT COUNT(*) FROM own_hive_type WHERE " + UNSYNCED + ") + " +
-    "(SELECT COUNT(*) FROM template WHERE " + UNSYNCED + ")"
+    "(SELECT COUNT(*) FROM template WHERE " + UNSYNCED + ") + " +
+    "(SELECT COUNT(*) FROM hive_type_setting WHERE " + UNSYNCED + ") + " +
+    "(SELECT COUNT(*) FROM harvest_removal WHERE " + UNSYNCED + ") + " +
+    "(SELECT COUNT(*) FROM harvest_extraction WHERE " + UNSYNCED + ") + " +
+    "(SELECT COUNT(*) FROM harvest_container WHERE " + UNSYNCED + ") + " +
+    "(SELECT COUNT(*) FROM container_type WHERE " + UNSYNCED + ") + " +
+    "(SELECT COUNT(*) FROM attachment WHERE " + UNSYNCED + ") + " +
+    "(SELECT COUNT(*) FROM medicine_purchase WHERE " + UNSYNCED + ")"
 
 /** A record's id and version (LO-02). */
 data class RecordVersion(val id: java.util.UUID, val version: Int)

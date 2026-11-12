@@ -18,7 +18,10 @@ import de.oswaldpitscheider.hivedirector.core.model.QueenCells
 import de.oswaldpitscheider.hivedirector.core.model.RecordMeta
 import de.oswaldpitscheider.hivedirector.core.model.Person
 import de.oswaldpitscheider.hivedirector.core.model.HiveType
+import de.oswaldpitscheider.hivedirector.core.model.Attachment
+import de.oswaldpitscheider.hivedirector.core.model.AttachmentKind
 import de.oswaldpitscheider.hivedirector.core.model.ContainerType
+import de.oswaldpitscheider.hivedirector.core.model.MedicinePurchase
 import de.oswaldpitscheider.hivedirector.core.model.HarvestContainer
 import de.oswaldpitscheider.hivedirector.core.model.LabelSize
 import de.oswaldpitscheider.hivedirector.core.model.HarvestExtraction
@@ -148,10 +151,22 @@ fun InspectionEntity.toDomain() = Inspection(
 )
 
 fun Treatment.toEntity(syncedVersion: Int?) =
-    TreatmentEntity(meta.toColumns(syncedVersion), colonyId, date, endDate, product, dose, withdrawalDays, notes, personId)
+    TreatmentEntity(meta.toColumns(syncedVersion), colonyId, date, endDate, product, dose, withdrawalDays, notes, personId, purchaseId)
 
 fun TreatmentEntity.toDomain() =
-    Treatment(meta.toDomain(), colonyId, date, endDate, product, dose, withdrawalDays, notes, personId)
+    Treatment(meta.toDomain(), colonyId, date, endDate, product, dose, withdrawalDays, notes, personId, purchaseId)
+
+fun Attachment.toEntity(syncedVersion: Int?) =
+    AttachmentEntity(meta.toColumns(syncedVersion), inspectionId, purchaseId, kind.code, hash, mimeType, sizeBytes, fileName, position)
+
+fun AttachmentEntity.toDomain() =
+    Attachment(meta.toDomain(), inspectionId, purchaseId, checkNotNull(AttachmentKind.fromCode(kind)), hash, mimeType, sizeBytes, fileName, position)
+
+fun MedicinePurchase.toEntity(syncedVersion: Int?) =
+    MedicinePurchaseEntity(meta.toColumns(syncedVersion), product, activeIngredient, batchNumber, purchasedOn, supplier, quantity, notes)
+
+fun MedicinePurchaseEntity.toDomain() =
+    MedicinePurchase(meta.toDomain(), product, activeIngredient, batchNumber, purchasedOn, supplier, quantity, notes)
 
 fun HarvestBatch.toEntity(syncedVersion: Int?) =
     HarvestBatchEntity(meta.toColumns(syncedVersion), code, date, extractorName, honeyType, notes, containerId, emptiedOn)

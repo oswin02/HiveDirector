@@ -116,6 +116,7 @@ class RoomColonyRepository @Inject constructor(
                 // HM-25: the cascade shares the colony's deletedAt, so it can be restored together (ADR 0010).
                 // Harvest entries keep their soft reference.
                 placements.deleteLiveOfColony(id, stamp.at, stamp.by)
+                db.attachmentDao().deleteLiveOfColony(id, stamp.at, stamp.by)
                 db.inspectionDao().deleteLiveOfColony(id, stamp.at, stamp.by)
                 db.treatmentDao().deleteLiveOfColony(id, stamp.at, stamp.by)
                 db.taskDao().deleteLiveOfColony(id, stamp.at, stamp.by)

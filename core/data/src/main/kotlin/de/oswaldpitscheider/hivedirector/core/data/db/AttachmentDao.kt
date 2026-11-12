@@ -1,0 +1,72 @@
+package de.oswaldpitscheider.hivedirector.core.data.db
+
+import androidx.room.Dao
+import androidx.room.Insert
+import androidx.room.MapColumn
+import androidx.room.Query
+import androidx.room.Update
+import kotlinx.coroutines.flow.Flow
+import java.time.Instant
+import java.util.UUID
+
+/** AT-01: the photos and receipts. */
+@Dao
+interface AttachmentDao {
+    @Query("SELECT * FROM attachment WHERE inspectionId = :inspectionId AND " + VISIBLE_ATTACHMENT + " ORDER BY position, updatedAt")
+    fun observePhotos(inspectionId: UUID): Flow<List<AttachmentEntity>>
+
+    @Query("SELECT * FROM attachment WHERE purchaseId = :purchaseId AND " + VISIBLE_ATTACHMENT + " ORDER BY position, updatedAt")
+    fun observeReceipts(purchaseId: UUID): Flow<List<AttachmentEntity>>
+
+    /** PH-05: how many photos each inspection has. */
+    @Query("SELECT inspectionId, COUNT(*) AS photos FROM attachment WHERE inspectionId IS NOT NULL AND " + VISIBLE_ATTACHMENT + " GROUP BY inspectionId")
+    fun observePhotoCounts(): Flow<Map<@MapColumn("inspectionId") UUID, @MapColumn("photos") Int>>
+
+    /** AT-10: every live attachment, for the files and the status. */
+    @Query("SELECT * FROM attachment WHERE " + VISIBLE_ATTACHMENT)
+    fun observeAllLive(): Flow<List<AttachmentEntity>>
+
+    @Query("SELECT * FROM attachment WHERE id = :id AND " + VISIBLE_ATTACHMENT)
+    suspend fun findLive(id: UUID): AttachmentEntity?
+
+    @Query("SELECT COUNT(*) FROM attachment WHERE inspectionId = :inspectionId AND deletedAt IS NULL")
+    suspend fun countOfInspection(inspectionId: UUID): Int
+
+    @Query("SELECT COUNT(*) FROM attachment WHERE purchaseId = :purchaseId AND deletedAt IS NULL")
+    suspend fun countOfPurchase(purchaseId: UUID): Int
+
+    /** The next position of the owner: one more than the highest, so a removed photo leaves no clash. */
+    @Query("SELECT COALESCE(MAX(position) + 1, 0) FROM attachment WHERE (inspectionId = :ownerId OR purchaseId = :ownerId) AND deletedAt IS NULL")
+    suspend fun nextPosition(ownerId: UUID): Int
+
+    /** AT-08: the keys of all records, live or deleted, to find files nobody refers to. */
+    @Query("SELECT * FROM attachment")
+    suspend fun allIncludingDeleted(): List<AttachmentEntity>
+
+    @Insert
+    suspend fun insert(attachment: AttachmentEntity)
+
+    @Update
+    suspend fun update(attachment: AttachmentEntity)
+
+    /** Cascade from a deleted inspection (AT-09): every live row gets the parent's [at]. */
+    @Query(
+        "UPDATE attachment SET deletedAt = :at, updatedAt = :at, updatedBy = :by, version = version + 1 " +
+            "WHERE inspectionId = :inspectionId AND deletedAt IS NULL",
+    )
+    suspend fun deleteLiveOfInspection(inspectionId: UUID, at: Instant, by: UUID)
+
+    /** Cascade from a deleted colony (AT-09): the photos of all its inspections. */
+    @Query(
+        "UPDATE attachment SET deletedAt = :at, updatedAt = :at, updatedBy = :by, version = version + 1 " +
+            "WHERE inspectionId IN (SELECT id FROM inspection WHERE colonyId = :colonyId) AND deletedAt IS NULL",
+    )
+    suspend fun deleteLiveOfColony(colonyId: UUID, at: Instant, by: UUID)
+
+    /** Cascade from a deleted purchase (TR-07). */
+    @Query(
+        "UPDATE attachment SET deletedAt = :at, updatedAt = :at, updatedBy = :by, version = version + 1 " +
+            "WHERE purchaseId = :purchaseId AND deletedAt IS NULL",
+    )
+    suspend fun deleteLiveOfPurchase(purchaseId: UUID, at: Instant, by: UUID)
+}

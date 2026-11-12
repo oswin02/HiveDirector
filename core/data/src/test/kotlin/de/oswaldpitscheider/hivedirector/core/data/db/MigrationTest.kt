@@ -248,4 +248,26 @@ class MigrationTest {
         }
         db.close()
     }
+
+    @Test
+    fun `TR-03 AT-12 migration 9 to 10 keeps the treatments without a purchase and adds the attachments and the purchases empty`() {
+        helper.createDatabase(DB_NAME, 9).apply {
+            execSQL("INSERT INTO treatment (colonyId, date, product, withdrawalDays, id, version, updatedAt, updatedBy, syncedVersion) VALUES ('c1', '2026-07-20', 'Oxalsäure', 0, 'r1', 3, 1000, 'd1', 3)")
+            close()
+        }
+
+        val db = helper.runMigrationsAndValidate(DB_NAME, 10, true, *HiveDirectorDatabase.MIGRATIONS)
+
+        db.query("SELECT product, purchaseId, version, syncedVersion FROM treatment WHERE id = 'r1'").use {
+            it.moveToFirst()
+            assertEquals(listOf("Oxalsäure", null, "3", "3"), (0 until it.columnCount).map(it::getString))
+        }
+        listOf("attachment", "medicine_purchase").forEach { table ->
+            db.query("SELECT COUNT(*) FROM $table").use {
+                it.moveToFirst()
+                assertEquals(0, it.getInt(0))
+            }
+        }
+        db.close()
+    }
 }

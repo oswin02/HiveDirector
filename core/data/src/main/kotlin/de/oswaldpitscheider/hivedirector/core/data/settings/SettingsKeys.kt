@@ -26,6 +26,7 @@ internal object DeviceKeys {
     val SYNC_NOTICES = stringPreferencesKey("syncNotices")
     val MY_PERSON = stringPreferencesKey("myPerson")
     val SCANNER_CONSENT = booleanPreferencesKey("scannerConsent")
+    val ATTACHMENT_HINT_SEEN = booleanPreferencesKey("attachmentHintSeen")
     val SYNCED_FILE_FINGERPRINT = stringPreferencesKey("syncedFileFingerprint")
     val SYNCED_FILE_LAST_SYNC = longPreferencesKey("syncedFileLastSyncMillis")
 

@@ -31,6 +31,8 @@ import java.util.UUID
         HarvestExtractionEntity::class,
         HarvestContainerEntity::class,
         ContainerTypeEntity::class,
+        AttachmentEntity::class,
+        MedicinePurchaseEntity::class,
     ],
     version = HiveDirectorDatabase.VERSION,
     exportSchema = true,
@@ -69,6 +71,10 @@ abstract class HiveDirectorDatabase : RoomDatabase() {
 
     abstract fun containerTypeDao(): ContainerTypeDao
 
+    abstract fun attachmentDao(): AttachmentDao
+
+    abstract fun medicinePurchaseDao(): MedicinePurchaseDao
+
     abstract fun harvestBatchDao(): HarvestBatchDao
 
     abstract fun harvestEntryDao(): HarvestEntryDao
@@ -76,7 +82,7 @@ abstract class HiveDirectorDatabase : RoomDatabase() {
     abstract fun syncDao(): SyncDao
 
     companion object {
-        const val VERSION = 9
+        const val VERSION = 10
 
         /** LO-08: a colony's name becomes optional. SQLite cannot drop NOT NULL, so the table is rebuilt. */
         private val MIGRATION_1_2 = object : Migration(1, 2) {
@@ -247,7 +253,28 @@ abstract class HiveDirectorDatabase : RoomDatabase() {
             }
         }
 
+        /** AT-01, TR-01, TR-03: attachments and medicine purchases; a treatment can name a purchase. */
+        private val MIGRATION_9_10 = object : Migration(9, 10) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE `treatment` ADD COLUMN `purchaseId` TEXT")
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_treatment_purchaseId` ON `treatment` (`purchaseId`)")
+                db.execSQL(
+                    "CREATE TABLE IF NOT EXISTS `attachment` (`inspectionId` TEXT, `purchaseId` TEXT, `kind` TEXT NOT NULL, `hash` TEXT NOT NULL, " +
+                        "`mimeType` TEXT NOT NULL, `sizeBytes` INTEGER NOT NULL, `fileName` TEXT, `position` INTEGER NOT NULL, `id` TEXT NOT NULL, " +
+                        "`version` INTEGER NOT NULL, `updatedAt` INTEGER NOT NULL, `updatedBy` TEXT NOT NULL, `deletedAt` INTEGER, " +
+                        "`syncedVersion` INTEGER, PRIMARY KEY(`id`))",
+                )
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_attachment_inspectionId` ON `attachment` (`inspectionId`)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_attachment_purchaseId` ON `attachment` (`purchaseId`)")
+                db.execSQL(
+                    "CREATE TABLE IF NOT EXISTS `medicine_purchase` (`product` TEXT NOT NULL, `activeIngredient` TEXT, `batchNumber` TEXT, " +
+                        "`purchasedOn` TEXT NOT NULL, `supplier` TEXT, `quantity` TEXT, `notes` TEXT, `id` TEXT NOT NULL, `version` INTEGER NOT NULL, " +
+                        "`updatedAt` INTEGER NOT NULL, `updatedBy` TEXT NOT NULL, `deletedAt` INTEGER, `syncedVersion` INTEGER, PRIMARY KEY(`id`))",
+                )
+            }
+        }
+
         /** Every schema change adds its migration here, with a test in MigrationTest. */
-        val MIGRATIONS: Array<Migration> = arrayOf(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9)
+        val MIGRATIONS: Array<Migration> = arrayOf(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9, MIGRATION_9_10)
     }
 }

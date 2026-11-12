@@ -60,6 +60,8 @@ class RoomInspectionRepository @Inject constructor(
             val row = inspections.findLive(id) ?: return@withTransaction WriteResult.NotFound
             val inspection = row.toDomain()
             inspections.update(inspection.copy(meta = stamp.delete(inspection.meta)).toEntity(row.meta.syncedVersion))
+            // AT-09: the photos share the inspection's deletedAt, so they come back with it.
+            db.attachmentDao().deleteLiveOfInspection(id, stamp.at, stamp.by)
             WriteResult.Saved(Unit)
         }
     }

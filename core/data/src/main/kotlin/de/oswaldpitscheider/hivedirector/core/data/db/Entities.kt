@@ -95,7 +95,7 @@ data class InspectionEntity(
     val personId: UUID?,
 )
 
-@Entity(tableName = "treatment", primaryKeys = ["id"], indices = [Index("colonyId"), Index("personId")])
+@Entity(tableName = "treatment", primaryKeys = ["id"], indices = [Index("colonyId"), Index("personId"), Index("purchaseId")])
 data class TreatmentEntity(
     @Embedded val meta: MetaColumns,
     val colonyId: UUID,
@@ -107,6 +107,36 @@ data class TreatmentEntity(
     val notes: String?,
     /** Since version 3 (WA-02). */
     val personId: UUID?,
+    /** Since version 10 (TR-03). */
+    val purchaseId: UUID? = null,
+)
+
+/** Since version 10 (AT-01): a photo or a receipt; the content is a file next to the sync file. */
+@Entity(tableName = "attachment", primaryKeys = ["id"], indices = [Index("inspectionId"), Index("purchaseId")])
+data class AttachmentEntity(
+    @Embedded val meta: MetaColumns,
+    val inspectionId: UUID?,
+    val purchaseId: UUID?,
+    /** The code of the kind. */
+    val kind: String,
+    val hash: String,
+    val mimeType: String,
+    val sizeBytes: Int,
+    val fileName: String?,
+    val position: Int,
+)
+
+/** Since version 10 (TR-01): a purchase of a medicine. */
+@Entity(tableName = "medicine_purchase", primaryKeys = ["id"])
+data class MedicinePurchaseEntity(
+    @Embedded val meta: MetaColumns,
+    val product: String,
+    val activeIngredient: String?,
+    val batchNumber: String?,
+    val purchasedOn: LocalDate,
+    val supplier: String?,
+    val quantity: String?,
+    val notes: String?,
 )
 
 @Entity(tableName = "harvest_batch", primaryKeys = ["id"], indices = [Index("containerId")])

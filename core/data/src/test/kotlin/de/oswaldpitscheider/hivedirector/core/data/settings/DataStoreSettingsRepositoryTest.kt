@@ -207,6 +207,21 @@ class DataStoreSettingsRepositoryTest {
     }
 
     @Test
+    fun `AT-07 the hint about attachments without sync starts as not seen and is kept in the device state`() = runTest {
+        val dataStore = store()
+        val device = device()
+        val settings = DataStoreSettingsRepository(dataStore, device)
+
+        assertFalse(settings.attachmentHintSeen.first())
+
+        settings.setAttachmentHintSeen()
+
+        assertTrue(settings.attachmentHintSeen.first())
+        assertEquals(true, device.data.first()[booleanPreferencesKey("attachmentHintSeen")])
+        assertNull(dataStore.data.first()[booleanPreferencesKey("attachmentHintSeen")])
+    }
+
+    @Test
     fun `WA-02 this device's person is empty until chosen, kept in the device state and can be cleared`() = runTest {
         val dataStore = store()
         val device = device()

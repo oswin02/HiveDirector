@@ -18,6 +18,9 @@ import de.oswaldpitscheider.hivedirector.core.data.location.AndroidPositionProvi
 import de.oswaldpitscheider.hivedirector.core.data.network.HttpRedirectSource
 import de.oswaldpitscheider.hivedirector.core.data.repository.RoomApiaryRepository
 import de.oswaldpitscheider.hivedirector.core.data.repository.RoomColonyRepository
+import de.oswaldpitscheider.hivedirector.core.data.attachments.AttachmentImporter
+import de.oswaldpitscheider.hivedirector.core.data.attachments.DefaultAttachmentAdder
+import de.oswaldpitscheider.hivedirector.core.data.repository.RoomAttachmentRepository
 import de.oswaldpitscheider.hivedirector.core.data.repository.RoomContainerTypeRepository
 import de.oswaldpitscheider.hivedirector.core.data.repository.RoomHarvestContainerRepository
 import de.oswaldpitscheider.hivedirector.core.data.repository.RoomHarvestExtractionRepository
@@ -49,6 +52,9 @@ import de.oswaldpitscheider.hivedirector.core.model.calculation.RedirectSource
 import de.oswaldpitscheider.hivedirector.core.model.calculation.ShortLinkPosition
 import de.oswaldpitscheider.hivedirector.core.model.repository.ApiaryRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.ColonyRepository
+import de.oswaldpitscheider.hivedirector.core.model.attachment.AttachmentAdder
+import de.oswaldpitscheider.hivedirector.core.model.attachment.AttachmentImport
+import de.oswaldpitscheider.hivedirector.core.model.repository.AttachmentRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.ContainerTypeRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.HarvestContainerRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.HarvestExtractionRepository
@@ -179,6 +185,15 @@ abstract class RepositoryModule {
 
     @Binds @Singleton
     abstract fun harvestContainers(impl: RoomHarvestContainerRepository): HarvestContainerRepository
+
+    @Binds
+    abstract fun attachmentImport(impl: AttachmentImporter): AttachmentImport
+
+    @Binds
+    abstract fun attachmentAdder(impl: DefaultAttachmentAdder): AttachmentAdder
+
+    @Binds @Singleton
+    abstract fun attachments(impl: RoomAttachmentRepository): AttachmentRepository
 
     @Binds @Singleton
     abstract fun containerTypes(impl: RoomContainerTypeRepository): ContainerTypeRepository

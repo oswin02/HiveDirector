@@ -68,6 +68,12 @@ class FakeSettingsRepository : SettingsRepository {
         lastSyncedFile.value = value
     }
 
+    override val attachmentHintSeen = MutableStateFlow(false)
+
+    override suspend fun setAttachmentHintSeen() {
+        attachmentHintSeen.value = true
+    }
+
     override val scannerConsent = MutableStateFlow(false)
 
     override suspend fun setScannerConsent(agreed: Boolean) {

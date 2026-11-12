@@ -67,6 +67,12 @@ class DataStoreSettingsRepository(
 
     override val scannerConsent: Flow<Boolean> = device.read { it[DeviceKeys.SCANNER_CONSENT] ?: false }
 
+    override val attachmentHintSeen: Flow<Boolean> = device.read { it[DeviceKeys.ATTACHMENT_HINT_SEEN] ?: false }
+
+    override suspend fun setAttachmentHintSeen() {
+        device.edit { it[DeviceKeys.ATTACHMENT_HINT_SEEN] = true }
+    }
+
     override suspend fun setScannerConsent(agreed: Boolean) {
         device.edit { it[DeviceKeys.SCANNER_CONSENT] = agreed }
     }

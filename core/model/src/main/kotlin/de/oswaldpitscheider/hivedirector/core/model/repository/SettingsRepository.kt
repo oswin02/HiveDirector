@@ -61,6 +61,14 @@ interface SettingsRepository {
 
     suspend fun setScannerConsent(agreed: Boolean)
 
+    /**
+     * AT-07: whether the hint that attachments are lost with the phone without sync was shown. Device state, since it
+     * concerns this phone.
+     */
+    val attachmentHintSeen: Flow<Boolean>
+
+    suspend fun setAttachmentHintSeen()
+
     /** Persisted SAF folder URI of the sync file; null until chosen. */
     val syncFolder: Flow<String?>
 
