@@ -77,6 +77,8 @@ import de.oswaldpitscheider.hivedirector.feature.reminders.colony.ColonyWithdraw
 import de.oswaldpitscheider.hivedirector.feature.reminders.colony.TreatmentHistoryRow
 import de.oswaldpitscheider.hivedirector.feature.reminders.permission.NotificationPermissionStatus
 import de.oswaldpitscheider.hivedirector.feature.reminders.remindersEntries
+import de.oswaldpitscheider.hivedirector.feature.register.RegisterRoute
+import de.oswaldpitscheider.hivedirector.feature.register.registerEntries
 import de.oswaldpitscheider.hivedirector.feature.scanner.PhotoCaptureRoute
 import de.oswaldpitscheider.hivedirector.feature.scanner.ScanContainerPickRoute
 import de.oswaldpitscheider.hivedirector.feature.scanner.ScanMoveRoute
@@ -164,6 +166,7 @@ fun HiveDirectorApp(
                     MoreScreen(
                         onHives = { backStack.navigate(HiveListRoute) },
                         onHarvest = { backStack.navigate(BatchListRoute) },
+                        onRegister = { backStack.navigate(RegisterRoute) },
                         onTemplates = { backStack.navigate(TemplatesRoute) },
                         onSync = { backStack.navigate(SyncRoute) },
                         onPeople = { backStack.navigate(PeopleRoute) },
@@ -248,6 +251,13 @@ fun HiveDirectorApp(
                     back = { backStack.back() },
                     inspectionFields = { values, onChange -> InspectionTemplateFields(values, onChange) },
                     scanWithTemplate = { backStack.navigate(ScanTemplateRoute(null)) },
+                )
+                registerEntries(
+                    navigate = backStack::navigate,
+                    back = { backStack.back() },
+                    openTreatment = { backStack.navigate(TreatmentEditRoute(it.colonyId, it.meta.id)) },
+                    takePhoto = { backStack.navigate(PhotoCaptureRoute(it)) },
+                    openSync = { backStack.navigate(SyncRoute) },
                 )
                 syncEntries(back = { backStack.back() })
                 aboutEntries(back = { backStack.back() })

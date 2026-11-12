@@ -3,7 +3,10 @@ package de.oswaldpitscheider.hivedirector.feature.reminders.treatment
 import de.oswaldpitscheider.hivedirector.core.model.Treatment
 import de.oswaldpitscheider.hivedirector.core.model.TemplateContent
 import de.oswaldpitscheider.hivedirector.core.model.validation.ValidationError
+import de.oswaldpitscheider.hivedirector.core.model.MedicinePurchase
 import de.oswaldpitscheider.hivedirector.core.testing.FakeColonyRepository
+import de.oswaldpitscheider.hivedirector.core.testing.FakeMedicinePurchaseRepository
+import de.oswaldpitscheider.hivedirector.core.testing.testMeta
 import de.oswaldpitscheider.hivedirector.core.testing.FakePersonRepository
 import de.oswaldpitscheider.hivedirector.core.testing.FakeSettingsRepository
 import de.oswaldpitscheider.hivedirector.core.testing.person
@@ -38,9 +41,10 @@ class TreatmentEditViewModelTest {
     private val persons = FakePersonRepository()
     private val settings = FakeSettingsRepository()
     private val templates = FakeTemplateRepository()
+    private val purchases = FakeMedicinePurchaseRepository()
 
     private fun editOf(id: UUID? = null, templateId: UUID? = null) =
-        TreatmentEditViewModel(linde.meta.id, id, templateId, treatments, templates, colonies, persons, settings, TEST_CLOCK, TEST_ZONE)
+        TreatmentEditViewModel(linde.meta.id, id, templateId, treatments, templates, colonies, persons, settings, purchases, TEST_CLOCK, TEST_ZONE)
 
     private fun TreatmentEditViewModel.change(block: TreatmentForm.() -> TreatmentForm) = update(state.value.form.block())
 
@@ -234,5 +238,72 @@ class TreatmentEditViewModelTest {
         val edit = editOf(templateId = UUID.randomUUID())
 
         assertEquals(TreatmentForm(TODAY), edit.state.value.form.copy(personId = null))
+    }
+
+    // "Medicine from" (TR-03)
+
+    private fun purchase(product: String, date: String = "2026-06-01") =
+        MedicinePurchase(testMeta(), product, batchNumber = "B-17", purchasedOn = java.time.LocalDate.parse(date))
+
+    @Test
+    fun `TR-03 the purchases to choose from are listed newest first`() {
+        val old = purchase("Alt", "2026-01-01")
+        val new = purchase("Neu", "2026-06-01")
+        purchases.purchases.value = listOf(old, new)
+
+        assertEquals(listOf("Neu", "Alt"), editOf().state.value.purchases.map { it.product })
+    }
+
+    @Test
+    fun `TR-03 choosing a purchase fills an empty product, dose and withdrawal days stay empty`() {
+        val oxalic = purchase("Oxalsäure 3,5 %").also { purchases.purchases.value = listOf(it) }
+        val edit = editOf()
+
+        edit.pickPurchase(oxalic.meta.id)
+
+        assertEquals(oxalic.meta.id, edit.state.value.form.purchaseId)
+        assertEquals("Oxalsäure 3,5 %", edit.state.value.form.product)
+        assertEquals("", edit.state.value.form.dose)
+        assertEquals("", edit.state.value.form.withdrawalDays)
+    }
+
+    @Test
+    fun `TR-03 choosing a purchase keeps a product that was already typed`() {
+        val oxalic = purchase("Oxalsäure 3,5 %").also { purchases.purchases.value = listOf(it) }
+        val edit = editOf()
+        edit.change { copy(product = "Oxalsäure") }
+
+        edit.pickPurchase(oxalic.meta.id)
+
+        assertEquals("Oxalsäure", edit.state.value.form.product)
+        assertEquals(oxalic.meta.id, edit.state.value.form.purchaseId)
+    }
+
+    @Test
+    fun `TR-03 the treatment is saved with its purchase and the choice can be cleared`() {
+        val oxalic = purchase("Oxalsäure").also { purchases.purchases.value = listOf(it) }
+        val edit = editOf()
+        edit.pickPurchase(oxalic.meta.id)
+        edit.change { copy(withdrawalDays = "0") }
+        edit.save()
+
+        assertEquals(oxalic.meta.id, saved.purchaseId)
+
+        val again = editOf(saved.meta.id)
+        assertEquals(oxalic.meta.id, again.state.value.form.purchaseId)
+        again.pickPurchase(null)
+        again.save()
+        assertNull(saved.purchaseId)
+    }
+
+    @Test
+    fun `TR-03 RM-11 choosing a purchase never suggests a withdrawal period`() {
+        val oxalic = purchase("Oxalsäure").also { purchases.purchases.value = listOf(it) }
+        val edit = editOf()
+
+        edit.pickPurchase(oxalic.meta.id)
+        edit.save()
+
+        assertEquals(ValidationError.WITHDRAWAL_DAYS_MISSING, edit.state.value.errors[TreatmentField.WITHDRAWAL_DAYS])
     }
 }

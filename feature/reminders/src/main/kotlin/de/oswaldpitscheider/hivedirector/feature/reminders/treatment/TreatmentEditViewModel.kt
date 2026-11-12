@@ -7,6 +7,8 @@ import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
 import dagger.hilt.android.lifecycle.HiltViewModel
 import de.oswaldpitscheider.hivedirector.core.model.Clock
+import de.oswaldpitscheider.hivedirector.core.model.MedicinePurchase
+import de.oswaldpitscheider.hivedirector.core.model.repository.MedicinePurchaseRepository
 import de.oswaldpitscheider.hivedirector.core.model.TemplateContent
 import de.oswaldpitscheider.hivedirector.core.model.TimeZoneProvider
 import de.oswaldpitscheider.hivedirector.core.model.Treatment
@@ -41,6 +43,8 @@ data class TreatmentForm(
     val notes: String = "",
     /** WA-02: who treated. */
     val personId: UUID? = null,
+    /** TR-03: the purchase of the medicine. */
+    val purchaseId: UUID? = null,
 )
 
 /** Fields that can show an error message. */
@@ -59,6 +63,8 @@ data class TreatmentEditState(
     val closed: Boolean = false,
     /** Everyone, in natural order; [persons] are the ones offered. */
     val people: List<Person> = emptyList(),
+    /** TR-03: the purchases to choose from, newest first. */
+    val purchases: List<MedicinePurchase> = emptyList(),
 ) {
     /** WA-02: "nobody" first, then the active people and the treatment's own person. */
     val persons: List<Pair<UUID?, String>> get() = PersonChoices.options(people, form.personId)
@@ -75,6 +81,7 @@ class TreatmentEditViewModel @AssistedInject constructor(
     colonies: ColonyRepository,
     persons: PersonRepository,
     settings: SettingsRepository,
+    purchases: MedicinePurchaseRepository,
     clock: Clock,
     zones: TimeZoneProvider,
 ) : ViewModel() {
@@ -102,6 +109,9 @@ class TreatmentEditViewModel @AssistedInject constructor(
         viewModelScope.launch {
             persons.observeAll().collect { people -> _state.update { it.copy(people = people) } }
         }
+        viewModelScope.launch {
+            purchases.observeAll().collect { all -> _state.update { it.copy(purchases = all) } }
+        }
         if (id == null) {
             // TP-11: a form from a template starts with its values, the withdrawal days only if the template holds them.
             if (templateId != null) {
@@ -128,6 +138,16 @@ class TreatmentEditViewModel @AssistedInject constructor(
 
     fun update(form: TreatmentForm) = _state.update { it.copy(form = form) }
 
+    /**
+     * TR-03: names the purchase the medicine came from; an empty product takes the purchase's product. The dose and the
+     * withdrawal period stay the beekeeper's entry, the app never suggests them (RM-11).
+     */
+    fun pickPurchase(purchaseId: UUID?) = _state.update {
+        val purchase = purchaseId?.let { id -> it.purchases.find { p -> p.meta.id == id } }
+        val product = if (it.form.product.isBlank() && purchase != null) purchase.product else it.form.product
+        it.copy(form = it.form.copy(purchaseId = purchaseId, product = product))
+    }
+
     fun save() {
         val form = _state.value.form
         val withdrawalDays = parseWholeNumber(form.withdrawalDays)
@@ -144,6 +164,7 @@ class TreatmentEditViewModel @AssistedInject constructor(
             withdrawalDays = (withdrawalDays as Validated.Valid).value,
             notes = form.notes,
             personId = form.personId,
+            purchaseId = form.purchaseId,
         )
         viewModelScope.launch {
             val result = if (id == null) treatments.create(input) else treatments.update(id, input)
@@ -188,6 +209,7 @@ private fun Treatment.toForm() = TreatmentForm(
     withdrawalDays = withdrawalDays.toString(),
     notes = notes.orEmpty(),
     personId = personId,
+    purchaseId = purchaseId,
 )
 
 internal fun Set<ValidationError>.toFieldErrors(): Map<TreatmentField, ValidationError> =

@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="register_title">Treatment register</string>
+    <string name="register_own_record">This is your own record of the measures against varroa, not the official register of an authority.</string>
+    <string name="register_add_purchase">Add purchase</string>
+    <string name="register_export">Export PDF</string>
+    <string name="register_treatments">Treatments</string>
+    <string name="register_purchases">Purchases of medicines</string>
+    <string name="register_empty">Nothing recorded in this year yet.</string>
+    <string name="register_colony">Colony</string>
+    <string name="register_batch">Batch %s</string>
+    <plurals name="register_withdrawal_days">
+        <item quantity="one">Withdrawal %d day</item>
+        <item quantity="other">Withdrawal %d days</item>
+    </plurals>
+    <plurals name="register_receipt_count">
+        <item quantity="one">%d receipt</item>
+        <item quantity="other">%d receipts</item>
+    </plurals>
+    <string name="register_new_purchase">New purchase</string>
+    <string name="register_edit_purchase">Edit purchase</string>
+    <string name="register_product">Product</string>
+    <string name="register_purchased_on">Purchased on</string>
+    <string name="register_active_ingredient">Active ingredient</string>
+    <string name="register_batch_number">Batch number</string>
+    <string name="register_supplier">Supplier</string>
+    <string name="register_quantity">Quantity</string>
+    <string name="register_quantity_hint">e.g. 2 × 1 l</string>
+    <string name="register_notes">Notes</string>
+    <string name="register_error_product">Enter the product as written on the package.</string>
+    <string name="register_error_date_future">The purchase cannot be in the future.</string>
+    <string name="register_delete_title">Delete purchase?</string>
+    <string name="register_delete_text">The purchase and its receipts are deleted. Treatments that name it are kept.</string>
+    <string name="register_receipts">Receipts (%1$d of %2$d)</string>
+    <string name="register_receipt_take">Take photo</string>
+    <string name="register_receipt_file">Choose file</string>
+    <string name="register_receipt_pdf">PDF</string>
+    <string name="register_receipt_pending">Receipt %d</string>
+    <string name="register_receipt_limit">A purchase holds at most 5 receipts.</string>
+    <string name="register_receipt_not_usable">This file cannot be used as a receipt. Choose an image or a PDF.</string>
+    <string name="register_receipt_pdf_too_large">This PDF is larger than 10 MB.</string>
+    <string name="register_receipt_remove_title">Remove receipt?</string>
+    <string name="register_receipt_remove_text">The receipt is removed from this purchase.</string>
+    <string name="register_receipt_hint_title">Receipts without sync</string>
+    <string name="register_receipt_hint_text">Without a sync folder, your receipts are lost with this phone. Set up sync to keep them and to see them on your other devices.</string>
+    <string name="register_receipt_hint_setup">Set up sync</string>
+    <string name="register_receipt_no_viewer">No app to open this file.</string>
+    <string name="register_export_failed">The PDF could not be made.</string>
+    <string name="register_pdf_title">Treatment register %d</string>
+    <string name="register_pdf_date">Date</string>
+    <string name="register_pdf_colony">Colony</string>
+    <string name="register_pdf_dose">Dose</string>
+    <string name="register_pdf_withdrawal">Withdrawal</string>
+    <string name="register_pdf_person">Person</string>
+    <string name="register_pdf_receipts">Receipts</string>
+    <string name="register_pdf_pdf_receipts">Receipts as PDF files</string>
+    <string name="register_pdf_file">File</string>
+</resources>

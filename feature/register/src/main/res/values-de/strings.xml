@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="register_title">Behandlungsregister</string>
+    <string name="register_own_record">Das ist deine eigene Aufzeichnung der Maßnahmen gegen die Varroa, nicht das amtliche Register einer Behörde.</string>
+    <string name="register_add_purchase">Kauf hinzufügen</string>
+    <string name="register_export">PDF exportieren</string>
+    <string name="register_treatments">Behandlungen</string>
+    <string name="register_purchases">Arzneimittelkäufe</string>
+    <string name="register_empty">In diesem Jahr ist noch nichts erfasst.</string>
+    <string name="register_colony">Volk</string>
+    <string name="register_batch">Charge %s</string>
+    <plurals name="register_withdrawal_days">
+        <item quantity="one">Wartezeit %d Tag</item>
+        <item quantity="other">Wartezeit %d Tage</item>
+    </plurals>
+    <plurals name="register_receipt_count">
+        <item quantity="one">%d Beleg</item>
+        <item quantity="other">%d Belege</item>
+    </plurals>
+    <string name="register_new_purchase">Neuer Kauf</string>
+    <string name="register_edit_purchase">Kauf bearbeiten</string>
+    <string name="register_product">Produkt</string>
+    <string name="register_purchased_on">Gekauft am</string>
+    <string name="register_active_ingredient">Wirkstoff</string>
+    <string name="register_batch_number">Chargennummer</string>
+    <string name="register_supplier">Lieferant</string>
+    <string name="register_quantity">Menge</string>
+    <string name="register_quantity_hint">z. B. 2 × 1 l</string>
+    <string name="register_notes">Notizen</string>
+    <string name="register_error_product">Gib das Produkt so ein, wie es auf der Packung steht.</string>
+    <string name="register_error_date_future">Der Kauf kann nicht in der Zukunft liegen.</string>
+    <string name="register_delete_title">Kauf löschen?</string>
+    <string name="register_delete_text">Der Kauf und seine Belege werden gelöscht. Behandlungen, die ihn nennen, bleiben erhalten.</string>
+    <string name="register_receipts">Belege (%1$d von %2$d)</string>
+    <string name="register_receipt_take">Foto aufnehmen</string>
+    <string name="register_receipt_file">Datei wählen</string>
+    <string name="register_receipt_pdf">PDF</string>
+    <string name="register_receipt_pending">Beleg %d</string>
+    <string name="register_receipt_limit">Ein Kauf hat höchstens 5 Belege.</string>
+    <string name="register_receipt_not_usable">Diese Datei kann nicht als Beleg verwendet werden. Wähle ein Bild oder ein PDF.</string>
+    <string name="register_receipt_pdf_too_large">Dieses PDF ist größer als 10 MB.</string>
+    <string name="register_receipt_remove_title">Beleg entfernen?</string>
+    <string name="register_receipt_remove_text">Der Beleg wird aus diesem Kauf entfernt.</string>
+    <string name="register_receipt_hint_title">Belege ohne Sync</string>
+    <string name="register_receipt_hint_text">Ohne Sync-Ordner gehen deine Belege mit diesem Handy verloren. Richte die Synchronisation ein, um sie zu behalten und auf deinen anderen Geräten zu sehen.</string>
+    <string name="register_receipt_hint_setup">Sync einrichten</string>
+    <string name="register_receipt_no_viewer">Keine App zum Öffnen dieser Datei.</string>
+    <string name="register_export_failed">Das PDF konnte nicht erstellt werden.</string>
+    <string name="register_pdf_title">Behandlungsregister %d</string>
+    <string name="register_pdf_date">Datum</string>
+    <string name="register_pdf_colony">Volk</string>
+    <string name="register_pdf_dose">Dosis</string>
+    <string name="register_pdf_withdrawal">Wartezeit</string>
+    <string name="register_pdf_person">Person</string>
+    <string name="register_pdf_receipts">Belege</string>
+    <string name="register_pdf_pdf_receipts">Belege als PDF-Dateien</string>
+    <string name="register_pdf_file">Datei</string>
+</resources>
