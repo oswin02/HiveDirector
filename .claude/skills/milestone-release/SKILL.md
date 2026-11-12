@@ -5,7 +5,7 @@ description: Milestone check and release of HiveDirector – use at the end of a
 
 # Milestone check and release
 
-The safety rules stay in CLAUDE.md: never push unless asked, never move or delete a tag, tags only at milestone end or on request.
+The safety rules stay in CLAUDE.md: push only when the user asks, never move or delete a tag, tags only at milestone end or on request.
 
 ## Milestone check
 Before a milestone is released, check the whole repository, report every finding, fix it after approval or record it as an issue ([#58](https://github.com/oswin02/HiveDirector/issues/58)):

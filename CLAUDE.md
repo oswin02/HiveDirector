@@ -52,7 +52,7 @@ Every feature feeds the error log ([ADR 0030](docs/07-decisions/0030-local-error
 ## Git
 - Create commits only when explicitly asked.
 - Every commit that changes code references a GitHub issue (`Refs #n` or `Closes #n`, see below), so every change can be traced. If no issue covers the change, propose one and create it before committing.
-- Never push. The user pushes themselves.
+- Push only when the user explicitly asks for it in that message (`git push github main --follow-tags`). Never push on your own, never force-push, and never push other branches or tags than the ones asked for.
 - Create tags only at the end of a milestone or when the user asks for a release (see Changelog). Never move or delete an existing tag.
 - Commit messages in English only.
 
@@ -62,7 +62,7 @@ The repository is the private GitHub repository `oswin02/HiveDirector`, remote `
 Keep existing issues in sync, without asking:
 - Name the issue a task belongs to before starting it.
 - When a criterion's test turns green, tick its checkbox in the issue (`gh issue edit <n> --body-file <file>`).
-- Commit messages reference the issue: `Refs #n` for partial work, `Closes #n` when all its criteria are done. GitHub closes the issue when the user pushes.
+- Commit messages reference the issue: `Refs #n` for partial work, `Closes #n` when all its criteria are done. GitHub closes the issue when the push happens.
 - When a milestone is done (all its issues closed, `./gradlew test` passes): set its state in the roadmap to `done`, make the release (see Changelog), and close the GitHub milestone after the user has pushed (`gh api -X PATCH repos/{owner}/{repo}/milestones/<number> -f state=closed`).
 - When criteria are added, changed or removed in `docs/`, update the checklists of the affected issues in the same task.
 - Run `python3 tools/issue-check.py` at the end of every issue and every milestone, and fix or report every mismatch.
