@@ -65,4 +65,6 @@
     <string name="core_ui_type_label_size_error_range">Sides from 40 to 200 mm.</string>
     <string name="core_ui_type_label_size_error_fit">With this size no label fits on A4.</string>
     <string name="core_ui_type_label_size_error_format">Whole millimetres, e.g. 50.</string>
+    <string name="core_ui_purchase">Medicine from</string>
+    <string name="core_ui_purchase_none">No purchase</string>
 </resources>

@@ -119,6 +119,4 @@
     <string name="reminders_due_show_all_done">Show all done</string>
     <string name="reminders_done_title">Done tasks</string>
     <string name="reminders_done_empty">No task done yet.</string>
-    <string name="reminders_treatment_purchase">Medicine from</string>
-    <string name="reminders_treatment_purchase_none">No purchase</string>
 </resources>

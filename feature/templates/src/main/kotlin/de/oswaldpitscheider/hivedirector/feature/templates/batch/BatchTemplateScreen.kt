@@ -19,6 +19,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import de.oswaldpitscheider.hivedirector.core.ui.component.AppTopBar
 import de.oswaldpitscheider.hivedirector.core.ui.component.BatchSummaryDialog
 import de.oswaldpitscheider.hivedirector.core.ui.component.FormTextField
+import de.oswaldpitscheider.hivedirector.core.ui.component.PurchasePicker
 import de.oswaldpitscheider.hivedirector.core.ui.component.RadioRow
 import de.oswaldpitscheider.hivedirector.core.ui.component.colonyLabel
 import de.oswaldpitscheider.hivedirector.core.ui.layout.ReadableScaffold
@@ -56,6 +57,8 @@ internal fun BatchTemplateScreen(
                     onClick = { viewModel.choose(template.meta.id) },
                 )
             }
+            // TR-09: the purchase of the medicine, once for the batch.
+            if (state.offersPurchase) PurchasePicker(state.purchases, state.purchaseId, viewModel::choosePurchase)
             // TP-22: starts empty, never pre-filled (RM-11).
             if (state.needsWithdrawalDays) {
                 FormTextField(

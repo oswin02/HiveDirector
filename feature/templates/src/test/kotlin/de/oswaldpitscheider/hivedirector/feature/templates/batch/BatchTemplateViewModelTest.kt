@@ -22,6 +22,9 @@ import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.extension.RegisterExtension
+import de.oswaldpitscheider.hivedirector.core.model.MedicinePurchase
+import de.oswaldpitscheider.hivedirector.core.testing.FakeMedicinePurchaseRepository
+import de.oswaldpitscheider.hivedirector.core.testing.testMeta
 import java.util.UUID
 
 // TP-20, TP-22, TP-23: a template for the selected colonies.
@@ -37,6 +40,7 @@ class BatchTemplateViewModelTest {
     private val tasks = FakeTaskRepository()
     private val inspections = FakeInspectionRepository()
     private val settings = FakeSettingsRepository()
+    private val purchases = FakeMedicinePurchaseRepository()
     private val selection = ColonySelection()
     private val apiaryId = UUID.randomUUID()
     private val linde = colony("Linde")
@@ -55,7 +59,7 @@ class BatchTemplateViewModelTest {
     }
 
     private fun batch(ids: List<UUID> = listOf(linde.meta.id, akazie.meta.id)) = BatchTemplateViewModel(
-        ids, templates, colonies, FakeTemplateApplier(colonies, treatments, tasks, inspections), selection, settings, TEST_CLOCK, TEST_ZONE,
+        ids, templates, colonies, FakeTemplateApplier(colonies, treatments, tasks, inspections), selection, settings, purchases, TEST_CLOCK, TEST_ZONE,
     )
 
     @Test
@@ -171,5 +175,60 @@ class BatchTemplateViewModelTest {
         assertEquals(1, vm.state.value.summary!!.undone!!.removed)
         assertEquals(listOf("Akazie"), vm.state.value.summary!!.undone!!.kept.map { it.name })
         assertEquals(listOf(changed.meta.id), tasks.tasks.value.map { it.meta.id })
+    }
+
+    private fun purchase(product: String) =
+        MedicinePurchase(testMeta(), product, batchNumber = "B-17", purchasedOn = java.time.LocalDate.parse("2026-06-01")).also { purchases.purchases.value = listOf(it) }
+
+    @Test
+    fun `TR-09 the purchase is offered for a treatment template when there are purchases, and for no other kind`() {
+        val vm = batch()
+        vm.choose(oxalic.meta.id)
+        assertFalse(vm.state.value.offersPurchase)
+
+        purchase("Oxalsäure")
+
+        assertTrue(vm.state.value.offersPurchase)
+        vm.choose(superTask.meta.id)
+        assertFalse(vm.state.value.offersPurchase)
+    }
+
+    @Test
+    fun `TR-09 applying a treatment template with a purchase names it in every treatment, the template keeps its product`() {
+        val oxalicPurchase = purchase("Oxalsäure 3,5 %")
+        val vm = batch()
+        vm.choose(oxalic.meta.id)
+        vm.choosePurchase(oxalicPurchase.meta.id)
+
+        vm.apply()
+
+        assertEquals(listOf(oxalicPurchase.meta.id, oxalicPurchase.meta.id), treatments.treatments.value.map { it.purchaseId })
+        assertEquals(setOf("Oxalic acid"), treatments.treatments.value.map { it.product }.toSet())
+    }
+
+    @Test
+    fun `TR-09 a purchase chosen before the template was changed to a task is not used`() {
+        val oxalicPurchase = purchase("Oxalsäure")
+        val vm = batch()
+        vm.choose(oxalic.meta.id)
+        vm.choosePurchase(oxalicPurchase.meta.id)
+        vm.choose(superTask.meta.id)
+
+        vm.apply()
+
+        assertTrue(treatments.treatments.value.isEmpty())
+        assertEquals(2, vm.state.value.summary?.saved?.size)
+    }
+
+    @Test
+    fun `TR-09 the withdrawal days of a template without them are still asked, whatever the purchase`() {
+        val vm = batch()
+        vm.choose(formic.meta.id)
+        vm.choosePurchase(purchase("Ameisensäure").meta.id)
+
+        vm.apply()
+
+        assertEquals(ValidationError.WITHDRAWAL_DAYS_MISSING, vm.state.value.errors[BatchField.WITHDRAWAL_DAYS])
+        assertTrue(treatments.treatments.value.isEmpty())
     }
 }

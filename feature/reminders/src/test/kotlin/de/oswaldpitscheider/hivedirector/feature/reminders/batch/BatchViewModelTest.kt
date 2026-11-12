@@ -2,7 +2,10 @@ package de.oswaldpitscheider.hivedirector.feature.reminders.batch
 
 import de.oswaldpitscheider.hivedirector.core.model.ColonySelection
 import de.oswaldpitscheider.hivedirector.core.model.validation.ValidationError
+import de.oswaldpitscheider.hivedirector.core.model.MedicinePurchase
+import de.oswaldpitscheider.hivedirector.core.testing.FakeMedicinePurchaseRepository
 import de.oswaldpitscheider.hivedirector.core.testing.FakePersonRepository
+import de.oswaldpitscheider.hivedirector.core.testing.testMeta
 import de.oswaldpitscheider.hivedirector.core.testing.FakeSettingsRepository
 import de.oswaldpitscheider.hivedirector.core.testing.FakeTaskRepository
 import de.oswaldpitscheider.hivedirector.core.testing.FakeTreatmentRepository
@@ -32,8 +35,9 @@ class BatchViewModelTest {
     private val settings = FakeSettingsRepository()
     private val treatments = FakeTreatmentRepository()
     private val tasks = FakeTaskRepository()
+    private val purchases = FakeMedicinePurchaseRepository()
 
-    private fun treatmentsOf() = BatchTreatmentViewModel(ids, treatments, persons, settings, selection, TEST_CLOCK, TEST_ZONE)
+    private fun treatmentsOf() = BatchTreatmentViewModel(ids, treatments, persons, settings, purchases, selection, TEST_CLOCK, TEST_ZONE)
 
     private fun tasksOf() = BatchTaskViewModel(ids, tasks, persons, settings, selection, TEST_CLOCK, TEST_ZONE)
 
@@ -96,5 +100,44 @@ class BatchViewModelTest {
 
         assertEquals(ValidationError.TITLE_MISSING, vm.state.value.error)
         assertEquals(emptyList<Any>(), tasks.tasks.value)
+    }
+
+    private fun purchase(product: String) = MedicinePurchase(testMeta(), product, batchNumber = "B-17", purchasedOn = java.time.LocalDate.parse("2026-06-01"))
+
+    @Test
+    fun `TR-09 the purchase is named once and every treatment of the batch gets it`() {
+        val oxalic = purchase("Oxalsäure 3,5 %").also { purchases.purchases.value = listOf(it) }
+        val vm = treatmentsOf()
+        vm.update(vm.state.value.form.copy(dose = "50 ml", withdrawalDays = "0"))
+
+        vm.pickPurchase(oxalic.meta.id)
+        vm.save()
+
+        assertEquals(setOf(oxalic.meta.id), treatments.treatments.value.map { it.purchaseId }.toSet())
+        assertEquals(3, treatments.treatments.value.size)
+        assertEquals(setOf("Oxalsäure 3,5 %"), treatments.treatments.value.map { it.product }.toSet())
+    }
+
+    @Test
+    fun `TR-09 choosing a purchase keeps a product that was typed and never fills dose or withdrawal days`() {
+        val oxalic = purchase("Oxalsäure 3,5 %").also { purchases.purchases.value = listOf(it) }
+        val vm = treatmentsOf()
+        vm.update(vm.state.value.form.copy(product = "Oxalsäure"))
+
+        vm.pickPurchase(oxalic.meta.id)
+
+        assertEquals("Oxalsäure", vm.state.value.form.product)
+        assertEquals(listOf("", ""), listOf(vm.state.value.form.dose, vm.state.value.form.withdrawalDays))
+    }
+
+    @Test
+    fun `TR-09 without a choice the treatments name no purchase, and the choice is offered only with purchases`() {
+        val vm = treatmentsOf()
+        assertEquals(emptyList<MedicinePurchase>(), vm.state.value.purchases)
+        vm.update(vm.state.value.form.copy(product = "Oxalsäure", withdrawalDays = "0"))
+
+        vm.save()
+
+        assertEquals(setOf<java.util.UUID?>(null), treatments.treatments.value.map { it.purchaseId }.toSet())
     }
 }

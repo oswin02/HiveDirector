@@ -119,6 +119,4 @@
     <string name="reminders_due_show_all_done">Alle erledigten anzeigen</string>
     <string name="reminders_done_title">Erledigte Aufgaben</string>
     <string name="reminders_done_empty">Noch keine Aufgabe erledigt.</string>
-    <string name="reminders_treatment_purchase">Arzneimittel aus</string>
-    <string name="reminders_treatment_purchase_none">Kein Kauf</string>
 </resources>

@@ -34,6 +34,7 @@ import de.oswaldpitscheider.hivedirector.core.ui.component.AppTopBar
 import de.oswaldpitscheider.hivedirector.core.ui.component.BatchSummaryDialog
 import de.oswaldpitscheider.hivedirector.core.ui.component.FormTextField
 import de.oswaldpitscheider.hivedirector.core.ui.component.NoticeDialog
+import de.oswaldpitscheider.hivedirector.core.ui.component.PurchasePicker
 import de.oswaldpitscheider.hivedirector.core.ui.component.colonyLabel
 import de.oswaldpitscheider.hivedirector.core.model.validation.ValidationError
 import java.util.UUID
@@ -88,19 +89,22 @@ private fun Choose(state: ScanTemplateState, onChoose: (UUID) -> Unit) {
     }
 }
 
-/** TP-22: asked once before the first scan; starts empty (RM-11). */
+/** The step before the camera: the purchase of the medicine (TR-09) and, asked once, the withdrawal days; they start empty (TP-22, RM-11). */
 @Composable
 private fun Days(state: ScanTemplateState, viewModel: ScanTemplateViewModel) {
     Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text(state.template?.name.orEmpty(), style = MaterialTheme.typography.titleMedium)
-        FormTextField(
-            label = stringResource(R.string.scanner_template_withdrawal_days),
-            value = state.withdrawalDays,
-            onValueChange = viewModel::setWithdrawalDays,
-            error = state.errors[ScanTemplateField.WITHDRAWAL_DAYS]?.let { stringResource(it.message()) },
-            wholeNumber = true,
-            hint = stringResource(R.string.scanner_template_withdrawal_days_hint),
-        )
+        if (state.offersPurchase) PurchasePicker(state.purchases, state.purchaseId, viewModel::choosePurchase)
+        if (state.needsWithdrawalDays) {
+            FormTextField(
+                label = stringResource(R.string.scanner_template_withdrawal_days),
+                value = state.withdrawalDays,
+                onValueChange = viewModel::setWithdrawalDays,
+                error = state.errors[ScanTemplateField.WITHDRAWAL_DAYS]?.let { stringResource(it.message()) },
+                wholeNumber = true,
+                hint = stringResource(R.string.scanner_template_withdrawal_days_hint),
+            )
+        }
         Button(onClick = viewModel::start) { Text(stringResource(R.string.scanner_template_start)) }
     }
 }

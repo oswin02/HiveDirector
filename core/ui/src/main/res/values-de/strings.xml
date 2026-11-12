@@ -65,4 +65,6 @@
     <string name="core_ui_type_label_size_error_range">Seiten von 40 bis 200 mm.</string>
     <string name="core_ui_type_label_size_error_fit">Mit dieser Größe passt kein Etikett auf A4.</string>
     <string name="core_ui_type_label_size_error_format">Ganze Millimeter, z. B. 50.</string>
+    <string name="core_ui_purchase">Arzneimittel aus</string>
+    <string name="core_ui_purchase_none">Kein Kauf</string>
 </resources>

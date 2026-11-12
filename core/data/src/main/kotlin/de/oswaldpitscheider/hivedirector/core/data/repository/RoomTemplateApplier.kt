@@ -26,7 +26,7 @@ class RoomTemplateApplier @Inject constructor(
     private val inspections: InspectionRepository,
 ) : TemplateApplier {
 
-    override suspend fun apply(template: Template, colonyIds: List<UUID>, today: LocalDate, personId: UUID?, withdrawalDays: Int?): ApplyResult {
+    override suspend fun apply(template: Template, colonyIds: List<UUID>, today: LocalDate, personId: UUID?, withdrawalDays: Int?, purchaseId: UUID?): ApplyResult {
         val content = template.content
         if (content is TemplateContent.Treatment && content.withdrawalDays == null && withdrawalDays == null) {
             return ApplyResult.NeedsWithdrawalDays
@@ -35,7 +35,7 @@ class RoomTemplateApplier @Inject constructor(
             val saved = mutableListOf<AppliedRecord>()
             val notSaved = mutableListOf<UUID>()
             colonyIds.forEach { colonyId ->
-                val made = create(content, colonyId, today, personId, withdrawalDays)
+                val made = create(content, colonyId, today, personId, withdrawalDays, purchaseId)
                 if (made == null) notSaved += colonyId else saved += AppliedRecord(colonyId, made.first, made.second)
             }
             ApplyResult.Done(saved, notSaved)
@@ -43,11 +43,11 @@ class RoomTemplateApplier @Inject constructor(
     }
 
     /** The record and its version, or null when the colony cannot get one. */
-    private suspend fun create(content: TemplateContent, colonyId: UUID, today: LocalDate, personId: UUID?, withdrawalDays: Int?): Pair<SavedRecord, Int>? =
+    private suspend fun create(content: TemplateContent, colonyId: UUID, today: LocalDate, personId: UUID?, withdrawalDays: Int?, purchaseId: UUID?): Pair<SavedRecord, Int>? =
         when (content) {
             is TemplateContent.Treatment -> {
                 val input = TemplateRecords.treatment(content, colonyId, today, personId)
-                (treatments.create(input.copy(withdrawalDays = input.withdrawalDays ?: withdrawalDays)) as? WriteResult.Saved)
+                (treatments.create(input.copy(withdrawalDays = input.withdrawalDays ?: withdrawalDays, purchaseId = purchaseId)) as? WriteResult.Saved)
                     ?.value?.let { SavedRecord.Treatment(it.meta.id) to it.meta.version }
             }
             is TemplateContent.Task ->

@@ -13,6 +13,7 @@ import de.oswaldpitscheider.hivedirector.core.model.repository.ApplyResult
 import de.oswaldpitscheider.hivedirector.core.model.repository.SavedRecord
 import de.oswaldpitscheider.hivedirector.core.model.repository.WriteResult
 import de.oswaldpitscheider.hivedirector.core.model.validation.ColonyInput
+import de.oswaldpitscheider.hivedirector.core.model.validation.MedicinePurchaseInput
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
@@ -143,5 +144,36 @@ class RoomTemplateApplierTest : DatabaseTest() {
         assertEquals(listOf(saved[2]), undone.removed)
         assertEquals(listOf(saved[0].record.id), tasks.observeDone().first().map { it.meta.id })
         assertEquals(emptyList<Any>(), tasks.observeOpen().first())
+    }
+
+    @Test
+    fun `TR-09 the purchase of the medicine goes to every treatment of the batch, the template keeps its product and its withdrawal days`() = runTest {
+        val purchase = (
+            RoomMedicinePurchaseRepository(db, clock, ids, devices) { ZoneOffset.UTC }
+                .create(MedicinePurchaseInput(product = "Oxalsäure 3,5 %", purchasedOn = today)) as WriteResult.Saved
+            ).value
+        val linde = colony("Linde")
+        val akazie = colony("Akazie")
+
+        applier.apply(oxalic, listOf(linde.meta.id, akazie.meta.id), today, me, purchaseId = purchase.meta.id).done()
+
+        val all = treatments.observeAll().first()
+        assertEquals(listOf(purchase.meta.id, purchase.meta.id), all.map { it.purchaseId })
+        assertEquals(listOf("Oxalic acid", "Oxalic acid"), all.map { it.product })
+        assertEquals(listOf(0, 0), all.map { it.withdrawalDays })
+    }
+
+    @Test
+    fun `TR-09 without a purchase the treatments name none, and a task or an inspection ignores the purchase`() = runTest {
+        val linde = colony("Linde")
+        val purchaseId = UUID.randomUUID()
+
+        applier.apply(oxalic, listOf(linde.meta.id), today, me).done()
+        val task = applier.apply(superTask, listOf(linde.meta.id), today, me, purchaseId = purchaseId).done()
+        val inspection = applier.apply(short, listOf(linde.meta.id), today, me, purchaseId = purchaseId).done()
+
+        assertEquals(listOf(null), treatments.observeAll().first().map { it.purchaseId })
+        assertEquals(1, task.saved.size)
+        assertEquals(1, inspection.saved.size)
     }
 }

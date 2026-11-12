@@ -45,7 +45,11 @@ internal fun BatchTreatmentScreen(
         ) {
             Text(pluralStringResource(R.plurals.reminders_batch_for_colonies, state.count, state.count), style = MaterialTheme.typography.titleMedium)
             val messages = state.errors.mapValues { stringResource(it.value.message()) }
-            TreatmentFields(state.form, state.today, messages, state.persons, viewModel::update)
+            // TR-09: the purchase of the medicine, once for all colonies, while there are purchases to choose from.
+            TreatmentFields(
+                state.form, state.today, messages, state.persons, viewModel::update,
+                purchases = state.purchases.takeIf { it.isNotEmpty() }, onPickPurchase = viewModel::pickPurchase,
+            )
             FormActions(viewModel::save)
         }
     }

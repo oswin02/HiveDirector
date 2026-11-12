@@ -15,6 +15,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import de.oswaldpitscheider.hivedirector.core.model.MedicinePurchase
 import de.oswaldpitscheider.hivedirector.core.ui.R as UiR
 import de.oswaldpitscheider.hivedirector.core.ui.component.AppTopBar
 import de.oswaldpitscheider.hivedirector.core.ui.component.ConfirmDeleteDialog
@@ -22,8 +23,7 @@ import de.oswaldpitscheider.hivedirector.core.ui.component.DateField
 import de.oswaldpitscheider.hivedirector.core.ui.component.FormActions
 import de.oswaldpitscheider.hivedirector.core.ui.component.FormTextField
 import de.oswaldpitscheider.hivedirector.core.ui.component.PersonField
-import de.oswaldpitscheider.hivedirector.core.ui.component.PickerField
-import de.oswaldpitscheider.hivedirector.core.ui.component.rememberDateFormatter
+import de.oswaldpitscheider.hivedirector.core.ui.component.PurchasePicker
 import de.oswaldpitscheider.hivedirector.core.ui.component.colonyLabel
 import de.oswaldpitscheider.hivedirector.core.ui.layout.ReadableScaffold
 import de.oswaldpitscheider.hivedirector.core.ui.state.LoadingIndicator
@@ -63,7 +63,7 @@ internal fun TreatmentEditScreen(
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Text(colonyLabel(state.colonyName), style = MaterialTheme.typography.titleMedium)
-            TreatmentFields(form, state.today, messages, state.persons, update, purchaseChoices(state), viewModel::pickPurchase)
+            TreatmentFields(form, state.today, messages, state.persons, update, state.purchases, viewModel::pickPurchase)
             FormActions(viewModel::save, onDelete = if (state.isNew) null else viewModel::requestDelete)
         }
     }
@@ -86,8 +86,8 @@ internal fun TreatmentFields(
     messages: Map<TreatmentField, String>,
     persons: List<Pair<UUID?, String>>,
     update: (TreatmentForm) -> Unit,
-    /** TR-03: the purchases to name, "no purchase" first; null where the form has no such choice (the form for many colonies). */
-    purchases: List<Pair<UUID?, String>>? = null,
+    /** TR-03, TR-09: the purchases to name; null where the choice is not offered, e.g. while there are none. */
+    purchases: List<MedicinePurchase>? = null,
     onPickPurchase: (UUID?) -> Unit = {},
 ) {
     // RM-14: the start is not in the future. RM-15: the end may be, but not before the start.
@@ -108,12 +108,7 @@ internal fun TreatmentFields(
     )
     // TR-03: the purchase of the medicine; choosing one fills an empty product.
     if (purchases != null) {
-        PickerField(
-            label = stringResource(R.string.reminders_treatment_purchase),
-            options = purchases,
-            selected = form.purchaseId,
-            onSelect = onPickPurchase,
-        )
+        PurchasePicker(purchases, form.purchaseId, onPickPurchase)
     }
     FormTextField(
         label = stringResource(R.string.reminders_treatment_product),
@@ -154,13 +149,4 @@ internal fun TreatmentFields(
         onValueChange = { update(form.copy(notes = it)) },
         singleLine = false,
     )
-}
-
-/** TR-03: "no purchase" and then every purchase as "date · product · batch", newest first. */
-@Composable
-private fun purchaseChoices(state: TreatmentEditState): List<Pair<UUID?, String>> {
-    val dates = rememberDateFormatter()
-    val none = stringResource(R.string.reminders_treatment_purchase_none)
-    return listOf<Pair<UUID?, String>>(null to none) +
-        state.purchases.map { it.meta.id to listOfNotNull(dates.format(it.purchasedOn), it.product, it.batchNumber).joinToString(" · ") }
 }

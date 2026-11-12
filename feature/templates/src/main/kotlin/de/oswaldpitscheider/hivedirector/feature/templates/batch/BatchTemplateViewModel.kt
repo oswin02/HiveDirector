@@ -8,7 +8,9 @@ import dagger.assisted.AssistedInject
 import dagger.hilt.android.lifecycle.HiltViewModel
 import de.oswaldpitscheider.hivedirector.core.model.Clock
 import de.oswaldpitscheider.hivedirector.core.model.ColonySelection
+import de.oswaldpitscheider.hivedirector.core.model.MedicinePurchase
 import de.oswaldpitscheider.hivedirector.core.model.Template
+import de.oswaldpitscheider.hivedirector.core.model.repository.MedicinePurchaseRepository
 import de.oswaldpitscheider.hivedirector.core.model.TemplateContent
 import de.oswaldpitscheider.hivedirector.core.model.TimeZoneProvider
 import de.oswaldpitscheider.hivedirector.core.model.repository.AppliedRecord
@@ -54,7 +56,14 @@ data class BatchTemplateState(
     val withdrawalDays: String = "",
     val errors: Map<BatchField, ValidationError> = emptyMap(),
     val summary: BatchSummary? = null,
+    /** TR-09: the purchases to choose from, newest first. */
+    val purchases: List<MedicinePurchase> = emptyList(),
+    /** TR-09: the purchase of the medicine, used only for a treatment template. */
+    val purchaseId: UUID? = null,
 ) {
+    /** TR-09: the purchase is offered for a treatment template, while there are purchases. */
+    val offersPurchase: Boolean get() = template?.content is TemplateContent.Treatment && purchases.isNotEmpty()
+
     val template: Template? get() = templates.find { it.meta.id == selected }
 
     /** TP-22: a treatment template without withdrawal days asks for them once. */
@@ -70,6 +79,7 @@ class BatchTemplateViewModel @AssistedInject constructor(
     private val applier: TemplateApplier,
     private val selection: ColonySelection,
     private val settings: SettingsRepository,
+    purchases: MedicinePurchaseRepository,
     private val clock: Clock,
     private val zones: TimeZoneProvider,
 ) : ViewModel() {
@@ -87,7 +97,11 @@ class BatchTemplateViewModel @AssistedInject constructor(
 
     init {
         viewModelScope.launch { templates.observeAll().collect { all -> _state.update { it.copy(templates = all) } } }
+        viewModelScope.launch { purchases.observeAll().collect { all -> _state.update { it.copy(purchases = all) } } }
     }
+
+    /** TR-09: names the purchase of the medicine for all treatments of the batch. */
+    fun choosePurchase(purchaseId: UUID?) = _state.update { it.copy(purchaseId = purchaseId) }
 
     fun choose(templateId: UUID) = _state.update { it.copy(selected = templateId, errors = emptyMap()) }
 
@@ -105,7 +119,7 @@ class BatchTemplateViewModel @AssistedInject constructor(
         }
         viewModelScope.launch {
             val today = clock.now().atZone(zones.zone()).toLocalDate()
-            val result = applier.apply(template, colonyIds, today, settings.myPerson.first(), days)
+            val result = applier.apply(template, colonyIds, today, settings.myPerson.first(), days, current.purchaseId.takeIf { current.offersPurchase })
             if (result !is ApplyResult.Done) return@launch fail(ValidationError.WITHDRAWAL_DAYS_MISSING)
             val names = colonies.observeDisplayNames().first()
             applied = result.saved

@@ -38,9 +38,17 @@ data class UndoResult(
 interface TemplateApplier {
     /**
      * One record of [template] for each of [colonyIds], in one transaction (TP-20). The record is the ordinary record of
-     * [today] by [personId] (TP-05); a treatment template without withdrawal days uses [withdrawalDays] (TP-22).
+     * [today] by [personId] (TP-05); a treatment template without withdrawal days uses [withdrawalDays] (TP-22). A treatment
+     * names the purchase of its medicine, [purchaseId], when one is given (TR-09); tasks and inspections have none.
      */
-    suspend fun apply(template: Template, colonyIds: List<UUID>, today: LocalDate, personId: UUID?, withdrawalDays: Int? = null): ApplyResult
+    suspend fun apply(
+        template: Template,
+        colonyIds: List<UUID>,
+        today: LocalDate,
+        personId: UUID?,
+        withdrawalDays: Int? = null,
+        purchaseId: UUID? = null,
+    ): ApplyResult
 
     /** Deletes the [records] that are unchanged since they were made and reports the changed ones as kept (TP-23). */
     suspend fun undo(records: List<AppliedRecord>): UndoResult

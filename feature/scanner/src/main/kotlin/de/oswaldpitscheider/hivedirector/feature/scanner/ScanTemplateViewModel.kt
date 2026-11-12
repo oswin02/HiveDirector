@@ -7,7 +7,9 @@ import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
 import dagger.hilt.android.lifecycle.HiltViewModel
 import de.oswaldpitscheider.hivedirector.core.model.Clock
+import de.oswaldpitscheider.hivedirector.core.model.MedicinePurchase
 import de.oswaldpitscheider.hivedirector.core.model.Template
+import de.oswaldpitscheider.hivedirector.core.model.repository.MedicinePurchaseRepository
 import de.oswaldpitscheider.hivedirector.core.model.TemplateContent
 import de.oswaldpitscheider.hivedirector.core.model.TimeZoneProvider
 import de.oswaldpitscheider.hivedirector.core.model.calculation.ColonyScan
@@ -63,7 +65,17 @@ data class ScanTemplateState(
     val confirmations: Int = 0,
     val notice: ScanNotice? = null,
     val summary: ScanTemplateSummary? = null,
+    /** TR-09: the purchases to choose from, newest first. */
+    val purchases: List<MedicinePurchase> = emptyList(),
+    /** TR-09: the purchase of the medicine, used only for a treatment template. */
+    val purchaseId: UUID? = null,
 ) {
+    /** TR-09: the purchase is offered for a treatment template, while there are purchases. */
+    val offersPurchase: Boolean get() = template?.content is TemplateContent.Treatment && purchases.isNotEmpty()
+
+    /** The step before the camera: withdrawal days (TP-22) and the purchase (TR-09). */
+    val needsStep: Boolean get() = needsWithdrawalDays || offersPurchase
+
     /** TP-22: a treatment template without withdrawal days asks for them once. */
     val needsWithdrawalDays: Boolean get() = (template?.content as? TemplateContent.Treatment)?.let { it.withdrawalDays == null } ?: false
 }
@@ -80,6 +92,7 @@ class ScanTemplateViewModel @AssistedInject constructor(
     private val colonies: ColonyRepository,
     private val applier: TemplateApplier,
     private val settings: SettingsRepository,
+    private val purchases: MedicinePurchaseRepository,
     private val clock: Clock,
     private val zones: TimeZoneProvider,
     private val log: ErrorLog,
@@ -105,6 +118,9 @@ class ScanTemplateViewModel @AssistedInject constructor(
 
     init {
         viewModelScope.launch {
+            // The purchases are known before a template is chosen, so the step before the camera is not skipped (TR-09).
+            _state.update { it.copy(purchases = purchases.observeAll().first()) }
+            launch { purchases.observeAll().collect { all -> _state.update { it.copy(purchases = all) } } }
             var initial = true
             templates.observeAll().collect { all ->
                 _state.update { it.copy(templates = all) }
@@ -119,8 +135,11 @@ class ScanTemplateViewModel @AssistedInject constructor(
         val template = _state.value.templates.find { it.meta.id == templateId } ?: return
         _state.update { it.copy(template = template, errors = emptyMap(), withdrawalDays = "", scanning = false) }
         days = null
-        if (!_state.value.needsWithdrawalDays) start()
+        if (!_state.value.needsStep) start()
     }
+
+    /** TR-09: names the purchase of the medicine for all treatments of the batch. */
+    fun choosePurchase(purchaseId: UUID?) = _state.update { it.copy(purchaseId = purchaseId) }
 
     fun setWithdrawalDays(text: String) = _state.update { it.copy(withdrawalDays = text, errors = emptyMap()) }
 
@@ -150,7 +169,7 @@ class ScanTemplateViewModel @AssistedInject constructor(
             val names = colonies.observeDisplayNames().first()
             if (recorded.any { it.colonyId == colonyId }) return@launch notice(ScanNotice.AlreadyRecorded(names[colonyId]))
             val today = clock.now().atZone(zones.zone()).toLocalDate()
-            val result = applier.apply(template, listOf(colonyId), today, settings.myPerson.first(), days)
+            val result = applier.apply(template, listOf(colonyId), today, settings.myPerson.first(), days, current.purchaseId.takeIf { current.offersPurchase })
             val record = (result as? ApplyResult.Done)?.saved?.singleOrNull() ?: return@launch notice(ScanNotice.HiveWithoutColony)
             recorded += record
             log.step(Steps.scanned("TemplateRecord"))
