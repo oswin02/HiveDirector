@@ -129,13 +129,14 @@ export ANDROID_HOME=$HOME/Android/Sdk
 | `core/ui/` | Theme, shared components, QR matrix of the labels, amounts in kg |
 | `core/testing/` | Fakes and test data shared by the tests of several modules |
 | `feature/hives/` | Screens for apiaries, hives, colonies, moving colonies and migrating hives |
-| `feature/inspections/` | Inspection screen, and the next due date and inspection history on the colony page |
+| `feature/inspections/` | Inspection screen with its photos, and the next due date and inspection history on the colony page |
 | `feature/reminders/` | Treatments, tasks, both for many colonies, the Due tab and the notifications |
 | `feature/settings/` | Settings: notification time, season intervals, permissions, labels, people, hive types |
 | `feature/harvest/` | Honey harvest: removals per colony, extractions, batches, containers, harvest on the colony page |
 | `feature/labels/` | Coloured QR labels as PDF, for selected hives and containers or in advance |
-| `feature/scanner/` | In-app QR scanner, selecting by scan, scanning hive after hive for removals and templates, container labels, labels opened as links |
+| `feature/scanner/` | In-app QR scanner, the camera for photos, selecting by scan, scanning hive after hive for removals and templates, container labels, labels opened as links |
 | `feature/templates/` | Templates for treatments, tasks and inspections |
+| `feature/register/` | Treatment register: medicine purchases with receipts, the year view and its PDF |
 | `feature/sync/` | Sync screen: folder, state, notices |
 | `feature/about/` | About screen: version, license, libraries, privacy note, error report |
 | `build-logic/` | Gradle convention plugins shared by all modules |

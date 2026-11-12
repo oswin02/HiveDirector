@@ -61,10 +61,22 @@ class AttachmentImporter @Inject constructor(
     private fun pdf(uri: Uri): ImportResult {
         val bytes = context.contentResolver.openInputStream(uri)?.use { input ->
             // One byte more than allowed tells that the file is too big, without reading all of a huge file.
-            input.readNBytes(Attachment.MAX_PDF_BYTES + 1)
+            readLimited(input, Attachment.MAX_PDF_BYTES + 1)
         } ?: return ImportResult.Failed(ImportError.UNREADABLE)
         if (bytes.size > Attachment.MAX_PDF_BYTES) return ImportResult.Failed(ImportError.PDF_TOO_LARGE)
         return ImportResult.Ok(ImportedFile(bytes, Sha256.hex(bytes), Attachment.MIME_PDF, bytes.size, displayName(uri)))
+    }
+
+    /** Reads at most [limit] bytes; `InputStream.readNBytes` needs Android 13, the app runs from Android 12. */
+    private fun readLimited(input: java.io.InputStream, limit: Int): ByteArray {
+        val out = ByteArrayOutputStream()
+        val buffer = ByteArray(BUFFER_BYTES)
+        while (out.size() < limit) {
+            val read = input.read(buffer, 0, minOf(buffer.size, limit - out.size()))
+            if (read < 0) break
+            out.write(buffer, 0, read)
+        }
+        return out.toByteArray()
     }
 
     /** The decoder turns the picture upright by its EXIF orientation; compressing the pixels again leaves the metadata out. */
@@ -92,5 +104,6 @@ class AttachmentImporter @Inject constructor(
 
     private companion object {
         const val JPEG_QUALITY = 85
+        const val BUFFER_BYTES = 8192
     }
 }
