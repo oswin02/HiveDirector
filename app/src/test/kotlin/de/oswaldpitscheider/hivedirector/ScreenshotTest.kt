@@ -6,6 +6,8 @@ import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.ComposeTimeoutException
+import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onFirst
@@ -374,8 +376,8 @@ class ScreenshotTest {
         composeRule.waitForText(firstColony)
         composeRule.onNode(hasText(firstColony)).performClick()
         composeRule.waitForText(care.product)
-        composeRule.onNode(hasText(care.product), useUnmergedTree = true).performScrollTo().performClick()
-        composeRule.waitForText(care.dose)
+        // On the large tablets the list is still rebuilt from the database at this moment and swallows a tap now and then (#155).
+        clickUntilShown(care.dose) { composeRule.onNode(hasText(care.product), useUnmergedTree = true).performScrollTo().performClick() }
         capture(locale, "10-treatment-edit")
 
         // The More tab still shows the apiary from above; tapping it again returns to its menu.
@@ -459,6 +461,21 @@ class ScreenshotTest {
         capture(locale, "22-hive-types")
     }
 
+    /** Taps, and taps again when [text] does not show within a few seconds, because a tap during a rebuild of the screen is lost. */
+    @OptIn(ExperimentalTestApi::class)
+    private fun clickUntilShown(text: String, click: () -> Unit) {
+        repeat(CLICK_ATTEMPTS) {
+            click()
+            try {
+                composeRule.waitUntilAtLeastOneExists(hasText(text, substring = true), timeoutMillis = CLICK_WAIT_MILLIS)
+                return
+            } catch (_: ComposeTimeoutException) {
+                // tap again
+            }
+        }
+        composeRule.waitForText(text)
+    }
+
     /** A tap on an area of the bottom bar; its label may also be a screen's title. */
     private fun clickTab(resId: Int) {
         composeRule.onNode(hasText(composeRule.activity.getString(resId)) and SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Tab)).performClick()
@@ -498,6 +515,8 @@ class ScreenshotTest {
         val PEOPLE = listOf("Hans", "Maria")
         const val RELEASE_APP_NAME = "HiveDirector"
         const val BATCH_CODE = "2026-10-A"
+        const val CLICK_ATTEMPTS = 4
+        const val CLICK_WAIT_MILLIS = 8_000L
 
         // The screens of the store listing; set by app/build.gradle.kts, which also copies them for the store.
         val STORE_SHOTS = System.getProperty("hivedirector.storeScreenshots").orEmpty().split(",").filter { it.isNotEmpty() }.toSet()
