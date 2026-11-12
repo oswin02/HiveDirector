@@ -1,5 +1,15 @@
 package de.oswaldpitscheider.hivedirector.core.data.sync
 
+import de.oswaldpitscheider.hivedirector.core.data.repository.RoomAttachmentRepository
+import de.oswaldpitscheider.hivedirector.core.data.repository.RoomHarvestContainerRepository
+import de.oswaldpitscheider.hivedirector.core.model.validation.HarvestContainerInput
+import de.oswaldpitscheider.hivedirector.core.model.Attachment
+import de.oswaldpitscheider.hivedirector.core.model.AttachmentKind
+import de.oswaldpitscheider.hivedirector.core.model.Inspection
+import de.oswaldpitscheider.hivedirector.core.model.sync.Sha256
+import de.oswaldpitscheider.hivedirector.core.model.validation.AttachmentInput
+import de.oswaldpitscheider.hivedirector.core.testing.FakeAttachmentFiles
+import de.oswaldpitscheider.hivedirector.core.testing.FakeAttachmentFolder
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -49,6 +59,7 @@ import java.util.UUID
 class SyncRunnerTest : DatabaseTest() {
 
     private val folder = FakeSyncFolder()
+    private val attachmentFolder = FakeAttachmentFolder().apply { now = this@SyncRunnerTest.now }
     private val uri = "content://folder"
 
     /** One device: its own database, settings and device ID, sharing [folder] and the clock. */
@@ -58,7 +69,17 @@ class SyncRunnerTest : DatabaseTest() {
         val colonies = RoomColonyRepository(db, clock, ids, deviceIds) { ZoneOffset.UTC }
         val store = RoomSyncStore(db)
         val log = FakeErrorLog()
-        val runner = SyncRunner(store, folder, settings, clock, deviceIds, log)
+        val files = FakeAttachmentFiles()
+        val attachments = RoomAttachmentRepository(db, clock, ids, deviceIds)
+        val runner = SyncRunner(store, folder, settings, clock, deviceIds, log, AttachmentSync(files, attachmentFolder, clock, log))
+
+        /** A photo on this device: its file is stored here, its record is in the database. */
+        suspend fun photo(inspection: Inspection, content: String): Attachment {
+            val bytes = content.encodeToByteArray()
+            val input = AttachmentInput(inspectionId = inspection.meta.id, kind = AttachmentKind.PHOTO, hash = Sha256.hex(bytes), mimeType = Attachment.MIME_JPEG, sizeBytes = bytes.size)
+            files.put(input.hash + ".jpg", bytes)
+            return (attachments.add(input) as WriteResult.Saved).value
+        }
 
         suspend fun colony(name: String): Colony = (colonies.create(ColonyInput(name)) as WriteResult.Saved).value
         suspend fun inspection(colony: Colony) =
@@ -414,5 +435,95 @@ class SyncRunnerTest : DatabaseTest() {
         // Two runs in all: the first reads the file and again to check what it wrote; the second finds the file
         // up to date, so it neither writes nor reads it back (LO-02).
         assertEquals(3, folder.reads)
+    }
+
+    @Test
+    fun `SY-04 SY-16 a changed container reaches the other device and counts as a change to sync`() = runTest {
+        val containersA = RoomHarvestContainerRepository(db, clock, ids, UUID.fromString("0b6e1f2a-5c1d-4d8e-9a77-2f3c4b5d6e7f").let { id -> DeviceIdProvider { id } })
+        val containerB = RoomHarvestContainerRepository(otherDb, clock, ids, DeviceIdProvider { UUID.fromString("7c1d2e3f-4a5b-4c6d-8e9f-0a1b2c3d4e5f") })
+        val container = (containersA.create(HarvestContainerInput("Eimer 1")) as WriteResult.Saved).value
+        a.runner.syncOnce()
+        b.runner.syncOnce()
+        later(60)
+
+        containersA.update(container.meta.id, HarvestContainerInput("Eimer 2"))
+        assertEquals(1, a.unsynced())
+        a.runner.syncOnce()
+        b.runner.syncOnce()
+
+        assertEquals(0, a.unsynced())
+        assertEquals(listOf("Eimer 2"), containerB.observeAll().first().map { it.name })
+    }
+
+    @Test
+    fun `AT-04 the file of a photo is written to the folder, and the sync file lists the photo`() = runTest {
+        val inspection = (a.inspection(a.colony("Linde")) as WriteResult.Saved).value
+        val photo = a.photo(inspection, "photo one")
+
+        assertEquals(SyncStatus.Idle, a.runner.syncOnce())
+
+        assertEquals(setOf(photo.fileKey), attachmentFolder.files.keys)
+        assertTrue(folder.text!!.contains(photo.hash))
+    }
+
+    @Test
+    fun `AT-05 another device loads the file after the merge and has the photo`() = runTest {
+        val inspection = (a.inspection(a.colony("Linde")) as WriteResult.Saved).value
+        val photo = a.photo(inspection, "photo one")
+        a.runner.syncOnce()
+
+        assertEquals(SyncStatus.Idle, b.runner.syncOnce())
+
+        assertEquals(listOf(photo.meta.id), b.attachments.observePhotos(inspection.meta.id).first().map { it.meta.id })
+        assertEquals(setOf(photo.fileKey), b.files.keys())
+    }
+
+    @Test
+    fun `AT-05 a file that has not arrived does not fail the sync and is loaded by a later run, also when nothing else changed`() = runTest {
+        val inspection = (a.inspection(a.colony("Linde")) as WriteResult.Saved).value
+        val photo = a.photo(inspection, "photo one")
+        a.runner.syncOnce()
+        attachmentFolder.notDelivered += photo.fileKey
+
+        assertEquals(SyncStatus.Idle, b.runner.syncOnce())
+        assertTrue(b.files.keys().isEmpty())
+
+        attachmentFolder.notDelivered.clear()
+        assertEquals(SyncStatus.Idle, b.runner.syncOnce())
+
+        assertEquals(setOf(photo.fileKey), b.files.keys())
+    }
+
+    @Test
+    fun `AT-04 a folder that cannot be written for files is a lost connection and the sync file is not written`() = runTest {
+        val inspection = (a.inspection(a.colony("Linde")) as WriteResult.Saved).value
+        a.photo(inspection, "photo one")
+        attachmentFolder.readOnly = true
+
+        assertEquals(SyncStatus.Failed(SyncError.CONNECTION_LOST), a.runner.syncOnce())
+
+        assertNull(folder.text)
+    }
+
+    @Test
+    fun `AT-08 once the deleted photo is purged with its tombstone, the file goes from the folder and the devices`() = runTest {
+        val inspection = (a.inspection(a.colony("Linde")) as WriteResult.Saved).value
+        val photo = a.photo(inspection, "photo one")
+        a.runner.syncOnce()
+        b.runner.syncOnce()
+        later(60)
+        a.attachments.delete(photo.meta.id)
+        a.runner.syncOnce()
+        b.runner.syncOnce()
+        assertEquals(setOf(photo.fileKey), attachmentFolder.files.keys)
+
+        now = now.plus(SyncRunner.TOMBSTONE_LIFETIME).plus(Duration.ofDays(1))
+        attachmentFolder.now = now
+        a.runner.syncOnce()
+        b.runner.syncOnce()
+
+        assertTrue(attachmentFolder.files.isEmpty())
+        assertTrue(a.files.keys().isEmpty())
+        assertTrue(b.files.keys().isEmpty())
     }
 }

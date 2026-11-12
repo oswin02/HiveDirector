@@ -4,6 +4,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import de.oswaldpitscheider.hivedirector.core.model.repository.SettingsRepository
+import de.oswaldpitscheider.hivedirector.core.model.sync.AttachmentOverview
+import de.oswaldpitscheider.hivedirector.core.model.sync.AttachmentStatus
 import de.oswaldpitscheider.hivedirector.core.model.sync.SyncFolder
 import de.oswaldpitscheider.hivedirector.core.model.sync.SyncNotice
 import de.oswaldpitscheider.hivedirector.core.model.sync.SyncService
@@ -28,6 +30,8 @@ data class SyncScreenState(
     val lastSync: Instant? = null,
     val status: SyncStatus = SyncStatus.Idle,
     val notices: List<SyncNotice> = emptyList(),
+    /** AT-10 */
+    val attachments: AttachmentStatus = AttachmentStatus.NONE,
 )
 
 /** The sync screen: folder, last sync, state and notices (SY-01, SY-02, SY-12, SY-13, SY-20). */
@@ -38,6 +42,7 @@ class SyncViewModel @Inject constructor(
     private val service: SyncService,
     private val folder: SyncFolder,
     private val permissions: FolderPermissions,
+    attachments: AttachmentOverview,
 ) : ViewModel() {
 
     private val chosenFolder = settings.syncFolder.mapLatest { uri -> uri to uri?.let { folder.displayName(it) } }
@@ -48,7 +53,8 @@ class SyncViewModel @Inject constructor(
         settings.lastSuccessfulSync,
         service.status,
         settings.syncNotices,
-    ) { (uri, name), lastSync, status, notices ->
+        attachments.status,
+    ) { (uri, name), lastSync, status, notices, attachmentStatus ->
         SyncScreenState(
             loading = false,
             folderUri = uri,
@@ -57,6 +63,7 @@ class SyncViewModel @Inject constructor(
             // An error of a folder that is no longer chosen does not matter any more.
             status = if (uri == null) SyncStatus.Idle else status,
             notices = notices.notices,
+            attachments = attachmentStatus,
         )
     }.stateIn(viewModelScope, SharingStarted.Eagerly, SyncScreenState())
 

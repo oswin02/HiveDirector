@@ -6,12 +6,14 @@ import androidx.documentfile.provider.DocumentFile
 import dagger.hilt.android.qualifiers.ApplicationContext
 import de.oswaldpitscheider.hivedirector.core.model.diagnostics.ErrorArea
 import de.oswaldpitscheider.hivedirector.core.model.diagnostics.ErrorLog
+import de.oswaldpitscheider.hivedirector.core.model.sync.AttachmentFolder
 import de.oswaldpitscheider.hivedirector.core.model.sync.FolderRead
 import de.oswaldpitscheider.hivedirector.core.model.sync.SyncFileCompression
 import de.oswaldpitscheider.hivedirector.core.model.sync.SyncFolder
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.IOException
+import java.time.Instant
 import javax.inject.Inject
 
 /**
@@ -21,7 +23,7 @@ import javax.inject.Inject
 class SafSyncFolder @Inject constructor(
     @ApplicationContext private val context: Context,
     private val log: ErrorLog,
-) : SyncFolder {
+) : SyncFolder, AttachmentFolder {
 
     override suspend fun read(uri: String): FolderRead = withContext(Dispatchers.IO) {
         val folder = folder(uri) ?: return@withContext FolderRead.Lost
@@ -55,6 +57,57 @@ class SafSyncFolder @Inject constructor(
 
     override suspend fun displayName(uri: String): String? = withContext(Dispatchers.IO) { folder(uri)?.name }
 
+    override suspend fun list(uri: String): Map<String, Instant?>? = withContext(Dispatchers.IO) {
+        val root = folder(uri) ?: return@withContext null
+        val dir = root.findFile(ATTACHMENTS_DIR)?.takeIf { it.isDirectory } ?: return@withContext emptyMap()
+        try {
+            dir.listFiles().filter { it.isFile }.mapNotNull { file -> file.name?.let { it to file.lastModified().takeIf { time -> time > 0 }?.let(Instant::ofEpochMilli) } }.toMap()
+        } catch (e: SecurityException) {
+            lost(e, null)
+        }
+    }
+
+    override suspend fun read(uri: String, key: String): ByteArray? = withContext(Dispatchers.IO) {
+        val file = attachmentsDir(uri, create = false)?.findFile(key) ?: return@withContext null
+        try {
+            context.contentResolver.openInputStream(file.uri)?.use { it.readBytes() }
+        } catch (e: IOException) {
+            lost(e, null)
+        } catch (e: SecurityException) {
+            lost(e, null)
+        }
+    }
+
+    override suspend fun write(uri: String, key: String, bytes: ByteArray): Boolean = withContext(Dispatchers.IO) {
+        val dir = attachmentsDir(uri, create = true) ?: return@withContext false
+        try {
+            val file = dir.findFile(key) ?: dir.createFile(mimeOf(key), key) ?: return@withContext false
+            context.contentResolver.openOutputStream(file.uri, "wt")?.use { it.write(bytes) } ?: return@withContext false
+            true
+        } catch (e: IOException) {
+            lost(e, false)
+        } catch (e: SecurityException) {
+            lost(e, false)
+        }
+    }
+
+    override suspend fun delete(uri: String, key: String): Boolean = withContext(Dispatchers.IO) {
+        val file = attachmentsDir(uri, create = false)?.findFile(key) ?: return@withContext true
+        try {
+            file.delete()
+        } catch (e: SecurityException) {
+            lost(e, false)
+        }
+    }
+
+    /** The folder `attachments` next to the sync file (AT-04); made on the first file. */
+    private fun attachmentsDir(uri: String, create: Boolean): DocumentFile? {
+        val root = folder(uri) ?: return null
+        return root.findFile(ATTACHMENTS_DIR)?.takeIf { it.isDirectory } ?: if (create) root.createDirectory(ATTACHMENTS_DIR) else null
+    }
+
+    private fun mimeOf(key: String) = if (key.endsWith(".pdf")) "application/pdf" else "image/jpeg"
+
     /** The folder, or null when the permission is gone or the folder was moved or deleted. */
     private fun folder(uri: String): DocumentFile? = try {
         DocumentFile.fromTreeUri(context, Uri.parse(uri))?.takeIf { it.exists() && it.isDirectory }
@@ -74,5 +127,8 @@ class SafSyncFolder @Inject constructor(
         /** The beekeeping area of sync format 2 (LO-03, ADR 0032); a file of format 1 is not looked at. */
         const val FILE_NAME = "hivedirector-bees.json.gz"
         private const val MIME_TYPE = "application/gzip"
+
+        /** AT-04: the files of the attachments, next to the sync file. */
+        const val ATTACHMENTS_DIR = "attachments"
     }
 }

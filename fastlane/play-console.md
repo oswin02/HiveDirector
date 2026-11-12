@@ -37,7 +37,7 @@ Both rows are optional since QR-55 ([ADR 0066](../docs/07-decisions/0066-ml-kit-
 
 Network: the app goes on the internet itself for one thing, only on the beekeeper's action: when a Google Maps short link (`maps.app.goo.gl`) is shared to it, it asks Google where the link leads (AL-05, [ADR 0052](../docs/07-decisions/0052-google-maps-short-links-are-looked-up-when-shared.md)). The request carries the link and the phone's IP address and no data of the app. The developer receives nothing; decide whether to add this under "Location" or "Device or other IDs" as shared with a third party (Google) when you fill in the form; it is not stored by the app.
 
-Not collected: location (the app reads it on the device only when the beekeeper taps "Use current position", keeps it only as the apiary's coordinates and never transmits it itself; the sync file with the coordinates goes to the user's own folder), personal info, financial info, health, messages, photos and videos (the camera image stays on the device), audio, files and docs, calendar, contacts, app activity, web browsing.
+Not collected: location (the app reads it on the device only when the beekeeper taps "Use current position", keeps it only as the apiary's coordinates and never transmits it itself; the sync file with the coordinates goes to the user's own folder), personal info, financial info, health, messages, photos and videos (the scanner image stays on the device; photos and receipts that the beekeeper adds stay on the device and in the user's own sync folder, and the app transmits them to nobody), audio, files and docs, calendar, contacts, app activity, web browsing.
 
 ## Permissions
 

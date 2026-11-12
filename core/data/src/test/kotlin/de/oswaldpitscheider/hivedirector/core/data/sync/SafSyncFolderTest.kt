@@ -134,6 +134,56 @@ class SafSyncFolderTest {
         assertEquals(ErrorArea.SYNC_FOLDER, log.errors.single().first)
     }
 
+    private fun attachmentFile(key: String) = File(File(root, "attachments"), key)
+
+    @Test
+    fun `AT-04 a file is written to the folder attachments next to the sync file, which is created on the first file`() = runTest {
+        assertTrue(folder.write(folderUri, "abc.jpg", byteArrayOf(1, 2, 3)))
+
+        assertEquals(listOf<Byte>(1, 2, 3), attachmentFile("abc.jpg").readBytes().toList())
+        assertTrue(folder.write(folderUri, "def.pdf", byteArrayOf(4)))
+        assertEquals(setOf("abc.jpg", "def.pdf"), folder.list(folderUri)?.keys)
+    }
+
+    @Test
+    fun `AT-05 the listing is empty without the folder attachments, and a file is read back`() = runTest {
+        assertEquals(emptySet<String>(), folder.list(folderUri)?.keys)
+        folder.write(folderUri, "abc.jpg", byteArrayOf(9, 8))
+
+        assertEquals(listOf<Byte>(9, 8), folder.read(folderUri, "abc.jpg")?.toList())
+        assertNull(folder.read(folderUri, "missing.jpg"))
+    }
+
+    @Test
+    fun `AT-04 a file is not written twice, an existing one is replaced by the same name`() = runTest {
+        folder.write(folderUri, "abc.jpg", ByteArray(2_000) { 1 })
+        folder.write(folderUri, "abc.jpg", byteArrayOf(5))
+
+        assertEquals(listOf<Byte>(5), attachmentFile("abc.jpg").readBytes().toList())
+    }
+
+    @Test
+    fun `AT-08 a file is deleted from the folder attachments`() = runTest {
+        folder.write(folderUri, "abc.jpg", byteArrayOf(1))
+
+        assertTrue(folder.delete(folderUri, "abc.jpg"))
+
+        assertEquals(emptySet<String>(), folder.list(folderUri)?.keys)
+        assertTrue(folder.delete(folderUri, "abc.jpg"))
+    }
+
+    @Test
+    fun `SY-06 the listing tells the time of change and a lost folder is null`() = runTest {
+        folder.write(folderUri, "abc.jpg", byteArrayOf(1))
+        attachmentFile("abc.jpg").setLastModified(1_700_000_000_000)
+
+        assertEquals(java.time.Instant.ofEpochMilli(1_700_000_000_000), folder.list(folderUri)?.get("abc.jpg"))
+        val gone = DocumentsContract.buildTreeDocumentUri(AUTHORITY, "gone").toString()
+        assertNull(folder.list(gone))
+        assertFalse(folder.write(gone, "abc.jpg", byteArrayOf(1)))
+        assertNull(folder.read(gone, "abc.jpg"))
+    }
+
     /** Robolectric calls a provider the way before Android 8, which a document provider refuses; this passes the calls on. */
     private class LegacyCalls(private val documents: DocumentsProvider) : android.content.ContentProvider() {
         override fun onCreate() = true
@@ -162,43 +212,50 @@ class SafSyncFolderTest {
 
         override fun queryRoots(projection: Array<out String>?): Cursor = MatrixCursor(projection ?: arrayOf(DocumentsContract.Root.COLUMN_ROOT_ID))
 
+        private fun fileOf(documentId: String): File = if (documentId == ROOT_ID) root else File(root, documentId)
+
         override fun queryDocument(documentId: String, projection: Array<out String>?): Cursor {
             failure?.let { throw it }
             val cursor = MatrixCursor(projection ?: DEFAULT_COLUMNS)
-            if (documentId == ROOT_ID) addRow(cursor, ROOT_ID, "Sync", Document.MIME_TYPE_DIR) else {
-                val file = File(root, documentId)
-                if (file.exists()) addRow(cursor, documentId, file.name, "application/octet-stream")
-            }
+            val file = fileOf(documentId)
+            if (file.exists()) addRow(cursor, documentId, if (documentId == ROOT_ID) "Sync" else file.name, file)
             return cursor
         }
 
         override fun queryChildDocuments(parentDocumentId: String, projection: Array<out String>?, sortOrder: String?): Cursor {
             failure?.let { throw it }
             val cursor = MatrixCursor(projection ?: DEFAULT_COLUMNS)
-            root.listFiles().orEmpty().forEach { addRow(cursor, it.name, it.name, "application/octet-stream") }
+            val prefix = if (parentDocumentId == ROOT_ID) "" else "$parentDocumentId/"
+            fileOf(parentDocumentId).listFiles().orEmpty().forEach { addRow(cursor, prefix + it.name, it.name, it) }
             return cursor
         }
 
         override fun openDocument(documentId: String, mode: String, signal: CancellationSignal?): ParcelFileDescriptor {
             openFailure?.let { throw it }
-            return ParcelFileDescriptor.open(File(root, documentId), ParcelFileDescriptor.parseMode(mode))
+            return ParcelFileDescriptor.open(fileOf(documentId), ParcelFileDescriptor.parseMode(mode))
         }
 
         override fun createDocument(parentDocumentId: String, mimeType: String, displayName: String): String {
-            File(root, displayName).createNewFile()
-            return displayName
+            val prefix = if (parentDocumentId == ROOT_ID) "" else "$parentDocumentId/"
+            val file = File(fileOf(parentDocumentId), displayName)
+            if (mimeType == Document.MIME_TYPE_DIR) file.mkdir() else file.createNewFile()
+            return prefix + displayName
+        }
+
+        override fun deleteDocument(documentId: String) {
+            fileOf(documentId).deleteRecursively()
         }
 
         override fun isChildDocument(parentDocumentId: String, documentId: String) = true
 
-        private fun addRow(cursor: MatrixCursor, id: String, name: String, mime: String) {
+        private fun addRow(cursor: MatrixCursor, id: String, name: String, file: File) {
             cursor.newRow()
                 .add(Document.COLUMN_DOCUMENT_ID, id)
                 .add(Document.COLUMN_DISPLAY_NAME, name)
-                .add(Document.COLUMN_MIME_TYPE, mime)
-                .add(Document.COLUMN_FLAGS, Document.FLAG_SUPPORTS_WRITE)
-                .add(Document.COLUMN_SIZE, null)
-                .add(Document.COLUMN_LAST_MODIFIED, 0L)
+                .add(Document.COLUMN_MIME_TYPE, if (file.isDirectory) Document.MIME_TYPE_DIR else "application/octet-stream")
+                .add(Document.COLUMN_FLAGS, Document.FLAG_SUPPORTS_WRITE or Document.FLAG_SUPPORTS_DELETE or Document.FLAG_DIR_SUPPORTS_CREATE)
+                .add(Document.COLUMN_SIZE, file.length())
+                .add(Document.COLUMN_LAST_MODIFIED, file.lastModified())
         }
 
         private companion object {

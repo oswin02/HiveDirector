@@ -7,7 +7,7 @@ Photos per inspection (EXT-06) and receipts for the treatment register (EXT-03) 
 
 ## Decision
 - A synced record `Attachment` holds the metadata: what it belongs to (`inspectionId` or `purchaseId`), the kind, `hash` (SHA-256 of the content), the file type, the size and the position. The content is a file `attachments/<hash>.<ending>` in the sync folder, next to the sync file.
-- A device writes the file before it writes the sync file that lists it, and loads missing files after a merge. Files are named by their content, so they never change and two phones writing the same file do not conflict.
+- A device writes the file before it writes the sync file that lists it, and loads missing files after a merge. A file that no record refers to is removed from the folder only a week after its last change, so a file that another device has just written is not lost. Files are named by their content, so they never change and two phones writing the same file do not conflict.
 - Photos are shrunk when added (1600 px, JPEG 85, no EXIF); receipt images to 2000 px; PDFs up to 10 MB are kept as they are. The treatment register is a second record `MedicinePurchase`; `Treatment` gets a soft reference `purchaseId`.
 - Sync format 9 (files of format 8 are upgraded with no attachments). The register PDF is made with Android's `PdfDocument`; no OCR.
 

@@ -5,6 +5,8 @@ import de.oswaldpitscheider.hivedirector.core.data.DatabaseTest
 import de.oswaldpitscheider.hivedirector.core.model.SyncedRecord
 import de.oswaldpitscheider.hivedirector.core.model.sync.SyncFileCompression
 import de.oswaldpitscheider.hivedirector.core.model.sync.SyncItem
+import de.oswaldpitscheider.hivedirector.core.testing.FakeAttachmentFiles
+import de.oswaldpitscheider.hivedirector.core.testing.FakeAttachmentFolder
 import de.oswaldpitscheider.hivedirector.core.testing.FakeErrorLog
 import de.oswaldpitscheider.hivedirector.core.testing.FakeSettingsRepository
 import de.oswaldpitscheider.hivedirector.core.testing.FakeSyncFolder
@@ -29,7 +31,7 @@ class SyncScaleTest : DatabaseTest() {
         store.save(all.map { SyncItem.Live(it) }, LocalRecords.NONE, Instant.EPOCH)
         check(store.read().items.size == all.size)
         val folder = FakeSyncFolder()
-        val runner = SyncRunner(store, folder, FakeSettingsRepository().apply { syncFolder.value = "content://folder" }, clock, devices, FakeErrorLog())
+        val runner = SyncRunner(store, folder, FakeSettingsRepository().apply { syncFolder.value = "content://folder" }, clock, devices, FakeErrorLog(), AttachmentSync(FakeAttachmentFiles(), FakeAttachmentFolder(), clock, FakeErrorLog()))
         runner.syncOnce()
 
         val millis = fastestMillis(runs = 3, warmUp = 1) { runBlocking { runner.syncOnce() } }
@@ -44,7 +46,7 @@ class SyncScaleTest : DatabaseTest() {
         val store = RoomSyncStore(db)
         store.save(all.map { SyncItem.Live(it) }, LocalRecords.NONE, Instant.EPOCH)
         val folder = FakeSyncFolder()
-        SyncRunner(store, folder, FakeSettingsRepository().apply { syncFolder.value = "content://folder" }, clock, devices, FakeErrorLog()).syncOnce()
+        SyncRunner(store, folder, FakeSettingsRepository().apply { syncFolder.value = "content://folder" }, clock, devices, FakeErrorLog(), AttachmentSync(FakeAttachmentFiles(), FakeAttachmentFolder(), clock, FakeErrorLog())).syncOnce()
 
         val bytes = SyncFileCompression.compress(folder.text!!).size
 

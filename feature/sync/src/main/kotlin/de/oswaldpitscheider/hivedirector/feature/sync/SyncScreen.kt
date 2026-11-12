@@ -16,6 +16,10 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import android.text.format.Formatter
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
+import de.oswaldpitscheider.hivedirector.core.model.sync.AttachmentStatus
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -111,6 +115,8 @@ private fun Connected(state: SyncScreenState, onSyncNow: () -> Unit, onChooseFol
     )
     FactItem(label = stringResource(R.string.sync_state), value = stringResource(statusLabel(state.status)))
     (state.status as? SyncStatus.Failed)?.let { Notice(stringResource(errorText(it.error))) }
+    // AT-10
+    if (state.attachments.count > 0) FactItem(label = stringResource(R.string.sync_attachments), value = attachmentsText(state.attachments))
     Button(onClick = onSyncNow, enabled = !running, modifier = Modifier.fillMaxWidth()) {
         Text(stringResource(R.string.sync_now))
     }
@@ -120,6 +126,19 @@ private fun Connected(state: SyncScreenState, onSyncNow: () -> Unit, onChooseFol
     TextButton(onClick = onDisconnect, modifier = Modifier.fillMaxWidth()) {
         Text(stringResource(R.string.sync_disconnect))
     }
+}
+
+/** AT-10, e.g. "12 files · 4.6 MB · 3 still to load". */
+@Composable
+private fun attachmentsText(status: AttachmentStatus): String {
+    val context = LocalContext.current
+    val parts = buildList {
+        add(pluralStringResource(R.plurals.sync_attachments_count, status.count, status.count))
+        add(Formatter.formatShortFileSize(context, status.bytes))
+        if (status.toLoad > 0) add(stringResource(R.string.sync_attachments_to_load, status.toLoad))
+        if (status.damaged > 0) add(stringResource(R.string.sync_attachments_damaged, status.damaged))
+    }
+    return parts.joinToString(" · ")
 }
 
 @Composable

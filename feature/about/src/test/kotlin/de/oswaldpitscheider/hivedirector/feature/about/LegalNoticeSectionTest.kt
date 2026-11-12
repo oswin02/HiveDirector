@@ -68,4 +68,10 @@ class LegalNoticeSectionTest {
     fun `AB-05 the privacy note says that the scanning library is used only after consent`() {
         assertTrue(text(R.string.about_privacy).contains("only after you agree"))
     }
+
+    @Test
+    fun `AT-11 AB-05 the privacy note says that photos and receipts stay on the phone and in the sync folder`() {
+        assertTrue(text(R.string.about_privacy).contains("Photos and receipts"))
+        assertTrue(text(R.string.about_privacy).contains("sync folder"))
+    }
 }

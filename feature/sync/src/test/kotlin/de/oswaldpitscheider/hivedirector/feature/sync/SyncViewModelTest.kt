@@ -1,12 +1,15 @@
 package de.oswaldpitscheider.hivedirector.feature.sync
 
+import de.oswaldpitscheider.hivedirector.core.model.sync.AttachmentStatus
 import de.oswaldpitscheider.hivedirector.core.model.sync.RecordKind
 import de.oswaldpitscheider.hivedirector.core.model.sync.RecordSubject
 import de.oswaldpitscheider.hivedirector.core.model.sync.SyncError
 import de.oswaldpitscheider.hivedirector.core.model.sync.SyncNotice
 import de.oswaldpitscheider.hivedirector.core.model.sync.SyncNotices
 import de.oswaldpitscheider.hivedirector.core.model.sync.SyncStatus
+import de.oswaldpitscheider.hivedirector.core.testing.FakeAttachmentOverview
 import de.oswaldpitscheider.hivedirector.core.testing.FakeSettingsRepository
+import de.oswaldpitscheider.hivedirector.core.testing.FakeSyncService
 import de.oswaldpitscheider.hivedirector.core.testing.FakeSyncFolder
 import de.oswaldpitscheider.hivedirector.core.testing.MainDispatcherExtension
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -27,6 +30,7 @@ class SyncViewModelTest {
     private val settings = FakeSettingsRepository()
     private val service = FakeSyncService()
     private val folder = FakeSyncFolder()
+    private val attachments = FakeAttachmentOverview()
     private val permissions = object : FolderPermissions {
         val held = mutableListOf<String>()
         override fun persist(uri: String) {
@@ -36,7 +40,7 @@ class SyncViewModelTest {
             held -= uri
         }
     }
-    private val viewModel by lazy { SyncViewModel(settings, service, folder, permissions) }
+    private val viewModel by lazy { SyncViewModel(settings, service, folder, permissions, attachments) }
     private val state get() = viewModel.state.value
 
     private val drive = "content://com.google.android.apps.docs.storage/tree/acc%3D1%3Bdoc%3Dencoded%3DHiveDirector"
@@ -119,5 +123,14 @@ class SyncViewModelTest {
 
         assertEquals(SyncNotices(listOf(notice), unread = false), settings.syncNotices.value)
         assertTrue(state.notices.isNotEmpty())
+    }
+
+    @Test
+    fun `AT-10 the screen shows how many attachments this phone has, their space and the files still to load`() {
+        assertEquals(AttachmentStatus.NONE, state.attachments)
+
+        attachments.status.value = AttachmentStatus(count = 12, bytes = 4_800_000, toLoad = 3, damaged = 1)
+
+        assertEquals(AttachmentStatus(12, 4_800_000, 3, 1), state.attachments)
     }
 }

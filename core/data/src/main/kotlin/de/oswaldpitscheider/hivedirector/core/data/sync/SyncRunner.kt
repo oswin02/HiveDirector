@@ -1,5 +1,6 @@
 package de.oswaldpitscheider.hivedirector.core.data.sync
 
+import de.oswaldpitscheider.hivedirector.core.model.Attachment
 import de.oswaldpitscheider.hivedirector.core.model.Clock
 import de.oswaldpitscheider.hivedirector.core.model.DeviceIdProvider
 import de.oswaldpitscheider.hivedirector.core.model.diagnostics.ErrorArea
@@ -14,6 +15,7 @@ import de.oswaldpitscheider.hivedirector.core.model.sync.SyncFile
 import de.oswaldpitscheider.hivedirector.core.model.sync.SyncFileCodec
 import de.oswaldpitscheider.hivedirector.core.model.sync.SyncedFile
 import de.oswaldpitscheider.hivedirector.core.model.sync.SyncFolder
+import de.oswaldpitscheider.hivedirector.core.model.sync.SyncItem
 import de.oswaldpitscheider.hivedirector.core.model.sync.SyncMerge
 import de.oswaldpitscheider.hivedirector.core.model.sync.SyncNotice
 import de.oswaldpitscheider.hivedirector.core.model.sync.SyncNotices
@@ -41,6 +43,7 @@ class SyncRunner @Inject constructor(
     private val clock: Clock,
     private val devices: DeviceIdProvider,
     private val log: ErrorLog,
+    private val attachments: AttachmentSync,
 ) : SyncService {
     private val _status = MutableStateFlow<SyncStatus>(SyncStatus.Idle)
     override val status: StateFlow<SyncStatus> = _status.asStateFlow()
@@ -79,6 +82,7 @@ class SyncRunner @Inject constructor(
         if (fingerprint != null && last != null && last.fingerprint == fingerprint &&
             !last.lastSyncAt.isBefore(now.minus(LAST_SYNC_REFRESH)) && store.unsyncedCount() == 0
         ) {
+            loadMissingFiles(uri)
             settings.setLastSuccessfulSync(now)
             return SyncStatus.Idle
         }
@@ -106,6 +110,10 @@ class SyncRunner @Inject constructor(
         val kept = merged.items.filterNot { item -> item.meta.deletedAt?.isBefore(cutoff) == true }
         store.save(kept, local, cutoff)
 
+        // Format 9: the files of the attachments go to the folder before the sync file lists them (AT-04).
+        val live = kept.mapNotNull { (it as? SyncItem.Live)?.record as? Attachment }
+        if (!attachments.push(uri, live)) return folderLost()
+
         // 6.-7. Write the file and read it back, unless it holds these records already (LO-02).
         val inFile = kept.map { it.asInFile() }
         val lastSyncInFile = remote.devices[device]
@@ -130,7 +138,16 @@ class SyncRunner @Inject constructor(
             },
         )
         settings.setLastSuccessfulSync(now)
+        // Format 9: load the files this device lacks, then remove the ones nobody refers to (AT-05, AT-08). Neither fails the sync.
+        attachments.pull(uri, live)
+        attachments.clean(uri, store.attachmentKeys())
         return SyncStatus.Idle
+    }
+
+    /** A run that finds nothing to merge still retries the files that were not delivered before (AT-05). */
+    private suspend fun loadMissingFiles(uri: String) {
+        val live = store.liveAttachments()
+        if (live.isNotEmpty() && attachments.status(live).toLoad > 0) attachments.pull(uri, live)
     }
 
     /** Writes the file and reads it back; null when the folder cannot be written, else whether it reads back the same. */

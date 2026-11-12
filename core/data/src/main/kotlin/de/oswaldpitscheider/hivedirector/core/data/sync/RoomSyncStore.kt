@@ -8,7 +8,9 @@ import de.oswaldpitscheider.hivedirector.core.data.db.toEntity
 import de.oswaldpitscheider.hivedirector.core.model.Apiary
 import de.oswaldpitscheider.hivedirector.core.model.Colony
 import de.oswaldpitscheider.hivedirector.core.model.ColonyPlacement
+import de.oswaldpitscheider.hivedirector.core.model.Attachment
 import de.oswaldpitscheider.hivedirector.core.model.ContainerType
+import de.oswaldpitscheider.hivedirector.core.model.MedicinePurchase
 import de.oswaldpitscheider.hivedirector.core.model.HarvestBatch
 import de.oswaldpitscheider.hivedirector.core.model.HarvestContainer
 import de.oswaldpitscheider.hivedirector.core.model.HarvestEntry
@@ -86,6 +88,8 @@ class RoomSyncStore @Inject constructor(private val db: HiveDirectorDatabase) {
             dao.upsertHiveTypeSettings(records.filterIsInstance<HiveTypeSetting>().map { it.toEntity(it.meta.version) })
             dao.upsertHarvestContainers(records.filterIsInstance<HarvestContainer>().map { it.toEntity(it.meta.version) })
             dao.upsertContainerTypes(records.filterIsInstance<ContainerType>().map { it.toEntity(it.meta.version) })
+            dao.upsertAttachments(records.filterIsInstance<Attachment>().map { it.toEntity(it.meta.version) })
+            dao.upsertMedicinePurchases(records.filterIsInstance<MedicinePurchase>().map { it.toEntity(it.meta.version) })
             dao.upsertHarvestExtractions(records.filterIsInstance<HarvestExtraction>().map { it.toEntity(it.meta.version) })
             dao.upsertHarvestRemovals(records.filterIsInstance<HarvestRemoval>().map { it.toEntity(it.meta.version) })
 
@@ -107,8 +111,16 @@ class RoomSyncStore @Inject constructor(private val db: HiveDirectorDatabase) {
             dao.purgeHarvestExtractions(purgeBefore)
             dao.purgeHarvestContainers(purgeBefore)
             dao.purgeContainerTypes(purgeBefore)
+            dao.purgeAttachments(purgeBefore)
+            dao.purgeMedicinePurchases(purgeBefore)
         }
     }
+
+    /** Format 9: the live attachments, the files of which this device keeps or still has to load. */
+    suspend fun liveAttachments(): List<Attachment> = dao.allAttachments().filter { it.meta.deletedAt == null }.map { it.toDomain() }
+
+    /** AT-08: the file keys of all attachment records, live or deleted and not purged yet. */
+    suspend fun attachmentKeys(): Set<String> = dao.allAttachments().map { it.toDomain().fileKey }.toSet()
 
     fun observeUnsynced(): Flow<Int> = dao.observeUnsynced()
 
@@ -133,5 +145,7 @@ class RoomSyncStore @Inject constructor(private val db: HiveDirectorDatabase) {
             dao.allHarvestRemovals().map { it.toDomain() to it.meta } +
             dao.allHarvestExtractions().map { it.toDomain() to it.meta } +
             dao.allHarvestContainers().map { it.toDomain() to it.meta } +
-            dao.allContainerTypes().map { it.toDomain() to it.meta }
+            dao.allContainerTypes().map { it.toDomain() to it.meta } +
+            dao.allAttachments().map { it.toDomain() to it.meta } +
+            dao.allMedicinePurchases().map { it.toDomain() to it.meta }
 }
