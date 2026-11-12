@@ -22,8 +22,13 @@ class FakeAttachmentRepository : AttachmentRepository {
     override fun observeReceipts(purchaseId: UUID): Flow<List<Attachment>> =
         attachments.map { list -> list.filter { it.purchaseId == purchaseId }.sortedBy { it.position } }
 
+    override fun observeReceiptCounts(): Flow<Map<UUID, Int>> =
+        attachments.map { list -> list.mapNotNull { it.purchaseId }.groupingBy { it }.eachCount() }
+
     override fun observePhotoCounts(): Flow<Map<UUID, Int>> =
         attachments.map { list -> list.mapNotNull { it.inspectionId }.groupingBy { it }.eachCount() }
+
+    override fun observeAllLive(): Flow<List<Attachment>> = attachments
 
     override suspend fun find(id: UUID): Attachment? = attachments.value.find { it.meta.id == id }
 

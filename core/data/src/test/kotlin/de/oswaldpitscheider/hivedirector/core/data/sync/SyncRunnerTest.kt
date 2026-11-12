@@ -2,6 +2,10 @@ package de.oswaldpitscheider.hivedirector.core.data.sync
 
 import de.oswaldpitscheider.hivedirector.core.data.repository.RoomAttachmentRepository
 import de.oswaldpitscheider.hivedirector.core.data.repository.RoomHarvestContainerRepository
+import de.oswaldpitscheider.hivedirector.core.data.repository.RoomMedicinePurchaseRepository
+import de.oswaldpitscheider.hivedirector.core.data.repository.RoomTreatmentRepository
+import de.oswaldpitscheider.hivedirector.core.model.validation.MedicinePurchaseInput
+import de.oswaldpitscheider.hivedirector.core.model.validation.TreatmentInput
 import de.oswaldpitscheider.hivedirector.core.model.validation.HarvestContainerInput
 import de.oswaldpitscheider.hivedirector.core.model.Attachment
 import de.oswaldpitscheider.hivedirector.core.model.AttachmentKind
@@ -525,5 +529,29 @@ class SyncRunnerTest : DatabaseTest() {
         assertTrue(attachmentFolder.files.isEmpty())
         assertTrue(a.files.keys().isEmpty())
         assertTrue(b.files.keys().isEmpty())
+    }
+
+    @Test
+    fun `TR-08 a purchase with its receipt and the link of a treatment reach the other device`() = runTest {
+        val deviceA = DeviceIdProvider { device }
+        val purchases = RoomMedicinePurchaseRepository(db, clock, ids, deviceA) { ZoneOffset.UTC }
+        val treatments = RoomTreatmentRepository(db, clock, ids, deviceA) { ZoneOffset.UTC }
+        val colony = a.colony("Linde")
+        val purchase = (purchases.create(MedicinePurchaseInput(product = "Oxalsäure", purchasedOn = LocalDate.parse("2026-06-01"), batchNumber = "B-17")) as WriteResult.Saved).value
+        val bytes = "receipt".encodeToByteArray()
+        val receipt = AttachmentInput(purchaseId = purchase.meta.id, kind = AttachmentKind.RECEIPT, hash = Sha256.hex(bytes), mimeType = Attachment.MIME_PDF, sizeBytes = bytes.size, fileName = "rechnung.pdf")
+        a.files.put(receipt.hash + ".pdf", bytes)
+        a.attachments.add(receipt)
+        val treatment = (treatments.create(TreatmentInput(colony.meta.id, LocalDate.parse("2026-06-10"), product = "Oxalsäure", withdrawalDays = 0, purchaseId = purchase.meta.id)) as WriteResult.Saved).value
+
+        a.runner.syncOnce()
+        b.runner.syncOnce()
+
+        val onB = RoomMedicinePurchaseRepository(otherDb, clock, ids, DeviceIdProvider { UUID.fromString("7c1d2e3f-4a5b-4c6d-8e9f-0a1b2c3d4e5f") }) { ZoneOffset.UTC }
+        assertEquals(listOf("Oxalsäure" to "B-17"), onB.observeAll().first().map { it.product to it.batchNumber })
+        assertEquals(listOf("rechnung.pdf"), b.attachments.observeReceipts(purchase.meta.id).first().map { it.fileName })
+        assertEquals(setOf(receipt.hash + ".pdf"), b.files.keys())
+        val treatmentOnB = otherDb.treatmentDao().findLive(treatment.meta.id)
+        assertEquals(purchase.meta.id, treatmentOnB?.purchaseId)
     }
 }

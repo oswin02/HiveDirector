@@ -22,6 +22,9 @@ interface AttachmentDao {
     @Query("SELECT inspectionId, COUNT(*) AS photos FROM attachment WHERE inspectionId IS NOT NULL AND " + VISIBLE_ATTACHMENT + " GROUP BY inspectionId")
     fun observePhotoCounts(): Flow<Map<@MapColumn("inspectionId") UUID, @MapColumn("photos") Int>>
 
+    @Query("SELECT purchaseId, COUNT(*) AS receipts FROM attachment WHERE purchaseId IS NOT NULL AND " + VISIBLE_ATTACHMENT + " GROUP BY purchaseId")
+    fun observeReceiptCounts(): Flow<Map<@MapColumn("purchaseId") UUID, @MapColumn("receipts") Int>>
+
     /** AT-10: every live attachment, for the files and the status. */
     @Query("SELECT * FROM attachment WHERE " + VISIBLE_ATTACHMENT)
     fun observeAllLive(): Flow<List<AttachmentEntity>>

@@ -150,4 +150,15 @@ class RoomAttachmentRepositoryTest : DatabaseTest() {
 
         assertEquals(mapOf(one.meta.id to 1, two.meta.id to 1), attachments.observePhotoCounts().first())
     }
+
+    @Test
+    fun `TR-04 the receipts of each purchase are counted`() = runTest {
+        val first = purchase()
+        val second = purchase()
+        listOf(first, first, second).forEachIndexed { n, owner ->
+            attachments.add(AttachmentInput(purchaseId = owner, kind = AttachmentKind.RECEIPT, hash = "%064x".format(200 + n), mimeType = Attachment.MIME_PDF, sizeBytes = 1))
+        }
+
+        assertEquals(mapOf(first to 2, second to 1), attachments.observeReceiptCounts().first())
+    }
 }

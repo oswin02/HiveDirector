@@ -11,6 +11,7 @@ enum class ErrorArea(val label: String) {
     LABELS("Labels"),
     SHORT_LINK("Short link"),
     ATTACHMENTS("Attachments"),
+    REGISTER("Treatment register"),
     NOTIFICATIONS("Notifications"),
     CRASH("Crash"),
 }

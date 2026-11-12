@@ -13,8 +13,14 @@ interface AttachmentRepository {
     /** The receipts of a purchase in the order they were added. */
     fun observeReceipts(purchaseId: UUID): Flow<List<Attachment>>
 
+    /** TR-04: how many live receipts each purchase has; purchases without are missing. */
+    fun observeReceiptCounts(): Flow<Map<UUID, Int>>
+
     /** How many live photos each inspection has; inspections without are missing (PH-05). */
     fun observePhotoCounts(): Flow<Map<UUID, Int>>
+
+    /** Every live attachment, e.g. the receipts of a year for the register PDF (TR-05). */
+    fun observeAllLive(): Flow<List<Attachment>>
 
     /** A live attachment by its id, or null. */
     suspend fun find(id: UUID): Attachment?

@@ -14,6 +14,9 @@ interface MedicinePurchaseDao {
     fun observeLive(): Flow<List<MedicinePurchaseEntity>>
 
     @Query("SELECT * FROM medicine_purchase WHERE id = :id AND deletedAt IS NULL")
+    fun observeLiveById(id: UUID): Flow<MedicinePurchaseEntity?>
+
+    @Query("SELECT * FROM medicine_purchase WHERE id = :id AND deletedAt IS NULL")
     suspend fun findLive(id: UUID): MedicinePurchaseEntity?
 
     @Insert

@@ -33,10 +33,12 @@ class RoomAttachmentRepository @Inject constructor(
     override fun observeReceipts(purchaseId: UUID): Flow<List<Attachment>> =
         attachments.observeReceipts(purchaseId).map { rows -> rows.map { it.toDomain() } }
 
+    override fun observeReceiptCounts(): Flow<Map<UUID, Int>> = attachments.observeReceiptCounts()
+
     override fun observePhotoCounts(): Flow<Map<UUID, Int>> = attachments.observePhotoCounts()
 
     /** AT-10: every live attachment, the files of which this device keeps or still has to load. */
-    fun observeAllLive(): Flow<List<Attachment>> = attachments.observeAllLive().map { rows -> rows.map { it.toDomain() } }
+    override fun observeAllLive(): Flow<List<Attachment>> = attachments.observeAllLive().map { rows -> rows.map { it.toDomain() } }
 
     override suspend fun find(id: UUID): Attachment? = attachments.findLive(id)?.toDomain()
 

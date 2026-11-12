@@ -21,6 +21,7 @@ import de.oswaldpitscheider.hivedirector.core.data.repository.RoomColonyReposito
 import de.oswaldpitscheider.hivedirector.core.data.attachments.AttachmentImporter
 import de.oswaldpitscheider.hivedirector.core.data.attachments.DefaultAttachmentAdder
 import de.oswaldpitscheider.hivedirector.core.data.repository.RoomAttachmentRepository
+import de.oswaldpitscheider.hivedirector.core.data.repository.RoomMedicinePurchaseRepository
 import de.oswaldpitscheider.hivedirector.core.data.repository.RoomContainerTypeRepository
 import de.oswaldpitscheider.hivedirector.core.data.repository.RoomHarvestContainerRepository
 import de.oswaldpitscheider.hivedirector.core.data.repository.RoomHarvestExtractionRepository
@@ -56,6 +57,7 @@ import de.oswaldpitscheider.hivedirector.core.model.repository.ColonyRepository
 import de.oswaldpitscheider.hivedirector.core.model.attachment.AttachmentAdder
 import de.oswaldpitscheider.hivedirector.core.model.attachment.AttachmentImport
 import de.oswaldpitscheider.hivedirector.core.model.repository.AttachmentRepository
+import de.oswaldpitscheider.hivedirector.core.model.repository.MedicinePurchaseRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.ContainerTypeRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.HarvestContainerRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.HarvestExtractionRepository
@@ -191,6 +193,9 @@ abstract class RepositoryModule {
 
     @Binds @Singleton
     abstract fun harvestContainers(impl: RoomHarvestContainerRepository): HarvestContainerRepository
+
+    @Binds @Singleton
+    abstract fun medicinePurchases(impl: RoomMedicinePurchaseRepository): MedicinePurchaseRepository
 
     @Binds
     abstract fun attachmentImport(impl: AttachmentImporter): AttachmentImport
