@@ -1,6 +1,6 @@
 # HiveDirector – Data Model
 
-As of: 2026-11-08. Status: binding; the honey removal of M19 is in place. The label size and prefix per type and the container types of M20 are in place (database version 8). The tasks of containers of M22 are in place (database version 9).
+As of: 2026-11-12. Status: binding; the honey removal of M19 is in place. The label size and prefix per type and the container types of M20 are in place (database version 8). The tasks of containers of M22 are in place (database version 9).
 
 This document describes the domain model behind the MVP features in the [requirements](../01-product/requirements.md). If the two disagree, the requirements apply. The JSON representation used for sync is described in the [sync format](../04-architecture/sync-format.md).
 

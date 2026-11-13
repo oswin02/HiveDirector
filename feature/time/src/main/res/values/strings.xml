@@ -61,4 +61,5 @@
     <string name="time_unknown_person">Unknown person</string>
     <string name="time_unknown_apiary">Unknown apiary</string>
     <string name="time_unknown_colony">Unknown colony</string>
+    <string name="time_read_only">This entry belongs to another person. Only the device of that person can change it.</string>
 </resources>

@@ -56,6 +56,8 @@ data class TripEditState(
     val apiaries: List<Pair<UUID, String>> = emptyList(),
     /** VL-05 */
     val purposes: List<String> = emptyList(),
+    /** VL-07: the trip belongs to another person than the device's; it is shown, not changed. */
+    val readOnly: Boolean = false,
 )
 
 /** Records a trip when [id] is null, otherwise edits it (VL-02 to VL-05, VL-07). */
@@ -97,16 +99,20 @@ class TripEditViewModel @AssistedInject constructor(
                 )
             }
             if (id != null) {
-                _state.update { if (entry == null) it.copy(loading = false, closed = true) else it.copy(loading = false, form = entry.toForm()) }
+                val mine = settings.myPerson.first()
+                _state.update {
+                    if (entry == null) it.copy(loading = false, closed = true) else it.copy(loading = false, form = entry.toForm(), readOnly = entry.personId != mine)
+                }
             }
         }
     }
 
-    fun update(form: TripForm) = _state.update { it.copy(form = form, thisIsMeMissing = false) }
+    fun update(form: TripForm) = _state.update { if (it.readOnly) it else it.copy(form = form, thisIsMeMissing = false) }
 
     /** VL-04: the start reading is suggested from the latest trip of the vehicle, unless one is typed already. */
     fun chooseVehicle(vehicle: UUID?) {
         _state.update { s ->
+            if (s.readOnly) return@update s
             val suggested = vehicle?.let { TripSuggestions.startReading(known, it) }
             val start = if (s.form.startKm.isBlank() && suggested != null) suggested.toString() else s.form.startKm
             s.copy(form = s.form.copy(vehicleId = vehicle, startKm = start))
@@ -114,6 +120,7 @@ class TripEditViewModel @AssistedInject constructor(
     }
 
     fun save() {
+        if (_state.value.readOnly) return
         val form = _state.value.form
         viewModelScope.launch {
             val input = TripInput(
@@ -146,12 +153,13 @@ class TripEditViewModel @AssistedInject constructor(
         }
     }
 
-    fun requestDelete() = _state.update { it.copy(confirmingDelete = true) }
+    fun requestDelete() = _state.update { if (it.readOnly) it else it.copy(confirmingDelete = true) }
 
     fun dismissDelete() = _state.update { it.copy(confirmingDelete = false) }
 
     fun confirmDelete() {
         val trip = id ?: return
+        if (_state.value.readOnly) return
         viewModelScope.launch {
             trips.delete(trip)
             _state.update { it.copy(confirmingDelete = false, closed = true) }

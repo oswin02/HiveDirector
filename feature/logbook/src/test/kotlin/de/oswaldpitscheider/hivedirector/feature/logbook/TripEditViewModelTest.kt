@@ -218,4 +218,30 @@ class TripEditViewModelTest {
 
         assertTrue(gone.state.value.closed)
     }
+
+    @Test
+    fun `VL-07 a trip of another person opens read-only and can be neither saved nor deleted`() {
+        val foreign = trip().copy(personId = UUID.randomUUID())
+        trips.trips.value = listOf(foreign)
+        val viewModel = existing(foreign)
+
+        assertTrue(viewModel.state.value.readOnly)
+        viewModel.update(viewModel.state.value.form.copy(distance = "99"))
+        viewModel.save()
+        viewModel.confirmDelete()
+
+        assertEquals(10, trips.trips.value.single().distanceKm)
+        assertFalse(viewModel.state.value.closed)
+    }
+
+    @Test
+    fun `VL-07 without a person on the device every existing trip is read-only, an own one is not`() {
+        val own = trip()
+        trips.trips.value = listOf(own)
+        assertFalse(existing(own).state.value.readOnly)
+
+        settings.myPerson.value = null
+
+        assertTrue(existing(own).state.value.readOnly)
+    }
 }

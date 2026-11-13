@@ -1,6 +1,6 @@
 # Feature – Look and Feel
 
-As of: 2026-11-05. Status: binding. Agreed with the project owner on 2026-11-01 for milestone M10 (LF-12 to LF-18 on 2026-11-05 after using 0.17.0), from the rendered proposals A, B and C in [#71](https://github.com/oswin02/HiveDirector/issues/71).
+As of: 2026-11-08. Status: binding. Agreed with the project owner on 2026-11-01 for milestone M10 (LF-12 to LF-18 on 2026-11-05 after using 0.17.0), from the rendered proposals A, B and C in [#71](https://github.com/oswin02/HiveDirector/issues/71).
 
 How the app looks and what it shows at a glance: its own honey colours, the queen as a coloured badge, colonies as cards with their state, and the due items grouped by urgency. The colour decision is [ADR 0029](../07-decisions/0029-honey-colours-by-default.md).
 

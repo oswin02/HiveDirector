@@ -1,6 +1,6 @@
 # Feature – Large Operations: Speed and Overview
 
-As of: 2026-11-04. Status: binding. Agreed with the project owner on 2026-11-02 for milestone M12, after a measurement with the reference data below and a walk through the daily work of a professional operation. The app has not been released yet, so the concepts changed here need no migration.
+As of: 2026-11-12. Status: binding. Agreed with the project owner on 2026-11-02 for milestone M12, after a measurement with the reference data below and a walk through the daily work of a professional operation. The app has not been released yet, so the concepts changed here need no migration.
 
 HiveDirector must stay fast and give an overview for a professional operation, not only for a hobby beekeeper with a dozen colonies. A measurement on 2026-11-02 with the reference data showed: the database is fast (queries 15–300 ms, saving an inspection 22 ms) and so is the hive list (50 ms), but
 

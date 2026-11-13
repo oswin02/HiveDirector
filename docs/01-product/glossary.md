@@ -1,6 +1,6 @@
 # HiveDirector – Glossary
 
-As of: 2026-11-04. Status: binding.
+As of: 2026-11-12. Status: binding.
 
 English terms are used in code, documents and the English UI. German terms are used in the German UI.
 

@@ -3,6 +3,7 @@
     <string name="logbook_title">Fahrtenbuch</string>
     <string name="logbook_vehicles">Fahrzeuge</string>
     <string name="logbook_add">Fahrt erfassen</string>
+    <string name="logbook_export">Exportieren</string>
     <string name="logbook_csv">CSV</string>
     <string name="logbook_pdf">PDF</string>
     <string name="logbook_export_failed">Die Datei konnte nicht erstellt werden.</string>
@@ -11,6 +12,7 @@
     <string name="logbook_filter_vehicle">Fahrzeug</string>
     <string name="logbook_filter_person">Person</string>
     <string name="logbook_all">Alle</string>
+    <string name="logbook_filter_mine">Meine</string>
     <string name="logbook_total">Summe: %d km</string>
     <string name="logbook_km">%d km</string>
     <string name="logbook_by_vehicle">Nach Fahrzeug</string>
@@ -21,7 +23,7 @@
     <string name="logbook_disclaimer">Das ist die eigene Aufzeichnung des Betriebs. Die App behauptet nicht, die formalen Anforderungen an ein amtliches Fahrtenbuch der Steuerbehörde zu erfüllen.</string>
     <string name="logbook_unknown_person">Unbekannte Person</string>
     <string name="logbook_unknown_vehicle">Unbekanntes Fahrzeug</string>
-    <string name="logbook_unknown_apiary">Unbekannter Bienenstand</string>
+    <string name="logbook_unknown_apiary">Unbekannter Stand</string>
     <string name="logbook_csv_date">Datum</string>
     <string name="logbook_csv_person">Person</string>
     <string name="logbook_csv_vehicle">Fahrzeug</string>
@@ -53,7 +55,7 @@
     <string name="trip_readings_hint">Mit beiden Kilometerständen ist die Strecke ihre Differenz.</string>
     <string name="trip_from">Start</string>
     <string name="trip_to">Ziel</string>
-    <string name="trip_place_apiary">Bienenstand</string>
+    <string name="trip_place_apiary">Stand</string>
     <string name="trip_place_none">Keiner</string>
     <string name="trip_place_text">Oder ein anderer Ort</string>
     <string name="trip_purpose">Zweck</string>
@@ -64,4 +66,5 @@
     <string name="trip_error_date_future">Das Datum darf nicht in der Zukunft liegen.</string>
     <string name="trip_delete_title">Diese Fahrt löschen?</string>
     <string name="trip_delete_text">Die Fahrt wird hier und mit der Synchronisierung auf den anderen Geräten entfernt.</string>
+    <string name="trip_read_only">Diese Fahrt gehört einer anderen Person. Nur das Gerät dieser Person kann sie ändern.</string>
 </resources>

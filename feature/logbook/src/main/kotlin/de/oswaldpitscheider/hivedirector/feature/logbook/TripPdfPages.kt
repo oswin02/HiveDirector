@@ -1,19 +1,7 @@
 package de.oswaldpitscheider.hivedirector.feature.logbook
 
 import de.oswaldpitscheider.hivedirector.core.model.calculation.ReportPages
-
-/** A line of a page of the PDF. */
-internal sealed interface PdfLine {
-    data class Title(val text: String) : PdfLine
-
-    data class Note(val text: String) : PdfLine
-
-    data object Gap : PdfLine
-
-    data class ColumnHeader(val cells: List<String>) : PdfLine
-
-    data class Row(val cells: List<String>) : PdfLine
-}
+import de.oswaldpitscheider.hivedirector.core.ui.pdf.PdfLine
 
 /** VL-08, VL-09: the lines of each page of the PDF, so the layout is tested without a device. */
 internal object TripPdfPages {

@@ -190,4 +190,30 @@ class TimeEntryEditViewModelTest {
 
         assertTrue(viewModel.state.value.closed)
     }
+
+    @Test
+    fun `TT-06 an entry of another person opens read-only and can be neither saved nor deleted`() {
+        val foreign = TimeEntry(testMeta(), UUID.randomUUID(), TODAY, 60, ActivityType.INSPECTION)
+        entries.entries.value = listOf(foreign)
+        val viewModel = existing(foreign)
+
+        assertTrue(viewModel.state.value.readOnly)
+        viewModel.update(viewModel.state.value.form.copy(hours = "5"))
+        viewModel.save()
+        viewModel.confirmDelete()
+
+        assertEquals(60, entries.entries.value.single().durationMinutes)
+        assertFalse(viewModel.state.value.closed)
+    }
+
+    @Test
+    fun `TT-06 without a person on the device every existing entry is read-only, an own one is not`() {
+        val own = TimeEntry(testMeta(), hans.meta.id, TODAY, 60, ActivityType.INSPECTION)
+        entries.entries.value = listOf(own)
+        assertFalse(existing(own).state.value.readOnly)
+
+        settings.myPerson.value = null
+
+        assertTrue(existing(own).state.value.readOnly)
+    }
 }

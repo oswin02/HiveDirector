@@ -1,6 +1,6 @@
 # HiveDirector – Open Questions
 
-As of: 2026-11-07. Status: draft.
+As of: 2026-11-12. Status: draft.
 
 All open points in one place. When a question is answered, move the answer into the right document (and a decision record if there were real alternatives), then delete the question here.
 

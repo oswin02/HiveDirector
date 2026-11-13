@@ -1,7 +1,6 @@
 package de.oswaldpitscheider.hivedirector.feature.logbook
 
 import android.content.Context
-import android.content.Intent
 import android.widget.Toast
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -14,6 +13,8 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.ListItem
@@ -23,12 +24,15 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import androidx.core.content.FileProvider
+import de.oswaldpitscheider.hivedirector.core.ui.share.CacheFileSharing
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import de.oswaldpitscheider.hivedirector.core.ui.component.AppTopBar
@@ -67,10 +71,7 @@ internal fun LogbookScreen(
             AppTopBar(
                 stringResource(R.string.logbook_title),
                 onBack = onBack,
-                actions = {
-                    TextButton(onClick = { viewModel.export(TripFormat.CSV) }) { Text(stringResource(R.string.logbook_csv)) }
-                    TextButton(onClick = { viewModel.export(TripFormat.PDF) }) { Text(stringResource(R.string.logbook_pdf)) }
-                },
+                actions = { ExportMenu(viewModel::export) },
             )
         },
     ) { padding ->
@@ -80,7 +81,7 @@ internal fun LogbookScreen(
         }
         LazyColumn(Modifier.padding(padding), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             // VL-09
-            item { Text(stringResource(R.string.logbook_disclaimer), style = MaterialTheme.typography.bodySmall) }
+            item { OwnRecordNote() }
             item {
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Button(onClick = onAdd, enabled = state.hasVehicles, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.logbook_add)) }
@@ -100,6 +101,23 @@ internal fun LogbookScreen(
             }
         }
     }
+}
+
+/** VL-08: one Export button, as in the other areas, that asks for the format. */
+@Composable
+private fun ExportMenu(onExport: (TripFormat) -> Unit) {
+    var open by remember { mutableStateOf(false) }
+    TextButton(onClick = { open = true }) { Text(stringResource(R.string.logbook_export)) }
+    DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+        DropdownMenuItem(text = { Text(stringResource(R.string.logbook_csv)) }, onClick = { open = false; onExport(TripFormat.CSV) })
+        DropdownMenuItem(text = { Text(stringResource(R.string.logbook_pdf)) }, onClick = { open = false; onExport(TripFormat.PDF) })
+    }
+}
+
+/** VL-09: the logbook is the operation's own record and claims no formal status. */
+@Composable
+internal fun OwnRecordNote() {
+    Text(stringResource(R.string.logbook_disclaimer), style = MaterialTheme.typography.bodySmall)
 }
 
 /** VL-06: year forward and back. */
@@ -128,9 +146,12 @@ private fun Filters(state: LogbookState, viewModel: LogbookViewModel) {
         if (state.personOptions.isNotEmpty()) {
             Text(stringResource(R.string.logbook_filter_person), style = MaterialTheme.typography.labelMedium)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                FilterChip(selected = state.personFilter == null, onClick = { viewModel.filterPerson(null) }, label = { Text(stringResource(R.string.logbook_all)) })
+                FilterChip(selected = state.personFilter == PersonFilter.Mine, onClick = { viewModel.filter(PersonFilter.Mine) }, label = { Text(stringResource(R.string.logbook_filter_mine)) })
+                FilterChip(selected = state.personFilter == PersonFilter.All, onClick = { viewModel.filter(PersonFilter.All) }, label = { Text(stringResource(R.string.logbook_all)) })
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 state.personOptions.forEach { (id, name) ->
-                    FilterChip(selected = state.personFilter == id, onClick = { viewModel.filterPerson(id) }, label = { Text(name) })
+                    FilterChip(selected = state.personFilter == PersonFilter.One(id), onClick = { viewModel.filter(PersonFilter.One(id)) }, label = { Text(name) })
                 }
             }
         }
@@ -178,8 +199,6 @@ private fun TripItem(row: TripRow, showPerson: Boolean, onClick: () -> Unit) {
 }
 
 private fun shareFile(context: Context, file: File) {
-    val uri = FileProvider.getUriForFile(context, "${context.packageName}.logbook", file)
     val type = if (file.extension == "pdf") "application/pdf" else "text/csv"
-    val send = Intent(Intent.ACTION_SEND).setType(type).putExtra(Intent.EXTRA_STREAM, uri).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-    context.startActivity(Intent.createChooser(send, null))
+    context.startActivity(CacheFileSharing.shareFile(context, "logbook", file, type))
 }

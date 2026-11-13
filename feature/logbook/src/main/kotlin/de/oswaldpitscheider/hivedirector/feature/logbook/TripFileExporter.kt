@@ -18,6 +18,7 @@ import de.oswaldpitscheider.hivedirector.core.model.repository.VehicleRepository
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
+import de.oswaldpitscheider.hivedirector.core.ui.pdf.TextPagePdf
 import java.io.File
 import java.io.IOException
 import java.util.UUID
@@ -64,7 +65,7 @@ internal class FileTripExporter @Inject constructor(
                     val totals = TripTotals.of(trips)
                     val lines = listOf(context.getString(R.string.logbook_total, totals.km)) +
                         totals.byVehicle.map { (id, km) -> vehicle(id) + ": " + context.getString(R.string.logbook_km, km) }
-                    val pages = TripPdfPages.of(context.getString(R.string.logbook_pdf_title, year), context.getString(R.string.logbook_disclaimer), header, rows, lines, TripPdf.LINES_PER_PAGE)
+                    val pages = TripPdfPages.of(context.getString(R.string.logbook_pdf_title, year), context.getString(R.string.logbook_disclaimer), header, rows, lines, TextPagePdf.LINES_PER_PAGE)
                     TripPdf.write(file, pages)
                 }
             }

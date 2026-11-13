@@ -10,6 +10,7 @@ import de.oswaldpitscheider.hivedirector.core.model.calculation.NaturalOrder
 import de.oswaldpitscheider.hivedirector.core.model.calculation.TripTotals
 import de.oswaldpitscheider.hivedirector.core.model.repository.ApiaryRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.PersonRepository
+import de.oswaldpitscheider.hivedirector.core.model.repository.SettingsRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.TripRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.VehicleRepository
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -28,6 +29,16 @@ import javax.inject.Inject
 /** The file formats of the export (VL-08). */
 enum class TripFormat { CSV, PDF }
 
+/** VL-06: whose trips the list shows. */
+sealed interface PersonFilter {
+    /** The trips of this device's person; everything while the device has none. */
+    data object Mine : PersonFilter
+
+    data object All : PersonFilter
+
+    data class One(val person: UUID) : PersonFilter
+}
+
 /** One line of the list: a trip with the names it refers to. */
 data class TripRow(val trip: Trip, val vehicleName: String?, val personName: String?, val from: String?, val to: String?)
 
@@ -44,7 +55,7 @@ data class LogbookState(
     val vehicleFilter: UUID? = null,
     /** VL-06: empty unless trips of several persons are on the device. */
     val personOptions: List<Pair<UUID, String>> = emptyList(),
-    val personFilter: UUID? = null,
+    val personFilter: PersonFilter = PersonFilter.Mine,
     /** VL-01: trips need a vehicle. */
     val hasVehicles: Boolean = false,
     /** VL-08: the file is ready to be shared, or could not be made. */
@@ -60,6 +71,7 @@ class LogbookViewModel @Inject constructor(
     vehicles: VehicleRepository,
     persons: PersonRepository,
     apiaries: ApiaryRepository,
+    settings: SettingsRepository,
     private val exporter: TripExporter,
     clock: Clock,
     zones: TimeZoneProvider,
@@ -67,9 +79,9 @@ class LogbookViewModel @Inject constructor(
 
     private val thisYear = clock.now().atZone(zones.zone()).toLocalDate().year
 
-    private data class View(val year: Int, val vehicle: UUID?, val person: UUID?)
+    private data class View(val year: Int, val vehicle: UUID?, val person: PersonFilter)
 
-    private val view = MutableStateFlow(View(thisYear, null, null))
+    private val view = MutableStateFlow(View(thisYear, null, PersonFilter.Mine))
     private val share = MutableStateFlow<String?>(null)
     private val failed = MutableStateFlow(false)
 
@@ -83,8 +95,14 @@ class LogbookViewModel @Inject constructor(
 
     private val transfer = combine(share, failed) { address, fail -> address to fail }
 
-    val state: StateFlow<LogbookState> = combine(view, period, names, transfer) { v, list, n, (address, fail) ->
-        val visible = list.filter { (v.vehicle == null || it.vehicleId == v.vehicle) && (v.person == null || it.personId == v.person) }
+    val state: StateFlow<LogbookState> = combine(view, period, names, transfer, settings.myPerson) { v, list, n, (address, fail), me ->
+        val visible = list.filter { trip ->
+            (v.vehicle == null || trip.vehicleId == v.vehicle) && when (val filter = v.person) {
+                PersonFilter.All -> true
+                is PersonFilter.One -> trip.personId == filter.person
+                PersonFilter.Mine -> me == null || trip.personId == me
+            }
+        }
         val rows = visible.map { trip ->
             TripRow(
                 trip = trip,
@@ -119,7 +137,7 @@ class LogbookViewModel @Inject constructor(
 
     fun filterVehicle(id: UUID?) = view.update { it.copy(vehicle = id) }
 
-    fun filterPerson(id: UUID?) = view.update { it.copy(person = id) }
+    fun filter(filter: PersonFilter) = view.update { it.copy(person = filter) }
 
     /** VL-08: the trips shown, as a file to share. */
     fun export(format: TripFormat) {

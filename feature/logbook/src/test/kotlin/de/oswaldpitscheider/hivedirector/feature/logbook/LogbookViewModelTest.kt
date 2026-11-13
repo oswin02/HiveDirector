@@ -51,7 +51,7 @@ class LogbookViewModelTest {
     private val pickup = vehicle("Pickup")
     private val van = vehicle("Van")
     private val linde = apiary("Linde")
-    private val viewModel by lazy { LogbookViewModel(trips, vehicles, persons, apiaries, exporter, TEST_CLOCK, TEST_ZONE) }
+    private val viewModel by lazy { LogbookViewModel(trips, vehicles, persons, apiaries, settings, exporter, TEST_CLOCK, TEST_ZONE) }
     private val state get() = viewModel.state.value
 
     private fun trip(date: String, km: Int, vehicle: UUID = pickup.meta.id, who: UUID = hans.meta.id, from: UUID? = null, to: String? = null) =
@@ -113,10 +113,32 @@ class LogbookViewModelTest {
         setUp()
         assertEquals(listOf(anna.meta.id, hans.meta.id), state.personOptions.map { it.first })
 
-        viewModel.filterPerson(anna.meta.id)
+        viewModel.filter(PersonFilter.One(anna.meta.id))
 
         assertEquals(1, state.rows.size)
         assertEquals(5, state.totals.km)
+    }
+
+    @Test
+    fun `VL-06 the list starts with the trips of the device's person and a filter shows everyone`() {
+        setUp()
+        settings.myPerson.value = hans.meta.id
+
+        assertEquals(PersonFilter.Mine, state.personFilter)
+        assertEquals(listOf(hans.meta.id), state.rows.map { it.trip.personId }.distinct())
+        assertEquals(70, state.totals.km)
+
+        viewModel.filter(PersonFilter.All)
+
+        assertEquals(75, state.totals.km)
+    }
+
+    @Test
+    fun `VL-06 without a person on the device the list starts with all trips`() {
+        setUp()
+        settings.myPerson.value = null
+
+        assertEquals(75, state.totals.km)
     }
 
     @Test

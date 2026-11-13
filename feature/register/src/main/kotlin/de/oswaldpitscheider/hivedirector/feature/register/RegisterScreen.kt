@@ -19,17 +19,16 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import android.content.Context
-import android.content.Intent
 import android.widget.Toast
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.platform.LocalContext
-import androidx.core.content.FileProvider
 import java.io.File
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import de.oswaldpitscheider.hivedirector.core.ui.share.CacheFileSharing
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import de.oswaldpitscheider.hivedirector.core.model.Treatment
@@ -157,7 +156,5 @@ private fun purchaseDetails(row: RegisterPurchaseRow): String = listOfNotNull(
 
 /** TR-05: hands the PDF from the cache to the share sheet through the provider of this module. */
 private fun sharePdf(context: Context, file: File) {
-    val uri = FileProvider.getUriForFile(context, "${context.packageName}.register", file)
-    val send = Intent(Intent.ACTION_SEND).setType("application/pdf").putExtra(Intent.EXTRA_STREAM, uri).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-    context.startActivity(Intent.createChooser(send, null))
+    context.startActivity(CacheFileSharing.shareFile(context, "register", file, "application/pdf"))
 }

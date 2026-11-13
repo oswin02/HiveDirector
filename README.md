@@ -126,7 +126,7 @@ export ANDROID_HOME=$HOME/Android/Sdk
 | `app/` | Android application: entry point, Hilt setup, bottom bar and navigation, logging of crashes and opened screens |
 | `core/model/` | Pure Kotlin domain model, tested on the plain JVM, including the sync file format and the error report |
 | `core/data/` | Local database, device settings, the sync run and the error log file (Android library) |
-| `core/ui/` | Theme, shared components, QR matrix of the labels, amounts in kg |
+| `core/ui/` | Theme, shared components, QR matrix of the labels, amounts in kg, sharing files and attachments, text pages as PDF |
 | `core/testing/` | Fakes and test data shared by the tests of several modules |
 | `feature/hives/` | Screens for apiaries, hives, colonies, moving colonies and migrating hives |
 | `feature/inspections/` | Inspection screen with its photos, and the next due date and inspection history on the colony page |
@@ -139,6 +139,8 @@ export ANDROID_HOME=$HOME/Android/Sdk
 | `feature/register/` | Treatment register: medicine purchases with receipts, the year view and its PDF |
 | `feature/sync/` | Sync screen: folder, state, notices |
 | `feature/about/` | About screen: version, license, libraries, privacy note, error report |
+| `feature/time/` | Business: working hours with a timer, totals and CSV export |
+| `feature/logbook/` | Business: vehicles and trips with totals, CSV and PDF export |
 | `build-logic/` | Gradle convention plugins shared by all modules |
 | `gradle/libs.versions.toml` | All dependency and plugin versions |
 | `tools/` | Helper scripts: issue check, release notes, store text check, app icon generator, checks of the web pages and the security files |

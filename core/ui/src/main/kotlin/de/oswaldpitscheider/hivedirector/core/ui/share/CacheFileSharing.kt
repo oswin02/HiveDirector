@@ -23,6 +23,11 @@ object CacheFileSharing {
         val dir = File(context.cacheDir, folder).apply { mkdirs() }
         val file = File(dir, fileName)
         file.outputStream().use(write)
+        return shareFile(context, authoritySuffix, file, mimeType, subject)
+    }
+
+    /** The share sheet for a file that is in the cache folder served by the provider already (TR-05, TT-07, VL-08). */
+    fun shareFile(context: Context, authoritySuffix: String, file: File, mimeType: String, subject: String? = null): Intent {
         val uri = FileProvider.getUriForFile(context, "${context.packageName}.$authoritySuffix", file)
         val send = Intent(Intent.ACTION_SEND)
             .setType(mimeType)

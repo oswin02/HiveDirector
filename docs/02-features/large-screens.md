@@ -1,6 +1,6 @@
 # Feature – Large Screens
 
-As of: 2026-11-02. Status: binding. Agreed with the project owner on 2026-11-02 for milestone M14, after the layout check on tablet and Chromebook sizes for 0.10.0.
+As of: 2026-11-05. Status: binding. Agreed with the project owner on 2026-11-02 for milestone M14, after the layout check on tablet and Chromebook sizes for 0.10.0.
 
 HiveDirector is built for the phone at the hive, but it also runs on tablets and Chromebooks, for example for the paperwork at home. Up to 0.10.0 every screen stretches over the full width there: fields and buttons up to 1280 dp wide, amounts far from their names, the bottom bar far from the content. This spec makes the app fit large screens without changing how it works on the phone. The navigation decision is [ADR 0031](../07-decisions/0031-adaptive-navigation-suite.md).
 

@@ -1,7 +1,6 @@
 package de.oswaldpitscheider.hivedirector.feature.time
 
 import android.content.Context
-import android.content.Intent
 import android.widget.Toast
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -31,7 +30,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import androidx.core.content.FileProvider
+import de.oswaldpitscheider.hivedirector.core.ui.share.CacheFileSharing
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import de.oswaldpitscheider.hivedirector.core.model.ActivityType
@@ -220,7 +219,5 @@ private fun EntryRow(row: TimeRow, showPerson: Boolean, onClick: () -> Unit) {
 }
 
 private fun shareCsv(context: Context, file: File) {
-    val uri = FileProvider.getUriForFile(context, "${context.packageName}.time", file)
-    val send = Intent(Intent.ACTION_SEND).setType("text/csv").putExtra(Intent.EXTRA_STREAM, uri).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-    context.startActivity(Intent.createChooser(send, null))
+    context.startActivity(CacheFileSharing.shareFile(context, "time", file, "text/csv"))
 }

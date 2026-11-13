@@ -13,7 +13,7 @@ Before a milestone is released, check the whole repository, report every finding
 2. Documents: consistent with the code and with each other. Module and library status in `architecture.md` and `tech-stack-and-build.md`, criteria per screen in `screens-and-navigation.md`, README (tech stack, project structure), data model, decision record index, open questions, roadmap, `As of` dates. `python3 tools/issue-check.py` clean.
 3. Code: duplicated code, refactoring needs, obsolete parts (placeholders, unused strings and resources, outdated comments), test fakes and fixtures in the right place, unused imports. Caught errors that do not report to the error log, steps or messages with content of records (see Error Log in CLAUDE.md). Pure Kotlin modules for APIs missing on the minimum Android version, which lint does not check.
 4. Tests: every criterion of the milestone has a test named with its ID (`python3 tools/criteria-check.py`); MVP flow UI tests exist for the milestone's flows. Coverage before the release ([ADR 0065](../../../docs/07-decisions/0065-coverage-with-jacoco-on-demand.md)): `./gradlew coverageReport -Pcoverage`, then `python3 tools/coverage-summary.py`; report the numbers, and uncovered business logic in `core/model`, `core/data` and the ViewModels gets a test or an issue.
-   Also `python3 tools/module-check.py` (no beekeeping module depends on a business module, BU-03).
+   Also `python3 tools/module-check.py` (the dependency rules of the architecture, BU-03, ADR 0073).
 5. Security: no secrets or sensitive files tracked (see Sensitive Data in CLAUDE.md).
 6. Dependencies: newer versions and Gradle deprecations noted; updates get their own issue.
 7. Device: the milestone's flows in the emulator.

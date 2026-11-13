@@ -61,4 +61,5 @@
     <string name="time_unknown_person">Unbekannte Person</string>
     <string name="time_unknown_apiary">Unbekannter Stand</string>
     <string name="time_unknown_colony">Unbekanntes Volk</string>
+    <string name="time_read_only">Dieser Eintrag gehört einer anderen Person. Nur das Gerät dieser Person kann ihn ändern.</string>
 </resources>

@@ -93,7 +93,11 @@ internal fun TimeEntryEditScreen(
             if (state.thisIsMeMissing) {
                 Text(stringResource(R.string.time_this_is_me), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
             }
-            FormActions(viewModel::save, onDelete = if (state.isNew) null else viewModel::requestDelete)
+            if (state.readOnly) {
+                Text(stringResource(R.string.time_read_only), style = MaterialTheme.typography.bodyMedium)
+            } else {
+                FormActions(viewModel::save, onDelete = if (state.isNew) null else viewModel::requestDelete)
+            }
         }
     }
 

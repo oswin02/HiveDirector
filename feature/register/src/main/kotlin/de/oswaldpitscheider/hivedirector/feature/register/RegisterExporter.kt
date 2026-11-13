@@ -17,6 +17,7 @@ import de.oswaldpitscheider.hivedirector.core.model.sync.AttachmentFiles
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
+import de.oswaldpitscheider.hivedirector.core.ui.pdf.TextPagePdf
 import java.io.File
 import java.io.IOException
 import java.time.format.DateTimeFormatter
@@ -63,7 +64,7 @@ internal class PdfRegisterExporter @Inject constructor(
                     },
                 ),
             )
-            val pages = RegisterPagination.pages(context.getString(R.string.register_pdf_title, year.year), context.getString(R.string.register_own_record), sections, RegisterPdf.LINES_PER_PAGE)
+            val pages = RegisterPagination.pages(context.getString(R.string.register_pdf_title, year.year), context.getString(R.string.register_own_record), sections, TextPagePdf.LINES_PER_PAGE)
             val images = receipts.filter { it.mimeType != Attachment.MIME_PDF }.mapNotNull { files.read(it.fileKey) }
             val file = File(File(context.cacheDir, "register"), "treatment-register-${year.year}.pdf")
             RegisterPdf.write(file, pages, images)

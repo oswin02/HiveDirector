@@ -1,6 +1,6 @@
 # HiveDirector – Backlog After the MVP
 
-As of: 2026-11-04. Status: draft. Ideas agreed for after the MVP; nothing here is specified in detail yet, except the extensions marked as taken up.
+As of: 2026-11-12. Status: draft. Ideas agreed for after the MVP; nothing here is specified in detail yet, except the extensions marked as taken up.
 
 Extensions are built only after the MVP ([roadmap](roadmap.md) M0–M9) is done. The business area follows milestone M18. When an extension is taken up:
 

@@ -58,6 +58,8 @@ data class TimeEntryEditState(
     /** TT-01: a new entry is for this device's person, and there is none. */
     val thisIsMeMissing: Boolean = false,
     val subjects: List<Pair<TimeSubject, String>> = emptyList(),
+    /** TT-06: the entry belongs to another person than the device's; it is shown, not changed. */
+    val readOnly: Boolean = false,
 )
 
 /** Records working time when [id] is null, otherwise edits an entry (TT-01 to TT-03, TT-06). [prefill] comes from the timer. */
@@ -94,14 +96,18 @@ class TimeEntryEditViewModel @AssistedInject constructor(
         if (id != null) {
             viewModelScope.launch {
                 val entry = entries.observe(id).first()
-                _state.update { if (entry == null) it.copy(loading = false, closed = true) else it.copy(loading = false, form = entry.toForm()) }
+                val mine = settings.myPerson.first()
+                _state.update {
+                    if (entry == null) it.copy(loading = false, closed = true) else it.copy(loading = false, form = entry.toForm(), readOnly = entry.personId != mine)
+                }
             }
         }
     }
 
-    fun update(form: TimeForm) = _state.update { it.copy(form = form, thisIsMeMissing = false) }
+    fun update(form: TimeForm) = _state.update { if (it.readOnly) it else it.copy(form = form, thisIsMeMissing = false) }
 
     fun save() {
+        if (_state.value.readOnly) return
         val form = _state.value.form
         viewModelScope.launch {
             val minutes = minutesOf(form)
@@ -124,12 +130,13 @@ class TimeEntryEditViewModel @AssistedInject constructor(
         }
     }
 
-    fun requestDelete() = _state.update { it.copy(confirmingDelete = true) }
+    fun requestDelete() = _state.update { if (it.readOnly) it else it.copy(confirmingDelete = true) }
 
     fun dismissDelete() = _state.update { it.copy(confirmingDelete = false) }
 
     fun confirmDelete() {
         val entry = id ?: return
+        if (_state.value.readOnly) return
         viewModelScope.launch {
             entries.delete(entry)
             _state.update { it.copy(confirmingDelete = false, closed = true) }

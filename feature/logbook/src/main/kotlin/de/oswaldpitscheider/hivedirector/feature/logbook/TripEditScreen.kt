@@ -123,7 +123,11 @@ internal fun TripEditScreen(
             if (state.thisIsMeMissing) {
                 Text(stringResource(R.string.logbook_this_is_me), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
             }
-            FormActions(viewModel::save, onDelete = if (state.isNew) null else viewModel::requestDelete)
+            if (state.readOnly) {
+                Text(stringResource(R.string.trip_read_only), style = MaterialTheme.typography.bodyMedium)
+            } else {
+                FormActions(viewModel::save, onDelete = if (state.isNew) null else viewModel::requestDelete)
+            }
         }
     }
 

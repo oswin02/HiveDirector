@@ -3,6 +3,7 @@
     <string name="logbook_title">Logbook</string>
     <string name="logbook_vehicles">Vehicles</string>
     <string name="logbook_add">Add trip</string>
+    <string name="logbook_export">Export</string>
     <string name="logbook_csv">CSV</string>
     <string name="logbook_pdf">PDF</string>
     <string name="logbook_export_failed">The file could not be made.</string>
@@ -10,7 +11,8 @@
     <string name="logbook_next">Next</string>
     <string name="logbook_filter_vehicle">Vehicle</string>
     <string name="logbook_filter_person">Person</string>
-    <string name="logbook_all">All</string>
+    <string name="logbook_all">Everyone</string>
+    <string name="logbook_filter_mine">Mine</string>
     <string name="logbook_total">Total: %d km</string>
     <string name="logbook_km">%d km</string>
     <string name="logbook_by_vehicle">By vehicle</string>
@@ -64,4 +66,5 @@
     <string name="trip_error_date_future">The date cannot be in the future.</string>
     <string name="trip_delete_title">Delete this trip?</string>
     <string name="trip_delete_text">The trip is removed here and, with sync, on the other devices.</string>
+    <string name="trip_read_only">This trip belongs to another person. Only the device of that person can change it.</string>
 </resources>

@@ -1,22 +1,9 @@
 package de.oswaldpitscheider.hivedirector.feature.register
 
+import de.oswaldpitscheider.hivedirector.core.ui.pdf.PdfLine
+
 /** A table of the register PDF: a title, the column headings and the rows as cells of text. */
 internal data class PdfSection(val title: String, val header: List<String>, val rows: List<List<String>>)
-
-/** One line of a page of the register PDF. */
-internal sealed interface PdfLine {
-    data class Title(val text: String) : PdfLine
-
-    data class Note(val text: String) : PdfLine
-
-    data object Gap : PdfLine
-
-    data class SectionTitle(val text: String) : PdfLine
-
-    data class ColumnHeader(val cells: List<String>) : PdfLine
-
-    data class Row(val cells: List<String>) : PdfLine
-}
 
 /** TR-05: spreads the lines of the register over pages of [RegisterPagination.pages]'s `linesPerPage` lines. */
 internal object RegisterPagination {

@@ -37,6 +37,7 @@ import kotlinx.coroutines.withContext
 import java.io.File
 import androidx.compose.ui.unit.dp
 import de.oswaldpitscheider.hivedirector.core.model.Template
+import de.oswaldpitscheider.hivedirector.core.ui.share.AttachmentSharing
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import de.oswaldpitscheider.hivedirector.core.ui.R as UiR
@@ -127,14 +128,7 @@ private fun InspectionPhotos(state: InspectionEditState, viewModel: InspectionEd
 
 /** PH-03: hands the stored file of a photo to the share sheet. */
 private fun sharePhoto(context: Context, photo: PhotoItem) {
-    val file = File(File(context.filesDir, "attachments"), photo.attachment.fileKey)
-    if (!file.exists()) return
-    val uri = FileProvider.getUriForFile(context, "${context.packageName}.photos", file)
-    val send = Intent(Intent.ACTION_SEND)
-        .setType(photo.attachment.mimeType)
-        .putExtra(Intent.EXTRA_STREAM, uri)
-        .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-    context.startActivity(Intent.createChooser(send, null))
+    AttachmentSharing.shareIntent(context, photo.attachment.fileKey, photo.attachment.mimeType)?.let(context::startActivity)
 }
 
 /** The fields of an inspection. */

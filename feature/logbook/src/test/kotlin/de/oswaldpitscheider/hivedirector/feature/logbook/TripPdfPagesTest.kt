@@ -1,5 +1,6 @@
 package de.oswaldpitscheider.hivedirector.feature.logbook
 
+import de.oswaldpitscheider.hivedirector.core.ui.pdf.PdfLine
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
