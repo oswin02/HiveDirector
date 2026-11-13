@@ -33,6 +33,13 @@ import de.oswaldpitscheider.hivedirector.core.model.repository.HiveRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.InspectionRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.Placing
 import de.oswaldpitscheider.hivedirector.core.model.repository.TaskRepository
+import de.oswaldpitscheider.hivedirector.core.model.ActivityType
+import de.oswaldpitscheider.hivedirector.core.model.repository.TimeEntryRepository
+import de.oswaldpitscheider.hivedirector.core.model.repository.TripRepository
+import de.oswaldpitscheider.hivedirector.core.model.repository.VehicleRepository
+import de.oswaldpitscheider.hivedirector.core.model.validation.TimeEntryInput
+import de.oswaldpitscheider.hivedirector.core.model.validation.TripInput
+import de.oswaldpitscheider.hivedirector.core.model.validation.VehicleInput
 import de.oswaldpitscheider.hivedirector.core.model.repository.TemplateRepository
 import de.oswaldpitscheider.hivedirector.core.model.validation.InspectionTemplateInput
 import de.oswaldpitscheider.hivedirector.core.model.validation.TaskTemplateInput
@@ -72,6 +79,8 @@ import de.oswaldpitscheider.hivedirector.feature.inspections.R as InspectionsR
 import de.oswaldpitscheider.hivedirector.feature.labels.R as LabelsR
 import de.oswaldpitscheider.hivedirector.feature.about.R as AboutR
 import de.oswaldpitscheider.hivedirector.feature.sync.R as SyncR
+import de.oswaldpitscheider.hivedirector.feature.time.R as TimeR
+import de.oswaldpitscheider.hivedirector.feature.logbook.R as LogbookR
 import de.oswaldpitscheider.hivedirector.core.ui.R as UiR
 
 /**
@@ -130,6 +139,15 @@ class ScreenshotTest {
     lateinit var templates: TemplateRepository
 
     @Inject
+    lateinit var timeEntries: TimeEntryRepository
+
+    @Inject
+    lateinit var vehicles: VehicleRepository
+
+    @Inject
+    lateinit var trips: TripRepository
+
+    @Inject
     lateinit var settings: SettingsRepository
 
     /** Texts of the treatment and tasks in the sample, per language. */
@@ -144,6 +162,10 @@ class ScreenshotTest {
         val inspectionTemplate: String,
         /** HV-26: the name of the container of the batch. */
         val container: String,
+        /** TT-02, VL-02: what the sample hours and trip are about. */
+        val purpose: String,
+        /** VL-02: where the sample trip goes. */
+        val destination: String,
     )
 
     @Before
@@ -216,7 +238,7 @@ class ScreenshotTest {
             ColonyInput(name = "Waldhonig", queenYear = 2024),
         ),
         inspectionNotes = "Sanftmütig, viel Pollen eingetragen",
-        care = CareSample("Oxalsäure", "50 ml träufeln", "Honigraum aufsetzen", "Gläser bestellen", "Blütenhonig", "Träufeln", "Kurze Durchsicht", "Eimer 1"),
+        care = CareSample("Oxalsäure", "50 ml träufeln", "Honigraum aufsetzen", "Gläser bestellen", "Blütenhonig", "Träufeln", "Kurze Durchsicht", "Eimer 1", "Honig ausliefern", "Hofladen Brixen"),
     )
 
     private fun englishTour() = tour(
@@ -237,7 +259,7 @@ class ScreenshotTest {
             ColonyInput(name = "Forest honey", queenYear = 2024),
         ),
         inspectionNotes = "Calm, bringing in lots of pollen",
-        care = CareSample("Oxalic acid", "50 ml trickled", "Add honey super", "Order jars", "Blossom honey", "Trickle", "Quick check", "Bucket 1"),
+        care = CareSample("Oxalic acid", "50 ml trickled", "Add honey super", "Order jars", "Blossom honey", "Trickle", "Quick check", "Bucket 1", "Deliver honey", "Farm shop Brixen"),
     )
 
     /**
@@ -311,6 +333,14 @@ class ScreenshotTest {
             harvest.createEntry(HarvestEntryInput(batch.meta.id, first, "18,4"))
             harvest.createEntry(HarvestEntryInput(batch.meta.id, created[1].value.meta.id, "12,75"))
             harvest.createEntry(HarvestEntryInput(batch.meta.id, amountKg = "6,2"))
+            // TT-01, VL-02: some hours and a trip of this month, for the business screens.
+            val month = today.withDayOfMonth(1)
+            timeEntries.create(hans.meta.id, TimeEntryInput(month, 150, ActivityType.INSPECTION, apiaryId = home.value.meta.id))
+            timeEntries.create(hans.meta.id, TimeEntryInput(month, 90, ActivityType.HARVEST, notes = care.purpose))
+            val pickup = (vehicles.create(VehicleInput("Pickup", "BZ 123 AB")) as WriteResult.Saved).value
+            trips.create(hans.meta.id, TripInput(month, pickup.meta.id, startKm = 48200, endKm = 48231, fromApiaryId = home.value.meta.id, toText = care.destination, purpose = care.purpose))
+            // TT-08: the notice is read, so the screenshot shows the hours.
+            settings.setTimeNoticeSeen()
         }
         val first = sample.first().name!!
 
@@ -459,6 +489,19 @@ class ScreenshotTest {
         composeRule.waitFor(hasText(composeRule.activity.getString(SettingsR.string.settings_hive_types)) and hasClickAction()).performScrollTo().performClick()
         composeRule.waitForText("Dadant")
         capture(locale, "22-hive-types")
+
+        // BU-01, TT-04, VL-06: the business area with its two modules, the hours of the month and the trips of the year.
+        clickTab(R.string.nav_business)
+        composeRule.waitForText(composeRule.activity.getString(R.string.business_time))
+        capture(locale, "23-business")
+        clickText(R.string.business_time)
+        composeRule.waitForText(composeRule.activity.getString(TimeR.string.time_by_activity))
+        capture(locale, "24-time")
+        clickTab(R.string.nav_business)
+        clickTab(R.string.nav_business)
+        clickText(R.string.business_logbook)
+        composeRule.waitForText(composeRule.activity.getString(LogbookR.string.logbook_vehicles))
+        capture(locale, "25-logbook")
     }
 
     /** Taps, and taps again when [text] does not show within a few seconds, because a tap during a rebuild of the screen is lost. */

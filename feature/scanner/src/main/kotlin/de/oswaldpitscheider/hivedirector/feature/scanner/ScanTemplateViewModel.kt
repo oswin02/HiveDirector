@@ -77,7 +77,7 @@ data class ScanTemplateState(
     val needsStep: Boolean get() = needsWithdrawalDays || offersPurchase
 
     /** TP-22: a treatment template without withdrawal days asks for them once. */
-    val needsWithdrawalDays: Boolean get() = (template?.content as? TemplateContent.Treatment)?.let { it.withdrawalDays == null } ?: false
+    val needsWithdrawalDays: Boolean get() = template?.complete == false
 }
 
 /**

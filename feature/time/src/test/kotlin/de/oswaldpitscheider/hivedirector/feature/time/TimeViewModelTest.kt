@@ -1,6 +1,7 @@
 package de.oswaldpitscheider.hivedirector.feature.time
 
 import de.oswaldpitscheider.hivedirector.core.model.ActivityType
+import de.oswaldpitscheider.hivedirector.core.model.PersonFilter
 import de.oswaldpitscheider.hivedirector.core.model.RunningTimer
 import de.oswaldpitscheider.hivedirector.core.model.TimeEntry
 import de.oswaldpitscheider.hivedirector.core.testing.FakeApiaryRepository

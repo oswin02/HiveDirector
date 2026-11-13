@@ -31,8 +31,7 @@ class AndroidPositionProviderTest {
 
     private fun fix(name: String, latitude: Double, longitude: Double) {
         shadowOf(manager).setProviderEnabled(name, true)
-        shadowOf(manager).setLastKnownLocation(
-            name,
+        shadowOf(manager).simulateLocation(
             Location(name).apply {
                 this.latitude = latitude
                 this.longitude = longitude

@@ -1,6 +1,5 @@
 package de.oswaldpitscheider.hivedirector.feature.register
 
-import de.oswaldpitscheider.hivedirector.core.model.Attachment
 import de.oswaldpitscheider.hivedirector.core.model.AttachmentKind
 import de.oswaldpitscheider.hivedirector.core.model.CapturedPhotos
 import de.oswaldpitscheider.hivedirector.core.model.MedicinePurchase

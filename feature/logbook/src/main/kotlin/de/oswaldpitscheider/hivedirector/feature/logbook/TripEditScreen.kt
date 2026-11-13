@@ -116,7 +116,7 @@ internal fun TripEditScreen(
             FormTextField(stringResource(R.string.trip_purpose), form.purpose, { viewModel.update(form.copy(purpose = it)) })
             // VL-05: the last purposes for a quick choice.
             if (state.purposes.isNotEmpty()) {
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp),) {
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.horizontalScroll(rememberScrollState())) {
                     state.purposes.forEach { purpose -> AssistChip(onClick = { viewModel.update(form.copy(purpose = purpose)) }, label = { Text(purpose) }) }
                 }
             }

@@ -1,6 +1,7 @@
 package de.oswaldpitscheider.hivedirector.feature.logbook
 
 import de.oswaldpitscheider.hivedirector.core.model.Trip
+import de.oswaldpitscheider.hivedirector.core.model.PersonFilter
 import de.oswaldpitscheider.hivedirector.core.testing.FakeApiaryRepository
 import de.oswaldpitscheider.hivedirector.core.testing.FakePersonRepository
 import de.oswaldpitscheider.hivedirector.core.testing.FakeSettingsRepository

@@ -1,7 +1,6 @@
 package de.oswaldpitscheider.hivedirector.feature.register
 
 import de.oswaldpitscheider.hivedirector.core.model.MedicinePurchase
-import de.oswaldpitscheider.hivedirector.core.model.Treatment
 import de.oswaldpitscheider.hivedirector.core.testing.FakeAttachmentRepository
 import de.oswaldpitscheider.hivedirector.core.testing.FakeColonyRepository
 import de.oswaldpitscheider.hivedirector.core.testing.FakeMedicinePurchaseRepository

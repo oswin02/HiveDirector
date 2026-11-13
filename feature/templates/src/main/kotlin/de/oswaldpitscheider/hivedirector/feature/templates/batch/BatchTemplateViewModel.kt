@@ -67,7 +67,7 @@ data class BatchTemplateState(
     val template: Template? get() = templates.find { it.meta.id == selected }
 
     /** TP-22: a treatment template without withdrawal days asks for them once. */
-    val needsWithdrawalDays: Boolean get() = (template?.content as? TemplateContent.Treatment)?.let { it.withdrawalDays == null } ?: false
+    val needsWithdrawalDays: Boolean get() = template?.complete == false
 }
 
 /** TP-20: one record of a chosen template for each of [colonyIds]; TP-23: the summary with "Undo all". */

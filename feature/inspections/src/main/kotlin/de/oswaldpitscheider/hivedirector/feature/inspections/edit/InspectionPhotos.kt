@@ -28,7 +28,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import de.oswaldpitscheider.hivedirector.core.model.Attachment
 import de.oswaldpitscheider.hivedirector.core.model.attachment.AttachmentFileState
-import de.oswaldpitscheider.hivedirector.core.ui.R as UiR
 import de.oswaldpitscheider.hivedirector.core.ui.component.AttachmentImage
 import de.oswaldpitscheider.hivedirector.core.ui.component.AttachmentViewer
 import de.oswaldpitscheider.hivedirector.core.ui.component.ConfirmDeleteDialog

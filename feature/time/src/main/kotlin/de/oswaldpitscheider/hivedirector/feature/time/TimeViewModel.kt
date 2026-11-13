@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import de.oswaldpitscheider.hivedirector.core.model.ActivityType
 import de.oswaldpitscheider.hivedirector.core.model.Clock
+import de.oswaldpitscheider.hivedirector.core.model.PersonFilter
 import de.oswaldpitscheider.hivedirector.core.model.RunningTimer
 import de.oswaldpitscheider.hivedirector.core.model.TimeEntry
 import de.oswaldpitscheider.hivedirector.core.model.TimeZoneProvider
@@ -30,16 +31,6 @@ import java.time.LocalDate
 import java.time.YearMonth
 import java.util.UUID
 import javax.inject.Inject
-
-/** TT-04: whose entries the list shows. */
-sealed interface PersonFilter {
-    /** The entries of this device's person; everything while the device has none (TT-04). */
-    data object Mine : PersonFilter
-
-    data object All : PersonFilter
-
-    data class One(val person: UUID) : PersonFilter
-}
 
 /** One line of the list: an entry with the names it refers to. */
 data class TimeRow(val entry: TimeEntry, val personName: String?, val subject: String?)
@@ -111,11 +102,7 @@ class TimeViewModel @Inject constructor(
     }
 
     private val shown = combine(view, period, settings.myPerson, names) { v, list, me, (people, places, colonyNames) ->
-        val visible = when (val filter = v.filter) {
-            PersonFilter.All -> list
-            is PersonFilter.One -> list.filter { it.personId == filter.person }
-            PersonFilter.Mine -> if (me == null) list else list.filter { it.personId == me }
-        }
+        val visible = list.filter { v.filter.shows(it.personId, me) }
         val rows = visible.map { entry ->
             TimeRow(entry, people[entry.personId], entry.apiaryId?.let(places::get) ?: entry.colonyId?.let(colonyNames::get))
         }

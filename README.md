@@ -45,6 +45,10 @@ Updated with every release. More screens follow as they are built.
 |---|---|---|
 | <img src="docs/screenshots/en-20-honey-harvest.png" width="240" alt="Honey harvest with the removals waiting for their extraction"> | <img src="docs/screenshots/en-21-not-extracted.png" width="240" alt="Removals not extracted yet, with the estimated amounts"> | <img src="docs/screenshots/en-22-hive-types.png" width="240" alt="Every hive type with colour, removal and the weight of a honey comb"> |
 
+| Business | Time | Logbook |
+|---|---|---|
+| <img src="docs/screenshots/en-23-business.png" width="240" alt="The business area with its modules, open as a preview"> | <img src="docs/screenshots/en-24-time.png" width="240" alt="Working time with the timer and the totals of the month"> | <img src="docs/screenshots/en-25-logbook.png" width="240" alt="Trips of the year with the totals per vehicle"> |
+
 <details>
 <summary>Deutsch</summary>
 
@@ -71,6 +75,10 @@ Updated with every release. More screens follow as they are built.
 | Honigernte | Noch nicht geschleudert | Beutentypen |
 |---|---|---|
 | <img src="docs/screenshots/de-20-honey-harvest.png" width="240" alt="Honigernte mit den Entnahmen, die auf die Schleuderung warten"> | <img src="docs/screenshots/de-21-not-extracted.png" width="240" alt="Entnahmen, die noch nicht geschleudert sind, mit geschätzter Menge"> | <img src="docs/screenshots/de-22-hive-types.png" width="240" alt="Alle Beutentypen mit Farbe, Entnahme und Gewicht einer Honigwabe"> |
+
+| Business | Zeit | Fahrtenbuch |
+|---|---|---|
+| <img src="docs/screenshots/de-23-business.png" width="240" alt="Der Bereich Business mit seinen Modulen, offen als Vorschau"> | <img src="docs/screenshots/de-24-time.png" width="240" alt="Arbeitszeit mit Stoppuhr und den Summen des Monats"> | <img src="docs/screenshots/de-25-logbook.png" width="240" alt="Fahrten des Jahres mit den Summen pro Fahrzeug"> |
 
 </details>
 

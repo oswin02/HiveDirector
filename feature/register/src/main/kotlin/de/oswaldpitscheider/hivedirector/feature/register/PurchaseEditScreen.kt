@@ -30,8 +30,6 @@ import de.oswaldpitscheider.hivedirector.core.ui.component.FormTextField
 import de.oswaldpitscheider.hivedirector.core.ui.layout.ReadableScaffold
 import de.oswaldpitscheider.hivedirector.core.ui.share.AttachmentSharing
 import de.oswaldpitscheider.hivedirector.core.ui.state.LoadingIndicator
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
 import java.util.UUID
 
 /** Records a new medicine purchase, or edits one (TR-01, TR-02, TR-07). */

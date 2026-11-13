@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import de.oswaldpitscheider.hivedirector.core.model.Clock
+import de.oswaldpitscheider.hivedirector.core.model.PersonFilter
 import de.oswaldpitscheider.hivedirector.core.model.TimeZoneProvider
 import de.oswaldpitscheider.hivedirector.core.model.Trip
 import de.oswaldpitscheider.hivedirector.core.model.calculation.NaturalOrder
@@ -28,16 +29,6 @@ import javax.inject.Inject
 
 /** The file formats of the export (VL-08). */
 enum class TripFormat { CSV, PDF }
-
-/** VL-06: whose trips the list shows. */
-sealed interface PersonFilter {
-    /** The trips of this device's person; everything while the device has none. */
-    data object Mine : PersonFilter
-
-    data object All : PersonFilter
-
-    data class One(val person: UUID) : PersonFilter
-}
 
 /** One line of the list: a trip with the names it refers to. */
 data class TripRow(val trip: Trip, val vehicleName: String?, val personName: String?, val from: String?, val to: String?)
@@ -96,13 +87,7 @@ class LogbookViewModel @Inject constructor(
     private val transfer = combine(share, failed) { address, fail -> address to fail }
 
     val state: StateFlow<LogbookState> = combine(view, period, names, transfer, settings.myPerson) { v, list, n, (address, fail), me ->
-        val visible = list.filter { trip ->
-            (v.vehicle == null || trip.vehicleId == v.vehicle) && when (val filter = v.person) {
-                PersonFilter.All -> true
-                is PersonFilter.One -> trip.personId == filter.person
-                PersonFilter.Mine -> me == null || trip.personId == me
-            }
-        }
+        val visible = list.filter { (v.vehicle == null || it.vehicleId == v.vehicle) && v.person.shows(it.personId, me) }
         val rows = visible.map { trip ->
             TripRow(
                 trip = trip,
