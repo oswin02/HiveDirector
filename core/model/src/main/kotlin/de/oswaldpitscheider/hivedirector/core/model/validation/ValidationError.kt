@@ -147,4 +147,13 @@ enum class ValidationError {
 
     /** TT-01: a time entry lasts 1 to 1440 minutes. */
     DURATION_OUT_OF_RANGE,
+
+    /** VL-02: a trip needs a vehicle. */
+    VEHICLE_MISSING,
+
+    /** VL-03: the distance is at least 1 km. */
+    DISTANCE_INVALID,
+
+    /** VL-03: the odometer readings are given both or none. */
+    READINGS_INCOMPLETE,
 }

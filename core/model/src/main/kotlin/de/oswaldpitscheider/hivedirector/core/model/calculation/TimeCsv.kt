@@ -35,11 +35,5 @@ object TimeCsv {
         }
     }
 
-    /** Quotes text with a comma, a quote or a line break; a spreadsheet would run text that starts like a formula, so it gets a '. */
-    private fun field(text: String): String {
-        val safe = if (text.isNotEmpty() && text[0] in FORMULA_START) "'$text" else text
-        return if (safe.any { it == ',' || it == '"' || it == '\n' || it == '\r' }) "\"" + safe.replace("\"", "\"\"") + "\"" else safe
-    }
-
-    private val FORMULA_START = charArrayOf('=', '+', '-', '@', '\t', '\r')
+    private fun field(text: String) = Csv.field(text)
 }

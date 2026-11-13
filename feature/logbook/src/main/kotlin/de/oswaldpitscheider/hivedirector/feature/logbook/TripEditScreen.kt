@@ -1,0 +1,153 @@
+package de.oswaldpitscheider.hivedirector.feature.logbook
+
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AssistChip
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import de.oswaldpitscheider.hivedirector.core.model.validation.ValidationError
+import de.oswaldpitscheider.hivedirector.core.ui.component.AppTopBar
+import de.oswaldpitscheider.hivedirector.core.ui.component.ConfirmDeleteDialog
+import de.oswaldpitscheider.hivedirector.core.ui.component.DateField
+import de.oswaldpitscheider.hivedirector.core.ui.component.DropdownField
+import de.oswaldpitscheider.hivedirector.core.ui.component.FormActions
+import de.oswaldpitscheider.hivedirector.core.ui.component.FormTextField
+import de.oswaldpitscheider.hivedirector.core.ui.component.PickerField
+import de.oswaldpitscheider.hivedirector.core.ui.layout.ReadableScaffold
+import de.oswaldpitscheider.hivedirector.core.ui.state.LoadingIndicator
+import java.util.UUID
+
+/** Records a trip, or edits one (VL-02 to VL-05, VL-07). */
+@Composable
+internal fun TripEditScreen(
+    id: UUID?,
+    onClose: () -> Unit,
+    viewModel: TripEditViewModel = hiltViewModel<TripEditViewModel, TripEditViewModel.Factory>(
+        key = "trip/$id",
+        creationCallback = { it.create(id) },
+    ),
+) {
+    val state by viewModel.state.collectAsStateWithLifecycle()
+    LaunchedEffect(state.closed) { if (state.closed) onClose() }
+    val title = if (state.isNew) R.string.trip_new else R.string.trip_edit
+    ReadableScaffold(topBar = { AppTopBar(stringResource(title), onBack = onClose) }) { padding ->
+        if (state.loading) {
+            LoadingIndicator(Modifier.padding(padding))
+            return@ReadableScaffold
+        }
+        val form = state.form
+        Column(
+            modifier = Modifier.padding(padding).verticalScroll(rememberScrollState()).padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            DateField(
+                label = stringResource(R.string.trip_date),
+                date = form.date,
+                latest = state.today,
+                error = state.errors[TripField.DATE]?.let { stringResource(R.string.trip_error_date_future) },
+                onPick = { viewModel.update(form.copy(date = it)) },
+            )
+            DropdownField(
+                label = stringResource(R.string.trip_vehicle),
+                options = listOf<Pair<UUID?, String>>(null to stringResource(R.string.trip_vehicle_choose)) + state.vehicles,
+                selected = form.vehicleId,
+                onSelect = viewModel::chooseVehicle,
+                error = state.errors[TripField.VEHICLE]?.let { stringResource(R.string.trip_error_vehicle) },
+            )
+            FormTextField(
+                label = stringResource(R.string.trip_distance),
+                value = form.distance,
+                onValueChange = { viewModel.update(form.copy(distance = it.filter(Char::isDigit).take(6))) },
+                wholeNumber = true,
+                error = state.errors[TripField.DISTANCE]?.let { stringResource(R.string.trip_error_distance) },
+            )
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                FormTextField(
+                    label = stringResource(R.string.trip_start_reading),
+                    value = form.startKm,
+                    onValueChange = { viewModel.update(form.copy(startKm = it.filter(Char::isDigit).take(7))) },
+                    modifier = Modifier.weight(1f),
+                    wholeNumber = true,
+                )
+                FormTextField(
+                    label = stringResource(R.string.trip_end_reading),
+                    value = form.endKm,
+                    onValueChange = { viewModel.update(form.copy(endKm = it.filter(Char::isDigit).take(7))) },
+                    modifier = Modifier.weight(1f),
+                    wholeNumber = true,
+                )
+            }
+            val readingsError = state.errors[TripField.READINGS]
+            if (readingsError != null) {
+                val message = if (readingsError == ValidationError.END_BEFORE_START) R.string.trip_error_end_before_start else R.string.trip_error_readings_incomplete
+                Text(stringResource(message), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
+            } else {
+                Text(stringResource(R.string.trip_readings_hint), style = MaterialTheme.typography.bodySmall)
+            }
+            Place(
+                label = stringResource(R.string.trip_from),
+                apiaries = state.apiaries,
+                apiary = form.fromApiaryId,
+                text = form.fromText,
+                onApiary = { viewModel.update(form.copy(fromApiaryId = it)) },
+                onText = { viewModel.update(form.copy(fromText = it)) },
+            )
+            Place(
+                label = stringResource(R.string.trip_to),
+                apiaries = state.apiaries,
+                apiary = form.toApiaryId,
+                text = form.toText,
+                onApiary = { viewModel.update(form.copy(toApiaryId = it)) },
+                onText = { viewModel.update(form.copy(toText = it)) },
+            )
+            FormTextField(stringResource(R.string.trip_purpose), form.purpose, { viewModel.update(form.copy(purpose = it)) })
+            // VL-05: the last purposes for a quick choice.
+            if (state.purposes.isNotEmpty()) {
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp),) {
+                    state.purposes.forEach { purpose -> AssistChip(onClick = { viewModel.update(form.copy(purpose = purpose)) }, label = { Text(purpose) }) }
+                }
+            }
+            if (state.thisIsMeMissing) {
+                Text(stringResource(R.string.logbook_this_is_me), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
+            }
+            FormActions(viewModel::save, onDelete = if (state.isNew) null else viewModel::requestDelete)
+        }
+    }
+
+    if (state.confirmingDelete) {
+        ConfirmDeleteDialog(
+            title = stringResource(R.string.trip_delete_title),
+            text = stringResource(R.string.trip_delete_text),
+            onConfirm = viewModel::confirmDelete,
+            onDismiss = viewModel::dismissDelete,
+        )
+    }
+}
+
+/** Start or destination: an apiary, or free text while no apiary is chosen (VL-02). */
+@Composable
+private fun Place(label: String, apiaries: List<Pair<UUID, String>>, apiary: UUID?, text: String, onApiary: (UUID?) -> Unit, onText: (String) -> Unit) {
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        PickerField(
+            label = label + " · " + stringResource(R.string.trip_place_apiary),
+            options = listOf<Pair<UUID?, String>>(null to stringResource(R.string.trip_place_none)) + apiaries,
+            selected = apiary,
+            onSelect = onApiary,
+        )
+        if (apiary == null) FormTextField(stringResource(R.string.trip_place_text), text, onText)
+    }
+}
+

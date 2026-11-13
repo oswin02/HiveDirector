@@ -5,6 +5,7 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import de.oswaldpitscheider.hivedirector.core.testing.FakePremiumAccess
+import de.oswaldpitscheider.hivedirector.feature.logbook.LogbookRoute
 import de.oswaldpitscheider.hivedirector.feature.time.TimeRoute
 import de.oswaldpitscheider.hivedirector.navigation.BusinessEntries
 import de.oswaldpitscheider.hivedirector.navigation.BusinessStartScreen
@@ -43,6 +44,15 @@ class BusinessStartTest {
         composeRule.setContent { BusinessStartScreen(BusinessStartState.Open(BusinessEntries.all), onOpen = {}) }
 
         composeRule.onNode(hasText(text(R.string.business_time))).assertExists()
+    }
+
+    @Test
+    fun `BU-01 VL-06 the business start page lists the module Logbook`() {
+        assertEquals(listOf(LogbookRoute), BusinessEntries.all.map { it.route }.filterIsInstance<LogbookRoute>())
+
+        composeRule.setContent { BusinessStartScreen(BusinessStartState.Open(BusinessEntries.all), onOpen = {}) }
+
+        composeRule.onNode(hasText(text(R.string.business_logbook))).assertExists()
     }
 
     @Test

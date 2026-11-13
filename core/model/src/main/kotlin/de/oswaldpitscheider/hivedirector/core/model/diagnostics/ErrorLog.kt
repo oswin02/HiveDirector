@@ -13,6 +13,7 @@ enum class ErrorArea(val label: String) {
     ATTACHMENTS("Attachments"),
     REGISTER("Treatment register"),
     TIME("Time tracking"),
+    LOGBOOK("Logbook"),
     NOTIFICATIONS("Notifications"),
     CRASH("Crash"),
 }

@@ -95,6 +95,7 @@ import de.oswaldpitscheider.hivedirector.feature.settings.settingsEntries
 import de.oswaldpitscheider.hivedirector.feature.sync.SyncRoute
 import de.oswaldpitscheider.hivedirector.feature.sync.syncEntries
 import de.oswaldpitscheider.hivedirector.feature.sync.unreadSyncNotices
+import de.oswaldpitscheider.hivedirector.feature.logbook.logbookEntries
 import de.oswaldpitscheider.hivedirector.feature.time.timeEntries
 import de.oswaldpitscheider.hivedirector.feature.templates.BatchTemplateRoute
 import de.oswaldpitscheider.hivedirector.feature.templates.TemplatesRoute
@@ -164,6 +165,7 @@ fun HiveDirectorApp(
             ),
             entryProvider = entryProvider {
                 timeEntries(navigate = backStack::navigate, back = { backStack.back() })
+                logbookEntries(navigate = backStack::navigate, back = { backStack.back() })
                 entry<BusinessRoute> { BusinessStartRoute(onOpen = backStack::navigate) }
                 entry<MoreRoute> {
                     MoreScreen(

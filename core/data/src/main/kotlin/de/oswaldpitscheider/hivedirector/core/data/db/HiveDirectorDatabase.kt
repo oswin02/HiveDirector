@@ -80,6 +80,10 @@ abstract class HiveDirectorDatabase : RoomDatabase() {
 
     abstract fun timeEntryDao(): TimeEntryDao
 
+    abstract fun vehicleDao(): VehicleDao
+
+    abstract fun tripDao(): TripDao
+
     abstract fun harvestBatchDao(): HarvestBatchDao
 
     abstract fun harvestEntryDao(): HarvestEntryDao

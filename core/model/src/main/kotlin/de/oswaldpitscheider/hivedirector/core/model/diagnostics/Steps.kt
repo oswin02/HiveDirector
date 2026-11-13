@@ -19,4 +19,6 @@ object Steps {
     const val LABELS_SAVED = "Labels saved"
 
     const val HOURS_EXPORTED = "Hours exported"
+
+    const val TRIPS_EXPORTED = "Trips exported"
 }

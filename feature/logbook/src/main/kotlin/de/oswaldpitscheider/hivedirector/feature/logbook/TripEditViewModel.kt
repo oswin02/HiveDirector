@@ -1,0 +1,184 @@
+package de.oswaldpitscheider.hivedirector.feature.logbook
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import dagger.assisted.Assisted
+import dagger.assisted.AssistedFactory
+import dagger.assisted.AssistedInject
+import dagger.hilt.android.lifecycle.HiltViewModel
+import de.oswaldpitscheider.hivedirector.core.model.Clock
+import de.oswaldpitscheider.hivedirector.core.model.TimeZoneProvider
+import de.oswaldpitscheider.hivedirector.core.model.Trip
+import de.oswaldpitscheider.hivedirector.core.model.calculation.TripSuggestions
+import de.oswaldpitscheider.hivedirector.core.model.repository.ApiaryRepository
+import de.oswaldpitscheider.hivedirector.core.model.repository.SettingsRepository
+import de.oswaldpitscheider.hivedirector.core.model.repository.TripRepository
+import de.oswaldpitscheider.hivedirector.core.model.repository.VehicleRepository
+import de.oswaldpitscheider.hivedirector.core.model.repository.WriteResult
+import de.oswaldpitscheider.hivedirector.core.model.validation.TripInput
+import de.oswaldpitscheider.hivedirector.core.model.validation.ValidationError
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+import java.time.LocalDate
+import java.util.UUID
+
+/** The form fields as typed or picked (VL-02). Start and destination are an apiary or free text. */
+data class TripForm(
+    val date: LocalDate,
+    val vehicleId: UUID? = null,
+    val distance: String = "",
+    val startKm: String = "",
+    val endKm: String = "",
+    val fromApiaryId: UUID? = null,
+    val fromText: String = "",
+    val toApiaryId: UUID? = null,
+    val toText: String = "",
+    val purpose: String = "",
+)
+
+enum class TripField { DATE, VEHICLE, DISTANCE, READINGS }
+
+data class TripEditState(
+    val isNew: Boolean,
+    val today: LocalDate,
+    val form: TripForm,
+    val loading: Boolean = false,
+    val errors: Map<TripField, ValidationError> = emptyMap(),
+    val confirmingDelete: Boolean = false,
+    val closed: Boolean = false,
+    /** VL-02: a new trip is for this device's person, and there is none. */
+    val thisIsMeMissing: Boolean = false,
+    val vehicles: List<Pair<UUID, String>> = emptyList(),
+    val apiaries: List<Pair<UUID, String>> = emptyList(),
+    /** VL-05 */
+    val purposes: List<String> = emptyList(),
+)
+
+/** Records a trip when [id] is null, otherwise edits it (VL-02 to VL-05, VL-07). */
+@HiltViewModel(assistedFactory = TripEditViewModel.Factory::class)
+class TripEditViewModel @AssistedInject constructor(
+    @Assisted private val id: UUID?,
+    private val trips: TripRepository,
+    vehicles: VehicleRepository,
+    apiaries: ApiaryRepository,
+    private val settings: SettingsRepository,
+    clock: Clock,
+    zones: TimeZoneProvider,
+) : ViewModel() {
+
+    @AssistedFactory
+    interface Factory {
+        fun create(id: UUID?): TripEditViewModel
+    }
+
+    private val today = clock.now().atZone(zones.zone()).toLocalDate()
+
+    private val _state = MutableStateFlow(TripEditState(isNew = id == null, today = today, form = TripForm(date = today), loading = id != null))
+    val state: StateFlow<TripEditState> = _state.asStateFlow()
+
+    /** All trips, for the start reading of a vehicle. */
+    private var known: List<Trip> = emptyList()
+
+    init {
+        viewModelScope.launch {
+            known = trips.observeAll().first()
+            val all = vehicles.observeAll().first()
+            val entry = id?.let { trips.observe(it).first() }
+            val keep = entry?.vehicleId
+            _state.update {
+                it.copy(
+                    vehicles = all.filter { v -> v.active || v.meta.id == keep }.map { v -> v.meta.id to v.name },
+                    apiaries = apiaries.observeAll().first().map { a -> a.meta.id to a.name },
+                    purposes = TripSuggestions.purposes(known),
+                )
+            }
+            if (id != null) {
+                _state.update { if (entry == null) it.copy(loading = false, closed = true) else it.copy(loading = false, form = entry.toForm()) }
+            }
+        }
+    }
+
+    fun update(form: TripForm) = _state.update { it.copy(form = form, thisIsMeMissing = false) }
+
+    /** VL-04: the start reading is suggested from the latest trip of the vehicle, unless one is typed already. */
+    fun chooseVehicle(vehicle: UUID?) {
+        _state.update { s ->
+            val suggested = vehicle?.let { TripSuggestions.startReading(known, it) }
+            val start = if (s.form.startKm.isBlank() && suggested != null) suggested.toString() else s.form.startKm
+            s.copy(form = s.form.copy(vehicleId = vehicle, startKm = start))
+        }
+    }
+
+    fun save() {
+        val form = _state.value.form
+        viewModelScope.launch {
+            val input = TripInput(
+                date = form.date,
+                vehicleId = form.vehicleId,
+                distanceKm = numberOf(form.distance),
+                startKm = numberOf(form.startKm),
+                endKm = numberOf(form.endKm),
+                fromApiaryId = form.fromApiaryId,
+                fromText = form.fromText,
+                toApiaryId = form.toApiaryId,
+                toText = form.toText,
+                purpose = form.purpose,
+            )
+            val result = if (id == null) {
+                val person = settings.myPerson.first()
+                if (person == null) {
+                    _state.update { it.copy(thisIsMeMissing = true) }
+                    return@launch
+                }
+                trips.create(person, input)
+            } else {
+                trips.update(id, input)
+            }
+            when (result) {
+                is WriteResult.Saved -> _state.update { it.copy(errors = emptyMap(), closed = true) }
+                is WriteResult.Rejected -> _state.update { it.copy(errors = result.errors.mapNotNull { e -> e.field()?.let { f -> f to e } }.toMap()) }
+                WriteResult.NotFound -> _state.update { it.copy(closed = true) }
+            }
+        }
+    }
+
+    fun requestDelete() = _state.update { it.copy(confirmingDelete = true) }
+
+    fun dismissDelete() = _state.update { it.copy(confirmingDelete = false) }
+
+    fun confirmDelete() {
+        val trip = id ?: return
+        viewModelScope.launch {
+            trips.delete(trip)
+            _state.update { it.copy(confirmingDelete = false, closed = true) }
+        }
+    }
+
+    /** A whole number, or null when the field is empty; text that is no number counts as empty too. */
+    private fun numberOf(text: String): Int? = text.trim().toIntOrNull()
+
+    private fun ValidationError.field(): TripField? = when (this) {
+        ValidationError.DATE_IN_FUTURE -> TripField.DATE
+        ValidationError.VEHICLE_MISSING -> TripField.VEHICLE
+        ValidationError.DISTANCE_INVALID -> TripField.DISTANCE
+        ValidationError.READINGS_INCOMPLETE, ValidationError.END_BEFORE_START -> TripField.READINGS
+        else -> null
+    }
+}
+
+private fun Trip.toForm() = TripForm(
+    date = date,
+    vehicleId = vehicleId,
+    distance = distanceKm.toString(),
+    startKm = startKm?.toString().orEmpty(),
+    endKm = endKm?.toString().orEmpty(),
+    fromApiaryId = fromApiaryId,
+    fromText = fromText.orEmpty(),
+    toApiaryId = toApiaryId,
+    toText = toText.orEmpty(),
+    purpose = purpose.orEmpty(),
+)

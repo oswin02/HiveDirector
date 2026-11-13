@@ -94,3 +94,6 @@ fun entry(batch: HarvestBatch, grams: Int, colony: Colony? = null): HarvestEntry
 val TEST_CLOCK: Clock = Clock { TODAY.atTime(10, 0).toInstant(ZoneOffset.UTC) }
 
 val TEST_ZONE: TimeZoneProvider = TimeZoneProvider { ZoneOffset.UTC }
+
+fun vehicle(name: String, active: Boolean = true): de.oswaldpitscheider.hivedirector.core.model.Vehicle =
+    de.oswaldpitscheider.hivedirector.core.model.Vehicle(meta = testMeta(), name = name, active = active)

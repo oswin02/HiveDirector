@@ -23,6 +23,7 @@ How to write entries (docs/04-architecture/tech-stack-and-build.md#release-notes
 - Neuer Bereich „Business“ in der unteren Leiste, vorerst als Vorschau: Er wird später Teil eines kostenpflichtigen Abos, alles rund um deine Bienen bleibt kostenlos.
 - Zeiterfassung im Bereich Business: Erfasse deine Arbeitszeit mit Tätigkeit, Stand oder Volk und Notizen, von Hand oder mit einer Stoppuhr. Du siehst die Stunden pro Monat oder Jahr mit Summen nach Tätigkeit und Stand und kannst sie als CSV teilen. Die App erfasst nur, was du einträgst, keinen Standort.
 - Sync mit Personenordnern: Die Arbeitszeiten und Fahrten einer Person können in einem eigenen Ordner liegen, den du auf dem Sync-Bildschirm pro Person verbindest. So sieht nur, wer den Ordner bekommt, die Einträge dieser Person.
+- Fahrtenbuch im Bereich Business: Lege Fahrzeuge an (mit Kennzeichen, bei Nichtgebrauch inaktiv) und erfasse Fahrten mit Strecke oder Kilometerständen, Start, Ziel und Zweck. Den Kilometerstand am Start schlägt die App vom letzten Ziel des Fahrzeugs vor, die letzten Zwecke stehen zur Auswahl. Du siehst die Fahrten pro Jahr mit Summen pro Fahrzeug, filterst nach Fahrzeug oder Person und teilst sie als CSV oder PDF. Es ist die eigene Aufzeichnung des Betriebs, kein amtliches Fahrtenbuch.
 
 ### English
 
@@ -31,6 +32,7 @@ How to write entries (docs/04-architecture/tech-stack-and-build.md#release-notes
 - New area "Business" in the bottom bar, as a preview for now: it will become part of a paid subscription later, everything about your bees stays free.
 - Time tracking in the Business area: record your working time with activity, apiary or colony and notes, by hand or with a timer. You see the hours per month or year with totals by activity and apiary and can share them as CSV. The app records only what you enter, no location.
 - Sync with person folders: the working hours and trips of a person can lie in a folder of their own, which you connect per person on the sync screen. That way only those who get the folder see that person's records.
+- Logbook in the Business area: add vehicles (with licence plate, inactive when no longer used) and record trips with a distance or odometer readings, start, destination and purpose. The app suggests the start reading from the vehicle's last trip, and the latest purposes are there to pick from. You see the trips by year with totals per vehicle, filter by vehicle or person and share them as CSV or PDF. It is the operation's own record, not an official logbook.
 
 ## [0.23.0] – 2026-11-12
 
