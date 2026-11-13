@@ -6,6 +6,7 @@
     <string name="nav_due">Fällig</string>
     <string name="nav_business">Business</string>
     <string name="nav_more">Mehr</string>
+    <string name="business_time">Zeit</string>
     <string name="business_preview">Vorschau: Der Bereich Business wird später Teil eines kostenpflichtigen Abos. Alles rund um deine Bienen bleibt kostenlos.</string>
     <string name="business_locked">Der Bereich Business gehört zum Abo. Deine Einträge bleiben auf dem Telefon und werden weiter synchronisiert; hinzufügen oder ändern kannst du erst mit aktivem Abo. Alles rund um deine Bienen bleibt kostenlos.</string>
     <string name="scan_hive">Beute scannen</string>

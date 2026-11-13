@@ -1,6 +1,7 @@
 package de.oswaldpitscheider.hivedirector.core.model.repository
 
 import de.oswaldpitscheider.hivedirector.core.model.LabelCodes
+import de.oswaldpitscheider.hivedirector.core.model.RunningTimer
 import de.oswaldpitscheider.hivedirector.core.model.ThemeMode
 import de.oswaldpitscheider.hivedirector.core.model.calculation.LabelPage
 import de.oswaldpitscheider.hivedirector.core.model.calculation.SeasonIntervals
@@ -68,6 +69,16 @@ interface SettingsRepository {
     val attachmentHintSeen: Flow<Boolean>
 
     suspend fun setAttachmentHintSeen()
+
+    /** TT-03: the timer of the time tracking; null when none runs. Device state: it belongs to this phone. */
+    val runningTimer: Flow<RunningTimer?>
+
+    suspend fun setRunningTimer(timer: RunningTimer?)
+
+    /** TT-08: whether the notice about the use of the hours was dismissed. Device state. */
+    val timeNoticeSeen: Flow<Boolean>
+
+    suspend fun setTimeNoticeSeen()
 
     /** Persisted SAF folder URI of the sync file; null until chosen. */
     val syncFolder: Flow<String?>

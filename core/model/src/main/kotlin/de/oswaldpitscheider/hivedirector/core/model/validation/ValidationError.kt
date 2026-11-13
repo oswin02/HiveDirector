@@ -141,4 +141,10 @@ enum class ValidationError {
 
     /** PH-01, TR-02: an inspection holds at most 10 photos, a purchase at most 5 receipts. */
     TOO_MANY_ATTACHMENTS,
+
+    /** TT-02: a time entry needs an activity. */
+    ACTIVITY_MISSING,
+
+    /** TT-01: a time entry lasts 1 to 1440 minutes. */
+    DURATION_OUT_OF_RANGE,
 }

@@ -323,4 +323,41 @@ class DataStoreSettingsRepositoryTest {
         settings.disconnectPersonFolder(anna)
         assertEquals(emptyMap<java.util.UUID, String>(), settings.personFolders.first())
     }
+
+    @Test
+    fun `TT-03 the running timer is empty until started, kept in the device state and gone once stopped`() = runTest {
+        val dataStore = store()
+        val device = device()
+        val settings = DataStoreSettingsRepository(dataStore, device)
+        val apiary = java.util.UUID.fromString("00000000-0000-4000-8000-0000000000a1")
+        val timer = de.oswaldpitscheider.hivedirector.core.model.RunningTimer(
+            Instant.parse("2026-08-01T08:00:00.123Z"), de.oswaldpitscheider.hivedirector.core.model.ActivityType.HARVEST, apiary,
+        )
+
+        assertNull(settings.runningTimer.first())
+
+        settings.setRunningTimer(timer)
+
+        assertEquals(timer, DataStoreSettingsRepository(dataStore, device).runningTimer.first())
+        assertTrue(dataStore.data.first().asMap().isEmpty())
+        settings.setRunningTimer(timer.copy(apiaryId = null))
+        assertNull(settings.runningTimer.first()?.apiaryId)
+        settings.setRunningTimer(null)
+        assertNull(settings.runningTimer.first())
+    }
+
+    @Test
+    fun `TT-08 the notice about the use of the hours starts as not seen and is kept in the device state`() = runTest {
+        val dataStore = store()
+        val device = device()
+        val settings = DataStoreSettingsRepository(dataStore, device)
+
+        assertFalse(settings.timeNoticeSeen.first())
+
+        settings.setTimeNoticeSeen()
+
+        assertTrue(settings.timeNoticeSeen.first())
+        assertEquals(true, device.data.first()[booleanPreferencesKey("timeNoticeSeen")])
+        assertNull(dataStore.data.first()[booleanPreferencesKey("timeNoticeSeen")])
+    }
 }

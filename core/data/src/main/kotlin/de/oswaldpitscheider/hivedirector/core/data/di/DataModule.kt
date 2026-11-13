@@ -22,6 +22,8 @@ import de.oswaldpitscheider.hivedirector.core.data.attachments.AttachmentImporte
 import de.oswaldpitscheider.hivedirector.core.data.attachments.DefaultAttachmentAdder
 import de.oswaldpitscheider.hivedirector.core.data.repository.RoomAttachmentRepository
 import de.oswaldpitscheider.hivedirector.core.data.repository.RoomMedicinePurchaseRepository
+import de.oswaldpitscheider.hivedirector.core.data.repository.RoomTimeEntryRepository
+import de.oswaldpitscheider.hivedirector.core.model.repository.TimeEntryRepository
 import de.oswaldpitscheider.hivedirector.core.data.repository.RoomContainerTypeRepository
 import de.oswaldpitscheider.hivedirector.core.data.repository.RoomHarvestContainerRepository
 import de.oswaldpitscheider.hivedirector.core.data.repository.RoomHarvestExtractionRepository
@@ -196,6 +198,9 @@ abstract class RepositoryModule {
 
     @Binds @Singleton
     abstract fun medicinePurchases(impl: RoomMedicinePurchaseRepository): MedicinePurchaseRepository
+
+    @Binds @Singleton
+    abstract fun timeEntries(impl: RoomTimeEntryRepository): TimeEntryRepository
 
     @Binds
     abstract fun attachmentImport(impl: AttachmentImporter): AttachmentImport

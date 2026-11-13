@@ -6,6 +6,7 @@
     <string name="nav_due">Due</string>
     <string name="nav_business">Business</string>
     <string name="nav_more">More</string>
+    <string name="business_time">Time</string>
     <string name="business_preview">Preview: the business area will become part of a paid subscription later. Everything about your bees stays free.</string>
     <string name="business_locked">The business area is part of the subscription. Your records stay on your phone and keep syncing; you can add or change nothing until the subscription is active. Everything about your bees stays free.</string>
     <string name="scan_hive">Scan hive</string>

@@ -3,7 +3,9 @@ package de.oswaldpitscheider.hivedirector.core.data.settings
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
+import de.oswaldpitscheider.hivedirector.core.model.ActivityType
 import de.oswaldpitscheider.hivedirector.core.model.LabelCodes
+import de.oswaldpitscheider.hivedirector.core.model.RunningTimer
 import de.oswaldpitscheider.hivedirector.core.model.ThemeMode
 import de.oswaldpitscheider.hivedirector.core.model.calculation.LabelPage
 import de.oswaldpitscheider.hivedirector.core.model.calculation.SeasonIntervals
@@ -83,6 +85,36 @@ class DataStoreSettingsRepository(
         device.edit { prefs ->
             if (uri == null) prefs.remove(DeviceKeys.SYNC_FOLDER) else prefs[DeviceKeys.SYNC_FOLDER] = uri
         }
+    }
+
+    override val runningTimer: Flow<RunningTimer?> = device.read { prefs ->
+        val started = prefs[DeviceKeys.TIMER_STARTED]
+        val activity = prefs[DeviceKeys.TIMER_ACTIVITY]?.let(ActivityType::fromCode)
+        if (started == null || activity == null) {
+            null
+        } else {
+            RunningTimer(Instant.ofEpochMilli(started), activity, prefs[DeviceKeys.TIMER_APIARY]?.let { runCatching { UUID.fromString(it) }.getOrNull() })
+        }
+    }
+
+    override suspend fun setRunningTimer(timer: RunningTimer?) {
+        device.edit { prefs ->
+            if (timer == null) {
+                prefs.remove(DeviceKeys.TIMER_STARTED)
+                prefs.remove(DeviceKeys.TIMER_ACTIVITY)
+                prefs.remove(DeviceKeys.TIMER_APIARY)
+            } else {
+                prefs[DeviceKeys.TIMER_STARTED] = timer.startedAt.toEpochMilli()
+                prefs[DeviceKeys.TIMER_ACTIVITY] = timer.activity.code
+                if (timer.apiaryId == null) prefs.remove(DeviceKeys.TIMER_APIARY) else prefs[DeviceKeys.TIMER_APIARY] = timer.apiaryId.toString()
+            }
+        }
+    }
+
+    override val timeNoticeSeen: Flow<Boolean> = device.read { it[DeviceKeys.TIME_NOTICE_SEEN] ?: false }
+
+    override suspend fun setTimeNoticeSeen() {
+        device.edit { it[DeviceKeys.TIME_NOTICE_SEEN] = true }
     }
 
     override val personFolders: Flow<Map<UUID, String>> = device.read { prefs -> parsePersonFolders(prefs[DeviceKeys.PERSON_FOLDERS]) }

@@ -4,7 +4,9 @@ import androidx.annotation.StringRes
 import androidx.lifecycle.ViewModel
 import androidx.navigation3.runtime.NavKey
 import dagger.hilt.android.lifecycle.HiltViewModel
+import de.oswaldpitscheider.hivedirector.R
 import de.oswaldpitscheider.hivedirector.core.model.PremiumAccess
+import de.oswaldpitscheider.hivedirector.feature.time.TimeRoute
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import javax.inject.Inject
@@ -30,5 +32,5 @@ class BusinessStartViewModel @Inject constructor(premium: PremiumAccess) : ViewM
 
 /** The modules of the business area, in order; Time (TT) and Logbook (VL) are added by their issues. */
 object BusinessEntries {
-    val all: List<BusinessEntry> = emptyList()
+    val all: List<BusinessEntry> = listOf(BusinessEntry(R.string.business_time, TimeRoute))
 }

@@ -22,7 +22,7 @@
         <item quantity="other">%d damaged</item>
     </plurals>
     <string name="sync_person_folders">Person folders</string>
-    <string name="sync_person_explanation">The working hours and trips of a person lie in a folder of their own, so that only those who get the folder in the storage app can read them. Everyone who is to see a person\'s records connects that person\'s folder.</string>
+    <string name="sync_person_explanation">The working hours and trips of a person lie in a folder of their own, so that only those who get the folder in the storage app can read them. Everyone who is to see a person\'s records connects that person\'s folder. If you record the hours of staff, you may have to inform them and agree on the use of such records with them.</string>
     <string name="sync_person_connect">Connect person folder</string>
     <string name="sync_person_choose">Whose folder?</string>
     <string name="sync_person_unknown">Unknown person</string>

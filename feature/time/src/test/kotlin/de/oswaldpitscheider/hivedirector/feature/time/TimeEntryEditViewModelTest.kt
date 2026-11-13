@@ -1,0 +1,193 @@
+package de.oswaldpitscheider.hivedirector.feature.time
+
+import de.oswaldpitscheider.hivedirector.core.model.ActivityType
+import de.oswaldpitscheider.hivedirector.core.model.TimeEntry
+import de.oswaldpitscheider.hivedirector.core.model.validation.ValidationError
+import de.oswaldpitscheider.hivedirector.core.testing.FakeApiaryRepository
+import de.oswaldpitscheider.hivedirector.core.testing.FakeColonyRepository
+import de.oswaldpitscheider.hivedirector.core.testing.FakeSettingsRepository
+import de.oswaldpitscheider.hivedirector.core.testing.FakeTimeEntryRepository
+import de.oswaldpitscheider.hivedirector.core.testing.MainDispatcherExtension
+import de.oswaldpitscheider.hivedirector.core.testing.TEST_CLOCK
+import de.oswaldpitscheider.hivedirector.core.testing.TEST_ZONE
+import de.oswaldpitscheider.hivedirector.core.testing.TODAY
+import de.oswaldpitscheider.hivedirector.core.testing.apiary
+import de.oswaldpitscheider.hivedirector.core.testing.colony
+import de.oswaldpitscheider.hivedirector.core.testing.person
+import de.oswaldpitscheider.hivedirector.core.testing.testMeta
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertNull
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.extension.RegisterExtension
+import java.util.UUID
+
+// TT-01, TT-02, TT-03, TT-06: the form of a time entry.
+class TimeEntryEditViewModelTest {
+
+    @JvmField
+    @RegisterExtension
+    val main = MainDispatcherExtension()
+
+    private val entries = FakeTimeEntryRepository()
+    private val apiaries = FakeApiaryRepository()
+    private val colonies = FakeColonyRepository()
+    private val settings = FakeSettingsRepository()
+    private val hans = person("Hans")
+    private val linde = apiary("Linde")
+    private val akazie = colony("Akazie")
+
+    init {
+        apiaries.apiaries.value = listOf(linde)
+        colonies.colonies.value = listOf(akazie)
+        settings.myPerson.value = hans.meta.id
+    }
+
+    private fun new(prefill: TimerPrefill? = null) = TimeEntryEditViewModel(null, prefill, entries, apiaries, colonies, settings, TEST_CLOCK, TEST_ZONE)
+
+    private fun existing(entry: TimeEntry) = TimeEntryEditViewModel(entry.meta.id, null, entries, apiaries, colonies, settings, TEST_CLOCK, TEST_ZONE)
+
+    @Test
+    fun `TT-01 a new entry starts today, with no duration and no activity`() {
+        val state = new().state.value
+
+        assertTrue(state.isNew)
+        assertEquals(TODAY, state.form.date)
+        assertEquals("", state.form.hours)
+        assertEquals("", state.form.minutes)
+        assertNull(state.form.activity)
+    }
+
+    @Test
+    fun `TT-01 TT-02 hours and minutes are saved as the duration of the person of the device`() {
+        val viewModel = new()
+        viewModel.update(viewModel.state.value.form.copy(hours = "1", minutes = "30", activity = ActivityType.HARVEST, notes = " Honigraum "))
+
+        viewModel.save()
+
+        val saved = entries.entries.value.single()
+        assertEquals(90, saved.durationMinutes)
+        assertEquals(hans.meta.id, saved.personId)
+        assertEquals(ActivityType.HARVEST, saved.activity)
+        assertEquals("Honigraum", saved.notes)
+        assertTrue(viewModel.state.value.closed)
+    }
+
+    @Test
+    fun `TT-01 only minutes or only hours are enough`() {
+        val viewModel = new()
+        viewModel.update(viewModel.state.value.form.copy(minutes = "45", activity = ActivityType.OTHER))
+        viewModel.save()
+        val second = new()
+        second.update(second.state.value.form.copy(hours = "2", activity = ActivityType.OTHER))
+        second.save()
+
+        assertEquals(listOf(45, 120), entries.entries.value.map { it.durationMinutes })
+    }
+
+    @Test
+    fun `TT-01 TT-02 a missing duration or activity is shown at its field, and nothing is saved`() {
+        val viewModel = new()
+
+        viewModel.save()
+
+        assertEquals(ValidationError.DURATION_OUT_OF_RANGE, viewModel.state.value.errors[TimeField.DURATION])
+        assertEquals(ValidationError.ACTIVITY_MISSING, viewModel.state.value.errors[TimeField.ACTIVITY])
+        assertTrue(entries.entries.value.isEmpty())
+        assertFalse(viewModel.state.value.closed)
+    }
+
+    @Test
+    fun `TT-01 a duration over 24 hours is rejected`() {
+        val viewModel = new()
+        viewModel.update(viewModel.state.value.form.copy(hours = "25", activity = ActivityType.OTHER))
+
+        viewModel.save()
+
+        assertEquals(ValidationError.DURATION_OUT_OF_RANGE, viewModel.state.value.errors[TimeField.DURATION])
+    }
+
+    @Test
+    fun `TT-01 an entry names an apiary or a colony`() {
+        val viewModel = new()
+        viewModel.update(viewModel.state.value.form.copy(minutes = "10", activity = ActivityType.OTHER, subject = TimeSubject.Colony(akazie.meta.id)))
+        viewModel.save()
+        val second = new()
+        second.update(second.state.value.form.copy(minutes = "10", activity = ActivityType.OTHER, subject = TimeSubject.Apiary(linde.meta.id)))
+        second.save()
+
+        assertEquals(listOf(akazie.meta.id to null, null to linde.meta.id), entries.entries.value.map { it.colonyId to it.apiaryId })
+    }
+
+    @Test
+    fun `TT-01 without This is me there is no person to save for`() {
+        settings.myPerson.value = null
+        val viewModel = new()
+        viewModel.update(viewModel.state.value.form.copy(minutes = "10", activity = ActivityType.OTHER))
+
+        viewModel.save()
+
+        assertTrue(viewModel.state.value.thisIsMeMissing)
+        assertTrue(entries.entries.value.isEmpty())
+    }
+
+    @Test
+    fun `TT-03 an entry from the timer starts with its minutes, activity and apiary`() {
+        val state = new(TimerPrefill(95, ActivityType.FEEDING, linde.meta.id)).state.value
+
+        assertEquals("1", state.form.hours)
+        assertEquals("35", state.form.minutes)
+        assertEquals(ActivityType.FEEDING, state.form.activity)
+        assertEquals(TimeSubject.Apiary(linde.meta.id), state.form.subject)
+    }
+
+    @Test
+    fun `TT-03 a timer that ran too long leaves the duration empty`() {
+        val state = new(TimerPrefill(null, ActivityType.OTHER, null)).state.value
+
+        assertEquals("", state.form.hours)
+        assertEquals("", state.form.minutes)
+    }
+
+    @Test
+    fun `TT-06 an entry is opened with its values and saved again`() {
+        val entry = TimeEntry(testMeta(), hans.meta.id, TODAY.minusDays(2), 135, ActivityType.WORKSHOP, linde.meta.id, null, "Zargen")
+        entries.entries.value = listOf(entry)
+        val viewModel = existing(entry)
+
+        val form = viewModel.state.value.form
+        assertEquals(TODAY.minusDays(2), form.date)
+        assertEquals("2", form.hours)
+        assertEquals("15", form.minutes)
+        assertEquals(ActivityType.WORKSHOP, form.activity)
+        assertEquals(TimeSubject.Apiary(linde.meta.id), form.subject)
+
+        viewModel.update(form.copy(minutes = "20"))
+        viewModel.save()
+
+        assertEquals(140, entries.entries.value.single().durationMinutes)
+        assertEquals(hans.meta.id, entries.entries.value.single().personId)
+    }
+
+    @Test
+    fun `TT-06 an entry is deleted after a confirmation`() {
+        val entry = TimeEntry(testMeta(), hans.meta.id, TODAY, 30, ActivityType.OTHER)
+        entries.entries.value = listOf(entry)
+        val viewModel = existing(entry)
+
+        viewModel.requestDelete()
+        assertTrue(viewModel.state.value.confirmingDelete)
+        viewModel.confirmDelete()
+
+        assertTrue(entries.entries.value.isEmpty())
+        assertTrue(viewModel.state.value.closed)
+    }
+
+    @Test
+    fun `TT-06 an entry that is gone closes the form`() {
+        val viewModel = TimeEntryEditViewModel(UUID.randomUUID(), null, entries, apiaries, colonies, settings, TEST_CLOCK, TEST_ZONE)
+
+        assertTrue(viewModel.state.value.closed)
+    }
+}

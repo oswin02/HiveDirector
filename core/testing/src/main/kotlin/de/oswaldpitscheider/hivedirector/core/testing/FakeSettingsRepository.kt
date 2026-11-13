@@ -1,6 +1,7 @@
 package de.oswaldpitscheider.hivedirector.core.testing
 
 import de.oswaldpitscheider.hivedirector.core.model.LabelCodes
+import de.oswaldpitscheider.hivedirector.core.model.RunningTimer
 import de.oswaldpitscheider.hivedirector.core.model.ThemeMode
 import de.oswaldpitscheider.hivedirector.core.model.calculation.LabelPage
 import de.oswaldpitscheider.hivedirector.core.model.calculation.SeasonIntervals
@@ -48,6 +49,18 @@ class FakeSettingsRepository : SettingsRepository {
 
     override suspend fun setSyncFolder(uri: String?) {
         syncFolder.value = uri
+    }
+
+    override val runningTimer = MutableStateFlow<RunningTimer?>(null)
+
+    override suspend fun setRunningTimer(timer: RunningTimer?) {
+        runningTimer.value = timer
+    }
+
+    override val timeNoticeSeen = MutableStateFlow(false)
+
+    override suspend fun setTimeNoticeSeen() {
+        timeNoticeSeen.value = true
     }
 
     override val personFolders = MutableStateFlow<Map<UUID, String>>(emptyMap())

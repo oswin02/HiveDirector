@@ -26,6 +26,12 @@ internal object DeviceKeys {
     val SYNC_NOTICES = stringPreferencesKey("syncNotices")
     val MY_PERSON = stringPreferencesKey("myPerson")
 
+    /** TT-03: the running timer as three fields; all or none. */
+    val TIMER_STARTED = longPreferencesKey("timerStartedMillis")
+    val TIMER_ACTIVITY = stringPreferencesKey("timerActivity")
+    val TIMER_APIARY = stringPreferencesKey("timerApiary")
+    val TIME_NOTICE_SEEN = booleanPreferencesKey("timeNoticeSeen")
+
     /** One line per connected person folder: the person ID, a space, the folder URI (BU-04). */
     val PERSON_FOLDERS = stringPreferencesKey("personFolders")
     val SCANNER_CONSENT = booleanPreferencesKey("scannerConsent")

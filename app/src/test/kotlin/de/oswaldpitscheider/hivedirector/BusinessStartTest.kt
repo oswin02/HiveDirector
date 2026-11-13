@@ -5,6 +5,8 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import de.oswaldpitscheider.hivedirector.core.testing.FakePremiumAccess
+import de.oswaldpitscheider.hivedirector.feature.time.TimeRoute
+import de.oswaldpitscheider.hivedirector.navigation.BusinessEntries
 import de.oswaldpitscheider.hivedirector.navigation.BusinessStartScreen
 import de.oswaldpitscheider.hivedirector.navigation.BusinessStartState
 import de.oswaldpitscheider.hivedirector.navigation.BusinessStartViewModel
@@ -32,6 +34,15 @@ class BusinessStartTest {
     fun `BU-01 the bottom bar has the area Business after Due`() {
         val areas = TopLevelDestination.entries
         assertEquals(areas.indexOf(TopLevelDestination.DUE) + 1, areas.indexOf(TopLevelDestination.BUSINESS))
+    }
+
+    @Test
+    fun `BU-01 TT-04 the business start page lists the module Time`() {
+        assertEquals(listOf(TimeRoute), BusinessEntries.all.map { it.route }.filterIsInstance<TimeRoute>())
+
+        composeRule.setContent { BusinessStartScreen(BusinessStartState.Open(BusinessEntries.all), onOpen = {}) }
+
+        composeRule.onNode(hasText(text(R.string.business_time))).assertExists()
     }
 
     @Test

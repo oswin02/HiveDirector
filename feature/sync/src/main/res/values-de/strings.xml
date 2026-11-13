@@ -22,7 +22,7 @@
         <item quantity="other">%d beschädigt</item>
     </plurals>
     <string name="sync_person_folders">Personenordner</string>
-    <string name="sync_person_explanation">Die Arbeitszeiten und Fahrten einer Person liegen in einem eigenen Ordner, damit nur lesen kann, wer den Ordner in der Speicher-App bekommt. Wer die Einträge einer Person sehen soll, verbindet den Ordner dieser Person.</string>
+    <string name="sync_person_explanation">Die Arbeitszeiten und Fahrten einer Person liegen in einem eigenen Ordner, damit nur lesen kann, wer den Ordner in der Speicher-App bekommt. Wer die Einträge einer Person sehen soll, verbindet den Ordner dieser Person. Wenn du die Stunden von Mitarbeitern erfasst, musst du sie unter Umständen informieren und die Verwendung solcher Aufzeichnungen mit ihnen vereinbaren.</string>
     <string name="sync_person_connect">Personenordner verbinden</string>
     <string name="sync_person_choose">Wessen Ordner?</string>
     <string name="sync_person_unknown">Unbekannte Person</string>

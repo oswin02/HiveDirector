@@ -69,6 +69,7 @@ dependencies {
     implementation(projects.feature.scanner)
     implementation(projects.feature.templates)
     implementation(projects.feature.register)
+    implementation(projects.feature.time)
     implementation(projects.feature.sync)
     implementation(projects.feature.about)
     implementation(libs.androidx.activity.compose)
