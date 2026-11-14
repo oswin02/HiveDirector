@@ -2,7 +2,7 @@
 
 As of: 2026-11-13. Status: binding. Taken up from the backlog (EXT-01, EXT-02 and the shared foundations "business folder and person folders" and "premium") for milestone M25 on 2026-11-12. Decisions of the owner: the business area is a premium subscription ([ADR 0036](../07-decisions/0036-business-area-is-premium.md)); until the sale is legally settled (#99) the area is open as a preview and only the gate is built ([ADR 0071](../07-decisions/0071-premium-gate-as-a-port-open-as-a-preview.md)); the time tracking has fixed activity types, a duration or a timer, and records hours only; the vehicle logbook records distances and purpose, no costs; each person's data lies in a folder of their own ([ADR 0070](../07-decisions/0070-person-folders-and-vehicles-in-the-beekeeping-file.md), [ADR 0032](../07-decisions/0032-sync-format-2.md)).
 
-An operation with staff wants to know how many hours go into which apiary and how many kilometres the vehicles drive. This spec adds the **Business** area to the bottom bar, the sync of person folders, the working hours of a person and a logbook for several vehicles and people. The money, stock and sales modules follow in M26 and use the same foundation.
+An operation with staff wants to know how many hours go into which apiary and how many kilometres the vehicles drive. This spec adds the **Business** area to the bottom bar, the sync of person folders, the working hours of a person and a logbook for several vehicles and people. The money, stock and sales modules follow in M27 and use the same foundation.
 
 ## User Stories
 - As a beekeeper, I enter how long I worked at an apiary, or I start a timer when I arrive and stop it when I leave.
@@ -16,7 +16,7 @@ An operation with staff wants to know how many hours go into which apiary and ho
 ### The Business Area
 | ID | Criterion |
 |---|---|
-| BU-01 | The bottom bar and the navigation rail have the area "Business" after "Due". Its start page lists the modules "Time" and "Logbook" ("Vehicle logbook"). Further business modules (M26) add their entries there. |
+| BU-01 | The bottom bar and the navigation rail have the area "Business" after "Due". Its start page lists the modules "Time" and "Logbook" ("Vehicle logbook"). Further business modules (M27) add their entries there. |
 | BU-02 | Access to the business area goes through a gate ([ADR 0071](../07-decisions/0071-premium-gate-as-a-port-open-as-a-preview.md)). In version 0.24 the gate is open and the start page says once and always at its top that the area is a preview and becomes part of a paid subscription later. When the gate is closed, the area shows only a page about the subscription; records already there stay, keep syncing and can be exported, but none can be added or changed. |
 | BU-03 | Everything about the bees stays usable whatever the gate says (hives, colonies, inspections, treatments, harvest, tasks, labels, sync). No beekeeping module depends on a business module; a build check fails when one does. |
 
@@ -57,6 +57,6 @@ An operation with staff wants to know how many hours go into which apiary and ho
 
 ## Out of Scope
 - The purchase of the subscription (Google Play Billing), its price and period, and the terms ([#99](https://github.com/oswin02/HiveDirector/issues/99), [open questions](../08-delivery/open-questions.md#business)).
-- The business folder and its file (M26: the first business data).
+- The business folder and its file (M27: the first business data).
 - Costs and fuel of trips (they belong to the expenses, EXT-11), the position of the vehicle, automatic recording of hours or trips.
 - Approval of hours by the management, wages, payroll.

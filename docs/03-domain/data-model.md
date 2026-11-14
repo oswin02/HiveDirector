@@ -1,6 +1,6 @@
 # HiveDirector – Data Model
 
-As of: 2026-11-12. Status: binding; the honey removal of M19 is in place. The label size and prefix per type and the container types of M20 are in place (database version 8). The tasks of containers of M22 are in place (database version 9).
+As of: 2026-11-14. Status: binding; the honey removal of M19 is in place. The label size and prefix per type and the container types of M20 are in place (database version 8). The tasks of containers of M22 are in place (database version 9).
 
 This document describes the domain model behind the MVP features in the [requirements](../01-product/requirements.md). If the two disagree, the requirements apply. The JSON representation used for sync is described in the [sync format](../04-architecture/sync-format.md).
 
@@ -61,7 +61,12 @@ erDiagram
     Colony ||..o{ HarvestRemoval : "colonyId"
     Person |o..o{ HarvestRemoval : "personId"
     HarvestBatch ||--o{ HarvestExtraction : "batchId"
+    HarvestBatch ||--o{ HarvestAnalysis : "batchId"
+    HarvestBatch ||--o{ HarvestFilling : "batchId"
+    HarvestBatch ||--o{ HarvestLiquefaction : "batchId"
+    HarvestAnalysis ||--o{ Attachment : "analysisId"
     Person |o..o{ HarvestExtraction : "personId"
+    Person |o..o{ HarvestCleaning : "personId"
     HarvestExtraction |o..o{ HarvestRemoval : "extractionId"
     HarvestContainer |o..o{ HarvestBatch : "containerId"
     ContainerType |o..o{ HarvestContainer : "typeId"
@@ -187,16 +192,17 @@ A photo or receipt. The content is a file next to the sync file, see [ADR 0069](
 
 | Field | Type | Required | Notes |
 |---|---|---|---|
-| `inspectionId` | UUID | one of the two | The inspection a photo belongs to (PH-01) |
-| `purchaseId` | UUID | one of the two | The medicine purchase a receipt belongs to (TR-02) |
-| `kind` | AttachmentKind | yes | `PHOTO`, `RECEIPT` |
+| `inspectionId` | UUID | one of the three | The inspection a photo belongs to (PH-01) |
+| `purchaseId` | UUID | one of the three | The medicine purchase a receipt belongs to (TR-02) |
+| `analysisId` | UUID | one of the three | The honey analysis a lab report belongs to (HQ-06) |
+| `kind` | AttachmentKind | yes | `PHOTO`, `RECEIPT`, `LAB_REPORT` |
 | `hash` | String | yes | SHA-256 of the file, 64 hexadecimal characters; names the file |
 | `mimeType` | String | yes | `image/jpeg` or `application/pdf` |
 | `sizeBytes` | Int | yes | |
 | `fileName` | String | no | Name of the chosen file, for PDFs in the register (TR-05) |
 | `position` | Int ≥ 0 | yes | Order within the inspection or purchase |
 
-At most 10 photos per inspection (PH-01) and 5 receipts per purchase (TR-02). Exactly one of `inspectionId` and `purchaseId` is set, matching `kind`.
+At most 10 photos per inspection (PH-01), 5 receipts per purchase (TR-02) and 3 lab reports per analysis (HQ-06). Exactly one of `inspectionId`, `purchaseId` and `analysisId` is set, matching `kind`.
 
 ### MedicinePurchase
 | Field | Type | Required | Notes |
@@ -218,6 +224,8 @@ At most 10 photos per inspection (PH-01) and 5 receipts per purchase (TR-02). Ex
 | `honeyType` | String | no | E.g. spring honey, forest honey |
 | `containerId` | UUID | no | Soft reference to the container (HV-26); kept after the container is emptied or deleted |
 | `emptiedOn` | LocalDate | no | The day the container was emptied (HV-27) |
+| `qualityClass` | QualityClass | no | `BLOSSOM`, `HONEYDEW`, `CHESTNUT`, `HEATHER`, `LINDEN`, `LOW_ENZYME` (HQ-01); empty uses the general limits |
+| `qualityMark` | Boolean | yes | The batch is meant for the Qualitätszeichen Südtirol (HQ-01); default false |
 | `notes` | String | no | |
 
 ### HarvestEntry
@@ -300,6 +308,65 @@ One run of extracting combs (HV-22), a part of a batch.
 | `date` | LocalDate | yes | Not in the future |
 | `personId` | UUID | no | Who extracted (WA-02, HV-25); a new extraction gets this device's person |
 | `amountGrams` | Int > 0 | yes | Entered by the beekeeper, preset with the estimate (HV-22) |
+| `waterMilli` | Int 5000–40000 | no | Water content read from the refractometer, in % × 1000 (HQ-17) |
+
+### HarvestAnalysis
+A lab analysis of a batch ([honey quality](../02-features/honey-quality.md), [ADR 0074](../07-decisions/0074-honey-quality-data-in-the-free-harvest.md), HQ-03).
+
+| Field | Type | Required | Notes |
+|---|---|---|---|
+| `batchId` | UUID | yes | Hard reference: the parent |
+| `date` | LocalDate | yes | Not in the future |
+| `lab` | String | no | |
+| `waterMilli` | Int ≥ 0 | no | Water in % × 1000 |
+| `hmfMilli` | Int ≥ 0 | no | HMF in mg/kg × 1000 |
+| `diastaseMilli` | Int ≥ 0 | no | Diastase number (Schade) × 1000 |
+| `sugarSumMilli` | Int ≥ 0 | no | Fructose and glucose in g/100 g × 1000 |
+| `sucroseMilli` | Int ≥ 0 | no | Sucrose in g/100 g × 1000 |
+| `insolubleMilli` | Int ≥ 0 | no | Water-insoluble matter in g/100 g × 1000 |
+| `freeAcidsMilli` | Int ≥ 0 | no | Free acids in meq/kg × 1000 |
+| `conductivityMilli` | Int ≥ 0 | no | Conductivity in mS/cm × 1000 |
+| `notes` | String | no | |
+
+- At least one value is set. The verdicts against the limits are calculated from the class and the mark of the batch, never stored (HQ-04).
+
+### HarvestFilling
+Honey of a batch filled into jars (HQ-07).
+
+| Field | Type | Required | Notes |
+|---|---|---|---|
+| `batchId` | UUID | yes | Hard reference: the parent |
+| `date` | LocalDate | yes | Not in the future |
+| `jars` | Int ≥ 1 | yes | |
+| `labelFrom`, `labelTo` | Int ≥ 1 | no | The label numbers of the EOS, both or none, from not above to |
+| `jarGrams` | Int > 0 | no | |
+| `notes` | String | no | |
+
+### HarvestCleaning
+A cleaning or check of the extraction room and its equipment (HQ-13); the fields follow the HACCP-Betriebsheft of the Qualitätszeichen.
+
+| Field | Type | Required | Notes |
+|---|---|---|---|
+| `date` | LocalDate | yes | Not in the future |
+| `cleaned` | Set of CleaningItem | no | `ROOM`, `EQUIPMENT`, `FLOOR_PLATES`, `JARS`, `LIQUEFIER`, `OTHER`; stored as a sorted, comma-separated text |
+| `checked` | Set of CleaningCheck | no | `TOWELS_SOAP`, `WASTE_BIN`, `RUST`, `LIDS`; stored the same way |
+| `agent` | String | when `cleaned` is not empty | 1–60 characters after trimming |
+| `personId` | UUID | no | Who cleaned (WA-02); a new cleaning gets this device's person |
+| `notes` | String | no | |
+
+- At least one of `cleaned` and `checked` is not empty. A cleaning belongs to no batch. The hint of HQ-16 is calculated from the dates.
+
+### HarvestLiquefaction
+Honey of a batch that was warmed to make it liquid again (HQ-09).
+
+| Field | Type | Required | Notes |
+|---|---|---|---|
+| `batchId` | UUID | yes | Hard reference: the parent |
+| `date` | LocalDate | yes | Not in the future |
+| `honeyCelsius` | Int 20–100 | yes | The temperature measured in the honey (HQ-09) |
+| `device` | String | no | Type of the melting device |
+| `deviceCelsius` | Int 20–100 | no | The temperature of the device |
+| `notes` | String | no | |
 
 ### HarvestRemoval
 Honey taken from a colony, before the extraction ([ADR 0055](../07-decisions/0055-honey-removal-at-the-colony-batch-after-the-extraction.md), HV-12).
@@ -414,6 +481,9 @@ Every reference between records is either hard or soft. This decides what happen
 | `HarvestRemoval.colonyId` | soft | Kept; shown as "deleted colony" and counted in estimates (HV-24) |
 | `HarvestRemoval.extractionId` | soft | Kept; a deleted extraction leaves the removal open (HV-24) |
 | `HarvestExtraction.batchId` | hard | Deleted with it (cascade) |
+| `HarvestCleaning.personId` | soft | People are not deleted, only marked inactive |
+| `HarvestAnalysis.batchId`, `HarvestFilling.batchId`, `HarvestLiquefaction.batchId` | hard | Deleted with it (cascade, HQ-12) |
+| `Attachment.analysisId` | hard | Deleted with it (cascade, HQ-06) |
 | `HarvestBatch.containerId` | soft | Kept; shown as "deleted container" (HV-26) |
 | `HarvestEntry.colonyId` | soft | Kept; shown as "deleted colony" and counted in totals |
 | `HiveStay.apiaryId` | soft | The open stays end on the day of the deletion (HM-03); the history shows "deleted apiary" |
@@ -484,6 +554,7 @@ Apps updated from a version before 0.8.0 kept everything in the settings store. 
 | M22 | `Task.containerId` ([ADR 0064](../07-decisions/0064-tasks-of-apiaries-and-containers.md)); database version 9 adds the column empty; sync format 8 |
 | M24 | `Attachment`, `MedicinePurchase`, `Treatment.purchaseId` ([attachments and register](../02-features/attachments-and-register.md), [ADR 0069](../07-decisions/0069-attachments-as-files-next-to-the-sync-file.md)); database version 10 adds the tables and the column empty; sync format 9 |
 | M25 | `Vehicle` (beekeeping file), `TimeEntry` and `Trip` (person files) ([business area](../02-features/business-area.md), [ADR 0070](../07-decisions/0070-person-folders-and-vehicles-in-the-beekeeping-file.md)); database version 11 adds the three tables empty; sync format 10 |
+| M26 | `HarvestAnalysis`, `HarvestFilling`, `HarvestLiquefaction`, `HarvestCleaning`, `Attachment.analysisId` and kind `LAB_REPORT`, `HarvestBatch.qualityClass` and `qualityMark`, `HarvestExtraction.waterMilli` ([honey quality](../02-features/honey-quality.md), [ADR 0074](../07-decisions/0074-honey-quality-data-in-the-free-harvest.md)); database version 12 adds the tables and the columns empty; sync format 11 |
 
 ## Open Questions
 Open points about the data model are collected in [open questions](../08-delivery/open-questions.md).

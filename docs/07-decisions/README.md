@@ -1,6 +1,6 @@
 # Decision Records
 
-As of: 2026-11-13. Status: binding.
+As of: 2026-11-14. Status: binding.
 
 Each file records one decision that shaped the project, with the alternatives that were rejected. They keep a rebuild from silently choosing differently.
 
@@ -80,6 +80,7 @@ Each file records one decision that shaped the project, with the alternatives th
 | [0071](0071-premium-gate-as-a-port-open-as-a-preview.md) | The premium gate is a port, and it is open as a preview | accepted |
 | [0072](0072-queen-as-a-record-of-its-own.md) | The queen is a record of her own | proposed |
 | [0073](0073-dependency-rules-are-checked-in-the-build.md) | The dependency rules of the architecture are checked by a script in the build checks | accepted |
+| [0074](0074-honey-quality-data-in-the-free-harvest.md) | Honey quality data lives in the free harvest, the limits live in code | accepted |
 
 ## Writing a New Record
 - File name: `NNNN-short-title.md`, numbered in order. Numbers are never reused.

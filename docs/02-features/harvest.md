@@ -2,7 +2,7 @@
 
 As of: 2026-11-08. Status: binding. Derived from the requirements and the data model; criteria beyond them were confirmed by the project owner on 2026-10-29.
 
-Fields: [data model](../03-domain/data-model.md#harvestbatch).
+Fields: [data model](../03-domain/data-model.md#harvestbatch). The quality data of a batch for the Qualitätszeichen Südtirol (analyses, fillings, operation book) is in [honey quality](honey-quality.md).
 
 ## User Stories
 - As a beekeeper at the apiary, I write down per colony how many full honey combs I took, also by scanning hive after hive, and see an estimate in kg.
@@ -70,6 +70,7 @@ The batch date is the day the container was started. Extractions carry the amoun
 For HV-04 and HV-20, both a comma and a point are accepted as decimal separator (`12,5` and `12.5`), whatever the app language. Thousands separators are not accepted.
 
 ## Changed Criteria
+- HV-01: a batch also has a quality class and the switch "Quality mark South Tyrol" (HQ-01).
 - HV-26: a container also has an optional container type (HV-29).
 - HV-26: tapping a container opens it (HV-31); renaming and deleting moved into its top bar.
 - HV-07: the colony view shows the removals (HV-12) and, per year, the estimated amount of its removals plus the entries recorded for the colony in batches; amounts from removals are marked as estimates.

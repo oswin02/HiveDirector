@@ -1,6 +1,6 @@
 # 0072 – The Queen Is a Record of Her Own
 
-Date: 2026-11-12. Status: proposed (waits for the owner's confirmation). Applies to milestone M27 ([queens and breeding](../02-features/queens-and-breeding.md)).
+Date: 2026-11-12. Status: proposed (waits for the owner's confirmation). Applies to milestone M28 ([queens and breeding](../02-features/queens-and-breeding.md)).
 
 ## Context
 Today the colony carries `queenYear`, `queenMarked` and `queenNotes` ([data model](../03-domain/data-model.md#colony)). Breeding needs more: a mother, a father or drone source, a line, a mating, a stud-book number, results of tests and of the Körung, and the sale of queens. A queen lives in different colonies over time (requeening, moving a queen with her bees, a nucleus that grows into a colony), and her daughters carry her line on.

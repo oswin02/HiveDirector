@@ -24,4 +24,4 @@ Format 1 is one pretty-printed JSON file with all records. With the reference da
 ## Consequences
 - The sync format document describes format 2; the store text says "open JSON format" instead of "readable JSON".
 - The sync screen lists the connected folders; the beekeeping folder works as before.
-- The person folders are carried out in M25 ([ADR 0070](0070-person-folders-and-vehicles-in-the-beekeeping-file.md)); how a device connects the business folder is open until M26 ([open questions](../08-delivery/open-questions.md#shared-foundations)).
+- The person folders are carried out in M25 ([ADR 0070](0070-person-folders-and-vehicles-in-the-beekeeping-file.md)); how a device connects the business folder is open until M27 ([open questions](../08-delivery/open-questions.md#shared-foundations)).
