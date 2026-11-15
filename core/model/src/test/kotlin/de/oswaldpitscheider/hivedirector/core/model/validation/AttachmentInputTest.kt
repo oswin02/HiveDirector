@@ -68,4 +68,17 @@ class AttachmentInputTest {
         receipt.copy(sizeBytes = Attachment.MAX_PDF_BYTES).toEntity(testMeta(), 0).valid()
         receipt.copy(sizeBytes = Attachment.MAX_PDF_BYTES + 1).toEntity(testMeta(), 0).assertRejectedWithExactly(ATTACHMENT_TOO_LARGE)
     }
+
+    @org.junit.jupiter.api.Test
+    fun `HQ-06 a lab report belongs to exactly one analysis and is an image or a PDF`() {
+        val analysis = java.util.UUID.randomUUID()
+        val meta = { de.oswaldpitscheider.hivedirector.core.model.testMeta() }
+        val report = AttachmentInput(analysisId = analysis, kind = de.oswaldpitscheider.hivedirector.core.model.AttachmentKind.LAB_REPORT, hash = "d".repeat(64), mimeType = "application/pdf", sizeBytes = 10)
+
+        org.junit.jupiter.api.Assertions.assertEquals(analysis, report.toEntity(meta(), 0).valid().analysisId)
+        org.junit.jupiter.api.Assertions.assertEquals(analysis, report.copy(mimeType = "image/jpeg").toEntity(meta(), 0).valid().parentId)
+        report.copy(analysisId = null).toEntity(meta(), 0).assertRejectedWithExactly(ValidationError.ATTACHMENT_OWNER_INVALID)
+        report.copy(purchaseId = analysis).toEntity(meta(), 0).assertRejectedWithExactly(ValidationError.ATTACHMENT_OWNER_INVALID)
+        report.copy(mimeType = "image/png").toEntity(meta(), 0).assertRejectedWithExactly(ValidationError.ATTACHMENT_TYPE_NOT_ALLOWED)
+    }
 }

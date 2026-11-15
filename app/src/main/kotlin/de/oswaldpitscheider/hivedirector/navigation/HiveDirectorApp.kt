@@ -249,6 +249,8 @@ fun HiveDirectorApp(
                             onAddTask = { backStack.navigate(TaskEditRoute(null, subject)) },
                         )
                     },
+                    takePhoto = { backStack.navigate(PhotoCaptureRoute(it)) },
+                    openSync = { backStack.navigate(SyncRoute) },
                 )
                 labelsEntries(back = { backStack.back() })
                 templatesEntries(

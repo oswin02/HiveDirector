@@ -10,6 +10,7 @@ import de.oswaldpitscheider.hivedirector.core.model.AttachmentKind
 import de.oswaldpitscheider.hivedirector.core.model.ContainerType
 import de.oswaldpitscheider.hivedirector.core.model.MedicinePurchase
 import de.oswaldpitscheider.hivedirector.core.model.Grams
+import de.oswaldpitscheider.hivedirector.core.model.HarvestAnalysis
 import de.oswaldpitscheider.hivedirector.core.model.HarvestBatch
 import de.oswaldpitscheider.hivedirector.core.model.HarvestContainer
 import de.oswaldpitscheider.hivedirector.core.model.HarvestEntry
@@ -26,6 +27,7 @@ import de.oswaldpitscheider.hivedirector.core.model.LabelColour
 import de.oswaldpitscheider.hivedirector.core.model.LabelSize
 import de.oswaldpitscheider.hivedirector.core.model.OwnHiveType
 import de.oswaldpitscheider.hivedirector.core.model.Person
+import de.oswaldpitscheider.hivedirector.core.model.QualityClass
 import de.oswaldpitscheider.hivedirector.core.model.QueenCells
 import de.oswaldpitscheider.hivedirector.core.model.RecordMeta
 import de.oswaldpitscheider.hivedirector.core.model.Scale1to5
@@ -71,13 +73,13 @@ object SyncFileCodec {
      * record kinds of working at the apiary (format 3), the hive types (sync format, "Format 4", ADR 0042) and the
      * templates (format 5, TP-01).
      */
-    const val FORMAT_VERSION = 10
+    const val FORMAT_VERSION = 11
 
     /**
      * Upgrade steps for older files: the step at key n turns version n into n + 1. Format 1 has none: the app had
      * no users when format 2 replaced it, so a file of format 1 is not read (LO-03).
      */
-    private val upgrades: Map<Int, (JsonObject) -> JsonObject> = mapOf(2 to ::upgradeFrom2, 3 to ::upgradeFrom3, 4 to ::upgradeFrom4, 5 to ::upgradeFrom5, 6 to ::upgradeFrom6, 7 to ::upgradeFrom7, 8 to ::upgradeFrom8, 9 to ::upgradeFrom9)
+    private val upgrades: Map<Int, (JsonObject) -> JsonObject> = mapOf(2 to ::upgradeFrom2, 3 to ::upgradeFrom3, 4 to ::upgradeFrom4, 5 to ::upgradeFrom5, 6 to ::upgradeFrom6, 7 to ::upgradeFrom7, 8 to ::upgradeFrom8, 9 to ::upgradeFrom9, 10 to ::upgradeFrom10)
 
     /** WA-01 to WA-03: reminders become tasks, nothing has a person yet. WA-11: the apiary of a hive becomes a stay. */
     private fun upgradeFrom2(root: JsonObject): JsonObject {
@@ -179,6 +181,26 @@ object SyncFileCodec {
     /** Format 10 (BU-04, BU-09): the file says which area it holds, and there are no vehicles yet. */
     private fun upgradeFrom9(root: JsonObject): JsonObject =
         JsonObject(root + ("area" to JsonPrimitive(AREA_BEES)) + ("vehicles" to JsonArray(emptyList())))
+
+    /**
+     * Format 11 (HQ-12): no batch has a class or the mark, no extraction a water content, no attachment an analysis, and
+     * there are no analyses yet. Tombstones keep only the common fields. A person file holds none of these.
+     */
+    private fun upgradeFrom10(root: JsonObject): JsonObject {
+        if (root.stringOrNull("area") == AREA_PERSON) return root
+        fun JsonElement.with(vararg fields: Pair<String, JsonElement>): JsonElement {
+            val record = jsonObject
+            return if (record["deletedAt"] !is JsonNull) record else JsonObject(record + fields)
+        }
+        fun array(name: String, vararg fields: Pair<String, JsonElement>) = JsonArray((root[name] as? JsonArray).orEmpty().map { it.with(*fields) })
+        return JsonObject(
+            root +
+                ("harvestBatches" to array("harvestBatches", "qualityClass" to JsonNull, "qualityMark" to JsonPrimitive(false))) +
+                ("harvestExtractions" to array("harvestExtractions", "waterMilli" to JsonNull)) +
+                ("attachments" to array("attachments", "analysisId" to JsonNull)) +
+                ("harvestAnalyses" to JsonArray(emptyList())),
+        )
+    }
 
     private const val AREA_BEES = "bees"
     private const val AREA_PERSON = "person"
@@ -360,6 +382,23 @@ object SyncFileCodec {
             "notes" to record.notes.json(),
             "containerId" to record.containerId.json(),
             "emptiedOn" to record.emptiedOn.json(),
+            "qualityClass" to record.qualityClass.json(),
+            "qualityMark" to JsonPrimitive(record.qualityMark),
+        )
+        // Format 11 (HQ-03): a lab analysis of a batch.
+        is HarvestAnalysis -> listOf(
+            "batchId" to record.batchId.json(),
+            "date" to record.date.json(),
+            "lab" to record.lab.json(),
+            "waterMilli" to record.waterMilli.json(),
+            "hmfMilli" to record.hmfMilli.json(),
+            "diastaseMilli" to record.diastaseMilli.json(),
+            "sugarSumMilli" to record.sugarSumMilli.json(),
+            "sucroseMilli" to record.sucroseMilli.json(),
+            "insolubleMilli" to record.insolubleMilli.json(),
+            "freeAcidsMilli" to record.freeAcidsMilli.json(),
+            "conductivityMilli" to record.conductivityMilli.json(),
+            "notes" to record.notes.json(),
         )
         // Format 6 (HV-26): a container of honey.
         is HarvestContainer -> listOf("name" to record.name.json(), "typeId" to record.typeId.json())
@@ -369,6 +408,7 @@ object SyncFileCodec {
         is Attachment -> listOf(
             "inspectionId" to record.inspectionId.json(),
             "purchaseId" to record.purchaseId.json(),
+            "analysisId" to record.analysisId.json(),
             "kind" to record.kind.code.json(),
             "hash" to record.hash.json(),
             "mimeType" to record.mimeType.json(),
@@ -458,6 +498,7 @@ object SyncFileCodec {
             "date" to record.date.json(),
             "personId" to record.personId.json(),
             "amountGrams" to JsonPrimitive(record.amount.value),
+            "waterMilli" to record.waterMilli.json(),
         )
         // Format 6 (HT-11): a null field keeps the default of the type.
         is HiveTypeSetting -> listOf(
@@ -543,12 +584,18 @@ object SyncFileCodec {
             RecordKind.HARVEST_BATCH -> HarvestBatch(
                 meta, o.string("code"), o.date("date"), o.stringOrNull("extractorName"), o.stringOrNull("honeyType"),
                 o.stringOrNull("notes"), o.uuidOrNull("containerId"), o.dateOrNull("emptiedOn"),
+                o.codeOrNull("qualityClass", QualityClass::fromCode), o.boolean("qualityMark"),
+            )
+            RecordKind.HARVEST_ANALYSIS -> HarvestAnalysis(
+                meta, o.uuid("batchId"), o.date("date"), o.stringOrNull("lab"), o.intOrNull("waterMilli"), o.intOrNull("hmfMilli"),
+                o.intOrNull("diastaseMilli"), o.intOrNull("sugarSumMilli"), o.intOrNull("sucroseMilli"), o.intOrNull("insolubleMilli"),
+                o.intOrNull("freeAcidsMilli"), o.intOrNull("conductivityMilli"), o.stringOrNull("notes"),
             )
             RecordKind.HARVEST_CONTAINER -> HarvestContainer(meta, o.string("name"), o.uuidOrNull("typeId"))
             RecordKind.CONTAINER_TYPE -> ContainerType(meta, o.string("name"), o.string("prefix"), o.labelSize())
             RecordKind.ATTACHMENT -> Attachment(
                 meta, o.uuidOrNull("inspectionId"), o.uuidOrNull("purchaseId"), o.code("kind", AttachmentKind::fromCode), o.string("hash"),
-                o.string("mimeType"), o.int("sizeBytes"), o.stringOrNull("fileName"), o.int("position"),
+                o.string("mimeType"), o.int("sizeBytes"), o.stringOrNull("fileName"), o.int("position"), o.uuidOrNull("analysisId"),
             )
             RecordKind.MEDICINE_PURCHASE -> MedicinePurchase(
                 meta, o.string("product"), o.stringOrNull("activeIngredient"), o.stringOrNull("batchNumber"), o.date("purchasedOn"),
@@ -577,7 +624,9 @@ object SyncFileCodec {
                 meta, o.uuid("colonyId"), o.date("date"), o.intOrNull("combs"), o.intOrNull("amountGrams")?.let(::Grams),
                 o.boolean("amountEntered"), o.stringOrNull("honeyType"), o.uuidOrNull("personId"), o.uuidOrNull("extractionId"),
             )
-            RecordKind.HARVEST_EXTRACTION -> HarvestExtraction(meta, o.uuid("batchId"), o.date("date"), o.uuidOrNull("personId"), Grams(o.int("amountGrams")))
+            RecordKind.HARVEST_EXTRACTION -> HarvestExtraction(
+                meta, o.uuid("batchId"), o.date("date"), o.uuidOrNull("personId"), Grams(o.int("amountGrams")), o.intOrNull("waterMilli"),
+            )
             RecordKind.HIVE_TYPE_SETTING -> HiveTypeSetting(
                 meta, o.code("code", HiveType::fromCode), o.stringOrNull("name"), o.codeOrNull("colour", LabelColour::fromCode),
                 o.booleanOrNull("removalAllowed"), o.intOrNull("combWeightGrams")?.let(::Grams), o.stringOrNull("prefix"), o.labelSize(),

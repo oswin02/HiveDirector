@@ -16,6 +16,18 @@ How to write entries (docs/04-architecture/tech-stack-and-build.md#release-notes
 
 ## [Unreleased]
 
+### Deutsch
+
+#### Neu
+- Honigqualität für das Qualitätszeichen Südtirol: Lege bei einer Charge die Honigart fest und schalte „Qualitätszeichen Südtirol“ ein. Zu jeder Charge erfasst du Laboranalysen mit Wasser, HMF, Diastase, Zucker, Säuren, Wasserunlöslichem und Leitfähigkeit samt Laborbericht als Foto oder PDF. Jeder Wert zeigt gleich, ob er im Grenzwert liegt (nach dem Pflichtenheft, ohne Zeichen nach den gesetzlichen Werten). Die Charge zeigt das Ergebnis der letzten Analyse und weist darauf hin, wenn in diesem Jahr noch keine Analyse vorliegt.
+- Bei einer Schleuderung kannst du den Wassergehalt vom Refraktometer eintragen. Die App prüft ihn gegen den Grenzwert der Charge und zeigt bei mehreren Schleuderungen in einem Behälter den Mittelwert.
+
+### English
+
+#### New
+- Honey quality for the Qualitätszeichen Südtirol: set the kind of honey of a batch and switch on “Quality mark South Tyrol”. For each batch you record lab analyses with water, HMF, diastase, sugars, acids, water-insoluble matter and conductivity, with the lab report as a photo or PDF. Every value shows at once whether it is within the limit (by the Pflichtenheft, by the legal values without the mark). The batch shows the result of the latest analysis and points out when there is no analysis yet this year.
+- For an extraction you can enter the water content read from the refractometer. The app checks it against the limit of the batch and, with several extractions in one container, shows the mean.
+
 ## [0.24.0] – 2026-11-13
 
 ### Deutsch

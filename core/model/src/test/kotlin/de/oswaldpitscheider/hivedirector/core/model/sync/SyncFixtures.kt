@@ -6,6 +6,7 @@ import de.oswaldpitscheider.hivedirector.core.model.ColonyOrigin
 import de.oswaldpitscheider.hivedirector.core.model.ColonyPlacement
 import de.oswaldpitscheider.hivedirector.core.model.ColonyStatus
 import de.oswaldpitscheider.hivedirector.core.model.Grams
+import de.oswaldpitscheider.hivedirector.core.model.HarvestAnalysis
 import de.oswaldpitscheider.hivedirector.core.model.HarvestBatch
 import de.oswaldpitscheider.hivedirector.core.model.HarvestEntry
 import de.oswaldpitscheider.hivedirector.core.model.Hive
@@ -16,6 +17,7 @@ import de.oswaldpitscheider.hivedirector.core.model.Inspection
 import de.oswaldpitscheider.hivedirector.core.model.QueenCells
 import de.oswaldpitscheider.hivedirector.core.model.RecordMeta
 import de.oswaldpitscheider.hivedirector.core.model.Person
+import de.oswaldpitscheider.hivedirector.core.model.QualityClass
 import de.oswaldpitscheider.hivedirector.core.model.HiveType
 import de.oswaldpitscheider.hivedirector.core.model.ContainerType
 import de.oswaldpitscheider.hivedirector.core.model.HarvestContainer
@@ -74,7 +76,10 @@ object SyncFixtures {
         meta(6), colony.meta.id, LocalDate.of(2026, 7, 20), LocalDate.of(2026, 7, 24), "Oxalsäure", "50 ml", 0, null,
         personId = person.meta.id, purchaseId = id(25),
     )
-    val batch = HarvestBatch(meta(7), "2026-07-A", LocalDate.of(2026, 7, 1), "Anna", "Blüte", null, containerId = id(21), emptiedOn = LocalDate.of(2026, 7, 20))
+    val batch = HarvestBatch(
+        meta(7), "2026-07-A", LocalDate.of(2026, 7, 1), "Anna", "Blüte", null, containerId = id(21), emptiedOn = LocalDate.of(2026, 7, 20),
+        qualityClass = QualityClass.HEATHER, qualityMark = true,
+    )
     /** Format 6 (HV-26): a container of honey. */
     val container = HarvestContainer(meta(21), "Eimer 1", typeId = id(22))
     /** Format 7 (HV-28): a kind of container with its prefix and label size. */
@@ -116,7 +121,17 @@ object SyncFixtures {
         honeyType = "Linde", personId = person.meta.id,
     )
     /** Format 6 (HV-22): one extraction of the batch, with the removal that went into it. */
-    val extraction = HarvestExtraction(meta(20), batch.meta.id, LocalDate.of(2026, 7, 12), person.meta.id, Grams(38_500))
+    val extraction = HarvestExtraction(meta(20), batch.meta.id, LocalDate.of(2026, 7, 12), person.meta.id, Grams(38_500), waterMilli = 17_250)
+
+    /** Format 11 (HQ-03): a lab analysis of the batch, with a lab report (HQ-06). */
+    val analysis = HarvestAnalysis(
+        meta(31), batch.meta.id, LocalDate.of(2026, 9, 15), "Labor Laimburg", waterMilli = 17_400, hmfMilli = 4_500, diastaseMilli = 21_000,
+        sugarSumMilli = 71_300, sucroseMilli = 800, insolubleMilli = 12, freeAcidsMilli = 18_000, conductivityMilli = 350, notes = "Probe aus Eimer 1",
+    )
+    val labReport = Attachment(
+        meta(32), inspectionId = null, purchaseId = null, kind = AttachmentKind.LAB_REPORT,
+        hash = "c".repeat(64), mimeType = "application/pdf", sizeBytes = 120_000, fileName = "analyse.pdf", position = 0, analysisId = analysis.meta.id,
+    )
     /** Format 5 (TP-01): one template of every kind. */
     val treatmentTemplate = Template(
         meta(16), "Oxalsäure träufeln", 0, quickAction = true,
@@ -136,7 +151,7 @@ object SyncFixtures {
 
     val allRecords = listOf(
         apiary, hive, typedHive, colony, placement, stay, inspection, treatment, batch, entry, person, task, apiaryTask, containerTask, ownType,
-        treatmentTemplate, inspectionTemplate, taskTemplate, typeSetting, removal, extraction, container, containerType, photo, receipt, purchase, vehicle,
+        treatmentTemplate, inspectionTemplate, taskTemplate, typeSetting, removal, extraction, container, containerType, photo, receipt, labReport, purchase, vehicle, analysis,
     )
 
     val file = SyncFile(

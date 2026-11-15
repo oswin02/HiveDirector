@@ -30,6 +30,7 @@ import de.oswaldpitscheider.hivedirector.core.model.repository.TripRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.VehicleRepository
 import de.oswaldpitscheider.hivedirector.core.data.repository.RoomContainerTypeRepository
 import de.oswaldpitscheider.hivedirector.core.data.repository.RoomHarvestContainerRepository
+import de.oswaldpitscheider.hivedirector.core.data.repository.RoomHarvestAnalysisRepository
 import de.oswaldpitscheider.hivedirector.core.data.repository.RoomHarvestExtractionRepository
 import de.oswaldpitscheider.hivedirector.core.data.repository.RoomHarvestRemovalRepository
 import de.oswaldpitscheider.hivedirector.core.data.repository.RoomHarvestRepository
@@ -66,6 +67,7 @@ import de.oswaldpitscheider.hivedirector.core.model.repository.AttachmentReposit
 import de.oswaldpitscheider.hivedirector.core.model.repository.MedicinePurchaseRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.ContainerTypeRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.HarvestContainerRepository
+import de.oswaldpitscheider.hivedirector.core.model.repository.HarvestAnalysisRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.HarvestExtractionRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.HarvestRemovalRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.HarvestRepository
@@ -226,6 +228,9 @@ abstract class RepositoryModule {
 
     @Binds @Singleton
     abstract fun harvestExtractions(impl: RoomHarvestExtractionRepository): HarvestExtractionRepository
+
+    @Binds @Singleton
+    abstract fun harvestAnalyses(impl: RoomHarvestAnalysisRepository): HarvestAnalysisRepository
 
     @Binds @Singleton
     abstract fun harvestRemovals(impl: RoomHarvestRemovalRepository): HarvestRemovalRepository

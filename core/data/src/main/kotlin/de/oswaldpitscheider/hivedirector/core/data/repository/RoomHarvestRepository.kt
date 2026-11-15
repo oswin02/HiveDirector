@@ -69,6 +69,9 @@ class RoomHarvestRepository @Inject constructor(
             // HV-08, HV-24: the entries and extractions share the batch's deletedAt, so they can be restored together (ADR 0010).
             entries.deleteLiveOfBatch(id, stamp.at, stamp.by)
             db.harvestExtractionDao().deleteLiveOfBatch(id, stamp.at, stamp.by)
+            // HQ-12: the analyses and their lab reports as well, all with the batch's deletedAt.
+            db.attachmentDao().deleteLiveOfBatchAnalyses(id, stamp.at, stamp.by)
+            db.harvestAnalysisDao().deleteLiveOfBatch(id, stamp.at, stamp.by)
             WriteResult.Saved(Unit)
         }
     }

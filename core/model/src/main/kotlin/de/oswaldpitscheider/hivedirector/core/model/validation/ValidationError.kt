@@ -156,4 +156,13 @@ enum class ValidationError {
 
     /** VL-03: the odometer readings are given both or none. */
     READINGS_INCOMPLETE,
+
+    /** HQ-03: a number field has more decimals than allowed. */
+    NUMBER_TOO_MANY_DECIMALS,
+
+    /** HQ-03: an analysis needs at least one value. */
+    ANALYSIS_EMPTY,
+
+    /** HQ-17: a water content is from 5 to 40 %. */
+    WATER_OUT_OF_RANGE,
 }

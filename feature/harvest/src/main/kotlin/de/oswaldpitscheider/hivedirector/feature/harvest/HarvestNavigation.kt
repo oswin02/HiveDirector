@@ -3,6 +3,7 @@ package de.oswaldpitscheider.hivedirector.feature.harvest
 import androidx.compose.runtime.Composable
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
+import de.oswaldpitscheider.hivedirector.feature.harvest.batch.AnalysisEditScreen
 import de.oswaldpitscheider.hivedirector.feature.harvest.batch.BatchDetailScreen
 import de.oswaldpitscheider.hivedirector.feature.harvest.batch.BatchEditScreen
 import de.oswaldpitscheider.hivedirector.feature.harvest.batch.BatchListScreen
@@ -27,6 +28,9 @@ data class RemovalEditRoute(val colonyId: UUID, val id: UUID?) : NavKey
 /** HV-22: records an extraction in the batch [batchId], or changes the one with [id]. */
 data class ExtractionEditRoute(val batchId: UUID, val id: UUID?) : NavKey
 
+/** HQ-03: records an analysis of the batch [batchId], or changes the one with [id]. */
+data class AnalysisEditRoute(val batchId: UUID, val id: UUID?) : NavKey
+
 /** HV-21: the removals that are in no extraction. */
 data object OpenRemovalsRoute : NavKey
 
@@ -50,6 +54,10 @@ fun EntryProviderScope<NavKey>.harvestEntries(
     scanContainer: () -> Unit,
     /** HV-31, HV-32: the open tasks of a container with "Add task", from the tasks feature. */
     containerTasks: @Composable (containerId: UUID) -> Unit,
+    /** HQ-06: the camera in the app for [remaining] more lab reports. */
+    takePhoto: (remaining: Int) -> Unit,
+    /** AT-07: the sync screen. */
+    openSync: () -> Unit,
 ) {
     entry<BatchListRoute> {
         BatchListScreen(
@@ -67,6 +75,8 @@ fun EntryProviderScope<NavKey>.harvestEntries(
             onEdit = { navigate(BatchEditRoute(route.id)) },
             onRecordExtraction = { navigate(ExtractionEditRoute(route.id, null)) },
             onOpenExtraction = { navigate(ExtractionEditRoute(route.id, it)) },
+            onAddAnalysis = { navigate(AnalysisEditRoute(route.id, null)) },
+            onOpenAnalysis = { navigate(AnalysisEditRoute(route.id, it)) },
             onClose = back,
             containerTasks = containerTasks,
         )
@@ -89,6 +99,7 @@ fun EntryProviderScope<NavKey>.harvestEntries(
     }
     entry<ContainerTypesRoute> { ContainerTypesScreen(onBack = back) }
     entry<ExtractionEditRoute> { route -> ExtractionEditScreen(route.batchId, route.id, onClose = back) }
+    entry<AnalysisEditRoute> { route -> AnalysisEditScreen(route.batchId, route.id, onClose = back, onTakePhoto = takePhoto, onOpenSync = openSync) }
     entry<OpenRemovalsRoute> { OpenRemovalsScreen(onOpen = { colonyId, id -> navigate(RemovalEditRoute(colonyId, id)) }, onBack = back) }
     entry<RemovalEditRoute> { route -> RemovalEditScreen(route.colonyId, route.id, onClose = back) }
     entry<BatchEditRoute> { route ->

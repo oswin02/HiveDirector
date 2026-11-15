@@ -6,6 +6,7 @@ import de.oswaldpitscheider.hivedirector.core.model.MedicinePurchase
 import de.oswaldpitscheider.hivedirector.core.model.Colony
 import de.oswaldpitscheider.hivedirector.core.model.ColonyPlacement
 import de.oswaldpitscheider.hivedirector.core.model.ContainerType
+import de.oswaldpitscheider.hivedirector.core.model.HarvestAnalysis
 import de.oswaldpitscheider.hivedirector.core.model.HarvestBatch
 import de.oswaldpitscheider.hivedirector.core.model.HarvestContainer
 import de.oswaldpitscheider.hivedirector.core.model.HarvestEntry
@@ -62,6 +63,8 @@ enum class RecordKind(val arrayName: String, val personal: Boolean = false) {
     TIME_ENTRY("timeEntries", personal = true),
     /** Format 10 (VL-02): in the file of a person. */
     TRIP("trips", personal = true),
+    /** Format 11 (HQ-03): written after all other arrays, in the beekeeping file. */
+    HARVEST_ANALYSIS("harvestAnalyses"),
     ;
 
     companion object {
@@ -89,6 +92,7 @@ enum class RecordKind(val arrayName: String, val personal: Boolean = false) {
             is Vehicle -> VEHICLE
             is TimeEntry -> TIME_ENTRY
             is Trip -> TRIP
+            is HarvestAnalysis -> HARVEST_ANALYSIS
         }
     }
 }

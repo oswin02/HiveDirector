@@ -37,6 +37,7 @@ import de.oswaldpitscheider.hivedirector.core.ui.state.LoadingIndicator
 import de.oswaldpitscheider.hivedirector.feature.harvest.R
 import de.oswaldpitscheider.hivedirector.feature.harvest.kilograms
 import de.oswaldpitscheider.hivedirector.feature.harvest.message
+import de.oswaldpitscheider.hivedirector.core.model.calculation.Verdict
 import java.util.UUID
 import de.oswaldpitscheider.hivedirector.core.ui.R as UiR
 
@@ -48,6 +49,9 @@ internal fun BatchDetailScreen(
     /** HV-22: records an extraction in this batch. */
     onRecordExtraction: () -> Unit,
     onOpenExtraction: (UUID) -> Unit,
+    /** HQ-03: adds an analysis to this batch, or opens one. */
+    onAddAnalysis: () -> Unit,
+    onOpenAnalysis: (UUID) -> Unit,
     onClose: () -> Unit,
     /** HV-32: the open tasks of a container, from another feature. */
     containerTasks: @Composable (containerId: UUID) -> Unit = {},
@@ -77,6 +81,25 @@ internal fun BatchDetailScreen(
             FactItem(stringResource(R.string.harvest_batch_date), dates.format(batch.date))
             batch.extractorName?.let { FactItem(stringResource(R.string.harvest_batch_extractor), it) }
             batch.honeyType?.let { FactItem(stringResource(R.string.harvest_batch_honey_type), it) }
+            batch.qualityClass?.let { FactItem(stringResource(R.string.harvest_quality_class), qualityClassLabel(it)) }
+            if (batch.qualityMark) FactItem(stringResource(R.string.harvest_quality_mark), stringResource(R.string.harvest_quality_mark_on))
+            content.outsideLimits?.let {
+                Text(
+                    if (it == 0) stringResource(R.string.harvest_quality_verdict_ok) else stringResource(R.string.harvest_quality_verdict_outside, it),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = if (it == 0) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error,
+                )
+            }
+            if (content.analysisMissing) {
+                Text(stringResource(R.string.harvest_quality_analysis_missing), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error)
+            }
+            content.meanWater?.let { mean ->
+                Text(
+                    stringResource(R.string.harvest_quality_mean_water, milli(mean)),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = if (content.meanWaterVerdict == Verdict.TOO_HIGH) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
             content.container?.let { container ->
                 val name = when (container) {
                     is ContainerLabel.Named -> container.name
@@ -119,11 +142,37 @@ internal fun BatchDetailScreen(
                             listOfNotNull(
                                 row.personName,
                                 row.removals.takeIf { it > 0 }?.let { pluralStringResource(R.plurals.harvest_extraction_removals_count, it, it) },
+                                row.waterMilli?.let { stringResource(R.string.harvest_quality_water_row, milli(it)) + (row.waterVerdict?.takeIf { v -> v == Verdict.TOO_HIGH }?.let { v -> " · " + verdictLabel(v) }.orEmpty()) },
                             ).joinToString(" · "),
                         )
                     },
                     trailingContent = { Text(kilograms(row.amount)) },
                     modifier = Modifier.clickable { onOpenExtraction(row.id) },
+                )
+                HorizontalDivider()
+            }
+
+            // HQ-03, HQ-06: the lab analyses of the batch with their lab reports.
+            Text(stringResource(R.string.harvest_quality_analyses), style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(top = 16.dp))
+            Button(onClick = onAddAnalysis, modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp)) {
+                Text(stringResource(R.string.harvest_quality_analysis_add))
+            }
+            if (content.analyses.isEmpty()) {
+                Text(stringResource(R.string.harvest_quality_analyses_empty), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+            content.analyses.forEach { row ->
+                ListItem(
+                    headlineContent = { Text(dates.format(row.date)) },
+                    supportingContent = {
+                        Text(
+                            listOfNotNull(
+                                row.lab,
+                                row.reports.takeIf { it > 0 }?.let { stringResource(R.string.harvest_quality_reports, it) },
+                                row.outsideLimits.takeIf { it > 0 }?.let { stringResource(R.string.harvest_quality_verdict_outside, it) },
+                            ).joinToString(" · "),
+                        )
+                    },
+                    modifier = Modifier.clickable { onOpenAnalysis(row.id) },
                 )
                 HorizontalDivider()
             }

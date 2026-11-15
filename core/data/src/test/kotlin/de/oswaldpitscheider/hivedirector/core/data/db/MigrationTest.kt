@@ -292,4 +292,34 @@ class MigrationTest {
         }
         db.close()
     }
+
+    @Test
+    fun `HQ-12 migration 11 to 12 keeps batches, extractions and attachments and adds the quality fields and the analyses empty`() {
+        helper.createDatabase(DB_NAME, 11).apply {
+            execSQL("INSERT INTO harvest_batch (code, date, id, version, updatedAt, updatedBy, syncedVersion) VALUES ('2026-07-A', '2026-07-01', 'b1', 2, 1000, 'd1', 2)")
+            execSQL("INSERT INTO harvest_extraction (batchId, date, amountGrams, id, version, updatedAt, updatedBy, syncedVersion) VALUES ('b1', '2026-07-12', 38500, 'e1', 1, 1000, 'd1', 1)")
+            execSQL("INSERT INTO attachment (purchaseId, kind, hash, mimeType, sizeBytes, position, id, version, updatedAt, updatedBy, syncedVersion) VALUES ('p1', 'RECEIPT', 'h', 'application/pdf', 5, 0, 'a1', 1, 1000, 'd1', 1)")
+            close()
+        }
+
+        val db = helper.runMigrationsAndValidate(DB_NAME, 12, true, *HiveDirectorDatabase.MIGRATIONS)
+
+        db.query("SELECT code, qualityClass, qualityMark, version, syncedVersion FROM harvest_batch WHERE id = 'b1'").use {
+            it.moveToFirst()
+            assertEquals(listOf("2026-07-A", null, "0", "2", "2"), (0 until it.columnCount).map(it::getString))
+        }
+        db.query("SELECT amountGrams, waterMilli FROM harvest_extraction WHERE id = 'e1'").use {
+            it.moveToFirst()
+            assertEquals(listOf("38500", null), (0 until it.columnCount).map(it::getString))
+        }
+        db.query("SELECT kind, analysisId FROM attachment WHERE id = 'a1'").use {
+            it.moveToFirst()
+            assertEquals(listOf("RECEIPT", null), (0 until it.columnCount).map(it::getString))
+        }
+        db.query("SELECT COUNT(*) FROM harvest_analysis").use {
+            it.moveToFirst()
+            assertEquals(0, it.getInt(0))
+        }
+        db.close()
+    }
 }

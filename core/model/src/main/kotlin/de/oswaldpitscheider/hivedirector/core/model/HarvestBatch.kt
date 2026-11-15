@@ -15,6 +15,10 @@ data class HarvestBatch(
     val containerId: UUID? = null,
     /** HV-27: the day the container was emptied. */
     val emptiedOn: LocalDate? = null,
+    /** HQ-01: decides some of the limits; none uses the general limits. */
+    val qualityClass: QualityClass? = null,
+    /** HQ-01: the batch is meant for the Qualitätszeichen Südtirol. */
+    val qualityMark: Boolean = false,
 ) : SyncedRecord {
     override val parentId: UUID? get() = null
 }

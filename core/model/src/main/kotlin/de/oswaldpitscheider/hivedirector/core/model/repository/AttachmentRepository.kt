@@ -13,6 +13,12 @@ interface AttachmentRepository {
     /** The receipts of a purchase in the order they were added. */
     fun observeReceipts(purchaseId: UUID): Flow<List<Attachment>>
 
+    /** The lab reports of an analysis in the order they were added (HQ-06). */
+    fun observeReports(analysisId: UUID): Flow<List<Attachment>>
+
+    /** How many live lab reports each analysis has; analyses without are missing. */
+    fun observeReportCounts(): Flow<Map<UUID, Int>>
+
     /** TR-04: how many live receipts each purchase has; purchases without are missing. */
     fun observeReceiptCounts(): Flow<Map<UUID, Int>>
 
@@ -28,7 +34,7 @@ interface AttachmentRepository {
     /** The file keys of all live attachments (AT-08). */
     suspend fun liveFileKeys(): Set<String>
 
-    /** Adds the attachment at the end. Rejects an 11th photo of an inspection and a 6th receipt of a purchase (PH-01, TR-02). */
+    /** Adds the attachment at the end. Rejects an 11th photo of an inspection, a 6th receipt of a purchase and a 4th lab report of an analysis (PH-01, TR-02, HQ-06). */
     suspend fun add(input: AttachmentInput): WriteResult<Attachment>
 
     /** AT-08: deletes the record; the file stays until no record refers to it. */

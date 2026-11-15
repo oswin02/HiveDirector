@@ -112,7 +112,7 @@ data class TreatmentEntity(
 )
 
 /** Since version 10 (AT-01): a photo or a receipt; the content is a file next to the sync file. */
-@Entity(tableName = "attachment", primaryKeys = ["id"], indices = [Index("inspectionId"), Index("purchaseId")])
+@Entity(tableName = "attachment", primaryKeys = ["id"], indices = [Index("inspectionId"), Index("purchaseId"), Index("analysisId")])
 data class AttachmentEntity(
     @Embedded val meta: MetaColumns,
     val inspectionId: UUID?,
@@ -124,6 +124,8 @@ data class AttachmentEntity(
     val sizeBytes: Int,
     val fileName: String?,
     val position: Int,
+    /** Since version 12 (HQ-06): the honey analysis a lab report belongs to. */
+    val analysisId: UUID? = null,
 )
 
 /** Since version 10 (TR-01): a purchase of a medicine. */
@@ -191,6 +193,9 @@ data class HarvestBatchEntity(
     val containerId: UUID? = null,
     /** Since version 7 (HV-27). */
     val emptiedOn: LocalDate? = null,
+    /** Since version 12 (HQ-01): the code of the quality class. */
+    val qualityClass: String? = null,
+    @ColumnInfo(defaultValue = "0") val qualityMark: Boolean = false,
 )
 
 /** Since version 7 (HV-26): a container of honey. */
@@ -261,6 +266,8 @@ data class HarvestExtractionEntity(
     val date: LocalDate,
     val personId: UUID?,
     val amountGrams: Int,
+    /** Since version 12 (HQ-17). */
+    val waterMilli: Int? = null,
 )
 
 /** Since version 7 (HV-12): honey taken from a colony before the extraction. */
@@ -325,4 +332,22 @@ data class PersonEntity(
     @Embedded val meta: MetaColumns,
     val name: String,
     val active: Boolean,
+)
+
+/** Since version 12 (HQ-03): a lab analysis of a batch; the values are in thousandths of their units. */
+@Entity(tableName = "harvest_analysis", primaryKeys = ["id"], indices = [Index("batchId")])
+data class HarvestAnalysisEntity(
+    @Embedded val meta: MetaColumns,
+    val batchId: UUID,
+    val date: LocalDate,
+    val lab: String?,
+    val waterMilli: Int?,
+    val hmfMilli: Int?,
+    val diastaseMilli: Int?,
+    val sugarSumMilli: Int?,
+    val sucroseMilli: Int?,
+    val insolubleMilli: Int?,
+    val freeAcidsMilli: Int?,
+    val conductivityMilli: Int?,
+    val notes: String?,
 )

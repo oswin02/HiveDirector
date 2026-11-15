@@ -14,6 +14,7 @@ import de.oswaldpitscheider.hivedirector.core.model.MedicinePurchase
 import de.oswaldpitscheider.hivedirector.core.model.HarvestBatch
 import de.oswaldpitscheider.hivedirector.core.model.HarvestContainer
 import de.oswaldpitscheider.hivedirector.core.model.HarvestEntry
+import de.oswaldpitscheider.hivedirector.core.model.HarvestAnalysis
 import de.oswaldpitscheider.hivedirector.core.model.HarvestExtraction
 import de.oswaldpitscheider.hivedirector.core.model.HarvestRemoval
 import de.oswaldpitscheider.hivedirector.core.model.Hive
@@ -100,6 +101,7 @@ class RoomSyncStore @Inject constructor(private val db: HiveDirectorDatabase) {
             dao.upsertTrips(records.filterIsInstance<Trip>().map { it.toEntity(it.meta.version) })
             dao.upsertHarvestExtractions(records.filterIsInstance<HarvestExtraction>().map { it.toEntity(it.meta.version) })
             dao.upsertHarvestRemovals(records.filterIsInstance<HarvestRemoval>().map { it.toEntity(it.meta.version) })
+            dao.upsertHarvestAnalyses(records.filterIsInstance<HarvestAnalysis>().map { it.toEntity(it.meta.version) })
 
             dao.purgeApiaries(purgeBefore)
             dao.purgeHives(purgeBefore)
@@ -124,6 +126,7 @@ class RoomSyncStore @Inject constructor(private val db: HiveDirectorDatabase) {
             dao.purgeVehicles(purgeBefore)
             dao.purgeTimeEntries(purgeBefore)
             dao.purgeTrips(purgeBefore)
+            dao.purgeHarvestAnalyses(purgeBefore)
         }
     }
 
@@ -183,5 +186,6 @@ class RoomSyncStore @Inject constructor(private val db: HiveDirectorDatabase) {
             dao.allMedicinePurchases().map { it.toDomain() to it.meta } +
             dao.allVehicles().map { it.toDomain() to it.meta } +
             dao.allTimeEntries().map { it.toDomain() to it.meta } +
-            dao.allTrips().map { it.toDomain() to it.meta }
+            dao.allTrips().map { it.toDomain() to it.meta } +
+            dao.allHarvestAnalyses().map { it.toDomain() to it.meta }
 }

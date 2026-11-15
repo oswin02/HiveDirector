@@ -72,7 +72,11 @@ internal fun BatchListScreen(
             items(state.rows, key = { it.id }) { row ->
                 ListItem(
                     headlineContent = { Text(row.code) },
-                    supportingContent = { Text(dates.format(row.date)) },
+                    supportingContent = {
+                        Text(
+                            listOfNotNull(dates.format(row.date), stringResource(R.string.harvest_quality_analysis_missing).takeIf { row.analysisMissing }).joinToString(" · "),
+                        )
+                    },
                     trailingContent = { Text(kilograms(row.total)) },
                     modifier = Modifier.clickable { onOpen(row.id) },
                 )

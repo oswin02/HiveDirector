@@ -154,4 +154,26 @@ class RoomSyncStoreTest : DatabaseTest() {
         assertEquals(items.toSet(), store.read().items.toSet())
         assertEquals(0, store.observeUnsynced().first())
     }
+
+    @Test
+    fun `HQ-12 analyses, the class and mark of a batch, the water of an extraction and a lab report are saved from the file and read back`() = runTest {
+        val batch = HarvestBatch(
+            RecordMeta(ids.newId(), 2, now, device, null), "L26A01", LocalDate.of(2026, 7, 1),
+            qualityClass = de.oswaldpitscheider.hivedirector.core.model.QualityClass.HEATHER, qualityMark = true,
+        )
+        val extraction = HarvestExtraction(RecordMeta(ids.newId(), 1, now, device, null), batch.meta.id, LocalDate.of(2026, 7, 12), null, Grams(38_500), waterMilli = 17_250)
+        val analysis = de.oswaldpitscheider.hivedirector.core.model.HarvestAnalysis(
+            RecordMeta(ids.newId(), 1, now, device, null), batch.meta.id, LocalDate.of(2026, 9, 15), "Labor", waterMilli = 17_400, hmfMilli = 4_500, notes = "Eimer 1",
+        )
+        val report = de.oswaldpitscheider.hivedirector.core.model.Attachment(
+            RecordMeta(ids.newId(), 1, now, device, null), null, null, de.oswaldpitscheider.hivedirector.core.model.AttachmentKind.LAB_REPORT,
+            "c".repeat(64), "application/pdf", 1_000, "analyse.pdf", 0, analysisId = analysis.meta.id,
+        )
+        val items = listOf(SyncItem.Live(batch), SyncItem.Live(extraction), SyncItem.Live(analysis), SyncItem.Live(report))
+
+        store.save(items, LocalRecords.NONE, purgeBefore = now.minusSeconds(1))
+
+        assertEquals(items.toSet(), store.read().items.toSet())
+        assertEquals(0, store.observeUnsynced().first())
+    }
 }

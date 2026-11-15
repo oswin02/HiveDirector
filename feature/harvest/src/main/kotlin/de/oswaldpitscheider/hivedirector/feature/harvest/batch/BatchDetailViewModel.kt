@@ -11,11 +11,15 @@ import de.oswaldpitscheider.hivedirector.core.model.Grams
 import de.oswaldpitscheider.hivedirector.core.model.HarvestBatch
 import de.oswaldpitscheider.hivedirector.core.model.calculation.HarvestRemovals
 import de.oswaldpitscheider.hivedirector.core.model.calculation.HarvestTotals
+import de.oswaldpitscheider.hivedirector.core.model.calculation.HoneyQuality
+import de.oswaldpitscheider.hivedirector.core.model.calculation.Verdict
 import de.oswaldpitscheider.hivedirector.core.model.Clock
 import de.oswaldpitscheider.hivedirector.core.model.TimeZoneProvider
+import de.oswaldpitscheider.hivedirector.core.model.repository.AttachmentRepository
+import de.oswaldpitscheider.hivedirector.core.model.repository.HarvestAnalysisRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.HarvestContainerRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.HarvestExtractionRepository
-import de.oswaldpitscheider.hivedirector.core.model.validation.HarvestBatchInput
+import de.oswaldpitscheider.hivedirector.core.model.validation.toInput
 import de.oswaldpitscheider.hivedirector.core.model.repository.HarvestRemovalRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.PersonRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.ColonyRepository
@@ -59,7 +63,19 @@ sealed interface ContainerLabel {
 }
 
 /** HV-22, HV-25: an extraction of the batch with who did it and how many removals went into it. */
-data class ExtractionRow(val id: UUID, val date: LocalDate, val personName: String?, val amount: Grams, val removals: Int)
+data class ExtractionRow(
+    val id: UUID,
+    val date: LocalDate,
+    val personName: String?,
+    val amount: Grams,
+    val removals: Int,
+    /** HQ-17: the water content in % × 1000, and its verdict against the water limit of the batch (HQ-18). */
+    val waterMilli: Int? = null,
+    val waterVerdict: Verdict? = null,
+)
+
+/** HQ-03: an analysis of the batch with the number of its lab reports. */
+data class AnalysisRow(val id: UUID, val date: LocalDate, val lab: String?, val reports: Int, val outsideLimits: Int)
 
 data class BatchContent(
     val batch: HarvestBatch,
@@ -75,6 +91,15 @@ data class BatchContent(
     val emptiedOn: LocalDate? = null,
     /** HV-32: the container whose open tasks the batch shows while it is in it; null otherwise. */
     val tasksOf: UUID? = null,
+    /** HQ-03: the analyses, newest first. */
+    val analyses: List<AnalysisRow> = emptyList(),
+    /** HQ-04: how many values of the latest analysis are outside the limits; null without an analysis. */
+    val outsideLimits: Int? = null,
+    /** HQ-05 */
+    val analysisMissing: Boolean = false,
+    /** HQ-19: the mean water content of the extractions and its verdict. */
+    val meanWater: Int? = null,
+    val meanWaterVerdict: Verdict? = null,
 )
 
 /** The amount as typed; null colony means the whole extractor. */
@@ -106,6 +131,8 @@ class BatchDetailViewModel @AssistedInject constructor(
     private val harvest: HarvestRepository,
     extractions: HarvestExtractionRepository,
     removals: HarvestRemovalRepository,
+    analyses: HarvestAnalysisRepository,
+    attachments: AttachmentRepository,
     persons: PersonRepository,
     containers: HarvestContainerRepository,
     colonies: ColonyRepository,
@@ -135,7 +162,8 @@ class BatchDetailViewModel @AssistedInject constructor(
             ::Triple,
         ),
         dialog,
-    ) { batch, (entries, extractionList, removalList, peopleAndContainers), (colonyList, displayNames, apiaryOn), dialog ->
+        combine(analyses.observeOfBatch(id), attachments.observeReportCounts(), ::Pair),
+    ) { batch, (entries, extractionList, removalList, peopleAndContainers), (colonyList, displayNames, apiaryOn), dialog, (analysisList, reportCounts) ->
         val (people, containerList) = peopleAndContainers
         val live = colonyList.map { it.meta.id }.toSet()
         // LO-07, LO-08: by display name in natural order, colonies without one last.
@@ -153,8 +181,13 @@ class BatchDetailViewModel @AssistedInject constructor(
             }
             val names = people.associate { it.meta.id to it.name }
             val extractionRows = extractionList.map { extraction ->
-                ExtractionRow(extraction.meta.id, extraction.date, extraction.personId?.let(names::get), extraction.amount, HarvestRemovals.of(extraction.meta.id, removalList).size)
+                ExtractionRow(
+                    extraction.meta.id, extraction.date, extraction.personId?.let(names::get), extraction.amount, HarvestRemovals.of(extraction.meta.id, removalList).size,
+                    waterMilli = extraction.waterMilli, waterVerdict = extraction.waterMilli?.let { HoneyQuality.waterVerdict(it, batch) },
+                )
             }
+            val analysisRows = analysisList.map { AnalysisRow(it.meta.id, it.date, it.lab, reportCounts[it.meta.id] ?: 0, HoneyQuality.outsideLimits(it, batch)) }
+            val mean = HoneyQuality.meanWater(extractionList)
             val taken = extractionList.flatMap { HarvestRemovals.of(it.meta.id, removalList) }
             BatchDetailState(
                 loading = false,
@@ -165,6 +198,11 @@ class BatchDetailViewModel @AssistedInject constructor(
                     canEmpty = batch.containerId != null && batch.emptiedOn == null,
                     emptiedOn = batch.emptiedOn,
                     tasksOf = batch.containerId?.takeIf { batch.emptiedOn == null },
+                    analyses = analysisRows,
+                    outsideLimits = HoneyQuality.latest(analysisList)?.let { HoneyQuality.outsideLimits(it, batch) },
+                    analysisMissing = HoneyQuality.analysisMissing(batch, analysisList, today),
+                    meanWater = mean,
+                    meanWaterVerdict = mean?.let { HoneyQuality.waterVerdict(it, batch) },
                 ),
                 dialog = dialog,
             )
@@ -176,7 +214,7 @@ class BatchDetailViewModel @AssistedInject constructor(
         viewModelScope.launch {
             val batch = harvest.observeBatch(id).first() ?: return@launch
             if (batch.containerId == null || batch.emptiedOn != null) return@launch
-            harvest.updateBatch(id, HarvestBatchInput(batch.code, batch.date, batch.extractorName, batch.honeyType, batch.notes, batch.containerId, today))
+            harvest.updateBatch(id, batch.toInput().copy(emptiedOn = today))
         }
     }
 

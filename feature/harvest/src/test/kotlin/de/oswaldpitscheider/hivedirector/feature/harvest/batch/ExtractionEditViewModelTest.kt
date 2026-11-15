@@ -184,6 +184,61 @@ class ExtractionEditViewModelTest {
     }
 
     @Test
+    fun `HQ-01 changing the honey type with an extraction keeps the quality class and the mark`() {
+        harvest.batches.value = listOf(july.copy(honeyType = "Raps", qualityClass = de.oswaldpitscheider.hivedirector.core.model.QualityClass.LINDEN, qualityMark = true))
+        val a = removal(linde, 10_000, "Linden")
+        removals.removals.value = listOf(a)
+        val vm = form()
+        vm.toggle(a.meta.id)
+        vm.save()
+
+        vm.answer("Linden")
+
+        val saved = harvest.batches.value.single()
+        assertEquals(listOf("Linden", de.oswaldpitscheider.hivedirector.core.model.QualityClass.LINDEN, true), listOf(saved.honeyType, saved.qualityClass, saved.qualityMark))
+    }
+
+    @Test
+    fun `HQ-17 the water content is saved with the extraction, empty is no value, a wrong one is rejected`() {
+        val vm = form()
+        vm.update(vm.state.value.form.copy(amountKg = "20", water = "17,25"))
+        vm.save()
+
+        assertEquals(17_250, extractions.extractions.value.single().waterMilli)
+        val saved = extractions.extractions.value.single()
+        val again = form(saved.meta.id)
+        assertEquals("17.25", again.state.value.form.water)
+        again.update(again.state.value.form.copy(water = ""))
+        again.save()
+        assertNull(extractions.extractions.value.single().waterMilli)
+
+        val bad = form()
+        bad.update(bad.state.value.form.copy(amountKg = "20", water = "50"))
+        bad.save()
+        assertEquals(ValidationError.WATER_OUT_OF_RANGE, bad.state.value.errors[ExtractionField.WATER])
+        assertEquals(1, extractions.extractions.value.size)
+    }
+
+    @Test
+    fun `HQ-18 the water content is judged by the class and the mark of the batch`() {
+        harvest.batches.value = listOf(july.copy(qualityClass = de.oswaldpitscheider.hivedirector.core.model.QualityClass.BLOSSOM, qualityMark = true))
+        val vm = form()
+        assertNull(vm.state.value.waterVerdict)
+
+        vm.update(vm.state.value.form.copy(water = "18,5"))
+        assertEquals(de.oswaldpitscheider.hivedirector.core.model.calculation.Verdict.WITHIN, vm.state.value.waterVerdict)
+        vm.update(vm.state.value.form.copy(water = "18,6"))
+        assertEquals(de.oswaldpitscheider.hivedirector.core.model.calculation.Verdict.TOO_HIGH, vm.state.value.waterVerdict)
+        vm.update(vm.state.value.form.copy(water = "abc"))
+        assertNull(vm.state.value.waterVerdict)
+
+        harvest.batches.value = listOf(july.copy(qualityMark = false))
+        val plain = form()
+        plain.update(plain.state.value.form.copy(water = "18,6"))
+        assertEquals(de.oswaldpitscheider.hivedirector.core.model.calculation.Verdict.WITHIN, plain.state.value.waterVerdict)
+    }
+
+    @Test
     fun `HV-23 keeping the type of the batch saves the extraction and leaves the type`() {
         harvest.batches.value = listOf(july.copy(honeyType = "Raps"))
         val a = removal(linde, 10_000, "Linden")

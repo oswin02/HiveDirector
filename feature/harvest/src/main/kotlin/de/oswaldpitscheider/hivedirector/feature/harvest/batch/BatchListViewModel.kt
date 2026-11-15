@@ -3,9 +3,13 @@ package de.oswaldpitscheider.hivedirector.feature.harvest.batch
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import de.oswaldpitscheider.hivedirector.core.model.Clock
 import de.oswaldpitscheider.hivedirector.core.model.Grams
+import de.oswaldpitscheider.hivedirector.core.model.TimeZoneProvider
 import de.oswaldpitscheider.hivedirector.core.model.calculation.HarvestRemovals
 import de.oswaldpitscheider.hivedirector.core.model.calculation.HarvestTotals
+import de.oswaldpitscheider.hivedirector.core.model.calculation.HoneyQuality
+import de.oswaldpitscheider.hivedirector.core.model.repository.HarvestAnalysisRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.HarvestExtractionRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.HarvestRemovalRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.HarvestRepository
@@ -17,7 +21,8 @@ import java.time.LocalDate
 import java.util.UUID
 import javax.inject.Inject
 
-data class BatchRow(val id: UUID, val code: String, val date: LocalDate, val total: Grams)
+/** [analysisMissing]: HQ-05, a batch with the mark and no analysis in its year. */
+data class BatchRow(val id: UUID, val code: String, val date: LocalDate, val total: Grams, val analysisMissing: Boolean = false)
 
 data class BatchListState(
     val loading: Boolean = true,
@@ -32,13 +37,19 @@ class BatchListViewModel @Inject constructor(
     harvest: HarvestRepository,
     extractions: HarvestExtractionRepository,
     removals: HarvestRemovalRepository,
+    analyses: HarvestAnalysisRepository,
+    clock: Clock,
+    zones: TimeZoneProvider,
 ) : ViewModel() {
     val state: StateFlow<BatchListState> = combine(
-        harvest.observeBatches(), harvest.observeAllEntries(), extractions.observeAll(), removals.observeAll(),
-    ) { batches, entries, extractionList, removalList ->
+        harvest.observeBatches(), harvest.observeAllEntries(), extractions.observeAll(), removals.observeAll(), analyses.observeAll(),
+    ) { batches, entries, extractionList, removalList, analysisList ->
+        val today = clock.now().atZone(zones.zone()).toLocalDate()
         BatchListState(
             loading = false,
-            rows = batches.sortedByDescending { it.date }.map { BatchRow(it.meta.id, it.code, it.date, HarvestTotals.batchTotal(it, entries, extractionList)) },
+            rows = batches.sortedByDescending { it.date }.map {
+                BatchRow(it.meta.id, it.code, it.date, HarvestTotals.batchTotal(it, entries, extractionList), HoneyQuality.analysisMissing(it, analysisList, today))
+            },
             notExtracted = HarvestRemovals.open(removalList, extractionList).size,
         )
     }.stateIn(viewModelScope, SharingStarted.Eagerly, BatchListState())

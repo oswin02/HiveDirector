@@ -89,4 +89,20 @@ class HarvestInputTest {
         assertEquals("Forest", batch.honeyType)
         assertNull(batch.notes)
     }
+
+    @Test
+    fun `HQ-01 a batch has an optional quality class and the switch of the quality mark, off by default`() {
+        val plain = HarvestBatchInput(code = "L26A01", date = TODAY).toEntity(de.oswaldpitscheider.hivedirector.core.model.testMeta(), TODAY).valid()
+        assertNull(plain.qualityClass)
+        assertEquals(false, plain.qualityMark)
+
+        val marked = HarvestBatchInput(
+            code = "L26A02",
+            date = TODAY,
+            qualityClass = de.oswaldpitscheider.hivedirector.core.model.QualityClass.HONEYDEW,
+            qualityMark = true,
+        ).toEntity(de.oswaldpitscheider.hivedirector.core.model.testMeta(), TODAY).valid()
+        assertEquals(de.oswaldpitscheider.hivedirector.core.model.QualityClass.HONEYDEW, marked.qualityClass)
+        assertEquals(true, marked.qualityMark)
+    }
 }

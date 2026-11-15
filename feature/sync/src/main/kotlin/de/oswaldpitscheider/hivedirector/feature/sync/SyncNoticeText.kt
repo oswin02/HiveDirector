@@ -71,4 +71,5 @@ private fun kindLabel(kind: RecordKind): Int = when (kind) {
     RecordKind.VEHICLE -> R.string.sync_kind_vehicle
     RecordKind.TIME_ENTRY -> R.string.sync_kind_time_entry
     RecordKind.TRIP -> R.string.sync_kind_trip
+    RecordKind.HARVEST_ANALYSIS -> R.string.sync_kind_harvest_analysis
 }

@@ -12,6 +12,8 @@ import java.util.UUID
 data class AttachmentInput(
     val inspectionId: UUID? = null,
     val purchaseId: UUID? = null,
+    /** HQ-06: the analysis a lab report belongs to. */
+    val analysisId: UUID? = null,
     val kind: AttachmentKind,
     val hash: String,
     val mimeType: String,
@@ -20,14 +22,15 @@ data class AttachmentInput(
 ) {
     fun toEntity(meta: RecordMeta, position: Int): Validated<Attachment> = validate {
         val ownerOk = when (kind) {
-            AttachmentKind.PHOTO -> inspectionId != null && purchaseId == null
-            AttachmentKind.RECEIPT -> purchaseId != null && inspectionId == null
+            AttachmentKind.PHOTO -> inspectionId != null && purchaseId == null && analysisId == null
+            AttachmentKind.RECEIPT -> purchaseId != null && inspectionId == null && analysisId == null
+            AttachmentKind.LAB_REPORT -> analysisId != null && inspectionId == null && purchaseId == null
         }
         check(ownerOk, ValidationError.ATTACHMENT_OWNER_INVALID)
         check(HASH.matches(hash), ValidationError.ATTACHMENT_HASH_INVALID)
         val typeOk = when (kind) {
             AttachmentKind.PHOTO -> mimeType == Attachment.MIME_JPEG
-            AttachmentKind.RECEIPT -> mimeType == Attachment.MIME_JPEG || mimeType == Attachment.MIME_PDF
+            AttachmentKind.RECEIPT, AttachmentKind.LAB_REPORT -> mimeType == Attachment.MIME_JPEG || mimeType == Attachment.MIME_PDF
         }
         check(typeOk, ValidationError.ATTACHMENT_TYPE_NOT_ALLOWED)
         check(mimeType != Attachment.MIME_PDF || sizeBytes <= Attachment.MAX_PDF_BYTES, ValidationError.ATTACHMENT_TOO_LARGE)
@@ -42,6 +45,7 @@ data class AttachmentInput(
                 sizeBytes = sizeBytes,
                 fileName = normalizeText(fileName),
                 position = position,
+                analysisId = analysisId,
             )
         }
     }

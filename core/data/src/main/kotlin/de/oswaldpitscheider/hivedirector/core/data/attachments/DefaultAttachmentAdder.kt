@@ -34,6 +34,7 @@ class DefaultAttachmentAdder @Inject constructor(
         val input = AttachmentInput(
             inspectionId = ownerId.takeIf { kind == AttachmentKind.PHOTO },
             purchaseId = ownerId.takeIf { kind == AttachmentKind.RECEIPT },
+            analysisId = ownerId.takeIf { kind == AttachmentKind.LAB_REPORT },
             kind = kind,
             hash = file.hash,
             mimeType = file.mimeType,

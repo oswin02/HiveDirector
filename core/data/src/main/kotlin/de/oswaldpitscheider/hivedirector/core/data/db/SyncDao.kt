@@ -205,6 +205,15 @@ interface SyncDao {
     @Query("DELETE FROM template WHERE deletedAt IS NOT NULL AND deletedAt < :before")
     suspend fun purgeTemplates(before: Instant)
 
+    @Query("SELECT * FROM harvest_analysis")
+    suspend fun allHarvestAnalyses(): List<HarvestAnalysisEntity>
+
+    @Upsert
+    suspend fun upsertHarvestAnalyses(rows: List<HarvestAnalysisEntity>)
+
+    @Query("DELETE FROM harvest_analysis WHERE deletedAt IS NOT NULL AND deletedAt < :before")
+    suspend fun purgeHarvestAnalyses(before: Instant)
+
     @Query("SELECT * FROM vehicle")
     suspend fun allVehicles(): List<VehicleEntity>
 

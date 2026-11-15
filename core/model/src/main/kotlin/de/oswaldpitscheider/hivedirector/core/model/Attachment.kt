@@ -19,8 +19,10 @@ data class Attachment(
     val fileName: String?,
     /** Order within the inspection or purchase. */
     val position: Int,
+    /** HQ-06: hard reference to the honey analysis a lab report belongs to. */
+    val analysisId: UUID? = null,
 ) : SyncedRecord {
-    override val parentId: UUID? get() = inspectionId ?: purchaseId
+    override val parentId: UUID? get() = inspectionId ?: purchaseId ?: analysisId
 
     /** The file in the folder `attachments`, next to the sync file (AT-04). */
     val fileKey: String get() = fileKey(hash, mimeType)
@@ -30,6 +32,7 @@ data class Attachment(
         const val MIME_PDF = "application/pdf"
         const val MAX_PHOTOS_PER_INSPECTION = 10
         const val MAX_RECEIPTS_PER_PURCHASE = 5
+        const val MAX_REPORTS_PER_ANALYSIS = 3
         const val MAX_PDF_BYTES = 10 * 1024 * 1024
         const val PHOTO_LONG_SIDE_PX = 1600
         const val RECEIPT_LONG_SIDE_PX = 2000
@@ -42,6 +45,8 @@ data class Attachment(
 enum class AttachmentKind(val code: String) {
     PHOTO("PHOTO"),
     RECEIPT("RECEIPT"),
+    /** HQ-06: a lab report of a honey analysis. */
+    LAB_REPORT("LAB_REPORT"),
     ;
 
     companion object {

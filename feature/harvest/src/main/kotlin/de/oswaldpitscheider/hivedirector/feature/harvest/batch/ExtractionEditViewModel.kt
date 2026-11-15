@@ -13,8 +13,10 @@ import de.oswaldpitscheider.hivedirector.core.model.HarvestRemoval
 import de.oswaldpitscheider.hivedirector.core.model.Person
 import de.oswaldpitscheider.hivedirector.core.model.TimeZoneProvider
 import de.oswaldpitscheider.hivedirector.core.model.calculation.HarvestRemovals
+import de.oswaldpitscheider.hivedirector.core.model.calculation.HoneyQuality
 import de.oswaldpitscheider.hivedirector.core.model.calculation.HoneyTypes
 import de.oswaldpitscheider.hivedirector.core.model.calculation.PersonChoices
+import de.oswaldpitscheider.hivedirector.core.model.calculation.Verdict
 import de.oswaldpitscheider.hivedirector.core.model.repository.ColonyRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.HarvestExtractionRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.HarvestRemovalRepository
@@ -22,8 +24,10 @@ import de.oswaldpitscheider.hivedirector.core.model.repository.HarvestRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.PersonRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.SettingsRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.WriteResult
-import de.oswaldpitscheider.hivedirector.core.model.validation.HarvestBatchInput
+import de.oswaldpitscheider.hivedirector.core.model.validation.toInput
 import de.oswaldpitscheider.hivedirector.core.model.validation.HarvestExtractionInput
+import de.oswaldpitscheider.hivedirector.core.model.validation.Validated
+import de.oswaldpitscheider.hivedirector.core.model.validation.parseWater
 import de.oswaldpitscheider.hivedirector.core.model.validation.ValidationError
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -54,10 +58,12 @@ data class ExtractionForm(
     val selected: Set<UUID> = emptySet(),
     val amountKg: String = "",
     val amountTyped: Boolean = false,
+    /** HQ-17: the water content as typed, optional. */
+    val water: String = "",
 )
 
 /** Fields that can show an error message. */
-enum class ExtractionField { DATE, AMOUNT }
+enum class ExtractionField { DATE, AMOUNT, WATER }
 
 /** HV-23: the honey types of the removals that differ from the batch's; "keep" is always offered. */
 data class TypeQuestion(val types: List<String>, val batchType: String?)
@@ -68,6 +74,8 @@ data class ExtractionEditState(
     val form: ExtractionForm,
     val loading: Boolean = false,
     val batchCode: String? = null,
+    /** HQ-18: the batch whose class and mark decide the water limit. */
+    val batch: HarvestBatch? = null,
     /** HV-22: the open removals, and those of this extraction, newest first. */
     val available: List<AvailableRemoval> = emptyList(),
     val people: List<Person> = emptyList(),
@@ -77,6 +85,13 @@ data class ExtractionEditState(
     val closed: Boolean = false,
 ) {
     val persons: List<Pair<UUID?, String>> get() = PersonChoices.options(people, form.personId)
+
+    /** HQ-18: the typed water content against the water limit of the batch; null without a valid value. */
+    val waterVerdict: Verdict? get() {
+        val batch = batch ?: return null
+        val milli = (parseWater(form.water) as? Validated.Valid)?.value ?: return null
+        return HoneyQuality.waterVerdict(milli, batch)
+    }
 
     /** The estimated sum of the chosen removals; null while none is chosen. */
     val estimate: Grams? get() = form.selected.takeIf { it.isNotEmpty() }?.let { ids ->
@@ -114,7 +129,7 @@ class ExtractionEditViewModel @AssistedInject constructor(
 
     init {
         viewModelScope.launch { persons.observeAll().collect { people -> _state.update { it.copy(people = people) } } }
-        viewModelScope.launch { harvest.observeBatch(batchId).first()?.let { batch -> _state.update { it.copy(batchCode = batch.code) } } }
+        viewModelScope.launch { harvest.observeBatch(batchId).first()?.let { batch -> _state.update { it.copy(batchCode = batch.code, batch = batch) } } }
         viewModelScope.launch {
             combine(removals.observeAll(), extractions.observeAll(), colonies.observeDisplayNames()) { removalList, extractionList, names ->
                 allRemovals = removalList
@@ -139,7 +154,10 @@ class ExtractionEditViewModel @AssistedInject constructor(
                     } else {
                         it.copy(
                             loading = false,
-                            form = ExtractionForm(extraction.date, extraction.personId, chosen, extraction.amount.toKilograms(), amountTyped = true),
+                            form = ExtractionForm(
+                                extraction.date, extraction.personId, chosen, extraction.amount.toKilograms(), amountTyped = true,
+                                water = extraction.waterMilli?.let(::formatWater).orEmpty(),
+                            ),
                         )
                     }
                 }
@@ -186,7 +204,7 @@ class ExtractionEditViewModel @AssistedInject constructor(
                     }
                 }
             }
-            val input = HarvestExtractionInput(batchId, form.date, form.personId, form.amountKg)
+            val input = HarvestExtractionInput(batchId, form.date, form.personId, form.amountKg, form.water)
             val result = if (id == null) extractions.record(input, form.selected) else extractions.update(id, input, form.selected)
             when (result) {
                 is WriteResult.Saved -> {
@@ -212,7 +230,10 @@ class ExtractionEditViewModel @AssistedInject constructor(
     }
 }
 
-private fun HarvestBatch.toInput(honeyType: String) = HarvestBatchInput(code, date, extractorName, honeyType, notes, containerId, emptiedOn)
+private fun HarvestBatch.toInput(honeyType: String) = toInput().copy(honeyType = honeyType)
+
+/** HQ-17: a water content in % × 1000 as it is typed again: a point, no trailing zeros. */
+internal fun formatWater(milli: Int): String = BigDecimal(milli).movePointLeft(3).stripTrailingZeros().toPlainString()
 
 /** An amount as it is typed again: kg with a point, no trailing zeros. */
 private fun Grams.toKilograms(): String = BigDecimal(value).movePointLeft(3).stripTrailingZeros().toPlainString()
@@ -222,6 +243,7 @@ private fun Set<ValidationError>.toFieldErrors(): Map<ExtractionField, Validatio
         ValidationError.DATE_IN_FUTURE -> ExtractionField.DATE to error
         ValidationError.AMOUNT_INVALID_FORMAT, ValidationError.AMOUNT_TOO_MANY_DECIMALS, ValidationError.AMOUNT_NOT_POSITIVE,
         ValidationError.AMOUNT_TOO_LARGE -> ExtractionField.AMOUNT to error
+        ValidationError.WATER_OUT_OF_RANGE, ValidationError.NUMBER_INVALID_FORMAT, ValidationError.NUMBER_TOO_MANY_DECIMALS -> ExtractionField.WATER to error
         else -> null
     }
 }.toMap()

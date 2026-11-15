@@ -168,6 +168,20 @@ class BatchEditViewModelTest {
     }
 
     @Test
+    fun `HQ-01 the class and the mark are part of the form, off by default, and saved`() {
+        val vm = editOf()
+        assertEquals(listOf(null, false), listOf(vm.state.value.form.qualityClass, vm.state.value.form.qualityMark))
+
+        vm.update(vm.state.value.form.copy(code = "L26A01", qualityClass = de.oswaldpitscheider.hivedirector.core.model.QualityClass.CHESTNUT, qualityMark = true))
+        vm.save()
+
+        val saved = harvest.batches.value.single()
+        assertEquals(listOf(de.oswaldpitscheider.hivedirector.core.model.QualityClass.CHESTNUT, true), listOf(saved.qualityClass, saved.qualityMark))
+        val edit = editOf(saved.meta.id)
+        assertEquals(listOf(de.oswaldpitscheider.hivedirector.core.model.QualityClass.CHESTNUT, true), listOf(edit.state.value.form.qualityClass, edit.state.value.form.qualityMark))
+    }
+
+    @Test
     fun `HV-27 editing a batch keeps its container and the day it was emptied`() {
         val bucket = HarvestContainer(testMeta(), "Eimer 1")
         containers.containers.value = listOf(bucket)

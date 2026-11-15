@@ -33,6 +33,11 @@ class RoomAttachmentRepository @Inject constructor(
     override fun observeReceipts(purchaseId: UUID): Flow<List<Attachment>> =
         attachments.observeReceipts(purchaseId).map { rows -> rows.map { it.toDomain() } }
 
+    override fun observeReports(analysisId: UUID): Flow<List<Attachment>> =
+        attachments.observeReports(analysisId).map { rows -> rows.map { it.toDomain() } }
+
+    override fun observeReportCounts(): Flow<Map<UUID, Int>> = attachments.observeReportCounts()
+
     override fun observeReceiptCounts(): Flow<Map<UUID, Int>> = attachments.observeReceiptCounts()
 
     override fun observePhotoCounts(): Flow<Map<UUID, Int>> = attachments.observePhotoCounts()
@@ -47,19 +52,25 @@ class RoomAttachmentRepository @Inject constructor(
     override suspend fun add(input: AttachmentInput): WriteResult<Attachment> {
         val stamp = stamp(clock, devices)
         return db.withTransaction {
-            val ownerId = input.inspectionId ?: input.purchaseId
+            val ownerId = input.inspectionId ?: input.purchaseId ?: input.analysisId
             // The owner must be there; a photo of a deleted inspection is not saved (hard reference, ADR 0010).
             val ownerLive = when (input.kind) {
                 AttachmentKind.PHOTO -> input.inspectionId?.let { db.inspectionDao().findLive(it) } != null
                 AttachmentKind.RECEIPT -> input.purchaseId?.let { db.medicinePurchaseDao().findLive(it) } != null
+                AttachmentKind.LAB_REPORT -> input.analysisId?.let { db.harvestAnalysisDao().findLive(it) } != null
             }
             if (ownerId != null && !ownerLive) return@withTransaction WriteResult.NotFound
             val count = when {
                 input.inspectionId != null -> attachments.countOfInspection(input.inspectionId!!)
                 input.purchaseId != null -> attachments.countOfPurchase(input.purchaseId!!)
+                input.analysisId != null -> attachments.countOfAnalysis(input.analysisId!!)
                 else -> 0
             }
-            val limit = if (input.kind == AttachmentKind.PHOTO) Attachment.MAX_PHOTOS_PER_INSPECTION else Attachment.MAX_RECEIPTS_PER_PURCHASE
+            val limit = when (input.kind) {
+                AttachmentKind.PHOTO -> Attachment.MAX_PHOTOS_PER_INSPECTION
+                AttachmentKind.RECEIPT -> Attachment.MAX_RECEIPTS_PER_PURCHASE
+                AttachmentKind.LAB_REPORT -> Attachment.MAX_REPORTS_PER_ANALYSIS
+            }
             val position = ownerId?.let { attachments.nextPosition(it) } ?: 0
             when (val validated = input.toEntity(stamp.newMeta(ids), position)) {
                 is Validated.Invalid -> WriteResult.Rejected(validated.errors)

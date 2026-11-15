@@ -34,7 +34,7 @@ class AttachmentImporter @Inject constructor(
         try {
             val type = context.contentResolver.getType(uri) ?: typeOfFile(uri)
             when {
-                type == Attachment.MIME_PDF && kind == AttachmentKind.RECEIPT -> pdf(uri)
+                type == Attachment.MIME_PDF && kind != AttachmentKind.PHOTO -> pdf(uri)
                 type?.startsWith("image/") == true -> image(uri, if (kind == AttachmentKind.PHOTO) Attachment.PHOTO_LONG_SIDE_PX else Attachment.RECEIPT_LONG_SIDE_PX)
                 else -> ImportResult.Failed(ImportError.UNSUPPORTED_TYPE)
             }

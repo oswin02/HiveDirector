@@ -66,7 +66,10 @@ class BatchDetailViewModelTest {
     private val containers = FakeHarvestContainerRepository()
     private val today = java.time.LocalDate.of(2026, 9, 20)
 
-    private fun detail() = BatchDetailViewModel(sept.meta.id, harvest, extractions, removals, persons, containers, colonies, hives, apiaries, de.oswaldpitscheider.hivedirector.core.model.Clock { today.atTime(10, 0).toInstant(java.time.ZoneOffset.UTC) }, de.oswaldpitscheider.hivedirector.core.testing.TEST_ZONE)
+    private val analyses = de.oswaldpitscheider.hivedirector.core.testing.FakeHarvestAnalysisRepository(harvest)
+    private val attachments = de.oswaldpitscheider.hivedirector.core.testing.FakeAttachmentRepository()
+
+    private fun detail() = BatchDetailViewModel(sept.meta.id, harvest, extractions, removals, analyses, attachments, persons, containers, colonies, hives, apiaries, de.oswaldpitscheider.hivedirector.core.model.Clock { today.atTime(10, 0).toInstant(java.time.ZoneOffset.UTC) }, de.oswaldpitscheider.hivedirector.core.testing.TEST_ZONE)
 
     private val BatchDetailViewModel.content get() = state.value.content!!
 
@@ -258,6 +261,18 @@ class BatchDetailViewModelTest {
     }
 
     @Test
+    fun `HQ-01 container emptied keeps the quality class and the mark of the batch`() {
+        val bucket = HarvestContainer(testMeta(), "Eimer 1")
+        containers.containers.value = listOf(bucket)
+        harvest.batches.value = listOf(sept.copy(containerId = bucket.meta.id, qualityClass = de.oswaldpitscheider.hivedirector.core.model.QualityClass.HEATHER, qualityMark = true))
+
+        detail().emptyContainer()
+
+        val saved = harvest.batches.value.single()
+        assertEquals(listOf(de.oswaldpitscheider.hivedirector.core.model.QualityClass.HEATHER, true), listOf(saved.qualityClass, saved.qualityMark))
+    }
+
+    @Test
     fun `HV-32 the batch shows the tasks of its container as long as it is in it`() {
         val bucket = HarvestContainer(testMeta(), "Eimer 1")
         containers.containers.value = listOf(bucket)
@@ -268,5 +283,68 @@ class BatchDetailViewModelTest {
         vm.emptyContainer()
 
         assertNull(vm.content.tasksOf)
+    }
+
+    private fun analysis(date: String, water: Int? = null, hmf: Int? = null, batch: de.oswaldpitscheider.hivedirector.core.model.HarvestBatch = sept) =
+        de.oswaldpitscheider.hivedirector.core.model.HarvestAnalysis(testMeta(), batch.meta.id, LocalDate.parse(date), "Labor", waterMilli = water, hmfMilli = hmf)
+
+    @Test
+    fun `HQ-03 the batch lists its analyses newest first with the number of lab reports`() {
+        val old = analysis("2026-09-10", water = 17_000)
+        val new = analysis("2026-09-18", water = 17_500)
+        analyses.analyses.value = listOf(old, new)
+        attachments.attachments.value = listOf(
+            de.oswaldpitscheider.hivedirector.core.model.Attachment(
+                testMeta(), null, null, de.oswaldpitscheider.hivedirector.core.model.AttachmentKind.LAB_REPORT, "e".repeat(64), "application/pdf", 10, null, 0, analysisId = new.meta.id,
+            ),
+        )
+
+        val rows = detail().content.analyses
+
+        assertEquals(listOf(new.meta.id, old.meta.id), rows.map { it.id })
+        assertEquals(listOf(1, 0), rows.map { it.reports })
+        assertEquals(listOf(LocalDate.parse("2026-09-18"), "Labor"), listOf(rows.first().date, rows.first().lab))
+    }
+
+    @Test
+    fun `HQ-04 the batch shows how many values of its latest analysis are outside the limits`() {
+        harvest.batches.value = listOf(sept.copy(qualityClass = de.oswaldpitscheider.hivedirector.core.model.QualityClass.BLOSSOM, qualityMark = true))
+        analyses.analyses.value = listOf(analysis("2026-09-10", water = 19_000, hmf = 30_000), analysis("2026-09-18", water = 17_500, hmf = 20_000))
+
+        val vm = detail()
+        assertEquals(1, vm.content.outsideLimits)
+
+        harvest.batches.value = listOf(sept.copy(qualityMark = false))
+        assertEquals(0, vm.content.outsideLimits)
+    }
+
+    @Test
+    fun `HQ-04 a batch without an analysis shows no verdict`() {
+        assertNull(detail().content.outsideLimits)
+    }
+
+    @Test
+    fun `HQ-05 a batch with the mark and no analysis in its year shows the hint, later in the year`() {
+        harvest.batches.value = listOf(sept.copy(qualityMark = true))
+        val vm = detail()
+        // Today is 20 September 2026 in this test: the hint waits until 1 October.
+        assertEquals(false, vm.content.analysisMissing)
+    }
+
+    @Test
+    fun `HQ-17 an extraction row shows its water content with its verdict, HQ-19 the batch the mean`() {
+        harvest.batches.value = listOf(sept.copy(qualityClass = de.oswaldpitscheider.hivedirector.core.model.QualityClass.BLOSSOM, qualityMark = true))
+        val a = HarvestExtraction(testMeta(), sept.meta.id, LocalDate.parse("2026-09-06"), null, Grams(30_000), waterMilli = 17_000)
+        val b = HarvestExtraction(testMeta(), sept.meta.id, LocalDate.parse("2026-09-08"), null, Grams(10_000), waterMilli = 20_000)
+        extractions.extractions.value = listOf(a, b)
+
+        val content = detail().content
+
+        assertEquals(
+            listOf(20_000 to de.oswaldpitscheider.hivedirector.core.model.calculation.Verdict.TOO_HIGH, 17_000 to de.oswaldpitscheider.hivedirector.core.model.calculation.Verdict.WITHIN),
+            content.extractions.map { it.waterMilli!! to it.waterVerdict!! },
+        )
+        assertEquals(17_750, content.meanWater)
+        assertEquals(de.oswaldpitscheider.hivedirector.core.model.calculation.Verdict.WITHIN, content.meanWaterVerdict)
     }
 }

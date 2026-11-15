@@ -1,6 +1,7 @@
 package de.oswaldpitscheider.hivedirector.core.model.sync
 
 import de.oswaldpitscheider.hivedirector.core.model.HiveStay
+import de.oswaldpitscheider.hivedirector.core.model.HarvestAnalysis
 import de.oswaldpitscheider.hivedirector.core.model.HarvestBatch
 import de.oswaldpitscheider.hivedirector.core.model.ContainerType
 import de.oswaldpitscheider.hivedirector.core.model.HarvestContainer
@@ -57,7 +58,7 @@ class SyncFileCodecTest {
         val text = SyncFileCodec.encode(file)
         val apiary = json(text)["apiaries"]!!.jsonArray.single().jsonObject
 
-        assertTrue(text.startsWith("{\"format\":\"hivedirector-sync\",\"formatVersion\":10,\"area\":\"bees\",\"writtenAt\":"), text.take(80))
+        assertTrue(text.startsWith("{\"format\":\"hivedirector-sync\",\"formatVersion\":11,\"area\":\"bees\",\"writtenAt\":"), text.take(80))
         assertFalse(text.trimEnd().contains('\n'))
         assertEquals("null", apiary["notes"].toString())
         assertEquals(
@@ -121,7 +122,7 @@ class SyncFileCodecTest {
             listOf(
                 "format", "formatVersion", "area", "writtenAt", "writtenBy", "devices", "apiaries", "hives", "colonies",
                 "colonyPlacements", "hiveStays", "inspections", "treatments", "harvestBatches", "harvestEntries", "persons", "tasks",
-                "ownHiveTypes", "templates", "hiveTypeSettings", "harvestRemovals", "harvestExtractions", "harvestContainers", "containerTypes", "attachments", "medicinePurchases", "vehicles",
+                "ownHiveTypes", "templates", "hiveTypeSettings", "harvestRemovals", "harvestExtractions", "harvestContainers", "containerTypes", "attachments", "medicinePurchases", "vehicles", "harvestAnalyses",
             ),
             json(SyncFileCodec.encode(file)).keys.toList(),
         )
@@ -196,7 +197,7 @@ class SyncFileCodecTest {
         val text = SyncFileCodec.encode(file)
         val root = json(text)
 
-        assertEquals("ownHiveTypes", root.keys.toList()[root.keys.size - 10])
+        assertEquals("ownHiveTypes", root.keys.toList()[root.keys.size - 11])
         val warre = root["ownHiveTypes"]!!.jsonArray.single().jsonObject
         assertEquals("\"Warré\"", warre["name"].toString())
         assertEquals("\"OLIVE\"", warre["colour"].toString())
@@ -224,7 +225,7 @@ class SyncFileCodecTest {
     fun `TP-01 format 5 holds the templates after all other arrays, with every field of the data model`() {
         val root = json(SyncFileCodec.encode(file))
 
-        assertEquals("templates", root.keys.toList().dropLast(8).last())
+        assertEquals("templates", root.keys.toList().dropLast(9).last())
         val templates = root["templates"]!!.jsonArray.map { it.jsonObject }
         assertEquals(
             listOf(
@@ -256,7 +257,7 @@ class SyncFileCodecTest {
     fun `HT-11 format 6 holds the changes of the predefined types after all other arrays, and the new fields of the own types`() {
         val root = json(SyncFileCodec.encode(file))
 
-        assertEquals("hiveTypeSettings", root.keys.toList().dropLast(7).last())
+        assertEquals("hiveTypeSettings", root.keys.toList().dropLast(8).last())
         val setting = root["hiveTypeSettings"]!!.jsonArray.single().jsonObject
         assertEquals(
             listOf("id", "version", "updatedAt", "updatedBy", "deletedAt", "code", "name", "colour", "removalAllowed", "combWeightGrams", "prefix", "labelWidthMm", "labelHeightMm"),
@@ -282,7 +283,7 @@ class SyncFileCodecTest {
     fun `HV-12 format 6 holds the removals after all other arrays, with every field of the data model`() {
         val root = json(SyncFileCodec.encode(file))
 
-        assertEquals("harvestRemovals", root.keys.toList().dropLast(6).last())
+        assertEquals("harvestRemovals", root.keys.toList().dropLast(7).last())
         val removal = root["harvestRemovals"]!!.jsonArray.single().jsonObject
         assertEquals(
             listOf("id", "version", "updatedAt", "updatedBy", "deletedAt", "colonyId", "date", "combs", "amountGrams", "amountEntered", "honeyType", "personId", "extractionId"),
@@ -295,9 +296,9 @@ class SyncFileCodecTest {
     fun `HV-22 format 6 holds the extractions after all other arrays, with every field of the data model`() {
         val root = json(SyncFileCodec.encode(file))
 
-        assertEquals("harvestExtractions", root.keys.toList().dropLast(5).last())
+        assertEquals("harvestExtractions", root.keys.toList().dropLast(6).last())
         val extraction = root["harvestExtractions"]!!.jsonArray.single().jsonObject
-        assertEquals(listOf("id", "version", "updatedAt", "updatedBy", "deletedAt", "batchId", "date", "personId", "amountGrams"), extraction.keys.toList())
+        assertEquals(listOf("id", "version", "updatedAt", "updatedBy", "deletedAt", "batchId", "date", "personId", "amountGrams", "waterMilli"), extraction.keys.toList())
         assertEquals(listOf("\"2026-07-12\"", "38500"), listOf("date", "amountGrams").map { extraction[it].toString() })
     }
 
@@ -305,7 +306,7 @@ class SyncFileCodecTest {
     fun `HV-26 format 6 holds the containers after all other arrays, and the batches name their container`() {
         val root = json(SyncFileCodec.encode(file))
 
-        assertEquals("harvestContainers", root.keys.toList().dropLast(4).last())
+        assertEquals("harvestContainers", root.keys.toList().dropLast(5).last())
         val container = root["harvestContainers"]!!.jsonArray.single().jsonObject
         assertEquals(listOf("id", "version", "updatedAt", "updatedBy", "deletedAt", "name", "typeId"), container.keys.toList())
         val batch = root["harvestBatches"]!!.jsonArray.single().jsonObject
@@ -324,7 +325,7 @@ class SyncFileCodecTest {
     fun `HV-28 HT-13 HT-14 format 7 holds the container types after all other arrays, and the label size and prefix of every type`() {
         val root = json(SyncFileCodec.encode(file))
 
-        assertEquals("containerTypes", root.keys.toList().let { it[it.size - 4] })
+        assertEquals("containerTypes", root.keys.toList().let { it[it.size - 5] })
         val type = root["containerTypes"]!!.jsonArray.single().jsonObject
         assertEquals(listOf("id", "version", "updatedAt", "updatedBy", "deletedAt", "name", "prefix", "labelWidthMm", "labelHeightMm"), type.keys.toList())
         assertEquals(listOf("\"Eimer\"", "\"EI-\"", "45", "50"), listOf("name", "prefix", "labelWidthMm", "labelHeightMm").map { type[it].toString() })
@@ -368,10 +369,10 @@ class SyncFileCodecTest {
     fun `AT-04 AT-12 format 9 holds the attachments and the purchases after all other arrays, and treatments name their purchase`() {
         val root = json(SyncFileCodec.encode(file))
 
-        assertEquals(listOf("attachments", "medicinePurchases"), root.keys.toList().dropLast(1).takeLast(2))
+        assertEquals(listOf("attachments", "medicinePurchases"), root.keys.toList().dropLast(2).takeLast(2))
         val photo = root["attachments"]!!.jsonArray.map { it.jsonObject }.single { it["kind"].toString() == "\"PHOTO\"" }
         assertEquals(
-            listOf("id", "version", "updatedAt", "updatedBy", "deletedAt", "inspectionId", "purchaseId", "kind", "hash", "mimeType", "sizeBytes", "fileName", "position"),
+            listOf("id", "version", "updatedAt", "updatedBy", "deletedAt", "inspectionId", "purchaseId", "analysisId", "kind", "hash", "mimeType", "sizeBytes", "fileName", "position"),
             photo.keys.toList(),
         )
         assertEquals(listOf("null", "\"image/jpeg\"", "412000", "null", "0"), listOf("purchaseId", "mimeType", "sizeBytes", "fileName", "position").map { photo[it].toString() })
@@ -398,7 +399,7 @@ class SyncFileCodecTest {
     fun `BU-09 format 10 holds the vehicles last in the beekeeping file, with every field of the data model`() {
         val root = json(SyncFileCodec.encode(file))
 
-        assertEquals("vehicles", root.keys.last())
+        assertEquals(listOf("medicinePurchases", "vehicles"), root.keys.toList().dropLast(1).takeLast(2))
         val vehicle = root["vehicles"]!!.jsonArray.single().jsonObject
         assertEquals(listOf("name", "plate", "active"), vehicle.keys.toList().drop(5))
         assertEquals(listOf("\"Transporter\"", "\"BZ 123 AB\"", "true"), listOf("name", "plate", "active").map { vehicle[it].toString() })
@@ -409,7 +410,7 @@ class SyncFileCodecTest {
         val text = SyncFileCodec.encode(SyncFixtures.personFile)
         val root = json(text)
 
-        assertTrue(text.startsWith("{\"format\":\"hivedirector-sync\",\"formatVersion\":10,\"area\":\"person\",\"personId\":\"${SyncFixtures.person.meta.id}\",\"writtenAt\":"), text.take(150))
+        assertTrue(text.startsWith("{\"format\":\"hivedirector-sync\",\"formatVersion\":11,\"area\":\"person\",\"personId\":\"${SyncFixtures.person.meta.id}\",\"writtenAt\":"), text.take(150))
         assertEquals(listOf("devices", "timeEntries", "trips"), root.keys.toList().drop(6))
         val entry = root["timeEntries"]!!.jsonArray.single().jsonObject
         assertEquals(
@@ -474,11 +475,12 @@ class SyncFileCodecTest {
         assertEquals(SyncFixtures.purchase.meta.id, SyncFixtures.receipt.parentId)
     }
 
-    /** Files before the containers (HV-26) hold batches that are in no container, no task of a container (HV-30), no attachment and no purchase (AT-12). */
+    /** Files before the containers (HV-26) hold batches that are in no container, no task of a container (HV-30), no attachment and no purchase (AT-12), no quality data (HQ-12). */
     private fun SyncFile.withoutBatchContainers(): SyncFile = copy(
         items = items.mapNotNull { item ->
             when (val record = (item as? SyncItem.Live)?.record) {
-                is HarvestBatch -> SyncItem.Live(record.copy(containerId = null, emptiedOn = null))
+                is HarvestBatch -> SyncItem.Live(record.copy(containerId = null, emptiedOn = null, qualityClass = null, qualityMark = false))
+                is HarvestAnalysis -> null
                 is Task -> item.takeIf { record.containerId == null }
                 is Attachment, is MedicinePurchase -> null
                 is Treatment -> SyncItem.Live(record.copy(purchaseId = null))
@@ -486,4 +488,47 @@ class SyncFileCodecTest {
             }
         },
     )
+
+    @Test
+    fun `HQ-12 format 11 holds the analyses last, batches with class and mark, extractions with water and lab reports with their analysis`() {
+        val root = json(SyncFileCodec.encode(file))
+
+        assertEquals("harvestAnalyses", root.keys.last())
+        val analysis = root["harvestAnalyses"]!!.jsonArray.single().jsonObject
+        assertEquals(
+            listOf(
+                "batchId", "date", "lab", "waterMilli", "hmfMilli", "diastaseMilli", "sugarSumMilli", "sucroseMilli", "insolubleMilli",
+                "freeAcidsMilli", "conductivityMilli", "notes",
+            ),
+            analysis.keys.toList().drop(5),
+        )
+        val batch = root["harvestBatches"]!!.jsonArray.single().jsonObject
+        assertEquals(listOf("qualityClass", "qualityMark"), batch.keys.toList().takeLast(2))
+        assertEquals(listOf("\"HEATHER\"", "true"), listOf(batch["qualityClass"].toString(), batch["qualityMark"].toString()))
+        val extraction = root["harvestExtractions"]!!.jsonArray.single().jsonObject
+        assertEquals(listOf("amountGrams", "waterMilli"), extraction.keys.toList().takeLast(2))
+        val report = root["attachments"]!!.jsonArray.map { it.jsonObject }.single { it["kind"].toString() == "\"LAB_REPORT\"" }
+        assertEquals(listOf("inspectionId", "purchaseId", "analysisId"), report.keys.toList().drop(5).take(3))
+        assertEquals("\"${SyncFixtures.analysis.meta.id}\"", report["analysisId"].toString())
+    }
+
+    @Test
+    fun `HQ-12 a file of format 10 is read without analyses, batches have no class and no mark, extractions no water`() {
+        val read = (SyncFileCodec.decode(example(10)) as SyncDecodeResult.Ok).file
+        val records = read.items.filterIsInstance<SyncItem.Live>().map { it.record }
+
+        assertTrue(read.items.none { it.kind == RecordKind.HARVEST_ANALYSIS })
+        records.filterIsInstance<de.oswaldpitscheider.hivedirector.core.model.HarvestBatch>().forEach {
+            assertEquals(null, it.qualityClass)
+            assertFalse(it.qualityMark)
+        }
+        records.filterIsInstance<de.oswaldpitscheider.hivedirector.core.model.HarvestExtraction>().forEach { assertEquals(null, it.waterMilli) }
+        records.filterIsInstance<de.oswaldpitscheider.hivedirector.core.model.Attachment>().forEach { assertEquals(null, it.analysisId) }
+    }
+
+    @Test
+    fun `HQ-06 HQ-12 a lab report is deleted with its analysis, and an analysis with its batch`() {
+        assertEquals(SyncFixtures.analysis.meta.id, SyncFixtures.labReport.parentId)
+        assertEquals(SyncFixtures.batch.meta.id, SyncFixtures.analysis.parentId)
+    }
 }

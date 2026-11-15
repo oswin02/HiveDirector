@@ -33,6 +33,7 @@ class FakeAttachmentAdder(
         val hash = Sha256.hex(bytes)
         val input = AttachmentInput(
             inspectionId = ownerId.takeIf { kind == AttachmentKind.PHOTO }, purchaseId = ownerId.takeIf { kind == AttachmentKind.RECEIPT },
+            analysisId = ownerId.takeIf { kind == AttachmentKind.LAB_REPORT },
             kind = kind, hash = hash, mimeType = Attachment.MIME_JPEG, sizeBytes = bytes.size,
         )
         // The file first, as the real adder does, so a record never names a file that is not there.

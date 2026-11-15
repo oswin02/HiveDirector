@@ -7,6 +7,7 @@ import de.oswaldpitscheider.hivedirector.core.model.ColonyOrigin
 import de.oswaldpitscheider.hivedirector.core.model.ColonyPlacement
 import de.oswaldpitscheider.hivedirector.core.model.ColonyStatus
 import de.oswaldpitscheider.hivedirector.core.model.Grams
+import de.oswaldpitscheider.hivedirector.core.model.HarvestAnalysis
 import de.oswaldpitscheider.hivedirector.core.model.HarvestBatch
 import de.oswaldpitscheider.hivedirector.core.model.HarvestEntry
 import de.oswaldpitscheider.hivedirector.core.model.Hive
@@ -17,6 +18,7 @@ import de.oswaldpitscheider.hivedirector.core.model.Inspection
 import de.oswaldpitscheider.hivedirector.core.model.QueenCells
 import de.oswaldpitscheider.hivedirector.core.model.RecordMeta
 import de.oswaldpitscheider.hivedirector.core.model.Person
+import de.oswaldpitscheider.hivedirector.core.model.QualityClass
 import de.oswaldpitscheider.hivedirector.core.model.HiveType
 import de.oswaldpitscheider.hivedirector.core.model.Attachment
 import de.oswaldpitscheider.hivedirector.core.model.AttachmentKind
@@ -80,9 +82,9 @@ fun OwnHiveTypeEntity.toDomain() = OwnHiveType(
 /** HT-13: both sides or no size. */
 private fun labelSize(width: Int?, height: Int?): LabelSize? = if (width != null && height != null) LabelSize(width, height) else null
 
-fun HarvestExtraction.toEntity(syncedVersion: Int?) = HarvestExtractionEntity(meta.toColumns(syncedVersion), batchId, date, personId, amount.value)
+fun HarvestExtraction.toEntity(syncedVersion: Int?) = HarvestExtractionEntity(meta.toColumns(syncedVersion), batchId, date, personId, amount.value, waterMilli)
 
-fun HarvestExtractionEntity.toDomain() = HarvestExtraction(meta.toDomain(), batchId, date, personId, Grams(amountGrams))
+fun HarvestExtractionEntity.toDomain() = HarvestExtraction(meta.toDomain(), batchId, date, personId, Grams(amountGrams), waterMilli)
 
 fun HarvestRemoval.toEntity(syncedVersion: Int?) = HarvestRemovalEntity(
     meta.toColumns(syncedVersion), colonyId, date, combs, amount?.value, amountEntered, honeyType, personId, extractionId,
@@ -161,10 +163,10 @@ fun TreatmentEntity.toDomain() =
     Treatment(meta.toDomain(), colonyId, date, endDate, product, dose, withdrawalDays, notes, personId, purchaseId)
 
 fun Attachment.toEntity(syncedVersion: Int?) =
-    AttachmentEntity(meta.toColumns(syncedVersion), inspectionId, purchaseId, kind.code, hash, mimeType, sizeBytes, fileName, position)
+    AttachmentEntity(meta.toColumns(syncedVersion), inspectionId, purchaseId, kind.code, hash, mimeType, sizeBytes, fileName, position, analysisId)
 
 fun AttachmentEntity.toDomain() =
-    Attachment(meta.toDomain(), inspectionId, purchaseId, checkNotNull(AttachmentKind.fromCode(kind)), hash, mimeType, sizeBytes, fileName, position)
+    Attachment(meta.toDomain(), inspectionId, purchaseId, checkNotNull(AttachmentKind.fromCode(kind)), hash, mimeType, sizeBytes, fileName, position, analysisId)
 
 fun MedicinePurchase.toEntity(syncedVersion: Int?) =
     MedicinePurchaseEntity(meta.toColumns(syncedVersion), product, activeIngredient, batchNumber, purchasedOn, supplier, quantity, notes)
@@ -189,9 +191,22 @@ fun TripEntity.toDomain() =
     Trip(meta.toDomain(), personId, vehicleId, date, distanceKm, startKm, endKm, fromApiaryId, fromText, toApiaryId, toText, purpose)
 
 fun HarvestBatch.toEntity(syncedVersion: Int?) =
-    HarvestBatchEntity(meta.toColumns(syncedVersion), code, date, extractorName, honeyType, notes, containerId, emptiedOn)
+    HarvestBatchEntity(meta.toColumns(syncedVersion), code, date, extractorName, honeyType, notes, containerId, emptiedOn, qualityClass?.code, qualityMark)
 
-fun HarvestBatchEntity.toDomain() = HarvestBatch(meta.toDomain(), code, date, extractorName, honeyType, notes, containerId, emptiedOn)
+fun HarvestBatchEntity.toDomain() = HarvestBatch(
+    meta.toDomain(), code, date, extractorName, honeyType, notes, containerId, emptiedOn,
+    qualityClass?.let { QualityClass.fromCode(it) }, qualityMark,
+)
+
+fun HarvestAnalysis.toEntity(syncedVersion: Int?) = HarvestAnalysisEntity(
+    meta.toColumns(syncedVersion), batchId, date, lab, waterMilli, hmfMilli, diastaseMilli, sugarSumMilli, sucroseMilli, insolubleMilli,
+    freeAcidsMilli, conductivityMilli, notes,
+)
+
+fun HarvestAnalysisEntity.toDomain() = HarvestAnalysis(
+    meta.toDomain(), batchId, date, lab, waterMilli, hmfMilli, diastaseMilli, sugarSumMilli, sucroseMilli, insolubleMilli, freeAcidsMilli,
+    conductivityMilli, notes,
+)
 
 fun HarvestContainer.toEntity(syncedVersion: Int?) = HarvestContainerEntity(meta.toColumns(syncedVersion), name, typeId)
 

@@ -8,7 +8,9 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.OutlinedButton
+import de.oswaldpitscheider.hivedirector.core.model.QualityClass
 import de.oswaldpitscheider.hivedirector.core.ui.component.PickerField
+import de.oswaldpitscheider.hivedirector.core.ui.component.SwitchRow
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -94,6 +96,26 @@ internal fun BatchEditScreen(
                 if (state.isNew) {
                     OutlinedButton(onClick = onScanContainer, modifier = Modifier.padding(top = 8.dp)) { Text(stringResource(R.string.harvest_batch_container_scan)) }
                 }
+            }
+            // HQ-01: the kind of honey decides some limits, the switch asks for those of the Pflichtenheft.
+            PickerField(
+                label = stringResource(R.string.harvest_quality_class),
+                options = listOf<Pair<QualityClass?, String>>(null to stringResource(R.string.harvest_quality_class_none)) +
+                    QualityClass.entries.map { it as QualityClass? to qualityClassLabel(it) },
+                selected = form.qualityClass,
+                onSelect = { update(form.copy(qualityClass = it)) },
+            )
+            Column {
+                SwitchRow(
+                    label = stringResource(R.string.harvest_quality_mark),
+                    checked = form.qualityMark,
+                    onCheckedChange = { update(form.copy(qualityMark = it)) },
+                )
+                Text(
+                    stringResource(R.string.harvest_quality_mark_hint),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
             }
             FormTextField(stringResource(R.string.harvest_batch_extractor), form.extractorName, { update(form.copy(extractorName = it)) })
             FormTextField(stringResource(R.string.harvest_batch_honey_type), form.honeyType, { update(form.copy(honeyType = it)) })

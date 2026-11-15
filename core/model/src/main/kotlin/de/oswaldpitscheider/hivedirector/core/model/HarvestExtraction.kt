@@ -13,6 +13,8 @@ data class HarvestExtraction(
     val personId: UUID?,
     /** What the beekeeper entered, preset with the estimate of the removals. */
     val amount: Grams,
+    /** HQ-17: the water content read from the refractometer, in % × 1000. */
+    val waterMilli: Int? = null,
 ) : SyncedRecord {
     override val parentId: UUID? get() = batchId
 }

@@ -33,3 +33,22 @@ class HarvestExtractionInputTest {
         input(kg = "0").toEntity(testMeta(), today).assertRejectedWithExactly(AMOUNT_NOT_POSITIVE)
     }
 }
+
+class HarvestExtractionWaterTest {
+
+    private val today = java.time.LocalDate.of(2026, 7, 12)
+
+    private fun input(water: String) = HarvestExtractionInput(java.util.UUID.randomUUID(), today, null, "20", water)
+
+    @org.junit.jupiter.api.Test
+    fun `HQ-17 the water content is optional, from 5 to 40 percent with up to two decimals`() {
+        assertEquals(null, input("").toEntity(testMeta(), today).valid().waterMilli)
+        assertEquals(17_250, input("17,25").toEntity(testMeta(), today).valid().waterMilli)
+        assertEquals(5_000, input("5").toEntity(testMeta(), today).valid().waterMilli)
+        assertEquals(40_000, input("40.0").toEntity(testMeta(), today).valid().waterMilli)
+        input("4,99").toEntity(testMeta(), today).assertRejectedWithExactly(ValidationError.WATER_OUT_OF_RANGE)
+        input("40,01").toEntity(testMeta(), today).assertRejectedWithExactly(ValidationError.WATER_OUT_OF_RANGE)
+        input("17,255").toEntity(testMeta(), today).assertRejectedWithExactly(ValidationError.NUMBER_TOO_MANY_DECIMALS)
+        input("x").toEntity(testMeta(), today).assertRejectedWithExactly(ValidationError.NUMBER_INVALID_FORMAT)
+    }
+}

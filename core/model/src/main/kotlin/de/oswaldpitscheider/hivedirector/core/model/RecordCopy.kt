@@ -26,4 +26,5 @@ fun <T : SyncedRecord> T.withMeta(meta: RecordMeta): T = when (this as SyncedRec
     is Vehicle -> (this as Vehicle).copy(meta = meta)
     is TimeEntry -> (this as TimeEntry).copy(meta = meta)
     is Trip -> (this as Trip).copy(meta = meta)
+    is HarvestAnalysis -> (this as HarvestAnalysis).copy(meta = meta)
 } as T

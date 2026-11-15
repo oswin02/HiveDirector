@@ -1,6 +1,7 @@
 package de.oswaldpitscheider.hivedirector.core.model.validation
 
 import de.oswaldpitscheider.hivedirector.core.model.HarvestBatch
+import de.oswaldpitscheider.hivedirector.core.model.QualityClass
 import de.oswaldpitscheider.hivedirector.core.model.RecordMeta
 import java.time.LocalDate
 import java.util.UUID
@@ -14,6 +15,8 @@ data class HarvestBatchInput(
     val notes: String? = null,
     val containerId: UUID? = null,
     val emptiedOn: LocalDate? = null,
+    val qualityClass: QualityClass? = null,
+    val qualityMark: Boolean = false,
 ) {
     fun toEntity(meta: RecordMeta, today: LocalDate): Validated<HarvestBatch> = validate {
         val code = required(normalizeText(code), ValidationError.BATCH_CODE_MISSING)
@@ -31,7 +34,22 @@ data class HarvestBatchInput(
                 notes = normalizeText(notes),
                 containerId = containerId,
                 emptiedOn = emptiedOn,
+                qualityClass = qualityClass,
+                qualityMark = qualityMark,
             )
         }
     }
 }
+
+/** The form values of an existing batch, so a change of one field leaves the others as they are. */
+fun HarvestBatch.toInput() = HarvestBatchInput(
+    code = code,
+    date = date,
+    extractorName = extractorName,
+    honeyType = honeyType,
+    notes = notes,
+    containerId = containerId,
+    emptiedOn = emptiedOn,
+    qualityClass = qualityClass,
+    qualityMark = qualityMark,
+)

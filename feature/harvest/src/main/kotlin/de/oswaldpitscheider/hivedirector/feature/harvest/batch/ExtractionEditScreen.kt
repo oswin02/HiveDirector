@@ -27,6 +27,7 @@ import de.oswaldpitscheider.hivedirector.core.ui.component.DateField
 import de.oswaldpitscheider.hivedirector.core.ui.component.FormActions
 import de.oswaldpitscheider.hivedirector.core.ui.component.FormTextField
 import de.oswaldpitscheider.hivedirector.core.ui.component.PersonField
+import de.oswaldpitscheider.hivedirector.core.model.calculation.Verdict
 import de.oswaldpitscheider.hivedirector.core.ui.component.colonyLabel
 import de.oswaldpitscheider.hivedirector.core.ui.component.rememberDateFormatter
 import de.oswaldpitscheider.hivedirector.core.ui.layout.ReadableScaffold
@@ -110,6 +111,21 @@ internal fun ExtractionEditScreen(
                 onValueChange = { viewModel.update(form.copy(amountKg = it)) },
                 error = state.errors[ExtractionField.AMOUNT]?.let { stringResource(it.message()) },
             )
+            // HQ-17, HQ-18: the value read from the refractometer, judged by the water limit of the batch.
+            FormTextField(
+                label = stringResource(R.string.harvest_quality_water),
+                value = form.water,
+                onValueChange = { viewModel.update(form.copy(water = it)) },
+                error = state.errors[ExtractionField.WATER]?.let { stringResource(it.qualityMessage()) },
+                hint = stringResource(R.string.harvest_quality_water_hint),
+            )
+            state.waterVerdict?.let { verdict ->
+                Text(
+                    if (verdict == Verdict.TOO_HIGH) stringResource(R.string.harvest_quality_water_too_high) else verdictLabel(verdict),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = if (verdict == Verdict.TOO_HIGH) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary,
+                )
+            }
             FormActions(viewModel::save, onDelete = if (state.isNew) null else viewModel::requestDelete)
         }
     }

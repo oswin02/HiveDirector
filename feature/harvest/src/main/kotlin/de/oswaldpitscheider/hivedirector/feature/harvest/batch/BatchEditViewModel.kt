@@ -10,6 +10,7 @@ import de.oswaldpitscheider.hivedirector.core.model.Clock
 import de.oswaldpitscheider.hivedirector.core.model.HarvestBatch
 import de.oswaldpitscheider.hivedirector.core.model.HarvestContainer
 import de.oswaldpitscheider.hivedirector.core.model.PickedContainer
+import de.oswaldpitscheider.hivedirector.core.model.QualityClass
 import de.oswaldpitscheider.hivedirector.core.model.TimeZoneProvider
 import de.oswaldpitscheider.hivedirector.core.model.calculation.HarvestContainers
 import de.oswaldpitscheider.hivedirector.core.model.repository.HarvestContainerRepository
@@ -38,6 +39,9 @@ data class BatchForm(
     val containerId: UUID? = null,
     /** HV-27: the day the container was emptied; carried through, set by "Container emptied". */
     val emptiedOn: LocalDate? = null,
+    /** HQ-01 */
+    val qualityClass: QualityClass? = null,
+    val qualityMark: Boolean = false,
 )
 
 /** Fields that can show an error message. */
@@ -106,7 +110,9 @@ class BatchEditViewModel @AssistedInject constructor(
 
     fun save() {
         val form = _state.value.form
-        val input = HarvestBatchInput(form.code, form.date, form.extractorName, form.honeyType, form.notes, form.containerId, form.emptiedOn)
+        val input = HarvestBatchInput(
+            form.code, form.date, form.extractorName, form.honeyType, form.notes, form.containerId, form.emptiedOn, form.qualityClass, form.qualityMark,
+        )
         viewModelScope.launch {
             val result = if (id == null) harvest.createBatch(input) else harvest.updateBatch(id, input)
             _state.update {
@@ -135,7 +141,7 @@ class BatchEditViewModel @AssistedInject constructor(
 private fun HarvestBatch.toForm() =
     BatchForm(
         code = code, date = date, extractorName = extractorName.orEmpty(), honeyType = honeyType.orEmpty(), notes = notes.orEmpty(),
-        containerId = containerId, emptiedOn = emptiedOn,
+        containerId = containerId, emptiedOn = emptiedOn, qualityClass = qualityClass, qualityMark = qualityMark,
     )
 
 private fun Set<ValidationError>.toFieldErrors(): Map<BatchField, ValidationError> =

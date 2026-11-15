@@ -36,6 +36,7 @@ import java.util.UUID
         VehicleEntity::class,
         TimeEntryEntity::class,
         TripEntity::class,
+        HarvestAnalysisEntity::class,
     ],
     version = HiveDirectorDatabase.VERSION,
     exportSchema = true,
@@ -88,10 +89,12 @@ abstract class HiveDirectorDatabase : RoomDatabase() {
 
     abstract fun harvestEntryDao(): HarvestEntryDao
 
+    abstract fun harvestAnalysisDao(): HarvestAnalysisDao
+
     abstract fun syncDao(): SyncDao
 
     companion object {
-        const val VERSION = 11
+        const val VERSION = 12
 
         /** LO-08: a colony's name becomes optional. SQLite cannot drop NOT NULL, so the table is rebuilt. */
         private val MIGRATION_1_2 = object : Migration(1, 2) {
@@ -310,7 +313,25 @@ abstract class HiveDirectorDatabase : RoomDatabase() {
             }
         }
 
+        /** HQ-01, HQ-03, HQ-06, HQ-17: the quality class and mark of a batch, the water content of an extraction, the analyses and their lab reports. */
+        private val MIGRATION_11_12 = object : Migration(11, 12) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE `harvest_batch` ADD COLUMN `qualityClass` TEXT")
+                db.execSQL("ALTER TABLE `harvest_batch` ADD COLUMN `qualityMark` INTEGER NOT NULL DEFAULT 0")
+                db.execSQL("ALTER TABLE `harvest_extraction` ADD COLUMN `waterMilli` INTEGER")
+                db.execSQL("ALTER TABLE `attachment` ADD COLUMN `analysisId` TEXT")
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_attachment_analysisId` ON `attachment` (`analysisId`)")
+                db.execSQL(
+                    "CREATE TABLE IF NOT EXISTS `harvest_analysis` (`batchId` TEXT NOT NULL, `date` TEXT NOT NULL, `lab` TEXT, `waterMilli` INTEGER, " +
+                        "`hmfMilli` INTEGER, `diastaseMilli` INTEGER, `sugarSumMilli` INTEGER, `sucroseMilli` INTEGER, `insolubleMilli` INTEGER, " +
+                        "`freeAcidsMilli` INTEGER, `conductivityMilli` INTEGER, `notes` TEXT, `id` TEXT NOT NULL, `version` INTEGER NOT NULL, " +
+                        "`updatedAt` INTEGER NOT NULL, `updatedBy` TEXT NOT NULL, `deletedAt` INTEGER, `syncedVersion` INTEGER, PRIMARY KEY(`id`))",
+                )
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_harvest_analysis_batchId` ON `harvest_analysis` (`batchId`)")
+            }
+        }
+
         /** Every schema change adds its migration here, with a test in MigrationTest. */
-        val MIGRATIONS: Array<Migration> = arrayOf(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9, MIGRATION_9_10, MIGRATION_10_11)
+        val MIGRATIONS: Array<Migration> = arrayOf(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9, MIGRATION_9_10, MIGRATION_10_11, MIGRATION_11_12)
     }
 }
