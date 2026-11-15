@@ -7,6 +7,8 @@ import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
 import dagger.hilt.android.lifecycle.HiltViewModel
+import de.oswaldpitscheider.hivedirector.core.model.CleaningCheck
+import de.oswaldpitscheider.hivedirector.core.model.CleaningItem
 import de.oswaldpitscheider.hivedirector.core.model.Grams
 import de.oswaldpitscheider.hivedirector.core.model.HarvestBatch
 import de.oswaldpitscheider.hivedirector.core.model.calculation.HarvestRemovals
@@ -17,6 +19,7 @@ import de.oswaldpitscheider.hivedirector.core.model.Clock
 import de.oswaldpitscheider.hivedirector.core.model.TimeZoneProvider
 import de.oswaldpitscheider.hivedirector.core.model.repository.AttachmentRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.HarvestAnalysisRepository
+import de.oswaldpitscheider.hivedirector.core.model.repository.HarvestCleaningRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.HarvestContainerRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.HarvestFillingRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.HarvestLiquefactionRepository
@@ -71,13 +74,28 @@ data class ExtractionRow(
     val personName: String?,
     val amount: Grams,
     val removals: Int,
+    /** HQ-15, HQ-16: the cleanings of the day and whether a batch with the mark has none of the room or the equipment. */
+    val cleanings: List<CleaningRef> = emptyList(),
+    val cleaningMissing: Boolean = false,
     /** HQ-17: the water content in % × 1000, and its verdict against the water limit of the batch (HQ-18). */
     val waterMilli: Int? = null,
     val waterVerdict: Verdict? = null,
 )
 
+/** HQ-15: a cleaning of the day of a piece of work, with what it cleaned and checked and the agent. */
+data class CleaningRef(val id: UUID, val cleaned: Set<CleaningItem>, val checked: Set<CleaningCheck>, val agent: String?)
+
 /** HQ-07: a filling of the batch. */
-data class FillingRow(val id: UUID, val date: LocalDate, val jars: Int, val labelFrom: Int?, val labelTo: Int?, val jarGrams: Int?)
+data class FillingRow(
+    val id: UUID,
+    val date: LocalDate,
+    val jars: Int,
+    val labelFrom: Int?,
+    val labelTo: Int?,
+    val jarGrams: Int?,
+    val cleanings: List<CleaningRef> = emptyList(),
+    val cleaningMissing: Boolean = false,
+)
 
 /** HQ-09: a re-liquefying of the batch; [aboveLimit] is the honey heated above 40 °C. */
 data class LiquefactionRow(val id: UUID, val date: LocalDate, val honeyCelsius: Int, val device: String?, val aboveLimit: Boolean)
@@ -150,6 +168,7 @@ class BatchDetailViewModel @AssistedInject constructor(
     attachments: AttachmentRepository,
     fillings: HarvestFillingRepository,
     liquefactions: HarvestLiquefactionRepository,
+    cleanings: HarvestCleaningRepository,
     persons: PersonRepository,
     containers: HarvestContainerRepository,
     colonies: ColonyRepository,
@@ -179,8 +198,11 @@ class BatchDetailViewModel @AssistedInject constructor(
             ::Triple,
         ),
         dialog,
-        combine(analyses.observeOfBatch(id), attachments.observeReportCounts(), fillings.observeOfBatch(id), liquefactions.observeOfBatch(id), ::Quad),
-    ) { batch, (entries, extractionList, removalList, peopleAndContainers), (colonyList, displayNames, apiaryOn), dialog, (analysisList, reportCounts, fillingList, liquefactionList) ->
+        combine(combine(analyses.observeOfBatch(id), attachments.observeReportCounts(), ::Pair), fillings.observeOfBatch(id), liquefactions.observeOfBatch(id), cleanings.observeAll(), ::Quad),
+    ) { batch, (entries, extractionList, removalList, peopleAndContainers), (colonyList, displayNames, apiaryOn), dialog, (analysisAndReports, fillingList, liquefactionList, cleaningList) ->
+        val (analysisList, reportCounts) = analysisAndReports
+        fun refs(date: LocalDate) = HoneyQuality.cleaningsOn(date, cleaningList).map { CleaningRef(it.meta.id, it.cleaned, it.checked, it.agent) }
+        fun missing(date: LocalDate) = batch?.qualityMark == true && HoneyQuality.cleaningMissing(date, cleaningList)
         val (people, containerList) = peopleAndContainers
         val live = colonyList.map { it.meta.id }.toSet()
         // LO-07, LO-08: by display name in natural order, colonies without one last.
@@ -200,6 +222,7 @@ class BatchDetailViewModel @AssistedInject constructor(
             val extractionRows = extractionList.map { extraction ->
                 ExtractionRow(
                     extraction.meta.id, extraction.date, extraction.personId?.let(names::get), extraction.amount, HarvestRemovals.of(extraction.meta.id, removalList).size,
+                    cleanings = refs(extraction.date), cleaningMissing = missing(extraction.date),
                     waterMilli = extraction.waterMilli, waterVerdict = extraction.waterMilli?.let { HoneyQuality.waterVerdict(it, batch) },
                 )
             }
@@ -220,7 +243,7 @@ class BatchDetailViewModel @AssistedInject constructor(
                     analysisMissing = HoneyQuality.analysisMissing(batch, analysisList, today),
                     meanWater = mean,
                     meanWaterVerdict = mean?.let { HoneyQuality.waterVerdict(it, batch) },
-                    fillings = fillingList.map { FillingRow(it.meta.id, it.date, it.jars, it.labelFrom, it.labelTo, it.jarGrams) },
+                    fillings = fillingList.map { FillingRow(it.meta.id, it.date, it.jars, it.labelFrom, it.labelTo, it.jarGrams, refs(it.date), missing(it.date)) },
                     liquefactions = liquefactionList.map { LiquefactionRow(it.meta.id, it.date, it.honeyCelsius, it.device, HoneyQuality.aboveHeatLimit(it.honeyCelsius)) },
                     heatedTooHigh = HoneyQuality.heatedTooHigh(batch, liquefactionList),
                     storedTooLong = HoneyQuality.storedTooLong(batch, extractionList, today),

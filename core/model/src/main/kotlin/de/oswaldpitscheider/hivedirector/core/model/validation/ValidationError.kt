@@ -183,4 +183,10 @@ enum class ValidationError {
 
     /** HQ-09: a temperature is a whole number from 20 to 100 °C. */
     TEMPERATURE_OUT_OF_RANGE,
+
+    /** HQ-13: a cleaning cleans or checks at least one item. */
+    CLEANING_EMPTY,
+
+    /** HQ-13: the cleaning agent is 1 to 60 characters when something was cleaned. */
+    AGENT_INVALID,
 }

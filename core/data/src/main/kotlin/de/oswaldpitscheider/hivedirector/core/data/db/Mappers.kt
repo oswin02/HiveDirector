@@ -8,7 +8,10 @@ import de.oswaldpitscheider.hivedirector.core.model.ColonyPlacement
 import de.oswaldpitscheider.hivedirector.core.model.ColonyStatus
 import de.oswaldpitscheider.hivedirector.core.model.Grams
 import de.oswaldpitscheider.hivedirector.core.model.HarvestAnalysis
+import de.oswaldpitscheider.hivedirector.core.model.CleaningCheck
+import de.oswaldpitscheider.hivedirector.core.model.CleaningItem
 import de.oswaldpitscheider.hivedirector.core.model.HarvestBatch
+import de.oswaldpitscheider.hivedirector.core.model.HarvestCleaning
 import de.oswaldpitscheider.hivedirector.core.model.HarvestFilling
 import de.oswaldpitscheider.hivedirector.core.model.HarvestLiquefaction
 import de.oswaldpitscheider.hivedirector.core.model.HarvestEntry
@@ -246,3 +249,8 @@ fun HarvestLiquefaction.toEntity(syncedVersion: Int?) =
     HarvestLiquefactionEntity(meta.toColumns(syncedVersion), batchId, date, honeyCelsius, device, deviceCelsius, notes)
 
 fun HarvestLiquefactionEntity.toDomain() = HarvestLiquefaction(meta.toDomain(), batchId, date, honeyCelsius, device, deviceCelsius, notes)
+
+fun HarvestCleaning.toEntity(syncedVersion: Int?) =
+    HarvestCleaningEntity(meta.toColumns(syncedVersion), date, CleaningItem.join(cleaned), CleaningCheck.join(checked), agent, personId, notes)
+
+fun HarvestCleaningEntity.toDomain() = HarvestCleaning(meta.toDomain(), date, CleaningItem.parse(cleaned), CleaningCheck.parse(checked), agent, personId, notes)

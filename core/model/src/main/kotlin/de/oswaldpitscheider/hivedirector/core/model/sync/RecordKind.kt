@@ -8,6 +8,7 @@ import de.oswaldpitscheider.hivedirector.core.model.ColonyPlacement
 import de.oswaldpitscheider.hivedirector.core.model.ContainerType
 import de.oswaldpitscheider.hivedirector.core.model.HarvestAnalysis
 import de.oswaldpitscheider.hivedirector.core.model.HarvestBatch
+import de.oswaldpitscheider.hivedirector.core.model.HarvestCleaning
 import de.oswaldpitscheider.hivedirector.core.model.HarvestContainer
 import de.oswaldpitscheider.hivedirector.core.model.HarvestEntry
 import de.oswaldpitscheider.hivedirector.core.model.HarvestExtraction
@@ -71,6 +72,8 @@ enum class RecordKind(val arrayName: String, val personal: Boolean = false) {
     HARVEST_FILLING("harvestFillings"),
     /** Format 11 (HQ-09): written after the fillings. */
     HARVEST_LIQUEFACTION("harvestLiquefactions"),
+    /** Format 11 (HQ-13): written after the re-liquefyings. */
+    HARVEST_CLEANING("harvestCleanings"),
     ;
 
     companion object {
@@ -101,6 +104,7 @@ enum class RecordKind(val arrayName: String, val personal: Boolean = false) {
             is HarvestAnalysis -> HARVEST_ANALYSIS
             is HarvestFilling -> HARVEST_FILLING
             is HarvestLiquefaction -> HARVEST_LIQUEFACTION
+            is HarvestCleaning -> HARVEST_CLEANING
         }
     }
 }

@@ -189,4 +189,19 @@ class RoomSyncStoreTest : DatabaseTest() {
         assertEquals(items.toSet(), store.read().items.toSet())
         assertEquals(0, store.observeUnsynced().first())
     }
+
+    @Test
+    fun `HQ-12 cleanings are saved from the file and read back`() = runTest {
+        val cleaning = de.oswaldpitscheider.hivedirector.core.model.HarvestCleaning(
+            RecordMeta(ids.newId(), 1, now, device, null), LocalDate.of(2026, 7, 12),
+            setOf(de.oswaldpitscheider.hivedirector.core.model.CleaningItem.ROOM, de.oswaldpitscheider.hivedirector.core.model.CleaningItem.JARS),
+            setOf(de.oswaldpitscheider.hivedirector.core.model.CleaningCheck.LIDS), "Spülmittel", ids.newId(), "ok",
+        )
+        val items = listOf(SyncItem.Live(cleaning))
+
+        store.save(items, LocalRecords.NONE, purgeBefore = now.minusSeconds(1))
+
+        assertEquals(items.toSet(), store.read().items.toSet())
+        assertEquals(0, store.observeUnsynced().first())
+    }
 }

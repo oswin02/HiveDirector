@@ -72,7 +72,9 @@ class BatchDetailViewModelTest {
     private val fillings = de.oswaldpitscheider.hivedirector.core.testing.FakeHarvestFillingRepository(harvest)
     private val liquefactions = de.oswaldpitscheider.hivedirector.core.testing.FakeHarvestLiquefactionRepository(harvest)
 
-    private fun detail() = BatchDetailViewModel(sept.meta.id, harvest, extractions, removals, analyses, attachments, fillings, liquefactions, persons, containers, colonies, hives, apiaries, de.oswaldpitscheider.hivedirector.core.model.Clock { today.atTime(10, 0).toInstant(java.time.ZoneOffset.UTC) }, de.oswaldpitscheider.hivedirector.core.testing.TEST_ZONE)
+    private val cleanings = de.oswaldpitscheider.hivedirector.core.testing.FakeHarvestCleaningRepository()
+
+    private fun detail() = BatchDetailViewModel(sept.meta.id, harvest, extractions, removals, analyses, attachments, fillings, liquefactions, cleanings, persons, containers, colonies, hives, apiaries, de.oswaldpitscheider.hivedirector.core.model.Clock { today.atTime(10, 0).toInstant(java.time.ZoneOffset.UTC) }, de.oswaldpitscheider.hivedirector.core.testing.TEST_ZONE)
 
     private val BatchDetailViewModel.content get() = state.value.content!!
 
@@ -390,5 +392,40 @@ class BatchDetailViewModelTest {
 
         harvest.batches.value = listOf(sept.copy(qualityMark = true, containerId = bucket.meta.id, date = LocalDate.parse("2025-09-01")))
         assertEquals(false, detail().content.storedTooLong)
+    }
+
+    private fun cleaning(date: String, vararg items: de.oswaldpitscheider.hivedirector.core.model.CleaningItem) =
+        de.oswaldpitscheider.hivedirector.core.model.HarvestCleaning(testMeta(), LocalDate.parse(date), items.toSet(), emptySet(), "Spülmittel", null)
+
+    @Test
+    fun `HQ-15 an extraction and a filling show the cleanings of their day`() {
+        val room = cleaning("2026-09-06", de.oswaldpitscheider.hivedirector.core.model.CleaningItem.ROOM)
+        cleanings.cleanings.value = listOf(room, cleaning("2026-09-07", de.oswaldpitscheider.hivedirector.core.model.CleaningItem.ROOM))
+        extractions.extractions.value = listOf(HarvestExtraction(testMeta(), sept.meta.id, LocalDate.parse("2026-09-06"), null, Grams(10_000)))
+        fillings.fillings.value = listOf(de.oswaldpitscheider.hivedirector.core.model.HarvestFilling(testMeta(), sept.meta.id, LocalDate.parse("2026-09-08"), 10))
+
+        val content = detail().content
+
+        assertEquals(listOf(room.meta.id), content.extractions.single().cleanings.map { it.id })
+        assertEquals(emptyList<java.util.UUID>(), content.fillings.single().cleanings.map { it.id })
+    }
+
+    @Test
+    fun `HQ-16 a batch with the mark flags the days of work without a cleaning of the room or the equipment`() {
+        harvest.batches.value = listOf(sept.copy(qualityMark = true))
+        cleanings.cleanings.value = listOf(
+            cleaning("2026-09-06", de.oswaldpitscheider.hivedirector.core.model.CleaningItem.JARS),
+            cleaning("2026-09-08", de.oswaldpitscheider.hivedirector.core.model.CleaningItem.EQUIPMENT),
+        )
+        extractions.extractions.value = listOf(HarvestExtraction(testMeta(), sept.meta.id, LocalDate.parse("2026-09-06"), null, Grams(10_000)))
+        fillings.fillings.value = listOf(de.oswaldpitscheider.hivedirector.core.model.HarvestFilling(testMeta(), sept.meta.id, LocalDate.parse("2026-09-08"), 10))
+
+        val vm = detail()
+
+        assertEquals(true, vm.content.extractions.single().cleaningMissing)
+        assertEquals(false, vm.content.fillings.single().cleaningMissing)
+
+        harvest.batches.value = listOf(sept.copy(qualityMark = false))
+        assertEquals(false, vm.content.extractions.single().cleaningMissing)
     }
 }

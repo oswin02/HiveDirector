@@ -4,6 +4,8 @@ import de.oswaldpitscheider.hivedirector.core.model.Apiary
 import de.oswaldpitscheider.hivedirector.core.model.Colony
 import de.oswaldpitscheider.hivedirector.core.model.ColonyOrigin
 import de.oswaldpitscheider.hivedirector.core.model.ColonyPlacement
+import de.oswaldpitscheider.hivedirector.core.model.CleaningCheck
+import de.oswaldpitscheider.hivedirector.core.model.CleaningItem
 import de.oswaldpitscheider.hivedirector.core.model.ColonyStatus
 import de.oswaldpitscheider.hivedirector.core.model.Attachment
 import de.oswaldpitscheider.hivedirector.core.model.AttachmentKind
@@ -12,6 +14,7 @@ import de.oswaldpitscheider.hivedirector.core.model.MedicinePurchase
 import de.oswaldpitscheider.hivedirector.core.model.Grams
 import de.oswaldpitscheider.hivedirector.core.model.HarvestAnalysis
 import de.oswaldpitscheider.hivedirector.core.model.HarvestBatch
+import de.oswaldpitscheider.hivedirector.core.model.HarvestCleaning
 import de.oswaldpitscheider.hivedirector.core.model.HarvestContainer
 import de.oswaldpitscheider.hivedirector.core.model.HarvestEntry
 import de.oswaldpitscheider.hivedirector.core.model.HarvestExtraction
@@ -202,7 +205,8 @@ object SyncFileCodec {
                 ("attachments" to array("attachments", "analysisId" to JsonNull)) +
                 ("harvestAnalyses" to JsonArray(emptyList())) +
                 ("harvestFillings" to JsonArray(emptyList())) +
-                ("harvestLiquefactions" to JsonArray(emptyList())),
+                ("harvestLiquefactions" to JsonArray(emptyList())) +
+                ("harvestCleanings" to JsonArray(emptyList())),
         )
     }
 
@@ -423,6 +427,15 @@ object SyncFileCodec {
             "deviceCelsius" to record.deviceCelsius.json(),
             "notes" to record.notes.json(),
         )
+        // Format 11 (HQ-13): a cleaning of the extraction room; the sets are texts of codes.
+        is HarvestCleaning -> listOf(
+            "date" to record.date.json(),
+            "cleaned" to CleaningItem.join(record.cleaned).json(),
+            "checked" to CleaningCheck.join(record.checked).json(),
+            "agent" to record.agent.json(),
+            "personId" to record.personId.json(),
+            "notes" to record.notes.json(),
+        )
         // Format 6 (HV-26): a container of honey.
         is HarvestContainer -> listOf("name" to record.name.json(), "typeId" to record.typeId.json())
         // Format 7 (HV-28): a kind of container.
@@ -621,6 +634,10 @@ object SyncFileCodec {
             RecordKind.HARVEST_LIQUEFACTION -> HarvestLiquefaction(
                 meta, o.uuid("batchId"), o.date("date"), o.int("honeyCelsius"), o.stringOrNull("device"), o.intOrNull("deviceCelsius"),
                 o.stringOrNull("notes"),
+            )
+            RecordKind.HARVEST_CLEANING -> HarvestCleaning(
+                meta, o.date("date"), CleaningItem.parse(o.string("cleaned")), CleaningCheck.parse(o.string("checked")), o.stringOrNull("agent"),
+                o.uuidOrNull("personId"), o.stringOrNull("notes"),
             )
             RecordKind.HARVEST_CONTAINER -> HarvestContainer(meta, o.string("name"), o.uuidOrNull("typeId"))
             RecordKind.CONTAINER_TYPE -> ContainerType(meta, o.string("name"), o.string("prefix"), o.labelSize())

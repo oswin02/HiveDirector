@@ -7,6 +7,8 @@ import de.oswaldpitscheider.hivedirector.feature.harvest.batch.AnalysisEditScree
 import de.oswaldpitscheider.hivedirector.feature.harvest.batch.BatchDetailScreen
 import de.oswaldpitscheider.hivedirector.feature.harvest.batch.BatchEditScreen
 import de.oswaldpitscheider.hivedirector.feature.harvest.batch.BatchListScreen
+import de.oswaldpitscheider.hivedirector.feature.harvest.batch.CleaningEditScreen
+import de.oswaldpitscheider.hivedirector.feature.harvest.batch.CleaningListScreen
 import de.oswaldpitscheider.hivedirector.feature.harvest.batch.ContainerScreen
 import de.oswaldpitscheider.hivedirector.feature.harvest.batch.ContainerTypesScreen
 import de.oswaldpitscheider.hivedirector.feature.harvest.batch.ContainersScreen
@@ -38,6 +40,12 @@ data class FillingEditRoute(val batchId: UUID, val id: UUID?) : NavKey
 
 /** HQ-09: records a re-liquefying of the batch [batchId], or changes the one with [id]. */
 data class LiquefactionEditRoute(val batchId: UUID, val id: UUID?) : NavKey
+
+/** HQ-13: the cleanings of the extraction room. */
+data object CleaningListRoute : NavKey
+
+/** HQ-13: records a cleaning, or changes the one with [id]; [epochDay] is the day a cleaning is started for (HQ-15). */
+data class CleaningEditRoute(val id: UUID?, val epochDay: Long? = null) : NavKey
 
 /** HV-21: the removals that are in no extraction. */
 data object OpenRemovalsRoute : NavKey
@@ -73,6 +81,7 @@ fun EntryProviderScope<NavKey>.harvestEntries(
             onOpen = { navigate(BatchDetailRoute(it)) },
             onNotExtracted = { navigate(OpenRemovalsRoute) },
             onContainers = { navigate(ContainersRoute) },
+            onCleanings = { navigate(CleaningListRoute) },
             onScanRemovals = scanRemovals,
             onBack = back,
         )
@@ -89,6 +98,8 @@ fun EntryProviderScope<NavKey>.harvestEntries(
             onOpenFilling = { navigate(FillingEditRoute(route.id, it)) },
             onAddLiquefaction = { navigate(LiquefactionEditRoute(route.id, null)) },
             onOpenLiquefaction = { navigate(LiquefactionEditRoute(route.id, it)) },
+            onAddCleaning = { navigate(CleaningEditRoute(null, it.toEpochDay())) },
+            onOpenCleaning = { navigate(CleaningEditRoute(it)) },
             onClose = back,
             containerTasks = containerTasks,
         )
@@ -111,6 +122,8 @@ fun EntryProviderScope<NavKey>.harvestEntries(
     }
     entry<ContainerTypesRoute> { ContainerTypesScreen(onBack = back) }
     entry<ExtractionEditRoute> { route -> ExtractionEditScreen(route.batchId, route.id, onClose = back) }
+    entry<CleaningListRoute> { CleaningListScreen(onAdd = { navigate(CleaningEditRoute(null)) }, onOpen = { navigate(CleaningEditRoute(it)) }, onBack = back) }
+    entry<CleaningEditRoute> { route -> CleaningEditScreen(route.id, route.epochDay?.let(java.time.LocalDate::ofEpochDay), onClose = back) }
     entry<FillingEditRoute> { route -> FillingEditScreen(route.batchId, route.id, onClose = back) }
     entry<LiquefactionEditRoute> { route -> LiquefactionEditScreen(route.batchId, route.id, onClose = back) }
     entry<AnalysisEditRoute> { route -> AnalysisEditScreen(route.batchId, route.id, onClose = back, onTakePhoto = takePhoto, onOpenSync = openSync) }

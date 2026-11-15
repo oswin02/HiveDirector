@@ -39,6 +39,7 @@ import java.util.UUID
         HarvestAnalysisEntity::class,
         HarvestFillingEntity::class,
         HarvestLiquefactionEntity::class,
+        HarvestCleaningEntity::class,
     ],
     version = HiveDirectorDatabase.VERSION,
     exportSchema = true,
@@ -96,6 +97,8 @@ abstract class HiveDirectorDatabase : RoomDatabase() {
     abstract fun harvestFillingDao(): HarvestFillingDao
 
     abstract fun harvestLiquefactionDao(): HarvestLiquefactionDao
+
+    abstract fun harvestCleaningDao(): HarvestCleaningDao
 
     abstract fun syncDao(): SyncDao
 
@@ -319,7 +322,7 @@ abstract class HiveDirectorDatabase : RoomDatabase() {
             }
         }
 
-        /** HQ-01, HQ-03, HQ-06, HQ-07, HQ-09, HQ-17: the quality class and mark of a batch, the water content of an extraction, the analyses with their lab reports, the fillings and the re-liquefyings. */
+        /** HQ-01, HQ-03, HQ-06, HQ-07, HQ-09, HQ-17: the quality class and mark of a batch, the water content of an extraction, the analyses with their lab reports, the fillings, the re-liquefyings and the cleanings. */
         private val MIGRATION_11_12 = object : Migration(11, 12) {
             override fun migrate(db: SupportSQLiteDatabase) {
                 db.execSQL("ALTER TABLE `harvest_batch` ADD COLUMN `qualityClass` TEXT")
@@ -346,6 +349,12 @@ abstract class HiveDirectorDatabase : RoomDatabase() {
                         "`updatedAt` INTEGER NOT NULL, `updatedBy` TEXT NOT NULL, `deletedAt` INTEGER, `syncedVersion` INTEGER, PRIMARY KEY(`id`))",
                 )
                 db.execSQL("CREATE INDEX IF NOT EXISTS `index_harvest_liquefaction_batchId` ON `harvest_liquefaction` (`batchId`)")
+                db.execSQL(
+                    "CREATE TABLE IF NOT EXISTS `harvest_cleaning` (`date` TEXT NOT NULL, `cleaned` TEXT NOT NULL, `checked` TEXT NOT NULL, `agent` TEXT, " +
+                        "`personId` TEXT, `notes` TEXT, `id` TEXT NOT NULL, `version` INTEGER NOT NULL, `updatedAt` INTEGER NOT NULL, " +
+                        "`updatedBy` TEXT NOT NULL, `deletedAt` INTEGER, `syncedVersion` INTEGER, PRIMARY KEY(`id`))",
+                )
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_harvest_cleaning_date` ON `harvest_cleaning` (`date`)")
             }
         }
 

@@ -23,6 +23,7 @@ How to write entries (docs/04-architecture/tech-stack-and-build.md#release-notes
 - Bei einer Schleuderung kannst du den Wassergehalt vom Refraktometer eintragen. Die App prüft ihn gegen den Grenzwert der Charge und zeigt bei mehreren Schleuderungen in einem Behälter den Mittelwert.
 - Abfüllungen einer Charge: Trage Datum, Anzahl der Gläser, die Etikettennummern von der EOS (von bis) und die Glasgröße ein. Die App fragt nach, wenn die Etikettennummern nicht zu den Gläsern passen oder bei einer anderen Abfüllung schon vergeben sind.
 - Wiederverflüssigung: Halte fest, auf wie viel Grad du den Honig erwärmt hast und mit welchem Gerät. Über 40 °C weist die App darauf hin, dass der Honig das Pflichtenheft nicht mehr erfüllt. Bei einer Charge mit Qualitätszeichen erscheint außerdem ein Hinweis, wenn der Honig länger als zwei Jahre im Behälter lagert.
+- Reinigungsprotokoll für den Schleuderraum: Halte fest, was du gereinigt hast (Raum, Geräte, Bodenplatten, Gläser, Auftaugerät) und womit, und was du kontrolliert hast (Handtücher und Seife, Papierkorb, Rost, Deckel). Die Mittel früherer Reinigungen stehen zur Auswahl. Bei den Schleuderungen und Abfüllungen einer Charge siehst du die Reinigungen des Tages und kannst eine ergänzen; bei einer Charge mit Qualitätszeichen weist die App darauf hin, wenn an diesem Tag weder Raum noch Geräte gereinigt wurden.
 
 ### English
 
@@ -31,6 +32,7 @@ How to write entries (docs/04-architecture/tech-stack-and-build.md#release-notes
 - For an extraction you can enter the water content read from the refractometer. The app checks it against the limit of the batch and, with several extractions in one container, shows the mean.
 - Fillings of a batch: enter the date, the number of jars, the label numbers from the EOS (from to) and the jar size. The app asks when the label numbers do not match the jars or are already used by another filling.
 - Re-liquefying: note to how many degrees you warmed the honey and with which device. Above 40 °C the app points out that the honey no longer meets the Pflichtenheft. For a batch with the quality mark it also warns when the honey has been in its container for more than two years.
+- Cleaning log for the extraction room: record what you cleaned (room, equipment, floor plates, jars, melting device) and with what, and what you checked (towels and soap, waste bin, rust, lids). The agents of earlier cleanings are offered. At the extractions and fillings of a batch you see the cleanings of that day and can add one; for a batch with the quality mark the app points out when neither the room nor the equipment was cleaned on that day.
 
 ## [0.24.0] – 2026-11-13
 

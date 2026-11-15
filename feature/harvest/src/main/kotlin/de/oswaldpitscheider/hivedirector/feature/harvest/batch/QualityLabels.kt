@@ -5,6 +5,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
+import de.oswaldpitscheider.hivedirector.core.model.CleaningCheck
+import de.oswaldpitscheider.hivedirector.core.model.CleaningItem
 import de.oswaldpitscheider.hivedirector.core.model.HoneyValue
 import de.oswaldpitscheider.hivedirector.core.model.QualityClass
 import de.oswaldpitscheider.hivedirector.core.model.calculation.Verdict
@@ -61,6 +63,8 @@ internal fun ValidationError.qualityMessage(): Int = when (this) {
     ValidationError.NUMBER_INVALID_FORMAT -> R.string.harvest_analysis_error_format
     ValidationError.NUMBER_TOO_MANY_DECIMALS -> R.string.harvest_analysis_error_decimals
     ValidationError.WATER_OUT_OF_RANGE -> R.string.harvest_analysis_error_format
+    ValidationError.CLEANING_EMPTY -> R.string.harvest_cleaning_error_items
+    ValidationError.AGENT_INVALID -> R.string.harvest_cleaning_error_agent
     ValidationError.DATE_IN_FUTURE -> UiR.string.core_ui_error_date_future
     else -> UiR.string.core_ui_error_generic
 }
@@ -72,3 +76,38 @@ internal fun milli(value: Int): String = formatMilli(value, LocalConfiguration.c
 
 internal fun formatMilli(value: Int, locale: Locale): String =
     (NumberFormat.getInstance(locale) as DecimalFormat).apply { maximumFractionDigits = 3; minimumFractionDigits = 0 }.format(value / 1000.0)
+
+/** HQ-13: the name of a cleaned item. */
+@Composable
+@ReadOnlyComposable
+internal fun cleaningItemLabel(item: CleaningItem): String = stringResource(
+    when (item) {
+        CleaningItem.ROOM -> R.string.harvest_cleaning_item_room
+        CleaningItem.EQUIPMENT -> R.string.harvest_cleaning_item_equipment
+        CleaningItem.FLOOR_PLATES -> R.string.harvest_cleaning_item_floor_plates
+        CleaningItem.JARS -> R.string.harvest_cleaning_item_jars
+        CleaningItem.LIQUEFIER -> R.string.harvest_cleaning_item_liquefier
+        CleaningItem.OTHER -> R.string.harvest_cleaning_item_other
+    },
+)
+
+/** HQ-13: the name of a checked item. */
+@Composable
+@ReadOnlyComposable
+internal fun cleaningCheckLabel(check: CleaningCheck): String = stringResource(
+    when (check) {
+        CleaningCheck.TOWELS_SOAP -> R.string.harvest_cleaning_check_towels_soap
+        CleaningCheck.WASTE_BIN -> R.string.harvest_cleaning_check_waste_bin
+        CleaningCheck.RUST -> R.string.harvest_cleaning_check_rust
+        CleaningCheck.LIDS -> R.string.harvest_cleaning_check_lids
+    },
+)
+
+/** What a cleaning did, in one line: the items cleaned with the agent, and the items checked. */
+@Composable
+internal fun cleaningSummary(cleaned: Set<CleaningItem>, checked: Set<CleaningCheck>, agent: String?): String {
+    val items = CleaningItem.entries.filter { it in cleaned }.map { cleaningItemLabel(it) }
+    val checks = CleaningCheck.entries.filter { it in checked }.map { cleaningCheckLabel(it) }
+    val first = if (items.isEmpty()) null else items.joinToString(", ") + (agent?.let { " " + stringResource(R.string.harvest_cleaning_with, it) }.orEmpty())
+    return listOfNotNull(first, checks.takeIf { it.isNotEmpty() }?.joinToString(", ")).joinToString(" · ")
+}

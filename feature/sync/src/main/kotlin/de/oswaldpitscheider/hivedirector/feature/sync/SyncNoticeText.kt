@@ -74,4 +74,5 @@ private fun kindLabel(kind: RecordKind): Int = when (kind) {
     RecordKind.HARVEST_ANALYSIS -> R.string.sync_kind_harvest_analysis
     RecordKind.HARVEST_FILLING -> R.string.sync_kind_harvest_filling
     RecordKind.HARVEST_LIQUEFACTION -> R.string.sync_kind_harvest_liquefaction
+    RecordKind.HARVEST_CLEANING -> R.string.sync_kind_harvest_cleaning
 }

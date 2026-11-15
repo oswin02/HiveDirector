@@ -246,4 +246,34 @@
     <string name="harvest_liquefaction_delete_text">The entry is removed from this batch.</string>
     <string name="harvest_quality_heated">Heated above 40 °C</string>
     <string name="harvest_quality_stored">Stored for more than two years</string>
+
+    <!-- Cleaning log (HQ-13 to HQ-16) -->
+    <string name="harvest_cleanings">Cleaning</string>
+    <string name="harvest_cleaning_add">Add cleaning</string>
+    <string name="harvest_cleanings_empty">No cleaning recorded yet.</string>
+    <string name="harvest_cleaning_new">New cleaning</string>
+    <string name="harvest_cleaning_edit">Cleaning</string>
+    <string name="harvest_cleaning_date">Date</string>
+    <string name="harvest_cleaning_cleaned">Cleaned</string>
+    <string name="harvest_cleaning_checked">Checked</string>
+    <string name="harvest_cleaning_agent">Cleaning agent</string>
+    <string name="harvest_cleaning_agent_hint">Required when something was cleaned.</string>
+    <string name="harvest_cleaning_notes">Notes</string>
+    <string name="harvest_cleaning_error_items">Tick at least one item.</string>
+    <string name="harvest_cleaning_error_agent">Enter the cleaning agent, at most 60 characters.</string>
+    <string name="harvest_cleaning_delete_title">Delete cleaning?</string>
+    <string name="harvest_cleaning_delete_text">The entry is deleted.</string>
+    <string name="harvest_cleaning_item_room">Extraction room</string>
+    <string name="harvest_cleaning_item_equipment">Equipment (extractor, tools, tanks, surfaces)</string>
+    <string name="harvest_cleaning_item_floor_plates">Floor plates for the combs</string>
+    <string name="harvest_cleaning_item_jars">Jars used again</string>
+    <string name="harvest_cleaning_item_liquefier">Melting device</string>
+    <string name="harvest_cleaning_item_other">Other</string>
+    <string name="harvest_cleaning_check_towels_soap">Disposable towels and soap dispenser</string>
+    <string name="harvest_cleaning_check_waste_bin">Waste bin emptied</string>
+    <string name="harvest_cleaning_check_rust">Equipment checked for rust</string>
+    <string name="harvest_cleaning_check_lids">Lids checked</string>
+    <string name="harvest_cleaning_with">with %s</string>
+    <string name="harvest_cleaning_of_day">Cleaning: %s</string>
+    <string name="harvest_cleaning_missing">No cleaning recorded on this day</string>
 </resources>

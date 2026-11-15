@@ -1,7 +1,9 @@
 package de.oswaldpitscheider.hivedirector.core.model.calculation
 
 import de.oswaldpitscheider.hivedirector.core.model.HarvestAnalysis
+import de.oswaldpitscheider.hivedirector.core.model.CleaningItem
 import de.oswaldpitscheider.hivedirector.core.model.HarvestBatch
+import de.oswaldpitscheider.hivedirector.core.model.HarvestCleaning
 import de.oswaldpitscheider.hivedirector.core.model.HarvestExtraction
 import de.oswaldpitscheider.hivedirector.core.model.HarvestFilling
 import de.oswaldpitscheider.hivedirector.core.model.HarvestLiquefaction
@@ -81,4 +83,15 @@ object HoneyQuality {
     }
 
     private const val STORAGE_YEARS = 2L
+
+    /** HQ-15: the live cleanings of a day. */
+    fun cleaningsOn(date: LocalDate, cleanings: List<HarvestCleaning>): List<HarvestCleaning> = cleanings.filter { !it.meta.isDeleted && it.date == date }
+
+    /** HQ-16: neither the room nor the equipment was cleaned on [date]. */
+    fun cleaningMissing(date: LocalDate, cleanings: List<HarvestCleaning>): Boolean =
+        cleaningsOn(date, cleanings).none { CleaningItem.ROOM in it.cleaned || CleaningItem.EQUIPMENT in it.cleaned }
+
+    /** HQ-14: the agents of earlier cleanings, the latest first, each once ignoring case. */
+    fun agentsOffered(cleanings: List<HarvestCleaning>): List<String> =
+        cleanings.filter { !it.meta.isDeleted }.sortedByDescending { it.date }.mapNotNull { it.agent?.trim()?.takeIf(String::isNotEmpty) }.distinctBy { it.lowercase() }
 }

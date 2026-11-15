@@ -376,3 +376,15 @@ data class HarvestLiquefactionEntity(
     val deviceCelsius: Int?,
     val notes: String?,
 )
+
+/** Since version 12 (HQ-13): a cleaning of the extraction room; [cleaned] and [checked] are texts of codes. */
+@Entity(tableName = "harvest_cleaning", primaryKeys = ["id"], indices = [Index("date")])
+data class HarvestCleaningEntity(
+    @Embedded val meta: MetaColumns,
+    val date: LocalDate,
+    val cleaned: String,
+    val checked: String,
+    val agent: String?,
+    val personId: UUID?,
+    val notes: String?,
+)

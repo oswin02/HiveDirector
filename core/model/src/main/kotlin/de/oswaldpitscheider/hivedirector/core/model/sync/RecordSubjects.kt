@@ -8,6 +8,7 @@ import de.oswaldpitscheider.hivedirector.core.model.ColonyPlacement
 import de.oswaldpitscheider.hivedirector.core.model.ContainerType
 import de.oswaldpitscheider.hivedirector.core.model.HarvestAnalysis
 import de.oswaldpitscheider.hivedirector.core.model.HarvestBatch
+import de.oswaldpitscheider.hivedirector.core.model.HarvestCleaning
 import de.oswaldpitscheider.hivedirector.core.model.HarvestContainer
 import de.oswaldpitscheider.hivedirector.core.model.HarvestEntry
 import de.oswaldpitscheider.hivedirector.core.model.HarvestExtraction
@@ -59,6 +60,8 @@ internal object RecordSubjects {
             is HarvestAnalysis -> named(record.batchId)
             is HarvestFilling -> named(record.batchId)
             is HarvestLiquefaction -> named(record.batchId)
+            // A cleaning names nothing: it belongs to no batch.
+            is HarvestCleaning -> null
             is HarvestContainer -> record.name
             is ContainerType -> record.name
             is Attachment -> named(record.parentId)
@@ -79,6 +82,7 @@ internal object RecordSubjects {
         is HarvestAnalysis -> record.date
         is HarvestFilling -> record.date
         is HarvestLiquefaction -> record.date
+        is HarvestCleaning -> record.date
         is Task -> record.dueDate
         is MedicinePurchase -> record.purchasedOn
         is TimeEntry -> record.date

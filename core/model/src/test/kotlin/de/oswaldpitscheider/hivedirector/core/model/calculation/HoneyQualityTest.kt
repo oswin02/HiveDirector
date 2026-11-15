@@ -1,6 +1,8 @@
 package de.oswaldpitscheider.hivedirector.core.model.calculation
 
+import de.oswaldpitscheider.hivedirector.core.model.CleaningItem
 import de.oswaldpitscheider.hivedirector.core.model.Grams
+import de.oswaldpitscheider.hivedirector.core.model.HarvestCleaning
 import de.oswaldpitscheider.hivedirector.core.model.HarvestAnalysis
 import de.oswaldpitscheider.hivedirector.core.model.HarvestBatch
 import de.oswaldpitscheider.hivedirector.core.model.HarvestExtraction
@@ -172,5 +174,38 @@ class HoneyQualityTest {
         assertFalse(HoneyQuality.storedTooLong(batch(mark = false, date = old).copy(containerId = container), emptyList(), today))
         assertFalse(HoneyQuality.storedTooLong(batch(date = old), emptyList(), today))
         assertFalse(HoneyQuality.storedTooLong(batch(date = old).copy(containerId = container, emptiedOn = LocalDate.of(2021, 1, 1)), emptyList(), today))
+    }
+
+    private fun cleaning(date: LocalDate, cleaned: Set<CleaningItem> = setOf(CleaningItem.ROOM), agent: String? = "Spülmittel", deleted: Boolean = false) =
+        HarvestCleaning(testMeta().let { if (deleted) it.delete(Instant.parse("2026-06-01T00:00:00Z"), TEST_DEVICE) else it }, date, cleaned, emptySet(), if (cleaned.isEmpty()) null else agent, null)
+
+    @Test
+    fun `HQ-15 the cleanings of a day are the live ones on that date, newest first`() {
+        val a = cleaning(day)
+        val b = cleaning(day, setOf(CleaningItem.EQUIPMENT))
+
+        assertEquals(listOf(a, b), HoneyQuality.cleaningsOn(day, listOf(a, b, cleaning(day.plusDays(1)), cleaning(day, deleted = true))))
+    }
+
+    @Test
+    fun `HQ-16 a day has no cleaning when neither the room nor the equipment was cleaned on it`() {
+        assertTrue(HoneyQuality.cleaningMissing(day, emptyList()))
+        assertTrue(HoneyQuality.cleaningMissing(day, listOf(cleaning(day, setOf(CleaningItem.JARS)), cleaning(day.minusDays(1)))))
+        assertTrue(HoneyQuality.cleaningMissing(day, listOf(cleaning(day, deleted = true))))
+        assertFalse(HoneyQuality.cleaningMissing(day, listOf(cleaning(day, setOf(CleaningItem.EQUIPMENT)))))
+        assertFalse(HoneyQuality.cleaningMissing(day, listOf(cleaning(day, setOf(CleaningItem.ROOM, CleaningItem.JARS)))))
+    }
+
+    @Test
+    fun `HQ-14 the agents of earlier cleanings are offered, the latest first, each once ignoring case`() {
+        val list = listOf(
+            cleaning(day.minusDays(10), agent = "Bodenreiniger"),
+            cleaning(day.minusDays(5), agent = "Spülmittel"),
+            cleaning(day, agent = "bodenreiniger"),
+            cleaning(day, setOf(CleaningItem.OTHER), agent = " "),
+            cleaning(day.minusDays(1), agent = "Alt", deleted = true),
+        )
+
+        assertEquals(listOf("bodenreiniger", "Spülmittel"), HoneyQuality.agentsOffered(list))
     }
 }

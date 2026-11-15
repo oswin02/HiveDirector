@@ -246,4 +246,34 @@
     <string name="harvest_liquefaction_delete_text">Der Eintrag wird aus dieser Charge entfernt.</string>
     <string name="harvest_quality_heated">Über 40 °C erwärmt</string>
     <string name="harvest_quality_stored">Länger als zwei Jahre gelagert</string>
+
+    <!-- Reinigungsprotokoll (HQ-13 bis HQ-16) -->
+    <string name="harvest_cleanings">Reinigung</string>
+    <string name="harvest_cleaning_add">Reinigung erfassen</string>
+    <string name="harvest_cleanings_empty">Noch keine Reinigung erfasst.</string>
+    <string name="harvest_cleaning_new">Neue Reinigung</string>
+    <string name="harvest_cleaning_edit">Reinigung</string>
+    <string name="harvest_cleaning_date">Datum</string>
+    <string name="harvest_cleaning_cleaned">Gereinigt</string>
+    <string name="harvest_cleaning_checked">Kontrolliert</string>
+    <string name="harvest_cleaning_agent">Reinigungsmittel</string>
+    <string name="harvest_cleaning_agent_hint">Pflicht, wenn etwas gereinigt wurde.</string>
+    <string name="harvest_cleaning_notes">Notizen</string>
+    <string name="harvest_cleaning_error_items">Wähle mindestens einen Punkt.</string>
+    <string name="harvest_cleaning_error_agent">Gib das Reinigungsmittel an, höchstens 60 Zeichen.</string>
+    <string name="harvest_cleaning_delete_title">Reinigung löschen?</string>
+    <string name="harvest_cleaning_delete_text">Der Eintrag wird gelöscht.</string>
+    <string name="harvest_cleaning_item_room">Schleuderraum</string>
+    <string name="harvest_cleaning_item_equipment">Geräte (Schleuder, Werkzeug, Tanks, Arbeitsflächen)</string>
+    <string name="harvest_cleaning_item_floor_plates">Bodenplatten für die Waben</string>
+    <string name="harvest_cleaning_item_jars">Wiederverwendete Gläser</string>
+    <string name="harvest_cleaning_item_liquefier">Auftaugerät</string>
+    <string name="harvest_cleaning_item_other">Sonstiges</string>
+    <string name="harvest_cleaning_check_towels_soap">Einweghandtücher und Seifenspender</string>
+    <string name="harvest_cleaning_check_waste_bin">Papierkorb geleert</string>
+    <string name="harvest_cleaning_check_rust">Geräte auf Rost kontrolliert</string>
+    <string name="harvest_cleaning_check_lids">Deckel kontrolliert</string>
+    <string name="harvest_cleaning_with">mit %s</string>
+    <string name="harvest_cleaning_of_day">Reinigung: %s</string>
+    <string name="harvest_cleaning_missing">Keine Reinigung an diesem Tag erfasst</string>
 </resources>

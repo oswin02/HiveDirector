@@ -88,6 +88,7 @@
     <string name="sync_kind_harvest_analysis">Honiganalyse</string>
     <string name="sync_kind_harvest_filling">Abfüllung</string>
     <string name="sync_kind_harvest_liquefaction">Wiederverflüssigung</string>
+    <string name="sync_kind_harvest_cleaning">Reinigung</string>
     <string name="sync_notice_two_open_stays">%1$s steht gleichzeitig an zwei Ständen. Bitte prüfe ihre Stände.</string>
     <string name="sync_notice_stays_overlap">Die Stände von %1$s überschneiden sich zeitlich. Bitte prüfe sie.</string>
     <string name="sync_notice_hive_with_two_types">%1$s hatte zwei Beutentypen; angezeigt wird der vordefinierte. Bitte wähle ihren Typ neu.</string>

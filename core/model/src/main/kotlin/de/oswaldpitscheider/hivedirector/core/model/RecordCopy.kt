@@ -29,4 +29,5 @@ fun <T : SyncedRecord> T.withMeta(meta: RecordMeta): T = when (this as SyncedRec
     is HarvestAnalysis -> (this as HarvestAnalysis).copy(meta = meta)
     is HarvestFilling -> (this as HarvestFilling).copy(meta = meta)
     is HarvestLiquefaction -> (this as HarvestLiquefaction).copy(meta = meta)
+    is HarvestCleaning -> (this as HarvestCleaning).copy(meta = meta)
 } as T

@@ -38,6 +38,7 @@ import de.oswaldpitscheider.hivedirector.feature.harvest.R
 import de.oswaldpitscheider.hivedirector.feature.harvest.kilograms
 import de.oswaldpitscheider.hivedirector.feature.harvest.message
 import de.oswaldpitscheider.hivedirector.core.model.calculation.Verdict
+import java.time.LocalDate
 import java.util.UUID
 import de.oswaldpitscheider.hivedirector.core.ui.R as UiR
 
@@ -57,6 +58,9 @@ internal fun BatchDetailScreen(
     onOpenFilling: (UUID) -> Unit,
     onAddLiquefaction: () -> Unit,
     onOpenLiquefaction: (UUID) -> Unit,
+    /** HQ-15: adds a cleaning for a day of work, or opens one. */
+    onAddCleaning: (LocalDate) -> Unit,
+    onOpenCleaning: (UUID) -> Unit,
     onClose: () -> Unit,
     /** HV-32: the open tasks of a container, from another feature. */
     containerTasks: @Composable (containerId: UUID) -> Unit = {},
@@ -160,6 +164,7 @@ internal fun BatchDetailScreen(
                     trailingContent = { Text(kilograms(row.amount)) },
                     modifier = Modifier.clickable { onOpenExtraction(row.id) },
                 )
+                CleaningsOfDay(row.date, row.cleanings, row.cleaningMissing, onAddCleaning, onOpenCleaning)
                 HorizontalDivider()
             }
 
@@ -210,6 +215,7 @@ internal fun BatchDetailScreen(
                     trailingContent = { Text(stringResource(R.string.harvest_filling_row_jars, row.jars)) },
                     modifier = Modifier.clickable { onOpenFilling(row.id) },
                 )
+                CleaningsOfDay(row.date, row.cleanings, row.cleaningMissing, onAddCleaning, onOpenCleaning)
                 HorizontalDivider()
             }
 
@@ -315,5 +321,28 @@ private fun EntryDialog(dialog: EntryDialog, viewModel: BatchDetailViewModel) {
             onConfirm = viewModel::deleteEntry,
             onDismiss = viewModel::dismissDeleteEntry,
         )
+    }
+}
+
+/** HQ-15, HQ-16: the cleanings of the day of a piece of work, the hint when a batch with the mark has none, and "Add cleaning". */
+@Composable
+private fun CleaningsOfDay(
+    date: LocalDate,
+    cleanings: List<CleaningRef>,
+    missing: Boolean,
+    onAdd: (LocalDate) -> Unit,
+    onOpen: (UUID) -> Unit,
+) {
+    Column(Modifier.padding(horizontal = 16.dp)) {
+        cleanings.forEach { cleaning ->
+            Text(
+                stringResource(R.string.harvest_cleaning_of_day, cleaningSummary(cleaning.cleaned, cleaning.checked, cleaning.agent)),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.clickable { onOpen(cleaning.id) }.padding(vertical = 4.dp),
+            )
+        }
+        if (missing) Text(stringResource(R.string.harvest_cleaning_missing), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
+        TextButton(onClick = { onAdd(date) }) { Text(stringResource(R.string.harvest_cleaning_add)) }
     }
 }
