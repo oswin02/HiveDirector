@@ -276,4 +276,39 @@
     <string name="harvest_cleaning_with">mit %s</string>
     <string name="harvest_cleaning_of_day">Reinigung: %s</string>
     <string name="harvest_cleaning_missing">Keine Reinigung an diesem Tag erfasst</string>
+
+    <!-- Betriebsheft zum Qualitätszeichen (HQ-11) -->
+    <string name="harvest_book_menu">Betriebsheft</string>
+    <string name="harvest_book_choose_year">Betriebsheft für welches Jahr?</string>
+    <string name="harvest_book_empty">In %d ist nichts erfasst, darum gibt es kein Betriebsheft.</string>
+    <string name="harvest_book_failed">Das Betriebsheft konnte nicht geschrieben werden.</string>
+    <string name="harvest_book_title">Betriebsheft %d</string>
+    <string name="harvest_book_note">Für das Qualitätszeichen Südtirol: Herstellerregister und HACCP-Betriebsheft. Ausdrucken und jeden Teil unterschreiben.</string>
+    <string name="harvest_book_producer">Herstellerregister %d</string>
+    <string name="harvest_book_hygiene">HACCP-Betriebsheft %d</string>
+    <string name="harvest_book_colonies">Völker am Tag der ersten Schleuderung: %d</string>
+    <string name="harvest_book_colonies_none">Völker: keine Schleuderung in diesem Jahr</string>
+    <string name="harvest_book_lot">Lot %1$s · %2$s</string>
+    <string name="harvest_book_honey_type">Honigsorte: %s</string>
+    <string name="harvest_book_kind">Art: %1$s · Qualitätszeichen: %2$s</string>
+    <string name="harvest_book_mark_yes">ja</string>
+    <string name="harvest_book_mark_no">nein</string>
+    <string name="harvest_book_origin">Herkunft (Stände): %s</string>
+    <string name="harvest_book_origin_unknown">Unbekannter Stand</string>
+    <string name="harvest_book_origin_not_recorded">Nicht erfasst</string>
+    <string name="harvest_book_total">Gesamt: %s</string>
+    <string name="harvest_book_extractions">Schleuderungen</string>
+    <string name="harvest_book_extraction_header">Datum|Person|Menge|Wasser (%%)</string>
+    <string name="harvest_book_analysis">Analyse vom %1$s · %2$s</string>
+    <string name="harvest_book_analysis_value">%1$s: %2$s (%3$s)</string>
+    <string name="harvest_book_fillings">Abfüllungen</string>
+    <string name="harvest_book_filling_header">Datum|Gläser|Glasgröße (g)|Etikettennummern</string>
+    <string name="harvest_book_treatments">Behandlungen</string>
+    <string name="harvest_book_treatment_header">Datum|Volk|Mittel</string>
+    <string name="harvest_book_cleanings">Reinigung</string>
+    <string name="harvest_book_cleaning_header">Datum|Gereinigt|Kontrolliert|Person</string>
+    <string name="harvest_book_liquefactions">Wiederverflüssigung</string>
+    <string name="harvest_book_liquefaction_header">Datum|Lot|Honig (°C)|Gerät|Gerät (°C)</string>
+    <string name="harvest_book_nothing">Nichts erfasst.</string>
+    <string name="harvest_book_signature">Unterschrift des Imkers: ______________________________</string>
 </resources>

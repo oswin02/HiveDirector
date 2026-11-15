@@ -276,4 +276,39 @@
     <string name="harvest_cleaning_with">with %s</string>
     <string name="harvest_cleaning_of_day">Cleaning: %s</string>
     <string name="harvest_cleaning_missing">No cleaning recorded on this day</string>
+
+    <!-- Operation book of the honey quality mark (HQ-11) -->
+    <string name="harvest_book_menu">Operation book</string>
+    <string name="harvest_book_choose_year">Operation book of which year?</string>
+    <string name="harvest_book_empty">There is nothing recorded in %d, so there is no operation book.</string>
+    <string name="harvest_book_failed">The operation book could not be written.</string>
+    <string name="harvest_book_title">Operation book %d</string>
+    <string name="harvest_book_note">For the Qualitätszeichen Südtirol: producer register and operation book of the hygiene. Print it and sign each part.</string>
+    <string name="harvest_book_producer">Producer register %d</string>
+    <string name="harvest_book_hygiene">Operation book of the hygiene %d</string>
+    <string name="harvest_book_colonies">Colonies on the day of the first extraction: %d</string>
+    <string name="harvest_book_colonies_none">Colonies: no extraction in this year</string>
+    <string name="harvest_book_lot">Lot %1$s · %2$s</string>
+    <string name="harvest_book_honey_type">Honey type: %s</string>
+    <string name="harvest_book_kind">Kind: %1$s · Quality mark: %2$s</string>
+    <string name="harvest_book_mark_yes">yes</string>
+    <string name="harvest_book_mark_no">no</string>
+    <string name="harvest_book_origin">Origin (apiaries): %s</string>
+    <string name="harvest_book_origin_unknown">Unknown apiary</string>
+    <string name="harvest_book_origin_not_recorded">Not recorded</string>
+    <string name="harvest_book_total">Total: %s</string>
+    <string name="harvest_book_extractions">Extractions</string>
+    <string name="harvest_book_extraction_header">Date|Person|Amount|Water (%%)</string>
+    <string name="harvest_book_analysis">Analysis of %1$s · %2$s</string>
+    <string name="harvest_book_analysis_value">%1$s: %2$s (%3$s)</string>
+    <string name="harvest_book_fillings">Fillings</string>
+    <string name="harvest_book_filling_header">Date|Jars|Jar size (g)|Label numbers</string>
+    <string name="harvest_book_treatments">Treatments</string>
+    <string name="harvest_book_treatment_header">Date|Colony|Product</string>
+    <string name="harvest_book_cleanings">Cleaning</string>
+    <string name="harvest_book_cleaning_header">Date|Cleaned|Checked|Person</string>
+    <string name="harvest_book_liquefactions">Re-liquefying</string>
+    <string name="harvest_book_liquefaction_header">Date|Lot|Honey (°C)|Device|Device (°C)</string>
+    <string name="harvest_book_nothing">Nothing recorded.</string>
+    <string name="harvest_book_signature">Signature of the beekeeper: ______________________________</string>
 </resources>

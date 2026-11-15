@@ -11,6 +11,9 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
@@ -23,6 +26,7 @@ import de.oswaldpitscheider.hivedirector.core.ui.component.rememberDateFormatter
 import de.oswaldpitscheider.hivedirector.core.ui.state.EmptyMessage
 import de.oswaldpitscheider.hivedirector.core.ui.state.LoadingIndicator
 import de.oswaldpitscheider.hivedirector.feature.harvest.R
+import de.oswaldpitscheider.hivedirector.feature.harvest.book.QualityBookAction
 import de.oswaldpitscheider.hivedirector.feature.harvest.kilograms
 import java.util.UUID
 import de.oswaldpitscheider.hivedirector.core.ui.R as UiR
@@ -41,6 +45,9 @@ internal fun BatchListScreen(
     onBack: () -> Unit,
     viewModel: BatchListViewModel = hiltViewModel()) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    // HQ-11: the operation book of a year.
+    var bookOpen by remember { mutableStateOf(false) }
+    QualityBookAction(open = bookOpen, onOpened = { bookOpen = false })
     ReadableScaffold(
         topBar = {
             AppTopBar(stringResource(R.string.harvest_title), onBack = onBack) {
@@ -72,6 +79,10 @@ internal fun BatchListScreen(
             }
             item {
                 ListItem(headlineContent = { Text(stringResource(R.string.harvest_cleanings)) }, modifier = Modifier.clickable(onClick = onCleanings))
+                HorizontalDivider()
+            }
+            item {
+                ListItem(headlineContent = { Text(stringResource(R.string.harvest_book_menu)) }, modifier = Modifier.clickable { bookOpen = true })
                 HorizontalDivider()
             }
             if (state.rows.isEmpty()) item { EmptyMessage(stringResource(R.string.harvest_batches_empty)) }

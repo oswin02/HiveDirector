@@ -24,6 +24,7 @@ How to write entries (docs/04-architecture/tech-stack-and-build.md#release-notes
 - Abfüllungen einer Charge: Trage Datum, Anzahl der Gläser, die Etikettennummern von der EOS (von bis) und die Glasgröße ein. Die App fragt nach, wenn die Etikettennummern nicht zu den Gläsern passen oder bei einer anderen Abfüllung schon vergeben sind.
 - Wiederverflüssigung: Halte fest, auf wie viel Grad du den Honig erwärmt hast und mit welchem Gerät. Über 40 °C weist die App darauf hin, dass der Honig das Pflichtenheft nicht mehr erfüllt. Bei einer Charge mit Qualitätszeichen erscheint außerdem ein Hinweis, wenn der Honig länger als zwei Jahre im Behälter lagert.
 - Reinigungsprotokoll für den Schleuderraum: Halte fest, was du gereinigt hast (Raum, Geräte, Bodenplatten, Gläser, Auftaugerät) und womit, und was du kontrolliert hast (Handtücher und Seife, Papierkorb, Rost, Deckel). Die Mittel früherer Reinigungen stehen zur Auswahl. Bei den Schleuderungen und Abfüllungen einer Charge siehst du die Reinigungen des Tages und kannst eine ergänzen; bei einer Charge mit Qualitätszeichen weist die App darauf hin, wenn an diesem Tag weder Raum noch Geräte gereinigt wurden.
+- Betriebsheft für das Qualitätszeichen: Unter „Honigernte“ erzeugt „Betriebsheft“ für ein Jahr ein PDF zum Teilen und Ausdrucken, in zwei Teilen nach den Formularen: das Herstellerregister (Völker, Chargen mit Herkunft, Schleuderungen, Analysen, Abfüllungen mit Etikettennummern, Behandlungen) und das HACCP-Betriebsheft (Reinigungen und Wiederverflüssigungen), jeweils mit Unterschriftszeile.
 
 ### English
 
@@ -33,6 +34,7 @@ How to write entries (docs/04-architecture/tech-stack-and-build.md#release-notes
 - Fillings of a batch: enter the date, the number of jars, the label numbers from the EOS (from to) and the jar size. The app asks when the label numbers do not match the jars or are already used by another filling.
 - Re-liquefying: note to how many degrees you warmed the honey and with which device. Above 40 °C the app points out that the honey no longer meets the Pflichtenheft. For a batch with the quality mark it also warns when the honey has been in its container for more than two years.
 - Cleaning log for the extraction room: record what you cleaned (room, equipment, floor plates, jars, melting device) and with what, and what you checked (towels and soap, waste bin, rust, lids). The agents of earlier cleanings are offered. At the extractions and fillings of a batch you see the cleanings of that day and can add one; for a batch with the quality mark the app points out when neither the room nor the equipment was cleaned on that day.
+- Operation book for the quality mark: under “Honey harvest”, “Operation book” makes a PDF of a year to share and print, in two parts after the forms: the producer register (colonies, batches with their origin, extractions, analyses, fillings with label numbers, treatments) and the HACCP operation book (cleanings and re-liquefyings), each with a line for the signature.
 
 ## [0.24.0] – 2026-11-13
 
