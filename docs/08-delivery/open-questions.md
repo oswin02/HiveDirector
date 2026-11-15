@@ -66,6 +66,11 @@ Questions about the extensions in the [backlog](backlog.md). They need answers o
 - Mating stations: only a name and a place, or a record with its registration and its drone colonies?
 - Pedigree: warning for inbreeding, and how far back (generations)?
 
+### EXT-21 Contacts of the Apiaries
+- Besides name, phone number and notes: e-mail, address, lease terms, the thanks given (e.g. honey)? Until decided only the three fields exist.
+- Should the contact of an apiary appear on the apiary's label or in the due overview (e.g. "call before the visit")? Not planned.
+- Is the privacy note's wording (AC-15) enough, or does it need a legal check as for the other personal data ([#98](https://github.com/oswin02/HiveDirector/issues/98))?
+
 ### EXT-16 Opt-in Data Pool and Comparisons
 - Is the developer willing to run a server, and who hosts it (EU)?
 - Which data is shared, and how coarse are locations made?

@@ -88,6 +88,16 @@ erDiagram
 | `name` | String | yes | |
 | `locationText` | String | no | Address or description |
 | `latitude`, `longitude` | Double | no | Both set or both empty. Latitude −90 to 90, longitude −180 to 180. |
+| `contactId` | UUID | no | The [contact](#contact) who owns or lets the land (AC-05) |
+| `notes` | String | no | |
+
+### Contact
+The owner of the land under one or more apiaries (AC-01). Lives in the beekeeping file.
+
+| Field | Type | Required | Notes |
+|---|---|---|---|
+| `name` | String | yes | 1–60 characters after trimming |
+| `phone` | String | yes | At least 3 digits; digits, spaces and `+ - ( ) /`; at most 30 characters |
 | `notes` | String | no | |
 
 ### Hive
@@ -493,6 +503,7 @@ Every reference between records is either hard or soft. This decides what happen
 | `TimeEntry.apiaryId`, `TimeEntry.colonyId`, `Trip.fromApiaryId`, `Trip.toApiaryId`, `Trip.vehicleId` | soft | Kept; shown as "Unknown apiary", "Unknown colony" or "Unknown vehicle" (BU-07) |
 | `TimeEntry.personId`, `Trip.personId` | soft | People are not deleted, only marked inactive |
 | `Task.apiaryId` | soft | Kept; the task shows no apiary |
+| `Apiary.contactId` | soft | Kept; the apiary shows no contact (AC-10) |
 | `Task.containerId` | soft | Kept; shown as "deleted container" (HV-30) |
 | `Task.personId`, `Inspection.personId`, `Treatment.personId`, `Template.personId`, `HarvestRemoval.personId`, `HarvestExtraction.personId` | soft | People are not deleted, only marked inactive (WA-01) |
 | `Hive.ownTypeId` | soft | Kept; the hive shows "deleted type" (HT-06) |
@@ -555,6 +566,7 @@ Apps updated from a version before 0.8.0 kept everything in the settings store. 
 | M24 | `Attachment`, `MedicinePurchase`, `Treatment.purchaseId` ([attachments and register](../02-features/attachments-and-register.md), [ADR 0069](../07-decisions/0069-attachments-as-files-next-to-the-sync-file.md)); database version 10 adds the tables and the column empty; sync format 9 |
 | M25 | `Vehicle` (beekeeping file), `TimeEntry` and `Trip` (person files) ([business area](../02-features/business-area.md), [ADR 0070](../07-decisions/0070-person-folders-and-vehicles-in-the-beekeeping-file.md)); database version 11 adds the three tables empty; sync format 10 |
 | M26 | `HarvestAnalysis`, `HarvestFilling`, `HarvestLiquefaction`, `HarvestCleaning`, `Attachment.analysisId` and kind `LAB_REPORT`, `HarvestBatch.qualityClass` and `qualityMark`, `HarvestExtraction.waterMilli` ([honey quality](../02-features/honey-quality.md), [ADR 0074](../07-decisions/0074-honey-quality-data-in-the-free-harvest.md)); database version 12 adds the tables and the columns empty; sync format 11 |
+| M29 | `Contact`, `Apiary.contactId` ([apiary contacts](../02-features/apiary-contacts.md)); database version and sync format at the time of building |
 
 ## Open Questions
 Open points about the data model are collected in [open questions](../08-delivery/open-questions.md).

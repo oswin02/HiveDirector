@@ -33,6 +33,7 @@ IDs (`EXT-NN`) are stable and never reused.
 | EXT-18 | Map of the apiaries | Placing an apiary on a map and one map of all apiaries; dropped from M18 ([ADR 0051](../07-decisions/0051-no-map-position-from-gps-and-other-apps.md)); needs a tile server decision first |
 | EXT-19 | AI-assisted varroa detection on diaper images | Camera capture, image stitching, an offline detection model on the device; feeds the varroa count; overlaps with EXT-06 (photos) |
 | EXT-20 | Feeding as a record of its own | New record Feeding with feed and amount; a template kind of its own, so the scan mode of TP-21 works for it; later linked to material and stock (EXT-12) |
+| EXT-21 | Contacts of the apiaries | Name and phone number of the owner of the land, linked to apiaries (one contact per apiary, several apiaries per contact); **free; taken up in M29** ([apiary contacts](../02-features/apiary-contacts.md)) |
 | EXT-17 | Nicer labels that also advertise the app | **Taken up in M16** ([hive types and labels](../02-features/hive-types-and-labels.md)) |
 
 ## Shared Foundations
@@ -215,3 +216,6 @@ Taken up on 2026-11-04 in milestone M16: see [hive types and labels](../02-featu
 **Open:** which feeds and units are offered (own list, or free text like the product of a treatment); whether a feeding sets back reminders (the inspection date does not move).
 
 **Affects:** data model (Feeding), sync format, templates (new kind), colony detail, the due overview (no change planned).
+
+## EXT-21 – Contacts of the Apiaries
+Taken up on 2026-11-15 in milestone M29: see [apiary contacts](../02-features/apiary-contacts.md). Proposed by the owner: he needs the name and phone number of the people who let him use their land; some have several apiaries. Decided: one contact per apiary, free of charge, name and number required.
