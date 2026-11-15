@@ -11,6 +11,8 @@ import de.oswaldpitscheider.hivedirector.feature.harvest.batch.ContainerScreen
 import de.oswaldpitscheider.hivedirector.feature.harvest.batch.ContainerTypesScreen
 import de.oswaldpitscheider.hivedirector.feature.harvest.batch.ContainersScreen
 import de.oswaldpitscheider.hivedirector.feature.harvest.batch.ExtractionEditScreen
+import de.oswaldpitscheider.hivedirector.feature.harvest.batch.FillingEditScreen
+import de.oswaldpitscheider.hivedirector.feature.harvest.batch.LiquefactionEditScreen
 import de.oswaldpitscheider.hivedirector.feature.harvest.batch.OpenRemovalsScreen
 import de.oswaldpitscheider.hivedirector.feature.harvest.colony.RemovalEditScreen
 import java.util.UUID
@@ -30,6 +32,12 @@ data class ExtractionEditRoute(val batchId: UUID, val id: UUID?) : NavKey
 
 /** HQ-03: records an analysis of the batch [batchId], or changes the one with [id]. */
 data class AnalysisEditRoute(val batchId: UUID, val id: UUID?) : NavKey
+
+/** HQ-07: records a filling of the batch [batchId], or changes the one with [id]. */
+data class FillingEditRoute(val batchId: UUID, val id: UUID?) : NavKey
+
+/** HQ-09: records a re-liquefying of the batch [batchId], or changes the one with [id]. */
+data class LiquefactionEditRoute(val batchId: UUID, val id: UUID?) : NavKey
 
 /** HV-21: the removals that are in no extraction. */
 data object OpenRemovalsRoute : NavKey
@@ -77,6 +85,10 @@ fun EntryProviderScope<NavKey>.harvestEntries(
             onOpenExtraction = { navigate(ExtractionEditRoute(route.id, it)) },
             onAddAnalysis = { navigate(AnalysisEditRoute(route.id, null)) },
             onOpenAnalysis = { navigate(AnalysisEditRoute(route.id, it)) },
+            onAddFilling = { navigate(FillingEditRoute(route.id, null)) },
+            onOpenFilling = { navigate(FillingEditRoute(route.id, it)) },
+            onAddLiquefaction = { navigate(LiquefactionEditRoute(route.id, null)) },
+            onOpenLiquefaction = { navigate(LiquefactionEditRoute(route.id, it)) },
             onClose = back,
             containerTasks = containerTasks,
         )
@@ -99,6 +111,8 @@ fun EntryProviderScope<NavKey>.harvestEntries(
     }
     entry<ContainerTypesRoute> { ContainerTypesScreen(onBack = back) }
     entry<ExtractionEditRoute> { route -> ExtractionEditScreen(route.batchId, route.id, onClose = back) }
+    entry<FillingEditRoute> { route -> FillingEditScreen(route.batchId, route.id, onClose = back) }
+    entry<LiquefactionEditRoute> { route -> LiquefactionEditScreen(route.batchId, route.id, onClose = back) }
     entry<AnalysisEditRoute> { route -> AnalysisEditScreen(route.batchId, route.id, onClose = back, onTakePhoto = takePhoto, onOpenSync = openSync) }
     entry<OpenRemovalsRoute> { OpenRemovalsScreen(onOpen = { colonyId, id -> navigate(RemovalEditRoute(colonyId, id)) }, onBack = back) }
     entry<RemovalEditRoute> { route -> RemovalEditScreen(route.colonyId, route.id, onClose = back) }

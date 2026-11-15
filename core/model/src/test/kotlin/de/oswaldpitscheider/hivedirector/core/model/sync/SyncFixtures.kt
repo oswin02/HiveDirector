@@ -21,6 +21,8 @@ import de.oswaldpitscheider.hivedirector.core.model.QualityClass
 import de.oswaldpitscheider.hivedirector.core.model.HiveType
 import de.oswaldpitscheider.hivedirector.core.model.ContainerType
 import de.oswaldpitscheider.hivedirector.core.model.HarvestContainer
+import de.oswaldpitscheider.hivedirector.core.model.HarvestFilling
+import de.oswaldpitscheider.hivedirector.core.model.HarvestLiquefaction
 import de.oswaldpitscheider.hivedirector.core.model.LabelSize
 import de.oswaldpitscheider.hivedirector.core.model.HarvestExtraction
 import de.oswaldpitscheider.hivedirector.core.model.HarvestRemoval
@@ -128,6 +130,10 @@ object SyncFixtures {
         meta(31), batch.meta.id, LocalDate.of(2026, 9, 15), "Labor Laimburg", waterMilli = 17_400, hmfMilli = 4_500, diastaseMilli = 21_000,
         sugarSumMilli = 71_300, sucroseMilli = 800, insolubleMilli = 12, freeAcidsMilli = 18_000, conductivityMilli = 350, notes = "Probe aus Eimer 1",
     )
+    /** Format 11 (HQ-07): honey of the batch filled into jars. */
+    val filling = HarvestFilling(meta(33), batch.meta.id, LocalDate.of(2026, 7, 20), 40, 1001, 1040, 500, "Etiketten von der EOS")
+    /** Format 11 (HQ-09): honey of the batch warmed to make it liquid again. */
+    val liquefaction = HarvestLiquefaction(meta(34), batch.meta.id, LocalDate.of(2026, 8, 5), 38, "Auftaugerät A", 45, "langsam")
     val labReport = Attachment(
         meta(32), inspectionId = null, purchaseId = null, kind = AttachmentKind.LAB_REPORT,
         hash = "c".repeat(64), mimeType = "application/pdf", sizeBytes = 120_000, fileName = "analyse.pdf", position = 0, analysisId = analysis.meta.id,
@@ -151,7 +157,7 @@ object SyncFixtures {
 
     val allRecords = listOf(
         apiary, hive, typedHive, colony, placement, stay, inspection, treatment, batch, entry, person, task, apiaryTask, containerTask, ownType,
-        treatmentTemplate, inspectionTemplate, taskTemplate, typeSetting, removal, extraction, container, containerType, photo, receipt, labReport, purchase, vehicle, analysis,
+        treatmentTemplate, inspectionTemplate, taskTemplate, typeSetting, removal, extraction, container, containerType, photo, receipt, labReport, purchase, vehicle, analysis, filling, liquefaction,
     )
 
     val file = SyncFile(

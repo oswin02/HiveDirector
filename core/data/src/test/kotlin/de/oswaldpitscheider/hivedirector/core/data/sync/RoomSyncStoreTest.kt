@@ -176,4 +176,17 @@ class RoomSyncStoreTest : DatabaseTest() {
         assertEquals(items.toSet(), store.read().items.toSet())
         assertEquals(0, store.observeUnsynced().first())
     }
+
+    @Test
+    fun `HQ-12 fillings and re-liquefyings are saved from the file and read back`() = runTest {
+        val batch = HarvestBatch(RecordMeta(ids.newId(), 1, now, device, null), "L26A01", LocalDate.of(2026, 7, 1))
+        val filling = de.oswaldpitscheider.hivedirector.core.model.HarvestFilling(RecordMeta(ids.newId(), 1, now, device, null), batch.meta.id, LocalDate.of(2026, 7, 20), 40, 1001, 1040, 500, "EOS")
+        val liquefaction = de.oswaldpitscheider.hivedirector.core.model.HarvestLiquefaction(RecordMeta(ids.newId(), 1, now, device, null), batch.meta.id, LocalDate.of(2026, 8, 5), 38, "Gerät A", 45)
+        val items = listOf(SyncItem.Live(batch), SyncItem.Live(filling), SyncItem.Live(liquefaction))
+
+        store.save(items, LocalRecords.NONE, purgeBefore = now.minusSeconds(1))
+
+        assertEquals(items.toSet(), store.read().items.toSet())
+        assertEquals(0, store.observeUnsynced().first())
+    }
 }

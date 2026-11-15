@@ -16,6 +16,8 @@ import de.oswaldpitscheider.hivedirector.core.model.HarvestContainer
 import de.oswaldpitscheider.hivedirector.core.model.HarvestEntry
 import de.oswaldpitscheider.hivedirector.core.model.HarvestAnalysis
 import de.oswaldpitscheider.hivedirector.core.model.HarvestExtraction
+import de.oswaldpitscheider.hivedirector.core.model.HarvestFilling
+import de.oswaldpitscheider.hivedirector.core.model.HarvestLiquefaction
 import de.oswaldpitscheider.hivedirector.core.model.HarvestRemoval
 import de.oswaldpitscheider.hivedirector.core.model.Hive
 import de.oswaldpitscheider.hivedirector.core.model.HiveStay
@@ -102,6 +104,8 @@ class RoomSyncStore @Inject constructor(private val db: HiveDirectorDatabase) {
             dao.upsertHarvestExtractions(records.filterIsInstance<HarvestExtraction>().map { it.toEntity(it.meta.version) })
             dao.upsertHarvestRemovals(records.filterIsInstance<HarvestRemoval>().map { it.toEntity(it.meta.version) })
             dao.upsertHarvestAnalyses(records.filterIsInstance<HarvestAnalysis>().map { it.toEntity(it.meta.version) })
+            dao.upsertHarvestFillings(records.filterIsInstance<HarvestFilling>().map { it.toEntity(it.meta.version) })
+            dao.upsertHarvestLiquefactions(records.filterIsInstance<HarvestLiquefaction>().map { it.toEntity(it.meta.version) })
 
             dao.purgeApiaries(purgeBefore)
             dao.purgeHives(purgeBefore)
@@ -127,6 +131,8 @@ class RoomSyncStore @Inject constructor(private val db: HiveDirectorDatabase) {
             dao.purgeTimeEntries(purgeBefore)
             dao.purgeTrips(purgeBefore)
             dao.purgeHarvestAnalyses(purgeBefore)
+            dao.purgeHarvestFillings(purgeBefore)
+            dao.purgeHarvestLiquefactions(purgeBefore)
         }
     }
 
@@ -187,5 +193,7 @@ class RoomSyncStore @Inject constructor(private val db: HiveDirectorDatabase) {
             dao.allVehicles().map { it.toDomain() to it.meta } +
             dao.allTimeEntries().map { it.toDomain() to it.meta } +
             dao.allTrips().map { it.toDomain() to it.meta } +
-            dao.allHarvestAnalyses().map { it.toDomain() to it.meta }
+            dao.allHarvestAnalyses().map { it.toDomain() to it.meta } +
+            dao.allHarvestFillings().map { it.toDomain() to it.meta } +
+            dao.allHarvestLiquefactions().map { it.toDomain() to it.meta }
 }

@@ -165,4 +165,22 @@ enum class ValidationError {
 
     /** HQ-17: a water content is from 5 to 40 %. */
     WATER_OUT_OF_RANGE,
+
+    /** HQ-07: a filling has at least one jar. */
+    JARS_INVALID,
+
+    /** HQ-07: label numbers are whole numbers from 1. */
+    LABEL_NUMBERS_INVALID,
+
+    /** HQ-07: label numbers are given both or none. */
+    LABEL_NUMBERS_INCOMPLETE,
+
+    /** HQ-07: the first label number is not above the last. */
+    LABEL_NUMBERS_ORDER,
+
+    /** HQ-07: the jar size is whole grams greater than 0. */
+    JAR_SIZE_INVALID,
+
+    /** HQ-09: a temperature is a whole number from 20 to 100 °C. */
+    TEMPERATURE_OUT_OF_RANGE,
 }

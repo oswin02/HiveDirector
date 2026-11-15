@@ -9,6 +9,8 @@ import de.oswaldpitscheider.hivedirector.core.model.ColonyStatus
 import de.oswaldpitscheider.hivedirector.core.model.Grams
 import de.oswaldpitscheider.hivedirector.core.model.HarvestAnalysis
 import de.oswaldpitscheider.hivedirector.core.model.HarvestBatch
+import de.oswaldpitscheider.hivedirector.core.model.HarvestFilling
+import de.oswaldpitscheider.hivedirector.core.model.HarvestLiquefaction
 import de.oswaldpitscheider.hivedirector.core.model.HarvestEntry
 import de.oswaldpitscheider.hivedirector.core.model.Hive
 import de.oswaldpitscheider.hivedirector.core.model.HiveNumber
@@ -234,3 +236,13 @@ fun PersonEntity.toDomain() = Person(meta.toDomain(), name, active)
 fun HiveStay.toEntity(syncedVersion: Int?) = HiveStayEntity(meta.toColumns(syncedVersion), hiveId, apiaryId, from, to)
 
 fun HiveStayEntity.toDomain() = HiveStay(meta.toDomain(), hiveId, apiaryId, fromDate, toDate)
+
+fun HarvestFilling.toEntity(syncedVersion: Int?) =
+    HarvestFillingEntity(meta.toColumns(syncedVersion), batchId, date, jars, labelFrom, labelTo, jarGrams, notes)
+
+fun HarvestFillingEntity.toDomain() = HarvestFilling(meta.toDomain(), batchId, date, jars, labelFrom, labelTo, jarGrams, notes)
+
+fun HarvestLiquefaction.toEntity(syncedVersion: Int?) =
+    HarvestLiquefactionEntity(meta.toColumns(syncedVersion), batchId, date, honeyCelsius, device, deviceCelsius, notes)
+
+fun HarvestLiquefactionEntity.toDomain() = HarvestLiquefaction(meta.toDomain(), batchId, date, honeyCelsius, device, deviceCelsius, notes)

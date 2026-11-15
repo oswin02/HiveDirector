@@ -351,3 +351,28 @@ data class HarvestAnalysisEntity(
     val conductivityMilli: Int?,
     val notes: String?,
 )
+
+/** Since version 12 (HQ-07): honey of a batch filled into jars. */
+@Entity(tableName = "harvest_filling", primaryKeys = ["id"], indices = [Index("batchId")])
+data class HarvestFillingEntity(
+    @Embedded val meta: MetaColumns,
+    val batchId: UUID,
+    val date: LocalDate,
+    val jars: Int,
+    val labelFrom: Int?,
+    val labelTo: Int?,
+    val jarGrams: Int?,
+    val notes: String?,
+)
+
+/** Since version 12 (HQ-09): honey of a batch that was warmed to make it liquid again. */
+@Entity(tableName = "harvest_liquefaction", primaryKeys = ["id"], indices = [Index("batchId")])
+data class HarvestLiquefactionEntity(
+    @Embedded val meta: MetaColumns,
+    val batchId: UUID,
+    val date: LocalDate,
+    val honeyCelsius: Int,
+    val device: String?,
+    val deviceCelsius: Int?,
+    val notes: String?,
+)

@@ -52,6 +52,11 @@ internal fun BatchDetailScreen(
     /** HQ-03: adds an analysis to this batch, or opens one. */
     onAddAnalysis: () -> Unit,
     onOpenAnalysis: (UUID) -> Unit,
+    /** HQ-07, HQ-09: fillings and re-liquefyings of this batch. */
+    onAddFilling: () -> Unit,
+    onOpenFilling: (UUID) -> Unit,
+    onAddLiquefaction: () -> Unit,
+    onOpenLiquefaction: (UUID) -> Unit,
     onClose: () -> Unit,
     /** HV-32: the open tasks of a container, from another feature. */
     containerTasks: @Composable (containerId: UUID) -> Unit = {},
@@ -89,6 +94,12 @@ internal fun BatchDetailScreen(
                     style = MaterialTheme.typography.bodyMedium,
                     color = if (it == 0) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error,
                 )
+            }
+            if (content.heatedTooHigh) {
+                Text(stringResource(R.string.harvest_quality_heated), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error)
+            }
+            if (content.storedTooLong) {
+                Text(stringResource(R.string.harvest_quality_stored), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error)
             }
             if (content.analysisMissing) {
                 Text(stringResource(R.string.harvest_quality_analysis_missing), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error)
@@ -173,6 +184,49 @@ internal fun BatchDetailScreen(
                         )
                     },
                     modifier = Modifier.clickable { onOpenAnalysis(row.id) },
+                )
+                HorizontalDivider()
+            }
+
+            // HQ-07, HQ-08: the honey filled into jars with its label numbers.
+            Text(stringResource(R.string.harvest_fillings), style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(top = 16.dp))
+            Button(onClick = onAddFilling, modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp)) {
+                Text(stringResource(R.string.harvest_filling_add))
+            }
+            if (content.fillings.isEmpty()) {
+                Text(stringResource(R.string.harvest_fillings_empty), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+            content.fillings.forEach { row ->
+                ListItem(
+                    headlineContent = { Text(dates.format(row.date)) },
+                    supportingContent = {
+                        Text(
+                            listOfNotNull(
+                                row.labelFrom?.let { from -> row.labelTo?.let { to -> stringResource(R.string.harvest_filling_row_labels, from, to) } },
+                                row.jarGrams?.let { stringResource(R.string.harvest_filling_row_size, it) },
+                            ).joinToString(" · "),
+                        )
+                    },
+                    trailingContent = { Text(stringResource(R.string.harvest_filling_row_jars, row.jars)) },
+                    modifier = Modifier.clickable { onOpenFilling(row.id) },
+                )
+                HorizontalDivider()
+            }
+
+            // HQ-09: warming the honey to make it liquid again; above 40 °C it no longer meets the Pflichtenheft.
+            Text(stringResource(R.string.harvest_liquefactions), style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(top = 16.dp))
+            Button(onClick = onAddLiquefaction, modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp)) {
+                Text(stringResource(R.string.harvest_liquefaction_add))
+            }
+            if (content.liquefactions.isEmpty()) {
+                Text(stringResource(R.string.harvest_liquefactions_empty), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+            content.liquefactions.forEach { row ->
+                ListItem(
+                    headlineContent = { Text(dates.format(row.date)) },
+                    supportingContent = { Text(listOfNotNull(row.device, stringResource(R.string.harvest_quality_heated).takeIf { row.aboveLimit }).joinToString(" · ")) },
+                    trailingContent = { Text(stringResource(R.string.harvest_liquefaction_row, row.honeyCelsius)) },
+                    modifier = Modifier.clickable { onOpenLiquefaction(row.id) },
                 )
                 HorizontalDivider()
             }

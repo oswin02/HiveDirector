@@ -74,7 +74,12 @@ internal fun BatchListScreen(
                     headlineContent = { Text(row.code) },
                     supportingContent = {
                         Text(
-                            listOfNotNull(dates.format(row.date), stringResource(R.string.harvest_quality_analysis_missing).takeIf { row.analysisMissing }).joinToString(" · "),
+                            listOfNotNull(
+                                dates.format(row.date),
+                                stringResource(R.string.harvest_quality_analysis_missing).takeIf { row.analysisMissing },
+                                stringResource(R.string.harvest_quality_heated).takeIf { row.heatedTooHigh },
+                                stringResource(R.string.harvest_quality_stored).takeIf { row.storedTooLong },
+                            ).joinToString(" · "),
                         )
                     },
                     trailingContent = { Text(kilograms(row.total)) },

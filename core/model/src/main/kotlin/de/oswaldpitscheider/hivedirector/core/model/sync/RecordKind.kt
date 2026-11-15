@@ -11,6 +11,8 @@ import de.oswaldpitscheider.hivedirector.core.model.HarvestBatch
 import de.oswaldpitscheider.hivedirector.core.model.HarvestContainer
 import de.oswaldpitscheider.hivedirector.core.model.HarvestEntry
 import de.oswaldpitscheider.hivedirector.core.model.HarvestExtraction
+import de.oswaldpitscheider.hivedirector.core.model.HarvestFilling
+import de.oswaldpitscheider.hivedirector.core.model.HarvestLiquefaction
 import de.oswaldpitscheider.hivedirector.core.model.HarvestRemoval
 import de.oswaldpitscheider.hivedirector.core.model.Hive
 import de.oswaldpitscheider.hivedirector.core.model.HiveStay
@@ -65,6 +67,10 @@ enum class RecordKind(val arrayName: String, val personal: Boolean = false) {
     TRIP("trips", personal = true),
     /** Format 11 (HQ-03): written after all other arrays, in the beekeeping file. */
     HARVEST_ANALYSIS("harvestAnalyses"),
+    /** Format 11 (HQ-07): written after the analyses. */
+    HARVEST_FILLING("harvestFillings"),
+    /** Format 11 (HQ-09): written after the fillings. */
+    HARVEST_LIQUEFACTION("harvestLiquefactions"),
     ;
 
     companion object {
@@ -93,6 +99,8 @@ enum class RecordKind(val arrayName: String, val personal: Boolean = false) {
             is TimeEntry -> TIME_ENTRY
             is Trip -> TRIP
             is HarvestAnalysis -> HARVEST_ANALYSIS
+            is HarvestFilling -> HARVEST_FILLING
+            is HarvestLiquefaction -> HARVEST_LIQUEFACTION
         }
     }
 }

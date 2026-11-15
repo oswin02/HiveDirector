@@ -214,6 +214,24 @@ interface SyncDao {
     @Query("DELETE FROM harvest_analysis WHERE deletedAt IS NOT NULL AND deletedAt < :before")
     suspend fun purgeHarvestAnalyses(before: Instant)
 
+    @Query("SELECT * FROM harvest_filling")
+    suspend fun allHarvestFillings(): List<HarvestFillingEntity>
+
+    @Upsert
+    suspend fun upsertHarvestFillings(rows: List<HarvestFillingEntity>)
+
+    @Query("DELETE FROM harvest_filling WHERE deletedAt IS NOT NULL AND deletedAt < :before")
+    suspend fun purgeHarvestFillings(before: Instant)
+
+    @Query("SELECT * FROM harvest_liquefaction")
+    suspend fun allHarvestLiquefactions(): List<HarvestLiquefactionEntity>
+
+    @Upsert
+    suspend fun upsertHarvestLiquefactions(rows: List<HarvestLiquefactionEntity>)
+
+    @Query("DELETE FROM harvest_liquefaction WHERE deletedAt IS NOT NULL AND deletedAt < :before")
+    suspend fun purgeHarvestLiquefactions(before: Instant)
+
     @Query("SELECT * FROM vehicle")
     suspend fun allVehicles(): List<VehicleEntity>
 

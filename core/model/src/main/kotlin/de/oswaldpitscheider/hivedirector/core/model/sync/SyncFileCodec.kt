@@ -15,6 +15,8 @@ import de.oswaldpitscheider.hivedirector.core.model.HarvestBatch
 import de.oswaldpitscheider.hivedirector.core.model.HarvestContainer
 import de.oswaldpitscheider.hivedirector.core.model.HarvestEntry
 import de.oswaldpitscheider.hivedirector.core.model.HarvestExtraction
+import de.oswaldpitscheider.hivedirector.core.model.HarvestFilling
+import de.oswaldpitscheider.hivedirector.core.model.HarvestLiquefaction
 import de.oswaldpitscheider.hivedirector.core.model.HarvestRemoval
 import de.oswaldpitscheider.hivedirector.core.model.Hive
 import de.oswaldpitscheider.hivedirector.core.model.HiveNumber
@@ -198,7 +200,9 @@ object SyncFileCodec {
                 ("harvestBatches" to array("harvestBatches", "qualityClass" to JsonNull, "qualityMark" to JsonPrimitive(false))) +
                 ("harvestExtractions" to array("harvestExtractions", "waterMilli" to JsonNull)) +
                 ("attachments" to array("attachments", "analysisId" to JsonNull)) +
-                ("harvestAnalyses" to JsonArray(emptyList())),
+                ("harvestAnalyses" to JsonArray(emptyList())) +
+                ("harvestFillings" to JsonArray(emptyList())) +
+                ("harvestLiquefactions" to JsonArray(emptyList())),
         )
     }
 
@@ -400,6 +404,25 @@ object SyncFileCodec {
             "conductivityMilli" to record.conductivityMilli.json(),
             "notes" to record.notes.json(),
         )
+        // Format 11 (HQ-07): honey filled into jars.
+        is HarvestFilling -> listOf(
+            "batchId" to record.batchId.json(),
+            "date" to record.date.json(),
+            "jars" to JsonPrimitive(record.jars),
+            "labelFrom" to record.labelFrom.json(),
+            "labelTo" to record.labelTo.json(),
+            "jarGrams" to record.jarGrams.json(),
+            "notes" to record.notes.json(),
+        )
+        // Format 11 (HQ-09): honey warmed to make it liquid again.
+        is HarvestLiquefaction -> listOf(
+            "batchId" to record.batchId.json(),
+            "date" to record.date.json(),
+            "honeyCelsius" to JsonPrimitive(record.honeyCelsius),
+            "device" to record.device.json(),
+            "deviceCelsius" to record.deviceCelsius.json(),
+            "notes" to record.notes.json(),
+        )
         // Format 6 (HV-26): a container of honey.
         is HarvestContainer -> listOf("name" to record.name.json(), "typeId" to record.typeId.json())
         // Format 7 (HV-28): a kind of container.
@@ -590,6 +613,14 @@ object SyncFileCodec {
                 meta, o.uuid("batchId"), o.date("date"), o.stringOrNull("lab"), o.intOrNull("waterMilli"), o.intOrNull("hmfMilli"),
                 o.intOrNull("diastaseMilli"), o.intOrNull("sugarSumMilli"), o.intOrNull("sucroseMilli"), o.intOrNull("insolubleMilli"),
                 o.intOrNull("freeAcidsMilli"), o.intOrNull("conductivityMilli"), o.stringOrNull("notes"),
+            )
+            RecordKind.HARVEST_FILLING -> HarvestFilling(
+                meta, o.uuid("batchId"), o.date("date"), o.int("jars"), o.intOrNull("labelFrom"), o.intOrNull("labelTo"),
+                o.intOrNull("jarGrams"), o.stringOrNull("notes"),
+            )
+            RecordKind.HARVEST_LIQUEFACTION -> HarvestLiquefaction(
+                meta, o.uuid("batchId"), o.date("date"), o.int("honeyCelsius"), o.stringOrNull("device"), o.intOrNull("deviceCelsius"),
+                o.stringOrNull("notes"),
             )
             RecordKind.HARVEST_CONTAINER -> HarvestContainer(meta, o.string("name"), o.uuidOrNull("typeId"))
             RecordKind.CONTAINER_TYPE -> ContainerType(meta, o.string("name"), o.string("prefix"), o.labelSize())

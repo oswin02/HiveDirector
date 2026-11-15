@@ -294,7 +294,7 @@ class MigrationTest {
     }
 
     @Test
-    fun `HQ-12 migration 11 to 12 keeps batches, extractions and attachments and adds the quality fields and the analyses empty`() {
+    fun `HQ-12 migration 11 to 12 keeps batches, extractions and attachments and adds the quality fields, the analyses, the fillings and the re-liquefyings empty`() {
         helper.createDatabase(DB_NAME, 11).apply {
             execSQL("INSERT INTO harvest_batch (code, date, id, version, updatedAt, updatedBy, syncedVersion) VALUES ('2026-07-A', '2026-07-01', 'b1', 2, 1000, 'd1', 2)")
             execSQL("INSERT INTO harvest_extraction (batchId, date, amountGrams, id, version, updatedAt, updatedBy, syncedVersion) VALUES ('b1', '2026-07-12', 38500, 'e1', 1, 1000, 'd1', 1)")
@@ -316,9 +316,11 @@ class MigrationTest {
             it.moveToFirst()
             assertEquals(listOf("RECEIPT", null), (0 until it.columnCount).map(it::getString))
         }
-        db.query("SELECT COUNT(*) FROM harvest_analysis").use {
-            it.moveToFirst()
-            assertEquals(0, it.getInt(0))
+        listOf("harvest_analysis", "harvest_filling", "harvest_liquefaction").forEach { table ->
+            db.query("SELECT COUNT(*) FROM $table").use {
+                it.moveToFirst()
+                assertEquals(0, it.getInt(0))
+            }
         }
         db.close()
     }

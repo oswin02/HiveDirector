@@ -32,6 +32,8 @@ import de.oswaldpitscheider.hivedirector.core.data.repository.RoomContainerTypeR
 import de.oswaldpitscheider.hivedirector.core.data.repository.RoomHarvestContainerRepository
 import de.oswaldpitscheider.hivedirector.core.data.repository.RoomHarvestAnalysisRepository
 import de.oswaldpitscheider.hivedirector.core.data.repository.RoomHarvestExtractionRepository
+import de.oswaldpitscheider.hivedirector.core.data.repository.RoomHarvestFillingRepository
+import de.oswaldpitscheider.hivedirector.core.data.repository.RoomHarvestLiquefactionRepository
 import de.oswaldpitscheider.hivedirector.core.data.repository.RoomHarvestRemovalRepository
 import de.oswaldpitscheider.hivedirector.core.data.repository.RoomHarvestRepository
 import de.oswaldpitscheider.hivedirector.core.data.repository.RoomHiveRepository
@@ -69,6 +71,8 @@ import de.oswaldpitscheider.hivedirector.core.model.repository.ContainerTypeRepo
 import de.oswaldpitscheider.hivedirector.core.model.repository.HarvestContainerRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.HarvestAnalysisRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.HarvestExtractionRepository
+import de.oswaldpitscheider.hivedirector.core.model.repository.HarvestFillingRepository
+import de.oswaldpitscheider.hivedirector.core.model.repository.HarvestLiquefactionRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.HarvestRemovalRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.HarvestRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.HiveRepository
@@ -231,6 +235,12 @@ abstract class RepositoryModule {
 
     @Binds @Singleton
     abstract fun harvestAnalyses(impl: RoomHarvestAnalysisRepository): HarvestAnalysisRepository
+
+    @Binds @Singleton
+    abstract fun harvestFillings(impl: RoomHarvestFillingRepository): HarvestFillingRepository
+
+    @Binds @Singleton
+    abstract fun harvestLiquefactions(impl: RoomHarvestLiquefactionRepository): HarvestLiquefactionRepository
 
     @Binds @Singleton
     abstract fun harvestRemovals(impl: RoomHarvestRemovalRepository): HarvestRemovalRepository

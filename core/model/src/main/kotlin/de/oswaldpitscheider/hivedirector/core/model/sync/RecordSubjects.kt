@@ -11,6 +11,8 @@ import de.oswaldpitscheider.hivedirector.core.model.HarvestBatch
 import de.oswaldpitscheider.hivedirector.core.model.HarvestContainer
 import de.oswaldpitscheider.hivedirector.core.model.HarvestEntry
 import de.oswaldpitscheider.hivedirector.core.model.HarvestExtraction
+import de.oswaldpitscheider.hivedirector.core.model.HarvestFilling
+import de.oswaldpitscheider.hivedirector.core.model.HarvestLiquefaction
 import de.oswaldpitscheider.hivedirector.core.model.HarvestRemoval
 import de.oswaldpitscheider.hivedirector.core.model.Hive
 import de.oswaldpitscheider.hivedirector.core.model.HiveStay
@@ -55,6 +57,8 @@ internal object RecordSubjects {
             is HarvestRemoval -> named(record.colonyId)
             is HarvestExtraction -> named(record.batchId)
             is HarvestAnalysis -> named(record.batchId)
+            is HarvestFilling -> named(record.batchId)
+            is HarvestLiquefaction -> named(record.batchId)
             is HarvestContainer -> record.name
             is ContainerType -> record.name
             is Attachment -> named(record.parentId)
@@ -73,6 +77,8 @@ internal object RecordSubjects {
         is HarvestRemoval -> record.date
         is HarvestExtraction -> record.date
         is HarvestAnalysis -> record.date
+        is HarvestFilling -> record.date
+        is HarvestLiquefaction -> record.date
         is Task -> record.dueDate
         is MedicinePurchase -> record.purchasedOn
         is TimeEntry -> record.date

@@ -18,6 +18,8 @@ import de.oswaldpitscheider.hivedirector.core.model.TimeZoneProvider
 import de.oswaldpitscheider.hivedirector.core.model.repository.AttachmentRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.HarvestAnalysisRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.HarvestContainerRepository
+import de.oswaldpitscheider.hivedirector.core.model.repository.HarvestFillingRepository
+import de.oswaldpitscheider.hivedirector.core.model.repository.HarvestLiquefactionRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.HarvestExtractionRepository
 import de.oswaldpitscheider.hivedirector.core.model.validation.toInput
 import de.oswaldpitscheider.hivedirector.core.model.repository.HarvestRemovalRepository
@@ -74,6 +76,12 @@ data class ExtractionRow(
     val waterVerdict: Verdict? = null,
 )
 
+/** HQ-07: a filling of the batch. */
+data class FillingRow(val id: UUID, val date: LocalDate, val jars: Int, val labelFrom: Int?, val labelTo: Int?, val jarGrams: Int?)
+
+/** HQ-09: a re-liquefying of the batch; [aboveLimit] is the honey heated above 40 °C. */
+data class LiquefactionRow(val id: UUID, val date: LocalDate, val honeyCelsius: Int, val device: String?, val aboveLimit: Boolean)
+
 /** HQ-03: an analysis of the batch with the number of its lab reports. */
 data class AnalysisRow(val id: UUID, val date: LocalDate, val lab: String?, val reports: Int, val outsideLimits: Int)
 
@@ -100,6 +108,13 @@ data class BatchContent(
     /** HQ-19: the mean water content of the extractions and its verdict. */
     val meanWater: Int? = null,
     val meanWaterVerdict: Verdict? = null,
+    /** HQ-07, HQ-09: the fillings and the re-liquefyings, newest first. */
+    val fillings: List<FillingRow> = emptyList(),
+    val liquefactions: List<LiquefactionRow> = emptyList(),
+    /** HQ-09: the batch with the mark was heated above 40 °C. */
+    val heatedTooHigh: Boolean = false,
+    /** HQ-10: the honey of the mark waits in its container for more than two years. */
+    val storedTooLong: Boolean = false,
 )
 
 /** The amount as typed; null colony means the whole extractor. */
@@ -133,6 +148,8 @@ class BatchDetailViewModel @AssistedInject constructor(
     removals: HarvestRemovalRepository,
     analyses: HarvestAnalysisRepository,
     attachments: AttachmentRepository,
+    fillings: HarvestFillingRepository,
+    liquefactions: HarvestLiquefactionRepository,
     persons: PersonRepository,
     containers: HarvestContainerRepository,
     colonies: ColonyRepository,
@@ -162,8 +179,8 @@ class BatchDetailViewModel @AssistedInject constructor(
             ::Triple,
         ),
         dialog,
-        combine(analyses.observeOfBatch(id), attachments.observeReportCounts(), ::Pair),
-    ) { batch, (entries, extractionList, removalList, peopleAndContainers), (colonyList, displayNames, apiaryOn), dialog, (analysisList, reportCounts) ->
+        combine(analyses.observeOfBatch(id), attachments.observeReportCounts(), fillings.observeOfBatch(id), liquefactions.observeOfBatch(id), ::Quad),
+    ) { batch, (entries, extractionList, removalList, peopleAndContainers), (colonyList, displayNames, apiaryOn), dialog, (analysisList, reportCounts, fillingList, liquefactionList) ->
         val (people, containerList) = peopleAndContainers
         val live = colonyList.map { it.meta.id }.toSet()
         // LO-07, LO-08: by display name in natural order, colonies without one last.
@@ -203,6 +220,10 @@ class BatchDetailViewModel @AssistedInject constructor(
                     analysisMissing = HoneyQuality.analysisMissing(batch, analysisList, today),
                     meanWater = mean,
                     meanWaterVerdict = mean?.let { HoneyQuality.waterVerdict(it, batch) },
+                    fillings = fillingList.map { FillingRow(it.meta.id, it.date, it.jars, it.labelFrom, it.labelTo, it.jarGrams) },
+                    liquefactions = liquefactionList.map { LiquefactionRow(it.meta.id, it.date, it.honeyCelsius, it.device, HoneyQuality.aboveHeatLimit(it.honeyCelsius)) },
+                    heatedTooHigh = HoneyQuality.heatedTooHigh(batch, liquefactionList),
+                    storedTooLong = HoneyQuality.storedTooLong(batch, extractionList, today),
                 ),
                 dialog = dialog,
             )

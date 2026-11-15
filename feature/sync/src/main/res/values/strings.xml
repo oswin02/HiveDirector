@@ -86,6 +86,8 @@
     <string name="sync_kind_time_entry">Time entry</string>
     <string name="sync_kind_trip">Trip</string>
     <string name="sync_kind_harvest_analysis">Honey analysis</string>
+    <string name="sync_kind_harvest_filling">Filling</string>
+    <string name="sync_kind_harvest_liquefaction">Re-liquefying</string>
     <string name="sync_notice_two_open_stays">%1$s stands at two apiaries at once. Please check its apiaries.</string>
     <string name="sync_notice_stays_overlap">The apiaries of %1$s overlap in time. Please check them.</string>
     <string name="sync_notice_hive_with_two_types">%1$s had two hive types; the predefined one is shown. Please pick its type again.</string>

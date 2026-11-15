@@ -26,3 +26,9 @@ const val VISIBLE_ATTACHMENT = "deletedAt IS NULL AND (" +
 
 /** Live and its batch is live. */
 const val VISIBLE_HARVEST_ANALYSIS = "deletedAt IS NULL AND batchId IN (SELECT id FROM harvest_batch WHERE deletedAt IS NULL)"
+
+/** Live and its batch is live. */
+const val VISIBLE_HARVEST_FILLING = "deletedAt IS NULL AND batchId IN (SELECT id FROM harvest_batch WHERE deletedAt IS NULL)"
+
+/** Live and its batch is live. */
+const val VISIBLE_HARVEST_LIQUEFACTION = "deletedAt IS NULL AND batchId IN (SELECT id FROM harvest_batch WHERE deletedAt IS NULL)"

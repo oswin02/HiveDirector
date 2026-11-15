@@ -3,6 +3,8 @@ package de.oswaldpitscheider.hivedirector.core.model.calculation
 import de.oswaldpitscheider.hivedirector.core.model.HarvestAnalysis
 import de.oswaldpitscheider.hivedirector.core.model.HarvestBatch
 import de.oswaldpitscheider.hivedirector.core.model.HarvestExtraction
+import de.oswaldpitscheider.hivedirector.core.model.HarvestFilling
+import de.oswaldpitscheider.hivedirector.core.model.HarvestLiquefaction
 import de.oswaldpitscheider.hivedirector.core.model.HoneyValue
 import java.math.BigInteger
 import java.math.RoundingMode
@@ -48,4 +50,35 @@ object HoneyQuality {
         val total = live.fold(BigInteger.ZERO) { sum, e -> sum + e.amount.value.toBigInteger() * e.waterMilli!!.toBigInteger() }
         return total.toBigDecimal().divide(weight.toBigDecimal(), 0, RoundingMode.HALF_UP).toInt()
     }
+
+    /** HQ-08: the live fillings with label numbers that share a number with [filling]; [filling] itself is not one of them. */
+    fun labelOverlaps(filling: HarvestFilling, others: List<HarvestFilling>): List<HarvestFilling> {
+        val from = filling.labelFrom ?: return emptyList()
+        val to = filling.labelTo ?: return emptyList()
+        return others.filter { other ->
+            !other.meta.isDeleted && other.meta.id != filling.meta.id &&
+                other.labelFrom != null && other.labelTo != null && other.labelFrom <= to && from <= other.labelTo
+        }
+    }
+
+    /** HQ-09: the honey of the Pflichtenheft is not heated above this temperature. */
+    const val HEAT_LIMIT_CELSIUS = 40
+
+    fun aboveHeatLimit(honeyCelsius: Int): Boolean = honeyCelsius > HEAT_LIMIT_CELSIUS
+
+    /** HQ-09: a batch with the mark whose honey was heated above [HEAT_LIMIT_CELSIUS] at least once. */
+    fun heatedTooHigh(batch: HarvestBatch, liquefactions: List<HarvestLiquefaction>): Boolean =
+        batch.qualityMark && liquefactions.any { !it.meta.isDeleted && it.batchId == batch.meta.id && aboveHeatLimit(it.honeyCelsius) }
+
+    /**
+     * HQ-10: a batch with the mark whose honey is still in its container and whose oldest extraction, or its own date
+     * without one, is more than two years back. A batch in no container is not checked.
+     */
+    fun storedTooLong(batch: HarvestBatch, extractions: List<HarvestExtraction>, today: LocalDate): Boolean {
+        if (!batch.qualityMark || batch.containerId == null || batch.emptiedOn != null) return false
+        val oldest = extractions.filter { !it.meta.isDeleted && it.batchId == batch.meta.id }.minOfOrNull { it.date } ?: batch.date
+        return oldest.isBefore(today.minusYears(STORAGE_YEARS))
+    }
+
+    private const val STORAGE_YEARS = 2L
 }

@@ -37,6 +37,8 @@ import java.util.UUID
         TimeEntryEntity::class,
         TripEntity::class,
         HarvestAnalysisEntity::class,
+        HarvestFillingEntity::class,
+        HarvestLiquefactionEntity::class,
     ],
     version = HiveDirectorDatabase.VERSION,
     exportSchema = true,
@@ -90,6 +92,10 @@ abstract class HiveDirectorDatabase : RoomDatabase() {
     abstract fun harvestEntryDao(): HarvestEntryDao
 
     abstract fun harvestAnalysisDao(): HarvestAnalysisDao
+
+    abstract fun harvestFillingDao(): HarvestFillingDao
+
+    abstract fun harvestLiquefactionDao(): HarvestLiquefactionDao
 
     abstract fun syncDao(): SyncDao
 
@@ -313,7 +319,7 @@ abstract class HiveDirectorDatabase : RoomDatabase() {
             }
         }
 
-        /** HQ-01, HQ-03, HQ-06, HQ-17: the quality class and mark of a batch, the water content of an extraction, the analyses and their lab reports. */
+        /** HQ-01, HQ-03, HQ-06, HQ-07, HQ-09, HQ-17: the quality class and mark of a batch, the water content of an extraction, the analyses with their lab reports, the fillings and the re-liquefyings. */
         private val MIGRATION_11_12 = object : Migration(11, 12) {
             override fun migrate(db: SupportSQLiteDatabase) {
                 db.execSQL("ALTER TABLE `harvest_batch` ADD COLUMN `qualityClass` TEXT")
@@ -328,6 +334,18 @@ abstract class HiveDirectorDatabase : RoomDatabase() {
                         "`updatedAt` INTEGER NOT NULL, `updatedBy` TEXT NOT NULL, `deletedAt` INTEGER, `syncedVersion` INTEGER, PRIMARY KEY(`id`))",
                 )
                 db.execSQL("CREATE INDEX IF NOT EXISTS `index_harvest_analysis_batchId` ON `harvest_analysis` (`batchId`)")
+                db.execSQL(
+                    "CREATE TABLE IF NOT EXISTS `harvest_filling` (`batchId` TEXT NOT NULL, `date` TEXT NOT NULL, `jars` INTEGER NOT NULL, " +
+                        "`labelFrom` INTEGER, `labelTo` INTEGER, `jarGrams` INTEGER, `notes` TEXT, `id` TEXT NOT NULL, `version` INTEGER NOT NULL, " +
+                        "`updatedAt` INTEGER NOT NULL, `updatedBy` TEXT NOT NULL, `deletedAt` INTEGER, `syncedVersion` INTEGER, PRIMARY KEY(`id`))",
+                )
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_harvest_filling_batchId` ON `harvest_filling` (`batchId`)")
+                db.execSQL(
+                    "CREATE TABLE IF NOT EXISTS `harvest_liquefaction` (`batchId` TEXT NOT NULL, `date` TEXT NOT NULL, `honeyCelsius` INTEGER NOT NULL, " +
+                        "`device` TEXT, `deviceCelsius` INTEGER, `notes` TEXT, `id` TEXT NOT NULL, `version` INTEGER NOT NULL, " +
+                        "`updatedAt` INTEGER NOT NULL, `updatedBy` TEXT NOT NULL, `deletedAt` INTEGER, `syncedVersion` INTEGER, PRIMARY KEY(`id`))",
+                )
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_harvest_liquefaction_batchId` ON `harvest_liquefaction` (`batchId`)")
             }
         }
 

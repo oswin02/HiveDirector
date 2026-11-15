@@ -69,7 +69,10 @@ class BatchDetailViewModelTest {
     private val analyses = de.oswaldpitscheider.hivedirector.core.testing.FakeHarvestAnalysisRepository(harvest)
     private val attachments = de.oswaldpitscheider.hivedirector.core.testing.FakeAttachmentRepository()
 
-    private fun detail() = BatchDetailViewModel(sept.meta.id, harvest, extractions, removals, analyses, attachments, persons, containers, colonies, hives, apiaries, de.oswaldpitscheider.hivedirector.core.model.Clock { today.atTime(10, 0).toInstant(java.time.ZoneOffset.UTC) }, de.oswaldpitscheider.hivedirector.core.testing.TEST_ZONE)
+    private val fillings = de.oswaldpitscheider.hivedirector.core.testing.FakeHarvestFillingRepository(harvest)
+    private val liquefactions = de.oswaldpitscheider.hivedirector.core.testing.FakeHarvestLiquefactionRepository(harvest)
+
+    private fun detail() = BatchDetailViewModel(sept.meta.id, harvest, extractions, removals, analyses, attachments, fillings, liquefactions, persons, containers, colonies, hives, apiaries, de.oswaldpitscheider.hivedirector.core.model.Clock { today.atTime(10, 0).toInstant(java.time.ZoneOffset.UTC) }, de.oswaldpitscheider.hivedirector.core.testing.TEST_ZONE)
 
     private val BatchDetailViewModel.content get() = state.value.content!!
 
@@ -346,5 +349,46 @@ class BatchDetailViewModelTest {
         )
         assertEquals(17_750, content.meanWater)
         assertEquals(de.oswaldpitscheider.hivedirector.core.model.calculation.Verdict.WITHIN, content.meanWaterVerdict)
+    }
+
+    @Test
+    fun `HQ-07 the batch lists its fillings newest first with jars, label numbers and jar size`() {
+        val a = de.oswaldpitscheider.hivedirector.core.model.HarvestFilling(testMeta(), sept.meta.id, LocalDate.parse("2026-09-10"), 40, 1001, 1040, 500)
+        val b = de.oswaldpitscheider.hivedirector.core.model.HarvestFilling(testMeta(), sept.meta.id, LocalDate.parse("2026-09-15"), 12)
+        fillings.fillings.value = listOf(a, b)
+
+        val rows = detail().content.fillings
+
+        assertEquals(listOf(b.meta.id, a.meta.id), rows.map { it.id })
+        assertEquals(listOf(12, null, null, null), rows.first().let { listOf(it.jars, it.labelFrom, it.labelTo, it.jarGrams) })
+        assertEquals(listOf(40, 1001, 1040, 500), rows.last().let { listOf(it.jars, it.labelFrom, it.labelTo, it.jarGrams) })
+    }
+
+    @Test
+    fun `HQ-09 the batch lists its re-liquefyings and flags heat above 40 degrees, with the mark in the hint`() {
+        val warm = de.oswaldpitscheider.hivedirector.core.model.HarvestLiquefaction(testMeta(), sept.meta.id, LocalDate.parse("2026-09-10"), 41, "Gerät A")
+        val ok = de.oswaldpitscheider.hivedirector.core.model.HarvestLiquefaction(testMeta(), sept.meta.id, LocalDate.parse("2026-09-12"), 38)
+        liquefactions.liquefactions.value = listOf(warm, ok)
+
+        val vm = detail()
+
+        assertEquals(listOf(ok.meta.id, warm.meta.id), vm.content.liquefactions.map { it.id })
+        assertEquals(listOf(false, true), vm.content.liquefactions.map { it.aboveLimit })
+        assertEquals(false, vm.content.heatedTooHigh)
+
+        harvest.batches.value = listOf(sept.copy(qualityMark = true))
+        assertEquals(true, vm.content.heatedTooHigh)
+    }
+
+    @Test
+    fun `HQ-10 honey of the mark in its container for more than two years shows the storage hint`() {
+        val bucket = HarvestContainer(testMeta(), "Eimer 1")
+        containers.containers.value = listOf(bucket)
+        harvest.batches.value = listOf(sept.copy(qualityMark = true, containerId = bucket.meta.id, date = LocalDate.parse("2024-09-01")))
+
+        assertEquals(true, detail().content.storedTooLong)
+
+        harvest.batches.value = listOf(sept.copy(qualityMark = true, containerId = bucket.meta.id, date = LocalDate.parse("2025-09-01")))
+        assertEquals(false, detail().content.storedTooLong)
     }
 }
