@@ -60,6 +60,16 @@ fun stockBooking(
 ): de.oswaldpitscheider.hivedirector.core.model.StockBooking =
     de.oswaldpitscheider.hivedirector.core.model.StockBooking(testMeta(), item.meta.id, LocalDate.parse(date), quantityMilli, reason)
 
+fun booking(
+    category: de.oswaldpitscheider.hivedirector.core.model.BookingCategory,
+    cents: Int,
+    date: String = "2026-10-15",
+    description: String? = null,
+    vatPermille: Int? = null,
+): de.oswaldpitscheider.hivedirector.core.model.Booking = de.oswaldpitscheider.hivedirector.core.model.Booking(
+    testMeta(), category.type, LocalDate.parse(date), category, amountCents = cents, vatPermille = vatPermille, description = description,
+)
+
 fun hive(
     number: String,
     name: String? = null,

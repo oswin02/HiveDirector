@@ -29,6 +29,9 @@ class FakeStockRepository : StockRepository {
     val batchCodes = MutableStateFlow<Map<UUID, String>>(emptyMap())
     val deletedItems = mutableListOf<UUID>()
 
+    /** The ids of the bookings an expense made (ST-12). */
+    val fromExpense = mutableSetOf<UUID>()
+
     override fun observeSummaries(): Flow<List<StockSummary>> = combine(items, bookings, fillings) { items, bookings, fillings ->
         items.sortedBy { it.name.lowercase() }.map { StockSummary(it, StockLevels.levelOf(it, bookings, fillings)) }
     }
@@ -37,7 +40,7 @@ class FakeStockRepository : StockRepository {
 
     override fun observeHistory(id: UUID): Flow<List<StockHistoryLine>> = combine(items, bookings, fillings, batchCodes) { items, bookings, fillings, codes ->
         val item = items.find { it.meta.id == id } ?: return@combine emptyList()
-        StockLevels.history(item, bookings, fillings).map { entry -> StockHistoryLine(entry, (entry as? StockEntry.Filling)?.let { codes[it.filling.batchId] }) }
+        StockLevels.history(item, bookings, fillings).map { entry -> StockHistoryLine(entry, (entry as? StockEntry.Filling)?.let { codes[it.filling.batchId] }, fromExpense = (entry as? StockEntry.Manual)?.booking?.meta?.id in fromExpense) }
     }
 
     override fun observeBooking(id: UUID): Flow<StockBooking?> = bookings.map { list -> list.find { it.meta.id == id } }

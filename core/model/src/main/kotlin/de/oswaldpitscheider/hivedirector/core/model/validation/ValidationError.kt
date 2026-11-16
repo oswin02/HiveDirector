@@ -222,4 +222,27 @@ enum class ValidationError {
 
     /** ST-06: a filling names a jar, lid or label item of another kind. */
     STOCK_ITEM_KIND_MISMATCH,
+    /** MO-04: a VAT rate is from 0 to 100 percent. */
+    VAT_OUT_OF_RANGE,
+
+    /** MO-01: the description of a booking has at most 60 characters. */
+    DESCRIPTION_TOO_LONG,
+
+    /** MO-02: a booking needs a category. */
+    CATEGORY_MISSING,
+
+    /** MO-02: income has the categories of income, expenses those of expenses. */
+    CATEGORY_TYPE_MISMATCH,
+
+    /** MO-03: another live subcategory of the category has this name, ignoring case. */
+    SUBCATEGORY_NAME_TAKEN,
+
+    /** MO-03: a booking names a subcategory of its own category only, and one that exists. */
+    SUBCATEGORY_INVALID,
+
+    /** MO-08: only an expense of the categories material, feed or treatment books into the stock. */
+    EXPENSE_STOCK_NOT_ALLOWED,
+
+    /** ST-12: a booking that an expense made is changed and deleted with the expense, not on its own. */
+    STOCK_BOOKING_FROM_EXPENSE,
 }

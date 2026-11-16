@@ -104,9 +104,11 @@ private fun HistoryRow(
 ) {
     val dates = rememberDateFormatter()
     val (date, quantity, source, open) = when (val entry = line.entry) {
+        // ST-12: a booking an expense made is changed and deleted with the expense, so it is not opened here.
         is StockEntry.Manual -> Row4(
-            entry.booking.date, entry.booking.quantityMilli, stringResource(entry.booking.reason.labelRes()),
-            { onOpenBooking(entry.booking.meta.id) },
+            entry.booking.date, entry.booking.quantityMilli,
+            if (line.fromExpense) stringResource(R.string.stock_history_from_expense) else stringResource(entry.booking.reason.labelRes()),
+            { onOpenBooking(entry.booking.meta.id) }.takeIf { !line.fromExpense },
         )
         is StockEntry.Filling -> Row4(
             entry.filling.date, entry.quantityMilli,
@@ -114,7 +116,7 @@ private fun HistoryRow(
             { onOpenFilling(entry.filling.batchId, entry.filling.meta.id) },
         )
     }
-    Column(Modifier.clickable(onClick = open)) {
+    Column(if (open != null) Modifier.clickable(onClick = open) else Modifier) {
         ListItem(
             headlineContent = { Text(source) },
             supportingContent = { Text(dates.format(date)) },
@@ -126,4 +128,4 @@ private fun HistoryRow(
     }
 }
 
-private data class Row4(val date: java.time.LocalDate, val quantityMilli: Int, val source: String, val open: () -> Unit)
+private data class Row4(val date: java.time.LocalDate, val quantityMilli: Int, val source: String, val open: (() -> Unit)?)

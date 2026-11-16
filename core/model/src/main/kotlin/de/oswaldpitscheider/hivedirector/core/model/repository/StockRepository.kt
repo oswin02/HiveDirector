@@ -15,8 +15,11 @@ data class StockSummary(val item: StockItem, val levelMilli: Int) {
     val negative: Boolean get() = StockLevels.isNegative(levelMilli)
 }
 
-/** ST-11: a line of an item's history; [batchCode] names the batch of a filling, null when it is gone. */
-data class StockHistoryLine(val entry: StockEntry, val batchCode: String?)
+/**
+ * ST-11: a line of an item's history; [batchCode] names the batch of a filling, null when it is gone. [fromExpense] marks a
+ * booking an expense made: it is changed and deleted with the expense, not on its own (ST-12).
+ */
+data class StockHistoryLine(val entry: StockEntry, val batchCode: String?, val fromExpense: Boolean = false)
 
 /** ST-06: the jar, lid and label item of a filling. */
 data class FillingStockItems(val jarItemId: UUID?, val lidItemId: UUID?, val labelItemId: UUID?)

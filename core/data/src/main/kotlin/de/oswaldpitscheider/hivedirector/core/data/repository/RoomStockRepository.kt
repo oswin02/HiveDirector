@@ -52,13 +52,19 @@ class RoomStockRepository @Inject constructor(
         stock.observeVisibleBookings(),
         db.harvestFillingDao().observeAllLive(),
         db.harvestBatchDao().observeLive(),
-    ) { item, bookings, fillings, batches ->
+        db.bookingDao().observeStockBookingIds(),
+    ) { item, bookings, fillings, batches, fromExpenses ->
         val codes = batches.associate { it.meta.id to it.code }
+        val madeByExpense = fromExpenses.toSet()
         if (item == null) {
             emptyList()
         } else {
             StockLevels.history(item.toDomain(), bookings.map { it.toDomain() }, fillings.map { it.toDomain() }).map { entry ->
-                StockHistoryLine(entry, (entry as? StockEntry.Filling)?.let { codes[it.filling.batchId] })
+                StockHistoryLine(
+                    entry,
+                    (entry as? StockEntry.Filling)?.let { codes[it.filling.batchId] },
+                    fromExpense = (entry as? StockEntry.Manual)?.booking?.meta?.id in madeByExpense,
+                )
             }
         }
     }
@@ -117,6 +123,7 @@ class RoomStockRepository @Inject constructor(
         val stamp = stamp(clock, devices)
         return db.withTransaction {
             val row = stock.findLiveBooking(id) ?: return@withTransaction WriteResult.NotFound
+            if (db.bookingDao().countOfStockBooking(id) > 0) return@withTransaction WriteResult.Rejected(setOf(ValidationError.STOCK_BOOKING_FROM_EXPENSE))
             // A booking stays with its item.
             val unit = stock.findLiveItem(row.itemId)?.toDomain()?.unit ?: return@withTransaction WriteResult.NotFound
             input.copy(itemId = row.itemId).toEntity(stamp.touch(row.meta.toDomain()), unit, stamp.today(zones.zone()))
@@ -128,6 +135,7 @@ class RoomStockRepository @Inject constructor(
         val stamp = stamp(clock, devices)
         return db.withTransaction {
             val row = stock.findLiveBooking(id) ?: return@withTransaction WriteResult.NotFound
+            if (db.bookingDao().countOfStockBooking(id) > 0) return@withTransaction WriteResult.Rejected(setOf(ValidationError.STOCK_BOOKING_FROM_EXPENSE))
             val booking = row.toDomain()
             stock.updateBooking(booking.copy(meta = stamp.delete(booking.meta)).toEntity(row.meta.syncedVersion))
             WriteResult.Saved(Unit)

@@ -72,6 +72,7 @@ dependencies {
     implementation(projects.feature.time)
     implementation(projects.feature.logbook)
     implementation(projects.feature.stock)
+    implementation(projects.feature.money)
     implementation(projects.feature.sync)
     implementation(projects.feature.about)
     implementation(libs.androidx.activity.compose)

@@ -1,0 +1,134 @@
+package de.oswaldpitscheider.hivedirector.core.testing
+
+import de.oswaldpitscheider.hivedirector.core.model.Booking
+import de.oswaldpitscheider.hivedirector.core.model.BookingCategory
+import de.oswaldpitscheider.hivedirector.core.model.BookingSubcategory
+import de.oswaldpitscheider.hivedirector.core.model.BookingType
+import de.oswaldpitscheider.hivedirector.core.model.StockBooking
+import de.oswaldpitscheider.hivedirector.core.model.StockReason
+import de.oswaldpitscheider.hivedirector.core.model.repository.BookingRepository
+import de.oswaldpitscheider.hivedirector.core.model.repository.ExpenseStock
+import de.oswaldpitscheider.hivedirector.core.model.repository.WriteResult
+import de.oswaldpitscheider.hivedirector.core.model.validation.BookingInput
+import de.oswaldpitscheider.hivedirector.core.model.validation.BookingSubcategoryInput
+import de.oswaldpitscheider.hivedirector.core.model.validation.Validated
+import de.oswaldpitscheider.hivedirector.core.model.validation.ValidationError
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.map
+import java.time.YearMonth
+import java.util.UUID
+
+/**
+ * In-memory bookings with the rules the screens rely on. An expense with [ExpenseStock] books into [stock], as the real
+ * repository does (MO-08). Today is [TODAY].
+ */
+class FakeBookingRepository(private val stock: FakeStockRepository = FakeStockRepository()) : BookingRepository {
+    val bookings = MutableStateFlow<List<Booking>>(emptyList())
+    val subcategories = MutableStateFlow<List<BookingSubcategory>>(emptyList())
+    val deleted = mutableListOf<UUID>()
+
+    override fun observeMonth(month: YearMonth): Flow<List<Booking>> =
+        bookings.map { list -> list.filter { YearMonth.from(it.date) == month }.sortedByDescending { it.date } }
+
+    override fun observeAll(): Flow<List<Booking>> = bookings.map { list -> list.sortedByDescending { it.date } }
+
+    override fun observe(id: UUID): Flow<Booking?> = bookings.map { list -> list.find { it.meta.id == id } }
+
+    override fun observeStock(bookingId: UUID): Flow<ExpenseStock?> = combine(bookings, stock.bookings) { list, stockBookings ->
+        val stockBookingId = list.find { it.meta.id == bookingId }?.stockBookingId
+        stockBookings.find { it.meta.id == stockBookingId }?.let { ExpenseStock(it.itemId, it.quantityMilli) }
+    }
+
+    override fun observeSubcategories(): Flow<List<BookingSubcategory>> =
+        subcategories.map { list -> list.sortedWith(compareBy({ it.category.ordinal }, { it.name.lowercase() })) }
+
+    override suspend fun create(input: BookingInput, stock: ExpenseStock?): WriteResult<Booking> {
+        val stockMeta = stock?.let { testMeta() }
+        val errors = rulesOf(input, stock)
+        return when (val result = input.toEntity(testMeta(), stockMeta?.id, TODAY)) {
+            is Validated.Invalid -> WriteResult.Rejected(result.errors + errors)
+            is Validated.Valid ->
+                if (errors.isNotEmpty()) {
+                    WriteResult.Rejected(errors)
+                } else {
+                    bookings.value = bookings.value + result.value
+                    if (stock != null && stockMeta != null) this.stock.bookings.value += StockBooking(stockMeta, stock.itemId, input.date, stock.quantityMilli, StockReason.PURCHASE)
+                    WriteResult.Saved(result.value)
+                }
+        }
+    }
+
+    override suspend fun update(id: UUID, input: BookingInput, stock: ExpenseStock?): WriteResult<Booking> {
+        val existing = bookings.value.find { it.meta.id == id } ?: return WriteResult.NotFound
+        val errors = rulesOf(input, stock)
+        val oldStockId = existing.stockBookingId
+        val stockMeta = stock?.let { testMeta() }
+        return when (val result = input.toEntity(existing.meta.touch(CHANGED_AT, TEST_DEVICE), stockMeta?.id, TODAY)) {
+            is Validated.Invalid -> WriteResult.Rejected(result.errors + errors)
+            is Validated.Valid ->
+                if (errors.isNotEmpty()) {
+                    WriteResult.Rejected(errors)
+                } else {
+                    bookings.value = bookings.value.map { if (it.meta.id == id) result.value else it }
+                    this.stock.bookings.value = this.stock.bookings.value.filterNot { it.meta.id == oldStockId }
+                    if (stock != null && stockMeta != null) this.stock.bookings.value += StockBooking(stockMeta, stock.itemId, input.date, stock.quantityMilli, StockReason.PURCHASE)
+                    WriteResult.Saved(result.value)
+                }
+        }
+    }
+
+    override suspend fun delete(id: UUID): WriteResult<Unit> {
+        val existing = bookings.value.find { it.meta.id == id } ?: return WriteResult.NotFound
+        bookings.value = bookings.value.filterNot { it.meta.id == id }
+        stock.bookings.value = stock.bookings.value.filterNot { it.meta.id == existing.stockBookingId }
+        deleted += id
+        return WriteResult.Saved(Unit)
+    }
+
+    override suspend fun createSubcategory(input: BookingSubcategoryInput): WriteResult<BookingSubcategory> = when (val result = input.toEntity(testMeta())) {
+        is Validated.Invalid -> WriteResult.Rejected(result.errors)
+        is Validated.Valid ->
+            if (nameTaken(input.category, input.name, null)) {
+                WriteResult.Rejected(setOf(ValidationError.SUBCATEGORY_NAME_TAKEN))
+            } else {
+                subcategories.value = subcategories.value + result.value
+                WriteResult.Saved(result.value)
+            }
+    }
+
+    override suspend fun renameSubcategory(id: UUID, name: String): WriteResult<BookingSubcategory> {
+        val existing = subcategories.value.find { it.meta.id == id } ?: return WriteResult.NotFound
+        return when (val result = BookingSubcategoryInput(existing.category, name).toEntity(existing.meta.touch(CHANGED_AT, TEST_DEVICE))) {
+            is Validated.Invalid -> WriteResult.Rejected(result.errors)
+            is Validated.Valid ->
+                if (nameTaken(existing.category, name, id)) {
+                    WriteResult.Rejected(setOf(ValidationError.SUBCATEGORY_NAME_TAKEN))
+                } else {
+                    subcategories.value = subcategories.value.map { if (it.meta.id == id) result.value else it }
+                    WriteResult.Saved(result.value)
+                }
+        }
+    }
+
+    override suspend fun deleteSubcategory(id: UUID): WriteResult<Unit> {
+        if (subcategories.value.none { it.meta.id == id }) return WriteResult.NotFound
+        subcategories.value = subcategories.value.filterNot { it.meta.id == id }
+        return WriteResult.Saved(Unit)
+    }
+
+    private fun rulesOf(input: BookingInput, expenseStock: ExpenseStock?): Set<ValidationError> = buildSet {
+        val sub = input.subcategoryId
+        if (sub != null && subcategories.value.none { it.meta.id == sub && it.category == input.category }) add(ValidationError.SUBCATEGORY_INVALID)
+        if (expenseStock != null) {
+            if (input.type != BookingType.EXPENSE || input.category !in setOf(BookingCategory.MATERIAL, BookingCategory.FEED, BookingCategory.TREATMENT)) {
+                add(ValidationError.EXPENSE_STOCK_NOT_ALLOWED)
+            }
+            if (stock.items.value.none { it.meta.id == expenseStock.itemId }) add(ValidationError.STOCK_ITEM_NOT_FOUND)
+        }
+    }
+
+    private fun nameTaken(category: BookingCategory, name: String, except: UUID?) =
+        subcategories.value.any { it.meta.id != except && it.category == category && it.name.lowercase() == name.trim().lowercase() }
+}

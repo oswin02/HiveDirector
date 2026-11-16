@@ -98,6 +98,7 @@ import de.oswaldpitscheider.hivedirector.feature.sync.unreadSyncNotices
 import de.oswaldpitscheider.hivedirector.feature.harvest.FillingEditRoute
 import de.oswaldpitscheider.hivedirector.feature.logbook.logbookEntries
 import de.oswaldpitscheider.hivedirector.feature.stock.FillingItemChoice
+import de.oswaldpitscheider.hivedirector.feature.money.moneyEntries
 import de.oswaldpitscheider.hivedirector.feature.stock.stockEntries
 import de.oswaldpitscheider.hivedirector.feature.time.timeEntries
 import de.oswaldpitscheider.hivedirector.feature.templates.BatchTemplateRoute
@@ -169,6 +170,7 @@ fun HiveDirectorApp(
             entryProvider = entryProvider {
                 timeEntries(navigate = backStack::navigate, back = { backStack.back() })
                 logbookEntries(navigate = backStack::navigate, back = { backStack.back() })
+                moneyEntries(navigate = backStack::navigate, back = { backStack.back() }, openSync = { backStack.navigate(SyncRoute) })
                 stockEntries(
                     navigate = backStack::navigate,
                     back = { backStack.back() },

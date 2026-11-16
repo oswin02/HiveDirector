@@ -16,6 +16,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import androidx.lifecycle.viewModelScope
 import de.oswaldpitscheider.hivedirector.core.model.repository.StockRepository
+import de.oswaldpitscheider.hivedirector.feature.money.MoneyRoute
 import de.oswaldpitscheider.hivedirector.feature.stock.StockRoute
 import de.oswaldpitscheider.hivedirector.core.model.Clock
 import de.oswaldpitscheider.hivedirector.core.model.repository.SettingsRepository
@@ -59,11 +60,12 @@ class BusinessStartViewModel @Inject constructor(
     }
 }
 
-/** The modules of the business area, in order; Time (TT), Logbook (VL) and Stock (ST). */
+/** The modules of the business area, in order; Time (TT), Logbook (VL), Income and expenses (MO) and Stock (ST). */
 object BusinessEntries {
     val all: List<BusinessEntry> = listOf(
         BusinessEntry(R.string.business_time, TimeRoute),
         BusinessEntry(R.string.business_logbook, LogbookRoute),
+        BusinessEntry(R.string.business_money, MoneyRoute),
         BusinessEntry(R.string.business_stock, StockRoute()),
     )
 }

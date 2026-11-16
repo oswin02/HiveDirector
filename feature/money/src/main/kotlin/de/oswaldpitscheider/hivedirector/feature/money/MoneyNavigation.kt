@@ -1,0 +1,34 @@
+package de.oswaldpitscheider.hivedirector.feature.money
+
+import androidx.navigation3.runtime.EntryProviderScope
+import androidx.navigation3.runtime.NavKey
+import java.util.UUID
+
+/** The bookings of a month (MO-06), reached from the Business area. */
+data object MoneyRoute : NavKey
+
+/** A booking; a null [id] records a new one (MO-01). */
+data class BookingEditRoute(val id: UUID?) : NavKey
+
+/** The own subcategories (MO-03). */
+data object SubcategoriesRoute : NavKey
+
+/** Screens of this feature, wired into the app's navigation by `:app` (ADR 0018). */
+fun EntryProviderScope<NavKey>.moneyEntries(
+    navigate: (NavKey) -> Unit,
+    back: () -> Unit,
+    /** BU-13: the sync screen, where the business folder is connected. */
+    openSync: () -> Unit,
+) {
+    entry<MoneyRoute> {
+        MoneyScreen(
+            onBack = back,
+            onAdd = { navigate(BookingEditRoute(null)) },
+            onOpen = { navigate(BookingEditRoute(it)) },
+            onSubcategories = { navigate(SubcategoriesRoute) },
+            onOpenSync = openSync,
+        )
+    }
+    entry<BookingEditRoute> { route -> BookingEditScreen(id = route.id, onClose = back) }
+    entry<SubcategoriesRoute> { SubcategoriesScreen(onBack = back) }
+}

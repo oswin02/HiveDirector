@@ -104,4 +104,15 @@ class StockItemViewModelTest {
 
         assertTrue(viewModel.state.value.closed)
     }
+
+    @Test
+    fun `ST-12 the history marks a booking an expense made`() {
+        fill()
+        stock.fromExpense += stock.bookings.value.single().meta.id
+
+        val history = viewModel().state.value.history
+
+        assertEquals(listOf(false, true), history.map { it.fromExpense })
+    }
 }
+

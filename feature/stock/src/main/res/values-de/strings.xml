@@ -76,4 +76,5 @@
     <string name="stock_choice_none">Keiner</string>
     <string name="stock_choice_use_last">Artikel der letzten Abfüllung übernehmen</string>
     <string name="stock_choice_hint">Jeder gewählte Artikel verliert so viele Stück, wie die Abfüllung Gläser hat.</string>
+    <string name="stock_history_from_expense">Einkauf (Ausgabe)</string>
 </resources>

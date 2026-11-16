@@ -76,4 +76,5 @@
     <string name="stock_choice_none">None</string>
     <string name="stock_choice_use_last">Use the items of the last filling</string>
     <string name="stock_choice_hint">Each chosen item loses as many pieces as the filling has jars.</string>
+    <string name="stock_history_from_expense">Purchase (expense)</string>
 </resources>

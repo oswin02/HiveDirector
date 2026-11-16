@@ -100,6 +100,8 @@ abstract class HiveDirectorDatabase : RoomDatabase() {
 
     abstract fun stockDao(): StockDao
 
+    abstract fun bookingDao(): BookingDao
+
     abstract fun tripDao(): TripDao
 
     abstract fun harvestBatchDao(): HarvestBatchDao
