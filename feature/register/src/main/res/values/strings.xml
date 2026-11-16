@@ -44,7 +44,6 @@
     <string name="register_receipt_hint_title">Receipts without sync</string>
     <string name="register_receipt_hint_text">Without a sync folder, your receipts are lost with this phone. Set up sync to keep them and to see them on your other devices.</string>
     <string name="register_receipt_hint_setup">Set up sync</string>
-    <string name="register_receipt_no_viewer">No app to open this file.</string>
     <string name="register_export_failed">The PDF could not be made.</string>
     <string name="register_pdf_title">Treatment register %d</string>
     <string name="register_pdf_date">Date</string>

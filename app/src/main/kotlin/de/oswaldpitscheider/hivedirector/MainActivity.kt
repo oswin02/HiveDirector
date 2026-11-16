@@ -9,20 +9,27 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dagger.hilt.android.AndroidEntryPoint
+import de.oswaldpitscheider.hivedirector.core.model.diagnostics.ErrorLog
+import de.oswaldpitscheider.hivedirector.core.ui.diagnostics.LocalErrorLog
 import de.oswaldpitscheider.hivedirector.core.ui.theme.HiveDirectorTheme
 import de.oswaldpitscheider.hivedirector.feature.reminders.notification.NotificationTarget
 import de.oswaldpitscheider.hivedirector.navigation.AppNavigationViewModel
 import de.oswaldpitscheider.hivedirector.navigation.HiveDirectorApp
 import de.oswaldpitscheider.hivedirector.theme.AppThemeViewModel
+import javax.inject.Inject
 
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
     private val navigation: AppNavigationViewModel by viewModels()
     private val theme: AppThemeViewModel by viewModels()
+
+    @Inject
+    lateinit var errorLog: ErrorLog
 
     override fun onCreate(savedInstanceState: Bundle?) {
         // Content draws behind the system bars; the scaffold pads for them.
@@ -40,16 +47,19 @@ class MainActivity : ComponentActivity() {
                 enableEdgeToEdge(statusBarStyle = bars, navigationBarStyle = bars)
             }
             HiveDirectorTheme(darkTheme = dark, dynamicColor = wallpaperColours) {
-                val noPositionShared by navigation.noPositionShared.collectAsStateWithLifecycle()
-                val resolvingShared by navigation.resolvingShared.collectAsStateWithLifecycle()
-                HiveDirectorApp(
-                    backStack = navigation.backStack,
-                    onExit = ::finish,
-                    noPositionShared = noPositionShared,
-                    onDismissNoPositionShared = navigation::dismissNoPositionShared,
-                    resolvingShared = resolvingShared,
-                    onCancelLookup = navigation::cancelLookup,
-                )
+                // ER-01: what a screen catches itself reaches the error log.
+                CompositionLocalProvider(LocalErrorLog provides errorLog) {
+                    val noPositionShared by navigation.noPositionShared.collectAsStateWithLifecycle()
+                    val resolvingShared by navigation.resolvingShared.collectAsStateWithLifecycle()
+                    HiveDirectorApp(
+                        backStack = navigation.backStack,
+                        onExit = ::finish,
+                        noPositionShared = noPositionShared,
+                        onDismissNoPositionShared = navigation::dismissNoPositionShared,
+                        resolvingShared = resolvingShared,
+                        onCancelLookup = navigation::cancelLookup,
+                    )
+                }
             }
         }
     }

@@ -1,6 +1,5 @@
 package de.oswaldpitscheider.hivedirector.feature.harvest.book
 
-import android.content.ActivityNotFoundException
 import android.content.Context
 import android.widget.Toast
 import androidx.compose.material3.AlertDialog
@@ -67,10 +66,7 @@ internal fun QualityBookAction(open: Boolean, onOpened: () -> Unit, viewModel: Q
     }
 }
 
+/** The share sheet is a chooser, which Android always shows, as for the register and the logbook. */
 private fun share(context: Context, file: File) {
-    try {
-        context.startActivity(CacheFileSharing.shareFile(context, "qualitybook", file, "application/pdf"))
-    } catch (_: ActivityNotFoundException) {
-        Toast.makeText(context, R.string.harvest_book_failed, Toast.LENGTH_LONG).show()
-    }
+    context.startActivity(CacheFileSharing.shareFile(context, "qualitybook", file, "application/pdf"))
 }

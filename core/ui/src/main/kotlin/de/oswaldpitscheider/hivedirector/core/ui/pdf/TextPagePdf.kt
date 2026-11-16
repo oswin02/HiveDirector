@@ -2,6 +2,8 @@ package de.oswaldpitscheider.hivedirector.core.ui.pdf
 
 import android.graphics.Paint
 import android.graphics.Typeface
+import android.graphics.pdf.PdfDocument
+import java.io.File
 import kotlin.math.max
 
 /** Pages of text lines and tables on A4 landscape sheets, shared by the reports that are written as PDF (TR-05, VL-08). */
@@ -13,6 +15,22 @@ object TextPagePdf {
 
     /** How many lines fit on a page of text. */
     const val LINES_PER_PAGE: Int = (PAGE_HEIGHT_PT - 2 * MARGIN_PT) / LINE_HEIGHT_PT
+
+    /** Writes the [pages] of text lines as a PDF to [file] (TR-05, VL-08, HQ-11). */
+    fun write(file: File, pages: List<List<PdfLine>>) {
+        val document = PdfDocument()
+        try {
+            pages.forEachIndexed { index, lines ->
+                val page = document.startPage(PdfDocument.PageInfo.Builder(PAGE_WIDTH_PT, PAGE_HEIGHT_PT, index + 1).create())
+                drawText(page.canvas, lines)
+                document.finishPage(page)
+            }
+            file.parentFile?.mkdirs()
+            file.outputStream().use { document.writeTo(it) }
+        } finally {
+            document.close()
+        }
+    }
 
     /** Draws the lines of one page of text. */
     fun drawText(canvas: android.graphics.Canvas, lines: List<PdfLine>) {

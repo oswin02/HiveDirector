@@ -44,7 +44,6 @@
     <string name="register_receipt_hint_title">Belege ohne Sync</string>
     <string name="register_receipt_hint_text">Ohne Sync-Ordner gehen deine Belege mit diesem Handy verloren. Richte die Synchronisation ein, um sie zu behalten und auf deinen anderen Geräten zu sehen.</string>
     <string name="register_receipt_hint_setup">Sync einrichten</string>
-    <string name="register_receipt_no_viewer">Keine App zum Öffnen dieser Datei.</string>
     <string name="register_export_failed">Das PDF konnte nicht erstellt werden.</string>
     <string name="register_pdf_title">Behandlungsregister %d</string>
     <string name="register_pdf_date">Datum</string>

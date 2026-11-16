@@ -1,6 +1,6 @@
 # Feature – Honey Harvest
 
-As of: 2026-11-08. Status: binding. Derived from the requirements and the data model; criteria beyond them were confirmed by the project owner on 2026-10-29.
+As of: 2026-11-14. Status: binding. Derived from the requirements and the data model; criteria beyond them were confirmed by the project owner on 2026-10-29.
 
 Fields: [data model](../03-domain/data-model.md#harvestbatch). The quality data of a batch for the Qualitätszeichen Südtirol (analyses, fillings, operation book) is in [honey quality](honey-quality.md).
 

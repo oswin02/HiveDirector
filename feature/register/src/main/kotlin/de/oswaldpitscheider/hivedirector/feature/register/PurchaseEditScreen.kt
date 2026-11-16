@@ -1,9 +1,5 @@
 package de.oswaldpitscheider.hivedirector.feature.register
 
-import android.content.ActivityNotFoundException
-import android.content.Context
-import android.content.Intent
-import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
@@ -16,6 +12,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import de.oswaldpitscheider.hivedirector.core.ui.diagnostics.LocalErrorLog
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -47,6 +44,7 @@ internal fun PurchaseEditScreen(
     val state by viewModel.state.collectAsStateWithLifecycle()
     LaunchedEffect(state.closed) { if (state.closed) onClose() }
     val context = LocalContext.current
+    val log = LocalErrorLog.current
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uris ->
         viewModel.addReceipts(uris.map { it.toString() })
     }
@@ -68,8 +66,8 @@ internal fun PurchaseEditScreen(
                     loadSaved = viewModel::receiptBytes,
                     onTake = { onTakePhoto(Attachment.MAX_RECEIPTS_PER_PURCHASE - state.receiptCount) },
                     onChooseFile = { picker.launch(arrayOf("image/*", "application/pdf")) },
-                    onOpenPdf = { openFile(context, it, Intent.ACTION_VIEW) },
-                    onShare = { openFile(context, it, Intent.ACTION_SEND) },
+                    onOpenPdf = { AttachmentSharing.open(context, it.attachment.fileKey, it.attachment.mimeType, share = false, log) },
+                    onShare = { AttachmentSharing.open(context, it.attachment.fileKey, it.attachment.mimeType, share = true, log) },
                     onRequestRemove = viewModel::requestRemoveReceipt,
                     onConfirmRemove = viewModel::confirmRemoveReceipt,
                     onDismissRemove = viewModel::dismissRemoveReceipt,
@@ -127,14 +125,3 @@ private fun ValidationError.message(): Int = when (this) {
     else -> R.string.register_error_date_future
 }
 
-/** Opens a PDF receipt in a viewer, or shares the stored file of an image receipt. */
-private fun openFile(context: Context, receipt: ReceiptItem, action: String) {
-    val key = receipt.attachment.fileKey
-    val mime = receipt.attachment.mimeType
-    val intent = (if (action == Intent.ACTION_SEND) AttachmentSharing.shareIntent(context, key, mime) else AttachmentSharing.viewIntent(context, key, mime)) ?: return
-    try {
-        context.startActivity(intent)
-    } catch (_: ActivityNotFoundException) {
-        Toast.makeText(context, R.string.register_receipt_no_viewer, Toast.LENGTH_LONG).show()
-    }
-}

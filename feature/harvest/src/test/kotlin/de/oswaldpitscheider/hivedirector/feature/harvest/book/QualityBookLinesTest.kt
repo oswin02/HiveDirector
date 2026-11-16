@@ -142,8 +142,32 @@ class QualityBookLinesTest {
     fun `HQ-11 the hygiene part lists the cleanings with the agent and the re-liquefyings`() {
         val all = texts(QualityBookLines.of(report, context))
 
-        assertTrue(all.any { it.startsWith("2026-07-12|") && "ROOM" in it && "EQUIPMENT" in it && "Geschirrspülmittel" in it && "RUST" in it })
+        assertTrue("2026-07-12|Geschirrspülmittel|-" in all)
+        assertTrue("CLEANED(ROOM, EQUIPMENT)" in all)
+        assertTrue("CHECKED(RUST, LIDS)" in all)
         assertTrue("2026-08-05|2026-07-A|38.0|Auftaugerät A|45.0" in all)
+    }
+
+    @Test
+    fun `HQ-11 the agent and the items of a cleaning are not cut off in a narrow table cell`() {
+        val full = cleaning.copy(cleaned = CleaningItem.entries.toSet(), checked = CleaningCheck.entries.toSet())
+        val lines = QualityBookLines.of(report.copy(cleanings = listOf(full)), context)
+
+        val row = lines.filterIsInstance<PdfLine.Row>().single { it.cells.first() == "2026-07-12" && it.cells.size == 3 }
+        assertEquals(listOf("2026-07-12", "Geschirrspülmittel", "-"), row.cells)
+        val notes = lines.filterIsInstance<PdfLine.Note>().map { it.text }
+        assertTrue(notes.any { it.startsWith("CLEANED(") && CleaningItem.entries.all { item -> item.name in it } })
+        assertTrue(notes.any { it.startsWith("CHECKED(") && CleaningCheck.entries.all { check -> check.name in it } })
+    }
+
+    @Test
+    fun `HQ-11 a cleaning with only checks shows no agent and no cleaned items`() {
+        val checks = cleaning.copy(cleaned = emptySet(), agent = null)
+        val all = texts(QualityBookLines.of(report.copy(cleanings = listOf(checks)), context))
+
+        assertTrue("2026-07-12|-|-" in all)
+        assertFalse(all.any { it.startsWith("CLEANED(") })
+        assertTrue("CHECKED(RUST, LIDS)" in all)
     }
 
     @Test

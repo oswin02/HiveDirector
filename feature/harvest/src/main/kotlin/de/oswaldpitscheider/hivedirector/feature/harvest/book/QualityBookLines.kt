@@ -3,7 +3,6 @@ package de.oswaldpitscheider.hivedirector.feature.harvest.book
 import de.oswaldpitscheider.hivedirector.core.model.CleaningCheck
 import de.oswaldpitscheider.hivedirector.core.model.CleaningItem
 import de.oswaldpitscheider.hivedirector.core.model.HarvestAnalysis
-import de.oswaldpitscheider.hivedirector.core.model.HoneyValue
 import de.oswaldpitscheider.hivedirector.core.model.calculation.BookBatch
 import de.oswaldpitscheider.hivedirector.core.model.calculation.BookOrigin
 import de.oswaldpitscheider.hivedirector.core.model.calculation.HoneyLimits
@@ -97,11 +96,14 @@ internal object QualityBookLines {
             add(PdfLine.Note(context.text(BookText.NOTHING)))
         } else {
             add(PdfLine.ColumnHeader(context.text(BookText.CLEANING_HEADER).split('|')))
+            // The items go on lines of the full width below the row, so neither they nor the agent are cut off in a table cell.
             report.cleanings.forEach { cleaning ->
-                val cleaned = CleaningItem.entries.filter { it in cleaning.cleaned }.joinToString(", ") { context.cleaningItem(it) } +
-                    (cleaning.agent?.takeIf { cleaning.cleaned.isNotEmpty() }?.let { " " + context.text(BookText.CLEANING_WITH, it) }.orEmpty())
+                val agent = cleaning.agent?.takeIf { cleaning.cleaned.isNotEmpty() } ?: DASH
+                add(PdfLine.Row(listOf(context.date(cleaning.date), agent, context.person(cleaning.personId))))
+                val cleaned = CleaningItem.entries.filter { it in cleaning.cleaned }.joinToString(", ") { context.cleaningItem(it) }
+                if (cleaned.isNotEmpty()) add(PdfLine.Note(context.text(BookText.CLEANED, cleaned)))
                 val checked = CleaningCheck.entries.filter { it in cleaning.checked }.joinToString(", ") { context.cleaningCheck(it) }
-                add(PdfLine.Row(listOf(context.date(cleaning.date), cleaned.ifEmpty { DASH }, checked.ifEmpty { DASH }, context.person(cleaning.personId))))
+                if (checked.isNotEmpty()) add(PdfLine.Note(context.text(BookText.CHECKED, checked)))
             }
         }
         add(PdfLine.Gap)

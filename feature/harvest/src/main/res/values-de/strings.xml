@@ -158,7 +158,10 @@
     <string name="harvest_quality_verdict_outside">Die letzte Analyse hat Werte außerhalb der Grenzwerte: %d.</string>
     <string name="harvest_quality_analysis_missing">Keine Analyse in diesem Jahr</string>
     <string name="harvest_quality_mean_water">Wassergehalt der Schleuderungen: etwa %s %%</string>
-    <string name="harvest_quality_reports">%d Laborberichte</string>
+    <plurals name="harvest_quality_reports">
+        <item quantity="one">%d Laborbericht</item>
+        <item quantity="other">%d Laborberichte</item>
+    </plurals>
     <string name="harvest_quality_report_one">1 Laborbericht</string>
     <string name="harvest_quality_water">Wassergehalt in %% (Refraktometer)</string>
     <string name="harvest_quality_water_hint">Freiwillig</string>
@@ -200,7 +203,6 @@
     <string name="harvest_report_hint_title">Laborberichte ohne Sync</string>
     <string name="harvest_report_hint_text">Ohne Sync-Ordner gehen deine Laborberichte mit diesem Handy verloren. Richte den Sync ein, um sie zu behalten und auf deinen anderen Geräten zu sehen.</string>
     <string name="harvest_report_hint_setup">Sync einrichten</string>
-    <string name="harvest_report_no_viewer">Keine App zum Öffnen dieser Datei.</string>
 
     <!-- Abfüllung, Wiederverflüssigung und Lagerung (HQ-07 bis HQ-10) -->
     <string name="harvest_fillings">Abfüllungen</string>
@@ -215,7 +217,10 @@
     <string name="harvest_filling_label_hint">Die Nummern der Etiketten, die die EOS zugeteilt hat. Freiwillig.</string>
     <string name="harvest_filling_jar_size">Glasgröße in Gramm</string>
     <string name="harvest_filling_notes">Notizen</string>
-    <string name="harvest_filling_row_jars">%d Gläser</string>
+    <plurals name="harvest_filling_row_jars">
+        <item quantity="one">%d Glas</item>
+        <item quantity="other">%d Gläser</item>
+    </plurals>
     <string name="harvest_filling_row_labels">Etiketten %1$d bis %2$d</string>
     <string name="harvest_filling_row_size">%d g</string>
     <string name="harvest_filling_error_jars">Gib eine ganze Zahl von Gläsern ab 1 ein.</string>
@@ -306,7 +311,9 @@
     <string name="harvest_book_treatments">Behandlungen</string>
     <string name="harvest_book_treatment_header">Datum|Volk|Mittel</string>
     <string name="harvest_book_cleanings">Reinigung</string>
-    <string name="harvest_book_cleaning_header">Datum|Gereinigt|Kontrolliert|Person</string>
+    <string name="harvest_book_cleaning_header">Datum|Reinigungsmittel|Person</string>
+    <string name="harvest_book_cleaned">Gereinigt: %s</string>
+    <string name="harvest_book_checked">Kontrolliert: %s</string>
     <string name="harvest_book_liquefactions">Wiederverflüssigung</string>
     <string name="harvest_book_liquefaction_header">Datum|Lot|Honig (°C)|Gerät|Gerät (°C)</string>
     <string name="harvest_book_nothing">Nichts erfasst.</string>

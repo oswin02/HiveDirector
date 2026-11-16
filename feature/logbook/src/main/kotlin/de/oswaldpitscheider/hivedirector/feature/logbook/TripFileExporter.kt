@@ -66,7 +66,7 @@ internal class FileTripExporter @Inject constructor(
                     val lines = listOf(context.getString(R.string.logbook_total, totals.km)) +
                         totals.byVehicle.map { (id, km) -> vehicle(id) + ": " + context.getString(R.string.logbook_km, km) }
                     val pages = TripPdfPages.of(context.getString(R.string.logbook_pdf_title, year), context.getString(R.string.logbook_disclaimer), header, rows, lines, TextPagePdf.LINES_PER_PAGE)
-                    TripPdf.write(file, pages)
+                    TextPagePdf.write(file, pages)
                 }
             }
             log.step(Steps.TRIPS_EXPORTED)

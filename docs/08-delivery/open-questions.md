@@ -92,7 +92,7 @@ Decided on 2026-11-12: attachments are synced, 10 photos of 1600 px per inspecti
 - Data source: open weather data of the Autonomous Province of Bolzano – South Tyrol? Which stations?
 - How often should data be fetched, and is a comparison with previous years needed?
 
-### Honey Quality Mark (HQ-01 to HQ-12, [spec](../02-features/honey-quality.md))
+### Honey Quality Mark (HQ-01 to HQ-19, [spec](../02-features/honey-quality.md))
 - The Pflichtenheft gives the conductivity in µS/cm with the limit 0.8; the usual unit of the honey directive is mS/cm. The app takes mS/cm. Confirm with the Landesabteilung or the Südtiroler Imkerbund.
 - Diastase of honey naturally low in enzymes: the Pflichtenheft asks for at least 8 "in general" and says nothing for these honeys; the law allows at least 3 with HMF up to 15 mg/kg. The app uses 8 with the mark and 3 without it. Is that right?
 - Fructose and glucose: the Pflichtenheft names blossom and honeydew honey only. The app applies 60 g/100 g to every class except honeydew (45). Does that hold for chestnut and heather honey?

@@ -183,7 +183,7 @@ internal fun BatchDetailScreen(
                         Text(
                             listOfNotNull(
                                 row.lab,
-                                row.reports.takeIf { it > 0 }?.let { stringResource(R.string.harvest_quality_reports, it) },
+                                row.reports.takeIf { it > 0 }?.let { pluralStringResource(R.plurals.harvest_quality_reports, it, it) },
                                 row.outsideLimits.takeIf { it > 0 }?.let { stringResource(R.string.harvest_quality_verdict_outside, it) },
                             ).joinToString(" · "),
                         )
@@ -212,7 +212,7 @@ internal fun BatchDetailScreen(
                             ).joinToString(" · "),
                         )
                     },
-                    trailingContent = { Text(stringResource(R.string.harvest_filling_row_jars, row.jars)) },
+                    trailingContent = { Text(pluralStringResource(R.plurals.harvest_filling_row_jars, row.jars, row.jars)) },
                     modifier = Modifier.clickable { onOpenFilling(row.id) },
                 )
                 CleaningsOfDay(row.date, row.cleanings, row.cleaningMissing, onAddCleaning, onOpenCleaning)

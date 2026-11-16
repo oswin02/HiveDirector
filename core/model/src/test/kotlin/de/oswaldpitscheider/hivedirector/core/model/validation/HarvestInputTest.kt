@@ -1,6 +1,7 @@
 package de.oswaldpitscheider.hivedirector.core.model.validation
 
 import de.oswaldpitscheider.hivedirector.core.model.Grams
+import de.oswaldpitscheider.hivedirector.core.model.QualityClass
 import de.oswaldpitscheider.hivedirector.core.model.testMeta
 import de.oswaldpitscheider.hivedirector.core.model.validation.ValidationError.AMOUNT_INVALID_FORMAT
 import de.oswaldpitscheider.hivedirector.core.model.validation.ValidationError.AMOUNT_NOT_POSITIVE
@@ -92,17 +93,34 @@ class HarvestInputTest {
 
     @Test
     fun `HQ-01 a batch has an optional quality class and the switch of the quality mark, off by default`() {
-        val plain = HarvestBatchInput(code = "L26A01", date = TODAY).toEntity(de.oswaldpitscheider.hivedirector.core.model.testMeta(), TODAY).valid()
+        val plain = HarvestBatchInput(code = "L26A01", date = TODAY).toEntity(testMeta(), TODAY).valid()
         assertNull(plain.qualityClass)
         assertEquals(false, plain.qualityMark)
 
         val marked = HarvestBatchInput(
             code = "L26A02",
             date = TODAY,
-            qualityClass = de.oswaldpitscheider.hivedirector.core.model.QualityClass.HONEYDEW,
+            qualityClass = QualityClass.HONEYDEW,
             qualityMark = true,
-        ).toEntity(de.oswaldpitscheider.hivedirector.core.model.testMeta(), TODAY).valid()
-        assertEquals(de.oswaldpitscheider.hivedirector.core.model.QualityClass.HONEYDEW, marked.qualityClass)
+        ).toEntity(testMeta(), TODAY).valid()
+        assertEquals(QualityClass.HONEYDEW, marked.qualityClass)
         assertEquals(true, marked.qualityMark)
+    }
+
+    @Test
+    fun `HQ-01 the form of an existing batch starts with all its values, the quality class and the mark among them`() {
+        val batch = HarvestBatchInput(
+            code = "L26A03",
+            date = TODAY.minusDays(3),
+            extractorName = "Radial",
+            honeyType = "Kastanie",
+            notes = "trüb",
+            containerId = UUID(0, 9),
+            emptiedOn = TODAY,
+            qualityClass = QualityClass.CHESTNUT,
+            qualityMark = true,
+        ).toEntity(testMeta(), TODAY).valid()
+
+        assertEquals(batch, batch.toInput().toEntity(batch.meta, TODAY).valid())
     }
 }

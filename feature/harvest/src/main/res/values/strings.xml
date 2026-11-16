@@ -158,7 +158,10 @@
     <string name="harvest_quality_verdict_outside">The latest analysis has values outside the limits: %d.</string>
     <string name="harvest_quality_analysis_missing">No analysis this year</string>
     <string name="harvest_quality_mean_water">Water content of the extractions: about %s %%</string>
-    <string name="harvest_quality_reports">%d lab reports</string>
+    <plurals name="harvest_quality_reports">
+        <item quantity="one">%d lab report</item>
+        <item quantity="other">%d lab reports</item>
+    </plurals>
     <string name="harvest_quality_report_one">1 lab report</string>
     <string name="harvest_quality_water">Water content in %% (refractometer)</string>
     <string name="harvest_quality_water_hint">Optional</string>
@@ -200,7 +203,6 @@
     <string name="harvest_report_hint_title">Lab reports without sync</string>
     <string name="harvest_report_hint_text">Without a sync folder, your lab reports are lost with this phone. Set up sync to keep them and to see them on your other devices.</string>
     <string name="harvest_report_hint_setup">Set up sync</string>
-    <string name="harvest_report_no_viewer">No app to open this file.</string>
 
     <!-- Fillings, re-liquefying and storage (HQ-07 to HQ-10) -->
     <string name="harvest_fillings">Fillings</string>
@@ -215,7 +217,10 @@
     <string name="harvest_filling_label_hint">The numbers of the labels handed out by the EOS. Optional.</string>
     <string name="harvest_filling_jar_size">Jar size in grams</string>
     <string name="harvest_filling_notes">Notes</string>
-    <string name="harvest_filling_row_jars">%d jars</string>
+    <plurals name="harvest_filling_row_jars">
+        <item quantity="one">%d jar</item>
+        <item quantity="other">%d jars</item>
+    </plurals>
     <string name="harvest_filling_row_labels">Labels %1$d to %2$d</string>
     <string name="harvest_filling_row_size">%d g</string>
     <string name="harvest_filling_error_jars">Enter a whole number of jars from 1.</string>
@@ -306,7 +311,9 @@
     <string name="harvest_book_treatments">Treatments</string>
     <string name="harvest_book_treatment_header">Date|Colony|Product</string>
     <string name="harvest_book_cleanings">Cleaning</string>
-    <string name="harvest_book_cleaning_header">Date|Cleaned|Checked|Person</string>
+    <string name="harvest_book_cleaning_header">Date|Cleaning agent|Person</string>
+    <string name="harvest_book_cleaned">Cleaned: %s</string>
+    <string name="harvest_book_checked">Checked: %s</string>
     <string name="harvest_book_liquefactions">Re-liquefying</string>
     <string name="harvest_book_liquefaction_header">Date|Lot|Honey (°C)|Device|Device (°C)</string>
     <string name="harvest_book_nothing">Nothing recorded.</string>

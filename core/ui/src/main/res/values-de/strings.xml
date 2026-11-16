@@ -67,4 +67,5 @@
     <string name="core_ui_type_label_size_error_format">Ganze Millimeter, z. B. 50.</string>
     <string name="core_ui_purchase">Arzneimittel aus</string>
     <string name="core_ui_purchase_none">Kein Kauf</string>
+    <string name="core_ui_no_app_for_file">Keine App zum Öffnen dieser Datei.</string>
 </resources>

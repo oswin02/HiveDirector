@@ -53,7 +53,8 @@ internal class AndroidBookContext(
             BookText.TREATMENT_HEADER -> R.string.harvest_book_treatment_header
             BookText.CLEANINGS -> R.string.harvest_book_cleanings
             BookText.CLEANING_HEADER -> R.string.harvest_book_cleaning_header
-            BookText.CLEANING_WITH -> R.string.harvest_cleaning_with
+            BookText.CLEANED -> R.string.harvest_book_cleaned
+            BookText.CHECKED -> R.string.harvest_book_checked
             BookText.LIQUEFACTIONS -> R.string.harvest_book_liquefactions
             BookText.LIQUEFACTION_HEADER -> R.string.harvest_book_liquefaction_header
             BookText.NOTHING -> R.string.harvest_book_nothing

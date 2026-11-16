@@ -67,4 +67,5 @@
     <string name="core_ui_type_label_size_error_format">Whole millimetres, e.g. 50.</string>
     <string name="core_ui_purchase">Medicine from</string>
     <string name="core_ui_purchase_none">No purchase</string>
+    <string name="core_ui_no_app_for_file">No app to open this file.</string>
 </resources>

@@ -37,7 +37,7 @@ internal class FileQualityBookExporter @Inject constructor(
             val names = colonies.observeDisplayNames().first()
             val lines = QualityBookLines.of(report, AndroidBookContext(context, people, places, names))
             val file = File(File(context.cacheDir, "qualitybook").apply { mkdirs() }, "operation-book-${report.year}.pdf")
-            QualityBookPdf.write(file, QualityBookLines.pages(lines, TextPagePdf.LINES_PER_PAGE))
+            TextPagePdf.write(file, QualityBookLines.pages(lines, TextPagePdf.LINES_PER_PAGE))
             log.step(Steps.QUALITY_BOOK_EXPORTED)
             file.absolutePath
         } catch (e: IOException) {
