@@ -45,6 +45,21 @@ import de.oswaldpitscheider.hivedirector.core.model.Treatment
 import de.oswaldpitscheider.hivedirector.core.model.Attachment
 import de.oswaldpitscheider.hivedirector.core.model.AttachmentKind
 import de.oswaldpitscheider.hivedirector.core.model.MedicinePurchase
+import de.oswaldpitscheider.hivedirector.core.model.Booking
+import de.oswaldpitscheider.hivedirector.core.model.BookingCategory
+import de.oswaldpitscheider.hivedirector.core.model.BookingSubcategory
+import de.oswaldpitscheider.hivedirector.core.model.BookingType
+import de.oswaldpitscheider.hivedirector.core.model.Customer
+import de.oswaldpitscheider.hivedirector.core.model.HoneyCorrection
+import de.oswaldpitscheider.hivedirector.core.model.HoneyCorrectionReason
+import de.oswaldpitscheider.hivedirector.core.model.Product
+import de.oswaldpitscheider.hivedirector.core.model.Sale
+import de.oswaldpitscheider.hivedirector.core.model.SaleLine
+import de.oswaldpitscheider.hivedirector.core.model.StockBooking
+import de.oswaldpitscheider.hivedirector.core.model.StockItem
+import de.oswaldpitscheider.hivedirector.core.model.StockKind
+import de.oswaldpitscheider.hivedirector.core.model.StockReason
+import de.oswaldpitscheider.hivedirector.core.model.StockUnit
 import java.time.Instant
 import java.time.LocalDate
 import java.util.UUID
@@ -137,7 +152,13 @@ object SyncFixtures {
         sugarSumMilli = 71_300, sucroseMilli = 800, insolubleMilli = 12, freeAcidsMilli = 18_000, conductivityMilli = 350, notes = "Probe aus Eimer 1",
     )
     /** Format 11 (HQ-07): honey of the batch filled into jars. */
-    val filling = HarvestFilling(meta(33), batch.meta.id, LocalDate.of(2026, 7, 20), 40, 1001, 1040, 500, "Etiketten von der EOS")
+    /** Format 13 (ST-01, ST-05): an item of the stock and a booking of it, in the beekeeping file. */
+    val stockItem = StockItem(meta(37), "Glas 500 g", StockKind.JARS, StockUnit.PIECE, minimumMilli = 100_000, place = "Keller, Regal 2", notes = "mit Deckel")
+    val stockBooking = StockBooking(meta(38), stockItem.meta.id, LocalDate.of(2026, 7, 1), 240_000, StockReason.PURCHASE, "Lieferung")
+    val filling = HarvestFilling(
+        meta(33), batch.meta.id, LocalDate.of(2026, 7, 20), 40, 1001, 1040, 500, "Etiketten von der EOS",
+        jarItemId = stockItem.meta.id,
+    )
     /** Format 11 (HQ-09): honey of the batch warmed to make it liquid again. */
     val liquefaction = HarvestLiquefaction(meta(34), batch.meta.id, LocalDate.of(2026, 8, 5), 38, "Auftaugerät A", 45, "langsam")
     /** Format 11 (HQ-13): a cleaning of the extraction room. */
@@ -169,6 +190,7 @@ object SyncFixtures {
     val allRecords = listOf(
         apiary, hive, typedHive, colony, placement, stay, inspection, treatment, batch, entry, person, task, apiaryTask, containerTask, ownType,
         treatmentTemplate, inspectionTemplate, taskTemplate, typeSetting, removal, extraction, container, containerType, photo, receipt, labReport, purchase, vehicle, analysis, filling, liquefaction, cleaning, contact,
+        stockItem, stockBooking,
     )
 
     val file = SyncFile(
@@ -177,6 +199,30 @@ object SyncFixtures {
         devices = mapOf(DEVICE_A to AT, DEVICE_B to Instant.parse("2026-10-01T06:00:00Z")),
         // In file order: by kind, then by id.
         items = allRecords.map { SyncItem.Live(it) }.let { it.take(2) + tombstone + it.drop(2) },
+    )
+
+    /** Format 13 (BU-11): the records of the business file. */
+    val subcategory = BookingSubcategory(meta(40), BookingCategory.MATERIAL, "Gläser")
+    val booking = Booking(
+        meta(41), BookingType.EXPENSE, LocalDate.of(2026, 7, 1), BookingCategory.MATERIAL, subcategory.meta.id, 12_000, 220, "Imkereibedarf Huber",
+        stockBooking.meta.id, "240 Gläser",
+    )
+    val product = Product(meta(42), "Blütenhonig 500 g", "Blütenhonig", 500, 800, 650)
+    val customer = Customer(meta(43), "Hofladen Brixen", retailer = true, phone = "0472 123456", address = "Domplatz 1, Brixen", notes = "liefern am Freitag")
+    val sale = Sale(meta(44), LocalDate.of(2026, 8, 1), customer.meta.id, "bar bezahlt")
+    val saleLine = SaleLine(meta(45), sale.meta.id, product.meta.id, batch.meta.id, 500, 24, null, 650, 100)
+    val correction = HoneyCorrection(meta(46), batch.meta.id, LocalDate.of(2026, 8, 2), 500, 2, null, HoneyCorrectionReason.BREAKAGE, "heruntergefallen")
+    val bookingReceipt = Attachment(
+        meta(47), inspectionId = null, purchaseId = null, kind = AttachmentKind.RECEIPT,
+        hash = "d".repeat(64), mimeType = "image/jpeg", sizeBytes = 90_000, fileName = null, position = 0, bookingId = booking.meta.id,
+    )
+
+    val businessFile = SyncFile(
+        writtenAt = AT,
+        writtenBy = DEVICE_A,
+        devices = mapOf(DEVICE_A to AT),
+        items = listOf(subcategory, booking, product, customer, sale, saleLine, correction, bookingReceipt).map { SyncItem.Live(it) },
+        area = SyncArea.Business,
     )
 
     /** BU-04: the file of one person, in its own folder. */

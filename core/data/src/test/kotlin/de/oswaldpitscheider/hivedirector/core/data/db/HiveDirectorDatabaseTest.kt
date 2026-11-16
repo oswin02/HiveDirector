@@ -67,6 +67,14 @@ class HiveDirectorDatabaseTest {
             "task" to listOf("colonyId", "apiaryId", "personId"),
             // AC-02: the apiaries of a contact are counted.
             "apiary" to listOf("contactId"),
+            // ST-04, SA-08, SA-11: the stock and the sales of a batch are summed per item, sale and batch.
+            "stock_booking" to listOf("itemId"),
+            "harvest_filling" to listOf("jarItemId", "lidItemId", "labelItemId"),
+            "booking" to listOf("subcategoryId"),
+            "sale" to listOf("customerId"),
+            "sale_line" to listOf("saleId", "productId", "batchId"),
+            "honey_correction" to listOf("batchId"),
+            "attachment" to listOf("bookingId"),
         )
         references.forEach { (table, columns) ->
             val indexed = strings("PRAGMA index_list($table)").flatMap { strings("PRAGMA index_info($it)") }
@@ -85,6 +93,7 @@ class HiveDirectorDatabaseTest {
         val TABLES = listOf(
             "apiary", "hive", "colony", "colony_placement", "inspection",
             "treatment", "harvest_batch", "harvest_entry", "task", "person", "hive_stay", "vehicle", "time_entry", "trip", "contact",
+            "stock_item", "stock_booking", "booking", "booking_subcategory", "product", "customer", "sale", "sale_line", "honey_correction",
         )
     }
 }

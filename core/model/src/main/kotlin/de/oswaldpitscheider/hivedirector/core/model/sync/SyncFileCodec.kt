@@ -2,6 +2,21 @@ package de.oswaldpitscheider.hivedirector.core.model.sync
 
 import de.oswaldpitscheider.hivedirector.core.model.Apiary
 import de.oswaldpitscheider.hivedirector.core.model.Contact
+import de.oswaldpitscheider.hivedirector.core.model.Booking
+import de.oswaldpitscheider.hivedirector.core.model.BookingCategory
+import de.oswaldpitscheider.hivedirector.core.model.BookingSubcategory
+import de.oswaldpitscheider.hivedirector.core.model.BookingType
+import de.oswaldpitscheider.hivedirector.core.model.Customer
+import de.oswaldpitscheider.hivedirector.core.model.HoneyCorrection
+import de.oswaldpitscheider.hivedirector.core.model.HoneyCorrectionReason
+import de.oswaldpitscheider.hivedirector.core.model.Product
+import de.oswaldpitscheider.hivedirector.core.model.Sale
+import de.oswaldpitscheider.hivedirector.core.model.SaleLine
+import de.oswaldpitscheider.hivedirector.core.model.StockBooking
+import de.oswaldpitscheider.hivedirector.core.model.StockItem
+import de.oswaldpitscheider.hivedirector.core.model.StockKind
+import de.oswaldpitscheider.hivedirector.core.model.StockReason
+import de.oswaldpitscheider.hivedirector.core.model.StockUnit
 import de.oswaldpitscheider.hivedirector.core.model.Colony
 import de.oswaldpitscheider.hivedirector.core.model.ColonyOrigin
 import de.oswaldpitscheider.hivedirector.core.model.ColonyPlacement
@@ -79,13 +94,13 @@ object SyncFileCodec {
      * record kinds of working at the apiary (format 3), the hive types (sync format, "Format 4", ADR 0042) and the
      * templates (format 5, TP-01).
      */
-    const val FORMAT_VERSION = 12
+    const val FORMAT_VERSION = 13
 
     /**
      * Upgrade steps for older files: the step at key n turns version n into n + 1. Format 1 has none: the app had
      * no users when format 2 replaced it, so a file of format 1 is not read (LO-03).
      */
-    private val upgrades: Map<Int, (JsonObject) -> JsonObject> = mapOf(2 to ::upgradeFrom2, 3 to ::upgradeFrom3, 4 to ::upgradeFrom4, 5 to ::upgradeFrom5, 6 to ::upgradeFrom6, 7 to ::upgradeFrom7, 8 to ::upgradeFrom8, 9 to ::upgradeFrom9, 10 to ::upgradeFrom10, 11 to ::upgradeFrom11)
+    private val upgrades: Map<Int, (JsonObject) -> JsonObject> = mapOf(2 to ::upgradeFrom2, 3 to ::upgradeFrom3, 4 to ::upgradeFrom4, 5 to ::upgradeFrom5, 6 to ::upgradeFrom6, 7 to ::upgradeFrom7, 8 to ::upgradeFrom8, 9 to ::upgradeFrom9, 10 to ::upgradeFrom10, 11 to ::upgradeFrom11, 12 to ::upgradeFrom12)
 
     /** WA-01 to WA-03: reminders become tasks, nothing has a person yet. WA-11: the apiary of a hive becomes a stay. */
     private fun upgradeFrom2(root: JsonObject): JsonObject {
@@ -221,8 +236,30 @@ object SyncFileCodec {
         return JsonObject(root + ("apiaries" to JsonArray(apiaries)) + ("contacts" to JsonArray(emptyList())))
     }
 
+    /**
+     * Format 13 (ST-13, BU-11): no stock yet, no filling names an item and no attachment a booking. Tombstones keep only
+     * the common fields. A person file holds none of these; there are no business files before format 13.
+     */
+    private fun upgradeFrom12(root: JsonObject): JsonObject {
+        if (root.stringOrNull("area") == AREA_PERSON) return root
+        fun array(name: String, vararg keys: String) = JsonArray(
+            (root[name] as? JsonArray).orEmpty().map { element ->
+                val record = element.jsonObject
+                if (record["deletedAt"] !is JsonNull) record else JsonObject(record + keys.map { it to JsonNull })
+            },
+        )
+        return JsonObject(
+            root +
+                ("harvestFillings" to array("harvestFillings", "jarItemId", "lidItemId", "labelItemId")) +
+                ("attachments" to array("attachments", "bookingId")) +
+                ("stockItems" to JsonArray(emptyList())) +
+                ("stockBookings" to JsonArray(emptyList())),
+        )
+    }
+
     private const val AREA_BEES = "bees"
     private const val AREA_PERSON = "person"
+    private const val AREA_BUSINESS = "business"
 
     /** The oldest version that is still read. */
     private const val OLDEST_READ = 2
@@ -241,6 +278,7 @@ object SyncFileCodec {
                 root["area"] = JsonPrimitive(AREA_PERSON)
                 root["personId"] = area.id.json()
             }
+            SyncArea.Business -> root["area"] = JsonPrimitive(AREA_BUSINESS)
         }
         root["writtenAt"] = file.writtenAt.json()
         root["writtenBy"] = file.writtenBy.json()
@@ -256,15 +294,26 @@ object SyncFileCodec {
         return json.encodeToString(JsonObject.serializer(), JsonObject(root)) + "\n"
     }
 
-    /** The record kinds a file of [area] holds: the personal ones in a person file, all others in the beekeeping file. */
-    private fun kindsOf(area: SyncArea): List<RecordKind> = RecordKind.entries.filter { it.personal == (area is SyncArea.Person) }
+    /**
+     * The record kinds a file of [area] holds: the personal ones in a person file, the business ones and the receipts of
+     * bookings in the business file (BU-11), all others in the beekeeping file.
+     */
+    private fun kindsOf(area: SyncArea): List<RecordKind> = when (area) {
+        SyncArea.Bees -> RecordKind.entries.filter { !it.personal && !it.business }
+        is SyncArea.Person -> RecordKind.entries.filter { it.personal }
+        SyncArea.Business -> RecordKind.entries.filter { it.business } + RecordKind.ATTACHMENT
+    }
 
-    /** BU-04: a person file holds only the records of its person. A tombstone has no content to tell, it is kept. */
+    /**
+     * BU-04: a person file holds only the records of its person. BU-11: a receipt of a booking lies in the business
+     * file, every other attachment in the beekeeping file. A tombstone has no content to tell, it is kept.
+     */
     private fun belongsTo(area: SyncArea, item: SyncItem): Boolean {
-        if (area !is SyncArea.Person || item !is SyncItem.Live) return true
+        if (item !is SyncItem.Live) return true
         return when (val record = item.record) {
-            is TimeEntry -> record.personId == area.id
-            is Trip -> record.personId == area.id
+            is TimeEntry -> area is SyncArea.Person && record.personId == area.id
+            is Trip -> area is SyncArea.Person && record.personId == area.id
+            is Attachment -> (record.bookingId != null) == (area == SyncArea.Business)
             else -> true
         }
     }
@@ -295,6 +344,7 @@ object SyncFileCodec {
     private fun areaOf(root: JsonObject): SyncArea? = when (root.stringOrNull("area")) {
         AREA_BEES -> SyncArea.Bees
         AREA_PERSON -> root.uuidOrNull("personId")?.let { SyncArea.Person(it) }
+        AREA_BUSINESS -> SyncArea.Business
         else -> null
     }
 
@@ -429,6 +479,9 @@ object SyncFileCodec {
             "labelFrom" to record.labelFrom.json(),
             "labelTo" to record.labelTo.json(),
             "jarGrams" to record.jarGrams.json(),
+            "jarItemId" to record.jarItemId.json(),
+            "lidItemId" to record.lidItemId.json(),
+            "labelItemId" to record.labelItemId.json(),
             "notes" to record.notes.json(),
         )
         // Format 11 (HQ-09): honey warmed to make it liquid again.
@@ -443,6 +496,72 @@ object SyncFileCodec {
         // Format 11 (HQ-13): a cleaning of the extraction room; the sets are texts of codes.
         // Format 12 (AC-01): the owner of the land under apiaries.
         is Contact -> listOf("name" to record.name.json(), "phone" to record.phone.json(), "notes" to record.notes.json())
+        // Format 13 (ST-01, ST-05): the stock, in the beekeeping file.
+        is StockItem -> listOf(
+            "name" to record.name.json(),
+            "kind" to record.kind.code.json(),
+            "unit" to record.unit.code.json(),
+            "minimumMilli" to record.minimumMilli.json(),
+            "place" to record.place.json(),
+            "active" to JsonPrimitive(record.active),
+            "notes" to record.notes.json(),
+        )
+        is StockBooking -> listOf(
+            "itemId" to record.itemId.json(),
+            "date" to record.date.json(),
+            "quantityMilli" to JsonPrimitive(record.quantityMilli),
+            "reason" to record.reason.code.json(),
+            "notes" to record.notes.json(),
+        )
+        // Format 13 (BU-11): the records of the business file.
+        is BookingSubcategory -> listOf("category" to record.category.code.json(), "name" to record.name.json())
+        is Booking -> listOf(
+            "type" to record.type.code.json(),
+            "date" to record.date.json(),
+            "category" to record.category.code.json(),
+            "subcategoryId" to record.subcategoryId.json(),
+            "amountCents" to JsonPrimitive(record.amountCents),
+            "vatPermille" to record.vatPermille.json(),
+            "description" to record.description.json(),
+            "stockBookingId" to record.stockBookingId.json(),
+            "notes" to record.notes.json(),
+        )
+        is Product -> listOf(
+            "name" to record.name.json(),
+            "honeyType" to record.honeyType.json(),
+            "jarGrams" to record.jarGrams.json(),
+            "consumerPriceCents" to JsonPrimitive(record.consumerPriceCents),
+            "retailerPriceCents" to record.retailerPriceCents.json(),
+            "active" to JsonPrimitive(record.active),
+        )
+        is Customer -> listOf(
+            "name" to record.name.json(),
+            "retailer" to JsonPrimitive(record.retailer),
+            "phone" to record.phone.json(),
+            "address" to record.address.json(),
+            "notes" to record.notes.json(),
+            "active" to JsonPrimitive(record.active),
+        )
+        is Sale -> listOf("date" to record.date.json(), "customerId" to record.customerId.json(), "notes" to record.notes.json())
+        is SaleLine -> listOf(
+            "saleId" to record.saleId.json(),
+            "productId" to record.productId.json(),
+            "batchId" to record.batchId.json(),
+            "jarGrams" to record.jarGrams.json(),
+            "jars" to record.jars.json(),
+            "grams" to record.grams.json(),
+            "unitPriceCents" to JsonPrimitive(record.unitPriceCents),
+            "vatPermille" to record.vatPermille.json(),
+        )
+        is HoneyCorrection -> listOf(
+            "batchId" to record.batchId.json(),
+            "date" to record.date.json(),
+            "jarGrams" to record.jarGrams.json(),
+            "jars" to record.jars.json(),
+            "grams" to record.grams.json(),
+            "reason" to record.reason.code.json(),
+            "notes" to record.notes.json(),
+        )
         is HarvestCleaning -> listOf(
             "date" to record.date.json(),
             "cleaned" to CleaningItem.join(record.cleaned).json(),
@@ -460,6 +579,7 @@ object SyncFileCodec {
             "inspectionId" to record.inspectionId.json(),
             "purchaseId" to record.purchaseId.json(),
             "analysisId" to record.analysisId.json(),
+            "bookingId" to record.bookingId.json(),
             "kind" to record.kind.code.json(),
             "hash" to record.hash.json(),
             "mimeType" to record.mimeType.json(),
@@ -644,13 +764,42 @@ object SyncFileCodec {
             )
             RecordKind.HARVEST_FILLING -> HarvestFilling(
                 meta, o.uuid("batchId"), o.date("date"), o.int("jars"), o.intOrNull("labelFrom"), o.intOrNull("labelTo"),
-                o.intOrNull("jarGrams"), o.stringOrNull("notes"),
+                o.intOrNull("jarGrams"), o.stringOrNull("notes"), o.uuidOrNull("jarItemId"), o.uuidOrNull("lidItemId"), o.uuidOrNull("labelItemId"),
             )
             RecordKind.HARVEST_LIQUEFACTION -> HarvestLiquefaction(
                 meta, o.uuid("batchId"), o.date("date"), o.int("honeyCelsius"), o.stringOrNull("device"), o.intOrNull("deviceCelsius"),
                 o.stringOrNull("notes"),
             )
             RecordKind.CONTACT -> Contact(meta, o.string("name"), o.string("phone"), o.stringOrNull("notes"))
+            RecordKind.STOCK_ITEM -> StockItem(
+                meta, o.string("name"), o.code("kind", StockKind::fromCode), o.code("unit", StockUnit::fromCode), o.intOrNull("minimumMilli"),
+                o.stringOrNull("place"), o.boolean("active"), o.stringOrNull("notes"),
+            )
+            RecordKind.STOCK_BOOKING -> StockBooking(
+                meta, o.uuid("itemId"), o.date("date"), o.int("quantityMilli"), o.code("reason", StockReason::fromCode), o.stringOrNull("notes"),
+            )
+            RecordKind.BOOKING_SUBCATEGORY -> BookingSubcategory(meta, o.code("category", BookingCategory::fromCode), o.string("name"))
+            RecordKind.BOOKING -> Booking(
+                meta, o.code("type", BookingType::fromCode), o.date("date"), o.code("category", BookingCategory::fromCode), o.uuidOrNull("subcategoryId"),
+                o.int("amountCents"), o.intOrNull("vatPermille"), o.stringOrNull("description"), o.uuidOrNull("stockBookingId"), o.stringOrNull("notes"),
+            )
+            RecordKind.PRODUCT -> Product(
+                meta, o.string("name"), o.stringOrNull("honeyType"), o.intOrNull("jarGrams"), o.int("consumerPriceCents"),
+                o.intOrNull("retailerPriceCents"), o.boolean("active"),
+            )
+            RecordKind.CUSTOMER -> Customer(
+                meta, o.string("name"), o.boolean("retailer"), o.stringOrNull("phone"), o.stringOrNull("address"), o.stringOrNull("notes"),
+                o.boolean("active"),
+            )
+            RecordKind.SALE -> Sale(meta, o.date("date"), o.uuidOrNull("customerId"), o.stringOrNull("notes"))
+            RecordKind.SALE_LINE -> SaleLine(
+                meta, o.uuid("saleId"), o.uuid("productId"), o.uuid("batchId"), o.intOrNull("jarGrams"), o.intOrNull("jars"), o.intOrNull("grams"),
+                o.int("unitPriceCents"), o.intOrNull("vatPermille"),
+            )
+            RecordKind.HONEY_CORRECTION -> HoneyCorrection(
+                meta, o.uuid("batchId"), o.date("date"), o.intOrNull("jarGrams"), o.intOrNull("jars"), o.intOrNull("grams"),
+                o.code("reason", HoneyCorrectionReason::fromCode), o.stringOrNull("notes"),
+            )
             RecordKind.HARVEST_CLEANING -> HarvestCleaning(
                 meta, o.date("date"), CleaningItem.parse(o.string("cleaned")), CleaningCheck.parse(o.string("checked")), o.stringOrNull("agent"),
                 o.uuidOrNull("personId"), o.stringOrNull("notes"),
@@ -660,6 +809,7 @@ object SyncFileCodec {
             RecordKind.ATTACHMENT -> Attachment(
                 meta, o.uuidOrNull("inspectionId"), o.uuidOrNull("purchaseId"), o.code("kind", AttachmentKind::fromCode), o.string("hash"),
                 o.string("mimeType"), o.int("sizeBytes"), o.stringOrNull("fileName"), o.int("position"), o.uuidOrNull("analysisId"),
+                o.uuidOrNull("bookingId"),
             )
             RecordKind.MEDICINE_PURCHASE -> MedicinePurchase(
                 meta, o.string("product"), o.stringOrNull("activeIngredient"), o.stringOrNull("batchNumber"), o.date("purchasedOn"),

@@ -81,6 +81,9 @@ Each file records one decision that shaped the project, with the alternatives th
 | [0072](0072-queen-as-a-record-of-its-own.md) | The queen is a record of her own | proposed |
 | [0073](0073-dependency-rules-are-checked-in-the-build.md) | The dependency rules of the architecture are checked by a script in the build checks | accepted |
 | [0074](0074-honey-quality-data-in-the-free-harvest.md) | Honey quality data lives in the free harvest, the limits live in code | accepted |
+| [0075](0075-no-invoices-records-and-export-for-the-tax-advisor.md) | No invoices: records and an export for the tax advisor | accepted |
+| [0076](0076-business-folder-and-stock-in-the-beekeeping-file.md) | The business folder, and stock in the beekeeping file | accepted |
+| [0077](0077-honey-and-material-stock-calculated-from-records.md) | Honey and material stock are calculated from the records | accepted |
 
 ## Writing a New Record
 - File name: `NNNN-short-title.md`, numbered in order. Numbers are never reused.

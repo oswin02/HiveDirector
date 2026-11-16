@@ -15,6 +15,10 @@ data class HarvestFilling(
     val labelTo: Int? = null,
     val jarGrams: Int? = null,
     val notes: String? = null,
+    /** ST-06: soft references to the stock items the filling used; each loses [jars] pieces. */
+    val jarItemId: UUID? = null,
+    val lidItemId: UUID? = null,
+    val labelItemId: UUID? = null,
 ) : SyncedRecord {
     override val parentId: UUID? get() = batchId
 

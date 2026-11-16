@@ -95,6 +95,19 @@ interface SettingsRepository {
 
     suspend fun disconnectPersonFolder(person: UUID)
 
+    /** BU-10: the connected business folder (SAF folder URI); null until connected. Device state, like the person folders. */
+    val businessFolder: Flow<String?>
+
+    suspend fun connectBusinessFolder(uri: String)
+
+    /** BU-14: forgets the folder and the date of its last sync. */
+    suspend fun disconnectBusinessFolder()
+
+    /** BU-15: end of the last successful sync of the business folder; null before the first one. */
+    val lastBusinessSync: Flow<Instant?>
+
+    suspend fun setLastBusinessSync(at: Instant)
+
     /** End of the last successful sync on this device, for the status display; null before the first one. */
     val lastSuccessfulSync: Flow<Instant?>
 

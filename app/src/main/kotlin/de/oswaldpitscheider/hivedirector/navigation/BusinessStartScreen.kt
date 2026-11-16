@@ -1,5 +1,10 @@
 package de.oswaldpitscheider.hivedirector.navigation
 
+import java.time.ZoneId
+import androidx.compose.material3.TextButton
+import de.oswaldpitscheider.hivedirector.feature.sync.SyncRoute
+import de.oswaldpitscheider.hivedirector.core.ui.component.rememberDateFormatter
+import de.oswaldpitscheider.hivedirector.core.model.sync.BusinessFolderHint
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
@@ -40,6 +45,7 @@ internal fun BusinessStartScreen(state: BusinessStartState, onOpen: (NavKey) -> 
                         style = MaterialTheme.typography.bodyMedium,
                         modifier = Modifier.padding(16.dp),
                     )
+                    state.folderHint?.let { hint -> FolderHint(hint, onOpenSync = { onOpen(SyncRoute) }) }
                     state.entries.forEach { entry ->
                         ListItem(
                             headlineContent = { Text(stringResource(entry.title)) },
@@ -57,3 +63,18 @@ internal fun BusinessStartScreen(state: BusinessStartState, onOpen: (NavKey) -> 
         }
     }
 }
+
+/** BU-15: the business folder has not synced for 14 days; the data is the state of its last sync. */
+@Composable
+private fun FolderHint(hint: BusinessFolderHint, onOpenSync: () -> Unit) {
+    val date = rememberDateFormatter().format(hint.lastSync.atZone(ZoneId.systemDefault()).toLocalDate())
+    Column(Modifier.padding(horizontal = 16.dp)) {
+        Text(
+            stringResource(R.string.business_folder_stale, date),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.error,
+        )
+        TextButton(onClick = onOpenSync) { Text(stringResource(R.string.business_folder_stale_action)) }
+    }
+}
+

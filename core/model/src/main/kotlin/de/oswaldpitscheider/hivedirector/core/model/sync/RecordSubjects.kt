@@ -6,6 +6,15 @@ import de.oswaldpitscheider.hivedirector.core.model.MedicinePurchase
 import de.oswaldpitscheider.hivedirector.core.model.Colony
 import de.oswaldpitscheider.hivedirector.core.model.ColonyPlacement
 import de.oswaldpitscheider.hivedirector.core.model.Contact
+import de.oswaldpitscheider.hivedirector.core.model.Booking
+import de.oswaldpitscheider.hivedirector.core.model.BookingSubcategory
+import de.oswaldpitscheider.hivedirector.core.model.Customer
+import de.oswaldpitscheider.hivedirector.core.model.HoneyCorrection
+import de.oswaldpitscheider.hivedirector.core.model.Product
+import de.oswaldpitscheider.hivedirector.core.model.Sale
+import de.oswaldpitscheider.hivedirector.core.model.SaleLine
+import de.oswaldpitscheider.hivedirector.core.model.StockBooking
+import de.oswaldpitscheider.hivedirector.core.model.StockItem
 import de.oswaldpitscheider.hivedirector.core.model.ContainerType
 import de.oswaldpitscheider.hivedirector.core.model.HarvestAnalysis
 import de.oswaldpitscheider.hivedirector.core.model.HarvestBatch
@@ -69,6 +78,13 @@ internal object RecordSubjects {
             is MedicinePurchase -> record.product
             is Vehicle -> record.name
             is Contact -> record.name
+            is StockItem -> record.name
+            is StockBooking -> named(record.itemId)
+            is BookingSubcategory -> record.name
+            is Product -> record.name
+            // Money and customers name nothing in notices: they show on devices of the operation's staff too (BU-12, ER-02).
+            is Booking, is Customer, is Sale, is SaleLine -> null
+            is HoneyCorrection -> named(record.batchId)
             // The hours and trips of a person name nothing: notices must not show them (ER-02, TT-08).
             is TimeEntry, is Trip -> null
         }
@@ -89,6 +105,10 @@ internal object RecordSubjects {
         is MedicinePurchase -> record.purchasedOn
         is TimeEntry -> record.date
         is Trip -> record.date
+        is StockBooking -> record.date
+        is Booking -> record.date
+        is Sale -> record.date
+        is HoneyCorrection -> record.date
         else -> null
     }
 }

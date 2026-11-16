@@ -3,8 +3,8 @@ package de.oswaldpitscheider.hivedirector.core.model.sync
 import java.util.UUID
 
 /**
- * The part of the data a sync file holds, each in a folder of its own (ADR 0032, ADR 0070): the beekeeping data the
- * whole operation shares, and the records of one person.
+ * The part of the data a sync file holds, each in a folder of its own (ADR 0032, ADR 0070, ADR 0076): the beekeeping
+ * data the whole operation shares, the records of one person, and the business data of the management.
  */
 sealed interface SyncArea {
     /** The sync file in the folder: `hivedirector-bees.json.gz` or `hivedirector-person-<person id>.json.gz` (BU-04). */
@@ -16,5 +16,10 @@ sealed interface SyncArea {
 
     data class Person(val id: UUID) : SyncArea {
         override val fileName: String get() = "hivedirector-person-$id.json.gz"
+    }
+
+    /** BU-10: income, expenses, products, customers and sales, in a folder only the management shares. */
+    data object Business : SyncArea {
+        override val fileName: String = "hivedirector-business.json.gz"
     }
 }

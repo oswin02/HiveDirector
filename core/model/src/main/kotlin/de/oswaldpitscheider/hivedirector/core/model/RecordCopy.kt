@@ -31,4 +31,13 @@ fun <T : SyncedRecord> T.withMeta(meta: RecordMeta): T = when (this as SyncedRec
     is HarvestLiquefaction -> (this as HarvestLiquefaction).copy(meta = meta)
     is HarvestCleaning -> (this as HarvestCleaning).copy(meta = meta)
     is Contact -> (this as Contact).copy(meta = meta)
+    is StockItem -> (this as StockItem).copy(meta = meta)
+    is StockBooking -> (this as StockBooking).copy(meta = meta)
+    is Booking -> (this as Booking).copy(meta = meta)
+    is BookingSubcategory -> (this as BookingSubcategory).copy(meta = meta)
+    is Product -> (this as Product).copy(meta = meta)
+    is Customer -> (this as Customer).copy(meta = meta)
+    is Sale -> (this as Sale).copy(meta = meta)
+    is SaleLine -> (this as SaleLine).copy(meta = meta)
+    is HoneyCorrection -> (this as HoneyCorrection).copy(meta = meta)
 } as T

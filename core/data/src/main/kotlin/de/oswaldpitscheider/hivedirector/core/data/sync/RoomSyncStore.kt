@@ -34,6 +34,16 @@ import de.oswaldpitscheider.hivedirector.core.model.TimeEntry
 import de.oswaldpitscheider.hivedirector.core.model.Trip
 import de.oswaldpitscheider.hivedirector.core.model.Treatment
 import de.oswaldpitscheider.hivedirector.core.model.Vehicle
+import de.oswaldpitscheider.hivedirector.core.model.StockItem
+import de.oswaldpitscheider.hivedirector.core.model.StockBooking
+import de.oswaldpitscheider.hivedirector.core.model.Booking
+import de.oswaldpitscheider.hivedirector.core.model.BookingSubcategory
+import de.oswaldpitscheider.hivedirector.core.model.Product
+import de.oswaldpitscheider.hivedirector.core.model.Customer
+import de.oswaldpitscheider.hivedirector.core.model.Sale
+import de.oswaldpitscheider.hivedirector.core.model.SaleLine
+import de.oswaldpitscheider.hivedirector.core.model.HoneyCorrection
+import de.oswaldpitscheider.hivedirector.core.model.sync.RecordKind
 import de.oswaldpitscheider.hivedirector.core.model.sync.SyncArea
 import de.oswaldpitscheider.hivedirector.core.model.sync.SyncItem
 import kotlinx.coroutines.flow.Flow
@@ -110,6 +120,15 @@ class RoomSyncStore @Inject constructor(private val db: HiveDirectorDatabase) {
             dao.upsertHarvestLiquefactions(records.filterIsInstance<HarvestLiquefaction>().map { it.toEntity(it.meta.version) })
             dao.upsertHarvestCleanings(records.filterIsInstance<HarvestCleaning>().map { it.toEntity(it.meta.version) })
             dao.upsertContacts(records.filterIsInstance<Contact>().map { it.toEntity(it.meta.version) })
+            dao.upsertStockItems(records.filterIsInstance<StockItem>().map { it.toEntity(it.meta.version) })
+            dao.upsertStockBookings(records.filterIsInstance<StockBooking>().map { it.toEntity(it.meta.version) })
+            dao.upsertBookings(records.filterIsInstance<Booking>().map { it.toEntity(it.meta.version) })
+            dao.upsertBookingSubcategories(records.filterIsInstance<BookingSubcategory>().map { it.toEntity(it.meta.version) })
+            dao.upsertProducts(records.filterIsInstance<Product>().map { it.toEntity(it.meta.version) })
+            dao.upsertCustomers(records.filterIsInstance<Customer>().map { it.toEntity(it.meta.version) })
+            dao.upsertSales(records.filterIsInstance<Sale>().map { it.toEntity(it.meta.version) })
+            dao.upsertSaleLines(records.filterIsInstance<SaleLine>().map { it.toEntity(it.meta.version) })
+            dao.upsertHoneyCorrections(records.filterIsInstance<HoneyCorrection>().map { it.toEntity(it.meta.version) })
 
             dao.purgeApiaries(purgeBefore)
             dao.purgeHives(purgeBefore)
@@ -139,6 +158,15 @@ class RoomSyncStore @Inject constructor(private val db: HiveDirectorDatabase) {
             dao.purgeHarvestLiquefactions(purgeBefore)
             dao.purgeHarvestCleanings(purgeBefore)
             dao.purgeContacts(purgeBefore)
+            dao.purgeStockItems(purgeBefore)
+            dao.purgeStockBookings(purgeBefore)
+            dao.purgeBookings(purgeBefore)
+            dao.purgeBookingSubcategories(purgeBefore)
+            dao.purgeProducts(purgeBefore)
+            dao.purgeCustomers(purgeBefore)
+            dao.purgeSales(purgeBefore)
+            dao.purgeSaleLines(purgeBefore)
+            dao.purgeHoneyCorrections(purgeBefore)
         }
     }
 
@@ -154,6 +182,19 @@ class RoomSyncStore @Inject constructor(private val db: HiveDirectorDatabase) {
     suspend fun unsyncedCount(area: SyncArea = SyncArea.Bees): Int = when (area) {
         SyncArea.Bees -> dao.unsyncedBees()
         is SyncArea.Person -> dao.unsyncedOfPerson(area.id)
+        SyncArea.Business -> dao.unsyncedBusiness()
+    }
+
+    /** BU-14: removes the business records and the receipts of bookings from this device only; the folder keeps them. */
+    suspend fun removeBusinessRecords() = db.withTransaction {
+        dao.removeAllBookings()
+        dao.removeAllBookingSubcategories()
+        dao.removeAllProducts()
+        dao.removeAllCustomers()
+        dao.removeAllSales()
+        dao.removeAllSaleLines()
+        dao.removeAllHoneyCorrections()
+        dao.removeBookingReceipts()
     }
 
     /**
@@ -171,9 +212,13 @@ class RoomSyncStore @Inject constructor(private val db: HiveDirectorDatabase) {
     }
 
     private fun SyncedRecord.isIn(area: SyncArea): Boolean = when (area) {
-        SyncArea.Bees -> this !is TimeEntry && this !is Trip
+        SyncArea.Bees -> this !is TimeEntry && this !is Trip && !isBusiness()
         is SyncArea.Person -> (this is TimeEntry && personId == area.id) || (this is Trip && personId == area.id)
+        SyncArea.Business -> isBusiness()
     }
+
+    /** BU-11: the records of the business file; the stock stays in the beekeeping file (ADR 0076). */
+    private fun SyncedRecord.isBusiness(): Boolean = RecordKind.of(this).business || (this is Attachment && bookingId != null)
 
     private suspend fun rows(): List<Pair<SyncedRecord, MetaColumns>> =
         dao.allApiaries().map { it.toDomain() to it.meta } +
@@ -203,5 +248,14 @@ class RoomSyncStore @Inject constructor(private val db: HiveDirectorDatabase) {
             dao.allHarvestFillings().map { it.toDomain() to it.meta } +
             dao.allHarvestLiquefactions().map { it.toDomain() to it.meta } +
             dao.allHarvestCleanings().map { it.toDomain() to it.meta } +
-            dao.allContacts().map { it.toDomain() to it.meta }
+            dao.allContacts().map { it.toDomain() to it.meta } +
+            dao.allStockItems().map { it.toDomain() to it.meta } +
+            dao.allStockBookings().map { it.toDomain() to it.meta } +
+            dao.allBookings().map { it.toDomain() to it.meta } +
+            dao.allBookingSubcategories().map { it.toDomain() to it.meta } +
+            dao.allProducts().map { it.toDomain() to it.meta } +
+            dao.allCustomers().map { it.toDomain() to it.meta } +
+            dao.allSales().map { it.toDomain() to it.meta } +
+            dao.allSaleLines().map { it.toDomain() to it.meta } +
+            dao.allHoneyCorrections().map { it.toDomain() to it.meta }
 }

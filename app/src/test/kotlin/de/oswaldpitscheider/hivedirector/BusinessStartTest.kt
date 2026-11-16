@@ -1,5 +1,10 @@
 package de.oswaldpitscheider.hivedirector
 
+import androidx.compose.ui.test.performClick
+import de.oswaldpitscheider.hivedirector.feature.sync.SyncRoute
+import de.oswaldpitscheider.hivedirector.core.model.sync.BusinessFolderHint
+import de.oswaldpitscheider.hivedirector.core.testing.TEST_CLOCK
+import de.oswaldpitscheider.hivedirector.core.testing.FakeSettingsRepository
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
@@ -58,7 +63,7 @@ class BusinessStartTest {
     @Test
     fun `BU-02 an open gate shows the area, a closed one the page about the subscription`() = runBlocking {
         val premium = FakePremiumAccess(open = true)
-        val viewModel = BusinessStartViewModel(premium)
+        val viewModel = BusinessStartViewModel(premium, FakeSettingsRepository(), TEST_CLOCK)
 
         assertTrue(viewModel.state.first() is BusinessStartState.Open)
 
@@ -81,4 +86,31 @@ class BusinessStartTest {
         composeRule.onNode(hasText(text(R.string.business_locked), substring = true)).assertExists()
         composeRule.onAllNodes(hasText(text(R.string.business_preview), substring = true)).assertCountEquals(0)
     }
+
+    @Test
+    fun `BU-15 a business folder without a sync for more than 14 days gives the start page a hint with the date of its last state`() = runBlocking {
+        val last = TEST_CLOCK.now().minus(java.time.Duration.ofDays(15))
+        val settings = FakeSettingsRepository().apply {
+            businessFolder.value = "content://business"
+            lastBusinessSync.value = last
+        }
+        val viewModel = BusinessStartViewModel(FakePremiumAccess(open = true), settings, TEST_CLOCK)
+
+        assertEquals(BusinessFolderHint(last), (viewModel.state.first() as BusinessStartState.Open).folderHint)
+
+        settings.lastBusinessSync.value = TEST_CLOCK.now()
+        assertEquals(null, (viewModel.state.first() as BusinessStartState.Open).folderHint)
+    }
+
+    @Test
+    fun `BU-15 the hint on the start page leads to the sync screen`() {
+        var opened: Any? = null
+        val hint = BusinessFolderHint(java.time.Instant.parse("2026-10-01T08:00:00Z"))
+        composeRule.setContent { BusinessStartScreen(BusinessStartState.Open(emptyList(), hint), onOpen = { opened = it }) }
+
+        composeRule.onNode(hasText(text(R.string.business_folder_stale_action))).performClick()
+
+        assertEquals(SyncRoute, opened)
+    }
 }
+

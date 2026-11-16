@@ -7,6 +7,7 @@ import de.oswaldpitscheider.hivedirector.core.model.Person
 import de.oswaldpitscheider.hivedirector.core.model.repository.PersonRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.SettingsRepository
 import de.oswaldpitscheider.hivedirector.core.model.sync.PersonalRecords
+import de.oswaldpitscheider.hivedirector.core.model.sync.BusinessRecords
 import de.oswaldpitscheider.hivedirector.core.model.sync.SyncArea
 import de.oswaldpitscheider.hivedirector.core.model.sync.SyncNotices
 import de.oswaldpitscheider.hivedirector.core.model.sync.AttachmentOverview
@@ -44,7 +45,12 @@ data class SyncScreenState(
     val connectablePersons: List<Person> = emptyList(),
     /** BU-05: this device has no person yet, so the screen hints at "This is me". */
     val thisIsMeMissing: Boolean = false,
+    /** BU-10: the connected business folder; null while none is connected. */
+    val businessFolder: BusinessFolderState? = null,
 )
+
+/** The business folder and how its last sync went (BU-10). [folderName] is null when the folder cannot be reached. */
+data class BusinessFolderState(val folderName: String?, val status: SyncStatus)
 
 /** A connected person folder and how its last sync went (BU-04, BU-06). */
 data class PersonFolderState(val person: UUID, val personName: String?, val folderName: String?, val status: SyncStatus)
@@ -60,12 +66,16 @@ class SyncViewModel @Inject constructor(
     attachments: AttachmentOverview,
     persons: PersonRepository,
     private val personalRecords: PersonalRecords,
+    private val businessRecords: BusinessRecords,
 ) : ViewModel() {
 
     private val chosenFolder = settings.syncFolder.mapLatest { uri -> uri to uri?.let { folder.displayName(it) } }
 
     /** The person folders with the name of their folder; a folder that cannot be reached has none. */
     private val personFolderNames = settings.personFolders.mapLatest { folders -> folders.mapValues { (_, uri) -> folder.displayName(uri) } }
+
+    /** BU-10: whether a business folder is connected, with the name of its folder. */
+    private val businessFolderName = settings.businessFolder.mapLatest { uri -> uri?.let { it to folder.displayName(it) } }
 
     private val sync = combine(chosenFolder, settings.lastSuccessfulSync, service.status, settings.syncNotices, attachments.status) { a, b, c, d, e ->
         listOf(a, b, c, d, e)
@@ -77,8 +87,8 @@ class SyncViewModel @Inject constructor(
         personFolderNames,
         service.folderStates,
         persons.observeAll(),
-        settings.myPerson,
-    ) { main, folderNames, folderStates, people, me ->
+        combine(settings.myPerson, businessFolderName, ::Pair),
+    ) { main, folderNames, folderStates, people, (me, business) ->
         @Suppress("UNCHECKED_CAST")
         val (uri, name) = main[0] as Pair<String?, String?>
         val lastSync = main[1] as Instant?
@@ -100,6 +110,7 @@ class SyncViewModel @Inject constructor(
             }.sortedBy { it.personName },
             connectablePersons = people.filter { it.active && it.meta.id !in folderNames },
             thisIsMeMissing = me == null,
+            businessFolder = business?.let { (_, folderName) -> BusinessFolderState(folderName, folderStates[SyncArea.Business] ?: SyncStatus.Idle) },
         )
     }.stateIn(viewModelScope, SharingStarted.Eagerly, SyncScreenState())
 
@@ -129,6 +140,25 @@ class SyncViewModel @Inject constructor(
             settings.personFolders.first()[person]?.let(permissions::release)
             settings.disconnectPersonFolder(person)
             if (removeOthers) personalRecords.removeExcept(settings.myPerson.first())
+        }
+    }
+
+    /** BU-10: the business folder from the system dialog; a new one replaces the old. */
+    fun connectBusinessFolder(uri: String) {
+        viewModelScope.launch {
+            settings.businessFolder.first()?.takeIf { it != uri }?.let(permissions::release)
+            permissions.persist(uri)
+            settings.connectBusinessFolder(uri)
+            service.requestSync()
+        }
+    }
+
+    /** BU-14: gives up the business folder and removes the business data from this phone; the folder keeps it. */
+    fun disconnectBusinessFolder() {
+        viewModelScope.launch {
+            settings.businessFolder.first()?.let(permissions::release)
+            settings.disconnectBusinessFolder()
+            businessRecords.removeAll()
         }
     }
 

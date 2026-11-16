@@ -29,9 +29,18 @@ import de.oswaldpitscheider.hivedirector.core.model.TimeEntry
 import de.oswaldpitscheider.hivedirector.core.model.Trip
 import de.oswaldpitscheider.hivedirector.core.model.Treatment
 import de.oswaldpitscheider.hivedirector.core.model.Vehicle
+import de.oswaldpitscheider.hivedirector.core.model.Booking
+import de.oswaldpitscheider.hivedirector.core.model.BookingSubcategory
+import de.oswaldpitscheider.hivedirector.core.model.Customer
+import de.oswaldpitscheider.hivedirector.core.model.HoneyCorrection
+import de.oswaldpitscheider.hivedirector.core.model.Product
+import de.oswaldpitscheider.hivedirector.core.model.Sale
+import de.oswaldpitscheider.hivedirector.core.model.SaleLine
+import de.oswaldpitscheider.hivedirector.core.model.StockBooking
+import de.oswaldpitscheider.hivedirector.core.model.StockItem
 
 /** The record types of the sync file, in the order of their arrays. */
-enum class RecordKind(val arrayName: String, val personal: Boolean = false) {
+enum class RecordKind(val arrayName: String, val personal: Boolean = false, val business: Boolean = false) {
     APIARY("apiaries"),
     HIVE("hives"),
     COLONY("colonies"),
@@ -77,6 +86,18 @@ enum class RecordKind(val arrayName: String, val personal: Boolean = false) {
     HARVEST_CLEANING("harvestCleanings"),
     /** Format 12 (AC-12): written after all other arrays, in the beekeeping file. */
     CONTACT("contacts"),
+    /** Format 13 (ST-01): written after all other arrays, in the beekeeping file (ADR 0076). */
+    STOCK_ITEM("stockItems"),
+    /** Format 13 (ST-05): written after the items. */
+    STOCK_BOOKING("stockBookings"),
+    /** Format 13 (MO-03): the business file, in this order (BU-11). */
+    BOOKING_SUBCATEGORY("bookingSubcategories", business = true),
+    BOOKING("bookings", business = true),
+    PRODUCT("products", business = true),
+    CUSTOMER("customers", business = true),
+    SALE("sales", business = true),
+    SALE_LINE("saleLines", business = true),
+    HONEY_CORRECTION("honeyCorrections", business = true),
     ;
 
     companion object {
@@ -109,6 +130,15 @@ enum class RecordKind(val arrayName: String, val personal: Boolean = false) {
             is HarvestLiquefaction -> HARVEST_LIQUEFACTION
             is HarvestCleaning -> HARVEST_CLEANING
             is Contact -> CONTACT
+            is StockItem -> STOCK_ITEM
+            is StockBooking -> STOCK_BOOKING
+            is BookingSubcategory -> BOOKING_SUBCATEGORY
+            is Booking -> BOOKING
+            is Product -> PRODUCT
+            is Customer -> CUSTOMER
+            is Sale -> SALE
+            is SaleLine -> SALE_LINE
+            is HoneyCorrection -> HONEY_CORRECTION
         }
     }
 }

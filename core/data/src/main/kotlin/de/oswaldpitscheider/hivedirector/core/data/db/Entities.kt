@@ -129,7 +129,7 @@ data class TreatmentEntity(
 )
 
 /** Since version 10 (AT-01): a photo or a receipt; the content is a file next to the sync file. */
-@Entity(tableName = "attachment", primaryKeys = ["id"], indices = [Index("inspectionId"), Index("purchaseId"), Index("analysisId")])
+@Entity(tableName = "attachment", primaryKeys = ["id"], indices = [Index("inspectionId"), Index("purchaseId"), Index("analysisId"), Index("bookingId")])
 data class AttachmentEntity(
     @Embedded val meta: MetaColumns,
     val inspectionId: UUID?,
@@ -143,6 +143,8 @@ data class AttachmentEntity(
     val position: Int,
     /** Since version 12 (HQ-06): the honey analysis a lab report belongs to. */
     val analysisId: UUID? = null,
+    /** Since version 14 (MO-05): the booking a receipt belongs to; such a row belongs to the business file. */
+    val bookingId: UUID? = null,
 )
 
 /** Since version 10 (TR-01): a purchase of a medicine. */
@@ -370,7 +372,7 @@ data class HarvestAnalysisEntity(
 )
 
 /** Since version 12 (HQ-07): honey of a batch filled into jars. */
-@Entity(tableName = "harvest_filling", primaryKeys = ["id"], indices = [Index("batchId")])
+@Entity(tableName = "harvest_filling", primaryKeys = ["id"], indices = [Index("batchId"), Index("jarItemId"), Index("lidItemId"), Index("labelItemId")])
 data class HarvestFillingEntity(
     @Embedded val meta: MetaColumns,
     val batchId: UUID,
@@ -380,6 +382,10 @@ data class HarvestFillingEntity(
     val labelTo: Int?,
     val jarGrams: Int?,
     val notes: String?,
+    /** Since version 14 (ST-06): the stock items the filling used. */
+    val jarItemId: UUID? = null,
+    val lidItemId: UUID? = null,
+    val labelItemId: UUID? = null,
 )
 
 /** Since version 12 (HQ-09): honey of a batch that was warmed to make it liquid again. */
@@ -403,5 +409,112 @@ data class HarvestCleaningEntity(
     val checked: String,
     val agent: String?,
     val personId: UUID?,
+    val notes: String?,
+)
+
+/** Since version 14 (ST-01): material of the operation, in the beekeeping file. */
+@Entity(tableName = "stock_item", primaryKeys = ["id"])
+data class StockItemEntity(
+    @Embedded val meta: MetaColumns,
+    val name: String,
+    val kind: String,
+    val unit: String,
+    val minimumMilli: Int?,
+    val place: String?,
+    val active: Boolean,
+    val notes: String?,
+)
+
+/** Since version 14 (ST-05): a change of an item's stock. */
+@Entity(tableName = "stock_booking", primaryKeys = ["id"], indices = [Index("itemId")])
+data class StockBookingEntity(
+    @Embedded val meta: MetaColumns,
+    val itemId: UUID,
+    val date: LocalDate,
+    val quantityMilli: Int,
+    val reason: String,
+    val notes: String?,
+)
+
+/** Since version 14 (MO-01): an income or expense, in the business file. */
+@Entity(tableName = "booking", primaryKeys = ["id"], indices = [Index("subcategoryId")])
+data class BookingEntity(
+    @Embedded val meta: MetaColumns,
+    val type: String,
+    val date: LocalDate,
+    val category: String,
+    val subcategoryId: UUID?,
+    val amountCents: Int,
+    val vatPermille: Int?,
+    val description: String?,
+    val stockBookingId: UUID?,
+    val notes: String?,
+)
+
+/** Since version 14 (MO-03): an own subcategory. */
+@Entity(tableName = "booking_subcategory", primaryKeys = ["id"])
+data class BookingSubcategoryEntity(
+    @Embedded val meta: MetaColumns,
+    val category: String,
+    val name: String,
+)
+
+/** Since version 14 (SA-01). */
+@Entity(tableName = "product", primaryKeys = ["id"])
+data class ProductEntity(
+    @Embedded val meta: MetaColumns,
+    val name: String,
+    val honeyType: String?,
+    val jarGrams: Int?,
+    val consumerPriceCents: Int,
+    val retailerPriceCents: Int?,
+    val active: Boolean,
+)
+
+/** Since version 14 (SA-02). */
+@Entity(tableName = "customer", primaryKeys = ["id"])
+data class CustomerEntity(
+    @Embedded val meta: MetaColumns,
+    val name: String,
+    val retailer: Boolean,
+    val phone: String?,
+    val address: String?,
+    val notes: String?,
+    val active: Boolean,
+)
+
+/** Since version 14 (SA-03). */
+@Entity(tableName = "sale", primaryKeys = ["id"], indices = [Index("customerId")])
+data class SaleEntity(
+    @Embedded val meta: MetaColumns,
+    val date: LocalDate,
+    val customerId: UUID?,
+    val notes: String?,
+)
+
+/** Since version 14 (SA-03). */
+@Entity(tableName = "sale_line", primaryKeys = ["id"], indices = [Index("saleId"), Index("productId"), Index("batchId")])
+data class SaleLineEntity(
+    @Embedded val meta: MetaColumns,
+    val saleId: UUID,
+    val productId: UUID,
+    val batchId: UUID,
+    val jarGrams: Int?,
+    val jars: Int?,
+    val grams: Int?,
+    val unitPriceCents: Int,
+    val vatPermille: Int?,
+)
+
+/** Since version 14 (SA-10). */
+@Entity(tableName = "honey_correction", primaryKeys = ["id"], indices = [Index("batchId")])
+data class HoneyCorrectionEntity(
+    @Embedded val meta: MetaColumns,
+    val batchId: UUID,
+    val date: LocalDate,
+    val jarGrams: Int?,
+    val jars: Int?,
+    val grams: Int?,
+    val reason: String,
     val notes: String?,
 )

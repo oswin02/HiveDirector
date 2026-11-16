@@ -41,6 +41,15 @@ import java.util.UUID
         HarvestLiquefactionEntity::class,
         HarvestCleaningEntity::class,
         ContactEntity::class,
+        StockItemEntity::class,
+        StockBookingEntity::class,
+        BookingEntity::class,
+        BookingSubcategoryEntity::class,
+        ProductEntity::class,
+        CustomerEntity::class,
+        SaleEntity::class,
+        SaleLineEntity::class,
+        HoneyCorrectionEntity::class,
     ],
     version = HiveDirectorDatabase.VERSION,
     exportSchema = true,
@@ -106,7 +115,7 @@ abstract class HiveDirectorDatabase : RoomDatabase() {
     abstract fun syncDao(): SyncDao
 
     companion object {
-        const val VERSION = 13
+        const val VERSION = 14
 
         /** LO-08: a colony's name becomes optional. SQLite cannot drop NOT NULL, so the table is rebuilt. */
         private val MIGRATION_1_2 = object : Migration(1, 2) {
@@ -374,7 +383,37 @@ abstract class HiveDirectorDatabase : RoomDatabase() {
             }
         }
 
+        /** ST-13, MO-11, SA-14: the stock, the business records, the items of a filling and the booking of a receipt (ADR 0076). */
+        private val MIGRATION_13_14 = object : Migration(13, 14) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE `harvest_filling` ADD COLUMN `jarItemId` TEXT")
+                db.execSQL("ALTER TABLE `harvest_filling` ADD COLUMN `lidItemId` TEXT")
+                db.execSQL("ALTER TABLE `harvest_filling` ADD COLUMN `labelItemId` TEXT")
+                db.execSQL("ALTER TABLE `attachment` ADD COLUMN `bookingId` TEXT")
+                db.execSQL("CREATE TABLE IF NOT EXISTS `stock_item` (`name` TEXT NOT NULL, `kind` TEXT NOT NULL, `unit` TEXT NOT NULL, `minimumMilli` INTEGER, `place` TEXT, `active` INTEGER NOT NULL, `notes` TEXT, `id` TEXT NOT NULL, `version` INTEGER NOT NULL, `updatedAt` INTEGER NOT NULL, `updatedBy` TEXT NOT NULL, `deletedAt` INTEGER, `syncedVersion` INTEGER, PRIMARY KEY(`id`))")
+                db.execSQL("CREATE TABLE IF NOT EXISTS `stock_booking` (`itemId` TEXT NOT NULL, `date` TEXT NOT NULL, `quantityMilli` INTEGER NOT NULL, `reason` TEXT NOT NULL, `notes` TEXT, `id` TEXT NOT NULL, `version` INTEGER NOT NULL, `updatedAt` INTEGER NOT NULL, `updatedBy` TEXT NOT NULL, `deletedAt` INTEGER, `syncedVersion` INTEGER, PRIMARY KEY(`id`))")
+                db.execSQL("CREATE TABLE IF NOT EXISTS `booking` (`type` TEXT NOT NULL, `date` TEXT NOT NULL, `category` TEXT NOT NULL, `subcategoryId` TEXT, `amountCents` INTEGER NOT NULL, `vatPermille` INTEGER, `description` TEXT, `stockBookingId` TEXT, `notes` TEXT, `id` TEXT NOT NULL, `version` INTEGER NOT NULL, `updatedAt` INTEGER NOT NULL, `updatedBy` TEXT NOT NULL, `deletedAt` INTEGER, `syncedVersion` INTEGER, PRIMARY KEY(`id`))")
+                db.execSQL("CREATE TABLE IF NOT EXISTS `booking_subcategory` (`category` TEXT NOT NULL, `name` TEXT NOT NULL, `id` TEXT NOT NULL, `version` INTEGER NOT NULL, `updatedAt` INTEGER NOT NULL, `updatedBy` TEXT NOT NULL, `deletedAt` INTEGER, `syncedVersion` INTEGER, PRIMARY KEY(`id`))")
+                db.execSQL("CREATE TABLE IF NOT EXISTS `product` (`name` TEXT NOT NULL, `honeyType` TEXT, `jarGrams` INTEGER, `consumerPriceCents` INTEGER NOT NULL, `retailerPriceCents` INTEGER, `active` INTEGER NOT NULL, `id` TEXT NOT NULL, `version` INTEGER NOT NULL, `updatedAt` INTEGER NOT NULL, `updatedBy` TEXT NOT NULL, `deletedAt` INTEGER, `syncedVersion` INTEGER, PRIMARY KEY(`id`))")
+                db.execSQL("CREATE TABLE IF NOT EXISTS `customer` (`name` TEXT NOT NULL, `retailer` INTEGER NOT NULL, `phone` TEXT, `address` TEXT, `notes` TEXT, `active` INTEGER NOT NULL, `id` TEXT NOT NULL, `version` INTEGER NOT NULL, `updatedAt` INTEGER NOT NULL, `updatedBy` TEXT NOT NULL, `deletedAt` INTEGER, `syncedVersion` INTEGER, PRIMARY KEY(`id`))")
+                db.execSQL("CREATE TABLE IF NOT EXISTS `sale` (`date` TEXT NOT NULL, `customerId` TEXT, `notes` TEXT, `id` TEXT NOT NULL, `version` INTEGER NOT NULL, `updatedAt` INTEGER NOT NULL, `updatedBy` TEXT NOT NULL, `deletedAt` INTEGER, `syncedVersion` INTEGER, PRIMARY KEY(`id`))")
+                db.execSQL("CREATE TABLE IF NOT EXISTS `sale_line` (`saleId` TEXT NOT NULL, `productId` TEXT NOT NULL, `batchId` TEXT NOT NULL, `jarGrams` INTEGER, `jars` INTEGER, `grams` INTEGER, `unitPriceCents` INTEGER NOT NULL, `vatPermille` INTEGER, `id` TEXT NOT NULL, `version` INTEGER NOT NULL, `updatedAt` INTEGER NOT NULL, `updatedBy` TEXT NOT NULL, `deletedAt` INTEGER, `syncedVersion` INTEGER, PRIMARY KEY(`id`))")
+                db.execSQL("CREATE TABLE IF NOT EXISTS `honey_correction` (`batchId` TEXT NOT NULL, `date` TEXT NOT NULL, `jarGrams` INTEGER, `jars` INTEGER, `grams` INTEGER, `reason` TEXT NOT NULL, `notes` TEXT, `id` TEXT NOT NULL, `version` INTEGER NOT NULL, `updatedAt` INTEGER NOT NULL, `updatedBy` TEXT NOT NULL, `deletedAt` INTEGER, `syncedVersion` INTEGER, PRIMARY KEY(`id`))")
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_harvest_filling_jarItemId` ON `harvest_filling` (`jarItemId`)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_harvest_filling_lidItemId` ON `harvest_filling` (`lidItemId`)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_harvest_filling_labelItemId` ON `harvest_filling` (`labelItemId`)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_attachment_bookingId` ON `attachment` (`bookingId`)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_stock_booking_itemId` ON `stock_booking` (`itemId`)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_booking_subcategoryId` ON `booking` (`subcategoryId`)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_sale_customerId` ON `sale` (`customerId`)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_sale_line_saleId` ON `sale_line` (`saleId`)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_sale_line_productId` ON `sale_line` (`productId`)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_sale_line_batchId` ON `sale_line` (`batchId`)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_honey_correction_batchId` ON `honey_correction` (`batchId`)")
+            }
+        }
+
         /** Every schema change adds its migration here, with a test in MigrationTest. */
-        val MIGRATIONS: Array<Migration> = arrayOf(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9, MIGRATION_9_10, MIGRATION_10_11, MIGRATION_11_12, MIGRATION_12_13)
+        val MIGRATIONS: Array<Migration> = arrayOf(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9, MIGRATION_9_10, MIGRATION_10_11, MIGRATION_11_12, MIGRATION_12_13, MIGRATION_13_14)
     }
 }

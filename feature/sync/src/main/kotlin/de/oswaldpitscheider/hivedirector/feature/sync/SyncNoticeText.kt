@@ -76,4 +76,13 @@ private fun kindLabel(kind: RecordKind): Int = when (kind) {
     RecordKind.HARVEST_LIQUEFACTION -> R.string.sync_kind_harvest_liquefaction
     RecordKind.HARVEST_CLEANING -> R.string.sync_kind_harvest_cleaning
     RecordKind.CONTACT -> R.string.sync_kind_contact
+    RecordKind.STOCK_ITEM -> R.string.sync_kind_stock_item
+    RecordKind.STOCK_BOOKING -> R.string.sync_kind_stock_booking
+    RecordKind.BOOKING_SUBCATEGORY -> R.string.sync_kind_booking_subcategory
+    RecordKind.BOOKING -> R.string.sync_kind_booking
+    RecordKind.PRODUCT -> R.string.sync_kind_product
+    RecordKind.CUSTOMER -> R.string.sync_kind_customer
+    RecordKind.SALE -> R.string.sync_kind_sale
+    RecordKind.SALE_LINE -> R.string.sync_kind_sale_line
+    RecordKind.HONEY_CORRECTION -> R.string.sync_kind_honey_correction
 }

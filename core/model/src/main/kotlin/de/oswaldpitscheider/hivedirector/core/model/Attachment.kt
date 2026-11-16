@@ -21,8 +21,10 @@ data class Attachment(
     val position: Int,
     /** HQ-06: hard reference to the honey analysis a lab report belongs to. */
     val analysisId: UUID? = null,
+    /** MO-05: hard reference to the booking a receipt belongs to; such an attachment lives in the business file (ADR 0076). */
+    val bookingId: UUID? = null,
 ) : SyncedRecord {
-    override val parentId: UUID? get() = inspectionId ?: purchaseId ?: analysisId
+    override val parentId: UUID? get() = inspectionId ?: purchaseId ?: analysisId ?: bookingId
 
     /** The file in the folder `attachments`, next to the sync file (AT-04). */
     val fileKey: String get() = fileKey(hash, mimeType)
@@ -33,6 +35,7 @@ data class Attachment(
         const val MAX_PHOTOS_PER_INSPECTION = 10
         const val MAX_RECEIPTS_PER_PURCHASE = 5
         const val MAX_REPORTS_PER_ANALYSIS = 3
+        const val MAX_RECEIPTS_PER_BOOKING = 5
         const val MAX_PDF_BYTES = 10 * 1024 * 1024
         const val PHOTO_LONG_SIDE_PX = 1600
         const val RECEIPT_LONG_SIDE_PX = 2000

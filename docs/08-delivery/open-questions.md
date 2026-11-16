@@ -1,6 +1,6 @@
 # HiveDirector – Open Questions
 
-As of: 2026-11-14. Status: draft.
+As of: 2026-11-16. Status: draft.
 
 All open points in one place. When a question is answered, move the answer into the right document (and a decision record if there were real alternatives), then delete the question here.
 
@@ -16,13 +16,13 @@ All open points in one place. When a question is answered, move the answer into 
 ## Business
 - **Billing of the premium subscription:** decided on 2026-11-02 that the business area is premium and the beekeeping stays free ([ADR 0036](../07-decisions/0036-business-area-is-premium.md)); decided on 2026-11-12 that the gate is a port that is open as a preview in M25 ([ADR 0071](../07-decisions/0071-premium-gate-as-a-port-open-as-a-preview.md)). Open: price and period (monthly, yearly); Google Play Billing, which needs network access for the purchase check and a change of the privacy policy and the Play Console answers; and how a subscription bought by the management reaches the other phones of the operation, which have no account ([ADR 0001](../07-decisions/0001-no-backend-file-sync.md)) — e.g. only the management's devices need it, as only they open the business area. Needed before the gate is closed, at the latest before the subscription is sold.
 - **Selling the subscription** ([#99](https://github.com/oswin02/HiveDirector/issues/99)): earning money on Google Play makes the developer a trader under the Digital Services Act (Art. 30); Google then shows the postal address and phone number in the store listing. The subscription falls under Directive (EU) 2019/770 on digital content (conformity, updates for the period customers may expect, withdrawal right, price information); Google as merchant of record handles part of it and the EU VAT. Open: the trader details, the subscription terms, and the tax side in Italy (VAT number, tax regime) with a tax advisor. The European Accessibility Act does not apply to a microenterprise providing services. Needed before the gate is closed, at the latest before the subscription is sold.
-- **Invoices in Italy:** the owner wants invoices in the income and expenses module ([EXT-11](backlog.md#ext-11--income-expenses-and-invoices)). In Italy, electronic invoices through the Sistema di Interscambio (FatturaPA XML) are required for nearly all invoices, since 2024 also under the flat-rate scheme; a PDF alone is usually not a valid invoice. Open: which invoices the operation writes (to consumers, to retailers, abroad), whether the app creates the FatturaPA XML or hands the data to an accounting or e-invoicing service, and whether other countries are needed. Needed before EXT-11 is specified.
+- **Invoices in Italy:** decided on 2026-11-16: the app writes no invoices; it records income, expenses and sales and exports them for the tax advisor ([ADR 0075](../07-decisions/0075-no-invoices-records-and-export-for-the-tax-advisor.md)). FatturaPA for one regime can come back as an extension when there is demand.
 
 ## After the MVP
 Questions about the extensions in the [backlog](backlog.md). They need answers only when the extension is taken up.
 
 ### Shared Foundations
-- **Business folder:** decided for the person folders in M25 ([ADR 0070](../07-decisions/0070-person-folders-and-vehicles-in-the-beekeeping-file.md)). Open until M27: how a device connects the business folder, which only the management shares.
+- **Business folder:** decided on 2026-11-16 ([ADR 0076](../07-decisions/0076-business-folder-and-stock-in-the-beekeeping-file.md)): connected in the sync screen, the same rights for every device with it, disconnecting removes the data, a hint after 14 days without sync; stock stays in the beekeeping file.
 
 ### EXT-01 Time Tracking
 - Decided on 2026-11-12: fixed activity types, a duration or a timer, only hours and no location ([business area](../02-features/business-area.md), TT-08). Open: the employer duties in Italy (Art. 4 Statuto dei lavoratori: agreement with the unions or the labour inspectorate's approval, information of the staff). The app only notes this (TT-08); the operation must check it with its adviser before staff use the time tracking.
@@ -30,26 +30,22 @@ Questions about the extensions in the [backlog](backlog.md). They need answers o
 ### EXT-02 Vehicle Logbook
 - Decided on 2026-11-12: distances and purpose, no costs, for internal use (VL-09). Open: whether the Italian tax authority needs a formal logbook for the operation's vehicles; if so, a later extension.
 
-### EXT-11 Income, Expenses and Invoices
-- See "Invoices in Italy" above.
-- Which categories (e.g. material, feed, treatment, vehicle, honey sales, subsidies), fixed or own ones?
-- Is VAT recorded per booking, and which rates?
-- Export format for the tax advisor: CSV, PDF, or a format of a specific accounting program?
+### EXT-11 Income and Expenses
+- Decided on 2026-11-16 ([income and expenses](../02-features/income-and-expenses.md)): no invoices; fixed categories with own subcategories; gross amounts with an optional VAT rate; a ZIP export with CSV, PDF and receipts.
+- Open: whether a tax advisor needs the CSV in the format of a specific accounting program; whether the fixed categories fit operations outside Italy.
 
 ### EXT-12 Material and Stock
-- Which items: jars, lids, labels, frames, foundation, feed, treatment products, others? Own items?
-- Is stock booked automatically by other records (e.g. a treatment uses treatment product, a filling uses jars), or only by hand?
-- Several storage places (e.g. per apiary or vehicle)?
+- Decided on 2026-11-16 ([material and stock](../02-features/material-and-stock.md)): own items of fixed kinds; the filling uses jars, lids and labels, a purchase books in, the rest by hand; one stock with a place as text.
+- Open: booking treatment products by treatments, once the dose is a number; booking feed by feeding (EXT-20).
 
 ### EXT-13 Honey Stock and Sales
 - If the app prints jar labels: the Honey Directive 2001/110/EC as amended by (EU) 2024/1438 (countries of origin with percentages for blends), Regulation (EU) 1169/2011 on food information and the lot marking of Directive 2011/91/EU. Is traceability one step back and forward (Regulation (EC) 178/2002, Art. 18) covered by the harvest batches?
-- Units: kg in buckets, jars of different sizes; is filling (bucket to jars) recorded?
-- Customers as records (name, address) for invoices, or free text?
-- Prices per product and customer group?
+- Decided on 2026-11-16 ([honey stock and sales](../02-features/honey-stock-and-sales.md)): the app prints no jar labels; the stock is calculated from batches, fillings, sales and corrections; customers are optional records of the business area; a consumer and a retailer price per product. The traceability one step forward is the sale line with its batch and customer.
+- Open: whether the traceability CSV (SA-12) meets what the veterinary service asks for.
 
 ### EXT-14 Evaluations
-- Which key figures first: yield per colony, apiary and year; winter losses; treatments per year; working hours per apiary; costs per kg of honey?
-- Charts in the app, or tables and export only?
+- Decided on 2026-11-16 ([evaluations](../02-features/evaluations.md)): all seven key figures, tables and simple charts.
+- Decided on 2026-11-16: the winter of EV-03 is 1 November to 31 March, merged colonies count apart and not as losses; the cost per kg of EV-07 is all expenses of the year, without hours.
 
 ### EXT-15 Queens, Breeding and Pedigree
 - **Decided 2026-11-12 in the draft ([queens and breeding](../02-features/queens-and-breeding.md), [ADR 0072](../07-decisions/0072-queen-as-a-record-of-its-own.md)):** the traits and scales follow the guide "Die Körung der Bienenrasse Carnica" of the Verband Bayerischer Carnicazüchter (VBC, 06.2016); a queen is a record of her own and moves between colonies through an assignment history. Both wait for the owner's confirmation of the draft.

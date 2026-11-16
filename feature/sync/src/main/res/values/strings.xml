@@ -21,6 +21,11 @@
         <item quantity="one">%d damaged</item>
         <item quantity="other">%d damaged</item>
     </plurals>
+    <string name="sync_business_folder">Business folder</string>
+    <string name="sync_business_explanation">Income, expenses, customers, products and sales lie in a folder of their own. Who gets this folder in the storage app sees and changes the money, customers and prices of the operation; there are no rights per person. The stock stays in the beekeeping folder, so staff see it.</string>
+    <string name="sync_business_connect">Connect business folder</string>
+    <string name="sync_business_disconnect_title">Disconnect the business folder?</string>
+    <string name="sync_business_disconnect_text">The business data is removed from this phone; the folder keeps it. A phone that is never disconnected keeps the last state of the data.</string>
     <string name="sync_person_folders">Person folders</string>
     <string name="sync_person_explanation">The working hours and trips of a person lie in a folder of their own, so that only those who get the folder in the storage app can read them. Everyone who is to see a person\'s records connects that person\'s folder. If you record the hours of staff, you may have to inform them and agree on the use of such records with them.</string>
     <string name="sync_person_connect">Connect person folder</string>
@@ -90,6 +95,15 @@
     <string name="sync_kind_harvest_liquefaction">Re-liquefying</string>
     <string name="sync_kind_harvest_cleaning">Cleaning</string>
     <string name="sync_kind_contact">Contact</string>
+    <string name="sync_kind_stock_item">Stock item</string>
+    <string name="sync_kind_stock_booking">Stock booking</string>
+    <string name="sync_kind_booking_subcategory">Subcategory</string>
+    <string name="sync_kind_booking">Booking</string>
+    <string name="sync_kind_product">Product</string>
+    <string name="sync_kind_customer">Customer</string>
+    <string name="sync_kind_sale">Sale</string>
+    <string name="sync_kind_sale_line">Sale line</string>
+    <string name="sync_kind_honey_correction">Honey stock correction</string>
     <string name="sync_notice_two_open_stays">%1$s stands at two apiaries at once. Please check its apiaries.</string>
     <string name="sync_notice_stays_overlap">The apiaries of %1$s overlap in time. Please check them.</string>
     <string name="sync_notice_hive_with_two_types">%1$s had two hive types; the predefined one is shown. Please pick its type again.</string>

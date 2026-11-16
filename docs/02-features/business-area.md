@@ -1,8 +1,8 @@
 # Feature – Business Area: Foundation, Time Tracking and Vehicle Logbook
 
-As of: 2026-11-13. Status: binding. Taken up from the backlog (EXT-01, EXT-02 and the shared foundations "business folder and person folders" and "premium") for milestone M25 on 2026-11-12. Decisions of the owner: the business area is a premium subscription ([ADR 0036](../07-decisions/0036-business-area-is-premium.md)); until the sale is legally settled (#99) the area is open as a preview and only the gate is built ([ADR 0071](../07-decisions/0071-premium-gate-as-a-port-open-as-a-preview.md)); the time tracking has fixed activity types, a duration or a timer, and records hours only; the vehicle logbook records distances and purpose, no costs; each person's data lies in a folder of their own ([ADR 0070](../07-decisions/0070-person-folders-and-vehicles-in-the-beekeeping-file.md), [ADR 0032](../07-decisions/0032-sync-format-2.md)).
+As of: 2026-11-16. Status: binding; BU-10 to BU-16 and the change of BU-01 for M27 confirmed by the owner on 2026-11-16. Taken up from the backlog (EXT-01, EXT-02 and the shared foundations "business folder and person folders" and "premium") for milestone M25 on 2026-11-12. Decisions of the owner: the business area is a premium subscription ([ADR 0036](../07-decisions/0036-business-area-is-premium.md)); until the sale is legally settled (#99) the area is open as a preview and only the gate is built ([ADR 0071](../07-decisions/0071-premium-gate-as-a-port-open-as-a-preview.md)); the time tracking has fixed activity types, a duration or a timer, and records hours only; the vehicle logbook records distances and purpose, no costs; each person's data lies in a folder of their own ([ADR 0070](../07-decisions/0070-person-folders-and-vehicles-in-the-beekeeping-file.md), [ADR 0032](../07-decisions/0032-sync-format-2.md)).
 
-An operation with staff wants to know how many hours go into which apiary and how many kilometres the vehicles drive. This spec adds the **Business** area to the bottom bar, the sync of person folders, the working hours of a person and a logbook for several vehicles and people. The money, stock and sales modules follow in M27 and use the same foundation.
+An operation with staff wants to know how many hours go into which apiary and how many kilometres the vehicles drive. This spec adds the **Business** area to the bottom bar, the sync of person folders, the working hours of a person and a logbook for several vehicles and people. The money, stock and sales modules follow in M27 and use the same foundation, with the business folder ([ADR 0076](../07-decisions/0076-business-folder-and-stock-in-the-beekeeping-file.md)).
 
 ## User Stories
 - As a beekeeper, I enter how long I worked at an apiary, or I start a timer when I arrive and stop it when I leave.
@@ -16,7 +16,7 @@ An operation with staff wants to know how many hours go into which apiary and ho
 ### The Business Area
 | ID | Criterion |
 |---|---|
-| BU-01 | The bottom bar and the navigation rail have the area "Business" after "Due". Its start page lists the modules "Time" and "Logbook" ("Vehicle logbook"). Further business modules (M27) add their entries there. |
+| BU-01 | The bottom bar and the navigation rail have the area "Business" after "Due". Its start page lists the modules "Time" and "Logbook" ("Vehicle logbook"). Further business modules (M27) add their entries there. *Changed for M27:* the start page lists Time, Logbook, Income and expenses, Stock, Sales and Evaluations. |
 | BU-02 | Access to the business area goes through a gate ([ADR 0071](../07-decisions/0071-premium-gate-as-a-port-open-as-a-preview.md)). In version 0.24 the gate is open and the start page says once and always at its top that the area is a preview and becomes part of a paid subscription later. When the gate is closed, the area shows only a page about the subscription; records already there stay, keep syncing and can be exported, but none can be added or changed. |
 | BU-03 | Everything about the bees stays usable whatever the gate says (hives, colonies, inspections, treatments, harvest, tasks, labels, sync). No beekeeping module depends on a business module; a build check fails when one does. |
 
@@ -55,8 +55,18 @@ An operation with staff wants to know how many hours go into which apiary and ho
 | VL-08 | The trips of a year are exported as CSV and as a PDF with the totals per vehicle, through the share dialog. |
 | VL-09 | The logbook is the operation's own record. The app does not claim that it meets the formal requirements of an official logbook of the tax authority; the logbook says so in one line. |
 
+### Business Folder (M27)
+| ID | Criterion |
+|---|---|
+| BU-10 | The sync screen offers "Connect business folder", through the system folder dialog. The business records lie in the file `hivedirector-business.json.gz` in it, with `area` `business`; the receipts of bookings lie in `attachments` next to it. It syncs with the rules SY-01 to SY-21 and BU-06, in the same run as the other folders. |
+| BU-11 | The business file holds bookings and their subcategories, products, customers, sales and their lines, and the corrections of the honey stock. They refer to beekeeping data (batches, stock items), never the other way. Stock items and stock bookings are beekeeping data ([material and stock](material-and-stock.md)). |
+| BU-12 | Every device that connects the business folder sees and changes all business records; there are no rights per person. When connecting, a line says that access is given by sharing the folder in the storage app and that every phone with it sees the money, customers and prices of the operation. |
+| BU-13 | Business records can be created before the folder is connected; they stay on the device and are written at the first sync with the folder. Income and expenses, Sales and Evaluations show at their top that the folder is not connected yet, with a button to connect it. |
+| BU-14 | "Disconnect business folder" asks first and then removes all business records and their receipts from the device; the folder and the file stay as they are. The dialog says that a phone which is never disconnected keeps the last state. |
+| BU-15 | When the business folder has not synced successfully for 14 days, the business start page shows a hint with the date of the last successful sync and a link to the sync screen. The app never removes business data on its own. |
+| BU-16 | A file whose `area` is not `business` is rejected when connected as business folder, like a damaged file (SY-07). |
+
 ## Out of Scope
 - The purchase of the subscription (Google Play Billing), its price and period, and the terms ([#99](https://github.com/oswin02/HiveDirector/issues/99), [open questions](../08-delivery/open-questions.md#business)).
-- The business folder and its file (M27: the first business data).
 - Costs and fuel of trips (they belong to the expenses, EXT-11), the position of the vehicle, automatic recording of hours or trips.
 - Approval of hours by the management, wages, payroll.

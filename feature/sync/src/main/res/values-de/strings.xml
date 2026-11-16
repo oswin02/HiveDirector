@@ -21,6 +21,11 @@
         <item quantity="one">%d beschädigt</item>
         <item quantity="other">%d beschädigt</item>
     </plurals>
+    <string name="sync_business_folder">Business-Ordner</string>
+    <string name="sync_business_explanation">Einnahmen, Ausgaben, Kunden, Produkte und Verkäufe liegen in einem eigenen Ordner. Wer diesen Ordner in der Speicher-App bekommt, sieht und ändert Geld, Kunden und Preise des Betriebs; Rechte pro Person gibt es nicht. Das Lager bleibt im Imkerei-Ordner, damit auch Mitarbeiter es sehen.</string>
+    <string name="sync_business_connect">Business-Ordner verbinden</string>
+    <string name="sync_business_disconnect_title">Business-Ordner trennen?</string>
+    <string name="sync_business_disconnect_text">Die Business-Daten werden von diesem Handy entfernt; der Ordner behält sie. Ein Handy, das nie getrennt wird, behält den letzten Stand der Daten.</string>
     <string name="sync_person_folders">Personenordner</string>
     <string name="sync_person_explanation">Die Arbeitszeiten und Fahrten einer Person liegen in einem eigenen Ordner, damit nur lesen kann, wer den Ordner in der Speicher-App bekommt. Wer die Einträge einer Person sehen soll, verbindet den Ordner dieser Person. Wenn du die Stunden von Mitarbeitern erfasst, musst du sie unter Umständen informieren und die Verwendung solcher Aufzeichnungen mit ihnen vereinbaren.</string>
     <string name="sync_person_connect">Personenordner verbinden</string>
@@ -90,6 +95,15 @@
     <string name="sync_kind_harvest_liquefaction">Wiederverflüssigung</string>
     <string name="sync_kind_harvest_cleaning">Reinigung</string>
     <string name="sync_kind_contact">Kontakt</string>
+    <string name="sync_kind_stock_item">Lagerartikel</string>
+    <string name="sync_kind_stock_booking">Lagerbuchung</string>
+    <string name="sync_kind_booking_subcategory">Unterkategorie</string>
+    <string name="sync_kind_booking">Buchung</string>
+    <string name="sync_kind_product">Produkt</string>
+    <string name="sync_kind_customer">Kunde</string>
+    <string name="sync_kind_sale">Verkauf</string>
+    <string name="sync_kind_sale_line">Verkaufsposition</string>
+    <string name="sync_kind_honey_correction">Honigbestand-Korrektur</string>
     <string name="sync_notice_two_open_stays">%1$s steht gleichzeitig an zwei Ständen. Bitte prüfe ihre Stände.</string>
     <string name="sync_notice_stays_overlap">Die Stände von %1$s überschneiden sich zeitlich. Bitte prüfe sie.</string>
     <string name="sync_notice_hive_with_two_types">%1$s hatte zwei Beutentypen; angezeigt wird der vordefinierte. Bitte wähle ihren Typ neu.</string>

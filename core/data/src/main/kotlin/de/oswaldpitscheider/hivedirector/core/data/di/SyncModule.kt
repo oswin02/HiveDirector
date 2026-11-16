@@ -10,7 +10,9 @@ import dagger.hilt.components.SingletonComponent
 import de.oswaldpitscheider.hivedirector.core.data.sync.FileAttachmentFiles
 import de.oswaldpitscheider.hivedirector.core.data.sync.RoomAttachmentOverview
 import de.oswaldpitscheider.hivedirector.core.data.sync.RoomPersonalRecords
+import de.oswaldpitscheider.hivedirector.core.data.sync.RoomBusinessRecords
 import de.oswaldpitscheider.hivedirector.core.model.sync.PersonalRecords
+import de.oswaldpitscheider.hivedirector.core.model.sync.BusinessRecords
 import de.oswaldpitscheider.hivedirector.core.data.sync.SafSyncFolder
 import de.oswaldpitscheider.hivedirector.core.data.sync.SyncRunner
 import de.oswaldpitscheider.hivedirector.core.model.sync.AttachmentFiles
@@ -34,6 +36,9 @@ abstract class SyncModule {
 
     @Binds
     abstract fun personalRecords(impl: RoomPersonalRecords): PersonalRecords
+
+    @Binds
+    abstract fun businessRecords(impl: RoomBusinessRecords): BusinessRecords
 
     @Binds
     abstract fun attachmentOverview(impl: RoomAttachmentOverview): AttachmentOverview

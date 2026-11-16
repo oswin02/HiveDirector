@@ -10,6 +10,7 @@ import de.oswaldpitscheider.hivedirector.core.model.sync.SyncStatus
 import de.oswaldpitscheider.hivedirector.core.testing.FakeAttachmentOverview
 import de.oswaldpitscheider.hivedirector.core.testing.FakePersonRepository
 import de.oswaldpitscheider.hivedirector.core.testing.FakePersonalRecords
+import de.oswaldpitscheider.hivedirector.core.testing.FakeBusinessRecords
 import de.oswaldpitscheider.hivedirector.core.testing.FakeSettingsRepository
 import de.oswaldpitscheider.hivedirector.core.testing.person
 import de.oswaldpitscheider.hivedirector.core.model.sync.SyncArea
@@ -37,6 +38,7 @@ class SyncViewModelTest {
     private val attachments = FakeAttachmentOverview()
     private val people = FakePersonRepository()
     private val personalRecords = FakePersonalRecords()
+    private val businessRecords = FakeBusinessRecords()
     private val permissions = object : FolderPermissions {
         val held = mutableListOf<String>()
         override fun persist(uri: String) {
@@ -46,7 +48,7 @@ class SyncViewModelTest {
             held -= uri
         }
     }
-    private val viewModel by lazy { SyncViewModel(settings, service, folder, permissions, attachments, people, personalRecords) }
+    private val viewModel by lazy { SyncViewModel(settings, service, folder, permissions, attachments, people, personalRecords, businessRecords) }
     private val state get() = viewModel.state.value
 
     private val drive = "content://com.google.android.apps.docs.storage/tree/acc%3D1%3Bdoc%3Dencoded%3DHiveDirector"
@@ -218,5 +220,28 @@ class SyncViewModelTest {
         viewModel.disconnectPersonFolder(anna.meta.id, removeOthers = true)
 
         assertEquals(listOf<UUID?>(hans.meta.id), personalRecords.removed)
+    }
+
+    @Test
+    fun `BU-10 connecting the business folder keeps its permission, starts a sync and shows the folder with its state`() {
+        viewModel.connectBusinessFolder(nextcloud)
+        service.folderStates.value = mapOf(SyncArea.Business to SyncStatus.Failed(SyncError.CONNECTION_LOST))
+
+        assertEquals(nextcloud, settings.businessFolder.value)
+        assertEquals(listOf(nextcloud), permissions.held)
+        assertEquals(1, service.requests)
+        assertEquals(BusinessFolderState("HiveDirector", SyncStatus.Failed(SyncError.CONNECTION_LOST)), state.businessFolder)
+    }
+
+    @Test
+    fun `BU-14 disconnecting the business folder gives up the folder and its permission and removes the business data from this phone`() {
+        viewModel.connectBusinessFolder(nextcloud)
+
+        viewModel.disconnectBusinessFolder()
+
+        assertEquals(null, settings.businessFolder.value)
+        assertEquals(emptyList<String>(), permissions.held)
+        assertEquals(1, businessRecords.removed)
+        assertEquals(null, state.businessFolder)
     }
 }

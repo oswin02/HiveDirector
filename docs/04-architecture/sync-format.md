@@ -2,7 +2,7 @@
 
 As of: 2026-11-16. Status: binding; format 12 (M29) is in place.
 
-This document describes the JSON file that devices share through the user's cloud storage, and how a sync run works. It describes format 2, which replaced format 1 (up to 0.10) in M12, and format 3, which adds the record kinds of M13 (see [format 3](#format-3)). Formats 4 to 8 add the hive types of M16, the templates of M17, the honey removal of M19, the label sizes and container types of M20 and the tasks of containers of M22 (see [format 4](#format-4) to [format 8](#format-8)). Formats 9 and 10 add the attachments and medicine purchases of M24 and, in M25, the vehicles and a file of its own for the hours and trips of each person (see [format 9](#format-9) and [format 10](#format-10)). Format 11 adds the honey quality of M26 (see [format 11](#format-11)), format 12 the contacts of the apiaries of M29 (see [format 12](#format-12)). The records inside the file are described in the [data model](../03-domain/data-model.md). The binding rules are in the [requirements](../01-product/requirements.md).
+This document describes the JSON file that devices share through the user's cloud storage, and how a sync run works. It describes format 2, which replaced format 1 (up to 0.10) in M12, and format 3, which adds the record kinds of M13 (see [format 3](#format-3)). Formats 4 to 8 add the hive types of M16, the templates of M17, the honey removal of M19, the label sizes and container types of M20 and the tasks of containers of M22 (see [format 4](#format-4) to [format 8](#format-8)). Formats 9 and 10 add the attachments and medicine purchases of M24 and, in M25, the vehicles and a file of its own for the hours and trips of each person (see [format 9](#format-9) and [format 10](#format-10)). Format 11 adds the honey quality of M26 (see [format 11](#format-11)), format 12 the contacts of the apiaries of M29 (see [format 12](#format-12)), format 13 the stock and the business file of M27 (see [format 13](#format-13)). The records inside the file are described in the [data model](../03-domain/data-model.md). The binding rules are in the [requirements](../01-product/requirements.md).
 
 ## The File
 - Name: `hivedirector-bees.json.gz`, in the folder the user selected through the system dialog (the beekeeping area, LO-03).
@@ -245,6 +245,7 @@ SAF gives no file locking. Two devices can write at nearly the same time:
 | 10 | M25: vehicles, the person file with time entries and trips, see [format 10](#format-10); files of format 9 are upgraded |
 | 11 | M26: honey quality, see [format 11](#format-11); files of format 10 are upgraded |
 | 12 | M29: contacts of the apiaries, see [format 12](#format-12); files of format 11 are upgraded |
+| 13 | M27: stock items and bookings, the business file, see [format 13](#format-13); files of format 12 are upgraded |
 
 ## Format 2
 Decided in [ADR 0032](../07-decisions/0032-sync-format-2.md); the app had not been released, so there is no upgrade step from format 1: a file `hivedirector-sync.json` is not looked at, and content of format 1 is reported as damaged (LO-03).
@@ -324,6 +325,16 @@ Adds the contacts of the apiaries of M29 ([apiary contacts](../02-features/apiar
 - **Beekeeping file.** As format 11, plus the array `contacts` (`name`, `phone`, `notes`), written after `harvestCleanings`; `apiaries` gain `contactId` (UUID or `null`) after their other fields. The person files do not change (AC-16).
 - **Upgrade from format 11.** `contacts` starts empty; every apiary gets `contactId` `null`.
 - **Checks.** An apiary whose contact is deleted keeps `contactId` and shows no contact (soft reference, AC-10, AC-12).
+
+## Format 13
+Adds the stock and the business file of M27 ([business area](../02-features/business-area.md), [ADR 0076](../07-decisions/0076-business-folder-and-stock-in-the-beekeeping-file.md)).
+
+- **Header.** `area` may also be `business`.
+- **Beekeeping file.** As format 12, plus the arrays `stockItems` (`name`, `kind`, `unit`, `minimumMilli`, `place`, `active`, `notes`) and `stockBookings` (`itemId`, `date`, `quantityMilli`, `reason`, `notes`), written after `contacts` in this order. `harvestFillings` gain `jarItemId`, `lidItemId` and `labelItemId` (UUID or `null`) after `jarGrams`.
+- **Business file** (`hivedirector-business.json.gz`, BU-10). The same structure with the header, `devices` and the arrays `bookingSubcategories` (`category`, `name`), `bookings` (`type`, `date`, `category`, `subcategoryId`, `amountCents`, `vatPermille`, `description`, `stockBookingId`, `notes`), `products` (`name`, `honeyType`, `jarGrams`, `consumerPriceCents`, `retailerPriceCents`, `active`), `customers` (`name`, `retailer`, `phone`, `address`, `notes`, `active`), `sales` (`date`, `customerId`, `notes`), `saleLines` (`saleId`, `productId`, `batchId`, `jarGrams`, `jars`, `grams`, `unitPriceCents`, `vatPermille`), `honeyCorrections` (`batchId`, `date`, `jarGrams`, `jars`, `grams`, `reason`, `notes`) and `attachments` (as in the beekeeping file, with `bookingId` after `analysisId`), in this order. Attachments with a `bookingId` are written only to the business file and their files only to `attachments` next to it; the beekeeping file gains `bookingId` as `null` on its attachments.
+- **Upgrade from format 12.** The two new arrays start empty; every filling gets the three item references `null`; every attachment gets `bookingId` `null`. There are no business files before format 13.
+- **Checks.** A stock booking whose item is deleted is hidden with it, and so is a sale line whose sale is deleted and a receipt whose booking is deleted (cascade; SY-15 for one that arrives later). References from the business file into the beekeeping file are not checked across files (BU-07).
+- **Disconnecting** the business folder removes the business records and their files from the device (BU-14).
 
 ## Tests
 Run against a fake file, never against real cloud storage.

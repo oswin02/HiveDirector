@@ -73,6 +73,23 @@ class FakeSettingsRepository : SettingsRepository {
         personFolders.value = personFolders.value - person
     }
 
+    override val businessFolder = MutableStateFlow<String?>(null)
+
+    override suspend fun connectBusinessFolder(uri: String) {
+        businessFolder.value = uri
+    }
+
+    override suspend fun disconnectBusinessFolder() {
+        businessFolder.value = null
+        lastBusinessSync.value = null
+    }
+
+    override val lastBusinessSync = MutableStateFlow<Instant?>(null)
+
+    override suspend fun setLastBusinessSync(at: Instant) {
+        lastBusinessSync.value = at
+    }
+
     override val lastSuccessfulSync = MutableStateFlow<Instant?>(null)
 
     override suspend fun setLastSuccessfulSync(at: Instant) {

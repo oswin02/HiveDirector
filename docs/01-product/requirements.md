@@ -30,7 +30,7 @@ How these rules are applied per layer is described in the [testing strategy](../
 - No custom backend. Sync runs via files in folders of the user's cloud storage.
 - Sign-in: only the standard sign-in of the respective cloud storage, no custom accounts.
 - Format: JSON, compressed with gzip, open and documented ([sync format](../04-architecture/sync-format.md)). *Changed 2026-11-02:* previously plain, human-readable JSON in one file; a large operation reached 20 MB ([ADR 0032](../07-decisions/0032-sync-format-2.md)).
-- Data is split into areas with their own folders, so not everyone sees everything: the beekeeping data in a folder the whole operation shares, the trips and working hours of each person in a folder of that person, and the business data (finances, invoices) in a folder of the management. A device connects the folders it may see.
+- Data is split into areas with their own folders, so not everyone sees everything: the beekeeping data in a folder the whole operation shares, the trips and working hours of each person in a folder of that person, and the business data (income, expenses, customers, sales) in a folder of the management. A device connects the folders it may see.
 
 ### Merge Rules
 - Every record has a fixed UUID, a modification timestamp (UTC), and a version counter that increases by one with every change.
@@ -81,7 +81,7 @@ Agreed with the project owner on 2026-11-02. Not released to anyone yet, so basi
 - Work is organised by apiary: the apiary is the start of the navigation, of planning and of work at the hives ([working at the apiary](../02-features/working-at-the-apiary.md)).
 - Hives migrate between apiaries, a whole apiary or selected hives at once; every hive keeps its history of apiaries.
 - People are recorded by name, without an account. Reminders become tasks that can be assigned to a person.
-- A business area follows: vehicle logbook, working hours, staff and tasks, material and stock, honey stock and sales, income, expenses and invoices, and evaluations ([backlog](../08-delivery/backlog.md)).
+- A business area follows: vehicle logbook, working hours, staff and tasks, material and stock, honey stock and sales, income and expenses (no invoices, [ADR 0075](../07-decisions/0075-no-invoices-records-and-export-for-the-tax-advisor.md)), and evaluations ([backlog](../08-delivery/backlog.md)).
 - Premium: everything about the bees stays free for every beekeeper. The business area is offered as a premium subscription ([ADR 0036](../07-decisions/0036-business-area-is-premium.md)); how it is billed is open ([open questions](../08-delivery/open-questions.md#business)).
 
 ## Language

@@ -325,6 +325,28 @@ class DataStoreSettingsRepositoryTest {
     }
 
     @Test
+    fun `BU-10 BU-15 the business folder and its last sync are empty until set, kept in the device state and cleared on disconnecting`() = runTest {
+        val dataStore = store()
+        val device = device()
+        val settings = DataStoreSettingsRepository(dataStore, device)
+        val at = Instant.parse("2026-08-01T08:00:00.123Z")
+
+        assertEquals(null, settings.businessFolder.first())
+        assertEquals(null, settings.lastBusinessSync.first())
+
+        settings.connectBusinessFolder("content://tree/business")
+        settings.setLastBusinessSync(at)
+
+        val again = DataStoreSettingsRepository(dataStore, device)
+        assertEquals("content://tree/business", again.businessFolder.first())
+        assertEquals(at, again.lastBusinessSync.first())
+        assertTrue(dataStore.data.first().asMap().isEmpty())
+        settings.disconnectBusinessFolder()
+        assertEquals(null, settings.businessFolder.first())
+        assertEquals(null, settings.lastBusinessSync.first())
+    }
+
+    @Test
     fun `TT-03 the running timer is empty until started, kept in the device state and gone once stopped`() = runTest {
         val dataStore = store()
         val device = device()

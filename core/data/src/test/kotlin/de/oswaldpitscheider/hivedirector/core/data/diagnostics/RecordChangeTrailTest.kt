@@ -67,4 +67,13 @@ class RecordChangeTrailTest : DatabaseTest() {
         assertEquals(listOf("Changed contact"), log.steps.toList())
         assertFalse(log.steps.any { it.contains("Anna") || it.contains("0471") || it.contains("Wiese") })
     }
+
+    @Test
+    fun `ST-13 MO-12 SA-14 every table of records is watched by the trail`() {
+        val tables = db.openHelper.readableDatabase.query(
+            "SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT IN ('room_master_table', 'android_metadata', 'sqlite_sequence')",
+        ).use { cursor -> buildList { while (cursor.moveToNext()) add(cursor.getString(0)) } }
+
+        assertEquals(tables.toSet(), RecordChangeTrail.TABLES.toSet())
+    }
 }

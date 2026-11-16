@@ -34,6 +34,8 @@ internal object DeviceKeys {
 
     /** One line per connected person folder: the person ID, a space, the folder URI (BU-04). */
     val PERSON_FOLDERS = stringPreferencesKey("personFolders")
+    val BUSINESS_FOLDER = stringPreferencesKey("businessFolder")
+    val LAST_BUSINESS_SYNC = longPreferencesKey("lastBusinessSyncMillis")
     val SCANNER_CONSENT = booleanPreferencesKey("scannerConsent")
     val ATTACHMENT_HINT_SEEN = booleanPreferencesKey("attachmentHintSeen")
     val SYNCED_FILE_FINGERPRINT = stringPreferencesKey("syncedFileFingerprint")

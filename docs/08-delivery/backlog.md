@@ -1,6 +1,6 @@
 # HiveDirector – Backlog After the MVP
 
-As of: 2026-11-12. Status: draft. Ideas agreed for after the MVP; nothing here is specified in detail yet, except the extensions marked as taken up.
+As of: 2026-11-16. Status: draft. Ideas agreed for after the MVP; nothing here is specified in detail yet, except the extensions marked as taken up.
 
 Extensions are built only after the MVP ([roadmap](roadmap.md) M0–M9) is done. The business area follows milestone M18. When an extension is taken up:
 
@@ -24,10 +24,10 @@ IDs (`EXT-NN`) are stable and never reused.
 | EXT-08 | Templates, batch scanning and quick actions | **Taken up in M17** ([templates and quick actions](../02-features/templates-and-quick-actions.md)) |
 | EXT-09 | Hive types: Dadant, Zander, nucleus box, mating nuc and own types | **Taken up in M16** ([hive types and labels](../02-features/hive-types-and-labels.md)) |
 | EXT-10 | Apiary location and navigation | **Taken up in M18** ([apiary position and navigation](../02-features/apiary-location.md)), without a map |
-| EXT-11 | Income, expenses and invoices | New records Booking and Invoice; receipts as attachments; business folder; **business area, premium** |
-| EXT-12 | Material and stock | New records Item and stock booking; **business area, premium** |
-| EXT-13 | Honey stock and sales | Uses harvest batches; new records Product, Sale, Customer; feeds EXT-11; **business area, premium** |
-| EXT-14 | Evaluations | Key figures per apiary, colony and year from existing records; **business area, premium** |
+| EXT-11 | Income and expenses (no invoices, [ADR 0075](../07-decisions/0075-no-invoices-records-and-export-for-the-tax-advisor.md)) | **Taken up in M27** ([income and expenses](../02-features/income-and-expenses.md)) |
+| EXT-12 | Material and stock | **Taken up in M27** ([material and stock](../02-features/material-and-stock.md)) |
+| EXT-13 | Honey stock and sales | **Taken up in M27** ([honey stock and sales](../02-features/honey-stock-and-sales.md)) |
+| EXT-14 | Evaluations | **Taken up in M27** ([evaluations](../02-features/evaluations.md)) |
 | EXT-15 | Queens, breeding and pedigree | New synced record Queen with mother, origin and line; queen rearing, mating, performance testing and selection (Körung) of the Südtiroler Imkerbund, sale of queens; calculated on the device; **business area, premium; milestone M28** |
 | EXT-16 | Opt-in data pool and comparisons | Beekeepers who opt in share data for comparisons across operations; needs a server of the developer, which changes [ADR 0001](../07-decisions/0001-no-backend-file-sync.md); **premium, opt-in** |
 | EXT-18 | Map of the apiaries | Placing an apiary on a map and one map of all apiaries; dropped from M18 ([ADR 0051](../07-decisions/0051-no-map-position-from-gps-and-other-apps.md)); needs a tile server decision first |
@@ -111,6 +111,8 @@ Taken up on 2026-11-04 in milestone M16: see [hive types and labels](../02-featu
 Taken up on 2026-11-04 in milestone M18: see [apiary position and navigation](../02-features/apiary-location.md). On 2026-11-05 the map was dropped from it ([ADR 0051](../07-decisions/0051-no-map-position-from-gps-and-other-apps.md)); it continues as EXT-18.
 
 ## EXT-11 – Income, Expenses and Invoices
+*Taken up in M27 on 2026-11-16 without invoices ([ADR 0075](../07-decisions/0075-no-invoices-records-and-export-for-the-tax-advisor.md)); the spec is [income and expenses](../02-features/income-and-expenses.md).*
+
 **Goal:** The management keeps the operation's books in the app: what came in, what went out, with receipts, and writes invoices.
 
 **Rough content:**

@@ -61,6 +61,11 @@ internal fun SyncScreen(onClose: () -> Unit, viewModel: SyncViewModel = hiltView
     var choosingPerson by rememberSaveable { mutableStateOf(false) }
     var personForFolder by rememberSaveable { mutableStateOf<String?>(null) }
     var disconnectingPerson by rememberSaveable { mutableStateOf<String?>(null) }
+    // BU-10, BU-14: the business folder from the system dialog; disconnecting asks first.
+    var disconnectingBusiness by rememberSaveable { mutableStateOf(false) }
+    val chooseBusinessFolder = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
+        if (uri != null) viewModel.connectBusinessFolder(uri.toString())
+    }
     val choosePersonFolder = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
         val person = personForFolder
         if (uri != null && person != null) viewModel.connectPersonFolder(UUID.fromString(person), uri.toString())
@@ -99,6 +104,12 @@ internal fun SyncScreen(onClose: () -> Unit, viewModel: SyncViewModel = hiltView
                 onConnect = { choosingPerson = true },
                 onDisconnect = { disconnectingPerson = it },
             )
+            HorizontalDivider()
+            BusinessFolder(
+                state = state,
+                onConnect = { chooseBusinessFolder.launch(null) },
+                onDisconnect = { disconnectingBusiness = true },
+            )
             if (state.notices.isNotEmpty()) {
                 HorizontalDivider()
                 Text(stringResource(R.string.sync_notices), style = MaterialTheme.typography.titleMedium)
@@ -130,6 +141,20 @@ internal fun SyncScreen(onClose: () -> Unit, viewModel: SyncViewModel = hiltView
         )
     }
 
+    if (disconnectingBusiness) {
+        AlertDialog(
+            onDismissRequest = { disconnectingBusiness = false },
+            title = { Text(stringResource(R.string.sync_business_disconnect_title)) },
+            text = { Text(stringResource(R.string.sync_business_disconnect_text)) },
+            confirmButton = {
+                TextButton(onClick = {
+                    disconnectingBusiness = false
+                    viewModel.disconnectBusinessFolder()
+                }) { Text(stringResource(R.string.sync_disconnect)) }
+            },
+            dismissButton = { TextButton(onClick = { disconnectingBusiness = false }) { Text(stringResource(UiR.string.core_ui_cancel)) } },
+        )
+    }
     disconnectingPerson?.let { person ->
         var removeOthers by rememberSaveable { mutableStateOf(false) }
         AlertDialog(
@@ -165,6 +190,26 @@ internal fun SyncScreen(onClose: () -> Unit, viewModel: SyncViewModel = hiltView
             },
             onDismiss = { confirmingDisconnect = false },
         )
+    }
+}
+
+/** BU-10, BU-12, BU-14: the business folder of the management, with the line about who sees it. */
+@Composable
+private fun BusinessFolder(state: SyncScreenState, onConnect: () -> Unit, onDisconnect: () -> Unit) {
+    Text(stringResource(R.string.sync_business_folder), style = MaterialTheme.typography.titleMedium)
+    Text(stringResource(R.string.sync_business_explanation), style = MaterialTheme.typography.bodyMedium)
+    val business = state.businessFolder
+    if (business == null) {
+        OutlinedButton(onClick = onConnect, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.sync_business_connect)) }
+    } else {
+        Card(modifier = Modifier.fillMaxWidth()) {
+            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                FactItem(label = stringResource(R.string.sync_folder), value = business.folderName ?: stringResource(R.string.sync_folder_unreachable))
+                FactItem(label = stringResource(R.string.sync_state), value = stringResource(statusLabel(business.status)))
+                (business.status as? SyncStatus.Failed)?.let { Notice(stringResource(errorText(it.error))) }
+                TextButton(onClick = onDisconnect) { Text(stringResource(R.string.sync_disconnect)) }
+            }
+        }
     }
 }
 

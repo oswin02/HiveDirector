@@ -16,6 +16,16 @@ How to write entries (docs/04-architecture/tech-stack-and-build.md#release-notes
 
 ## [Unreleased]
 
+### Deutsch
+
+#### Neu
+- Business-Ordner: Unter „Sync“ verbindest du einen eigenen Ordner für die Geschäftsdaten des Betriebs, den nur bekommt, wer Geld, Kunden und Preise sehen soll. Trennst du ihn, werden diese Daten von diesem Handy entfernt; der Ordner behält sie. Wurde er 14 Tage nicht synchronisiert, weist der Bereich Business darauf hin.
+
+### English
+
+#### New
+- Business folder: under "Sync" you connect a folder of its own for the business data of the operation, which only those get who are to see money, customers and prices. Disconnecting it removes this data from this phone; the folder keeps it. When it has not synced for 14 days, the Business area points it out.
+
 ## [0.26.0] – 2026-11-16
 
 ### Deutsch

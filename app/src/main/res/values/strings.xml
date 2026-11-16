@@ -9,6 +9,8 @@
     <string name="business_time">Time</string>
     <string name="business_logbook">Logbook</string>
     <string name="business_preview">Preview: the business area will become part of a paid subscription later. Everything about your bees stays free.</string>
+    <string name="business_folder_stale">The business folder has not synced since %1$s. The money, customers and sales on this phone are the state of that day.</string>
+    <string name="business_folder_stale_action">Open sync</string>
     <string name="business_locked">The business area is part of the subscription. Your records stay on your phone and keep syncing; you can add or change nothing until the subscription is active. Everything about your bees stays free.</string>
     <string name="scan_hive">Scan hive</string>
     <string name="more_hives">Hives</string>

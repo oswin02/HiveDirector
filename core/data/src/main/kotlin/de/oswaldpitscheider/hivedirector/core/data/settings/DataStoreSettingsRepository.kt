@@ -138,6 +138,25 @@ class DataStoreSettingsRepository(
         if (id != null && uri.isNotEmpty()) id to uri else null
     }.toMap()
 
+    override val businessFolder: Flow<String?> = device.read { it[DeviceKeys.BUSINESS_FOLDER] }
+
+    override suspend fun connectBusinessFolder(uri: String) {
+        device.edit { it[DeviceKeys.BUSINESS_FOLDER] = uri }
+    }
+
+    override suspend fun disconnectBusinessFolder() {
+        device.edit { prefs ->
+            prefs.remove(DeviceKeys.BUSINESS_FOLDER)
+            prefs.remove(DeviceKeys.LAST_BUSINESS_SYNC)
+        }
+    }
+
+    override val lastBusinessSync: Flow<Instant?> = device.read { prefs -> prefs[DeviceKeys.LAST_BUSINESS_SYNC]?.let(Instant::ofEpochMilli) }
+
+    override suspend fun setLastBusinessSync(at: Instant) {
+        device.edit { it[DeviceKeys.LAST_BUSINESS_SYNC] = at.toEpochMilli() }
+    }
+
     override val lastSuccessfulSync: Flow<Instant?> = device.read { prefs ->
         prefs[DeviceKeys.LAST_SUCCESSFUL_SYNC]?.let(Instant::ofEpochMilli)
     }

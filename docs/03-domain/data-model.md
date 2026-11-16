@@ -1,6 +1,6 @@
 # HiveDirector – Data Model
 
-As of: 2026-11-16. Status: binding; the honey removal of M19 is in place. The label size and prefix per type and the container types of M20 are in place (database version 8). The tasks of containers of M22 are in place (database version 9). The attachments of M24, the vehicles, hours and trips of M25 and the honey quality of M26 are in place (database version 12). The contacts of the apiaries of M29 are in place (database version 13).
+As of: 2026-11-16. Status: binding; the honey removal of M19 is in place. The label size and prefix per type and the container types of M20 are in place (database version 8). The tasks of containers of M22 are in place (database version 9). The attachments of M24, the vehicles, hours and trips of M25 and the honey quality of M26 are in place (database version 12). The contacts of the apiaries of M29 are in place (database version 13). The stock, money and sales records of M27 are specified (database version 14).
 
 This document describes the domain model behind the MVP features in the [requirements](../01-product/requirements.md). If the two disagree, the requirements apply. The JSON representation used for sync is described in the [sync format](../04-architecture/sync-format.md).
 
@@ -81,6 +81,16 @@ erDiagram
     Person ||..o{ Trip : "personId"
     Vehicle ||..o{ Trip : "vehicleId"
     Apiary |o..o{ Trip : "fromApiaryId, toApiaryId"
+    StockItem ||--o{ StockBooking : "itemId"
+    StockItem |o..o{ HarvestFilling : "jarItemId, lidItemId, labelItemId"
+    BookingSubcategory |o..o{ Booking : "subcategoryId"
+    Booking ||--o{ Attachment : "bookingId"
+    StockBooking |o..o{ Booking : "stockBookingId"
+    Customer |o..o{ Sale : "customerId"
+    Sale ||--o{ SaleLine : "saleId"
+    Product |o..o{ SaleLine : "productId"
+    HarvestBatch |o..o{ SaleLine : "batchId"
+    HarvestBatch |o..o{ HoneyCorrection : "batchId"
 ```
 
 ### Apiary
@@ -203,9 +213,10 @@ A photo or receipt. The content is a file next to the sync file, see [ADR 0069](
 
 | Field | Type | Required | Notes |
 |---|---|---|---|
-| `inspectionId` | UUID | one of the three | The inspection a photo belongs to (PH-01) |
-| `purchaseId` | UUID | one of the three | The medicine purchase a receipt belongs to (TR-02) |
-| `analysisId` | UUID | one of the three | The honey analysis a lab report belongs to (HQ-06) |
+| `inspectionId` | UUID | one of the four | The inspection a photo belongs to (PH-01) |
+| `purchaseId` | UUID | one of the four | The medicine purchase a receipt belongs to (TR-02) |
+| `analysisId` | UUID | one of the four | The honey analysis a lab report belongs to (HQ-06) |
+| `bookingId` | UUID | one of the four | The booking a receipt belongs to (MO-05); such an attachment lives in the business file |
 | `kind` | AttachmentKind | yes | `PHOTO`, `RECEIPT`, `LAB_REPORT` |
 | `hash` | String | yes | SHA-256 of the file, 64 hexadecimal characters; names the file |
 | `mimeType` | String | yes | `image/jpeg` or `application/pdf` |
@@ -213,7 +224,7 @@ A photo or receipt. The content is a file next to the sync file, see [ADR 0069](
 | `fileName` | String | no | Name of the chosen file, for PDFs in the register (TR-05) |
 | `position` | Int ≥ 0 | yes | Order within the inspection or purchase |
 
-At most 10 photos per inspection (PH-01), 5 receipts per purchase (TR-02) and 3 lab reports per analysis (HQ-06). Exactly one of `inspectionId`, `purchaseId` and `analysisId` is set, matching `kind`.
+At most 10 photos per inspection (PH-01), 5 receipts per purchase (TR-02) and 3 lab reports per analysis (HQ-06). 5 receipts per booking (MO-05). Exactly one of `inspectionId`, `purchaseId`, `analysisId` and `bookingId` is set, matching `kind`.
 
 ### MedicinePurchase
 | Field | Type | Required | Notes |
@@ -351,6 +362,7 @@ Honey of a batch filled into jars (HQ-07).
 | `jars` | Int ≥ 1 | yes | |
 | `labelFrom`, `labelTo` | Int ≥ 1 | no | The label numbers of the EOS, both or none, from not above to |
 | `jarGrams` | Int > 0 | no | |
+| `jarItemId`, `lidItemId`, `labelItemId` | UUID | no | The [stock items](#stockitem) the filling used (ST-06); each loses `jars` pieces |
 | `notes` | String | no | |
 
 ### HarvestCleaning
@@ -458,6 +470,102 @@ A trip with a vehicle (VL-02). Lives in the person's file.
 | `fromText`, `toText` | String | no | Start and destination as free text, when no apiary is chosen |
 | `purpose` | String | no | |
 
+### StockItem
+Material of the operation (ST-01). Lives in the beekeeping file ([ADR 0076](../07-decisions/0076-business-folder-and-stock-in-the-beekeeping-file.md)).
+
+| Field | Type | Required | Notes |
+|---|---|---|---|
+| `name` | String | yes | 1–60 characters after trimming; unique among live items, ignoring case |
+| `kind` | StockKind | yes | `JARS`, `LIDS`, `LABELS`, `FRAMES`, `FEED`, `TREATMENT`, `OTHER` |
+| `unit` | StockUnit | yes | `PIECE`, `KG`, `LITRE`; kind and unit do not change after the first booking |
+| `minimumMilli` | Int ≥ 0 | no | Minimum stock in thousandths of the unit |
+| `place` | String | no | Where it lies, up to 60 characters |
+| `active` | Boolean | yes | |
+| `notes` | String | no | |
+
+### StockBooking
+A change of an item's stock (ST-05). Lives in the beekeeping file.
+
+| Field | Type | Required | Notes |
+|---|---|---|---|
+| `itemId` | UUID | yes | Hard reference: the parent |
+| `date` | LocalDate | yes | Not in the future |
+| `quantityMilli` | Int ≠ 0 | yes | Thousandths of the unit; positive in, negative out. Whole pieces for `PIECE`. |
+| `reason` | StockReason | yes | `PURCHASE`, `USE`, `CORRECTION`, `OTHER` |
+| `notes` | String | no | |
+
+### Booking
+An income or expense (MO-01). Lives in the business file.
+
+| Field | Type | Required | Notes |
+|---|---|---|---|
+| `type` | BookingType | yes | `INCOME`, `EXPENSE` |
+| `date` | LocalDate | yes | Not in the future |
+| `category` | BookingCategory | yes | Income: `HONEY_SALES`, `COLONIES_QUEENS`, `WAX`, `SUBSIDIES`, `OTHER_INCOME`; expenses: `MATERIAL`, `FEED`, `TREATMENT`, `VEHICLE`, `FEES`, `OTHER_EXPENSE`; matches `type` |
+| `subcategoryId` | UUID | no | A [subcategory](#bookingsubcategory) of the same category |
+| `amountCents` | Int 1–99,999,999 | yes | Gross, in euro cents |
+| `vatPermille` | Int 0–1000 | no | The VAT rate in tenths of a percent (MO-04) |
+| `description` | String | no | Up to 60 characters |
+| `stockBookingId` | UUID | no | The stock booking a material, feed or treatment expense created (MO-08) |
+| `notes` | String | no | |
+
+### BookingSubcategory
+| Field | Type | Required | Notes |
+|---|---|---|---|
+| `category` | BookingCategory | yes | Does not change |
+| `name` | String | yes | 1–40 characters; unique within the category, ignoring case |
+
+### Product
+| Field | Type | Required | Notes |
+|---|---|---|---|
+| `name` | String | yes | 1–60 characters; unique among live products, ignoring case |
+| `honeyType` | String | no | |
+| `jarGrams` | Int > 0 | no | Empty for a loose product sold by the kilogram |
+| `consumerPriceCents` | Int ≥ 0 | yes | Per jar, or per kilogram for a loose product |
+| `retailerPriceCents` | Int ≥ 0 | no | Empty: the consumer price applies to everyone |
+| `active` | Boolean | yes | |
+
+### Customer
+| Field | Type | Required | Notes |
+|---|---|---|---|
+| `name` | String | yes | 1–60 characters |
+| `retailer` | Boolean | yes | |
+| `phone` | String | no | Rules of `Contact.phone` |
+| `address` | String | no | Up to 200 characters |
+| `notes` | String | no | |
+| `active` | Boolean | yes | |
+
+### Sale
+| Field | Type | Required | Notes |
+|---|---|---|---|
+| `date` | LocalDate | yes | Not in the future |
+| `customerId` | UUID | no | Empty for a sale without customer (SA-03) |
+| `notes` | String | no | |
+
+### SaleLine
+| Field | Type | Required | Notes |
+|---|---|---|---|
+| `saleId` | UUID | yes | Hard reference: the parent |
+| `productId` | UUID | yes | Soft reference |
+| `batchId` | UUID | yes | Soft reference to the harvest batch |
+| `jarGrams` | Int > 0 | no | Copied from the product when saved; empty for loose honey |
+| `jars` | Int ≥ 1 | with `jarGrams` | |
+| `grams` | Int ≥ 1 | without `jarGrams` | Loose honey |
+| `unitPriceCents` | Int ≥ 0 | yes | Per jar or per kilogram |
+| `vatPermille` | Int 0–1000 | no | |
+
+### HoneyCorrection
+A change of the honey stock that is no sale (SA-10). Lives in the business file.
+
+| Field | Type | Required | Notes |
+|---|---|---|---|
+| `batchId` | UUID | yes | Soft reference |
+| `date` | LocalDate | yes | Not in the future |
+| `jarGrams`, `jars` | Int | no | Jars of a size, both or none; `jars` may be negative for an inventory that found more |
+| `grams` | Int ≠ 0 | no | Loose honey; exactly one of `jars` and `grams` is set |
+| `reason` | HoneyCorrectionReason | yes | `BREAKAGE`, `OWN_USE`, `GIFT`, `LOSS`, `INVENTORY` |
+| `notes` | String | no | |
+
 ## Calculated Values
 These values are never stored, so they cannot conflict during sync. Each calculation gets JVM unit tests.
 
@@ -474,6 +582,10 @@ These values are never stored, so they cannot conflict during sync. Each calcula
 | Next inspection due | Date of the latest inspection + `inspectionIntervalDays` of the colony, or the season default for today's date if empty. Without any inspection: the date of the colony's first placement + interval. |
 | End of withdrawal period | (`endDate`, or `date` if empty) + `withdrawalDays`. The app reminds the user on this date. |
 | Batch total | Sum of `amountGrams` of the batch's entries |
+| Stock of an item | Sum of `quantityMilli` of its bookings minus 1000 × `jars` of every filling that names it as jar, lid or label item (ST-04) |
+| Honey stock of a batch | Loose grams: batch total − Σ fillings `jars` × `jarGrams` − Σ loose sale lines `grams` − Σ corrections `grams`. Jars of a size: Σ fillings `jars` of that `jarGrams` − Σ sale lines and corrections `jars` of that `jarGrams`. Fillings without `jarGrams` count as jars of unknown size (SA-08) |
+| Sale total | Σ per line: `jars` × `unitPriceCents`, or `grams` × `unitPriceCents` / 1000 rounded to the cent (SA-03) |
+| Net and VAT of an amount | Net = gross × 1000 / (1000 + `vatPermille`), rounded to the cent; VAT = gross − net (MO-04) |
 | Queen marking colour | From `queenYear`: years ending in 1/6 white, 2/7 yellow, 3/8 red, 4/9 green, 5/0 blue |
 
 ## References
@@ -509,6 +621,13 @@ Every reference between records is either hard or soft. This decides what happen
 | `Task.personId`, `Inspection.personId`, `Treatment.personId`, `Template.personId`, `HarvestRemoval.personId`, `HarvestExtraction.personId` | soft | People are not deleted, only marked inactive (WA-01) |
 | `Hive.ownTypeId` | soft | Kept; the hive shows "deleted type" (HT-06) |
 | `HarvestContainer.typeId` | soft | Kept; the container shows "deleted type" (HV-28) |
+| `StockBooking.itemId` | hard | Deleted with it (cascade, ST-12) |
+| `HarvestFilling.jarItemId`, `lidItemId`, `labelItemId` | soft | Kept; shown as "deleted item" (ST-12) |
+| `Booking.subcategoryId` | soft | Kept; the booking shows no subcategory (MO-03) |
+| `Booking.stockBookingId` | soft | Deleting the expense deletes the stock booking by the app, not by cascade (MO-08) |
+| `Attachment.bookingId` | hard | Deleted with it (cascade, MO-05) |
+| `SaleLine.saleId` | hard | Deleted with it (cascade, SA-13) |
+| `Sale.customerId`, `SaleLine.productId`, `SaleLine.batchId`, `HoneyCorrection.batchId` | soft | Kept; shown as "deleted customer", "deleted product" or "deleted batch" (SA-13) |
 
 The parent of a record is the target of its hard reference.
 
@@ -568,7 +687,7 @@ Apps updated from a version before 0.8.0 kept everything in the settings store. 
 | M25 | `Vehicle` (beekeeping file), `TimeEntry` and `Trip` (person files) ([business area](../02-features/business-area.md), [ADR 0070](../07-decisions/0070-person-folders-and-vehicles-in-the-beekeeping-file.md)); database version 11 adds the three tables empty; sync format 10 |
 | M26 | `HarvestAnalysis`, `HarvestFilling`, `HarvestLiquefaction`, `HarvestCleaning`, `Attachment.analysisId` and kind `LAB_REPORT`, `HarvestBatch.qualityClass` and `qualityMark`, `HarvestExtraction.waterMilli` ([honey quality](../02-features/honey-quality.md), [ADR 0074](../07-decisions/0074-honey-quality-data-in-the-free-harvest.md)); database version 12 adds the tables and the columns empty; sync format 11 |
 | M29 | `Contact`, `Apiary.contactId` ([apiary contacts](../02-features/apiary-contacts.md)); database version 13 adds the table and the column empty; sync format 12 |
-| M29 | `Contact`, `Apiary.contactId` ([apiary contacts](../02-features/apiary-contacts.md)); database version and sync format at the time of building |
+| M27 | `StockItem`, `StockBooking`, the item references of `HarvestFilling` (beekeeping file); `Booking`, `BookingSubcategory`, `Product`, `Customer`, `Sale`, `SaleLine`, `HoneyCorrection`, `Attachment.bookingId` (business file) ([ADR 0076](../07-decisions/0076-business-folder-and-stock-in-the-beekeeping-file.md), [ADR 0077](../07-decisions/0077-honey-and-material-stock-calculated-from-records.md)); database version 14 adds the tables and columns empty; sync format 13 |
 
 ## Open Questions
 Open points about the data model are collected in [open questions](../08-delivery/open-questions.md).

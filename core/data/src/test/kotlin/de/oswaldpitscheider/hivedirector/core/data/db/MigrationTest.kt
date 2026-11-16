@@ -344,4 +344,34 @@ class MigrationTest {
         }
         db.close()
     }
+
+    @Test
+    fun `ST-13 MO-11 SA-14 migration 13 to 14 keeps fillings and attachments without items and bookings and adds the new tables empty`() {
+        helper.createDatabase(DB_NAME, 13).apply {
+            execSQL("INSERT INTO harvest_filling (batchId, date, jars, id, version, updatedAt, updatedBy, syncedVersion) VALUES ('b1', '2026-07-20', 40, 'f1', 2, 1000, 'd1', 2)")
+            execSQL(
+                "INSERT INTO attachment (kind, hash, mimeType, sizeBytes, position, id, version, updatedAt, updatedBy, syncedVersion) " +
+                    "VALUES ('PHOTO', 'h', 'image/jpeg', 10, 0, 'p1', 1, 1000, 'd1', 1)",
+            )
+            close()
+        }
+
+        val db = helper.runMigrationsAndValidate(DB_NAME, 14, true, *HiveDirectorDatabase.MIGRATIONS)
+
+        db.query("SELECT jars, jarItemId, lidItemId, labelItemId, version, syncedVersion FROM harvest_filling WHERE id = 'f1'").use {
+            it.moveToFirst()
+            assertEquals(listOf("40", null, null, null, "2", "2"), (0 until it.columnCount).map(it::getString))
+        }
+        db.query("SELECT bookingId FROM attachment WHERE id = 'p1'").use {
+            it.moveToFirst()
+            assertEquals(null, it.getString(0))
+        }
+        listOf("stock_item", "stock_booking", "booking", "booking_subcategory", "product", "customer", "sale", "sale_line", "honey_correction").forEach { table ->
+            db.query("SELECT COUNT(*) FROM $table").use {
+                it.moveToFirst()
+                assertEquals(table, 0, it.getInt(0))
+            }
+        }
+        db.close()
+    }
 }

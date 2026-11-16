@@ -24,7 +24,7 @@ Bottom navigation with the areas **Colonies**, **Apiaries**, **Due**, **Business
 | Colonies | Colony list of all colonies | Colonies grouped by apiary with search and filters; opens a colony (LO-14) |
 | Apiaries | Apiary overview | Every apiary with what it needs; opens the colonies of an apiary and the work there (LO-15) |
 | Due | Due overview | Inspections due, treatment withdrawal ends, tasks (RM-37, WA-03) |
-| Business | Business start page | The modules Time and Logbook, the preview note while the gate is open, the page about the subscription when it is closed (BU-01, BU-02) |
+| Business | Business start page | The modules Time, Logbook and, from M27, Income and expenses, Stock, Sales and Evaluations; the preview note while the gate is open, the page about the subscription when it is closed (BU-01, BU-02); the items below their minimum (ST-10) and the hint about an unreachable business folder (BU-15) |
 | More | Menu | Top bar (LF-02); hives, harvest, templates, sync, people, settings, about, scrollable; a dot on the area and on the sync entry while there are unread sync notices (SY-20) |
 
 Each area keeps its own history. Tapping the active area returns to its start screen. Back on the start screen of another area goes to Colonies; back on Colonies leaves the app. The app opens on the area used last (LO-16). The scan button is shown on the start screens of the areas and on the colony list of an apiary (LS-02).
@@ -145,7 +145,19 @@ flowchart LR
 | Time entry edit | Time | Date, hours and minutes, activity, apiary or colony, notes; with the timer the elapsed time | TT-01–TT-03, TT-06 |
 | Vehicle logbook | Business | The trips of a year with the totals per vehicle, filters, add trip, vehicles, CSV and PDF export, a line that it is no official logbook | VL-01–VL-09 |
 | Trip edit | Vehicle logbook | Vehicle, date, distance or odometer readings, start and destination, purpose with the last five | VL-02–VL-05, VL-07 |
-| Sync folders | Sync | The connected folders with the state of each, connect or disconnect a person folder | BU-04–BU-08 |
+| Income and expenses (M27) | Business | The bookings and sales of a month with income, expenses and result, filters, add booking, subcategories, export, the line that it writes no invoices | MO-06, MO-07, MO-09, MO-10, BU-13 |
+| Booking edit | Income and expenses | Income or expense, date, category and subcategory, gross amount, VAT rate with net and VAT, description, receipts, for material, feed and treatment a stock item and quantity | MO-01–MO-05, MO-08 |
+| Subcategories | Income and expenses (menu) | The own subcategories per category; add, rename, delete | MO-03 |
+| Stock (M27) | Business | Items by kind and name with stock, unit and place; search, filter below minimum; add item | ST-09, ST-08 |
+| Stock item | Stock | Stock and history of bookings and fillings; book in or out, count, edit and delete the item | ST-01–ST-05, ST-11, ST-12 |
+| Sales (M27) | Business | The sales of a month with total and customer; filter by customer; add sale; menu: honey stock, products, customers | SA-07, BU-13 |
+| Sale edit | Sales | Date, customer or none, lines with product, batch, quantity and price, notes; warning when a batch has too little stock | SA-03–SA-05 |
+| Honey stock | Sales | Batches with loose kilograms and jars per size, totals per honey type and size; corrections | SA-08–SA-10 |
+| Batch sales | Honey stock | Stock, sales and corrections of a batch; CSV for traceability | SA-11, SA-12 |
+| Products | Sales (menu) | Products with jar size and the two prices; add, edit, mark inactive | SA-01 |
+| Customers | Sales (menu) | Customers with search; a customer's page with its sales and batches | SA-02, SA-11 |
+| Evaluations (M27) | Business | The seven key figures of a year with tables and charts, apiary filter, CSV per table | EV-01–EV-12 |
+| Sync folders | Sync | The connected folders with the state of each, connect or disconnect a person folder and, from M27, the business folder | BU-04–BU-08, BU-10–BU-16 |
 | People | More | People of the operation, add, rename, mark inactive; "This is me" | WA-01, WA-02 |
 | Templates | More | Templates by kind and name in their order, reorder, add, mark as quick action; "Scan with template" | TP-01, TP-10, TP-21 |
 | Template edit | Templates | Kind (only for a new template), name, the fields of the kind; for a treatment the withdrawal days empty with a line that they come from the product label; delete | TP-01–TP-04 |
@@ -159,7 +171,7 @@ flowchart LR
 | Harvest batch detail | Batch list, scan of a container | Code, date, honey type, quality class and mark with the hints (HQ-05, HQ-09, HQ-10) the verdict of the latest analysis (HQ-04), the mean water content of the extractions (HQ-19), container and the day it was emptied, total and the estimated sum of the removals; the extractions with date, person and amount, "Record extraction"; entries (per colony with the apiary on the batch date, whole extractor or deleted colony) in a dialog with "save and next"; "Container emptied"; the open tasks of its container with "Add task" while the batch is in it; edit, delete | HV-03–06, HV-08, HV-09, HV-22, HV-24, HV-27, WA-14, HV-32, HQ-03 to HQ-10, HQ-15, HQ-16, HQ-19 |
 | Harvest batch edit | Batch list, batch detail, scan of a free container | Code, date (not in the future), honey type, quality class and the switch "Quality mark South Tyrol", container (only free ones, also by scanning its label), notes | HV-01, HV-02, HV-11, HV-26, QR-45, HQ-01 |
 | Honey analysis edit | Batch detail | Date, lab, the eight values with their verdict against the limits, notes, up to 3 lab reports (camera, file) | HQ-02 to HQ-04, HQ-06 |
-| Filling edit | Batch detail | Date, jars, label numbers from and to, jar size, notes; a note and confirmation for a count that differs or numbers that overlap | HQ-07, HQ-08 |
+| Filling edit | Batch detail | Date, jars, label numbers from and to, jar size, notes; a note and confirmation for a count that differs or numbers that overlap; from M27 the jar, lid and label items through a slot of the stock module | HQ-07, HQ-08, ST-06 |
 | Re-liquefying edit | Batch detail | Date, temperature in the honey, melting device and its temperature, notes; a warning above 40 °C | HQ-09 |
 | Cleaning list | Honey harvest (More) | The cleanings by year with date, what was cleaned or checked and the agent; add; a tap opens the form | HQ-13 |
 | Cleaning edit | Cleaning list, batch detail | Date, items cleaned and checked to tick, agent with the earlier ones offered, person, notes | HQ-13, HQ-14 |

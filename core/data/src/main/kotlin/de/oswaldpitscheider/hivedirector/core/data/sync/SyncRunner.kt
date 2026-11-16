@@ -66,12 +66,14 @@ class SyncRunner @Inject constructor(
     }
 
     /**
-     * One sync run: the beekeeping folder and then every connected person folder, each with its own file (BU-04). A
-     * folder that fails does not stop the others (BU-06). Returns the state it ends in: the first failure, else idle.
+     * One sync run: the beekeeping folder, the business folder (BU-10) and then every connected person folder, each with
+     * its own file (BU-04). A folder that fails does not stop the others (BU-06). Returns the state it ends in: the first
+     * failure, else idle.
      */
     suspend fun syncOnce(): SyncStatus {
         val targets = buildList {
             settings.syncFolder.first()?.let { add(SyncArea.Bees to it) }
+            settings.businessFolder.first()?.let { add(SyncArea.Business to it) }
             settings.personFolders.first().entries.sortedBy { it.key.toString() }.forEach { (person, uri) -> add(SyncArea.Person(person) to uri) }
         }
         if (targets.isEmpty()) return SyncStatus.Idle.also { _status.value = it; _folderStates.value = emptyMap() }
@@ -134,9 +136,11 @@ class SyncRunner @Inject constructor(
         val kept = merged.items.filterNot { item -> item.meta.deletedAt?.isBefore(cutoff) == true }
         store.save(kept, local, cutoff)
 
-        // Format 9: the files of the attachments go to the folder before the sync file lists them (AT-04).
+        // Format 9: the files of the attachments go to the folder before the sync file lists them (AT-04); the receipts of
+        // bookings go to the business folder (BU-11).
         val live = kept.mapNotNull { (it as? SyncItem.Live)?.record as? Attachment }
-        if (area == SyncArea.Bees && !attachments.push(uri, live)) return Outcome(folderLost())
+        val withFiles = area == SyncArea.Bees || area == SyncArea.Business
+        if (withFiles && !attachments.push(uri, live)) return Outcome(folderLost())
 
         // 6.-7. Write the file and read it back, unless it holds these records already (LO-02).
         val inFile = kept.map { it.asInFile() }
@@ -163,8 +167,9 @@ class SyncRunner @Inject constructor(
             )
         }
         settings.setLastSuccessfulSync(now)
+        if (area == SyncArea.Business) settings.setLastBusinessSync(now)
         // Format 9: load the files this device lacks, then remove the ones nobody refers to (AT-05, AT-08). Neither fails the sync.
-        if (area == SyncArea.Bees) {
+        if (withFiles) {
             attachments.pull(uri, live)
             attachments.clean(uri, store.attachmentKeys())
         }
@@ -173,7 +178,7 @@ class SyncRunner @Inject constructor(
 
     /** A run that finds nothing to merge still retries the files that were not delivered before (AT-05). */
     private suspend fun loadMissingFiles(uri: String) {
-        val live = store.liveAttachments()
+        val live = store.liveAttachments().filter { it.bookingId == null }
         if (live.isNotEmpty() && attachments.status(live).toLoad > 0) attachments.pull(uri, live)
     }
 

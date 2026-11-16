@@ -1,5 +1,26 @@
 package de.oswaldpitscheider.hivedirector.core.data.sync
 
+import de.oswaldpitscheider.hivedirector.core.model.Attachment
+import de.oswaldpitscheider.hivedirector.core.model.AttachmentKind
+import de.oswaldpitscheider.hivedirector.core.model.Booking
+import de.oswaldpitscheider.hivedirector.core.model.BookingCategory
+import de.oswaldpitscheider.hivedirector.core.model.BookingSubcategory
+import de.oswaldpitscheider.hivedirector.core.model.BookingType
+import de.oswaldpitscheider.hivedirector.core.model.Customer
+import de.oswaldpitscheider.hivedirector.core.model.HarvestFilling
+import de.oswaldpitscheider.hivedirector.core.model.HoneyCorrection
+import de.oswaldpitscheider.hivedirector.core.model.HoneyCorrectionReason
+import de.oswaldpitscheider.hivedirector.core.model.Product
+import de.oswaldpitscheider.hivedirector.core.model.Sale
+import de.oswaldpitscheider.hivedirector.core.model.SaleLine
+import de.oswaldpitscheider.hivedirector.core.model.StockBooking
+import de.oswaldpitscheider.hivedirector.core.model.StockItem
+import de.oswaldpitscheider.hivedirector.core.model.StockKind
+import de.oswaldpitscheider.hivedirector.core.model.StockReason
+import de.oswaldpitscheider.hivedirector.core.model.StockUnit
+import de.oswaldpitscheider.hivedirector.core.model.sync.SyncArea
+import de.oswaldpitscheider.hivedirector.core.data.db.toEntity
+
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import de.oswaldpitscheider.hivedirector.core.data.DatabaseTest
 import de.oswaldpitscheider.hivedirector.core.data.repository.RoomColonyRepository
@@ -249,4 +270,57 @@ class RoomSyncStoreTest : DatabaseTest() {
         assertEquals("0471 999", contacts.observe(anna.meta.id).first()?.phone)
         assertEquals(0, store.observeUnsynced().first())
     }
+
+    @Test
+    fun `BU-11 ST-13 the business file holds the business records and the receipts of bookings, the beekeeping file the stock`() = runTest {
+        fun meta() = RecordMeta(ids.newId(), 1, now, device, null)
+        val item = StockItem(meta(), "Glas 500 g", StockKind.JARS, StockUnit.PIECE)
+        val stockBooking = StockBooking(meta(), item.meta.id, LocalDate.of(2026, 7, 1), 240_000, StockReason.PURCHASE)
+        val filling = HarvestFilling(meta(), ids.newId(), LocalDate.of(2026, 7, 20), 40, jarItemId = item.meta.id, lidItemId = item.meta.id, labelItemId = item.meta.id)
+        val booking = Booking(meta(), BookingType.EXPENSE, LocalDate.of(2026, 7, 1), BookingCategory.MATERIAL, amountCents = 12_000, stockBookingId = stockBooking.meta.id)
+        val bees = listOf(
+            item, stockBooking, filling,
+            Attachment(meta(), null, ids.newId(), AttachmentKind.RECEIPT, "a".repeat(64), Attachment.MIME_JPEG, 10, null, 0),
+        )
+        val business = listOf(
+            BookingSubcategory(meta(), BookingCategory.MATERIAL, "Gläser"),
+            booking,
+            Product(meta(), "Blütenhonig 500 g", "Blütenhonig", 500, 800, 650),
+            Customer(meta(), "Hofladen", retailer = true),
+            Sale(meta(), LocalDate.of(2026, 8, 1)),
+            SaleLine(meta(), ids.newId(), ids.newId(), ids.newId(), 500, 24, null, 650),
+            HoneyCorrection(meta(), ids.newId(), LocalDate.of(2026, 8, 2), grams = 500, reason = HoneyCorrectionReason.LOSS),
+            Attachment(meta(), null, null, AttachmentKind.RECEIPT, "b".repeat(64), Attachment.MIME_JPEG, 10, null, 0, bookingId = booking.meta.id),
+        )
+        store.save((bees + business).map { SyncItem.Live(it) }, LocalRecords.NONE, purgeBefore = now.minusSeconds(1))
+
+        assertEquals(bees.map { SyncItem.Live(it) }.toSet(), store.read(SyncArea.Bees).items.toSet())
+        assertEquals(business.map { SyncItem.Live(it) }.toSet(), store.read(SyncArea.Business).items.toSet())
+        assertEquals(0, store.observeUnsynced().first())
+    }
+
+    @Test
+    fun `BU-10 a business record changed here counts as unsynced for the business folder only`() = runTest {
+        val customer = Customer(RecordMeta(ids.newId(), 1, now, device, null), "Hofladen")
+        db.syncDao().upsertCustomers(listOf(customer.toEntity(syncedVersion = null)))
+
+        assertEquals(1, store.unsyncedCount(SyncArea.Business))
+        assertEquals(0, store.unsyncedCount(SyncArea.Bees))
+        assertEquals(1, store.observeUnsynced().first())
+    }
+
+    @Test
+    fun `BU-14 removing the business data leaves the beekeeping data and the stock`() = runTest {
+        fun meta() = RecordMeta(ids.newId(), 1, now, device, null)
+        val item = StockItem(meta(), "Glas 500 g", StockKind.JARS, StockUnit.PIECE)
+        val customer = Customer(meta(), "Hofladen")
+        val receipt = Attachment(meta(), null, null, AttachmentKind.RECEIPT, "b".repeat(64), Attachment.MIME_JPEG, 10, null, 0, bookingId = ids.newId())
+        store.save(listOf(item, customer, receipt).map { SyncItem.Live(it) }, LocalRecords.NONE, purgeBefore = now.minusSeconds(1))
+
+        store.removeBusinessRecords()
+
+        assertEquals(setOf(SyncItem.Live(item)), store.read(SyncArea.Bees).items.toSet())
+        assertEquals(emptyList<SyncItem>(), store.read(SyncArea.Business).items)
+    }
 }
+
