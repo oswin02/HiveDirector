@@ -8,7 +8,7 @@ import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 # The business modules: the folders under feature/ (ADR 0036). New ones of M27 are added here.
-BUSINESS = ("time", "logbook")
+BUSINESS = ("time", "logbook", "stock", "money", "sales", "evaluations")
 PROJECT = re.compile(r"projects\.([\w.]+)")
 ANDROID_LIBRARY = re.compile(r"libs\.androidx[\w.]*|libs\.android[\w.]*")
 IMPORT = re.compile(r"^import\s+([\w.]+)", re.MULTILINE)

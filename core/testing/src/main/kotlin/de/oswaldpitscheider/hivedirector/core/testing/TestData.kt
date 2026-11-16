@@ -42,6 +42,24 @@ fun apiary(name: String, locationText: String? = null, contactId: UUID? = null):
 fun contact(name: String, phone: String = "0471 123456", notes: String? = null): de.oswaldpitscheider.hivedirector.core.model.Contact =
     de.oswaldpitscheider.hivedirector.core.model.Contact(meta = testMeta(), name = name, phone = phone, notes = notes)
 
+fun stockItem(
+    name: String,
+    kind: de.oswaldpitscheider.hivedirector.core.model.StockKind = de.oswaldpitscheider.hivedirector.core.model.StockKind.JARS,
+    unit: de.oswaldpitscheider.hivedirector.core.model.StockUnit = de.oswaldpitscheider.hivedirector.core.model.StockUnit.PIECE,
+    minimumMilli: Int? = null,
+    place: String? = null,
+    active: Boolean = true,
+): de.oswaldpitscheider.hivedirector.core.model.StockItem =
+    de.oswaldpitscheider.hivedirector.core.model.StockItem(testMeta(), name, kind, unit, minimumMilli, place, active)
+
+fun stockBooking(
+    item: de.oswaldpitscheider.hivedirector.core.model.StockItem,
+    quantityMilli: Int,
+    date: String = "2026-10-01",
+    reason: de.oswaldpitscheider.hivedirector.core.model.StockReason = de.oswaldpitscheider.hivedirector.core.model.StockReason.PURCHASE,
+): de.oswaldpitscheider.hivedirector.core.model.StockBooking =
+    de.oswaldpitscheider.hivedirector.core.model.StockBooking(testMeta(), item.meta.id, LocalDate.parse(date), quantityMilli, reason)
+
 fun hive(
     number: String,
     name: String? = null,

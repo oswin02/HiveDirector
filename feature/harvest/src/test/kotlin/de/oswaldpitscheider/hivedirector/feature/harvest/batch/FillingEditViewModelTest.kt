@@ -1,6 +1,7 @@
 package de.oswaldpitscheider.hivedirector.feature.harvest.batch
 
 import de.oswaldpitscheider.hivedirector.core.model.HarvestFilling
+import de.oswaldpitscheider.hivedirector.core.model.repository.FillingStockItems
 import de.oswaldpitscheider.hivedirector.core.model.validation.ValidationError
 import de.oswaldpitscheider.hivedirector.core.testing.FakeHarvestFillingRepository
 import de.oswaldpitscheider.hivedirector.core.testing.FakeHarvestRepository
@@ -160,4 +161,37 @@ class FillingEditViewModelTest {
         assertTrue(fillings.fillings.value.isEmpty())
         assertTrue(edit.state.value.closed)
     }
+
+    @Test
+    fun `ST-06 the items chosen for the jars, lids and labels are saved with the filling`() {
+        val jar = UUID(0, 501)
+        val lid = UUID(0, 502)
+        val edit = editOf()
+
+        edit.change { copy(jars = "40", items = FillingStockItems(jar, lid, null)) }
+        edit.save()
+
+        val saved = fillings.fillings.value.single()
+        assertEquals(listOf(jar, lid, null), listOf(saved.jarItemId, saved.lidItemId, saved.labelItemId))
+    }
+
+    @Test
+    fun `ST-06 a filling is opened with its items, and they can be taken away`() {
+        val jar = UUID(0, 501)
+        val filling = existing().copy(jarItemId = jar).also { fillings.fillings.value = listOf(it) }
+        val edit = editOf(filling.meta.id)
+
+        assertEquals(FillingStockItems(jar, null, null), edit.state.value.form.items)
+
+        edit.change { copy(items = FillingStockItems(null, null, null)) }
+        edit.save()
+
+        assertEquals(null, fillings.fillings.value.single().jarItemId)
+    }
+
+    @Test
+    fun `ST-06 a new filling has no items until some are chosen`() {
+        assertEquals(FillingStockItems(null, null, null), editOf().state.value.form.items)
+    }
 }
+

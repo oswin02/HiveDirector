@@ -195,4 +195,31 @@ enum class ValidationError {
 
     /** AC-01: a phone number holds at least 3 digits and only digits, spaces and `+ - ( ) /`, at most 30 characters. */
     PHONE_INVALID,
+    /** ST-02: an item needs a kind and a unit. */
+    KIND_MISSING,
+    UNIT_MISSING,
+
+    /** ST-01: the place of an item has at most 60 characters. */
+    PLACE_TOO_LONG,
+
+    /** ST-03: a quantity in pieces is a whole number. */
+    QUANTITY_NOT_WHOLE,
+
+    /** ST-05: a booking of nothing changes nothing. */
+    QUANTITY_ZERO,
+
+    /** ST-03: a quantity is missing. */
+    AMOUNT_MISSING,
+
+    /** ST-01: another live item has this name, ignoring case. */
+    STOCK_NAME_TAKEN,
+
+    /** ST-02: the kind and the unit of an item do not change after its first booking. */
+    STOCK_KIND_LOCKED,
+
+    /** ST-05, ST-06: the stock item does not exist or is deleted. */
+    STOCK_ITEM_NOT_FOUND,
+
+    /** ST-06: a filling names a jar, lid or label item of another kind. */
+    STOCK_ITEM_KIND_MISMATCH,
 }

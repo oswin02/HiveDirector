@@ -8,6 +8,12 @@
     <string name="nav_more">More</string>
     <string name="business_time">Time</string>
     <string name="business_logbook">Logbook</string>
+    <string name="business_stock">Stock</string>
+    <string name="business_low_stock_action">Show them</string>
+    <plurals name="business_low_stock">
+        <item quantity="one">%d item is at or below its minimum.</item>
+        <item quantity="other">%d items are at or below their minimum.</item>
+    </plurals>
     <string name="business_preview">Preview: the business area will become part of a paid subscription later. Everything about your bees stays free.</string>
     <string name="business_folder_stale">The business folder has not synced since %1$s. The money, customers and sales on this phone are the state of that day.</string>
     <string name="business_folder_stale_action">Open sync</string>

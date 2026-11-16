@@ -32,3 +32,6 @@ const val VISIBLE_HARVEST_FILLING = "deletedAt IS NULL AND batchId IN (SELECT id
 
 /** Live and its batch is live. */
 const val VISIBLE_HARVEST_LIQUEFACTION = "deletedAt IS NULL AND batchId IN (SELECT id FROM harvest_batch WHERE deletedAt IS NULL)"
+
+/** Live and its item is live (ST-12). */
+const val VISIBLE_STOCK_BOOKING = "deletedAt IS NULL AND itemId IN (SELECT id FROM stock_item WHERE deletedAt IS NULL)"

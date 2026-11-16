@@ -1,5 +1,7 @@
 package de.oswaldpitscheider.hivedirector.navigation
 
+import androidx.compose.ui.res.pluralStringResource
+import de.oswaldpitscheider.hivedirector.feature.stock.StockRoute
 import java.time.ZoneId
 import androidx.compose.material3.TextButton
 import de.oswaldpitscheider.hivedirector.feature.sync.SyncRoute
@@ -46,6 +48,7 @@ internal fun BusinessStartScreen(state: BusinessStartState, onOpen: (NavKey) -> 
                         modifier = Modifier.padding(16.dp),
                     )
                     state.folderHint?.let { hint -> FolderHint(hint, onOpenSync = { onOpen(SyncRoute) }) }
+                    if (state.lowStock > 0) LowStockHint(state.lowStock, onOpen = { onOpen(StockRoute(onlyLow = true)) })
                     state.entries.forEach { entry ->
                         ListItem(
                             headlineContent = { Text(stringResource(entry.title)) },
@@ -75,6 +78,15 @@ private fun FolderHint(hint: BusinessFolderHint, onOpenSync: () -> Unit) {
             color = MaterialTheme.colorScheme.error,
         )
         TextButton(onClick = onOpenSync) { Text(stringResource(R.string.business_folder_stale_action)) }
+    }
+}
+
+/** ST-10: how many items are at or below their minimum, with a way to the filtered stock list; no notification. */
+@Composable
+private fun LowStockHint(count: Int, onOpen: () -> Unit) {
+    Column(Modifier.padding(horizontal = 16.dp)) {
+        Text(pluralStringResource(R.plurals.business_low_stock, count, count), style = MaterialTheme.typography.bodyMedium)
+        TextButton(onClick = onOpen) { Text(stringResource(R.string.business_low_stock_action)) }
     }
 }
 

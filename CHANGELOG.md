@@ -19,11 +19,13 @@ How to write entries (docs/04-architecture/tech-stack-and-build.md#release-notes
 ### Deutsch
 
 #### Neu
+- Lager: Unter „Business“ führst du Material wie Gläser, Deckel, Etiketten, Futter und Behandlungsmittel mit Menge, Einheit, Mindestbestand und einem Text, wo es liegt. Du buchst Zu- und Abgänge oder zählst nach; die App bucht den Unterschied als Korrektur. Beim Abfüllen wählst du Glas, Deckel und Etikett, und der Bestand sinkt um die Zahl der Gläser. Artikel unter dem Mindestbestand zeigt die Startseite von Business an.
 - Business-Ordner: Unter „Sync“ verbindest du einen eigenen Ordner für die Geschäftsdaten des Betriebs, den nur bekommt, wer Geld, Kunden und Preise sehen soll. Trennst du ihn, werden diese Daten von diesem Handy entfernt; der Ordner behält sie. Wurde er 14 Tage nicht synchronisiert, weist der Bereich Business darauf hin.
 
 ### English
 
 #### New
+- Stock: under "Business" you keep material such as jars, lids, labels, feed and treatment products with quantity, unit, minimum stock and a text where it lies. You book items in and out or count them; the app books the difference as a correction. When you fill honey you choose the jar, lid and label, and the stock goes down by the number of jars. The Business start page points out items below their minimum.
 - Business folder: under "Sync" you connect a folder of its own for the business data of the operation, which only those get who are to see money, customers and prices. Disconnecting it removes this data from this phone; the folder keeps it. When it has not synced for 14 days, the Business area points it out.
 
 ## [0.26.0] – 2026-11-16

@@ -14,6 +14,10 @@ data class HarvestFillingInput(
     val labelTo: String = "",
     val jarGrams: String = "",
     val notes: String? = null,
+    /** ST-06: the stock items the filling used; each loses [jars] pieces. */
+    val jarItemId: UUID? = null,
+    val lidItemId: UUID? = null,
+    val labelItemId: UUID? = null,
 ) {
     fun toEntity(meta: RecordMeta, today: LocalDate): Validated<HarvestFilling> = validate {
         check(!date.isAfter(today), ValidationError.DATE_IN_FUTURE)
@@ -41,6 +45,9 @@ data class HarvestFillingInput(
                 labelTo = toNumber,
                 jarGrams = sizeNumber,
                 notes = normalizeText(notes),
+                jarItemId = jarItemId,
+                lidItemId = lidItemId,
+                labelItemId = labelItemId,
             )
         }
     }

@@ -1,5 +1,6 @@
 package de.oswaldpitscheider.hivedirector.feature.harvest
 
+import de.oswaldpitscheider.hivedirector.core.model.repository.FillingStockItems
 import androidx.compose.runtime.Composable
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
@@ -74,6 +75,8 @@ fun EntryProviderScope<NavKey>.harvestEntries(
     takePhoto: (remaining: Int) -> Unit,
     /** AT-07: the sync screen. */
     openSync: () -> Unit,
+    /** ST-06: the choice of the jar, lid and label item of a filling, from the stock feature; nothing while the business area is closed. */
+    fillingItems: @Composable (items: FillingStockItems, onChange: (FillingStockItems) -> Unit, isNew: Boolean) -> Unit,
 ) {
     entry<BatchListRoute> {
         BatchListScreen(
@@ -124,7 +127,7 @@ fun EntryProviderScope<NavKey>.harvestEntries(
     entry<ExtractionEditRoute> { route -> ExtractionEditScreen(route.batchId, route.id, onClose = back) }
     entry<CleaningListRoute> { CleaningListScreen(onAdd = { navigate(CleaningEditRoute(null)) }, onOpen = { navigate(CleaningEditRoute(it)) }, onBack = back) }
     entry<CleaningEditRoute> { route -> CleaningEditScreen(route.id, route.epochDay?.let(java.time.LocalDate::ofEpochDay), onClose = back) }
-    entry<FillingEditRoute> { route -> FillingEditScreen(route.batchId, route.id, onClose = back) }
+    entry<FillingEditRoute> { route -> FillingEditScreen(route.batchId, route.id, onClose = back, stockItems = fillingItems) }
     entry<LiquefactionEditRoute> { route -> LiquefactionEditScreen(route.batchId, route.id, onClose = back) }
     entry<AnalysisEditRoute> { route -> AnalysisEditScreen(route.batchId, route.id, onClose = back, onTakePhoto = takePhoto, onOpenSync = openSync) }
     entry<OpenRemovalsRoute> { OpenRemovalsScreen(onOpen = { colonyId, id -> navigate(RemovalEditRoute(colonyId, id)) }, onBack = back) }

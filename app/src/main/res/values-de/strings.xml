@@ -8,6 +8,12 @@
     <string name="nav_more">Mehr</string>
     <string name="business_time">Zeit</string>
     <string name="business_logbook">Fahrtenbuch</string>
+    <string name="business_stock">Lager</string>
+    <string name="business_low_stock_action">Anzeigen</string>
+    <plurals name="business_low_stock">
+        <item quantity="one">%d Artikel hat höchstens den Mindestbestand.</item>
+        <item quantity="other">%d Artikel haben höchstens den Mindestbestand.</item>
+    </plurals>
     <string name="business_preview">Vorschau: Der Bereich Business wird später Teil eines kostenpflichtigen Abos. Alles rund um deine Bienen bleibt kostenlos.</string>
     <string name="business_folder_stale">Der Business-Ordner wurde seit %1$s nicht mehr synchronisiert. Geld, Kunden und Verkäufe auf diesem Handy sind der Stand von diesem Tag.</string>
     <string name="business_folder_stale_action">Sync öffnen</string>

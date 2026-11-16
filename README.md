@@ -149,6 +149,7 @@ export ANDROID_HOME=$HOME/Android/Sdk
 | `feature/about/` | About screen: version, license, libraries, privacy note, error report |
 | `feature/time/` | Business: working hours with a timer, totals and CSV export |
 | `feature/logbook/` | Business: vehicles and trips with totals, CSV and PDF export |
+| `feature/stock/` | Business: material and stock, items with bookings, counting, the choice of items in the filling |
 | `build-logic/` | Gradle convention plugins shared by all modules |
 | `gradle/libs.versions.toml` | All dependency and plugin versions |
 | `tools/` | Helper scripts: issue check, release notes, store text check, app icon generator, checks of the web pages and the security files |

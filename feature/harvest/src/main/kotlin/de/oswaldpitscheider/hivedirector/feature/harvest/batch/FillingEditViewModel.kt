@@ -11,6 +11,7 @@ import de.oswaldpitscheider.hivedirector.core.model.HarvestFilling
 import de.oswaldpitscheider.hivedirector.core.model.RecordMeta
 import de.oswaldpitscheider.hivedirector.core.model.TimeZoneProvider
 import de.oswaldpitscheider.hivedirector.core.model.calculation.HoneyQuality
+import de.oswaldpitscheider.hivedirector.core.model.repository.FillingStockItems
 import de.oswaldpitscheider.hivedirector.core.model.repository.HarvestFillingRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.HarvestRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.WriteResult
@@ -34,6 +35,8 @@ data class FillingForm(
     val labelTo: String = "",
     val jarGrams: String = "",
     val notes: String = "",
+    /** ST-06: the stock items the jars, lids and labels come from; chosen by the stock feature through a slot. */
+    val items: FillingStockItems = FillingStockItems(null, null, null),
 )
 
 /** Fields that can show an error message. */
@@ -103,7 +106,10 @@ class FillingEditViewModel @AssistedInject constructor(
 
     private fun persist(askFirst: Boolean) {
         val form = _state.value.form
-        val input = HarvestFillingInput(batchId, form.date, form.jars, form.labelFrom, form.labelTo, form.jarGrams, form.notes)
+        val input = HarvestFillingInput(
+            batchId, form.date, form.jars, form.labelFrom, form.labelTo, form.jarGrams, form.notes,
+            form.items.jarItemId, form.items.lidItemId, form.items.labelItemId,
+        )
         viewModelScope.launch {
             if (askFirst) {
                 val parsed = input.toEntity(RecordMeta.FORM_CHECK, LocalDate.MAX)
@@ -150,6 +156,7 @@ private fun HarvestFilling.toForm() = FillingForm(
     labelTo = labelTo?.toString().orEmpty(),
     jarGrams = jarGrams?.toString().orEmpty(),
     notes = notes.orEmpty(),
+    items = FillingStockItems(jarItemId, lidItemId, labelItemId),
 )
 
 private fun Set<ValidationError>.toFieldErrors(): Map<FillingField, ValidationError> = mapNotNull { error ->

@@ -16,6 +16,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import de.oswaldpitscheider.hivedirector.core.model.repository.FillingStockItems
 import de.oswaldpitscheider.hivedirector.core.model.validation.ValidationError
 import de.oswaldpitscheider.hivedirector.core.ui.component.AppTopBar
 import de.oswaldpitscheider.hivedirector.core.ui.component.ConfirmDeleteDialog
@@ -34,6 +35,8 @@ internal fun FillingEditScreen(
     batchId: UUID,
     id: UUID?,
     onClose: () -> Unit,
+    /** ST-06: the choice of the jar, lid and label item, from the stock feature; shows nothing while the business area is closed. */
+    stockItems: @Composable (items: FillingStockItems, onChange: (FillingStockItems) -> Unit, isNew: Boolean) -> Unit = { _, _, _ -> },
     viewModel: FillingEditViewModel = hiltViewModel<FillingEditViewModel, FillingEditViewModel.Factory>(
         key = "filling/$batchId/$id",
         creationCallback = { it.create(batchId, id) },
@@ -90,6 +93,7 @@ internal fun FillingEditScreen(
                 error = state.errors[FillingField.JAR_SIZE]?.let { stringResource(R.string.harvest_filling_error_size) },
                 wholeNumber = true,
             )
+            stockItems(form.items, { viewModel.update(form.copy(items = it)) }, state.isNew)
             FormTextField(stringResource(R.string.harvest_filling_notes), form.notes, { viewModel.update(form.copy(notes = it)) }, singleLine = false)
             FormActions(viewModel::save, onDelete = if (state.isNew) null else viewModel::requestDelete)
         }

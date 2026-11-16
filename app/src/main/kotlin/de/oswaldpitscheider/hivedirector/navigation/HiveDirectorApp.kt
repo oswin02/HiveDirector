@@ -95,7 +95,10 @@ import de.oswaldpitscheider.hivedirector.feature.settings.settingsEntries
 import de.oswaldpitscheider.hivedirector.feature.sync.SyncRoute
 import de.oswaldpitscheider.hivedirector.feature.sync.syncEntries
 import de.oswaldpitscheider.hivedirector.feature.sync.unreadSyncNotices
+import de.oswaldpitscheider.hivedirector.feature.harvest.FillingEditRoute
 import de.oswaldpitscheider.hivedirector.feature.logbook.logbookEntries
+import de.oswaldpitscheider.hivedirector.feature.stock.FillingItemChoice
+import de.oswaldpitscheider.hivedirector.feature.stock.stockEntries
 import de.oswaldpitscheider.hivedirector.feature.time.timeEntries
 import de.oswaldpitscheider.hivedirector.feature.templates.BatchTemplateRoute
 import de.oswaldpitscheider.hivedirector.feature.templates.TemplatesRoute
@@ -166,6 +169,12 @@ fun HiveDirectorApp(
             entryProvider = entryProvider {
                 timeEntries(navigate = backStack::navigate, back = { backStack.back() })
                 logbookEntries(navigate = backStack::navigate, back = { backStack.back() })
+                stockEntries(
+                    navigate = backStack::navigate,
+                    back = { backStack.back() },
+                    // ST-11: a tap on a filling in the history of an item opens that filling.
+                    openFilling = { batchId, fillingId -> backStack.navigate(FillingEditRoute(batchId, fillingId)) },
+                )
                 entry<BusinessRoute> { BusinessStartRoute(onOpen = backStack::navigate) }
                 entry<MoreRoute> {
                     MoreScreen(
@@ -240,6 +249,8 @@ fun HiveDirectorApp(
                     back = { backStack.back() },
                     scanRemovals = { backStack.navigate(ScanRemovalRoute) },
                     printContainerLabels = { backStack.navigate(ContainerLabelsRoute(it)) },
+                    // ST-06: the stock choice sits in the filling form, but only while the business area is open (BU-02, BU-03).
+                    fillingItems = { items, onChange, isNew -> BusinessGated { FillingItemChoice(items, onChange, isNew) } },
                     scanContainer = { backStack.navigate(ScanContainerPickRoute) },
                     containerTasks = { containerId ->
                         val subject = TaskSubject.Container(containerId)
