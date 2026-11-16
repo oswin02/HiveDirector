@@ -2,6 +2,7 @@ package de.oswaldpitscheider.hivedirector.core.model.validation
 
 import de.oswaldpitscheider.hivedirector.core.model.Apiary
 import de.oswaldpitscheider.hivedirector.core.model.RecordMeta
+import java.util.UUID
 
 private val LATITUDE_RANGE = -90.0..90.0
 private val LONGITUDE_RANGE = -180.0..180.0
@@ -13,6 +14,7 @@ data class ApiaryInput(
     val latitude: Double? = null,
     val longitude: Double? = null,
     val notes: String? = null,
+    val contactId: UUID? = null,
 ) {
     fun toEntity(meta: RecordMeta): Validated<Apiary> = validate {
         val name = required(normalizeText(name), ValidationError.NAME_MISSING)
@@ -27,6 +29,7 @@ data class ApiaryInput(
                 latitude = latitude,
                 longitude = longitude,
                 notes = normalizeText(notes),
+                contactId = contactId,
             )
         }
     }

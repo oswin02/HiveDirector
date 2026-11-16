@@ -65,6 +65,8 @@ class HiveDirectorDatabaseTest {
             "treatment" to listOf("colonyId", "personId"),
             "harvest_entry" to listOf("batchId", "colonyId"),
             "task" to listOf("colonyId", "apiaryId", "personId"),
+            // AC-02: the apiaries of a contact are counted.
+            "apiary" to listOf("contactId"),
         )
         references.forEach { (table, columns) ->
             val indexed = strings("PRAGMA index_list($table)").flatMap { strings("PRAGMA index_info($it)") }
@@ -82,7 +84,7 @@ class HiveDirectorDatabaseTest {
     private companion object {
         val TABLES = listOf(
             "apiary", "hive", "colony", "colony_placement", "inspection",
-            "treatment", "harvest_batch", "harvest_entry", "task", "person", "hive_stay", "vehicle", "time_entry", "trip",
+            "treatment", "harvest_batch", "harvest_entry", "task", "person", "hive_stay", "vehicle", "time_entry", "trip", "contact",
         )
     }
 }

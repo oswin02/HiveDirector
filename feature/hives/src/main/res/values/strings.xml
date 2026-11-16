@@ -233,4 +233,41 @@
     <!-- WA-22 -->
     <string name="hives_apiary_add_task">Add task</string>
     <string name="hives_move_by_scan">Move hives here by scan</string>
+    <!-- AC-01 to AC-17: contacts of the apiaries -->
+    <string name="hives_contacts">Contacts</string>
+    <string name="hives_contacts_empty">No contacts yet. Add the owner of the land under an apiary.</string>
+    <string name="hives_contact">Contact</string>
+    <string name="hives_contact_add">Add contact</string>
+    <string name="hives_contact_new">New contact</string>
+    <string name="hives_contact_edit">Edit contact</string>
+    <string name="hives_contact_name">Name</string>
+    <string name="hives_contact_phone">Phone number</string>
+    <string name="hives_contact_notes">Notes</string>
+    <string name="hives_contact_from_phone">From phone contacts</string>
+    <string name="hives_contact_duplicate">%1$s has the same number. Save again to keep both.</string>
+    <string name="hives_contact_duplicate_new">%1$s has the same number. Tap OK again to keep both.</string>
+    <string name="hives_contact_call">Call %1$s</string>
+    <string name="hives_contact_copy">Copy number</string>
+    <string name="hives_contact_copied">Number copied</string>
+    <string name="hives_contact_no_dialer">No app to call this number.</string>
+    <string name="hives_contact_apiaries_none">No apiaries</string>
+    <string name="hives_contact_delete_title">Delete contact?</string>
+    <string name="hives_contact_delete_text">The contact is deleted. No apiary is deleted.</string>
+    <plurals name="hives_contact_delete_apiaries">
+        <item quantity="one">%1$d apiary loses its contact. No apiary is deleted.</item>
+        <item quantity="other">%1$d apiaries lose their contact. No apiary is deleted.</item>
+    </plurals>
+    <plurals name="hives_contact_apiaries">
+        <item quantity="one">%1$d apiary</item>
+        <item quantity="other">%1$d apiaries</item>
+    </plurals>
+    <string name="hives_apiary_contact">Owner of the land</string>
+    <string name="hives_apiary_contact_none">No contact</string>
+    <string name="hives_apiary_contact_choose">Choose contact</string>
+    <string name="hives_apiary_contact_remove">Remove contact</string>
+    <string name="hives_apiary_contact_new_pending">%1$s (new, saved with the apiary)</string>
+    <string name="hives_contact_filter_all">All contacts</string>
+    <string name="hives_error_phone_missing">Enter a phone number</string>
+    <string name="hives_error_phone_invalid">At least 3 digits; only digits, spaces and + - ( ) /, up to 30 characters</string>
+    <string name="hives_error_name_too_long">At most 60 characters</string>
 </resources>

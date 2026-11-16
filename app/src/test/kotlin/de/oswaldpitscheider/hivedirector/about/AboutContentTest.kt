@@ -97,6 +97,17 @@ class AboutContentTest {
         listOf("maps.app.goo.gl", "Google sieht dabei die IP-Adresse", "Google sees your phone's IP address").forEach { assertTrue(it, policy.contains(it)) }
     }
 
+    @Test
+    fun `AC-15 the privacy note and the privacy policy tell where names and numbers of third persons are kept and who is responsible`() {
+        val english = localized(Locale.ENGLISH).getString(AboutR.string.about_privacy)
+        val german = localized(Locale.GERMAN).getString(AboutR.string.about_privacy)
+        val policy = File("../PRIVACY.md").readText()
+
+        listOf("phone numbers of other people", "nowhere else", "right to keep them").forEach { assertTrue(it, english.contains(it)) }
+        listOf("Telefonnummern anderer Personen", "nirgends sonst", "Recht hast, sie aufzubewahren").forEach { assertTrue(it, german.contains(it)) }
+        listOf("### Kontakte der Bienenstände", "### Contacts of the apiaries", "nirgends sonst", "nowhere else").forEach { assertTrue(it, policy.contains(it)) }
+    }
+
     private fun localized(locale: Locale): Context =
         context.createConfigurationContext(Configuration(context.resources.configuration).apply { setLocale(locale) })
 }

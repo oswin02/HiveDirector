@@ -40,6 +40,7 @@ import java.util.UUID
         HarvestFillingEntity::class,
         HarvestLiquefactionEntity::class,
         HarvestCleaningEntity::class,
+        ContactEntity::class,
     ],
     version = HiveDirectorDatabase.VERSION,
     exportSchema = true,
@@ -86,6 +87,8 @@ abstract class HiveDirectorDatabase : RoomDatabase() {
 
     abstract fun vehicleDao(): VehicleDao
 
+    abstract fun contactDao(): ContactDao
+
     abstract fun tripDao(): TripDao
 
     abstract fun harvestBatchDao(): HarvestBatchDao
@@ -103,7 +106,7 @@ abstract class HiveDirectorDatabase : RoomDatabase() {
     abstract fun syncDao(): SyncDao
 
     companion object {
-        const val VERSION = 12
+        const val VERSION = 13
 
         /** LO-08: a colony's name becomes optional. SQLite cannot drop NOT NULL, so the table is rebuilt. */
         private val MIGRATION_1_2 = object : Migration(1, 2) {
@@ -358,7 +361,20 @@ abstract class HiveDirectorDatabase : RoomDatabase() {
             }
         }
 
+        /** AC-05, AC-13: the contacts of the apiaries; existing apiaries have no contact. */
+        private val MIGRATION_12_13 = object : Migration(12, 13) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE `apiary` ADD COLUMN `contactId` TEXT")
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_apiary_contactId` ON `apiary` (`contactId`)")
+                db.execSQL(
+                    "CREATE TABLE IF NOT EXISTS `contact` (`name` TEXT NOT NULL, `phone` TEXT NOT NULL, `notes` TEXT, `id` TEXT NOT NULL, " +
+                        "`version` INTEGER NOT NULL, `updatedAt` INTEGER NOT NULL, `updatedBy` TEXT NOT NULL, `deletedAt` INTEGER, " +
+                        "`syncedVersion` INTEGER, PRIMARY KEY(`id`))",
+                )
+            }
+        }
+
         /** Every schema change adds its migration here, with a test in MigrationTest. */
-        val MIGRATIONS: Array<Migration> = arrayOf(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9, MIGRATION_9_10, MIGRATION_10_11, MIGRATION_11_12)
+        val MIGRATIONS: Array<Migration> = arrayOf(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9, MIGRATION_9_10, MIGRATION_10_11, MIGRATION_11_12, MIGRATION_12_13)
     }
 }

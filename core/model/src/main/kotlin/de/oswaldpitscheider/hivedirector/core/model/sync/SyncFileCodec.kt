@@ -1,6 +1,7 @@
 package de.oswaldpitscheider.hivedirector.core.model.sync
 
 import de.oswaldpitscheider.hivedirector.core.model.Apiary
+import de.oswaldpitscheider.hivedirector.core.model.Contact
 import de.oswaldpitscheider.hivedirector.core.model.Colony
 import de.oswaldpitscheider.hivedirector.core.model.ColonyOrigin
 import de.oswaldpitscheider.hivedirector.core.model.ColonyPlacement
@@ -78,13 +79,13 @@ object SyncFileCodec {
      * record kinds of working at the apiary (format 3), the hive types (sync format, "Format 4", ADR 0042) and the
      * templates (format 5, TP-01).
      */
-    const val FORMAT_VERSION = 11
+    const val FORMAT_VERSION = 12
 
     /**
      * Upgrade steps for older files: the step at key n turns version n into n + 1. Format 1 has none: the app had
      * no users when format 2 replaced it, so a file of format 1 is not read (LO-03).
      */
-    private val upgrades: Map<Int, (JsonObject) -> JsonObject> = mapOf(2 to ::upgradeFrom2, 3 to ::upgradeFrom3, 4 to ::upgradeFrom4, 5 to ::upgradeFrom5, 6 to ::upgradeFrom6, 7 to ::upgradeFrom7, 8 to ::upgradeFrom8, 9 to ::upgradeFrom9, 10 to ::upgradeFrom10)
+    private val upgrades: Map<Int, (JsonObject) -> JsonObject> = mapOf(2 to ::upgradeFrom2, 3 to ::upgradeFrom3, 4 to ::upgradeFrom4, 5 to ::upgradeFrom5, 6 to ::upgradeFrom6, 7 to ::upgradeFrom7, 8 to ::upgradeFrom8, 9 to ::upgradeFrom9, 10 to ::upgradeFrom10, 11 to ::upgradeFrom11)
 
     /** WA-01 to WA-03: reminders become tasks, nothing has a person yet. WA-11: the apiary of a hive becomes a stay. */
     private fun upgradeFrom2(root: JsonObject): JsonObject {
@@ -210,6 +211,16 @@ object SyncFileCodec {
         )
     }
 
+    /** Format 12 (AC-13): there are no contacts yet, and no apiary has one. Tombstones keep only the common fields. A person file holds none of these. */
+    private fun upgradeFrom11(root: JsonObject): JsonObject {
+        if (root.stringOrNull("area") == AREA_PERSON) return root
+        val apiaries = (root["apiaries"] as? JsonArray).orEmpty().map { element ->
+            val apiary = element.jsonObject
+            if (apiary["deletedAt"] !is JsonNull) apiary else JsonObject(apiary + ("contactId" to JsonNull))
+        }
+        return JsonObject(root + ("apiaries" to JsonArray(apiaries)) + ("contacts" to JsonArray(emptyList())))
+    }
+
     private const val AREA_BEES = "bees"
     private const val AREA_PERSON = "person"
 
@@ -322,6 +333,8 @@ object SyncFileCodec {
             "latitude" to JsonPrimitive(record.latitude),
             "longitude" to JsonPrimitive(record.longitude),
             "notes" to record.notes.json(),
+            // Format 12 (AC-05): the owner of the land.
+            "contactId" to record.contactId.json(),
         )
         // Format 3: the apiary of a hive is in its stays (WA-11). Format 4: its type (HT-01).
         is Hive -> listOf(
@@ -428,6 +441,8 @@ object SyncFileCodec {
             "notes" to record.notes.json(),
         )
         // Format 11 (HQ-13): a cleaning of the extraction room; the sets are texts of codes.
+        // Format 12 (AC-01): the owner of the land under apiaries.
+        is Contact -> listOf("name" to record.name.json(), "phone" to record.phone.json(), "notes" to record.notes.json())
         is HarvestCleaning -> listOf(
             "date" to record.date.json(),
             "cleaned" to CleaningItem.join(record.cleaned).json(),
@@ -589,7 +604,7 @@ object SyncFileCodec {
         val record = when (kind) {
             RecordKind.APIARY -> Apiary(
                 meta, o.string("name"), o.stringOrNull("locationText"), o.doubleOrNull("latitude"),
-                o.doubleOrNull("longitude"), o.stringOrNull("notes"),
+                o.doubleOrNull("longitude"), o.stringOrNull("notes"), o.uuidOrNull("contactId"),
             )
             RecordKind.HIVE -> Hive(
                 meta, HiveNumber(o.string("number")), o.stringOrNull("name"), apiaryId = null,
@@ -635,6 +650,7 @@ object SyncFileCodec {
                 meta, o.uuid("batchId"), o.date("date"), o.int("honeyCelsius"), o.stringOrNull("device"), o.intOrNull("deviceCelsius"),
                 o.stringOrNull("notes"),
             )
+            RecordKind.CONTACT -> Contact(meta, o.string("name"), o.string("phone"), o.stringOrNull("notes"))
             RecordKind.HARVEST_CLEANING -> HarvestCleaning(
                 meta, o.date("date"), CleaningItem.parse(o.string("cleaned")), CleaningCheck.parse(o.string("checked")), o.stringOrNull("agent"),
                 o.uuidOrNull("personId"), o.stringOrNull("notes"),

@@ -3,10 +3,12 @@ package de.oswaldpitscheider.hivedirector.core.data.diagnostics
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import de.oswaldpitscheider.hivedirector.core.data.DatabaseTest
 import de.oswaldpitscheider.hivedirector.core.data.repository.RoomColonyRepository
+import de.oswaldpitscheider.hivedirector.core.data.repository.RoomContactRepository
 import de.oswaldpitscheider.hivedirector.core.data.repository.RoomInspectionRepository
 import de.oswaldpitscheider.hivedirector.core.model.Colony
 import de.oswaldpitscheider.hivedirector.core.model.repository.WriteResult
 import de.oswaldpitscheider.hivedirector.core.model.validation.ColonyInput
+import de.oswaldpitscheider.hivedirector.core.model.validation.ContactInput
 import de.oswaldpitscheider.hivedirector.core.model.validation.InspectionInput
 import de.oswaldpitscheider.hivedirector.core.testing.FakeErrorLog
 import kotlinx.coroutines.CoroutineScope
@@ -51,5 +53,18 @@ class RecordChangeTrailTest : DatabaseTest() {
 
         assertEquals(listOf("Changed colony", "Changed inspection"), log.steps.toList())
         assertFalse(log.steps.any { it.contains("Linde") || it.contains("Weisel") })
+    }
+
+    @Test
+    fun `AC-14 a change of a contact leaves its kind in the trail, without name, number or notes`() = runBlocking {
+        RecordChangeTrail(db, log).start(scope)
+        delay(200)
+        val contacts = RoomContactRepository(db, clock, ids, devices)
+
+        contacts.create(ContactInput("Anna Huber", "0471 123456", "Wiese hinter dem Hof"))
+        awaitSteps(1)
+
+        assertEquals(listOf("Changed contact"), log.steps.toList())
+        assertFalse(log.steps.any { it.contains("Anna") || it.contains("0471") || it.contains("Wiese") })
     }
 }

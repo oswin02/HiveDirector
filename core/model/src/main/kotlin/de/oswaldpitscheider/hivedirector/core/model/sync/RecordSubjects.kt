@@ -5,6 +5,7 @@ import de.oswaldpitscheider.hivedirector.core.model.Attachment
 import de.oswaldpitscheider.hivedirector.core.model.MedicinePurchase
 import de.oswaldpitscheider.hivedirector.core.model.Colony
 import de.oswaldpitscheider.hivedirector.core.model.ColonyPlacement
+import de.oswaldpitscheider.hivedirector.core.model.Contact
 import de.oswaldpitscheider.hivedirector.core.model.ContainerType
 import de.oswaldpitscheider.hivedirector.core.model.HarvestAnalysis
 import de.oswaldpitscheider.hivedirector.core.model.HarvestBatch
@@ -67,6 +68,7 @@ internal object RecordSubjects {
             is Attachment -> named(record.parentId)
             is MedicinePurchase -> record.product
             is Vehicle -> record.name
+            is Contact -> record.name
             // The hours and trips of a person name nothing: notices must not show them (ER-02, TT-08).
             is TimeEntry, is Trip -> null
         }

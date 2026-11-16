@@ -2,6 +2,7 @@ package de.oswaldpitscheider.hivedirector.navigation
 
 import de.oswaldpitscheider.hivedirector.feature.hives.ApiariesRoute
 import de.oswaldpitscheider.hivedirector.feature.hives.ColonyListRoute
+import de.oswaldpitscheider.hivedirector.feature.hives.ContactsRoute
 import de.oswaldpitscheider.hivedirector.feature.reminders.DueOverviewRoute
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
@@ -20,6 +21,11 @@ class TopLevelDestinationTest {
     @Test
     fun `LO-17 colonies is the area back leads to`() {
         assertEquals(TopLevelDestination.COLONIES, TopLevelDestination.START)
+    }
+
+    @Test
+    fun `AC-17 the contacts get no entry in the bottom bar`() {
+        assertEquals(false, TopLevelDestination.entries.any { it.root == ContactsRoute })
     }
 
     @Test

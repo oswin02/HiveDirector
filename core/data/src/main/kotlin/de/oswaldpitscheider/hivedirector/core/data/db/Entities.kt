@@ -11,7 +11,8 @@ import java.util.UUID
 // One table per synced record type. No foreign keys (ADR 0017); reference columns are indexed.
 // Enums are stored by their stable code, weights in grams, scales as numbers.
 
-@Entity(tableName = "apiary", primaryKeys = ["id"])
+/** Since version 13 with its [contactId] (AC-05). */
+@Entity(tableName = "apiary", primaryKeys = ["id"], indices = [Index("contactId")])
 data class ApiaryEntity(
     @Embedded val meta: MetaColumns,
     val name: String,
@@ -19,6 +20,22 @@ data class ApiaryEntity(
     val latitude: Double?,
     val longitude: Double?,
     val notes: String?,
+    val contactId: UUID? = null,
+)
+
+/** Since version 13 (AC-01): the owner of the land under apiaries. */
+@Entity(tableName = "contact", primaryKeys = ["id"])
+data class ContactEntity(
+    @Embedded val meta: MetaColumns,
+    val name: String,
+    val phone: String,
+    val notes: String?,
+)
+
+/** AC-02: a contact with the number of its live apiaries. */
+data class ContactWithApiaryCount(
+    @Embedded val contact: ContactEntity,
+    val apiaryCount: Int,
 )
 
 /** Up to version 3 with an `apiaryId`; since version 4 the apiary is in [HiveStayEntity] (WA-11). */

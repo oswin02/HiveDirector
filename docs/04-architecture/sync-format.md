@@ -1,8 +1,8 @@
 # HiveDirector – Sync Format
 
-As of: 2026-11-16. Status: binding; format 11 (M26) is in place.
+As of: 2026-11-16. Status: binding; format 12 (M29) is in place.
 
-This document describes the JSON file that devices share through the user's cloud storage, and how a sync run works. It describes format 2, which replaced format 1 (up to 0.10) in M12, and format 3, which adds the record kinds of M13 (see [format 3](#format-3)). Formats 4 to 8 add the hive types of M16, the templates of M17, the honey removal of M19, the label sizes and container types of M20 and the tasks of containers of M22 (see [format 4](#format-4) to [format 8](#format-8)). Formats 9 and 10 add the attachments and medicine purchases of M24 and, in M25, the vehicles and a file of its own for the hours and trips of each person (see [format 9](#format-9) and [format 10](#format-10)). Format 11 adds the honey quality of M26 (see [format 11](#format-11)). The records inside the file are described in the [data model](../03-domain/data-model.md). The binding rules are in the [requirements](../01-product/requirements.md).
+This document describes the JSON file that devices share through the user's cloud storage, and how a sync run works. It describes format 2, which replaced format 1 (up to 0.10) in M12, and format 3, which adds the record kinds of M13 (see [format 3](#format-3)). Formats 4 to 8 add the hive types of M16, the templates of M17, the honey removal of M19, the label sizes and container types of M20 and the tasks of containers of M22 (see [format 4](#format-4) to [format 8](#format-8)). Formats 9 and 10 add the attachments and medicine purchases of M24 and, in M25, the vehicles and a file of its own for the hours and trips of each person (see [format 9](#format-9) and [format 10](#format-10)). Format 11 adds the honey quality of M26 (see [format 11](#format-11)), format 12 the contacts of the apiaries of M29 (see [format 12](#format-12)). The records inside the file are described in the [data model](../03-domain/data-model.md). The binding rules are in the [requirements](../01-product/requirements.md).
 
 ## The File
 - Name: `hivedirector-bees.json.gz`, in the folder the user selected through the system dialog (the beekeeping area, LO-03).
@@ -244,6 +244,7 @@ SAF gives no file locking. Two devices can write at nearly the same time:
 | 9 | M24: attachments and medicine purchases, see [format 9](#format-9); files of format 8 are upgraded |
 | 10 | M25: vehicles, the person file with time entries and trips, see [format 10](#format-10); files of format 9 are upgraded |
 | 11 | M26: honey quality, see [format 11](#format-11); files of format 10 are upgraded |
+| 12 | M29: contacts of the apiaries, see [format 12](#format-12); files of format 11 are upgraded |
 
 ## Format 2
 Decided in [ADR 0032](../07-decisions/0032-sync-format-2.md); the app had not been released, so there is no upgrade step from format 1: a file `hivedirector-sync.json` is not looked at, and content of format 1 is reported as damaged (LO-03).
@@ -316,6 +317,13 @@ Adds the honey quality of M26 ([honey quality](../02-features/honey-quality.md),
 - **Beekeeping file.** As format 10. `harvestBatches` gain `qualityClass` (text or `null`) and `qualityMark` (Boolean) after their other fields; `harvestExtractions` gain `waterMilli` (number or `null`) after `amountGrams`. New arrays `harvestAnalyses` (`batchId`, `date`, `lab`, `waterMilli`, `hmfMilli`, `diastaseMilli`, `sugarSumMilli`, `sucroseMilli`, `insolubleMilli`, `freeAcidsMilli`, `conductivityMilli`, `notes`), `harvestFillings` (`batchId`, `date`, `jars`, `labelFrom`, `labelTo`, `jarGrams`, `notes`) `harvestLiquefactions` (`batchId`, `date`, `honeyCelsius`, `device`, `deviceCelsius`, `notes`) and `harvestCleanings` (`date`, `cleaned`, `checked`, `agent`, `personId`, `notes`), written after `vehicles` in this order. `attachments` gain `analysisId` after `purchaseId`; the kind `LAB_REPORT` is new. The person files do not change.
 - **Upgrade from format 10.** The four arrays start empty; every batch gets `qualityClass` `null` and `qualityMark` `false`; every extraction gets `waterMilli` `null`; every attachment gets `analysisId` `null`.
 - **Checks.** An analysis, filling or re-liquefying whose batch is deleted is hidden with it (cascade, HQ-12; SY-15 for one that arrives later), and so is a lab report whose analysis is deleted (AT-09).
+
+## Format 12
+Adds the contacts of the apiaries of M29 ([apiary contacts](../02-features/apiary-contacts.md)).
+
+- **Beekeeping file.** As format 11, plus the array `contacts` (`name`, `phone`, `notes`), written after `harvestCleanings`; `apiaries` gain `contactId` (UUID or `null`) after their other fields. The person files do not change (AC-16).
+- **Upgrade from format 11.** `contacts` starts empty; every apiary gets `contactId` `null`.
+- **Checks.** An apiary whose contact is deleted keeps `contactId` and shows no contact (soft reference, AC-10, AC-12).
 
 ## Tests
 Run against a fake file, never against real cloud storage.

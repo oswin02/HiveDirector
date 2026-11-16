@@ -10,6 +10,7 @@ import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.ValueSource
+import java.util.UUID
 
 class ApiaryInputTest {
 
@@ -81,5 +82,23 @@ class ApiaryInputTest {
         val meta = testMeta()
 
         assertEquals(meta, input.toEntity(meta).valid().meta)
+    }
+
+    @Test
+    fun `AC-05 an apiary has at most one contact, and none by default`() {
+        val contactId = UUID.fromString("00000000-0000-0000-0000-0000000000c1")
+
+        assertNull(input.toEntity(testMeta()).valid().contactId)
+        assertEquals(contactId, input.copy(contactId = contactId).toEntity(testMeta()).valid().contactId)
+    }
+
+    @Test
+    fun `AC-06 two apiaries can share one contact`() {
+        val contactId = UUID.fromString("00000000-0000-0000-0000-0000000000c1")
+
+        val first = ApiaryInput(name = "Home", contactId = contactId).toEntity(testMeta()).valid()
+        val second = ApiaryInput(name = "Meadow", contactId = contactId).toEntity(testMeta()).valid()
+
+        assertEquals(first.contactId, second.contactId)
     }
 }

@@ -1,6 +1,6 @@
 # Feature – Contacts of the Apiaries
 
-As of: 2026-11-15. Status: **draft**, waits for the owner's confirmation. Taken up from the backlog (EXT-21) for milestone M29 on 2026-11-15. Wish of the owner: keep the name and the phone number of the people who let him use their land, reach them from the apiary, and see which apiaries belong to whom. Decisions of the owner on 2026-11-15: **one contact per apiary**, a contact can have several apiaries; own milestone. The feature is free, not part of the business area ([ADR 0036](../07-decisions/0036-business-area-is-premium.md)): everybody who works at an apiary needs the number.
+As of: 2026-11-16. Status: binding, confirmed by the owner on 2026-11-16. Taken up from the backlog (EXT-21) for milestone M29 on 2026-11-15. Wish of the owner: keep the name and the phone number of the people who let him use their land, reach them from the apiary, and see which apiaries belong to whom. Decisions of the owner on 2026-11-15: **one contact per apiary**, a contact can have several apiaries; own milestone. The feature is free, not part of the business area ([ADR 0036](../07-decisions/0036-business-area-is-premium.md)): everybody who works at an apiary needs the number.
 
 ## User Stories
 - As a beekeeper, I keep the name and phone number of the owner of the land under an apiary, so I can call before I go there.

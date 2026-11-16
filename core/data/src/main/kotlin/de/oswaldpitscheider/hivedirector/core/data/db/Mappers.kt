@@ -2,6 +2,7 @@ package de.oswaldpitscheider.hivedirector.core.data.db
 
 import java.util.UUID
 import de.oswaldpitscheider.hivedirector.core.model.Apiary
+import de.oswaldpitscheider.hivedirector.core.model.Contact
 import de.oswaldpitscheider.hivedirector.core.model.Colony
 import de.oswaldpitscheider.hivedirector.core.model.ColonyOrigin
 import de.oswaldpitscheider.hivedirector.core.model.ColonyPlacement
@@ -59,9 +60,13 @@ private fun <T> decode(code: String, kind: String, fromCode: (String) -> T?): T 
     checkNotNull(fromCode(code)) { "Unknown $kind code in the database: '$code'" }
 
 fun Apiary.toEntity(syncedVersion: Int?) =
-    ApiaryEntity(meta.toColumns(syncedVersion), name, locationText, latitude, longitude, notes)
+    ApiaryEntity(meta.toColumns(syncedVersion), name, locationText, latitude, longitude, notes, contactId)
 
-fun ApiaryEntity.toDomain() = Apiary(meta.toDomain(), name, locationText, latitude, longitude, notes)
+fun ApiaryEntity.toDomain() = Apiary(meta.toDomain(), name, locationText, latitude, longitude, notes, contactId)
+
+fun Contact.toEntity(syncedVersion: Int?) = ContactEntity(meta.toColumns(syncedVersion), name, phone, notes)
+
+fun ContactEntity.toDomain() = Contact(meta.toDomain(), name, phone, notes)
 
 /** The apiary is not stored with the hive; it comes from the open stay (WA-11). */
 fun Hive.toEntity(syncedVersion: Int?) =

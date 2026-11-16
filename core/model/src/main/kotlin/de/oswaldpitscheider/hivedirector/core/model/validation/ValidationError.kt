@@ -189,4 +189,10 @@ enum class ValidationError {
 
     /** HQ-13: the cleaning agent is 1 to 60 characters when something was cleaned. */
     AGENT_INVALID,
+
+    /** AC-01: a contact needs a phone number. */
+    PHONE_MISSING,
+
+    /** AC-01: a phone number holds at least 3 digits and only digits, spaces and `+ - ( ) /`, at most 30 characters. */
+    PHONE_INVALID,
 }

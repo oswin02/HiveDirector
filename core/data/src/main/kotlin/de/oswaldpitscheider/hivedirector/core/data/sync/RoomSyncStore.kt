@@ -13,6 +13,7 @@ import de.oswaldpitscheider.hivedirector.core.model.ContainerType
 import de.oswaldpitscheider.hivedirector.core.model.MedicinePurchase
 import de.oswaldpitscheider.hivedirector.core.model.HarvestBatch
 import de.oswaldpitscheider.hivedirector.core.model.HarvestCleaning
+import de.oswaldpitscheider.hivedirector.core.model.Contact
 import de.oswaldpitscheider.hivedirector.core.model.HarvestContainer
 import de.oswaldpitscheider.hivedirector.core.model.HarvestEntry
 import de.oswaldpitscheider.hivedirector.core.model.HarvestAnalysis
@@ -108,6 +109,7 @@ class RoomSyncStore @Inject constructor(private val db: HiveDirectorDatabase) {
             dao.upsertHarvestFillings(records.filterIsInstance<HarvestFilling>().map { it.toEntity(it.meta.version) })
             dao.upsertHarvestLiquefactions(records.filterIsInstance<HarvestLiquefaction>().map { it.toEntity(it.meta.version) })
             dao.upsertHarvestCleanings(records.filterIsInstance<HarvestCleaning>().map { it.toEntity(it.meta.version) })
+            dao.upsertContacts(records.filterIsInstance<Contact>().map { it.toEntity(it.meta.version) })
 
             dao.purgeApiaries(purgeBefore)
             dao.purgeHives(purgeBefore)
@@ -136,6 +138,7 @@ class RoomSyncStore @Inject constructor(private val db: HiveDirectorDatabase) {
             dao.purgeHarvestFillings(purgeBefore)
             dao.purgeHarvestLiquefactions(purgeBefore)
             dao.purgeHarvestCleanings(purgeBefore)
+            dao.purgeContacts(purgeBefore)
         }
     }
 
@@ -199,5 +202,6 @@ class RoomSyncStore @Inject constructor(private val db: HiveDirectorDatabase) {
             dao.allHarvestAnalyses().map { it.toDomain() to it.meta } +
             dao.allHarvestFillings().map { it.toDomain() to it.meta } +
             dao.allHarvestLiquefactions().map { it.toDomain() to it.meta } +
-            dao.allHarvestCleanings().map { it.toDomain() to it.meta }
+            dao.allHarvestCleanings().map { it.toDomain() to it.meta } +
+            dao.allContacts().map { it.toDomain() to it.meta }
 }

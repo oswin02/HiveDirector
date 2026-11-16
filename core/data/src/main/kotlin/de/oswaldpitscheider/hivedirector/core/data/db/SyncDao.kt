@@ -21,7 +21,10 @@ interface SyncDao {
             "UNION ALL SELECT id, version FROM harvest_extraction UNION ALL SELECT id, version FROM harvest_container " +
             "UNION ALL SELECT id, version FROM container_type UNION ALL SELECT id, version FROM attachment " +
             "UNION ALL SELECT id, version FROM medicine_purchase UNION ALL SELECT id, version FROM vehicle " +
-            "UNION ALL SELECT id, version FROM time_entry UNION ALL SELECT id, version FROM trip",
+            "UNION ALL SELECT id, version FROM time_entry UNION ALL SELECT id, version FROM trip " +
+            "UNION ALL SELECT id, version FROM harvest_analysis UNION ALL SELECT id, version FROM harvest_filling " +
+            "UNION ALL SELECT id, version FROM harvest_liquefaction UNION ALL SELECT id, version FROM harvest_cleaning " +
+            "UNION ALL SELECT id, version FROM contact",
     )
     suspend fun versions(): List<RecordVersion>
 
@@ -241,6 +244,15 @@ interface SyncDao {
     @Query("DELETE FROM harvest_cleaning WHERE deletedAt IS NOT NULL AND deletedAt < :before")
     suspend fun purgeHarvestCleanings(before: Instant)
 
+    @Query("SELECT * FROM contact")
+    suspend fun allContacts(): List<ContactEntity>
+
+    @Upsert
+    suspend fun upsertContacts(rows: List<ContactEntity>)
+
+    @Query("DELETE FROM contact WHERE deletedAt IS NOT NULL AND deletedAt < :before")
+    suspend fun purgeContacts(before: Instant)
+
     @Query("SELECT * FROM vehicle")
     suspend fun allVehicles(): List<VehicleEntity>
 
@@ -320,7 +332,12 @@ private const val UNSYNCED_BEES = "SELECT " +
     "(SELECT COUNT(*) FROM container_type WHERE " + UNSYNCED + ") + " +
     "(SELECT COUNT(*) FROM attachment WHERE " + UNSYNCED + ") + " +
     "(SELECT COUNT(*) FROM medicine_purchase WHERE " + UNSYNCED + ") + " +
-    "(SELECT COUNT(*) FROM vehicle WHERE " + UNSYNCED + ")"
+    "(SELECT COUNT(*) FROM vehicle WHERE " + UNSYNCED + ") + " +
+    "(SELECT COUNT(*) FROM harvest_analysis WHERE " + UNSYNCED + ") + " +
+    "(SELECT COUNT(*) FROM harvest_filling WHERE " + UNSYNCED + ") + " +
+    "(SELECT COUNT(*) FROM harvest_liquefaction WHERE " + UNSYNCED + ") + " +
+    "(SELECT COUNT(*) FROM harvest_cleaning WHERE " + UNSYNCED + ") + " +
+    "(SELECT COUNT(*) FROM contact WHERE " + UNSYNCED + ")"
 
 /** BU-04: the files of the persons count too, so a change of the hours starts a sync. */
 private const val UNSYNCED_ALL = UNSYNCED_BEES + " + " +

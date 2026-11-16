@@ -233,4 +233,41 @@
     <!-- WA-22 -->
     <string name="hives_apiary_add_task">Aufgabe hinzufügen</string>
     <string name="hives_move_by_scan">Beuten hierher scannen</string>
+    <!-- AC-01 bis AC-17: Kontakte der Bienenstände -->
+    <string name="hives_contacts">Kontakte</string>
+    <string name="hives_contacts_empty">Noch keine Kontakte. Lege den Besitzer des Grunds unter einem Bienenstand an.</string>
+    <string name="hives_contact">Kontakt</string>
+    <string name="hives_contact_add">Kontakt hinzufügen</string>
+    <string name="hives_contact_new">Neuer Kontakt</string>
+    <string name="hives_contact_edit">Kontakt bearbeiten</string>
+    <string name="hives_contact_name">Name</string>
+    <string name="hives_contact_phone">Telefonnummer</string>
+    <string name="hives_contact_notes">Notizen</string>
+    <string name="hives_contact_from_phone">Aus den Telefonkontakten</string>
+    <string name="hives_contact_duplicate">%1$s hat dieselbe Nummer. Nochmals speichern, um beide zu behalten.</string>
+    <string name="hives_contact_duplicate_new">%1$s hat dieselbe Nummer. Nochmals auf OK tippen, um beide zu behalten.</string>
+    <string name="hives_contact_call">%1$s anrufen</string>
+    <string name="hives_contact_copy">Nummer kopieren</string>
+    <string name="hives_contact_copied">Nummer kopiert</string>
+    <string name="hives_contact_no_dialer">Keine App zum Anrufen dieser Nummer.</string>
+    <string name="hives_contact_apiaries_none">Keine Bienenstände</string>
+    <string name="hives_contact_delete_title">Kontakt löschen?</string>
+    <string name="hives_contact_delete_text">Der Kontakt wird gelöscht. Kein Bienenstand wird gelöscht.</string>
+    <plurals name="hives_contact_delete_apiaries">
+        <item quantity="one">%1$d Bienenstand verliert seinen Kontakt. Kein Bienenstand wird gelöscht.</item>
+        <item quantity="other">%1$d Bienenstände verlieren ihren Kontakt. Kein Bienenstand wird gelöscht.</item>
+    </plurals>
+    <plurals name="hives_contact_apiaries">
+        <item quantity="one">%1$d Bienenstand</item>
+        <item quantity="other">%1$d Bienenstände</item>
+    </plurals>
+    <string name="hives_apiary_contact">Besitzer des Grunds</string>
+    <string name="hives_apiary_contact_none">Kein Kontakt</string>
+    <string name="hives_apiary_contact_choose">Kontakt wählen</string>
+    <string name="hives_apiary_contact_remove">Kontakt entfernen</string>
+    <string name="hives_apiary_contact_new_pending">%1$s (neu, wird mit dem Bienenstand gespeichert)</string>
+    <string name="hives_contact_filter_all">Alle Kontakte</string>
+    <string name="hives_error_phone_missing">Gib eine Telefonnummer ein</string>
+    <string name="hives_error_phone_invalid">Mindestens 3 Ziffern; nur Ziffern, Leerzeichen und + - ( ) /, höchstens 30 Zeichen</string>
+    <string name="hives_error_name_too_long">Höchstens 60 Zeichen</string>
 </resources>

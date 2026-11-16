@@ -7,7 +7,16 @@ import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
 import dagger.hilt.android.lifecycle.HiltViewModel
 import de.oswaldpitscheider.hivedirector.core.model.Apiary
+import de.oswaldpitscheider.hivedirector.core.model.Contact
 import de.oswaldpitscheider.hivedirector.core.model.PositionProvider
+import de.oswaldpitscheider.hivedirector.core.model.RecordMeta
+import de.oswaldpitscheider.hivedirector.core.model.repository.ContactRepository
+import de.oswaldpitscheider.hivedirector.feature.hives.contact.ContactField
+import de.oswaldpitscheider.hivedirector.feature.hives.contact.ContactForm
+import de.oswaldpitscheider.hivedirector.feature.hives.contact.DuplicateWarning
+import de.oswaldpitscheider.hivedirector.feature.hives.contact.PhoneContact
+import de.oswaldpitscheider.hivedirector.feature.hives.contact.withPhoneContact
+import de.oswaldpitscheider.hivedirector.feature.hives.contact.toFieldErrors as toContactErrors
 import de.oswaldpitscheider.hivedirector.core.model.PositionResult
 import de.oswaldpitscheider.hivedirector.core.model.calculation.PositionText
 import de.oswaldpitscheider.hivedirector.core.model.diagnostics.ErrorLog
@@ -52,9 +61,31 @@ data class ApiaryEditState(
     /** AL-03: the phone is looking for a position; the button shows progress and can cancel. */
     val searching: Boolean = false,
     val positionMessage: PositionMessage? = null,
+    /** AC-05: the contact of the apiary as chosen; saved only with "Save". */
+    val contact: ApiaryContact? = null,
+    /** AC-05: the dialog that creates a new contact in the same step. */
+    val newContact: NewContactDialog? = null,
+    /** AC-05: the live contacts to choose from, by name. */
+    val contacts: List<Contact> = emptyList(),
     /** The screen should close: saved, deleted, or the apiary no longer exists. */
     val closed: Boolean = false,
 )
+
+/** AC-05: an existing contact, or a new one that is created when the apiary is saved. */
+sealed interface ApiaryContact {
+    data class Existing(val id: UUID) : ApiaryContact
+    data class New(val form: ContactForm) : ApiaryContact
+}
+
+/** AC-05, AC-04: the form of a new contact with its problems and the name of a contact with the same number. */
+data class NewContactDialog(
+    val form: ContactForm = ContactForm(),
+    val errors: Map<ContactField, ValidationError> = emptyMap(),
+    /** Confirming the number warned about again takes the contact anyway. */
+    val warning: DuplicateWarning = DuplicateWarning(),
+) {
+    val duplicateOf: String? get() = warning.duplicateOf
+}
 
 /** Creates an apiary when [id] is null, otherwise edits or deletes it (HM-01–04). */
 @HiltViewModel(assistedFactory = ApiaryEditViewModel.Factory::class)
@@ -65,6 +96,7 @@ class ApiaryEditViewModel @AssistedInject constructor(
     private val repository: ApiaryRepository,
     private val position: PositionProvider,
     private val log: ErrorLog,
+    private val contacts: ContactRepository,
 ) : ViewModel() {
 
     @AssistedFactory
@@ -89,9 +121,48 @@ class ApiaryEditViewModel @AssistedInject constructor(
             viewModelScope.launch {
                 val apiary = repository.observe(id).first()
                 _state.update {
-                    if (apiary == null) it.copy(loading = false, closed = true) else it.copy(loading = false, form = apiary.toForm().withShared(shared))
+                    if (apiary == null) {
+                        it.copy(loading = false, closed = true)
+                    } else {
+                        it.copy(loading = false, form = apiary.toForm().withShared(shared), contact = apiary.contactId?.let(ApiaryContact::Existing))
+                    }
                 }
             }
+        }
+        viewModelScope.launch {
+            contacts.observeAll().collect { all -> _state.update { it.copy(contacts = all.map { summary -> summary.contact }) } }
+        }
+    }
+
+    /** AC-05: an existing contact for the apiary. */
+    fun chooseContact(contactId: UUID) = _state.update { it.copy(contact = ApiaryContact.Existing(contactId)) }
+
+    /** AC-05: the apiary keeps no contact; the contact itself stays. */
+    fun removeContact() = _state.update { it.copy(contact = null) }
+
+    fun startNewContact() = _state.update { it.copy(newContact = NewContactDialog()) }
+
+    fun updateNewContact(form: ContactForm) = _state.update { state ->
+        state.copy(newContact = state.newContact?.let { it.copy(form = form, warning = it.warning.afterEdit(form.phone)) })
+    }
+
+    /** AC-09: name and number from the phone's contacts fill the new contact. */
+    fun takeFromPhoneForNewContact(picked: PhoneContact) {
+        val dialog = _state.value.newContact ?: return
+        updateNewContact(dialog.form.withPhoneContact(picked))
+    }
+
+    fun dismissNewContact() = _state.update { it.copy(newContact = null) }
+
+    /** AC-05: takes the new contact for the apiary when it is valid; AC-04: warns once about a number another contact has. */
+    fun confirmNewContact() = _state.update { state ->
+        val dialog = state.newContact ?: return@update state
+        val errors = dialog.form.errors()
+        val warning = dialog.warning.check(dialog.form, state.contacts, except = null)
+        when {
+            errors.isNotEmpty() -> state.copy(newContact = dialog.copy(errors = errors))
+            warning != null -> state.copy(newContact = dialog.copy(errors = emptyMap(), warning = warning))
+            else -> state.copy(newContact = null, contact = ApiaryContact.New(dialog.form))
         }
     }
 
@@ -152,15 +223,36 @@ class ApiaryEditViewModel @AssistedInject constructor(
             _state.update { it.copy(errors = formatErrors) }
             return
         }
+        val contact = _state.value.contact
         val input = ApiaryInput(
             name = form.name,
             locationText = form.locationText,
             latitude = (latitude as Validated.Valid).value,
             longitude = (longitude as Validated.Valid).value,
             notes = form.notes,
+            contactId = (contact as? ApiaryContact.Existing)?.id,
         )
+        // AC-05: a new contact is created only for an apiary that can be saved.
+        val apiaryErrors = input.toEntity(RecordMeta.FORM_CHECK)
+        if (apiaryErrors is Validated.Invalid) {
+            _state.update { it.copy(errors = apiaryErrors.errors.toFieldErrors(form)) }
+            return
+        }
         viewModelScope.launch {
-            val result = if (id == null) repository.create(input) else repository.update(id, input)
+            val contactId = when (contact) {
+                is ApiaryContact.New -> when (val created = contacts.create(contact.form.toInput())) {
+                    is WriteResult.Saved -> created.value.meta.id
+                    is WriteResult.Rejected -> {
+                        _state.update { it.copy(newContact = NewContactDialog(contact.form, created.errors.toContactErrors())) }
+                        return@launch
+                    }
+                    WriteResult.NotFound -> null
+                }
+                is ApiaryContact.Existing -> contact.id
+                null -> null
+            }
+            val toSave = input.copy(contactId = contactId)
+            val result = if (id == null) repository.create(toSave) else repository.update(id, toSave)
             _state.update {
                 when (result) {
                     is WriteResult.Rejected -> it.copy(errors = result.errors.toFieldErrors(form))

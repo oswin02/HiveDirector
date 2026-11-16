@@ -3,10 +3,15 @@ package de.oswaldpitscheider.hivedirector.feature.hives.apiary
 import de.oswaldpitscheider.hivedirector.core.model.PositionResult
 import de.oswaldpitscheider.hivedirector.core.model.validation.ValidationError
 import de.oswaldpitscheider.hivedirector.core.testing.FakeApiaryRepository
+import de.oswaldpitscheider.hivedirector.core.testing.FakeContactRepository
 import de.oswaldpitscheider.hivedirector.core.testing.FakeErrorLog
 import de.oswaldpitscheider.hivedirector.core.testing.MainDispatcherExtension
 import de.oswaldpitscheider.hivedirector.core.testing.apiary
+import de.oswaldpitscheider.hivedirector.core.testing.contact
 import de.oswaldpitscheider.hivedirector.feature.hives.FakePositionProvider
+import de.oswaldpitscheider.hivedirector.feature.hives.contact.ContactField
+import de.oswaldpitscheider.hivedirector.feature.hives.contact.ContactForm
+import de.oswaldpitscheider.hivedirector.feature.hives.contact.PhoneContact
 import kotlinx.coroutines.CompletableDeferred
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
@@ -24,10 +29,12 @@ class ApiaryEditViewModelTest {
 
     private val repository = FakeApiaryRepository().apply { apiaries.value = emptyList() }
 
+    private val contacts = FakeContactRepository(repository.apiaries)
+
     private val position = FakePositionProvider()
     private val log = FakeErrorLog()
 
-    private fun newApiary(latitude: Double? = null, longitude: Double? = null) = ApiaryEditViewModel(id = null, latitude = latitude, longitude = longitude, repository = repository, position = position, log = log)
+    private fun newApiary(latitude: Double? = null, longitude: Double? = null) = ApiaryEditViewModel(id = null, latitude = latitude, longitude = longitude, repository = repository, position = position, log = log, contacts = contacts)
 
     private val saved get() = repository.apiaries.value.orEmpty()
 
@@ -120,7 +127,7 @@ class ApiaryEditViewModelTest {
     fun `an existing apiary is shown in the form and can be changed`() {
         val home = apiary("Home", locationText = "Behind the house").copy(latitude = 46.5, longitude = 11.25)
         repository.apiaries.value = listOf(home)
-        val viewModel = ApiaryEditViewModel(id = home.meta.id, latitude = null, longitude = null, repository = repository, position = position, log = log)
+        val viewModel = ApiaryEditViewModel(id = home.meta.id, latitude = null, longitude = null, repository = repository, position = position, log = log, contacts = contacts)
 
         assertEquals(
             ApiaryForm(name = "Home", locationText = "Behind the house", latitude = "46.5", longitude = "11.25"),
@@ -135,7 +142,7 @@ class ApiaryEditViewModelTest {
 
     @Test
     fun `a missing apiary closes the screen`() {
-        val viewModel = ApiaryEditViewModel(id = UUID.randomUUID(), latitude = null, longitude = null, repository = repository, position = position, log = log)
+        val viewModel = ApiaryEditViewModel(id = UUID.randomUUID(), latitude = null, longitude = null, repository = repository, position = position, log = log, contacts = contacts)
 
         assertTrue(viewModel.state.value.closed)
     }
@@ -144,7 +151,7 @@ class ApiaryEditViewModelTest {
     fun `HM-03 deleting asks for confirmation first`() {
         val home = apiary("Home")
         repository.apiaries.value = listOf(home)
-        val viewModel = ApiaryEditViewModel(id = home.meta.id, latitude = null, longitude = null, repository = repository, position = position, log = log)
+        val viewModel = ApiaryEditViewModel(id = home.meta.id, latitude = null, longitude = null, repository = repository, position = position, log = log, contacts = contacts)
 
         viewModel.requestDelete()
 
@@ -156,7 +163,7 @@ class ApiaryEditViewModelTest {
     fun `HM-03 a confirmed deletion deletes the apiary and closes the screen`() {
         val home = apiary("Home")
         repository.apiaries.value = listOf(home)
-        val viewModel = ApiaryEditViewModel(id = home.meta.id, latitude = null, longitude = null, repository = repository, position = position, log = log)
+        val viewModel = ApiaryEditViewModel(id = home.meta.id, latitude = null, longitude = null, repository = repository, position = position, log = log, contacts = contacts)
 
         viewModel.requestDelete()
         viewModel.confirmDelete()
@@ -169,7 +176,7 @@ class ApiaryEditViewModelTest {
     fun `HM-03 a cancelled deletion keeps the apiary`() {
         val home = apiary("Home")
         repository.apiaries.value = listOf(home)
-        val viewModel = ApiaryEditViewModel(id = home.meta.id, latitude = null, longitude = null, repository = repository, position = position, log = log)
+        val viewModel = ApiaryEditViewModel(id = home.meta.id, latitude = null, longitude = null, repository = repository, position = position, log = log, contacts = contacts)
 
         viewModel.requestDelete()
         viewModel.dismissDelete()
@@ -343,12 +350,103 @@ class ApiaryEditViewModelTest {
     fun `AL-05 an existing apiary opened with a shared position takes the new coordinates and keeps its other values`() {
         val home = apiary("Home", locationText = "By the stream").copy(latitude = 46.0, longitude = 11.0, notes = "Calm")
         repository.apiaries.value = listOf(home)
-        val viewModel = ApiaryEditViewModel(id = home.meta.id, latitude = 46.7152, longitude = 11.6562, repository = repository, position = position, log = log)
+        val viewModel = ApiaryEditViewModel(id = home.meta.id, latitude = 46.7152, longitude = 11.6562, repository = repository, position = position, log = log, contacts = contacts)
 
         val form = viewModel.state.value.form
 
         assertEquals(ApiaryForm("Home", "By the stream", "46.7152", "11.6562", "Calm"), form)
         // Nothing is saved before "Save".
         assertEquals(46.0, repository.apiaries.value.orEmpty().single().latitude)
+    }
+
+    @Test
+    fun `AC-05 an existing contact is chosen and saved with the apiary only on Save`() {
+        val anna = contact("Anna")
+        contacts.contacts.value = listOf(anna)
+        val viewModel = newApiary()
+        viewModel.update(ApiaryForm(name = "Linde"))
+
+        viewModel.chooseContact(anna.meta.id)
+        assertEquals(ApiaryContact.Existing(anna.meta.id), viewModel.state.value.contact)
+        assertTrue(saved.isEmpty())
+        viewModel.save()
+
+        assertEquals(anna.meta.id, saved.single().contactId)
+    }
+
+    @Test
+    fun `AC-05 the contact of an apiary is shown in its edit and the link can be removed`() {
+        val anna = contact("Anna")
+        contacts.contacts.value = listOf(anna)
+        val home = apiary("Home", contactId = anna.meta.id)
+        repository.apiaries.value = listOf(home)
+        val viewModel = ApiaryEditViewModel(id = home.meta.id, latitude = null, longitude = null, repository = repository, position = position, log = log, contacts = contacts)
+        assertEquals(ApiaryContact.Existing(anna.meta.id), viewModel.state.value.contact)
+
+        viewModel.removeContact()
+        viewModel.save()
+
+        assertNull(saved.single().contactId)
+        assertEquals(listOf(anna), contacts.contacts.value)
+    }
+
+    @Test
+    fun `AC-05 a new contact is created in the same step and saved together with the apiary on Save`() {
+        val viewModel = newApiary()
+        viewModel.update(ApiaryForm(name = "Linde"))
+
+        viewModel.startNewContact()
+        viewModel.updateNewContact(ContactForm(name = "Anna", phone = "0471 123456"))
+        viewModel.confirmNewContact()
+        assertNull(viewModel.state.value.newContact)
+        assertEquals(ApiaryContact.New(ContactForm(name = "Anna", phone = "0471 123456")), viewModel.state.value.contact)
+        assertTrue(contacts.contacts.value.isEmpty())
+
+        viewModel.save()
+
+        val anna = contacts.contacts.value.single()
+        assertEquals("Anna", anna.name)
+        assertEquals(anna.meta.id, saved.single().contactId)
+    }
+
+    @Test
+    fun `AC-05 AC-01 a new contact without number stays in its dialog with the reason`() {
+        val viewModel = newApiary()
+
+        viewModel.startNewContact()
+        viewModel.updateNewContact(ContactForm(name = "Anna"))
+        viewModel.confirmNewContact()
+
+        assertEquals(mapOf(ContactField.PHONE to ValidationError.PHONE_MISSING), viewModel.state.value.newContact?.errors)
+        assertNull(viewModel.state.value.contact)
+    }
+
+    @Test
+    fun `AC-05 an apiary that cannot be saved saves its new contact neither`() {
+        val viewModel = newApiary()
+        viewModel.startNewContact()
+        viewModel.updateNewContact(ContactForm(name = "Anna", phone = "0471 123456"))
+        viewModel.confirmNewContact()
+
+        viewModel.save()
+
+        assertEquals(mapOf(ApiaryField.NAME to ValidationError.NAME_MISSING), viewModel.state.value.errors)
+        assertTrue(contacts.contacts.value.isEmpty())
+        assertTrue(saved.isEmpty())
+    }
+
+    @Test
+    fun `AC-04 AC-09 the new contact of an apiary warns about a number another contact has, and takes name and number from the phone`() {
+        contacts.contacts.value = listOf(contact("Anna Huber", "0471 123456"))
+        val viewModel = newApiary()
+        viewModel.startNewContact()
+
+        viewModel.takeFromPhoneForNewContact(PhoneContact("Bert", "0471/123456"))
+        assertEquals(ContactForm("Bert", "0471/123456"), viewModel.state.value.newContact?.form)
+        viewModel.confirmNewContact()
+        assertEquals("Anna Huber", viewModel.state.value.newContact?.duplicateOf)
+        viewModel.confirmNewContact()
+
+        assertEquals(ApiaryContact.New(ContactForm("Bert", "0471/123456")), viewModel.state.value.contact)
     }
 }

@@ -35,6 +35,9 @@ data class RecordMeta(
     }
 
     companion object {
+        /** Placeholder for validating a form before the record exists; never saved. */
+        val FORM_CHECK: RecordMeta = create(UUID(0, 0), Instant.EPOCH, UUID(0, 0))
+
         fun create(id: UUID, at: Instant, by: UUID): RecordMeta =
             RecordMeta(id = id, version = 1, updatedAt = at.toMillis(), updatedBy = by, deletedAt = null)
 

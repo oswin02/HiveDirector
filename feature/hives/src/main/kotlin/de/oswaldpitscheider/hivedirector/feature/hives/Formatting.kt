@@ -26,6 +26,9 @@ internal fun placementPeriod(from: LocalDate, to: LocalDate?): String {
 @StringRes
 internal fun ValidationError.message(): Int = when (this) {
     ValidationError.NAME_MISSING -> R.string.hives_error_name_missing
+    ValidationError.NAME_TOO_LONG -> R.string.hives_error_name_too_long
+    ValidationError.PHONE_MISSING -> R.string.hives_error_phone_missing
+    ValidationError.PHONE_INVALID -> R.string.hives_error_phone_invalid
     ValidationError.COORDINATES_INCOMPLETE -> R.string.hives_error_coordinates_incomplete
     ValidationError.LATITUDE_OUT_OF_RANGE -> R.string.hives_error_latitude_range
     ValidationError.LONGITUDE_OUT_OF_RANGE -> R.string.hives_error_longitude_range

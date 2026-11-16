@@ -24,9 +24,11 @@ import de.oswaldpitscheider.hivedirector.core.data.repository.RoomAttachmentRepo
 import de.oswaldpitscheider.hivedirector.core.data.repository.RoomMedicinePurchaseRepository
 import de.oswaldpitscheider.hivedirector.core.data.repository.RoomTimeEntryRepository
 import de.oswaldpitscheider.hivedirector.core.data.repository.RoomTripRepository
+import de.oswaldpitscheider.hivedirector.core.data.repository.RoomContactRepository
 import de.oswaldpitscheider.hivedirector.core.data.repository.RoomVehicleRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.TimeEntryRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.TripRepository
+import de.oswaldpitscheider.hivedirector.core.model.repository.ContactRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.VehicleRepository
 import de.oswaldpitscheider.hivedirector.core.data.repository.RoomContainerTypeRepository
 import de.oswaldpitscheider.hivedirector.core.data.repository.RoomHarvestContainerRepository
@@ -216,6 +218,9 @@ abstract class RepositoryModule {
 
     @Binds @Singleton
     abstract fun vehicles(impl: RoomVehicleRepository): VehicleRepository
+
+    @Binds @Singleton
+    abstract fun contacts(impl: RoomContactRepository): ContactRepository
 
     @Binds @Singleton
     abstract fun trips(impl: RoomTripRepository): TripRepository

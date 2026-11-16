@@ -1,6 +1,6 @@
 # HiveDirector – Data Model
 
-As of: 2026-11-16. Status: binding; the honey removal of M19 is in place. The label size and prefix per type and the container types of M20 are in place (database version 8). The tasks of containers of M22 are in place (database version 9). The attachments of M24, the vehicles, hours and trips of M25 and the honey quality of M26 are in place (database version 12).
+As of: 2026-11-16. Status: binding; the honey removal of M19 is in place. The label size and prefix per type and the container types of M20 are in place (database version 8). The tasks of containers of M22 are in place (database version 9). The attachments of M24, the vehicles, hours and trips of M25 and the honey quality of M26 are in place (database version 12). The contacts of the apiaries of M29 are in place (database version 13).
 
 This document describes the domain model behind the MVP features in the [requirements](../01-product/requirements.md). If the two disagree, the requirements apply. The JSON representation used for sync is described in the [sync format](../04-architecture/sync-format.md).
 
@@ -74,6 +74,7 @@ erDiagram
     Inspection ||--o{ Attachment : "inspectionId"
     MedicinePurchase ||--o{ Attachment : "purchaseId"
     MedicinePurchase |o..o{ Treatment : "purchaseId"
+    Contact |o..o{ Apiary : "contactId"
     Person ||..o{ TimeEntry : "personId"
     Apiary |o..o{ TimeEntry : "apiaryId"
     Colony |o..o{ TimeEntry : "colonyId"
@@ -566,6 +567,7 @@ Apps updated from a version before 0.8.0 kept everything in the settings store. 
 | M24 | `Attachment`, `MedicinePurchase`, `Treatment.purchaseId` ([attachments and register](../02-features/attachments-and-register.md), [ADR 0069](../07-decisions/0069-attachments-as-files-next-to-the-sync-file.md)); database version 10 adds the tables and the column empty; sync format 9 |
 | M25 | `Vehicle` (beekeeping file), `TimeEntry` and `Trip` (person files) ([business area](../02-features/business-area.md), [ADR 0070](../07-decisions/0070-person-folders-and-vehicles-in-the-beekeeping-file.md)); database version 11 adds the three tables empty; sync format 10 |
 | M26 | `HarvestAnalysis`, `HarvestFilling`, `HarvestLiquefaction`, `HarvestCleaning`, `Attachment.analysisId` and kind `LAB_REPORT`, `HarvestBatch.qualityClass` and `qualityMark`, `HarvestExtraction.waterMilli` ([honey quality](../02-features/honey-quality.md), [ADR 0074](../07-decisions/0074-honey-quality-data-in-the-free-harvest.md)); database version 12 adds the tables and the columns empty; sync format 11 |
+| M29 | `Contact`, `Apiary.contactId` ([apiary contacts](../02-features/apiary-contacts.md)); database version 13 adds the table and the column empty; sync format 12 |
 | M29 | `Contact`, `Apiary.contactId` ([apiary contacts](../02-features/apiary-contacts.md)); database version and sync format at the time of building |
 
 ## Open Questions

@@ -106,7 +106,7 @@ class FillingEditViewModel @AssistedInject constructor(
         val input = HarvestFillingInput(batchId, form.date, form.jars, form.labelFrom, form.labelTo, form.jarGrams, form.notes)
         viewModelScope.launch {
             if (askFirst) {
-                val parsed = input.toEntity(RecordMeta.create(id ?: UUID.randomUUID(), java.time.Instant.EPOCH, batchId), LocalDate.MAX)
+                val parsed = input.toEntity(RecordMeta.FORM_CHECK, LocalDate.MAX)
                 if (parsed is Validated.Valid) {
                     val filling = parsed.value
                     val others = fillings.observeAll().first()

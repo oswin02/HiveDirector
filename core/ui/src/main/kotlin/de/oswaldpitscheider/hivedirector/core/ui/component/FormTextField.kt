@@ -25,6 +25,8 @@ fun FormTextField(
     maxLength: Int? = null,
     /** Shown in grey while the field is empty, e.g. a suggestion. */
     placeholder: String? = null,
+    /** AC-01: e.g. the phone pad for a number; null keeps the keyboard of [wholeNumber]. */
+    keyboardType: KeyboardType? = null,
 ) {
     OutlinedTextField(
         value = value,
@@ -35,7 +37,7 @@ fun FormTextField(
         supportingText = (error ?: hint)?.let { { Text(it) } },
         singleLine = singleLine,
         keyboardOptions = KeyboardOptions(
-            keyboardType = if (wholeNumber) KeyboardType.Number else KeyboardType.Unspecified,
+            keyboardType = keyboardType ?: if (wholeNumber) KeyboardType.Number else KeyboardType.Unspecified,
             imeAction = if (singleLine) ImeAction.Next else ImeAction.Default,
         ),
         modifier = modifier.fillMaxWidth(),

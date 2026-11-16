@@ -24,6 +24,7 @@ import de.oswaldpitscheider.hivedirector.core.model.HiveStatus
 import de.oswaldpitscheider.hivedirector.core.model.QueenCells
 import de.oswaldpitscheider.hivedirector.core.model.repository.ApiaryRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.ColonyRepository
+import de.oswaldpitscheider.hivedirector.core.model.repository.ContactRepository
 import de.oswaldpitscheider.hivedirector.core.model.Grams
 import de.oswaldpitscheider.hivedirector.core.model.repository.HarvestContainerRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.HarvestExtractionRepository
@@ -52,6 +53,7 @@ import de.oswaldpitscheider.hivedirector.core.model.repository.TreatmentReposito
 import de.oswaldpitscheider.hivedirector.core.model.repository.WriteResult
 import de.oswaldpitscheider.hivedirector.core.model.validation.ApiaryInput
 import de.oswaldpitscheider.hivedirector.core.model.validation.ColonyInput
+import de.oswaldpitscheider.hivedirector.core.model.validation.ContactInput
 import de.oswaldpitscheider.hivedirector.core.model.validation.HarvestBatchInput
 import de.oswaldpitscheider.hivedirector.core.model.validation.HarvestContainerInput
 import de.oswaldpitscheider.hivedirector.core.model.validation.HarvestEntryInput
@@ -150,6 +152,9 @@ class ScreenshotTest {
     @Inject
     lateinit var settings: SettingsRepository
 
+    @Inject
+    lateinit var contacts: ContactRepository
+
     /** Texts of the treatment and tasks in the sample, per language. */
     private data class CareSample(
         val product: String,
@@ -166,6 +171,8 @@ class ScreenshotTest {
         val purpose: String,
         /** VL-02: where the sample trip goes. */
         val destination: String,
+        /** AC-01: the notes of the contact of the first apiary. */
+        val contactNotes: String,
     )
 
     @Before
@@ -238,7 +245,7 @@ class ScreenshotTest {
             ColonyInput(name = "Waldhonig", queenYear = 2024),
         ),
         inspectionNotes = "Sanftmütig, viel Pollen eingetragen",
-        care = CareSample("Oxalsäure", "50 ml träufeln", "Honigraum aufsetzen", "Gläser bestellen", "Blütenhonig", "Träufeln", "Kurze Durchsicht", "Eimer 1", "Honig ausliefern", "Hofladen Brixen"),
+        care = CareSample("Oxalsäure", "50 ml träufeln", "Honigraum aufsetzen", "Gläser bestellen", "Blütenhonig", "Träufeln", "Kurze Durchsicht", "Eimer 1", "Honig ausliefern", "Hofladen Brixen", "Besitzerin der Wiese, Schlüssel zur Schranke"),
     )
 
     private fun englishTour() = tour(
@@ -259,7 +266,7 @@ class ScreenshotTest {
             ColonyInput(name = "Forest honey", queenYear = 2024),
         ),
         inspectionNotes = "Calm, bringing in lots of pollen",
-        care = CareSample("Oxalic acid", "50 ml trickled", "Add honey super", "Order jars", "Blossom honey", "Trickle", "Quick check", "Bucket 1", "Deliver honey", "Farm shop Brixen"),
+        care = CareSample("Oxalic acid", "50 ml trickled", "Add honey super", "Order jars", "Blossom honey", "Trickle", "Quick check", "Bucket 1", "Deliver honey", "Farm shop Brixen", "Owner of the meadow, has the key to the gate"),
     )
 
     /**
@@ -281,7 +288,9 @@ class ScreenshotTest {
             val (hans, maria) = PEOPLE.map { (persons.create(PersonInput(it)) as WriteResult.Saved).value }
             persons.create(PersonInput("Sepp", active = false))
             settings.setMyPerson(hans.meta.id)
-            val home = sample.map { apiaries.create(it) }.first() as WriteResult.Saved
+            // AC-05: the first apiary has a contact.
+            val owner = (contacts.create(ContactInput(CONTACT_NAME, "+39 0471 123456", care.contactNotes)) as WriteResult.Saved).value
+            val home = sample.mapIndexed { index, apiary -> apiaries.create(if (index == 0) apiary.copy(contactId = owner.meta.id) else apiary) }.first() as WriteResult.Saved
             val activeHives = hiveSample
                 .map { hives.create(it.copy(apiaryId = home.value.meta.id)) as WriteResult.Saved }
                 .filter { it.value.status == HiveStatus.ACTIVE }
@@ -502,6 +511,16 @@ class ScreenshotTest {
         clickText(R.string.business_logbook)
         composeRule.waitForText(composeRule.activity.getString(LogbookR.string.logbook_vehicles))
         capture(locale, "25-logbook")
+
+        // AC-03, AC-07: the contact of an apiary opens from its page, with call, copy and its apiaries.
+        clickTab(R.string.nav_apiaries)
+        clickTab(R.string.nav_apiaries)
+        composeRule.waitForText(first)
+        composeRule.onNode(hasText(first)).performClick()
+        composeRule.waitForText(CONTACT_NAME)
+        composeRule.onNode(hasText(CONTACT_NAME), useUnmergedTree = true).performClick()
+        composeRule.waitForText(care.contactNotes)
+        capture(locale, "26-contact")
     }
 
     /** Taps, and taps again when [text] does not show within a few seconds, because a tap during a rebuild of the screen is lost. */
@@ -558,6 +577,7 @@ class ScreenshotTest {
         val PEOPLE = listOf("Hans", "Maria")
         const val RELEASE_APP_NAME = "HiveDirector"
         const val BATCH_CODE = "2026-10-A"
+        const val CONTACT_NAME = "Anna Huber"
         const val CLICK_ATTEMPTS = 4
         const val CLICK_WAIT_MILLIS = 8_000L
 

@@ -324,4 +324,24 @@ class MigrationTest {
         }
         db.close()
     }
+
+    @Test
+    fun `AC-13 migration 12 to 13 keeps the apiaries without a contact and adds the contacts empty`() {
+        helper.createDatabase(DB_NAME, 12).apply {
+            execSQL("INSERT INTO apiary (name, id, version, updatedAt, updatedBy, syncedVersion) VALUES ('Linde', 'a1', 2, 1000, 'd1', 2)")
+            close()
+        }
+
+        val db = helper.runMigrationsAndValidate(DB_NAME, 13, true, *HiveDirectorDatabase.MIGRATIONS)
+
+        db.query("SELECT name, contactId, version, syncedVersion FROM apiary WHERE id = 'a1'").use {
+            it.moveToFirst()
+            assertEquals(listOf("Linde", null, "2", "2"), (0 until it.columnCount).map(it::getString))
+        }
+        db.query("SELECT COUNT(*) FROM contact").use {
+            it.moveToFirst()
+            assertEquals(0, it.getInt(0))
+        }
+        db.close()
+    }
 }

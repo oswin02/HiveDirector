@@ -36,8 +36,11 @@ val CHANGED_AT: Instant = Instant.parse("2026-10-31T12:00:00Z")
 fun testMeta(id: UUID = UUID.randomUUID()): RecordMeta =
     RecordMeta.create(id, Instant.parse("2026-10-31T10:00:00Z"), TEST_DEVICE)
 
-fun apiary(name: String, locationText: String? = null): Apiary =
-    Apiary(meta = testMeta(), name = name, locationText = locationText)
+fun apiary(name: String, locationText: String? = null, contactId: UUID? = null): Apiary =
+    Apiary(meta = testMeta(), name = name, locationText = locationText, contactId = contactId)
+
+fun contact(name: String, phone: String = "0471 123456", notes: String? = null): de.oswaldpitscheider.hivedirector.core.model.Contact =
+    de.oswaldpitscheider.hivedirector.core.model.Contact(meta = testMeta(), name = name, phone = phone, notes = notes)
 
 fun hive(
     number: String,

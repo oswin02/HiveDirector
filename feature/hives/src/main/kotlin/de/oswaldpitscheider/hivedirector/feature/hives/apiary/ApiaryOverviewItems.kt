@@ -26,6 +26,8 @@ data class ApiaryOverviewItem(
     val runningWithdrawals: Int,
     /** AL-10: the geo link for "Navigate"; null for an apiary without coordinates. */
     val navigateLink: String? = null,
+    /** AC-08: for the filter by contact; the card does not show the contact. */
+    val contactId: UUID? = null,
 )
 
 /** The apiary overview: what each apiary needs, those with overdue inspections first (LO-04). */
@@ -59,6 +61,7 @@ internal object ApiaryOverviewItems {
                 },
                 runningWithdrawals = active.count { DueDateCalculator.withdrawalActiveUntil(records.treatments(it.meta.id), today) != null },
                 navigateLink = apiary.navigateLink(),
+                contactId = apiary.contactId,
             )
         }.sortedWith(compareByDescending<ApiaryOverviewItem> { it.overdueInspections > 0 }.thenBy(NaturalOrder) { it.name })
     }

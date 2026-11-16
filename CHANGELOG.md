@@ -16,6 +16,26 @@ How to write entries (docs/04-architecture/tech-stack-and-build.md#release-notes
 
 ## [Unreleased]
 
+## [0.26.0] – 2026-11-16
+
+### Deutsch
+
+#### Neu
+- Kontakte der Bienenstände: Halte zu jedem Bienenstand fest, wem der Grund gehört, mit Name, Telefonnummer und Notizen. Ein Kontakt kann zu mehreren Bienenständen gehören. Im Bearbeiten des Bienenstands wählst du einen Kontakt, legst gleich einen neuen an oder entfernst ihn; Name und Nummer kannst du aus den Telefonkontakten übernehmen. Auf der Seite des Bienenstands rufst du mit einem Tipp an oder kopierst die Nummer.
+- Unter „Bienenstände“ findest du im Menü „Kontakte“ alle Kontakte mit Suche und ihren Bienenständen, und du kannst die Bienenstände nach Kontakt filtern. Hat ein anderer Kontakt dieselbe Nummer, weist die App beim Speichern darauf hin.
+
+#### Behoben
+- Änderungen an Laboranalysen, Abfüllungen, Wiederverflüssigungen und Reinigungen, die auf einem anderen Gerät gemacht wurden, übernimmt der Sync jetzt auch für Einträge, die schon auf diesem Handy sind. Änderungen an diesen Einträgen auf diesem Handy starten jetzt den Sync.
+
+### English
+
+#### New
+- Contacts of the apiaries: keep who owns the land under each apiary, with name, phone number and notes. One contact can belong to several apiaries. In the apiary's edit you choose a contact, create a new one right there or remove it; name and number can be taken from the phone's contacts. On the apiary's page one tap calls the number, another copies it.
+- Under "Apiaries" the menu has "Contacts" with all contacts, a search and their apiaries, and you can filter the apiaries by contact. When another contact has the same number, the app points it out on saving.
+
+#### Fixed
+- The sync now takes over changes to lab analyses, fillings, re-liquefyings and cleanings made on another device also for entries already on this phone. Changes to these entries on this phone now start the sync.
+
 ## [0.25.0] – 2026-11-16
 
 ### Deutsch

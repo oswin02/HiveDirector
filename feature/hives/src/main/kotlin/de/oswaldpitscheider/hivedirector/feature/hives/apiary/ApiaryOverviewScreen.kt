@@ -15,6 +15,12 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import de.oswaldpitscheider.hivedirector.core.ui.component.PickerField
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
@@ -39,31 +45,56 @@ import de.oswaldpitscheider.hivedirector.core.ui.R as UiR
 internal fun ApiaryOverviewScreen(
     onAdd: () -> Unit,
     onOpen: (UUID) -> Unit,
+    /** AC-17: the contacts, from the menu. */
+    onContacts: () -> Unit,
     onBack: (() -> Unit)? = null,
     viewModel: ApiaryOverviewViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val contactFilter by viewModel.contactFilter.collectAsStateWithLifecycle()
     ReadableScaffold(
         topBar = {
             AppTopBar(stringResource(R.string.hives_apiaries), onBack) {
                 IconButton(onClick = onAdd) {
                     Icon(painterResource(UiR.drawable.ic_add), stringResource(R.string.hives_apiary_add))
                 }
+                OverviewMenu(onContacts)
             }
         },
     ) { padding ->
         val navigate = rememberNavigate()
-        StateContent(
-            state = state,
-            modifier = Modifier.padding(padding),
-            empty = {
-                EmptyMessage(stringResource(R.string.hives_apiaries_empty))
-            },
-        ) { apiaries ->
-            LazyColumn {
-                items(apiaries, key = { it.id }) { apiary -> ApiaryRow(apiary, onNavigate = navigate) { onOpen(apiary.id) } }
+        Column(Modifier.padding(padding)) {
+            // AC-08: only once a contact has apiaries.
+            if (contactFilter.options.isNotEmpty()) {
+                Column(Modifier.padding(horizontal = 16.dp, vertical = 4.dp)) {
+                    PickerField(
+                        label = stringResource(R.string.hives_contact),
+                        options = listOf<Pair<UUID?, String>>(null to stringResource(R.string.hives_contact_filter_all)) + contactFilter.options,
+                        selected = contactFilter.selected,
+                        onSelect = viewModel::filterByContact,
+                    )
+                }
+            }
+            StateContent(
+                state = state,
+                empty = {
+                    EmptyMessage(stringResource(if (contactFilter.selected != null) UiR.string.core_ui_no_matches else R.string.hives_apiaries_empty))
+                },
+            ) { apiaries ->
+                LazyColumn {
+                    items(apiaries, key = { it.id }) { apiary -> ApiaryRow(apiary, onNavigate = navigate) { onOpen(apiary.id) } }
+                }
             }
         }
+    }
+}
+
+@Composable
+private fun OverviewMenu(onContacts: () -> Unit) {
+    var open by remember { mutableStateOf(false) }
+    IconButton(onClick = { open = true }) { Icon(painterResource(UiR.drawable.ic_more_vert), stringResource(UiR.string.core_ui_more_actions)) }
+    DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+        DropdownMenuItem(text = { Text(stringResource(R.string.hives_contacts)) }, onClick = { open = false; onContacts() })
     }
 }
 

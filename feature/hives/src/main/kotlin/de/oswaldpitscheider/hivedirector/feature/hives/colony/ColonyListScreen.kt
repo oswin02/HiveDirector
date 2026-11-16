@@ -80,6 +80,8 @@ internal fun ColonyListScreen(
     onEditApiary: (() -> Unit)? = null,
     /** WA-21: the open tasks of the apiary above its colonies, from another feature. */
     apiaryTasks: @Composable () -> Unit = {},
+    /** AC-07: the contact of the apiary with call and copy, above the search. */
+    apiaryContact: @Composable () -> Unit = {},
     viewModel: ColonyListViewModel = hiltViewModel(key = "colonies/$apiaryId"),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -119,6 +121,7 @@ internal fun ColonyListScreen(
             )
         }
         Column(Modifier.padding(padding)) {
+            if (!inSelection) apiaryContact()
             FilterChips(state.filter, apiaryId != null, viewModel::setFilter)
             Column(Modifier.padding(horizontal = 16.dp, vertical = 4.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 state.todayProgress?.let { TodayProgressText(it) }

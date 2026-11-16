@@ -3,6 +3,10 @@ package de.oswaldpitscheider.hivedirector.core.data.sync
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import de.oswaldpitscheider.hivedirector.core.data.DatabaseTest
 import de.oswaldpitscheider.hivedirector.core.data.repository.RoomColonyRepository
+import de.oswaldpitscheider.hivedirector.core.data.repository.RoomContactRepository
+import de.oswaldpitscheider.hivedirector.core.model.Apiary
+import de.oswaldpitscheider.hivedirector.core.model.Contact
+import de.oswaldpitscheider.hivedirector.core.model.validation.ContactInput
 import de.oswaldpitscheider.hivedirector.core.data.repository.RoomPersonRepository
 import de.oswaldpitscheider.hivedirector.core.model.Person
 import de.oswaldpitscheider.hivedirector.core.model.Hive
@@ -202,6 +206,47 @@ class RoomSyncStoreTest : DatabaseTest() {
         store.save(items, LocalRecords.NONE, purgeBefore = now.minusSeconds(1))
 
         assertEquals(items.toSet(), store.read().items.toSet())
+        assertEquals(0, store.observeUnsynced().first())
+    }
+
+    @Test
+    fun `AC-12 contacts and the contact of an apiary are saved from the file and read back`() = runTest {
+        val contact = Contact(RecordMeta(ids.newId(), 1, now, device, null), "Anna Huber", "0471 123456", "Wiese")
+        val apiary = Apiary(RecordMeta(ids.newId(), 1, now, device, null), "Linde", contactId = contact.meta.id)
+        val items = listOf(SyncItem.Live(contact), SyncItem.Live(apiary))
+
+        store.save(items, LocalRecords.NONE, purgeBefore = now.minusSeconds(1))
+
+        assertEquals(items.toSet(), store.read().items.toSet())
+        assertEquals(0, store.observeUnsynced().first())
+    }
+
+    @Test
+    fun `AC-12 a contact deleted on another device arrives as a tombstone, and its apiary shows no contact`() = runTest {
+        val contacts = RoomContactRepository(db, clock, ids, devices)
+        val anna = (contacts.create(ContactInput("Anna", "0471 123456")) as WriteResult.Saved).value
+        val read = store.read()
+        // The merge gives the deletion of the other device the content this device has.
+        val deleted = SyncItem.Live(anna.copy(meta = anna.meta.copy(version = 2, deletedAt = now)))
+
+        store.save(listOf(deleted), read, purgeBefore = now.minusSeconds(3600))
+
+        assertEquals(null, contacts.observe(anna.meta.id).first())
+        assertEquals(emptyList<Any>(), contacts.observeAll().first())
+    }
+
+    @Test
+    fun `AC-12 a contact changed here counts as unsynced, and a change from another device is saved`() = runTest {
+        val contacts = RoomContactRepository(db, clock, ids, devices)
+        val anna = (contacts.create(ContactInput("Anna", "0471 123456")) as WriteResult.Saved).value
+        assertEquals(1, store.observeUnsynced().first())
+        store.save(listOf(SyncItem.Live(anna)), store.read(), purgeBefore = now.minusSeconds(1))
+        val read = store.read()
+
+        val changed = anna.copy(meta = anna.meta.copy(version = 2), phone = "0471 999")
+        store.save(listOf(SyncItem.Live(changed)), read, purgeBefore = now.minusSeconds(1))
+
+        assertEquals("0471 999", contacts.observe(anna.meta.id).first()?.phone)
         assertEquals(0, store.observeUnsynced().first())
     }
 }

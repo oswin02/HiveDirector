@@ -5,6 +5,7 @@ import de.oswaldpitscheider.hivedirector.core.model.Attachment
 import de.oswaldpitscheider.hivedirector.core.model.MedicinePurchase
 import de.oswaldpitscheider.hivedirector.core.model.Colony
 import de.oswaldpitscheider.hivedirector.core.model.ColonyPlacement
+import de.oswaldpitscheider.hivedirector.core.model.Contact
 import de.oswaldpitscheider.hivedirector.core.model.ContainerType
 import de.oswaldpitscheider.hivedirector.core.model.HarvestAnalysis
 import de.oswaldpitscheider.hivedirector.core.model.HarvestBatch
@@ -74,6 +75,8 @@ enum class RecordKind(val arrayName: String, val personal: Boolean = false) {
     HARVEST_LIQUEFACTION("harvestLiquefactions"),
     /** Format 11 (HQ-13): written after the re-liquefyings. */
     HARVEST_CLEANING("harvestCleanings"),
+    /** Format 12 (AC-12): written after all other arrays, in the beekeeping file. */
+    CONTACT("contacts"),
     ;
 
     companion object {
@@ -105,6 +108,7 @@ enum class RecordKind(val arrayName: String, val personal: Boolean = false) {
             is HarvestFilling -> HARVEST_FILLING
             is HarvestLiquefaction -> HARVEST_LIQUEFACTION
             is HarvestCleaning -> HARVEST_CLEANING
+            is Contact -> CONTACT
         }
     }
 }

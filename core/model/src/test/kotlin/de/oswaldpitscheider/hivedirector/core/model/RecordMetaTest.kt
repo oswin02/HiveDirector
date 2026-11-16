@@ -22,6 +22,15 @@ class RecordMetaTest {
     private fun created(): RecordMeta = RecordMeta.create(ids.newId(), clock.now(), deviceA)
 
     @Test
+    fun `the form check placeholder is a fresh live record that names no real record`() {
+        val meta = RecordMeta.FORM_CHECK
+
+        assertEquals(UUID(0, 0), meta.id)
+        assertEquals(1, meta.version)
+        assertFalse(meta.isDeleted)
+    }
+
+    @Test
     fun `create starts at version 1 with the given id, time and device`() = runTest {
         val id = ids.newId()
         val device = FixedDeviceIdProvider(deviceA).deviceId()

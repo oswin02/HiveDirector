@@ -1,6 +1,6 @@
 # HiveDirector – Datenschutzerklärung / Privacy Policy
 
-Stand / Effective: 2026-11-11
+Stand / Effective: 2026-11-16
 
 [Deutsch](#deutsch) · [English](#english)
 
@@ -30,6 +30,12 @@ Die Kamera wird zum Scannen der QR-Etiketten und für Fotos verwendet. Die Erken
 
 ### Fotos und Belege
 Fotos, die du einer Inspektion hinzufügst, und Belege, die du dem Kauf eines Arzneimittels anhängst, werden verkleinert (Fotos auf 1600 Pixel, ohne die Angaben, die die Kamera hinzufügt, etwa Zeit und Ort) und im Speicher der App auf deinem Gerät aufbewahrt. Nutzt du die Synchronisation, werden sie zusätzlich in den Ordner `attachments` neben der Sync-Datei im gewählten Ordner geschrieben, damit deine anderen Geräte sie sehen. Die App sendet sie an niemanden. Ohne Sync-Ordner gehen sie mit dem Handy verloren, sofern die Android-Sicherung sie nicht mitnimmt. Wird ein Foto oder Beleg gelöscht, wird seine Datei vom Handy und nach einer Woche aus dem Sync-Ordner entfernt.
+
+### Arbeitszeiten und Fahrten
+Im Bereich Business kannst du Arbeitszeiten pro Person und Fahrten mit einem Fahrzeug erfassen. Sie bleiben auf deinem Gerät und, wenn du die Synchronisation nutzt, in einer Datei pro Person (`hivedirector-person-<person>.json.gz`) in einem Ordner, den du für diese Person wählst; die Fahrzeuge sind Teil der normalen Sync-Datei. Die Datei einer Person können nur die lesen, denen du diesen Ordner in deiner Speicher-App freigibst. Die App erfasst nur, was eingetragen oder mit der Stoppuhr gestartet wird, keinen Standort und keine Uhrzeiten außer bei der Stoppuhr. Die App sendet diese Daten an niemanden. Erfasst du die Stunden von Mitarbeitern, musst du sie unter Umständen darüber informieren und die Nutzung dieser Aufzeichnungen mit ihnen vereinbaren; das kann die App nicht für dich tun.
+
+### Kontakte der Bienenstände
+Trägst du zu einem Bienenstand den Namen und die Telefonnummer einer anderen Person ein, etwa des Besitzers des Grunds, bleiben sie auf deinem Gerät und, wenn du die Synchronisation nutzt, in der Sync-Datei im gewählten Ordner, und nirgends sonst; die App sendet sie an niemanden. Übernimmst du einen Kontakt aus dem Telefonbuch, liest die App nur den einen Eintrag, den du in der Auswahl von Android wählst, ohne Berechtigung für die übrigen Kontakte. Ein Tipp auf die Nummer öffnet die Telefon-App mit der Nummer; die App ruft nicht selbst an. Du bist dafür verantwortlich, dass du diese Angaben aufbewahren darfst, und informierst die Person darüber.
 
 ### Standort
 Den Standort deines Handys liest die App nur, wenn du im Bienenstand-Formular auf „Aktuelle Position verwenden“ tippst, nie im Hintergrund. Er wird nur als Koordinaten des Bienenstands gespeichert und verlässt das Handy nur als Teil des Bienenstands im Sync-Ordner (siehe Synchronisation) und in der Android-Sicherung. Die App sendet den Standort an niemanden. Koordinaten, die du aus einer Karten-App einfügst oder an die App teilst, liest die App aus dem Text; sie ruft keine Karte ab. Teilst du einen Kurzlink von Google Maps (`maps.app.goo.gl`) an die App und stehen im Text keine Koordinaten, fragt die App bei diesem Link nach, wohin er führt (höchstens fünf Weiterleitungen, nur zu Adressen von Google), und liest daraus die Koordinaten. Google sieht dabei die IP-Adresse deines Handys und den Link; es gelten die Bedingungen von Google. Die App sendet dabei keine Einträge und keine Angaben über dich. Mit „Navigieren“ übergibt die App die Koordinaten und den Namen des Bienenstands an die Karten-App deiner Wahl; dort gelten deren Bedingungen.
@@ -84,6 +90,9 @@ Photos you add to an inspection and receipts you attach to a purchase of a medic
 
 ### Working hours and trips
 In the business area you can record working hours per person and trips with a vehicle. They are kept on your device and, if you use the sync, in a file per person (`hivedirector-person-<person>.json.gz`) in a folder you choose for that person; the vehicles are part of the normal sync file. Only those whom you give that folder in your storage app can read a person's file. The app records only what is entered or started with the timer, no location and no times of day apart from the timer. The app sends this data to nobody. If you record the hours of staff, you may have to inform them and agree on the use of these records with them; the app cannot do this for you.
+
+### Contacts of the apiaries
+If you enter the name and phone number of another person for an apiary, such as the owner of the land, they stay on your device and, if you use the sync, in the sync file in the folder you chose, and nowhere else; the app sends them to nobody. If you take a contact from the phone's contacts, the app reads only the one entry you choose in Android's picker, without a permission for your other contacts. Tapping the number opens the phone app with the number; the app does not call by itself. You are responsible for having the right to keep these details, and you inform the person about it.
 
 ### Location
 The app reads your phone's location only when you tap "Use current position" in the apiary form, never in the background. It is stored only as the apiary's coordinates and leaves the phone only as part of the apiary in the sync folder (see Sync) and in the Android backup. The app sends the location to nobody. Coordinates you paste from a map app or share to the app are read from the text; the app loads no map. If you share a Google Maps short link (`maps.app.goo.gl`) to the app and the text holds no coordinates, the app asks that link where it leads (at most five redirects, only to Google addresses) and reads the coordinates from the answer. Google sees your phone's IP address and the link; Google's terms apply. The app sends no records and nothing about you. With "Navigate" the app hands the coordinates and the name of the apiary to the map app of your choice; its terms apply there.

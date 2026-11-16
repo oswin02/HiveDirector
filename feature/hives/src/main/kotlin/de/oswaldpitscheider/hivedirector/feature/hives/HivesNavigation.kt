@@ -4,7 +4,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
+import de.oswaldpitscheider.hivedirector.feature.hives.apiary.ApiaryContactRow
 import de.oswaldpitscheider.hivedirector.feature.hives.apiary.ApiaryEditScreen
+import de.oswaldpitscheider.hivedirector.feature.hives.contact.ContactEditScreen
+import de.oswaldpitscheider.hivedirector.feature.hives.contact.ContactScreen
+import de.oswaldpitscheider.hivedirector.feature.hives.contact.ContactsScreen
 import de.oswaldpitscheider.hivedirector.feature.hives.apiary.SharedPositionScreen
 import de.oswaldpitscheider.hivedirector.feature.hives.apiary.ApiaryOverviewScreen
 import de.oswaldpitscheider.hivedirector.feature.hives.colony.ColonyDetailScreen
@@ -71,6 +75,15 @@ data class SharedPositionRoute(val latitude: Double, val longitude: Double) : Na
 /** Apiary edit; a null [id] creates a new apiary; with [latitude] and [longitude] the coordinates are filled in (AL-05). */
 data class ApiaryEditRoute(val id: UUID?, val latitude: Double? = null, val longitude: Double? = null) : NavKey
 
+/** AC-02, AC-17: the contacts of the apiaries, reached from the apiary overview. */
+data object ContactsRoute : NavKey
+
+/** AC-03: the page of a contact. */
+data class ContactRoute(val id: UUID) : NavKey
+
+/** AC-01: contact edit; a null [id] creates a new contact. */
+data class ContactEditRoute(val id: UUID?) : NavKey
+
 /**
  * Screens of this feature, wired into the app's navigation by `:app` (ADR 0018). [colonyNotices] and
  * [colonySections] show the parts of a colony's detail that belong to other features: notices at the top,
@@ -108,8 +121,21 @@ fun EntryProviderScope<NavKey>.hivesEntries(
             onBack = back,
             onEditApiary = { navigate(ApiaryEditRoute(route.apiaryId)) },
             apiaryTasks = { apiaryTasks(route.apiaryId) },
+            apiaryContact = { ApiaryContactRow(route.apiaryId, onOpenContact = { navigate(ContactRoute(it)) }) },
         )
     }
+    entry<ContactsRoute> {
+        ContactsScreen(onAdd = { navigate(ContactEditRoute(null)) }, onOpen = { navigate(ContactRoute(it)) }, onBack = back)
+    }
+    entry<ContactRoute> { route ->
+        ContactScreen(
+            id = route.id,
+            onEdit = { navigate(ContactEditRoute(route.id)) },
+            onOpenApiary = { navigate(ApiaryColoniesRoute(it)) },
+            onClose = back,
+        )
+    }
+    entry<ContactEditRoute> { route -> ContactEditScreen(id = route.id, onClose = back) }
     entry<ColonyDetailRoute> { route ->
         ColonyDetailScreen(
             id = route.id,
@@ -193,6 +219,7 @@ private fun ApiaryOverview(navigate: (NavKey) -> Unit, onBack: (() -> Unit)?) {
     ApiaryOverviewScreen(
         onAdd = { navigate(ApiaryEditRoute(null)) },
         onOpen = { navigate(ApiaryColoniesRoute(it)) },
+        onContacts = { navigate(ContactsRoute) },
         onBack = onBack,
     )
 }

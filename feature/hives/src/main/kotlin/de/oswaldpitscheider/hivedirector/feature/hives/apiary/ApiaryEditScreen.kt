@@ -100,6 +100,7 @@ internal fun ApiaryEditScreen(
                 viewModel.update(form.copy(longitude = it))
             }
             position.Message()
+            ApiaryContactSection(state, viewModel)
             FormField(R.string.hives_apiary_notes, form.notes, singleLine = false) { viewModel.update(form.copy(notes = it)) }
             FormActions(viewModel::save, onDelete = if (state.isNew) null else viewModel::requestDelete)
         }
