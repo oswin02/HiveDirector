@@ -170,7 +170,12 @@ fun HiveDirectorApp(
             entryProvider = entryProvider {
                 timeEntries(navigate = backStack::navigate, back = { backStack.back() })
                 logbookEntries(navigate = backStack::navigate, back = { backStack.back() })
-                moneyEntries(navigate = backStack::navigate, back = { backStack.back() }, openSync = { backStack.navigate(SyncRoute) })
+                moneyEntries(
+                    navigate = backStack::navigate,
+                    back = { backStack.back() },
+                    openSync = { backStack.navigate(SyncRoute) },
+                    takePhoto = { backStack.navigate(PhotoCaptureRoute(it)) },
+                )
                 stockEntries(
                     navigate = backStack::navigate,
                     back = { backStack.back() },

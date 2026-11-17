@@ -1,5 +1,14 @@
 package de.oswaldpitscheider.hivedirector.feature.money
 
+import kotlinx.coroutines.runBlocking
+import de.oswaldpitscheider.hivedirector.core.testing.FakeSyncService
+import de.oswaldpitscheider.hivedirector.core.testing.FakeAttachmentAdder
+import de.oswaldpitscheider.hivedirector.core.model.sync.SyncStatus
+import de.oswaldpitscheider.hivedirector.core.model.attachment.ReceiptMessage
+import de.oswaldpitscheider.hivedirector.core.model.attachment.ImportError
+import de.oswaldpitscheider.hivedirector.core.model.attachment.AttachmentFileState
+import de.oswaldpitscheider.hivedirector.core.model.CapturedPhotos
+import de.oswaldpitscheider.hivedirector.core.model.AttachmentKind
 import de.oswaldpitscheider.hivedirector.core.model.Booking
 import de.oswaldpitscheider.hivedirector.core.model.BookingCategory
 import de.oswaldpitscheider.hivedirector.core.model.BookingSubcategory
@@ -43,7 +52,21 @@ class BookingEditViewModelTest {
         stock.items.value = listOf(jars, feedItem, treatment)
     }
 
-    private fun viewModel(id: UUID? = null) = BookingEditViewModel(id, bookings, stock, TEST_CLOCK, TEST_ZONE)
+    private val adder = FakeAttachmentAdder()
+    private val sync = FakeSyncService()
+    private val captured = CapturedPhotos()
+
+    private fun viewModel(id: UUID? = null) =
+        BookingEditViewModel(id, bookings, stock, adder, adder.repository, adder.files, sync, captured, TEST_CLOCK, TEST_ZONE)
+
+    private fun uris(count: Int, prefix: String = "content://receipt/") = (1..count).map { "$prefix$it" }
+
+    private fun savedBooking(): Booking {
+        val edit = viewModel()
+        edit.change { copy(category = BookingCategory.MATERIAL, amount = "120") }
+        edit.save()
+        return bookings.bookings.value.single()
+    }
 
     private fun BookingEditViewModel.change(block: BookingForm.() -> BookingForm) = update(state.value.form.block())
 
@@ -326,4 +349,152 @@ class BookingEditViewModelTest {
         assertNull(bookings.bookings.value.single().stockBookingId)
         assertEquals(emptyList<Any>(), stock.bookings.value)
     }
+
+    @Test
+    fun `MO-05 receipts are added to a saved booking and shown as loaded`() {
+        val booking = savedBooking()
+        val edit = viewModel(booking.meta.id)
+
+        edit.addReceipts(uris(2))
+
+        assertEquals(uris(2), adder.added)
+        assertEquals(setOf(booking.meta.id), adder.repository.attachments.value.mapNotNull { it.bookingId }.toSet())
+        assertEquals(listOf(AttachmentKind.RECEIPT, AttachmentKind.RECEIPT), adder.repository.attachments.value.map { it.kind })
+        assertTrue(edit.state.value.receipts.receipts.all { it.file == AttachmentFileState.LOADED })
+        assertEquals(2, edit.state.value.receipts.count)
+    }
+
+    @Test
+    fun `MO-05 a sixth receipt of a booking is refused with a message`() {
+        val booking = savedBooking()
+        val edit = viewModel(booking.meta.id)
+        edit.addReceipts(uris(5))
+
+        edit.addReceipts(uris(1, "content://more/"))
+
+        assertEquals(5, edit.state.value.receipts.receipts.size)
+        assertEquals(ReceiptMessage.LIMIT_REACHED, edit.state.value.receipts.message)
+        edit.receiptMessageShown()
+        assertNull(edit.state.value.receipts.message)
+    }
+
+    @Test
+    fun `MO-05 receipts of a new booking are kept as pending and attached when it is saved`() {
+        val edit = viewModel()
+        edit.change { copy(category = BookingCategory.MATERIAL, amount = "120") }
+
+        edit.addReceipts(uris(2))
+        assertEquals(uris(2), edit.state.value.receipts.pending)
+        assertTrue(adder.added.isEmpty())
+        edit.save()
+
+        assertTrue(edit.state.value.closed)
+        assertEquals(uris(2), adder.added)
+        assertEquals(setOf(bookings.bookings.value.single().meta.id), adder.repository.attachments.value.mapNotNull { it.bookingId }.toSet())
+    }
+
+    @Test
+    fun `MO-05 a booking that is refused keeps its pending receipts`() {
+        val edit = viewModel()
+        edit.addReceipts(uris(1))
+
+        edit.save()
+
+        assertFalse(edit.state.value.closed)
+        assertEquals(uris(1), edit.state.value.receipts.pending)
+        assertTrue(adder.added.isEmpty())
+    }
+
+    @Test
+    fun `MO-05 more than 5 pending receipts are refused and a pending one can be taken away`() {
+        val edit = viewModel()
+
+        edit.addReceipts(uris(4))
+        edit.addReceipts(uris(3, "content://more/"))
+        assertEquals(5, edit.state.value.receipts.pending.size)
+        assertEquals(ReceiptMessage.LIMIT_REACHED, edit.state.value.receipts.message)
+
+        edit.removePendingReceipt(uris(4).first())
+        assertEquals(4, edit.state.value.receipts.pending.size)
+    }
+
+    @Test
+    fun `MO-05 the photos of the camera in the app are taken over as receipts`() {
+        val edit = viewModel()
+
+        captured.add("file:///cache/photos/1.jpg")
+
+        assertEquals(listOf("file:///cache/photos/1.jpg"), edit.state.value.receipts.pending)
+        assertTrue(captured.photos.value.isEmpty())
+    }
+
+    @Test
+    fun `MO-05 a file that cannot be used, or a PDF that is too large, gives a message and nothing is stored`() {
+        val booking = savedBooking()
+        val edit = viewModel(booking.meta.id)
+
+        adder.failure = ImportError.UNSUPPORTED_TYPE
+        edit.addReceipts(uris(1))
+        assertEquals(ReceiptMessage.NOT_USABLE, edit.state.value.receipts.message)
+
+        adder.failure = ImportError.PDF_TOO_LARGE
+        edit.addReceipts(uris(1, "content://pdf/"))
+        assertEquals(ReceiptMessage.PDF_TOO_LARGE, edit.state.value.receipts.message)
+        assertTrue(adder.repository.attachments.value.isEmpty())
+    }
+
+    @Test
+    fun `AT-07 the hint comes with the first receipt, and a new booking closes only after it was read`() {
+        adder.hintPending = true
+        val edit = viewModel()
+        edit.change { copy(category = BookingCategory.MATERIAL, amount = "120") }
+        edit.addReceipts(uris(1))
+
+        edit.save()
+
+        assertTrue(edit.state.value.receipts.noSyncHint)
+        assertFalse(edit.state.value.closed)
+
+        edit.dismissReceiptHint()
+
+        assertFalse(edit.state.value.receipts.noSyncHint)
+        assertTrue(edit.state.value.closed)
+    }
+
+    @Test
+    fun `AT-05 AT-06 a receipt whose file has not arrived shows as loading, a damaged one as damaged`() {
+        val booking = savedBooking()
+        val edit = viewModel(booking.meta.id)
+        edit.addReceipts(uris(2))
+        val keys = adder.repository.attachments.value.map { it.fileKey }
+        runBlocking {
+            adder.files.delete(keys[0])
+            adder.files.delete(keys[1])
+            adder.files.markDamaged(keys[1])
+        }
+        sync.status.value = SyncStatus.Running
+        sync.status.value = SyncStatus.Idle
+
+        assertEquals(listOf(AttachmentFileState.LOADING, AttachmentFileState.DAMAGED), edit.state.value.receipts.receipts.map { it.file })
+    }
+
+    @Test
+    fun `AT-08 a receipt is removed only after the confirmation`() {
+        val booking = savedBooking()
+        val edit = viewModel(booking.meta.id)
+        edit.addReceipts(uris(1))
+        val receipt = adder.repository.attachments.value.single().meta.id
+
+        edit.requestRemoveReceipt(receipt)
+        assertEquals(receipt, edit.state.value.receipts.removing)
+        edit.dismissRemoveReceipt()
+        assertEquals(1, adder.repository.attachments.value.size)
+
+        edit.requestRemoveReceipt(receipt)
+        edit.confirmRemoveReceipt()
+
+        assertTrue(adder.repository.attachments.value.isEmpty())
+        assertNull(edit.state.value.receipts.removing)
+    }
 }
+

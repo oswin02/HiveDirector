@@ -18,6 +18,11 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.extension.RegisterExtension
 import java.time.YearMonth
 
+/** An exporter for tests that do not export. */
+private object FakeNoExporter : BookingExporter {
+    override suspend fun export(period: de.oswaldpitscheider.hivedirector.core.model.calculation.ExportPeriod): String? = null
+}
+
 // MO-06, MO-10, BU-13: the list of a month with its sums.
 class MoneyListViewModelTest {
 
@@ -27,7 +32,7 @@ class MoneyListViewModelTest {
 
     private val bookings = FakeBookingRepository()
     private val settings = FakeSettingsRepository().apply { businessFolder.value = "content://business" }
-    private val viewModel by lazy { MoneyListViewModel(bookings, settings, TEST_CLOCK, TEST_ZONE) }
+    private val viewModel by lazy { MoneyListViewModel(bookings, settings, TEST_CLOCK, TEST_ZONE, FakeNoExporter) }
     private val state get() = viewModel.state.value
 
     private val october = YearMonth.of(2026, 10)

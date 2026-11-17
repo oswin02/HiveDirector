@@ -5,6 +5,7 @@ import de.oswaldpitscheider.hivedirector.core.model.AttachmentKind
 import de.oswaldpitscheider.hivedirector.core.model.attachment.AddResult
 import de.oswaldpitscheider.hivedirector.core.model.attachment.AttachmentAdder
 import de.oswaldpitscheider.hivedirector.core.model.attachment.AttachmentImport
+import de.oswaldpitscheider.hivedirector.core.model.attachment.ImportedFile
 import de.oswaldpitscheider.hivedirector.core.model.attachment.ImportResult
 import de.oswaldpitscheider.hivedirector.core.model.repository.AttachmentRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.SettingsRepository
@@ -23,15 +24,8 @@ class DefaultAttachmentAdder @Inject constructor(
     private val settings: SettingsRepository,
 ) : AttachmentAdder {
 
-    override suspend fun add(kind: AttachmentKind, ownerId: UUID, uri: String): AddResult {
-        val file = when (val imported = importer.import(kind, uri)) {
-            is ImportResult.Ok -> imported.file
-            is ImportResult.Failed -> return AddResult.NotImported(imported.error)
-        }
-        val key = Attachment.fileKey(file.hash, file.mimeType)
-        val alreadyThere = key in files.keys()
-        files.put(key, file.bytes)
-        val input = AttachmentInput(
+    override suspend fun add(kind: AttachmentKind, ownerId: UUID, uri: String): AddResult = store(kind, uri) { file ->
+        AttachmentInput(
             inspectionId = ownerId.takeIf { kind == AttachmentKind.PHOTO },
             purchaseId = ownerId.takeIf { kind == AttachmentKind.RECEIPT },
             analysisId = ownerId.takeIf { kind == AttachmentKind.LAB_REPORT },
@@ -41,7 +35,28 @@ class DefaultAttachmentAdder @Inject constructor(
             sizeBytes = file.sizeBytes,
             fileName = file.fileName,
         )
-        return when (val written = attachments.add(input)) {
+    }
+
+    override suspend fun addBookingReceipt(bookingId: UUID, uri: String): AddResult = store(AttachmentKind.RECEIPT, uri) { file ->
+        AttachmentInput(
+            bookingId = bookingId,
+            kind = AttachmentKind.RECEIPT,
+            hash = file.hash,
+            mimeType = file.mimeType,
+            sizeBytes = file.sizeBytes,
+            fileName = file.fileName,
+        )
+    }
+
+    private suspend fun store(kind: AttachmentKind, uri: String, inputOf: (ImportedFile) -> AttachmentInput): AddResult {
+        val file = when (val imported = importer.import(kind, uri)) {
+            is ImportResult.Ok -> imported.file
+            is ImportResult.Failed -> return AddResult.NotImported(imported.error)
+        }
+        val key = Attachment.fileKey(file.hash, file.mimeType)
+        val alreadyThere = key in files.keys()
+        files.put(key, file.bytes)
+        return when (val written = attachments.add(inputOf(file))) {
             is WriteResult.Saved -> AddResult.Added(written.value, noSyncHint = noSyncHint())
             is WriteResult.Rejected -> AddResult.Rejected(written.errors).also { if (!alreadyThere) files.delete(key) }
             WriteResult.NotFound -> AddResult.OwnerNotFound.also { if (!alreadyThere) files.delete(key) }

@@ -115,6 +115,8 @@ class RoomBookingRepository @Inject constructor(
             bookings.update(booking.copy(meta = stamp.delete(booking.meta)).toEntity(row.meta.syncedVersion))
             // MO-08: the stock booking the expense made goes with it.
             row.stockBookingId?.let { stock.findLiveBooking(it) }?.let { deleteStockBooking(it, stamp) }
+            // MO-05: the receipts share the booking's deletedAt, so they can be restored together (ADR 0010).
+            db.attachmentDao().deleteLiveOfBooking(id, stamp.at, stamp.by)
             WriteResult.Saved(Unit)
         }
     }

@@ -23,6 +23,9 @@ sealed interface AddResult {
 interface AttachmentAdder {
     suspend fun add(kind: AttachmentKind, ownerId: UUID, uri: String): AddResult
 
+    /** MO-05: adds a receipt to a booking from a file the beekeeper took or chose; at most five per booking. */
+    suspend fun addBookingReceipt(bookingId: UUID, uri: String): AddResult
+
     /**
      * AT-08: removes the attachment. Without a sync folder its file goes at once when no other live attachment uses it; with
      * one, a sync run removes it later, because the deletion must reach the other phones first. False when it is gone.

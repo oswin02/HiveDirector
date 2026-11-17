@@ -14,6 +14,8 @@ data class AttachmentInput(
     val purchaseId: UUID? = null,
     /** HQ-06: the analysis a lab report belongs to. */
     val analysisId: UUID? = null,
+    /** MO-05: the booking a receipt belongs to; a receipt belongs to a purchase or to a booking. */
+    val bookingId: UUID? = null,
     val kind: AttachmentKind,
     val hash: String,
     val mimeType: String,
@@ -22,9 +24,9 @@ data class AttachmentInput(
 ) {
     fun toEntity(meta: RecordMeta, position: Int): Validated<Attachment> = validate {
         val ownerOk = when (kind) {
-            AttachmentKind.PHOTO -> inspectionId != null && purchaseId == null && analysisId == null
-            AttachmentKind.RECEIPT -> purchaseId != null && inspectionId == null && analysisId == null
-            AttachmentKind.LAB_REPORT -> analysisId != null && inspectionId == null && purchaseId == null
+            AttachmentKind.PHOTO -> inspectionId != null && purchaseId == null && analysisId == null && bookingId == null
+            AttachmentKind.RECEIPT -> (purchaseId != null) != (bookingId != null) && inspectionId == null && analysisId == null
+            AttachmentKind.LAB_REPORT -> analysisId != null && inspectionId == null && purchaseId == null && bookingId == null
         }
         check(ownerOk, ValidationError.ATTACHMENT_OWNER_INVALID)
         check(HASH.matches(hash), ValidationError.ATTACHMENT_HASH_INVALID)
@@ -46,6 +48,7 @@ data class AttachmentInput(
                 fileName = normalizeText(fileName),
                 position = position,
                 analysisId = analysisId,
+                bookingId = bookingId,
             )
         }
     }

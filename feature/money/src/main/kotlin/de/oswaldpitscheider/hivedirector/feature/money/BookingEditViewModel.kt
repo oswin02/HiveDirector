@@ -6,7 +6,15 @@ import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
 import dagger.hilt.android.lifecycle.HiltViewModel
+import de.oswaldpitscheider.hivedirector.core.model.Attachment
 import de.oswaldpitscheider.hivedirector.core.model.Booking
+import de.oswaldpitscheider.hivedirector.core.model.CapturedPhotos
+import de.oswaldpitscheider.hivedirector.core.model.attachment.AttachmentAdder
+import de.oswaldpitscheider.hivedirector.core.model.attachment.ReceiptsModel
+import de.oswaldpitscheider.hivedirector.core.model.attachment.ReceiptsState
+import de.oswaldpitscheider.hivedirector.core.model.repository.AttachmentRepository
+import de.oswaldpitscheider.hivedirector.core.model.sync.AttachmentFiles
+import de.oswaldpitscheider.hivedirector.core.model.sync.SyncService
 import de.oswaldpitscheider.hivedirector.core.model.BookingCategory
 import de.oswaldpitscheider.hivedirector.core.model.BookingSubcategory
 import de.oswaldpitscheider.hivedirector.core.model.BookingType
@@ -73,6 +81,8 @@ data class BookingEditState(
     val parts: VatAmounts? = null,
     /** MO-04: the last rate used in the category, offered while the rate field is empty. */
     val suggestedVatPermille: Int? = null,
+    /** MO-05: the receipts of the booking. */
+    val receipts: ReceiptsState = ReceiptsState(),
     val confirmingDelete: Boolean = false,
     /** The screen should close: saved, deleted, or the booking no longer exists. */
     val closed: Boolean = false,
@@ -84,6 +94,11 @@ class BookingEditViewModel @AssistedInject constructor(
     @Assisted private val id: UUID?,
     private val bookings: BookingRepository,
     private val stock: StockRepository,
+    private val adder: AttachmentAdder,
+    attachments: AttachmentRepository,
+    files: AttachmentFiles,
+    sync: SyncService,
+    captured: CapturedPhotos,
     clock: Clock,
     zones: TimeZoneProvider,
 ) : ViewModel() {
@@ -98,6 +113,22 @@ class BookingEditViewModel @AssistedInject constructor(
     private val _state = MutableStateFlow(BookingEditState(isNew = id == null, today = today, form = BookingForm(date = today), loading = id != null))
     val state: StateFlow<BookingEditState> = _state.asStateFlow()
 
+    /** MO-05: the receipts of the booking, up to five; kept as pending while the booking is new. */
+    private val receipts = ReceiptsModel(
+        scope = viewModelScope,
+        ownerId = id,
+        max = Attachment.MAX_RECEIPTS_PER_BOOKING,
+        observe = attachments::observeBookingReceipts,
+        add = adder::addBookingReceipt,
+        remove = adder::remove,
+        files = files,
+        sync = sync,
+        captured = captured,
+    )
+
+    /** Whether the screen waits with closing until the hint about receipts without a sync folder was read (AT-07). */
+    private var closeAfterHint = false
+
     private var subcategories: List<BookingSubcategory> = emptyList()
     private var items: List<StockOption> = emptyList()
     private var kinds: Map<UUID, StockKind> = emptyMap()
@@ -105,6 +136,7 @@ class BookingEditViewModel @AssistedInject constructor(
     private var activeItems: Set<UUID> = emptySet()
 
     init {
+        viewModelScope.launch { receipts.state.collect { r -> _state.update { it.copy(receipts = r) } } }
         viewModelScope.launch {
             val all = bookings.observeAll().first()
             // The list is newest first; the first one with a rate of a category is the last rate used.
@@ -168,14 +200,40 @@ class BookingEditViewModel @AssistedInject constructor(
         }
         viewModelScope.launch {
             val result = if (id == null) bookings.create(input, expenseStock) else bookings.update(id, input, expenseStock)
+            // MO-05: the receipts kept for a new booking are attached now that it exists.
+            if (result is WriteResult.Saved && id == null) receipts.attachPending(result.value.meta.id)
+            closeAfterHint = receipts.state.value.noSyncHint
             _state.update {
                 when (result) {
                     is WriteResult.Rejected -> it.copy(errors = result.errors.mapNotNull { e -> e.field()?.let { f -> f to e } }.toMap())
-                    is WriteResult.Saved, WriteResult.NotFound -> it.copy(errors = emptyMap(), closed = true)
+                    is WriteResult.Saved, WriteResult.NotFound -> it.copy(errors = emptyMap(), closed = !closeAfterHint)
                 }
             }
         }
     }
+
+    /** MO-05: adds receipts to a saved booking, or keeps them until a new one is saved. */
+    fun addReceipts(uris: List<String>) = receipts.addAll(uris)
+
+    fun removePendingReceipt(uri: String) = receipts.removePending(uri)
+
+    fun receiptMessageShown() = receipts.messageShown()
+
+    /** AT-07: the hint was read; a booking saved with its first receipts closes now. */
+    fun dismissReceiptHint() {
+        receipts.dismissHint()
+        _state.update { it.copy(closed = closeAfterHint || it.closed) }
+    }
+
+    /** AT-08: asks before a receipt is removed. */
+    fun requestRemoveReceipt(receiptId: UUID) = receipts.requestRemove(receiptId)
+
+    fun dismissRemoveReceipt() = receipts.dismissRemove()
+
+    fun confirmRemoveReceipt() = receipts.confirmRemove()
+
+    /** The content of a receipt's file, for its thumbnail and the full-screen view. */
+    suspend fun receiptBytes(fileKey: String): ByteArray? = receipts.bytes(fileKey)
 
     fun requestDelete() = _state.update { it.copy(confirmingDelete = true) }
 

@@ -22,5 +22,7 @@ object Steps {
 
     const val TRIPS_EXPORTED = "Trips exported"
 
+    const val BOOKINGS_EXPORTED = "Bookings exported"
+
     const val QUALITY_BOOK_EXPORTED = "Operation book exported"
 }

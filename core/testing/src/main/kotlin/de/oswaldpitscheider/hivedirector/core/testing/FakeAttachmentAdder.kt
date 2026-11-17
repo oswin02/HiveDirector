@@ -27,15 +27,23 @@ class FakeAttachmentAdder(
     /** True until the first attachment is added (AT-07). */
     var hintPending = false
 
-    override suspend fun add(kind: AttachmentKind, ownerId: UUID, uri: String): AddResult {
+    override suspend fun add(kind: AttachmentKind, ownerId: UUID, uri: String): AddResult = store(kind, uri) { hash, size ->
+        AttachmentInput(
+            inspectionId = ownerId.takeIf { kind == AttachmentKind.PHOTO }, purchaseId = ownerId.takeIf { kind == AttachmentKind.RECEIPT },
+            analysisId = ownerId.takeIf { kind == AttachmentKind.LAB_REPORT },
+            kind = kind, hash = hash, mimeType = Attachment.MIME_JPEG, sizeBytes = size,
+        )
+    }
+
+    override suspend fun addBookingReceipt(bookingId: UUID, uri: String): AddResult = store(AttachmentKind.RECEIPT, uri) { hash, size ->
+        AttachmentInput(bookingId = bookingId, kind = AttachmentKind.RECEIPT, hash = hash, mimeType = Attachment.MIME_JPEG, sizeBytes = size)
+    }
+
+    private suspend fun store(kind: AttachmentKind, uri: String, inputOf: (hash: String, size: Int) -> AttachmentInput): AddResult {
         failure?.let { return AddResult.NotImported(it) }
         val bytes = uri.encodeToByteArray()
         val hash = Sha256.hex(bytes)
-        val input = AttachmentInput(
-            inspectionId = ownerId.takeIf { kind == AttachmentKind.PHOTO }, purchaseId = ownerId.takeIf { kind == AttachmentKind.RECEIPT },
-            analysisId = ownerId.takeIf { kind == AttachmentKind.LAB_REPORT },
-            kind = kind, hash = hash, mimeType = Attachment.MIME_JPEG, sizeBytes = bytes.size,
-        )
+        val input = inputOf(hash, bytes.size)
         // The file first, as the real adder does, so a record never names a file that is not there.
         val key = Attachment.fileKey(hash, Attachment.MIME_JPEG)
         val alreadyThere = key in files.keys()

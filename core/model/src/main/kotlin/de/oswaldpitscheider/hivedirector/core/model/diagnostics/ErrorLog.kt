@@ -17,6 +17,7 @@ enum class ErrorArea(val label: String) {
     HARVEST("Honey harvest"),
     NOTIFICATIONS("Notifications"),
     CONTACTS("Contacts"),
+    MONEY("Income and expenses"),
     CRASH("Crash"),
 }
 

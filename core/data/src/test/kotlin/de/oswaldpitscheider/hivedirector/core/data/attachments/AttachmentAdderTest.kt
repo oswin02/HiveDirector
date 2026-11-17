@@ -1,5 +1,9 @@
 package de.oswaldpitscheider.hivedirector.core.data.attachments
 
+import de.oswaldpitscheider.hivedirector.core.data.repository.RoomBookingRepository
+import de.oswaldpitscheider.hivedirector.core.model.validation.BookingInput
+import de.oswaldpitscheider.hivedirector.core.model.BookingType
+import de.oswaldpitscheider.hivedirector.core.model.BookingCategory
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import de.oswaldpitscheider.hivedirector.core.data.DatabaseTest
 import de.oswaldpitscheider.hivedirector.core.data.repository.RoomAttachmentRepository
@@ -62,6 +66,22 @@ class AttachmentAdderTest : DatabaseTest() {
         assertEquals(setOf(added.attachment.fileKey), files.keys())
         assertEquals(inspection.meta.id, added.attachment.inspectionId)
         assertEquals(listOf(added.attachment.meta.id), repository.observePhotos(inspection.meta.id).first().map { it.meta.id })
+    }
+
+    @Test
+    fun `MO-05 a receipt of a booking is stored as file and record, and the sixth is rejected without leaving a file`() = runTest {
+        val booking = (RoomBookingRepository(db, clock, ids, devices) { ZoneOffset.UTC }
+            .create(BookingInput(BookingType.EXPENSE, LocalDate.of(2026, 6, 1), BookingCategory.MATERIAL, null, 12_000)) as WriteResult.Saved).value
+
+        val added = adder.addBookingReceipt(booking.meta.id, "content://camera/1") as AddResult.Added
+        repeat(Attachment.MAX_RECEIPTS_PER_BOOKING - 1) { adder.addBookingReceipt(booking.meta.id, "content://camera/more$it") }
+        val sixth = adder.addBookingReceipt(booking.meta.id, "content://camera/six")
+
+        assertEquals(booking.meta.id, added.attachment.bookingId)
+        assertEquals(AttachmentKind.RECEIPT, added.attachment.kind)
+        assertEquals(AddResult.Rejected(setOf(ValidationError.TOO_MANY_ATTACHMENTS)), sixth)
+        assertEquals(5, files.keys().size)
+        assertEquals(AddResult.OwnerNotFound, adder.addBookingReceipt(UUID(0, 999), "content://camera/x"))
     }
 
     @Test

@@ -1,5 +1,6 @@
 package de.oswaldpitscheider.hivedirector.feature.money
 
+import android.widget.Toast
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
@@ -11,6 +12,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
@@ -20,22 +22,29 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import de.oswaldpitscheider.hivedirector.core.model.BookingCategory
 import de.oswaldpitscheider.hivedirector.core.model.BookingType
+import de.oswaldpitscheider.hivedirector.core.ui.R as UiR
 import de.oswaldpitscheider.hivedirector.core.ui.component.AppTopBar
+import de.oswaldpitscheider.hivedirector.core.ui.component.DateField
+import de.oswaldpitscheider.hivedirector.core.ui.share.CacheFileSharing
+import de.oswaldpitscheider.hivedirector.core.ui.state.ProgressNote
 import de.oswaldpitscheider.hivedirector.core.ui.component.rememberDateFormatter
 import de.oswaldpitscheider.hivedirector.core.ui.format.formatEuro
 import de.oswaldpitscheider.hivedirector.core.ui.layout.ReadableScaffold
 import de.oswaldpitscheider.hivedirector.core.ui.state.EmptyMessage
 import de.oswaldpitscheider.hivedirector.core.ui.state.LoadingIndicator
+import java.io.File
 import java.time.format.DateTimeFormatter
 import java.util.UUID
 
@@ -50,6 +59,20 @@ internal fun MoneyScreen(
     viewModel: MoneyListViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val context = LocalContext.current
+    // MO-09: the finished file goes to the share sheet, once; a failure says so.
+    LaunchedEffect(state.shareAddress) {
+        state.shareAddress?.let { path ->
+            context.startActivity(CacheFileSharing.shareFile(context, "money", File(path), "application/zip"))
+            viewModel.shared()
+        }
+    }
+    LaunchedEffect(state.exportFailed) {
+        if (state.exportFailed) {
+            Toast.makeText(context, R.string.money_export_failed, Toast.LENGTH_LONG).show()
+            viewModel.exportFailedShown()
+        }
+    }
     val monthFormat = remember { DateTimeFormatter.ofPattern("MMMM yyyy") }
     val dates = rememberDateFormatter()
     ReadableScaffold(topBar = { AppTopBar(stringResource(R.string.money_title), onBack = onBack) }) { padding ->
@@ -69,6 +92,7 @@ internal fun MoneyScreen(
             }
             item { Button(onClick = onAdd, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.money_add)) } }
             item { OutlinedButton(onClick = onSubcategories, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.money_subcategories)) } }
+            item { OutlinedButton(onClick = viewModel::startExport, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.money_export)) } }
             item {
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
                     TextButton(onClick = viewModel::previous) { Text("‹ " + stringResource(R.string.money_previous)) }
@@ -87,6 +111,45 @@ internal fun MoneyScreen(
             item { Text(stringResource(R.string.money_note), style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 8.dp)) }
         }
     }
+    state.export?.let { ExportDialogContent(it, state.exporting, viewModel) }
+}
+
+/** MO-09: the choice of the period of the export, with two dates for a free one. */
+@Composable
+private fun ExportDialogContent(dialog: ExportDialog, exporting: Boolean, viewModel: MoneyListViewModel) {
+    val period = dialog.period
+    AlertDialog(
+        onDismissRequest = viewModel::cancelExport,
+        title = { Text(stringResource(R.string.money_export_title)) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.horizontalScroll(rememberScrollState())) {
+                    ExportKind.entries.forEach { kind ->
+                        FilterChip(selected = dialog.kind == kind, onClick = { viewModel.setExportKind(kind) }, label = { Text(stringResource(kind.labelRes())) })
+                    }
+                }
+                if (dialog.kind == ExportKind.RANGE) {
+                    DateField(stringResource(R.string.money_export_from), dialog.from, error = null, onPick = { viewModel.setExportRange(it, dialog.to) })
+                    DateField(stringResource(R.string.money_export_to), dialog.to, error = null, onPick = { viewModel.setExportRange(dialog.from, it) })
+                }
+                if (period != null) {
+                    Text(stringResource(R.string.money_export_period, period.from.toString(), period.to.toString()), style = MaterialTheme.typography.bodyMedium)
+                } else {
+                    Text(stringResource(R.string.money_export_range_invalid), color = MaterialTheme.colorScheme.error)
+                }
+                if (exporting) ProgressNote(stringResource(R.string.money_export_working))
+            }
+        },
+        confirmButton = { TextButton(onClick = viewModel::runExport, enabled = period != null && !exporting) { Text(stringResource(R.string.money_export_run)) } },
+        dismissButton = { TextButton(onClick = viewModel::cancelExport) { Text(stringResource(UiR.string.core_ui_cancel)) } },
+    )
+}
+
+private fun ExportKind.labelRes(): Int = when (this) {
+    ExportKind.MONTH -> R.string.money_export_month
+    ExportKind.QUARTER -> R.string.money_export_quarter
+    ExportKind.YEAR -> R.string.money_export_year
+    ExportKind.RANGE -> R.string.money_export_range
 }
 
 @Composable

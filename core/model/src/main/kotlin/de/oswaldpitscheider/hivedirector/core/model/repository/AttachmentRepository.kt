@@ -13,6 +13,9 @@ interface AttachmentRepository {
     /** The receipts of a purchase in the order they were added. */
     fun observeReceipts(purchaseId: UUID): Flow<List<Attachment>>
 
+    /** MO-05: the receipts of a booking in the order they were added. */
+    fun observeBookingReceipts(bookingId: UUID): Flow<List<Attachment>>
+
     /** The lab reports of an analysis in the order they were added (HQ-06). */
     fun observeReports(analysisId: UUID): Flow<List<Attachment>>
 

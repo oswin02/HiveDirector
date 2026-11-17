@@ -17,8 +17,10 @@ data object SubcategoriesRoute : NavKey
 fun EntryProviderScope<NavKey>.moneyEntries(
     navigate: (NavKey) -> Unit,
     back: () -> Unit,
-    /** BU-13: the sync screen, where the business folder is connected. */
+    /** BU-13, AT-07: the sync screen, where the business folder is connected. */
     openSync: () -> Unit,
+    /** MO-05: the camera in the app for [remaining] more receipts. */
+    takePhoto: (remaining: Int) -> Unit,
 ) {
     entry<MoneyRoute> {
         MoneyScreen(
@@ -29,6 +31,6 @@ fun EntryProviderScope<NavKey>.moneyEntries(
             onOpenSync = openSync,
         )
     }
-    entry<BookingEditRoute> { route -> BookingEditScreen(id = route.id, onClose = back) }
+    entry<BookingEditRoute> { route -> BookingEditScreen(id = route.id, onClose = back, onTakePhoto = takePhoto, onOpenSync = openSync) }
     entry<SubcategoriesRoute> { SubcategoriesScreen(onBack = back) }
 }

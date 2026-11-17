@@ -22,6 +22,7 @@ const val VISIBLE_HARVEST_ENTRY = "deletedAt IS NULL AND batchId IN (SELECT id F
 const val VISIBLE_ATTACHMENT = "deletedAt IS NULL AND (" +
     "inspectionId IN (SELECT id FROM inspection WHERE deletedAt IS NULL AND colonyId IN (SELECT id FROM colony WHERE deletedAt IS NULL)) OR " +
     "purchaseId IN (SELECT id FROM medicine_purchase WHERE deletedAt IS NULL) OR " +
+    "bookingId IN (SELECT id FROM booking WHERE deletedAt IS NULL) OR " +
     "analysisId IN (SELECT id FROM harvest_analysis WHERE deletedAt IS NULL AND batchId IN (SELECT id FROM harvest_batch WHERE deletedAt IS NULL)))"
 
 /** Live and its batch is live. */

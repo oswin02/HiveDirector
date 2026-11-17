@@ -18,6 +18,10 @@ interface AttachmentDao {
     @Query("SELECT * FROM attachment WHERE purchaseId = :purchaseId AND " + VISIBLE_ATTACHMENT + " ORDER BY position, updatedAt")
     fun observeReceipts(purchaseId: UUID): Flow<List<AttachmentEntity>>
 
+    /** MO-05: the receipts of a booking. */
+    @Query("SELECT * FROM attachment WHERE bookingId = :bookingId AND " + VISIBLE_ATTACHMENT + " ORDER BY position, updatedAt")
+    fun observeBookingReceipts(bookingId: UUID): Flow<List<AttachmentEntity>>
+
     /** HQ-06: the lab reports of an analysis. */
     @Query("SELECT * FROM attachment WHERE analysisId = :analysisId AND " + VISIBLE_ATTACHMENT + " ORDER BY position, updatedAt")
     fun observeReports(analysisId: UUID): Flow<List<AttachmentEntity>>
@@ -48,8 +52,11 @@ interface AttachmentDao {
     @Query("SELECT COUNT(*) FROM attachment WHERE analysisId = :analysisId AND deletedAt IS NULL")
     suspend fun countOfAnalysis(analysisId: UUID): Int
 
+    @Query("SELECT COUNT(*) FROM attachment WHERE bookingId = :bookingId AND deletedAt IS NULL")
+    suspend fun countOfBooking(bookingId: UUID): Int
+
     /** The next position of the owner: one more than the highest, so a removed photo leaves no clash. */
-    @Query("SELECT COALESCE(MAX(position) + 1, 0) FROM attachment WHERE (inspectionId = :ownerId OR purchaseId = :ownerId OR analysisId = :ownerId) AND deletedAt IS NULL")
+    @Query("SELECT COALESCE(MAX(position) + 1, 0) FROM attachment WHERE (inspectionId = :ownerId OR purchaseId = :ownerId OR analysisId = :ownerId OR bookingId = :ownerId) AND deletedAt IS NULL")
     suspend fun nextPosition(ownerId: UUID): Int
 
     /** AT-08: the keys of all records, live or deleted, to find files nobody refers to. */
@@ -82,6 +89,13 @@ interface AttachmentDao {
             "WHERE purchaseId = :purchaseId AND deletedAt IS NULL",
     )
     suspend fun deleteLiveOfPurchase(purchaseId: UUID, at: Instant, by: UUID)
+
+    /** Cascade from a deleted booking (MO-05). */
+    @Query(
+        "UPDATE attachment SET deletedAt = :at, updatedAt = :at, updatedBy = :by, version = version + 1 " +
+            "WHERE bookingId = :bookingId AND deletedAt IS NULL",
+    )
+    suspend fun deleteLiveOfBooking(bookingId: UUID, at: Instant, by: UUID)
 
     /** Cascade from a deleted analysis or a deleted batch (HQ-06, HQ-12). */
     @Query(

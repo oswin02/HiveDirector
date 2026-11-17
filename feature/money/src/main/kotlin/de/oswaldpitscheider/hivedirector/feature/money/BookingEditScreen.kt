@@ -1,5 +1,7 @@
 package de.oswaldpitscheider.hivedirector.feature.money
 
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -14,11 +16,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import de.oswaldpitscheider.hivedirector.core.model.Attachment
 import de.oswaldpitscheider.hivedirector.core.model.Booking
 import de.oswaldpitscheider.hivedirector.core.model.BookingCategory
 import de.oswaldpitscheider.hivedirector.core.model.BookingType
@@ -28,9 +32,11 @@ import de.oswaldpitscheider.hivedirector.core.ui.component.DateField
 import de.oswaldpitscheider.hivedirector.core.ui.component.DropdownField
 import de.oswaldpitscheider.hivedirector.core.ui.component.FormActions
 import de.oswaldpitscheider.hivedirector.core.ui.component.FormTextField
+import de.oswaldpitscheider.hivedirector.core.ui.diagnostics.LocalErrorLog
 import de.oswaldpitscheider.hivedirector.core.ui.format.formatEuro
 import de.oswaldpitscheider.hivedirector.core.ui.format.formatPercent
 import de.oswaldpitscheider.hivedirector.core.ui.layout.ReadableScaffold
+import de.oswaldpitscheider.hivedirector.core.ui.share.AttachmentSharing
 import de.oswaldpitscheider.hivedirector.core.ui.state.LoadingIndicator
 import java.util.UUID
 
@@ -39,6 +45,8 @@ import java.util.UUID
 internal fun BookingEditScreen(
     id: UUID?,
     onClose: () -> Unit,
+    onTakePhoto: (remaining: Int) -> Unit,
+    onOpenSync: () -> Unit,
     viewModel: BookingEditViewModel = hiltViewModel<BookingEditViewModel, BookingEditViewModel.Factory>(
         key = "booking/$id",
         creationCallback = { it.create(id) },
@@ -46,6 +54,11 @@ internal fun BookingEditScreen(
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     LaunchedEffect(state.closed) { if (state.closed) onClose() }
+    val context = LocalContext.current
+    val log = LocalErrorLog.current
+    val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uris ->
+        viewModel.addReceipts(uris.map { it.toString() })
+    }
     val title = if (state.isNew) R.string.money_booking_new else R.string.money_booking_edit
     ReadableScaffold(topBar = { AppTopBar(stringResource(title), onBack = onClose) }) { padding ->
         if (state.loading) {
@@ -122,6 +135,23 @@ internal fun BookingEditScreen(
                 value = form.notes,
                 onValueChange = { viewModel.update(form.copy(notes = it)) },
                 singleLine = false,
+            )
+            BookingReceiptsSection(
+                state = state.receipts,
+                actions = BookingReceiptActions(
+                    loadSaved = viewModel::receiptBytes,
+                    onTake = { onTakePhoto(Attachment.MAX_RECEIPTS_PER_BOOKING - state.receipts.count) },
+                    onChooseFile = { picker.launch(arrayOf("image/*", "application/pdf")) },
+                    onOpenPdf = { AttachmentSharing.open(context, it.attachment.fileKey, it.attachment.mimeType, share = false, log) },
+                    onShare = { AttachmentSharing.open(context, it.attachment.fileKey, it.attachment.mimeType, share = true, log) },
+                    onRequestRemove = viewModel::requestRemoveReceipt,
+                    onConfirmRemove = viewModel::confirmRemoveReceipt,
+                    onDismissRemove = viewModel::dismissRemoveReceipt,
+                    onRemovePending = viewModel::removePendingReceipt,
+                    onDismissHint = viewModel::dismissReceiptHint,
+                    onOpenSync = onOpenSync,
+                    onMessageShown = viewModel::receiptMessageShown,
+                ),
             )
             FormActions(onSave = viewModel::save, onDelete = if (state.isNew) null else viewModel::requestDelete)
         }
