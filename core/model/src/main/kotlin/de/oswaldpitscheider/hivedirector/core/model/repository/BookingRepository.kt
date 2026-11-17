@@ -28,13 +28,13 @@ interface BookingRepository {
     fun observeSubcategories(): Flow<List<BookingSubcategory>>
 
     /**
-     * MO-01: saves a booking. With [stock] the expense books the quantity into the item's stock in the same step (MO-08,
+     * MO-01: saves a booking. With [expenseStock] the expense books the quantity into the item's stock in the same step (MO-08,
      * ST-07); only expenses of material, feed and treatment may.
      */
-    suspend fun create(input: BookingInput, stock: ExpenseStock? = null): WriteResult<Booking>
+    suspend fun create(input: BookingInput, expenseStock: ExpenseStock? = null): WriteResult<Booking>
 
-    /** MO-08: changing the expense changes its stock booking; taking [stock] away deletes it. */
-    suspend fun update(id: UUID, input: BookingInput, stock: ExpenseStock? = null): WriteResult<Booking>
+    /** MO-08: changing the expense changes its stock booking; taking [expenseStock] away deletes it. */
+    suspend fun update(id: UUID, input: BookingInput, expenseStock: ExpenseStock? = null): WriteResult<Booking>
 
     /** MO-08: deleting the expense deletes its stock booking. */
     suspend fun delete(id: UUID): WriteResult<Unit>

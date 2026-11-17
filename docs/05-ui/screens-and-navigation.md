@@ -1,6 +1,6 @@
 # HiveDirector – Screens and Navigation
 
-As of: 2026-11-16. Status: binding for the principles and the navigation structure (agreed 2026-10-29). The screen list is guidance; details may be refined while each screen is built, and changes are recorded here.
+As of: 2026-11-17. Status: binding for the principles and the navigation structure (agreed 2026-10-29). The screen list is guidance; details may be refined while each screen is built, and changes are recorded here.
 
 ## Principles
 - The same thing looks the same and sits in the same place on every screen: [rules for recurring UI elements](ui-patterns.md).

@@ -28,7 +28,6 @@
     <string name="money_category_other_expense">Other expenses</string>
     <string name="money_booking_new">New booking</string>
     <string name="money_booking_edit">Edit booking</string>
-    <string name="money_type">Type</string>
     <string name="money_date">Date</string>
     <string name="money_category">Category</string>
     <string name="money_subcategory">Subcategory (optional)</string>

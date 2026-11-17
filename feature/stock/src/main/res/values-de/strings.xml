@@ -2,7 +2,6 @@
 <resources>
     <string name="stock_title">Lager</string>
     <string name="stock_add">Artikel hinzufügen</string>
-    <string name="stock_search">Nach Name oder Ort suchen</string>
     <string name="stock_only_low">Nur wenig Bestand</string>
     <string name="stock_show_inactive">Inaktive Artikel anzeigen</string>
     <string name="stock_empty">Noch keine Artikel. Lege Gläser, Deckel, Etiketten, Futter und anderes Material an.</string>

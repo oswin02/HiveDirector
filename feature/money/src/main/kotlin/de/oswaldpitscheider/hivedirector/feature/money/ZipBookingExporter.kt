@@ -33,8 +33,8 @@ import javax.inject.Inject
  * The ZIP of the bookings of a period in the app's cache (MO-09): the CSV table, the PDF report with the sums per month
  * and category, and the receipts in the folder `receipts`. The log gets a step without content (MO-12).
  */
-internal class ZipBookingExporter @Inject constructor(
-    @ApplicationContext private val context: Context,
+internal class ZipBookingExporter(
+    private val context: Context,
     private val bookings: BookingRepository,
     private val sales: SaleRepository,
     private val products: ProductRepository,
@@ -42,7 +42,21 @@ internal class ZipBookingExporter @Inject constructor(
     private val attachments: AttachmentRepository,
     private val files: AttachmentFiles,
     private val log: ErrorLog,
+    /** Writes the pages of the report; the phone draws a PDF, a test without a device writes what it likes. */
+    private val writePdf: (File, List<List<de.oswaldpitscheider.hivedirector.core.ui.pdf.PdfLine>>) -> Unit,
 ) : BookingExporter {
+
+    @Inject
+    constructor(
+        @ApplicationContext context: Context,
+        bookings: BookingRepository,
+        sales: SaleRepository,
+        products: ProductRepository,
+        customers: CustomerRepository,
+        attachments: AttachmentRepository,
+        files: AttachmentFiles,
+        log: ErrorLog,
+    ) : this(context, bookings, sales, products, customers, attachments, files, log, TextPagePdf::write)
 
     override suspend fun export(period: ExportPeriod): String? = withContext(Dispatchers.IO) {
         try {
@@ -69,10 +83,10 @@ internal class ZipBookingExporter @Inject constructor(
             )
             val dir = File(context.cacheDir, "money").apply { mkdirs() }
             val pdf = File(dir, "report.pdf")
-            TextPagePdf.write(pdf, reportPages(period, plan))
+            writePdf(pdf, reportPages(period, plan))
             val entries = buildList {
                 // A byte order mark lets a spreadsheet read the umlauts right.
-                add("bookings.csv" to ("﻿" + plan.csv).toByteArray(Charsets.UTF_8))
+                add("bookings.csv" to ("\uFEFF" + plan.csv).toByteArray(Charsets.UTF_8))
                 add("report.pdf" to pdf.readBytes())
                 plan.receipts.forEach { receipt -> files.read(receipt.fileKey)?.let { add("receipts/${receipt.name}" to it) } }
             }

@@ -1,6 +1,6 @@
 # Feature – Evaluations
 
-As of: 2026-11-16. Status: binding, confirmed by the owner on 2026-11-16, with the winter of EV-03 narrowed to 1 November – 31 March. Taken up from the backlog (EXT-14) for milestone M27 on 2026-11-16. Decisions of the owner on 2026-11-16: all seven key figures, as tables and simple charts drawn by the app. Part of the business area, premium. The evaluations only read records; they store nothing and calculate on the device.
+As of: 2026-11-17. Status: binding, confirmed by the owner on 2026-11-16, with the winter of EV-03 narrowed to 1 November – 31 March. Taken up from the backlog (EXT-14) for milestone M27 on 2026-11-16. Decisions of the owner on 2026-11-16: all seven key figures, as tables and simple charts drawn by the app. Part of the business area, premium. The evaluations only read records; they store nothing and calculate on the device.
 
 ## User Stories
 - As a beekeeper, I see which apiary gave how much honey per colony this year and in the years before.

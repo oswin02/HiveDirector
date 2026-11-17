@@ -88,7 +88,7 @@ class RoomBookingRepository @Inject constructor(
             val inPlace = old != null && expenseStock != null && old.itemId == expenseStock.itemId
             val stockMeta = when {
                 expenseStock == null -> null
-                inPlace -> stamp.touch(old!!.meta.toDomain())
+                inPlace -> stamp.touch(old.meta.toDomain())
                 else -> stamp.newMeta(ids)
             }
             val stockPart = stockPart(input, expenseStock, stockMeta, today)
@@ -101,7 +101,7 @@ class RoomBookingRepository @Inject constructor(
                     bookings.update(it.toEntity(row.meta.syncedVersion))
                     if (old != null && !inPlace) deleteStockBooking(old, stamp)
                     stockPart.booking?.let { booking ->
-                        if (inPlace) stock.updateBooking(booking.toEntity(old!!.meta.syncedVersion)) else stock.insertBooking(booking.toEntity(syncedVersion = null))
+                        if (inPlace) stock.updateBooking(booking.toEntity(old.meta.syncedVersion)) else stock.insertBooking(booking.toEntity(syncedVersion = null))
                     }
                 }
         }

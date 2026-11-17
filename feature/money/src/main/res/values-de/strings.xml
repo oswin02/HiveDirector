@@ -28,7 +28,6 @@
     <string name="money_category_other_expense">Sonstige Ausgaben</string>
     <string name="money_booking_new">Neue Buchung</string>
     <string name="money_booking_edit">Buchung bearbeiten</string>
-    <string name="money_type">Art</string>
     <string name="money_date">Datum</string>
     <string name="money_category">Kategorie</string>
     <string name="money_subcategory">Unterkategorie (optional)</string>

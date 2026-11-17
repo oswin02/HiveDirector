@@ -75,7 +75,6 @@
     <string name="products_error_price_large">At most 999999,99 euro.</string>
     <string name="customers_title">Customers</string>
     <string name="customers_add">Add customer</string>
-    <string name="customers_search">Search by name, phone or address</string>
     <string name="customers_empty">No customers yet. A customer is optional on a sale; shops you supply are best entered here.</string>
     <string name="customers_no_match">Nothing found.</string>
     <string name="customers_new">New customer</string>

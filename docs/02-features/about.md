@@ -1,6 +1,6 @@
 # Feature – About the App
 
-As of: 2026-11-16. Status: binding. Agreed with the project owner on 2026-11-01 for milestone M9.
+As of: 2026-11-17. Status: binding. Agreed with the project owner on 2026-11-01 for milestone M9.
 
 What the app tells about itself: its icon, its version, its license, the libraries it is built from and how it handles data. The license decision is [ADR 0025](../07-decisions/0025-proprietary-license.md), the list of libraries [ADR 0027](../07-decisions/0027-third-party-notices-from-build.md). The error report on the same screen is specified in [error report](error-report.md).
 

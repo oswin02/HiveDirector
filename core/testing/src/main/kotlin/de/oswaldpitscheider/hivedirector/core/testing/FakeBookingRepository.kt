@@ -44,9 +44,9 @@ class FakeBookingRepository(private val stock: FakeStockRepository = FakeStockRe
     override fun observeSubcategories(): Flow<List<BookingSubcategory>> =
         subcategories.map { list -> list.sortedWith(compareBy({ it.category.ordinal }, { it.name.lowercase() })) }
 
-    override suspend fun create(input: BookingInput, stock: ExpenseStock?): WriteResult<Booking> {
-        val stockMeta = stock?.let { testMeta() }
-        val errors = rulesOf(input, stock)
+    override suspend fun create(input: BookingInput, expenseStock: ExpenseStock?): WriteResult<Booking> {
+        val stockMeta = expenseStock?.let { testMeta() }
+        val errors = rulesOf(input, expenseStock)
         return when (val result = input.toEntity(testMeta(), stockMeta?.id, TODAY)) {
             is Validated.Invalid -> WriteResult.Rejected(result.errors + errors)
             is Validated.Valid ->
@@ -54,17 +54,17 @@ class FakeBookingRepository(private val stock: FakeStockRepository = FakeStockRe
                     WriteResult.Rejected(errors)
                 } else {
                     bookings.value = bookings.value + result.value
-                    if (stock != null && stockMeta != null) this.stock.bookings.value += StockBooking(stockMeta, stock.itemId, input.date, stock.quantityMilli, StockReason.PURCHASE)
+                    if (expenseStock != null && stockMeta != null) stock.bookings.value += StockBooking(stockMeta, expenseStock.itemId, input.date, expenseStock.quantityMilli, StockReason.PURCHASE)
                     WriteResult.Saved(result.value)
                 }
         }
     }
 
-    override suspend fun update(id: UUID, input: BookingInput, stock: ExpenseStock?): WriteResult<Booking> {
+    override suspend fun update(id: UUID, input: BookingInput, expenseStock: ExpenseStock?): WriteResult<Booking> {
         val existing = bookings.value.find { it.meta.id == id } ?: return WriteResult.NotFound
-        val errors = rulesOf(input, stock)
+        val errors = rulesOf(input, expenseStock)
         val oldStockId = existing.stockBookingId
-        val stockMeta = stock?.let { testMeta() }
+        val stockMeta = expenseStock?.let { testMeta() }
         return when (val result = input.toEntity(existing.meta.touch(CHANGED_AT, TEST_DEVICE), stockMeta?.id, TODAY)) {
             is Validated.Invalid -> WriteResult.Rejected(result.errors + errors)
             is Validated.Valid ->
@@ -72,8 +72,8 @@ class FakeBookingRepository(private val stock: FakeStockRepository = FakeStockRe
                     WriteResult.Rejected(errors)
                 } else {
                     bookings.value = bookings.value.map { if (it.meta.id == id) result.value else it }
-                    this.stock.bookings.value = this.stock.bookings.value.filterNot { it.meta.id == oldStockId }
-                    if (stock != null && stockMeta != null) this.stock.bookings.value += StockBooking(stockMeta, stock.itemId, input.date, stock.quantityMilli, StockReason.PURCHASE)
+                    stock.bookings.value = stock.bookings.value.filterNot { it.meta.id == oldStockId }
+                    if (expenseStock != null && stockMeta != null) stock.bookings.value += StockBooking(stockMeta, expenseStock.itemId, input.date, expenseStock.quantityMilli, StockReason.PURCHASE)
                     WriteResult.Saved(result.value)
                 }
         }

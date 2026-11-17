@@ -1,6 +1,6 @@
 # Feature – Honey Stock and Sales
 
-As of: 2026-11-16. Status: binding, confirmed by the owner on 2026-11-16. Taken up from the backlog (EXT-13) for milestone M27 on 2026-11-16. Decisions of the owner on 2026-11-16: the honey stock is calculated from batches, fillings, sales and corrections ([ADR 0077](../07-decisions/0077-honey-and-material-stock-calculated-from-records.md)); a customer is optional on a sale, the customers are a list of the business area; every product has a price for consumers and one for retailers; the app prints no jar labels. Part of the business area, premium; the records lie in the business file ([ADR 0076](../07-decisions/0076-business-folder-and-stock-in-the-beekeeping-file.md)).
+As of: 2026-11-17. Status: binding, confirmed by the owner on 2026-11-16. Taken up from the backlog (EXT-13) for milestone M27 on 2026-11-16. Decisions of the owner on 2026-11-16: the honey stock is calculated from batches, fillings, sales and corrections ([ADR 0077](../07-decisions/0077-honey-and-material-stock-calculated-from-records.md)); a customer is optional on a sale, the customers are a list of the business area; every product has a price for consumers and one for retailers; the app prints no jar labels. Part of the business area, premium; the records lie in the business file ([ADR 0076](../07-decisions/0076-business-folder-and-stock-in-the-beekeeping-file.md)).
 
 ## User Stories
 - As a beekeeper, I see how many kilograms and how many jars of each batch are left.

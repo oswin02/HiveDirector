@@ -75,7 +75,6 @@
     <string name="products_error_price_large">Höchstens 999999,99 Euro.</string>
     <string name="customers_title">Kunden</string>
     <string name="customers_add">Kunde hinzufügen</string>
-    <string name="customers_search">Nach Name, Telefon oder Adresse suchen</string>
     <string name="customers_empty">Noch keine Kunden. Ein Kunde ist bei einem Verkauf freiwillig; Geschäfte, die du belieferst, trägst du am besten hier ein.</string>
     <string name="customers_no_match">Nichts gefunden.</string>
     <string name="customers_new">Neuer Kunde</string>

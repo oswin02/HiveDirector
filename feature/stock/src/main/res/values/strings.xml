@@ -2,7 +2,6 @@
 <resources>
     <string name="stock_title">Stock</string>
     <string name="stock_add">Add item</string>
-    <string name="stock_search">Search by name or place</string>
     <string name="stock_only_low">Low stock only</string>
     <string name="stock_show_inactive">Show inactive items</string>
     <string name="stock_empty">No items yet. Add jars, lids, labels, feed and other material.</string>
