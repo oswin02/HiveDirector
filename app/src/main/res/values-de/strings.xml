@@ -10,6 +10,7 @@
     <string name="business_logbook">Fahrtenbuch</string>
     <string name="business_money">Einnahmen und Ausgaben</string>
     <string name="business_sales">Verkauf</string>
+    <string name="business_evaluations">Auswertungen</string>
     <string name="business_stock">Lager</string>
     <string name="business_low_stock_action">Anzeigen</string>
     <plurals name="business_low_stock">

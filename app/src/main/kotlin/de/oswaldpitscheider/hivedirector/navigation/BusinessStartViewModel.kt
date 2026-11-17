@@ -17,6 +17,7 @@ import kotlinx.coroutines.flow.stateIn
 import androidx.lifecycle.viewModelScope
 import de.oswaldpitscheider.hivedirector.core.model.repository.StockRepository
 import de.oswaldpitscheider.hivedirector.feature.money.MoneyRoute
+import de.oswaldpitscheider.hivedirector.feature.evaluations.EvaluationsRoute
 import de.oswaldpitscheider.hivedirector.feature.sales.SalesRoute
 import de.oswaldpitscheider.hivedirector.feature.stock.StockRoute
 import de.oswaldpitscheider.hivedirector.core.model.Clock
@@ -69,6 +70,7 @@ object BusinessEntries {
         BusinessEntry(R.string.business_money, MoneyRoute),
         BusinessEntry(R.string.business_sales, SalesRoute),
         BusinessEntry(R.string.business_stock, StockRoute()),
+        BusinessEntry(R.string.business_evaluations, EvaluationsRoute),
     )
 }
 

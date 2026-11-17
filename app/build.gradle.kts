@@ -74,6 +74,7 @@ dependencies {
     implementation(projects.feature.stock)
     implementation(projects.feature.money)
     implementation(projects.feature.sales)
+    implementation(projects.feature.evaluations)
     implementation(projects.feature.sync)
     implementation(projects.feature.about)
     implementation(libs.androidx.activity.compose)

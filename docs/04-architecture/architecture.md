@@ -28,8 +28,8 @@ As of: 2026-11-16. Status: binding for goals, modules and dependency rules (deci
 | `:feature:logbook` | library, compose, hilt | Feature, business | Vehicle logbook: vehicles, trips, totals, CSV and PDF export (VL-01 to VL-09) | in place |
 | `:feature:money` | library, compose, hilt | Feature, business | Income and expenses: bookings, subcategories, receipts, the ZIP export with CSV, PDF and receipts (MO-01 to MO-12) | in place |
 | `:feature:stock` | library, compose, hilt | Feature, business | Material and stock: items, bookings, the item choice of the filling as a slot for `:feature:harvest` (ST-01 to ST-13) | in place |
-| `:feature:sales` | library, compose, hilt | Feature, business | Products, customers, sales, the honey stock with corrections, traceability (SA-01 to SA-15) | in place (sales, products, customers; the honey stock follows) |
-| `:feature:evaluations` | library, compose, hilt | Feature, business | The key figures of a year with tables and charts drawn in Compose (EV-01 to EV-12) | planned (M27) |
+| `:feature:sales` | library, compose, hilt | Feature, business | Products, customers, sales, the honey stock with corrections, traceability (SA-01 to SA-15) | in place |
+| `:feature:evaluations` | library, compose, hilt | Feature, business | The key figures of a year with tables and charts drawn in Compose (EV-01 to EV-12) | in place (the figures as tables; charts and CSV follow) |
 | `:feature:sync` | library, compose, hilt | Feature | Sync screen, folder selection with a lasting permission, the connected person folders (BU-04 to BU-08), notices, the dot on "More" | in place |
 | `:feature:settings` | library, compose, hilt | Feature | Season intervals, reminder time, permission status (filled in by `:feature:reminders`); label page layout and what the labels show; the switch for the scanner data consent (QR-56); people of the operation; all hive types with their colour, removals and comb weight | in place |
 | `:feature:about` | library, compose, hilt | Feature | About screen: version, license, third-party libraries, privacy note, legal notice with the support period, error report (show, share, delete) | in place |

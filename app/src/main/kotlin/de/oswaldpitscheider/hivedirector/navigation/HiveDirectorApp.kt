@@ -100,6 +100,7 @@ import de.oswaldpitscheider.hivedirector.feature.logbook.logbookEntries
 import de.oswaldpitscheider.hivedirector.feature.stock.FillingItemChoice
 import de.oswaldpitscheider.hivedirector.feature.money.moneyEntries
 import de.oswaldpitscheider.hivedirector.feature.sales.SaleEditRoute
+import de.oswaldpitscheider.hivedirector.feature.evaluations.evaluationsEntries
 import de.oswaldpitscheider.hivedirector.feature.sales.salesEntries
 import de.oswaldpitscheider.hivedirector.feature.stock.stockEntries
 import de.oswaldpitscheider.hivedirector.feature.time.timeEntries
@@ -186,6 +187,7 @@ fun HiveDirectorApp(
                     // ST-11: a tap on a filling in the history of an item opens that filling.
                     openFilling = { batchId, fillingId -> backStack.navigate(FillingEditRoute(batchId, fillingId)) },
                 )
+                evaluationsEntries(back = { backStack.back() }, openSync = { backStack.navigate(SyncRoute) })
                 entry<BusinessRoute> { BusinessStartRoute(onOpen = backStack::navigate) }
                 entry<MoreRoute> {
                     MoreScreen(

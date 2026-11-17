@@ -11,6 +11,7 @@
     <string name="business_money">Income and expenses</string>
     <string name="business_sales">Sales</string>
     <string name="business_stock">Stock</string>
+    <string name="business_evaluations">Evaluations</string>
     <string name="business_low_stock_action">Show them</string>
     <plurals name="business_low_stock">
         <item quantity="one">%d item is at or below its minimum.</item>
