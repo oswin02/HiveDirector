@@ -78,4 +78,22 @@ interface SalesDao {
             "WHERE saleId = :saleId AND deletedAt IS NULL",
     )
     suspend fun deleteLiveLinesOfSale(saleId: UUID, at: Instant, by: UUID)
+
+    @Query("SELECT * FROM honey_correction WHERE deletedAt IS NULL ORDER BY date DESC, rowid DESC")
+    fun observeLiveCorrections(): Flow<List<HoneyCorrectionEntity>>
+
+    @Query("SELECT * FROM honey_correction WHERE batchId = :batchId AND deletedAt IS NULL ORDER BY date DESC, rowid DESC")
+    fun observeLiveCorrectionsOfBatch(batchId: UUID): Flow<List<HoneyCorrectionEntity>>
+
+    @Query("SELECT * FROM honey_correction WHERE id = :id AND deletedAt IS NULL")
+    fun observeLiveCorrection(id: UUID): Flow<HoneyCorrectionEntity?>
+
+    @Query("SELECT * FROM honey_correction WHERE id = :id AND deletedAt IS NULL")
+    suspend fun findLiveCorrection(id: UUID): HoneyCorrectionEntity?
+
+    @Insert
+    suspend fun insertCorrection(row: HoneyCorrectionEntity)
+
+    @Update
+    suspend fun updateCorrection(row: HoneyCorrectionEntity)
 }

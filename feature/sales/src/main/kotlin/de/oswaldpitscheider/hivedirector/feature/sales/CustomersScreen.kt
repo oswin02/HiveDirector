@@ -33,7 +33,7 @@ import de.oswaldpitscheider.hivedirector.core.ui.state.LoadingIndicator
 
 /** SA-02: the customers by name, searched by name, phone and address. */
 @Composable
-internal fun CustomersScreen(onBack: () -> Unit, viewModel: CustomersViewModel = hiltViewModel()) {
+internal fun CustomersScreen(onBack: () -> Unit, onSales: (java.util.UUID) -> Unit, viewModel: CustomersViewModel = hiltViewModel()) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     ReadableScaffold(topBar = { AppTopBar(stringResource(R.string.customers_title), onBack = onBack) }) { padding ->
         if (state.loading) {
@@ -62,6 +62,7 @@ internal fun CustomersScreen(onBack: () -> Unit, viewModel: CustomersViewModel =
                         },
                         trailingContent = {
                             Column {
+                                TextButton(onClick = { onSales(row.id) }) { Text(stringResource(R.string.customers_sales)) }
                                 TextButton(onClick = { viewModel.startEditing(row.id) }) { Text(stringResource(UiR.string.core_ui_edit)) }
                                 TextButton(onClick = { viewModel.setActive(row.id, !row.active) }) {
                                     Text(stringResource(if (row.active) R.string.customers_make_inactive else R.string.customers_make_active))

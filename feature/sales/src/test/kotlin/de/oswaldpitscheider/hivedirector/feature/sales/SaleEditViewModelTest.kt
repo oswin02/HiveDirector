@@ -3,6 +3,7 @@ package de.oswaldpitscheider.hivedirector.feature.sales
 import de.oswaldpitscheider.hivedirector.core.model.validation.ValidationError
 import de.oswaldpitscheider.hivedirector.core.testing.FakeCustomerRepository
 import de.oswaldpitscheider.hivedirector.core.testing.FakeHarvestRepository
+import de.oswaldpitscheider.hivedirector.core.testing.FakeHoneyStockRepository
 import de.oswaldpitscheider.hivedirector.core.testing.FakeProductRepository
 import de.oswaldpitscheider.hivedirector.core.testing.FakeSaleRepository
 import de.oswaldpitscheider.hivedirector.core.testing.MainDispatcherExtension
@@ -32,6 +33,7 @@ class SaleEditViewModelTest {
     private val sales = FakeSaleRepository(products)
     private val customers = FakeCustomerRepository()
     private val harvest = FakeHarvestRepository()
+    private val honey = FakeHoneyStockRepository()
 
     private val jars = product("Blütenhonig 500 g", jarGrams = 500, consumerPriceCents = 800, retailerPriceCents = 650)
     private val loose = product("Waldhonig lose", jarGrams = null, consumerPriceCents = 1_600)
@@ -48,7 +50,7 @@ class SaleEditViewModelTest {
         harvest.batches.value = listOf(july, august)
     }
 
-    private fun viewModel(id: UUID? = null) = SaleEditViewModel(id, sales, products, customers, harvest, TEST_CLOCK, TEST_ZONE)
+    private fun viewModel(id: UUID? = null) = SaleEditViewModel(id, sales, products, customers, harvest, honey, TEST_CLOCK, TEST_ZONE)
 
     private fun SaleEditViewModel.change(block: SaleForm.() -> SaleForm) = update(state.value.form.block())
 
@@ -274,5 +276,122 @@ class SaleEditViewModelTest {
     fun `SA-03 a sale that is gone closes the screen`() {
         assertTrue(viewModel(UUID(0, 999)).state.value.closed)
         assertNull(viewModel().state.value.errors[SaleField.DATE])
+    }
+
+    // SA-05: the batch suggested and the warning about the stock.
+
+    private fun stockOf(batch: de.oswaldpitscheider.hivedirector.core.model.HarvestBatch, loose: Long = 0, jars: Map<Int, Int> = emptyMap()) =
+        de.oswaldpitscheider.hivedirector.core.model.calculation.BatchStock(batch, loose, jars, 0)
+
+    @Test
+    fun `SA-05 choosing a product suggests the oldest batch with stock of its jar size`() {
+        honey.stocks.value = listOf(stockOf(august, jars = mapOf(500 to 5)), stockOf(july, jars = mapOf(500 to 10)))
+        val edit = viewModel()
+
+        edit.chooseProduct(0, jars.meta.id)
+
+        assertEquals(july.meta.id, edit.state.value.form.lines.single().batchId)
+    }
+
+    @Test
+    fun `SA-05 no batch is suggested without stock, and a batch that was chosen stays`() {
+        honey.stocks.value = listOf(stockOf(july, jars = mapOf(250 to 10)), stockOf(august, jars = mapOf(500 to 5)))
+        val edit = viewModel()
+
+        edit.chooseProduct(0, jars.meta.id)
+        assertEquals(august.meta.id, edit.state.value.form.lines.single().batchId)
+
+        edit.line { copy(batchId = july.meta.id) }
+        edit.chooseProduct(0, plain.meta.id)
+        assertEquals(july.meta.id, edit.state.value.form.lines.single().batchId)
+
+        val none = viewModel()
+        none.chooseProduct(0, loose.meta.id)
+        assertNull(none.state.value.form.lines.single().batchId)
+    }
+
+    @Test
+    fun `SA-05 a line that takes more than the stock shows a warning with the amount on stock, and can be saved`() {
+        honey.stocks.value = listOf(stockOf(july, jars = mapOf(500 to 10)))
+        val edit = viewModel()
+        edit.chooseProduct(0, jars.meta.id)
+
+        edit.line { copy(quantity = "10") }
+        assertTrue(edit.state.value.stockWarnings.isEmpty())
+
+        edit.line { copy(quantity = "12") }
+        assertEquals(mapOf(0 to 10L), edit.state.value.stockWarnings)
+        edit.save()
+        assertEquals(1, sales.sales.value.size)
+    }
+
+    @Test
+    fun `SA-05 the lines of one batch and size are added up for the warning`() {
+        honey.stocks.value = listOf(stockOf(july, jars = mapOf(500 to 10)))
+        val edit = viewModel()
+        edit.chooseProduct(0, jars.meta.id)
+        edit.line { copy(quantity = "6") }
+        edit.addLine()
+        edit.chooseProduct(1, jars.meta.id)
+        edit.line(1) { copy(quantity = "6") }
+
+        assertEquals(setOf(0, 1), edit.state.value.stockWarnings.keys)
+    }
+
+    @Test
+    fun `SA-05 loose honey is compared in grams, and a warning needs a readable quantity`() {
+        honey.stocks.value = listOf(stockOf(july, loose = 5_000))
+        val edit = viewModel()
+        edit.chooseProduct(0, loose.meta.id)
+
+        edit.line { copy(quantity = "4,5") }
+        assertTrue(edit.state.value.stockWarnings.isEmpty())
+        edit.line { copy(quantity = "5,5") }
+        assertEquals(mapOf(0 to 5_000L), edit.state.value.stockWarnings)
+        edit.line { copy(quantity = "viel") }
+        assertTrue(edit.state.value.stockWarnings.isEmpty())
+    }
+
+    @Test
+    fun `SA-05 editing a sale compares with the stock without the lines of that sale`() {
+        val saved = sale(jars, july.meta.id, jars = 8, priceCents = 800)
+        sales.sales.value = listOf(saved)
+        honey.stocks.value = listOf(stockOf(july, jars = mapOf(500 to 2)))
+        honey.stocksExceptSale = listOf(stockOf(july, jars = mapOf(500 to 10)))
+
+        val edit = viewModel(saved.sale.meta.id)
+        assertTrue(edit.state.value.stockWarnings.isEmpty())
+
+        edit.line { copy(quantity = "11") }
+        assertEquals(mapOf(0 to 10L), edit.state.value.stockWarnings)
+    }
+
+    // SA-13: what a sale shows when a product, a customer or a batch was deleted.
+
+    @Test
+    fun `SA-13 a saved sale names what was deleted since`() {
+        val gone = product("Weg")
+        val goneBatch = batch("L25X", "2025-07-01")
+        val goneCustomer = customer("Weg")
+        val saved = sale(gone, goneBatch.meta.id, jars = 3, priceCents = 700, customerId = goneCustomer.meta.id)
+        sales.sales.value = listOf(saved)
+
+        val state = viewModel(saved.sale.meta.id).state.value
+
+        assertEquals(setOf(gone.meta.id), state.deletedProducts)
+        assertEquals(setOf(goneBatch.meta.id), state.deletedBatches)
+        assertTrue(state.customerDeleted)
+    }
+
+    @Test
+    fun `SA-13 nothing is marked deleted for products, batches and customers that exist, also inactive ones`() {
+        val saved = sale(inactive, july.meta.id, jars = 3, priceCents = 700, customerId = shop.meta.id)
+        sales.sales.value = listOf(saved)
+
+        val state = viewModel(saved.sale.meta.id).state.value
+
+        assertTrue(state.deletedProducts.isEmpty())
+        assertTrue(state.deletedBatches.isEmpty())
+        assertFalse(state.customerDeleted)
     }
 }

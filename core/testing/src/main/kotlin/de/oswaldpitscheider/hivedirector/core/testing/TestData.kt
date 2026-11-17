@@ -150,3 +150,11 @@ val TEST_ZONE: TimeZoneProvider = TimeZoneProvider { ZoneOffset.UTC }
 
 fun vehicle(name: String, active: Boolean = true): de.oswaldpitscheider.hivedirector.core.model.Vehicle =
     de.oswaldpitscheider.hivedirector.core.model.Vehicle(meta = testMeta(), name = name, active = active)
+
+/** The stock of [batch] as the calculation would give it. */
+fun batchStock(
+    batch: de.oswaldpitscheider.hivedirector.core.model.HarvestBatch,
+    looseGrams: Long = 0,
+    jars: Map<Int, Int> = emptyMap(),
+    unknownSizeJars: Int = 0,
+) = de.oswaldpitscheider.hivedirector.core.model.calculation.BatchStock(batch, looseGrams, jars, unknownSizeJars)

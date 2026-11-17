@@ -63,7 +63,8 @@ internal fun SaleEditScreen(
             val none = stringResource(R.string.sale_customer_none)
             DropdownField(
                 label = stringResource(R.string.sale_customer),
-                options = listOf<Pair<UUID?, String>>(null to none) + state.customers,
+                options = listOf<Pair<UUID?, String>>(null to none) + state.customers +
+                    listOfNotNull(form.customerId?.takeIf { state.customerDeleted }?.let { it to stringResource(R.string.sales_customer_deleted) }),
                 selected = form.customerId,
                 onSelect = { viewModel.update(form.copy(customerId = it)) },
                 error = state.errors[SaleField.CUSTOMER]?.let { stringResource(it.saleMessage()) },
@@ -96,14 +97,17 @@ private fun LineFields(index: Int, line: SaleLineForm, state: SaleEditState, vie
     Text(stringResource(R.string.sale_line, index + 1), style = MaterialTheme.typography.titleSmall)
     DropdownField(
         label = stringResource(R.string.sale_product),
-        options = listOf<Pair<UUID?, String>>(null to stringResource(R.string.sale_pick)) + state.products.map { it.id to it.name },
+        options = listOf<Pair<UUID?, String>>(null to stringResource(R.string.sale_pick)) + state.products.map { it.id to it.name } +
+            listOfNotNull(line.productId?.takeIf { it in state.deletedProducts }?.let { it to stringResource(R.string.sale_product_deleted) }),
         selected = line.productId,
         onSelect = { id -> id?.let { viewModel.chooseProduct(index, it) } },
         error = problems[LineField.PRODUCT]?.let { stringResource(it.lineMessage()) },
     )
     DropdownField(
         label = stringResource(R.string.sale_batch),
-        options = listOf<UUID?>(null).map { it to stringResource(R.string.sale_pick) } + state.batches.map { it.id to (it.code + (it.honeyType?.let { type -> " · $type" } ?: "")) },
+        options = listOf<Pair<UUID?, String>>(null to stringResource(R.string.sale_pick)) +
+            state.batches.map { it.id to (it.code + (it.honeyType?.let { type -> " · $type" } ?: "")) } +
+            listOfNotNull(line.batchId?.takeIf { it in state.deletedBatches }?.let { it to stringResource(R.string.sale_batch_deleted) }),
         selected = line.batchId,
         onSelect = { viewModel.update(state.form.copy(lines = state.form.lines.mapIndexed { i, l -> if (i == index) l.copy(batchId = it) else l })) },
         error = problems[LineField.BATCH]?.let { stringResource(it.lineMessage()) },
@@ -115,6 +119,10 @@ private fun LineFields(index: Int, line: SaleLineForm, state: SaleEditState, vie
         error = problems[LineField.QUANTITY]?.let { stringResource(it.lineMessage()) },
         keyboardType = KeyboardType.Decimal,
     )
+    // SA-05: more than the batch has on stock; saving stays possible.
+    state.stockWarnings[index]?.let { onStock ->
+        Text(stringResource(R.string.sale_stock_warning, amountText(onStock, loose)), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
+    }
     FormTextField(
         label = stringResource(if (loose) R.string.sale_price_kilo else R.string.sale_price_jar),
         value = line.price,

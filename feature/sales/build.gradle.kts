@@ -17,5 +17,8 @@ dependencies {
     implementation(libs.androidx.lifecycle.runtime.compose)
     implementation(libs.androidx.hilt.lifecycle.viewmodel.compose)
 
+    // SA-12: the CSV is shared as a file.
+    implementation(libs.androidx.core)
+
     testImplementation(projects.core.testing)
 }

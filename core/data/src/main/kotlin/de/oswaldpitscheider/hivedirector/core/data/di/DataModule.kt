@@ -28,6 +28,7 @@ import de.oswaldpitscheider.hivedirector.core.data.repository.RoomContactReposit
 import de.oswaldpitscheider.hivedirector.core.data.repository.RoomBookingRepository
 import de.oswaldpitscheider.hivedirector.core.data.repository.RoomCustomerRepository
 import de.oswaldpitscheider.hivedirector.core.data.repository.RoomProductRepository
+import de.oswaldpitscheider.hivedirector.core.data.repository.RoomHoneyStockRepository
 import de.oswaldpitscheider.hivedirector.core.data.repository.RoomSaleRepository
 import de.oswaldpitscheider.hivedirector.core.data.repository.RoomStockRepository
 import de.oswaldpitscheider.hivedirector.core.data.repository.RoomVehicleRepository
@@ -37,6 +38,7 @@ import de.oswaldpitscheider.hivedirector.core.model.repository.ContactRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.BookingRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.CustomerRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.ProductRepository
+import de.oswaldpitscheider.hivedirector.core.model.repository.HoneyStockRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.SaleRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.StockRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.VehicleRepository
@@ -246,6 +248,9 @@ abstract class RepositoryModule {
 
     @Binds @Singleton
     abstract fun sales(impl: RoomSaleRepository): SaleRepository
+
+    @Binds @Singleton
+    abstract fun honeyStock(impl: RoomHoneyStockRepository): HoneyStockRepository
 
     @Binds @Singleton
     abstract fun trips(impl: RoomTripRepository): TripRepository

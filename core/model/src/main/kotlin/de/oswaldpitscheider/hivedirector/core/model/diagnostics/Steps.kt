@@ -24,5 +24,7 @@ object Steps {
 
     const val BOOKINGS_EXPORTED = "Bookings exported"
 
+    const val BATCH_SALES_EXPORTED = "Batch sales exported"
+
     const val QUALITY_BOOK_EXPORTED = "Operation book exported"
 }

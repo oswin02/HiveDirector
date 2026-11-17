@@ -3,6 +3,8 @@ package de.oswaldpitscheider.hivedirector.core.model.validation
 import de.oswaldpitscheider.hivedirector.core.model.Booking
 import de.oswaldpitscheider.hivedirector.core.model.Contact
 import de.oswaldpitscheider.hivedirector.core.model.Customer
+import de.oswaldpitscheider.hivedirector.core.model.HoneyCorrection
+import de.oswaldpitscheider.hivedirector.core.model.HoneyCorrectionReason
 import de.oswaldpitscheider.hivedirector.core.model.Product
 import de.oswaldpitscheider.hivedirector.core.model.RecordMeta
 import de.oswaldpitscheider.hivedirector.core.model.Sale
@@ -82,5 +84,29 @@ data class SaleLineInput(
         thenBuild {
             SaleLine(meta, saleId, productId!!, batchId!!, product!!.jarGrams, jars, grams, unitPriceCents, vatPermille)
         }
+    }
+}
+
+/** Values of a [HoneyCorrection] (SA-10): jars of a size or loose grams; negative when an inventory found more. */
+data class HoneyCorrectionInput(
+    val batchId: UUID?,
+    val date: LocalDate,
+    val jarGrams: Int? = null,
+    val jars: Int? = null,
+    val grams: Int? = null,
+    val reason: HoneyCorrectionReason,
+    val notes: String? = null,
+) {
+    fun toEntity(meta: RecordMeta, today: LocalDate): Validated<HoneyCorrection> = validate {
+        check(batchId != null, ValidationError.BATCH_NOT_FOUND)
+        check(!date.isAfter(today), ValidationError.DATE_IN_FUTURE)
+        check(jarGrams == null || jarGrams > 0, ValidationError.JAR_SIZE_INVALID)
+        val amountOk = when {
+            jars != null && grams == null -> jarGrams != null && jars != 0
+            grams != null && jars == null -> jarGrams == null && grams != 0
+            else -> false
+        }
+        check(amountOk, ValidationError.CORRECTION_AMOUNT_INVALID)
+        thenBuild { HoneyCorrection(meta, batchId!!, date, jarGrams, jars, grams, reason, normalizeText(notes)) }
     }
 }

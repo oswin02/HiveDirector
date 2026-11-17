@@ -11,8 +11,11 @@ import de.oswaldpitscheider.hivedirector.core.model.Product
 import de.oswaldpitscheider.hivedirector.core.model.RecordMeta
 import de.oswaldpitscheider.hivedirector.core.model.StockUnit
 import de.oswaldpitscheider.hivedirector.core.model.TimeZoneProvider
+import de.oswaldpitscheider.hivedirector.core.model.calculation.BatchStock
+import de.oswaldpitscheider.hivedirector.core.model.calculation.HoneyStock
 import de.oswaldpitscheider.hivedirector.core.model.repository.CustomerRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.HarvestRepository
+import de.oswaldpitscheider.hivedirector.core.model.repository.HoneyStockRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.ProductRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.SaleRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.SaleWithLines
@@ -82,6 +85,12 @@ data class SaleEditState(
     val batches: List<BatchOption> = emptyList(),
     /** The total of the lines that can be read, in cents (SA-03). */
     val totalCents: Long = 0,
+    /** SA-05: the lines that take more than the stock of their batch, by index, with the amount on stock (jars, or grams for loose honey). */
+    val stockWarnings: Map<Int, Long> = emptyMap(),
+    /** SA-13: products, batches and the customer a saved sale names that were deleted since. */
+    val deletedProducts: Set<UUID> = emptySet(),
+    val deletedBatches: Set<UUID> = emptySet(),
+    val customerDeleted: Boolean = false,
     val confirmingDelete: Boolean = false,
     /** The screen should close: saved, deleted, or the sale no longer exists. */
     val closed: Boolean = false,
@@ -98,6 +107,7 @@ class SaleEditViewModel @AssistedInject constructor(
     private val products: ProductRepository,
     private val customers: CustomerRepository,
     private val harvest: HarvestRepository,
+    private val honey: HoneyStockRepository,
     clock: Clock,
     zones: TimeZoneProvider,
 ) : ViewModel() {
@@ -115,23 +125,37 @@ class SaleEditViewModel @AssistedInject constructor(
     /** Every live product, also an inactive one a saved line still names. */
     private var allProducts: Map<UUID, Product> = emptyMap()
     private var retailers: Set<UUID> = emptySet()
+    private var knownCustomers: Set<UUID> = emptySet()
+    private var knownBatches: Set<UUID> = emptySet()
+
+    /** SA-05: the stock of the batches without the lines of this sale. */
+    private var stocks: List<BatchStock> = emptyList()
 
     init {
+        viewModelScope.launch {
+            honey.observeAll(exceptSale = id).collect { list ->
+                stocks = list
+                _state.update { it.withTotal() }
+            }
+        }
         viewModelScope.launch {
             val all = products.observeAll().first()
             allProducts = all.associateBy { it.meta.id }
             val people = customers.observeAll().first()
             retailers = people.filter { it.retailer }.map { it.meta.id }.toSet()
+            knownCustomers = people.map { it.meta.id }.toSet()
+            val batchList = harvest.observeBatches().first()
+            knownBatches = batchList.map { it.meta.id }.toSet()
             _state.update {
                 it.copy(
                     products = all.filter { p -> p.active }.map { p -> ProductOption(p.meta.id, p.name, p.jarGrams) },
                     customers = people.filter { c -> c.active }.map { c -> c.meta.id to c.name },
-                    batches = harvest.observeBatches().first().map { b -> BatchOption(b.meta.id, b.code, b.honeyType) },
+                    batches = batchList.map { b -> BatchOption(b.meta.id, b.code, b.honeyType) },
                 )
             }
             if (id != null) {
                 val saved = sales.observe(id).first()
-                _state.update { if (saved == null) it.copy(loading = false, closed = true) else it.copy(loading = false, form = saved.toForm()).withTotal() }
+                _state.update { if (saved == null) it.copy(loading = false, closed = true) else it.copy(loading = false, form = saved.toForm()).withTotal().withDeleted(saved) }
             }
         }
     }
@@ -148,7 +172,11 @@ class SaleEditViewModel @AssistedInject constructor(
     /** SA-04: the price of the product is suggested, the retailer price for a retailer customer. */
     fun chooseProduct(index: Int, productId: UUID) = _state.update { state ->
         val lines = state.form.lines.mapIndexed { i, line ->
-            if (i == index) line.copy(productId = productId).let { if (it.priceTyped) it else it.withSuggestedPrice(state.form.customerId) } else line
+            if (i == index) {
+                line.copy(productId = productId).let { if (it.priceTyped) it else it.withSuggestedPrice(state.form.customerId) }.withSuggestedBatch()
+            } else {
+                line
+            }
         }
         state.copy(form = state.form.copy(lines = lines), errors = emptyMap(), lineErrors = emptyMap()).withTotal()
     }
@@ -203,6 +231,37 @@ class SaleEditViewModel @AssistedInject constructor(
         }
     }
 
+    /** SA-05: the oldest batch with stock of the product's size and honey type, unless a batch was chosen. */
+    private fun SaleLineForm.withSuggestedBatch(): SaleLineForm {
+        if (batchId != null) return this
+        val product = productId?.let(allProducts::get) ?: return this
+        return copy(batchId = HoneyStock.suggested(stocks, product)?.batch?.meta?.id)
+    }
+
+    private fun SaleEditState.withDeleted(saved: SaleWithLines) = copy(
+        deletedProducts = saved.lines.map { it.productId }.filter { it !in allProducts }.toSet(),
+        deletedBatches = saved.lines.map { it.batchId }.filter { it !in knownBatches }.toSet(),
+        customerDeleted = saved.sale.customerId?.let { it !in knownCustomers } ?: false,
+    )
+
+    /** SA-05: lines of one batch and size are added up; a line that cannot be read counts nothing. */
+    private fun warnings(form: SaleForm): Map<Int, Long> {
+        data class Taken(val index: Int, val batchId: UUID, val jarGrams: Int?, val amount: Long)
+        val taken = form.lines.mapIndexedNotNull { index, line ->
+            val product = line.productId?.let(allProducts::get) ?: return@mapIndexedNotNull null
+            val batchId = line.batchId ?: return@mapIndexedNotNull null
+            val (input, problems) = line.toInput()
+            if (LineField.QUANTITY in problems) return@mapIndexedNotNull null
+            Taken(index, batchId, product.jarGrams, (input.jars ?: input.grams ?: 0).toLong())
+        }
+        return taken.mapNotNull { line ->
+            val stock = stocks.find { it.batch.meta.id == line.batchId } ?: return@mapNotNull null
+            val wanted = taken.filter { it.batchId == line.batchId && it.jarGrams == line.jarGrams }.sumOf { it.amount }
+            val available = HoneyStock.available(stock, line.jarGrams)
+            if (wanted > available) line.index to available else null
+        }.toMap()
+    }
+
     private fun SaleLineForm.withSuggestedPrice(customerId: UUID?): SaleLineForm {
         val product = productId?.let(allProducts::get) ?: return this
         val cents = if (customerId != null && customerId in retailers) product.retailerPriceCents ?: product.consumerPriceCents else product.consumerPriceCents
@@ -246,7 +305,7 @@ class SaleEditViewModel @AssistedInject constructor(
             val (input, problems) = line.toInput()
             if (problems.keys.any { it == LineField.QUANTITY || it == LineField.PRICE }) 0L else lineCents(input)
         }
-        return copy(totalCents = total)
+        return copy(totalCents = total, stockWarnings = warnings(form))
     }
 
     private fun lineCents(input: SaleLineInput): Long {

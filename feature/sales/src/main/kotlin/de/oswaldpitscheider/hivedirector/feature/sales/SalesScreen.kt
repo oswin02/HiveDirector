@@ -44,6 +44,7 @@ internal fun SalesScreen(
     onOpen: (UUID) -> Unit,
     onProducts: () -> Unit,
     onCustomers: () -> Unit,
+    onStock: () -> Unit,
     onOpenSync: () -> Unit,
     viewModel: SalesListViewModel = hiltViewModel(),
 ) {
@@ -65,6 +66,7 @@ internal fun SalesScreen(
                 }
             }
             item { Button(onClick = onAdd, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.sales_add)) } }
+            item { OutlinedButton(onClick = onStock, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.sales_stock)) } }
             item {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     OutlinedButton(onClick = onProducts, modifier = Modifier.weight(1f)) { Text(stringResource(R.string.sales_products)) }

@@ -74,4 +74,10 @@ class LegalNoticeSectionTest {
         assertTrue(text(R.string.about_privacy).contains("Photos and receipts"))
         assertTrue(text(R.string.about_privacy).contains("sync folder"))
     }
+
+    @Test
+    fun `SA-15 AB-05 the privacy note says that names, addresses and phone numbers of customers stay on the phone and in the business folder`() {
+        assertTrue(text(R.string.about_privacy).contains("Names, addresses and phone numbers of customers"))
+        assertTrue(text(R.string.about_privacy).contains("business folder"))
+    }
 }

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <application>
+        <!-- SA-12: the CSV of the sales of a batch is shared from the app's cache through this provider. -->
+        <provider
+            android:name=".SalesFileProvider"
+            android:authorities="${applicationId}.sales"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/sales_paths" />
+        </provider>
+    </application>
+</manifest>

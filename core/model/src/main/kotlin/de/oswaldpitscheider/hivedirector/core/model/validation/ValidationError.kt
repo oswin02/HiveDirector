@@ -181,6 +181,9 @@ enum class ValidationError {
     /** HQ-07: the jar size is whole grams greater than 0. */
     JAR_SIZE_INVALID,
 
+    /** SA-10: a correction is jars of a size or loose grams, exactly one of them and not zero. */
+    CORRECTION_AMOUNT_INVALID,
+
     /** HQ-09: a temperature is a whole number from 20 to 100 °C. */
     TEMPERATURE_OUT_OF_RANGE,
 
