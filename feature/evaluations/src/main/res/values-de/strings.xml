@@ -32,7 +32,7 @@
     <string name="evaluations_treatments">Behandlungen</string>
     <string name="evaluations_treatments_none">Keine Behandlungen in diesem Jahr.</string>
     <string name="evaluations_product">Produkt</string>
-    <string name="evaluations_treatments_count">Behandlungen</string>
+    <string name="evaluations_treatments_count">Anzahl</string>
     <string name="evaluations_per_colony">Pro Volk</string>
     <string name="evaluations_hours">Arbeitszeit</string>
     <string name="evaluations_hours_none">Keine Arbeitszeiten erfasst.</string>
@@ -94,4 +94,10 @@
         <item quantity="other">%d Gläser</item>
     </plurals>
     <string name="evaluations_decimal">%.1f</string>
+    <string name="evaluations_share_csv">Als CSV teilen</string>
+    <string name="evaluations_yield_chart_apiaries">Kilogramm pro Bienenstand</string>
+    <string name="evaluations_yield_chart_years">Kilogramm des Betriebs pro Jahr</string>
+    <string name="evaluations_winter_chart">Verlustrate in %, pro Winter</string>
+    <string name="evaluations_hours_chart">Stunden pro Tätigkeit</string>
+    <string name="evaluations_money_chart">Einnahmen und Ausgaben pro Monat, in Euro</string>
 </resources>

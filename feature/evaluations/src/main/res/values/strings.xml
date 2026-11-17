@@ -32,7 +32,7 @@
     <string name="evaluations_treatments">Treatments</string>
     <string name="evaluations_treatments_none">No treatments in this year.</string>
     <string name="evaluations_product">Product</string>
-    <string name="evaluations_treatments_count">Treatments</string>
+    <string name="evaluations_treatments_count">Number</string>
     <string name="evaluations_per_colony">Per colony</string>
     <string name="evaluations_hours">Working hours</string>
     <string name="evaluations_hours_none">No working hours recorded.</string>
@@ -94,4 +94,10 @@
         <item quantity="other">%d jars</item>
     </plurals>
     <string name="evaluations_decimal">%.1f</string>
+    <string name="evaluations_share_csv">Share as CSV</string>
+    <string name="evaluations_yield_chart_apiaries">Kilograms per apiary</string>
+    <string name="evaluations_yield_chart_years">Kilograms of the operation per year</string>
+    <string name="evaluations_winter_chart">Loss rate in %, per winter</string>
+    <string name="evaluations_hours_chart">Hours per activity</string>
+    <string name="evaluations_money_chart">Income and expenses per month, in euro</string>
 </resources>

@@ -17,5 +17,8 @@ dependencies {
     implementation(libs.androidx.lifecycle.runtime.compose)
     implementation(libs.androidx.hilt.lifecycle.viewmodel.compose)
 
+    // EV-10: the CSV of a table is shared as a file.
+    implementation(libs.androidx.core)
+
     testImplementation(projects.core.testing)
 }

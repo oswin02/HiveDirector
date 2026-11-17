@@ -11,6 +11,12 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.compositionLocalOf
+import androidx.compose.ui.platform.LocalContext
+import de.oswaldpitscheider.hivedirector.core.model.calculation.EvaluationCsv
+import de.oswaldpitscheider.hivedirector.core.ui.share.CacheFileSharing
+import java.io.IOException
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
@@ -43,6 +49,27 @@ internal fun EvaluationsScreen(onBack: () -> Unit, onOpenSync: () -> Unit, viewM
             LoadingIndicator(Modifier.padding(padding))
             return@ReadableScaffold
         }
+        val context = LocalContext.current
+        // EV-10: every table has a button that shares it as CSV.
+        val share: (String, List<List<String>>) -> Unit = { name, rows ->
+            try {
+                val csv = EvaluationCsv.of(rows)
+                context.startActivity(
+                    CacheFileSharing.shareIntent(context, "evaluations", "evaluations", "$name.csv", "text/csv") { out -> out.write(("\uFEFF" + csv).toByteArray(Charsets.UTF_8)) },
+                )
+                viewModel.csvShared()
+            } catch (e: IOException) {
+                viewModel.csvFailed(e)
+            }
+        }
+        CompositionLocalProvider(LocalShareTable provides share) { Content(state, viewModel, onOpenSync, padding) }
+    }
+}
+
+private val LocalShareTable = compositionLocalOf<(String, List<List<String>>) -> Unit> { { _, _ -> } }
+
+@Composable
+private fun Content(state: EvaluationsState, viewModel: EvaluationsViewModel, onOpenSync: () -> Unit, padding: androidx.compose.foundation.layout.PaddingValues) {
         Column(Modifier.padding(padding).verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             DropdownField(
                 label = stringResource(R.string.evaluations_year),
@@ -73,7 +100,6 @@ internal fun EvaluationsScreen(onBack: () -> Unit, onOpenSync: () -> Unit, viewM
                 SalesSection(state)
             }
         }
-    }
 }
 
 @Composable
@@ -83,9 +109,10 @@ private fun Section(title: String, content: @Composable () -> Unit) {
     content()
 }
 
-/** A table of text rows; the first row is the header. */
+/** A table of text rows; the first row is the header. [name] is the name of the CSV file. */
 @Composable
-private fun Table(rows: List<List<String>>) {
+private fun Table(name: String, rows: List<List<String>>) {
+    val share = LocalShareTable.current
     rows.forEachIndexed { index, row ->
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             row.forEachIndexed { column, text ->
@@ -98,6 +125,7 @@ private fun Table(rows: List<List<String>>) {
             }
         }
     }
+    TextButton(onClick = { share(name, rows) }) { Text(stringResource(R.string.evaluations_share_csv)) }
 }
 
 @Composable
@@ -112,17 +140,26 @@ private fun YieldSection(state: EvaluationsState) = Section(stringResource(R.str
     Text(stringResource(R.string.evaluations_yield_total, kilograms(state.yield.totalGrams)))
     state.yield.averagePerColonyGrams?.let { Text(stringResource(R.string.evaluations_yield_average, kilograms(it))) }
     if (state.yield.perApiary.isNotEmpty()) {
-        Table(
+        val unnamed = stringResource(R.string.evaluations_no_apiary)
+        val perApiary = state.yield.perApiary.map { (it.apiaryId?.let { id -> state.names.apiaries[id] } ?: unnamed) to it.grams }
+        val apiaryTitle = stringResource(R.string.evaluations_yield_chart_apiaries)
+        Text(apiaryTitle, style = MaterialTheme.typography.labelMedium)
+        BarChart(perApiary.map { BarGroup(it.first, listOf(it.second / 1000)) }, chartDescription(apiaryTitle, perApiary.map { it.first to kilograms(it.second) }))
+        Table("yield-per-apiary",
             listOf(listOf(stringResource(R.string.evaluations_apiary), stringResource(R.string.evaluations_colonies), stringResource(R.string.evaluations_kilograms_header), stringResource(R.string.evaluations_average))) +
                 state.yield.perApiary.map { listOf(apiaryName(it.apiaryId, state.names), it.colonies.toString(), kilograms(it.grams), kilograms(it.averageGrams)) },
         )
-        Table(
+        Table("yield-per-colony",
             listOf(listOf(stringResource(R.string.evaluations_colony), stringResource(R.string.evaluations_apiary), stringResource(R.string.evaluations_kilograms_header))) +
                 state.yield.perColony.map { listOf(state.names.colonies[it.colonyId] ?: stringResource(R.string.evaluations_deleted_colony), apiaryName(it.apiaryId, state.names), kilograms(it.grams)) },
         )
     }
     Text(stringResource(R.string.evaluations_yield_history), fontWeight = FontWeight.Bold)
-    Table(state.yieldHistory.toSortedMap(reverseOrder()).map { (year, grams) -> listOf(year.toString(), kilograms(grams)) })
+    val historyTitle = stringResource(R.string.evaluations_yield_chart_years)
+    Text(historyTitle, style = MaterialTheme.typography.labelMedium)
+    val history = state.yieldHistory.toSortedMap()
+    BarChart(history.map { (year, grams) -> BarGroup(year.toString(), listOf(grams / 1000)) }, chartDescription(historyTitle, history.map { (y, g) -> y.toString() to kilograms(g) }))
+    Table("yield-history", state.yieldHistory.toSortedMap(reverseOrder()).map { (year, grams) -> listOf(year.toString(), kilograms(grams)) })
 }
 
 @Composable
@@ -133,13 +170,20 @@ private fun WinterSection(state: EvaluationsState) = Section(stringResource(R.st
     } else {
         Text(stringResource(R.string.evaluations_winter_summary, winter.intoWinter, winter.losses, winter.lossPermille?.let(::formatPercent).orEmpty()))
         if (winter.merged > 0) Text(pluralStringResource(R.plurals.evaluations_winter_merged, winter.merged, winter.merged))
-        Table(
+        Table("winter-per-apiary",
             listOf(listOf(stringResource(R.string.evaluations_apiary), stringResource(R.string.evaluations_into_winter), stringResource(R.string.evaluations_losses), stringResource(R.string.evaluations_rate))) +
                 winter.perApiary.map { listOf(apiaryName(it.apiaryId, state.names), it.intoWinter.toString(), it.losses.toString(), it.lossPermille?.let { p -> formatPercent(p) + " %" }.orEmpty()) },
         )
     }
     Text(stringResource(R.string.evaluations_winter_history), fontWeight = FontWeight.Bold)
-    Table(state.winterSeries.toSortedMap(reverseOrder()).map { (year, rate) -> listOf("${year - 1}/$year", rate?.let { formatPercent(it) + " %" } ?: "–") })
+    val winterTitle = stringResource(R.string.evaluations_winter_chart)
+    Text(winterTitle, style = MaterialTheme.typography.labelMedium)
+    val winters = state.winterSeries.toSortedMap()
+    LineChart(
+        winters.map { (year, rate) -> "${year - 1}/${year % 100}" to rate?.let { (it / 10).toLong() } },
+        chartDescription(winterTitle, winters.map { (y, r) -> "${y - 1}/$y" to (r?.let { formatPercent(it) + " %" } ?: "–") }),
+    )
+    Table("winter-history", state.winterSeries.toSortedMap(reverseOrder()).map { (year, rate) -> listOf("${year - 1}/$year", rate?.let { formatPercent(it) + " %" } ?: "–") })
 }
 
 @Composable
@@ -147,7 +191,7 @@ private fun TreatmentsSection(state: EvaluationsState) = Section(stringResource(
     if (state.treatments.isEmpty()) {
         Text(stringResource(R.string.evaluations_treatments_none))
     } else {
-        Table(
+        Table("treatments",
             listOf(listOf(stringResource(R.string.evaluations_product), stringResource(R.string.evaluations_treatments_count), stringResource(R.string.evaluations_colonies), stringResource(R.string.evaluations_per_colony))) +
                 state.treatments.map { listOf(it.product, it.treatments.toString(), it.colonies.toString(), stringResource(R.string.evaluations_decimal, it.perColony)) },
         )
@@ -166,8 +210,12 @@ private fun HoursSection(state: EvaluationsState) = Section(stringResource(R.str
     }
     Text(stringResource(R.string.evaluations_hours_total, hoursText(hours.totalMinutes)))
     Text(pluralStringResource(R.plurals.evaluations_hours_persons, hours.persons.size, hours.persons.size))
-    Table(listOf(listOf(stringResource(R.string.evaluations_activity), stringResource(R.string.evaluations_time))) + hours.perActivity.map { listOf(stringResource(it.first.labelRes()), hoursText(it.second)) })
-    Table(listOf(listOf(stringResource(R.string.evaluations_apiary), stringResource(R.string.evaluations_time))) + hours.perApiary.map { listOf(apiaryName(it.first, state.names), hoursText(it.second)) })
+    val hoursTitle = stringResource(R.string.evaluations_hours_chart)
+    Text(hoursTitle, style = MaterialTheme.typography.labelMedium)
+    val activities = hours.perActivity.map { stringResource(it.first.labelRes()) to it.second }
+    BarChart(activities.map { BarGroup(it.first.take(6), listOf(it.second / 60L)) }, chartDescription(hoursTitle, activities.map { it.first to hoursText(it.second) }))
+    Table("hours-per-activity", listOf(listOf(stringResource(R.string.evaluations_activity), stringResource(R.string.evaluations_time))) + hours.perActivity.map { listOf(stringResource(it.first.labelRes()), hoursText(it.second)) })
+    Table("hours-per-apiary", listOf(listOf(stringResource(R.string.evaluations_apiary), stringResource(R.string.evaluations_time))) + hours.perApiary.map { listOf(apiaryName(it.first, state.names), hoursText(it.second)) })
     Text(stringResource(R.string.evaluations_hours_note), style = MaterialTheme.typography.bodySmall)
 }
 
@@ -176,11 +224,19 @@ private fun MoneySection(state: EvaluationsState) = Section(stringResource(R.str
     val money = state.money ?: return@Section
     val locale = LocalConfiguration.current.locales[0]
     Text(stringResource(R.string.evaluations_money_totals, formatEuro(money.totals.incomeCents), formatEuro(money.totals.expenseCents), formatEuro(money.totals.resultCents)))
-    Table(
+    Table("money-per-category",
         listOf(listOf(stringResource(R.string.evaluations_category), stringResource(R.string.evaluations_income), stringResource(R.string.evaluations_expenses))) +
             money.categories.map { listOf(stringResource(it.category.labelRes()), formatEuro(it.incomeCents), formatEuro(it.expenseCents)) },
     )
-    Table(
+    val moneyTitle = stringResource(R.string.evaluations_money_chart)
+    Text(moneyTitle, style = MaterialTheme.typography.labelMedium)
+    val months = money.months.map { it.month.month.getDisplayName(TextStyle.NARROW, locale) to it }
+    BarChart(
+        months.map { (label, m) -> BarGroup(label, listOf(m.incomeCents / 100, m.expenseCents / 100)) },
+        chartDescription(moneyTitle, months.map { (label, m) -> label to formatEuro(m.incomeCents) + " / " + formatEuro(m.expenseCents) }),
+        series = listOf(stringResource(R.string.evaluations_income), stringResource(R.string.evaluations_expenses)),
+    )
+    Table("money-per-month",
         listOf(listOf(stringResource(R.string.evaluations_month), stringResource(R.string.evaluations_income), stringResource(R.string.evaluations_expenses))) +
             money.months.map { listOf(it.month.month.getDisplayName(TextStyle.SHORT, locale), formatEuro(it.incomeCents), formatEuro(it.expenseCents)) },
     )
@@ -198,7 +254,7 @@ private fun CostSection(state: EvaluationsState) = Section(stringResource(R.stri
 private fun SalesSection(state: EvaluationsState) = Section(stringResource(R.string.evaluations_sales)) {
     val sales = state.sales ?: return@Section
     Text(stringResource(R.string.evaluations_sales_total, formatEuro(sales.totalCents)))
-    Table(
+    Table("sales-per-product",
         listOf(listOf(stringResource(R.string.evaluations_product), stringResource(R.string.evaluations_quantity), stringResource(R.string.evaluations_amount))) +
             sales.perProduct.map {
                 val quantity = listOfNotNull(
@@ -208,7 +264,7 @@ private fun SalesSection(state: EvaluationsState) = Section(stringResource(R.str
                 listOf(state.names.products[it.productId] ?: stringResource(R.string.evaluations_deleted_product), quantity, formatEuro(it.amountCents))
             },
     )
-    Table(
+    Table("sales-per-customer",
         listOf(listOf(stringResource(R.string.evaluations_customer), stringResource(R.string.evaluations_amount))) +
             sales.perCustomer.map { listOf(if (it.customerId == null) stringResource(R.string.evaluations_no_customer) else state.names.customers[it.customerId] ?: stringResource(R.string.evaluations_deleted_customer), formatEuro(it.amountCents)) },
     )
@@ -217,7 +273,7 @@ private fun SalesSection(state: EvaluationsState) = Section(stringResource(R.str
     if (stock.isEmpty()) {
         Text(stringResource(R.string.evaluations_stock_none))
     } else {
-        Table(
+        Table("honey-stock",
             listOf(listOf(stringResource(R.string.evaluations_batch), stringResource(R.string.evaluations_loose), stringResource(R.string.evaluations_jars_header))) +
                 stock.map { s ->
                     listOf(
@@ -255,3 +311,6 @@ private fun BookingCategory.labelRes(): Int = when (this) {
     BookingCategory.FEES -> R.string.category_fees
     BookingCategory.OTHER_EXPENSE -> R.string.category_other_expense
 }
+
+/** EV-09: what a screen reader says about a chart; the table next to it has the numbers. */
+private fun chartDescription(title: String, values: List<Pair<String, String>>): String = title + ": " + values.joinToString("; ") { "${it.first} ${it.second}" }

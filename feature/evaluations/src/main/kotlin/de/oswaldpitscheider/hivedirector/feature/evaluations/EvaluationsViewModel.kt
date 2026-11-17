@@ -18,7 +18,10 @@ import de.oswaldpitscheider.hivedirector.core.model.TimeZoneProvider
 import de.oswaldpitscheider.hivedirector.core.model.Treatment
 import de.oswaldpitscheider.hivedirector.core.model.calculation.BatchStock
 import de.oswaldpitscheider.hivedirector.core.model.calculation.CostPerKg
-import de.oswaldpitscheider.hivedirector.core.model.calculation.HiveStays
+import de.oswaldpitscheider.hivedirector.core.model.diagnostics.ErrorArea
+import de.oswaldpitscheider.hivedirector.core.model.diagnostics.ErrorLog
+import de.oswaldpitscheider.hivedirector.core.model.diagnostics.Steps
+import de.oswaldpitscheider.hivedirector.core.model.calculation.LocationIndex
 import de.oswaldpitscheider.hivedirector.core.model.calculation.HoneyStock
 import de.oswaldpitscheider.hivedirector.core.model.calculation.Hours
 import de.oswaldpitscheider.hivedirector.core.model.calculation.HoursFigures
@@ -141,6 +144,7 @@ class EvaluationsViewModel @Inject constructor(
     customers: CustomerRepository,
     honey: HoneyStockRepository,
     settings: SettingsRepository,
+    private val log: ErrorLog,
     clock: Clock,
     zones: TimeZoneProvider,
     @param:ComputationDispatcher private val computation: CoroutineDispatcher,
@@ -172,6 +176,12 @@ class EvaluationsViewModel @Inject constructor(
 
     fun setApiary(apiaryId: UUID?) = choice.update { it.copy(apiaryId = apiaryId) }
 
+    /** EV-10: a table went to the share sheet; the log gets a step without content. */
+    fun csvShared() = log.step(Steps.EVALUATION_SHARED)
+
+    /** EV-10: the file of a table could not be written. */
+    fun csvFailed(error: Throwable) = log.error(ErrorArea.EVALUATIONS, error)
+
     private fun calculate(picked: Choice, bees: BeeData, harvest: HarvestData, business: BusinessData): EvaluationsState {
         val year = picked.year
         val filter = picked.apiaryId
@@ -186,8 +196,9 @@ class EvaluationsViewModel @Inject constructor(
                 Winter(rows.sumOf { it.intoWinter }, rows.sumOf { it.losses }, rows.sumOf { it.merged }, rows)
             }
         }
+        val index = LocationIndex(bees.placements, bees.stays)
         val hours = harvest.times.takeIf { it.isNotEmpty() }?.let {
-            HoursFigures.of(year, it) { colony, date -> HiveStays.apiaryOfColony(colony, date, bees.placements, bees.stays) }
+            HoursFigures.of(year, it) { colony, date -> index.apiaryOfColony(colony, date) }
         }?.let { h -> if (filter == null) h else h.copy(perApiary = h.perApiary.filter { it.first == filter }) }
         val folder = business.folderConnected
         return EvaluationsState(

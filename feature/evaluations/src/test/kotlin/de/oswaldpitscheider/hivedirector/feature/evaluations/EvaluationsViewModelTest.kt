@@ -11,10 +11,13 @@ import de.oswaldpitscheider.hivedirector.core.model.Grams
 import de.oswaldpitscheider.hivedirector.core.model.HarvestEntry
 import de.oswaldpitscheider.hivedirector.core.model.HiveStay
 import de.oswaldpitscheider.hivedirector.core.model.TimeEntry
+import de.oswaldpitscheider.hivedirector.core.model.diagnostics.ErrorArea
+import de.oswaldpitscheider.hivedirector.core.model.diagnostics.Steps
 import de.oswaldpitscheider.hivedirector.core.testing.FakeApiaryRepository
 import de.oswaldpitscheider.hivedirector.core.testing.FakeBookingRepository
 import de.oswaldpitscheider.hivedirector.core.testing.FakeColonyRepository
 import de.oswaldpitscheider.hivedirector.core.testing.FakeCustomerRepository
+import de.oswaldpitscheider.hivedirector.core.testing.FakeErrorLog
 import de.oswaldpitscheider.hivedirector.core.testing.FakeHarvestRepository
 import de.oswaldpitscheider.hivedirector.core.testing.FakeHarvestExtractionRepository
 import de.oswaldpitscheider.hivedirector.core.testing.FakeHiveRepository
@@ -65,6 +68,7 @@ class EvaluationsViewModelTest {
     private val customers = FakeCustomerRepository()
     private val honey = FakeHoneyStockRepository()
     private val settings = FakeSettingsRepository()
+    private val log = FakeErrorLog()
 
     private val hiveA = UUID(1, 1)
     private val hiveB = UUID(1, 2)
@@ -96,7 +100,7 @@ class EvaluationsViewModelTest {
 
     private fun viewModel() = EvaluationsViewModel(
         colonies, hives, apiaries, harvest, extractions, treatments, times, bookings, sales, products, customers, honey, settings,
-        TEST_CLOCK, TEST_ZONE, UnconfinedTestDispatcher(),
+        log, TEST_CLOCK, TEST_ZONE, UnconfinedTestDispatcher(),
     )
 
     @Test
@@ -201,5 +205,16 @@ class EvaluationsViewModelTest {
         )
 
         assertEquals(listOf("Oxalsäure"), viewModel().state.value.treatments.map { it.product })
+    }
+
+    @Test
+    fun `EV-10 sharing a table is logged as a step without content, a failure as an error of its area`() {
+        val edit = viewModel()
+
+        edit.csvShared()
+        edit.csvFailed(java.io.IOException("disk full"))
+
+        assertEquals(listOf(Steps.EVALUATION_SHARED), log.steps)
+        assertEquals(listOf(ErrorArea.EVALUATIONS), log.errors.map { it.first })
     }
 }

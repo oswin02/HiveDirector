@@ -26,18 +26,17 @@ object WinterFigures {
     fun of(year: Int, colonies: List<Colony>, placements: List<ColonyPlacement>, stays: List<HiveStay>): Winter {
         val start = LocalDate.of(year - 1, 11, 1)
         val end = LocalDate.of(year, 3, 31)
-        val live = placements.filterNot { it.meta.isDeleted }
+        val index = LocationIndex(placements, stays)
         val rows = colonies.filterNot { it.meta.isDeleted }.mapNotNull { colony ->
             val id = colony.meta.id
-            if (Placements.hiveOn(id, start, placements) == null) return@mapNotNull null
-            val last = live.filter { it.colonyId == id }.maxWithOrNull(compareBy({ it.to ?: LocalDate.MAX }, { it.from }))
-            val endedInWinter = last?.to?.let { it >= start && it <= end } == true
+            if (index.hiveOn(id, start) == null) return@mapNotNull null
+            val endedInWinter = index.lastEnd(id)?.let { it != LocalDate.MAX && it >= start && it <= end } == true
             val kind = when {
                 endedInWinter && (colony.status == ColonyStatus.DEAD || colony.status == ColonyStatus.ABSCONDED) -> Kind.LOSS
                 endedInWinter && colony.status == ColonyStatus.MERGED -> Kind.MERGED
                 else -> Kind.NONE
             }
-            HiveStays.apiaryOfColony(id, start, placements, stays) to kind
+            index.apiaryOfColony(id, start) to kind
         }
         val perApiary = rows.groupBy({ it.first }, { it.second }).map { (apiary, kinds) ->
             ApiaryWinter(apiary, kinds.size, kinds.count { it == Kind.LOSS }, kinds.count { it == Kind.MERGED })

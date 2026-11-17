@@ -22,6 +22,7 @@ data class Yield(val totalGrams: Long, val perColony: List<ColonyYield>, val per
 /** EV-02: the yield of a year, calculated from the harvest entries of the batches dated in it. */
 object YieldFigures {
     fun of(year: Int, batches: List<HarvestBatch>, entries: List<HarvestEntry>, placements: List<ColonyPlacement>, stays: List<HiveStay>): Yield {
+        val index = LocationIndex(placements, stays)
         val dates = batches.filter { !it.meta.isDeleted && it.date.year == year }.associate { it.meta.id to it.date }
         val own = entries.filter { !it.meta.isDeleted && it.batchId in dates }
         val perColony = own.filter { it.colonyId != null }
@@ -29,7 +30,7 @@ object YieldFigures {
             .map { (colony, list) ->
                 // A colony may have been moved between batches; the apiary of its latest batch date is shown.
                 val date = list.maxOf { dates.getValue(it.batchId) }
-                ColonyYield(colony, HiveStays.apiaryOfColony(colony, date, placements, stays), list.sumOf { it.amount.value.toLong() })
+                ColonyYield(colony, index.apiaryOfColony(colony, date), list.sumOf { it.amount.value.toLong() })
             }
             .sortedByDescending { it.grams }
         val perApiary = perColony.groupBy { it.apiaryId }
