@@ -43,4 +43,13 @@ class EuroAmountTest {
         assertEquals(Validated.Invalid(setOf(ValidationError.NUMBER_TOO_MANY_DECIMALS)), parseVatPermille("4,55"))
         assertEquals(Validated.Invalid(setOf(ValidationError.NUMBER_INVALID_FORMAT)), parseVatPermille("zehn"))
     }
+
+    @Test
+    fun `SA-01 a price may be zero, so a gift or a free product can be sold`() {
+        assertEquals(Validated.Valid(0), parseEuroCents("0", allowZero = true))
+        assertEquals(Validated.Valid(0), parseEuroCents("0,00", allowZero = true))
+        assertEquals(Validated.Valid(650), parseEuroCents("6,5", allowZero = true))
+        assertEquals(Validated.Invalid(setOf(ValidationError.AMOUNT_MISSING)), parseEuroCents(" ", allowZero = true))
+    }
 }
+

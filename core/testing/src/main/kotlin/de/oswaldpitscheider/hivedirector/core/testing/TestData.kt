@@ -70,6 +70,28 @@ fun booking(
     testMeta(), category.type, LocalDate.parse(date), category, amountCents = cents, vatPermille = vatPermille, description = description,
 )
 
+fun product(name: String, jarGrams: Int? = 500, consumerPriceCents: Int = 800, retailerPriceCents: Int? = null, honeyType: String? = null, active: Boolean = true) =
+    de.oswaldpitscheider.hivedirector.core.model.Product(testMeta(), name, honeyType, jarGrams, consumerPriceCents, retailerPriceCents, active)
+
+fun customer(name: String, retailer: Boolean = false, active: Boolean = true) =
+    de.oswaldpitscheider.hivedirector.core.model.Customer(testMeta(), name, retailer, active = active)
+
+/** A sale of [date] with one line of [jars] jars of [product] from [batchId] at [priceCents]. */
+fun sale(
+    product: de.oswaldpitscheider.hivedirector.core.model.Product,
+    batchId: UUID,
+    jars: Int,
+    priceCents: Int,
+    date: String = "2026-10-15",
+    customerId: UUID? = null,
+): de.oswaldpitscheider.hivedirector.core.model.repository.SaleWithLines {
+    val sale = de.oswaldpitscheider.hivedirector.core.model.Sale(testMeta(), LocalDate.parse(date), customerId)
+    return de.oswaldpitscheider.hivedirector.core.model.repository.SaleWithLines(
+        sale,
+        listOf(de.oswaldpitscheider.hivedirector.core.model.SaleLine(testMeta(), sale.meta.id, product.meta.id, batchId, product.jarGrams, jars, null, priceCents)),
+    )
+}
+
 fun hive(
     number: String,
     name: String? = null,

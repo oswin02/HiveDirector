@@ -17,6 +17,8 @@ data object SubcategoriesRoute : NavKey
 fun EntryProviderScope<NavKey>.moneyEntries(
     navigate: (NavKey) -> Unit,
     back: () -> Unit,
+    /** MO-07: opens a sale from the list, from the sales feature. */
+    openSale: (UUID) -> Unit,
     /** BU-13, AT-07: the sync screen, where the business folder is connected. */
     openSync: () -> Unit,
     /** MO-05: the camera in the app for [remaining] more receipts. */
@@ -27,6 +29,7 @@ fun EntryProviderScope<NavKey>.moneyEntries(
             onBack = back,
             onAdd = { navigate(BookingEditRoute(null)) },
             onOpen = { navigate(BookingEditRoute(it)) },
+            onOpenSale = openSale,
             onSubcategories = { navigate(SubcategoriesRoute) },
             onOpenSync = openSync,
         )

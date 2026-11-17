@@ -245,4 +245,30 @@ enum class ValidationError {
 
     /** ST-12: a booking that an expense made is changed and deleted with the expense, not on its own. */
     STOCK_BOOKING_FROM_EXPENSE,
+    /** SA-01, SA-03: a price is from 0 to 999999,99 euro. */
+    PRICE_INVALID,
+
+    /** SA-02: the address of a customer has at most 200 characters. */
+    ADDRESS_TOO_LONG,
+
+    /** SA-03: a line needs a product. */
+    SALE_LINE_PRODUCT_MISSING,
+
+    /** SA-03, SA-05: a line needs a batch. */
+    SALE_LINE_BATCH_MISSING,
+
+    /** SA-03: jars for a product with a jar size, grams for loose honey, at least one. */
+    SALE_QUANTITY_INVALID,
+
+    /** SA-03: a sale needs at least one line. */
+    SALE_EMPTY,
+
+    /** SA-02, SA-03: the customer does not exist or is deleted. */
+    CUSTOMER_NOT_FOUND,
+
+    /** SA-03: the product does not exist or is deleted. */
+    PRODUCT_NOT_FOUND,
+
+    /** SA-01: another live product has this name, ignoring case. */
+    PRODUCT_NAME_TAKEN,
 }

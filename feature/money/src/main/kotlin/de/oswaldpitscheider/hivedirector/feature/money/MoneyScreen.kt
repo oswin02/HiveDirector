@@ -54,6 +54,8 @@ internal fun MoneyScreen(
     onBack: () -> Unit,
     onAdd: () -> Unit,
     onOpen: (UUID) -> Unit,
+    /** MO-07: a sale in the list opens as a sale, from the sales feature. */
+    onOpenSale: (UUID) -> Unit,
     onSubcategories: () -> Unit,
     onOpenSync: () -> Unit,
     viewModel: MoneyListViewModel = hiltViewModel(),
@@ -106,7 +108,7 @@ internal fun MoneyScreen(
                 !state.any -> item { EmptyMessage(stringResource(R.string.money_empty)) }
                 state.rows.isEmpty() -> item { EmptyMessage(stringResource(R.string.money_no_match)) }
             }
-            items(state.rows, key = { it.id }) { row -> BookingItem(row, dates, onOpen) }
+            items(state.rows, key = { it.id }) { row -> BookingItem(row, dates, onOpen = { if (row.isSale) onOpenSale(row.id) else onOpen(row.id) }) }
             // MO-10: what the app is for, and what it is not.
             item { Text(stringResource(R.string.money_note), style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 8.dp)) }
         }
@@ -200,14 +202,14 @@ private fun CategoryChip(category: BookingCategory, state: MoneyListState, viewM
 }
 
 @Composable
-private fun BookingItem(row: BookingRow, dates: DateTimeFormatter, onOpen: (UUID) -> Unit) {
-    Column(Modifier.clickable { onOpen(row.id) }) {
+private fun BookingItem(row: BookingRow, dates: DateTimeFormatter, onOpen: () -> Unit) {
+    Column(Modifier.clickable(onClick = onOpen)) {
         ListItem(
-            headlineContent = { Text(listOfNotNull(stringResource(row.category.labelRes()), row.subcategory).joinToString(" · ")) },
+            headlineContent = { Text(listOfNotNull(stringResource(row.category.labelRes()), row.subcategory, stringResource(R.string.money_sale_marker).takeIf { row.isSale }).joinToString(" · ")) },
             supportingContent = { Text(listOfNotNull(dates.format(row.date), row.description).joinToString(" · ")) },
             trailingContent = {
                 val sign = if (row.type == BookingType.INCOME) "+" else "−"
-                Text(sign + formatEuro(row.amountCents.toLong()), style = MaterialTheme.typography.titleSmall)
+                Text(sign + formatEuro(row.amountCents), style = MaterialTheme.typography.titleSmall)
             },
         )
         HorizontalDivider()

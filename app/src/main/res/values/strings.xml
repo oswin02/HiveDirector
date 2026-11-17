@@ -9,6 +9,7 @@
     <string name="business_time">Time</string>
     <string name="business_logbook">Logbook</string>
     <string name="business_money">Income and expenses</string>
+    <string name="business_sales">Sales</string>
     <string name="business_stock">Stock</string>
     <string name="business_low_stock_action">Show them</string>
     <plurals name="business_low_stock">

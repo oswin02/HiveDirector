@@ -34,7 +34,7 @@ class MoneyExportViewModelTest {
 
     private val exporter = FakeBookingExporter()
     private val viewModel by lazy {
-        MoneyListViewModel(FakeBookingRepository(), FakeSettingsRepository().apply { businessFolder.value = "content://business" }, TEST_CLOCK, TEST_ZONE, exporter)
+        MoneyListViewModel(FakeBookingRepository(), de.oswaldpitscheider.hivedirector.core.testing.FakeSaleRepository(), FakeSettingsRepository().apply { businessFolder.value = "content://business" }, TEST_CLOCK, TEST_ZONE, exporter)
     }
     private val state get() = viewModel.state.value
 

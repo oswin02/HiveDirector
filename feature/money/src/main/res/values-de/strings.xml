@@ -120,4 +120,7 @@
     <string name="money_pdf_total_income">Einnahmen: %1$s</string>
     <string name="money_pdf_total_expenses">Ausgaben: %1$s</string>
     <string name="money_pdf_result">Ergebnis: %1$s</string>
+    <string name="money_csv_source_sale">Verkauf</string>
+    <string name="money_unknown_product">Gelöschtes Produkt</string>
+    <string name="money_unknown_customer">Gelöschter Kunde</string>
 </resources>

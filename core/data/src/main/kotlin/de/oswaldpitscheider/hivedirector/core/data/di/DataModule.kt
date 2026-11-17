@@ -26,12 +26,18 @@ import de.oswaldpitscheider.hivedirector.core.data.repository.RoomTimeEntryRepos
 import de.oswaldpitscheider.hivedirector.core.data.repository.RoomTripRepository
 import de.oswaldpitscheider.hivedirector.core.data.repository.RoomContactRepository
 import de.oswaldpitscheider.hivedirector.core.data.repository.RoomBookingRepository
+import de.oswaldpitscheider.hivedirector.core.data.repository.RoomCustomerRepository
+import de.oswaldpitscheider.hivedirector.core.data.repository.RoomProductRepository
+import de.oswaldpitscheider.hivedirector.core.data.repository.RoomSaleRepository
 import de.oswaldpitscheider.hivedirector.core.data.repository.RoomStockRepository
 import de.oswaldpitscheider.hivedirector.core.data.repository.RoomVehicleRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.TimeEntryRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.TripRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.ContactRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.BookingRepository
+import de.oswaldpitscheider.hivedirector.core.model.repository.CustomerRepository
+import de.oswaldpitscheider.hivedirector.core.model.repository.ProductRepository
+import de.oswaldpitscheider.hivedirector.core.model.repository.SaleRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.StockRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.VehicleRepository
 import de.oswaldpitscheider.hivedirector.core.data.repository.RoomContainerTypeRepository
@@ -231,6 +237,15 @@ abstract class RepositoryModule {
 
     @Binds @Singleton
     abstract fun bookings(impl: RoomBookingRepository): BookingRepository
+
+    @Binds @Singleton
+    abstract fun products(impl: RoomProductRepository): ProductRepository
+
+    @Binds @Singleton
+    abstract fun customers(impl: RoomCustomerRepository): CustomerRepository
+
+    @Binds @Singleton
+    abstract fun sales(impl: RoomSaleRepository): SaleRepository
 
     @Binds @Singleton
     abstract fun trips(impl: RoomTripRepository): TripRepository

@@ -1,5 +1,6 @@
 package de.oswaldpitscheider.hivedirector
 
+import de.oswaldpitscheider.hivedirector.feature.sales.SalesRoute
 import de.oswaldpitscheider.hivedirector.feature.money.MoneyRoute
 import de.oswaldpitscheider.hivedirector.navigation.BusinessGateViewModel
 import de.oswaldpitscheider.hivedirector.feature.stock.StockRoute
@@ -135,6 +136,15 @@ class BusinessStartTest {
         composeRule.setContent { BusinessStartScreen(BusinessStartState.Open(BusinessEntries.all), onOpen = {}) }
 
         composeRule.onNode(hasText(text(R.string.business_money))).assertExists()
+    }
+
+    @Test
+    fun `BU-01 SA-07 the business start page lists the module Sales`() {
+        assertEquals(listOf(SalesRoute), BusinessEntries.all.map { it.route }.filterIsInstance<SalesRoute>())
+
+        composeRule.setContent { BusinessStartScreen(BusinessStartState.Open(BusinessEntries.all), onOpen = {}) }
+
+        composeRule.onNode(hasText(text(R.string.business_sales))).assertExists()
     }
 
     @Test

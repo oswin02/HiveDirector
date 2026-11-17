@@ -99,6 +99,8 @@ import de.oswaldpitscheider.hivedirector.feature.harvest.FillingEditRoute
 import de.oswaldpitscheider.hivedirector.feature.logbook.logbookEntries
 import de.oswaldpitscheider.hivedirector.feature.stock.FillingItemChoice
 import de.oswaldpitscheider.hivedirector.feature.money.moneyEntries
+import de.oswaldpitscheider.hivedirector.feature.sales.SaleEditRoute
+import de.oswaldpitscheider.hivedirector.feature.sales.salesEntries
 import de.oswaldpitscheider.hivedirector.feature.stock.stockEntries
 import de.oswaldpitscheider.hivedirector.feature.time.timeEntries
 import de.oswaldpitscheider.hivedirector.feature.templates.BatchTemplateRoute
@@ -175,7 +177,9 @@ fun HiveDirectorApp(
                     back = { backStack.back() },
                     openSync = { backStack.navigate(SyncRoute) },
                     takePhoto = { backStack.navigate(PhotoCaptureRoute(it)) },
+                    openSale = { backStack.navigate(SaleEditRoute(it)) },
                 )
+                salesEntries(navigate = backStack::navigate, back = { backStack.back() }, openSync = { backStack.navigate(SyncRoute) })
                 stockEntries(
                     navigate = backStack::navigate,
                     back = { backStack.back() },

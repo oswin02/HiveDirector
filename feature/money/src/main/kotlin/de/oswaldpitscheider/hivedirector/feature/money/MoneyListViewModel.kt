@@ -10,6 +10,7 @@ import de.oswaldpitscheider.hivedirector.core.model.TimeZoneProvider
 import de.oswaldpitscheider.hivedirector.core.model.calculation.BookingSums
 import de.oswaldpitscheider.hivedirector.core.model.calculation.BookingTotals
 import de.oswaldpitscheider.hivedirector.core.model.repository.BookingRepository
+import de.oswaldpitscheider.hivedirector.core.model.repository.SaleRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.SettingsRepository
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -35,8 +36,12 @@ data class BookingRow(
     /** The name of the own subcategory; null without one or once it is deleted (MO-03). */
     val subcategory: String?,
     val description: String?,
-    val amountCents: Int,
-)
+    val amountCents: Long,
+    /** MO-07: the sale this row is, a line of income of the category honey sales; null for a booking. */
+    val saleId: UUID? = null,
+) {
+    val isSale: Boolean get() = saleId != null
+}
 
 data class MoneyListState(
     val loading: Boolean = true,
@@ -79,6 +84,7 @@ data class ExportDialog(val kind: ExportKind, val anchor: YearMonth, val from: L
 @HiltViewModel
 class MoneyListViewModel @Inject constructor(
     private val bookings: BookingRepository,
+    sales: SaleRepository,
     settings: SettingsRepository,
     clock: Clock,
     zones: TimeZoneProvider,
@@ -95,25 +101,37 @@ class MoneyListViewModel @Inject constructor(
 
     private val exportUi = MutableStateFlow(ExportUi())
 
+    /** The bookings and the sales of the chosen month (MO-06, MO-07). */
+    private val monthData = choice.flatMapLatest { c -> combine(bookings.observeMonth(c.month), sales.observeMonth(c.month)) { b, s -> b to s } }
+
     val state: StateFlow<MoneyListState> = combine(
         choice,
-        choice.flatMapLatest { bookings.observeMonth(it.month) },
+        monthData,
         bookings.observeSubcategories(),
         settings.businessFolder,
         exportUi,
-    ) { c, month, subcategories, folder, export ->
+    ) { c, (month, monthSales), subcategories, folder, export ->
         val names = subcategories.associate { it.meta.id to it.name }
+        // MO-07: a sale is income of honey sales; it shows when the filters let income and honey sales through.
+        val salesShown = (c.type == null || c.type == BookingType.INCOME) && (c.category == null || c.category == BookingCategory.HONEY_SALES)
+        val bookingRows = BookingTotals.list(month, c.type, c.category).map {
+            BookingRow(it.meta.id, it.date, it.type, it.category, it.subcategoryId?.let(names::get), it.description, it.amountCents.toLong())
+        }
+        val saleRows = if (salesShown) {
+            monthSales.map { BookingRow(it.sale.meta.id, it.sale.date, BookingType.INCOME, BookingCategory.HONEY_SALES, null, null, it.totalCents, saleId = it.sale.meta.id) }
+        } else {
+            emptyList()
+        }
+        val monthSums = BookingTotals.of(month)
         MoneyListState(
             loading = false,
             month = c.month,
             canGoNext = c.month.isBefore(current),
             type = c.type,
             category = c.category,
-            rows = BookingTotals.list(month, c.type, c.category).map {
-                BookingRow(it.meta.id, it.date, it.type, it.category, it.subcategoryId?.let(names::get), it.description, it.amountCents)
-            },
-            sums = BookingTotals.of(month),
-            any = month.isNotEmpty(),
+            rows = (bookingRows + saleRows).sortedByDescending { it.date },
+            sums = BookingSums(monthSums.incomeCents + monthSales.sumOf { it.totalCents }, monthSums.expenseCents),
+            any = month.isNotEmpty() || monthSales.isNotEmpty(),
             folderMissing = folder == null,
             export = export.dialog,
             exporting = export.exporting,

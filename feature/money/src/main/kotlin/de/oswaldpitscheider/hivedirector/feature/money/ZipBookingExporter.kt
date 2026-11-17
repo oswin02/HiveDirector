@@ -8,12 +8,16 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import de.oswaldpitscheider.hivedirector.core.model.calculation.BookingExport
 import de.oswaldpitscheider.hivedirector.core.model.calculation.BookingZip
+import de.oswaldpitscheider.hivedirector.core.model.calculation.SaleExportLine
 import de.oswaldpitscheider.hivedirector.core.model.calculation.ExportPeriod
 import de.oswaldpitscheider.hivedirector.core.model.diagnostics.ErrorArea
 import de.oswaldpitscheider.hivedirector.core.model.diagnostics.ErrorLog
 import de.oswaldpitscheider.hivedirector.core.model.diagnostics.Steps
 import de.oswaldpitscheider.hivedirector.core.model.repository.AttachmentRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.BookingRepository
+import de.oswaldpitscheider.hivedirector.core.model.repository.CustomerRepository
+import de.oswaldpitscheider.hivedirector.core.model.repository.ProductRepository
+import de.oswaldpitscheider.hivedirector.core.model.repository.SaleRepository
 import de.oswaldpitscheider.hivedirector.core.model.sync.AttachmentFiles
 import de.oswaldpitscheider.hivedirector.core.ui.format.formatEuro
 import de.oswaldpitscheider.hivedirector.core.ui.pdf.TextPagePdf
@@ -32,6 +36,9 @@ import javax.inject.Inject
 internal class ZipBookingExporter @Inject constructor(
     @ApplicationContext private val context: Context,
     private val bookings: BookingRepository,
+    private val sales: SaleRepository,
+    private val products: ProductRepository,
+    private val customers: CustomerRepository,
     private val attachments: AttachmentRepository,
     private val files: AttachmentFiles,
     private val log: ErrorLog,
@@ -45,11 +52,20 @@ internal class ZipBookingExporter @Inject constructor(
                 R.string.money_csv_date, R.string.money_csv_type, R.string.money_csv_category, R.string.money_csv_subcategory, R.string.money_csv_description,
                 R.string.money_csv_gross, R.string.money_csv_vat_rate, R.string.money_csv_net, R.string.money_csv_vat, R.string.money_csv_source, R.string.money_csv_receipts,
             ).map(context::getString)
+            val productNames = products.observeAll().first().associate { it.meta.id to it.name }
+            val customerNames = customers.observeAll().first().associate { it.meta.id to it.name }
+            val saleLines = sales.observeAll().first().flatMap { entry ->
+                entry.lines.map { line ->
+                    SaleExportLine(entry.sale, line, productNames[line.productId] ?: context.getString(R.string.money_unknown_product), entry.sale.customerId?.let { customerNames[it] ?: context.getString(R.string.money_unknown_customer) })
+                }
+            }
             val plan = BookingExport.plan(
                 period, bookings.observeAll().first(), subcategories, receipts, header,
                 category = { context.getString(it.labelRes()) },
                 type = { context.getString(it.labelRes()) },
                 source = context.getString(R.string.money_csv_source_booking),
+                sales = saleLines,
+                saleSource = context.getString(R.string.money_csv_source_sale),
             )
             val dir = File(context.cacheDir, "money").apply { mkdirs() }
             val pdf = File(dir, "report.pdf")

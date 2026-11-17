@@ -120,4 +120,7 @@
     <string name="money_pdf_total_income">Income: %1$s</string>
     <string name="money_pdf_total_expenses">Expenses: %1$s</string>
     <string name="money_pdf_result">Result: %1$s</string>
+    <string name="money_csv_source_sale">Sale</string>
+    <string name="money_unknown_product">Deleted product</string>
+    <string name="money_unknown_customer">Deleted customer</string>
 </resources>

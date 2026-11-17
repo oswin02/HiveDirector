@@ -1,5 +1,7 @@
 package de.oswaldpitscheider.hivedirector.core.model.calculation
 
+import de.oswaldpitscheider.hivedirector.core.model.SaleLine
+import de.oswaldpitscheider.hivedirector.core.model.Sale
 import de.oswaldpitscheider.hivedirector.core.model.Attachment
 import de.oswaldpitscheider.hivedirector.core.model.AttachmentKind
 import de.oswaldpitscheider.hivedirector.core.model.Booking
@@ -40,9 +42,11 @@ class BookingExportTest {
         bookings: List<Booking>,
         receipts: Map<UUID, List<Attachment>> = emptyMap(),
         subs: Map<UUID, String> = emptyMap(),
+        sales: List<SaleExportLine> = emptyList(),
     ) = BookingExport.plan(
         period, bookings, subs, receipts, header,
         category = { it.name.lowercase() }, type = { it.name.lowercase() }, source = "booking",
+        sales = sales, saleSource = "sale",
     )
 
     @Test
@@ -177,4 +181,51 @@ class BookingExportTest {
         }
         assertEquals(listOf("bookings.csv" to "a,b".encodeToByteArray().toList(), "receipts/2026-10-02-1.jpg" to listOf<Byte>(1, 2, 3)), read)
     }
+
+    private fun saleLine(date: String, jars: Int?, grams: Int?, priceCents: Int, vat: Int? = null, product: String = "Blütenhonig 500 g", customer: String? = "Hofladen"): SaleExportLine {
+        val sale = Sale(testMeta(), LocalDate.parse(date), null)
+        val line = SaleLine(testMeta(), sale.meta.id, UUID(0, 2), UUID(0, 3), if (jars != null) 500 else null, jars, grams, priceCents, vat)
+        return SaleExportLine(sale, line, product, customer)
+    }
+
+    @Test
+    fun `MO-07 MO-09 a sale line is a line of income in the category honey sales, with its own rate, net and VAT`() {
+        val result = plan(ExportPeriod.year(2026), emptyList(), sales = listOf(saleLine("2026-10-20", jars = 24, grams = null, priceCents = 650, vat = 100)))
+
+        assertEquals("2026-10-20,income,honey_sales,,Blütenhonig 500 g (Hofladen),156.00,10,141.82,14.18,sale,", result.csv.lines()[1])
+    }
+
+    @Test
+    fun `MO-09 a sale line of loose honey is the amount at the price per kilogram, and a sale without customer names the product only`() {
+        val result = plan(ExportPeriod.year(2026), emptyList(), sales = listOf(saleLine("2026-10-20", jars = null, grams = 2_500, priceCents = 1_600, product = "Waldhonig lose", customer = null)))
+
+        assertEquals("2026-10-20,income,honey_sales,,Waldhonig lose,40.00,,,,sale,", result.csv.lines()[1])
+    }
+
+    @Test
+    fun `MO-09 sales and bookings are sorted by date together, sales outside the period stay out`() {
+        val expense = booking(BookingCategory.MATERIAL, 1_000, "2026-10-10")
+        val inside = saleLine("2026-10-05", jars = 1, grams = null, priceCents = 800)
+        val outside = saleLine("2027-01-05", jars = 1, grams = null, priceCents = 800)
+
+        val lines = plan(ExportPeriod.year(2026), listOf(expense), sales = listOf(outside, inside)).csv.lines().filter { it.isNotEmpty() }
+
+        assertEquals(listOf("2026-10-05", "2026-10-10"), lines.drop(1).map { it.substringBefore(",") })
+    }
+
+    @Test
+    fun `MO-09 the sums count the sales as income of honey sales`() {
+        val result = plan(
+            ExportPeriod.year(2026),
+            listOf(booking(BookingCategory.HONEY_SALES, 5_000, "2026-10-12")),
+            sales = listOf(saleLine("2026-10-20", jars = 2, grams = null, priceCents = 800), saleLine("2026-11-02", jars = 1, grams = null, priceCents = 800)),
+        )
+
+        assertEquals(
+            listOf(MonthCategorySums(YearMonth.of(2026, 10), BookingCategory.HONEY_SALES, 6_600, 0), MonthCategorySums(YearMonth.of(2026, 11), BookingCategory.HONEY_SALES, 800, 0)),
+            result.summary,
+        )
+        assertEquals(BookingSums(7_400, 0), result.sums)
+    }
 }
+

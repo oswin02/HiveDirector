@@ -7,9 +7,10 @@ private val VAT = Regex("""(\d{1,4})(?:[.,](\d+))?""")
 
 /**
  * MO-01: parses an amount in euro into whole cents: digits with an optional comma or point and up to two decimals, no
- * thousands separator. The amount is at least one cent and at most 999,999.99 euro.
+ * thousands separator. The amount is at least one cent, or zero when [allowZero] is set as for a price (SA-01), and at most
+ * 999,999.99 euro.
  */
-fun parseEuroCents(text: String): Validated<Int> {
+fun parseEuroCents(text: String, allowZero: Boolean = false): Validated<Int> {
     val trimmed = text.trim()
     if (trimmed.isEmpty()) return Validated.Invalid(setOf(ValidationError.AMOUNT_MISSING))
     val match = EURO.matchEntire(trimmed) ?: return Validated.Invalid(setOf(ValidationError.NUMBER_INVALID_FORMAT))
@@ -17,7 +18,7 @@ fun parseEuroCents(text: String): Validated<Int> {
     if (decimals.length > 2) return Validated.Invalid(setOf(ValidationError.NUMBER_TOO_MANY_DECIMALS))
     val cents = whole.toBigInteger() * 100.toBigInteger() + decimals.padEnd(2, '0').toBigInteger()
     return when {
-        cents.signum() == 0 -> Validated.Invalid(setOf(ValidationError.AMOUNT_NOT_POSITIVE))
+        cents.signum() == 0 && !allowZero -> Validated.Invalid(setOf(ValidationError.AMOUNT_NOT_POSITIVE))
         cents > Booking.MAX_AMOUNT_CENTS.toBigInteger() -> Validated.Invalid(setOf(ValidationError.AMOUNT_TOO_LARGE))
         else -> Validated.Valid(cents.toInt())
     }
