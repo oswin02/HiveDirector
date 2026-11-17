@@ -28,14 +28,14 @@ As of: 2026-11-16. Status: binding, confirmed by the owner on 2026-11-16. Taken 
 ### Honey Stock
 | ID | Criterion |
 |---|---|
-| SA-08 | The honey stock is calculated per batch: the loose kilograms are the batch total minus the filled jars × jar size, the loose sales and the corrections in kilograms; the jars of a size are the filled jars of that size minus the sold and corrected jars of that size. A filling without jar size counts in "jars of unknown size" and not in the kilograms; the stock says so and links to the filling. |
+| SA-08 | The honey stock is calculated per batch: the loose kilograms are the batch total minus the filled jars × jar size, the loose sales and the corrections in kilograms; the jars of a size are the filled jars of that size minus the sold and corrected jars of that size. A filling without jar size counts in "jars of unknown size" and not in the kilograms; the stock says so and links to the filling. *Changed 2026-11-17 (#193):* the batch page lists the fillings without a jar size, each opening its filling. A negative value stays visible and is explained by a sentence: more was filled or sold loose than was harvested, or more jars of a size were sold than were filled. |
 | SA-09 | The stock page lists the batches with stock (not emptied, or stock other than zero) with their honey type, loose kilograms and jars per size, and the totals per honey type and jar size. |
 | SA-10 | A correction has a batch, a date, either jars of a size or kilograms, a reason (breakage, own use, gift, loss, inventory) and notes. Inventory enters the counted amount and books the difference. |
 
 ### Traceability
 | ID | Criterion |
 |---|---|
-| SA-11 | A batch has a page in the sales module with its stock, its sales (date, customer or "No customer", product, quantity) and its corrections. A customer's page shows its sales with product and batch. |
+| SA-11 | A batch has a page in the sales module with its stock, its sales (date, customer or "No customer", product, quantity) and its corrections. A customer's page shows its sales with product and batch. *Changed 2026-11-17 (#193):* the batch page opens the batch in the honey harvest, and the batch in the honey harvest has a row "Stock and sales" that opens this page while the business area is open (BU-02). |
 | SA-12 | For a batch, a CSV of its sales to customers (date, customer, address, product, quantity, batch code) is shared through the share dialog, for a request of the authorities (Regulation (EC) 178/2002, Art. 18). |
 
 ### Deleting, Data and Privacy

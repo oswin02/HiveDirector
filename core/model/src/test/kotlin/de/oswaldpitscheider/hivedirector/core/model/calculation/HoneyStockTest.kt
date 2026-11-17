@@ -184,4 +184,15 @@ class HoneyStockTest {
         assertEquals(5_000L, HoneyStock.available(s, jarGrams = null))
         assertFalse(s.looseGrams < 0)
     }
+
+    @Test
+    fun `SA-08 a negative stock names the loose honey that is missing and the jar sizes that are missing`() {
+        val missing = stock(entries = listOf(entry(july, 1_000)), fillings = listOf(filling(july, 10, 500), filling(july, 4, 250)), sold = listOf(jarsSold(july, 12, 500)))
+        val fine = stock(entries = listOf(entry(july, 9_000)), fillings = listOf(filling(july, 10, 500)))
+
+        assertTrue(missing.looseMissing)
+        assertEquals(listOf(500), missing.sizesMissing)
+        assertFalse(fine.looseMissing)
+        assertEquals(emptyList<Int>(), fine.sizesMissing)
+    }
 }

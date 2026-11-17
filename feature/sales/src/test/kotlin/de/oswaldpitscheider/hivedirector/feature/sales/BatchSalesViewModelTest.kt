@@ -35,6 +35,7 @@ class BatchSalesViewModelTest {
     private val customers = FakeCustomerRepository()
     private val honey = FakeHoneyStockRepository()
     private val log = FakeErrorLog()
+    private val fillings = de.oswaldpitscheider.hivedirector.core.testing.FakeHarvestFillingRepository()
 
     private val july = batch("L26A01", "2026-07-10")
     private val august = batch("L26A02", "2026-08-10")
@@ -49,7 +50,7 @@ class BatchSalesViewModelTest {
         honey.stocks.value = listOf(batchStock(july, jars = mapOf(500 to 6)), batchStock(august, looseGrams = 100))
     }
 
-    private fun viewModel() = BatchSalesViewModel(july.meta.id, honey, sales, products, customers, log)
+    private fun viewModel() = BatchSalesViewModel(july.meta.id, honey, sales, products, customers, fillings, log)
 
     @Test
     fun `SA-11 the page of a batch shows its stock`() {
@@ -123,6 +124,17 @@ class BatchSalesViewModelTest {
         assertEquals(listOf("L26A02", "L26A01"), rows.map { it.batchCode })
         assertEquals(listOf("Blütenhonig 500 g", "Blütenhonig 500 g"), rows.map { it.productName })
         assertEquals("Hofladen", CustomerSalesViewModel(shop.meta.id, sales, products, customers, harvest()).state.value.customerName)
+    }
+
+    @Test
+    fun `SA-08 the fillings of the batch without a jar size are listed, the newest first, so they can be opened`() {
+        fun filling(batch: de.oswaldpitscheider.hivedirector.core.model.HarvestBatch, date: String, jars: Int, size: Int?) =
+            de.oswaldpitscheider.hivedirector.core.model.HarvestFilling(testMeta(), batch.meta.id, java.time.LocalDate.parse(date), jars, jarGrams = size)
+        val older = filling(july, "2026-07-20", 40, null)
+        val newer = filling(july, "2026-08-01", 12, null)
+        fillings.fillings.value = listOf(older, filling(july, "2026-07-21", 10, 500), newer, filling(august, "2026-08-02", 9, null))
+
+        assertEquals(listOf(newer, older), viewModel().state.value.unsizedFillings)
     }
 
     private val harvestRepo = FakeHarvestRepository()

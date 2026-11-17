@@ -21,6 +21,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -42,6 +43,10 @@ internal fun BatchSalesScreen(
     onBack: () -> Unit,
     onCorrection: (UUID?) -> Unit,
     onOpenSale: (UUID) -> Unit,
+    /** SA-11: the batch in the honey harvest. */
+    onOpenHarvestBatch: () -> Unit,
+    /** SA-08: a filling without a jar size. */
+    onOpenFilling: (UUID) -> Unit,
     viewModel: BatchSalesViewModel = hiltViewModel<BatchSalesViewModel, BatchSalesViewModel.Factory>(
         key = "batch/$batchId",
         creationCallback = { it.create(batchId) },
@@ -78,7 +83,19 @@ internal fun BatchSalesScreen(
             state.stock?.let { stock ->
                 item { Text(stringResource(R.string.batch_stock), style = MaterialTheme.typography.titleMedium) }
                 item { Text(stockLine(stock.looseGrams, stock.jars, stock.unknownSizeJars)) }
+                item { StockExplanation(stock) }
             }
+            // SA-08: the fillings that count as jars of unknown size; a tap opens the filling, where the size is entered.
+            if (state.unsizedFillings.isNotEmpty()) {
+                item { Text(stringResource(R.string.batch_unsized_fillings), style = MaterialTheme.typography.titleSmall) }
+                items(state.unsizedFillings, key = { it.meta.id }) { filling ->
+                    Column(Modifier.clickable { onOpenFilling(filling.meta.id) }) {
+                        ListItem(headlineContent = { Text(dates.format(filling.date) + " · " + pluralStringResource(R.plurals.sales_jars_count, filling.jars, filling.jars)) })
+                        HorizontalDivider()
+                    }
+                }
+            }
+            item { OutlinedButton(onClick = onOpenHarvestBatch, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.batch_open_harvest)) } }
             item { Button(onClick = { onCorrection(null) }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.batch_add_correction)) } }
             item { OutlinedButton(onClick = { viewModel.export(labels) }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.batch_export)) } }
             item { HorizontalDivider() }
@@ -127,3 +144,12 @@ internal fun HoneyCorrectionReason.labelRes(): Int = when (this) {
     HoneyCorrectionReason.INVENTORY -> R.string.correction_reason_inventory
 }
 
+
+/** SA-08: says what a negative stock means; nothing when no value is negative. */
+@Composable
+internal fun StockExplanation(stock: de.oswaldpitscheider.hivedirector.core.model.calculation.BatchStock) {
+    if (stock.looseMissing) Text(stringResource(R.string.honey_stock_loose_missing), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
+    stock.sizesMissing.forEach { size ->
+        Text(stringResource(R.string.honey_stock_jars_missing, size), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
+    }
+}

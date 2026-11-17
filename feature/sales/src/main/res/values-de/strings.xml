@@ -163,4 +163,10 @@
     <string name="correction_error_amount">Gib eine Zahl ein, die nicht 0 ist. Mit Minus, wenn du mehr gefunden hast.</string>
     <string name="correction_error_inventory">Gib ein, was du gezählt hast. Es muss vom Bestand abweichen.</string>
     <string name="correction_error_jar_size">Gib die Glasgröße in Gramm ein.</string>
+    <string name="batch_stock_link">Bestand und Verkäufe</string>
+    <string name="batch_stock_link_hint">Was von dieser Charge übrig ist, ihre Verkäufe und Korrekturen</string>
+    <string name="batch_open_harvest">Charge in der Honigernte öffnen</string>
+    <string name="batch_unsized_fillings">Abfüllungen ohne Glasgröße</string>
+    <string name="honey_stock_loose_missing">Es wurde mehr Honig abgefüllt oder lose verkauft, als geerntet ist. Prüfe die Ernte und die Abfüllungen dieser Charge.</string>
+    <string name="honey_stock_jars_missing">Es wurden mehr Gläser à %d g verkauft, als abgefüllt sind.</string>
 </resources>

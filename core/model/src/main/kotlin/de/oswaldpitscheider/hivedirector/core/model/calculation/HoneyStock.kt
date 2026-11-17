@@ -24,6 +24,12 @@ data class BatchStock(
 ) {
     /** Whether anything is on stock or missing (stock not 0). */
     val hasStock: Boolean get() = looseGrams != 0L || jars.isNotEmpty()
+
+    /** SA-08: more was filled or sold loose than was harvested. */
+    val looseMissing: Boolean get() = looseGrams < 0
+
+    /** SA-08: the jar sizes of which more jars were sold or corrected than were filled. */
+    val sizesMissing: List<Int> get() = jars.filterValues { it < 0 }.keys.sortedDescending()
 }
 
 /** The totals over several batches (SA-09). The key is the honey type; null for batches without one. */

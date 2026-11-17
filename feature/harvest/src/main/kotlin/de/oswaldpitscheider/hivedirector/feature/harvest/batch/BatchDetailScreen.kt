@@ -64,6 +64,8 @@ internal fun BatchDetailScreen(
     onClose: () -> Unit,
     /** HV-32: the open tasks of a container, from another feature. */
     containerTasks: @Composable (containerId: UUID) -> Unit = {},
+    /** SA-11: the way to the batch's stock and sales, from the sales feature; nothing while the business area is closed. */
+    businessLink: @Composable (batchId: UUID) -> Unit = {},
     viewModel: BatchDetailViewModel = hiltViewModel<BatchDetailViewModel, BatchDetailViewModel.Factory>(
         key = "batch-detail/$id",
         creationCallback = { it.create(id) },
@@ -108,6 +110,7 @@ internal fun BatchDetailScreen(
             if (content.analysisMissing) {
                 Text(stringResource(R.string.harvest_quality_analysis_missing), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error)
             }
+            businessLink(batch.meta.id)
             content.meanWater?.let { mean ->
                 Text(
                     stringResource(R.string.harvest_quality_mean_water, milli(mean)),

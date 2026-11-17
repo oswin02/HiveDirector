@@ -34,6 +34,10 @@ fun EntryProviderScope<NavKey>.salesEntries(
     back: () -> Unit,
     /** BU-13: the sync screen, where the business folder is connected. */
     openSync: () -> Unit,
+    /** SA-11: the batch in the honey harvest. */
+    openHarvestBatch: (UUID) -> Unit,
+    /** SA-08: a filling of a batch, by batch and filling. */
+    openFilling: (UUID, UUID) -> Unit,
 ) {
     entry<SalesRoute> {
         SalesScreen(
@@ -56,6 +60,8 @@ fun EntryProviderScope<NavKey>.salesEntries(
             onBack = back,
             onCorrection = { navigate(HoneyCorrectionRoute(route.batchId, it)) },
             onOpenSale = { navigate(SaleEditRoute(it)) },
+            onOpenHarvestBatch = { openHarvestBatch(route.batchId) },
+            onOpenFilling = { openFilling(route.batchId, it) },
         )
     }
     entry<HoneyCorrectionRoute> { route -> HoneyCorrectionEditScreen(batchId = route.batchId, id = route.id, onClose = back) }

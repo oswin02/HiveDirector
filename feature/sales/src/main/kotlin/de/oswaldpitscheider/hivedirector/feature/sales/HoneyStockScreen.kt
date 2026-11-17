@@ -54,7 +54,12 @@ internal fun HoneyStockScreen(onBack: () -> Unit, onOpenBatch: (UUID) -> Unit, v
                 Column(Modifier.clickable { onOpenBatch(row.batch.meta.id) }) {
                     ListItem(
                         headlineContent = { Text(row.batch.code + (row.batch.honeyType?.let { " · $it" } ?: "")) },
-                        supportingContent = { Text(stockLine(row.looseGrams, row.jars, row.unknownSizeJars)) },
+                        supportingContent = {
+                            Column {
+                                Text(stockLine(row.looseGrams, row.jars, row.unknownSizeJars))
+                                StockExplanation(row)
+                            }
+                        },
                     )
                     HorizontalDivider()
                 }

@@ -77,6 +77,8 @@ fun EntryProviderScope<NavKey>.harvestEntries(
     openSync: () -> Unit,
     /** ST-06: the choice of the jar, lid and label item of a filling, from the stock feature; nothing while the business area is closed. */
     fillingItems: @Composable (items: FillingStockItems, onChange: (FillingStockItems) -> Unit, isNew: Boolean) -> Unit,
+    /** SA-11: the row of a batch that opens its stock and sales, from the sales feature; nothing while the business area is closed. */
+    batchBusinessLink: @Composable (batchId: UUID) -> Unit,
 ) {
     entry<BatchListRoute> {
         BatchListScreen(
@@ -105,6 +107,7 @@ fun EntryProviderScope<NavKey>.harvestEntries(
             onOpenCleaning = { navigate(CleaningEditRoute(it)) },
             onClose = back,
             containerTasks = containerTasks,
+            businessLink = batchBusinessLink,
         )
     }
     entry<ContainersRoute> {

@@ -101,6 +101,8 @@ import de.oswaldpitscheider.hivedirector.feature.stock.FillingItemChoice
 import de.oswaldpitscheider.hivedirector.feature.money.moneyEntries
 import de.oswaldpitscheider.hivedirector.feature.sales.SaleEditRoute
 import de.oswaldpitscheider.hivedirector.feature.evaluations.evaluationsEntries
+import de.oswaldpitscheider.hivedirector.feature.sales.BatchSalesRoute
+import de.oswaldpitscheider.hivedirector.feature.sales.BatchStockLink
 import de.oswaldpitscheider.hivedirector.feature.sales.salesEntries
 import de.oswaldpitscheider.hivedirector.feature.stock.stockEntries
 import de.oswaldpitscheider.hivedirector.feature.time.timeEntries
@@ -180,7 +182,14 @@ fun HiveDirectorApp(
                     takePhoto = { backStack.navigate(PhotoCaptureRoute(it)) },
                     openSale = { backStack.navigate(SaleEditRoute(it)) },
                 )
-                salesEntries(navigate = backStack::navigate, back = { backStack.back() }, openSync = { backStack.navigate(SyncRoute) })
+                salesEntries(
+                    navigate = backStack::navigate,
+                    back = { backStack.back() },
+                    openSync = { backStack.navigate(SyncRoute) },
+                    // SA-11, SA-08: from the stock of a batch to the batch and its fillings in the honey harvest.
+                    openHarvestBatch = { backStack.navigate(BatchDetailRoute(it)) },
+                    openFilling = { batchId, fillingId -> backStack.navigate(FillingEditRoute(batchId, fillingId)) },
+                )
                 stockEntries(
                     navigate = backStack::navigate,
                     back = { backStack.back() },
@@ -264,6 +273,8 @@ fun HiveDirectorApp(
                     printContainerLabels = { backStack.navigate(ContainerLabelsRoute(it)) },
                     // ST-06: the stock choice sits in the filling form, but only while the business area is open (BU-02, BU-03).
                     fillingItems = { items, onChange, isNew -> BusinessGated { FillingItemChoice(items, onChange, isNew) } },
+                    // SA-11: the stock and sales of a batch, only while the business area is open (BU-02, BU-03).
+                    batchBusinessLink = { batchId -> BusinessGated { BatchStockLink(batchId) { backStack.navigate(BatchSalesRoute(it)) } } },
                     scanContainer = { backStack.navigate(ScanContainerPickRoute) },
                     containerTasks = { containerId ->
                         val subject = TaskSubject.Container(containerId)

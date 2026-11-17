@@ -6,6 +6,7 @@ import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
 import dagger.hilt.android.lifecycle.HiltViewModel
+import de.oswaldpitscheider.hivedirector.core.model.HarvestFilling
 import de.oswaldpitscheider.hivedirector.core.model.HoneyCorrection
 import de.oswaldpitscheider.hivedirector.core.model.calculation.BatchSaleRow
 import de.oswaldpitscheider.hivedirector.core.model.calculation.BatchSalesCsv
@@ -14,6 +15,7 @@ import de.oswaldpitscheider.hivedirector.core.model.diagnostics.ErrorArea
 import de.oswaldpitscheider.hivedirector.core.model.diagnostics.ErrorLog
 import de.oswaldpitscheider.hivedirector.core.model.diagnostics.Steps
 import de.oswaldpitscheider.hivedirector.core.model.repository.CustomerRepository
+import de.oswaldpitscheider.hivedirector.core.model.repository.HarvestFillingRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.HoneyStockRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.ProductRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.SaleRepository
@@ -57,6 +59,8 @@ data class BatchSalesState(
     val sales: List<BatchSaleLine> = emptyList(),
     val corrections: List<HoneyCorrection> = emptyList(),
     val export: BatchExport? = null,
+    /** SA-08: the fillings of the batch without a jar size, the newest first; they count as jars of unknown size. */
+    val unsizedFillings: List<HarvestFilling> = emptyList(),
 )
 
 /** SA-11, SA-12: the page of a batch with its stock, its sales and corrections, and the CSV for the authorities. */
@@ -67,6 +71,7 @@ class BatchSalesViewModel @AssistedInject constructor(
     private val sales: SaleRepository,
     private val products: ProductRepository,
     private val customers: CustomerRepository,
+    private val fillings: HarvestFillingRepository,
     private val log: ErrorLog,
 ) : ViewModel() {
 
@@ -108,7 +113,12 @@ class BatchSalesViewModel @AssistedInject constructor(
                     )
                 }
                 BatchSalesState(loading = false, stock = stock, sales = lines, corrections = corrections, export = _state.value.export)
-            }.collect { next -> _state.value = next }
+            }.collect { next -> _state.update { next.copy(export = it.export, unsizedFillings = it.unsizedFillings) } }
+        }
+        viewModelScope.launch {
+            fillings.observeOfBatch(batchId).collect { list ->
+                _state.update { it.copy(unsizedFillings = list.filter { f -> f.jarGrams == null }.sortedByDescending { f -> f.date }) }
+            }
         }
     }
 

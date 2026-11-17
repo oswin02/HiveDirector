@@ -163,4 +163,10 @@
     <string name="correction_error_amount">Enter a number that is not 0. Use a minus sign when you found more.</string>
     <string name="correction_error_inventory">Enter what you counted. It must differ from the stock.</string>
     <string name="correction_error_jar_size">Enter the jar size in grams.</string>
+    <string name="batch_stock_link">Stock and sales</string>
+    <string name="batch_stock_link_hint">What is left of this batch, its sales and corrections</string>
+    <string name="batch_open_harvest">Open the batch in the honey harvest</string>
+    <string name="batch_unsized_fillings">Fillings without a jar size</string>
+    <string name="honey_stock_loose_missing">More honey was filled or sold loose than was harvested. Check the harvest and the fillings of this batch.</string>
+    <string name="honey_stock_jars_missing">More jars of %d g were sold than were filled.</string>
 </resources>
