@@ -36,13 +36,13 @@ class RoomSaleRepository @Inject constructor(
     private val sales = db.salesDao()
 
     override fun observeMonth(month: YearMonth): Flow<List<SaleWithLines>> =
-        combine(sales.observeSalesBetween(month.atDay(1), month.atEndOfMonth()), sales.observeVisibleLines()) { rows, lines -> join(rows.map { it.toDomain() }, lines.map { it.toDomain() }) }
+        combine(sales.observeSalesBetween(month.atDay(1), month.atEndOfMonth()), sales.observeVisibleLinesBetween(month.atDay(1), month.atEndOfMonth())) { rows, lines -> join(rows.map { it.toDomain() }, lines.map { it.toDomain() }) }
 
     override fun observeAll(): Flow<List<SaleWithLines>> =
         combine(sales.observeLiveSales(), sales.observeVisibleLines()) { rows, lines -> join(rows.map { it.toDomain() }, lines.map { it.toDomain() }) }
 
     override fun observe(id: UUID): Flow<SaleWithLines?> =
-        combine(sales.observeLiveSale(id), sales.observeVisibleLines()) { row, lines ->
+        combine(sales.observeLiveSale(id), sales.observeVisibleLinesOfSale(id)) { row, lines ->
             row?.let { join(listOf(it.toDomain()), lines.map { l -> l.toDomain() }).single() }
         }
 

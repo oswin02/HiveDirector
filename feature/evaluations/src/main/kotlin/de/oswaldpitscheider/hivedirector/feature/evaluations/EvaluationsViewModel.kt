@@ -16,7 +16,9 @@ import de.oswaldpitscheider.hivedirector.core.model.HiveStay
 import de.oswaldpitscheider.hivedirector.core.model.TimeEntry
 import de.oswaldpitscheider.hivedirector.core.model.TimeZoneProvider
 import de.oswaldpitscheider.hivedirector.core.model.Treatment
+import de.oswaldpitscheider.hivedirector.core.model.calculation.ApiaryYield
 import de.oswaldpitscheider.hivedirector.core.model.calculation.BatchStock
+import de.oswaldpitscheider.hivedirector.core.model.calculation.ColonyYield
 import de.oswaldpitscheider.hivedirector.core.model.calculation.CostPerKg
 import de.oswaldpitscheider.hivedirector.core.model.diagnostics.ErrorArea
 import de.oswaldpitscheider.hivedirector.core.model.diagnostics.ErrorLog
@@ -63,8 +65,14 @@ import java.time.LocalDate
 import java.util.UUID
 import javax.inject.Inject
 
-/** EV-01: how many years the chooser and the charts cover. */
+/** EV-02, EV-03: how many years the charts over the years cover. */
 internal const val YEARS_SHOWN = 5
+
+/** EV-02: the table per colony shows this many colonies until all are asked for. */
+internal const val TOP_COLONIES = 20
+
+/** EV-02: the bar chart per apiary shows this many apiaries; the table holds all. */
+internal const val CHART_APIARIES = 10
 
 /** Names of what the figures refer to; a missing name is a deleted record. */
 data class EvaluationNames(
@@ -77,7 +85,7 @@ data class EvaluationNames(
 data class EvaluationsState(
     val loading: Boolean = true,
     val year: Int,
-    /** The current year and the years before it. */
+    /** EV-01: the current year and every earlier year with records, the newest first. */
     val years: List<Int> = emptyList(),
     /** EV-01: the filter; null for all apiaries. */
     val apiaryId: UUID? = null,
@@ -98,9 +106,19 @@ data class EvaluationsState(
     val sales: YearSales? = null,
     /** EV-08: the honey stock of today. */
     val stock: List<BatchStock>? = null,
-)
+    /** EV-02: the table per colony shows all colonies, not only the best [TOP_COLONIES]. */
+    val showAllColonies: Boolean = false,
+) {
+    /** EV-02: the colonies of the table, the best first. */
+    val shownColonies: List<ColonyYield> get() = if (showAllColonies) yield.perColony else yield.perColony.take(TOP_COLONIES)
 
-private data class Choice(val year: Int, val apiaryId: UUID?)
+    val hiddenColonies: Int get() = yield.perColony.size - shownColonies.size
+
+    /** EV-02: the apiaries of the bar chart, the best first. */
+    val chartApiaries: List<ApiaryYield> get() = yield.perApiary.take(CHART_APIARIES)
+}
+
+private data class Choice(val year: Int, val apiaryId: UUID?, val showAllColonies: Boolean = false)
 
 private class BeeData(
     val colonies: List<Colony>,
@@ -152,7 +170,6 @@ class EvaluationsViewModel @Inject constructor(
 
     private val current = clock.now().atZone(zones.zone()).year
     private val choice = MutableStateFlow(Choice(current, null))
-    private val years = (current downTo current - YEARS_SHOWN + 1).toList()
 
     private val bees = combine(
         colonies.observeAll(), colonies.observeAllPlacements(), hives.observeAllStays(), apiaries.observeAll(), colonies.observeDisplayNames(), ::BeeData,
@@ -170,11 +187,14 @@ class EvaluationsViewModel @Inject constructor(
             times.observeBetween(LocalDate.of(picked.year, 1, 1), LocalDate.of(picked.year, 12, 31)), ::HarvestData,
         )
         combine(bees, harvested, business) { b, h, biz -> calculate(picked, b, h, biz) }
-    }.flowOn(computation).stateIn(viewModelScope, SharingStarted.Eagerly, EvaluationsState(year = current, years = years))
+    }.flowOn(computation).stateIn(viewModelScope, SharingStarted.Eagerly, EvaluationsState(year = current, years = listOf(current)))
 
     fun setYear(year: Int) = choice.update { it.copy(year = year) }
 
     fun setApiary(apiaryId: UUID?) = choice.update { it.copy(apiaryId = apiaryId) }
+
+    /** EV-02: the table per colony shows every colony. */
+    fun showAllColonies() = choice.update { it.copy(showAllColonies = true) }
 
     /** EV-10: a table went to the share sheet; the log gets a step without content. */
     fun csvShared() = log.step(Steps.EVALUATION_SHARED)
@@ -201,6 +221,11 @@ class EvaluationsViewModel @Inject constructor(
             HoursFigures.of(year, it) { colony, date -> index.apiaryOfColony(colony, date) }
         }?.let { h -> if (filter == null) h else h.copy(perApiary = h.perApiary.filter { it.first == filter }) }
         val folder = business.folderConnected
+        // EV-01: every year that has records can be chosen, not only the last ones.
+        val years = (
+            harvest.batches.map { it.date.year } + harvest.treatments.map { it.date.year } + bees.placements.map { it.from.year } +
+                business.bookings.map { it.date.year } + business.sales.map { it.sale.date.year } + current
+            ).filter { it <= current }.distinct().sortedDescending()
         return EvaluationsState(
             loading = false,
             year = year,
@@ -219,6 +244,7 @@ class EvaluationsViewModel @Inject constructor(
             cost = if (folder) CostPerKg.of(year, business.bookings, harvest.batches, harvest.entries, harvest.extractions) else null,
             sales = if (folder) SalesFigures.of(year, business.sales) else null,
             stock = if (folder) HoneyStock.listed(business.stocks) else null,
+            showAllColonies = picked.showAllColonies,
         )
     }
 }

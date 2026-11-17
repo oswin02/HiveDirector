@@ -195,4 +195,23 @@ class RoomSalesRepositoriesTest : DatabaseTest() {
         assertEquals(shop.meta.id, read.sale.customerId)
         assertEquals(15_600L, read.totalCents)
     }
+
+    @Test
+    fun `SA-07 the lines are read for the sales of the month or the one sale only, not all lines of all years`() = runTest {
+        val product = product()
+        val batch = batch()
+        val june = (sales.create(SaleInput(day), listOf(line(product, batch, jars = 3), line(product, batch, jars = 4))) as WriteResult.Saved).value
+        val may = (sales.create(SaleInput(day.minusMonths(1)), listOf(line(product, batch, jars = 9))) as WriteResult.Saved).value
+        val dao = db.salesDao()
+
+        assertEquals(listOf(3, 4), dao.observeVisibleLinesBetween(day.withDayOfMonth(1), day.withDayOfMonth(30)).first().map { it.jars })
+        assertEquals(listOf(9), dao.observeVisibleLinesOfSale(may.sale.meta.id).first().map { it.jars })
+
+        // What the screens see stays the same.
+        assertEquals(listOf(june.sale.meta.id), sales.observeMonth(YearMonth.from(day)).first().map { it.sale.meta.id })
+        assertEquals(2, sales.observeMonth(YearMonth.from(day)).first().single().lines.size)
+        assertEquals(1, sales.observe(may.sale.meta.id).first()!!.lines.size)
+        sales.delete(june.sale.meta.id)
+        assertTrue(dao.observeVisibleLinesBetween(day.withDayOfMonth(1), day.withDayOfMonth(30)).first().isEmpty())
+    }
 }

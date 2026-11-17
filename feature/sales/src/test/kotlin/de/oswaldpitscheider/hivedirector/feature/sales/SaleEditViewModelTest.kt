@@ -394,4 +394,24 @@ class SaleEditViewModelTest {
         assertTrue(state.deletedBatches.isEmpty())
         assertFalse(state.customerDeleted)
     }
+
+    @Test
+    fun `SA-05 the batches of a line list those with stock of its product first, the oldest first, then the others, the newest first`() {
+        val june = batch("L26A00", "2026-06-10")
+        val may = batch("L26A99", "2026-05-10")
+        harvest.batches.value = listOf(july, august, june, may)
+        honey.stocks.value = listOf(stockOf(july, jars = mapOf(500 to 10)), stockOf(june, jars = mapOf(500 to 2)), stockOf(august, jars = mapOf(250 to 9)), stockOf(may))
+        val edit = viewModel()
+
+        // Without a product every batch is as good as the other: the newest first.
+        assertEquals(listOf("L26A02", "L26A01", "L26A00", "L26A99"), edit.state.value.lineBatches.single().map { it.code })
+
+        edit.chooseProduct(0, jars.meta.id)
+        assertEquals(listOf("L26A00", "L26A01", "L26A02", "L26A99"), edit.state.value.lineBatches.single().map { it.code })
+
+        edit.addLine()
+        edit.chooseProduct(1, plain.meta.id)
+        assertEquals(listOf("L26A02", "L26A01", "L26A00", "L26A99"), edit.state.value.lineBatches[1].map { it.code })
+        assertEquals(2, edit.state.value.lineBatches.size)
+    }
 }

@@ -121,3 +121,12 @@ Taken up in M18 ([apiary position and navigation](../02-features/apiary-location
 - Are the photos kept (overlap with EXT-06 and attachments in sync) or only the count?
 - How does the count connect to the existing varroa count, and how is the time span of the mite fall entered?
 - Which note makes clear that the result is an aid and not an official treatment decision?
+
+### Large Operations over Many Years (review of 2026-11-17)
+A review for an operation with 1000 colonies, ten people and ten years of records. The reference data covers two years only, so the figures for ten years are estimates until the reference data is extended.
+- **Sync file without limit:** one file holds every record for ever, also the tombstones; every change uploads it whole and every device downloads it whole. After ten years it is estimated at about 20 MB. Two devices writing at the same moment can leave conflict copies in the cloud folder, which the app does not merge. To decide: files per year or an archive, an end for tombstones, how conflict copies are handled.
+- **Photos and receipts on every phone:** every device loads every attachment of the folder (AT-05). To decide: load on demand, or only the attachments of the last years.
+- **Roles and closed years:** everyone with the folder can change and delete everything, also bookings of a year that went to the tax advisor. To decide: whether roles or a lock for closed years are wanted, without accounts.
+- **Hours for the management:** the evaluations count only the persons whose folder is connected on the device (EV-05); the head of an operation connects ten folders. To decide: whether that is acceptable.
+- **Honey stock:** a batch that is not marked as emptied stays on the stock page (SA-09) for ever. To decide: hide batches without stock after a time.
+- **Android backup:** to check whether the database and the attachments of ten years stay below the size the Android backup accepts.

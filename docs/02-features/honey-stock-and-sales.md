@@ -19,9 +19,9 @@ As of: 2026-11-16. Status: binding, confirmed by the owner on 2026-11-16. Taken 
 ### Sales
 | ID | Criterion |
 |---|---|
-| SA-03 | A sale has a date that is not in the future, optionally a customer, notes, and one or more lines. A line has a product, a batch, a quantity (jars, or kilograms with up to three decimals for a loose product), a unit price and optionally a VAT rate (rules of MO-04). The total is the sum of quantity × unit price per line, rounded to the cent; it is calculated, not stored. |
+| SA-03 | A sale has a date that is not in the future, optionally a customer, notes, and one or more lines. A line has a product, a batch, a quantity (jars, or kilograms with up to three decimals for a loose product), a unit price and optionally a VAT rate (rules of MO-04). The total is the sum of quantity × unit price per line, rounded to the cent; it is calculated, not stored. *Changed 2026-11-17 (#185):* customer, product and batch are picked with the searchable picker (LO-12), also the customer filter of the sales list (SA-07). |
 | SA-04 | The unit price is suggested from the product: the retailer price for a retailer, the consumer price otherwise. It can be changed per line. |
-| SA-05 | The batch is suggested: the oldest batch that has stock of the product's jar size (or loose honey) and the product's honey type, if any. Any batch can be chosen. A line that takes more than the batch's stock shows a warning; saving stays possible (ST-08). |
+| SA-05 | The batch is suggested: the oldest batch that has stock of the product's jar size (or loose honey) and the product's honey type, if any. Any batch can be chosen. A line that takes more than the batch's stock shows a warning; saving stays possible (ST-08). *Changed 2026-11-17 (#185):* the batch picker lists the batches that have stock of the line's product first, the oldest first, then the other batches, the newest first. |
 | SA-06 | A sale counts as income of the category honey sales (MO-07). |
 | SA-07 | The sales list shows the sales of a month, newest first, with their total and customer ("No customer" otherwise), and the sum of the month; a filter chooses a customer. |
 

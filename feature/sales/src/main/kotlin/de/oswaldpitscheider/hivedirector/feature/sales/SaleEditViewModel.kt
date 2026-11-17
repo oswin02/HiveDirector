@@ -83,6 +83,8 @@ data class SaleEditState(
     val customers: List<Pair<UUID, String>> = emptyList(),
     /** The batches, the newest first. */
     val batches: List<BatchOption> = emptyList(),
+    /** SA-05: the batches to pick for each line: those with stock of its product first, the oldest first, then the others. */
+    val lineBatches: List<List<BatchOption>> = emptyList(),
     /** The total of the lines that can be read, in cents (SA-03). */
     val totalCents: Long = 0,
     /** SA-05: the lines that take more than the stock of their batch, by index, with the amount on stock (jars, or grams for loose honey). */
@@ -127,6 +129,7 @@ class SaleEditViewModel @AssistedInject constructor(
     private var retailers: Set<UUID> = emptySet()
     private var knownCustomers: Set<UUID> = emptySet()
     private var knownBatches: Set<UUID> = emptySet()
+    private var batchList: List<de.oswaldpitscheider.hivedirector.core.model.HarvestBatch> = emptyList()
 
     /** SA-05: the stock of the batches without the lines of this sale. */
     private var stocks: List<BatchStock> = emptyList()
@@ -144,14 +147,14 @@ class SaleEditViewModel @AssistedInject constructor(
             val people = customers.observeAll().first()
             retailers = people.filter { it.retailer }.map { it.meta.id }.toSet()
             knownCustomers = people.map { it.meta.id }.toSet()
-            val batchList = harvest.observeBatches().first()
+            batchList = harvest.observeBatches().first()
             knownBatches = batchList.map { it.meta.id }.toSet()
             _state.update {
                 it.copy(
                     products = all.filter { p -> p.active }.map { p -> ProductOption(p.meta.id, p.name, p.jarGrams) },
                     customers = people.filter { c -> c.active }.map { c -> c.meta.id to c.name },
                     batches = batchList.map { b -> BatchOption(b.meta.id, b.code, b.honeyType) },
-                )
+                ).withTotal()
             }
             if (id != null) {
                 val saved = sales.observe(id).first()
@@ -244,6 +247,14 @@ class SaleEditViewModel @AssistedInject constructor(
         customerDeleted = saved.sale.customerId?.let { it !in knownCustomers } ?: false,
     )
 
+    /** SA-05: the batches with stock of the line's product first, the oldest first; then the others, the newest first. */
+    private fun batchesFor(line: SaleLineForm): List<BatchOption> {
+        val product = line.productId?.let(allProducts::get)
+        val stocked = if (product == null) emptySet() else stocks.filter { HoneyStock.available(it, product.jarGrams) > 0 }.map { it.batch.meta.id }.toSet()
+        val (withStock, others) = batchList.partition { it.meta.id in stocked }
+        return (withStock.sortedWith(compareBy({ it.date }, { it.code })) + others).map { BatchOption(it.meta.id, it.code, it.honeyType) }
+    }
+
     /** SA-05: lines of one batch and size are added up; a line that cannot be read counts nothing. */
     private fun warnings(form: SaleForm): Map<Int, Long> {
         data class Taken(val index: Int, val batchId: UUID, val jarGrams: Int?, val amount: Long)
@@ -305,7 +316,7 @@ class SaleEditViewModel @AssistedInject constructor(
             val (input, problems) = line.toInput()
             if (problems.keys.any { it == LineField.QUANTITY || it == LineField.PRICE }) 0L else lineCents(input)
         }
-        return copy(totalCents = total, stockWarnings = warnings(form))
+        return copy(totalCents = total, stockWarnings = warnings(form), lineBatches = form.lines.map(::batchesFor))
     }
 
     private fun lineCents(input: SaleLineInput): Long {

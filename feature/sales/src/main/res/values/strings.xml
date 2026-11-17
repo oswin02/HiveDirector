@@ -111,18 +111,18 @@
     <string name="sale_product_deleted">Deleted product</string>
     <string name="sale_batch_deleted">Deleted batch</string>
     <string name="sale_stock_warning">The batch has only %s on stock. You can still save.</string>
-    <string name="stock_title">Honey stock</string>
-    <string name="stock_empty">No honey on stock.</string>
-    <string name="stock_totals">Totals</string>
-    <string name="stock_batches">Batches</string>
-    <string name="stock_no_type">No honey type</string>
-    <string name="stock_loose">loose</string>
-    <string name="stock_none">Nothing on stock</string>
-    <plurals name="stock_jars_of_size">
+    <string name="honey_stock_title">Honey stock</string>
+    <string name="honey_stock_empty">No honey on stock.</string>
+    <string name="honey_stock_totals">Totals</string>
+    <string name="honey_stock_batches">Batches</string>
+    <string name="honey_stock_no_type">No honey type</string>
+    <string name="honey_stock_loose">loose</string>
+    <string name="honey_stock_none">Nothing on stock</string>
+    <plurals name="honey_stock_jars_of_size">
         <item quantity="one">%1$d jar of %2$d g</item>
         <item quantity="other">%1$d jars of %2$d g</item>
     </plurals>
-    <plurals name="stock_jars_unknown">
+    <plurals name="honey_stock_jars_unknown">
         <item quantity="one">%d jar of unknown size</item>
         <item quantity="other">%d jars of unknown size</item>
     </plurals>

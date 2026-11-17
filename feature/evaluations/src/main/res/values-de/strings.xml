@@ -100,4 +100,9 @@
     <string name="evaluations_winter_chart">Verlustrate in %, pro Winter</string>
     <string name="evaluations_hours_chart">Stunden pro Tätigkeit</string>
     <string name="evaluations_money_chart">Einnahmen und Ausgaben pro Monat, in Euro</string>
+    <string name="evaluations_yield_chart_top">Kilogramm pro Bienenstand, die %d stärksten</string>
+    <plurals name="evaluations_show_all_colonies">
+        <item quantity="one">Alle zeigen (%d weiteres Volk)</item>
+        <item quantity="other">Alle zeigen (%d weitere Völker)</item>
+    </plurals>
 </resources>

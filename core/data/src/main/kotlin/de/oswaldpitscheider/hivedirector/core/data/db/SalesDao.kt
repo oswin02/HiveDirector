@@ -66,6 +66,16 @@ interface SalesDao {
     @Query("SELECT * FROM sale_line WHERE " + VISIBLE_SALE_LINE + " ORDER BY rowid")
     fun observeVisibleLines(): Flow<List<SaleLineEntity>>
 
+    /** SA-07: the lines of the live sales dated from [from] to [to] only, so a month does not read the lines of all years. */
+    @Query(
+        "SELECT * FROM sale_line WHERE deletedAt IS NULL AND saleId IN " +
+            "(SELECT id FROM sale WHERE deletedAt IS NULL AND date >= :from AND date <= :to) ORDER BY rowid",
+    )
+    fun observeVisibleLinesBetween(from: LocalDate, to: LocalDate): Flow<List<SaleLineEntity>>
+
+    @Query("SELECT * FROM sale_line WHERE saleId = :saleId AND " + VISIBLE_SALE_LINE + " ORDER BY rowid")
+    fun observeVisibleLinesOfSale(saleId: UUID): Flow<List<SaleLineEntity>>
+
     @Query("SELECT * FROM sale_line WHERE saleId = :saleId AND " + VISIBLE_SALE_LINE + " ORDER BY rowid")
     suspend fun linesOfSale(saleId: UUID): List<SaleLineEntity>
 

@@ -31,6 +31,7 @@ import de.oswaldpitscheider.hivedirector.core.model.ActivityType
 import de.oswaldpitscheider.hivedirector.core.model.BookingCategory
 import de.oswaldpitscheider.hivedirector.core.ui.component.AppTopBar
 import de.oswaldpitscheider.hivedirector.core.ui.component.DropdownField
+import de.oswaldpitscheider.hivedirector.core.ui.component.PickerField
 import de.oswaldpitscheider.hivedirector.core.ui.format.formatEuro
 import de.oswaldpitscheider.hivedirector.core.ui.format.formatMilli
 import de.oswaldpitscheider.hivedirector.core.ui.format.formatPercent
@@ -78,14 +79,15 @@ private fun Content(state: EvaluationsState, viewModel: EvaluationsViewModel, on
                 onSelect = viewModel::setYear,
             )
             if (state.apiaries.isNotEmpty()) {
-                DropdownField(
+                // EV-01: a searchable list from 16 apiaries on (LO-12).
+                PickerField(
                     label = stringResource(R.string.evaluations_apiary),
                     options = listOf<Pair<UUID?, String>>(null to stringResource(R.string.evaluations_all_apiaries)) + state.apiaries,
                     selected = state.apiaryId,
                     onSelect = viewModel::setApiary,
                 )
             }
-            YieldSection(state)
+            YieldSection(state, viewModel::showAllColonies)
             WinterSection(state)
             TreatmentsSection(state)
             HoursSection(state)
@@ -109,9 +111,12 @@ private fun Section(title: String, content: @Composable () -> Unit) {
     content()
 }
 
-/** A table of text rows; the first row is the header. [name] is the name of the CSV file. */
+/**
+ * A table of text rows; the first row is the header. [name] is the name of the CSV file; [all] gives the rows of the CSV
+ * when the table shows only a part of them.
+ */
 @Composable
-private fun Table(name: String, rows: List<List<String>>) {
+private fun Table(name: String, rows: List<List<String>>, all: (() -> List<List<String>>)? = null) {
     val share = LocalShareTable.current
     rows.forEachIndexed { index, row ->
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -125,7 +130,7 @@ private fun Table(name: String, rows: List<List<String>>) {
             }
         }
     }
-    TextButton(onClick = { share(name, rows) }) { Text(stringResource(R.string.evaluations_share_csv)) }
+    TextButton(onClick = { share(name, all?.invoke() ?: rows) }) { Text(stringResource(R.string.evaluations_share_csv)) }
 }
 
 @Composable
@@ -136,23 +141,40 @@ private fun apiaryName(id: UUID?, names: EvaluationNames): String =
     if (id == null) stringResource(R.string.evaluations_no_apiary) else names.apiaries[id] ?: stringResource(R.string.evaluations_deleted_apiary)
 
 @Composable
-private fun YieldSection(state: EvaluationsState) = Section(stringResource(R.string.evaluations_yield)) {
+private fun YieldSection(state: EvaluationsState, onShowAll: () -> Unit) = Section(stringResource(R.string.evaluations_yield)) {
     Text(stringResource(R.string.evaluations_yield_total, kilograms(state.yield.totalGrams)))
     state.yield.averagePerColonyGrams?.let { Text(stringResource(R.string.evaluations_yield_average, kilograms(it))) }
     if (state.yield.perApiary.isNotEmpty()) {
         val unnamed = stringResource(R.string.evaluations_no_apiary)
-        val perApiary = state.yield.perApiary.map { (it.apiaryId?.let { id -> state.names.apiaries[id] } ?: unnamed) to it.grams }
-        val apiaryTitle = stringResource(R.string.evaluations_yield_chart_apiaries)
+        // EV-02: the chart shows the strongest apiaries; the table below holds all.
+        val perApiary = state.chartApiaries.map { (it.apiaryId?.let { id -> state.names.apiaries[id] } ?: unnamed) to it.grams }
+        val apiaryTitle = if (state.yield.perApiary.size > state.chartApiaries.size) {
+            stringResource(R.string.evaluations_yield_chart_top, state.chartApiaries.size)
+        } else {
+            stringResource(R.string.evaluations_yield_chart_apiaries)
+        }
         Text(apiaryTitle, style = MaterialTheme.typography.labelMedium)
         BarChart(perApiary.map { BarGroup(it.first, listOf(it.second / 1000)) }, chartDescription(apiaryTitle, perApiary.map { it.first to kilograms(it.second) }))
         Table("yield-per-apiary",
             listOf(listOf(stringResource(R.string.evaluations_apiary), stringResource(R.string.evaluations_colonies), stringResource(R.string.evaluations_kilograms_header), stringResource(R.string.evaluations_average))) +
                 state.yield.perApiary.map { listOf(apiaryName(it.apiaryId, state.names), it.colonies.toString(), kilograms(it.grams), kilograms(it.averageGrams)) },
         )
-        Table("yield-per-colony",
-            listOf(listOf(stringResource(R.string.evaluations_colony), stringResource(R.string.evaluations_apiary), stringResource(R.string.evaluations_kilograms_header))) +
-                state.yield.perColony.map { listOf(state.names.colonies[it.colonyId] ?: stringResource(R.string.evaluations_deleted_colony), apiaryName(it.apiaryId, state.names), kilograms(it.grams)) },
-        )
+        // EV-02: the best colonies; "Show all" shows the rest, the CSV always holds all.
+        val deletedColony = stringResource(R.string.evaluations_deleted_colony)
+        val deletedApiary = stringResource(R.string.evaluations_deleted_apiary)
+        val header = listOf(stringResource(R.string.evaluations_colony), stringResource(R.string.evaluations_apiary), stringResource(R.string.evaluations_kilograms_header))
+        val kilo = stringResource(R.string.evaluations_kilograms, "%s")
+        val row = { c: de.oswaldpitscheider.hivedirector.core.model.calculation.ColonyYield ->
+            listOf(
+                state.names.colonies[c.colonyId] ?: deletedColony,
+                c.apiaryId?.let { state.names.apiaries[it] ?: deletedApiary } ?: unnamed,
+                kilo.format(formatMilli(c.grams.coerceAtMost(Int.MAX_VALUE.toLong()).toInt())),
+            )
+        }
+        Table("yield-per-colony", listOf(header) + state.shownColonies.map(row), all = { listOf(header) + state.yield.perColony.map(row) })
+        if (state.hiddenColonies > 0) {
+            TextButton(onClick = onShowAll) { Text(pluralStringResource(R.plurals.evaluations_show_all_colonies, state.hiddenColonies, state.hiddenColonies)) }
+        }
     }
     Text(stringResource(R.string.evaluations_yield_history), fontWeight = FontWeight.Bold)
     val historyTitle = stringResource(R.string.evaluations_yield_chart_years)

@@ -100,4 +100,9 @@
     <string name="evaluations_winter_chart">Loss rate in %, per winter</string>
     <string name="evaluations_hours_chart">Hours per activity</string>
     <string name="evaluations_money_chart">Income and expenses per month, in euro</string>
+    <string name="evaluations_yield_chart_top">Kilograms per apiary, the %d strongest</string>
+    <plurals name="evaluations_show_all_colonies">
+        <item quantity="one">Show all (%d more colony)</item>
+        <item quantity="other">Show all (%d more colonies)</item>
+    </plurals>
 </resources>

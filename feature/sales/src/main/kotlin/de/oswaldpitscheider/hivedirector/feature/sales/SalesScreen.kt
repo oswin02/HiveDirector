@@ -27,7 +27,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import de.oswaldpitscheider.hivedirector.core.ui.component.AppTopBar
-import de.oswaldpitscheider.hivedirector.core.ui.component.DropdownField
+import de.oswaldpitscheider.hivedirector.core.ui.component.PickerField
 import de.oswaldpitscheider.hivedirector.core.ui.component.rememberDateFormatter
 import de.oswaldpitscheider.hivedirector.core.ui.format.formatEuro
 import de.oswaldpitscheider.hivedirector.core.ui.layout.ReadableScaffold
@@ -89,7 +89,7 @@ internal fun SalesScreen(
             if (state.customers.isNotEmpty()) {
                 item {
                     val all = stringResource(R.string.sales_filter_all)
-                    DropdownField(
+                    PickerField(
                         label = stringResource(R.string.sales_filter_customer),
                         options = listOf<Pair<UUID?, String>>(null to all) + state.customers,
                         selected = state.customerId,

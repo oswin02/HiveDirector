@@ -23,7 +23,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import de.oswaldpitscheider.hivedirector.core.ui.component.AppTopBar
 import de.oswaldpitscheider.hivedirector.core.ui.component.ConfirmDeleteDialog
 import de.oswaldpitscheider.hivedirector.core.ui.component.DateField
-import de.oswaldpitscheider.hivedirector.core.ui.component.DropdownField
+import de.oswaldpitscheider.hivedirector.core.ui.component.PickerField
 import de.oswaldpitscheider.hivedirector.core.ui.component.FormActions
 import de.oswaldpitscheider.hivedirector.core.ui.component.FormTextField
 import de.oswaldpitscheider.hivedirector.core.ui.format.formatEuro
@@ -61,7 +61,7 @@ internal fun SaleEditScreen(
                 onPick = { viewModel.update(form.copy(date = it)) },
             )
             val none = stringResource(R.string.sale_customer_none)
-            DropdownField(
+            PickerField(
                 label = stringResource(R.string.sale_customer),
                 options = listOf<Pair<UUID?, String>>(null to none) + state.customers +
                     listOfNotNull(form.customerId?.takeIf { state.customerDeleted }?.let { it to stringResource(R.string.sales_customer_deleted) }),
@@ -95,7 +95,7 @@ private fun LineFields(index: Int, line: SaleLineForm, state: SaleEditState, vie
     val loose = product != null && product.jarGrams == null
     HorizontalDivider()
     Text(stringResource(R.string.sale_line, index + 1), style = MaterialTheme.typography.titleSmall)
-    DropdownField(
+    PickerField(
         label = stringResource(R.string.sale_product),
         options = listOf<Pair<UUID?, String>>(null to stringResource(R.string.sale_pick)) + state.products.map { it.id to it.name } +
             listOfNotNull(line.productId?.takeIf { it in state.deletedProducts }?.let { it to stringResource(R.string.sale_product_deleted) }),
@@ -103,10 +103,10 @@ private fun LineFields(index: Int, line: SaleLineForm, state: SaleEditState, vie
         onSelect = { id -> id?.let { viewModel.chooseProduct(index, it) } },
         error = problems[LineField.PRODUCT]?.let { stringResource(it.lineMessage()) },
     )
-    DropdownField(
+    PickerField(
         label = stringResource(R.string.sale_batch),
         options = listOf<Pair<UUID?, String>>(null to stringResource(R.string.sale_pick)) +
-            state.batches.map { it.id to (it.code + (it.honeyType?.let { type -> " · $type" } ?: "")) } +
+            (state.lineBatches.getOrNull(index) ?: state.batches).map { it.id to (it.code + (it.honeyType?.let { type -> " · $type" } ?: "")) } +
             listOfNotNull(line.batchId?.takeIf { it in state.deletedBatches }?.let { it to stringResource(R.string.sale_batch_deleted) }),
         selected = line.batchId,
         onSelect = { viewModel.update(state.form.copy(lines = state.form.lines.mapIndexed { i, l -> if (i == index) l.copy(batchId = it) else l })) },

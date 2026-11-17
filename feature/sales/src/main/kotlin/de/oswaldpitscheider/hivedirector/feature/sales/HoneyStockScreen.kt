@@ -31,24 +31,24 @@ import java.util.UUID
 @Composable
 internal fun HoneyStockScreen(onBack: () -> Unit, onOpenBatch: (UUID) -> Unit, viewModel: HoneyStockViewModel = hiltViewModel()) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    ReadableScaffold(topBar = { AppTopBar(stringResource(R.string.stock_title), onBack = onBack) }) { padding ->
+    ReadableScaffold(topBar = { AppTopBar(stringResource(R.string.honey_stock_title), onBack = onBack) }) { padding ->
         if (state.loading) {
             LoadingIndicator(Modifier.padding(padding))
             return@ReadableScaffold
         }
         LazyColumn(Modifier.padding(padding), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            if (state.rows.isEmpty()) item { EmptyMessage(stringResource(R.string.stock_empty)) }
+            if (state.rows.isEmpty()) item { EmptyMessage(stringResource(R.string.honey_stock_empty)) }
             if (state.rows.isNotEmpty()) {
-                item { Text(stringResource(R.string.stock_totals), style = MaterialTheme.typography.titleMedium) }
+                item { Text(stringResource(R.string.honey_stock_totals), style = MaterialTheme.typography.titleMedium) }
                 val types = (state.totals.looseGramsByType.keys + state.totals.jarsByType.keys).toList()
                 items(types) { type ->
                     ListItem(
-                        headlineContent = { Text(type ?: stringResource(R.string.stock_no_type)) },
+                        headlineContent = { Text(type ?: stringResource(R.string.honey_stock_no_type)) },
                         supportingContent = { Text(stockLine(state.totals.looseGramsByType[type] ?: 0, state.totals.jarsByType[type].orEmpty(), 0)) },
                     )
                 }
                 item { HorizontalDivider() }
-                item { Text(stringResource(R.string.stock_batches), style = MaterialTheme.typography.titleMedium) }
+                item { Text(stringResource(R.string.honey_stock_batches), style = MaterialTheme.typography.titleMedium) }
             }
             items(state.rows, key = { it.batch.meta.id }) { row ->
                 Column(Modifier.clickable { onOpenBatch(row.batch.meta.id) }) {
@@ -67,11 +67,11 @@ internal fun HoneyStockScreen(onBack: () -> Unit, onOpenBatch: (UUID) -> Unit, v
 @Composable
 internal fun stockLine(looseGrams: Long, jars: Map<Int, Int>, unknownSizeJars: Int): String {
     val parts = buildList {
-        if (looseGrams != 0L) add(stringResource(R.string.sales_kilograms_value, formatMilli(looseGrams.toInt())) + " " + stringResource(R.string.stock_loose))
-        jars.toSortedMap(compareByDescending { it }).forEach { (size, n) -> add(pluralStringResource(R.plurals.stock_jars_of_size, n, n, size)) }
-        if (unknownSizeJars != 0) add(pluralStringResource(R.plurals.stock_jars_unknown, unknownSizeJars, unknownSizeJars))
+        if (looseGrams != 0L) add(stringResource(R.string.sales_kilograms_value, formatMilli(looseGrams.toInt())) + " " + stringResource(R.string.honey_stock_loose))
+        jars.toSortedMap(compareByDescending { it }).forEach { (size, n) -> add(pluralStringResource(R.plurals.honey_stock_jars_of_size, n, n, size)) }
+        if (unknownSizeJars != 0) add(pluralStringResource(R.plurals.honey_stock_jars_unknown, unknownSizeJars, unknownSizeJars))
     }
-    return parts.joinToString(" · ").ifEmpty { stringResource(R.string.stock_none) }
+    return parts.joinToString(" · ").ifEmpty { stringResource(R.string.honey_stock_none) }
 }
 
 internal fun BatchStock.isEmpty() = !hasStock && unknownSizeJars == 0

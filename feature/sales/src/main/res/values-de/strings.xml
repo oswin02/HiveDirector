@@ -111,18 +111,18 @@
     <string name="sale_product_deleted">Gelöschtes Produkt</string>
     <string name="sale_batch_deleted">Gelöschte Charge</string>
     <string name="sale_stock_warning">Die Charge hat nur %s auf Lager. Du kannst trotzdem speichern.</string>
-    <string name="stock_title">Honigbestand</string>
-    <string name="stock_empty">Kein Honig auf Lager.</string>
-    <string name="stock_totals">Summen</string>
-    <string name="stock_batches">Chargen</string>
-    <string name="stock_no_type">Ohne Honigsorte</string>
-    <string name="stock_loose">lose</string>
-    <string name="stock_none">Nichts auf Lager</string>
-    <plurals name="stock_jars_of_size">
+    <string name="honey_stock_title">Honigbestand</string>
+    <string name="honey_stock_empty">Kein Honig auf Lager.</string>
+    <string name="honey_stock_totals">Summen</string>
+    <string name="honey_stock_batches">Chargen</string>
+    <string name="honey_stock_no_type">Ohne Honigsorte</string>
+    <string name="honey_stock_loose">lose</string>
+    <string name="honey_stock_none">Nichts auf Lager</string>
+    <plurals name="honey_stock_jars_of_size">
         <item quantity="one">%1$d Glas à %2$d g</item>
         <item quantity="other">%1$d Gläser à %2$d g</item>
     </plurals>
-    <plurals name="stock_jars_unknown">
+    <plurals name="honey_stock_jars_unknown">
         <item quantity="one">%d Glas unbekannter Größe</item>
         <item quantity="other">%d Gläser unbekannter Größe</item>
     </plurals>

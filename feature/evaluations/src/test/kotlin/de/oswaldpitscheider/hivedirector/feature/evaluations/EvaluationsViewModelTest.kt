@@ -104,11 +104,11 @@ class EvaluationsViewModelTest {
     )
 
     @Test
-    fun `EV-01 the current year is chosen and the last five years are offered`() {
+    fun `EV-01 the current year is chosen and the years with records are offered`() {
         val state = viewModel().state.value
 
         assertEquals(2026, state.year)
-        assertEquals(listOf(2026, 2025, 2024, 2023, 2022), state.years)
+        assertEquals(listOf(2026, 2025), state.years)
         assertFalse(state.loading)
     }
 
@@ -216,5 +216,52 @@ class EvaluationsViewModelTest {
 
         assertEquals(listOf(Steps.EVALUATION_SHARED), log.steps)
         assertEquals(listOf(ErrorArea.EVALUATIONS), log.errors.map { it.first })
+    }
+
+    @Test
+    fun `EV-01 the chooser offers the current year and every earlier year with records, the newest first`() {
+        val old = batch("L19A01", "2019-06-10")
+        harvest.batches.value = listOf(june, last, old)
+        treatments.treatments.value = listOf(
+            de.oswaldpitscheider.hivedirector.core.model.Treatment(testMeta(), c1.meta.id, LocalDate.of(2021, 8, 1), null, "Oxalsäure", null, 0),
+        )
+        settings.businessFolder.value = "content://folder"
+        bookings.bookings.value = listOf(Booking(testMeta(), BookingType.EXPENSE, LocalDate.of(2017, 3, 1), BookingCategory.MATERIAL, null, 40_000))
+
+        val edit = viewModel()
+
+        // 2025: a batch and the placements; 2022 to 2024 and 2018, 2020: nothing.
+        assertEquals(listOf(2026, 2025, 2021, 2019, 2017), edit.state.value.years)
+        edit.setYear(2019)
+        assertEquals(2019, edit.state.value.year)
+        // The charts over the years keep the last five.
+        assertEquals(setOf(2022, 2023, 2024, 2025, 2026), edit.state.value.yieldHistory.keys)
+    }
+
+    @Test
+    fun `EV-02 the table per colony shows the 20 best colonies until all are asked for, and the chart the 10 best apiaries`() {
+        val many = (1..25).map { Colony(testMeta(), "Volk $it") }
+        val stands = (1..12).map { Apiary(testMeta(), "Stand $it") }
+        val boxes = (1..25).map { UUID(8, it.toLong()) }
+        colonies.colonies.value = many
+        apiaries.apiaries.value = stands
+        colonies.placements.value = many.mapIndexed { i, c -> ColonyPlacement(testMeta(), c.meta.id, boxes[i], LocalDate.of(2025, 1, 1)) }
+        hives.stays.value = boxes.mapIndexed { i, hive -> HiveStay(testMeta(), hive, stands[i % 12].meta.id, LocalDate.of(2025, 1, 1)) }
+        harvest.entries.value = many.mapIndexed { i, c -> HarvestEntry(testMeta(), june.meta.id, c.meta.id, Grams(1_000 * (i + 1))) }
+
+        val edit = viewModel()
+        val state = edit.state.value
+
+        assertEquals(25, state.yield.perColony.size)
+        assertEquals(20, state.shownColonies.size)
+        assertEquals(25_000L, state.shownColonies.first().grams)
+        assertEquals(5, state.hiddenColonies)
+        assertEquals(10, state.chartApiaries.size)
+        assertEquals(state.yield.perApiary.take(10), state.chartApiaries)
+
+        edit.showAllColonies()
+
+        assertEquals(25, edit.state.value.shownColonies.size)
+        assertEquals(0, edit.state.value.hiddenColonies)
     }
 }
