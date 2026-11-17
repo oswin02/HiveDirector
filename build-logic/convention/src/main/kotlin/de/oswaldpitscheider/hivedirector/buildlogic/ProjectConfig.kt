@@ -32,6 +32,9 @@ internal fun Project.configureKotlinJvmTarget() {
 internal fun Project.configureUnitTesting() {
     tasks.withType<Test>().configureEach {
         useJUnitPlatform()
+        // Many tests expect German number formats ("1,5"); the language of the machine must not decide (the CI is English).
+        systemProperty("user.language", "de")
+        systemProperty("user.country", "DE")
     }
     dependencies {
         add("testImplementation", platform(libs.findLibrary("junit-bom").get()))
