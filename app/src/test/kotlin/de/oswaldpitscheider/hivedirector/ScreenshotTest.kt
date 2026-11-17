@@ -83,6 +83,7 @@ import de.oswaldpitscheider.hivedirector.feature.about.R as AboutR
 import de.oswaldpitscheider.hivedirector.feature.sync.R as SyncR
 import de.oswaldpitscheider.hivedirector.feature.time.R as TimeR
 import de.oswaldpitscheider.hivedirector.feature.logbook.R as LogbookR
+import de.oswaldpitscheider.hivedirector.feature.evaluations.R as EvaluationsR
 import de.oswaldpitscheider.hivedirector.core.ui.R as UiR
 
 /**
@@ -511,6 +512,13 @@ class ScreenshotTest {
         clickText(R.string.business_logbook)
         composeRule.waitForText(composeRule.activity.getString(LogbookR.string.logbook_vehicles))
         capture(locale, "25-logbook")
+
+        // EV-01, EV-02: the evaluations of the year with the yield of the tour's harvest.
+        clickTab(R.string.nav_business)
+        clickTab(R.string.nav_business)
+        clickText(R.string.business_evaluations)
+        composeRule.waitForText(composeRule.activity.getString(EvaluationsR.string.evaluations_yield))
+        capture(locale, "27-evaluations")
 
         // AC-03, AC-07: the contact of an apiary opens from its page, with call, copy and its apiaries.
         clickTab(R.string.nav_apiaries)

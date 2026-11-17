@@ -20,8 +20,8 @@
     <string name="evaluations_yield_history">Die letzten Jahre</string>
     <string name="evaluations_colonies">Völker</string>
     <string name="evaluations_colony">Volk</string>
-    <string name="evaluations_kilograms_header">Kilogramm</string>
-    <string name="evaluations_average">Durchschnitt</string>
+    <string name="evaluations_kilograms_header">kg</string>
+    <string name="evaluations_average">Ø</string>
     <string name="evaluations_winter">Winter %1$d/%2$d</string>
     <string name="evaluations_winter_none">Kein Volk ging in diesen Winter.</string>
     <string name="evaluations_winter_summary">%1$d Völker gingen in den Winter, %2$d gingen verloren (%3$s %%).</string>

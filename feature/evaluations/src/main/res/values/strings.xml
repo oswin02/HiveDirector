@@ -20,8 +20,8 @@
     <string name="evaluations_yield_history">The last years</string>
     <string name="evaluations_colonies">Colonies</string>
     <string name="evaluations_colony">Colony</string>
-    <string name="evaluations_kilograms_header">Kilograms</string>
-    <string name="evaluations_average">Average</string>
+    <string name="evaluations_kilograms_header">kg</string>
+    <string name="evaluations_average">Avg.</string>
     <string name="evaluations_winter">Winter %1$d/%2$d</string>
     <string name="evaluations_winter_none">No colony went into this winter.</string>
     <string name="evaluations_winter_summary">%1$d colonies went into the winter, %2$d were lost (%3$s %%).</string>
