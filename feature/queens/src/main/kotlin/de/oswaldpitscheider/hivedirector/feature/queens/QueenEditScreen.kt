@@ -80,6 +80,16 @@ internal fun QueenEditScreen(
                     latest = state.today,
                 )
             }
+            // QN-13: the queen who leaves the colony is replaced unless the beekeeper says otherwise.
+            state.previousQueen?.let { previous ->
+                DropdownField(
+                    label = stringResource(R.string.queens_previous, queenName(previous)),
+                    options = listOf<Pair<QueenStatus?, String>>(null to stringResource(R.string.queens_status_keep)) +
+                        QueenStatus.entries.filter { it != QueenStatus.ACTIVE }.map { it to stringResource(it.label()) },
+                    selected = state.previousStatus,
+                    onSelect = viewModel::selectPreviousStatus,
+                )
+            }
             CheckboxRow(stringResource(R.string.queens_marked), form.marked, { update(form.copy(marked = it)) })
             CheckboxRow(stringResource(R.string.queens_clipped), form.clipped, { update(form.copy(clipped = it)) })
             DropdownField(

@@ -115,6 +115,45 @@ class QueenEditViewModelTest {
     }
 
     @Test
+    fun `QN-13 a new queen in a colony that has one asks what became of the old one, replaced unless chosen otherwise`() {
+        val linde = colony("Linde")
+        val old = queen(2022)
+        queens.queens.value = listOf(old)
+        queens.assignments.value = listOf(queenAssignment(old, linde, "2023-04-01"))
+        val viewModel = viewModel(colonyId = linde.meta.id)
+        assertEquals(old.meta.id, viewModel.state.value.previousQueen?.id)
+        assertEquals(QueenStatus.REPLACED, viewModel.state.value.previousStatus)
+
+        viewModel.update(viewModel.state.value.form.copy(year = 2026))
+        viewModel.save()
+
+        assertEquals(QueenStatus.REPLACED, queens.queens.value.first { it.meta.id == old.meta.id }.status)
+        assertEquals(TODAY, queens.assignments.value.first { it.queenId == old.meta.id }.to)
+    }
+
+    @Test
+    fun `QN-13 the beekeeper can decline the status change of the old queen when adding a new one`() {
+        val linde = colony("Linde")
+        val old = queen(2022)
+        queens.queens.value = listOf(old)
+        queens.assignments.value = listOf(queenAssignment(old, linde, "2023-04-01"))
+        val viewModel = viewModel(colonyId = linde.meta.id)
+
+        viewModel.selectPreviousStatus(null)
+        viewModel.update(viewModel.state.value.form.copy(year = 2026))
+        viewModel.save()
+
+        assertEquals(QueenStatus.ACTIVE, queens.queens.value.first { it.meta.id == old.meta.id }.status)
+    }
+
+    @Test
+    fun `QN-13 a colony without a queen asks nothing`() {
+        val viewModel = viewModel(colonyId = colony("Linde").meta.id)
+
+        assertNull(viewModel.state.value.previousQueen)
+    }
+
+    @Test
     fun `LF-13 a saved queen is deleted after one question, with her assignments`() {
         val linde = colony("Linde")
         val q = queen(2024)

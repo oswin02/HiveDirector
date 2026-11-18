@@ -65,6 +65,10 @@ data class QueenEditState(
     val mothers: List<QueenOption> = emptyList(),
     /** QN-10: the form assigns the new queen to a colony. */
     val assigning: Boolean = false,
+    /** QN-13: the queen the colony has now, who leaves it for the new one, or null. */
+    val previousQueen: QueenOption? = null,
+    /** QN-13: what became of her; null keeps her status. */
+    val previousStatus: QueenStatus? = QueenStatus.REPLACED,
     val today: LocalDate,
     val errors: Map<QueenField, ValidationError> = emptyMap(),
     val confirmingDelete: Boolean = false,
@@ -106,11 +110,15 @@ class QueenEditViewModel @AssistedInject constructor(
             val all = queens.observeAll().first()
             val queen = id?.let { wanted -> all.firstOrNull { it.meta.id == wanted } }
             val mothers = all.filter { id == null || Queens.isAllowedMother(id, it.meta.id, all) }.map { it.option() }
+            // QN-13: the colony's queen leaves it for the new one, so the form asks what became of her.
+            val previous = colonyId?.takeIf { id == null }?.let { colony ->
+                Queens.current(colony, queens.observeAssignments().first())?.let { current -> all.firstOrNull { it.meta.id == current.queenId } }
+            }?.option()
             _state.update {
                 when {
                     id != null && queen == null -> it.copy(loading = false, closed = true)
                     queen != null -> it.copy(loading = false, form = queen.toForm(), years = queenYearOptions(today.year, queen.year), mothers = mothers)
-                    else -> it.copy(loading = false, mothers = mothers)
+                    else -> it.copy(loading = false, mothers = mothers, previousQueen = previous)
                 }
             }
         }
@@ -128,7 +136,7 @@ class QueenEditViewModel @AssistedInject constructor(
         viewModelScope.launch {
             val result = when {
                 id != null -> queens.update(id, input)
-                colonyId != null -> queens.create(input, QueenPlacing(colonyId, form.from ?: today))
+                colonyId != null -> queens.create(input, QueenPlacing(colonyId, form.from ?: today, _state.value.previousStatus))
                 else -> queens.create(input)
             }
             _state.update {
@@ -139,6 +147,8 @@ class QueenEditViewModel @AssistedInject constructor(
             }
         }
     }
+
+    fun selectPreviousStatus(status: QueenStatus?) = _state.update { it.copy(previousStatus = status) }
 
     fun requestDelete() = _state.update { it.copy(confirmingDelete = id != null) }
 
