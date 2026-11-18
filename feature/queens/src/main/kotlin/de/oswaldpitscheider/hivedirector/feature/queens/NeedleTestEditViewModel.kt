@@ -125,7 +125,7 @@ class NeedleTestEditViewModel @AssistedInject constructor(
         val tested = (parseWholeNumber(form.tested) as? Validated.Valid)?.value ?: return null
         val cleared = (parseWholeNumber(form.cleared) as? Validated.Valid)?.value ?: return null
         if (tested < 1 || cleared > tested) return null
-        return VarroaTests.clearedPercent(NeedleTest(RecordMeta(UUID(0, 0), 1, Instant.EPOCH, UUID(0, 0), null), UUID(0, 0), LocalDate.EPOCH, tested, cleared))
+        return VarroaTests.clearedPercent(NeedleTest(RecordMeta(UUID(0, 0), 1, Instant.EPOCH, UUID(0, 0), null), UUID(0, 0), LocalDate.ofEpochDay(0), tested, cleared))
     }
 }
 

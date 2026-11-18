@@ -132,7 +132,7 @@ class SugarTestEditViewModel @AssistedInject constructor(
         val empty = ((parseMilli(form.empty, 1) as? Validated.Valid)?.value ?: return null) / MILLI_PER_TENTH
         if (gross <= 0 || gross < empty) return null
         val mites = mitesOf(form)
-        val test = SugarTest(RecordMeta(UUID(0, 0), 1, Instant.EPOCH, UUID(0, 0), null), UUID(0, 0), LocalDate.EPOCH, gross, empty, mites ?: 0)
+        val test = SugarTest(RecordMeta(UUID(0, 0), 1, Instant.EPOCH, UUID(0, 0), null), UUID(0, 0), LocalDate.ofEpochDay(0), gross, empty, mites ?: 0)
         return SugarTestResult(VarroaTests.beeWeightTenths(test), VarroaTests.bees(test), mites?.let { VarroaTests.infestationPercent(test) })
     }
 
