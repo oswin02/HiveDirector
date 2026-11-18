@@ -1,14 +1,18 @@
 package de.oswaldpitscheider.hivedirector.feature.queens
 
+import de.oswaldpitscheider.hivedirector.core.model.BreedingExclusion
 import de.oswaldpitscheider.hivedirector.core.model.QueenStatus
 import de.oswaldpitscheider.hivedirector.core.model.calculation.QueenColour
 import de.oswaldpitscheider.hivedirector.core.testing.FakeColonyRepository
 import de.oswaldpitscheider.hivedirector.core.testing.FakeQueenRepository
+import de.oswaldpitscheider.hivedirector.core.testing.FakeVarroaTestRepository
 import de.oswaldpitscheider.hivedirector.core.testing.MainDispatcherExtension
 import de.oswaldpitscheider.hivedirector.core.testing.TEST_CLOCK
 import de.oswaldpitscheider.hivedirector.core.testing.TEST_ZONE
 import de.oswaldpitscheider.hivedirector.core.testing.TODAY
 import de.oswaldpitscheider.hivedirector.core.testing.colony
+import de.oswaldpitscheider.hivedirector.core.testing.needleTest
+import de.oswaldpitscheider.hivedirector.core.testing.sugarTest
 import de.oswaldpitscheider.hivedirector.core.testing.queen
 import de.oswaldpitscheider.hivedirector.core.testing.queenAssignment
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -29,7 +33,9 @@ class QueenViewModelTest {
     private val queens = FakeQueenRepository()
     private val colonies = FakeColonyRepository()
 
-    private fun viewModel(id: UUID) = QueenViewModel(id, queens, colonies, TEST_CLOCK, TEST_ZONE)
+    private val varroa = FakeVarroaTestRepository()
+
+    private fun viewModel(id: UUID) = QueenViewModel(id, queens, colonies, varroa, TEST_CLOCK, TEST_ZONE)
 
     private val QueenViewModel.page get() = state.value.page!!
 
@@ -86,5 +92,40 @@ class QueenViewModelTest {
     @Test
     fun `a deleted queen closes her page`() {
         assertTrue(viewModel(UUID.randomUUID()).state.value.closed)
+    }
+
+    @Test
+    fun `BT-11 QN-14 the page lists the tests of the colonies she headed, only from the days she headed them`() {
+        val linde = colony("Linde")
+        val bach = colony("Bach")
+        val old = queen(2023)
+        val q = queen(2025)
+        colonies.colonies.value = listOf(linde, bach)
+        queens.queens.value = listOf(old, q)
+        queens.assignments.value = listOf(
+            queenAssignment(old, linde, "2023-05-01", "2026-06-01"),
+            queenAssignment(q, linde, "2026-06-01"),
+            queenAssignment(q, bach, "2025-06-01", "2026-05-01"),
+        )
+        varroa.needleTests.value = listOf(needleTest(linde, "2026-05-15"), needleTest(linde, "2026-06-10"), needleTest(bach, "2025-07-01"), needleTest(bach, "2026-07-01"))
+        varroa.sugarTests.value = listOf(sugarTest(linde, "2026-07-03"))
+
+        val rows = viewModel(q.meta.id).page.varroa
+
+        assertEquals(listOf("2026-07-03", "2026-06-10", "2025-07-01").map(LocalDate::parse), rows.map { it.date })
+        assertEquals(setOf(linde.meta.id, bach.meta.id), rows.map { it.colonyId }.toSet())
+    }
+
+    @Test
+    fun `BT-12 the page shows the exclusion of the colony she heads, and none when she heads no colony`() {
+        val linde = colony("Linde").copy(breedingExclusion = BreedingExclusion.STONEBROOD)
+        val q = queen(2025)
+        val free = queen(2024)
+        colonies.colonies.value = listOf(linde)
+        queens.queens.value = listOf(q, free)
+        queens.assignments.value = listOf(queenAssignment(q, linde, "2026-06-01"))
+
+        assertEquals(BreedingExclusion.STONEBROOD, viewModel(q.meta.id).page.exclusion)
+        assertNull(viewModel(free.meta.id).page.exclusion)
     }
 }

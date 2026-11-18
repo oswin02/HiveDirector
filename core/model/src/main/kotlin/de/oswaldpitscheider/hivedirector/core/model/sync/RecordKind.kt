@@ -37,7 +37,9 @@ import de.oswaldpitscheider.hivedirector.core.model.Product
 import de.oswaldpitscheider.hivedirector.core.model.Sale
 import de.oswaldpitscheider.hivedirector.core.model.SaleLine
 import de.oswaldpitscheider.hivedirector.core.model.Queen
+import de.oswaldpitscheider.hivedirector.core.model.NeedleTest
 import de.oswaldpitscheider.hivedirector.core.model.QueenAssignment
+import de.oswaldpitscheider.hivedirector.core.model.SugarTest
 import de.oswaldpitscheider.hivedirector.core.model.StockBooking
 import de.oswaldpitscheider.hivedirector.core.model.StockItem
 
@@ -96,6 +98,10 @@ enum class RecordKind(val arrayName: String, val personal: Boolean = false, val 
     QUEEN("queens"),
     /** Format 14 (QN-18): written after the queens. */
     QUEEN_ASSIGNMENT("queenAssignments"),
+    /** Format 15 (BT-09): written after the queen assignments, in the beekeeping file. */
+    NEEDLE_TEST("needleTests"),
+    /** Format 15 (BT-10): written after the needle tests. */
+    SUGAR_TEST("sugarTests"),
     /** Format 13 (MO-03): the business file, in this order (BU-11). */
     BOOKING_SUBCATEGORY("bookingSubcategories", business = true),
     BOOKING("bookings", business = true),
@@ -140,6 +146,8 @@ enum class RecordKind(val arrayName: String, val personal: Boolean = false, val 
             is StockBooking -> STOCK_BOOKING
             is Queen -> QUEEN
             is QueenAssignment -> QUEEN_ASSIGNMENT
+            is NeedleTest -> NEEDLE_TEST
+            is SugarTest -> SUGAR_TEST
             is BookingSubcategory -> BOOKING_SUBCATEGORY
             is Booking -> BOOKING
             is Product -> PRODUCT

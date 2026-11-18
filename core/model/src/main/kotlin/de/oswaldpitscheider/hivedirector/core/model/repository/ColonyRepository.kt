@@ -1,5 +1,6 @@
 package de.oswaldpitscheider.hivedirector.core.model.repository
 
+import de.oswaldpitscheider.hivedirector.core.model.BreedingExclusion
 import de.oswaldpitscheider.hivedirector.core.model.Colony
 import de.oswaldpitscheider.hivedirector.core.model.ColonyPlacement
 import de.oswaldpitscheider.hivedirector.core.model.validation.ColonyInput
@@ -34,6 +35,9 @@ interface ColonyRepository {
 
     /** Leaving `ACTIVE` closes the open placement with today's date (HM-24); returning does not reopen it (HM-27). */
     suspend fun update(id: UUID, input: ColonyInput): WriteResult<Colony>
+
+    /** BT-12: marks the colony as excluded from breeding with the reason, or removes the mark with null. */
+    suspend fun setBreedingExclusion(id: UUID, exclusion: BreedingExclusion?): WriteResult<Colony>
 
     /** Deletes the colony with its placements, inspections, treatments and tasks, all with the same `deletedAt` (HM-25). */
     suspend fun delete(id: UUID): WriteResult<Unit>

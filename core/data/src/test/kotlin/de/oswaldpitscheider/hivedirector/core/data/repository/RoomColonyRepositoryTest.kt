@@ -2,6 +2,7 @@ package de.oswaldpitscheider.hivedirector.core.data.repository
 
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import de.oswaldpitscheider.hivedirector.core.data.DatabaseTest
+import de.oswaldpitscheider.hivedirector.core.model.BreedingExclusion
 import de.oswaldpitscheider.hivedirector.core.model.Colony
 import de.oswaldpitscheider.hivedirector.core.model.ColonyPlacement
 import de.oswaldpitscheider.hivedirector.core.model.ColonyStatus
@@ -99,6 +100,23 @@ class RoomColonyRepositoryTest : DatabaseTest() {
             assertEquals(status, (saved as WriteResult.Saved).value.status)
         }
         assertEquals(today, placements(colony).single().to)
+    }
+
+    @Test
+    fun `BT-12 a colony is marked as excluded from breeding with a reason, the mark stays through an edit and is removed again`() = runTest {
+        val linde = (colonies.create(ColonyInput("Linde")) as WriteResult.Saved).value
+        later()
+
+        val marked = (colonies.setBreedingExclusion(linde.meta.id, BreedingExclusion.CHALKBROOD) as WriteResult.Saved).value
+        val edited = (colonies.update(linde.meta.id, ColonyInput("Linde Nord")) as WriteResult.Saved).value
+        val removed = (colonies.setBreedingExclusion(linde.meta.id, null) as WriteResult.Saved).value
+
+        assertEquals(BreedingExclusion.CHALKBROOD, marked.breedingExclusion)
+        assertEquals(2, marked.meta.version)
+        assertEquals(BreedingExclusion.CHALKBROOD, edited.breedingExclusion)
+        assertNull(removed.breedingExclusion)
+        assertNull(colonies.observe(linde.meta.id).first()?.breedingExclusion)
+        assertEquals(WriteResult.NotFound, colonies.setBreedingExclusion(UUID.randomUUID(), BreedingExclusion.OTHER))
     }
 
     @Test

@@ -90,6 +90,8 @@ internal fun QueenScreen(
                 FactItem(stringResource(R.string.queens_mating), details.joinToString(" · "))
             }
             queen.notes?.let { FactItem(stringResource(R.string.queens_notes), it) }
+            // BT-12: the colony she heads is excluded from breeding.
+            page.exclusion?.let { FactItem(stringResource(R.string.queens_exclusion), stringResource(it.label())) }
 
             Actions(page, onAssign, viewModel::requestEnd)
 
@@ -104,6 +106,12 @@ internal fun QueenScreen(
                     icon = UiR.drawable.ic_hive,
                 )
             }
+
+            // BT-11: her tests, from the days she headed the colony.
+            HorizontalDivider(Modifier.padding(top = 16.dp))
+            SectionTitle(stringResource(R.string.queens_varroa))
+            if (page.varroa.isEmpty()) Text(stringResource(R.string.queens_varroa_none), style = MaterialTheme.typography.bodyMedium)
+            page.varroa.forEach { row -> VarroaRowItem(row.copy(queen = null), colonyName = page.colonies.firstOrNull { it.colonyId == row.colonyId }?.colonyName, onClick = null) }
 
             HorizontalDivider(Modifier.padding(top = 16.dp))
             SectionTitle(stringResource(R.string.queens_pedigree))

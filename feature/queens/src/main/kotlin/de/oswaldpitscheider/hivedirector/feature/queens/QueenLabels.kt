@@ -13,6 +13,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import de.oswaldpitscheider.hivedirector.core.model.BreedingExclusion
 import de.oswaldpitscheider.hivedirector.core.model.QueenBreed
 import de.oswaldpitscheider.hivedirector.core.model.QueenFather
 import de.oswaldpitscheider.hivedirector.core.model.QueenMating
@@ -67,6 +68,13 @@ internal fun QueenMating.label(): Int = when (this) {
 }
 
 @StringRes
+internal fun BreedingExclusion.label(): Int = when (this) {
+    BreedingExclusion.CHALKBROOD -> R.string.queens_exclusion_chalkbrood
+    BreedingExclusion.STONEBROOD -> R.string.queens_exclusion_stonebrood
+    BreedingExclusion.OTHER -> R.string.queens_exclusion_other
+}
+
+@StringRes
 internal fun QueenColour.label(): Int = when (this) {
     QueenColour.WHITE -> R.string.queens_colour_white
     QueenColour.YELLOW -> R.string.queens_colour_yellow
@@ -90,6 +98,13 @@ internal fun ValidationError.message(): Int = when (this) {
     ValidationError.QUEEN_NOT_FOUND -> R.string.queens_error_no_queen
     ValidationError.COLONY_NOT_FOUND -> R.string.queens_error_no_colony
     ValidationError.QUEEN_NOT_ASSIGNED -> R.string.queens_error_not_assigned
+    ValidationError.NEEDLE_CELLS_TESTED_INVALID -> R.string.queens_error_cells_tested
+    ValidationError.NEEDLE_CELLS_CLEARED_OUT_OF_RANGE -> R.string.queens_error_cells_cleared
+    ValidationError.SUGAR_WEIGHT_INVALID -> R.string.queens_error_weight
+    ValidationError.SUGAR_GROSS_BELOW_EMPTY -> R.string.queens_error_gross_below
+    ValidationError.SUGAR_MITES_INVALID -> R.string.queens_error_mites
+    ValidationError.NUMBER_INVALID_FORMAT -> R.string.queens_error_number
+    ValidationError.NUMBER_TOO_MANY_DECIMALS -> R.string.queens_error_decimals
     else -> de.oswaldpitscheider.hivedirector.core.ui.R.string.core_ui_error_generic
 }
 

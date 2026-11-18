@@ -13,7 +13,9 @@ import de.oswaldpitscheider.hivedirector.core.model.Product
 import de.oswaldpitscheider.hivedirector.core.model.Sale
 import de.oswaldpitscheider.hivedirector.core.model.SaleLine
 import de.oswaldpitscheider.hivedirector.core.model.Queen
+import de.oswaldpitscheider.hivedirector.core.model.NeedleTest
 import de.oswaldpitscheider.hivedirector.core.model.QueenAssignment
+import de.oswaldpitscheider.hivedirector.core.model.SugarTest
 import de.oswaldpitscheider.hivedirector.core.model.QueenBreed
 import de.oswaldpitscheider.hivedirector.core.model.QueenFather
 import de.oswaldpitscheider.hivedirector.core.model.QueenMating
@@ -24,6 +26,7 @@ import de.oswaldpitscheider.hivedirector.core.model.StockItem
 import de.oswaldpitscheider.hivedirector.core.model.StockKind
 import de.oswaldpitscheider.hivedirector.core.model.StockReason
 import de.oswaldpitscheider.hivedirector.core.model.StockUnit
+import de.oswaldpitscheider.hivedirector.core.model.BreedingExclusion
 import de.oswaldpitscheider.hivedirector.core.model.Colony
 import de.oswaldpitscheider.hivedirector.core.model.ColonyOrigin
 import de.oswaldpitscheider.hivedirector.core.model.ColonyPlacement
@@ -102,13 +105,13 @@ object SyncFileCodec {
      * record kinds of working at the apiary (format 3), the hive types (sync format, "Format 4", ADR 0042) and the
      * templates (format 5, TP-01).
      */
-    const val FORMAT_VERSION = 14
+    const val FORMAT_VERSION = 15
 
     /**
      * Upgrade steps for older files: the step at key n turns version n into n + 1. Format 1 has none: the app had
      * no users when format 2 replaced it, so a file of format 1 is not read (LO-03).
      */
-    private val upgrades: Map<Int, (JsonObject) -> JsonObject> = mapOf(2 to ::upgradeFrom2, 3 to ::upgradeFrom3, 4 to ::upgradeFrom4, 5 to ::upgradeFrom5, 6 to ::upgradeFrom6, 7 to ::upgradeFrom7, 8 to ::upgradeFrom8, 9 to ::upgradeFrom9, 10 to ::upgradeFrom10, 11 to ::upgradeFrom11, 12 to ::upgradeFrom12, 13 to ::upgradeFrom13)
+    private val upgrades: Map<Int, (JsonObject) -> JsonObject> = mapOf(2 to ::upgradeFrom2, 3 to ::upgradeFrom3, 4 to ::upgradeFrom4, 5 to ::upgradeFrom5, 6 to ::upgradeFrom6, 7 to ::upgradeFrom7, 8 to ::upgradeFrom8, 9 to ::upgradeFrom9, 10 to ::upgradeFrom10, 11 to ::upgradeFrom11, 12 to ::upgradeFrom12, 13 to ::upgradeFrom13, 14 to ::upgradeFrom14)
 
     /** WA-01 to WA-03: reminders become tasks, nothing has a person yet. WA-11: the apiary of a hive becomes a stay. */
     private fun upgradeFrom2(root: JsonObject): JsonObject {
@@ -292,6 +295,19 @@ object SyncFileCodec {
         )
     }
 
+    /** Format 15 (BT-09 to BT-12): no tests yet and no colony excluded from breeding. Only the beekeeping file has these. */
+    private fun upgradeFrom14(root: JsonObject): JsonObject {
+        val area = root.stringOrNull("area")
+        if (area == AREA_PERSON || area == AREA_BUSINESS) return root
+        val colonies = root.getValue("colonies").jsonArray.map { it.jsonObject }
+        return JsonObject(
+            root +
+                ("colonies" to JsonArray(colonies.map { if (it["deletedAt"] is JsonNull) JsonObject(it + ("breedingExclusion" to JsonNull)) else it })) +
+                ("needleTests" to JsonArray(emptyList())) +
+                ("sugarTests" to JsonArray(emptyList())),
+        )
+    }
+
     private const val AREA_BEES = "bees"
     private const val AREA_PERSON = "person"
     private const val AREA_BUSINESS = "business"
@@ -437,6 +453,7 @@ object SyncFileCodec {
             "status" to record.status.json(),
             "inspectionIntervalDays" to JsonPrimitive(record.inspectionIntervalDays),
             "notes" to record.notes.json(),
+            "breedingExclusion" to record.breedingExclusion.json(),
         )
         is HiveStay -> listOf(
             "hiveId" to record.hiveId.json(),
@@ -564,6 +581,20 @@ object SyncFileCodec {
             "queenId" to record.queenId.json(),
             "from" to record.from.json(),
             "to" to record.to.json(),
+        )
+        // Format 15 (BT-09, BT-10): the Varroa tests, in the beekeeping file.
+        is NeedleTest -> listOf(
+            "colonyId" to record.colonyId.json(),
+            "date" to record.date.json(),
+            "cellsTested" to JsonPrimitive(record.cellsTested),
+            "cellsCleared" to JsonPrimitive(record.cellsCleared),
+        )
+        is SugarTest -> listOf(
+            "colonyId" to record.colonyId.json(),
+            "date" to record.date.json(),
+            "grossWeightTenths" to JsonPrimitive(record.grossWeightTenths),
+            "emptyWeightTenths" to JsonPrimitive(record.emptyWeightTenths),
+            "mites" to JsonPrimitive(record.mites),
         )
         is StockBooking -> listOf(
             "itemId" to record.itemId.json(),
@@ -794,6 +825,7 @@ object SyncFileCodec {
             RecordKind.COLONY -> Colony(
                 meta, o.stringOrNull("name"), o.codeOrNull("origin", ColonyOrigin::fromCode), o.stringOrNull("originNotes"),
                 o.code("status", ColonyStatus::fromCode), o.intOrNull("inspectionIntervalDays"), o.stringOrNull("notes"),
+                o.codeOrNull("breedingExclusion", BreedingExclusion::fromCode),
             )
             RecordKind.COLONY_PLACEMENT -> ColonyPlacement(
                 meta, o.uuid("colonyId"), o.uuid("hiveId"), o.date("from"), o.dateOrNull("to"),
@@ -841,6 +873,10 @@ object SyncFileCodec {
                 o.codeOrNull("mating", QueenMating::fromCode), o.stringOrNull("matingPlace"), o.dateOrNull("matingDate"), o.stringOrNull("notes"),
             )
             RecordKind.QUEEN_ASSIGNMENT -> QueenAssignment(meta, o.uuid("colonyId"), o.uuid("queenId"), o.date("from"), o.dateOrNull("to"))
+            RecordKind.NEEDLE_TEST -> NeedleTest(meta, o.uuid("colonyId"), o.date("date"), o.int("cellsTested"), o.int("cellsCleared"))
+            RecordKind.SUGAR_TEST -> SugarTest(
+                meta, o.uuid("colonyId"), o.date("date"), o.int("grossWeightTenths"), o.int("emptyWeightTenths"), o.int("mites"),
+            )
             RecordKind.STOCK_BOOKING -> StockBooking(
                 meta, o.uuid("itemId"), o.date("date"), o.int("quantityMilli"), o.code("reason", StockReason::fromCode), o.stringOrNull("notes"),
             )

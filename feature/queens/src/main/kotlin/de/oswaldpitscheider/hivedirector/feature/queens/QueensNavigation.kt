@@ -16,6 +16,12 @@ data class QueenEditRoute(val id: UUID?, val colonyId: UUID? = null) : NavKey
 /** A queen comes to a colony: from the colony ([colonyId]) or from her page ([queenId]) (QN-10, QN-12, QN-13). */
 data class QueenAssignRoute(val colonyId: UUID? = null, val queenId: UUID? = null) : NavKey
 
+/** BT-09: a needle test; a null [id] records a new one of [colonyId]. */
+data class NeedleTestEditRoute(val id: UUID?, val colonyId: UUID? = null) : NavKey
+
+/** BT-10: a powdered sugar test; a null [id] records a new one of [colonyId]. */
+data class SugarTestEditRoute(val id: UUID?, val colonyId: UUID? = null) : NavKey
+
 /** Screens of this feature, wired into the app's navigation by `:app` (ADR 0018). */
 fun EntryProviderScope<NavKey>.queensEntries(
     navigate: (NavKey) -> Unit,
@@ -35,5 +41,7 @@ fun EntryProviderScope<NavKey>.queensEntries(
         )
     }
     entry<QueenEditRoute> { route -> QueenEditScreen(id = route.id, colonyId = route.colonyId, onClose = back) }
+    entry<NeedleTestEditRoute> { route -> NeedleTestEditScreen(id = route.id, colonyId = route.colonyId, onClose = back) }
+    entry<SugarTestEditRoute> { route -> SugarTestEditScreen(id = route.id, colonyId = route.colonyId, onClose = back) }
     entry<QueenAssignRoute> { route -> QueenAssignScreen(colonyId = route.colonyId, queenId = route.queenId, onClose = back) }
 }

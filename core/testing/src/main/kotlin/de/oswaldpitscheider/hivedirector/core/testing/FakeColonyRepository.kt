@@ -1,5 +1,6 @@
 package de.oswaldpitscheider.hivedirector.core.testing
 
+import de.oswaldpitscheider.hivedirector.core.model.BreedingExclusion
 import de.oswaldpitscheider.hivedirector.core.model.Colony
 import de.oswaldpitscheider.hivedirector.core.model.ColonyPlacement
 import de.oswaldpitscheider.hivedirector.core.model.ColonyStatus
@@ -68,13 +69,22 @@ class FakeColonyRepository : ColonyRepository {
         return when (val result = input.toEntity(existing.meta, TODAY)) {
             is Validated.Invalid -> WriteResult.Rejected(result.errors)
             is Validated.Valid -> {
-                colonies.value = colonies.value.map { if (it.meta.id == id) result.value else it }
+                // BT-12: the form does not carry the exclusion; it stays.
+                val updated = result.value.copy(breedingExclusion = existing.breedingExclusion)
+                colonies.value = colonies.value.map { if (it.meta.id == id) updated else it }
                 if (result.value.status != ColonyStatus.ACTIVE) {
                     placements.value = placements.value.map { if (it.colonyId == id && it.to == null) it.copy(to = TODAY) else it }
                 }
-                WriteResult.Saved(result.value)
+                WriteResult.Saved(updated)
             }
         }
+    }
+
+    override suspend fun setBreedingExclusion(id: UUID, exclusion: BreedingExclusion?): WriteResult<Colony> {
+        val existing = colonies.value.find { it.meta.id == id } ?: return WriteResult.NotFound
+        val updated = existing.copy(breedingExclusion = exclusion)
+        colonies.value = colonies.value.map { if (it.meta.id == id) updated else it }
+        return WriteResult.Saved(updated)
     }
 
     override suspend fun delete(id: UUID): WriteResult<Unit> = deleteAll(listOf(id))

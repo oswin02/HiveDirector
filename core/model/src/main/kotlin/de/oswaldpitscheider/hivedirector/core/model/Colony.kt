@@ -13,6 +13,8 @@ data class Colony(
     /** Overrides the season default when set. */
     val inspectionIntervalDays: Int? = null,
     val notes: String? = null,
+    /** BT-12: why the colony is excluded from breeding; null when it is not. */
+    val breedingExclusion: BreedingExclusion? = null,
 ) : SyncedRecord {
     override val parentId: UUID? get() = null
 }

@@ -54,6 +54,8 @@ import java.util.UUID
         HoneyCorrectionEntity::class,
         QueenEntity::class,
         QueenAssignmentEntity::class,
+        NeedleTestEntity::class,
+        SugarTestEntity::class,
     ],
     version = HiveDirectorDatabase.VERSION,
     exportSchema = true,
@@ -123,11 +125,12 @@ abstract class HiveDirectorDatabase : RoomDatabase() {
     abstract fun harvestCleaningDao(): HarvestCleaningDao
 
     abstract fun queenDao(): QueenDao
+    abstract fun varroaTestDao(): VarroaTestDao
 
     abstract fun syncDao(): SyncDao
 
     companion object {
-        const val VERSION = 15
+        const val VERSION = 16
 
         /** LO-08: a colony's name becomes optional. SQLite cannot drop NOT NULL, so the table is rebuilt. */
         private val MIGRATION_1_2 = object : Migration(1, 2) {
@@ -496,6 +499,25 @@ abstract class HiveDirectorDatabase : RoomDatabase() {
         }
 
         /** Every schema change adds its migration here, with a test in MigrationTest. */
-        val MIGRATIONS: Array<Migration> = arrayOf(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9, MIGRATION_9_10, MIGRATION_10_11, MIGRATION_11_12, MIGRATION_12_13, MIGRATION_13_14, MIGRATION_14_15)
+        /** BT-09 to BT-12: the two tests, empty, and the exclusion of the colony. */
+        private val MIGRATION_15_16 = object : Migration(15, 16) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE `colony` ADD COLUMN `breedingExclusion` TEXT")
+                db.execSQL(
+                    "CREATE TABLE IF NOT EXISTS `needle_test` (`colonyId` TEXT NOT NULL, `date` TEXT NOT NULL, `cellsTested` INTEGER NOT NULL, " +
+                        "`cellsCleared` INTEGER NOT NULL, `id` TEXT NOT NULL, `version` INTEGER NOT NULL, `updatedAt` INTEGER NOT NULL, " +
+                        "`updatedBy` TEXT NOT NULL, `deletedAt` INTEGER, `syncedVersion` INTEGER, PRIMARY KEY(`id`))",
+                )
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_needle_test_colonyId` ON `needle_test` (`colonyId`)")
+                db.execSQL(
+                    "CREATE TABLE IF NOT EXISTS `sugar_test` (`colonyId` TEXT NOT NULL, `date` TEXT NOT NULL, `grossWeightTenths` INTEGER NOT NULL, " +
+                        "`emptyWeightTenths` INTEGER NOT NULL, `mites` INTEGER NOT NULL, `id` TEXT NOT NULL, `version` INTEGER NOT NULL, " +
+                        "`updatedAt` INTEGER NOT NULL, `updatedBy` TEXT NOT NULL, `deletedAt` INTEGER, `syncedVersion` INTEGER, PRIMARY KEY(`id`))",
+                )
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_sugar_test_colonyId` ON `sugar_test` (`colonyId`)")
+            }
+        }
+
+        val MIGRATIONS: Array<Migration> = arrayOf(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9, MIGRATION_9_10, MIGRATION_10_11, MIGRATION_11_12, MIGRATION_12_13, MIGRATION_13_14, MIGRATION_14_15, MIGRATION_15_16)
     }
 }

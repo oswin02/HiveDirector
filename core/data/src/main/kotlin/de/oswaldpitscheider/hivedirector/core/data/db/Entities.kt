@@ -78,6 +78,8 @@ data class ColonyEntity(
     val status: String,
     val inspectionIntervalDays: Int?,
     val notes: String?,
+    /** Since version 16 (BT-12). */
+    val breedingExclusion: String?,
 )
 
 /** Since version 15 (QN-01): a queen with her pedigree; replaces the queen columns of the colony. */
@@ -112,6 +114,27 @@ data class QueenAssignmentEntity(
     val queenId: UUID,
     val fromDate: LocalDate,
     val toDate: LocalDate?,
+)
+
+/** Since version 16 (BT-09): a needle test of a colony. */
+@Entity(tableName = "needle_test", primaryKeys = ["id"], indices = [Index("colonyId")])
+data class NeedleTestEntity(
+    @Embedded val meta: MetaColumns,
+    val colonyId: UUID,
+    val date: LocalDate,
+    val cellsTested: Int,
+    val cellsCleared: Int,
+)
+
+/** Since version 16 (BT-10): a powdered sugar test of a colony. */
+@Entity(tableName = "sugar_test", primaryKeys = ["id"], indices = [Index("colonyId")])
+data class SugarTestEntity(
+    @Embedded val meta: MetaColumns,
+    val colonyId: UUID,
+    val date: LocalDate,
+    val grossWeightTenths: Int,
+    val emptyWeightTenths: Int,
+    val mites: Int,
 )
 
 @Entity(tableName = "colony_placement", primaryKeys = ["id"], indices = [Index("colonyId"), Index("hiveId")])

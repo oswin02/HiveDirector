@@ -3,7 +3,9 @@ package de.oswaldpitscheider.hivedirector.core.testing
 import de.oswaldpitscheider.hivedirector.core.model.Apiary
 import de.oswaldpitscheider.hivedirector.core.model.Clock
 import de.oswaldpitscheider.hivedirector.core.model.Colony
+import de.oswaldpitscheider.hivedirector.core.model.NeedleTest
 import de.oswaldpitscheider.hivedirector.core.model.Queen
+import de.oswaldpitscheider.hivedirector.core.model.SugarTest
 import de.oswaldpitscheider.hivedirector.core.model.QueenAssignment
 import de.oswaldpitscheider.hivedirector.core.model.QueenStatus
 import de.oswaldpitscheider.hivedirector.core.model.ColonyPlacement
@@ -118,6 +120,14 @@ fun queen(year: Int? = 2025, number: String? = null, status: QueenStatus = Queen
 /** QN-10: [queen] heading [colony] from [from] until [to]. */
 fun queenAssignment(queen: Queen, colony: Colony, from: String, to: String? = null): QueenAssignment =
     QueenAssignment(testMeta(), colony.meta.id, queen.meta.id, LocalDate.parse(from), to?.let(LocalDate::parse))
+
+/** BT-09: a needle test of [colony] on [date]. */
+fun needleTest(colony: Colony, date: String, tested: Int = 100, cleared: Int = 80): NeedleTest =
+    NeedleTest(testMeta(), colony.meta.id, LocalDate.parse(date), tested, cleared)
+
+/** BT-10: a powdered sugar test of [colony] on [date]; weights in tenths of a gram. */
+fun sugarTest(colony: Colony, date: String, gross: Int = 1524, empty: Int = 830, mites: Int = 5): SugarTest =
+    SugarTest(testMeta(), colony.meta.id, LocalDate.parse(date), gross, empty, mites)
 
 fun placement(colony: Colony, hive: Hive, from: String, to: String? = null): ColonyPlacement =
     ColonyPlacement(

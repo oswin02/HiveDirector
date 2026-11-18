@@ -51,6 +51,16 @@ enum class ValidationError {
     /** RM-03: another season period starts on the same day. */
     SEASON_START_TAKEN,
     QUEEN_YEAR_OUT_OF_RANGE,
+    /** BT-09: fewer than one cell tested. */
+    NEEDLE_CELLS_TESTED_INVALID,
+    /** BT-09: cleared cells below 0 or above the cells tested. */
+    NEEDLE_CELLS_CLEARED_OUT_OF_RANGE,
+    /** BT-10: the weight with bees is not above 0, or the empty weight is below 0. */
+    SUGAR_WEIGHT_INVALID,
+    /** BT-10: the weight with bees is below the empty weight. */
+    SUGAR_GROSS_BELOW_EMPTY,
+    /** BT-10: fewer than 0 mites. */
+    SUGAR_MITES_INVALID,
     DATE_IN_FUTURE,
     END_BEFORE_START,
     STRENGTH_OUT_OF_RANGE,

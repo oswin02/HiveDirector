@@ -99,6 +99,8 @@
     <string name="sync_kind_stock_booking">Lagerbuchung</string>
     <string name="sync_kind_queen">Königin</string>
     <string name="sync_kind_queen_assignment">Königin eines Volks</string>
+    <string name="sync_kind_needle_test">Nadeltest</string>
+    <string name="sync_kind_sugar_test">Puderzuckertest</string>
     <string name="sync_kind_booking_subcategory">Unterkategorie</string>
     <string name="sync_kind_booking">Buchung</string>
     <string name="sync_kind_product">Produkt</string>

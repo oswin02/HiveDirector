@@ -29,7 +29,8 @@ interface SyncDao {
             "UNION ALL SELECT id, version FROM booking_subcategory UNION ALL SELECT id, version FROM product " +
             "UNION ALL SELECT id, version FROM customer UNION ALL SELECT id, version FROM sale " +
             "UNION ALL SELECT id, version FROM sale_line UNION ALL SELECT id, version FROM honey_correction " +
-            "UNION ALL SELECT id, version FROM queen UNION ALL SELECT id, version FROM queen_assignment",
+            "UNION ALL SELECT id, version FROM queen UNION ALL SELECT id, version FROM queen_assignment " +
+            "UNION ALL SELECT id, version FROM needle_test UNION ALL SELECT id, version FROM sugar_test",
     )
     suspend fun versions(): List<RecordVersion>
 
@@ -276,6 +277,24 @@ interface SyncDao {
     @Query("DELETE FROM queen_assignment WHERE deletedAt IS NOT NULL AND deletedAt < :before")
     suspend fun purgeQueenAssignments(before: Instant)
 
+    @Query("SELECT * FROM needle_test")
+    suspend fun allNeedleTests(): List<NeedleTestEntity>
+
+    @Upsert
+    suspend fun upsertNeedleTests(rows: List<NeedleTestEntity>)
+
+    @Query("DELETE FROM needle_test WHERE deletedAt IS NOT NULL AND deletedAt < :before")
+    suspend fun purgeNeedleTests(before: Instant)
+
+    @Query("SELECT * FROM sugar_test")
+    suspend fun allSugarTests(): List<SugarTestEntity>
+
+    @Upsert
+    suspend fun upsertSugarTests(rows: List<SugarTestEntity>)
+
+    @Query("DELETE FROM sugar_test WHERE deletedAt IS NOT NULL AND deletedAt < :before")
+    suspend fun purgeSugarTests(before: Instant)
+
     @Query("SELECT * FROM stock_item")
     suspend fun allStockItems(): List<StockItemEntity>
 
@@ -474,7 +493,9 @@ private const val UNSYNCED_BEES = "SELECT " +
     "(SELECT COUNT(*) FROM stock_item WHERE " + UNSYNCED + ") + " +
     "(SELECT COUNT(*) FROM stock_booking WHERE " + UNSYNCED + ") + " +
     "(SELECT COUNT(*) FROM queen WHERE " + UNSYNCED + ") + " +
-    "(SELECT COUNT(*) FROM queen_assignment WHERE " + UNSYNCED + ")"
+    "(SELECT COUNT(*) FROM queen_assignment WHERE " + UNSYNCED + ") + " +
+    "(SELECT COUNT(*) FROM needle_test WHERE " + UNSYNCED + ") + " +
+    "(SELECT COUNT(*) FROM sugar_test WHERE " + UNSYNCED + ")"
 
 /** BU-10: the records of the business file, receipts of bookings included. */
 private const val BUSINESS_COUNTS =

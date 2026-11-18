@@ -60,7 +60,7 @@ The app does not measure wings or judge the Körung. The Körstelle does that. T
 | ID | Criterion |
 |---|---|
 | BT-09 | A needle test records colony, date, the number of cells tested (default 100) and the cells completely cleared after 24 hours. It shows the percentage cleared. The cleared count cannot exceed the cells tested. |
-| BT-10 | A powdered sugar test records colony, date, weight of the container with bees, empty weight and the mites counted. It calculates the weight of the bees and their number (about 100 bees per 10 g) and the infestation in percent, rounded to one place (example of the guide: 152.4 g, 83.0 g, 5 mites gives 0.9 %). A gross weight below the empty weight is rejected. |
+| BT-10 | A powdered sugar test records colony, date, weight of the container with bees, empty weight and the mites counted. It calculates the weight of the bees and their number (about 100 bees per 10 g) and the infestation in percent, rounded to one place (example: 152.4 g, 83.0 g, 5 mites gives 0.7 %). A gross weight below the empty weight is rejected. |
 | BT-11 | Both tests are listed on the colony with their date and result, and attached to the queen of that date (QN-14). |
 | BT-12 | A colony can be marked as excluded from breeding with the reason `CHALKBROOD`, `STONEBROOD` or `OTHER`. The mark shows on the colony and on the queen. The beekeeper removes it. |
 

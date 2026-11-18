@@ -6,6 +6,7 @@ import de.oswaldpitscheider.hivedirector.core.data.db.HiveDirectorDatabase
 import de.oswaldpitscheider.hivedirector.core.data.db.toDomain
 import de.oswaldpitscheider.hivedirector.core.data.db.toEntity
 import de.oswaldpitscheider.hivedirector.core.model.Clock
+import de.oswaldpitscheider.hivedirector.core.model.BreedingExclusion
 import de.oswaldpitscheider.hivedirector.core.model.Colony
 import de.oswaldpitscheider.hivedirector.core.model.ColonyPlacement
 import de.oswaldpitscheider.hivedirector.core.model.ColonyStatus
@@ -91,13 +92,24 @@ class RoomColonyRepository @Inject constructor(
             val previous = row.toDomain()
             val colony = when (val validated = input.toEntity(stamp.touch(previous.meta), today)) {
                 is Validated.Invalid -> return@withTransaction WriteResult.Rejected(validated.errors)
-                is Validated.Valid -> validated.value
+                // BT-12: the form does not carry the exclusion; it stays.
+                is Validated.Valid -> validated.value.copy(breedingExclusion = previous.breedingExclusion)
             }
             colonies.update(colony.toEntity(row.meta.syncedVersion))
             // HM-24: leaving ACTIVE closes the open placement today. HM-27: returning reopens nothing.
             if (previous.status == ColonyStatus.ACTIVE && colony.status != ColonyStatus.ACTIVE) {
                 placements.findOpenOfColony(id).forEach { close(it, today, stamp) }
             }
+            WriteResult.Saved(colony)
+        }
+    }
+
+    override suspend fun setBreedingExclusion(id: UUID, exclusion: BreedingExclusion?): WriteResult<Colony> {
+        val stamp = stamp(clock, devices)
+        return db.withTransaction {
+            val row = colonies.findLive(id) ?: return@withTransaction WriteResult.NotFound
+            val colony = row.toDomain().let { it.copy(meta = stamp.touch(it.meta), breedingExclusion = exclusion) }
+            colonies.update(colony.toEntity(row.meta.syncedVersion))
             WriteResult.Saved(colony)
         }
     }
@@ -117,6 +129,7 @@ class RoomColonyRepository @Inject constructor(
                 // Harvest entries keep their soft reference.
                 placements.deleteLiveOfColony(id, stamp.at, stamp.by)
                 db.queenDao().deleteLiveAssignmentsOfColony(id, stamp.at, stamp.by)
+                db.varroaTestDao().deleteLiveOfColony(id, stamp.at, stamp.by)
                 db.attachmentDao().deleteLiveOfColony(id, stamp.at, stamp.by)
                 db.inspectionDao().deleteLiveOfColony(id, stamp.at, stamp.by)
                 db.treatmentDao().deleteLiveOfColony(id, stamp.at, stamp.by)

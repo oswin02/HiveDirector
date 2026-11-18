@@ -19,7 +19,10 @@ import de.oswaldpitscheider.hivedirector.core.model.StockUnit
 import java.util.UUID
 import de.oswaldpitscheider.hivedirector.core.model.Apiary
 import de.oswaldpitscheider.hivedirector.core.model.Contact
+import de.oswaldpitscheider.hivedirector.core.model.BreedingExclusion
 import de.oswaldpitscheider.hivedirector.core.model.Colony
+import de.oswaldpitscheider.hivedirector.core.model.NeedleTest
+import de.oswaldpitscheider.hivedirector.core.model.SugarTest
 import de.oswaldpitscheider.hivedirector.core.model.Queen
 import de.oswaldpitscheider.hivedirector.core.model.QueenAssignment
 import de.oswaldpitscheider.hivedirector.core.model.QueenBreed
@@ -164,13 +167,13 @@ fun TemplateEntity.toDomain() = Template(
 
 fun Colony.toEntity(syncedVersion: Int?) = ColonyEntity(
     meta.toColumns(syncedVersion), name, origin?.code, originNotes,
-    status.code, inspectionIntervalDays, notes,
+    status.code, inspectionIntervalDays, notes, breedingExclusion?.code,
 )
 
 fun ColonyEntity.toDomain() = Colony(
     meta.toDomain(), name, origin?.let { decode(it, "colony origin", ColonyOrigin::fromCode) }, originNotes,
     decode(status, "colony status", ColonyStatus::fromCode),
-    inspectionIntervalDays, notes,
+    inspectionIntervalDays, notes, breedingExclusion?.let { decode(it, "breeding exclusion", BreedingExclusion::fromCode) },
 )
 
 fun Queen.toEntity(syncedVersion: Int?) = QueenEntity(
@@ -188,6 +191,14 @@ fun QueenEntity.toDomain() = Queen(
 fun QueenAssignment.toEntity(syncedVersion: Int?) = QueenAssignmentEntity(meta.toColumns(syncedVersion), colonyId, queenId, from, to)
 
 fun QueenAssignmentEntity.toDomain() = QueenAssignment(meta.toDomain(), colonyId, queenId, fromDate, toDate)
+
+fun NeedleTest.toEntity(syncedVersion: Int?) = NeedleTestEntity(meta.toColumns(syncedVersion), colonyId, date, cellsTested, cellsCleared)
+
+fun NeedleTestEntity.toDomain() = NeedleTest(meta.toDomain(), colonyId, date, cellsTested, cellsCleared)
+
+fun SugarTest.toEntity(syncedVersion: Int?) = SugarTestEntity(meta.toColumns(syncedVersion), colonyId, date, grossWeightTenths, emptyWeightTenths, mites)
+
+fun SugarTestEntity.toDomain() = SugarTest(meta.toDomain(), colonyId, date, grossWeightTenths, emptyWeightTenths, mites)
 
 fun ColonyPlacement.toEntity(syncedVersion: Int?) =
     ColonyPlacementEntity(meta.toColumns(syncedVersion), colonyId, hiveId, from, to)

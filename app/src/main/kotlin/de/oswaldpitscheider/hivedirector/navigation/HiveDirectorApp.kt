@@ -106,6 +106,9 @@ import de.oswaldpitscheider.hivedirector.feature.sales.BatchStockLink
 import de.oswaldpitscheider.hivedirector.feature.sales.salesEntries
 import de.oswaldpitscheider.hivedirector.feature.stock.stockEntries
 import de.oswaldpitscheider.hivedirector.feature.queens.ColonyQueen
+import de.oswaldpitscheider.hivedirector.feature.queens.ColonyVarroa
+import de.oswaldpitscheider.hivedirector.feature.queens.NeedleTestEditRoute
+import de.oswaldpitscheider.hivedirector.feature.queens.SugarTestEditRoute
 import de.oswaldpitscheider.hivedirector.feature.queens.QueenAssignRoute
 import de.oswaldpitscheider.hivedirector.feature.queens.QueenEditRoute
 import de.oswaldpitscheider.hivedirector.feature.queens.QueenRoute
@@ -369,6 +372,14 @@ private fun ColonySections(colonyId: UUID, navigate: (NavKey) -> Unit) {
             onOpenQueen = { navigate(QueenRoute(it)) },
             onAddQueen = { navigate(QueenEditRoute(null, colonyId)) },
             onChangeQueen = { navigate(QueenAssignRoute(colonyId = colonyId)) },
+        )
+        // BT-09 to BT-12: the Varroa tests and the exclusion from breeding, below the queen.
+        ColonyVarroa(
+            colonyId = colonyId,
+            onAddNeedleTest = { navigate(NeedleTestEditRoute(null, colonyId)) },
+            onAddSugarTest = { navigate(SugarTestEditRoute(null, colonyId)) },
+            onOpenNeedleTest = { navigate(NeedleTestEditRoute(it)) },
+            onOpenSugarTest = { navigate(SugarTestEditRoute(it)) },
         )
         ColonyTasks(colonyId = colonyId, onAddTask = { navigate(TaskEditRoute(null, TaskSubject.Colony(colonyId))) }, onOpenTask = { navigate(TaskEditRoute(it)) })
         ColonyInspections(

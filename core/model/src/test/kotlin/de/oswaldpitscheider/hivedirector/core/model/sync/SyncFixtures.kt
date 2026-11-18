@@ -55,6 +55,9 @@ import de.oswaldpitscheider.hivedirector.core.model.HoneyCorrectionReason
 import de.oswaldpitscheider.hivedirector.core.model.Product
 import de.oswaldpitscheider.hivedirector.core.model.Sale
 import de.oswaldpitscheider.hivedirector.core.model.SaleLine
+import de.oswaldpitscheider.hivedirector.core.model.BreedingExclusion
+import de.oswaldpitscheider.hivedirector.core.model.NeedleTest
+import de.oswaldpitscheider.hivedirector.core.model.SugarTest
 import de.oswaldpitscheider.hivedirector.core.model.Queen
 import de.oswaldpitscheider.hivedirector.core.model.QueenAssignment
 import de.oswaldpitscheider.hivedirector.core.model.QueenBreed
@@ -93,7 +96,7 @@ object SyncFixtures {
     val typedHive = Hive(meta(15), HiveNumber("V-2026-015"), null, null, HiveStatus.ACTIVE, null, ownTypeId = ownType.meta.id)
     val colony = Colony(
         meta(3), "Akazie", ColonyOrigin.SWARM, "Schwarm vom Nachbarn",
-        ColonyStatus.ACTIVE, 9, "sanft",
+        ColonyStatus.ACTIVE, 9, "sanft", BreedingExclusion.CHALKBROOD,
     )
     val placement = ColonyPlacement(meta(4), colony.meta.id, hive.meta.id, LocalDate.of(2026, 5, 1), null)
     val stay = HiveStay(meta(13), hive.meta.id, apiary.meta.id, LocalDate.of(2026, 4, 1), null)
@@ -169,6 +172,9 @@ object SyncFixtures {
         matingPlace = "Kaltenbrunn", matingDate = LocalDate.of(2025, 6, 20), notes = "sanft",
     )
     val queenAssignment = QueenAssignment(meta(40), colony.meta.id, queen.meta.id, LocalDate.of(2026, 5, 1), null)
+    /** Format 15 (BT-09, BT-10): a needle test and a powdered sugar test of the colony. */
+    val needleTest = NeedleTest(meta(42), colony.meta.id, LocalDate.of(2026, 7, 2), 100, 87)
+    val sugarTest = SugarTest(meta(43), colony.meta.id, LocalDate.of(2026, 7, 3), 1524, 830, 5)
     val stockBooking = StockBooking(meta(38), stockItem.meta.id, LocalDate.of(2026, 7, 1), 240_000, StockReason.PURCHASE, "Lieferung")
     val filling = HarvestFilling(
         meta(33), batch.meta.id, LocalDate.of(2026, 7, 20), 40, 1001, 1040, 500, "Etiketten von der EOS",
@@ -205,7 +211,7 @@ object SyncFixtures {
     val allRecords = listOf(
         apiary, hive, typedHive, colony, placement, stay, inspection, treatment, batch, entry, person, task, apiaryTask, containerTask, ownType,
         treatmentTemplate, inspectionTemplate, taskTemplate, typeSetting, removal, extraction, container, containerType, photo, receipt, labReport, purchase, vehicle, analysis, filling, liquefaction, cleaning, contact,
-        stockItem, stockBooking, queen, queenAssignment,
+        stockItem, stockBooking, queen, queenAssignment, needleTest, sugarTest,
     )
 
     val file = SyncFile(

@@ -6,7 +6,12 @@ import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
 import dagger.hilt.android.lifecycle.HiltViewModel
+import de.oswaldpitscheider.hivedirector.core.model.BreedingExclusion
 import de.oswaldpitscheider.hivedirector.core.model.Clock
+import de.oswaldpitscheider.hivedirector.core.model.Colony
+import de.oswaldpitscheider.hivedirector.core.model.NeedleTest
+import de.oswaldpitscheider.hivedirector.core.model.QueenAssignment
+import de.oswaldpitscheider.hivedirector.core.model.SugarTest
 import de.oswaldpitscheider.hivedirector.core.model.Queen
 import de.oswaldpitscheider.hivedirector.core.model.QueenStatus
 import de.oswaldpitscheider.hivedirector.core.model.TimeZoneProvider
@@ -14,6 +19,7 @@ import de.oswaldpitscheider.hivedirector.core.model.calculation.QueenColour
 import de.oswaldpitscheider.hivedirector.core.model.calculation.Queens
 import de.oswaldpitscheider.hivedirector.core.model.repository.ColonyRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.QueenRepository
+import de.oswaldpitscheider.hivedirector.core.model.repository.VarroaTestRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.WriteResult
 import de.oswaldpitscheider.hivedirector.core.model.validation.ValidationError
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -44,6 +50,10 @@ data class QueenPage(
     val colonies: List<QueenColonyRow>,
     /** QN-12, QN-13: the colony she heads, or null. */
     val currentColonyId: UUID?,
+    /** BT-11: her tests of the colonies, from the days she headed them, newest first. */
+    val varroa: List<VarroaRow> = emptyList(),
+    /** BT-12: why the colony she heads is excluded from breeding, or null. */
+    val exclusion: BreedingExclusion? = null,
 ) {
     val status: QueenStatus get() = queen.status
 }
@@ -59,6 +69,7 @@ class QueenViewModel @AssistedInject constructor(
     @Assisted private val id: UUID,
     private val queens: QueenRepository,
     colonies: ColonyRepository,
+    tests: VarroaTestRepository,
     private val clock: Clock,
     private val zones: TimeZoneProvider,
 ) : ViewModel() {
@@ -71,12 +82,26 @@ class QueenViewModel @AssistedInject constructor(
     private val ending = MutableStateFlow<QueenEnding?>(null)
 
     // Eagerly: the page stays current while the form is on top of it.
-    val state: StateFlow<QueenState> = combine(
+    /** What the page reads from the repositories, in one value so [state] combines two flows. */
+    private data class Sources(
+        val queens: List<Queen>,
+        val assignments: List<QueenAssignment>,
+        val names: Map<UUID, String>,
+        val colonies: List<Colony>,
+        val needleTests: List<NeedleTest>,
+        val sugarTests: List<SugarTest>,
+    )
+
+    private val sources = combine(
         queens.observeAll(),
         queens.observeAssignments(),
         colonies.observeDisplayNames(),
-        ending,
-    ) { queenList, assignments, names, ending ->
+        combine(colonies.observeAll(), tests.observeNeedleTests(), tests.observeSugarTests(), ::Triple),
+    ) { queenList, assignments, names, (colonyList, needles, sugars) ->
+        Sources(queenList, assignments, names, colonyList, needles, sugars)
+    }
+
+    val state: StateFlow<QueenState> = combine(sources, ending) { (queenList, assignments, names, colonyList, needles, sugars), ending ->
         val queen = queenList.firstOrNull { it.meta.id == id } ?: return@combine QueenState(loading = false, closed = true)
         val byId = queenList.associateBy { it.meta.id }
         val pedigree = Queens.pedigree(queen, queenList)
@@ -90,6 +115,8 @@ class QueenViewModel @AssistedInject constructor(
             colonies = assignments.filter { it.queenId == id && !it.meta.isDeleted }.sortedByDescending { it.from }
                 .map { QueenColonyRow(it.colonyId, names[it.colonyId], it.from, it.to) },
             currentColonyId = Queens.currentOfQueen(id, assignments)?.colonyId,
+            varroa = varroaRows(needles, sugars, assignments, queenList).filter { it.queen?.id == id },
+            exclusion = Queens.currentOfQueen(id, assignments)?.let { current -> colonyList.firstOrNull { it.meta.id == current.colonyId }?.breedingExclusion },
         )
         QueenState(loading = false, page = page, ending = ending)
     }.stateIn(viewModelScope, SharingStarted.Eagerly, QueenState())

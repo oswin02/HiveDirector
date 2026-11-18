@@ -80,6 +80,8 @@ private fun kindLabel(kind: RecordKind): Int = when (kind) {
     RecordKind.STOCK_BOOKING -> R.string.sync_kind_stock_booking
     RecordKind.QUEEN -> R.string.sync_kind_queen
     RecordKind.QUEEN_ASSIGNMENT -> R.string.sync_kind_queen_assignment
+    RecordKind.NEEDLE_TEST -> R.string.sync_kind_needle_test
+    RecordKind.SUGAR_TEST -> R.string.sync_kind_sugar_test
     RecordKind.BOOKING_SUBCATEGORY -> R.string.sync_kind_booking_subcategory
     RecordKind.BOOKING -> R.string.sync_kind_booking
     RecordKind.PRODUCT -> R.string.sync_kind_product

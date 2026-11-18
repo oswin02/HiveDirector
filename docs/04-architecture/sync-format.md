@@ -1,8 +1,8 @@
 # HiveDirector – Sync Format
 
-As of: 2026-11-18. Status: binding; format 14 (M28) is in place.
+As of: 2026-11-18. Status: binding; format 15 (M28) is in place.
 
-This document describes the JSON file that devices share through the user's cloud storage, and how a sync run works. It describes format 2, which replaced format 1 (up to 0.10) in M12, and format 3, which adds the record kinds of M13 (see [format 3](#format-3)). Formats 4 to 8 add the hive types of M16, the templates of M17, the honey removal of M19, the label sizes and container types of M20 and the tasks of containers of M22 (see [format 4](#format-4) to [format 8](#format-8)). Formats 9 and 10 add the attachments and medicine purchases of M24 and, in M25, the vehicles and a file of its own for the hours and trips of each person (see [format 9](#format-9) and [format 10](#format-10)). Format 11 adds the honey quality of M26 (see [format 11](#format-11)), format 12 the contacts of the apiaries of M29 (see [format 12](#format-12)), format 13 the stock and the business file of M27 (see [format 13](#format-13)), format 14 the queens of M28 (see [format 14](#format-14)). The records inside the file are described in the [data model](../03-domain/data-model.md). The binding rules are in the [requirements](../01-product/requirements.md).
+This document describes the JSON file that devices share through the user's cloud storage, and how a sync run works. It describes format 2, which replaced format 1 (up to 0.10) in M12, and format 3, which adds the record kinds of M13 (see [format 3](#format-3)). Formats 4 to 8 add the hive types of M16, the templates of M17, the honey removal of M19, the label sizes and container types of M20 and the tasks of containers of M22 (see [format 4](#format-4) to [format 8](#format-8)). Formats 9 and 10 add the attachments and medicine purchases of M24 and, in M25, the vehicles and a file of its own for the hours and trips of each person (see [format 9](#format-9) and [format 10](#format-10)). Format 11 adds the honey quality of M26 (see [format 11](#format-11)), format 12 the contacts of the apiaries of M29 (see [format 12](#format-12)), format 13 the stock and the business file of M27 (see [format 13](#format-13)), format 14 the queens of M28 (see [format 14](#format-14)), format 15 the Varroa tests of M28 (see [format 15](#format-15)). The records inside the file are described in the [data model](../03-domain/data-model.md). The binding rules are in the [requirements](../01-product/requirements.md).
 
 ## The File
 - Name: `hivedirector-bees.json.gz`, in the folder the user selected through the system dialog (the beekeeping area, LO-03).
@@ -247,6 +247,7 @@ SAF gives no file locking. Two devices can write at nearly the same time:
 | 12 | M29: contacts of the apiaries, see [format 12](#format-12); files of format 11 are upgraded |
 | 13 | M27: stock items and bookings, the business file, see [format 13](#format-13); files of format 12 are upgraded |
 | 14 | M28: queens and their assignments, see [format 14](#format-14); files of format 13 are upgraded |
+| 15 | M28: needle and powdered sugar tests, breeding exclusion of a colony, see [format 15](#format-15); files of format 14 are upgraded |
 
 ## Format 2
 Decided in [ADR 0032](../07-decisions/0032-sync-format-2.md); the app had not been released, so there is no upgrade step from format 1: a file `hivedirector-sync.json` is not looked at, and content of format 1 is reported as damaged (LO-03).
@@ -343,6 +344,13 @@ Adds the queens of M28 ([queens and breeding](../02-features/queens-and-breeding
 - **Beekeeping file.** As format 13, plus the arrays `queens` (`studbookNumber`, `year`, `marked`, `clipped`, `breed`, `line`, `origin`, `status`, `statusDate`, `motherId`, `motherText`, `father`, `fatherQueenId`, `fatherText`, `mating`, `matingPlace`, `matingDate`, `notes`) and `queenAssignments` (`colonyId`, `queenId`, `from`, `to`), written after `stockBookings` in this order. `colonies` lose `queenYear`, `queenMarked` and `queenNotes`. The person files and the business file do not change.
 - **Upgrade from format 13.** Every live colony with one of the three queen fields gets a queen and an open assignment as the database migration makes them ([data model](../03-domain/data-model.md#queenassignment), QN-15): same derived ids, same fields, start at the earliest `from` of the colony's live placements in the file or else the UTC date of its `updatedAt`. The three fields are then removed from every colony, tombstones included.
 - **Checks.** An assignment is a child of its colony (cascade; SY-15 for one that arrives later). An assignment whose queen is deleted shows no queen. Two open assignments of one colony leave the one with the latest start as the current queen (QN-18).
+
+## Format 15
+Adds the Varroa tests and the breeding exclusion of M28 ([queens and breeding](../02-features/queens-and-breeding.md), BT-09 to BT-12).
+
+- **Beekeeping file.** As format 14, plus the arrays `needleTests` (`colonyId`, `date`, `cellsTested`, `cellsCleared`) and `sugarTests` (`colonyId`, `date`, `grossWeightTenths`, `emptyWeightTenths`, `mites`), written after `queenAssignments` in this order, and the optional field `breedingExclusion` on `colonies`. The person files and the business file do not change.
+- **Upgrade from format 14.** Nothing to convert: the arrays are empty and the field is absent.
+- **Checks.** A test is a child of its colony (cascade; SY-15 for one that arrives later).
 
 ## Tests
 Run against a fake file, never against real cloud storage.

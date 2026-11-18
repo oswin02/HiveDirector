@@ -424,4 +424,24 @@ class MigrationTest {
         }
         db.close()
     }
+
+    @Test
+    fun `BT-09 BT-10 BT-12 migration 15 to 16 adds the empty test tables and the exclusion of the colony, and keeps the colonies`() {
+        helper.createDatabase(DB_NAME, 15).apply {
+            execSQL(
+                "INSERT INTO colony (name, status, id, version, updatedAt, updatedBy, syncedVersion) " +
+                    "VALUES ('Linde', 'ACTIVE', 'c1', 4, 1760000000000, 'd1', 4)",
+            )
+            close()
+        }
+
+        val db = helper.runMigrationsAndValidate(DB_NAME, 16, true, *HiveDirectorDatabase.MIGRATIONS)
+
+        db.query("SELECT name, breedingExclusion, version, syncedVersion FROM colony").use {
+            it.moveToFirst()
+            assertEquals(listOf("Linde", null, "4", "4"), (0 until it.columnCount).map(it::getString))
+        }
+        listOf("needle_test", "sugar_test").forEach { table -> db.query("SELECT COUNT(*) FROM $table").use { it.moveToFirst(); assertEquals(0, it.getInt(0)) } }
+        db.close()
+    }
 }

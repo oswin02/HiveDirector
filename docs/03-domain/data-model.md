@@ -48,6 +48,8 @@ erDiagram
     Colony ||--o{ ColonyPlacement : "colonyId"
     Colony ||--o{ QueenAssignment : "colonyId"
     Queen ||..o{ QueenAssignment : "queenId"
+    Colony ||--o{ NeedleTest : "colonyId"
+    Colony ||--o{ SugarTest : "colonyId"
     Queen |o..o{ Queen : "motherId, fatherQueenId"
     Colony ||--o{ Inspection : "colonyId"
     Hive |o..o{ Inspection : "hiveId"
@@ -154,6 +156,7 @@ A hive standing at an apiary; together the stays are the hive's history of apiar
 | `originNotes` | String | no | E.g. the mother colony or the seller |
 | `status` | ColonyStatus | yes | `ACTIVE`, `DEAD`, `MERGED`, `SOLD`, `ABSCONDED` |
 | `inspectionIntervalDays` | Int | no | Overrides the season default. Range 1–60. |
+| `breedingExclusion` | BreedingExclusion | no | `CHALKBROOD`, `STONEBROOD`, `OTHER`: the colony is excluded from breeding (BT-12). Empty when it is not. |
 | `notes` | String | no | |
 
 - Up to database version 14 the colony carried `queenYear`, `queenMarked` and `queenNotes`. Since M28 the queen is a [record of her own](#queen) and the colony's queen is the one of its open [assignment](#queenassignment) ([ADR 0072](../07-decisions/0072-queen-as-a-record-of-its-own.md)).
@@ -217,6 +220,32 @@ A queen heading a colony from `from` until `to` (QN-10). The colony is the paren
 - A colony has at most one open assignment, a queen at most one. Assigning a queen closes the colony's open assignment and the queen's own open one on the new start date, in one transaction (QN-10, QN-12).
 - The queen of a colony on a date is the one whose assignment covers it, `to` not included; on a change day the new one applies. With two after a sync, the one with the latest start applies (QN-14, QN-18).
 - **Taken over from the colony (database version 15, sync format 14, QN-15):** every live colony with `queenYear`, `queenMarked` or `queenNotes` gets a queen with `year`, `marked` and `notes` from them, status `ACTIVE`, and an open assignment. The assignment starts at the earliest `from` of the colony's live placements, or else on the UTC date of the colony's `updatedAt`, because a colony has no creation date. Both records take `version` 1, `updatedAt` and `updatedBy` from the colony, and their ids are derived from the colony's id, so every device that converts the same colony creates the same records.
+
+### NeedleTest
+A needle test of a colony (BT-09). The colony is the parent: deleting the colony deletes its tests.
+
+| Field | Type | Required | Notes |
+|---|---|---|---|
+| `colonyId` | UUID | yes | Hard reference: the parent |
+| `date` | LocalDate | yes | Not in the future |
+| `cellsTested` | Int | yes | 1 or more; the form proposes 100 |
+| `cellsCleared` | Int | yes | Cells completely cleared after 24 hours; 0 to `cellsTested` |
+
+- The percentage cleared is calculated, not stored.
+- The queen of a test is the one assigned to the colony on `date` (QN-14, BT-11); it is not stored.
+
+### SugarTest
+A powdered sugar test of a colony (BT-10). The colony is the parent.
+
+| Field | Type | Required | Notes |
+|---|---|---|---|
+| `colonyId` | UUID | yes | Hard reference: the parent |
+| `date` | LocalDate | yes | Not in the future |
+| `grossWeightTenths` | Int | yes | Container with bees in tenths of a gram (1524 = 152.4 g), above 0. The guide's example needs one decimal place, so this is an exception to the whole grams above. |
+| `emptyWeightTenths` | Int | yes | Empty container in tenths of a gram, 0 or more; not above `grossWeightTenths` |
+| `mites` | Int | yes | 0 or more |
+
+- Bee weight = `grossWeightTenths` - `emptyWeightTenths`; bees = bee weight / 10 g x 100, rounded to a whole number; infestation in percent = mites / bees x 100, rounded to one place. All calculated, not stored. A bee weight of 0 has no infestation.
 
 ### Inspection
 | Field | Type | Required | Notes |
@@ -730,6 +759,8 @@ Apps updated from a version before 0.8.0 kept everything in the settings store. 
 | M29 | `Contact`, `Apiary.contactId` ([apiary contacts](../02-features/apiary-contacts.md)); database version 13 adds the table and the column empty; sync format 12 |
 | M27 | `StockItem`, `StockBooking`, the item references of `HarvestFilling` (beekeeping file); `Booking`, `BookingSubcategory`, `Product`, `Customer`, `Sale`, `SaleLine`, `HoneyCorrection`, `Attachment.bookingId` (business file) ([ADR 0076](../07-decisions/0076-business-folder-and-stock-in-the-beekeeping-file.md), [ADR 0077](../07-decisions/0077-honey-and-material-stock-calculated-from-records.md)); database version 14 adds the tables and columns empty; sync format 13 |
 | M28 | `Queen`, `QueenAssignment`; `Colony.queenYear`, `queenMarked` and `queenNotes` removed ([ADR 0072](../07-decisions/0072-queen-as-a-record-of-its-own.md)); database version 15 converts the colony fields into queens with assignments; sync format 14 |
+| M28 (#169) | `NeedleTest`, `SugarTest`; `Colony.breedingExclusion`; database version 16 adds the tables and the column empty; sync format 15 |
+| M28 (#169) | `NeedleTest`, `SugarTest`; `Colony.breedingExclusion`; database version 16 adds the tables and the column empty; sync format 15 |
 
 ## Open Questions
 Open points about the data model are collected in [open questions](../08-delivery/open-questions.md).

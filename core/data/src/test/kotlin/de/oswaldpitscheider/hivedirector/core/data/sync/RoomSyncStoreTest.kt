@@ -51,7 +51,11 @@ import de.oswaldpitscheider.hivedirector.core.model.sync.SyncItem
 import de.oswaldpitscheider.hivedirector.core.model.validation.PersonInput
 import de.oswaldpitscheider.hivedirector.core.model.repository.WriteResult
 import de.oswaldpitscheider.hivedirector.core.model.validation.ColonyInput
+import de.oswaldpitscheider.hivedirector.core.model.BreedingExclusion
+import de.oswaldpitscheider.hivedirector.core.model.Colony
+import de.oswaldpitscheider.hivedirector.core.model.NeedleTest
 import de.oswaldpitscheider.hivedirector.core.model.Queen
+import de.oswaldpitscheider.hivedirector.core.model.SugarTest
 import de.oswaldpitscheider.hivedirector.core.model.QueenAssignment
 import de.oswaldpitscheider.hivedirector.core.model.validation.QueenInput
 import de.oswaldpitscheider.hivedirector.core.data.repository.RoomQueenRepository
@@ -280,6 +284,19 @@ class RoomSyncStoreTest : DatabaseTest() {
         val queen = Queen(RecordMeta(ids.newId(), 1, now, device, null), studbookNumber = "BZ 7", year = 2025, motherText = "Huber")
         val assignment = QueenAssignment(RecordMeta(ids.newId(), 1, now, device, null), ids.newId(), queen.meta.id, LocalDate.of(2026, 5, 1))
         val items = listOf(SyncItem.Live(queen), SyncItem.Live(assignment))
+
+        store.save(items, LocalRecords.NONE, purgeBefore = now.minusSeconds(1))
+
+        assertEquals(items.toSet(), store.read().items.toSet())
+        assertEquals(0, store.observeUnsynced().first())
+    }
+
+    @Test
+    fun `BT-09 BT-10 BT-12 the Varroa tests and the exclusion of a colony are saved from the file and read back`() = runTest {
+        val colony = Colony(RecordMeta(ids.newId(), 1, now, device, null), "Linde", breedingExclusion = BreedingExclusion.STONEBROOD)
+        val needle = NeedleTest(RecordMeta(ids.newId(), 1, now, device, null), colony.meta.id, LocalDate.of(2026, 7, 2), 100, 87)
+        val sugar = SugarTest(RecordMeta(ids.newId(), 1, now, device, null), colony.meta.id, LocalDate.of(2026, 7, 3), 1524, 830, 5)
+        val items = listOf(SyncItem.Live(colony), SyncItem.Live(needle), SyncItem.Live(sugar))
 
         store.save(items, LocalRecords.NONE, purgeBefore = now.minusSeconds(1))
 

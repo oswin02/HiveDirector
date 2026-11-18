@@ -14,7 +14,9 @@ import de.oswaldpitscheider.hivedirector.core.model.Product
 import de.oswaldpitscheider.hivedirector.core.model.Sale
 import de.oswaldpitscheider.hivedirector.core.model.SaleLine
 import de.oswaldpitscheider.hivedirector.core.model.Queen
+import de.oswaldpitscheider.hivedirector.core.model.NeedleTest
 import de.oswaldpitscheider.hivedirector.core.model.QueenAssignment
+import de.oswaldpitscheider.hivedirector.core.model.SugarTest
 import de.oswaldpitscheider.hivedirector.core.model.StockBooking
 import de.oswaldpitscheider.hivedirector.core.model.StockItem
 import de.oswaldpitscheider.hivedirector.core.model.ContainerType
@@ -85,6 +87,8 @@ internal object RecordSubjects {
             // A queen is named by her number or her year, never by her notes (ER-02).
             is Queen -> record.studbookNumber ?: record.year?.toString()
             is QueenAssignment -> named(record.colonyId)
+            is NeedleTest -> named(record.colonyId)
+            is SugarTest -> named(record.colonyId)
             is BookingSubcategory -> record.name
             is Product -> record.name
             // Money and customers name nothing in notices: they show on devices of the operation's staff too (BU-12, ER-02).
@@ -112,6 +116,8 @@ internal object RecordSubjects {
         is Trip -> record.date
         is StockBooking -> record.date
         is QueenAssignment -> record.from
+        is NeedleTest -> record.date
+        is SugarTest -> record.date
         is Booking -> record.date
         is Sale -> record.date
         is HoneyCorrection -> record.date
