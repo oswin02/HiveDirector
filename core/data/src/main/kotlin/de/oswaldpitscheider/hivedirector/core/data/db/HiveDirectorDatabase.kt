@@ -7,7 +7,9 @@ import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 import de.oswaldpitscheider.hivedirector.core.model.calculation.HiveStays
 import de.oswaldpitscheider.hivedirector.core.model.calculation.HiveTypePrefixes
+import de.oswaldpitscheider.hivedirector.core.model.calculation.Queens
 import java.time.Instant
+import java.time.LocalDate
 import java.time.ZoneOffset
 import java.util.UUID
 
@@ -50,6 +52,8 @@ import java.util.UUID
         SaleEntity::class,
         SaleLineEntity::class,
         HoneyCorrectionEntity::class,
+        QueenEntity::class,
+        QueenAssignmentEntity::class,
     ],
     version = HiveDirectorDatabase.VERSION,
     exportSchema = true,
@@ -118,10 +122,12 @@ abstract class HiveDirectorDatabase : RoomDatabase() {
 
     abstract fun harvestCleaningDao(): HarvestCleaningDao
 
+    abstract fun queenDao(): QueenDao
+
     abstract fun syncDao(): SyncDao
 
     companion object {
-        const val VERSION = 14
+        const val VERSION = 15
 
         /** LO-08: a colony's name becomes optional. SQLite cannot drop NOT NULL, so the table is rebuilt. */
         private val MIGRATION_1_2 = object : Migration(1, 2) {
@@ -419,7 +425,77 @@ abstract class HiveDirectorDatabase : RoomDatabase() {
             }
         }
 
+        /**
+         * QN-15: the queen columns of each live colony become a queen with an open assignment, with ids derived from the
+         * colony (ADR 0072), and the colony table is rebuilt without them.
+         */
+        private val MIGRATION_14_15 = object : Migration(14, 15) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    "CREATE TABLE IF NOT EXISTS `queen` (`studbookNumber` TEXT, `year` INTEGER, `marked` INTEGER, `clipped` INTEGER, `breed` TEXT, " +
+                        "`line` TEXT, `origin` TEXT, `status` TEXT NOT NULL, `statusDate` TEXT, `motherId` TEXT, `motherText` TEXT, `father` TEXT, " +
+                        "`fatherQueenId` TEXT, `fatherText` TEXT, `mating` TEXT, `matingPlace` TEXT, `matingDate` TEXT, `notes` TEXT, " +
+                        "`id` TEXT NOT NULL, `version` INTEGER NOT NULL, `updatedAt` INTEGER NOT NULL, `updatedBy` TEXT NOT NULL, `deletedAt` INTEGER, " +
+                        "`syncedVersion` INTEGER, PRIMARY KEY(`id`))",
+                )
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_queen_motherId` ON `queen` (`motherId`)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_queen_fatherQueenId` ON `queen` (`fatherQueenId`)")
+                db.execSQL(
+                    "CREATE TABLE IF NOT EXISTS `queen_assignment` (`colonyId` TEXT NOT NULL, `queenId` TEXT NOT NULL, `fromDate` TEXT NOT NULL, " +
+                        "`toDate` TEXT, `id` TEXT NOT NULL, `version` INTEGER NOT NULL, `updatedAt` INTEGER NOT NULL, `updatedBy` TEXT NOT NULL, " +
+                        "`deletedAt` INTEGER, `syncedVersion` INTEGER, PRIMARY KEY(`id`))",
+                )
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_queen_assignment_colonyId` ON `queen_assignment` (`colonyId`)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_queen_assignment_queenId` ON `queen_assignment` (`queenId`)")
+                val sql = "SELECT id, queenYear, queenMarked, queenNotes, updatedAt, updatedBy FROM colony WHERE deletedAt IS NULL " +
+                    "AND (queenYear IS NOT NULL OR queenMarked IS NOT NULL OR queenNotes IS NOT NULL)"
+                db.query(sql).use { rows ->
+                    while (rows.moveToNext()) {
+                        val colonyId = rows.getString(0)
+                        val starts = db.query(
+                            "SELECT fromDate FROM colony_placement WHERE colonyId = ? AND deletedAt IS NULL",
+                            arrayOf<Any>(colonyId),
+                        ).use { p -> buildList { while (p.moveToNext()) add(LocalDate.parse(p.getString(0))) } }
+                        val (queen, assignment) = Queens.takenOver(
+                            colonyId = UUID.fromString(colonyId),
+                            year = if (rows.isNull(1)) null else rows.getInt(1),
+                            marked = if (rows.isNull(2)) null else rows.getInt(2) != 0,
+                            notes = rows.getString(3),
+                            updatedAt = Instant.ofEpochMilli(rows.getLong(4)),
+                            updatedBy = UUID.fromString(rows.getString(5)),
+                            placementStarts = starts,
+                        ) ?: continue
+                        db.execSQL(
+                            "INSERT INTO queen (year, marked, notes, status, id, version, updatedAt, updatedBy) VALUES (?, ?, ?, ?, ?, 1, ?, ?)",
+                            arrayOf<Any?>(
+                                queen.year, queen.marked?.let { if (it) 1 else 0 }, queen.notes, queen.status.code, queen.meta.id.toString(),
+                                queen.meta.updatedAt.toEpochMilli(), queen.meta.updatedBy.toString(),
+                            ),
+                        )
+                        db.execSQL(
+                            "INSERT INTO queen_assignment (colonyId, queenId, fromDate, id, version, updatedAt, updatedBy) VALUES (?, ?, ?, ?, 1, ?, ?)",
+                            arrayOf<Any>(
+                                colonyId, queen.meta.id.toString(), assignment.from.toString(), assignment.meta.id.toString(),
+                                assignment.meta.updatedAt.toEpochMilli(), assignment.meta.updatedBy.toString(),
+                            ),
+                        )
+                    }
+                }
+                db.execSQL(
+                    "CREATE TABLE `colony_new` (`name` TEXT, `origin` TEXT, `originNotes` TEXT, `status` TEXT NOT NULL, `inspectionIntervalDays` INTEGER, " +
+                        "`notes` TEXT, `id` TEXT NOT NULL, `version` INTEGER NOT NULL, `updatedAt` INTEGER NOT NULL, `updatedBy` TEXT NOT NULL, " +
+                        "`deletedAt` INTEGER, `syncedVersion` INTEGER, PRIMARY KEY(`id`))",
+                )
+                db.execSQL(
+                    "INSERT INTO `colony_new` SELECT name, origin, originNotes, status, inspectionIntervalDays, notes, id, version, updatedAt, " +
+                        "updatedBy, deletedAt, syncedVersion FROM `colony`",
+                )
+                db.execSQL("DROP TABLE `colony`")
+                db.execSQL("ALTER TABLE `colony_new` RENAME TO `colony`")
+            }
+        }
+
         /** Every schema change adds its migration here, with a test in MigrationTest. */
-        val MIGRATIONS: Array<Migration> = arrayOf(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9, MIGRATION_9_10, MIGRATION_10_11, MIGRATION_11_12, MIGRATION_12_13, MIGRATION_13_14)
+        val MIGRATIONS: Array<Migration> = arrayOf(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9, MIGRATION_9_10, MIGRATION_10_11, MIGRATION_11_12, MIGRATION_12_13, MIGRATION_13_14, MIGRATION_14_15)
     }
 }

@@ -28,7 +28,8 @@ interface SyncDao {
             "UNION ALL SELECT id, version FROM stock_booking UNION ALL SELECT id, version FROM booking " +
             "UNION ALL SELECT id, version FROM booking_subcategory UNION ALL SELECT id, version FROM product " +
             "UNION ALL SELECT id, version FROM customer UNION ALL SELECT id, version FROM sale " +
-            "UNION ALL SELECT id, version FROM sale_line UNION ALL SELECT id, version FROM honey_correction",
+            "UNION ALL SELECT id, version FROM sale_line UNION ALL SELECT id, version FROM honey_correction " +
+            "UNION ALL SELECT id, version FROM queen UNION ALL SELECT id, version FROM queen_assignment",
     )
     suspend fun versions(): List<RecordVersion>
 
@@ -257,6 +258,24 @@ interface SyncDao {
     @Query("DELETE FROM contact WHERE deletedAt IS NOT NULL AND deletedAt < :before")
     suspend fun purgeContacts(before: Instant)
 
+    @Query("SELECT * FROM queen")
+    suspend fun allQueens(): List<QueenEntity>
+
+    @Upsert
+    suspend fun upsertQueens(rows: List<QueenEntity>)
+
+    @Query("DELETE FROM queen WHERE deletedAt IS NOT NULL AND deletedAt < :before")
+    suspend fun purgeQueens(before: Instant)
+
+    @Query("SELECT * FROM queen_assignment")
+    suspend fun allQueenAssignments(): List<QueenAssignmentEntity>
+
+    @Upsert
+    suspend fun upsertQueenAssignments(rows: List<QueenAssignmentEntity>)
+
+    @Query("DELETE FROM queen_assignment WHERE deletedAt IS NOT NULL AND deletedAt < :before")
+    suspend fun purgeQueenAssignments(before: Instant)
+
     @Query("SELECT * FROM stock_item")
     suspend fun allStockItems(): List<StockItemEntity>
 
@@ -453,7 +472,9 @@ private const val UNSYNCED_BEES = "SELECT " +
     "(SELECT COUNT(*) FROM harvest_cleaning WHERE " + UNSYNCED + ") + " +
     "(SELECT COUNT(*) FROM contact WHERE " + UNSYNCED + ") + " +
     "(SELECT COUNT(*) FROM stock_item WHERE " + UNSYNCED + ") + " +
-    "(SELECT COUNT(*) FROM stock_booking WHERE " + UNSYNCED + ")"
+    "(SELECT COUNT(*) FROM stock_booking WHERE " + UNSYNCED + ") + " +
+    "(SELECT COUNT(*) FROM queen WHERE " + UNSYNCED + ") + " +
+    "(SELECT COUNT(*) FROM queen_assignment WHERE " + UNSYNCED + ")"
 
 /** BU-10: the records of the business file, receipts of bookings included. */
 private const val BUSINESS_COUNTS =

@@ -1,0 +1,123 @@
+package de.oswaldpitscheider.hivedirector.feature.queens
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import dagger.assisted.Assisted
+import dagger.assisted.AssistedFactory
+import dagger.assisted.AssistedInject
+import dagger.hilt.android.lifecycle.HiltViewModel
+import de.oswaldpitscheider.hivedirector.core.model.Clock
+import de.oswaldpitscheider.hivedirector.core.model.Queen
+import de.oswaldpitscheider.hivedirector.core.model.QueenStatus
+import de.oswaldpitscheider.hivedirector.core.model.TimeZoneProvider
+import de.oswaldpitscheider.hivedirector.core.model.calculation.QueenColour
+import de.oswaldpitscheider.hivedirector.core.model.calculation.Queens
+import de.oswaldpitscheider.hivedirector.core.model.repository.ColonyRepository
+import de.oswaldpitscheider.hivedirector.core.model.repository.QueenRepository
+import de.oswaldpitscheider.hivedirector.core.model.repository.WriteResult
+import de.oswaldpitscheider.hivedirector.core.model.validation.ValidationError
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+import java.time.LocalDate
+import java.util.UUID
+
+/** A colony the queen headed, with the dates (QN-11). */
+data class QueenColonyRow(val colonyId: UUID, val colonyName: String?, val from: LocalDate, val to: LocalDate?)
+
+/** What the page of a queen shows (QN-01 to QN-08, QN-11). */
+data class QueenPage(
+    val queen: Queen,
+    val colour: QueenColour?,
+    /** QN-05: the own queen that is her mother, or null. */
+    val mother: QueenOption?,
+    /** QN-06: the own queen named as the father's source, or null. */
+    val fatherQueen: QueenOption?,
+    /** QN-08: mother, grandmother and so on, as far as they are known. */
+    val pedigree: List<QueenOption>,
+    /** QN-08: the mother from outside that ends the pedigree, or null. */
+    val pedigreeEnd: String?,
+    val colonies: List<QueenColonyRow>,
+    /** QN-12, QN-13: the colony she heads, or null. */
+    val currentColonyId: UUID?,
+) {
+    val status: QueenStatus get() = queen.status
+}
+
+/** QN-13: the end of her assignment while the dialog shows; [status] null keeps her status. */
+data class QueenEnding(val on: LocalDate, val status: QueenStatus?, val error: ValidationError? = null, val latest: LocalDate = on)
+
+data class QueenState(val loading: Boolean = true, val page: QueenPage? = null, val ending: QueenEnding? = null, val closed: Boolean = false)
+
+/** QN-01 to QN-13: a queen with her pedigree and her colonies; ends her assignment with the status that follows. */
+@HiltViewModel(assistedFactory = QueenViewModel.Factory::class)
+class QueenViewModel @AssistedInject constructor(
+    @Assisted private val id: UUID,
+    private val queens: QueenRepository,
+    colonies: ColonyRepository,
+    private val clock: Clock,
+    private val zones: TimeZoneProvider,
+) : ViewModel() {
+
+    @AssistedFactory
+    interface Factory {
+        fun create(id: UUID): QueenViewModel
+    }
+
+    private val ending = MutableStateFlow<QueenEnding?>(null)
+
+    // Eagerly: the page stays current while the form is on top of it.
+    val state: StateFlow<QueenState> = combine(
+        queens.observeAll(),
+        queens.observeAssignments(),
+        colonies.observeDisplayNames(),
+        ending,
+    ) { queenList, assignments, names, ending ->
+        val queen = queenList.firstOrNull { it.meta.id == id } ?: return@combine QueenState(loading = false, closed = true)
+        val byId = queenList.associateBy { it.meta.id }
+        val pedigree = Queens.pedigree(queen, queenList)
+        val page = QueenPage(
+            queen = queen,
+            colour = QueenColour.forYear(queen.year),
+            mother = queen.motherId?.let(byId::get)?.option(),
+            fatherQueen = queen.fatherQueenId?.let(byId::get)?.option(),
+            pedigree = pedigree.map { it.option() },
+            pedigreeEnd = (pedigree.lastOrNull() ?: queen).motherText.takeIf { pedigree.size < Queens.PEDIGREE_GENERATIONS },
+            colonies = assignments.filter { it.queenId == id && !it.meta.isDeleted }.sortedByDescending { it.from }
+                .map { QueenColonyRow(it.colonyId, names[it.colonyId], it.from, it.to) },
+            currentColonyId = Queens.currentOfQueen(id, assignments)?.colonyId,
+        )
+        QueenState(loading = false, page = page, ending = ending)
+    }.stateIn(viewModelScope, SharingStarted.Eagerly, QueenState())
+
+    /** QN-13: asks for the day and what became of her; dead is the most common reason. */
+    fun requestEnd() {
+        val today = today()
+        ending.value = QueenEnding(on = today, status = QueenStatus.DEAD, latest = today)
+    }
+
+    fun updateEnd(value: QueenEnding) {
+        ending.value = value.copy(error = null)
+    }
+
+    fun dismissEnd() {
+        ending.value = null
+    }
+
+    fun confirmEnd() {
+        val value = ending.value ?: return
+        val colonyId = state.value.page?.currentColonyId ?: return dismissEnd()
+        viewModelScope.launch {
+            when (val result = queens.end(colonyId, value.on, value.status)) {
+                is WriteResult.Rejected -> ending.update { it?.copy(error = result.errors.first()) }
+                is WriteResult.Saved, WriteResult.NotFound -> ending.value = null
+            }
+        }
+    }
+
+    private fun today(): LocalDate = clock.now().atZone(zones.zone()).toLocalDate()
+}

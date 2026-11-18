@@ -82,11 +82,6 @@
     <string name="hives_colony_no_hive">No hive</string>
     <string name="hives_colony_status">Status</string>
     <string name="hives_colony_leaves_hive">The colony moves out of its hive today.</string>
-    <string name="hives_colony_queen">Queen</string>
-    <string name="hives_colony_queen_year">Queen year</string>
-    <string name="hives_colony_queen_year_unknown">Not given</string>
-    <string name="hives_colony_queen_marked">Queen marked</string>
-    <string name="hives_colony_queen_notes">Queen notes</string>
     <string name="hives_colony_origin">Origin</string>
     <string name="hives_colony_origin_unknown">Not given</string>
     <string name="hives_colony_origin_notes">Origin notes</string>
@@ -97,11 +92,6 @@
     <string name="hives_deleted_hive">Deleted hive</string>
     <string name="hives_colony_delete_title">Delete colony?</string>
     <string name="hives_colony_delete_text">Its placements, inspections, treatments and tasks are deleted too. Harvest entries are kept.</string>
-    <string name="hives_queen_white">White</string>
-    <string name="hives_queen_yellow">Yellow</string>
-    <string name="hives_queen_red">Red</string>
-    <string name="hives_queen_green">Green</string>
-    <string name="hives_queen_blue">Blue</string>
     <string name="hives_status_colony_active">Active</string>
     <string name="hives_status_dead">Dead</string>
     <string name="hives_status_merged">Merged</string>
@@ -113,7 +103,6 @@
     <string name="hives_origin_package">Package bees</string>
     <string name="hives_origin_other">Other</string>
     <string name="hives_error_interval_range">Between 1 and 60 days.</string>
-    <string name="hives_error_queen_year_range">Between 2000 and the current year.</string>
     <string name="hives_error_hive_taken">This hive is no longer free.</string>
     <string name="hives_move">Move</string>
     <string name="hives_place">Put into a hive</string>
@@ -270,4 +259,5 @@
     <string name="hives_error_phone_missing">Enter a phone number</string>
     <string name="hives_error_phone_invalid">At least 3 digits; only digits, spaces and + - ( ) /, up to 30 characters</string>
     <string name="hives_error_name_too_long">At most 60 characters</string>
+    <string name="hives_queens">Queens</string>
 </resources>

@@ -17,7 +17,7 @@ class LargeOperationsScaleTest {
     @Test
     fun `LO-01 the colony list builds in less than 300 ms with the reference data`() {
         val millis = fastestMillis {
-            ColonyListItems.build(data.colonies, data.placements, data.hives, data.apiaries, data.inspections, data.treatments, SeasonIntervals.DEFAULT, TODAY)
+            ColonyListItems.build(data.colonies, data.placements, data.hives, data.apiaries, data.inspections, data.treatments, SeasonIntervals.DEFAULT, TODAY, data.queens, data.queenAssignments)
         }
 
         assertTrue(millis < 300, "$millis ms")

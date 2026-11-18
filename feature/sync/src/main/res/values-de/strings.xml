@@ -97,6 +97,8 @@
     <string name="sync_kind_contact">Kontakt</string>
     <string name="sync_kind_stock_item">Lagerartikel</string>
     <string name="sync_kind_stock_booking">Lagerbuchung</string>
+    <string name="sync_kind_queen">Königin</string>
+    <string name="sync_kind_queen_assignment">Königin eines Volks</string>
     <string name="sync_kind_booking_subcategory">Unterkategorie</string>
     <string name="sync_kind_booking">Buchung</string>
     <string name="sync_kind_product">Produkt</string>

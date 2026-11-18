@@ -51,6 +51,10 @@ import de.oswaldpitscheider.hivedirector.core.model.sync.SyncItem
 import de.oswaldpitscheider.hivedirector.core.model.validation.PersonInput
 import de.oswaldpitscheider.hivedirector.core.model.repository.WriteResult
 import de.oswaldpitscheider.hivedirector.core.model.validation.ColonyInput
+import de.oswaldpitscheider.hivedirector.core.model.Queen
+import de.oswaldpitscheider.hivedirector.core.model.QueenAssignment
+import de.oswaldpitscheider.hivedirector.core.model.validation.QueenInput
+import de.oswaldpitscheider.hivedirector.core.data.repository.RoomQueenRepository
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
@@ -268,6 +272,33 @@ class RoomSyncStoreTest : DatabaseTest() {
         store.save(listOf(SyncItem.Live(changed)), read, purgeBefore = now.minusSeconds(1))
 
         assertEquals("0471 999", contacts.observe(anna.meta.id).first()?.phone)
+        assertEquals(0, store.observeUnsynced().first())
+    }
+
+    @Test
+    fun `QN-18 queens and their assignments are saved from the file and read back`() = runTest {
+        val queen = Queen(RecordMeta(ids.newId(), 1, now, device, null), studbookNumber = "BZ 7", year = 2025, motherText = "Huber")
+        val assignment = QueenAssignment(RecordMeta(ids.newId(), 1, now, device, null), ids.newId(), queen.meta.id, LocalDate.of(2026, 5, 1))
+        val items = listOf(SyncItem.Live(queen), SyncItem.Live(assignment))
+
+        store.save(items, LocalRecords.NONE, purgeBefore = now.minusSeconds(1))
+
+        assertEquals(items.toSet(), store.read().items.toSet())
+        assertEquals(0, store.observeUnsynced().first())
+    }
+
+    @Test
+    fun `QN-18 a queen changed here counts as unsynced, and a change from another device is saved`() = runTest {
+        val queens = RoomQueenRepository(db, clock, ids, devices) { java.time.ZoneOffset.UTC }
+        val queen = (queens.create(QueenInput(year = 2025)) as WriteResult.Saved).value
+        assertEquals(1, store.observeUnsynced().first())
+        store.save(listOf(SyncItem.Live(queen)), store.read(), purgeBefore = now.minusSeconds(1))
+        val read = store.read()
+
+        val changed = queen.copy(meta = queen.meta.copy(version = 2), marked = true)
+        store.save(listOf(SyncItem.Live(changed)), read, purgeBefore = now.minusSeconds(1))
+
+        assertEquals(true, queens.observe(queen.meta.id).first()?.marked)
         assertEquals(0, store.observeUnsynced().first())
     }
 

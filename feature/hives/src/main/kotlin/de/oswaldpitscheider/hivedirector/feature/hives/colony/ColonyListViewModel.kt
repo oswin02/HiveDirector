@@ -7,6 +7,8 @@ import de.oswaldpitscheider.hivedirector.core.data.di.ComputationDispatcher
 import de.oswaldpitscheider.hivedirector.core.model.Apiary
 import de.oswaldpitscheider.hivedirector.core.model.Clock
 import de.oswaldpitscheider.hivedirector.core.model.Colony
+import de.oswaldpitscheider.hivedirector.core.model.Queen
+import de.oswaldpitscheider.hivedirector.core.model.QueenAssignment
 import de.oswaldpitscheider.hivedirector.core.model.ColonyPlacement
 import de.oswaldpitscheider.hivedirector.core.model.ColonySelection
 import de.oswaldpitscheider.hivedirector.feature.hives.apiary.navigateLink
@@ -17,6 +19,7 @@ import de.oswaldpitscheider.hivedirector.core.model.calculation.NaturalOrder
 import de.oswaldpitscheider.hivedirector.core.model.repository.ApiaryRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.ColonyRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.HiveRepository
+import de.oswaldpitscheider.hivedirector.core.model.repository.QueenRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.InspectionRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.SettingsRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.TreatmentRepository
@@ -45,7 +48,7 @@ data class ColonyListItem(
     /** Display name of the hive the colony lives in, or null. */
     val hiveName: String?,
     val status: ColonyStatus,
-    /** HM-23, LF-03: the queen year for the badge, or null. */
+    /** QN-16, HM-23, LF-03: the year of the current queen for the badge, or null. */
     val queenYear: Int?,
     /** LF-04: how long ago the latest inspection was. */
     val inspectionAge: InspectionAge = InspectionAge(InspectionAge.Unit.NONE, 0),
@@ -87,6 +90,7 @@ class ColonyListViewModel @Inject constructor(
     treatments: TreatmentRepository,
     settings: SettingsRepository,
     private val selection: ColonySelection,
+    queens: QueenRepository,
     clock: Clock,
     zones: TimeZoneProvider,
     @param:ComputationDispatcher private val computation: CoroutineDispatcher,
@@ -96,12 +100,16 @@ class ColonyListViewModel @Inject constructor(
 
     private val today = clock.now().atZone(zones.zone()).toLocalDate()
 
+    /** QN-16: the queens with their assignments, for the badge of each colony's current queen. */
+    private val queenRecords = combine(queens.observeAll(), queens.observeAssignments()) { queenList, assignments -> queenList to assignments }
+
     private val records = combine(
         colonies.observeAll(),
         colonies.observeAllPlacements(),
         hives.observeAll(),
         apiaries.observeAll(),
-    ) { colonyList, placements, hiveList, apiaryList -> Records(colonyList, placements, hiveList, apiaryList) }
+        queenRecords,
+    ) { colonyList, placements, hiveList, apiaryList, (queenList, assignments) -> Records(colonyList, placements, hiveList, apiaryList, queenList, assignments) }
 
     private val groups = combine(
         records,
@@ -109,7 +117,7 @@ class ColonyListViewModel @Inject constructor(
         treatments.observeAll(),
         settings.seasonIntervals,
     ) { records, inspectionList, treatmentList, seasons ->
-        ColonyListItems.build(records.colonies, records.placements, records.hives, records.apiaries, inspectionList, treatmentList, seasons, today)
+        ColonyListItems.build(records.colonies, records.placements, records.hives, records.apiaries, inspectionList, treatmentList, seasons, today, records.queens, records.queenAssignments)
     }.flowOn(computation)
 
     private data class Records(
@@ -117,6 +125,8 @@ class ColonyListViewModel @Inject constructor(
         val placements: List<ColonyPlacement>,
         val hives: List<Hive>,
         val apiaries: List<Apiary>,
+        val queens: List<Queen>,
+        val queenAssignments: List<QueenAssignment>,
     )
 
     private val query = MutableStateFlow("")

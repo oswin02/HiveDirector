@@ -105,6 +105,12 @@ import de.oswaldpitscheider.hivedirector.feature.sales.BatchSalesRoute
 import de.oswaldpitscheider.hivedirector.feature.sales.BatchStockLink
 import de.oswaldpitscheider.hivedirector.feature.sales.salesEntries
 import de.oswaldpitscheider.hivedirector.feature.stock.stockEntries
+import de.oswaldpitscheider.hivedirector.feature.queens.ColonyQueen
+import de.oswaldpitscheider.hivedirector.feature.queens.QueenAssignRoute
+import de.oswaldpitscheider.hivedirector.feature.queens.QueenEditRoute
+import de.oswaldpitscheider.hivedirector.feature.queens.QueenRoute
+import de.oswaldpitscheider.hivedirector.feature.queens.QueensRoute
+import de.oswaldpitscheider.hivedirector.feature.queens.queensEntries
 import de.oswaldpitscheider.hivedirector.feature.time.timeEntries
 import de.oswaldpitscheider.hivedirector.feature.templates.BatchTemplateRoute
 import de.oswaldpitscheider.hivedirector.feature.templates.TemplatesRoute
@@ -253,6 +259,13 @@ fun HiveDirectorApp(
                         harvest = { entry, batch -> HarvestHistoryRow(entry, batch) },
                         removal = { HarvestRemovalHistoryRow(it, onOpen = { backStack.navigate(RemovalEditRoute(it.colonyId, it.meta.id)) }) },
                     ),
+                    queens = { backStack.navigate(QueensRoute) },
+                )
+                queensEntries(
+                    navigate = backStack::navigate,
+                    back = { backStack.back() },
+                    // QN-11: a colony the queen headed opens its detail.
+                    openColony = { backStack.navigate(ColonyDetailRoute(it)) },
                 )
                 inspectionsEntries(
                     back = { backStack.back() },
@@ -350,6 +363,13 @@ private fun ColonyNotices(colonyId: UUID, fromScan: Boolean, navigate: (NavKey) 
 private fun ColonySections(colonyId: UUID, navigate: (NavKey) -> Unit) {
     val showAll = { navigate(ColonyHistoryRoute(colonyId)) }
     Column {
+        // QN-11: the current queen and the earlier ones, first below the colony's facts.
+        ColonyQueen(
+            colonyId = colonyId,
+            onOpenQueen = { navigate(QueenRoute(it)) },
+            onAddQueen = { navigate(QueenEditRoute(null, colonyId)) },
+            onChangeQueen = { navigate(QueenAssignRoute(colonyId = colonyId)) },
+        )
         ColonyTasks(colonyId = colonyId, onAddTask = { navigate(TaskEditRoute(null, TaskSubject.Colony(colonyId))) }, onOpenTask = { navigate(TaskEditRoute(it)) })
         ColonyInspections(
             colonyId = colonyId,

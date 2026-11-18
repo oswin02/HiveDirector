@@ -83,7 +83,7 @@ class MappersTest {
     @Test
     fun `colony round trip stores status and origin by their codes`() {
         val colony = Colony(
-            meta(), "Linde", ColonyOrigin.SWARM, "Vom Nachbarn", 2025, true, "Carnica",
+            meta(), "Linde", ColonyOrigin.SWARM, "Vom Nachbarn",
             ColonyStatus.SOLD, 10, "Notiz",
         )
 
@@ -91,6 +91,23 @@ class MappersTest {
         assertEquals("SWARM", colony.toEntity(null).origin)
         roundTrip(colony, Colony::toEntity, ColonyEntity::toDomain)
         roundTrip(Colony(meta(), "Linde"), Colony::toEntity, ColonyEntity::toDomain)
+    }
+
+    @Test
+    fun `QN-01 QN-10 queen and assignment round trip, the kinds stored by their codes`() {
+        val queen = de.oswaldpitscheider.hivedirector.core.model.Queen(
+            meta(), "BZ 7", 2025, true, false, de.oswaldpitscheider.hivedirector.core.model.QueenBreed.CARNICA, "Troiseck",
+            de.oswaldpitscheider.hivedirector.core.model.QueenOrigin.BREEDER, de.oswaldpitscheider.hivedirector.core.model.QueenStatus.SOLD, day,
+            colonyId, null, de.oswaldpitscheider.hivedirector.core.model.QueenFather.QUEEN, hiveId, null,
+            de.oswaldpitscheider.hivedirector.core.model.QueenMating.INSEMINATION, null, day, "Notiz",
+        )
+
+        assertEquals(listOf("CARNICA", "BREEDER", "SOLD", "QUEEN", "INSEMINATION"), queen.toEntity(null).let { listOf(it.breed, it.origin, it.status, it.father, it.mating) })
+        roundTrip(queen, de.oswaldpitscheider.hivedirector.core.model.Queen::toEntity, QueenEntity::toDomain)
+        roundTrip(
+            de.oswaldpitscheider.hivedirector.core.model.QueenAssignment(meta(), colonyId, hiveId, day, day.plusDays(3)),
+            de.oswaldpitscheider.hivedirector.core.model.QueenAssignment::toEntity, QueenAssignmentEntity::toDomain,
+        )
     }
 
     @Test

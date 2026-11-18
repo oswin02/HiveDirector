@@ -75,12 +75,43 @@ data class ColonyEntity(
     val name: String?,
     val origin: String?,
     val originNotes: String?,
-    val queenYear: Int?,
-    val queenMarked: Boolean?,
-    val queenNotes: String?,
     val status: String,
     val inspectionIntervalDays: Int?,
     val notes: String?,
+)
+
+/** Since version 15 (QN-01): a queen with her pedigree; replaces the queen columns of the colony. */
+@Entity(tableName = "queen", primaryKeys = ["id"], indices = [Index("motherId"), Index("fatherQueenId")])
+data class QueenEntity(
+    @Embedded val meta: MetaColumns,
+    val studbookNumber: String?,
+    val year: Int?,
+    val marked: Boolean?,
+    val clipped: Boolean?,
+    val breed: String?,
+    val line: String?,
+    val origin: String?,
+    val status: String,
+    val statusDate: LocalDate?,
+    val motherId: UUID?,
+    val motherText: String?,
+    val father: String?,
+    val fatherQueenId: UUID?,
+    val fatherText: String?,
+    val mating: String?,
+    val matingPlace: String?,
+    val matingDate: LocalDate?,
+    val notes: String?,
+)
+
+/** Since version 15 (QN-10): a queen heading a colony. */
+@Entity(tableName = "queen_assignment", primaryKeys = ["id"], indices = [Index("colonyId"), Index("queenId")])
+data class QueenAssignmentEntity(
+    @Embedded val meta: MetaColumns,
+    val colonyId: UUID,
+    val queenId: UUID,
+    val fromDate: LocalDate,
+    val toDate: LocalDate?,
 )
 
 @Entity(tableName = "colony_placement", primaryKeys = ["id"], indices = [Index("colonyId"), Index("hiveId")])

@@ -6,10 +6,12 @@ import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import de.oswaldpitscheider.hivedirector.core.model.calculation.HiveStays
+import de.oswaldpitscheider.hivedirector.core.model.calculation.Queens
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import java.util.UUID
 
 /**
  * Every schema change adds a migration to [HiveDirectorDatabase.MIGRATIONS] and a test here
@@ -371,6 +373,54 @@ class MigrationTest {
                 it.moveToFirst()
                 assertEquals(table, 0, it.getInt(0))
             }
+        }
+        db.close()
+    }
+
+    @Test
+    fun `QN-15 migration 14 to 15 turns the queen fields of each live colony into a queen with an assignment`() {
+        val device = "0b6e1f2a-5c1d-4d8e-9a77-2f3c4b5d6e7f"
+        val c1 = "00000000-0000-4000-8000-0000000000c1"
+        val c2 = "00000000-0000-4000-8000-0000000000c2"
+        helper.createDatabase(DB_NAME, 14).apply {
+            // 1 760 000 000 000 ms is 2025-10-09 in UTC.
+            fun colony(id: String, year: String, marked: String, notes: String, deletedAt: String = "NULL") = execSQL(
+                "INSERT INTO colony (name, queenYear, queenMarked, queenNotes, status, id, version, updatedAt, updatedBy, deletedAt, syncedVersion) " +
+                    "VALUES ('Linde', $year, $marked, $notes, 'ACTIVE', '$id', 4, 1760000000000, '$device', $deletedAt, 4)",
+            )
+            colony(c1, "2024", "1", "'Calm'")
+            colony(c2, "NULL", "NULL", "'Carnica'")
+            colony("00000000-0000-4000-8000-0000000000c3", "NULL", "NULL", "NULL")
+            colony("00000000-0000-4000-8000-0000000000c4", "2023", "0", "NULL", deletedAt = "1760000000000")
+            execSQL("INSERT INTO colony_placement (colonyId, hiveId, fromDate, toDate, id, version, updatedAt, updatedBy) VALUES ('$c1', 'h1', '2025-04-20', NULL, 'p1', 1, 1000, 'd1')")
+            execSQL("INSERT INTO colony_placement (colonyId, hiveId, fromDate, toDate, id, version, updatedAt, updatedBy) VALUES ('$c1', 'h2', '2025-06-01', NULL, 'p2', 1, 1000, 'd1')")
+            execSQL("INSERT INTO colony_placement (colonyId, hiveId, fromDate, toDate, id, version, updatedAt, updatedBy, deletedAt) VALUES ('$c1', 'h3', '2024-03-01', NULL, 'p3', 1, 1000, 'd1', 1000)")
+            close()
+        }
+
+        val db = helper.runMigrationsAndValidate(DB_NAME, 15, true, *HiveDirectorDatabase.MIGRATIONS)
+
+        fun queenId(colony: String) = Queens.takenOverQueenId(UUID.fromString(colony)).toString()
+        db.query("SELECT id, year, marked, notes, status, version, updatedAt, updatedBy, deletedAt, syncedVersion FROM queen ORDER BY notes").use {
+            assertEquals(2, it.count)
+            it.moveToFirst()
+            assertEquals(listOf(queenId(c1), "2024", "1", "Calm", "ACTIVE", "1", "1760000000000", device, null, null), (0 until it.columnCount).map(it::getString))
+            it.moveToNext()
+            assertEquals(listOf(queenId(c2), null, null, "Carnica", "ACTIVE", "1", "1760000000000", device, null, null), (0 until it.columnCount).map(it::getString))
+        }
+        db.query("SELECT id, colonyId, queenId, fromDate, toDate, version, syncedVersion FROM queen_assignment ORDER BY fromDate").use {
+            assertEquals(2, it.count)
+            it.moveToFirst()
+            assertEquals(
+                listOf(Queens.takenOverAssignmentId(UUID.fromString(c1)).toString(), c1, queenId(c1), "2025-04-20", null, "1", null),
+                (0 until it.columnCount).map(it::getString),
+            )
+            it.moveToNext()
+            assertEquals(listOf(c2, queenId(c2), "2025-10-09"), (1..3).map(it::getString))
+        }
+        db.query("SELECT name, version, syncedVersion FROM colony WHERE id = '$c1'").use {
+            it.moveToFirst()
+            assertEquals(listOf("Linde", "4", "4"), (0 until it.columnCount).map(it::getString))
         }
         db.close()
     }

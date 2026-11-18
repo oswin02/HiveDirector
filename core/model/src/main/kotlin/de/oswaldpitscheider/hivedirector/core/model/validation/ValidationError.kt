@@ -274,4 +274,23 @@ enum class ValidationError {
 
     /** SA-01: another live product has this name, ignoring case. */
     PRODUCT_NAME_TAKEN,
+    /** QN-01: a queen needs a year or a stud-book number. */
+    QUEEN_YEAR_OR_NUMBER_MISSING,
+    /** QN-01: a stud-book number has at most 30 characters. */
+    QUEEN_NUMBER_TOO_LONG,
+    /** QN-01, QN-05 to QN-07: line, mother, father and mating station have at most 60 characters each. */
+    QUEEN_TEXT_TOO_LONG,
+    /** QN-04: another live queen has this stud-book number, ignoring case and spaces. */
+    QUEEN_NUMBER_TAKEN,
+    /** QN-05: the mother is an own queen or a text, not both; QN-06 the same for the father. */
+    QUEEN_MOTHER_TWICE,
+    QUEEN_FATHER_TWICE,
+    /** QN-05: a queen cannot be her own mother or the mother of one of her ancestors. */
+    QUEEN_MOTHER_CYCLE,
+    /** The queen does not exist or is deleted. */
+    QUEEN_NOT_FOUND,
+    /** QN-10: the queen heads this colony already. */
+    QUEEN_ALREADY_ASSIGNED,
+    /** QN-10, QN-13: the colony has no queen whose assignment could be ended. */
+    QUEEN_NOT_ASSIGNED,
 }

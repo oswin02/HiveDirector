@@ -100,13 +100,6 @@ private fun ColonyDetailContent(
         notices()
         val facts = buildList {
             add(Fact(stringResource(R.string.hives_colony_hive), colony.hiveName ?: stringResource(R.string.hives_colony_no_hive), colony.hiveId?.let { id -> { onOpenHive(id) } }, UiR.drawable.ic_hive))
-            colony.queenYear?.let { year ->
-                val colour = colony.queenColour
-                add(Fact(stringResource(R.string.hives_colony_queen), if (colour == null) "$year" else "$year · ${stringResource(colour.label())}"))
-            }
-            colony.queenMarked?.let {
-                add(Fact(stringResource(R.string.hives_colony_queen_marked), stringResource(if (it) UiR.string.core_ui_yes else UiR.string.core_ui_no)))
-            }
             colony.origin?.let { add(Fact(stringResource(R.string.hives_colony_origin), stringResource(it.label()))) }
             add(Fact(stringResource(R.string.hives_colony_interval), colony.inspectionIntervalDays?.toString() ?: stringResource(R.string.hives_colony_interval_default)))
         }
@@ -118,7 +111,6 @@ private fun ColonyDetailContent(
             }
         }
         colony.originNotes?.let { FactItem(stringResource(R.string.hives_colony_origin_notes), it) }
-        colony.queenNotes?.let { FactItem(stringResource(R.string.hives_colony_queen_notes), it) }
         colony.notes?.let { FactItem(stringResource(R.string.hives_colony_notes), it) }
 
         sections()

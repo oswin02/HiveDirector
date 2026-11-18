@@ -1,0 +1,39 @@
+package de.oswaldpitscheider.hivedirector.feature.queens
+
+import androidx.navigation3.runtime.EntryProviderScope
+import androidx.navigation3.runtime.NavKey
+import java.util.UUID
+
+/** The queens of the operation (QN-01 to QN-03), reached from the colony list. */
+data object QueensRoute : NavKey
+
+/** A queen with her pedigree and her colonies (QN-08, QN-11). */
+data class QueenRoute(val id: UUID) : NavKey
+
+/** A queen; a null [id] adds a new one, from [colonyId] heading that colony (QN-10). */
+data class QueenEditRoute(val id: UUID?, val colonyId: UUID? = null) : NavKey
+
+/** A queen comes to a colony: from the colony ([colonyId]) or from her page ([queenId]) (QN-10, QN-12, QN-13). */
+data class QueenAssignRoute(val colonyId: UUID? = null, val queenId: UUID? = null) : NavKey
+
+/** Screens of this feature, wired into the app's navigation by `:app` (ADR 0018). */
+fun EntryProviderScope<NavKey>.queensEntries(
+    navigate: (NavKey) -> Unit,
+    back: () -> Unit,
+    /** QN-11: opens a colony the queen headed, in the hives feature. */
+    openColony: (UUID) -> Unit,
+) {
+    entry<QueensRoute> { QueensScreen(onBack = back, onAdd = { navigate(QueenEditRoute(null)) }, onOpen = { navigate(QueenRoute(it)) }) }
+    entry<QueenRoute> { route ->
+        QueenScreen(
+            id = route.id,
+            onClose = back,
+            onEdit = { navigate(QueenEditRoute(route.id)) },
+            onAssign = { navigate(QueenAssignRoute(queenId = route.id)) },
+            onOpenQueen = { navigate(QueenRoute(it)) },
+            onOpenColony = openColony,
+        )
+    }
+    entry<QueenEditRoute> { route -> QueenEditScreen(id = route.id, colonyId = route.colonyId, onClose = back) }
+    entry<QueenAssignRoute> { route -> QueenAssignScreen(colonyId = route.colonyId, queenId = route.queenId, onClose = back) }
+}

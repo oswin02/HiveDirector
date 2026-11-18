@@ -1,6 +1,6 @@
 # Feature – Queens and Breeding (Part 1)
 
-As of: 2026-11-12. Status: **draft**, part 1 of 2. Taken up from the backlog (EXT-15) for milestone M28 on 2026-11-12. The owner breeds queens for the own need and for sale, with the Königinnenzüchter Südtirol / Südtiroler Imkerbund, and wants the Körung (testing for breeding suitability) in the app. Traits and scales follow the guide *Die Körung der Bienenrasse Carnica* of the Verband Bayerischer Carnicazüchter (VBC, 06.2016, © Gerhard Rischbeck); the guide is not copied into the repository. That Südtirol applies the same rules is an assumption ([open questions](../08-delivery/open-questions.md#ext-15-queens-breeding-and-pedigree)). Decision: [ADR 0072](../07-decisions/0072-queen-as-a-record-of-its-own.md). Premium as part of the business area ([ADR 0036](../07-decisions/0036-business-area-is-premium.md)).
+As of: 2026-11-18. Status: binding for part 1, confirmed by the owner on 2026-11-18; the criteria marked as depending on the open questions keep their interim values. Taken up from the backlog (EXT-15) for milestone M28 on 2026-11-12. The owner breeds queens for the own need and for sale, with the Königinnenzüchter Südtirol / Südtiroler Imkerbund, and wants the Körung (testing for breeding suitability) in the app. Traits and scales follow the guide *Die Körung der Bienenrasse Carnica* of the Verband Bayerischer Carnicazüchter (VBC, 06.2016, © Gerhard Rischbeck); the guide is not copied into the repository. That Südtirol applies the same rules is an assumption ([open questions](../08-delivery/open-questions.md#ext-15-queens-breeding-and-pedigree)). Decision: [ADR 0072](../07-decisions/0072-queen-as-a-record-of-its-own.md). Premium as part of the business area ([ADR 0036](../07-decisions/0036-business-area-is-premium.md)).
 
 **Part 2** (after the answers of the Obmann): queen rearing with the development days, sale of queens, export for the association, breeding value and selection.
 
@@ -19,7 +19,7 @@ The app does not measure wings or judge the Körung. The Körstelle does that. T
 ### Queen
 | ID | Criterion |
 |---|---|
-| QN-01 | A queen can be saved with only a year or only a number. All other fields are optional. Fields: stud-book number, year (2000 to the current year), marked, clipped, breed (`CARNICA`, `BUCKFAST`, `LIGUSTICA`, `MELLIFERA`, `OTHER`), line (text), origin (`OWN_REARING`, `BREEDER`, `MATING_STATION`, `PURCHASED`, `SWARM`, `UNKNOWN`), notes, status. |
+| QN-01 | A queen can be saved with only a year or only a number; one of the two is needed. All other fields are optional. Fields: stud-book number, year (2000 to the current year), marked, clipped, breed (`CARNICA`, `BUCKFAST`, `LIGUSTICA`, `MELLIFERA`, `OTHER`), line (text), origin (`OWN_REARING`, `BREEDER`, `MATING_STATION`, `PURCHASED`, `SWARM`, `UNKNOWN`), notes, status. |
 | QN-02 | The marking colour is calculated from the year (HM-23) and shown on the queen, in the colony list and on the colony. Without a year no colour is shown. |
 | QN-03 | The status is `ACTIVE`, `REPLACED`, `DEAD`, `SOLD` or `LOST`, with a date. It can change between any two values. |
 | QN-04 | The stud-book number is unique among the queens of the operation, ignoring case and spaces. A duplicate is rejected with a message. |
@@ -37,7 +37,7 @@ The app does not measure wings or judge the Körung. The Körstelle does that. T
 | QN-12 | Moving a queen to another colony closes her assignment and opens a new one on the same day; the old colony has no queen from then on. The queen keeps her record. |
 | QN-13 | Closing an assignment because the queen died or was replaced sets her status (QN-03) at the same time, unless the beekeeper declines. |
 | QN-14 | The queen of an inspection, test or result is the one assigned to the colony on its date. Changing an assignment later does not change what was recorded. |
-| QN-15 | Migration: every existing colony with `queenYear`, `queenMarked` or `queenNotes` gets a queen with these values and an assignment starting at the colony's creation date. Colonies without them get none. A test migrates from the old schema version. |
+| QN-15 | Migration: every existing colony with `queenYear`, `queenMarked` or `queenNotes` gets a queen with these values and an assignment starting at the colony's creation date: the earliest start of its placements, else the day of its last change. Colonies without them get none. A sync file of the old format is converted the same way, and two devices converting the same colony end up with one queen. A test migrates from the old schema version. |
 | QN-16 | The colony list and the colony detail show the queen badge and the colour from the current queen; without a queen no badge. HM-23 is met through the queen. |
 
 ### Traits at the Inspection (guide 2.1, 2.2, 2.6)
@@ -78,7 +78,7 @@ The app does not measure wings or judge the Körung. The Körstelle does that. T
 | ID | Criterion |
 |---|---|
 | QN-17 | Recording a queen with year, marking and notes and assigning her to a colony stays free whatever the gate says. The breeding functions (pedigree, traits and tests per queen, Körung result, evaluations) belong to the business area and follow its gate ([business area](business-area.md) BU-02). |
-| QN-18 | Queens, assignments, assessments, tests and results sync like the other records of the beekeeping file ([sync](sync.md)); two devices that change the same queen merge by the rules of the sync. Two open assignments of one colony after a sync leave the one with the latest start (as SY-19 for placements). |
+| QN-18 | Queens, assignments, assessments, tests and results sync like the other records of the beekeeping file ([sync](sync.md)); two devices that change the same queen merge by the rules of the sync. Two open assignments of one colony after a sync leave the one with the latest start as the current queen (as SY-19 for placements); the records stay. |
 | QN-19 | Reading and writing the new records adds their changes to the error trail without content (error log); the new tables are in `RecordChangeTrail.TABLES`. |
 
 ## Out of Scope (part 1)

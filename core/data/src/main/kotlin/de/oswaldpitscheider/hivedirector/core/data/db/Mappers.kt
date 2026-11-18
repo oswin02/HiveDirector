@@ -20,6 +20,13 @@ import java.util.UUID
 import de.oswaldpitscheider.hivedirector.core.model.Apiary
 import de.oswaldpitscheider.hivedirector.core.model.Contact
 import de.oswaldpitscheider.hivedirector.core.model.Colony
+import de.oswaldpitscheider.hivedirector.core.model.Queen
+import de.oswaldpitscheider.hivedirector.core.model.QueenAssignment
+import de.oswaldpitscheider.hivedirector.core.model.QueenBreed
+import de.oswaldpitscheider.hivedirector.core.model.QueenFather
+import de.oswaldpitscheider.hivedirector.core.model.QueenMating
+import de.oswaldpitscheider.hivedirector.core.model.QueenOrigin
+import de.oswaldpitscheider.hivedirector.core.model.QueenStatus
 import de.oswaldpitscheider.hivedirector.core.model.ColonyOrigin
 import de.oswaldpitscheider.hivedirector.core.model.ColonyPlacement
 import de.oswaldpitscheider.hivedirector.core.model.ColonyStatus
@@ -156,15 +163,31 @@ fun TemplateEntity.toDomain() = Template(
 )
 
 fun Colony.toEntity(syncedVersion: Int?) = ColonyEntity(
-    meta.toColumns(syncedVersion), name, origin?.code, originNotes, queenYear, queenMarked, queenNotes,
+    meta.toColumns(syncedVersion), name, origin?.code, originNotes,
     status.code, inspectionIntervalDays, notes,
 )
 
 fun ColonyEntity.toDomain() = Colony(
     meta.toDomain(), name, origin?.let { decode(it, "colony origin", ColonyOrigin::fromCode) }, originNotes,
-    queenYear, queenMarked, queenNotes, decode(status, "colony status", ColonyStatus::fromCode),
+    decode(status, "colony status", ColonyStatus::fromCode),
     inspectionIntervalDays, notes,
 )
+
+fun Queen.toEntity(syncedVersion: Int?) = QueenEntity(
+    meta.toColumns(syncedVersion), studbookNumber, year, marked, clipped, breed?.code, line, origin?.code, status.code, statusDate,
+    motherId, motherText, father?.code, fatherQueenId, fatherText, mating?.code, matingPlace, matingDate, notes,
+)
+
+fun QueenEntity.toDomain() = Queen(
+    meta.toDomain(), studbookNumber, year, marked, clipped, breed?.let { decode(it, "queen breed", QueenBreed::fromCode) }, line,
+    origin?.let { decode(it, "queen origin", QueenOrigin::fromCode) }, decode(status, "queen status", QueenStatus::fromCode), statusDate,
+    motherId, motherText, father?.let { decode(it, "queen father", QueenFather::fromCode) }, fatherQueenId, fatherText,
+    mating?.let { decode(it, "queen mating", QueenMating::fromCode) }, matingPlace, matingDate, notes,
+)
+
+fun QueenAssignment.toEntity(syncedVersion: Int?) = QueenAssignmentEntity(meta.toColumns(syncedVersion), colonyId, queenId, from, to)
+
+fun QueenAssignmentEntity.toDomain() = QueenAssignment(meta.toDomain(), colonyId, queenId, fromDate, toDate)
 
 fun ColonyPlacement.toEntity(syncedVersion: Int?) =
     ColonyPlacementEntity(meta.toColumns(syncedVersion), colonyId, hiveId, from, to)

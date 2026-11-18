@@ -1,6 +1,6 @@
 # HiveDirector – Open Questions
 
-As of: 2026-11-17. Status: draft.
+As of: 2026-11-18. Status: draft.
 
 All open points in one place. When a question is answered, move the answer into the right document (and a decision record if there were real alternatives), then delete the question here.
 
@@ -48,7 +48,7 @@ Questions about the extensions in the [backlog](backlog.md). They need answers o
 - Decided on 2026-11-16: the winter of EV-03 is 1 November to 31 March, merged colonies count apart and not as losses; the cost per kg of EV-07 is all expenses of the year, without hours.
 
 ### EXT-15 Queens, Breeding and Pedigree
-- **Decided 2026-11-12 in the draft ([queens and breeding](../02-features/queens-and-breeding.md), [ADR 0072](../07-decisions/0072-queen-as-a-record-of-its-own.md)):** the traits and scales follow the guide "Die Körung der Bienenrasse Carnica" of the Verband Bayerischer Carnicazüchter (VBC, 06.2016); a queen is a record of her own and moves between colonies through an assignment history. Both wait for the owner's confirmation of the draft.
+- **Decided 2026-11-12 in the draft ([queens and breeding](../02-features/queens-and-breeding.md), [ADR 0072](../07-decisions/0072-queen-as-a-record-of-its-own.md)):** the traits and scales follow the guide "Die Körung der Bienenrasse Carnica" of the Verband Bayerischer Carnicazüchter (VBC, 06.2016); a queen is a record of her own and moves between colonies through an assignment history. Confirmed by the owner on 2026-11-18 for part 1.
 - **Assumption to confirm with the Obmann of the Königinnenzüchter Südtirol:** the Südtirol association applies the VBC rules unchanged (same database Beebreed.de). Which deviations are there (test sites, mating stations, deadlines)?
 - The VBC guide does not say: how many years and how many test colonies, the minimum values of the traits scored 1 to 4, how the breeding value is calculated (probably in Beebreed.de), the rules of mating stations and artificial insemination. Ask the Obmann for the full Körordnung.
 - Does Beebreed.de have an import or export (file format, interface)? Until then the app records the data and shows it in a table to key in.

@@ -78,7 +78,7 @@ Each file records one decision that shaped the project, with the alternatives th
 | [0069](0069-attachments-as-files-next-to-the-sync-file.md) | Attachments as files next to the sync file | accepted |
 | [0070](0070-person-folders-and-vehicles-in-the-beekeeping-file.md) | Person folders, and vehicles in the beekeeping file | accepted |
 | [0071](0071-premium-gate-as-a-port-open-as-a-preview.md) | The premium gate is a port, and it is open as a preview | accepted |
-| [0072](0072-queen-as-a-record-of-its-own.md) | The queen is a record of her own | proposed |
+| [0072](0072-queen-as-a-record-of-its-own.md) | The queen is a record of her own | accepted |
 | [0073](0073-dependency-rules-are-checked-in-the-build.md) | The dependency rules of the architecture are checked by a script in the build checks | accepted |
 | [0074](0074-honey-quality-data-in-the-free-harvest.md) | Honey quality data lives in the free harvest, the limits live in code | accepted |
 | [0075](0075-no-invoices-records-and-export-for-the-tax-advisor.md) | No invoices: records and an export for the tax advisor | accepted |

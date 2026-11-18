@@ -4,6 +4,9 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import de.oswaldpitscheider.hivedirector.core.data.DatabaseTest
 import de.oswaldpitscheider.hivedirector.core.data.repository.RoomColonyRepository
 import de.oswaldpitscheider.hivedirector.core.data.repository.RoomContactRepository
+import de.oswaldpitscheider.hivedirector.core.data.repository.RoomQueenRepository
+import de.oswaldpitscheider.hivedirector.core.model.repository.QueenPlacing
+import de.oswaldpitscheider.hivedirector.core.model.validation.QueenInput
 import de.oswaldpitscheider.hivedirector.core.data.repository.RoomInspectionRepository
 import de.oswaldpitscheider.hivedirector.core.model.Colony
 import de.oswaldpitscheider.hivedirector.core.model.repository.WriteResult
@@ -66,6 +69,22 @@ class RecordChangeTrailTest : DatabaseTest() {
 
         assertEquals(listOf("Changed contact"), log.steps.toList())
         assertFalse(log.steps.any { it.contains("Anna") || it.contains("0471") || it.contains("Wiese") })
+    }
+
+    @Test
+    fun `QN-19 a change of a queen and her assignment leaves their kinds in the trail, without number, line or notes`() = runBlocking {
+        val colonies = RoomColonyRepository(db, clock, ids, devices) { ZoneOffset.UTC }
+        val linde = (colonies.create(ColonyInput("Linde")) as WriteResult.Saved<Colony>).value
+        RecordChangeTrail(db, log).start(scope)
+        delay(200)
+        val queens = RoomQueenRepository(db, clock, ids, devices) { ZoneOffset.UTC }
+
+        queens.create(QueenInput(studbookNumber = "BZ 7", year = 2025, line = "Troiseck", notes = "sanft"), QueenPlacing(linde.meta.id, LocalDate.parse("2026-06-15")))
+        awaitSteps(1)
+
+        // One transaction writes both tables, so they come as one step.
+        assertEquals(listOf("Changed queen, queen_assignment"), log.steps.toList())
+        assertFalse(log.steps.any { it.contains("BZ") || it.contains("Troiseck") || it.contains("sanft") || it.contains("Linde") })
     }
 
     @Test

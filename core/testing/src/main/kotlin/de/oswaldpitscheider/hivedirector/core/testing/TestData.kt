@@ -3,6 +3,9 @@ package de.oswaldpitscheider.hivedirector.core.testing
 import de.oswaldpitscheider.hivedirector.core.model.Apiary
 import de.oswaldpitscheider.hivedirector.core.model.Clock
 import de.oswaldpitscheider.hivedirector.core.model.Colony
+import de.oswaldpitscheider.hivedirector.core.model.Queen
+import de.oswaldpitscheider.hivedirector.core.model.QueenAssignment
+import de.oswaldpitscheider.hivedirector.core.model.QueenStatus
 import de.oswaldpitscheider.hivedirector.core.model.ColonyPlacement
 import de.oswaldpitscheider.hivedirector.core.model.ColonyStatus
 import de.oswaldpitscheider.hivedirector.core.model.Grams
@@ -105,8 +108,16 @@ fun hive(
 fun stay(hive: Hive, apiary: Apiary, from: String, to: String? = null): HiveStay =
     HiveStay(testMeta(), hive.meta.id, apiary.meta.id, LocalDate.parse(from), to?.let(LocalDate::parse))
 
-fun colony(name: String, status: ColonyStatus = ColonyStatus.ACTIVE, queenYear: Int? = null): Colony =
-    Colony(meta = testMeta(), name = name, status = status, queenYear = queenYear)
+fun colony(name: String, status: ColonyStatus = ColonyStatus.ACTIVE): Colony =
+    Colony(meta = testMeta(), name = name, status = status)
+
+/** QN-01: a queen with a year or a stud-book number. */
+fun queen(year: Int? = 2025, number: String? = null, status: QueenStatus = QueenStatus.ACTIVE, motherId: UUID? = null): Queen =
+    Queen(meta = testMeta(), studbookNumber = number, year = year, status = status, motherId = motherId)
+
+/** QN-10: [queen] heading [colony] from [from] until [to]. */
+fun queenAssignment(queen: Queen, colony: Colony, from: String, to: String? = null): QueenAssignment =
+    QueenAssignment(testMeta(), colony.meta.id, queen.meta.id, LocalDate.parse(from), to?.let(LocalDate::parse))
 
 fun placement(colony: Colony, hive: Hive, from: String, to: String? = null): ColonyPlacement =
     ColonyPlacement(

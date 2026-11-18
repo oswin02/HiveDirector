@@ -1,10 +1,12 @@
 package de.oswaldpitscheider.hivedirector.feature.hives.colony
 
 import de.oswaldpitscheider.hivedirector.core.model.ColonyStatus
-import de.oswaldpitscheider.hivedirector.core.model.calculation.QueenColour
 import de.oswaldpitscheider.hivedirector.core.ui.state.ScreenState
 import de.oswaldpitscheider.hivedirector.core.testing.MainDispatcherExtension
+import de.oswaldpitscheider.hivedirector.core.testing.FakeQueenRepository
 import de.oswaldpitscheider.hivedirector.core.testing.colony
+import de.oswaldpitscheider.hivedirector.core.testing.queen
+import de.oswaldpitscheider.hivedirector.core.testing.queenAssignment
 import de.oswaldpitscheider.hivedirector.core.testing.hive
 import de.oswaldpitscheider.hivedirector.core.testing.FakeApiaryRepository
 import de.oswaldpitscheider.hivedirector.core.testing.FakeColonyRepository
@@ -30,7 +32,9 @@ class ColonyDetailViewModelTest {
 
     private val apiaries = FakeApiaryRepository().apply { apiaries.value = emptyList() }
 
-    private fun detailOf(id: UUID) = ColonyDetailViewModel(id, colonies, hives, apiaries)
+    private val queens = FakeQueenRepository()
+
+    private fun detailOf(id: UUID) = ColonyDetailViewModel(id, colonies, hives, apiaries, queens)
 
     private val ColonyDetailViewModel.detail get() = (state.value.content as ScreenState.Content).value
 
@@ -119,22 +123,29 @@ class ColonyDetailViewModelTest {
     }
 
     @Test
-    fun `HM-23 the colony shows the marking colour of its queen`() {
-        val linde = colony("Linde", queenYear = 2025)
+    fun `QN-16 HM-23 the header shows the badge of the colony's current queen`() {
+        val linde = colony("Linde")
+        val old = queen(2022)
+        val current = queen(2025)
         colonies.colonies.value = listOf(linde)
+        queens.queens.value = listOf(old, current)
+        queens.assignments.value = listOf(queenAssignment(old, linde, "2023-04-01", "2025-06-01"), queenAssignment(current, linde, "2025-06-01"))
 
-        val detail = detailOf(linde.meta.id).detail
-
-        assertEquals(2025, detail.queenYear)
-        assertEquals(QueenColour.BLUE, detail.queenColour)
+        assertEquals(2025, detailOf(linde.meta.id).detail.queenYear)
     }
 
     @Test
-    fun `HM-23 without a queen year no colour is shown`() {
+    fun `QN-16 HM-23 without a current queen, or with one without a year, no badge is shown`() {
         val linde = colony("Linde")
-        colonies.colonies.value = listOf(linde)
+        val bach = colony("Bach")
+        val gone = queen(2024)
+        val numbered = queen(year = null, number = "BZ 7")
+        colonies.colonies.value = listOf(linde, bach)
+        queens.queens.value = listOf(gone, numbered)
+        queens.assignments.value = listOf(queenAssignment(gone, linde, "2024-04-01", "2026-06-01"), queenAssignment(numbered, bach, "2026-04-01"))
 
-        assertNull(detailOf(linde.meta.id).detail.queenColour)
+        assertNull(detailOf(linde.meta.id).detail.queenYear)
+        assertNull(detailOf(bach.meta.id).detail.queenYear)
     }
 
     @Test

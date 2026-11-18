@@ -11,10 +11,11 @@ import de.oswaldpitscheider.hivedirector.core.model.ColonyStatus
 import de.oswaldpitscheider.hivedirector.core.model.calculation.ColonyNames
 import de.oswaldpitscheider.hivedirector.core.model.calculation.Placements
 import de.oswaldpitscheider.hivedirector.core.model.calculation.RECENT_ENTRIES
-import de.oswaldpitscheider.hivedirector.core.model.calculation.QueenColour
+import de.oswaldpitscheider.hivedirector.core.model.calculation.Queens
 import de.oswaldpitscheider.hivedirector.core.model.repository.ApiaryRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.ColonyRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.HiveRepository
+import de.oswaldpitscheider.hivedirector.core.model.repository.QueenRepository
 import de.oswaldpitscheider.hivedirector.core.ui.state.ScreenState
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -36,11 +37,8 @@ data class ColonyDetail(
     val hiveName: String?,
     /** LF-08: the apiary of the current hive, or null. */
     val apiaryName: String?,
+    /** QN-16, HM-23: the year of the current queen for the badge, or null. */
     val queenYear: Int?,
-    /** HM-23: calculated from [queenYear], null without it. */
-    val queenColour: QueenColour?,
-    val queenMarked: Boolean?,
-    val queenNotes: String?,
     val origin: ColonyOrigin?,
     val originNotes: String?,
     val inspectionIntervalDays: Int?,
@@ -62,6 +60,7 @@ class ColonyDetailViewModel @AssistedInject constructor(
     private val colonies: ColonyRepository,
     hives: HiveRepository,
     apiaries: ApiaryRepository,
+    queens: QueenRepository,
 ) : ViewModel() {
 
     @AssistedFactory
@@ -69,12 +68,18 @@ class ColonyDetailViewModel @AssistedInject constructor(
         fun create(id: UUID): ColonyDetailViewModel
     }
 
+    /** QN-16: the year of the colony's current queen. */
+    private val queenYear = combine(queens.observeAll(), queens.observeAssignments()) { queenList, assignments ->
+        Queens.current(id, assignments)?.let { current -> queenList.firstOrNull { it.meta.id == current.queenId }?.year }
+    }
+
     private val detail = combine(
         colonies.observe(id),
         colonies.observePlacements(id),
         hives.observeAll(),
         apiaries.observeAll(),
-    ) { colony, placements, hiveList, apiaryList ->
+        queenYear,
+    ) { colony, placements, hiveList, apiaryList, queenYear ->
         if (colony == null) return@combine null
         val hiveNames = hiveList.associate { it.meta.id to it.displayName }
         val hiveId = Placements.currentHive(id, placements)
@@ -85,10 +90,7 @@ class ColonyDetailViewModel @AssistedInject constructor(
             hiveId = hiveId,
             hiveName = hiveId?.let(hiveNames::get),
             apiaryName = apiaryList.firstOrNull { it.meta.id == apiaryId }?.name,
-            queenYear = colony.queenYear,
-            queenColour = QueenColour.forYear(colony.queenYear),
-            queenMarked = colony.queenMarked,
-            queenNotes = colony.queenNotes,
+            queenYear = queenYear,
             origin = colony.origin,
             originNotes = colony.originNotes,
             inspectionIntervalDays = colony.inspectionIntervalDays,

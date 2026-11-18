@@ -42,6 +42,20 @@ class SyncMergeTest {
     private val renamed = colony.copy(name = "Robinie")
 
     @Test
+    fun `QN-15 two devices that convert the same colony merge into one queen and one assignment, without a notice`() {
+        val placementStart = java.time.LocalDate.of(2026, 5, 1)
+        fun converted() = live(
+            *de.oswaldpitscheider.hivedirector.core.model.calculation.Queens
+                .takenOver(colony.meta.id, 2025, true, "Carnica", t9, DEVICE_A, listOf(placementStart))!!.toList().toTypedArray(),
+        )
+
+        val result = merge(converted(), converted())
+
+        assertEquals(converted(), result.items)
+        assertEquals(emptyList<SyncNotice>(), result.notices)
+    }
+
+    @Test
     fun `the higher version wins`() {
         val result = merge(live(colony.at(2, t9)), live(renamed.at(3, t9)), base = mapOf(colony.meta.id to 2))
 

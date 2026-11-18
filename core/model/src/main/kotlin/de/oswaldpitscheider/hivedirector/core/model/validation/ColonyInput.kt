@@ -7,32 +7,24 @@ import de.oswaldpitscheider.hivedirector.core.model.RecordMeta
 import java.time.LocalDate
 
 private val INSPECTION_INTERVAL_DAYS = 1..60
-private const val FIRST_QUEEN_YEAR = 2000
 
 /** Raw form values of a [Colony]. */
 data class ColonyInput(
     val name: String? = null,
     val origin: ColonyOrigin? = null,
     val originNotes: String? = null,
-    val queenYear: Int? = null,
-    val queenMarked: Boolean? = null,
-    val queenNotes: String? = null,
     val status: ColonyStatus = ColonyStatus.ACTIVE,
     val inspectionIntervalDays: Int? = null,
     val notes: String? = null,
 ) {
     fun toEntity(meta: RecordMeta, today: LocalDate): Validated<Colony> = validate {
         check(inspectionIntervalDays.isEmptyOrIn(INSPECTION_INTERVAL_DAYS), ValidationError.INSPECTION_INTERVAL_OUT_OF_RANGE) // HM-22
-        check(queenYear.isEmptyOrIn(FIRST_QUEEN_YEAR..today.year), ValidationError.QUEEN_YEAR_OUT_OF_RANGE) // HM-26
         thenBuild {
             Colony(
                 meta = meta,
                 name = normalizeText(name),
                 origin = origin,
                 originNotes = normalizeText(originNotes),
-                queenYear = queenYear,
-                queenMarked = queenMarked,
-                queenNotes = normalizeText(queenNotes),
                 status = status,
                 inspectionIntervalDays = inspectionIntervalDays,
                 notes = normalizeText(notes),

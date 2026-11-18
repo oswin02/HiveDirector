@@ -5,11 +5,14 @@ import de.oswaldpitscheider.hivedirector.core.model.Colony
 import de.oswaldpitscheider.hivedirector.core.model.ColonyPlacement
 import de.oswaldpitscheider.hivedirector.core.model.Hive
 import de.oswaldpitscheider.hivedirector.core.model.Inspection
+import de.oswaldpitscheider.hivedirector.core.model.Queen
+import de.oswaldpitscheider.hivedirector.core.model.QueenAssignment
 import de.oswaldpitscheider.hivedirector.core.model.Treatment
 import de.oswaldpitscheider.hivedirector.core.model.calculation.ColonyGlances
 import de.oswaldpitscheider.hivedirector.core.model.calculation.ColonyNames
 import de.oswaldpitscheider.hivedirector.core.model.calculation.NaturalOrder
 import de.oswaldpitscheider.hivedirector.core.model.calculation.Placements
+import de.oswaldpitscheider.hivedirector.core.model.calculation.Queens
 import de.oswaldpitscheider.hivedirector.core.model.calculation.RecordsByColony
 import de.oswaldpitscheider.hivedirector.core.model.calculation.SeasonIntervals
 import java.time.LocalDate
@@ -36,7 +39,12 @@ internal object ColonyListItems {
         treatments: List<Treatment>,
         seasons: SeasonIntervals,
         today: LocalDate,
+        /** QN-16: the queens and their assignments, for the badge of each colony's current queen. */
+        queens: List<Queen> = emptyList(),
+        queenAssignments: List<QueenAssignment> = emptyList(),
     ): List<ColonyRow> {
+        val queenYears = queens.mapNotNull { queen -> queen.year?.let { queen.meta.id to it } }.toMap()
+        val currentQueens = Queens.currentByColony(queenAssignments)
         val hivesById = hives.associateBy { it.meta.id }
         val apiaryNames = apiaries.associate { it.meta.id to it.name }
         val records = RecordsByColony(inspections, placements, treatments)
@@ -51,7 +59,7 @@ internal object ColonyListItems {
                 name = ColonyNames.displayName(colony, hive),
                 hiveName = hive?.displayName,
                 status = colony.status,
-                queenYear = colony.queenYear,
+                queenYear = currentQueens[id]?.let { queenYears[it.queenId] },
                 inspectionAge = InspectionAge.of(glance.latestInspection, today),
                 strength = glance.latestStrength,
                 notes = ColonyNote.of(glance, colony.status, today),

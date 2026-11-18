@@ -55,6 +55,13 @@ import de.oswaldpitscheider.hivedirector.core.model.HoneyCorrectionReason
 import de.oswaldpitscheider.hivedirector.core.model.Product
 import de.oswaldpitscheider.hivedirector.core.model.Sale
 import de.oswaldpitscheider.hivedirector.core.model.SaleLine
+import de.oswaldpitscheider.hivedirector.core.model.Queen
+import de.oswaldpitscheider.hivedirector.core.model.QueenAssignment
+import de.oswaldpitscheider.hivedirector.core.model.QueenBreed
+import de.oswaldpitscheider.hivedirector.core.model.QueenFather
+import de.oswaldpitscheider.hivedirector.core.model.QueenMating
+import de.oswaldpitscheider.hivedirector.core.model.QueenOrigin
+import de.oswaldpitscheider.hivedirector.core.model.QueenStatus
 import de.oswaldpitscheider.hivedirector.core.model.StockBooking
 import de.oswaldpitscheider.hivedirector.core.model.StockItem
 import de.oswaldpitscheider.hivedirector.core.model.StockKind
@@ -85,7 +92,7 @@ object SyncFixtures {
     val typeSetting = HiveTypeSetting(meta(18), HiveType.DADANT, "Dadant 12", LabelColour.TEAL, removalAllowed = true, combWeight = Grams(2_250), prefix = "D-", labelSize = LabelSize(70, 75))
     val typedHive = Hive(meta(15), HiveNumber("V-2026-015"), null, null, HiveStatus.ACTIVE, null, ownTypeId = ownType.meta.id)
     val colony = Colony(
-        meta(3), "Akazie", ColonyOrigin.SWARM, "Schwarm vom Nachbarn", 2025, true, "Carnica",
+        meta(3), "Akazie", ColonyOrigin.SWARM, "Schwarm vom Nachbarn",
         ColonyStatus.ACTIVE, 9, "sanft",
     )
     val placement = ColonyPlacement(meta(4), colony.meta.id, hive.meta.id, LocalDate.of(2026, 5, 1), null)
@@ -154,6 +161,14 @@ object SyncFixtures {
     /** Format 11 (HQ-07): honey of the batch filled into jars. */
     /** Format 13 (ST-01, ST-05): an item of the stock and a booking of it, in the beekeeping file. */
     val stockItem = StockItem(meta(37), "Glas 500 g", StockKind.JARS, StockUnit.PIECE, minimumMilli = 100_000, place = "Keller, Regal 2", notes = "mit Deckel")
+    /** Format 14 (QN-01, QN-10): a queen with every field, her mother from outside, heading the colony. */
+    val queen = Queen(
+        meta(39), "BZ 12-2025", 2025, marked = true, clipped = false, breed = QueenBreed.CARNICA, line = "Troiseck", origin = QueenOrigin.OWN_REARING,
+        status = QueenStatus.ACTIVE, statusDate = LocalDate.of(2025, 6, 1), motherId = null, motherText = "Zucht Huber 2023",
+        father = QueenFather.DRONE_COLONY, fatherQueenId = id(41), fatherText = null, mating = QueenMating.MATING_STATION,
+        matingPlace = "Kaltenbrunn", matingDate = LocalDate.of(2025, 6, 20), notes = "sanft",
+    )
+    val queenAssignment = QueenAssignment(meta(40), colony.meta.id, queen.meta.id, LocalDate.of(2026, 5, 1), null)
     val stockBooking = StockBooking(meta(38), stockItem.meta.id, LocalDate.of(2026, 7, 1), 240_000, StockReason.PURCHASE, "Lieferung")
     val filling = HarvestFilling(
         meta(33), batch.meta.id, LocalDate.of(2026, 7, 20), 40, 1001, 1040, 500, "Etiketten von der EOS",
@@ -190,7 +205,7 @@ object SyncFixtures {
     val allRecords = listOf(
         apiary, hive, typedHive, colony, placement, stay, inspection, treatment, batch, entry, person, task, apiaryTask, containerTask, ownType,
         treatmentTemplate, inspectionTemplate, taskTemplate, typeSetting, removal, extraction, container, containerType, photo, receipt, labReport, purchase, vehicle, analysis, filling, liquefaction, cleaning, contact,
-        stockItem, stockBooking,
+        stockItem, stockBooking, queen, queenAssignment,
     )
 
     val file = SyncFile(

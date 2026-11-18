@@ -52,6 +52,7 @@ internal fun ColonyListMenu(
     selecting: SelectingActions,
     onEditApiary: (() -> Unit)?,
     onMigrate: (MigrateSource) -> Unit,
+    onQueens: () -> Unit,
     onSelectAll: () -> Unit,
 ) {
     var open by remember { mutableStateOf(false) }
@@ -75,6 +76,8 @@ internal fun ColonyListMenu(
             item(R.string.hives_selection_all_shown, onSelectAll)
             item(R.string.hives_scan_removals, selecting.scanRemovals)
         }
+        // QN-01: the queens of the operation, wherever their colonies stand.
+        item(R.string.hives_queens, onQueens)
     }
 }
 

@@ -25,6 +25,8 @@ import de.oswaldpitscheider.hivedirector.core.model.QueenCells
 import de.oswaldpitscheider.hivedirector.core.model.repository.ApiaryRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.ColonyRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.ContactRepository
+import de.oswaldpitscheider.hivedirector.core.model.repository.QueenPlacing
+import de.oswaldpitscheider.hivedirector.core.model.repository.QueenRepository
 import de.oswaldpitscheider.hivedirector.core.model.Grams
 import de.oswaldpitscheider.hivedirector.core.model.repository.HarvestContainerRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.HarvestExtractionRepository
@@ -54,6 +56,7 @@ import de.oswaldpitscheider.hivedirector.core.model.repository.WriteResult
 import de.oswaldpitscheider.hivedirector.core.model.validation.ApiaryInput
 import de.oswaldpitscheider.hivedirector.core.model.validation.ColonyInput
 import de.oswaldpitscheider.hivedirector.core.model.validation.ContactInput
+import de.oswaldpitscheider.hivedirector.core.model.validation.QueenInput
 import de.oswaldpitscheider.hivedirector.core.model.validation.HarvestBatchInput
 import de.oswaldpitscheider.hivedirector.core.model.validation.HarvestContainerInput
 import de.oswaldpitscheider.hivedirector.core.model.validation.HarvestEntryInput
@@ -156,6 +159,9 @@ class ScreenshotTest {
     @Inject
     lateinit var contacts: ContactRepository
 
+    @Inject
+    lateinit var queens: QueenRepository
+
     /** Texts of the treatment and tasks in the sample, per language. */
     private data class CareSample(
         val product: String,
@@ -241,9 +247,9 @@ class ScreenshotTest {
             HiveInput(number = "V-2019-07", name = "Alte Holzbeute", status = HiveStatus.RETIRED),
         ),
         listOf(
-            ColonyInput(name = "Linde", queenYear = 2025, queenMarked = true, origin = ColonyOrigin.SPLIT, originNotes = "Aus Akazie"),
-            ColonyInput(name = "Akazie", queenYear = 2026, origin = ColonyOrigin.SWARM),
-            ColonyInput(name = "Waldhonig", queenYear = 2024),
+            ColonyInput(name = "Linde", origin = ColonyOrigin.SPLIT, originNotes = "Aus Akazie"),
+            ColonyInput(name = "Akazie", origin = ColonyOrigin.SWARM),
+            ColonyInput(name = "Waldhonig"),
         ),
         inspectionNotes = "Sanftmütig, viel Pollen eingetragen",
         care = CareSample("Oxalsäure", "50 ml träufeln", "Honigraum aufsetzen", "Gläser bestellen", "Blütenhonig", "Träufeln", "Kurze Durchsicht", "Eimer 1", "Honig ausliefern", "Hofladen Brixen", "Besitzerin der Wiese, Schlüssel zur Schranke"),
@@ -262,9 +268,9 @@ class ScreenshotTest {
             HiveInput(number = "V-2019-07", name = "Old wooden hive", status = HiveStatus.RETIRED),
         ),
         listOf(
-            ColonyInput(name = "Linden", queenYear = 2025, queenMarked = true, origin = ColonyOrigin.SPLIT, originNotes = "From Acacia"),
-            ColonyInput(name = "Acacia", queenYear = 2026, origin = ColonyOrigin.SWARM),
-            ColonyInput(name = "Forest honey", queenYear = 2024),
+            ColonyInput(name = "Linden", origin = ColonyOrigin.SPLIT, originNotes = "From Acacia"),
+            ColonyInput(name = "Acacia", origin = ColonyOrigin.SWARM),
+            ColonyInput(name = "Forest honey"),
         ),
         inspectionNotes = "Calm, bringing in lots of pollen",
         care = CareSample("Oxalic acid", "50 ml trickled", "Add honey super", "Order jars", "Blossom honey", "Trickle", "Quick check", "Bucket 1", "Deliver honey", "Farm shop Brixen", "Owner of the meadow, has the key to the gate"),
@@ -299,6 +305,10 @@ class ScreenshotTest {
                 colonies.create(colony, activeHives.getOrNull(index)?.let { Placing(it.value.meta.id) }) as WriteResult.Saved
             }
             val today = LocalDate.now()
+            // QN-16: each colony's queen gives the badge; years as in the colony list before M28.
+            created.zip(QUEEN_YEARS).forEach { (colony, year) ->
+                queens.create(QueenInput(year = year, marked = year == QUEEN_YEARS.first()), QueenPlacing(colony.value.meta.id, today.minusDays(200)))
+            }
             val first = created.first().value.meta.id
             listOf(380L, 40L).forEach {
                 inspections.create(InspectionInput(first, today.minusDays(it), strength = 3, broodFrames = 4, foodStores = 2, personId = hans.meta.id))
@@ -583,6 +593,9 @@ class ScreenshotTest {
 
     private companion object {
         val PEOPLE = listOf("Hans", "Maria")
+
+        /** The queen years of the three sample colonies, the first one marked. */
+        val QUEEN_YEARS = listOf(2025, 2026, 2024)
         const val RELEASE_APP_NAME = "HiveDirector"
         const val BATCH_CODE = "2026-10-A"
         const val CONTACT_NAME = "Anna Huber"

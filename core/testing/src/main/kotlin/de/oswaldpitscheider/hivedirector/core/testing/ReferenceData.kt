@@ -5,18 +5,22 @@ import de.oswaldpitscheider.hivedirector.core.model.Colony
 import de.oswaldpitscheider.hivedirector.core.model.ColonyPlacement
 import de.oswaldpitscheider.hivedirector.core.model.Hive
 import de.oswaldpitscheider.hivedirector.core.model.Inspection
+import de.oswaldpitscheider.hivedirector.core.model.Queen
+import de.oswaldpitscheider.hivedirector.core.model.QueenAssignment
 import de.oswaldpitscheider.hivedirector.core.model.Task
 import de.oswaldpitscheider.hivedirector.core.model.Treatment
 
 /**
  * The reference data of a large operation ([large operations](docs/02-features/large-operations.md)): 100 apiaries,
- * 1500 hives, 1000 colonies with two years of records: 30,000 inspections, 3,000 treatments, 3,000 placements
- * and 200 tasks. Every colony lives in one of the first 1000 hives; hive i stands at apiary i mod 100.
+ * 1500 hives, 1000 colonies with their queens and two years of records: 30,000 inspections, 3,000 treatments,
+ * 3,000 placements and 200 tasks. Every colony lives in one of the first 1000 hives; hive i stands at apiary i mod 100.
  */
 class ReferenceData {
     val apiaries: List<Apiary> = (1..100).map { apiary("Stand %03d".format(it)) }
     val hives: List<Hive> = (1..1500).map { hive("V-$it", apiaryId = apiaries[it % 100].meta.id) }
-    val colonies: List<Colony> = (1..1000).map { colony("Volk $it", queenYear = 2023 + it % 4) }
+    val colonies: List<Colony> = (1..1000).map { colony("Volk $it") }
+    val queens: List<Queen> = (1..1000).map { queen(year = 2023 + it % 4) }
+    val queenAssignments: List<QueenAssignment> = colonies.mapIndexed { i, c -> queenAssignment(queens[i], c, "2025-04-01") }
     val placements: List<ColonyPlacement> =
         colonies.mapIndexed { i, c -> placement(c, hives[i], "2025-04-01") } +
             colonies.mapIndexed { i, c -> placement(c, hives[(i + 1000) % 1500], "2024-04-01", "2025-04-01") } +

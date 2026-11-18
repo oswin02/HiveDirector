@@ -42,7 +42,6 @@ internal fun ValidationError.message(): Int = when (this) {
     ValidationError.HIVE_NOT_FOUND,
     -> R.string.hives_error_hive_taken
     ValidationError.INSPECTION_INTERVAL_OUT_OF_RANGE -> R.string.hives_error_interval_range
-    ValidationError.QUEEN_YEAR_OUT_OF_RANGE -> R.string.hives_error_queen_year_range
     ValidationError.DATE_IN_FUTURE -> UiR.string.core_ui_error_date_future
     ValidationError.END_BEFORE_START -> R.string.hives_error_date_before_move_in
     ValidationError.PLACEMENT_OVERLAPS -> R.string.hives_error_overlap

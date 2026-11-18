@@ -8,7 +8,10 @@ import de.oswaldpitscheider.hivedirector.core.testing.MainDispatcherExtension
 import de.oswaldpitscheider.hivedirector.core.testing.RecordingDispatcher
 import de.oswaldpitscheider.hivedirector.core.testing.apiary
 import de.oswaldpitscheider.hivedirector.core.testing.FakeApiaryRepository
+import de.oswaldpitscheider.hivedirector.core.testing.FakeQueenRepository
 import de.oswaldpitscheider.hivedirector.core.testing.colony
+import de.oswaldpitscheider.hivedirector.core.testing.queen
+import de.oswaldpitscheider.hivedirector.core.testing.queenAssignment
 import de.oswaldpitscheider.hivedirector.core.testing.hive
 import de.oswaldpitscheider.hivedirector.core.testing.FakeColonyRepository
 import de.oswaldpitscheider.hivedirector.core.testing.FakeHiveRepository
@@ -42,7 +45,8 @@ class ColonyListViewModelTest {
     private val settings = FakeSettingsRepository()
     private val computation = RecordingDispatcher()
     private val selection = ColonySelection()
-    private val viewModel = ColonyListViewModel(colonies, hives, apiaries, inspections, treatments, settings, selection, TEST_CLOCK, TEST_ZONE, computation)
+    private val queens = FakeQueenRepository()
+    private val viewModel = ColonyListViewModel(colonies, hives, apiaries, inspections, treatments, settings, selection, queens, TEST_CLOCK, TEST_ZONE, computation)
 
     @Test
     fun `LO-01 the colony list is built on the dispatcher for computations, not on the main thread`() = runTest {
@@ -105,9 +109,12 @@ class ColonyListViewModelTest {
     }
 
     @Test
-    fun `HM-23 LF-03 each colony carries its queen year for the badge`() = runTest {
-        val linde = colony("Linde", queenYear = 2026)
+    fun `QN-16 HM-23 LF-03 each colony carries the year of its current queen for the badge`() = runTest {
+        val linde = colony("Linde")
+        val young = queen(2026)
         colonies.colonies.value = listOf(linde)
+        queens.queens.value = listOf(young)
+        queens.assignments.value = listOf(queenAssignment(young, linde, "2026-05-01"))
 
         viewModel.state.test {
             skipItems(1)

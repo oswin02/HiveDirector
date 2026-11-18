@@ -82,11 +82,6 @@
     <string name="hives_colony_no_hive">Ohne Beute</string>
     <string name="hives_colony_status">Status</string>
     <string name="hives_colony_leaves_hive">Das Volk zieht damit heute aus seiner Beute aus.</string>
-    <string name="hives_colony_queen">Königin</string>
-    <string name="hives_colony_queen_year">Jahrgang der Königin</string>
-    <string name="hives_colony_queen_year_unknown">Nicht angegeben</string>
-    <string name="hives_colony_queen_marked">Königin gezeichnet</string>
-    <string name="hives_colony_queen_notes">Notizen zur Königin</string>
     <string name="hives_colony_origin">Herkunft</string>
     <string name="hives_colony_origin_unknown">Nicht angegeben</string>
     <string name="hives_colony_origin_notes">Notizen zur Herkunft</string>
@@ -97,11 +92,6 @@
     <string name="hives_deleted_hive">Gelöschte Beute</string>
     <string name="hives_colony_delete_title">Volk löschen?</string>
     <string name="hives_colony_delete_text">Belegungen, Durchsichten, Behandlungen und Aufgaben werden mitgelöscht. Ernteposten bleiben erhalten.</string>
-    <string name="hives_queen_white">Weiß</string>
-    <string name="hives_queen_yellow">Gelb</string>
-    <string name="hives_queen_red">Rot</string>
-    <string name="hives_queen_green">Grün</string>
-    <string name="hives_queen_blue">Blau</string>
     <string name="hives_status_colony_active">Aktiv</string>
     <string name="hives_status_dead">Tot</string>
     <string name="hives_status_merged">Vereinigt</string>
@@ -113,7 +103,6 @@
     <string name="hives_origin_package">Kunstschwarm</string>
     <string name="hives_origin_other">Sonstige</string>
     <string name="hives_error_interval_range">Zwischen 1 und 60 Tagen.</string>
-    <string name="hives_error_queen_year_range">Zwischen 2000 und dem aktuellen Jahr.</string>
     <string name="hives_error_hive_taken">Diese Beute ist nicht mehr frei.</string>
     <string name="hives_move">Umsetzen</string>
     <string name="hives_place">In Beute setzen</string>
@@ -270,4 +259,5 @@
     <string name="hives_error_phone_missing">Gib eine Telefonnummer ein</string>
     <string name="hives_error_phone_invalid">Mindestens 3 Ziffern; nur Ziffern, Leerzeichen und + - ( ) /, höchstens 30 Zeichen</string>
     <string name="hives_error_name_too_long">Höchstens 60 Zeichen</string>
+    <string name="hives_queens">Königinnen</string>
 </resources>

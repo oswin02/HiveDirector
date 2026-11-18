@@ -74,6 +74,8 @@ internal fun ColonyListScreen(
     selecting: SelectingActions,
     /** WA-12: migrates the hives of an apiary or of the selected colonies. */
     onMigrate: (MigrateSource) -> Unit,
+    /** QN-01: opens the list of queens. */
+    onQueens: () -> Unit,
     apiaryId: UUID? = null,
     onBack: (() -> Unit)? = null,
     /** LF-17: edits the apiary; only for the colonies of one apiary. */
@@ -108,7 +110,7 @@ internal fun ColonyListScreen(
                 IconButton(onClick = onAdd) {
                     Icon(painterResource(UiR.drawable.ic_add), stringResource(R.string.hives_colony_add))
                 }
-                ColonyListMenu(apiaryId, selecting, onEditApiary, onMigrate, onSelectAll = viewModel::selectAll)
+                ColonyListMenu(apiaryId, selecting, onEditApiary, onMigrate, onQueens, onSelectAll = viewModel::selectAll)
             }
         },
     ) { padding ->

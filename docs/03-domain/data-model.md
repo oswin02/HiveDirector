@@ -1,6 +1,6 @@
 # HiveDirector – Data Model
 
-As of: 2026-11-16. Status: binding; the honey removal of M19 is in place. The label size and prefix per type and the container types of M20 are in place (database version 8). The tasks of containers of M22 are in place (database version 9). The attachments of M24, the vehicles, hours and trips of M25 and the honey quality of M26 are in place (database version 12). The contacts of the apiaries of M29 are in place (database version 13). The stock, money and sales records of M27 are specified (database version 14).
+As of: 2026-11-18. Status: binding; the honey removal of M19 is in place. The label size and prefix per type and the container types of M20 are in place (database version 8). The tasks of containers of M22 are in place (database version 9). The attachments of M24, the vehicles, hours and trips of M25 and the honey quality of M26 are in place (database version 12). The contacts of the apiaries of M29 are in place (database version 13). The stock, money and sales records of M27 are in place (database version 14). The queens of M28 replace the queen fields of the colony (database version 15).
 
 This document describes the domain model behind the MVP features in the [requirements](../01-product/requirements.md). If the two disagree, the requirements apply. The JSON representation used for sync is described in the [sync format](../04-architecture/sync-format.md).
 
@@ -46,6 +46,9 @@ erDiagram
     Apiary |o..o{ HiveStay : "apiaryId"
     Hive ||..o{ ColonyPlacement : "hiveId"
     Colony ||--o{ ColonyPlacement : "colonyId"
+    Colony ||--o{ QueenAssignment : "colonyId"
+    Queen ||..o{ QueenAssignment : "queenId"
+    Queen |o..o{ Queen : "motherId, fatherQueenId"
     Colony ||--o{ Inspection : "colonyId"
     Hive |o..o{ Inspection : "hiveId"
     Colony ||--o{ Treatment : "colonyId"
@@ -149,14 +152,11 @@ A hive standing at an apiary; together the stays are the hive's history of apiar
 | `name` | String | no | Optional since M12; without it the colony is shown by its hive's number (LO-08, [ADR 0034](../07-decisions/0034-colony-known-by-its-hive.md)) |
 | `origin` | ColonyOrigin | no | `SWARM`, `SPLIT`, `PURCHASED`, `PACKAGE`, `OTHER` |
 | `originNotes` | String | no | E.g. the mother colony or the seller |
-| `queenYear` | Int | no | Year the queen hatched. 2000 to the current year. |
-| `queenMarked` | Boolean | no | |
-| `queenNotes` | String | no | Breed, line, clipped wing |
 | `status` | ColonyStatus | yes | `ACTIVE`, `DEAD`, `MERGED`, `SOLD`, `ABSCONDED` |
 | `inspectionIntervalDays` | Int | no | Overrides the season default. Range 1–60. |
 | `notes` | String | no | |
 
-- The queen marking colour follows from `queenYear` with the international colour code. It is calculated, not stored.
+- Up to database version 14 the colony carried `queenYear`, `queenMarked` and `queenNotes`. Since M28 the queen is a [record of her own](#queen) and the colony's queen is the one of its open [assignment](#queenassignment) ([ADR 0072](../07-decisions/0072-queen-as-a-record-of-its-own.md)).
 - Only `ACTIVE` colonies get inspection reminders.
 - The status can change between any two values, including back to `ACTIVE`. Returning to `ACTIVE` does not reopen a placement.
 
@@ -176,6 +176,47 @@ Records that a colony lives in a hive, and keeps the history when it moves.
 - Only `ACTIVE` colonies can be placed in a hive.
 - When a colony leaves the `ACTIVE` status, its open placement is closed with today's date.
 - If sync produces two open placements for the same colony or hive, the app shows a notice and asks the user to resolve it. It does not guess.
+
+### Queen
+A queen with her pedigree (M28, [queens and breeding](../02-features/queens-and-breeding.md), [ADR 0072](../07-decisions/0072-queen-as-a-record-of-its-own.md)). Lives in the beekeeping file; she stays when her colony is deleted.
+
+| Field | Type | Required | Notes |
+|---|---|---|---|
+| `studbookNumber` | String | no | Up to 30 characters. Unique among the live queens, ignoring case and spaces (QN-04). |
+| `year` | Int | no | Year the queen hatched, 2000 to the current year. Determines the marking colour (QN-02), calculated, not stored. |
+| `marked` | Boolean | no | |
+| `clipped` | Boolean | no | |
+| `breed` | QueenBreed | no | `CARNICA`, `BUCKFAST`, `LIGUSTICA`, `MELLIFERA`, `OTHER` |
+| `line` | String | no | Up to 60 characters |
+| `origin` | QueenOrigin | no | `OWN_REARING`, `BREEDER`, `MATING_STATION`, `PURCHASED`, `SWARM`, `UNKNOWN` |
+| `status` | QueenStatus | yes | `ACTIVE`, `REPLACED`, `DEAD`, `SOLD`, `LOST`; starts as `ACTIVE` (QN-03) |
+| `statusDate` | LocalDate | no | The day of the last status change; not in the future |
+| `motherId` | UUID | no | An own queen (soft reference). Not the queen herself or one of her descendants (QN-05). |
+| `motherText` | String | no | A mother from outside, up to 60 characters. Not together with `motherId`. |
+| `father` | QueenFather | no | `QUEEN`, `DRONE_COLONY`, `UNKNOWN` (QN-06) |
+| `fatherQueenId` | UUID | no | An own queen as the father's source (soft reference); only with `QUEEN` or `DRONE_COLONY` |
+| `fatherText` | String | no | Up to 60 characters; not together with `fatherQueenId` |
+| `mating` | QueenMating | no | `MATING_STATION`, `OWN_STAND`, `INSEMINATION` (QN-07) |
+| `matingPlace` | String | no | Name of the mating station, up to 60 characters; only with `MATING_STATION` |
+| `matingDate` | LocalDate | no | Not in the future; only with a `mating` |
+| `notes` | String | no | |
+
+- A new or changed queen needs a `year` or a `studbookNumber` (QN-01). A queen taken over from the colony fields may have neither until she is next saved.
+- The pedigree is the chain of `motherId`, up to 5 generations; a `motherText` or a mother that is not there ends it (QN-08).
+
+### QueenAssignment
+A queen heading a colony from `from` until `to` (QN-10). The colony is the parent: deleting the colony deletes its assignments, the queen stays.
+
+| Field | Type | Required | Notes |
+|---|---|---|---|
+| `colonyId` | UUID | yes | Hard reference: the parent |
+| `queenId` | UUID | yes | Soft reference; deleting a queen deletes her assignments with her |
+| `from` | LocalDate | yes | Not in the future |
+| `to` | LocalDate | no | Empty while the queen heads the colony. Not before `from`. |
+
+- A colony has at most one open assignment, a queen at most one. Assigning a queen closes the colony's open assignment and the queen's own open one on the new start date, in one transaction (QN-10, QN-12).
+- The queen of a colony on a date is the one whose assignment covers it, `to` not included; on a change day the new one applies. With two after a sync, the one with the latest start applies (QN-14, QN-18).
+- **Taken over from the colony (database version 15, sync format 14, QN-15):** every live colony with `queenYear`, `queenMarked` or `queenNotes` gets a queen with `year`, `marked` and `notes` from them, status `ACTIVE`, and an open assignment. The assignment starts at the earliest `from` of the colony's live placements, or else on the UTC date of the colony's `updatedAt`, because a colony has no creation date. Both records take `version` 1, `updatedAt` and `updatedBy` from the colony, and their ids are derived from the colony's id, so every device that converts the same colony creates the same records.
 
 ### Inspection
 | Field | Type | Required | Notes |
@@ -586,7 +627,7 @@ These values are never stored, so they cannot conflict during sync. Each calcula
 | Honey stock of a batch | Loose grams: batch total − Σ fillings `jars` × `jarGrams` − Σ loose sale lines `grams` − Σ corrections `grams`. Jars of a size: Σ fillings `jars` of that `jarGrams` − Σ sale lines and corrections `jars` of that `jarGrams`. Fillings without `jarGrams` count as jars of unknown size (SA-08) |
 | Sale total | Σ per line: `jars` × `unitPriceCents`, or `grams` × `unitPriceCents` / 1000 rounded to the cent (SA-03) |
 | Net and VAT of an amount | Net = gross × 1000 / (1000 + `vatPermille`), rounded to the cent; VAT = gross − net (MO-04) |
-| Queen marking colour | From `queenYear`: years ending in 1/6 white, 2/7 yellow, 3/8 red, 4/9 green, 5/0 blue |
+| Queen marking colour | From the queen's `year`: years ending in 1/6 white, 2/7 yellow, 3/8 red, 4/9 green, 5/0 blue |
 
 ## References
 Every reference between records is either hard or soft. This decides what happens when the referenced record is deleted ([ADR 0010](../07-decisions/0010-deleted-references-and-cascade-restore.md)).
@@ -688,6 +729,7 @@ Apps updated from a version before 0.8.0 kept everything in the settings store. 
 | M26 | `HarvestAnalysis`, `HarvestFilling`, `HarvestLiquefaction`, `HarvestCleaning`, `Attachment.analysisId` and kind `LAB_REPORT`, `HarvestBatch.qualityClass` and `qualityMark`, `HarvestExtraction.waterMilli` ([honey quality](../02-features/honey-quality.md), [ADR 0074](../07-decisions/0074-honey-quality-data-in-the-free-harvest.md)); database version 12 adds the tables and the columns empty; sync format 11 |
 | M29 | `Contact`, `Apiary.contactId` ([apiary contacts](../02-features/apiary-contacts.md)); database version 13 adds the table and the column empty; sync format 12 |
 | M27 | `StockItem`, `StockBooking`, the item references of `HarvestFilling` (beekeeping file); `Booking`, `BookingSubcategory`, `Product`, `Customer`, `Sale`, `SaleLine`, `HoneyCorrection`, `Attachment.bookingId` (business file) ([ADR 0076](../07-decisions/0076-business-folder-and-stock-in-the-beekeeping-file.md), [ADR 0077](../07-decisions/0077-honey-and-material-stock-calculated-from-records.md)); database version 14 adds the tables and columns empty; sync format 13 |
+| M28 | `Queen`, `QueenAssignment`; `Colony.queenYear`, `queenMarked` and `queenNotes` removed ([ADR 0072](../07-decisions/0072-queen-as-a-record-of-its-own.md)); database version 15 converts the colony fields into queens with assignments; sync format 14 |
 
 ## Open Questions
 Open points about the data model are collected in [open questions](../08-delivery/open-questions.md).

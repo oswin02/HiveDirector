@@ -14,6 +14,8 @@ import de.oswaldpitscheider.hivedirector.core.model.MedicinePurchase
 import de.oswaldpitscheider.hivedirector.core.model.HarvestBatch
 import de.oswaldpitscheider.hivedirector.core.model.HarvestCleaning
 import de.oswaldpitscheider.hivedirector.core.model.Contact
+import de.oswaldpitscheider.hivedirector.core.model.Queen
+import de.oswaldpitscheider.hivedirector.core.model.QueenAssignment
 import de.oswaldpitscheider.hivedirector.core.model.HarvestContainer
 import de.oswaldpitscheider.hivedirector.core.model.HarvestEntry
 import de.oswaldpitscheider.hivedirector.core.model.HarvestAnalysis
@@ -122,6 +124,8 @@ class RoomSyncStore @Inject constructor(private val db: HiveDirectorDatabase) {
             dao.upsertContacts(records.filterIsInstance<Contact>().map { it.toEntity(it.meta.version) })
             dao.upsertStockItems(records.filterIsInstance<StockItem>().map { it.toEntity(it.meta.version) })
             dao.upsertStockBookings(records.filterIsInstance<StockBooking>().map { it.toEntity(it.meta.version) })
+            dao.upsertQueens(records.filterIsInstance<Queen>().map { it.toEntity(it.meta.version) })
+            dao.upsertQueenAssignments(records.filterIsInstance<QueenAssignment>().map { it.toEntity(it.meta.version) })
             dao.upsertBookings(records.filterIsInstance<Booking>().map { it.toEntity(it.meta.version) })
             dao.upsertBookingSubcategories(records.filterIsInstance<BookingSubcategory>().map { it.toEntity(it.meta.version) })
             dao.upsertProducts(records.filterIsInstance<Product>().map { it.toEntity(it.meta.version) })
@@ -160,6 +164,8 @@ class RoomSyncStore @Inject constructor(private val db: HiveDirectorDatabase) {
             dao.purgeContacts(purgeBefore)
             dao.purgeStockItems(purgeBefore)
             dao.purgeStockBookings(purgeBefore)
+            dao.purgeQueens(purgeBefore)
+            dao.purgeQueenAssignments(purgeBefore)
             dao.purgeBookings(purgeBefore)
             dao.purgeBookingSubcategories(purgeBefore)
             dao.purgeProducts(purgeBefore)
@@ -251,6 +257,8 @@ class RoomSyncStore @Inject constructor(private val db: HiveDirectorDatabase) {
             dao.allContacts().map { it.toDomain() to it.meta } +
             dao.allStockItems().map { it.toDomain() to it.meta } +
             dao.allStockBookings().map { it.toDomain() to it.meta } +
+            dao.allQueens().map { it.toDomain() to it.meta } +
+            dao.allQueenAssignments().map { it.toDomain() to it.meta } +
             dao.allBookings().map { it.toDomain() to it.meta } +
             dao.allBookingSubcategories().map { it.toDomain() to it.meta } +
             dao.allProducts().map { it.toDomain() to it.meta } +

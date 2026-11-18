@@ -101,6 +101,8 @@ fun EntryProviderScope<NavKey>.hivesEntries(
     colonySections: @Composable (colonyId: UUID) -> Unit,
     apiaryTasks: @Composable (apiaryId: UUID) -> Unit,
     historyRows: ColonyHistoryRows,
+    /** QN-01: the list of queens, from another feature. */
+    queens: () -> Unit,
 ) {
     entry<ApiariesRoute> { ApiaryOverview(navigate, onBack = null) }
     entry<ColonyListRoute> {
@@ -109,6 +111,7 @@ fun EntryProviderScope<NavKey>.hivesEntries(
             onOpen = { navigate(ColonyDetailRoute(it)) },
             selecting = selecting,
             onMigrate = { navigate(MigrateRoute(it)) },
+            onQueens = queens,
         )
     }
     entry<ApiaryColoniesRoute> { route ->
@@ -117,6 +120,7 @@ fun EntryProviderScope<NavKey>.hivesEntries(
             onOpen = { navigate(ColonyDetailRoute(it)) },
             selecting = selecting,
             onMigrate = { navigate(MigrateRoute(it)) },
+            onQueens = queens,
             apiaryId = route.apiaryId,
             onBack = back,
             onEditApiary = { navigate(ApiaryEditRoute(route.apiaryId)) },

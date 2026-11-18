@@ -97,6 +97,8 @@
     <string name="sync_kind_contact">Contact</string>
     <string name="sync_kind_stock_item">Stock item</string>
     <string name="sync_kind_stock_booking">Stock booking</string>
+    <string name="sync_kind_queen">Queen</string>
+    <string name="sync_kind_queen_assignment">Queen of a colony</string>
     <string name="sync_kind_booking_subcategory">Subcategory</string>
     <string name="sync_kind_booking">Booking</string>
     <string name="sync_kind_product">Product</string>

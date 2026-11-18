@@ -12,6 +12,13 @@ import de.oswaldpitscheider.hivedirector.core.model.HoneyCorrectionReason
 import de.oswaldpitscheider.hivedirector.core.model.Product
 import de.oswaldpitscheider.hivedirector.core.model.Sale
 import de.oswaldpitscheider.hivedirector.core.model.SaleLine
+import de.oswaldpitscheider.hivedirector.core.model.Queen
+import de.oswaldpitscheider.hivedirector.core.model.QueenAssignment
+import de.oswaldpitscheider.hivedirector.core.model.QueenBreed
+import de.oswaldpitscheider.hivedirector.core.model.QueenFather
+import de.oswaldpitscheider.hivedirector.core.model.QueenMating
+import de.oswaldpitscheider.hivedirector.core.model.QueenOrigin
+import de.oswaldpitscheider.hivedirector.core.model.QueenStatus
 import de.oswaldpitscheider.hivedirector.core.model.StockBooking
 import de.oswaldpitscheider.hivedirector.core.model.StockItem
 import de.oswaldpitscheider.hivedirector.core.model.StockKind
@@ -64,6 +71,7 @@ import de.oswaldpitscheider.hivedirector.core.model.Trip
 import de.oswaldpitscheider.hivedirector.core.model.Treatment
 import de.oswaldpitscheider.hivedirector.core.model.Vehicle
 import de.oswaldpitscheider.hivedirector.core.model.calculation.HiveStays
+import de.oswaldpitscheider.hivedirector.core.model.calculation.Queens
 import de.oswaldpitscheider.hivedirector.core.model.calculation.HiveTypePrefixes
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
@@ -94,13 +102,13 @@ object SyncFileCodec {
      * record kinds of working at the apiary (format 3), the hive types (sync format, "Format 4", ADR 0042) and the
      * templates (format 5, TP-01).
      */
-    const val FORMAT_VERSION = 13
+    const val FORMAT_VERSION = 14
 
     /**
      * Upgrade steps for older files: the step at key n turns version n into n + 1. Format 1 has none: the app had
      * no users when format 2 replaced it, so a file of format 1 is not read (LO-03).
      */
-    private val upgrades: Map<Int, (JsonObject) -> JsonObject> = mapOf(2 to ::upgradeFrom2, 3 to ::upgradeFrom3, 4 to ::upgradeFrom4, 5 to ::upgradeFrom5, 6 to ::upgradeFrom6, 7 to ::upgradeFrom7, 8 to ::upgradeFrom8, 9 to ::upgradeFrom9, 10 to ::upgradeFrom10, 11 to ::upgradeFrom11, 12 to ::upgradeFrom12)
+    private val upgrades: Map<Int, (JsonObject) -> JsonObject> = mapOf(2 to ::upgradeFrom2, 3 to ::upgradeFrom3, 4 to ::upgradeFrom4, 5 to ::upgradeFrom5, 6 to ::upgradeFrom6, 7 to ::upgradeFrom7, 8 to ::upgradeFrom8, 9 to ::upgradeFrom9, 10 to ::upgradeFrom10, 11 to ::upgradeFrom11, 12 to ::upgradeFrom12, 13 to ::upgradeFrom13)
 
     /** WA-01 to WA-03: reminders become tasks, nothing has a person yet. WA-11: the apiary of a hive becomes a stay. */
     private fun upgradeFrom2(root: JsonObject): JsonObject {
@@ -257,6 +265,33 @@ object SyncFileCodec {
         )
     }
 
+    /**
+     * Format 14 (QN-15): the queen fields of every live colony become a queen with an open assignment, as the database
+     * migration makes them (same derived ids), and are removed from every colony. Only the beekeeping file has colonies.
+     */
+    private fun upgradeFrom13(root: JsonObject): JsonObject {
+        val area = root.stringOrNull("area")
+        if (area == AREA_PERSON || area == AREA_BUSINESS) return root
+        val colonies = root.getValue("colonies").jsonArray.map { it.jsonObject }
+        val starts = root.getValue("colonyPlacements").jsonArray.map { it.jsonObject }
+            .filter { it["deletedAt"] is JsonNull }
+            .groupBy({ it.uuid("colonyId") }, { it.date("from") })
+        val takenOver = colonies.filter { it["deletedAt"] is JsonNull }.mapNotNull { colony ->
+            val id = colony.uuid("id")
+            Queens.takenOver(
+                id, colony.intOrNull("queenYear"), colony.booleanOrNull("queenMarked"), colony.stringOrNull("queenNotes"),
+                colony.instant("updatedAt"), colony.uuid("updatedBy"), starts[id].orEmpty(),
+            )
+        }
+        val queenFields = setOf("queenYear", "queenMarked", "queenNotes")
+        return JsonObject(
+            root +
+                ("colonies" to JsonArray(colonies.map { JsonObject(it - queenFields) })) +
+                ("queens" to JsonArray(takenOver.map { encodeItem(SyncItem.Live(it.first)) })) +
+                ("queenAssignments" to JsonArray(takenOver.map { encodeItem(SyncItem.Live(it.second)) })),
+        )
+    }
+
     private const val AREA_BEES = "bees"
     private const val AREA_PERSON = "person"
     private const val AREA_BUSINESS = "business"
@@ -399,9 +434,6 @@ object SyncFileCodec {
             "name" to record.name.json(),
             "origin" to record.origin.json(),
             "originNotes" to record.originNotes.json(),
-            "queenYear" to JsonPrimitive(record.queenYear),
-            "queenMarked" to JsonPrimitive(record.queenMarked),
-            "queenNotes" to record.queenNotes.json(),
             "status" to record.status.json(),
             "inspectionIntervalDays" to JsonPrimitive(record.inspectionIntervalDays),
             "notes" to record.notes.json(),
@@ -505,6 +537,33 @@ object SyncFileCodec {
             "place" to record.place.json(),
             "active" to JsonPrimitive(record.active),
             "notes" to record.notes.json(),
+        )
+        // Format 14 (QN-01, QN-10): the queens and their assignments, in the beekeeping file.
+        is Queen -> listOf(
+            "studbookNumber" to record.studbookNumber.json(),
+            "year" to record.year.json(),
+            "marked" to record.marked.json(),
+            "clipped" to record.clipped.json(),
+            "breed" to record.breed.json(),
+            "line" to record.line.json(),
+            "origin" to record.origin.json(),
+            "status" to record.status.json(),
+            "statusDate" to record.statusDate.json(),
+            "motherId" to record.motherId.json(),
+            "motherText" to record.motherText.json(),
+            "father" to record.father.json(),
+            "fatherQueenId" to record.fatherQueenId.json(),
+            "fatherText" to record.fatherText.json(),
+            "mating" to record.mating.json(),
+            "matingPlace" to record.matingPlace.json(),
+            "matingDate" to record.matingDate.json(),
+            "notes" to record.notes.json(),
+        )
+        is QueenAssignment -> listOf(
+            "colonyId" to record.colonyId.json(),
+            "queenId" to record.queenId.json(),
+            "from" to record.from.json(),
+            "to" to record.to.json(),
         )
         is StockBooking -> listOf(
             "itemId" to record.itemId.json(),
@@ -734,7 +793,6 @@ object SyncFileCodec {
             RecordKind.HIVE_STAY -> HiveStay(meta, o.uuid("hiveId"), o.uuid("apiaryId"), o.date("from"), o.dateOrNull("to"))
             RecordKind.COLONY -> Colony(
                 meta, o.stringOrNull("name"), o.codeOrNull("origin", ColonyOrigin::fromCode), o.stringOrNull("originNotes"),
-                o.intOrNull("queenYear"), o.booleanOrNull("queenMarked"), o.stringOrNull("queenNotes"),
                 o.code("status", ColonyStatus::fromCode), o.intOrNull("inspectionIntervalDays"), o.stringOrNull("notes"),
             )
             RecordKind.COLONY_PLACEMENT -> ColonyPlacement(
@@ -775,6 +833,14 @@ object SyncFileCodec {
                 meta, o.string("name"), o.code("kind", StockKind::fromCode), o.code("unit", StockUnit::fromCode), o.intOrNull("minimumMilli"),
                 o.stringOrNull("place"), o.boolean("active"), o.stringOrNull("notes"),
             )
+            RecordKind.QUEEN -> Queen(
+                meta, o.stringOrNull("studbookNumber"), o.intOrNull("year"), o.booleanOrNull("marked"), o.booleanOrNull("clipped"),
+                o.codeOrNull("breed", QueenBreed::fromCode), o.stringOrNull("line"), o.codeOrNull("origin", QueenOrigin::fromCode),
+                o.code("status", QueenStatus::fromCode), o.dateOrNull("statusDate"), o.uuidOrNull("motherId"), o.stringOrNull("motherText"),
+                o.codeOrNull("father", QueenFather::fromCode), o.uuidOrNull("fatherQueenId"), o.stringOrNull("fatherText"),
+                o.codeOrNull("mating", QueenMating::fromCode), o.stringOrNull("matingPlace"), o.dateOrNull("matingDate"), o.stringOrNull("notes"),
+            )
+            RecordKind.QUEEN_ASSIGNMENT -> QueenAssignment(meta, o.uuid("colonyId"), o.uuid("queenId"), o.date("from"), o.dateOrNull("to"))
             RecordKind.STOCK_BOOKING -> StockBooking(
                 meta, o.uuid("itemId"), o.date("date"), o.int("quantityMilli"), o.code("reason", StockReason::fromCode), o.stringOrNull("notes"),
             )

@@ -36,6 +36,8 @@ import de.oswaldpitscheider.hivedirector.core.model.HoneyCorrection
 import de.oswaldpitscheider.hivedirector.core.model.Product
 import de.oswaldpitscheider.hivedirector.core.model.Sale
 import de.oswaldpitscheider.hivedirector.core.model.SaleLine
+import de.oswaldpitscheider.hivedirector.core.model.Queen
+import de.oswaldpitscheider.hivedirector.core.model.QueenAssignment
 import de.oswaldpitscheider.hivedirector.core.model.StockBooking
 import de.oswaldpitscheider.hivedirector.core.model.StockItem
 
@@ -90,6 +92,10 @@ enum class RecordKind(val arrayName: String, val personal: Boolean = false, val 
     STOCK_ITEM("stockItems"),
     /** Format 13 (ST-05): written after the items. */
     STOCK_BOOKING("stockBookings"),
+    /** Format 14 (QN-18): written after the stock bookings, in the beekeeping file (ADR 0072). */
+    QUEEN("queens"),
+    /** Format 14 (QN-18): written after the queens. */
+    QUEEN_ASSIGNMENT("queenAssignments"),
     /** Format 13 (MO-03): the business file, in this order (BU-11). */
     BOOKING_SUBCATEGORY("bookingSubcategories", business = true),
     BOOKING("bookings", business = true),
@@ -132,6 +138,8 @@ enum class RecordKind(val arrayName: String, val personal: Boolean = false, val 
             is Contact -> CONTACT
             is StockItem -> STOCK_ITEM
             is StockBooking -> STOCK_BOOKING
+            is Queen -> QUEEN
+            is QueenAssignment -> QUEEN_ASSIGNMENT
             is BookingSubcategory -> BOOKING_SUBCATEGORY
             is Booking -> BOOKING
             is Product -> PRODUCT
