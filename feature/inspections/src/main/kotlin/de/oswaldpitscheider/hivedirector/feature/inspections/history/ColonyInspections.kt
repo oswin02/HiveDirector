@@ -2,6 +2,7 @@ package de.oswaldpitscheider.hivedirector.feature.inspections.history
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
+import de.oswaldpitscheider.hivedirector.feature.inspections.edit.scoreText
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Button
@@ -53,6 +54,24 @@ fun ColonyInspections(
                 label = stringResource(R.string.inspections_next_due),
                 value = if (state.overdue) stringResource(R.string.inspections_overdue, text) else text,
             )
+        }
+        // BT-04, BT-05: the traits of the year, with the hint while there are fewer recordings than the guide asks for.
+        state.traits?.let { traits ->
+            Text(
+                stringResource(R.string.inspections_traits_title, traits.year),
+                style = MaterialTheme.typography.titleMedium,
+                modifier = Modifier.padding(top = 16.dp),
+            )
+            val parts = listOfNotNull(
+                traits.gentleness?.let { stringResource(R.string.inspections_traits_gentleness, it) },
+                traits.calmness?.let { stringResource(R.string.inspections_traits_calmness, it) },
+                traits.swarmTendency?.let { stringResource(R.string.inspections_traits_swarm, scoreText(it.halves)) },
+                stringResource(R.string.inspections_traits_recordings, traits.recordings),
+            )
+            Text(parts.joinToString(" · "), style = MaterialTheme.typography.bodyMedium)
+            if (traits.belowGuide) {
+                Text(stringResource(R.string.inspections_traits_guide), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
         }
         Text(
             stringResource(R.string.inspections_history),

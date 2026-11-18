@@ -54,4 +54,17 @@
         <item quantity="one">%d Foto</item>
         <item quantity="other">%d Fotos</item>
     </plurals>
+    <string name="inspections_gentleness">Sanftmut</string>
+    <string name="inspections_calmness">Wabensitz</string>
+    <string name="inspections_swarm_tendency">Schwarmtrieb</string>
+    <string name="inspections_trait_not_assessed">Nicht bewertet</string>
+    <string name="inspections_gentleness_scores">1 sticht sofort und greift an · 2 nervös, sticht beim Arbeiten · 3 meist ruhig, sticht selten · 4 sehr sanft, auch ohne Rauch zu bearbeiten</string>
+    <string name="inspections_calmness_scores">1 läuft von der Wabe und bildet Trauben · 2 unruhig, läuft viel · 3 sitzt meist auf der Wabe · 4 sitzt fest auf der Wabe, kaum Bewegung</string>
+    <string name="inspections_swarm_tendency_scores">1 baut viele Schwarmzellen · 2 einige Schwarmzellen, Maßnahmen nötig · 3 wenige Zellen, keine Maßnahmen nötig · 4 keine Weiselzellen</string>
+    <string name="inspections_traits_title">Zuchteigenschaften %1$d</string>
+    <string name="inspections_traits_gentleness">Sanftmut %1$.1f</string>
+    <string name="inspections_traits_calmness">Wabensitz %1$.1f</string>
+    <string name="inspections_traits_swarm">Schwarmtrieb %1$s</string>
+    <string name="inspections_traits_recordings">Bewertungen: %1$d</string>
+    <string name="inspections_traits_guide">Der Leitfaden verlangt 4 bis 5 Bewertungen je Saison.</string>
 </resources>

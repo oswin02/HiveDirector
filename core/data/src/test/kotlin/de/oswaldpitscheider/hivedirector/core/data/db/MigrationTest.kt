@@ -444,4 +444,31 @@ class MigrationTest {
         listOf("needle_test", "sugar_test").forEach { table -> db.query("SELECT COUNT(*) FROM $table").use { it.moveToFirst(); assertEquals(0, it.getInt(0)) } }
         db.close()
     }
+
+    @Test
+    fun `BT-01 BT-03 migration 16 to 17 adds the empty trait columns to inspections and templates and keeps their rows`() {
+        helper.createDatabase(DB_NAME, 16).apply {
+            execSQL(
+                "INSERT INTO inspection (colonyId, date, strength, id, version, updatedAt, updatedBy, syncedVersion) " +
+                    "VALUES ('c1', '2026-06-01', 4, 'i1', 3, 1760000000000, 'd1', 3)",
+            )
+            execSQL(
+                "INSERT INTO template (kind, name, position, quickAction, queenSeen, id, version, updatedAt, updatedBy) " +
+                    "VALUES ('INSPECTION', 'Kurz', 0, 0, 1, 't1', 1, 1760000000000, 'd1')",
+            )
+            close()
+        }
+
+        val db = helper.runMigrationsAndValidate(DB_NAME, 17, true, *HiveDirectorDatabase.MIGRATIONS)
+
+        db.query("SELECT strength, gentleness, calmness, swarmTendency, version, syncedVersion FROM inspection").use {
+            it.moveToFirst()
+            assertEquals(listOf("4", null, null, null, "3", "3"), (0 until it.columnCount).map(it::getString))
+        }
+        db.query("SELECT name, gentleness, calmness, swarmTendency FROM template").use {
+            it.moveToFirst()
+            assertEquals(listOf("Kurz", null, null, null), (0 until it.columnCount).map(it::getString))
+        }
+        db.close()
+    }
 }

@@ -467,4 +467,31 @@ class InspectionEditViewModelTest {
         assertEquals(1, edit.state.value.photos.size)
         assertFalse(first in edit.state.value.photos.map { it.attachment.meta.id })
     }
+
+    @Test
+    fun `BT-01 the breeding traits are saved as picked, empty means not assessed`() {
+        val edit = editOf()
+        edit.change { copy(gentleness = 8, calmness = 5, swarmTendency = null) }
+
+        edit.save()
+
+        assertEquals(listOf(4.0, 2.5, null), listOf(saved.gentleness?.points, saved.calmness?.points, saved.swarmTendency?.points))
+    }
+
+    @Test
+    fun `BT-03 filling from a template sets the traits that are still empty and keeps those entered`() {
+        val edit = editOf()
+        edit.change { copy(gentleness = 4) }
+
+        edit.fillFrom(
+            de.oswaldpitscheider.hivedirector.core.model.Template(
+                de.oswaldpitscheider.hivedirector.core.model.RecordMeta(UUID.randomUUID(), 1, java.time.Instant.EPOCH, UUID.randomUUID(), null), "Zucht", 0, false,
+                de.oswaldpitscheider.hivedirector.core.model.TemplateContent.Inspection(
+                    gentleness = de.oswaldpitscheider.hivedirector.core.model.TraitScore(8), calmness = de.oswaldpitscheider.hivedirector.core.model.TraitScore(7),
+                ),
+            ),
+        )
+
+        assertEquals(listOf(4, 7, null), listOf(edit.state.value.form.gentleness, edit.state.value.form.calmness, edit.state.value.form.swarmTendency))
+    }
 }

@@ -46,5 +46,9 @@ fun InspectionTemplateFields(values: InspectionTemplateInput, onChange: (Inspect
         ScaleField(stringResource(R.string.inspections_food_stores), values.foodStores, null) {
             onChange(values.copy(foodStores = values.foodStores.toggle(it)))
         }
+        // BT-03: the breeding traits are fields of the templates like the others.
+        TraitField(Trait.GENTLENESS, values.gentleness) { onChange(values.copy(gentleness = it)) }
+        TraitField(Trait.CALMNESS, values.calmness) { onChange(values.copy(calmness = it)) }
+        TraitField(Trait.SWARM_TENDENCY, values.swarmTendency) { onChange(values.copy(swarmTendency = it)) }
     }
 }

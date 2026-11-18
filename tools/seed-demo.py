@@ -178,6 +178,7 @@ def main(path):
     notes = [None, None, None, "Brutnest kompakt", "Weiselzellen entfernt", "Futter knapp", "sehr sanft", "Drohnenrahmen geschnitten"]
     for cid in colony_ids:
         site_person = persons[colony_site[cid] % 3]
+        base = rnd.choice([5, 6, 6, 7, 7, 8])      # a colony's character in half points: 2.5 to 4
         for a, b in seasons:
             d = max(a, colony_start[cid])
             while d < b:
@@ -187,7 +188,10 @@ def main(path):
                 db.add("inspection", i_n, day=d, colonyId=cid, hiveId=colony_hive[cid], date=d, strength=strength, broodFrames=rnd.randint(3, 14) if month < 10 else rnd.randint(0, 4),
                        eggsSeen=rnd.random() < 0.9, openBroodSeen=rnd.random() < 0.9, cappedBroodSeen=rnd.random() < 0.9, queenSeen=rnd.random() < 0.4,
                        queenCells=rnd.choice(["NONE", "NONE", "NONE", "NONE", "PLAY_CUPS", "SWARM"]) if month in (4, 5, 6) else "NONE",
-                       queenlessSuspected=rnd.random() < 0.03, foodStores=rnd.randint(1, 5), notes=rnd.choice(notes), personId=site_person)
+                       queenlessSuspected=rnd.random() < 0.03, foodStores=rnd.randint(1, 5), notes=rnd.choice(notes), personId=site_person,
+                       gentleness=min(8, max(2, base + rnd.choice([-1, 0, 0, 1]))) if rnd.random() < 0.6 else None,
+                       calmness=min(8, max(2, base + rnd.choice([-1, 0, 0, 1]))) if rnd.random() < 0.6 else None,
+                       swarmTendency=min(8, max(2, base + rnd.choice([-2, -1, 0, 1]))) if month in (4, 5, 6, 7) and rnd.random() < 0.5 else None)
                 d += timedelta(days=rnd.randint(14, 30))
     # --- medicine purchases and treatments
     purchases = {}

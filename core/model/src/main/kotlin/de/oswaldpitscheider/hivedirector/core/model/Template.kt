@@ -81,6 +81,10 @@ sealed interface TemplateContent {
         val queenlessSuspected: Boolean? = null,
         val foodStores: Scale1to5? = null,
         override val notes: String? = null,
+        /** BT-03: the breeding traits of BT-01. */
+        val gentleness: TraitScore? = null,
+        val calmness: TraitScore? = null,
+        val swarmTendency: TraitScore? = null,
     ) : TemplateContent {
         override val kind: TemplateKind get() = TemplateKind.INSPECTION
     }

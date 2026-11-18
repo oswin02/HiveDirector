@@ -31,6 +31,7 @@ import de.oswaldpitscheider.hivedirector.core.model.validation.AttachmentInput
 import de.oswaldpitscheider.hivedirector.core.testing.FakeAttachmentRepository
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.extension.RegisterExtension
+import de.oswaldpitscheider.hivedirector.core.model.TraitScore
 import java.time.LocalDate
 
 class ColonyInspectionsViewModelTest {
@@ -176,5 +177,26 @@ class ColonyInspectionsViewModelTest {
         val rows = sectionOf().state.value.rows
 
         assertEquals(listOf(2, 0), rows.map { it.photoCount })
+    }
+
+    @Test
+    fun `BT-04 BT-05 the detail summarizes the traits of the year with their recordings`() {
+        fun traits(date: String, gentle: Int?, calm: Int?, swarm: Int?) = inspection(linde, date = date).copy(
+            gentleness = gentle?.let(::TraitScore), calmness = calm?.let(::TraitScore), swarmTendency = swarm?.let(::TraitScore),
+        )
+        inspections.inspections.value = listOf(traits("2026-05-01", 8, 7, 8), traits("2026-06-01", 6, 6, 5), inspection(linde, date = "2026-07-01"))
+
+        val summary = sectionOf().state.value.traits!!
+
+        assertEquals(listOf(2026, 3.5, 3.3, 2), listOf(summary.year, summary.gentleness, summary.calmness, summary.recordings))
+        assertEquals(TraitScore(5), summary.swarmTendency)
+        assertTrue(summary.belowGuide)
+    }
+
+    @Test
+    fun `BT-04 a colony without any trait shows no summary`() {
+        inspections.inspections.value = listOf(inspection(linde, date = "2026-07-01"))
+
+        assertNull(sectionOf().state.value.traits)
     }
 }

@@ -23,6 +23,7 @@ import de.oswaldpitscheider.hivedirector.core.model.BreedingExclusion
 import de.oswaldpitscheider.hivedirector.core.model.Colony
 import de.oswaldpitscheider.hivedirector.core.model.NeedleTest
 import de.oswaldpitscheider.hivedirector.core.model.SugarTest
+import de.oswaldpitscheider.hivedirector.core.model.TraitScore
 import de.oswaldpitscheider.hivedirector.core.model.Queen
 import de.oswaldpitscheider.hivedirector.core.model.QueenAssignment
 import de.oswaldpitscheider.hivedirector.core.model.QueenBreed
@@ -150,6 +151,7 @@ fun Template.toEntity(syncedVersion: Int?): TemplateEntity {
         inspection?.strength?.value, inspection?.broodFrames, inspection?.eggsSeen, inspection?.openBroodSeen,
         inspection?.cappedBroodSeen, inspection?.queenSeen, inspection?.queenCells?.code, inspection?.queenlessSuspected,
         inspection?.foodStores?.value, content.notes,
+        inspection?.gentleness?.halves, inspection?.calmness?.halves, inspection?.swarmTendency?.halves,
     )
 }
 
@@ -161,6 +163,7 @@ fun TemplateEntity.toDomain() = Template(
         TemplateKind.INSPECTION -> TemplateContent.Inspection(
             strength?.let(::Scale1to5), broodFrames, eggsSeen, openBroodSeen, cappedBroodSeen, queenSeen,
             queenCells?.let { decode(it, "queen cells", QueenCells::fromCode) }, queenlessSuspected, foodStores?.let(::Scale1to5), notes,
+            gentleness?.let(::TraitScore), calmness?.let(::TraitScore), swarmTendency?.let(::TraitScore),
         )
     },
 )
@@ -208,12 +211,14 @@ fun ColonyPlacementEntity.toDomain() = ColonyPlacement(meta.toDomain(), colonyId
 fun Inspection.toEntity(syncedVersion: Int?) = InspectionEntity(
     meta.toColumns(syncedVersion), colonyId, hiveId, date, strength?.value, broodFrames, eggsSeen, openBroodSeen,
     cappedBroodSeen, queenSeen, queenCells?.code, queenlessSuspected, foodStores?.value, notes, personId,
+    gentleness?.halves, calmness?.halves, swarmTendency?.halves,
 )
 
 fun InspectionEntity.toDomain() = Inspection(
     meta.toDomain(), colonyId, hiveId, date, strength?.let(::Scale1to5), broodFrames, eggsSeen, openBroodSeen,
     cappedBroodSeen, queenSeen, queenCells?.let { decode(it, "queen cells", QueenCells::fromCode) },
     queenlessSuspected, foodStores?.let(::Scale1to5), notes, personId,
+    gentleness?.let(::TraitScore), calmness?.let(::TraitScore), swarmTendency?.let(::TraitScore),
 )
 
 fun Treatment.toEntity(syncedVersion: Int?) =

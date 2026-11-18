@@ -23,6 +23,12 @@ data class Inspection(
     val notes: String? = null,
     /** Soft reference: who inspected (WA-02). */
     val personId: UUID? = null,
+    /** BT-01: gentleness (Sanftmut). */
+    val gentleness: TraitScore? = null,
+    /** BT-01: calmness on the comb (Wabensitz). */
+    val calmness: TraitScore? = null,
+    /** BT-01: swarming tendency (Schwarmtrieb); 4 means no queen cells. */
+    val swarmTendency: TraitScore? = null,
 ) : SyncedRecord {
     override val parentId: UUID? get() = colonyId
 }

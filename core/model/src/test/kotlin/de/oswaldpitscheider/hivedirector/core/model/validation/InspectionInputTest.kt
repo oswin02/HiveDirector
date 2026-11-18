@@ -101,4 +101,28 @@ class InspectionInputTest {
         assertEquals(person, input.copy(personId = person).toEntity(testMeta(), TODAY, hiveId = null).valid().personId)
         assertNull(input.toEntity(testMeta(), TODAY, hiveId = null).valid().personId)
     }
+
+    @ParameterizedTest
+    @ValueSource(ints = [2, 3, 5, 8])
+    fun `BT-01 the traits accept 1 to 4 in steps of 0,5, stored as half points`(halves: Int) {
+        val inspection = input.copy(gentleness = halves, calmness = halves, swarmTendency = halves).toEntity(testMeta(), TODAY, hiveId = null).valid()
+
+        assertEquals(halves / 2.0, inspection.gentleness?.points)
+        assertEquals(halves, inspection.swarmTendency?.halves)
+    }
+
+    @ParameterizedTest
+    @ValueSource(ints = [-1, 0, 1, 9, 10])
+    fun `BT-01 a trait outside 1 to 4 is rejected`(halves: Int) {
+        input.copy(calmness = halves).toEntity(testMeta(), TODAY, hiveId = null).assertRejectedWithExactly(ValidationError.TRAIT_OUT_OF_RANGE)
+    }
+
+    @Test
+    fun `BT-01 empty traits mean not assessed`() {
+        val inspection = input.toEntity(testMeta(), TODAY, hiveId = null).valid()
+
+        assertNull(inspection.gentleness)
+        assertNull(inspection.calmness)
+        assertNull(inspection.swarmTendency)
+    }
 }

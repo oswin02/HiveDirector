@@ -104,4 +104,12 @@ class TemplateInputTest {
 
         assertEquals(TemplateInput("Trickle", false, TreatmentTemplateInput("Oxalic acid", "50 ml", 7, 0, null)), input)
     }
+
+    @Test
+    fun `BT-03 an inspection template holds the three traits, which alone make it complete, and rejects values outside 1 to 4`() {
+        val content = InspectionTemplateInput(gentleness = 7, calmness = 6, swarmTendency = 8).toContent().valid() as TemplateContent.Inspection
+
+        assertEquals(listOf(7, 6, 8), listOf(content.gentleness?.halves, content.calmness?.halves, content.swarmTendency?.halves))
+        InspectionTemplateInput(calmness = 9).toContent().assertRejectedWith(ValidationError.TRAIT_OUT_OF_RANGE)
+    }
 }

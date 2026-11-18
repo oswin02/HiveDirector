@@ -53,4 +53,17 @@
         <item quantity="one">%d photo</item>
         <item quantity="other">%d photos</item>
     </plurals>
+    <string name="inspections_gentleness">Gentleness</string>
+    <string name="inspections_calmness">Calmness on the comb</string>
+    <string name="inspections_swarm_tendency">Swarming tendency</string>
+    <string name="inspections_trait_not_assessed">Not assessed</string>
+    <string name="inspections_gentleness_scores">1 stings at once and attacks · 2 nervous, stings when worked · 3 mostly calm, rarely stings · 4 very gentle, can be worked without smoke</string>
+    <string name="inspections_calmness_scores">1 runs off the comb and clusters · 2 restless, runs a lot · 3 mostly stays on the comb · 4 sits firmly on the comb, hardly moves</string>
+    <string name="inspections_swarm_tendency_scores">1 builds many swarm cells · 2 some swarm cells, needs measures · 3 few cells, none needing measures · 4 no queen cells</string>
+    <string name="inspections_traits_title">Breeding traits %1$d</string>
+    <string name="inspections_traits_gentleness">Gentleness %1$.1f</string>
+    <string name="inspections_traits_calmness">Calmness %1$.1f</string>
+    <string name="inspections_traits_swarm">Swarming tendency %1$s</string>
+    <string name="inspections_traits_recordings">Recordings: %1$d</string>
+    <string name="inspections_traits_guide">The guide asks for 4 to 5 recordings per season.</string>
 </resources>

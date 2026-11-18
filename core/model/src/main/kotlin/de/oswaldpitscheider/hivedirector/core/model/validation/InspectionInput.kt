@@ -4,6 +4,7 @@ import de.oswaldpitscheider.hivedirector.core.model.Inspection
 import de.oswaldpitscheider.hivedirector.core.model.QueenCells
 import de.oswaldpitscheider.hivedirector.core.model.RecordMeta
 import de.oswaldpitscheider.hivedirector.core.model.Scale1to5
+import de.oswaldpitscheider.hivedirector.core.model.TraitScore
 import java.time.LocalDate
 import java.util.UUID
 
@@ -22,6 +23,10 @@ data class InspectionInput(
     val foodStores: Int? = null,
     val notes: String? = null,
     val personId: UUID? = null,
+    /** BT-01: half points, 2 to 8. */
+    val gentleness: Int? = null,
+    val calmness: Int? = null,
+    val swarmTendency: Int? = null,
 ) {
     /** [hiveId] is the hive of the colony's placement on [date] (IN-06). */
     fun toEntity(meta: RecordMeta, today: LocalDate, hiveId: UUID?): Validated<Inspection> = validate {
@@ -29,6 +34,7 @@ data class InspectionInput(
         check(strength.isEmptyOrIn(Scale1to5.RANGE), ValidationError.STRENGTH_OUT_OF_RANGE) // IN-03
         check(foodStores.isEmptyOrIn(Scale1to5.RANGE), ValidationError.FOOD_STORES_OUT_OF_RANGE) // IN-03
         check(broodFrames.isEmptyOrIn(BROOD_FRAMES), ValidationError.BROOD_FRAMES_OUT_OF_RANGE) // IN-04
+        check(listOf(gentleness, calmness, swarmTendency).all { it.isEmptyOrIn(TraitScore.HALVES) }, ValidationError.TRAIT_OUT_OF_RANGE) // BT-01
         thenBuild {
             Inspection(
                 meta = meta,
@@ -46,6 +52,9 @@ data class InspectionInput(
                 foodStores = foodStores?.let(::Scale1to5),
                 notes = normalizeText(notes),
                 personId = personId,
+                gentleness = gentleness?.let(::TraitScore),
+                calmness = calmness?.let(::TraitScore),
+                swarmTendency = swarmTendency?.let(::TraitScore),
             )
         }
     }

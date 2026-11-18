@@ -262,8 +262,15 @@ A powdered sugar test of a colony (BT-10). The colony is the parent.
 | `queenCells` | QueenCells | no | `NONE`, `PLAY_CUPS`, `SWARM`, `SUPERSEDURE`, `EMERGENCY` |
 | `queenlessSuspected` | Boolean | no | |
 | `foodStores` | Int 1–5 | no | |
+| `gentleness` | TraitScore | no | Sanftmut, BT-01 |
+| `calmness` | TraitScore | no | Wabensitz, BT-01 |
+| `swarmTendency` | TraitScore | no | Schwarmtrieb, BT-01; 4 means no queen cells |
 | `personId` | UUID | no | Who inspected (WA-02); a new inspection gets this device's person |
 | `notes` | String | no | |
+
+- **TraitScore** (BT-01): 1 to 4 in steps of 0.5, stored as the whole number of half points (2 to 8) so no fractions are saved or compared. 4 is the best.
+- **Breeding year** (BT-04, BT-05): the calendar year of the inspection's `date`. The season periods of the inspection interval ([Colony](#colony)) are another thing.
+- Per colony and breeding year the app calculates, not stores: the average of `gentleness` and of `calmness` over the inspections that have it, rounded to one place, with the number of those inspections; and the swarm tendency as the lowest `swarmTendency` of the inspections whose `queenCells` is neither `EMERGENCY` nor `SUPERSEDURE` (guide 2.6).
 
 ### Treatment
 | Field | Type | Required | Notes |
@@ -491,7 +498,7 @@ A prepared treatment, task or inspection (TP-01, [templates and quick actions](.
 | `title` | String | task | |
 | `dueInDays` | Int 0–365 | task | Days from the day the task is created to its due date |
 | `personId` | UUID | no | Task only: the person in charge |
-| `strength`, `broodFrames`, `eggsSeen`, `openBroodSeen`, `cappedBroodSeen`, `queenSeen`, `queenCells`, `queenlessSuspected`, `foodStores` | as in [Inspection](#inspection) | no | Inspection only; at least one of them set |
+| `strength`, `broodFrames`, `eggsSeen`, `openBroodSeen`, `cappedBroodSeen`, `queenSeen`, `queenCells`, `queenlessSuspected`, `foodStores`, `gentleness`, `calmness`, `swarmTendency` | as in [Inspection](#inspection) | no | Inspection only; at least one of them set |
 | `notes` | String | no | Copied into the record's notes |
 
 - Fields of another kind are empty. "treatment" or "task" in the Required column means required for that kind.
@@ -761,6 +768,7 @@ Apps updated from a version before 0.8.0 kept everything in the settings store. 
 | M28 | `Queen`, `QueenAssignment`; `Colony.queenYear`, `queenMarked` and `queenNotes` removed ([ADR 0072](../07-decisions/0072-queen-as-a-record-of-its-own.md)); database version 15 converts the colony fields into queens with assignments; sync format 14 |
 | M28 (#169) | `NeedleTest`, `SugarTest`; `Colony.breedingExclusion`; database version 16 adds the tables and the column empty; sync format 15 |
 | M28 (#169) | `NeedleTest`, `SugarTest`; `Colony.breedingExclusion`; database version 16 adds the tables and the column empty; sync format 15 |
+| M28 (#168) | `Inspection.gentleness`, `calmness`, `swarmTendency` and the same three fields of the inspection templates; database version 17 adds the columns empty; sync format 16 |
 
 ## Open Questions
 Open points about the data model are collected in [open questions](../08-delivery/open-questions.md).

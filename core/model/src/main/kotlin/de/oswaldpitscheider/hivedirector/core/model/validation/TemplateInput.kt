@@ -5,6 +5,7 @@ import de.oswaldpitscheider.hivedirector.core.model.RecordMeta
 import de.oswaldpitscheider.hivedirector.core.model.Scale1to5
 import de.oswaldpitscheider.hivedirector.core.model.Template
 import de.oswaldpitscheider.hivedirector.core.model.TemplateContent
+import de.oswaldpitscheider.hivedirector.core.model.TraitScore
 import java.util.UUID
 
 /** Raw form values of a [Template] (TP-01). Uniqueness of the name and the fixed kind are checked by the repository. */
@@ -30,7 +31,7 @@ data class TemplateInput(
                 is TemplateContent.Task -> TaskTemplateInput(c.title, c.dueInDays, c.personId, c.notes)
                 is TemplateContent.Inspection -> InspectionTemplateInput(
                     c.strength?.value, c.broodFrames, c.eggsSeen, c.openBroodSeen, c.cappedBroodSeen, c.queenSeen, c.queenCells,
-                    c.queenlessSuspected, c.foodStores?.value, c.notes,
+                    c.queenlessSuspected, c.foodStores?.value, c.notes, c.gentleness?.halves, c.calmness?.halves, c.swarmTendency?.halves,
                 )
             },
         )
@@ -84,13 +85,18 @@ data class InspectionTemplateInput(
     val queenlessSuspected: Boolean? = null,
     val foodStores: Int? = null,
     val notes: String? = null,
+    /** BT-03: half points, 2 to 8. */
+    val gentleness: Int? = null,
+    val calmness: Int? = null,
+    val swarmTendency: Int? = null,
 ) : TemplateContentInput {
     override fun toContent(): Validated<TemplateContent> = validate {
-        val values = listOf(strength, broodFrames, eggsSeen, openBroodSeen, cappedBroodSeen, queenSeen, queenCells, queenlessSuspected, foodStores)
+        val values = listOf(strength, broodFrames, eggsSeen, openBroodSeen, cappedBroodSeen, queenSeen, queenCells, queenlessSuspected, foodStores, gentleness, calmness, swarmTendency)
         check(values.any { it != null } || normalizeText(notes) != null, ValidationError.INSPECTION_TEMPLATE_EMPTY)
         check(strength.isEmptyOrIn(Scale1to5.RANGE), ValidationError.STRENGTH_OUT_OF_RANGE)
         check(foodStores.isEmptyOrIn(Scale1to5.RANGE), ValidationError.FOOD_STORES_OUT_OF_RANGE)
         check(broodFrames.isEmptyOrIn(InspectionInput.BROOD_FRAMES), ValidationError.BROOD_FRAMES_OUT_OF_RANGE)
+        check(listOf(gentleness, calmness, swarmTendency).all { it.isEmptyOrIn(TraitScore.HALVES) }, ValidationError.TRAIT_OUT_OF_RANGE)
         thenBuild {
             TemplateContent.Inspection(
                 strength = strength?.let(::Scale1to5),
@@ -103,6 +109,9 @@ data class InspectionTemplateInput(
                 queenlessSuspected = queenlessSuspected,
                 foodStores = foodStores?.let(::Scale1to5),
                 notes = normalizeText(notes),
+                gentleness = gentleness?.let(::TraitScore),
+                calmness = calmness?.let(::TraitScore),
+                swarmTendency = swarmTendency?.let(::TraitScore),
             )
         }
     }

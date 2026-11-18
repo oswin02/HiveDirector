@@ -58,6 +58,7 @@ import de.oswaldpitscheider.hivedirector.core.model.SaleLine
 import de.oswaldpitscheider.hivedirector.core.model.BreedingExclusion
 import de.oswaldpitscheider.hivedirector.core.model.NeedleTest
 import de.oswaldpitscheider.hivedirector.core.model.SugarTest
+import de.oswaldpitscheider.hivedirector.core.model.TraitScore
 import de.oswaldpitscheider.hivedirector.core.model.Queen
 import de.oswaldpitscheider.hivedirector.core.model.QueenAssignment
 import de.oswaldpitscheider.hivedirector.core.model.QueenBreed
@@ -104,6 +105,7 @@ object SyncFixtures {
     val inspection = Inspection(
         meta(5), colony.meta.id, hive.meta.id, LocalDate.of(2026, 6, 1), Scale1to5(4), 7, true, true, false,
         null, QueenCells.PLAY_CUPS, false, Scale1to5(3), null, personId = person.meta.id,
+        gentleness = TraitScore(7), calmness = TraitScore(6), swarmTendency = TraitScore(8),
     )
     val treatment = Treatment(
         meta(6), colony.meta.id, LocalDate.of(2026, 7, 20), LocalDate.of(2026, 7, 24), "Oxalsäure", "50 ml", 0, null,
@@ -198,7 +200,7 @@ object SyncFixtures {
     )
     val inspectionTemplate = Template(
         meta(17), "Kurze Durchsicht", 1, quickAction = false,
-        TemplateContent.Inspection(strength = Scale1to5(4), eggsSeen = true, queenSeen = true, queenCells = QueenCells.NONE),
+        TemplateContent.Inspection(strength = Scale1to5(4), eggsSeen = true, queenSeen = true, queenCells = QueenCells.NONE, gentleness = TraitScore(8)),
     )
     val taskTemplate = Template(
         meta(18), "Honigraum geben", 2, quickAction = false,

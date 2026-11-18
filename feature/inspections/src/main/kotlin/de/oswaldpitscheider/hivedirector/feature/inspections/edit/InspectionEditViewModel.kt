@@ -55,6 +55,10 @@ data class InspectionForm(
     val queenCells: QueenCells? = null,
     val queenlessSuspected: Boolean? = null,
     val foodStores: Int? = null,
+    /** BT-01: half points, 2 to 8; null is not assessed. */
+    val gentleness: Int? = null,
+    val calmness: Int? = null,
+    val swarmTendency: Int? = null,
     val notes: String = "",
     /** WA-02: who inspected. */
     val personId: UUID? = null,
@@ -278,6 +282,9 @@ class InspectionEditViewModel @AssistedInject constructor(
             queenCells = form.queenCells,
             queenlessSuspected = form.queenlessSuspected,
             foodStores = form.foodStores,
+            gentleness = form.gentleness,
+            calmness = form.calmness,
+            swarmTendency = form.swarmTendency,
             notes = form.notes,
             personId = form.personId,
         )
@@ -325,6 +332,9 @@ private fun InspectionForm.filledFrom(content: TemplateContent.Inspection) = cop
     queenCells = queenCells ?: content.queenCells,
     queenlessSuspected = queenlessSuspected ?: content.queenlessSuspected,
     foodStores = foodStores ?: content.foodStores?.value,
+    gentleness = gentleness ?: content.gentleness?.halves,
+    calmness = calmness ?: content.calmness?.halves,
+    swarmTendency = swarmTendency ?: content.swarmTendency?.halves,
     notes = notes.ifBlank { content.notes.orEmpty() },
 )
 
@@ -341,6 +351,9 @@ private fun Inspection.toForm() = InspectionForm(
     queenCells = queenCells,
     queenlessSuspected = queenlessSuspected,
     foodStores = foodStores?.value,
+    gentleness = gentleness?.halves,
+    calmness = calmness?.halves,
+    swarmTendency = swarmTendency?.halves,
     notes = notes.orEmpty(),
     personId = personId,
 )

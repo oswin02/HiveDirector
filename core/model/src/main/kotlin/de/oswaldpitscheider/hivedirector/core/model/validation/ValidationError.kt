@@ -65,6 +65,8 @@ enum class ValidationError {
     END_BEFORE_START,
     STRENGTH_OUT_OF_RANGE,
     FOOD_STORES_OUT_OF_RANGE,
+    /** BT-01: a breeding trait outside 1 to 4 in steps of 0.5. */
+    TRAIT_OUT_OF_RANGE,
     BROOD_FRAMES_OUT_OF_RANGE,
     PRODUCT_MISSING,
     WITHDRAWAL_DAYS_MISSING,

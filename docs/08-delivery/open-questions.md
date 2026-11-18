@@ -53,6 +53,7 @@ Questions about the extensions in the [backlog](backlog.md). They need answers o
 - The VBC guide does not say: how many years and how many test colonies, the minimum values of the traits scored 1 to 4, how the breeding value is calculated (probably in Beebreed.de), the rules of mating stations and artificial insemination. Ask the Obmann for the full Körordnung.
 - Does Beebreed.de have an import or export (file format, interface)? Until then the app records the data and shows it in a table to key in.
 - In which unit is the colony strength at in- and out-wintering recorded for the quotient of the winter hardiness (Liebefeld method: occupied bee streets, estimated bees)?
+- **Season of the breeding traits (decided 2026-11-18 for BT-04 and BT-05):** the calendar year. Is that right for a Körung that counts a season from spring to autumn, or does the Körordnung define it differently?
 - Does the Körstelle give a result per queen as a document (paper, PDF) that is to be attached (M24)?
 - Export of breeding data, e.g. to a breeding association or a breeding database?
 - **Rules of the Südtiroler Imkerbund (needed before the specification):** the Körordnung with traits, scales, test years, number of test colonies and the form of the result; the owner provides the document.

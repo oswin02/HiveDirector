@@ -6,6 +6,7 @@ import de.oswaldpitscheider.hivedirector.core.model.Template
 import de.oswaldpitscheider.hivedirector.core.model.repository.WriteResult
 import de.oswaldpitscheider.hivedirector.core.model.validation.InspectionTemplateInput
 import de.oswaldpitscheider.hivedirector.core.model.validation.TaskTemplateInput
+import de.oswaldpitscheider.hivedirector.core.model.TemplateContent
 import de.oswaldpitscheider.hivedirector.core.model.validation.TemplateContentInput
 import de.oswaldpitscheider.hivedirector.core.model.validation.TemplateInput
 import de.oswaldpitscheider.hivedirector.core.model.validation.TreatmentTemplateInput
@@ -104,5 +105,13 @@ class RoomTemplateRepositoryTest : DatabaseTest() {
         assertNull(templates.find(trickle.meta.id))
         assertEquals(WriteResult.NotFound, templates.delete(trickle.meta.id))
         create("Trickle")
+    }
+
+    @Test
+    fun `BT-03 an inspection template keeps its breeding traits`() = runTest {
+        val template = create("Traits", InspectionTemplateInput(gentleness = 8, swarmTendency = 6))
+
+        val read = templates.find(template.meta.id)?.content as TemplateContent.Inspection
+        assertEquals(listOf(8, null, 6), listOf(read.gentleness?.halves, read.calmness?.halves, read.swarmTendency?.halves))
     }
 }

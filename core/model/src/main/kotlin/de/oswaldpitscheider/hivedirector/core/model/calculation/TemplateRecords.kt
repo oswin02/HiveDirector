@@ -45,5 +45,8 @@ object TemplateRecords {
         foodStores = content.foodStores?.value,
         notes = content.notes,
         personId = personId,
+        gentleness = content.gentleness?.halves,
+        calmness = content.calmness?.halves,
+        swarmTendency = content.swarmTendency?.halves,
     )
 }

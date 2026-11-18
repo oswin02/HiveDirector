@@ -16,6 +16,7 @@ import de.oswaldpitscheider.hivedirector.core.model.Queen
 import de.oswaldpitscheider.hivedirector.core.model.NeedleTest
 import de.oswaldpitscheider.hivedirector.core.model.QueenAssignment
 import de.oswaldpitscheider.hivedirector.core.model.SugarTest
+import de.oswaldpitscheider.hivedirector.core.model.TraitScore
 import de.oswaldpitscheider.hivedirector.core.model.QueenBreed
 import de.oswaldpitscheider.hivedirector.core.model.QueenFather
 import de.oswaldpitscheider.hivedirector.core.model.QueenMating
@@ -105,13 +106,13 @@ object SyncFileCodec {
      * record kinds of working at the apiary (format 3), the hive types (sync format, "Format 4", ADR 0042) and the
      * templates (format 5, TP-01).
      */
-    const val FORMAT_VERSION = 15
+    const val FORMAT_VERSION = 16
 
     /**
      * Upgrade steps for older files: the step at key n turns version n into n + 1. Format 1 has none: the app had
      * no users when format 2 replaced it, so a file of format 1 is not read (LO-03).
      */
-    private val upgrades: Map<Int, (JsonObject) -> JsonObject> = mapOf(2 to ::upgradeFrom2, 3 to ::upgradeFrom3, 4 to ::upgradeFrom4, 5 to ::upgradeFrom5, 6 to ::upgradeFrom6, 7 to ::upgradeFrom7, 8 to ::upgradeFrom8, 9 to ::upgradeFrom9, 10 to ::upgradeFrom10, 11 to ::upgradeFrom11, 12 to ::upgradeFrom12, 13 to ::upgradeFrom13, 14 to ::upgradeFrom14)
+    private val upgrades: Map<Int, (JsonObject) -> JsonObject> = mapOf(2 to ::upgradeFrom2, 3 to ::upgradeFrom3, 4 to ::upgradeFrom4, 5 to ::upgradeFrom5, 6 to ::upgradeFrom6, 7 to ::upgradeFrom7, 8 to ::upgradeFrom8, 9 to ::upgradeFrom9, 10 to ::upgradeFrom10, 11 to ::upgradeFrom11, 12 to ::upgradeFrom12, 13 to ::upgradeFrom13, 14 to ::upgradeFrom14, 15 to ::upgradeFrom15)
 
     /** WA-01 to WA-03: reminders become tasks, nothing has a person yet. WA-11: the apiary of a hive becomes a stay. */
     private fun upgradeFrom2(root: JsonObject): JsonObject {
@@ -308,6 +309,20 @@ object SyncFileCodec {
         )
     }
 
+    /** Format 16 (BT-01, BT-03): the breeding traits, empty, on every live inspection and inspection template. Only the beekeeping file has them. */
+    private fun upgradeFrom15(root: JsonObject): JsonObject {
+        val area = root.stringOrNull("area")
+        if (area == AREA_PERSON || area == AREA_BUSINESS) return root
+        val traits = listOf("gentleness", "calmness", "swarmTendency")
+        fun array(name: String) = JsonArray(
+            root.getValue(name).jsonArray.map { element ->
+                val record = element.jsonObject
+                if (record["deletedAt"] is JsonNull) JsonObject(record + traits.map { it to JsonNull }) else record
+            },
+        )
+        return JsonObject(root + ("inspections" to array("inspections")) + ("templates" to array("templates")))
+    }
+
     private const val AREA_BEES = "bees"
     private const val AREA_PERSON = "person"
     private const val AREA_BUSINESS = "business"
@@ -482,6 +497,9 @@ object SyncFileCodec {
             "foodStores" to JsonPrimitive(record.foodStores?.value),
             "notes" to record.notes.json(),
             "personId" to record.personId.json(),
+            "gentleness" to JsonPrimitive(record.gentleness?.halves),
+            "calmness" to JsonPrimitive(record.calmness?.halves),
+            "swarmTendency" to JsonPrimitive(record.swarmTendency?.halves),
         )
         is Treatment -> listOf(
             "colonyId" to record.colonyId.json(),
@@ -798,6 +816,9 @@ object SyncFileCodec {
                 "queenlessSuspected" to JsonPrimitive(inspection?.queenlessSuspected),
                 "foodStores" to JsonPrimitive(inspection?.foodStores?.value),
                 "notes" to record.content.notes.json(),
+                "gentleness" to JsonPrimitive(inspection?.gentleness?.halves),
+                "calmness" to JsonPrimitive(inspection?.calmness?.halves),
+                "swarmTendency" to JsonPrimitive(inspection?.swarmTendency?.halves),
             )
         }
     }
@@ -835,7 +856,8 @@ object SyncFileCodec {
                 o.intOrNull("broodFrames"), o.booleanOrNull("eggsSeen"), o.booleanOrNull("openBroodSeen"),
                 o.booleanOrNull("cappedBroodSeen"), o.booleanOrNull("queenSeen"), o.codeOrNull("queenCells", QueenCells::fromCode),
                 o.booleanOrNull("queenlessSuspected"), o.intOrNull("foodStores")?.let(::Scale1to5), o.stringOrNull("notes"),
-                o.uuidOrNull("personId"),
+                o.uuidOrNull("personId"), o.intOrNull("gentleness")?.let(::TraitScore), o.intOrNull("calmness")?.let(::TraitScore),
+                o.intOrNull("swarmTendency")?.let(::TraitScore),
             )
             RecordKind.TREATMENT -> Treatment(
                 meta, o.uuid("colonyId"), o.date("date"), o.dateOrNull("endDate"), o.string("product"),
@@ -960,6 +982,8 @@ object SyncFileCodec {
                         o.booleanOrNull("openBroodSeen"), o.booleanOrNull("cappedBroodSeen"), o.booleanOrNull("queenSeen"),
                         o.codeOrNull("queenCells", QueenCells::fromCode), o.booleanOrNull("queenlessSuspected"),
                         o.intOrNull("foodStores")?.let(::Scale1to5), o.stringOrNull("notes"),
+                        o.intOrNull("gentleness")?.let(::TraitScore), o.intOrNull("calmness")?.let(::TraitScore),
+                        o.intOrNull("swarmTendency")?.let(::TraitScore),
                     )
                 },
             )

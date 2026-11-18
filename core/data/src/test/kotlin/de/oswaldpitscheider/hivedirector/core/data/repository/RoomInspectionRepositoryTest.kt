@@ -152,4 +152,15 @@ class RoomInspectionRepositoryTest : DatabaseTest() {
         assertEquals(WriteResult.NotFound, inspections.update(inspection.meta.id, InspectionInput(colony.meta.id, today)))
         assertEquals(WriteResult.NotFound, inspections.delete(inspection.meta.id))
     }
+
+    @Test
+    fun `BT-01 the breeding traits are saved as half points and read back`() = runTest {
+        val colony = colony()
+
+        val saved = (inspections.create(InspectionInput(colony.meta.id, today, gentleness = 7, calmness = 8, swarmTendency = 5)) as WriteResult.Saved).value
+
+        val read = inspections.observe(saved.meta.id).first()
+        assertEquals(saved, read)
+        assertEquals(listOf(7, 8, 5), listOf(read?.gentleness?.halves, read?.calmness?.halves, read?.swarmTendency?.halves))
+    }
 }

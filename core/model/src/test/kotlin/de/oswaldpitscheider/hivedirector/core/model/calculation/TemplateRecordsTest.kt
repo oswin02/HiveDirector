@@ -1,5 +1,6 @@
 package de.oswaldpitscheider.hivedirector.core.model.calculation
 
+import de.oswaldpitscheider.hivedirector.core.model.TraitScore
 import de.oswaldpitscheider.hivedirector.core.model.QueenCells
 import de.oswaldpitscheider.hivedirector.core.model.Scale1to5
 import de.oswaldpitscheider.hivedirector.core.model.TemplateContent
@@ -54,5 +55,15 @@ class TemplateRecordsTest {
             InspectionInput(colony, today, strength = 4, eggsSeen = true, queenSeen = true, queenCells = QueenCells.NONE, notes = "calm", personId = me),
             TemplateRecords.inspection(short, colony, today, me),
         )
+    }
+
+    @Test
+    fun `BT-03 an inspection made from a template takes its traits`() {
+        val colony = UUID.randomUUID()
+        val content = TemplateContent.Inspection(gentleness = TraitScore(8), calmness = TraitScore(7), swarmTendency = TraitScore(5))
+
+        val input = TemplateRecords.inspection(content, colony, LocalDate.of(2026, 5, 1), personId = null)
+
+        assertEquals(listOf(8, 7, 5), listOf(input.gentleness, input.calmness, input.swarmTendency))
     }
 }

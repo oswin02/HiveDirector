@@ -176,6 +176,10 @@ internal fun InspectionFields(state: InspectionEditState, viewModel: InspectionE
         error = state.errors[InspectionField.FOOD_STORES]?.let { stringResource(it.message()) },
         onPick = viewModel::pickFoodStores,
     )
+    // BT-01, BT-02: the breeding traits with the description of their scores.
+    TraitField(Trait.GENTLENESS, form.gentleness) { update(form.copy(gentleness = it)) }
+    TraitField(Trait.CALMNESS, form.calmness) { update(form.copy(calmness = it)) }
+    TraitField(Trait.SWARM_TENDENCY, form.swarmTendency) { update(form.copy(swarmTendency = it)) }
     PersonField(
         label = stringResource(UiR.string.core_ui_person),
         none = stringResource(UiR.string.core_ui_person_none),

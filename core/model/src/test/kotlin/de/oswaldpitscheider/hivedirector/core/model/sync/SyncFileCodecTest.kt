@@ -26,6 +26,7 @@ import de.oswaldpitscheider.hivedirector.core.model.Attachment
 import de.oswaldpitscheider.hivedirector.core.model.Colony
 import de.oswaldpitscheider.hivedirector.core.model.NeedleTest
 import de.oswaldpitscheider.hivedirector.core.model.SugarTest
+import de.oswaldpitscheider.hivedirector.core.model.TemplateContent
 import de.oswaldpitscheider.hivedirector.core.model.Contact
 import de.oswaldpitscheider.hivedirector.core.model.Queen
 import de.oswaldpitscheider.hivedirector.core.model.QueenAssignment
@@ -72,7 +73,7 @@ class SyncFileCodecTest {
         val text = SyncFileCodec.encode(file)
         val apiary = json(text)["apiaries"]!!.jsonArray.single().jsonObject
 
-        assertTrue(text.startsWith("{\"format\":\"hivedirector-sync\",\"formatVersion\":15,\"area\":\"bees\",\"writtenAt\":"), text.take(80))
+        assertTrue(text.startsWith("{\"format\":\"hivedirector-sync\",\"formatVersion\":16,\"area\":\"bees\",\"writtenAt\":"), text.take(80))
         assertFalse(text.trimEnd().contains('\n'))
         assertEquals("null", apiary["notes"].toString())
         assertEquals(
@@ -245,7 +246,7 @@ class SyncFileCodecTest {
             listOf(
                 "id", "version", "updatedAt", "updatedBy", "deletedAt", "kind", "name", "position", "quickAction", "product", "dose",
                 "lengthDays", "withdrawalDays", "title", "dueInDays", "personId", "strength", "broodFrames", "eggsSeen", "openBroodSeen",
-                "cappedBroodSeen", "queenSeen", "queenCells", "queenlessSuspected", "foodStores", "notes",
+                "cappedBroodSeen", "queenSeen", "queenCells", "queenlessSuspected", "foodStores", "notes", "gentleness", "calmness", "swarmTendency",
             ),
             templates.first().keys.toList(),
         )
@@ -424,7 +425,7 @@ class SyncFileCodecTest {
         val text = SyncFileCodec.encode(SyncFixtures.personFile)
         val root = json(text)
 
-        assertTrue(text.startsWith("{\"format\":\"hivedirector-sync\",\"formatVersion\":15,\"area\":\"person\",\"personId\":\"${SyncFixtures.person.meta.id}\",\"writtenAt\":"), text.take(150))
+        assertTrue(text.startsWith("{\"format\":\"hivedirector-sync\",\"formatVersion\":16,\"area\":\"person\",\"personId\":\"${SyncFixtures.person.meta.id}\",\"writtenAt\":"), text.take(150))
         assertEquals(listOf("devices", "timeEntries", "trips"), root.keys.toList().drop(6))
         val entry = root["timeEntries"]!!.jsonArray.single().jsonObject
         assertEquals(
@@ -501,6 +502,11 @@ class SyncFileCodecTest {
                 is Treatment -> SyncItem.Live(record.copy(purchaseId = null))
                 is Contact, is StockItem, is StockBooking, is NeedleTest, is SugarTest -> null
                 is Colony -> SyncItem.Live(record.copy(breedingExclusion = null))
+                // BT-01, BT-03: the breeding traits came with format 16.
+                is Inspection -> SyncItem.Live(record.copy(gentleness = null, calmness = null, swarmTendency = null))
+                is Template -> SyncItem.Live(
+                    record.copy(content = (record.content as? TemplateContent.Inspection)?.copy(gentleness = null, calmness = null, swarmTendency = null) ?: record.content),
+                )
                 is Apiary -> SyncItem.Live(record.copy(contactId = null))
                 // QN-15: before format 14 the colony carried its queen, which the upgrade turns into a queen of her own.
                 is Queen -> SyncItem.Live(takenOverQueen.first)
@@ -690,6 +696,29 @@ class SyncFileCodecTest {
     }
 
     @Test
+    fun `BT-01 BT-03 format 16 holds the three traits at the end of the inspections and of the templates`() {
+        val root = json(SyncFileCodec.encode(file))
+
+        val inspection = root["inspections"]!!.jsonArray.single().jsonObject
+        assertEquals(listOf("personId", "gentleness", "calmness", "swarmTendency"), inspection.keys.toList().takeLast(4))
+        assertEquals(listOf("7", "6", "8"), listOf("gentleness", "calmness", "swarmTendency").map { inspection[it].toString() })
+        val templates = root["templates"]!!.jsonArray.map { it.jsonObject }
+        assertEquals(listOf("notes", "gentleness", "calmness", "swarmTendency"), templates.first().keys.toList().takeLast(4))
+        assertEquals(listOf("null", "8", "null"), templates.map { it["gentleness"].toString() })
+        assertEquals(file, (SyncFileCodec.decode(SyncFileCodec.encode(file)) as SyncDecodeResult.Ok).file)
+    }
+
+    @Test
+    fun `BT-01 a file of format 15 is read with no trait on any inspection or template`() {
+        val read = (SyncFileCodec.decode(example(15)) as SyncDecodeResult.Ok).file
+        val records = read.items.filterIsInstance<SyncItem.Live>().map { it.record }
+
+        assertNull(records.filterIsInstance<Inspection>().single().gentleness)
+        assertNull(records.filterIsInstance<Inspection>().single().swarmTendency)
+        assertEquals(setOf<Any?>(null), records.filterIsInstance<Template>().mapNotNull { it.content as? TemplateContent.Inspection }.map { it.calmness }.toSet())
+    }
+
+    @Test
     fun `BT-12 a file of format 14 is read without tests and with no colony excluded from breeding`() {
         val read = (SyncFileCodec.decode(example(14)) as SyncDecodeResult.Ok).file
         val records = read.items.filterIsInstance<SyncItem.Live>().map { it.record }
@@ -728,7 +757,7 @@ class SyncFileCodecTest {
         val text = SyncFileCodec.encode(SyncFixtures.businessFile)
         val root = json(text)
 
-        assertTrue(text.startsWith("{\"format\":\"hivedirector-sync\",\"formatVersion\":15,\"area\":\"business\",\"writtenAt\":"), text.take(120))
+        assertTrue(text.startsWith("{\"format\":\"hivedirector-sync\",\"formatVersion\":16,\"area\":\"business\",\"writtenAt\":"), text.take(120))
         assertEquals(
             listOf("devices", "bookingSubcategories", "bookings", "products", "customers", "sales", "saleLines", "honeyCorrections", "attachments"),
             root.keys.toList().drop(5),

@@ -164,6 +164,10 @@ data class InspectionEntity(
     val notes: String?,
     /** Since version 3 (WA-02). */
     val personId: UUID?,
+    /** Since version 17 (BT-01): half points, 2 to 8. */
+    val gentleness: Int?,
+    val calmness: Int?,
+    val swarmTendency: Int?,
 )
 
 @Entity(tableName = "treatment", primaryKeys = ["id"], indices = [Index("colonyId"), Index("personId"), Index("purchaseId")])
@@ -397,6 +401,10 @@ data class TemplateEntity(
     val queenlessSuspected: Boolean?,
     val foodStores: Int?,
     val notes: String?,
+    /** Since version 17 (BT-03): half points, 2 to 8. */
+    val gentleness: Int?,
+    val calmness: Int?,
+    val swarmTendency: Int?,
 )
 
 /** Since version 3 (WA-01). */
