@@ -272,6 +272,8 @@ A powdered sugar test of a colony (BT-10). The colony is the parent.
 - **Breeding year** (BT-04, BT-05): the calendar year of the inspection's `date`. The season periods of the inspection interval ([Colony](#colony)) are another thing.
 - Per colony and breeding year the app calculates, not stores: the average of `gentleness` and of `calmness` over the inspections that have it, rounded to one place, with the number of those inspections; and the swarm tendency as the lowest `swarmTendency` of the inspections whose `queenCells` is neither `EMERGENCY` nor `SUPERSEDURE` (guide 2.6).
 
+- **Yield** (BT-08): per colony and calendar year the sum of the `amount` of its live `HarvestRemoval` records in grams, shown in kg; the average is taken over the colonies with at least one removal that year; the quotient is yield / average, two places. Calculated, not stored.
+
 ### Treatment
 | Field | Type | Required | Notes |
 |---|---|---|---|

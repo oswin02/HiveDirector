@@ -132,4 +132,10 @@
     <string name="queens_error_mites">Eine ganze Zahl ab 0.</string>
     <string name="queens_error_number">Eine Zahl ist nötig.</string>
     <string name="queens_error_decimals">Höchstens eine Nachkommastelle.</string>
+    <string name="queens_yield">Ertrag</string>
+    <string name="queens_yield_empty">Von diesem Volk wurde noch kein Honig entnommen.</string>
+    <string name="queens_yield_none">Von ihren Völkern wurde noch kein Honig entnommen.</string>
+    <string name="queens_yield_amount">%1$.1f kg</string>
+    <string name="queens_yield_amount_estimated">etwa %1$.1f kg</string>
+    <string name="queens_yield_quotient">Quotient %1$.2f</string>
 </resources>

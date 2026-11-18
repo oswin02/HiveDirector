@@ -3,6 +3,7 @@ package de.oswaldpitscheider.hivedirector.core.testing
 import de.oswaldpitscheider.hivedirector.core.model.Apiary
 import de.oswaldpitscheider.hivedirector.core.model.Clock
 import de.oswaldpitscheider.hivedirector.core.model.Colony
+import de.oswaldpitscheider.hivedirector.core.model.HarvestRemoval
 import de.oswaldpitscheider.hivedirector.core.model.NeedleTest
 import de.oswaldpitscheider.hivedirector.core.model.Queen
 import de.oswaldpitscheider.hivedirector.core.model.SugarTest
@@ -128,6 +129,10 @@ fun needleTest(colony: Colony, date: String, tested: Int = 100, cleared: Int = 8
 /** BT-10: a powdered sugar test of [colony] on [date]; weights in tenths of a gram. */
 fun sugarTest(colony: Colony, date: String, gross: Int = 1524, empty: Int = 830, mites: Int = 5): SugarTest =
     SugarTest(testMeta(), colony.meta.id, LocalDate.parse(date), gross, empty, mites)
+
+/** BT-08: a removal of [colony] on [date] of [kg] weighed kilograms. */
+fun removal(colony: Colony, date: String, kg: Int): HarvestRemoval =
+    HarvestRemoval(testMeta(), colony.meta.id, LocalDate.parse(date), amount = Grams(kg * 1000), amountEntered = true)
 
 fun placement(colony: Colony, hive: Hive, from: String, to: String? = null): ColonyPlacement =
     ColonyPlacement(

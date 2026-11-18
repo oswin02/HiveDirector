@@ -113,6 +113,19 @@ internal fun QueenScreen(
             if (page.varroa.isEmpty()) Text(stringResource(R.string.queens_varroa_none), style = MaterialTheme.typography.bodyMedium)
             page.varroa.forEach { row -> VarroaRowItem(row.copy(queen = null), colonyName = page.colonies.firstOrNull { it.colonyId == row.colonyId }?.colonyName, onClick = null) }
 
+            // BT-08: the yield of her colonies in the years she headed them.
+            HorizontalDivider(Modifier.padding(top = 16.dp))
+            SectionTitle(stringResource(R.string.queens_yield))
+            if (page.yields.isEmpty()) Text(stringResource(R.string.queens_yield_none), style = MaterialTheme.typography.bodyMedium)
+            page.yields.forEach { row ->
+                FactItem(
+                    "${row.yield.year} · ${row.colonyName ?: stringResource(R.string.queens_colony_deleted)}",
+                    yieldText(row.yield),
+                    onClick = if (row.colonyName != null) ({ onOpenColony(row.colonyId) }) else null,
+                    icon = UiR.drawable.ic_hive,
+                )
+            }
+
             HorizontalDivider(Modifier.padding(top = 16.dp))
             SectionTitle(stringResource(R.string.queens_pedigree))
             if (page.pedigree.isEmpty() && page.pedigreeEnd == null) Text(stringResource(R.string.queens_pedigree_empty), style = MaterialTheme.typography.bodyMedium)

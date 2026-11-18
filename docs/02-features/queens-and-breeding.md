@@ -54,7 +54,7 @@ The app does not measure wings or judge the Körung. The Körstelle does that. T
 |---|---|
 | BT-06 | A colony has per year a breeding assessment with spring development (1 to 4, steps of 0.5), colony strength at the start of the early flow (1 to 4), colony strength at in-wintering and at out-wintering (unit decided in the open questions). All fields are optional. |
 | BT-07 | The winter hardiness quotient is out-wintering divided by in-wintering. It is shown with the score 4 (about 1), 3 (about 0.75), 2 (about 0.5) or 1 (0.25 or less, or dead), assigned to the nearest. Without both values no quotient. |
-| BT-08 | The yield of a colony and year is the sum of the honey removals in kg (harvest). The yield quotient is the colony's yield divided by the average of all colonies of the operation in that year with a removal. |
+| BT-08 | The yield of a colony and year is the sum of the honey removals in kg (harvest). The yield quotient is the colony's yield divided by the average of all colonies of the operation in that year with a removal, rounded to two places. A removal without an amount counts nothing; the amount of a removal in combs is its estimate (HV-17), and a yield with an estimate in it is shown as "about". The colony shows the last three years with a removal, newest first, and the page of a queen the years of the colonies she headed. |
 
 ### Varroa Tolerance (guide 2.8)
 | ID | Criterion |

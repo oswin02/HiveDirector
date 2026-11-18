@@ -4,6 +4,7 @@ import de.oswaldpitscheider.hivedirector.core.model.BreedingExclusion
 import de.oswaldpitscheider.hivedirector.core.model.QueenStatus
 import de.oswaldpitscheider.hivedirector.core.model.calculation.QueenColour
 import de.oswaldpitscheider.hivedirector.core.testing.FakeColonyRepository
+import de.oswaldpitscheider.hivedirector.core.testing.FakeHarvestRemovalRepository
 import de.oswaldpitscheider.hivedirector.core.testing.FakeQueenRepository
 import de.oswaldpitscheider.hivedirector.core.testing.FakeVarroaTestRepository
 import de.oswaldpitscheider.hivedirector.core.testing.MainDispatcherExtension
@@ -12,6 +13,7 @@ import de.oswaldpitscheider.hivedirector.core.testing.TEST_ZONE
 import de.oswaldpitscheider.hivedirector.core.testing.TODAY
 import de.oswaldpitscheider.hivedirector.core.testing.colony
 import de.oswaldpitscheider.hivedirector.core.testing.needleTest
+import de.oswaldpitscheider.hivedirector.core.testing.removal
 import de.oswaldpitscheider.hivedirector.core.testing.sugarTest
 import de.oswaldpitscheider.hivedirector.core.testing.queen
 import de.oswaldpitscheider.hivedirector.core.testing.queenAssignment
@@ -34,8 +36,9 @@ class QueenViewModelTest {
     private val colonies = FakeColonyRepository()
 
     private val varroa = FakeVarroaTestRepository()
+    private val removals = FakeHarvestRemovalRepository()
 
-    private fun viewModel(id: UUID) = QueenViewModel(id, queens, colonies, varroa, TEST_CLOCK, TEST_ZONE)
+    private fun viewModel(id: UUID) = QueenViewModel(id, queens, colonies, varroa, removals, TEST_CLOCK, TEST_ZONE)
 
     private val QueenViewModel.page get() = state.value.page!!
 
@@ -127,5 +130,25 @@ class QueenViewModelTest {
 
         assertEquals(BreedingExclusion.STONEBROOD, viewModel(q.meta.id).page.exclusion)
         assertNull(viewModel(free.meta.id).page.exclusion)
+    }
+
+    @Test
+    fun `BT-08 the page shows the yield of the colonies she headed, only in the years she headed them`() {
+        val linde = colony("Linde")
+        val bach = colony("Bach")
+        val q = queen(2024)
+        colonies.colonies.value = listOf(linde, bach)
+        queens.queens.value = listOf(q)
+        queens.assignments.value = listOf(queenAssignment(q, bach, "2024-05-01", "2025-06-01"), queenAssignment(q, linde, "2025-06-01"))
+        removals.removals.value = listOf(
+            removal(linde, "2024-06-01", 9), removal(linde, "2025-07-01", 12), removal(linde, "2026-06-01", 20),
+            removal(bach, "2024-06-01", 10), removal(bach, "2025-07-01", 7), removal(bach, "2026-06-01", 8),
+        )
+
+        val rows = viewModel(q.meta.id).page.yields
+
+        // Bach from 2024 to 2025, Linde from 2025 on; newest year first, within a year by colony name.
+        assertEquals(listOf("Linde" to 2026, "Bach" to 2025, "Linde" to 2025, "Bach" to 2024), rows.map { it.colonyName to it.yield.year })
+        assertEquals(20_000, rows.first().yield.grams)
     }
 }

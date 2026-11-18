@@ -132,4 +132,10 @@
     <string name="queens_error_mites">A whole number of 0 or more.</string>
     <string name="queens_error_number">A number is needed.</string>
     <string name="queens_error_decimals">One decimal place at most.</string>
+    <string name="queens_yield">Yield</string>
+    <string name="queens_yield_empty">No honey removed from this colony yet.</string>
+    <string name="queens_yield_none">No honey removed from her colonies yet.</string>
+    <string name="queens_yield_amount">%1$.1f kg</string>
+    <string name="queens_yield_amount_estimated">about %1$.1f kg</string>
+    <string name="queens_yield_quotient">Quotient %1$.2f</string>
 </resources>

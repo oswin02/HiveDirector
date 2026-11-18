@@ -107,6 +107,7 @@ import de.oswaldpitscheider.hivedirector.feature.sales.salesEntries
 import de.oswaldpitscheider.hivedirector.feature.stock.stockEntries
 import de.oswaldpitscheider.hivedirector.feature.queens.ColonyQueen
 import de.oswaldpitscheider.hivedirector.feature.queens.ColonyVarroa
+import de.oswaldpitscheider.hivedirector.feature.queens.ColonyYield
 import de.oswaldpitscheider.hivedirector.feature.queens.NeedleTestEditRoute
 import de.oswaldpitscheider.hivedirector.feature.queens.SugarTestEditRoute
 import de.oswaldpitscheider.hivedirector.feature.queens.QueenAssignRoute
@@ -381,6 +382,8 @@ private fun ColonySections(colonyId: UUID, navigate: (NavKey) -> Unit) {
             onOpenNeedleTest = { navigate(NeedleTestEditRoute(it)) },
             onOpenSugarTest = { navigate(SugarTestEditRoute(it)) },
         )
+        // BT-08: the yield of the last years and its quotient.
+        ColonyYield(colonyId = colonyId)
         ColonyTasks(colonyId = colonyId, onAddTask = { navigate(TaskEditRoute(null, TaskSubject.Colony(colonyId))) }, onOpenTask = { navigate(TaskEditRoute(it)) })
         ColonyInspections(
             colonyId = colonyId,

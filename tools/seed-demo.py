@@ -233,6 +233,18 @@ def main(path):
             if k % 2 == 0:
                 db.add("harvest_analysis", b_n, day=d + timedelta(days=30), batchId=bid, date=d + timedelta(days=30), lab="Labor Laimburg", waterMilli=rnd.randint(15500, 17800),
                        hmfMilli=rnd.randint(2000, 9000), diastaseMilli=rnd.randint(14000, 30000), sugarSumMilli=None, sucroseMilli=None, insolubleMilli=None, freeAcidsMilli=None, conductivityMilli=None, notes=None)
+    # removals of honey per colony before the extraction (BT-08): each colony 1 to 3 times a year, some never
+    r_n = 0
+    for cid in colony_ids:
+        strength = rnd.choice([0.6, 0.9, 1.0, 1.0, 1.2, 1.5])
+        for year in (2024, 2025, 2026):
+            for month, day in ((5, 25), (6, 28), (8, 2)):
+                d = date(year, month, day) + timedelta(days=rnd.randint(-3, 3))
+                if d > TODAY or d < colony_start[cid] or rnd.random() < 0.15:
+                    continue
+                r_n += 1
+                db.add("harvest_removal", r_n, day=d, colonyId=cid, date=d, combs=None, amountGrams=int(rnd.randint(5, 14) * strength) * 1000, amountEntered=True,
+                       honeyType=["Blüte", "Linde", "Wald"][month % 3], personId=persons[0], extractionId=None)
     for n in range(6):
         d = date(2024 + n // 2, 6 if n % 2 == 0 else 9, 14)
         if d <= TODAY:
