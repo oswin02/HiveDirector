@@ -25,6 +25,7 @@ import de.oswaldpitscheider.hivedirector.core.data.repository.RoomMedicinePurcha
 import de.oswaldpitscheider.hivedirector.core.data.repository.RoomTimeEntryRepository
 import de.oswaldpitscheider.hivedirector.core.data.repository.RoomTripRepository
 import de.oswaldpitscheider.hivedirector.core.data.repository.RoomContactRepository
+import de.oswaldpitscheider.hivedirector.core.data.repository.RoomBreedingAssessmentRepository
 import de.oswaldpitscheider.hivedirector.core.data.repository.RoomQueenRepository
 import de.oswaldpitscheider.hivedirector.core.data.repository.RoomVarroaTestRepository
 import de.oswaldpitscheider.hivedirector.core.data.repository.RoomBookingRepository
@@ -37,6 +38,7 @@ import de.oswaldpitscheider.hivedirector.core.data.repository.RoomVehicleReposit
 import de.oswaldpitscheider.hivedirector.core.model.repository.TimeEntryRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.TripRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.ContactRepository
+import de.oswaldpitscheider.hivedirector.core.model.repository.BreedingAssessmentRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.QueenRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.VarroaTestRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.BookingRepository
@@ -244,6 +246,10 @@ abstract class RepositoryModule {
     @Binds
     @Singleton
     abstract fun varroaTests(impl: RoomVarroaTestRepository): VarroaTestRepository
+
+    @Binds
+    @Singleton
+    abstract fun breedingAssessments(impl: RoomBreedingAssessmentRepository): BreedingAssessmentRepository
 
     @Binds @Singleton
     abstract fun stock(impl: RoomStockRepository): StockRepository

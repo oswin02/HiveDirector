@@ -2,7 +2,7 @@ package de.oswaldpitscheider.hivedirector.feature.inspections.history
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
-import de.oswaldpitscheider.hivedirector.feature.inspections.edit.scoreText
+import de.oswaldpitscheider.hivedirector.core.ui.format.scoreText
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Button

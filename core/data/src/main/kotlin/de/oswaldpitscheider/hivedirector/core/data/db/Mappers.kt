@@ -19,6 +19,7 @@ import de.oswaldpitscheider.hivedirector.core.model.StockUnit
 import java.util.UUID
 import de.oswaldpitscheider.hivedirector.core.model.Apiary
 import de.oswaldpitscheider.hivedirector.core.model.Contact
+import de.oswaldpitscheider.hivedirector.core.model.BreedingAssessment
 import de.oswaldpitscheider.hivedirector.core.model.BreedingExclusion
 import de.oswaldpitscheider.hivedirector.core.model.Colony
 import de.oswaldpitscheider.hivedirector.core.model.NeedleTest
@@ -202,6 +203,14 @@ fun NeedleTestEntity.toDomain() = NeedleTest(meta.toDomain(), colonyId, date, ce
 fun SugarTest.toEntity(syncedVersion: Int?) = SugarTestEntity(meta.toColumns(syncedVersion), colonyId, date, grossWeightTenths, emptyWeightTenths, mites)
 
 fun SugarTestEntity.toDomain() = SugarTest(meta.toDomain(), colonyId, date, grossWeightTenths, emptyWeightTenths, mites)
+
+fun BreedingAssessment.toEntity(syncedVersion: Int?) = BreedingAssessmentEntity(
+    meta.toColumns(syncedVersion), colonyId, year, springDevelopment?.halves, earlyFlowStrength?.halves, winteringIn, winteringOut,
+)
+
+fun BreedingAssessmentEntity.toDomain() = BreedingAssessment(
+    meta.toDomain(), colonyId, year, springDevelopment?.let(::TraitScore), earlyFlowStrength?.let(::TraitScore), winteringIn, winteringOut,
+)
 
 fun ColonyPlacement.toEntity(syncedVersion: Int?) =
     ColonyPlacementEntity(meta.toColumns(syncedVersion), colonyId, hiveId, from, to)

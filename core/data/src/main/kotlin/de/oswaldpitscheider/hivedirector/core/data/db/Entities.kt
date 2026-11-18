@@ -137,6 +137,18 @@ data class SugarTestEntity(
     val mites: Int,
 )
 
+/** Since version 18 (BT-06): the yearly breeding assessment of a colony. */
+@Entity(tableName = "breeding_assessment", primaryKeys = ["id"], indices = [Index("colonyId")])
+data class BreedingAssessmentEntity(
+    @Embedded val meta: MetaColumns,
+    val colonyId: UUID,
+    val year: Int,
+    val springDevelopment: Int?,
+    val earlyFlowStrength: Int?,
+    val winteringIn: Int?,
+    val winteringOut: Int?,
+)
+
 @Entity(tableName = "colony_placement", primaryKeys = ["id"], indices = [Index("colonyId"), Index("hiveId")])
 data class ColonyPlacementEntity(
     @Embedded val meta: MetaColumns,

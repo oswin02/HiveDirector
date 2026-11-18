@@ -7,6 +7,7 @@ import de.oswaldpitscheider.hivedirector.core.model.Colony
 import de.oswaldpitscheider.hivedirector.core.model.ColonyPlacement
 import de.oswaldpitscheider.hivedirector.core.model.Contact
 import de.oswaldpitscheider.hivedirector.core.model.Booking
+import de.oswaldpitscheider.hivedirector.core.model.BreedingAssessment
 import de.oswaldpitscheider.hivedirector.core.model.BookingSubcategory
 import de.oswaldpitscheider.hivedirector.core.model.Customer
 import de.oswaldpitscheider.hivedirector.core.model.HoneyCorrection
@@ -89,6 +90,7 @@ internal object RecordSubjects {
             is QueenAssignment -> named(record.colonyId)
             is NeedleTest -> named(record.colonyId)
             is SugarTest -> named(record.colonyId)
+            is BreedingAssessment -> named(record.colonyId)
             is BookingSubcategory -> record.name
             is Product -> record.name
             // Money and customers name nothing in notices: they show on devices of the operation's staff too (BU-12, ER-02).

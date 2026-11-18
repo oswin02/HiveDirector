@@ -154,6 +154,18 @@ def main(path):
         assign(q, cid, start, end)
     for cid in colony_ids[3:6]:
         db.con.execute("UPDATE colony SET breedingExclusion = ? WHERE id = ?", [rnd.choice(["CHALKBROOD", "STONEBROOD", "OTHER"]), cid])
+    # --- yearly breeding assessments (BT-06): in-wintering of a year and out-wintering the spring after
+    a_n = 0
+    for cid in colony_ids:
+        for year in (2023, 2024, 2025):
+            if colony_start[cid] > date(year, 10, 1) or rnd.random() < 0.2:
+                continue
+            a_n += 1
+            streets_in = rnd.randint(6, 12)
+            out = None if year == 2025 and rnd.random() < 0.3 else max(0, streets_in - rnd.randint(0, 5))
+            db.add("breeding_assessment", a_n, day=date(year, 11, 1), colonyId=cid, year=year,
+                   springDevelopment=rnd.choice([4, 5, 6, 7, 8]) if rnd.random() < 0.8 else None,
+                   earlyFlowStrength=rnd.choice([4, 5, 6, 7, 8]) if rnd.random() < 0.8 else None, winteringIn=streets_in, winteringOut=out)
     # --- varroa tests of the breeding colonies and of a third of the others
     t_n = 0
     for cid in breeding_colonies:

@@ -113,6 +113,12 @@ internal fun QueenScreen(
             if (page.varroa.isEmpty()) Text(stringResource(R.string.queens_varroa_none), style = MaterialTheme.typography.bodyMedium)
             page.varroa.forEach { row -> VarroaRowItem(row.copy(queen = null), colonyName = page.colonies.firstOrNull { it.colonyId == row.colonyId }?.colonyName, onClick = null) }
 
+            // BT-06, BT-07: the assessments of her colonies in the years she headed them.
+            HorizontalDivider(Modifier.padding(top = 16.dp))
+            SectionTitle(stringResource(R.string.queens_assessment))
+            if (page.assessments.isEmpty()) Text(stringResource(R.string.queens_assessment_none), style = MaterialTheme.typography.bodyMedium)
+            page.assessments.forEach { AssessmentRowItem(it.row, colonyName = it.colonyName, onClick = null) }
+
             // BT-08: the yield of her colonies in the years she headed them.
             HorizontalDivider(Modifier.padding(top = 16.dp))
             SectionTitle(stringResource(R.string.queens_yield))

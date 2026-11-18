@@ -15,13 +15,16 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import de.oswaldpitscheider.hivedirector.core.model.TraitScore
 import de.oswaldpitscheider.hivedirector.core.ui.component.AppTopBar
 import de.oswaldpitscheider.hivedirector.core.ui.component.ConfirmDeleteDialog
 import de.oswaldpitscheider.hivedirector.core.ui.component.DateField
+import de.oswaldpitscheider.hivedirector.core.ui.component.DropdownField
 import de.oswaldpitscheider.hivedirector.core.ui.component.FormActions
 import de.oswaldpitscheider.hivedirector.core.ui.component.FormTextField
 import de.oswaldpitscheider.hivedirector.core.ui.layout.ReadableScaffold
 import de.oswaldpitscheider.hivedirector.core.ui.state.LoadingIndicator
+import de.oswaldpitscheider.hivedirector.core.ui.format.scoreText
 import java.util.UUID
 
 /** BT-09: records, changes or deletes a needle test; the percentage cleared shows while the numbers are typed. */
@@ -131,5 +134,73 @@ internal fun SugarTestEditScreen(
     }
     if (state.confirmingDelete) {
         ConfirmDeleteDialog(text = stringResource(R.string.queens_delete_sugar), onConfirm = viewModel::confirmDelete, onDismiss = viewModel::dismissDelete)
+    }
+}
+
+/** BT-06, BT-07: records, changes or deletes the yearly assessment; the winter hardiness shows while both bee street numbers are typed. */
+@Composable
+internal fun AssessmentEditScreen(
+    id: UUID?,
+    colonyId: UUID?,
+    onClose: () -> Unit,
+    viewModel: AssessmentEditViewModel = hiltViewModel<AssessmentEditViewModel, AssessmentEditViewModel.Factory>(
+        key = "assessment/$id/$colonyId",
+        creationCallback = { it.create(id, colonyId) },
+    ),
+) {
+    val state by viewModel.state.collectAsStateWithLifecycle()
+    LaunchedEffect(state.closed) { if (state.closed) onClose() }
+    ReadableScaffold(topBar = { AppTopBar(stringResource(if (state.isNew) R.string.queens_assessment_new else R.string.queens_assessment_edit), onBack = onClose) }) { padding ->
+        if (state.loading) {
+            LoadingIndicator(Modifier.padding(padding))
+            return@ReadableScaffold
+        }
+        val form = state.form
+        @Composable fun error(field: AssessmentField) = state.errors[field]?.let { stringResource(it.message()) }
+        val notAssessed = stringResource(R.string.queens_assessment_not_assessed)
+        val scores = listOf<Pair<Int?, String>>(null to notAssessed) + TraitScore.HALVES.map { it to scoreText(it) }
+        Column(Modifier.padding(padding).verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            // The year of a saved assessment does not change: its id comes from colony and year.
+            DropdownField(
+                label = stringResource(R.string.queens_assessment_year),
+                options = (if (state.isNew) state.years else listOf(form.year)).map { it to it.toString() },
+                selected = form.year,
+                onSelect = { viewModel.update(form.copy(year = it)) },
+                error = error(AssessmentField.YEAR),
+            )
+            DropdownField(
+                label = stringResource(R.string.queens_assessment_spring),
+                options = scores,
+                selected = form.springDevelopment,
+                onSelect = { viewModel.update(form.copy(springDevelopment = it)) },
+                error = error(AssessmentField.SCORE),
+            )
+            DropdownField(
+                label = stringResource(R.string.queens_assessment_early_flow),
+                options = scores,
+                selected = form.earlyFlowStrength,
+                onSelect = { viewModel.update(form.copy(earlyFlowStrength = it)) },
+            )
+            FormTextField(
+                label = stringResource(R.string.queens_assessment_in),
+                value = form.winteringIn,
+                onValueChange = { viewModel.update(form.copy(winteringIn = it)) },
+                error = error(AssessmentField.WINTERING_IN),
+                wholeNumber = true,
+                hint = stringResource(R.string.queens_assessment_streets_hint),
+            )
+            FormTextField(
+                label = stringResource(R.string.queens_assessment_out, form.year + 1),
+                value = form.winteringOut,
+                onValueChange = { viewModel.update(form.copy(winteringOut = it)) },
+                error = error(AssessmentField.WINTERING_OUT),
+                wholeNumber = true,
+            )
+            state.hardiness?.let { Text(stringResource(R.string.queens_assessment_hardiness, it.quotient, it.score), style = MaterialTheme.typography.titleMedium) }
+            FormActions(onSave = viewModel::save, onDelete = if (state.isNew) null else viewModel::requestDelete)
+        }
+    }
+    if (state.confirmingDelete) {
+        ConfirmDeleteDialog(text = stringResource(R.string.queens_delete_assessment), onConfirm = viewModel::confirmDelete, onDismiss = viewModel::dismissDelete)
     }
 }

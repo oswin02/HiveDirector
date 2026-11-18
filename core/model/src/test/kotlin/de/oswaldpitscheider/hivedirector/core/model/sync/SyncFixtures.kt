@@ -55,6 +55,7 @@ import de.oswaldpitscheider.hivedirector.core.model.HoneyCorrectionReason
 import de.oswaldpitscheider.hivedirector.core.model.Product
 import de.oswaldpitscheider.hivedirector.core.model.Sale
 import de.oswaldpitscheider.hivedirector.core.model.SaleLine
+import de.oswaldpitscheider.hivedirector.core.model.BreedingAssessment
 import de.oswaldpitscheider.hivedirector.core.model.BreedingExclusion
 import de.oswaldpitscheider.hivedirector.core.model.NeedleTest
 import de.oswaldpitscheider.hivedirector.core.model.SugarTest
@@ -177,6 +178,8 @@ object SyncFixtures {
     /** Format 15 (BT-09, BT-10): a needle test and a powdered sugar test of the colony. */
     val needleTest = NeedleTest(meta(42), colony.meta.id, LocalDate.of(2026, 7, 2), 100, 87)
     val sugarTest = SugarTest(meta(43), colony.meta.id, LocalDate.of(2026, 7, 3), 1524, 830, 5)
+    /** Format 17 (BT-06): the assessment of the colony for 2025. */
+    val breedingAssessment = BreedingAssessment(meta(44), colony.meta.id, 2025, TraitScore(7), TraitScore(5), 9, 7)
     val stockBooking = StockBooking(meta(38), stockItem.meta.id, LocalDate.of(2026, 7, 1), 240_000, StockReason.PURCHASE, "Lieferung")
     val filling = HarvestFilling(
         meta(33), batch.meta.id, LocalDate.of(2026, 7, 20), 40, 1001, 1040, 500, "Etiketten von der EOS",
@@ -213,7 +216,7 @@ object SyncFixtures {
     val allRecords = listOf(
         apiary, hive, typedHive, colony, placement, stay, inspection, treatment, batch, entry, person, task, apiaryTask, containerTask, ownType,
         treatmentTemplate, inspectionTemplate, taskTemplate, typeSetting, removal, extraction, container, containerType, photo, receipt, labReport, purchase, vehicle, analysis, filling, liquefaction, cleaning, contact,
-        stockItem, stockBooking, queen, queenAssignment, needleTest, sugarTest,
+        stockItem, stockBooking, queen, queenAssignment, needleTest, sugarTest, breedingAssessment,
     )
 
     val file = SyncFile(

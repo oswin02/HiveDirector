@@ -65,6 +65,12 @@ enum class ValidationError {
     END_BEFORE_START,
     STRENGTH_OUT_OF_RANGE,
     FOOD_STORES_OUT_OF_RANGE,
+    /** BT-06: the year of an assessment outside 2000 to the current year. */
+    ASSESSMENT_YEAR_OUT_OF_RANGE,
+    /** BT-06: a number of bee streets outside 0 to 30. */
+    ASSESSMENT_STREETS_OUT_OF_RANGE,
+    /** BT-06: the colony has an assessment of this year already. */
+    ASSESSMENT_YEAR_TAKEN,
     /** BT-01: a breeding trait outside 1 to 4 in steps of 0.5. */
     TRAIT_OUT_OF_RANGE,
     BROOD_FRAMES_OUT_OF_RANGE,

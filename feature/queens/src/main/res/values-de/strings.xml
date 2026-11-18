@@ -138,4 +138,26 @@
     <string name="queens_yield_amount">%1$.1f kg</string>
     <string name="queens_yield_amount_estimated">etwa %1$.1f kg</string>
     <string name="queens_yield_quotient">Quotient %1$.2f</string>
+    <string name="queens_assessment">Zuchtbewertung</string>
+    <string name="queens_assessment_empty">Für dieses Volk ist keine Bewertung erfasst.</string>
+    <string name="queens_assessment_none">Für ihre Völker sind keine Bewertungen erfasst.</string>
+    <string name="queens_assessment_add">Bewertung hinzufügen</string>
+    <string name="queens_assessment_new">Neue Bewertung</string>
+    <string name="queens_assessment_edit">Zuchtbewertung</string>
+    <string name="queens_assessment_year">Jahr der Einwinterung</string>
+    <string name="queens_assessment_spring">Frühjahrsentwicklung</string>
+    <string name="queens_assessment_early_flow">Volksstärke zu Beginn der Frühtracht</string>
+    <string name="queens_assessment_in">Wabengassen bei der Einwinterung</string>
+    <string name="queens_assessment_out">Wabengassen bei der Auswinterung (Frühjahr %1$d)</string>
+    <string name="queens_assessment_out_open">Auswinterung offen</string>
+    <string name="queens_assessment_streets_hint">Besetzte Wabengassen, 0 bis 30. Die Auswinterung ist das Frühjahr nach dem Jahr.</string>
+    <string name="queens_assessment_not_assessed">Nicht bewertet</string>
+    <string name="queens_assessment_hardiness">Winterfestigkeit %1$.2f · Stufe %2$d</string>
+    <string name="queens_assessment_line_spring">Frühjahr %1$s</string>
+    <string name="queens_assessment_line_flow">Frühtracht %1$s</string>
+    <string name="queens_assessment_line_streets">Wabengassen ein %1$d</string>
+    <string name="queens_assessment_line_streets_out">aus %1$d</string>
+    <string name="queens_delete_assessment">Diese Bewertung löschen?</string>
+    <string name="queens_error_year_taken">Für dieses Jahr gibt es schon eine Bewertung.</string>
+    <string name="queens_error_streets">Zwischen 0 und 30.</string>
 </resources>

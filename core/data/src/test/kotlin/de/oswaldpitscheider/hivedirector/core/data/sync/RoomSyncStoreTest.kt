@@ -51,7 +51,9 @@ import de.oswaldpitscheider.hivedirector.core.model.sync.SyncItem
 import de.oswaldpitscheider.hivedirector.core.model.validation.PersonInput
 import de.oswaldpitscheider.hivedirector.core.model.repository.WriteResult
 import de.oswaldpitscheider.hivedirector.core.model.validation.ColonyInput
+import de.oswaldpitscheider.hivedirector.core.model.BreedingAssessment
 import de.oswaldpitscheider.hivedirector.core.model.BreedingExclusion
+import de.oswaldpitscheider.hivedirector.core.model.TraitScore
 import de.oswaldpitscheider.hivedirector.core.model.Colony
 import de.oswaldpitscheider.hivedirector.core.model.NeedleTest
 import de.oswaldpitscheider.hivedirector.core.model.Queen
@@ -296,7 +298,8 @@ class RoomSyncStoreTest : DatabaseTest() {
         val colony = Colony(RecordMeta(ids.newId(), 1, now, device, null), "Linde", breedingExclusion = BreedingExclusion.STONEBROOD)
         val needle = NeedleTest(RecordMeta(ids.newId(), 1, now, device, null), colony.meta.id, LocalDate.of(2026, 7, 2), 100, 87)
         val sugar = SugarTest(RecordMeta(ids.newId(), 1, now, device, null), colony.meta.id, LocalDate.of(2026, 7, 3), 1524, 830, 5)
-        val items = listOf(SyncItem.Live(colony), SyncItem.Live(needle), SyncItem.Live(sugar))
+        val assessment = BreedingAssessment(RecordMeta(ids.newId(), 1, now, device, null), colony.meta.id, 2025, TraitScore(7), TraitScore(5), 9, 7)
+        val items = listOf(SyncItem.Live(colony), SyncItem.Live(needle), SyncItem.Live(sugar), SyncItem.Live(assessment))
 
         store.save(items, LocalRecords.NONE, purgeBefore = now.minusSeconds(1))
 

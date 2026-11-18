@@ -50,6 +50,7 @@ erDiagram
     Queen ||..o{ QueenAssignment : "queenId"
     Colony ||--o{ NeedleTest : "colonyId"
     Colony ||--o{ SugarTest : "colonyId"
+    Colony ||--o{ BreedingAssessment : "colonyId"
     Queen |o..o{ Queen : "motherId, fatherQueenId"
     Colony ||--o{ Inspection : "colonyId"
     Hive |o..o{ Inspection : "hiveId"
@@ -233,6 +234,21 @@ A needle test of a colony (BT-09). The colony is the parent: deleting the colony
 
 - The percentage cleared is calculated, not stored.
 - The queen of a test is the one assigned to the colony on `date` (QN-14, BT-11); it is not stored.
+
+### BreedingAssessment
+The yearly breeding assessment of a colony (BT-06). The colony is the parent: deleting the colony deletes its assessments.
+
+| Field | Type | Required | Notes |
+|---|---|---|---|
+| `colonyId` | UUID | yes | Hard reference: the parent |
+| `year` | Int | yes | The year of the in-wintering; 2000 to the current year. One assessment per colony and year. |
+| `springDevelopment` | TraitScore | no | Frühjahrsentwicklung, 1 to 4 in half steps |
+| `earlyFlowStrength` | TraitScore | no | Colony strength at the start of the early flow, 1 to 4 in half steps |
+| `winteringIn` | Int 0–30 | no | Occupied bee streets (Wabengassen) at the in-wintering |
+| `winteringOut` | Int 0–30 | no | Occupied bee streets at the out-wintering in the spring after `year` |
+
+- The id is derived from the colony's id and the year (`UUID.nameUUIDFromBytes("hivedirector-breeding-assessment:$colonyId:$year")`), so two devices that create the assessment of the same colony and year create the same record and merge into one (BT-06, QN-18).
+- **Winter hardiness quotient** (BT-07): `winteringOut / winteringIn`, calculated and not stored; the score is the nearest of 4 (1.0), 3 (0.75), 2 (0.5) and 1 (0.25 or less).
 
 ### SugarTest
 A powdered sugar test of a colony (BT-10). The colony is the parent.
@@ -771,6 +787,7 @@ Apps updated from a version before 0.8.0 kept everything in the settings store. 
 | M28 (#169) | `NeedleTest`, `SugarTest`; `Colony.breedingExclusion`; database version 16 adds the tables and the column empty; sync format 15 |
 | M28 (#169) | `NeedleTest`, `SugarTest`; `Colony.breedingExclusion`; database version 16 adds the tables and the column empty; sync format 15 |
 | M28 (#168) | `Inspection.gentleness`, `calmness`, `swarmTendency` and the same three fields of the inspection templates; database version 17 adds the columns empty; sync format 16 |
+| M28 (#168, BT-06) | `BreedingAssessment`; database version 18 adds the table empty; sync format 17 |
 
 ## Open Questions
 Open points about the data model are collected in [open questions](../08-delivery/open-questions.md).

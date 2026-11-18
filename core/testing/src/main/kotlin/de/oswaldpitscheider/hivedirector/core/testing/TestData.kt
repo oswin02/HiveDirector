@@ -11,6 +11,7 @@ import de.oswaldpitscheider.hivedirector.core.model.QueenAssignment
 import de.oswaldpitscheider.hivedirector.core.model.QueenStatus
 import de.oswaldpitscheider.hivedirector.core.model.ColonyPlacement
 import de.oswaldpitscheider.hivedirector.core.model.ColonyStatus
+import de.oswaldpitscheider.hivedirector.core.model.BreedingAssessment
 import de.oswaldpitscheider.hivedirector.core.model.Grams
 import de.oswaldpitscheider.hivedirector.core.model.HarvestBatch
 import de.oswaldpitscheider.hivedirector.core.model.HarvestEntry
@@ -133,6 +134,10 @@ fun sugarTest(colony: Colony, date: String, gross: Int = 1524, empty: Int = 830,
 /** BT-08: a removal of [colony] on [date] of [kg] weighed kilograms. */
 fun removal(colony: Colony, date: String, kg: Int): HarvestRemoval =
     HarvestRemoval(testMeta(), colony.meta.id, LocalDate.parse(date), amount = Grams(kg * 1000), amountEntered = true)
+
+/** BT-06: the assessment of [colony] for [year]; bee streets at the in- and out-wintering. */
+fun assessment(colony: Colony, year: Int, winteringIn: Int? = null, winteringOut: Int? = null): BreedingAssessment =
+    BreedingAssessment(testMeta(), colony.meta.id, year, winteringIn = winteringIn, winteringOut = winteringOut)
 
 fun placement(colony: Colony, hive: Hive, from: String, to: String? = null): ColonyPlacement =
     ColonyPlacement(

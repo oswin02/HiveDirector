@@ -471,4 +471,18 @@ class MigrationTest {
         }
         db.close()
     }
+
+    @Test
+    fun `BT-06 migration 17 to 18 adds the empty assessment table and keeps the colonies`() {
+        helper.createDatabase(DB_NAME, 17).apply {
+            execSQL("INSERT INTO colony (name, status, id, version, updatedAt, updatedBy, syncedVersion) VALUES ('Linde', 'ACTIVE', 'c1', 4, 1760000000000, 'd1', 4)")
+            close()
+        }
+
+        val db = helper.runMigrationsAndValidate(DB_NAME, 18, true, *HiveDirectorDatabase.MIGRATIONS)
+
+        db.query("SELECT COUNT(*) FROM breeding_assessment").use { it.moveToFirst(); assertEquals(0, it.getInt(0)) }
+        db.query("SELECT name, version FROM colony").use { it.moveToFirst(); assertEquals(listOf("Linde", "4"), (0 until it.columnCount).map(it::getString)) }
+        db.close()
+    }
 }

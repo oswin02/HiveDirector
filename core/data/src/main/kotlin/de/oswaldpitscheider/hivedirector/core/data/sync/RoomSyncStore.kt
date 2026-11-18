@@ -14,6 +14,7 @@ import de.oswaldpitscheider.hivedirector.core.model.MedicinePurchase
 import de.oswaldpitscheider.hivedirector.core.model.HarvestBatch
 import de.oswaldpitscheider.hivedirector.core.model.HarvestCleaning
 import de.oswaldpitscheider.hivedirector.core.model.Contact
+import de.oswaldpitscheider.hivedirector.core.model.BreedingAssessment
 import de.oswaldpitscheider.hivedirector.core.model.NeedleTest
 import de.oswaldpitscheider.hivedirector.core.model.Queen
 import de.oswaldpitscheider.hivedirector.core.model.SugarTest
@@ -130,6 +131,7 @@ class RoomSyncStore @Inject constructor(private val db: HiveDirectorDatabase) {
             dao.upsertQueenAssignments(records.filterIsInstance<QueenAssignment>().map { it.toEntity(it.meta.version) })
             dao.upsertNeedleTests(records.filterIsInstance<NeedleTest>().map { it.toEntity(it.meta.version) })
             dao.upsertSugarTests(records.filterIsInstance<SugarTest>().map { it.toEntity(it.meta.version) })
+            dao.upsertBreedingAssessments(records.filterIsInstance<BreedingAssessment>().map { it.toEntity(it.meta.version) })
             dao.upsertBookings(records.filterIsInstance<Booking>().map { it.toEntity(it.meta.version) })
             dao.upsertBookingSubcategories(records.filterIsInstance<BookingSubcategory>().map { it.toEntity(it.meta.version) })
             dao.upsertProducts(records.filterIsInstance<Product>().map { it.toEntity(it.meta.version) })
@@ -172,6 +174,7 @@ class RoomSyncStore @Inject constructor(private val db: HiveDirectorDatabase) {
             dao.purgeQueenAssignments(purgeBefore)
             dao.purgeNeedleTests(purgeBefore)
             dao.purgeSugarTests(purgeBefore)
+            dao.purgeBreedingAssessments(purgeBefore)
             dao.purgeBookings(purgeBefore)
             dao.purgeBookingSubcategories(purgeBefore)
             dao.purgeProducts(purgeBefore)
@@ -267,6 +270,7 @@ class RoomSyncStore @Inject constructor(private val db: HiveDirectorDatabase) {
             dao.allQueenAssignments().map { it.toDomain() to it.meta } +
             dao.allNeedleTests().map { it.toDomain() to it.meta } +
             dao.allSugarTests().map { it.toDomain() to it.meta } +
+            dao.allBreedingAssessments().map { it.toDomain() to it.meta } +
             dao.allBookings().map { it.toDomain() to it.meta } +
             dao.allBookingSubcategories().map { it.toDomain() to it.meta } +
             dao.allProducts().map { it.toDomain() to it.meta } +

@@ -104,6 +104,9 @@ internal fun ValidationError.message(): Int = when (this) {
     ValidationError.SUGAR_GROSS_BELOW_EMPTY -> R.string.queens_error_gross_below
     ValidationError.SUGAR_MITES_INVALID -> R.string.queens_error_mites
     ValidationError.NUMBER_INVALID_FORMAT -> R.string.queens_error_number
+    ValidationError.ASSESSMENT_YEAR_TAKEN -> R.string.queens_error_year_taken
+    ValidationError.ASSESSMENT_YEAR_OUT_OF_RANGE -> R.string.queens_error_year_range
+    ValidationError.ASSESSMENT_STREETS_OUT_OF_RANGE -> R.string.queens_error_streets
     ValidationError.NUMBER_TOO_MANY_DECIMALS -> R.string.queens_error_decimals
     else -> de.oswaldpitscheider.hivedirector.core.ui.R.string.core_ui_error_generic
 }

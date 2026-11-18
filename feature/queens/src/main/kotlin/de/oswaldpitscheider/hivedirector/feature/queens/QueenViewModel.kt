@@ -7,6 +7,7 @@ import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
 import dagger.hilt.android.lifecycle.HiltViewModel
 import de.oswaldpitscheider.hivedirector.core.model.BreedingExclusion
+import de.oswaldpitscheider.hivedirector.core.model.BreedingAssessment
 import de.oswaldpitscheider.hivedirector.core.model.Clock
 import de.oswaldpitscheider.hivedirector.core.model.HarvestRemoval
 import de.oswaldpitscheider.hivedirector.core.model.Colony
@@ -21,6 +22,7 @@ import de.oswaldpitscheider.hivedirector.core.model.calculation.Queens
 import de.oswaldpitscheider.hivedirector.core.model.calculation.RemovalYield
 import de.oswaldpitscheider.hivedirector.core.model.calculation.RemovalYields
 import de.oswaldpitscheider.hivedirector.core.model.repository.ColonyRepository
+import de.oswaldpitscheider.hivedirector.core.model.repository.BreedingAssessmentRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.HarvestRemovalRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.QueenRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.VarroaTestRepository
@@ -38,6 +40,9 @@ import java.util.UUID
 
 /** A colony the queen headed, with the dates (QN-11). */
 data class QueenColonyRow(val colonyId: UUID, val colonyName: String?, val from: LocalDate, val to: LocalDate?)
+
+/** BT-06: an assessment of a colony in a year she headed it. */
+data class QueenAssessmentRow(val colonyId: UUID, val colonyName: String?, val row: AssessmentRow)
 
 /** BT-08: a yield of a colony in a year she headed it. */
 data class QueenYieldRow(val colonyId: UUID, val colonyName: String?, val yield: RemovalYield)
@@ -63,6 +68,8 @@ data class QueenPage(
     val exclusion: BreedingExclusion? = null,
     /** BT-08: the yield of the colonies she headed, in the years she headed them, newest first. */
     val yields: List<QueenYieldRow> = emptyList(),
+    /** BT-06, BT-07: the assessments of the colonies she headed, in the years she headed them, newest first. */
+    val assessments: List<QueenAssessmentRow> = emptyList(),
 ) {
     val status: QueenStatus get() = queen.status
 }
@@ -80,6 +87,7 @@ class QueenViewModel @AssistedInject constructor(
     colonies: ColonyRepository,
     tests: VarroaTestRepository,
     removals: HarvestRemovalRepository,
+    assessments: BreedingAssessmentRepository,
     private val clock: Clock,
     private val zones: TimeZoneProvider,
 ) : ViewModel() {
@@ -101,21 +109,24 @@ class QueenViewModel @AssistedInject constructor(
         val needleTests: List<NeedleTest>,
         val sugarTests: List<SugarTest>,
         val removals: List<HarvestRemoval>,
+        val assessments: List<BreedingAssessment>,
     )
 
     private val sources = combine(
         queens.observeAll(),
         queens.observeAssignments(),
         colonies.observeDisplayNames(),
-        combine(colonies.observeAll(), tests.observeNeedleTests(), tests.observeSugarTests(), removals.observeAll()) { colonyList, needles, sugars, removed ->
-            listOf(colonyList, needles, sugars, removed)
+        combine(
+            colonies.observeAll(), tests.observeNeedleTests(), tests.observeSugarTests(), removals.observeAll(), assessments.observeAll(),
+        ) { colonyList, needles, sugars, removed, assessed ->
+            listOf(colonyList, needles, sugars, removed, assessed)
         },
     ) { queenList, assignments, names, rest ->
         @Suppress("UNCHECKED_CAST")
-        Sources(queenList, assignments, names, rest[0] as List<Colony>, rest[1] as List<NeedleTest>, rest[2] as List<SugarTest>, rest[3] as List<HarvestRemoval>)
+        Sources(queenList, assignments, names, rest[0] as List<Colony>, rest[1] as List<NeedleTest>, rest[2] as List<SugarTest>, rest[3] as List<HarvestRemoval>, rest[4] as List<BreedingAssessment>)
     }
 
-    val state: StateFlow<QueenState> = combine(sources, ending) { (queenList, assignments, names, colonyList, needles, sugars, removed), ending ->
+    val state: StateFlow<QueenState> = combine(sources, ending) { (queenList, assignments, names, colonyList, needles, sugars, removed, assessed), ending ->
         val queen = queenList.firstOrNull { it.meta.id == id } ?: return@combine QueenState(loading = false, closed = true)
         val byId = queenList.associateBy { it.meta.id }
         val pedigree = Queens.pedigree(queen, queenList)
@@ -130,6 +141,7 @@ class QueenViewModel @AssistedInject constructor(
                 .map { QueenColonyRow(it.colonyId, names[it.colonyId], it.from, it.to) },
             currentColonyId = Queens.currentOfQueen(id, assignments)?.colonyId,
             varroa = varroaRows(needles, sugars, assignments, queenList).filter { it.queen?.id == id },
+            assessments = assessmentsOf(id, assignments, assessed, names, today().year),
             yields = yieldsOf(id, assignments, removed, names, today().year),
             exclusion = Queens.currentOfQueen(id, assignments)?.let { current -> colonyList.firstOrNull { it.meta.id == current.colonyId }?.breedingExclusion },
         )
@@ -167,6 +179,13 @@ class QueenViewModel @AssistedInject constructor(
             val years = assignment.from.year..(assignment.to?.year ?: thisYear)
             RemovalYields.ofColony(assignment.colonyId, removed).filter { it.year in years }.map { QueenYieldRow(assignment.colonyId, names[assignment.colonyId], it) }
         }.sortedWith(compareByDescending<QueenYieldRow> { it.yield.year }.thenBy { it.colonyName })
+
+    /** BT-06, BT-07: for each colony she headed, its assessments of the years from her start to her end, newest year first. */
+    private fun assessmentsOf(queenId: UUID, assignments: List<QueenAssignment>, assessed: List<BreedingAssessment>, names: Map<UUID, String>, thisYear: Int): List<QueenAssessmentRow> =
+        assignments.filter { it.queenId == queenId && !it.meta.isDeleted }.flatMap { assignment ->
+            val years = assignment.from.year..(assignment.to?.year ?: thisYear)
+            assessed.filter { it.colonyId == assignment.colonyId && it.year in years }.map { QueenAssessmentRow(assignment.colonyId, names[assignment.colonyId], it.toRow(thisYear)) }
+        }.sortedWith(compareByDescending<QueenAssessmentRow> { it.row.assessment.year }.thenBy { it.colonyName })
 
     private fun today(): LocalDate = clock.now().atZone(zones.zone()).toLocalDate()
 }
