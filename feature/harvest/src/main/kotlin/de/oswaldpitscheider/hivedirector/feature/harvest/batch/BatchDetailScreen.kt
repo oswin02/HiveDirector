@@ -176,7 +176,8 @@ internal fun BatchDetailScreen(
             Button(onClick = onAddAnalysis, modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp)) {
                 Text(stringResource(R.string.harvest_quality_analysis_add))
             }
-            if (content.analyses.isEmpty()) {
+            // The same message once on a screen: "No analysis this year" at the top already says it.
+            if (content.analyses.isEmpty() && !content.analysisMissing) {
                 Text(stringResource(R.string.harvest_quality_analyses_empty), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             content.analyses.forEach { row ->

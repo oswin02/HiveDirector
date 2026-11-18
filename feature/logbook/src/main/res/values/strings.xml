@@ -3,12 +3,7 @@
     <string name="logbook_title">Logbook</string>
     <string name="logbook_vehicles">Vehicles</string>
     <string name="logbook_add">Add trip</string>
-    <string name="logbook_export">Export</string>
-    <string name="logbook_csv">CSV</string>
-    <string name="logbook_pdf">PDF</string>
     <string name="logbook_export_failed">The file could not be made.</string>
-    <string name="logbook_previous">Previous</string>
-    <string name="logbook_next">Next</string>
     <string name="logbook_filter_vehicle">Vehicle</string>
     <string name="logbook_filter_person">Person</string>
     <string name="logbook_all">Everyone</string>
@@ -40,8 +35,7 @@
     <string name="vehicles_name">Name</string>
     <string name="vehicles_plate">Licence plate (optional)</string>
     <string name="vehicles_inactive">Inactive</string>
-    <string name="vehicles_make_inactive">Mark inactive</string>
-    <string name="vehicles_make_active">Mark active</string>
+    <string name="vehicles_active">Active</string>
     <string name="vehicles_error_name_missing">Enter a name.</string>
     <string name="vehicles_error_name_too_long">The name has at most 60 characters.</string>
     <string name="trip_new">New trip</string>

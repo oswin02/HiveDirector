@@ -89,9 +89,10 @@ class SubcategoriesViewModelTest {
     }
 
     @Test
-    fun `MO-03 deleting asks first, and the bookings keep their category`() {
+    fun `MO-03 LF-13 LF-23 deleting is in the dialog of the subcategory, asks first, and the bookings keep their category`() {
         val jars = sub(BookingCategory.MATERIAL, "Gläser")
         bookings.subcategories.value = listOf(jars)
+        viewModel.startRenaming(jars.meta.id)
 
         viewModel.requestDelete(jars.meta.id)
         assertEquals(jars.meta.id, state.confirmingDelete)
@@ -104,5 +105,6 @@ class SubcategoriesViewModelTest {
 
         assertEquals(emptyList<BookingSubcategory>(), bookings.subcategories.value)
         assertNull(state.confirmingDelete)
+        assertNull(state.editing)
     }
 }

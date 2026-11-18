@@ -1,6 +1,6 @@
 # Feature – Look and Feel
 
-As of: 2026-11-08. Status: binding. Agreed with the project owner on 2026-11-01 for milestone M10 (LF-12 to LF-18 on 2026-11-05 after using 0.17.0), from the rendered proposals A, B and C in [#71](https://github.com/oswin02/HiveDirector/issues/71).
+As of: 2026-11-18. Status: binding. Agreed with the project owner on 2026-11-01 for milestone M10 (LF-12 to LF-18 on 2026-11-05 after using 0.17.0; LF-22 to LF-26 on 2026-11-18 from the [rules for recurring UI elements](../05-ui/ui-patterns.md)), from the rendered proposals A, B and C in [#71](https://github.com/oswin02/HiveDirector/issues/71).
 
 How the app looks and what it shows at a glance: its own honey colours, the queen as a coloured badge, colonies as cards with their state, and the due items grouped by urgency. The colour decision is [ADR 0029](../07-decisions/0029-honey-colours-by-default.md).
 
@@ -27,7 +27,7 @@ How the app looks and what it shows at a glance: its own honey colours, the quee
 | LF-11 | A row with a label and a value that can be tapped, such as the hive of a colony or the colony in a hive, stands on a card in the secondary container colour with an arrow at its end, and with an icon of what it opens where there is one; rows that cannot be tapped stay plain. |
 | LF-12 | Creating a new record is the "+" in the top bar at the top right, on every list. A floating button is used only for scanning. |
 | LF-13 | Delete is in the edit form of a record, not on its detail screen, and always asks for confirmation first (ConfirmDeleteDialog). A record edited in a dialog is deleted in that dialog, which asks as well. |
-| LF-14 | Records of the operation (apiaries, colonies, hives, inspections, treatments, tasks, templates, batches, honey removals, extractions) are edited on a screen with Save and Delete (FormActions); small lists that hold only a name and a few values (people, hive types, harvest entries, containers) in a dialog with the shared Save and Cancel texts. |
+| LF-14 | Records of the operation (apiaries, colonies, hives, inspections, treatments, tasks, templates, batches, honey removals, extractions, products, customers) are edited on a screen with Save and Delete (FormActions); small lists that hold only a name and a few values (people, hive types, harvest entries, containers) in a dialog with the shared Save and Cancel texts. |
 | LF-15 | On a screen with several buttons, the main action is the only filled button and the others are outlined: on the colony detail "Record inspection" is filled and "Add treatment", "Add task", "Place in a hive" or "Move" and "Edit" are outlined; on the hive detail the same holds for its buttons. |
 | LF-16 | A form in the settings, which stays on the screen after saving, has a button labelled "Save" (the shared text) that is enabled while there are unsaved changes, and confirms saving with a short message "Saved". |
 | LF-17 | The colony list of an apiary holds no row of buttons. "Navigate" (only with coordinates) and "+" are symbols in the top bar; "Edit apiary", "Migrate apiary", "Select all active", "Select by scanning", "Move hives here by scan", "Scan with template" and "Scan removals" (HV-14) are in the menu of the top bar. With colonies selected, the actions for them stand in a bar below the top bar. |
@@ -35,6 +35,11 @@ How the app looks and what it shows at a glance: its own honey colours, the quee
 | LF-19 | Where several entries of a list can be acted on together (colonies, hives), a long press on an entry starts selecting. The top bar then shows "n selected" with a back arrow that ends the selection, and the actions for the selection stand in a bar below it. The menu of the top bar has an entry that selects the active entries shown, with the search and filters applied, so that selecting does not depend on a long press; the search and filters stay available while selecting. |
 | LF-20 | In the hive list, "Labels in advance" is a symbol in the top bar, not an entry of the list. |
 | LF-21 | Where entries can be selected (colonies, hives), the top bar of the selection has a trash symbol. It asks once, with the number of selected entries, and deletes all of them or none. A selection that holds a hive with a colony deletes nothing and says how many of the hives have one (HM-16). A colony is deleted with its placements, inspections, treatments and tasks (HM-25). |
+| LF-22 | Sharing a file is a share symbol in the top bar of the screen whose content it shares; a screen with several tables has one entry per table in the "⋮" menu of its section. The action says what is shared and how: "Share as CSV", "Share as PDF", "Share as ZIP"; no button is called "Export". |
+| LF-23 | A row of a list is tapped to open or edit its record and carries at most one further action, as a symbol; it has no text buttons such as "Edit", "Mark inactive" or "Delete". |
+| LF-24 | A warning that does not stop saving, such as more honey sold than on stock, is shown in the tertiary colour and says that saving stays possible. The error colour is kept for what cannot be saved. |
+| LF-25 | A lasting hint, such as the business folder not being connected or not synced for 14 days, is a line in the normal text colour with one action, at the top of the start page of its area, not on every screen of it. |
+| LF-26 | Lists by month show "‹ Previous", the month and "Next ›" in one row, with "Next" disabled in the current month; the sums of the month stand directly below it. |
 
 ## Out of Scope
 - A choice between several colour themes

@@ -1,4 +1,4 @@
-package de.oswaldpitscheider.hivedirector.feature.evaluations
+package de.oswaldpitscheider.hivedirector.core.ui.component
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
@@ -18,19 +18,20 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import de.oswaldpitscheider.hivedirector.core.model.calculation.ChartScale
 
 /** One group of bars: a label under it and one value per series. */
-internal data class BarGroup(val label: String, val values: List<Long>)
+data class BarGroup(val label: String, val values: List<Long>)
 
 /**
  * EV-09: bars drawn by the app, without a library, in the colours of the theme, so dark mode stays readable. [series]
  * names the colours when there are several; [description] is read by screen readers, the table next to the chart has the numbers.
  */
 @Composable
-internal fun BarChart(groups: List<BarGroup>, description: String, series: List<String> = emptyList(), axisLabel: (Long) -> String = { it.toString() }) {
+fun BarChart(groups: List<BarGroup>, description: String, series: List<String> = emptyList(), axisLabel: (Long) -> String = { it.toString() }) {
     val colors = chartColors()
     val ticks = ChartScale.ticks(groups.maxOfOrNull { it.values.maxOrNull() ?: 0L } ?: 0L)
     val axis = MaterialTheme.colorScheme.outlineVariant
@@ -65,7 +66,7 @@ internal fun BarChart(groups: List<BarGroup>, description: String, series: List<
 
 /** EV-09: a line of values per label; a null value leaves a gap (no colonies in that winter). */
 @Composable
-internal fun LineChart(points: List<Pair<String, Long?>>, description: String, axisLabel: (Long) -> String = { it.toString() }) {
+fun LineChart(points: List<Pair<String, Long?>>, description: String, axisLabel: (Long) -> String = { it.toString() }) {
     val color = chartColors().first()
     val ticks = ChartScale.ticks(points.maxOfOrNull { it.second ?: 0L } ?: 0L)
     val axis = MaterialTheme.colorScheme.outlineVariant
@@ -104,6 +105,28 @@ private fun Legend(names: List<String>, colors: List<Color>) {
             Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.size(12.dp).background(colors[i % colors.size])) {}
                 Text(name, style = MaterialTheme.typography.labelSmall)
+            }
+        }
+    }
+}
+
+/**
+ * A table of text rows next to a chart or on its own; the first row is the header in bold. The first column holds the
+ * name and is wider, the other columns hold numbers under short headers (docs/05-ui/ui-patterns.md).
+ */
+@Composable
+fun DataTable(rows: List<List<String>>, modifier: Modifier = Modifier) {
+    Column(modifier) {
+        rows.forEachIndexed { index, row ->
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                row.forEachIndexed { column, text ->
+                    Text(
+                        text,
+                        modifier = Modifier.weight(if (column == 0) 2f else 1f),
+                        fontWeight = if (index == 0) FontWeight.Bold else null,
+                        style = MaterialTheme.typography.bodyMedium,
+                    )
+                }
             }
         }
     }

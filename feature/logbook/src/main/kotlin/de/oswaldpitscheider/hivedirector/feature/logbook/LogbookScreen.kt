@@ -36,7 +36,13 @@ import de.oswaldpitscheider.hivedirector.core.ui.share.CacheFileSharing
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import de.oswaldpitscheider.hivedirector.core.model.PersonFilter
+import de.oswaldpitscheider.hivedirector.core.ui.component.AddAction
 import de.oswaldpitscheider.hivedirector.core.ui.component.AppTopBar
+import de.oswaldpitscheider.hivedirector.core.ui.component.MenuEntry
+import de.oswaldpitscheider.hivedirector.core.ui.component.MoreMenu
+import de.oswaldpitscheider.hivedirector.core.ui.component.PeriodRow
+import de.oswaldpitscheider.hivedirector.core.ui.component.ShareFormat
+import de.oswaldpitscheider.hivedirector.core.ui.component.ShareMenu
 import de.oswaldpitscheider.hivedirector.core.ui.component.rememberDateFormatter
 import de.oswaldpitscheider.hivedirector.core.ui.layout.ReadableScaffold
 import de.oswaldpitscheider.hivedirector.core.ui.state.LoadingIndicator
@@ -72,8 +78,11 @@ internal fun LogbookScreen(
             AppTopBar(
                 stringResource(R.string.logbook_title),
                 onBack = onBack,
-                actions = { ExportMenu(viewModel::export) },
-            )
+            ) {
+                ShareMenu(listOf(ShareFormat.CSV to { viewModel.export(TripFormat.CSV) }, ShareFormat.PDF to { viewModel.export(TripFormat.PDF) }))
+                AddAction(stringResource(R.string.logbook_add), onClick = onAdd, enabled = state.hasVehicles)
+                MoreMenu(listOf(MenuEntry(stringResource(R.string.logbook_vehicles), onClick = onVehicles)))
+            }
         },
     ) { padding ->
         if (state.loading) {
@@ -83,15 +92,9 @@ internal fun LogbookScreen(
         LazyColumn(Modifier.padding(padding), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             // VL-09
             item { OwnRecordNote() }
-            item {
-                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Button(onClick = onAdd, enabled = state.hasVehicles, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.logbook_add)) }
-                    if (!state.hasVehicles) Text(stringResource(R.string.logbook_no_vehicles), style = MaterialTheme.typography.bodySmall)
-                    TextButton(onClick = onVehicles) { Text(stringResource(R.string.logbook_vehicles)) }
-                }
-            }
-            item { YearBar(state, viewModel) }
+            if (!state.hasVehicles) item { Text(stringResource(R.string.logbook_no_vehicles), style = MaterialTheme.typography.bodySmall) }
             item { Filters(state, viewModel) }
+            item { PeriodRow(state.year.toString(), onPrevious = viewModel::previous, onNext = viewModel::next, canGoNext = state.canGoNext) }
             item { Totals(state) }
             if (state.rows.isEmpty()) {
                 item { Text(stringResource(R.string.logbook_empty), style = MaterialTheme.typography.bodyMedium) }
@@ -104,31 +107,10 @@ internal fun LogbookScreen(
     }
 }
 
-/** VL-08: one Export button, as in the other areas, that asks for the format. */
-@Composable
-private fun ExportMenu(onExport: (TripFormat) -> Unit) {
-    var open by remember { mutableStateOf(false) }
-    TextButton(onClick = { open = true }) { Text(stringResource(R.string.logbook_export)) }
-    DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
-        DropdownMenuItem(text = { Text(stringResource(R.string.logbook_csv)) }, onClick = { open = false; onExport(TripFormat.CSV) })
-        DropdownMenuItem(text = { Text(stringResource(R.string.logbook_pdf)) }, onClick = { open = false; onExport(TripFormat.PDF) })
-    }
-}
-
 /** VL-09: the logbook is the operation's own record and claims no formal status. */
 @Composable
 internal fun OwnRecordNote() {
     Text(stringResource(R.string.logbook_disclaimer), style = MaterialTheme.typography.bodySmall)
-}
-
-/** VL-06: year forward and back. */
-@Composable
-private fun YearBar(state: LogbookState, viewModel: LogbookViewModel) {
-    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxWidth()) {
-        TextButton(onClick = viewModel::previous) { Text("‹ " + stringResource(R.string.logbook_previous)) }
-        Text(state.year.toString(), style = MaterialTheme.typography.titleMedium)
-        TextButton(onClick = viewModel::next, enabled = state.canGoNext) { Text(stringResource(R.string.logbook_next) + " ›") }
-    }
 }
 
 /** VL-06: the filter by vehicle, and by person where there are several. */

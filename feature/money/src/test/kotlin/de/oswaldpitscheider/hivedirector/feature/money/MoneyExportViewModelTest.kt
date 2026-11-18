@@ -2,7 +2,6 @@ package de.oswaldpitscheider.hivedirector.feature.money
 
 import de.oswaldpitscheider.hivedirector.core.model.calculation.ExportPeriod
 import de.oswaldpitscheider.hivedirector.core.testing.FakeBookingRepository
-import de.oswaldpitscheider.hivedirector.core.testing.FakeSettingsRepository
 import de.oswaldpitscheider.hivedirector.core.testing.MainDispatcherExtension
 import de.oswaldpitscheider.hivedirector.core.testing.TEST_CLOCK
 import de.oswaldpitscheider.hivedirector.core.testing.TEST_ZONE
@@ -34,7 +33,7 @@ class MoneyExportViewModelTest {
 
     private val exporter = FakeBookingExporter()
     private val viewModel by lazy {
-        MoneyListViewModel(FakeBookingRepository(), de.oswaldpitscheider.hivedirector.core.testing.FakeSaleRepository(), FakeSettingsRepository().apply { businessFolder.value = "content://business" }, TEST_CLOCK, TEST_ZONE, exporter)
+        MoneyListViewModel(FakeBookingRepository(), de.oswaldpitscheider.hivedirector.core.testing.FakeSaleRepository(), TEST_CLOCK, TEST_ZONE, exporter)
     }
     private val state get() = viewModel.state.value
 

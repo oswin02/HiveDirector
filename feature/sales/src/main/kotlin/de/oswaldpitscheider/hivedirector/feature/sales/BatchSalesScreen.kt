@@ -28,6 +28,8 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import de.oswaldpitscheider.hivedirector.core.model.HoneyCorrectionReason
 import de.oswaldpitscheider.hivedirector.core.ui.component.AppTopBar
+import de.oswaldpitscheider.hivedirector.core.ui.component.ShareAction
+import de.oswaldpitscheider.hivedirector.core.ui.component.ShareFormat
 import de.oswaldpitscheider.hivedirector.core.ui.component.rememberDateFormatter
 import de.oswaldpitscheider.hivedirector.core.ui.layout.ReadableScaffold
 import de.oswaldpitscheider.hivedirector.core.ui.share.CacheFileSharing
@@ -74,7 +76,13 @@ internal fun BatchSalesScreen(
             }
         }
     }
-    ReadableScaffold(topBar = { AppTopBar(stringResource(R.string.batch_title, state.stock?.batch?.code.orEmpty()), onBack = onBack) }) { padding ->
+    ReadableScaffold(
+        topBar = {
+            AppTopBar(stringResource(R.string.batch_title, state.stock?.batch?.code.orEmpty()), onBack = onBack) {
+                ShareAction(ShareFormat.CSV, onClick = { viewModel.export(labels) })
+            }
+        },
+    ) { padding ->
         if (state.loading) {
             LoadingIndicator(Modifier.padding(padding))
             return@ReadableScaffold
@@ -97,7 +105,6 @@ internal fun BatchSalesScreen(
             }
             item { OutlinedButton(onClick = onOpenHarvestBatch, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.batch_open_harvest)) } }
             item { Button(onClick = { onCorrection(null) }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.batch_add_correction)) } }
-            item { OutlinedButton(onClick = { viewModel.export(labels) }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.batch_export)) } }
             item { HorizontalDivider() }
             item { Text(stringResource(R.string.batch_sales), style = MaterialTheme.typography.titleMedium) }
             if (state.sales.isEmpty()) item { EmptyMessage(stringResource(R.string.batch_no_sales)) }

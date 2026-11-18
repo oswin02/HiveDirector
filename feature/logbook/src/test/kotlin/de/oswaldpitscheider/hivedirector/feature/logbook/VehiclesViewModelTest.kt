@@ -68,13 +68,18 @@ class VehiclesViewModelTest {
     }
 
     @Test
-    fun `VL-01 a vehicle is marked inactive and active again`() {
+    fun `VL-01 LF-23 a vehicle is marked inactive and active again in its dialog, not in the list`() {
         val pickup = vehicle("Pickup")
         vehicles.vehicles.value = listOf(pickup)
 
-        viewModel.setActive(pickup.meta.id, false)
+        viewModel.startEditing(pickup.meta.id)
+        assertTrue(viewModel.state.value.editing!!.active)
+        viewModel.save(pickup.meta.id, "Pickup", null, active = false)
         assertFalse(vehicles.vehicles.value.single().active)
-        viewModel.setActive(pickup.meta.id, true)
+
+        viewModel.startEditing(pickup.meta.id)
+        assertFalse(viewModel.state.value.editing!!.active)
+        viewModel.save(pickup.meta.id, "Pickup", null, active = true)
         assertTrue(vehicles.vehicles.value.single().active)
     }
 

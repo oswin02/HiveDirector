@@ -80,7 +80,8 @@ class SubcategoriesViewModel @Inject constructor(private val bookings: BookingRe
         val id = dialog.value.confirmingDelete ?: return
         viewModelScope.launch {
             bookings.deleteSubcategory(id)
-            dialog.update { it.copy(confirmingDelete = null) }
+            // LF-13: deleting happens in the dialog of the subcategory, which closes with it.
+            dialog.update { Dialog() }
         }
     }
 }

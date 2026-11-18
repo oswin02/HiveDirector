@@ -26,7 +26,11 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import de.oswaldpitscheider.hivedirector.core.ui.component.AddAction
 import de.oswaldpitscheider.hivedirector.core.ui.component.AppTopBar
+import de.oswaldpitscheider.hivedirector.core.ui.component.MenuEntry
+import de.oswaldpitscheider.hivedirector.core.ui.component.MoreMenu
+import de.oswaldpitscheider.hivedirector.core.ui.component.PeriodRow
 import de.oswaldpitscheider.hivedirector.core.ui.component.PickerField
 import de.oswaldpitscheider.hivedirector.core.ui.component.rememberDateFormatter
 import de.oswaldpitscheider.hivedirector.core.ui.format.formatEuro
@@ -36,7 +40,7 @@ import de.oswaldpitscheider.hivedirector.core.ui.state.LoadingIndicator
 import java.time.format.DateTimeFormatter
 import java.util.UUID
 
-/** SA-07, BU-13: the sales of a month with their total and customer, and the sum of the month. */
+/** SA-07: the sales of a month with their total and customer, and the sum of the month. */
 @Composable
 internal fun SalesScreen(
     onBack: () -> Unit,
@@ -45,47 +49,30 @@ internal fun SalesScreen(
     onProducts: () -> Unit,
     onCustomers: () -> Unit,
     onStock: () -> Unit,
-    onOpenSync: () -> Unit,
     viewModel: SalesListViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val monthFormat = remember { DateTimeFormatter.ofPattern("MMMM yyyy") }
     val dates = rememberDateFormatter()
-    ReadableScaffold(topBar = { AppTopBar(stringResource(R.string.sales_title), onBack = onBack) }) { padding ->
+    ReadableScaffold(
+        topBar = {
+            AppTopBar(stringResource(R.string.sales_title), onBack = onBack) {
+                AddAction(stringResource(R.string.sales_add), onClick = onAdd)
+                MoreMenu(
+                    listOf(
+                        MenuEntry(stringResource(R.string.sales_stock), onClick = onStock),
+                        MenuEntry(stringResource(R.string.sales_products), onClick = onProducts),
+                        MenuEntry(stringResource(R.string.sales_customers), onClick = onCustomers),
+                    ),
+                )
+            }
+        },
+    ) { padding ->
         if (state.loading) {
             LoadingIndicator(Modifier.padding(padding))
             return@ReadableScaffold
         }
         LazyColumn(Modifier.padding(padding), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            if (state.folderMissing) {
-                item {
-                    Column {
-                        Text(stringResource(R.string.sales_folder_missing), color = MaterialTheme.colorScheme.error)
-                        TextButton(onClick = onOpenSync) { Text(stringResource(R.string.sales_folder_connect)) }
-                    }
-                }
-            }
-            item { Button(onClick = onAdd, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.sales_add)) } }
-            item { OutlinedButton(onClick = onStock, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.sales_stock)) } }
-            item {
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedButton(onClick = onProducts, modifier = Modifier.weight(1f)) { Text(stringResource(R.string.sales_products)) }
-                    OutlinedButton(onClick = onCustomers, modifier = Modifier.weight(1f)) { Text(stringResource(R.string.sales_customers)) }
-                }
-            }
-            item {
-                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
-                    TextButton(onClick = viewModel::previous) { Text("‹ " + stringResource(R.string.sales_previous)) }
-                    Text(monthFormat.format(state.month), style = MaterialTheme.typography.titleMedium)
-                    TextButton(onClick = viewModel::next, enabled = state.canGoNext) { Text(stringResource(R.string.sales_next) + " ›") }
-                }
-            }
-            item {
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                    Text(stringResource(R.string.sales_sum), style = MaterialTheme.typography.titleMedium)
-                    Text(formatEuro(state.sumCents), style = MaterialTheme.typography.titleMedium)
-                }
-            }
             if (state.customers.isNotEmpty()) {
                 item {
                     val all = stringResource(R.string.sales_filter_all)
@@ -95,6 +82,13 @@ internal fun SalesScreen(
                         selected = state.customerId,
                         onSelect = viewModel::setCustomer,
                     )
+                }
+            }
+            item { PeriodRow(monthFormat.format(state.month), onPrevious = viewModel::previous, onNext = viewModel::next, canGoNext = state.canGoNext) }
+            item {
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                    Text(stringResource(R.string.sales_sum), style = MaterialTheme.typography.titleMedium)
+                    Text(formatEuro(state.sumCents), style = MaterialTheme.typography.titleMedium)
                 }
             }
             if (!state.any) item { EmptyMessage(stringResource(R.string.sales_empty)) }

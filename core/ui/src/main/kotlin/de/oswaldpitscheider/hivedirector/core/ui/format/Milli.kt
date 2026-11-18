@@ -20,6 +20,6 @@ fun formatPercent(permille: Int, locale: Locale = Locale.getDefault()): String =
 fun formatEuro(cents: Long, locale: Locale = Locale.getDefault()): String =
     java.text.NumberFormat.getCurrencyInstance(locale).apply { currency = java.util.Currency.getInstance("EUR") }.format(BigDecimal.valueOf(cents, 2))
 
-/** MO-01: an amount in cents as it is typed into a form: two decimals only when there are cents, no currency sign. */
+/** MO-01: an amount in cents as it is typed into a form: two decimals when there are cents ("6,50"), none when it is whole, no currency sign. */
 fun formatEuroInput(cents: Int, locale: Locale = Locale.getDefault()): String =
-    DecimalFormat("0.##", DecimalFormatSymbols.getInstance(locale)).format(BigDecimal.valueOf(cents.toLong(), 2))
+    DecimalFormat(if (cents % 100 == 0) "0" else "0.00", DecimalFormatSymbols.getInstance(locale)).format(BigDecimal.valueOf(cents.toLong(), 2))

@@ -4,16 +4,12 @@
     <string name="sales_add">Add sale</string>
     <string name="sales_products">Products</string>
     <string name="sales_customers">Customers</string>
-    <string name="sales_previous">Previous</string>
-    <string name="sales_next">Next</string>
     <string name="sales_sum">Sum of the month</string>
     <string name="sales_empty">No sales in this month.</string>
     <string name="sales_no_customer">No customer</string>
     <string name="sales_customer_deleted">Deleted customer</string>
     <string name="sales_filter_all">All customers</string>
     <string name="sales_filter_customer">Customer</string>
-    <string name="sales_folder_missing">The business folder is not connected yet. The sales stay on this phone until you connect it.</string>
-    <string name="sales_folder_connect">Open sync</string>
     <string name="sale_new">New sale</string>
     <string name="sale_edit">Edit sale</string>
     <string name="sale_date">Date</string>
@@ -25,9 +21,9 @@
     <string name="sale_batch">Batch</string>
     <string name="sale_jars">Jars</string>
     <string name="sale_kilograms">Kilograms</string>
-    <string name="sale_price_jar">Price per jar (euro)</string>
-    <string name="sale_price_kilo">Price per kilogram (euro)</string>
-    <string name="sale_vat">VAT rate in percent (optional)</string>
+    <string name="sale_price_jar">€ per jar</string>
+    <string name="sale_price_kilo">€ per kg</string>
+    <string name="sale_vat">VAT %</string>
     <string name="sale_add_line">Add line</string>
     <string name="sale_remove_line">Remove line</string>
     <string name="sale_total">Total: %1$s</string>
@@ -62,8 +58,7 @@
     <string name="products_prices">Consumers %1$s</string>
     <string name="products_prices_retailer">Consumers %1$s · retailers %2$s</string>
     <string name="products_inactive">Inactive</string>
-    <string name="products_make_inactive">Mark inactive</string>
-    <string name="products_make_active">Mark active</string>
+    <string name="products_active">Active</string>
     <string name="products_delete">Delete this product? Sales keep it and show "deleted product".</string>
     <string name="products_error_name_missing">Enter a name.</string>
     <string name="products_error_name_long">At most 60 characters.</string>
@@ -86,8 +81,7 @@
     <string name="customers_notes">Notes</string>
     <string name="customers_retailer_marker">Retailer</string>
     <string name="customers_inactive">Inactive</string>
-    <string name="customers_make_inactive">Mark inactive</string>
-    <string name="customers_make_active">Mark active</string>
+    <string name="customers_active">Active</string>
     <string name="customers_delete">Delete this customer? Sales keep it and show "deleted customer".</string>
     <string name="customers_error_name_missing">Enter a name.</string>
     <string name="customers_error_name_long">At most 60 characters.</string>
@@ -109,7 +103,7 @@
     <string name="customer_sales_batch">Batch %s</string>
     <string name="sale_product_deleted">Deleted product</string>
     <string name="sale_batch_deleted">Deleted batch</string>
-    <string name="sale_stock_warning">The batch has only %s on stock. You can still save.</string>
+    <string name="sale_stock_warning">The batch has only %s on stock.</string>
     <string name="honey_stock_title">Honey stock</string>
     <string name="honey_stock_empty">No honey on stock.</string>
     <string name="honey_stock_totals">Totals</string>
@@ -132,7 +126,6 @@
     <string name="batch_corrections">Corrections</string>
     <string name="batch_no_corrections">No corrections.</string>
     <string name="batch_add_correction">Add correction</string>
-    <string name="batch_export">Share sales as CSV</string>
     <string name="batch_export_failed">The file could not be written.</string>
     <string name="csv_date">Date</string>
     <string name="csv_customer">Customer</string>

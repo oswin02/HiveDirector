@@ -121,6 +121,28 @@ class BusinessStartTest {
     }
 
     @Test
+    fun `BU-13 without a connected business folder the start page says so, with it it does not`() = runBlocking {
+        val settings = FakeSettingsRepository().apply { businessFolder.value = null }
+        val viewModel = BusinessStartViewModel(FakePremiumAccess(open = true), settings, TEST_CLOCK, FakeStockRepository())
+
+        assertTrue((viewModel.state.first() as BusinessStartState.Open).folderMissing)
+
+        settings.businessFolder.value = "content://business"
+        assertEquals(false, (viewModel.state.first() as BusinessStartState.Open).folderMissing)
+    }
+
+    @Test
+    fun `BU-13 LF-25 the hint about the missing folder is a line with one action that leads to the sync screen`() {
+        var opened: Any? = null
+        composeRule.setContent { BusinessStartScreen(BusinessStartState.Open(emptyList(), folderMissing = true), onOpen = { opened = it }) }
+
+        composeRule.onNode(hasText(text(R.string.business_folder_missing))).assertExists()
+        composeRule.onNode(hasText(text(R.string.business_folder_connect))).performClick()
+
+        assertEquals(SyncRoute, opened)
+    }
+
+    @Test
     fun `BU-01 ST-09 the business start page lists the module Stock`() {
         assertEquals(listOf(StockRoute()), BusinessEntries.all.map { it.route }.filterIsInstance<StockRoute>())
 

@@ -4,16 +4,12 @@
     <string name="sales_add">Verkauf hinzufügen</string>
     <string name="sales_products">Produkte</string>
     <string name="sales_customers">Kunden</string>
-    <string name="sales_previous">Zurück</string>
-    <string name="sales_next">Weiter</string>
     <string name="sales_sum">Summe des Monats</string>
     <string name="sales_empty">Keine Verkäufe in diesem Monat.</string>
     <string name="sales_no_customer">Kein Kunde</string>
     <string name="sales_customer_deleted">Gelöschter Kunde</string>
     <string name="sales_filter_all">Alle Kunden</string>
     <string name="sales_filter_customer">Kunde</string>
-    <string name="sales_folder_missing">Der Business-Ordner ist noch nicht verbunden. Die Verkäufe bleiben auf diesem Handy, bis du ihn verbindest.</string>
-    <string name="sales_folder_connect">Sync öffnen</string>
     <string name="sale_new">Neuer Verkauf</string>
     <string name="sale_edit">Verkauf bearbeiten</string>
     <string name="sale_date">Datum</string>
@@ -25,9 +21,9 @@
     <string name="sale_batch">Charge</string>
     <string name="sale_jars">Gläser</string>
     <string name="sale_kilograms">Kilogramm</string>
-    <string name="sale_price_jar">Preis pro Glas (Euro)</string>
-    <string name="sale_price_kilo">Preis pro Kilogramm (Euro)</string>
-    <string name="sale_vat">Steuersatz in Prozent (optional)</string>
+    <string name="sale_price_jar">€ pro Glas</string>
+    <string name="sale_price_kilo">€ pro kg</string>
+    <string name="sale_vat">MwSt. %</string>
     <string name="sale_add_line">Position hinzufügen</string>
     <string name="sale_remove_line">Position entfernen</string>
     <string name="sale_total">Summe: %1$s</string>
@@ -62,8 +58,7 @@
     <string name="products_prices">Endkunden %1$s</string>
     <string name="products_prices_retailer">Endkunden %1$s · Wiederverkäufer %2$s</string>
     <string name="products_inactive">Inaktiv</string>
-    <string name="products_make_inactive">Auf inaktiv setzen</string>
-    <string name="products_make_active">Auf aktiv setzen</string>
+    <string name="products_active">Aktiv</string>
     <string name="products_delete">Dieses Produkt löschen? Verkäufe behalten es und zeigen „gelöschtes Produkt“.</string>
     <string name="products_error_name_missing">Gib einen Namen ein.</string>
     <string name="products_error_name_long">Höchstens 60 Zeichen.</string>
@@ -86,8 +81,7 @@
     <string name="customers_notes">Notizen</string>
     <string name="customers_retailer_marker">Wiederverkäufer</string>
     <string name="customers_inactive">Inaktiv</string>
-    <string name="customers_make_inactive">Auf inaktiv setzen</string>
-    <string name="customers_make_active">Auf aktiv setzen</string>
+    <string name="customers_active">Aktiv</string>
     <string name="customers_delete">Diesen Kunden löschen? Verkäufe behalten ihn und zeigen „gelöschter Kunde“.</string>
     <string name="customers_error_name_missing">Gib einen Namen ein.</string>
     <string name="customers_error_name_long">Höchstens 60 Zeichen.</string>
@@ -109,7 +103,7 @@
     <string name="customer_sales_batch">Charge %s</string>
     <string name="sale_product_deleted">Gelöschtes Produkt</string>
     <string name="sale_batch_deleted">Gelöschte Charge</string>
-    <string name="sale_stock_warning">Die Charge hat nur %s auf Lager. Du kannst trotzdem speichern.</string>
+    <string name="sale_stock_warning">Die Charge hat nur %s auf Lager.</string>
     <string name="honey_stock_title">Honigbestand</string>
     <string name="honey_stock_empty">Kein Honig auf Lager.</string>
     <string name="honey_stock_totals">Summen</string>
@@ -132,7 +126,6 @@
     <string name="batch_corrections">Korrekturen</string>
     <string name="batch_no_corrections">Keine Korrekturen.</string>
     <string name="batch_add_correction">Korrektur erfassen</string>
-    <string name="batch_export">Verkäufe als CSV teilen</string>
     <string name="batch_export_failed">Die Datei konnte nicht geschrieben werden.</string>
     <string name="csv_date">Datum</string>
     <string name="csv_customer">Kunde</string>

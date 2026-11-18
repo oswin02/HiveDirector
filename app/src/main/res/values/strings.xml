@@ -33,4 +33,6 @@
     <string name="shared_no_position_title">No position found</string>
     <string name="shared_no_position_text">No position found. If you shared a Google Maps link, the phone needs an internet connection to look it up. Otherwise press a point in your map app, tap its coordinates to copy them, then open the apiary in HiveDirector and tap \"Paste coordinates\".</string>
     <string name="shared_resolving">Looking up the place…</string>
+    <string name="business_folder_missing">The business folder is not connected yet. Business records stay on this phone until you connect it.</string>
+    <string name="business_folder_connect">Open sync</string>
 </resources>

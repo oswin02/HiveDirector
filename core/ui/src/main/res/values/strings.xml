@@ -68,4 +68,12 @@
     <string name="core_ui_purchase">Medicine from</string>
     <string name="core_ui_purchase_none">No purchase</string>
     <string name="core_ui_no_app_for_file">No app to open this file.</string>
+    <string name="core_ui_add">Add</string>
+    <string name="core_ui_share_csv">Share as CSV</string>
+    <string name="core_ui_share_pdf">Share as PDF</string>
+    <string name="core_ui_share_zip">Share as ZIP</string>
+    <string name="core_ui_previous">Previous</string>
+    <string name="core_ui_next">Next</string>
+    <string name="core_ui_warning_saving_possible">Saving stays possible.</string>
+    <string name="core_ui_share">Share</string>
 </resources>

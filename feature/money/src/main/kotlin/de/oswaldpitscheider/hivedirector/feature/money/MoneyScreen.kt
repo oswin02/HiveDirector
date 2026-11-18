@@ -38,6 +38,12 @@ import de.oswaldpitscheider.hivedirector.core.ui.R as UiR
 import de.oswaldpitscheider.hivedirector.core.ui.component.AppTopBar
 import de.oswaldpitscheider.hivedirector.core.ui.component.DateField
 import de.oswaldpitscheider.hivedirector.core.ui.share.CacheFileSharing
+import de.oswaldpitscheider.hivedirector.core.ui.component.AddAction
+import de.oswaldpitscheider.hivedirector.core.ui.component.MenuEntry
+import de.oswaldpitscheider.hivedirector.core.ui.component.MoreMenu
+import de.oswaldpitscheider.hivedirector.core.ui.component.PeriodRow
+import de.oswaldpitscheider.hivedirector.core.ui.component.ShareAction
+import de.oswaldpitscheider.hivedirector.core.ui.component.ShareFormat
 import de.oswaldpitscheider.hivedirector.core.ui.state.ProgressNote
 import de.oswaldpitscheider.hivedirector.core.ui.component.rememberDateFormatter
 import de.oswaldpitscheider.hivedirector.core.ui.format.formatEuro
@@ -48,7 +54,7 @@ import java.io.File
 import java.time.format.DateTimeFormatter
 import java.util.UUID
 
-/** MO-06, MO-10, BU-13: the bookings of a month with income, expenses and result. */
+/** MO-06, MO-10: the bookings of a month with income, expenses and result. */
 @Composable
 internal fun MoneyScreen(
     onBack: () -> Unit,
@@ -57,7 +63,6 @@ internal fun MoneyScreen(
     /** MO-07: a sale in the list opens as a sale, from the sales feature. */
     onOpenSale: (UUID) -> Unit,
     onSubcategories: () -> Unit,
-    onOpenSync: () -> Unit,
     viewModel: MoneyListViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -77,33 +82,23 @@ internal fun MoneyScreen(
     }
     val monthFormat = remember { DateTimeFormatter.ofPattern("MMMM yyyy") }
     val dates = rememberDateFormatter()
-    ReadableScaffold(topBar = { AppTopBar(stringResource(R.string.money_title), onBack = onBack) }) { padding ->
+    ReadableScaffold(
+        topBar = {
+            AppTopBar(stringResource(R.string.money_title), onBack = onBack) {
+                ShareAction(ShareFormat.ZIP, onClick = viewModel::startExport)
+                AddAction(stringResource(R.string.money_add), onClick = onAdd)
+                MoreMenu(listOf(MenuEntry(stringResource(R.string.money_subcategories), onClick = onSubcategories)))
+            }
+        },
+    ) { padding ->
         if (state.loading) {
             LoadingIndicator(Modifier.padding(padding))
             return@ReadableScaffold
         }
         LazyColumn(Modifier.padding(padding), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            // BU-13: the bookings stay on this phone until the business folder is connected.
-            if (state.folderMissing) {
-                item {
-                    Column {
-                        Text(stringResource(R.string.money_folder_missing), color = MaterialTheme.colorScheme.error)
-                        TextButton(onClick = onOpenSync) { Text(stringResource(R.string.money_folder_connect)) }
-                    }
-                }
-            }
-            item { Button(onClick = onAdd, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.money_add)) } }
-            item { OutlinedButton(onClick = onSubcategories, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.money_subcategories)) } }
-            item { OutlinedButton(onClick = viewModel::startExport, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.money_export)) } }
-            item {
-                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
-                    TextButton(onClick = viewModel::previous) { Text("‹ " + stringResource(R.string.money_previous)) }
-                    Text(monthFormat.format(state.month), style = MaterialTheme.typography.titleMedium)
-                    TextButton(onClick = viewModel::next, enabled = state.canGoNext) { Text(stringResource(R.string.money_next) + " ›") }
-                }
-            }
-            item { Sums(state) }
             item { Filters(state, viewModel) }
+            item { PeriodRow(monthFormat.format(state.month), onPrevious = viewModel::previous, onNext = viewModel::next, canGoNext = state.canGoNext) }
+            item { Sums(state) }
             when {
                 !state.any -> item { EmptyMessage(stringResource(R.string.money_empty)) }
                 state.rows.isEmpty() -> item { EmptyMessage(stringResource(R.string.money_no_match)) }
@@ -142,7 +137,7 @@ private fun ExportDialogContent(dialog: ExportDialog, exporting: Boolean, viewMo
                 if (exporting) ProgressNote(stringResource(R.string.money_export_working))
             }
         },
-        confirmButton = { TextButton(onClick = viewModel::runExport, enabled = period != null && !exporting) { Text(stringResource(R.string.money_export_run)) } },
+        confirmButton = { TextButton(onClick = viewModel::runExport, enabled = period != null && !exporting) { Text(stringResource(UiR.string.core_ui_share_zip)) } },
         dismissButton = { TextButton(onClick = viewModel::cancelExport) { Text(stringResource(UiR.string.core_ui_cancel)) } },
     )
 }

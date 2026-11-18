@@ -24,6 +24,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import de.oswaldpitscheider.hivedirector.core.model.StockKind
+import de.oswaldpitscheider.hivedirector.core.ui.component.AddAction
 import de.oswaldpitscheider.hivedirector.core.ui.component.AppTopBar
 import de.oswaldpitscheider.hivedirector.core.ui.component.SearchField
 import de.oswaldpitscheider.hivedirector.core.ui.layout.ReadableScaffold
@@ -43,13 +44,14 @@ internal fun StockScreen(
     val state by viewModel.state.collectAsStateWithLifecycle()
     // ST-10: the hint on the Business start page opens the list already filtered.
     LaunchedEffect(onlyLow) { if (onlyLow) viewModel.setOnlyLow(true) }
-    ReadableScaffold(topBar = { AppTopBar(stringResource(R.string.stock_title), onBack = onBack) }) { padding ->
+    ReadableScaffold(
+        topBar = { AppTopBar(stringResource(R.string.stock_title), onBack = onBack) { AddAction(stringResource(R.string.stock_add), onClick = onAdd) } },
+    ) { padding ->
         if (state.loading) {
             LoadingIndicator(Modifier.padding(padding))
             return@ReadableScaffold
         }
         LazyColumn(Modifier.padding(padding), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            item { Button(onClick = onAdd, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.stock_add)) } }
             if (state.any) {
                 item { SearchField(state.query, viewModel::search, Modifier.fillMaxWidth()) }
                 item {

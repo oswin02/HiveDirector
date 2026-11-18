@@ -510,7 +510,7 @@ class ScreenshotTest {
         clickTab(R.string.nav_business)
         clickTab(R.string.nav_business)
         clickText(R.string.business_logbook)
-        composeRule.waitForText(composeRule.activity.getString(LogbookR.string.logbook_vehicles))
+        composeRule.waitForText(composeRule.activity.getString(LogbookR.string.logbook_disclaimer))
         capture(locale, "25-logbook")
 
         // EV-01, EV-02: the evaluations of the year with the yield of the tour's harvest.

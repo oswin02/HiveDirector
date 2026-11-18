@@ -1,5 +1,12 @@
 package de.oswaldpitscheider.hivedirector.feature.sales
 
+import de.oswaldpitscheider.hivedirector.core.ui.R as UiR
+import de.oswaldpitscheider.hivedirector.core.ui.component.WarningText
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.Alignment
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.Icon
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -94,7 +101,15 @@ private fun LineFields(index: Int, line: SaleLineForm, state: SaleEditState, vie
     val product = state.products.find { it.id == line.productId }
     val loose = product != null && product.jarGrams == null
     HorizontalDivider()
-    Text(stringResource(R.string.sale_line, index + 1), style = MaterialTheme.typography.titleSmall)
+    // A line stays short, so that two fit on a screen: the remove symbol beside the title, the numbers in one row.
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        Text(stringResource(R.string.sale_line, index + 1), style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
+        if (state.form.lines.size > 1) {
+            IconButton(onClick = { viewModel.removeLine(index) }) {
+                Icon(painterResource(UiR.drawable.ic_delete), contentDescription = stringResource(R.string.sale_remove_line))
+            }
+        }
+    }
     PickerField(
         label = stringResource(R.string.sale_product),
         options = listOf<Pair<UUID?, String>>(null to stringResource(R.string.sale_pick)) + state.products.map { it.id to it.name } +
@@ -112,30 +127,32 @@ private fun LineFields(index: Int, line: SaleLineForm, state: SaleEditState, vie
         onSelect = { viewModel.update(state.form.copy(lines = state.form.lines.mapIndexed { i, l -> if (i == index) l.copy(batchId = it) else l })) },
         error = problems[LineField.BATCH]?.let { stringResource(it.lineMessage()) },
     )
-    FormTextField(
-        label = stringResource(if (loose) R.string.sale_kilograms else R.string.sale_jars),
-        value = line.quantity,
-        onValueChange = { viewModel.update(state.form.copy(lines = state.form.lines.mapIndexed { i, l -> if (i == index) l.copy(quantity = it) else l })) },
-        error = problems[LineField.QUANTITY]?.let { stringResource(it.lineMessage()) },
-        keyboardType = KeyboardType.Decimal,
-    )
-    // SA-05: more than the batch has on stock; saving stays possible.
-    state.stockWarnings[index]?.let { onStock ->
-        Text(stringResource(R.string.sale_stock_warning, amountText(onStock, loose)), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        FormTextField(
+            label = stringResource(if (loose) R.string.sale_kilograms else R.string.sale_jars),
+            value = line.quantity,
+            onValueChange = { viewModel.update(state.form.copy(lines = state.form.lines.mapIndexed { i, l -> if (i == index) l.copy(quantity = it) else l })) },
+            modifier = Modifier.weight(1f),
+            error = problems[LineField.QUANTITY]?.let { stringResource(it.lineMessage()) },
+            keyboardType = KeyboardType.Decimal,
+        )
+        FormTextField(
+            label = stringResource(if (loose) R.string.sale_price_kilo else R.string.sale_price_jar),
+            value = line.price,
+            onValueChange = { viewModel.setPrice(index, it) },
+            modifier = Modifier.weight(1f),
+            error = problems[LineField.PRICE]?.let { stringResource(it.priceMessage()) },
+            keyboardType = KeyboardType.Decimal,
+        )
+        FormTextField(
+            label = stringResource(R.string.sale_vat),
+            value = line.vat,
+            onValueChange = { viewModel.update(state.form.copy(lines = state.form.lines.mapIndexed { i, l -> if (i == index) l.copy(vat = it) else l })) },
+            modifier = Modifier.weight(0.8f),
+            error = problems[LineField.VAT]?.let { stringResource(it.lineMessage()) },
+            keyboardType = KeyboardType.Decimal,
+        )
     }
-    FormTextField(
-        label = stringResource(if (loose) R.string.sale_price_kilo else R.string.sale_price_jar),
-        value = line.price,
-        onValueChange = { viewModel.setPrice(index, it) },
-        error = problems[LineField.PRICE]?.let { stringResource(it.priceMessage()) },
-        keyboardType = KeyboardType.Decimal,
-    )
-    FormTextField(
-        label = stringResource(R.string.sale_vat),
-        value = line.vat,
-        onValueChange = { viewModel.update(state.form.copy(lines = state.form.lines.mapIndexed { i, l -> if (i == index) l.copy(vat = it) else l })) },
-        error = problems[LineField.VAT]?.let { stringResource(it.lineMessage()) },
-        keyboardType = KeyboardType.Decimal,
-    )
-    if (state.form.lines.size > 1) TextButton(onClick = { viewModel.removeLine(index) }) { Text(stringResource(R.string.sale_remove_line)) }
+    // SA-05, LF-24: more than the batch has on stock; saving stays possible.
+    state.stockWarnings[index]?.let { onStock -> WarningText(stringResource(R.string.sale_stock_warning, amountText(onStock, loose))) }
 }

@@ -3,12 +3,7 @@
     <string name="logbook_title">Fahrtenbuch</string>
     <string name="logbook_vehicles">Fahrzeuge</string>
     <string name="logbook_add">Fahrt erfassen</string>
-    <string name="logbook_export">Exportieren</string>
-    <string name="logbook_csv">CSV</string>
-    <string name="logbook_pdf">PDF</string>
     <string name="logbook_export_failed">Die Datei konnte nicht erstellt werden.</string>
-    <string name="logbook_previous">Zurück</string>
-    <string name="logbook_next">Weiter</string>
     <string name="logbook_filter_vehicle">Fahrzeug</string>
     <string name="logbook_filter_person">Person</string>
     <string name="logbook_all">Alle</string>
@@ -40,8 +35,7 @@
     <string name="vehicles_name">Name</string>
     <string name="vehicles_plate">Kennzeichen (optional)</string>
     <string name="vehicles_inactive">Nicht mehr in Gebrauch</string>
-    <string name="vehicles_make_inactive">Nicht mehr in Gebrauch</string>
-    <string name="vehicles_make_active">Wieder in Gebrauch</string>
+    <string name="vehicles_active">Aktiv</string>
     <string name="vehicles_error_name_missing">Gib einen Namen ein.</string>
     <string name="vehicles_error_name_too_long">Der Name hat höchstens 60 Zeichen.</string>
     <string name="trip_new">Neue Fahrt</string>

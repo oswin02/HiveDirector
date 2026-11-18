@@ -11,7 +11,6 @@ import de.oswaldpitscheider.hivedirector.core.model.calculation.BookingSums
 import de.oswaldpitscheider.hivedirector.core.model.calculation.BookingTotals
 import de.oswaldpitscheider.hivedirector.core.model.repository.BookingRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.SaleRepository
-import de.oswaldpitscheider.hivedirector.core.model.repository.SettingsRepository
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -54,8 +53,6 @@ data class MoneyListState(
     val sums: BookingSums = BookingSums(0, 0),
     /** Whether the month has any booking, so an empty filter can be told from an empty month. */
     val any: Boolean = false,
-    /** BU-13: the business folder is not connected yet; the bookings stay on this phone until it is. */
-    val folderMissing: Boolean = false,
     /** MO-09: the dialog that chooses the period of an export; null while none is open. */
     val export: ExportDialog? = null,
     val exporting: Boolean = false,
@@ -85,7 +82,6 @@ data class ExportDialog(val kind: ExportKind, val anchor: YearMonth, val from: L
 class MoneyListViewModel @Inject constructor(
     private val bookings: BookingRepository,
     sales: SaleRepository,
-    settings: SettingsRepository,
     clock: Clock,
     zones: TimeZoneProvider,
     private val exporter: BookingExporter,
@@ -108,9 +104,8 @@ class MoneyListViewModel @Inject constructor(
         choice,
         monthData,
         bookings.observeSubcategories(),
-        settings.businessFolder,
         exportUi,
-    ) { c, (month, monthSales), subcategories, folder, export ->
+    ) { c, (month, monthSales), subcategories, export ->
         val names = subcategories.associate { it.meta.id to it.name }
         // MO-07: a sale is income of honey sales; it shows when the filters let income and honey sales through.
         val salesShown = (c.type == null || c.type == BookingType.INCOME) && (c.category == null || c.category == BookingCategory.HONEY_SALES)
@@ -132,7 +127,6 @@ class MoneyListViewModel @Inject constructor(
             rows = (bookingRows + saleRows).sortedByDescending { it.date },
             sums = BookingSums(monthSums.incomeCents + monthSales.sumOf { it.totalCents }, monthSums.expenseCents),
             any = month.isNotEmpty() || monthSales.isNotEmpty(),
-            folderMissing = folder == null,
             export = export.dialog,
             exporting = export.exporting,
             shareAddress = export.shareAddress,

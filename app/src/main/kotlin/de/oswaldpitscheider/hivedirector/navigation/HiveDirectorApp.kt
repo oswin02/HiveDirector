@@ -185,7 +185,6 @@ fun HiveDirectorApp(
                 salesEntries(
                     navigate = backStack::navigate,
                     back = { backStack.back() },
-                    openSync = { backStack.navigate(SyncRoute) },
                     // SA-11, SA-08: from the stock of a batch to the batch and its fillings in the honey harvest.
                     openHarvestBatch = { backStack.navigate(BatchDetailRoute(it)) },
                     openFilling = { batchId, fillingId -> backStack.navigate(FillingEditRoute(batchId, fillingId)) },

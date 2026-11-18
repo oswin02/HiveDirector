@@ -1,5 +1,16 @@
 package de.oswaldpitscheider.hivedirector.feature.evaluations
 
+import de.oswaldpitscheider.hivedirector.core.ui.component.LineChart
+import de.oswaldpitscheider.hivedirector.core.ui.component.BarGroup
+import de.oswaldpitscheider.hivedirector.core.ui.component.BarChart
+import de.oswaldpitscheider.hivedirector.core.ui.component.DataTable
+import de.oswaldpitscheider.hivedirector.core.ui.component.MenuEntry
+import de.oswaldpitscheider.hivedirector.core.ui.component.MoreMenu
+import androidx.compose.ui.Alignment
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -51,7 +62,7 @@ internal fun EvaluationsScreen(onBack: () -> Unit, onOpenSync: () -> Unit, viewM
             return@ReadableScaffold
         }
         val context = LocalContext.current
-        // EV-10: every table has a button that shares it as CSV.
+        // EV-10, LF-22: every table is shared as CSV from the menu of its section.
         val share: (String, List<List<String>>) -> Unit = { name, rows ->
             try {
                 val csv = EvaluationCsv.of(rows)
@@ -104,33 +115,41 @@ private fun Content(state: EvaluationsState, viewModel: EvaluationsViewModel, on
         }
 }
 
+/** The tables of a section register here, so that the menu of the section can share each of them (LF-22). */
+private class SectionTables {
+    val entries = mutableStateListOf<Pair<String, () -> Unit>>()
+}
+
+private val LocalSectionTables = compositionLocalOf<SectionTables?> { null }
+
+/** A section with its title in titleMedium after a divider, and a "⋮" menu with one "Share as CSV" per table (LF-22). */
 @Composable
 private fun Section(title: String, content: @Composable () -> Unit) {
+    val tables = remember { SectionTables() }
     HorizontalDivider()
-    Text(title, style = MaterialTheme.typography.titleMedium)
-    content()
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        Text(title, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+        MoreMenu(tables.entries.map { (label, share) -> MenuEntry(stringResource(R.string.evaluations_share_table, label), onClick = share) })
+    }
+    CompositionLocalProvider(LocalSectionTables provides tables) { content() }
 }
 
 /**
- * A table of text rows; the first row is the header. [name] is the name of the CSV file; [all] gives the rows of the CSV
- * when the table shows only a part of them.
+ * A table of text rows; the first row is the header. [name] is the name of the CSV file and [label] its entry in the menu
+ * of the section; [all] gives the rows of the CSV when the table shows only a part of them (EV-02, EV-10).
  */
 @Composable
-private fun Table(name: String, rows: List<List<String>>, all: (() -> List<List<String>>)? = null) {
+private fun Table(name: String, label: String, rows: List<List<String>>, all: (() -> List<List<String>>)? = null) {
     val share = LocalShareTable.current
-    rows.forEachIndexed { index, row ->
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            row.forEachIndexed { column, text ->
-                Text(
-                    text,
-                    modifier = Modifier.weight(if (column == 0) 2f else 1f),
-                    fontWeight = if (index == 0) FontWeight.Bold else null,
-                    style = MaterialTheme.typography.bodyMedium,
-                )
-            }
-        }
+    val tables = LocalSectionTables.current
+    val current by rememberUpdatedState({ share(name, all?.invoke() ?: rows) })
+    val currentLabel by rememberUpdatedState(label)
+    DisposableEffect(tables, name) {
+        val entry = currentLabel to { current() }
+        tables?.entries?.add(entry)
+        onDispose { tables?.entries?.remove(entry) }
     }
-    TextButton(onClick = { share(name, all?.invoke() ?: rows) }) { Text(stringResource(R.string.evaluations_share_csv)) }
+    DataTable(rows)
 }
 
 @Composable
@@ -155,7 +174,7 @@ private fun YieldSection(state: EvaluationsState, onShowAll: () -> Unit) = Secti
         }
         Text(apiaryTitle, style = MaterialTheme.typography.labelMedium)
         BarChart(perApiary.map { BarGroup(it.first, listOf(it.second / 1000)) }, chartDescription(apiaryTitle, perApiary.map { it.first to kilograms(it.second) }))
-        Table("yield-per-apiary",
+        Table("yield-per-apiary", stringResource(R.string.evaluations_table_yield_per_apiary),
             listOf(listOf(stringResource(R.string.evaluations_apiary), stringResource(R.string.evaluations_colonies), stringResource(R.string.evaluations_kilograms_header), stringResource(R.string.evaluations_average))) +
                 state.yield.perApiary.map { listOf(apiaryName(it.apiaryId, state.names), it.colonies.toString(), kilograms(it.grams), kilograms(it.averageGrams)) },
         )
@@ -171,7 +190,7 @@ private fun YieldSection(state: EvaluationsState, onShowAll: () -> Unit) = Secti
                 kilo.format(formatMilli(c.grams.coerceAtMost(Int.MAX_VALUE.toLong()).toInt())),
             )
         }
-        Table("yield-per-colony", listOf(header) + state.shownColonies.map(row), all = { listOf(header) + state.yield.perColony.map(row) })
+        Table("yield-per-colony", stringResource(R.string.evaluations_table_yield_per_colony), listOf(header) + state.shownColonies.map(row), all = { listOf(header) + state.yield.perColony.map(row) })
         if (state.hiddenColonies > 0) {
             TextButton(onClick = onShowAll) { Text(pluralStringResource(R.plurals.evaluations_show_all_colonies, state.hiddenColonies, state.hiddenColonies)) }
         }
@@ -181,7 +200,7 @@ private fun YieldSection(state: EvaluationsState, onShowAll: () -> Unit) = Secti
     Text(historyTitle, style = MaterialTheme.typography.labelMedium)
     val history = state.yieldHistory.toSortedMap()
     BarChart(history.map { (year, grams) -> BarGroup(year.toString(), listOf(grams / 1000)) }, chartDescription(historyTitle, history.map { (y, g) -> y.toString() to kilograms(g) }))
-    Table("yield-history", state.yieldHistory.toSortedMap(reverseOrder()).map { (year, grams) -> listOf(year.toString(), kilograms(grams)) })
+    Table("yield-history", stringResource(R.string.evaluations_table_yield_history), state.yieldHistory.toSortedMap(reverseOrder()).map { (year, grams) -> listOf(year.toString(), kilograms(grams)) })
 }
 
 @Composable
@@ -192,7 +211,7 @@ private fun WinterSection(state: EvaluationsState) = Section(stringResource(R.st
     } else {
         Text(stringResource(R.string.evaluations_winter_summary, winter.intoWinter, winter.losses, winter.lossPermille?.let(::formatPercent).orEmpty()))
         if (winter.merged > 0) Text(pluralStringResource(R.plurals.evaluations_winter_merged, winter.merged, winter.merged))
-        Table("winter-per-apiary",
+        Table("winter-per-apiary", stringResource(R.string.evaluations_table_winter_per_apiary),
             listOf(listOf(stringResource(R.string.evaluations_apiary), stringResource(R.string.evaluations_into_winter), stringResource(R.string.evaluations_losses), stringResource(R.string.evaluations_rate))) +
                 winter.perApiary.map { listOf(apiaryName(it.apiaryId, state.names), it.intoWinter.toString(), it.losses.toString(), it.lossPermille?.let { p -> formatPercent(p) + " %" }.orEmpty()) },
         )
@@ -205,7 +224,7 @@ private fun WinterSection(state: EvaluationsState) = Section(stringResource(R.st
         winters.map { (year, rate) -> "${year - 1}/${year % 100}" to rate?.let { (it / 10).toLong() } },
         chartDescription(winterTitle, winters.map { (y, r) -> "${y - 1}/$y" to (r?.let { formatPercent(it) + " %" } ?: "–") }),
     )
-    Table("winter-history", state.winterSeries.toSortedMap(reverseOrder()).map { (year, rate) -> listOf("${year - 1}/$year", rate?.let { formatPercent(it) + " %" } ?: "–") })
+    Table("winter-history", stringResource(R.string.evaluations_table_winter_history), state.winterSeries.toSortedMap(reverseOrder()).map { (year, rate) -> listOf("${year - 1}/$year", rate?.let { formatPercent(it) + " %" } ?: "–") })
 }
 
 @Composable
@@ -213,7 +232,7 @@ private fun TreatmentsSection(state: EvaluationsState) = Section(stringResource(
     if (state.treatments.isEmpty()) {
         Text(stringResource(R.string.evaluations_treatments_none))
     } else {
-        Table("treatments",
+        Table("treatments", stringResource(R.string.evaluations_table_treatments),
             listOf(listOf(stringResource(R.string.evaluations_product), stringResource(R.string.evaluations_treatments_count), stringResource(R.string.evaluations_colonies), stringResource(R.string.evaluations_per_colony))) +
                 state.treatments.map { listOf(it.product, it.treatments.toString(), it.colonies.toString(), stringResource(R.string.evaluations_decimal, it.perColony)) },
         )
@@ -236,8 +255,8 @@ private fun HoursSection(state: EvaluationsState) = Section(stringResource(R.str
     Text(hoursTitle, style = MaterialTheme.typography.labelMedium)
     val activities = hours.perActivity.map { stringResource(it.first.labelRes()) to it.second }
     BarChart(activities.map { BarGroup(it.first.take(6), listOf(it.second / 60L)) }, chartDescription(hoursTitle, activities.map { it.first to hoursText(it.second) }))
-    Table("hours-per-activity", listOf(listOf(stringResource(R.string.evaluations_activity), stringResource(R.string.evaluations_time))) + hours.perActivity.map { listOf(stringResource(it.first.labelRes()), hoursText(it.second)) })
-    Table("hours-per-apiary", listOf(listOf(stringResource(R.string.evaluations_apiary), stringResource(R.string.evaluations_time))) + hours.perApiary.map { listOf(apiaryName(it.first, state.names), hoursText(it.second)) })
+    Table("hours-per-activity", stringResource(R.string.evaluations_table_hours_per_activity), listOf(listOf(stringResource(R.string.evaluations_activity), stringResource(R.string.evaluations_time))) + hours.perActivity.map { listOf(stringResource(it.first.labelRes()), hoursText(it.second)) })
+    Table("hours-per-apiary", stringResource(R.string.evaluations_table_hours_per_apiary), listOf(listOf(stringResource(R.string.evaluations_apiary), stringResource(R.string.evaluations_time))) + hours.perApiary.map { listOf(apiaryName(it.first, state.names), hoursText(it.second)) })
     Text(stringResource(R.string.evaluations_hours_note), style = MaterialTheme.typography.bodySmall)
 }
 
@@ -246,7 +265,7 @@ private fun MoneySection(state: EvaluationsState) = Section(stringResource(R.str
     val money = state.money ?: return@Section
     val locale = LocalConfiguration.current.locales[0]
     Text(stringResource(R.string.evaluations_money_totals, formatEuro(money.totals.incomeCents), formatEuro(money.totals.expenseCents), formatEuro(money.totals.resultCents)))
-    Table("money-per-category",
+    Table("money-per-category", stringResource(R.string.evaluations_table_money_per_category),
         listOf(listOf(stringResource(R.string.evaluations_category), stringResource(R.string.evaluations_income), stringResource(R.string.evaluations_expenses))) +
             money.categories.map { listOf(stringResource(it.category.labelRes()), formatEuro(it.incomeCents), formatEuro(it.expenseCents)) },
     )
@@ -258,7 +277,7 @@ private fun MoneySection(state: EvaluationsState) = Section(stringResource(R.str
         chartDescription(moneyTitle, months.map { (label, m) -> label to formatEuro(m.incomeCents) + " / " + formatEuro(m.expenseCents) }),
         series = listOf(stringResource(R.string.evaluations_income), stringResource(R.string.evaluations_expenses)),
     )
-    Table("money-per-month",
+    Table("money-per-month", stringResource(R.string.evaluations_table_money_per_month),
         listOf(listOf(stringResource(R.string.evaluations_month), stringResource(R.string.evaluations_income), stringResource(R.string.evaluations_expenses))) +
             money.months.map { listOf(it.month.month.getDisplayName(TextStyle.SHORT, locale), formatEuro(it.incomeCents), formatEuro(it.expenseCents)) },
     )
@@ -276,7 +295,7 @@ private fun CostSection(state: EvaluationsState) = Section(stringResource(R.stri
 private fun SalesSection(state: EvaluationsState) = Section(stringResource(R.string.evaluations_sales)) {
     val sales = state.sales ?: return@Section
     Text(stringResource(R.string.evaluations_sales_total, formatEuro(sales.totalCents)))
-    Table("sales-per-product",
+    Table("sales-per-product", stringResource(R.string.evaluations_table_sales_per_product),
         listOf(listOf(stringResource(R.string.evaluations_product), stringResource(R.string.evaluations_quantity), stringResource(R.string.evaluations_amount))) +
             sales.perProduct.map {
                 val quantity = listOfNotNull(
@@ -286,7 +305,7 @@ private fun SalesSection(state: EvaluationsState) = Section(stringResource(R.str
                 listOf(state.names.products[it.productId] ?: stringResource(R.string.evaluations_deleted_product), quantity, formatEuro(it.amountCents))
             },
     )
-    Table("sales-per-customer",
+    Table("sales-per-customer", stringResource(R.string.evaluations_table_sales_per_customer),
         listOf(listOf(stringResource(R.string.evaluations_customer), stringResource(R.string.evaluations_amount))) +
             sales.perCustomer.map { listOf(if (it.customerId == null) stringResource(R.string.evaluations_no_customer) else state.names.customers[it.customerId] ?: stringResource(R.string.evaluations_deleted_customer), formatEuro(it.amountCents)) },
     )
@@ -295,7 +314,7 @@ private fun SalesSection(state: EvaluationsState) = Section(stringResource(R.str
     if (stock.isEmpty()) {
         Text(stringResource(R.string.evaluations_stock_none))
     } else {
-        Table("honey-stock",
+        Table("honey-stock", stringResource(R.string.evaluations_table_honey_stock),
             listOf(listOf(stringResource(R.string.evaluations_batch), stringResource(R.string.evaluations_loose), stringResource(R.string.evaluations_jars_header))) +
                 stock.map { s ->
                     listOf(
@@ -309,29 +328,29 @@ private fun SalesSection(state: EvaluationsState) = Section(stringResource(R.str
 }
 
 private fun ActivityType.labelRes(): Int = when (this) {
-    ActivityType.INSPECTION -> R.string.activity_inspection
-    ActivityType.TREATMENT -> R.string.activity_treatment
-    ActivityType.HARVEST -> R.string.activity_harvest
-    ActivityType.HONEY_PROCESSING -> R.string.activity_honey_processing
-    ActivityType.FEEDING -> R.string.activity_feeding
-    ActivityType.APIARY_WORK -> R.string.activity_apiary_work
-    ActivityType.WORKSHOP -> R.string.activity_workshop
-    ActivityType.ADMINISTRATION -> R.string.activity_administration
-    ActivityType.OTHER -> R.string.activity_other
+    ActivityType.INSPECTION -> R.string.evaluations_activity_inspection
+    ActivityType.TREATMENT -> R.string.evaluations_activity_treatment
+    ActivityType.HARVEST -> R.string.evaluations_activity_harvest
+    ActivityType.HONEY_PROCESSING -> R.string.evaluations_activity_honey_processing
+    ActivityType.FEEDING -> R.string.evaluations_activity_feeding
+    ActivityType.APIARY_WORK -> R.string.evaluations_activity_apiary_work
+    ActivityType.WORKSHOP -> R.string.evaluations_activity_workshop
+    ActivityType.ADMINISTRATION -> R.string.evaluations_activity_administration
+    ActivityType.OTHER -> R.string.evaluations_activity_other
 }
 
 private fun BookingCategory.labelRes(): Int = when (this) {
-    BookingCategory.HONEY_SALES -> R.string.category_honey_sales
-    BookingCategory.COLONIES_QUEENS -> R.string.category_colonies_queens
-    BookingCategory.WAX -> R.string.category_wax
-    BookingCategory.SUBSIDIES -> R.string.category_subsidies
-    BookingCategory.OTHER_INCOME -> R.string.category_other_income
-    BookingCategory.MATERIAL -> R.string.category_material
-    BookingCategory.FEED -> R.string.category_feed
-    BookingCategory.TREATMENT -> R.string.category_treatment
-    BookingCategory.VEHICLE -> R.string.category_vehicle
-    BookingCategory.FEES -> R.string.category_fees
-    BookingCategory.OTHER_EXPENSE -> R.string.category_other_expense
+    BookingCategory.HONEY_SALES -> R.string.evaluations_category_honey_sales
+    BookingCategory.COLONIES_QUEENS -> R.string.evaluations_category_colonies_queens
+    BookingCategory.WAX -> R.string.evaluations_category_wax
+    BookingCategory.SUBSIDIES -> R.string.evaluations_category_subsidies
+    BookingCategory.OTHER_INCOME -> R.string.evaluations_category_other_income
+    BookingCategory.MATERIAL -> R.string.evaluations_category_material
+    BookingCategory.FEED -> R.string.evaluations_category_feed
+    BookingCategory.TREATMENT -> R.string.evaluations_category_treatment
+    BookingCategory.VEHICLE -> R.string.evaluations_category_vehicle
+    BookingCategory.FEES -> R.string.evaluations_category_fees
+    BookingCategory.OTHER_EXPENSE -> R.string.evaluations_category_other_expense
 }
 
 /** EV-09: what a screen reader says about a chart; the table next to it has the numbers. */

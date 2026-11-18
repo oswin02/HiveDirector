@@ -13,8 +13,14 @@ data class SaleEditRoute(val id: UUID?) : NavKey
 /** The products honey is sold as (SA-01). */
 data object ProductsRoute : NavKey
 
+/** A product; a null [id] adds a new one (SA-01, LF-14). */
+data class ProductEditRoute(val id: UUID?) : NavKey
+
 /** The customers (SA-02). */
 data object CustomersRoute : NavKey
+
+/** A customer; a null [id] adds a new one (SA-02, LF-14). */
+data class CustomerEditRoute(val id: UUID?) : NavKey
 
 /** SA-09: the honey stock. */
 data object HoneyStockRoute : NavKey
@@ -32,8 +38,6 @@ data class CustomerSalesRoute(val customerId: UUID) : NavKey
 fun EntryProviderScope<NavKey>.salesEntries(
     navigate: (NavKey) -> Unit,
     back: () -> Unit,
-    /** BU-13: the sync screen, where the business folder is connected. */
-    openSync: () -> Unit,
     /** SA-11: the batch in the honey harvest. */
     openHarvestBatch: (UUID) -> Unit,
     /** SA-08: a filling of a batch, by batch and filling. */
@@ -47,12 +51,13 @@ fun EntryProviderScope<NavKey>.salesEntries(
             onProducts = { navigate(ProductsRoute) },
             onCustomers = { navigate(CustomersRoute) },
             onStock = { navigate(HoneyStockRoute) },
-            onOpenSync = openSync,
         )
     }
     entry<SaleEditRoute> { route -> SaleEditScreen(id = route.id, onClose = back) }
-    entry<ProductsRoute> { ProductsScreen(onBack = back) }
-    entry<CustomersRoute> { CustomersScreen(onBack = back, onSales = { navigate(CustomerSalesRoute(it)) }) }
+    entry<ProductsRoute> { ProductsScreen(onBack = back, onAdd = { navigate(ProductEditRoute(null)) }, onOpen = { navigate(ProductEditRoute(it)) }) }
+    entry<ProductEditRoute> { route -> ProductEditScreen(id = route.id, onClose = back) }
+    entry<CustomersRoute> { CustomersScreen(onBack = back, onAdd = { navigate(CustomerEditRoute(null)) }, onOpen = { navigate(CustomerEditRoute(it)) }) }
+    entry<CustomerEditRoute> { route -> CustomerEditScreen(id = route.id, onClose = back, onSales = { navigate(CustomerSalesRoute(it)) }) }
     entry<HoneyStockRoute> { HoneyStockScreen(onBack = back, onOpenBatch = { navigate(BatchSalesRoute(it)) }) }
     entry<BatchSalesRoute> { route ->
         BatchSalesScreen(

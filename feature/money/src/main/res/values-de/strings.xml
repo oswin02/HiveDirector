@@ -3,8 +3,6 @@
     <string name="money_title">Einnahmen und Ausgaben</string>
     <string name="money_add">Buchung hinzufügen</string>
     <string name="money_subcategories">Unterkategorien</string>
-    <string name="money_previous">Zurück</string>
-    <string name="money_next">Weiter</string>
     <string name="money_income">Einnahmen</string>
     <string name="money_expenses">Ausgaben</string>
     <string name="money_result">Ergebnis</string>
@@ -13,8 +11,6 @@
     <string name="money_no_match">Nichts gefunden.</string>
     <string name="money_sale_marker">Verkauf</string>
     <string name="money_note">Die App hält die Buchungen für deinen Betrieb und deinen Steuerberater fest. Sie schreibt keine Rechnungen und macht keine Steuererklärung.</string>
-    <string name="money_folder_missing">Der Business-Ordner ist noch nicht verbunden. Die Buchungen bleiben auf diesem Handy, bis du ihn verbindest.</string>
-    <string name="money_folder_connect">Sync öffnen</string>
     <string name="money_category_honey_sales">Honigverkauf</string>
     <string name="money_category_colonies_queens">Völker und Königinnen</string>
     <string name="money_category_wax">Wachs</string>
@@ -86,8 +82,7 @@
     <string name="money_receipt_hint_title">Belege ohne Sync</string>
     <string name="money_receipt_hint_text">Ohne Sync-Ordner gehen deine Belege mit diesem Handy verloren. Richte den Sync ein, um sie zu behalten.</string>
     <string name="money_receipt_hint_setup">Sync einrichten</string>
-    <string name="money_export">Exportieren</string>
-    <string name="money_export_title">Export für den Steuerberater</string>
+    <string name="money_export_title">Für den Steuerberater</string>
     <string name="money_export_month">Monat</string>
     <string name="money_export_quarter">Quartal</string>
     <string name="money_export_year">Jahr</string>
@@ -96,7 +91,6 @@
     <string name="money_export_from">Von</string>
     <string name="money_export_to">Bis</string>
     <string name="money_export_range_invalid">Der Zeitraum endet vor seinem Beginn.</string>
-    <string name="money_export_run">Exportieren</string>
     <string name="money_export_working">Die Datei wird geschrieben …</string>
     <string name="money_export_failed">Die Datei konnte nicht geschrieben werden.</string>
     <string name="money_csv_date">Datum</string>

@@ -35,7 +35,11 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import de.oswaldpitscheider.hivedirector.core.model.ActivityType
 import de.oswaldpitscheider.hivedirector.core.model.PersonFilter
+import de.oswaldpitscheider.hivedirector.core.ui.component.AddAction
 import de.oswaldpitscheider.hivedirector.core.ui.component.AppTopBar
+import de.oswaldpitscheider.hivedirector.core.ui.component.PeriodRow
+import de.oswaldpitscheider.hivedirector.core.ui.component.ShareAction
+import de.oswaldpitscheider.hivedirector.core.ui.component.ShareFormat
 import de.oswaldpitscheider.hivedirector.core.ui.component.DropdownField
 import de.oswaldpitscheider.hivedirector.core.ui.component.rememberDateFormatter
 import de.oswaldpitscheider.hivedirector.core.ui.layout.ReadableScaffold
@@ -78,7 +82,12 @@ internal fun TimeScreen(
         }
     }
     ReadableScaffold(
-        topBar = { AppTopBar(stringResource(R.string.time_title), onBack = onBack, actions = { TextButton(onClick = viewModel::export) { Text(stringResource(R.string.time_export)) } }) },
+        topBar = {
+            AppTopBar(stringResource(R.string.time_title), onBack = onBack) {
+                ShareAction(ShareFormat.CSV, onClick = viewModel::export)
+                AddAction(stringResource(R.string.time_add), onClick = onAdd, enabled = state.canAdd)
+            }
+        },
     ) { padding ->
         if (state.loading) {
             LoadingIndicator(Modifier.padding(padding))
@@ -89,10 +98,7 @@ internal fun TimeScreen(
             item { TimerCard(state, viewModel::startTimer, viewModel::stopTimer) }
             item { Period(state, viewModel) }
             item { Totals(state) }
-            item {
-                Button(onClick = onAdd, enabled = state.canAdd, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.time_add)) }
-                if (state.thisIsMeMissing) Text(stringResource(R.string.time_this_is_me), style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 4.dp))
-            }
+            if (state.thisIsMeMissing) item { Text(stringResource(R.string.time_this_is_me), style = MaterialTheme.typography.bodySmall) }
             if (state.rows.isEmpty()) {
                 item { Text(stringResource(R.string.time_empty), style = MaterialTheme.typography.bodyMedium) }
             } else {
@@ -158,11 +164,6 @@ private fun Period(state: TimeState, viewModel: TimeViewModel) {
             FilterChip(selected = !state.byYear, onClick = { viewModel.showYear(false) }, label = { Text(stringResource(R.string.time_month)) })
             FilterChip(selected = state.byYear, onClick = { viewModel.showYear(true) }, label = { Text(stringResource(R.string.time_year)) })
         }
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxWidth()) {
-            TextButton(onClick = viewModel::previous) { Text("‹ " + stringResource(R.string.time_previous)) }
-            Text(if (state.byYear) state.year.toString() else formatter.format(state.month), style = MaterialTheme.typography.titleMedium)
-            TextButton(onClick = viewModel::next, enabled = state.canGoNext) { Text(stringResource(R.string.time_next) + " ›") }
-        }
         if (state.personOptions.isNotEmpty()) {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 FilterChip(selected = state.filter == PersonFilter.Mine, onClick = { viewModel.filter(PersonFilter.Mine) }, label = { Text(stringResource(R.string.time_filter_mine)) })
@@ -174,6 +175,12 @@ private fun Period(state: TimeState, viewModel: TimeViewModel) {
                 }
             }
         }
+        PeriodRow(
+            if (state.byYear) state.year.toString() else formatter.format(state.month),
+            onPrevious = viewModel::previous,
+            onNext = viewModel::next,
+            canGoNext = state.canGoNext,
+        )
     }
 }
 

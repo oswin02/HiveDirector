@@ -68,4 +68,12 @@
     <string name="core_ui_purchase">Arzneimittel aus</string>
     <string name="core_ui_purchase_none">Kein Kauf</string>
     <string name="core_ui_no_app_for_file">Keine App zum Öffnen dieser Datei.</string>
+    <string name="core_ui_add">Hinzufügen</string>
+    <string name="core_ui_share_csv">Als CSV teilen</string>
+    <string name="core_ui_share_pdf">Als PDF teilen</string>
+    <string name="core_ui_share_zip">Als ZIP teilen</string>
+    <string name="core_ui_previous">Zurück</string>
+    <string name="core_ui_next">Weiter</string>
+    <string name="core_ui_warning_saving_possible">Speichern bleibt möglich.</string>
+    <string name="core_ui_share">Teilen</string>
 </resources>

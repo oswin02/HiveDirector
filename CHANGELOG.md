@@ -16,6 +16,34 @@ How to write entries (docs/04-architecture/tech-stack-and-build.md#release-notes
 
 ## [Unreleased]
 
+### Deutsch
+
+#### Verbessert
+- Einheitliche Bedienung im Business-Bereich: Neues legst du überall mit „+“ oben rechts an, und das Teilen-Symbol daneben heißt „Als CSV teilen“, „Als PDF teilen“ oder „Als ZIP teilen“. Seltener gebrauchte Seiten wie Honigbestand, Produkte, Kunden, Fahrzeuge und Unterkategorien findest du im Menü „⋮“.
+- Monate und Jahre blätterst du überall mit derselben Zeile „‹ Zurück“ – Zeitraum – „Weiter ›“, die Summen stehen direkt darunter.
+- Produkte und Kunden öffnest du mit einem Tipp in der Liste und bearbeitest sie auf einer eigenen Seite; dort schaltest du sie auch aktiv oder inaktiv, siehst beim Kunden seine Verkäufe und löschst sie. Fahrzeuge und Unterkategorien öffnest du ebenfalls mit einem Tipp.
+- Der Hinweis, dass der Business-Ordner noch nicht verbunden ist, steht jetzt einmal auf der Business-Startseite statt bei Verkauf und Einnahmen und Ausgaben; die Hinweise dort sind nicht mehr rot.
+- Eine Position eines Verkaufs ist kürzer: Menge, Preis und Steuersatz stehen in einer Zeile. Die Warnung, dass eine Charge zu wenig auf Lager hat, ist nicht mehr rot und sagt, dass du trotzdem speichern kannst.
+- Preise mit Cent stehen beim Bearbeiten mit zwei Nachkommastellen, also „6,50“ statt „6,5“.
+- In den Auswertungen teilst du jede Tabelle über das Menü „⋮“ ihres Abschnitts.
+
+#### Behoben
+- Eine Charge in der Honigernte zeigt die Meldung „Keine Analyse in diesem Jahr“ nur noch einmal.
+
+### English
+
+#### Improved
+- The same handling throughout the business area: you add something new with "+" at the top right, and the share symbol next to it says "Share as CSV", "Share as PDF" or "Share as ZIP". Pages used less often, such as honey stock, products, customers, vehicles and subcategories, are in the "⋮" menu.
+- You page through months and years with the same row "‹ Previous" – period – "Next ›" everywhere, with the sums right below it.
+- Products and customers open with a tap in the list and are edited on a page of their own, where you also mark them active or inactive, see a customer's sales and delete them. Vehicles and subcategories open with a tap as well.
+- The note that the business folder is not connected yet is now shown once on the business start page instead of on Sales and Income and expenses; the notes there are no longer red.
+- A line of a sale is shorter: quantity, price and rate stand in one row. The warning that a batch has too little on stock is no longer red and says that you can still save.
+- Prices with cents show two decimals while editing, "6.50" instead of "6.5".
+- In the evaluations you share each table from the "⋮" menu of its section.
+
+#### Fixed
+- A batch in the honey harvest shows the message "No analysis this year" only once.
+
 ## [0.27.1] – 2026-11-17
 
 ### Deutsch

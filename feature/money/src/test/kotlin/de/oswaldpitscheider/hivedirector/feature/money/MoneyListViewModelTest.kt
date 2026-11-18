@@ -8,7 +8,6 @@ import de.oswaldpitscheider.hivedirector.core.model.BookingCategory
 import de.oswaldpitscheider.hivedirector.core.model.BookingSubcategory
 import de.oswaldpitscheider.hivedirector.core.model.BookingType
 import de.oswaldpitscheider.hivedirector.core.testing.FakeBookingRepository
-import de.oswaldpitscheider.hivedirector.core.testing.FakeSettingsRepository
 import de.oswaldpitscheider.hivedirector.core.testing.MainDispatcherExtension
 import de.oswaldpitscheider.hivedirector.core.testing.TEST_CLOCK
 import de.oswaldpitscheider.hivedirector.core.testing.TEST_ZONE
@@ -27,7 +26,7 @@ private object FakeNoExporter : BookingExporter {
     override suspend fun export(period: de.oswaldpitscheider.hivedirector.core.model.calculation.ExportPeriod): String? = null
 }
 
-// MO-06, MO-10, BU-13: the list of a month with its sums.
+// MO-06, MO-10: the list of a month with its sums.
 class MoneyListViewModelTest {
 
     @JvmField
@@ -35,10 +34,9 @@ class MoneyListViewModelTest {
     val main = MainDispatcherExtension()
 
     private val bookings = FakeBookingRepository()
-    private val settings = FakeSettingsRepository().apply { businessFolder.value = "content://business" }
     private val products = FakeProductRepository()
     private val sales = FakeSaleRepository(products)
-    private val viewModel by lazy { MoneyListViewModel(bookings, sales, settings, TEST_CLOCK, TEST_ZONE, FakeNoExporter) }
+    private val viewModel by lazy { MoneyListViewModel(bookings, sales, TEST_CLOCK, TEST_ZONE, FakeNoExporter) }
     private val state get() = viewModel.state.value
 
     private val october = YearMonth.of(2026, 10)
@@ -135,15 +133,6 @@ class MoneyListViewModelTest {
         assertFalse(state.any)
     }
 
-    @Test
-    fun `BU-13 without a connected business folder the list says so`() {
-        settings.businessFolder.value = null
-
-        assertTrue(state.folderMissing)
-
-        settings.businessFolder.value = "content://business"
-        assertFalse(state.folderMissing)
-    }
 
     private val honey = product("Blütenhonig 500 g")
     private val batchId = java.util.UUID(0, 77)

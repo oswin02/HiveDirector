@@ -3,7 +3,6 @@ package de.oswaldpitscheider.hivedirector.navigation
 import androidx.compose.ui.res.pluralStringResource
 import de.oswaldpitscheider.hivedirector.feature.stock.StockRoute
 import java.time.ZoneId
-import androidx.compose.material3.TextButton
 import de.oswaldpitscheider.hivedirector.feature.sync.SyncRoute
 import de.oswaldpitscheider.hivedirector.core.ui.component.rememberDateFormatter
 import de.oswaldpitscheider.hivedirector.core.model.sync.BusinessFolderHint
@@ -26,6 +25,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.navigation3.runtime.NavKey
 import de.oswaldpitscheider.hivedirector.R
 import de.oswaldpitscheider.hivedirector.core.ui.component.AppTopBar
+import de.oswaldpitscheider.hivedirector.core.ui.component.HintRow
 import de.oswaldpitscheider.hivedirector.core.ui.layout.ReadableScaffold
 
 /** Start screen of the area Business (BU-01). */
@@ -47,6 +47,15 @@ internal fun BusinessStartScreen(state: BusinessStartState, onOpen: (NavKey) -> 
                         style = MaterialTheme.typography.bodyMedium,
                         modifier = Modifier.padding(16.dp),
                     )
+                    // BU-13, LF-25: the business records stay on this phone until the folder is connected.
+                    if (state.folderMissing) {
+                        HintRow(
+                            stringResource(R.string.business_folder_missing),
+                            action = stringResource(R.string.business_folder_connect),
+                            onAction = { onOpen(SyncRoute) },
+                            modifier = Modifier.padding(horizontal = 16.dp),
+                        )
+                    }
                     state.folderHint?.let { hint -> FolderHint(hint, onOpenSync = { onOpen(SyncRoute) }) }
                     if (state.lowStock > 0) LowStockHint(state.lowStock, onOpen = { onOpen(StockRoute(onlyLow = true)) })
                     state.entries.forEach { entry ->
@@ -71,22 +80,22 @@ internal fun BusinessStartScreen(state: BusinessStartState, onOpen: (NavKey) -> 
 @Composable
 private fun FolderHint(hint: BusinessFolderHint, onOpenSync: () -> Unit) {
     val date = rememberDateFormatter().format(hint.lastSync.atZone(ZoneId.systemDefault()).toLocalDate())
-    Column(Modifier.padding(horizontal = 16.dp)) {
-        Text(
-            stringResource(R.string.business_folder_stale, date),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.error,
-        )
-        TextButton(onClick = onOpenSync) { Text(stringResource(R.string.business_folder_stale_action)) }
-    }
+    HintRow(
+        stringResource(R.string.business_folder_stale, date),
+        action = stringResource(R.string.business_folder_stale_action),
+        onAction = onOpenSync,
+        modifier = Modifier.padding(horizontal = 16.dp),
+    )
 }
 
 /** ST-10: how many items are at or below their minimum, with a way to the filtered stock list; no notification. */
 @Composable
 private fun LowStockHint(count: Int, onOpen: () -> Unit) {
-    Column(Modifier.padding(horizontal = 16.dp)) {
-        Text(pluralStringResource(R.plurals.business_low_stock, count, count), style = MaterialTheme.typography.bodyMedium)
-        TextButton(onClick = onOpen) { Text(stringResource(R.string.business_low_stock_action)) }
-    }
+    HintRow(
+        pluralStringResource(R.plurals.business_low_stock, count, count),
+        action = stringResource(R.string.business_low_stock_action),
+        onAction = onOpen,
+        modifier = Modifier.padding(horizontal = 16.dp),
+    )
 }
 

@@ -2,12 +2,9 @@
 <resources>
     <string name="time_title">Zeit</string>
     <string name="time_add">Eintrag hinzufügen</string>
-    <string name="time_export">CSV exportieren</string>
     <string name="time_export_failed">Die CSV-Datei konnte nicht erstellt werden.</string>
     <string name="time_month">Monat</string>
     <string name="time_year">Jahr</string>
-    <string name="time_previous">Zurück</string>
-    <string name="time_next">Weiter</string>
     <string name="time_filter_mine">Meine</string>
     <string name="time_filter_all">Alle</string>
     <string name="time_total">Summe: %s</string>

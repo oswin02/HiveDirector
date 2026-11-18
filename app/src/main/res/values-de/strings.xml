@@ -33,4 +33,6 @@
     <string name="shared_no_position_title">Keine Position gefunden</string>
     <string name="shared_no_position_text">Keine Position gefunden. Hast du einen Google-Maps-Link geteilt, braucht das Handy eine Internetverbindung, um ihn nachzuschlagen. Sonst halte in deiner Karten-App einen Punkt gedrückt, tippe auf seine Koordinaten, um sie zu kopieren, öffne dann den Bienenstand in HiveDirector und tippe auf „Koordinaten einfügen“.</string>
     <string name="shared_resolving">Suche den Ort…</string>
+    <string name="business_folder_missing">Der Business-Ordner ist noch nicht verbunden. Die Geschäftsdaten bleiben auf diesem Handy, bis du ihn verbindest.</string>
+    <string name="business_folder_connect">Sync öffnen</string>
 </resources>

@@ -3,8 +3,6 @@
     <string name="money_title">Income and expenses</string>
     <string name="money_add">Add booking</string>
     <string name="money_subcategories">Subcategories</string>
-    <string name="money_previous">Previous</string>
-    <string name="money_next">Next</string>
     <string name="money_income">Income</string>
     <string name="money_expenses">Expenses</string>
     <string name="money_result">Result</string>
@@ -13,8 +11,6 @@
     <string name="money_no_match">Nothing found.</string>
     <string name="money_sale_marker">Sale</string>
     <string name="money_note">The app records the bookings for your operation and your tax advisor. It writes no invoices and makes no tax return.</string>
-    <string name="money_folder_missing">The business folder is not connected yet. The bookings stay on this phone until you connect it.</string>
-    <string name="money_folder_connect">Open sync</string>
     <string name="money_category_honey_sales">Honey sales</string>
     <string name="money_category_colonies_queens">Colonies and queens</string>
     <string name="money_category_wax">Wax</string>
@@ -86,8 +82,7 @@
     <string name="money_receipt_hint_title">Receipts without sync</string>
     <string name="money_receipt_hint_text">Without a sync folder, your receipts are lost with this phone. Set up sync to keep them.</string>
     <string name="money_receipt_hint_setup">Set up sync</string>
-    <string name="money_export">Export</string>
-    <string name="money_export_title">Export for the tax advisor</string>
+    <string name="money_export_title">For the tax advisor</string>
     <string name="money_export_month">Month</string>
     <string name="money_export_quarter">Quarter</string>
     <string name="money_export_year">Year</string>
@@ -96,7 +91,6 @@
     <string name="money_export_from">From</string>
     <string name="money_export_to">To</string>
     <string name="money_export_range_invalid">The period ends before it starts.</string>
-    <string name="money_export_run">Export</string>
     <string name="money_export_working">Writing the file …</string>
     <string name="money_export_failed">The file could not be written.</string>
     <string name="money_csv_date">Date</string>

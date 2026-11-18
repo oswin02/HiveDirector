@@ -1,6 +1,6 @@
 # HiveDirector – Screens and Navigation
 
-As of: 2026-11-17. Status: binding for the principles and the navigation structure (agreed 2026-10-29). The screen list is guidance; details may be refined while each screen is built, and changes are recorded here.
+As of: 2026-11-18. Status: binding for the principles and the navigation structure (agreed 2026-10-29). The screen list is guidance; details may be refined while each screen is built, and changes are recorded here.
 
 ## Principles
 - The same thing looks the same and sits in the same place on every screen: [rules for recurring UI elements](ui-patterns.md).
@@ -25,7 +25,7 @@ Bottom navigation with the areas **Colonies**, **Apiaries**, **Due**, **Business
 | Colonies | Colony list of all colonies | Colonies grouped by apiary with search and filters; opens a colony (LO-14) |
 | Apiaries | Apiary overview | Every apiary with what it needs; opens the colonies of an apiary and the work there (LO-15) |
 | Due | Due overview | Inspections due, treatment withdrawal ends, tasks (RM-37, WA-03) |
-| Business | Business start page | The modules Time, Logbook and, from M27, Income and expenses, Stock, Sales and Evaluations; the preview note while the gate is open, the page about the subscription when it is closed (BU-01, BU-02); the items below their minimum (ST-10) and the hint about an unreachable business folder (BU-15) |
+| Business | Business start page | The modules Time, Logbook and, from M27, Income and expenses, Stock, Sales and Evaluations; the preview note while the gate is open, the page about the subscription when it is closed (BU-01, BU-02); the hints about a business folder that is not connected (BU-13) or unreachable (BU-15) and about the items below their minimum (ST-10), each a line with one action (LF-25) |
 | More | Menu | Top bar (LF-02); hives, harvest, templates, sync, people, settings, about, scrollable; a dot on the area and on the sync entry while there are unread sync notices (SY-20) |
 
 Each area keeps its own history. Tapping the active area returns to its start screen. Back on the start screen of another area goes to Colonies; back on Colonies leaves the app. The app opens on the area used last (LO-16). The scan button is shown on the start screens of the areas and on the colony list of an apiary (LS-02).
@@ -142,22 +142,24 @@ flowchart LR
 | Contact page | Contacts | Name, number, notes and the apiaries of the contact; call and copy the number; edit and delete, deleting says how many apiaries lose their contact | AC-03, AC-07, AC-10 |
 | Contact edit | Contacts, contact page, apiary edit | Name, number, notes; "From phone contacts" with the system's contact picker for a new contact; a warning when another contact has the same number | AC-01, AC-04, AC-09 |
 | Choose apiary for a shared position | Android's share sheet (a place shared to HiveDirector) | "New apiary" and the existing apiaries; the choice opens that apiary's edit with latitude and longitude filled in, saved only with "Save"; a message for shared text without a position | AL-05 |
-| Time | Business | The entries of a month with the sum, change of month, filter by person, add entry, start or stop the timer, totals per activity and apiary, CSV export, the notice about the use of the hours | TT-01–TT-08 |
+| Time | Business | The entries of a month with the sum, change of month (LF-26), filter by person, "+" and share as CSV in the top bar (LF-12, LF-22), start or stop the timer, totals per activity and apiary, the notice about the use of the hours | TT-01–TT-08 |
 | Time entry edit | Time | Date, hours and minutes, activity, apiary or colony, notes; with the timer the elapsed time | TT-01–TT-03, TT-06 |
-| Vehicle logbook | Business | The trips of a year with the totals per vehicle, filters, add trip, vehicles, CSV and PDF export, a line that it is no official logbook | VL-01–VL-09 |
+| Vehicle logbook | Business | The trips of a year with the totals per vehicle, filters, "+" and share as CSV or PDF in the top bar, vehicles in the menu (LF-12, LF-22), a line that it is no official logbook | VL-01–VL-09 |
 | Trip edit | Vehicle logbook | Vehicle, date, distance or odometer readings, start and destination, purpose with the last five | VL-02–VL-05, VL-07 |
-| Income and expenses (M27) | Business | The bookings and sales of a month with income, expenses and result, filters, add booking, subcategories, export, the line that it writes no invoices | MO-06, MO-07, MO-09, MO-10, BU-13 |
+| Income and expenses (M27) | Business | The bookings and sales of a month with income, expenses and result, filters, change of month (LF-26); "+" and share as ZIP in the top bar, subcategories in the menu (LF-12, LF-22); the line that it writes no invoices | MO-06, MO-07, MO-09, MO-10 |
 | Booking edit | Income and expenses | Income or expense, date, category and subcategory, gross amount, VAT rate with net and VAT, description, receipts, for material, feed and treatment a stock item and quantity | MO-01–MO-05, MO-08 |
-| Subcategories | Income and expenses (menu) | The own subcategories per category; add, rename, delete | MO-03 |
-| Stock (M27) | Business | Items by kind and name with stock, unit and place; search, filter below minimum; add item | ST-09, ST-08 |
+| Subcategories | Income and expenses (menu) | The own subcategories per category; "+" in the top bar, a tap renames, delete in the dialog (LF-13, LF-23) | MO-03 |
+| Stock (M27) | Business | Items by kind and name with stock, unit and place; search, filter below minimum; "+" in the top bar (LF-12) | ST-09, ST-08 |
 | Stock item | Stock | Stock and history of bookings and fillings; book in or out, count, edit and delete the item | ST-01–ST-05, ST-11, ST-12 |
-| Sales (M27) | Business | The sales of a month with total and customer; filter by customer; add sale; menu: honey stock, products, customers | SA-07, BU-13 |
-| Sale edit | Sales | Date, customer or none, lines with product, batch, quantity and price, notes; warning when a batch has too little stock | SA-03–SA-05 |
+| Sales (M27) | Business | The sales of a month with total and customer; filter by customer, change of month (LF-26); "+" in the top bar, honey stock, products and customers in the menu (LF-12, LF-17) | SA-07 |
+| Sale edit | Sales | Date, customer or none, short lines with product, batch, and quantity, price and rate in one row, notes; a warning in the tertiary colour when a batch has too little stock (LF-24) | SA-03–SA-05 |
 | Honey stock | Sales | Batches with loose kilograms and jars per size, totals per honey type and size; corrections | SA-08–SA-10 |
-| Batch sales | Honey stock | Stock, sales and corrections of a batch; CSV for traceability | SA-11, SA-12 |
-| Products | Sales (menu) | Products with jar size and the two prices; add, edit, mark inactive | SA-01 |
-| Customers | Sales (menu) | Customers with search; a customer's page with its sales and batches | SA-02, SA-11 |
-| Evaluations (M27) | Business | The seven key figures of a year with tables and charts, apiary filter, CSV per table | EV-01–EV-12 |
+| Batch sales | Honey stock | Stock, sales and corrections of a batch; share as CSV in the top bar for traceability (LF-22) | SA-11, SA-12 |
+| Products | Sales (menu) | Products with jar size and the two prices; "+" in the top bar, a tap opens the product (LF-23) | SA-01 |
+| Product edit | Products | Name, kind of honey, jar size, the two prices, active; Save and Delete (LF-14) | SA-01, SA-13 |
+| Customers | Sales (menu) | Customers with search; "+" in the top bar, a tap opens the customer (LF-23) | SA-02 |
+| Customer edit | Customers | Name, retailer, phone, address, notes, active; a link to the customer's sales and batches; Save and Delete (LF-14) | SA-02, SA-11, SA-13 |
+| Evaluations (M27) | Business | The seven key figures of a year with tables and charts, apiary filter, share each table as CSV from the menu of its section (LF-22) | EV-01–EV-12 |
 | Sync folders | Sync | The connected folders with the state of each, connect or disconnect a person folder and, from M27, the business folder | BU-04–BU-08, BU-10–BU-16 |
 | People | More | People of the operation, add, rename, mark inactive; "This is me" | WA-01, WA-02 |
 | Templates | More | Templates by kind and name in their order, reorder, add, mark as quick action; "Scan with template" | TP-01, TP-10, TP-21 |

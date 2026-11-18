@@ -3,7 +3,6 @@ package de.oswaldpitscheider.hivedirector.feature.sales
 import de.oswaldpitscheider.hivedirector.core.testing.FakeCustomerRepository
 import de.oswaldpitscheider.hivedirector.core.testing.FakeProductRepository
 import de.oswaldpitscheider.hivedirector.core.testing.FakeSaleRepository
-import de.oswaldpitscheider.hivedirector.core.testing.FakeSettingsRepository
 import de.oswaldpitscheider.hivedirector.core.testing.MainDispatcherExtension
 import de.oswaldpitscheider.hivedirector.core.testing.TEST_CLOCK
 import de.oswaldpitscheider.hivedirector.core.testing.TEST_ZONE
@@ -19,7 +18,7 @@ import org.junit.jupiter.api.extension.RegisterExtension
 import java.time.YearMonth
 import java.util.UUID
 
-// SA-07, BU-13: the sales of a month.
+// SA-07: the sales of a month.
 class SalesListViewModelTest {
 
     @JvmField
@@ -28,8 +27,7 @@ class SalesListViewModelTest {
 
     private val sales = FakeSaleRepository()
     private val customers = FakeCustomerRepository()
-    private val settings = FakeSettingsRepository().apply { businessFolder.value = "content://business" }
-    private val viewModel by lazy { SalesListViewModel(sales, customers, settings, TEST_CLOCK, TEST_ZONE) }
+    private val viewModel by lazy { SalesListViewModel(sales, customers, TEST_CLOCK, TEST_ZONE) }
     private val state get() = viewModel.state.value
 
     private val honey = product("Blütenhonig 500 g")
@@ -115,12 +113,4 @@ class SalesListViewModelTest {
         assertEquals(0L, state.sumCents)
     }
 
-    @Test
-    fun `BU-13 without a connected business folder the list says so`() {
-        settings.businessFolder.value = null
-
-        assertTrue(state.folderMissing)
-        settings.businessFolder.value = "content://business"
-        assertFalse(state.folderMissing)
-    }
 }

@@ -31,7 +31,6 @@ fun EntryProviderScope<NavKey>.moneyEntries(
             onOpen = { navigate(BookingEditRoute(it)) },
             onOpenSale = openSale,
             onSubcategories = { navigate(SubcategoriesRoute) },
-            onOpenSync = openSync,
         )
     }
     entry<BookingEditRoute> { route -> BookingEditScreen(id = route.id, onClose = back, onTakePhoto = takePhoto, onOpenSync = openSync) }

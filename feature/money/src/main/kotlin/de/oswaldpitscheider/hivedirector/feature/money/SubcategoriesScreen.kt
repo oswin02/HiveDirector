@@ -27,7 +27,10 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import de.oswaldpitscheider.hivedirector.core.model.BookingCategory
 import de.oswaldpitscheider.hivedirector.core.model.BookingSubcategory
 import de.oswaldpitscheider.hivedirector.core.ui.R as UiR
+import de.oswaldpitscheider.hivedirector.core.ui.component.AddAction
 import de.oswaldpitscheider.hivedirector.core.ui.component.AppTopBar
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Row
 import de.oswaldpitscheider.hivedirector.core.ui.component.ConfirmDeleteDialog
 import de.oswaldpitscheider.hivedirector.core.ui.component.DropdownField
 import de.oswaldpitscheider.hivedirector.core.ui.component.FormTextField
@@ -38,9 +41,14 @@ import de.oswaldpitscheider.hivedirector.core.ui.state.EmptyMessage
 @Composable
 internal fun SubcategoriesScreen(onBack: () -> Unit, viewModel: SubcategoriesViewModel = hiltViewModel()) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    ReadableScaffold(topBar = { AppTopBar(stringResource(R.string.money_subcategories_title), onBack = onBack) }) { padding ->
+    ReadableScaffold(
+        topBar = {
+            AppTopBar(stringResource(R.string.money_subcategories_title), onBack = onBack) {
+                AddAction(stringResource(R.string.money_subcategories_add), onClick = { viewModel.startAdding(null) })
+            }
+        },
+    ) { padding ->
         LazyColumn(Modifier.padding(padding), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            item { Button(onClick = { viewModel.startAdding(null) }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.money_subcategories_add)) } }
             if (state.items.isEmpty()) item { EmptyMessage(stringResource(R.string.money_subcategories_empty)) }
             var previous: BookingCategory? = null
             state.items.forEach { row ->
@@ -51,16 +59,8 @@ internal fun SubcategoriesScreen(onBack: () -> Unit, viewModel: SubcategoriesVie
                     }
                 }
                 item(key = row.id) {
-                    Column {
-                        ListItem(
-                            headlineContent = { Text(row.name) },
-                            trailingContent = {
-                                Column {
-                                    TextButton(onClick = { viewModel.startRenaming(row.id) }) { Text(stringResource(UiR.string.core_ui_edit)) }
-                                    TextButton(onClick = { viewModel.requestDelete(row.id) }) { Text(stringResource(UiR.string.core_ui_delete)) }
-                                }
-                            },
-                        )
+                    Column(Modifier.clickable { viewModel.startRenaming(row.id) }) {
+                        ListItem(headlineContent = { Text(row.name) })
                         HorizontalDivider()
                     }
                 }
@@ -102,6 +102,12 @@ private fun SubcategoryDialog(edit: SubcategoryEdit, error: de.oswaldpitscheider
             }
         },
         confirmButton = { TextButton(onClick = { viewModel.save(category, name) }) { Text(stringResource(UiR.string.core_ui_save)) } },
-        dismissButton = { TextButton(onClick = viewModel::cancel) { Text(stringResource(UiR.string.core_ui_cancel)) } },
+        dismissButton = {
+            Row {
+                // LF-13: a record edited in a dialog is deleted in that dialog.
+                edit.id?.let { id -> TextButton(onClick = { viewModel.requestDelete(id) }) { Text(stringResource(UiR.string.core_ui_delete)) } }
+                TextButton(onClick = viewModel::cancel) { Text(stringResource(UiR.string.core_ui_cancel)) }
+            }
+        },
     )
 }

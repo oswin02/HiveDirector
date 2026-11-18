@@ -27,17 +27,21 @@ import de.oswaldpitscheider.hivedirector.core.model.Vehicle
 import de.oswaldpitscheider.hivedirector.core.model.validation.ValidationError
 import de.oswaldpitscheider.hivedirector.core.ui.R as UiR
 import de.oswaldpitscheider.hivedirector.core.ui.component.AppTopBar
+import de.oswaldpitscheider.hivedirector.core.ui.component.AddAction
 import de.oswaldpitscheider.hivedirector.core.ui.component.FormTextField
+import de.oswaldpitscheider.hivedirector.core.ui.component.SwitchRow
+import androidx.compose.foundation.clickable
 import de.oswaldpitscheider.hivedirector.core.ui.layout.ReadableScaffold
 
 /** The vehicles: added, renamed and marked inactive (VL-01). */
 @Composable
 internal fun VehiclesScreen(onBack: () -> Unit, viewModel: VehiclesViewModel = hiltViewModel()) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    ReadableScaffold(topBar = { AppTopBar(stringResource(R.string.vehicles_title), onBack = onBack) }) { padding ->
-        LazyColumn(Modifier.padding(padding), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            item { Button(onClick = viewModel::startAdding, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.vehicles_add)) } }
-            if (state.vehicles.isEmpty()) item { Text(stringResource(R.string.vehicles_empty)) }
+    ReadableScaffold(
+        topBar = { AppTopBar(stringResource(R.string.vehicles_title), onBack = onBack) { AddAction(stringResource(R.string.vehicles_add), onClick = viewModel::startAdding) } },
+    ) { padding ->
+        LazyColumn(Modifier.padding(padding), contentPadding = PaddingValues(vertical = 8.dp)) {
+            if (state.vehicles.isEmpty()) item { Text(stringResource(R.string.vehicles_empty), Modifier.padding(16.dp)) }
             items(state.vehicles, key = { it.meta.id }) { vehicle -> VehicleItem(vehicle, viewModel) }
         }
     }
@@ -46,20 +50,12 @@ internal fun VehiclesScreen(onBack: () -> Unit, viewModel: VehiclesViewModel = h
 
 @Composable
 private fun VehicleItem(vehicle: Vehicle, viewModel: VehiclesViewModel) {
-    Column {
+    Column(Modifier.clickable { viewModel.startEditing(vehicle.meta.id) }) {
         ListItem(
             headlineContent = { Text(vehicle.name) },
             supportingContent = {
                 val parts = listOfNotNull(vehicle.plate, stringResource(R.string.vehicles_inactive).takeIf { !vehicle.active })
                 if (parts.isNotEmpty()) Text(parts.joinToString(" · "))
-            },
-            trailingContent = {
-                Column {
-                    TextButton(onClick = { viewModel.startEditing(vehicle.meta.id) }) { Text(stringResource(UiR.string.core_ui_edit)) }
-                    TextButton(onClick = { viewModel.setActive(vehicle.meta.id, !vehicle.active) }) {
-                        Text(stringResource(if (vehicle.active) R.string.vehicles_make_inactive else R.string.vehicles_make_active))
-                    }
-                }
             },
         )
         HorizontalDivider()
@@ -70,6 +66,7 @@ private fun VehicleItem(vehicle: Vehicle, viewModel: VehiclesViewModel) {
 private fun VehicleDialog(edit: VehicleEdit, error: ValidationError?, viewModel: VehiclesViewModel) {
     var name by remember(edit) { mutableStateOf(edit.name) }
     var plate by remember(edit) { mutableStateOf(edit.plate) }
+    var active by remember(edit) { mutableStateOf(edit.active) }
     AlertDialog(
         onDismissRequest = viewModel::cancelEditing,
         title = { Text(stringResource(if (edit.id == null) R.string.vehicles_add else UiR.string.core_ui_edit)) },
@@ -82,9 +79,10 @@ private fun VehicleDialog(edit: VehicleEdit, error: ValidationError?, viewModel:
                     error = error?.let { stringResource(if (it == ValidationError.NAME_TOO_LONG) R.string.vehicles_error_name_too_long else R.string.vehicles_error_name_missing) },
                 )
                 FormTextField(stringResource(R.string.vehicles_plate), plate, { plate = it })
+                if (edit.id != null) SwitchRow(stringResource(R.string.vehicles_active), active, { active = it })
             }
         },
-        confirmButton = { TextButton(onClick = { viewModel.save(edit.id, name, plate) }) { Text(stringResource(UiR.string.core_ui_save)) } },
+        confirmButton = { TextButton(onClick = { viewModel.save(edit.id, name, plate, active.takeIf { edit.id != null }) }) { Text(stringResource(UiR.string.core_ui_save)) } },
         dismissButton = { TextButton(onClick = viewModel::cancelEditing) { Text(stringResource(UiR.string.core_ui_cancel)) } },
     )
 }

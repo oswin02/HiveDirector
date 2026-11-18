@@ -29,14 +29,22 @@ import javax.inject.Inject
 data class BusinessEntry(@param:StringRes val title: Int, val route: NavKey)
 
 sealed interface BusinessStartState {
-    /** The gate is open: the preview note, the modules and, after 14 days without a sync of the business folder, a hint (BU-15). */
-    data class Open(val entries: List<BusinessEntry>, val folderHint: BusinessFolderHint? = null, val lowStock: Int = 0) : BusinessStartState
+    /**
+     * The gate is open: the preview note, the modules, a hint while the business folder is not connected ([folderMissing], BU-13)
+     * and after 14 days without a sync of it (BU-15).
+     */
+    data class Open(
+        val entries: List<BusinessEntry>,
+        val folderHint: BusinessFolderHint? = null,
+        val lowStock: Int = 0,
+        val folderMissing: Boolean = false,
+    ) : BusinessStartState
 
     /** The gate is closed: only the page about the subscription (BU-02). */
     data object Locked : BusinessStartState
 }
 
-/** The start page of the area Business (BU-01, BU-02, BU-15). */
+/** The start page of the area Business (BU-01, BU-02, BU-13, BU-15). */
 @HiltViewModel
 class BusinessStartViewModel @Inject constructor(
     premium: PremiumAccess,
@@ -55,6 +63,7 @@ class BusinessStartViewModel @Inject constructor(
                 BusinessEntries.all,
                 BusinessFolderHint.of(connected = folder != null, lastSync = lastSync, now = clock.now()),
                 lowStock,
+                folderMissing = folder == null,
             )
         } else {
             BusinessStartState.Locked

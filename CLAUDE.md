@@ -9,7 +9,7 @@ Android app for beekeeping (Kotlin/Gradle).
 - Documents change first, code second: update the spec (and add a decision record in `docs/07-decisions/` for real alternatives) before implementing a change.
 - Tests reference the acceptance criterion IDs (e.g. `HM-11`) from the feature specs.
 - Put new open points in `docs/08-delivery/open-questions.md`.
-- New and changed screens follow `docs/05-ui/ui-patterns.md`: use the parts it names, add a missing part to `:core:ui`, and start string names with the module name.
+- New and changed screens follow `docs/05-ui/ui-patterns.md`: use the parts it names, add a missing part to `:core:ui`, and start string names with the module name (`python3 tools/string-check.py`).
 
 ## Test-Driven Development (TDD)
 - Every feature starts with a failing test (red), followed by the minimal implementation (green), then cleanup (refactor).

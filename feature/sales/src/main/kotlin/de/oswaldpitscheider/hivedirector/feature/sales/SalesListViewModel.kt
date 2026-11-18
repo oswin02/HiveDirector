@@ -7,7 +7,6 @@ import de.oswaldpitscheider.hivedirector.core.model.Clock
 import de.oswaldpitscheider.hivedirector.core.model.TimeZoneProvider
 import de.oswaldpitscheider.hivedirector.core.model.repository.CustomerRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.SaleRepository
-import de.oswaldpitscheider.hivedirector.core.model.repository.SettingsRepository
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -43,8 +42,6 @@ data class SalesListState(
     /** The sum of all sales of the month, whatever the filter. */
     val sumCents: Long = 0,
     val any: Boolean = false,
-    /** BU-13: the business folder is not connected yet; the sales stay on this phone until it is. */
-    val folderMissing: Boolean = false,
 )
 
 /** SA-07: the sales of a month with their total and customer, filtered by customer. */
@@ -53,7 +50,6 @@ data class SalesListState(
 class SalesListViewModel @Inject constructor(
     sales: SaleRepository,
     customers: CustomerRepository,
-    settings: SettingsRepository,
     clock: Clock,
     zones: TimeZoneProvider,
 ) : ViewModel() {
@@ -68,8 +64,7 @@ class SalesListViewModel @Inject constructor(
         choice,
         choice.flatMapLatest { sales.observeMonth(it.month) },
         customers.observeAll(),
-        settings.businessFolder,
-    ) { c, month, people, folder ->
+    ) { c, month, people ->
         val names = people.associate { it.meta.id to it.name }
         SalesListState(
             loading = false,
@@ -83,7 +78,6 @@ class SalesListViewModel @Inject constructor(
             },
             sumCents = month.sumOf { it.totalCents },
             any = month.isNotEmpty(),
-            folderMissing = folder == null,
         )
     }.stateIn(viewModelScope, SharingStarted.Eagerly, SalesListState(month = current))
 
