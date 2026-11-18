@@ -78,5 +78,4 @@ The same thing looks the same and sits in the same place on every screen. A new 
 
 ## Known Deviations (2026-11-18)
 The deviations found in the review of 2026-11-17 are brought in line ([#194](https://github.com/oswin02/HiveDirector/issues/194)). Still open:
-- The stock item shows "Edit", "Mark inactive" and "Delete" as buttons on its page instead of in its edit form (LF-13).
 - String names of the sales module without the module prefix (`batch_`, `sale_`, `csv_`, `correction_`, `products_`, `customers_`); they are used by no other module, which `tools/string-check.py` checks.

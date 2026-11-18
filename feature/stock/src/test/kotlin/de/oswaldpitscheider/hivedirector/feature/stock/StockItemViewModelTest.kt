@@ -61,44 +61,6 @@ class StockItemViewModelTest {
     }
 
     @Test
-    fun `ST-12 deleting asks first and says how many bookings go with the item`() {
-        fill()
-        stock.bookings.value = stock.bookings.value + stockBooking(jars, -1_000, reason = de.oswaldpitscheider.hivedirector.core.model.StockReason.USE)
-        val viewModel = viewModel()
-
-        viewModel.requestDelete()
-        assertEquals(2, viewModel.state.value.confirmingDeleteBookings)
-
-        viewModel.dismissDelete()
-        assertNull(viewModel.state.value.confirmingDeleteBookings)
-        assertEquals(emptyList<UUID>(), stock.deletedItems)
-    }
-
-    @Test
-    fun `ST-12 confirming deletes the item, and the page closes`() {
-        fill()
-        val viewModel = viewModel()
-
-        viewModel.requestDelete()
-        viewModel.confirmDelete()
-
-        assertEquals(listOf(jars.meta.id), stock.deletedItems)
-        assertTrue(viewModel.state.value.closed)
-    }
-
-    @Test
-    fun `ST-01 an item can be marked inactive and active again`() {
-        fill()
-        val viewModel = viewModel()
-
-        viewModel.setActive(false)
-        assertFalse(stock.items.value.single().active)
-
-        viewModel.setActive(true)
-        assertTrue(stock.items.value.single().active)
-    }
-
-    @Test
     fun `ST-12 an item that is gone closes the page`() {
         val viewModel = viewModel(UUID(0, 999))
 

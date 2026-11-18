@@ -115,6 +115,44 @@ class StockItemEditViewModelTest {
     }
 
     @Test
+    fun `ST-01 LF-23 an item is marked inactive and active again in its form, not on its page`() {
+        val item = stockItem("Glas")
+        stock.items.value = listOf(item)
+
+        val edit = viewModel(item.meta.id)
+        assertTrue(edit.state.value.form.active)
+        edit.update(edit.state.value.form.copy(active = false))
+        edit.save()
+        assertFalse(stock.items.value.single().active)
+
+        val again = viewModel(item.meta.id)
+        assertFalse(again.state.value.form.active)
+        again.update(again.state.value.form.copy(active = true))
+        again.save()
+        assertTrue(stock.items.value.single().active)
+    }
+
+    @Test
+    fun `ST-12 LF-13 deleting is in the form, asks first and says how many bookings go with the item`() {
+        val item = stockItem("Glas")
+        stock.items.value = listOf(item)
+        stock.bookings.value = listOf(stockBooking(item, 240_000), stockBooking(item, -1_000, reason = de.oswaldpitscheider.hivedirector.core.model.StockReason.USE))
+        val edit = viewModel(item.meta.id)
+
+        edit.requestDelete()
+        assertEquals(2, edit.state.value.confirmingDeleteBookings)
+        edit.dismissDelete()
+        assertNull(edit.state.value.confirmingDeleteBookings)
+        assertEquals(emptyList<UUID>(), stock.deletedItems)
+
+        edit.requestDelete()
+        edit.confirmDelete()
+
+        assertEquals(listOf(item.meta.id), stock.deletedItems)
+        assertTrue(edit.state.value.closed)
+    }
+
+    @Test
     fun `ST-01 an item that is gone closes the screen`() {
         assertTrue(viewModel(UUID(0, 999)).state.value.closed)
     }

@@ -19,6 +19,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
+import de.oswaldpitscheider.hivedirector.core.model.calculation.StockEntry
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import java.util.UUID
@@ -31,6 +32,8 @@ data class StockItemForm(
     val minimum: String = "",
     val place: String = "",
     val notes: String = "",
+    /** An inactive item is offered no more but keeps its bookings (ST-01). */
+    val active: Boolean = true,
 )
 
 enum class StockItemField { NAME, KIND, UNIT, MINIMUM, PLACE }
@@ -40,10 +43,13 @@ data class StockItemEditState(
     val loading: Boolean = false,
     val form: StockItemForm = StockItemForm(),
     val errors: Map<StockItemField, ValidationError> = emptyMap(),
+    /** ST-12: the number of bookings that go with the item while the confirmation shows; null without it. */
+    val confirmingDeleteBookings: Int? = null,
+    /** The screen should close: saved, deleted, or the item no longer exists. */
     val closed: Boolean = false,
 )
 
-/** Adds an item when [id] is null, otherwise changes it (ST-01 to ST-03). */
+/** Adds an item when [id] is null, otherwise changes, deactivates or deletes it (ST-01 to ST-03, ST-12, LF-13). */
 @HiltViewModel(assistedFactory = StockItemEditViewModel.Factory::class)
 class StockItemEditViewModel @AssistedInject constructor(
     @Assisted private val id: UUID?,
@@ -58,10 +64,13 @@ class StockItemEditViewModel @AssistedInject constructor(
     private val _state = MutableStateFlow(StockItemEditState(isNew = id == null, loading = id != null))
     val state: StateFlow<StockItemEditState> = _state.asStateFlow()
 
+    private var savedActive = true
+
     init {
         if (id != null) {
             viewModelScope.launch {
                 val item = stock.observeItem(id).first()?.item
+                savedActive = item?.active ?: true
                 _state.update { if (item == null) it.copy(loading = false, closed = true) else it.copy(loading = false, form = item.toForm()) }
             }
         }
@@ -80,12 +89,32 @@ class StockItemEditViewModel @AssistedInject constructor(
         val input = inputOf(form, (minimum as Validated.Valid).value)
         viewModelScope.launch {
             val result = if (id == null) stock.createItem(input) else stock.updateItem(id, input)
+            if (result is WriteResult.Saved && id != null && form.active != savedActive) stock.setActive(id, form.active)
             _state.update {
                 when (result) {
                     is WriteResult.Rejected -> it.copy(errors = result.errors.toFieldErrors())
                     is WriteResult.Saved, WriteResult.NotFound -> it.copy(errors = emptyMap(), closed = true)
                 }
             }
+        }
+    }
+
+    /** ST-12: asks first, with the number of bookings by hand that are deleted with the item. */
+    fun requestDelete() {
+        val id = id ?: return
+        viewModelScope.launch {
+            val bookings = stock.observeHistory(id).first().count { it.entry is StockEntry.Manual }
+            _state.update { it.copy(confirmingDeleteBookings = bookings) }
+        }
+    }
+
+    fun dismissDelete() = _state.update { it.copy(confirmingDeleteBookings = null) }
+
+    fun confirmDelete() {
+        val id = id ?: return
+        viewModelScope.launch {
+            stock.deleteItem(id)
+            _state.update { it.copy(confirmingDeleteBookings = null, closed = true) }
         }
     }
 
@@ -116,4 +145,5 @@ private fun StockItem.toForm() = StockItemForm(
     minimum = minimumMilli?.let(::formatStockQuantity).orEmpty(),
     place = place.orEmpty(),
     notes = notes.orEmpty(),
+    active = active,
 )

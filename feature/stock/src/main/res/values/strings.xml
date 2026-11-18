@@ -45,8 +45,7 @@
     <string name="stock_item_history">History</string>
     <string name="stock_item_history_empty">Nothing booked yet.</string>
     <string name="stock_item_book">Book</string>
-    <string name="stock_item_make_inactive">Mark inactive</string>
-    <string name="stock_item_make_active">Mark active</string>
+    <string name="stock_active">Active</string>
     <string name="stock_history_filling">Filling %1$s</string>
     <string name="stock_history_filling_unknown">Filling</string>
     <string name="stock_reason_purchase">Purchase</string>

@@ -150,7 +150,8 @@ flowchart LR
 | Booking edit | Income and expenses | Income or expense, date, category and subcategory, gross amount, VAT rate with net and VAT, description, receipts, for material, feed and treatment a stock item and quantity | MO-01–MO-05, MO-08 |
 | Subcategories | Income and expenses (menu) | The own subcategories per category; "+" in the top bar, a tap renames, delete in the dialog (LF-13, LF-23) | MO-03 |
 | Stock (M27) | Business | Items by kind and name with stock, unit and place; search, filter below minimum; "+" in the top bar (LF-12) | ST-09, ST-08 |
-| Stock item | Stock | Stock and history of bookings and fillings; book in or out, count, edit and delete the item | ST-01–ST-05, ST-11, ST-12 |
+| Stock item | Stock | Stock and history of bookings and fillings; book in or out and count as the main action, edit as a pencil in the top bar (LF-13) | ST-04, ST-05, ST-11 |
+| Stock item edit | Stock item | Name, kind, unit, minimum, place, notes, active; Save and Delete, which names the bookings deleted with it (LF-13) | ST-01–ST-03, ST-12 |
 | Sales (M27) | Business | The sales of a month with total and customer; filter by customer, change of month (LF-26); "+" in the top bar, honey stock, products and customers in the menu (LF-12, LF-17) | SA-07 |
 | Sale edit | Sales | Date, customer or none, short lines with product, batch, and quantity, price and rate in one row, notes; a warning in the tertiary colour when a batch has too little stock (LF-24) | SA-03–SA-05 |
 | Honey stock | Sales | Batches with loose kilograms and jars per size, totals per honey type and size; corrections | SA-08–SA-10 |

@@ -1,5 +1,8 @@
 package de.oswaldpitscheider.hivedirector.feature.stock
 
+import androidx.compose.ui.res.painterResource
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.Icon
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -11,7 +14,6 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -25,13 +27,12 @@ import de.oswaldpitscheider.hivedirector.core.model.calculation.StockEntry
 import de.oswaldpitscheider.hivedirector.core.model.repository.StockHistoryLine
 import de.oswaldpitscheider.hivedirector.core.ui.R as UiR
 import de.oswaldpitscheider.hivedirector.core.ui.component.AppTopBar
-import de.oswaldpitscheider.hivedirector.core.ui.component.ConfirmDeleteDialog
 import de.oswaldpitscheider.hivedirector.core.ui.component.rememberDateFormatter
 import de.oswaldpitscheider.hivedirector.core.ui.layout.ReadableScaffold
 import de.oswaldpitscheider.hivedirector.core.ui.state.LoadingIndicator
 import java.util.UUID
 
-/** ST-04, ST-11, ST-12: an item with its stock and history, and what can be done with it. */
+/** ST-04, ST-11: an item with its stock and history; booking is its main action, editing a symbol in the top bar (LF-13). */
 @Composable
 internal fun StockItemScreen(
     id: UUID,
@@ -48,7 +49,14 @@ internal fun StockItemScreen(
     val state by viewModel.state.collectAsStateWithLifecycle()
     LaunchedEffect(state.closed) { if (state.closed) onClose() }
     val summary = state.summary
-    ReadableScaffold(topBar = { AppTopBar(summary?.item?.name.orEmpty(), onBack = onClose) }) { padding ->
+    ReadableScaffold(
+        topBar = {
+            AppTopBar(summary?.item?.name.orEmpty(), onBack = onClose) {
+                // LF-13: the item is changed, deactivated and deleted in its form.
+                IconButton(onClick = onEdit) { Icon(painterResource(UiR.drawable.ic_edit), contentDescription = stringResource(UiR.string.core_ui_edit)) }
+            }
+        },
+    ) { padding ->
         if (state.loading || summary == null) {
             LoadingIndicator(Modifier.padding(padding))
             return@ReadableScaffold
@@ -75,23 +83,11 @@ internal fun StockItemScreen(
             Text(details.joinToString(" · "), style = MaterialTheme.typography.bodyMedium)
             item.notes?.let { Text(it) }
             Button(onClick = onBook, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.stock_item_book)) }
-            OutlinedButton(onClick = onEdit, modifier = Modifier.fillMaxWidth()) { Text(stringResource(UiR.string.core_ui_edit)) }
-            OutlinedButton(onClick = { viewModel.setActive(!item.active) }, modifier = Modifier.fillMaxWidth()) {
-                Text(stringResource(if (item.active) R.string.stock_item_make_inactive else R.string.stock_item_make_active))
-            }
-            OutlinedButton(onClick = viewModel::requestDelete, modifier = Modifier.fillMaxWidth()) { Text(stringResource(UiR.string.core_ui_delete)) }
 
             Text(stringResource(R.string.stock_item_history), style = MaterialTheme.typography.titleMedium)
             if (state.history.isEmpty()) Text(stringResource(R.string.stock_item_history_empty))
             state.history.forEach { line -> HistoryRow(line, item.unit, onOpenBooking, onOpenFilling) }
         }
-    }
-    state.confirmingDeleteBookings?.let { bookings ->
-        ConfirmDeleteDialog(
-            text = stringResource(R.string.stock_delete_text, bookings),
-            onConfirm = viewModel::confirmDelete,
-            onDismiss = viewModel::dismissDelete,
-        )
     }
 }
 

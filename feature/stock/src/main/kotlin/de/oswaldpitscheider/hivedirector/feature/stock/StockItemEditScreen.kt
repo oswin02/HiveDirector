@@ -1,5 +1,7 @@
 package de.oswaldpitscheider.hivedirector.feature.stock
 
+import de.oswaldpitscheider.hivedirector.core.ui.component.ConfirmDeleteDialog
+import de.oswaldpitscheider.hivedirector.core.ui.component.SwitchRow
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
@@ -89,7 +91,16 @@ internal fun StockItemEditScreen(
                 onValueChange = { viewModel.update(form.copy(notes = it)) },
                 singleLine = false,
             )
-            FormActions(onSave = viewModel::save)
+            if (!state.isNew) SwitchRow(stringResource(R.string.stock_active), form.active, { viewModel.update(form.copy(active = it)) })
+            FormActions(onSave = viewModel::save, onDelete = if (state.isNew) null else viewModel::requestDelete)
         }
+    }
+    // ST-12, LF-13: deleting asks first and names the bookings that go with the item.
+    state.confirmingDeleteBookings?.let { bookings ->
+        ConfirmDeleteDialog(
+            text = stringResource(R.string.stock_delete_text, bookings),
+            onConfirm = viewModel::confirmDelete,
+            onDismiss = viewModel::dismissDelete,
+        )
     }
 }

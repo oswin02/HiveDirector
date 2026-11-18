@@ -45,8 +45,7 @@
     <string name="stock_item_history">Verlauf</string>
     <string name="stock_item_history_empty">Noch nichts gebucht.</string>
     <string name="stock_item_book">Buchen</string>
-    <string name="stock_item_make_inactive">Auf inaktiv setzen</string>
-    <string name="stock_item_make_active">Auf aktiv setzen</string>
+    <string name="stock_active">Aktiv</string>
     <string name="stock_history_filling">Abfüllung %1$s</string>
     <string name="stock_history_filling_unknown">Abfüllung</string>
     <string name="stock_reason_purchase">Einkauf</string>

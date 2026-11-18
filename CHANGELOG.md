@@ -26,6 +26,7 @@ How to write entries (docs/04-architecture/tech-stack-and-build.md#release-notes
 - Eine Position eines Verkaufs ist kürzer: Menge, Preis und Steuersatz stehen in einer Zeile. Die Warnung, dass eine Charge zu wenig auf Lager hat, ist nicht mehr rot und sagt, dass du trotzdem speichern kannst.
 - Preise mit Cent stehen beim Bearbeiten mit zwei Nachkommastellen, also „6,50“ statt „6,5“.
 - In den Auswertungen teilst du jede Tabelle über das Menü „⋮“ ihres Abschnitts.
+- Ein Lagerartikel bearbeitest du über den Stift oben rechts; dort schaltest du ihn auch aktiv oder inaktiv und löschst ihn. Auf seiner Seite bleibt nur „Buchen“.
 
 #### Behoben
 - Eine Charge in der Honigernte zeigt die Meldung „Keine Analyse in diesem Jahr“ nur noch einmal.
@@ -40,6 +41,7 @@ How to write entries (docs/04-architecture/tech-stack-and-build.md#release-notes
 - A line of a sale is shorter: quantity, price and rate stand in one row. The warning that a batch has too little on stock is no longer red and says that you can still save.
 - Prices with cents show two decimals while editing, "6.50" instead of "6.5".
 - In the evaluations you share each table from the "⋮" menu of its section.
+- You edit a stock item with the pencil at the top right, where you also mark it active or inactive and delete it. Its page keeps only "Book".
 
 #### Fixed
 - A batch in the honey harvest shows the message "No analysis this year" only once.
