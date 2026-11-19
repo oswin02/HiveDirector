@@ -105,6 +105,8 @@ import de.oswaldpitscheider.hivedirector.feature.sales.BatchSalesRoute
 import de.oswaldpitscheider.hivedirector.feature.sales.BatchStockLink
 import de.oswaldpitscheider.hivedirector.feature.sales.salesEntries
 import de.oswaldpitscheider.hivedirector.feature.stock.stockEntries
+import de.oswaldpitscheider.hivedirector.feature.formation.ColonyFormationRoute
+import de.oswaldpitscheider.hivedirector.feature.formation.formationEntries
 import de.oswaldpitscheider.hivedirector.feature.queens.AssessmentEditRoute
 import de.oswaldpitscheider.hivedirector.feature.queens.ColonyAssessment
 import de.oswaldpitscheider.hivedirector.feature.queens.ColonyQueen
@@ -266,7 +268,10 @@ fun HiveDirectorApp(
                         removal = { HarvestRemovalHistoryRow(it, onOpen = { backStack.navigate(RemovalEditRoute(it.colonyId, it.meta.id)) }) },
                     ),
                     queens = { backStack.navigate(QueensRoute) },
+                    formation = { backStack.navigate(ColonyFormationRoute()) },
+                    formColony = { backStack.navigate(ColonyFormationRoute(it)) },
                 )
+                formationEntries(back = { backStack.back() })
                 queensEntries(
                     navigate = backStack::navigate,
                     back = { backStack.back() },

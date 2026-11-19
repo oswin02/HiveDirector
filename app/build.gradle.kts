@@ -62,6 +62,7 @@ dependencies {
     implementation(libs.androidx.hilt.lifecycle.viewmodel.compose)
     implementation(projects.feature.hives)
     implementation(projects.feature.queens)
+    implementation(projects.feature.formation)
     implementation(projects.feature.inspections)
     implementation(projects.feature.reminders)
     implementation(projects.feature.settings)

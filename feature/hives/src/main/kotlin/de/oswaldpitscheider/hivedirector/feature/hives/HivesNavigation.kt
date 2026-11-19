@@ -103,6 +103,10 @@ fun EntryProviderScope<NavKey>.hivesEntries(
     historyRows: ColonyHistoryRows,
     /** QN-01: the list of queens, from another feature. */
     queens: () -> Unit,
+    /** CF-02: the form of a colony formation, from another feature. */
+    formation: () -> Unit,
+    /** CF-02: the same form with this colony as the mother colony. */
+    formColony: (UUID) -> Unit,
 ) {
     entry<ApiariesRoute> { ApiaryOverview(navigate, onBack = null) }
     entry<ColonyListRoute> {
@@ -112,6 +116,7 @@ fun EntryProviderScope<NavKey>.hivesEntries(
             selecting = selecting,
             onMigrate = { navigate(MigrateRoute(it)) },
             onQueens = queens,
+            onFormation = formation,
         )
     }
     entry<ApiaryColoniesRoute> { route ->
@@ -121,6 +126,7 @@ fun EntryProviderScope<NavKey>.hivesEntries(
             selecting = selecting,
             onMigrate = { navigate(MigrateRoute(it)) },
             onQueens = queens,
+            onFormation = formation,
             apiaryId = route.apiaryId,
             onBack = back,
             onEditApiary = { navigate(ApiaryEditRoute(route.apiaryId)) },
@@ -152,6 +158,7 @@ fun EntryProviderScope<NavKey>.hivesEntries(
             onMove = { navigate(MoveColonyRoute(route.id)) },
             onEdit = { navigate(ColonyEditRoute(route.id)) },
             onShowHistory = { navigate(ColonyHistoryRoute(route.id)) },
+            onFormColony = { formColony(route.id) },
             onClose = back,
         )
     }

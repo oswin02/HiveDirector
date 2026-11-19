@@ -54,6 +54,7 @@ internal fun ColonyDetailScreen(
     onMove: () -> Unit,
     onEdit: () -> Unit,
     onShowHistory: () -> Unit,
+    onFormColony: () -> Unit,
     onClose: () -> Unit,
     viewModel: ColonyDetailViewModel = hiltViewModel<ColonyDetailViewModel, ColonyDetailViewModel.Factory>(
         key = id.toString(),
@@ -74,6 +75,7 @@ internal fun ColonyDetailScreen(
                 onMove = onMove,
                 onEdit = onEdit,
                 onShowHistory = onShowHistory,
+                onFormColony = onFormColony,
             )
         }
     }
@@ -89,6 +91,7 @@ private fun ColonyDetailContent(
     onMove: () -> Unit,
     onEdit: () -> Unit,
     onShowHistory: () -> Unit,
+    onFormColony: () -> Unit,
 ) {
     Column(
         modifier = Modifier
@@ -136,6 +139,12 @@ private fun ColonyDetailContent(
         if (colony.status == ColonyStatus.ACTIVE) {
             OutlinedButton(onClick = onMove, modifier = Modifier.fillMaxWidth().padding(top = 16.dp)) {
                 Text(stringResource(if (colony.hiveId == null) R.string.hives_place else R.string.hives_move))
+            }
+        }
+        // CF-02: a new colony from this one.
+        if (colony.status == ColonyStatus.ACTIVE) {
+            OutlinedButton(onClick = onFormColony, modifier = Modifier.fillMaxWidth()) {
+                Text(stringResource(R.string.hives_form_colony))
             }
         }
         OutlinedButton(onClick = onEdit, modifier = Modifier.fillMaxWidth()) {

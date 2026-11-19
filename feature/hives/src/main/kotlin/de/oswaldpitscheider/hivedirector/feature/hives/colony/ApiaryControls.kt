@@ -53,6 +53,7 @@ internal fun ColonyListMenu(
     onEditApiary: (() -> Unit)?,
     onMigrate: (MigrateSource) -> Unit,
     onQueens: () -> Unit,
+    onFormation: () -> Unit,
     onSelectAll: () -> Unit,
 ) {
     var open by remember { mutableStateOf(false) }
@@ -78,6 +79,8 @@ internal fun ColonyListMenu(
         }
         // QN-01: the queens of the operation, wherever their colonies stand.
         item(R.string.hives_queens, onQueens)
+        // CF-02: forming a colony without a mother colony chosen yet.
+        item(R.string.hives_formation, onFormation)
     }
 }
 
