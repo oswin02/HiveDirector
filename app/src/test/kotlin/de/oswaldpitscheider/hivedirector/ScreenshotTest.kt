@@ -545,19 +545,22 @@ class ScreenshotTest {
         clickTab(R.string.nav_business)
         composeRule.waitForText(composeRule.activity.getString(R.string.business_time))
         capture(locale, "23-business")
-        clickText(R.string.business_time)
+        // The start page of Business fills asynchronously; a tap before its modules are shown finds nothing on a slow runner.
+        clickShown(R.string.business_time)
         composeRule.waitForText(composeRule.activity.getString(TimeR.string.time_by_activity))
         capture(locale, "24-time")
         clickTab(R.string.nav_business)
         clickTab(R.string.nav_business)
-        clickText(R.string.business_logbook)
+        // The start page of Business fills asynchronously; a tap before its modules are shown finds nothing on a slow runner.
+        clickShown(R.string.business_logbook)
         composeRule.waitForText(composeRule.activity.getString(LogbookR.string.logbook_disclaimer))
         capture(locale, "25-logbook")
 
         // EV-01, EV-02: the evaluations of the year with the yield of the tour's harvest.
         clickTab(R.string.nav_business)
         clickTab(R.string.nav_business)
-        clickText(R.string.business_evaluations)
+        // The start page of Business fills asynchronously; a tap before its modules are shown finds nothing on a slow runner.
+        clickShown(R.string.business_evaluations)
         composeRule.waitForText(composeRule.activity.getString(EvaluationsR.string.evaluations_yield))
         capture(locale, "27-evaluations")
 
