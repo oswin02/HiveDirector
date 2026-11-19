@@ -1,7 +1,6 @@
 package de.oswaldpitscheider.hivedirector.feature.sales
 
 import de.oswaldpitscheider.hivedirector.core.testing.FakeCustomerRepository
-import de.oswaldpitscheider.hivedirector.core.testing.FakeProductRepository
 import de.oswaldpitscheider.hivedirector.core.testing.FakeSaleRepository
 import de.oswaldpitscheider.hivedirector.core.testing.MainDispatcherExtension
 import de.oswaldpitscheider.hivedirector.core.testing.TEST_CLOCK

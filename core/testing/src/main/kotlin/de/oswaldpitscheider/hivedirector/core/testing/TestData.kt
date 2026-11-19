@@ -2,6 +2,8 @@ package de.oswaldpitscheider.hivedirector.core.testing
 
 import de.oswaldpitscheider.hivedirector.core.model.Apiary
 import de.oswaldpitscheider.hivedirector.core.model.Clock
+import de.oswaldpitscheider.hivedirector.core.model.Attachment
+import de.oswaldpitscheider.hivedirector.core.model.AttachmentKind
 import de.oswaldpitscheider.hivedirector.core.model.Colony
 import de.oswaldpitscheider.hivedirector.core.model.HarvestRemoval
 import de.oswaldpitscheider.hivedirector.core.model.NeedleTest
@@ -150,6 +152,13 @@ fun koerungResult(queen: Queen, date: String, counts: Map<KoerungCount, Int> = m
 /** BT-01: an inspection of [colony] on [date] with gentleness and calmness in half points (2 to 8). */
 fun inspectionWithTraits(colony: Colony, date: String, gentleness: Int? = null, calmness: Int? = null, swarmTendency: Int? = null): Inspection =
     inspection(colony, date).copy(gentleness = gentleness?.let(::TraitScore), calmness = calmness?.let(::TraitScore), swarmTendency = swarmTendency?.let(::TraitScore))
+
+/** KO-05: a Körung report of [result], a PDF whose hash is [hashLetter] repeated. */
+fun koerungReport(result: KoerungResult, hashLetter: String): Attachment =
+    Attachment(
+        meta = testMeta(), inspectionId = null, purchaseId = null, kind = AttachmentKind.KOERUNG_PAPER, hash = hashLetter.repeat(64),
+        mimeType = Attachment.MIME_PDF, sizeBytes = 10, fileName = null, position = 0, koerungId = result.meta.id,
+    )
 
 fun placement(colony: Colony, hive: Hive, from: String, to: String? = null): ColonyPlacement =
     ColonyPlacement(

@@ -12,6 +12,7 @@ import de.oswaldpitscheider.hivedirector.core.testing.FakeInspectionRepository
 import de.oswaldpitscheider.hivedirector.core.testing.FakeKoerungRepository
 import de.oswaldpitscheider.hivedirector.core.testing.FakePremiumAccess
 import de.oswaldpitscheider.hivedirector.core.testing.inspectionWithTraits
+import de.oswaldpitscheider.hivedirector.core.testing.koerungReport
 import de.oswaldpitscheider.hivedirector.core.testing.koerungResult
 import de.oswaldpitscheider.hivedirector.core.testing.FakeQueenRepository
 import de.oswaldpitscheider.hivedirector.core.testing.FakeVarroaTestRepository
@@ -263,18 +264,11 @@ class QueenViewModelTest {
         val second = koerungResult(q, "2026-09-10")
         koerungRepo.results.value = listOf(first, second)
         attachmentRepo.attachments.value = listOf(
-            paper(second, "a"), paper(second, "b"),
+            koerungReport(second, "a"), koerungReport(second, "b"),
         )
 
         val rows = viewModel(q.meta.id).page.koerung
 
         assertEquals(listOf(second.meta.id to 2, first.meta.id to 0), rows.map { it.result.meta.id to it.papers })
     }
-
-    private fun paper(result: de.oswaldpitscheider.hivedirector.core.model.KoerungResult, hashLetter: String) =
-        de.oswaldpitscheider.hivedirector.core.model.Attachment(
-            meta = de.oswaldpitscheider.hivedirector.core.testing.testMeta(), inspectionId = null, purchaseId = null,
-            kind = de.oswaldpitscheider.hivedirector.core.model.AttachmentKind.KOERUNG_PAPER, hash = hashLetter.repeat(64),
-            mimeType = de.oswaldpitscheider.hivedirector.core.model.Attachment.MIME_PDF, sizeBytes = 10, fileName = null, position = 0, koerungId = result.meta.id,
-        )
 }

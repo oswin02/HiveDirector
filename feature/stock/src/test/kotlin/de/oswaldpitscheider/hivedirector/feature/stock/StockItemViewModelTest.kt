@@ -10,7 +10,6 @@ import de.oswaldpitscheider.hivedirector.core.testing.stockItem
 import de.oswaldpitscheider.hivedirector.core.testing.testMeta
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
-import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.extension.RegisterExtension

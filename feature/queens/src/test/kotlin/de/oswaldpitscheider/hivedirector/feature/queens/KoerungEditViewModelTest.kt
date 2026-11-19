@@ -4,6 +4,7 @@ import de.oswaldpitscheider.hivedirector.core.model.AttachmentKind
 import de.oswaldpitscheider.hivedirector.core.model.CapturedPhotos
 import de.oswaldpitscheider.hivedirector.core.model.KoerungCount
 import de.oswaldpitscheider.hivedirector.core.model.attachment.AttachmentFileState
+import de.oswaldpitscheider.hivedirector.core.model.attachment.ImportError
 import de.oswaldpitscheider.hivedirector.core.ui.attachment.AttachmentMessage
 import de.oswaldpitscheider.hivedirector.core.model.KoerungKind
 import de.oswaldpitscheider.hivedirector.core.model.KoerungTrait
@@ -18,6 +19,7 @@ import de.oswaldpitscheider.hivedirector.core.testing.TEST_ZONE
 import de.oswaldpitscheider.hivedirector.core.testing.TODAY
 import de.oswaldpitscheider.hivedirector.core.testing.koerungResult
 import de.oswaldpitscheider.hivedirector.core.testing.queen
+import java.util.UUID
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertNull
@@ -39,7 +41,7 @@ class KoerungEditViewModelTest {
     private val premium = FakePremiumAccess()
     private val q = queen(2024)
 
-    private fun viewModel(id: java.util.UUID?, queenId: java.util.UUID?) =
+    private fun viewModel(id: UUID?, queenId: UUID?) =
         KoerungEditViewModel(id, queenId, results, adder, adder.repository, adder.files, sync, captured, premium, TEST_CLOCK, TEST_ZONE)
 
     private fun newForm() = viewModel(null, q.meta.id)
@@ -224,7 +226,7 @@ class KoerungEditViewModelTest {
         results.results.value = listOf(saved)
         val edit = viewModel(saved.meta.id, null)
 
-        adder.failure = de.oswaldpitscheider.hivedirector.core.model.attachment.ImportError.UNSUPPORTED_TYPE
+        adder.failure = ImportError.UNSUPPORTED_TYPE
         edit.papers.add(uris(1))
         assertEquals(AttachmentMessage.NOT_USABLE, edit.papers.state.value.message)
 

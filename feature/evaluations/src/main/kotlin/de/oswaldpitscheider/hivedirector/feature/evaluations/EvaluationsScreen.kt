@@ -49,7 +49,6 @@ import de.oswaldpitscheider.hivedirector.core.ui.format.formatPercent
 import de.oswaldpitscheider.hivedirector.core.ui.layout.ReadableScaffold
 import de.oswaldpitscheider.hivedirector.core.ui.state.LoadingIndicator
 import java.time.format.TextStyle
-import java.util.Locale
 import java.util.UUID
 
 /** EV-01 to EV-08, EV-11: the key figures of a year as sections with tables. */

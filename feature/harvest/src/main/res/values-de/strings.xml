@@ -162,7 +162,6 @@
         <item quantity="one">%d Laborbericht</item>
         <item quantity="other">%d Laborberichte</item>
     </plurals>
-    <string name="harvest_quality_report_one">1 Laborbericht</string>
     <string name="harvest_quality_water">Wassergehalt in %% (Refraktometer)</string>
     <string name="harvest_quality_water_hint">Freiwillig</string>
     <string name="harvest_quality_water_row">Wasser %s %%</string>

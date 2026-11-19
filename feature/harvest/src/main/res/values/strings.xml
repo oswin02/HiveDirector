@@ -162,7 +162,6 @@
         <item quantity="one">%d lab report</item>
         <item quantity="other">%d lab reports</item>
     </plurals>
-    <string name="harvest_quality_report_one">1 lab report</string>
     <string name="harvest_quality_water">Water content in %% (refractometer)</string>
     <string name="harvest_quality_water_hint">Optional</string>
     <string name="harvest_quality_water_row">Water %s %%</string>

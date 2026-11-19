@@ -181,7 +181,6 @@
     <string name="queens_koerung_cubital">Cubitalindex (Mittel)</string>
     <string name="queens_koerung_hantel">Hantelindex (Mittel)</string>
     <string name="queens_koerung_discoidal">Diskoidalverschiebung (Mittel, -1 bis 1)</string>
-    <string name="queens_koerung_counts">Gezählte Individuen je Klasse</string>
     <string name="queens_koerung_trait_hair">Haarlänge (Arbeiterinnen)</string>
     <string name="queens_koerung_trait_felt">Filzbinde (Arbeiterinnen)</string>
     <string name="queens_koerung_trait_worker_marks">Hornecken (Arbeiterinnen)</string>
@@ -201,11 +200,8 @@
     <string name="queens_koerung_colour_brown">Braun</string>
     <string name="queens_koerung_colour_black">Schwarz</string>
     <string name="queens_koerung_share">%1$s: %2$s %%</string>
-    <string name="queens_koerung_check_within">%1$s: %2$s %% (höchstens %3$d %%, %4$s): innerhalb der Grenzen</string>
-    <string name="queens_koerung_check_outside">%1$s: %2$s %% (höchstens %3$d %%, %4$s): außerhalb der Grenzen</string>
     <string name="queens_koerung_source_dib">Zuchtrichtlinien des DIB für die Carnica</string>
     <string name="queens_koerung_source_guide">Zuchtleitfaden</string>
-    <string name="queens_koerung_individuals">%1$d Individuen gezählt</string>
     <string name="queens_error_sample">Mindestens 1 Individuum.</string>
     <string name="queens_error_mean">Die Indizes sind 0 oder mehr, die Diskoidalverschiebung liegt zwischen -1 und 1.</string>
     <string name="queens_error_count_negative">Eine Zahl ist 0 oder mehr.</string>

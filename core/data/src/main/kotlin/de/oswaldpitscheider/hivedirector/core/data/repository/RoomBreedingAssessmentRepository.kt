@@ -13,7 +13,6 @@ import de.oswaldpitscheider.hivedirector.core.model.calculation.BreedingAssessme
 import de.oswaldpitscheider.hivedirector.core.model.repository.BreedingAssessmentRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.WriteResult
 import de.oswaldpitscheider.hivedirector.core.model.validation.BreedingAssessmentInput
-import de.oswaldpitscheider.hivedirector.core.model.validation.Validated
 import de.oswaldpitscheider.hivedirector.core.model.validation.ValidationError
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map

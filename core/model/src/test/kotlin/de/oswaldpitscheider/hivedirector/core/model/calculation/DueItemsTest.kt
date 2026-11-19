@@ -11,6 +11,7 @@ import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 import java.time.Instant
 import java.time.LocalDate
+import java.util.UUID
 
 class DueItemsTest {
 
@@ -29,7 +30,7 @@ class DueItemsTest {
 
     private fun assessment(colony: Colony, year: Int, wintering: Pair<Int?, Int?>, deleted: Boolean = false) =
         BreedingAssessment(
-            if (deleted) testMeta().delete(Instant.parse("2026-06-01T08:00:00Z"), java.util.UUID(0, 1)) else testMeta(),
+            if (deleted) testMeta().delete(Instant.parse("2026-06-01T08:00:00Z"), UUID(0, 1)) else testMeta(),
             colony.meta.id, year, winteringIn = wintering.first, winteringOut = wintering.second,
         )
 
@@ -86,10 +87,10 @@ class DueItemsTest {
 
     @Test
     fun `WA-04 limited to mine, the tasks of others are left out, everything else stays`() {
-        val me = java.util.UUID.randomUUID()
+        val me = UUID.randomUUID()
         val mine = task("Mine", "2026-06-16").copy(personId = me)
         val anyone = task("Anyone", "2026-06-16")
-        val others = task("Others", "2026-06-16").copy(personId = java.util.UUID.randomUUID())
+        val others = task("Others", "2026-06-16").copy(personId = UUID.randomUUID())
         val all = items(inspections = listOf(inspection(linde, "2026-06-01")), tasks = listOf(mine, anyone, others))
 
         val shown = DueItems.mine(all, me)
@@ -133,6 +134,6 @@ class DueItemsTest {
         val list = items(inspections = listOf(inspection(akazie, "2026-06-12")), assessments = listOf(open))
 
         assertEquals(listOf(DueItem.OutWinteringOpen(open, linde), DueItem.InspectionDue(akazie, LocalDate.parse("2026-06-19"))), list)
-        assertEquals(list, DueItems.mine(list, java.util.UUID(0, 5)))
+        assertEquals(list, DueItems.mine(list, UUID(0, 5)))
     }
 }
