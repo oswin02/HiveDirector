@@ -32,6 +32,13 @@ android {
         versionName = providers.gradleProperty("HIVEDIRECTOR_VERSION_NAME").orNull ?: "0.1.0"
     }
 
+    // UM-02: the PDFs of the user manual, built before every release (ADR 0079), are the assets `manual-<language>.pdf`.
+    sourceSets {
+        getByName("main") {
+            assets.srcDir(rootProject.layout.projectDirectory.dir("docs/manual/pdf"))
+        }
+    }
+
     signingConfigs {
         if (keystoreFile != null) {
             create("release") {

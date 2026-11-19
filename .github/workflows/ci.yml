@@ -38,6 +38,10 @@ jobs:
       - name: Run Android lint
         run: ./gradlew lintDebug --continue
 
+      # UM-09: the languages of the manual have the same chapters and name every screen.
+      - name: Check the user manual
+        run: python3 tools/manual-check.py
+
       - name: Run tool tests
         run: python3 -m unittest discover -s tools
 
