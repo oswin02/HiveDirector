@@ -30,10 +30,12 @@ class QueenBadgeTest {
 
         composeRule.onNodeWithText("25").assertExists()
         val pixels = composeRule.onRoot().captureToImage().toPixelMap()
-        // The most frequent colour of the badge is the marking colour; no single pixel decides, so the edge smoothing of a renderer does not matter.
+        // The most frequent colour of the badge, apart from the background around it, is the marking colour; no single pixel
+        // decides, so the edge smoothing of a renderer does not matter.
+        val background = pixels[0, 0].toArgb()
         val counts = HashMap<Int, Int>()
         for (x in 0 until pixels.width) for (y in 0 until pixels.height) counts.merge(pixels[x, y].toArgb(), 1, Int::plus)
-        val dominant = counts.filterKeys { (it ushr 24) == 0xFF }.maxByOrNull { it.value }!!.key
+        val dominant = counts.filterKeys { it != background && (it ushr 24) == 0xFF }.maxByOrNull { it.value }!!.key
         assertEquals(QueenColour.BLUE.color().toArgb(), dominant)
     }
 
