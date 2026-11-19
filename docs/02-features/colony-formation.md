@@ -18,7 +18,7 @@ Colonies are formed by splitting one, catching a swarm, buying one or merging tw
 | ID | Criterion |
 |---|---|
 | CF-01 | The area "Breeding" ([ADR 0078](../07-decisions/0078-bees-and-breeding-areas-in-the-bottom-bar.md)) starts with a page of three modules, each a line with a count: "Queens" (the queen list of QN-01, the number of active queens), "Colony formation" (opens the form of CF-04) and "Formed colonies" (CF-12, the number of colonies formed this year). Nothing on the page depends on the gate (BU-03, QN-17). |
-| CF-02 | The detail of an active colony has the action "Form colony", which opens the form with this colony as the mother colony. The module "Colony formation" (until the area "Breeding" exists, the menu of the colony list) opens the same form without a mother colony. Both lead to one screen. |
+| CF-02 | The detail of an active colony has the action "Form colony", which opens the form with this colony as the mother colony. The module "Colony formation" of the area "Breeding" opens the same form without a mother colony. Both lead to one screen. |
 
 ### The Kinds
 | ID | Criterion |
