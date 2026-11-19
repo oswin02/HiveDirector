@@ -15,7 +15,7 @@ Every hive gets a label with a QR code. When you scan it, the app opens the colo
 
 ![Labels in advance](../../screenshots/en-12-labels-in-advance.png)
 
-Every label shows the QR code, the number of the hive and, if it has one, its name. Each label has a thin cutting frame. The labels lie edge to edge, so one cut separates two neighbours. Cut them apart, put them on laminating foil with a little space, laminate them and cut them out with a foil margin. This way they withstand wind and weather.
+Every label shows the QR code, the number of the hive and, if it has one, its name. The frame has the colour of the hive type (for example Dadant blue, Zander green, nucleus box orange); hives without a type and labels in advance are honey-coloured. You can switch on the name of the type as a strip at the edge in the settings. Each label has a thin cutting frame. The labels lie edge to edge, so one cut separates two neighbours. Cut them apart, put them on laminating foil with a little space, laminate them and cut them out with a foil margin. This way they withstand wind and weather.
 
 > **Tip:** You set the size, page margin and gap of the labels under **More** → **Settings**. By default there are 3 × 4 labels of 60 × 65 mm on an A4 page. If the setting is such that no label fits on the page, the app tells you.
 

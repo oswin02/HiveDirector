@@ -45,6 +45,16 @@ import de.oswaldpitscheider.hivedirector.core.model.repository.InspectionReposit
 import de.oswaldpitscheider.hivedirector.core.model.repository.Placing
 import de.oswaldpitscheider.hivedirector.core.model.repository.TaskRepository
 import de.oswaldpitscheider.hivedirector.core.model.ActivityType
+import de.oswaldpitscheider.hivedirector.core.data.db.HiveDirectorDatabase
+import de.oswaldpitscheider.hivedirector.core.model.validation.ColonyFormationInput
+import de.oswaldpitscheider.hivedirector.core.model.repository.FormationHive
+import de.oswaldpitscheider.hivedirector.core.model.repository.ColonyFormationRequest
+import de.oswaldpitscheider.hivedirector.core.model.repository.ColonyFormationRepository
+import de.oswaldpitscheider.hivedirector.core.model.FormationKind
+import de.oswaldpitscheider.hivedirector.core.model.HiveType
+import androidx.compose.ui.test.hasScrollAction
+import androidx.compose.ui.test.performScrollToNode
+import kotlin.random.Random
 import de.oswaldpitscheider.hivedirector.core.model.repository.TimeEntryRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.TripRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.VehicleRepository
@@ -90,6 +100,7 @@ import de.oswaldpitscheider.hivedirector.feature.hives.R as HivesR
 import de.oswaldpitscheider.hivedirector.feature.queens.R as QueensR
 import de.oswaldpitscheider.hivedirector.feature.settings.R as SettingsR
 import de.oswaldpitscheider.hivedirector.feature.inspections.R as InspectionsR
+import de.oswaldpitscheider.hivedirector.feature.reminders.R as RemindersR
 import de.oswaldpitscheider.hivedirector.feature.labels.R as LabelsR
 import de.oswaldpitscheider.hivedirector.feature.about.R as AboutR
 import de.oswaldpitscheider.hivedirector.feature.sync.R as SyncR
@@ -180,6 +191,12 @@ class ScreenshotTest {
     @Inject
     lateinit var varroaTests: VarroaTestRepository
 
+    @Inject
+    lateinit var formations: ColonyFormationRepository
+
+    @Inject
+    lateinit var database: HiveDirectorDatabase
+
     /** Texts of the treatment and tasks in the sample, per language. */
     private data class CareSample(
         val product: String,
@@ -255,36 +272,45 @@ class ScreenshotTest {
     private fun germanTour() = tour(
         "de",
         listOf(
-            ApiaryInput(name = "Obstwiese", locationText = "Hinter dem Hof, am Bach", latitude = 46.7152, longitude = 11.6562),
-            ApiaryInput(name = "Waldrand", locationText = "Forstweg, nach der Schranke"),
-            ApiaryInput(name = "Almwiese", locationText = "Bei der Hütte, 1600 m", notes = "Nur Juni bis August"),
+            ApiaryInput(name = "Apfelhof", locationText = "Hinter dem Hof, am Bach", latitude = 46.7152, longitude = 11.6562),
+            ApiaryInput(name = "Bachtal", locationText = "Am Bach, hinter der Mühle"),
+            ApiaryInput(name = "Hochmoos", locationText = "Bei der Hütte, 1600 m", notes = "Nur Juni bis August"),
+            ApiaryInput(name = "Kastanienhain", locationText = "Oberhalb der Kirche"),
+            ApiaryInput(name = "Mühlbichl", locationText = "Forstweg, nach der Schranke"),
+            ApiaryInput(name = "Sonnenhang", locationText = "Südhang, Weinberg Rieder"),
+            ApiaryInput(name = "Waldrand", locationText = "Am Waldrand, Feldweg links"),
+            ApiaryInput(name = "Weinberg", locationText = "Zwischen den Reben, Zufahrt von oben"),
         ),
-        listOf(
-            HiveInput(number = "V-2026-01", name = "Große Blaue"),
-            HiveInput(number = "V-2026-02"),
-            HiveInput(number = "V-2019-07", name = "Alte Holzbeute", status = HiveStatus.RETIRED),
-        ),
+        listOf(HiveInput(number = "V-2026-001", name = "Große Blaue"), HiveInput(number = "V-2026-002"), HiveInput(number = "V-2026-003")),
         listOf(
             ColonyInput(name = "Linde", origin = ColonyOrigin.SPLIT, originNotes = "Aus Akazie"),
             ColonyInput(name = "Akazie", origin = ColonyOrigin.SWARM),
             ColonyInput(name = "Waldhonig"),
         ),
         inspectionNotes = "Sanftmütig, viel Pollen eingetragen",
-        care = CareSample("Oxalsäure", "50 ml träufeln", "Honigraum aufsetzen", "Gläser bestellen", "Blütenhonig", "Träufeln", "Kurze Durchsicht", "Eimer 1", "Honig ausliefern", "Hofladen Brixen", "Besitzerin der Wiese, Schlüssel zur Schranke"),
+        care = CareSample("Oxalsäure", "50 ml träufeln", "Honigraum aufsetzen", "Gläser bestellen", "Blütenhonig", "Träufeln", "Kurze Durchsicht", "Eimer 1", "Honig ausliefern", "Hofladen Brixen", "Besitzerin der Wiese, Schlüssel für das Tor"),
+        bulk = BulkSample(
+            colonyNames = listOf("Kastanie", "Raps", "Sonnenblume", "Heide", "Löwenzahn", "Klee", "Ahorn", "Robinie", "Himbeere", "Brombeere", "Weide", "Birke"),
+            taskTitles = listOf("Königin zeichnen", "Ableger bilden", "Futterkontrolle", "Varroa-Test machen", "Schwarmkontrolle", "Waben einschmelzen", "Beuten streichen", "Stand mähen"),
+            extraPeople = listOf("Lukas", "Elena"),
+            honeyTypes = listOf("Waldhonig", "Akazienhonig"),
+            trips = listOf("Stand Bachtal", "Stand Hochmoos", "Raiffeisen Lager", "Stand Weinberg", "Imkerbedarf Bozen", "Stand Sonnenhang"),
+        ),
     )
 
     private fun englishTour() = tour(
         "en",
         listOf(
-            ApiaryInput(name = "Orchard", locationText = "Behind the farm, by the stream", latitude = 46.7152, longitude = 11.6562),
-            ApiaryInput(name = "Forest edge", locationText = "Forest road, past the gate"),
-            ApiaryInput(name = "Mountain meadow", locationText = "Near the hut, 1600 m", notes = "June to August only"),
+            ApiaryInput(name = "Apple farm", locationText = "Behind the farm, by the stream", latitude = 46.7152, longitude = 11.6562),
+            ApiaryInput(name = "Creek valley", locationText = "By the stream, behind the mill"),
+            ApiaryInput(name = "High moor", locationText = "Near the hut, 1600 m", notes = "June to August only"),
+            ApiaryInput(name = "Chestnut grove", locationText = "Above the church"),
+            ApiaryInput(name = "Mill hill", locationText = "Forest road, past the gate"),
+            ApiaryInput(name = "Sunny slope", locationText = "South slope, Rieder vineyard"),
+            ApiaryInput(name = "Forest edge", locationText = "At the forest edge, track on the left"),
+            ApiaryInput(name = "Vineyard", locationText = "Between the vines, access from above"),
         ),
-        listOf(
-            HiveInput(number = "V-2026-01", name = "Big blue"),
-            HiveInput(number = "V-2026-02"),
-            HiveInput(number = "V-2019-07", name = "Old wooden hive", status = HiveStatus.RETIRED),
-        ),
+        listOf(HiveInput(number = "V-2026-001", name = "Big blue"), HiveInput(number = "V-2026-002"), HiveInput(number = "V-2026-003")),
         listOf(
             ColonyInput(name = "Linden", origin = ColonyOrigin.SPLIT, originNotes = "From Acacia"),
             ColonyInput(name = "Acacia", origin = ColonyOrigin.SWARM),
@@ -292,6 +318,23 @@ class ScreenshotTest {
         ),
         inspectionNotes = "Calm, bringing in lots of pollen",
         care = CareSample("Oxalic acid", "50 ml trickled", "Add honey super", "Order jars", "Blossom honey", "Trickle", "Quick check", "Bucket 1", "Deliver honey", "Farm shop Brixen", "Owner of the meadow, has the key to the gate"),
+        bulk = BulkSample(
+            colonyNames = listOf("Chestnut", "Rapeseed", "Sunflower", "Heather", "Dandelion", "Clover", "Maple", "Locust", "Raspberry", "Blackberry", "Willow", "Birch"),
+            taskTitles = listOf("Mark queen", "Make a split", "Check food stores", "Do a varroa test", "Swarm check", "Melt down combs", "Paint hives", "Mow the apiary"),
+            extraPeople = listOf("Luke", "Elena"),
+            honeyTypes = listOf("Forest honey", "Acacia honey"),
+            trips = listOf("Creek valley apiary", "High moor apiary", "Feed store", "Vineyard apiary", "Beekeeping supplies", "Sunny slope apiary"),
+        ),
+    )
+
+    /** What the generated part of the sample operation needs in words, per language. */
+    private class BulkSample(
+        val colonyNames: List<String>,
+        val taskTitles: List<String>,
+        val extraPeople: List<String>,
+        /** Two more honey types, for the batches of the spring and of the summer. */
+        val honeyTypes: List<String>,
+        val trips: List<String>,
     )
 
     /**
@@ -307,25 +350,51 @@ class ScreenshotTest {
         colonySample: List<ColonyInput>,
         inspectionNotes: String,
         care: CareSample,
+        bulk: BulkSample,
     ) {
         composeRule.seed {
             // WA-01, WA-02: three people, one of them no longer working; this phone is Hans'.
             val (hans, maria) = PEOPLE.map { (persons.create(PersonInput(it)) as WriteResult.Saved).value }
+            val team = listOf(hans, maria) + bulk.extraPeople.map { (persons.create(PersonInput(it)) as WriteResult.Saved).value }
             persons.create(PersonInput("Sepp", active = false))
             settings.setMyPerson(hans.meta.id)
             // AC-05: the first apiary has a contact.
             val owner = (contacts.create(ContactInput(CONTACT_NAME, "+39 0471 123456", care.contactNotes)) as WriteResult.Saved).value
-            val home = sample.mapIndexed { index, apiary -> apiaries.create(if (index == 0) apiary.copy(contactId = owner.meta.id) else apiary) }.first() as WriteResult.Saved
-            val activeHives = hiveSample
-                .map { hives.create(it.copy(apiaryId = home.value.meta.id)) as WriteResult.Saved }
-                .filter { it.value.status == HiveStatus.ACTIVE }
-            val created = colonySample.mapIndexed { index, colony ->
-                colonies.create(colony, activeHives.getOrNull(index)?.let { Placing(it.value.meta.id) }) as WriteResult.Saved
-            }
+            // A realistic operation: 8 apiaries and 100 colonies in hives of mixed types, so the lists look like a larger beekeeping.
             val today = LocalDate.now()
-            // QN-16: each colony's queen gives the badge; years as in the colony list before M28.
-            val sampleQueens = created.zip(QUEEN_YEARS).map { (colony, year) ->
-                queens.create(QueenInput(year = year, marked = year == QUEEN_YEARS.first()), QueenPlacing(colony.value.meta.id, today.minusDays(200))) as WriteResult.Saved
+            val rnd = Random(OPERATION_SEED)
+            val perApiary = listOf(16, 14, 10, 14, 12, 12, 10, 12)
+            val apiaryList = sample.mapIndexed { index, apiary -> apiaries.create(if (index == 0) apiary.copy(contactId = owner.meta.id) else apiary) as WriteResult.Saved }
+            val home = apiaryList.first()
+            val apiaryOf = perApiary.flatMapIndexed { index, count -> List(count) { index } }
+            val activeHives = apiaryOf.mapIndexed { index, apiaryIndex ->
+                val type = when (rnd.nextInt(10)) {
+                    in 0..6 -> HiveType.DADANT
+                    in 7..8 -> HiveType.ZANDER
+                    else -> HiveType.NUCLEUS_BOX
+                }
+                val input = hiveSample.getOrNull(index) ?: HiveInput(number = "V-2026-%03d".format(index + 1))
+                hives.create(input.copy(apiaryId = apiaryList[apiaryIndex].value.meta.id, type = input.type ?: type)) as WriteResult.Saved
+            }
+            // The hives have stood at their apiaries for over a year (a new hive's stay starts today), so the yield of past batches belongs to them.
+            val stays = database.hiveStayDao()
+            stays.findLive().forEach { stays.update(it.copy(fromDate = today.minusDays(400))) }
+            val colonyInputs = colonySample + List(activeHives.size - colonySample.size) { index ->
+                val origin = listOf(ColonyOrigin.SPLIT, ColonyOrigin.SWARM, ColonyOrigin.PURCHASED, null)[rnd.nextInt(4)]
+                ColonyInput(name = bulk.colonyNames.getOrNull(index), origin = origin)
+            }
+            // The colonies have stood in their hives for more than a year, so harvest and inspections of the past belong to their apiaries.
+            val created = colonyInputs.mapIndexed { index, colony ->
+                colonies.create(colony, Placing(activeHives[index].value.meta.id, today.minusDays(400))) as WriteResult.Saved
+            }
+            // QN-16: each colony's queen gives the badge; the three hero colonies as before, the others of the last four years.
+            val sampleQueens = created.mapIndexed { index, colony ->
+                val year = QUEEN_YEARS.getOrNull(index) ?: listOf(2023, 2024, 2024, 2025, 2025, 2025, 2026, 2026)[rnd.nextInt(8)]
+                val number = if (index == 0) HERO_QUEEN_NUMBER else if (rnd.nextInt(10) < 3) "B-%02d-%03d".format(year % 100, index) else null
+                queens.create(
+                    QueenInput(year = year, studbookNumber = number, marked = year == QUEEN_YEARS.first() || index >= QUEEN_YEARS.size && rnd.nextInt(10) < 8),
+                    QueenPlacing(colony.value.meta.id, today.minusDays(200)),
+                ) as WriteResult.Saved
             }
             val first = created.first().value.meta.id
             // BT-06, BT-09, KO-01: the first queen's colony has an assessment and a needle test, she a Körung result.
@@ -384,12 +453,79 @@ class ScreenshotTest {
             harvest.createEntry(HarvestEntryInput(batch.meta.id, first, "18,4"))
             harvest.createEntry(HarvestEntryInput(batch.meta.id, created[1].value.meta.id, "12,75"))
             harvest.createEntry(HarvestEntryInput(batch.meta.id, amountKg = "6,2"))
+            // The rest of the operation: inspections of about three quarters of the colonies (some overdue, some done today), treatments,
+            // more tasks, two more batches and removals that wait for their extraction.
+            created.drop(QUEEN_YEARS.size).forEachIndexed { offset, colony ->
+                val id = colony.value.meta.id
+                run {
+                    val last = if (offset < 6) 0 else 1 + rnd.nextInt(20)
+                    val strength = 2 + rnd.nextInt(4)
+                    inspections.create(
+                        InspectionInput(id, today.minusDays(last.toLong()), strength, 3 + rnd.nextInt(6), queenSeen = rnd.nextBoolean(), foodStores = 2 + rnd.nextInt(3), personId = team[rnd.nextInt(team.size)].meta.id),
+                    )
+                    if (rnd.nextBoolean()) {
+                        inspections.create(InspectionInput(id, today.minusDays(last + 12L + rnd.nextInt(8)), strength.coerceAtMost(4), 3 + rnd.nextInt(5), foodStores = 3, personId = team[rnd.nextInt(team.size)].meta.id))
+                    }
+                }
+                if (rnd.nextInt(10) < 4) {
+                    treatments.create(TreatmentInput(id, today.minusDays(3L + rnd.nextInt(50)), product = care.product, dose = care.dose, withdrawalDays = if (rnd.nextInt(3) == 0) 14 else 0))
+                }
+            }
+            listOf(1, 2).forEach {
+                inspections.create(InspectionInput(created[it].value.meta.id, today.minusDays(5L * it), strength = 3 + it % 2, broodFrames = 4 + it, queenSeen = true, foodStores = 3, personId = team[it].meta.id))
+            }
+            // CF-12: three splits of this year, made by the formation form like the app does it.
+            listOf("05-12", "06-03", "06-21").forEachIndexed { index, day ->
+                val hive = HiveInput(number = "V-2026-%03d".format(101 + index), apiaryId = home.value.meta.id, type = HiveType.NUCLEUS_BOX)
+                val formed = formations.form(
+                    ColonyFormationRequest(
+                        ColonyFormationInput(FormationKind.BROOD_SPLIT, LocalDate.parse("${today.year}-$day"), created[3 + index * 5].value.meta.id, broodFrames = 3, foodFrames = 2),
+                        hive = FormationHive.New(hive),
+                    ),
+                ) as WriteResult.Saved
+                inspections.create(InspectionInput(formed.value.colony.meta.id, today.minusDays(3L + index), strength = 2 + index % 2, broodFrames = 3, queenSeen = true, foodStores = 3, personId = team[index].meta.id))
+            }
+            bulk.taskTitles.forEachIndexed { index, title ->
+                val colony = created[3 + index * 7].value.meta.id
+                val apiary = apiaryList[index % apiaryList.size].value.meta.id
+                if (index % 3 == 2) {
+                    tasks.create(TaskInput(dueDate = today.plusDays(1L + index * 2), title = title, apiaryId = apiary, personId = team[index % team.size].meta.id))
+                } else {
+                    tasks.create(TaskInput(colony, today.plusDays(index - 1L), title, personId = team[index % team.size].meta.id))
+                }
+            }
+            // HV-26, HV-22: the spring and the summer batch, each in a bucket of its own, with entries of many colonies.
+            val buckets = listOf(2, 3).map { (containers.create(HarvestContainerInput(care.container.dropLast(1) + it)) as WriteResult.Saved).value }
+            listOf(Triple("2026-07-A", 110L, bulk.honeyTypes[0]), Triple("2026-05-A", 170L, bulk.honeyTypes[1])).forEachIndexed { number, (code, ago, type) ->
+                val older = (harvest.createBatch(HarvestBatchInput(code, today.minusDays(ago), honeyType = type, containerId = buckets[number].meta.id)) as WriteResult.Saved).value
+                extractions.record(HarvestExtractionInput(older.meta.id, today.minusDays(ago - 1), maria.meta.id, "${20 + number},${5 * number + 4}"), emptySet())
+                created.filterIndexed { index, _ -> index % (number + 2) != 1 }.take(45 - 10 * number).forEach { colony ->
+                    harvest.createEntry(HarvestEntryInput(older.meta.id, colony.value.meta.id, "${8 + rnd.nextInt(14)},${rnd.nextInt(10)}"))
+                }
+            }
+            created.drop(3).take(36).forEach { colony ->
+                harvest.createEntry(HarvestEntryInput(batch.meta.id, colony.value.meta.id, "${9 + rnd.nextInt(14)},${rnd.nextInt(10)}"))
+            }
+            created.drop(3).take(14).forEachIndexed { offset, colony ->
+                removals.create(HarvestRemovalInput(colony.value.meta.id, today.minusDays(1L + offset % 2), "${5 + rnd.nextInt(5)}", honeyType = care.honeyType, personId = team[offset % team.size].meta.id), Grams(2_250))
+            }
             // TT-01, VL-02: some hours and a trip of this month, for the business screens.
             val month = today.withDayOfMonth(1)
             timeEntries.create(hans.meta.id, TimeEntryInput(month, 150, ActivityType.INSPECTION, apiaryId = home.value.meta.id))
             timeEntries.create(hans.meta.id, TimeEntryInput(month, 90, ActivityType.HARVEST, notes = care.purpose))
+            val days = today.dayOfMonth - 1
+            listOf(ActivityType.INSPECTION, ActivityType.TREATMENT, ActivityType.FEEDING, ActivityType.APIARY_WORK, ActivityType.HARVEST, ActivityType.HONEY_PROCESSING, ActivityType.ADMINISTRATION)
+                .forEachIndexed { index, activity ->
+                    timeEntries.create(team[index % team.size].meta.id.takeIf { index % 2 == 0 } ?: hans.meta.id, TimeEntryInput(month.plusDays(minOf(index * 2 + 1, days).toLong()), 120 + index * 45, activity, apiaryId = apiaryList[index % apiaryList.size].value.meta.id))
+                }
             val pickup = (vehicles.create(VehicleInput("Pickup", "BZ 123 AB")) as WriteResult.Saved).value
             trips.create(hans.meta.id, TripInput(month, pickup.meta.id, startKm = 48200, endKm = 48231, fromApiaryId = home.value.meta.id, toText = care.destination, purpose = care.purpose))
+            var odometer = 48231
+            bulk.trips.forEachIndexed { index, destination ->
+                val distance = 14 + rnd.nextInt(60)
+                trips.create(hans.meta.id, TripInput(month.plusDays(minOf(index * 3 + 2, days).toLong()), pickup.meta.id, startKm = odometer, endKm = odometer + distance, fromApiaryId = home.value.meta.id, toText = destination, purpose = care.purpose))
+                odometer += distance
+            }
             // TT-08: the notice is read, so the screenshot shows the hours.
             settings.setTimeNoticeSeen()
         }
@@ -448,7 +584,8 @@ class ScreenshotTest {
         capture(locale, "8-inspection-edit")
 
         clickTab(R.string.nav_due)
-        composeRule.waitForText(care.generalTask)
+        // Many items are due; the list starts with the overdue ones.
+        composeRule.waitForText(composeRule.activity.getString(RemindersR.string.reminders_due_overdue, "").trim())
         capture(locale, "9-due")
 
         // Tapping the active area again returns to its start screen.
@@ -572,8 +709,9 @@ class ScreenshotTest {
         composeRule.waitForText(composeRule.activity.getString(R.string.breeding_formation))
         capture(locale, "29-breeding")
         clickShown(R.string.breeding_queens)
-        composeRule.waitForText(QUEEN_YEARS.first().toString())
-        composeRule.onAllNodes(hasText(QUEEN_YEARS.first().toString(), substring = true), useUnmergedTree = true)[0].performClick()
+        // 100 queens: scroll to the one with the Körung result.
+        composeRule.waitFor(hasScrollAction()).performScrollToNode(hasText(HERO_QUEEN_NUMBER, substring = true))
+        composeRule.onAllNodes(hasText(HERO_QUEEN_NUMBER, substring = true), useUnmergedTree = true)[0].performClick()
         composeRule.waitForText(composeRule.activity.getString(QueensR.string.queens_koerung))
         // The button below the results brings the results into view with their heading.
         composeRule.onNode(hasText(composeRule.activity.getString(QueensR.string.queens_koerung_add))).performScrollTo()
@@ -654,6 +792,8 @@ class ScreenshotTest {
 
         /** The queen years of the three sample colonies, the first one marked. */
         val QUEEN_YEARS = listOf(2025, 2026, 2024)
+        const val HERO_QUEEN_NUMBER = "H-25-001"
+        const val OPERATION_SEED = 20261119
         const val RELEASE_APP_NAME = "HiveDirector"
         const val BATCH_CODE = "2026-10-A"
         const val CONTACT_NAME = "Anna Huber"

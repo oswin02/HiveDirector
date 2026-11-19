@@ -13,7 +13,9 @@ Die **Einstellungen** erreichst du unter **Mehr** → **Einstellungen**. Sie gel
 ## Etiketten und Scanner
 
 - **QR-Etiketten:** Etikettenbreite, Etikettenhöhe, Seitenrand und Abstand in Millimetern. Es passen so viele Etiketten auf eine A4-Seite, wie die Maße erlauben. Passt keines, sagt dir die App das.
-- **Zeile mit App-Symbol und hivedirector.app** und **Beutentyp** schalten Zeilen auf dem Etikett ein oder aus. Außerdem wählst du, ob jede Kamera die Etiketten lesen darf oder nur HiveDirector.
+- **Zeile mit App-Symbol und hivedirector.app** schaltet die Zeile mit dem App-Symbol unten auf dem Etikett ein oder aus (voreingestellt an).
+- **Beutentyp** schaltet den Namen des Typs als schmalen Streifen am linken Rand des Etiketts ein, von unten nach oben gelesen (voreingestellt aus). Die Farbe des Rahmens zeigt den Typ immer.
+- Außerdem wählst du, ob jede Kamera die Etiketten lesen darf oder nur HiveDirector.
 - **Scannerdaten:** erlaubt der Scan-Bibliothek von Google, Angaben zur Nutzung zu senden. Ohne Zustimmung bleibt die Kamera der App aus.
 
 ## Beutentypen

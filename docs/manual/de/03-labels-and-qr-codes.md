@@ -15,7 +15,7 @@ Jede Beute bekommt ein Etikett mit QR-Code. Scannst du es, öffnet die App sofor
 
 ![Etiketten auf Vorrat](../../screenshots/de-12-labels-in-advance.png)
 
-Jedes Etikett zeigt den QR-Code, die Nummer der Beute und, wenn vorhanden, ihren Namen. Auf jedem Etikett ist ein dünner Schnittrahmen. Die Etiketten liegen Kante an Kante, ein Schnitt trennt also zwei Nachbarn. Schneide sie auseinander, lege sie mit etwas Abstand auf Laminierfolie, laminiere sie und schneide sie mit Folienrand aus. So halten sie Wind und Wetter aus.
+Jedes Etikett zeigt den QR-Code, die Nummer der Beute und, wenn vorhanden, ihren Namen. Der Rahmen hat die Farbe des Beutentyps (zum Beispiel Dadant blau, Zander grün, Ablegerkasten orange), Beuten ohne Typ und Etiketten auf Vorrat sind honigfarben. Den Namen des Typs kannst du in den Einstellungen als Streifen am Rand einschalten. Auf jedem Etikett ist ein dünner Schnittrahmen. Die Etiketten liegen Kante an Kante, ein Schnitt trennt also zwei Nachbarn. Schneide sie auseinander, lege sie mit etwas Abstand auf Laminierfolie, laminiere sie und schneide sie mit Folienrand aus. So halten sie Wind und Wetter aus.
 
 > **Tipp:** Größe, Seitenrand und Abstand der Etiketten stellst du unter **Mehr** → **Einstellungen** ein. Voreingestellt sind 3 × 4 Etiketten von 60 × 65 mm auf einer A4-Seite. Ist die Einstellung so, dass kein Etikett auf die Seite passt, sagt dir die App das.
 

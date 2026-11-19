@@ -98,6 +98,8 @@ dependencies {
     testImplementation(libs.androidx.compose.ui.test.junit4)
     testImplementation(libs.androidx.test.espresso.core)
     testImplementation(libs.roborazzi)
+    // The screenshot tour backdates the stays of its hives in the database (the repositories always start a stay today).
+    testImplementation(libs.androidx.room.runtime)
 }
 
 // README screenshots (docs/07-decisions/0020-screenshots-per-release.md): `test` only renders them,

@@ -13,7 +13,9 @@ You reach the **Settings** under **More** → **Settings**. They apply to this p
 ## Labels and scanner
 
 - **QR labels:** Label width, label height, page margin and gap in millimetres. As many labels fit on an A4 page as the sizes allow. If none fits, the app tells you.
-- **Line with the app icon and hivedirector.app** and **Hive type** switch lines on the label on or off. You also choose whether any camera may read the labels or only HiveDirector.
+- **Line with the app icon and hivedirector.app** switches the line with the app icon at the bottom of the label on or off (on by default).
+- **Hive type** switches the name of the type on as a narrow strip along the left edge of the label, read from bottom to top (off by default). The colour of the frame always shows the type.
+- You also choose whether any camera may read the labels or only HiveDirector.
 - **Scanner data:** allows Google's scanning library to send usage data. Without consent the camera of the app stays off.
 
 ## Hive types
