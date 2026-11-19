@@ -7,20 +7,27 @@ import de.oswaldpitscheider.hivedirector.feature.reminders.DueOverviewRoute
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 
-// Screens and navigation, ADR 0054: the areas Colonies, Apiaries, Due, Business and More.
+// Screens and navigation, ADR 0078: the areas Bees, Due, Breeding, Business and More.
 class TopLevelDestinationTest {
 
     @Test
-    fun `LO-05 the bottom bar has the areas colonies, apiaries, due, business and more`() {
-        assertEquals(
-            listOf(TopLevelDestination.COLONIES, TopLevelDestination.APIARIES, TopLevelDestination.DUE, TopLevelDestination.BUSINESS, TopLevelDestination.MORE),
-            TopLevelDestination.entries,
-        )
+    fun `LO-05 the bottom bar has the areas bees, due, breeding, business and more`() {
+        assertEquals(listOf(NavArea.BEES, NavArea.DUE, NavArea.BREEDING, NavArea.BUSINESS, NavArea.MORE), NavArea.entries)
     }
 
     @Test
-    fun `LO-17 colonies is the area back leads to`() {
+    fun `LO-05 bees has the two views colonies and apiaries, every other area one`() {
+        assertEquals(listOf(TopLevelDestination.COLONIES, TopLevelDestination.APIARIES), NavArea.BEES.views)
+        assertEquals(listOf(TopLevelDestination.DUE), NavArea.DUE.views)
+        assertEquals(listOf(TopLevelDestination.BREEDING), NavArea.BREEDING.views)
+        assertEquals(listOf(TopLevelDestination.BUSINESS), NavArea.BUSINESS.views)
+        assertEquals(listOf(TopLevelDestination.MORE), NavArea.MORE.views)
+    }
+
+    @Test
+    fun `LO-17 bees is the area back leads to, on the colonies`() {
         assertEquals(TopLevelDestination.COLONIES, TopLevelDestination.START)
+        assertEquals(NavArea.BEES, TopLevelDestination.START.area)
     }
 
     @Test
@@ -29,7 +36,10 @@ class TopLevelDestinationTest {
     }
 
     @Test
-    fun `LO-05 every area has its own start screen`() {
-        assertEquals(listOf(ColonyListRoute, ApiariesRoute, DueOverviewRoute, BusinessRoute, MoreRoute), TopLevelDestination.entries.map { it.root })
+    fun `LO-05 every view has its own start screen`() {
+        assertEquals(
+            listOf(ColonyListRoute, ApiariesRoute, DueOverviewRoute, BreedingRoute, BusinessRoute, MoreRoute),
+            TopLevelDestination.entries.map { it.root },
+        )
     }
 }

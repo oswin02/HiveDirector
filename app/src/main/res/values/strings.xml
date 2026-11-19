@@ -1,6 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name" translatable="false">HiveDirector</string>
+    <string name="nav_bees">Bees</string>
+    <string name="nav_breeding">Breeding</string>
+    <string name="breeding_queens">Queens</string>
+    <string name="breeding_formation">Colony formation</string>
+    <string name="breeding_formed">Formed colonies</string>
     <string name="nav_colonies">Colonies</string>
     <string name="nav_apiaries">Apiaries</string>
     <string name="nav_due">Due</string>

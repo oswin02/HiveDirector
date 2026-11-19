@@ -259,8 +259,5 @@
     <string name="hives_error_phone_missing">Gib eine Telefonnummer ein</string>
     <string name="hives_error_phone_invalid">Mindestens 3 Ziffern; nur Ziffern, Leerzeichen und + - ( ) /, höchstens 30 Zeichen</string>
     <string name="hives_error_name_too_long">Höchstens 60 Zeichen</string>
-    <string name="hives_queens">Königinnen</string>
-    <string name="hives_formation">Völkerbildung</string>
-    <string name="hives_formed">Gebildete Völker</string>
     <string name="hives_form_colony">Volk bilden</string>
 </resources>

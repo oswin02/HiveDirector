@@ -101,25 +101,19 @@ fun EntryProviderScope<NavKey>.hivesEntries(
     colonySections: @Composable (colonyId: UUID) -> Unit,
     apiaryTasks: @Composable (apiaryId: UUID) -> Unit,
     historyRows: ColonyHistoryRows,
-    /** QN-01: the list of queens, from another feature. */
-    queens: () -> Unit,
-    /** CF-02: the form of a colony formation, from another feature. */
-    formation: () -> Unit,
-    /** CF-12: the list of the formed colonies, from another feature. */
-    formed: () -> Unit,
+    /** LO-05: the switch "Colonies | Apiaries" of the area Bees, from `:app`, at the top of both start screens. */
+    beesSwitch: @Composable () -> Unit,
     /** CF-02: the same form with this colony as the mother colony. */
     formColony: (UUID) -> Unit,
 ) {
-    entry<ApiariesRoute> { ApiaryOverview(navigate, onBack = null) }
+    entry<ApiariesRoute> { ApiaryOverview(navigate, onBack = null, beesSwitch = beesSwitch) }
     entry<ColonyListRoute> {
         ColonyListScreen(
             onAdd = { navigate(ColonyEditRoute(null)) },
             onOpen = { navigate(ColonyDetailRoute(it)) },
             selecting = selecting,
             onMigrate = { navigate(MigrateRoute(it)) },
-            onQueens = queens,
-            onFormation = formation,
-            onFormed = formed,
+            beesSwitch = beesSwitch,
         )
     }
     entry<ApiaryColoniesRoute> { route ->
@@ -128,9 +122,6 @@ fun EntryProviderScope<NavKey>.hivesEntries(
             onOpen = { navigate(ColonyDetailRoute(it)) },
             selecting = selecting,
             onMigrate = { navigate(MigrateRoute(it)) },
-            onQueens = queens,
-            onFormation = formation,
-            onFormed = formed,
             apiaryId = route.apiaryId,
             onBack = back,
             onEditApiary = { navigate(ApiaryEditRoute(route.apiaryId)) },
@@ -230,11 +221,12 @@ fun EntryProviderScope<NavKey>.hivesEntries(
 }
 
 @Composable
-private fun ApiaryOverview(navigate: (NavKey) -> Unit, onBack: (() -> Unit)?) {
+private fun ApiaryOverview(navigate: (NavKey) -> Unit, onBack: (() -> Unit)?, beesSwitch: @Composable () -> Unit) {
     ApiaryOverviewScreen(
         onAdd = { navigate(ApiaryEditRoute(null)) },
         onOpen = { navigate(ApiaryColoniesRoute(it)) },
         onContacts = { navigate(ContactsRoute) },
         onBack = onBack,
+        beesSwitch = beesSwitch,
     )
 }

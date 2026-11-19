@@ -48,6 +48,8 @@ internal fun ApiaryOverviewScreen(
     /** AC-17: the contacts, from the menu. */
     onContacts: () -> Unit,
     onBack: (() -> Unit)? = null,
+    /** LO-05: the switch "Colonies | Apiaries" of the area Bees, from `:app`. */
+    beesSwitch: @Composable () -> Unit = {},
     viewModel: ApiaryOverviewViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -64,6 +66,7 @@ internal fun ApiaryOverviewScreen(
     ) { padding ->
         val navigate = rememberNavigate()
         Column(Modifier.padding(padding)) {
+            beesSwitch()
             // AC-08: only once a contact has apiaries.
             if (contactFilter.options.isNotEmpty()) {
                 Column(Modifier.padding(horizontal = 16.dp, vertical = 4.dp)) {

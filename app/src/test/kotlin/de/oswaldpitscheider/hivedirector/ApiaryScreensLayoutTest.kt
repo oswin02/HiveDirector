@@ -132,7 +132,7 @@ class ApiaryScreensLayoutTest {
     }
 
     private fun openApiaries() {
-        composeRule.waitFor(hasText(text(R.string.nav_apiaries)) and SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Tab)).performClick()
+        composeRule.waitFor(hasText(text(R.string.nav_apiaries)) and SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.RadioButton)).performClick()
     }
 
     private fun text(resId: Int) = composeRule.activity.getString(resId)

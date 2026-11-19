@@ -74,12 +74,6 @@ internal fun ColonyListScreen(
     selecting: SelectingActions,
     /** WA-12: migrates the hives of an apiary or of the selected colonies. */
     onMigrate: (MigrateSource) -> Unit,
-    /** QN-01: opens the list of queens. */
-    onQueens: () -> Unit,
-    /** CF-02: opens the form of a colony formation, from another feature. */
-    onFormation: () -> Unit,
-    /** CF-12: opens the list of the formed colonies, from another feature. */
-    onFormed: () -> Unit,
     apiaryId: UUID? = null,
     onBack: (() -> Unit)? = null,
     /** LF-17: edits the apiary; only for the colonies of one apiary. */
@@ -88,6 +82,8 @@ internal fun ColonyListScreen(
     apiaryTasks: @Composable () -> Unit = {},
     /** AC-07: the contact of the apiary with call and copy, above the search. */
     apiaryContact: @Composable () -> Unit = {},
+    /** LO-05: the switch "Colonies | Apiaries" of the area Bees, from `:app`; only on the list of all colonies. */
+    beesSwitch: @Composable () -> Unit = {},
     viewModel: ColonyListViewModel = hiltViewModel(key = "colonies/$apiaryId"),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -114,7 +110,7 @@ internal fun ColonyListScreen(
                 IconButton(onClick = onAdd) {
                     Icon(painterResource(UiR.drawable.ic_add), stringResource(R.string.hives_colony_add))
                 }
-                ColonyListMenu(apiaryId, selecting, onEditApiary, onMigrate, onQueens, onFormation, onFormed, onSelectAll = viewModel::selectAll)
+                ColonyListMenu(apiaryId, selecting, onEditApiary, onMigrate, onSelectAll = viewModel::selectAll)
             }
         },
     ) { padding ->
@@ -127,6 +123,7 @@ internal fun ColonyListScreen(
             )
         }
         Column(Modifier.padding(padding)) {
+            if (apiaryId == null && !inSelection) beesSwitch()
             if (!inSelection) apiaryContact()
             FilterChips(state.filter, apiaryId != null, viewModel::setFilter)
             Column(Modifier.padding(horizontal = 16.dp, vertical = 4.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {

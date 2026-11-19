@@ -64,12 +64,12 @@ class AdaptiveNavigationTest {
     @Test
     @Config(qualifiers = "w360dp-h720dp")
     fun `LS-01 in a compact window the areas are in the bottom bar, as before`() {
-        val apiaries = tab(R.string.nav_apiaries).getUnclippedBoundsInRoot()
+        val bees = tab(R.string.nav_bees).getUnclippedBoundsInRoot()
         val due = tab(R.string.nav_due).getUnclippedBoundsInRoot()
 
         assertTrue("$due", due.top > 600.dp)
-        assertEquals(apiaries.top, due.top)
-        assertTrue(due.left >= apiaries.right)
+        assertEquals(bees.top, due.top)
+        assertTrue(due.left >= bees.right)
     }
 
     @Test
@@ -93,13 +93,13 @@ class AdaptiveNavigationTest {
     @Test
     @Config(qualifiers = "w800dp-h1280dp")
     fun `LS-01 from medium width the areas are in a navigation rail at the left edge, in the same order`() {
-        val apiaries = tab(R.string.nav_apiaries).getUnclippedBoundsInRoot()
+        val bees = tab(R.string.nav_bees).getUnclippedBoundsInRoot()
         val due = tab(R.string.nav_due).getUnclippedBoundsInRoot()
         val more = tab(R.string.nav_more).getUnclippedBoundsInRoot()
 
         assertTrue("$due", due.right < 120.dp)
-        assertEquals(apiaries.left, due.left)
-        assertTrue(apiaries.bottom <= due.top && due.bottom <= more.top)
+        assertEquals(bees.left, due.left)
+        assertTrue(bees.bottom <= due.top && due.bottom <= more.top)
     }
 
     @Test
@@ -130,10 +130,10 @@ class AdaptiveNavigationTest {
     @Config(qualifiers = "w800dp-h1280dp")
     fun `LS-02 with the rail the scan button sits at the top of the rail, on the start screens only`() {
         val scan = scanButton().getUnclippedBoundsInRoot()
-        val apiaries = tab(R.string.nav_apiaries).getUnclippedBoundsInRoot()
+        val bees = tab(R.string.nav_bees).getUnclippedBoundsInRoot()
 
         assertTrue("$scan", scan.right < 120.dp)
-        assertTrue(scan.bottom <= apiaries.top)
+        assertTrue(scan.bottom <= bees.top)
 
         openSettings()
 

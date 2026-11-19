@@ -23,7 +23,7 @@ import de.oswaldpitscheider.hivedirector.navigation.BusinessEntries
 import de.oswaldpitscheider.hivedirector.navigation.BusinessStartScreen
 import de.oswaldpitscheider.hivedirector.navigation.BusinessStartState
 import de.oswaldpitscheider.hivedirector.navigation.BusinessStartViewModel
-import de.oswaldpitscheider.hivedirector.navigation.TopLevelDestination
+import de.oswaldpitscheider.hivedirector.navigation.NavArea
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
@@ -44,9 +44,9 @@ class BusinessStartTest {
     private fun text(id: Int) = androidx.test.platform.app.InstrumentationRegistry.getInstrumentation().targetContext.getString(id)
 
     @Test
-    fun `BU-01 the bottom bar has the area Business after Due`() {
-        val areas = TopLevelDestination.entries
-        assertEquals(areas.indexOf(TopLevelDestination.DUE) + 1, areas.indexOf(TopLevelDestination.BUSINESS))
+    fun `BU-01 the bottom bar has the area Business after Breeding`() {
+        val areas = NavArea.entries
+        assertEquals(areas.indexOf(NavArea.BREEDING) + 1, areas.indexOf(NavArea.BUSINESS))
     }
 
     @Test

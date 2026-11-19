@@ -1,6 +1,7 @@
 package de.oswaldpitscheider.hivedirector.navigation
 
 import androidx.navigation3.runtime.NavKey
+import de.oswaldpitscheider.hivedirector.feature.hives.ApiariesRoute
 import de.oswaldpitscheider.hivedirector.feature.hives.ApiaryColoniesRoute
 import de.oswaldpitscheider.hivedirector.feature.hives.ColonyListRoute
 import de.oswaldpitscheider.hivedirector.feature.reminders.DueOverviewRoute
@@ -175,5 +176,52 @@ class AppBackStackTest {
     fun `ER-08 the trail names the screen by its type, without the record it shows`() {
         assertEquals("ColonyList", screenName(ColonyListRoute))
         assertEquals("Detail", screenName(Detail("Linde")))
+    }
+
+    @Test
+    fun `LO-15 each view of bees keeps its own history`() {
+        backStack.navigate(Detail("colony"))
+
+        backStack.select(TopLevelDestination.APIARIES)
+        assertEquals(listOf(ApiariesRoute), backStack.state.value.entries)
+        backStack.navigate(Detail("apiary"))
+        backStack.select(TopLevelDestination.COLONIES)
+
+        assertEquals(listOf(ColonyListRoute, Detail("colony")), backStack.state.value.entries)
+        backStack.select(TopLevelDestination.APIARIES)
+        assertEquals(listOf(ApiariesRoute, Detail("apiary")), backStack.state.value.entries)
+    }
+
+    @Test
+    fun `LO-16 LO-05 bees opens on the view used last, and a tap on bees from another area returns to it`() {
+        backStack.select(TopLevelDestination.APIARIES)
+        backStack.navigate(Detail("apiary"))
+        backStack.select(TopLevelDestination.DUE)
+
+        backStack.selectArea(NavArea.BEES)
+
+        assertEquals(NavigationState(TopLevelDestination.APIARIES, listOf(ApiariesRoute, Detail("apiary"))), backStack.state.value)
+        assertEquals(NavArea.BEES, backStack.state.value.area)
+    }
+
+    @Test
+    fun `LS-01 a tap on the area that is shown returns to the start screen of its view`() {
+        backStack.select(TopLevelDestination.APIARIES)
+        backStack.navigate(Detail("apiary"))
+
+        backStack.selectArea(NavArea.BEES)
+
+        assertEquals(NavigationState(TopLevelDestination.APIARIES, listOf(ApiariesRoute)), backStack.state.value)
+    }
+
+    @Test
+    fun `LO-17 back on the start screen of another area goes to bees on the view used last, back on bees leaves the app`() {
+        backStack.select(TopLevelDestination.APIARIES)
+        backStack.selectArea(NavArea.BREEDING)
+
+        assertTrue(backStack.back())
+        assertEquals(TopLevelDestination.APIARIES, backStack.state.value.selected)
+
+        assertFalse(backStack.back())
     }
 }

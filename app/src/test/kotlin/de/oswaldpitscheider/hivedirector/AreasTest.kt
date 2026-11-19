@@ -56,10 +56,38 @@ class AreasTest {
 
     @Test
     fun `LO-15 the area apiaries shows the apiary overview also with one apiary`() {
-        tab(R.string.nav_apiaries).performClick()
+        view(R.string.nav_apiaries).performClick()
 
         composeRule.waitFor(hasContentDescription(text(HivesR.string.hives_apiary_add)))
         composeRule.waitForText("Hiebler")
+    }
+
+    @Test
+    fun `LO-05 the bar has Bees, Due, Breeding, Business and More, and the switch of Bees is at the top`() {
+        view(R.string.nav_colonies).assertExists()
+        view(R.string.nav_apiaries).assertExists()
+        listOf(R.string.nav_bees, R.string.nav_due, R.string.nav_breeding, R.string.nav_business, R.string.nav_more).forEach { tab(it).assertExists() }
+        composeRule.onAllNodes(hasText(text(R.string.nav_colonies)) and SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Tab)).assertCountEquals(0)
+        composeRule.onAllNodes(hasText(text(R.string.nav_apiaries)) and SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Tab)).assertCountEquals(0)
+    }
+
+    @Test
+    fun `LO-15 the switch is only on the start screens, not on the colonies of an apiary`() {
+        view(R.string.nav_apiaries).performClick()
+        composeRule.waitForText("Hiebler")
+        composeRule.onNode(hasText("Hiebler")).performClick()
+
+        composeRule.waitFor(hasContentDescription(text(HivesR.string.hives_colony_add)))
+        composeRule.onAllNodes(hasText(text(R.string.nav_colonies)) and SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.RadioButton)).assertCountEquals(0)
+    }
+
+    @Test
+    fun `CF-01 CF-15 the area Breeding lists queens, colony formation and formed colonies`() {
+        tab(R.string.nav_breeding).performClick()
+
+        composeRule.waitForText(text(R.string.breeding_queens))
+        composeRule.waitForText(text(R.string.breeding_formation))
+        composeRule.waitForText(text(R.string.breeding_formed))
     }
 
     @Test
@@ -69,6 +97,9 @@ class AreasTest {
 
         composeRule.waitFor(hasContentDescription(text(HivesR.string.hives_hive_add)))
     }
+
+    /** A view of the switch of Bees. */
+    private fun view(label: Int) = composeRule.waitFor(hasText(text(label)) and SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.RadioButton))
 
     private fun tab(label: Int) = composeRule.waitFor(hasText(text(label)) and SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Tab))
 

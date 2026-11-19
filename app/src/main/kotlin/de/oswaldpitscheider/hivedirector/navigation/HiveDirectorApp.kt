@@ -108,7 +108,6 @@ import de.oswaldpitscheider.hivedirector.feature.stock.stockEntries
 import de.oswaldpitscheider.hivedirector.feature.formation.ColonyFormationRoute
 import de.oswaldpitscheider.hivedirector.feature.formation.ColonyFormationSection
 import de.oswaldpitscheider.hivedirector.feature.formation.FormationRoute
-import de.oswaldpitscheider.hivedirector.feature.formation.FormedColoniesRoute
 import de.oswaldpitscheider.hivedirector.feature.formation.formationEntries
 import de.oswaldpitscheider.hivedirector.feature.queens.AssessmentEditRoute
 import de.oswaldpitscheider.hivedirector.feature.queens.ColonyAssessment
@@ -120,7 +119,6 @@ import de.oswaldpitscheider.hivedirector.feature.queens.SugarTestEditRoute
 import de.oswaldpitscheider.hivedirector.feature.queens.QueenAssignRoute
 import de.oswaldpitscheider.hivedirector.feature.queens.QueenEditRoute
 import de.oswaldpitscheider.hivedirector.feature.queens.QueenRoute
-import de.oswaldpitscheider.hivedirector.feature.queens.QueensRoute
 import de.oswaldpitscheider.hivedirector.feature.queens.queensEntries
 import de.oswaldpitscheider.hivedirector.feature.time.timeEntries
 import de.oswaldpitscheider.hivedirector.feature.templates.BatchTemplateRoute
@@ -161,14 +159,14 @@ fun HiveDirectorApp(
     NavigationSuiteScaffold(
         navigationSuiteType = type,
         navigationItems = {
-            TopLevelDestination.entries.forEach { tab ->
+            NavArea.entries.forEach { area ->
                 NavigationSuiteItem(
-                    selected = tab == state.selected,
-                    onClick = { backStack.select(tab) },
-                    icon = { Icon(painterResource(tab.icon), contentDescription = null) },
-                    label = { Text(stringResource(tab.label)) },
+                    selected = area == state.area,
+                    onClick = { backStack.selectArea(area) },
+                    icon = { Icon(painterResource(area.icon), contentDescription = null) },
+                    label = { Text(stringResource(area.label)) },
                     navigationSuiteType = type,
-                    badge = if (tab == TopLevelDestination.MORE && unreadSyncNotices) ({ Badge() }) else null,
+                    badge = if (area == NavArea.MORE && unreadSyncNotices) ({ Badge() }) else null,
                 )
             }
         },
@@ -213,6 +211,7 @@ fun HiveDirectorApp(
                     openFilling = { batchId, fillingId -> backStack.navigate(FillingEditRoute(batchId, fillingId)) },
                 )
                 evaluationsEntries(back = { backStack.back() }, openSync = { backStack.navigate(SyncRoute) })
+                entry<BreedingRoute> { BreedingStartRoute(onOpen = backStack::navigate) }
                 entry<BusinessRoute> { BusinessStartRoute(onOpen = backStack::navigate) }
                 entry<MoreRoute> {
                     MoreScreen(
@@ -270,9 +269,7 @@ fun HiveDirectorApp(
                         harvest = { entry, batch -> HarvestHistoryRow(entry, batch) },
                         removal = { HarvestRemovalHistoryRow(it, onOpen = { backStack.navigate(RemovalEditRoute(it.colonyId, it.meta.id)) }) },
                     ),
-                    queens = { backStack.navigate(QueensRoute) },
-                    formation = { backStack.navigate(ColonyFormationRoute()) },
-                    formed = { backStack.navigate(FormedColoniesRoute) },
+                    beesSwitch = { BeesSwitch(state.selected, onSelect = backStack::select) },
                     formColony = { backStack.navigate(ColonyFormationRoute(it)) },
                 )
                 formationEntries(

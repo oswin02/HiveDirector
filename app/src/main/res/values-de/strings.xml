@@ -1,6 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- German translations. Every translatable string in values/strings.xml needs an entry here. -->
 <resources>
+    <string name="nav_bees">Bienen</string>
+    <string name="nav_breeding">Zucht</string>
+    <string name="breeding_queens">Königinnen</string>
+    <string name="breeding_formation">Völkerbildung</string>
+    <string name="breeding_formed">Gebildete Völker</string>
     <string name="nav_colonies">Völker</string>
     <string name="nav_apiaries">Stände</string>
     <string name="nav_due">Fällig</string>

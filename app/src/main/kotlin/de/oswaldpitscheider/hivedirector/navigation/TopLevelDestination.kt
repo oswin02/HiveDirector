@@ -9,17 +9,31 @@ import de.oswaldpitscheider.hivedirector.feature.hives.ColonyListRoute
 import de.oswaldpitscheider.hivedirector.feature.reminders.DueOverviewRoute
 import de.oswaldpitscheider.hivedirector.core.ui.R as UiR
 
-/** The areas of the bottom bar, in display order, with the start screen of each (LO-05, ADR 0054). */
-enum class TopLevelDestination(val root: NavKey, @param:StringRes val label: Int, @param:DrawableRes val icon: Int) {
-    COLONIES(ColonyListRoute, R.string.nav_colonies, UiR.drawable.ic_emoji_nature),
-    APIARIES(ApiariesRoute, R.string.nav_apiaries, UiR.drawable.ic_location_on),
-    DUE(DueOverviewRoute, R.string.nav_due, UiR.drawable.ic_event_upcoming),
-    BUSINESS(BusinessRoute, R.string.nav_business, UiR.drawable.ic_work),
-    MORE(MoreRoute, R.string.nav_more, UiR.drawable.ic_menu),
+/** The areas of the bottom bar and the navigation rail, in display order (LO-05, ADR 0078). "Bees" has two views. */
+enum class NavArea(@param:StringRes val label: Int, @param:DrawableRes val icon: Int) {
+    BEES(R.string.nav_bees, UiR.drawable.ic_emoji_nature),
+    DUE(R.string.nav_due, UiR.drawable.ic_event_upcoming),
+    BREEDING(R.string.nav_breeding, UiR.drawable.ic_hive),
+    BUSINESS(R.string.nav_business, UiR.drawable.ic_work),
+    MORE(R.string.nav_more, UiR.drawable.ic_menu),
+    ;
+
+    /** The views of the area, in display order; each keeps its own history (LO-15). */
+    val views: List<TopLevelDestination> get() = TopLevelDestination.entries.filter { it.area == this }
+}
+
+/** The views with a start screen each: one per area, two for "Bees" (the switch "Colonies | Apiaries"). */
+enum class TopLevelDestination(val root: NavKey, val area: NavArea) {
+    COLONIES(ColonyListRoute, NavArea.BEES),
+    APIARIES(ApiariesRoute, NavArea.BEES),
+    DUE(DueOverviewRoute, NavArea.DUE),
+    BREEDING(BreedingRoute, NavArea.BREEDING),
+    BUSINESS(BusinessRoute, NavArea.BUSINESS),
+    MORE(MoreRoute, NavArea.MORE),
     ;
 
     companion object {
-        /** LO-17: the area back leads to. */
+        /** LO-17: the view back leads to. */
         val START: TopLevelDestination = COLONIES
     }
 }

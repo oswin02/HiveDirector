@@ -8,18 +8,23 @@ import kotlinx.coroutines.flow.asStateFlow
 
 /** The selected tab and the screens of its history; the last entry is shown. */
 data class NavigationState(val selected: TopLevelDestination, val entries: List<NavKey>) {
+    val area: NavArea get() = selected.area
+
     /** The scanner is reachable in one tap from every tab's start screen and from the colony list of an apiary (LS-02). */
     val showsScanButton: Boolean get() = entries.size == 1 || entries.last() is ApiaryColoniesRoute
 }
 
 /**
- * Back stack of the whole app (ADR 0018). Each tab keeps its own history.
- * Back on another tab's start screen goes to the start tab; back on the start tab's
- * start screen is not handled, so the app closes. [onShow] hears of every screen that comes to the front (ER-08).
+ * Back stack of the whole app (ADR 0018). Each view keeps its own history; "Bees" has two (LO-15).
+ * Back on the start screen of another area goes to "Bees", on the view used last; back on the start screen of "Bees"
+ * is not handled, so the app closes. [onShow] hears of every screen that comes to the front (ER-08).
  */
 class AppBackStack(private val onShow: (NavKey) -> Unit = {}) {
     private val histories: MutableMap<TopLevelDestination, List<NavKey>> =
         TopLevelDestination.entries.associateWith { listOf(it.root) }.toMutableMap()
+
+    /** The view of "Bees" shown last (LO-16). */
+    private var lastBees = TopLevelDestination.START
 
     private val _state = MutableStateFlow(stateOf(TopLevelDestination.START))
     val state: StateFlow<NavigationState> = _state.asStateFlow()
@@ -36,6 +41,12 @@ class AppBackStack(private val onShow: (NavKey) -> Unit = {}) {
         touched = true
         if (tab == _state.value.selected) histories[tab] = listOf(tab.root)
         show(tab)
+    }
+
+    /** A tap on [area] in the bar: "Bees" opens on the view used last; the area that is shown returns to its start screen. */
+    fun selectArea(area: NavArea) {
+        val target = if (area == NavArea.BEES) lastBees else area.views.first()
+        select(if (_state.value.area == area) _state.value.selected else target)
     }
 
     fun navigate(key: NavKey) {
@@ -61,8 +72,8 @@ class AppBackStack(private val onShow: (NavKey) -> Unit = {}) {
             show(tab)
             return true
         }
-        if (tab != TopLevelDestination.START) {
-            show(TopLevelDestination.START)
+        if (tab.area != NavArea.BEES) {
+            show(lastBees)
             return true
         }
         return false
@@ -73,6 +84,7 @@ class AppBackStack(private val onShow: (NavKey) -> Unit = {}) {
     /** Shows [tab] and reports the screen in front when it changed (ER-08). */
     private fun show(tab: TopLevelDestination) {
         val before = _state.value.entries.last()
+        if (tab.area == NavArea.BEES) lastBees = tab
         _state.value = stateOf(tab)
         val front = _state.value.entries.last()
         if (front != before) onShow(front)

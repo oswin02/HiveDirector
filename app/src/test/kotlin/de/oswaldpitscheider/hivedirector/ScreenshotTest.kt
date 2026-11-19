@@ -399,7 +399,7 @@ class ScreenshotTest {
         capture(locale, "1-more")
 
         // LO-04, LO-15: the area Apiaries shows the apiary overview.
-        clickTab(R.string.nav_apiaries)
+        clickView(R.string.nav_apiaries)
         composeRule.waitForText(first)
         capture(locale, "2-apiaries")
 
@@ -424,8 +424,8 @@ class ScreenshotTest {
 
         // LO-14: the area Colonies lists all colonies.
         val firstColony = colonySample.first().name!!
-        clickTab(R.string.nav_colonies)
-        clickTab(R.string.nav_colonies)
+        clickView(R.string.nav_colonies)
+        clickView(R.string.nav_colonies)
         composeRule.waitForText(firstColony)
         capture(locale, "6-colonies")
 
@@ -452,8 +452,8 @@ class ScreenshotTest {
         capture(locale, "9-due")
 
         // Tapping the active area again returns to its start screen.
-        clickTab(R.string.nav_colonies)
-        clickTab(R.string.nav_colonies)
+        clickView(R.string.nav_colonies)
+        clickView(R.string.nav_colonies)
         composeRule.waitForText(firstColony)
         composeRule.onNode(hasText(firstColony)).performClick()
         composeRule.waitForText(care.product)
@@ -500,16 +500,16 @@ class ScreenshotTest {
         capture(locale, "15-people")
 
         // WA-06, WA-07: the colonies of an apiary with what was inspected today and the filter for the open ones.
-        clickTab(R.string.nav_apiaries)
-        clickTab(R.string.nav_apiaries)
+        clickView(R.string.nav_apiaries)
+        clickView(R.string.nav_apiaries)
         composeRule.waitForText(first)
         composeRule.onNode(hasText(first)).performClick()
         composeRule.waitForText(composeRule.activity.getString(HivesR.string.hives_filter_open_today))
         capture(locale, "16-today")
 
         // WA-12: migrating the hives of an apiary, started from its colony list.
-        clickTab(R.string.nav_apiaries)
-        clickTab(R.string.nav_apiaries)
+        clickView(R.string.nav_apiaries)
+        clickView(R.string.nav_apiaries)
         composeRule.waitForText(first)
         composeRule.onNode(hasText(first)).performClick()
         clickInMenu(HivesR.string.hives_migrate)
@@ -565,9 +565,13 @@ class ScreenshotTest {
         capture(locale, "27-evaluations")
 
         // QN-08, BT-06, KO-06: the page of the first queen with her Körung result, the assessment and the traits of her colony.
-        clickTab(R.string.nav_colonies)
-        clickTab(R.string.nav_colonies)
-        clickInMenu(HivesR.string.hives_queens)
+        clickView(R.string.nav_colonies)
+        clickView(R.string.nav_colonies)
+        // CF-01: the queens are a module of the area Breeding.
+        clickTab(R.string.nav_breeding)
+        composeRule.waitForText(composeRule.activity.getString(R.string.breeding_formation))
+        capture(locale, "29-breeding")
+        clickShown(R.string.breeding_queens)
         composeRule.waitForText(QUEEN_YEARS.first().toString())
         composeRule.onAllNodes(hasText(QUEEN_YEARS.first().toString(), substring = true), useUnmergedTree = true)[0].performClick()
         composeRule.waitForText(composeRule.activity.getString(QueensR.string.queens_koerung))
@@ -577,8 +581,8 @@ class ScreenshotTest {
         capture(locale, "28-queen-koerung")
 
         // AC-03, AC-07: the contact of an apiary opens from its page, with call, copy and its apiaries.
-        clickTab(R.string.nav_apiaries)
-        clickTab(R.string.nav_apiaries)
+        clickView(R.string.nav_apiaries)
+        clickView(R.string.nav_apiaries)
         composeRule.waitForText(first)
         composeRule.onNode(hasText(first)).performClick()
         composeRule.waitForText(CONTACT_NAME)
@@ -600,6 +604,14 @@ class ScreenshotTest {
             }
         }
         composeRule.waitForText(text)
+    }
+
+    /** LO-05: a view of the switch of Bees, reached from the start screen of Bees whatever was open before. */
+    private fun clickView(resId: Int) {
+        clickTab(R.string.nav_bees)
+        clickTab(R.string.nav_bees)
+        composeRule.onNode(hasText(composeRule.activity.getString(resId)) and SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.RadioButton)).performClick()
+        composeRule.waitForIdle()
     }
 
     /** A tap on an area of the bottom bar; its label may also be a screen's title. */
