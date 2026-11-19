@@ -81,13 +81,22 @@ def markdown_to_html(text, folder):
             table += "".join("<tr>" + "".join(f"<td>{_inline(c)}</td>" for c in row) + "</tr>" for row in body)
             out.append(table + "</tbody></table>")
         elif re.match(r"^(- |\d+\. )", line):
+            items = []  # (text, [sub-items])
             ordered = line[0].isdigit()
-            items = []
-            while i < len(lines) and re.match(r"^(- |\d+\. )", lines[i]):
-                items.append(re.sub(r"^(- |\d+\. )", "", lines[i]))
+            while i < len(lines) and re.match(r"^\s*(- |\d+\. )", lines[i]):
+                entry = lines[i]
+                text = re.sub(r"^\s*(- |\d+\. )", "", entry)
+                if entry[0].isspace() and items:
+                    items[-1][1].append(text)
+                else:
+                    items.append((text, []))
                 i += 1
             tag = "ol" if ordered else "ul"
-            out.append(f"<{tag}>" + "".join(f"<li>{_inline(item)}</li>" for item in items) + f"</{tag}>")
+            def render(item):
+                text, subs = item
+                inner = "".join(f"<li>{_inline(sub)}</li>" for sub in subs)
+                return f"<li>{_inline(text)}" + (f"<ul>{inner}</ul>" if subs else "") + "</li>"
+            out.append(f"<{tag}>" + "".join(render(item) for item in items) + f"</{tag}>")
         else:
             para = []
             while i < len(lines) and lines[i].strip() and not re.match(r"^(#|\||>|- |\d+\. |!\[)", lines[i]):
@@ -147,9 +156,9 @@ h2 { font-size: 14.5pt; color: #3b2a00; margin: 9mm 0 3mm; padding-left: 3.5mm; 
 h3 { font-size: 11.5pt; color: #7a5a00; margin: 6mm 0 2mm; break-after: avoid; }
 p { margin: 0 0 3mm; orphans: 3; widows: 3; }
 ol { list-style: none; counter-reset: step; padding: 0; margin: 3mm 0 4mm; }
-ol li { counter-increment: step; position: relative; padding: 1mm 0 1.5mm 10mm; }
-ol li::before { content: counter(step); position: absolute; left: 0; top: .6mm; width: 6.4mm; height: 6.4mm; line-height: 6.4mm; text-align: center; border-radius: 50%; background: #f5b02e; color: #3b2a00; font-weight: bold; font-size: 9pt; }
-ul { padding-left: 6mm; margin: 3mm 0 4mm; } ul li { margin: .8mm 0; } ul li::marker { color: #f5b02e; }
+ol > li { counter-increment: step; position: relative; padding: 1mm 0 1.5mm 10mm; }
+ol > li::before { content: counter(step); position: absolute; left: 0; top: .6mm; width: 6.4mm; height: 6.4mm; line-height: 6.4mm; text-align: center; border-radius: 50%; background: #f5b02e; color: #3b2a00; font-weight: bold; font-size: 9pt; }
+ul { padding-left: 6mm; margin: 3mm 0 4mm; } ul li { margin: .8mm 0; } ol > li > ul { margin: 1.5mm 0 1mm; } ul li::marker { color: #f5b02e; }
 table { border-collapse: separate; border-spacing: 0; width: 100%; margin: 4mm 0 5mm; border: 1px solid #ecd9a6; border-radius: 3mm; overflow: hidden; font-size: 9.8pt; }
 th { background: #f5b02e; color: #3b2a00; text-align: left; padding: 2.2mm 3mm; }
 td { padding: 2mm 3mm; vertical-align: top; border-top: 1px solid #f0e2bc; } tr:nth-child(even) td { background: #fff8e6; }
@@ -157,7 +166,7 @@ blockquote { margin: 4mm 0 5mm; padding: 3mm 4mm; background: #fff4d6; border-le
 blockquote strong:first-child { color: #9a6a00; }
 code { font-family: "DejaVu Sans Mono", monospace; font-size: 9pt; background: #f6efe0; padding: .2mm 1.2mm; border-radius: 1mm; }
 figure { margin: 5mm 0; text-align: center; break-inside: avoid; }
-figure img { max-width: 52%; max-height: 118mm; border-radius: 4mm; border: 1px solid #e3d3a4; box-shadow: 0 1.2mm 3.5mm rgba(59,42,0,.18); }
+figure img { max-width: 44%; max-height: 92mm; border-radius: 4mm; border: 1px solid #e3d3a4; box-shadow: 0 1.2mm 3.5mm rgba(59,42,0,.18); }
 figcaption { font-size: 8.8pt; color: #8a7a52; margin-top: 2mm; font-style: italic; }
 strong { color: #2a1d00; }
 """

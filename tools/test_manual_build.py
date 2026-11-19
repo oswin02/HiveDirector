@@ -40,6 +40,11 @@ class MarkdownTest(unittest.TestCase):
         self.assertIn("<ul><li>one</li><li>two</li></ul>", html)
         self.assertIn("<ol><li>first</li><li>second</li></ol>", html)
 
+    def test_an_indented_list_belongs_to_the_item_above_it(self):
+        html = self.html("1. Enter:\n   - one\n   - two\n2. Save.\n")
+
+        self.assertEqual("<ol><li>Enter:<ul><li>one</li><li>two</li></ul></li><li>Save.</li></ol>", html)
+
     def test_a_table_has_a_header_row(self):
         html = self.html("| Name | Use |\n|---|---|\n| Ab | cd |\n")
 
