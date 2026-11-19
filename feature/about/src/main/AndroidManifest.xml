@@ -12,5 +12,15 @@
                 android:name="android.support.FILE_PROVIDER_PATHS"
                 android:resource="@xml/error_report_paths" />
         </provider>
+        <!-- UM-02: the manual is opened from a read-only copy in the app's cache through this provider. -->
+        <provider
+            android:name=".ManualFileProvider"
+            android:authorities="${applicationId}.manual"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/manual_paths" />
+        </provider>
     </application>
 </manifest>

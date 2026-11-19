@@ -121,6 +121,7 @@ import de.oswaldpitscheider.hivedirector.feature.queens.QueenEditRoute
 import de.oswaldpitscheider.hivedirector.feature.queens.QueenRoute
 import de.oswaldpitscheider.hivedirector.feature.queens.queensEntries
 import de.oswaldpitscheider.hivedirector.feature.time.timeEntries
+import de.oswaldpitscheider.hivedirector.feature.about.rememberOpenManual
 import de.oswaldpitscheider.hivedirector.feature.templates.BatchTemplateRoute
 import de.oswaldpitscheider.hivedirector.feature.templates.TemplatesRoute
 import de.oswaldpitscheider.hivedirector.feature.templates.quick.ColonyQuickActions
@@ -142,6 +143,7 @@ fun HiveDirectorApp(
 ) {
     val state by backStack.state.collectAsState()
     val unreadSyncNotices = unreadSyncNotices()
+    val openManual = rememberOpenManual()
 
     // NavDisplay handles back only while the tab has more than one screen.
     BackHandler(enabled = state.entries.size == 1) {
@@ -222,6 +224,7 @@ fun HiveDirectorApp(
                         onSync = { backStack.navigate(SyncRoute) },
                         onPeople = { backStack.navigate(PeopleRoute) },
                         onSettings = { backStack.navigate(SettingsRoute) },
+                        onManual = openManual,
                         onAbout = { backStack.navigate(AboutRoute) },
                         unreadSyncNotices = unreadSyncNotices,
                     )

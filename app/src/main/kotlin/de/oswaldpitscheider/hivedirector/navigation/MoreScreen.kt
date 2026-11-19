@@ -26,6 +26,7 @@ internal fun MoreScreen(
     onSync: () -> Unit,
     onPeople: () -> Unit,
     onSettings: () -> Unit,
+    onManual: () -> Unit,
     onAbout: () -> Unit,
     unreadSyncNotices: Boolean,
 ) {
@@ -40,6 +41,8 @@ internal fun MoreScreen(
             Entry(R.string.more_sync, onSync, dot = unreadSyncNotices)
             Entry(R.string.more_people, onPeople)
             Entry(R.string.more_settings, onSettings)
+            // UM-01, UM-04: the manual is free, so nothing here asks the gate.
+            Entry(R.string.more_manual, onManual)
             Entry(R.string.more_about, onAbout)
         }
     }

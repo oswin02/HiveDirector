@@ -34,6 +34,7 @@
     <string name="more_sync">Sync</string>
     <string name="more_people">People</string>
     <string name="more_settings">Settings</string>
+    <string name="more_manual">User manual</string>
     <string name="more_about">About HiveDirector</string>
     <string name="shared_no_position_title">No position found</string>
     <string name="shared_no_position_text">No position found. If you shared a Google Maps link, the phone needs an internet connection to look it up. Otherwise press a point in your map app, tap its coordinates to copy them, then open the apiary in HiveDirector and tap \"Paste coordinates\".</string>

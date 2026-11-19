@@ -16,6 +16,16 @@ How to write entries (docs/04-architecture/tech-stack-and-build.md#release-notes
 
 ## [Unreleased]
 
+### Deutsch
+
+#### Neu
+- Betriebsanleitung: Unter „Mehr“ öffnet „Betriebsanleitung“ die Anleitung der App als PDF, in der Sprache der App, auch ohne Verbindung.
+
+### English
+
+#### New
+- User manual: under "More", "User manual" opens the manual of the app as a PDF, in the language of the app, also without a connection.
+
 ## [0.29.0] – 2026-11-19
 
 ### Deutsch

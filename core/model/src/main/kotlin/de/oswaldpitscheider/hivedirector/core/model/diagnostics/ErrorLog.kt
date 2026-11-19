@@ -20,6 +20,7 @@ enum class ErrorArea(val label: String) {
     MONEY("Income and expenses"),
     SALES("Sales"),
     EVALUATIONS("Evaluations"),
+    MANUAL("User manual"),
     CRASH("Crash"),
 }
 

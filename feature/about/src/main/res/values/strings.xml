@@ -28,4 +28,5 @@
     <string name="about_libraries_title">Third-party libraries</string>
     <string name="about_library_no_license">License not stated</string>
     <string name="about_library_no_text">The license text is not included. Look up the license by its name.</string>
+    <string name="about_manual_missing">This version of the app has no user manual yet.</string>
 </resources>
