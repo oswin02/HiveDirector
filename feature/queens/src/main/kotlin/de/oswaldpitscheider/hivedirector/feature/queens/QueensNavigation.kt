@@ -25,6 +25,9 @@ data class SugarTestEditRoute(val id: UUID?, val colonyId: UUID? = null) : NavKe
 /** BT-06: a yearly breeding assessment; a null [id] adds a new one of [colonyId]. */
 data class AssessmentEditRoute(val id: UUID?, val colonyId: UUID? = null) : NavKey
 
+/** KO-01: a Körung result; a null [id] records a new one of [queenId]. */
+data class KoerungEditRoute(val id: UUID?, val queenId: UUID? = null) : NavKey
+
 /** Screens of this feature, wired into the app's navigation by `:app` (ADR 0018). */
 fun EntryProviderScope<NavKey>.queensEntries(
     navigate: (NavKey) -> Unit,
@@ -41,11 +44,14 @@ fun EntryProviderScope<NavKey>.queensEntries(
             onAssign = { navigate(QueenAssignRoute(queenId = route.id)) },
             onOpenQueen = { navigate(QueenRoute(it)) },
             onOpenColony = openColony,
+            onAddKoerung = { navigate(KoerungEditRoute(null, route.id)) },
+            onOpenKoerung = { navigate(KoerungEditRoute(it)) },
         )
     }
     entry<QueenEditRoute> { route -> QueenEditScreen(id = route.id, colonyId = route.colonyId, onClose = back) }
     entry<NeedleTestEditRoute> { route -> NeedleTestEditScreen(id = route.id, colonyId = route.colonyId, onClose = back) }
     entry<SugarTestEditRoute> { route -> SugarTestEditScreen(id = route.id, colonyId = route.colonyId, onClose = back) }
+    entry<KoerungEditRoute> { route -> KoerungEditScreen(id = route.id, queenId = route.queenId, onClose = back) }
     entry<AssessmentEditRoute> { route -> AssessmentEditScreen(id = route.id, colonyId = route.colonyId, onClose = back) }
     entry<QueenAssignRoute> { route -> QueenAssignScreen(colonyId = route.colonyId, queenId = route.queenId, onClose = back) }
 }

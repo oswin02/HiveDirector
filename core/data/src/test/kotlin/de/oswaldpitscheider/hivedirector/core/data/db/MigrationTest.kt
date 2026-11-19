@@ -485,4 +485,18 @@ class MigrationTest {
         db.query("SELECT name, version FROM colony").use { it.moveToFirst(); assertEquals(listOf("Linde", "4"), (0 until it.columnCount).map(it::getString)) }
         db.close()
     }
+
+    @Test
+    fun `KO-01 migration 18 to 19 adds the empty result table and keeps the queens`() {
+        helper.createDatabase(DB_NAME, 18).apply {
+            execSQL("INSERT INTO queen (status, id, version, updatedAt, updatedBy, syncedVersion) VALUES ('ACTIVE', 'q1', 2, 1760000000000, 'd1', 2)")
+            close()
+        }
+
+        val db = helper.runMigrationsAndValidate(DB_NAME, 19, true, *HiveDirectorDatabase.MIGRATIONS)
+
+        db.query("SELECT COUNT(*) FROM koerung_result").use { it.moveToFirst(); assertEquals(0, it.getInt(0)) }
+        db.query("SELECT id, version FROM queen").use { it.moveToFirst(); assertEquals(listOf("q1", "2"), (0 until it.columnCount).map(it::getString)) }
+        db.close()
+    }
 }

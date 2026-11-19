@@ -14,11 +14,15 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import de.oswaldpitscheider.hivedirector.core.model.BreedingExclusion
+import de.oswaldpitscheider.hivedirector.core.model.KoerungTrait
+import de.oswaldpitscheider.hivedirector.core.model.KoerungKind
+import de.oswaldpitscheider.hivedirector.core.model.KoerungCount
 import de.oswaldpitscheider.hivedirector.core.model.QueenBreed
 import de.oswaldpitscheider.hivedirector.core.model.QueenFather
 import de.oswaldpitscheider.hivedirector.core.model.QueenMating
 import de.oswaldpitscheider.hivedirector.core.model.QueenOrigin
 import de.oswaldpitscheider.hivedirector.core.model.QueenStatus
+import de.oswaldpitscheider.hivedirector.core.model.calculation.KoerungSource
 import de.oswaldpitscheider.hivedirector.core.model.calculation.QueenColour
 import de.oswaldpitscheider.hivedirector.core.model.validation.ValidationError
 import de.oswaldpitscheider.hivedirector.core.ui.component.color
@@ -107,6 +111,10 @@ internal fun ValidationError.message(): Int = when (this) {
     ValidationError.ASSESSMENT_YEAR_TAKEN -> R.string.queens_error_year_taken
     ValidationError.ASSESSMENT_YEAR_OUT_OF_RANGE -> R.string.queens_error_year_range
     ValidationError.ASSESSMENT_STREETS_OUT_OF_RANGE -> R.string.queens_error_streets
+    ValidationError.KOERUNG_SAMPLE_INVALID -> R.string.queens_error_sample
+    ValidationError.KOERUNG_MEAN_OUT_OF_RANGE -> R.string.queens_error_mean
+    ValidationError.KOERUNG_COUNT_NEGATIVE -> R.string.queens_error_count_negative
+    ValidationError.KOERUNG_COUNTS_EXCEED_SAMPLE -> R.string.queens_error_counts_exceed
     ValidationError.NUMBER_TOO_MANY_DECIMALS -> R.string.queens_error_decimals
     else -> de.oswaldpitscheider.hivedirector.core.ui.R.string.core_ui_error_generic
 }
@@ -142,3 +150,45 @@ internal fun QueenDot(colour: QueenColour, modifier: Modifier = Modifier) {
 internal fun SectionTitle(text: String) {
     Text(text, style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(top = 16.dp))
 }
+
+@StringRes
+internal fun KoerungKind.label(): Int = when (this) {
+    KoerungKind.FULL -> R.string.queens_koerung_kind_full
+    KoerungKind.PARTIAL_1 -> R.string.queens_koerung_kind_partial_1
+    KoerungKind.PARTIAL_2 -> R.string.queens_koerung_kind_partial_2
+}
+
+@StringRes
+internal fun KoerungTrait.label(): Int = when (this) {
+    KoerungTrait.HAIR_LENGTH -> R.string.queens_koerung_trait_hair
+    KoerungTrait.FELT_BAND -> R.string.queens_koerung_trait_felt
+    KoerungTrait.WORKER_MARKS -> R.string.queens_koerung_trait_worker_marks
+    KoerungTrait.HAIR_COLOUR -> R.string.queens_koerung_trait_colour
+    KoerungTrait.DRONE_MARKS -> R.string.queens_koerung_trait_drone_marks
+}
+
+@StringRes
+internal fun KoerungCount.label(): Int = when (this) {
+    KoerungCount.HAIR_SHORT -> R.string.queens_koerung_hair_short
+    KoerungCount.HAIR_MEDIUM -> R.string.queens_koerung_hair_medium
+    KoerungCount.HAIR_LONG -> R.string.queens_koerung_hair_long
+    KoerungCount.FELT_BROAD -> R.string.queens_koerung_felt_broad
+    KoerungCount.FELT_EQUAL -> R.string.queens_koerung_felt_equal
+    KoerungCount.FELT_NARROW -> R.string.queens_koerung_felt_narrow
+    KoerungCount.WORKER_MARK_OE, KoerungCount.DRONE_MARK_OE -> R.string.queens_koerung_mark_oe
+    KoerungCount.WORKER_MARK_E, KoerungCount.DRONE_MARK_E -> R.string.queens_koerung_mark_e
+    KoerungCount.WORKER_MARK_R, KoerungCount.DRONE_MARK_R -> R.string.queens_koerung_mark_r
+    KoerungCount.COLOUR_GREY -> R.string.queens_koerung_colour_grey
+    KoerungCount.COLOUR_YELLOW -> R.string.queens_koerung_colour_yellow
+    KoerungCount.COLOUR_BROWN -> R.string.queens_koerung_colour_brown
+    KoerungCount.COLOUR_BLACK -> R.string.queens_koerung_colour_black
+}
+
+@StringRes
+internal fun KoerungSource.label(): Int = when (this) {
+    KoerungSource.DIB -> R.string.queens_koerung_source_dib
+    KoerungSource.GUIDE -> R.string.queens_koerung_source_guide
+}
+
+/** "70", "33.3": one decimal only when there is one. */
+internal fun percentText(percent: Double): String = java.text.DecimalFormat("0.#").format(percent)

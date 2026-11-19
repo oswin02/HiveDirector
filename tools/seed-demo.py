@@ -166,6 +166,20 @@ def main(path):
             db.add("breeding_assessment", a_n, day=date(year, 11, 1), colonyId=cid, year=year,
                    springDevelopment=rnd.choice([4, 5, 6, 7, 8]) if rnd.random() < 0.8 else None,
                    earlyFlowStrength=rnd.choice([4, 5, 6, 7, 8]) if rnd.random() < 0.8 else None, winteringIn=streets_in, winteringOut=out)
+    # --- Körung results (KO-01) of some breeding queens; counts as text CODE=n;CODE=n, one in four a little outside the limits
+    k_n = 0
+    for index, qid in enumerate(queens[:6]):
+        for year in (2025, 2026):
+            k_n += 1
+            d = date(year, 9, rnd.randint(1, 20))
+            medium = rnd.randint(2, 14) if (index + year) % 4 else rnd.randint(18, 24)
+            felt_equal = rnd.randint(8, 24)
+            counts = {"HAIR_SHORT": 50 - medium, "HAIR_MEDIUM": medium, "FELT_BROAD": 50 - felt_equal, "FELT_EQUAL": felt_equal,
+                      "WORKER_MARK_OE": 50 - rnd.randint(0, 12), "WORKER_MARK_E": rnd.randint(0, 12), "COLOUR_GREY": 50}
+            counts["WORKER_MARK_OE"] = 50 - counts["WORKER_MARK_E"]
+            db.add("koerung_result", k_n, day=d, queenId=qid, date=d, kind="FULL" if year == 2025 else "PARTIAL_1", wingsQueen=1, workers=50, drones=25,
+                   cubitalIndexHundredths=rnd.randint(235, 285), hantelIndexHundredths=rnd.randint(390, 450), discoidalShiftHundredths=rnd.randint(-40, 10),
+                   counts=";".join(f"{k}={v}" for k, v in sorted(counts.items())))
     # --- varroa tests of the breeding colonies and of a third of the others
     t_n = 0
     for cid in breeding_colonies:

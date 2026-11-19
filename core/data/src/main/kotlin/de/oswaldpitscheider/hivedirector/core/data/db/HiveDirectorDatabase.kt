@@ -57,6 +57,7 @@ import java.util.UUID
         NeedleTestEntity::class,
         SugarTestEntity::class,
         BreedingAssessmentEntity::class,
+        KoerungResultEntity::class,
     ],
     version = HiveDirectorDatabase.VERSION,
     exportSchema = true,
@@ -128,11 +129,12 @@ abstract class HiveDirectorDatabase : RoomDatabase() {
     abstract fun queenDao(): QueenDao
     abstract fun varroaTestDao(): VarroaTestDao
     abstract fun breedingAssessmentDao(): BreedingAssessmentDao
+    abstract fun koerungResultDao(): KoerungResultDao
 
     abstract fun syncDao(): SyncDao
 
     companion object {
-        const val VERSION = 18
+        const val VERSION = 19
 
         /** LO-08: a colony's name becomes optional. SQLite cannot drop NOT NULL, so the table is rebuilt. */
         private val MIGRATION_1_2 = object : Migration(1, 2) {
@@ -541,6 +543,18 @@ abstract class HiveDirectorDatabase : RoomDatabase() {
             }
         }
 
-        val MIGRATIONS: Array<Migration> = arrayOf(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9, MIGRATION_9_10, MIGRATION_10_11, MIGRATION_11_12, MIGRATION_12_13, MIGRATION_13_14, MIGRATION_14_15, MIGRATION_15_16, MIGRATION_16_17, MIGRATION_17_18)
+        private val MIGRATION_18_19 = object : Migration(18, 19) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    "CREATE TABLE IF NOT EXISTS `koerung_result` (`queenId` TEXT NOT NULL, `date` TEXT NOT NULL, `kind` TEXT NOT NULL, `wingsQueen` INTEGER, " +
+                        "`workers` INTEGER, `drones` INTEGER, `cubitalIndexHundredths` INTEGER, `hantelIndexHundredths` INTEGER, `discoidalShiftHundredths` INTEGER, " +
+                        "`counts` TEXT NOT NULL, `id` TEXT NOT NULL, `version` INTEGER NOT NULL, `updatedAt` INTEGER NOT NULL, `updatedBy` TEXT NOT NULL, " +
+                        "`deletedAt` INTEGER, `syncedVersion` INTEGER, PRIMARY KEY(`id`))",
+                )
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_koerung_result_queenId` ON `koerung_result` (`queenId`)")
+            }
+        }
+
+        val MIGRATIONS: Array<Migration> = arrayOf(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9, MIGRATION_9_10, MIGRATION_10_11, MIGRATION_11_12, MIGRATION_12_13, MIGRATION_13_14, MIGRATION_14_15, MIGRATION_15_16, MIGRATION_16_17, MIGRATION_17_18, MIGRATION_18_19)
     }
 }

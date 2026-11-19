@@ -1,11 +1,17 @@
 package de.oswaldpitscheider.hivedirector.feature.queens
 
 import de.oswaldpitscheider.hivedirector.core.model.BreedingExclusion
+import de.oswaldpitscheider.hivedirector.core.model.KoerungCount
 import de.oswaldpitscheider.hivedirector.core.model.QueenStatus
 import de.oswaldpitscheider.hivedirector.core.model.calculation.QueenColour
 import de.oswaldpitscheider.hivedirector.core.testing.FakeColonyRepository
 import de.oswaldpitscheider.hivedirector.core.testing.FakeBreedingAssessmentRepository
 import de.oswaldpitscheider.hivedirector.core.testing.FakeHarvestRemovalRepository
+import de.oswaldpitscheider.hivedirector.core.testing.FakeInspectionRepository
+import de.oswaldpitscheider.hivedirector.core.testing.FakeKoerungRepository
+import de.oswaldpitscheider.hivedirector.core.testing.FakePremiumAccess
+import de.oswaldpitscheider.hivedirector.core.testing.inspectionWithTraits
+import de.oswaldpitscheider.hivedirector.core.testing.koerungResult
 import de.oswaldpitscheider.hivedirector.core.testing.FakeQueenRepository
 import de.oswaldpitscheider.hivedirector.core.testing.FakeVarroaTestRepository
 import de.oswaldpitscheider.hivedirector.core.testing.MainDispatcherExtension
@@ -40,8 +46,11 @@ class QueenViewModelTest {
     private val varroa = FakeVarroaTestRepository()
     private val removals = FakeHarvestRemovalRepository()
     private val assessmentRepo = FakeBreedingAssessmentRepository()
+    private val koerungRepo = FakeKoerungRepository()
+    private val inspectionRepo = FakeInspectionRepository()
+    private val premium = FakePremiumAccess()
 
-    private fun viewModel(id: UUID) = QueenViewModel(id, queens, colonies, varroa, removals, assessmentRepo, TEST_CLOCK, TEST_ZONE)
+    private fun viewModel(id: UUID) = QueenViewModel(id, queens, colonies, varroa, removals, assessmentRepo, koerungRepo, inspectionRepo, premium, TEST_CLOCK, TEST_ZONE)
 
     private val QueenViewModel.page get() = state.value.page!!
 
@@ -187,5 +196,60 @@ class QueenViewModelTest {
         assertEquals(listOf(2024, 2026), daughters.map { it.year })
         assertEquals("Troiseck", daughters.first().line)
         assertTrue(viewModel(stranger.meta.id).page.daughters.isEmpty())
+    }
+
+    @Test
+    fun `KO-06 KO-03 the page lists her results newest first, each within or outside the limits, and not those of other queens`() {
+        val q = queen(2024)
+        val other = queen(2025)
+        queens.queens.value = listOf(q, other)
+        koerungRepo.results.value = listOf(
+            koerungResult(q, "2025-09-01"),
+            koerungResult(q, "2026-09-10", mapOf(KoerungCount.HAIR_SHORT to 40, KoerungCount.HAIR_LONG to 10)),
+            koerungResult(other, "2026-09-12"),
+        )
+
+        val rows = viewModel(q.meta.id).page.koerung
+
+        assertEquals(listOf("2026-09-10", "2025-09-01"), rows.map { it.result.date.toString() })
+        assertEquals(listOf(false, true), rows.map { it.withinLimits })
+    }
+
+    @Test
+    fun `KO-06 the page shows the traits of the colonies she headed in the years she headed them, newest year first`() {
+        val linde = colony("Linde")
+        val bach = colony("Bach")
+        val q = queen(2024)
+        colonies.colonies.value = listOf(linde, bach)
+        queens.queens.value = listOf(q)
+        queens.assignments.value = listOf(queenAssignment(q, bach, "2024-05-01", "2025-06-01"), queenAssignment(q, linde, "2025-06-01"))
+        inspectionRepo.inspections.value = listOf(
+            inspectionWithTraits(bach, "2023-06-01", gentleness = 8),
+            inspectionWithTraits(bach, "2024-06-01", gentleness = 6, calmness = 8),
+            inspectionWithTraits(linde, "2025-07-01", gentleness = 7, swarmTendency = 6),
+            inspectionWithTraits(linde, "2025-08-01", gentleness = 8),
+            inspectionWithTraits(linde, "2026-07-01", calmness = 8),
+        )
+
+        val rows = viewModel(q.meta.id).page.traits
+
+        // 2023 is before her time; Bach 2025 has no recording; Linde 2026 is this year (TEST_CLOCK).
+        assertEquals(listOf("Linde" to 2026, "Linde" to 2025, "Bach" to 2024), rows.map { it.colonyName to it.traits.year })
+        assertEquals(3.8, rows[1].traits.gentleness)
+        assertEquals(3.0, rows[2].traits.gentleness)
+    }
+
+    @Test
+    fun `QN-17 the page says whether the breeding functions are open, a closed gate keeps the results in view`() {
+        val q = queen(2024)
+        queens.queens.value = listOf(q)
+        koerungRepo.results.value = listOf(koerungResult(q, "2026-09-10"))
+        val viewModel = viewModel(q.meta.id)
+        assertTrue(viewModel.page.breedingOpen)
+
+        premium.open.value = false
+
+        assertTrue(!viewModel.page.breedingOpen)
+        assertEquals(1, viewModel.page.koerung.size)
     }
 }

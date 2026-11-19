@@ -34,6 +34,7 @@ import de.oswaldpitscheider.hivedirector.core.model.Hive
 import de.oswaldpitscheider.hivedirector.core.model.HiveStay
 import de.oswaldpitscheider.hivedirector.core.model.HiveTypeSetting
 import de.oswaldpitscheider.hivedirector.core.model.Inspection
+import de.oswaldpitscheider.hivedirector.core.model.KoerungResult
 import de.oswaldpitscheider.hivedirector.core.model.OwnHiveType
 import de.oswaldpitscheider.hivedirector.core.model.Person
 import de.oswaldpitscheider.hivedirector.core.model.SyncedRecord
@@ -91,6 +92,7 @@ internal object RecordSubjects {
             is NeedleTest -> named(record.colonyId)
             is SugarTest -> named(record.colonyId)
             is BreedingAssessment -> named(record.colonyId)
+            is KoerungResult -> named(record.queenId)
             is BookingSubcategory -> record.name
             is Product -> record.name
             // Money and customers name nothing in notices: they show on devices of the operation's staff too (BU-12, ER-02).
@@ -120,6 +122,7 @@ internal object RecordSubjects {
         is QueenAssignment -> record.from
         is NeedleTest -> record.date
         is SugarTest -> record.date
+        is KoerungResult -> record.date
         is Booking -> record.date
         is Sale -> record.date
         is HoneyCorrection -> record.date

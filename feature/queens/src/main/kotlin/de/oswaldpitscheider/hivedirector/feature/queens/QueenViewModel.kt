@@ -10,6 +10,9 @@ import de.oswaldpitscheider.hivedirector.core.model.BreedingExclusion
 import de.oswaldpitscheider.hivedirector.core.model.BreedingAssessment
 import de.oswaldpitscheider.hivedirector.core.model.Clock
 import de.oswaldpitscheider.hivedirector.core.model.HarvestRemoval
+import de.oswaldpitscheider.hivedirector.core.model.Inspection
+import de.oswaldpitscheider.hivedirector.core.model.KoerungResult
+import de.oswaldpitscheider.hivedirector.core.model.PremiumAccess
 import de.oswaldpitscheider.hivedirector.core.model.Colony
 import de.oswaldpitscheider.hivedirector.core.model.NeedleTest
 import de.oswaldpitscheider.hivedirector.core.model.QueenAssignment
@@ -17,13 +20,18 @@ import de.oswaldpitscheider.hivedirector.core.model.SugarTest
 import de.oswaldpitscheider.hivedirector.core.model.Queen
 import de.oswaldpitscheider.hivedirector.core.model.QueenStatus
 import de.oswaldpitscheider.hivedirector.core.model.TimeZoneProvider
+import de.oswaldpitscheider.hivedirector.core.model.calculation.BreedingTraits
+import de.oswaldpitscheider.hivedirector.core.model.calculation.Koerung
 import de.oswaldpitscheider.hivedirector.core.model.calculation.QueenColour
+import de.oswaldpitscheider.hivedirector.core.model.calculation.SeasonTraits
 import de.oswaldpitscheider.hivedirector.core.model.calculation.Queens
 import de.oswaldpitscheider.hivedirector.core.model.calculation.RemovalYield
 import de.oswaldpitscheider.hivedirector.core.model.calculation.RemovalYields
 import de.oswaldpitscheider.hivedirector.core.model.repository.ColonyRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.BreedingAssessmentRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.HarvestRemovalRepository
+import de.oswaldpitscheider.hivedirector.core.model.repository.InspectionRepository
+import de.oswaldpitscheider.hivedirector.core.model.repository.KoerungRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.QueenRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.VarroaTestRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.WriteResult
@@ -46,6 +54,12 @@ data class QueenAssessmentRow(val colonyId: UUID, val colonyName: String?, val r
 
 /** BT-08: a yield of a colony in a year she headed it. */
 data class QueenYieldRow(val colonyId: UUID, val colonyName: String?, val yield: RemovalYield)
+
+/** KO-06, KO-03: a Körung result of the queen; [withinLimits] is null when no trait could be checked. */
+data class QueenKoerungRow(val result: KoerungResult, val withinLimits: Boolean?)
+
+/** KO-06: the traits of a colony in a year she headed it. */
+data class QueenTraitRow(val colonyId: UUID, val colonyName: String?, val traits: SeasonTraits)
 
 /** What the page of a queen shows (QN-01 to QN-08, QN-11). */
 data class QueenPage(
@@ -70,6 +84,12 @@ data class QueenPage(
     val yields: List<QueenYieldRow> = emptyList(),
     /** BT-06, BT-07: the assessments of the colonies she headed, in the years she headed them, newest first. */
     val assessments: List<QueenAssessmentRow> = emptyList(),
+    /** KO-06: her Körung results, newest first. */
+    val koerung: List<QueenKoerungRow> = emptyList(),
+    /** KO-06: the traits of the colonies she headed, in the years she headed them, newest first. */
+    val traits: List<QueenTraitRow> = emptyList(),
+    /** QN-17: false when the gate is closed: what is there stays in view, nothing can be added. */
+    val breedingOpen: Boolean = true,
     /** QN-09: the queens that have her as their mother, oldest first. */
     val daughters: List<QueenOption> = emptyList(),
 ) {
@@ -90,6 +110,9 @@ class QueenViewModel @AssistedInject constructor(
     tests: VarroaTestRepository,
     removals: HarvestRemovalRepository,
     assessments: BreedingAssessmentRepository,
+    koerung: KoerungRepository,
+    inspections: InspectionRepository,
+    premium: PremiumAccess,
     private val clock: Clock,
     private val zones: TimeZoneProvider,
 ) : ViewModel() {
@@ -112,6 +135,9 @@ class QueenViewModel @AssistedInject constructor(
         val sugarTests: List<SugarTest>,
         val removals: List<HarvestRemoval>,
         val assessments: List<BreedingAssessment>,
+        val koerung: List<KoerungResult>,
+        val inspections: List<Inspection>,
+        val breedingOpen: Boolean,
     )
 
     private val sources = combine(
@@ -123,12 +149,16 @@ class QueenViewModel @AssistedInject constructor(
         ) { colonyList, needles, sugars, removed, assessed ->
             listOf(colonyList, needles, sugars, removed, assessed)
         },
-    ) { queenList, assignments, names, rest ->
+        combine(koerung.observeAll(), inspections.observeAll(), premium.open) { results, inspected, open -> Triple(results, inspected, open) },
+    ) { queenList, assignments, names, rest, more ->
         @Suppress("UNCHECKED_CAST")
-        Sources(queenList, assignments, names, rest[0] as List<Colony>, rest[1] as List<NeedleTest>, rest[2] as List<SugarTest>, rest[3] as List<HarvestRemoval>, rest[4] as List<BreedingAssessment>)
+        Sources(
+            queenList, assignments, names, rest[0] as List<Colony>, rest[1] as List<NeedleTest>, rest[2] as List<SugarTest>, rest[3] as List<HarvestRemoval>,
+            rest[4] as List<BreedingAssessment>, more.first, more.second, more.third,
+        )
     }
 
-    val state: StateFlow<QueenState> = combine(sources, ending) { (queenList, assignments, names, colonyList, needles, sugars, removed, assessed), ending ->
+    val state: StateFlow<QueenState> = combine(sources, ending) { (queenList, assignments, names, colonyList, needles, sugars, removed, assessed, koerungResults, inspected, breedingOpen), ending ->
         val queen = queenList.firstOrNull { it.meta.id == id } ?: return@combine QueenState(loading = false, closed = true)
         val byId = queenList.associateBy { it.meta.id }
         val pedigree = Queens.pedigree(queen, queenList)
@@ -146,6 +176,9 @@ class QueenViewModel @AssistedInject constructor(
             varroa = varroaRows(needles, sugars, assignments, queenList).filter { it.queen?.id == id },
             assessments = assessmentsOf(id, assignments, assessed, names, today().year),
             yields = yieldsOf(id, assignments, removed, names, today().year),
+            koerung = koerungResults.filter { it.queenId == id }.sortedByDescending { it.date }.map { QueenKoerungRow(it, Koerung.withinLimits(it.counts)) },
+            traits = traitsOf(id, assignments, inspected, names, today().year),
+            breedingOpen = breedingOpen,
             exclusion = Queens.currentOfQueen(id, assignments)?.let { current -> colonyList.firstOrNull { it.meta.id == current.colonyId }?.breedingExclusion },
         )
         QueenState(loading = false, page = page, ending = ending)
@@ -189,6 +222,14 @@ class QueenViewModel @AssistedInject constructor(
             val years = assignment.from.year..(assignment.to?.year ?: thisYear)
             assessed.filter { it.colonyId == assignment.colonyId && it.year in years }.map { QueenAssessmentRow(assignment.colonyId, names[assignment.colonyId], it.toRow(thisYear)) }
         }.sortedWith(compareByDescending<QueenAssessmentRow> { it.row.assessment.year }.thenBy { it.colonyName })
+
+    /** KO-06: for each colony she headed, its traits of the years from her start to her end, newest year first; years without a trait are left out. */
+    private fun traitsOf(queenId: UUID, assignments: List<QueenAssignment>, inspected: List<Inspection>, names: Map<UUID, String>, thisYear: Int): List<QueenTraitRow> =
+        assignments.filter { it.queenId == queenId && !it.meta.isDeleted }.flatMap { assignment ->
+            (assignment.from.year..(assignment.to?.year ?: thisYear)).mapNotNull { year ->
+                BreedingTraits.season(assignment.colonyId, year, inspected)?.let { QueenTraitRow(assignment.colonyId, names[assignment.colonyId], it) }
+            }
+        }.sortedWith(compareByDescending<QueenTraitRow> { it.traits.year }.thenBy { it.colonyName })
 
     private fun today(): LocalDate = clock.now().atZone(zones.zone()).toLocalDate()
 }

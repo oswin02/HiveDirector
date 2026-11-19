@@ -71,6 +71,14 @@ enum class ValidationError {
     ASSESSMENT_STREETS_OUT_OF_RANGE,
     /** BT-06: the colony has an assessment of this year already. */
     ASSESSMENT_YEAR_TAKEN,
+    /** KO-01: a sample with fewer than one individual. */
+    KOERUNG_SAMPLE_INVALID,
+    /** KO-02: a cubital or hantel index below 0, or a discoidal shift outside -1 to +1. */
+    KOERUNG_MEAN_OUT_OF_RANGE,
+    /** KO-02: a count below 0. */
+    KOERUNG_COUNT_NEGATIVE,
+    /** KO-02: the counts of a trait add up to more than the individuals of its sample. */
+    KOERUNG_COUNTS_EXCEED_SAMPLE,
     /** BT-01: a breeding trait outside 1 to 4 in steps of 0.5. */
     TRAIT_OUT_OF_RANGE,
     BROOD_FRAMES_OUT_OF_RANGE,

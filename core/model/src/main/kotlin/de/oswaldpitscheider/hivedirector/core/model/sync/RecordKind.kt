@@ -38,6 +38,7 @@ import de.oswaldpitscheider.hivedirector.core.model.Product
 import de.oswaldpitscheider.hivedirector.core.model.Sale
 import de.oswaldpitscheider.hivedirector.core.model.SaleLine
 import de.oswaldpitscheider.hivedirector.core.model.Queen
+import de.oswaldpitscheider.hivedirector.core.model.KoerungResult
 import de.oswaldpitscheider.hivedirector.core.model.NeedleTest
 import de.oswaldpitscheider.hivedirector.core.model.QueenAssignment
 import de.oswaldpitscheider.hivedirector.core.model.SugarTest
@@ -105,6 +106,8 @@ enum class RecordKind(val arrayName: String, val personal: Boolean = false, val 
     SUGAR_TEST("sugarTests"),
     /** Format 17 (BT-06): written after the powdered sugar tests, in the beekeeping file. */
     BREEDING_ASSESSMENT("breedingAssessments"),
+    /** Format 18 (KO-01): written after the breeding assessments, in the beekeeping file. */
+    KOERUNG_RESULT("koerungResults"),
     /** Format 13 (MO-03): the business file, in this order (BU-11). */
     BOOKING_SUBCATEGORY("bookingSubcategories", business = true),
     BOOKING("bookings", business = true),
@@ -152,6 +155,7 @@ enum class RecordKind(val arrayName: String, val personal: Boolean = false, val 
             is NeedleTest -> NEEDLE_TEST
             is SugarTest -> SUGAR_TEST
             is BreedingAssessment -> BREEDING_ASSESSMENT
+            is KoerungResult -> KOERUNG_RESULT
             is BookingSubcategory -> BOOKING_SUBCATEGORY
             is Booking -> BOOKING
             is Product -> PRODUCT

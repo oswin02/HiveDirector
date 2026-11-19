@@ -1,8 +1,8 @@
 # HiveDirector – Sync Format
 
-As of: 2026-11-18. Status: binding; format 17 (M28) is in place.
+As of: 2026-11-19. Status: binding; format 18 (M28) is in place.
 
-This document describes the JSON file that devices share through the user's cloud storage, and how a sync run works. It describes format 2, which replaced format 1 (up to 0.10) in M12, and format 3, which adds the record kinds of M13 (see [format 3](#format-3)). Formats 4 to 8 add the hive types of M16, the templates of M17, the honey removal of M19, the label sizes and container types of M20 and the tasks of containers of M22 (see [format 4](#format-4) to [format 8](#format-8)). Formats 9 and 10 add the attachments and medicine purchases of M24 and, in M25, the vehicles and a file of its own for the hours and trips of each person (see [format 9](#format-9) and [format 10](#format-10)). Format 11 adds the honey quality of M26 (see [format 11](#format-11)), format 12 the contacts of the apiaries of M29 (see [format 12](#format-12)), format 13 the stock and the business file of M27 (see [format 13](#format-13)), format 14 the queens of M28 (see [format 14](#format-14)), format 15 the Varroa tests of M28 (see [format 15](#format-15)), format 16 the breeding traits of the inspection (see [format 16](#format-16)), format 17 the yearly breeding assessment (see [format 17](#format-17)). The records inside the file are described in the [data model](../03-domain/data-model.md). The binding rules are in the [requirements](../01-product/requirements.md).
+This document describes the JSON file that devices share through the user's cloud storage, and how a sync run works. It describes format 2, which replaced format 1 (up to 0.10) in M12, and format 3, which adds the record kinds of M13 (see [format 3](#format-3)). Formats 4 to 8 add the hive types of M16, the templates of M17, the honey removal of M19, the label sizes and container types of M20 and the tasks of containers of M22 (see [format 4](#format-4) to [format 8](#format-8)). Formats 9 and 10 add the attachments and medicine purchases of M24 and, in M25, the vehicles and a file of its own for the hours and trips of each person (see [format 9](#format-9) and [format 10](#format-10)). Format 11 adds the honey quality of M26 (see [format 11](#format-11)), format 12 the contacts of the apiaries of M29 (see [format 12](#format-12)), format 13 the stock and the business file of M27 (see [format 13](#format-13)), format 14 the queens of M28 (see [format 14](#format-14)), format 15 the Varroa tests of M28 (see [format 15](#format-15)), format 16 the breeding traits of the inspection (see [format 16](#format-16)), format 17 the yearly breeding assessment (see [format 17](#format-17)), format 18 the Körung results of the queens (see [format 18](#format-18)). The records inside the file are described in the [data model](../03-domain/data-model.md). The binding rules are in the [requirements](../01-product/requirements.md).
 
 ## The File
 - Name: `hivedirector-bees.json.gz`, in the folder the user selected through the system dialog (the beekeeping area, LO-03).
@@ -250,6 +250,7 @@ SAF gives no file locking. Two devices can write at nearly the same time:
 | 15 | M28: needle and powdered sugar tests, breeding exclusion of a colony, see [format 15](#format-15); files of format 14 are upgraded |
 | 16 | M28: gentleness, calmness and swarm tendency of inspections and their templates, see [format 16](#format-16); files of format 15 are upgraded |
 | 17 | M28: the yearly breeding assessment of a colony, see [format 17](#format-17); files of format 16 are upgraded |
+| 18 | M28: the Körung results of the queens, see [format 18](#format-18); files of format 17 are upgraded |
 
 ## Format 2
 Decided in [ADR 0032](../07-decisions/0032-sync-format-2.md); the app had not been released, so there is no upgrade step from format 1: a file `hivedirector-sync.json` is not looked at, and content of format 1 is reported as damaged (LO-03).
@@ -366,6 +367,13 @@ Adds the yearly breeding assessment of a colony (M28, BT-06).
 - **Beekeeping file.** As format 16, plus the array `breedingAssessments` (`colonyId`, `year`, `springDevelopment`, `earlyFlowStrength`, `winteringIn`, `winteringOut`; the two scores in half points, 2 to 8) after `sugarTests`. Person files and the business file do not change.
 - **Upgrade from format 16.** Nothing to convert: the array is empty.
 - **Checks.** An assessment is a child of its colony (cascade; SY-15 for one that arrives later). Two assessments of one colony and year can only come from an older device; both stay, the one with the latest `updatedAt` is shown.
+
+## Format 18
+Adds the Körung result of a queen (M28, KO-01, KO-02).
+
+- **Beekeeping file.** As format 17, plus the array `koerungResults` (`queenId`, `date`, `kind`, `wingsQueen`, `workers`, `drones`, `cubitalIndexHundredths`, `hantelIndexHundredths`, `discoidalShiftHundredths`, `counts`) after `breedingAssessments`; `counts` is an object from counter code to whole number. Person files and the business file do not change.
+- **Upgrade from format 17.** Nothing to convert: the array is empty.
+- **Checks.** A result is a child of its queen (cascade; SY-15 for one that arrives later).
 
 ## Tests
 Run against a fake file, never against real cloud storage.

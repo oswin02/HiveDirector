@@ -102,6 +102,7 @@
     <string name="sync_kind_needle_test">Needle test</string>
     <string name="sync_kind_sugar_test">Powdered sugar test</string>
     <string name="sync_kind_breeding_assessment">Breeding assessment</string>
+    <string name="sync_kind_koerung_result">Körung result</string>
     <string name="sync_kind_booking_subcategory">Subcategory</string>
     <string name="sync_kind_booking">Booking</string>
     <string name="sync_kind_product">Product</string>

@@ -22,6 +22,9 @@ import de.oswaldpitscheider.hivedirector.core.model.Contact
 import de.oswaldpitscheider.hivedirector.core.model.BreedingAssessment
 import de.oswaldpitscheider.hivedirector.core.model.BreedingExclusion
 import de.oswaldpitscheider.hivedirector.core.model.Colony
+import de.oswaldpitscheider.hivedirector.core.model.KoerungCount
+import de.oswaldpitscheider.hivedirector.core.model.KoerungKind
+import de.oswaldpitscheider.hivedirector.core.model.KoerungResult
 import de.oswaldpitscheider.hivedirector.core.model.NeedleTest
 import de.oswaldpitscheider.hivedirector.core.model.SugarTest
 import de.oswaldpitscheider.hivedirector.core.model.TraitScore
@@ -210,6 +213,20 @@ fun BreedingAssessment.toEntity(syncedVersion: Int?) = BreedingAssessmentEntity(
 
 fun BreedingAssessmentEntity.toDomain() = BreedingAssessment(
     meta.toDomain(), colonyId, year, springDevelopment?.let(::TraitScore), earlyFlowStrength?.let(::TraitScore), winteringIn, winteringOut,
+)
+
+fun KoerungResult.toEntity(syncedVersion: Int?) = KoerungResultEntity(
+    meta.toColumns(syncedVersion), queenId, date, kind.code, wingsQueen, workers, drones, cubitalIndexHundredths, hantelIndexHundredths,
+    discoidalShiftHundredths, counts.entries.sortedBy { it.key.code }.joinToString(";") { "${it.key.code}=${it.value}" },
+)
+
+fun KoerungResultEntity.toDomain() = KoerungResult(
+    meta.toDomain(), queenId, date, requireNotNull(KoerungKind.fromCode(kind)) { "Unknown Körung kind $kind" }, wingsQueen, workers, drones,
+    cubitalIndexHundredths, hantelIndexHundredths, discoidalShiftHundredths,
+    counts.split(';').filter { it.isNotEmpty() }.mapNotNull { part ->
+        val (code, value) = part.split('=', limit = 2).let { it[0] to it.getOrNull(1)?.toIntOrNull() }
+        KoerungCount.fromCode(code)?.let { count -> value?.let { count to it } }
+    }.toMap(),
 )
 
 fun ColonyPlacement.toEntity(syncedVersion: Int?) =

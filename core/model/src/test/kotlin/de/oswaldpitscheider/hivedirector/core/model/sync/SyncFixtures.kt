@@ -56,6 +56,9 @@ import de.oswaldpitscheider.hivedirector.core.model.Product
 import de.oswaldpitscheider.hivedirector.core.model.Sale
 import de.oswaldpitscheider.hivedirector.core.model.SaleLine
 import de.oswaldpitscheider.hivedirector.core.model.BreedingAssessment
+import de.oswaldpitscheider.hivedirector.core.model.KoerungCount
+import de.oswaldpitscheider.hivedirector.core.model.KoerungKind
+import de.oswaldpitscheider.hivedirector.core.model.KoerungResult
 import de.oswaldpitscheider.hivedirector.core.model.BreedingExclusion
 import de.oswaldpitscheider.hivedirector.core.model.NeedleTest
 import de.oswaldpitscheider.hivedirector.core.model.SugarTest
@@ -180,6 +183,12 @@ object SyncFixtures {
     val sugarTest = SugarTest(meta(43), colony.meta.id, LocalDate.of(2026, 7, 3), 1524, 830, 5)
     /** Format 17 (BT-06): the assessment of the colony for 2025. */
     val breedingAssessment = BreedingAssessment(meta(44), colony.meta.id, 2025, TraitScore(7), TraitScore(5), 9, 7)
+    /** Format 18 (KO-01): a Körung result of the queen. */
+    val koerungResult = KoerungResult(
+        meta(45), queen.meta.id, LocalDate.of(2026, 9, 10), KoerungKind.FULL, wingsQueen = 1, workers = 50, drones = 25,
+        cubitalIndexHundredths = 235, hantelIndexHundredths = 410, discoidalShiftHundredths = -35,
+        counts = mapOf(KoerungCount.HAIR_SHORT to 35, KoerungCount.HAIR_MEDIUM to 15, KoerungCount.FELT_EQUAL to 20),
+    )
     val stockBooking = StockBooking(meta(38), stockItem.meta.id, LocalDate.of(2026, 7, 1), 240_000, StockReason.PURCHASE, "Lieferung")
     val filling = HarvestFilling(
         meta(33), batch.meta.id, LocalDate.of(2026, 7, 20), 40, 1001, 1040, 500, "Etiketten von der EOS",
@@ -216,7 +225,7 @@ object SyncFixtures {
     val allRecords = listOf(
         apiary, hive, typedHive, colony, placement, stay, inspection, treatment, batch, entry, person, task, apiaryTask, containerTask, ownType,
         treatmentTemplate, inspectionTemplate, taskTemplate, typeSetting, removal, extraction, container, containerType, photo, receipt, labReport, purchase, vehicle, analysis, filling, liquefaction, cleaning, contact,
-        stockItem, stockBooking, queen, queenAssignment, needleTest, sugarTest, breedingAssessment,
+        stockItem, stockBooking, queen, queenAssignment, needleTest, sugarTest, breedingAssessment, koerungResult,
     )
 
     val file = SyncFile(

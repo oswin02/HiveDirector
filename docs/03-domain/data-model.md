@@ -52,6 +52,7 @@ erDiagram
     Colony ||--o{ SugarTest : "colonyId"
     Colony ||--o{ BreedingAssessment : "colonyId"
     Queen |o..o{ Queen : "motherId, fatherQueenId"
+    Queen ||--o{ KoerungResult : "queenId"
     Colony ||--o{ Inspection : "colonyId"
     Hive |o..o{ Inspection : "hiveId"
     Colony ||--o{ Treatment : "colonyId"
@@ -249,6 +250,26 @@ The yearly breeding assessment of a colony (BT-06). The colony is the parent: de
 
 - The id is derived from the colony's id and the year (`UUID.nameUUIDFromBytes("hivedirector-breeding-assessment:$colonyId:$year")`), so two devices that create the assessment of the same colony and year create the same record and merge into one (BT-06, QN-18).
 - **Winter hardiness quotient** (BT-07): `winteringOut / winteringIn`, calculated and not stored; the score is the nearest of 4 (1.0), 3 (0.75), 2 (0.5) and 1 (0.25 or less).
+
+### KoerungResult
+The result of a Körung (breeding assessment of the Körstelle) of a queen (KO-01, KO-02). The queen is the parent: deleting the queen deletes her results.
+
+| Field | Type | Required | Notes |
+|---|---|---|---|
+| `queenId` | UUID | yes | Hard reference: the parent |
+| `date` | LocalDate | yes | Not in the future |
+| `kind` | enum | yes | `FULL`, `PARTIAL_1`, `PARTIAL_2` |
+| `wingsQueen` | Int | no | Individuals of the sample "queen's wing"; 1 or more |
+| `workers` | Int | no | Individuals of the sample "workers"; 1 or more |
+| `drones` | Int | no | Individuals of the sample "drones"; 1 or more |
+| `cubitalIndexHundredths` | Int | no | Mean cubital index in hundredths (2.35 is 235), 0 or more; the app only stores it |
+| `hantelIndexHundredths` | Int | no | Mean hantel index, as above |
+| `discoidalShiftHundredths` | Int | no | Mean discoidal shift in hundredths, −100 to 100 (the shift of one wing is −1, 0 or +1) |
+| `counts` | map of counter code to Int | no | The individuals counted per class, 0 or more each; see below |
+
+- **Counters** (`counts`, stored as text `CODE=n;CODE=n` in the database and as a JSON object in the sync file; a missing code is not counted): workers' hair length `HAIR_SHORT`, `HAIR_MEDIUM`, `HAIR_LONG`; workers' felt band `FELT_BROAD` (F), `FELT_EQUAL` (ff), `FELT_NARROW` (f); workers' shell marks `WORKER_MARK_OE`, `WORKER_MARK_E`, `WORKER_MARK_R`; drones' shell marks `DRONE_MARK_OE`, `DRONE_MARK_E`, `DRONE_MARK_R`; workers' hair colour `COLOUR_GREY`, `COLOUR_YELLOW`, `COLOUR_BROWN`, `COLOUR_BLACK`.
+- The shares (percent) are calculated, not stored (KO-04): the count of a class divided by the sum of the counts of its trait. The sum of the counts of one trait cannot exceed the individuals of its sample when that is given (`workers`, `drones`).
+- The attachment (KO-05) is added with the sync format that follows; until then a result has none.
 
 ### SugarTest
 A powdered sugar test of a colony (BT-10). The colony is the parent.
@@ -788,6 +809,7 @@ Apps updated from a version before 0.8.0 kept everything in the settings store. 
 | M28 (#169) | `NeedleTest`, `SugarTest`; `Colony.breedingExclusion`; database version 16 adds the tables and the column empty; sync format 15 |
 | M28 (#168) | `Inspection.gentleness`, `calmness`, `swarmTendency` and the same three fields of the inspection templates; database version 17 adds the columns empty; sync format 16 |
 | M28 (#168, BT-06) | `BreedingAssessment`; database version 18 adds the table empty; sync format 17 |
+| M28 (#170, KO-01) | `KoerungResult`; database version 19 adds the table empty; sync format 18 |
 
 ## Open Questions
 Open points about the data model are collected in [open questions](../08-delivery/open-questions.md).

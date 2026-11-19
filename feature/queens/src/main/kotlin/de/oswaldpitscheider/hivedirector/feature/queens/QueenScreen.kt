@@ -9,7 +9,9 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.foundation.clickable
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
@@ -30,6 +32,7 @@ import de.oswaldpitscheider.hivedirector.core.ui.component.DropdownField
 import de.oswaldpitscheider.hivedirector.core.ui.component.FactItem
 import de.oswaldpitscheider.hivedirector.core.ui.component.QueenBadge
 import de.oswaldpitscheider.hivedirector.core.ui.component.rememberDateFormatter
+import de.oswaldpitscheider.hivedirector.core.ui.format.scoreText
 import de.oswaldpitscheider.hivedirector.core.ui.layout.ReadableScaffold
 import de.oswaldpitscheider.hivedirector.core.ui.state.LoadingIndicator
 import java.util.UUID
@@ -44,6 +47,8 @@ internal fun QueenScreen(
     onAssign: () -> Unit,
     onOpenQueen: (UUID) -> Unit,
     onOpenColony: (UUID) -> Unit,
+    onAddKoerung: () -> Unit,
+    onOpenKoerung: (UUID) -> Unit,
     viewModel: QueenViewModel = hiltViewModel<QueenViewModel, QueenViewModel.Factory>(key = "queen/$id", creationCallback = { it.create(id) }),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -118,6 +123,22 @@ internal fun QueenScreen(
             SectionTitle(stringResource(R.string.queens_assessment))
             if (page.assessments.isEmpty()) Text(stringResource(R.string.queens_assessment_none), style = MaterialTheme.typography.bodyMedium)
             page.assessments.forEach { AssessmentRowItem(it.row, colonyName = it.colonyName, onClick = null) }
+
+            // KO-06, KO-03: her Körung results, with the verdict against the limits.
+            HorizontalDivider(Modifier.padding(top = 16.dp))
+            SectionTitle(stringResource(R.string.queens_koerung))
+            if (page.koerung.isEmpty()) Text(stringResource(R.string.queens_koerung_none), style = MaterialTheme.typography.bodyMedium)
+            page.koerung.forEach { row -> KoerungRowItem(row, onClick = { onOpenKoerung(row.result.meta.id) }) }
+            // QN-17: with a closed gate the results stay in view, nothing can be added.
+            if (page.breedingOpen) {
+                OutlinedButton(onClick = onAddKoerung, modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp)) { Text(stringResource(R.string.queens_koerung_add)) }
+            }
+
+            // KO-06, BT-04, BT-05: the traits of her colonies in the years she headed them.
+            HorizontalDivider(Modifier.padding(top = 16.dp))
+            SectionTitle(stringResource(R.string.queens_traits))
+            if (page.traits.isEmpty()) Text(stringResource(R.string.queens_traits_none), style = MaterialTheme.typography.bodyMedium)
+            page.traits.forEach { row -> TraitRowItem(row, onClick = if (row.colonyName != null) ({ onOpenColony(row.colonyId) }) else null) }
 
             // BT-08: the yield of her colonies in the years she headed them.
             HorizontalDivider(Modifier.padding(top = 16.dp))
@@ -198,4 +219,41 @@ private fun EndDialog(ending: QueenEnding, onChange: (QueenEnding) -> Unit, onCo
         confirmButton = { TextButton(onClick = onConfirm) { Text(stringResource(UiR.string.core_ui_ok)) } },
         dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(UiR.string.core_ui_cancel)) } },
     )
+}
+
+/** KO-06, KO-03: the date and kind of a result and whether it lies within the limits. */
+@Composable
+private fun KoerungRowItem(row: QueenKoerungRow, onClick: () -> Unit) {
+    val dates = rememberDateFormatter()
+    val verdict = when (row.withinLimits) {
+        true -> R.string.queens_koerung_within
+        false -> R.string.queens_koerung_outside
+        null -> R.string.queens_koerung_unchecked
+    }
+    ListItem(
+        headlineContent = { Text(stringResource(R.string.queens_koerung_row, dates.format(row.result.date), stringResource(row.result.kind.label()))) },
+        supportingContent = { Text(stringResource(verdict)) },
+        modifier = Modifier.clickable(onClick = onClick),
+    )
+    HorizontalDivider()
+}
+
+/** KO-06: "2025 · Linde" with the averages of gentleness and calmness, the lowest swarm tendency and the recordings. */
+@Composable
+private fun TraitRowItem(row: QueenTraitRow, onClick: (() -> Unit)?) {
+    val traits = row.traits
+    ListItem(
+        headlineContent = { Text("${traits.year} · ${row.colonyName ?: stringResource(R.string.queens_colony_deleted)}") },
+        supportingContent = {
+            val lines = listOfNotNull(
+                traits.gentleness?.let { stringResource(R.string.queens_traits_gentleness, it) },
+                traits.calmness?.let { stringResource(R.string.queens_traits_calmness, it) },
+                traits.swarmTendency?.let { stringResource(R.string.queens_traits_swarm, scoreText(it.halves)) },
+                stringResource(if (traits.belowGuide) R.string.queens_traits_recordings_below else R.string.queens_traits_recordings, traits.recordings),
+            )
+            Text(lines.joinToString("\n"))
+        },
+        modifier = if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier,
+    )
+    HorizontalDivider()
 }

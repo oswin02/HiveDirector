@@ -137,6 +137,22 @@ data class SugarTestEntity(
     val mites: Int,
 )
 
+/** Since version 19 (KO-01): a Körung result of a queen. [counts] is text like `HAIR_SHORT=35;HAIR_MEDIUM=15`. */
+@Entity(tableName = "koerung_result", primaryKeys = ["id"], indices = [Index("queenId")])
+data class KoerungResultEntity(
+    @Embedded val meta: MetaColumns,
+    val queenId: UUID,
+    val date: LocalDate,
+    val kind: String,
+    val wingsQueen: Int?,
+    val workers: Int?,
+    val drones: Int?,
+    val cubitalIndexHundredths: Int?,
+    val hantelIndexHundredths: Int?,
+    val discoidalShiftHundredths: Int?,
+    val counts: String,
+)
+
 /** Since version 18 (BT-06): the yearly breeding assessment of a colony. */
 @Entity(tableName = "breeding_assessment", primaryKeys = ["id"], indices = [Index("colonyId")])
 data class BreedingAssessmentEntity(

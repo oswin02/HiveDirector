@@ -7,6 +7,7 @@ import de.oswaldpitscheider.hivedirector.core.model.HarvestRemoval
 import de.oswaldpitscheider.hivedirector.core.model.NeedleTest
 import de.oswaldpitscheider.hivedirector.core.model.Queen
 import de.oswaldpitscheider.hivedirector.core.model.SugarTest
+import de.oswaldpitscheider.hivedirector.core.model.TraitScore
 import de.oswaldpitscheider.hivedirector.core.model.QueenAssignment
 import de.oswaldpitscheider.hivedirector.core.model.QueenStatus
 import de.oswaldpitscheider.hivedirector.core.model.ColonyPlacement
@@ -21,6 +22,9 @@ import de.oswaldpitscheider.hivedirector.core.model.HiveStatus
 import de.oswaldpitscheider.hivedirector.core.model.HiveType
 import de.oswaldpitscheider.hivedirector.core.model.HiveStay
 import de.oswaldpitscheider.hivedirector.core.model.Inspection
+import de.oswaldpitscheider.hivedirector.core.model.KoerungCount
+import de.oswaldpitscheider.hivedirector.core.model.KoerungKind
+import de.oswaldpitscheider.hivedirector.core.model.KoerungResult
 import de.oswaldpitscheider.hivedirector.core.model.RecordMeta
 import de.oswaldpitscheider.hivedirector.core.model.Task
 import de.oswaldpitscheider.hivedirector.core.model.Scale1to5
@@ -138,6 +142,14 @@ fun removal(colony: Colony, date: String, kg: Int): HarvestRemoval =
 /** BT-06: the assessment of [colony] for [year]; bee streets at the in- and out-wintering. */
 fun assessment(colony: Colony, year: Int, winteringIn: Int? = null, winteringOut: Int? = null): BreedingAssessment =
     BreedingAssessment(testMeta(), colony.meta.id, year, winteringIn = winteringIn, winteringOut = winteringOut)
+
+/** KO-01: a full Körung result of [queen] on [date] with the counted individuals of the workers. */
+fun koerungResult(queen: Queen, date: String, counts: Map<KoerungCount, Int> = mapOf(KoerungCount.HAIR_SHORT to 35, KoerungCount.HAIR_MEDIUM to 15)): KoerungResult =
+    KoerungResult(testMeta(), queen.meta.id, LocalDate.parse(date), KoerungKind.FULL, workers = 50, counts = counts)
+
+/** BT-01: an inspection of [colony] on [date] with gentleness and calmness in half points (2 to 8). */
+fun inspectionWithTraits(colony: Colony, date: String, gentleness: Int? = null, calmness: Int? = null, swarmTendency: Int? = null): Inspection =
+    inspection(colony, date).copy(gentleness = gentleness?.let(::TraitScore), calmness = calmness?.let(::TraitScore), swarmTendency = swarmTendency?.let(::TraitScore))
 
 fun placement(colony: Colony, hive: Hive, from: String, to: String? = null): ColonyPlacement =
     ColonyPlacement(

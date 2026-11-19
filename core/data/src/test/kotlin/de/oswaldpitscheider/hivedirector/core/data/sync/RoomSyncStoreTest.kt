@@ -52,6 +52,9 @@ import de.oswaldpitscheider.hivedirector.core.model.validation.PersonInput
 import de.oswaldpitscheider.hivedirector.core.model.repository.WriteResult
 import de.oswaldpitscheider.hivedirector.core.model.validation.ColonyInput
 import de.oswaldpitscheider.hivedirector.core.model.BreedingAssessment
+import de.oswaldpitscheider.hivedirector.core.model.KoerungCount
+import de.oswaldpitscheider.hivedirector.core.model.KoerungKind
+import de.oswaldpitscheider.hivedirector.core.model.KoerungResult
 import de.oswaldpitscheider.hivedirector.core.model.BreedingExclusion
 import de.oswaldpitscheider.hivedirector.core.model.TraitScore
 import de.oswaldpitscheider.hivedirector.core.model.Colony
@@ -299,7 +302,11 @@ class RoomSyncStoreTest : DatabaseTest() {
         val needle = NeedleTest(RecordMeta(ids.newId(), 1, now, device, null), colony.meta.id, LocalDate.of(2026, 7, 2), 100, 87)
         val sugar = SugarTest(RecordMeta(ids.newId(), 1, now, device, null), colony.meta.id, LocalDate.of(2026, 7, 3), 1524, 830, 5)
         val assessment = BreedingAssessment(RecordMeta(ids.newId(), 1, now, device, null), colony.meta.id, 2025, TraitScore(7), TraitScore(5), 9, 7)
-        val items = listOf(SyncItem.Live(colony), SyncItem.Live(needle), SyncItem.Live(sugar), SyncItem.Live(assessment))
+        val koerung = KoerungResult(
+            RecordMeta(ids.newId(), 1, now, device, null), ids.newId(), LocalDate.of(2026, 9, 10), KoerungKind.FULL, 1, 50, 25, 235, 410, -35,
+            mapOf(KoerungCount.HAIR_SHORT to 35, KoerungCount.FELT_EQUAL to 20),
+        )
+        val items = listOf(SyncItem.Live(colony), SyncItem.Live(needle), SyncItem.Live(sugar), SyncItem.Live(assessment), SyncItem.Live(koerung))
 
         store.save(items, LocalRecords.NONE, purgeBefore = now.minusSeconds(1))
 

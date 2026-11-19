@@ -13,6 +13,9 @@ import de.oswaldpitscheider.hivedirector.core.model.Product
 import de.oswaldpitscheider.hivedirector.core.model.Sale
 import de.oswaldpitscheider.hivedirector.core.model.SaleLine
 import de.oswaldpitscheider.hivedirector.core.model.Queen
+import de.oswaldpitscheider.hivedirector.core.model.KoerungCount
+import de.oswaldpitscheider.hivedirector.core.model.KoerungKind
+import de.oswaldpitscheider.hivedirector.core.model.KoerungResult
 import de.oswaldpitscheider.hivedirector.core.model.NeedleTest
 import de.oswaldpitscheider.hivedirector.core.model.QueenAssignment
 import de.oswaldpitscheider.hivedirector.core.model.SugarTest
@@ -107,13 +110,13 @@ object SyncFileCodec {
      * record kinds of working at the apiary (format 3), the hive types (sync format, "Format 4", ADR 0042) and the
      * templates (format 5, TP-01).
      */
-    const val FORMAT_VERSION = 17
+    const val FORMAT_VERSION = 18
 
     /**
      * Upgrade steps for older files: the step at key n turns version n into n + 1. Format 1 has none: the app had
      * no users when format 2 replaced it, so a file of format 1 is not read (LO-03).
      */
-    private val upgrades: Map<Int, (JsonObject) -> JsonObject> = mapOf(2 to ::upgradeFrom2, 3 to ::upgradeFrom3, 4 to ::upgradeFrom4, 5 to ::upgradeFrom5, 6 to ::upgradeFrom6, 7 to ::upgradeFrom7, 8 to ::upgradeFrom8, 9 to ::upgradeFrom9, 10 to ::upgradeFrom10, 11 to ::upgradeFrom11, 12 to ::upgradeFrom12, 13 to ::upgradeFrom13, 14 to ::upgradeFrom14, 15 to ::upgradeFrom15, 16 to ::upgradeFrom16)
+    private val upgrades: Map<Int, (JsonObject) -> JsonObject> = mapOf(2 to ::upgradeFrom2, 3 to ::upgradeFrom3, 4 to ::upgradeFrom4, 5 to ::upgradeFrom5, 6 to ::upgradeFrom6, 7 to ::upgradeFrom7, 8 to ::upgradeFrom8, 9 to ::upgradeFrom9, 10 to ::upgradeFrom10, 11 to ::upgradeFrom11, 12 to ::upgradeFrom12, 13 to ::upgradeFrom13, 14 to ::upgradeFrom14, 15 to ::upgradeFrom15, 16 to ::upgradeFrom16, 17 to ::upgradeFrom17)
 
     /** WA-01 to WA-03: reminders become tasks, nothing has a person yet. WA-11: the apiary of a hive becomes a stay. */
     private fun upgradeFrom2(root: JsonObject): JsonObject {
@@ -325,6 +328,13 @@ object SyncFileCodec {
     }
 
     /** Format 17 (BT-06): no assessments yet. Only the beekeeping file has them. */
+    /** Format 18 (KO-01) adds the Körung results, empty. */
+    private fun upgradeFrom17(root: JsonObject): JsonObject {
+        val area = root.stringOrNull("area")
+        if (area == AREA_PERSON || area == AREA_BUSINESS) return root
+        return JsonObject(root + ("koerungResults" to JsonArray(emptyList())))
+    }
+
     private fun upgradeFrom16(root: JsonObject): JsonObject {
         val area = root.stringOrNull("area")
         if (area == AREA_PERSON || area == AREA_BUSINESS) return root
@@ -631,6 +641,19 @@ object SyncFileCodec {
             "winteringIn" to JsonPrimitive(record.winteringIn),
             "winteringOut" to JsonPrimitive(record.winteringOut),
         )
+        // Format 18 (KO-01): the Körung result of a queen, in the beekeeping file.
+        is KoerungResult -> listOf(
+            "queenId" to record.queenId.json(),
+            "date" to record.date.json(),
+            "kind" to record.kind.code.json(),
+            "wingsQueen" to JsonPrimitive(record.wingsQueen),
+            "workers" to JsonPrimitive(record.workers),
+            "drones" to JsonPrimitive(record.drones),
+            "cubitalIndexHundredths" to JsonPrimitive(record.cubitalIndexHundredths),
+            "hantelIndexHundredths" to JsonPrimitive(record.hantelIndexHundredths),
+            "discoidalShiftHundredths" to JsonPrimitive(record.discoidalShiftHundredths),
+            "counts" to JsonObject(record.counts.entries.sortedBy { it.key.code }.associate { it.key.code to JsonPrimitive(it.value) }),
+        )
         is StockBooking -> listOf(
             "itemId" to record.itemId.json(),
             "date" to record.date.json(),
@@ -919,6 +942,11 @@ object SyncFileCodec {
             RecordKind.BREEDING_ASSESSMENT -> BreedingAssessment(
                 meta, o.uuid("colonyId"), o.int("year"), o.intOrNull("springDevelopment")?.let(::TraitScore),
                 o.intOrNull("earlyFlowStrength")?.let(::TraitScore), o.intOrNull("winteringIn"), o.intOrNull("winteringOut"),
+            )
+            RecordKind.KOERUNG_RESULT -> KoerungResult(
+                meta, o.uuid("queenId"), o.date("date"), o.code("kind", KoerungKind::fromCode), o.intOrNull("wingsQueen"), o.intOrNull("workers"),
+                o.intOrNull("drones"), o.intOrNull("cubitalIndexHundredths"), o.intOrNull("hantelIndexHundredths"), o.intOrNull("discoidalShiftHundredths"),
+                (o["counts"] as? JsonObject).orEmpty().entries.mapNotNull { (code, value) -> KoerungCount.fromCode(code)?.let { it to (value as JsonPrimitive).int } }.toMap(),
             )
             RecordKind.STOCK_BOOKING -> StockBooking(
                 meta, o.uuid("itemId"), o.date("date"), o.int("quantityMilli"), o.code("reason", StockReason::fromCode), o.stringOrNull("notes"),
