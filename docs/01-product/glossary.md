@@ -1,6 +1,6 @@
 # HiveDirector – Glossary
 
-As of: 2026-11-12. Status: binding.
+As of: 2026-11-19. Status: binding.
 
 English terms are used in code, documents and the English UI. German terms are used in the German UI.
 
@@ -31,6 +31,11 @@ English terms are used in code, documents and the English UI. German terms are u
 | Inspected today | Heute durchgesehen | A colony with an inspection dated today; up to 0.17 the colonies of an apiary were inspected in a "round" |
 | Stay | Standzeit | A hive standing at an apiary from one date to another; the stays are the hive's history of apiaries |
 | Migration | Wandern | Moving hives with their colonies to another apiary on a date |
+| Colony formation | Völkerbildung | Forming a colony by a split, a swarm caught, a purchase or a merge, recorded with its mother colony and queen (CF-03) |
+| Brood split | Brutableger | A new colony made of brood combs and bees of a colony, with a queen cell or a queen |
+| Flying split | Flugling | A new colony made of the flying bees of a colony |
+| Artificial swarm | Kunstschwarm | A new colony made of bees shaken from several combs, without brood |
+| Shaken swarm | Kehrschwarm | A colony formed by shaking the bees from the combs into a new box |
 | Queen marking colour | Zeichenfarbe | Colour dot on the queen, derived from the year she hatched |
 | Queen cells | Weiselzellen | Cells in which new queens are raised (play cups, swarm, supersedure, emergency cells) |
 | Label page | Etikettenseite | Plain A4 page with a grid of QR labels, cut apart and laminated |

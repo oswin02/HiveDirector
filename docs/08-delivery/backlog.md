@@ -1,6 +1,6 @@
 # HiveDirector – Backlog After the MVP
 
-As of: 2026-11-16. Status: draft. Ideas agreed for after the MVP; nothing here is specified in detail yet, except the extensions marked as taken up.
+As of: 2026-11-19. Status: draft. Ideas agreed for after the MVP; nothing here is specified in detail yet, except the extensions marked as taken up.
 
 Extensions are built only after the MVP ([roadmap](roadmap.md) M0–M9) is done. The business area follows milestone M18. When an extension is taken up:
 
@@ -33,6 +33,7 @@ IDs (`EXT-NN`) are stable and never reused.
 | EXT-18 | Map of the apiaries | Placing an apiary on a map and one map of all apiaries; dropped from M18 ([ADR 0051](../07-decisions/0051-no-map-position-from-gps-and-other-apps.md)); needs a tile server decision first |
 | EXT-19 | AI-assisted varroa detection on diaper images | Camera capture, image stitching, an offline detection model on the device; feeds the varroa count; overlaps with EXT-06 (photos) |
 | EXT-20 | Feeding as a record of its own | New record Feeding with feed and amount; a template kind of its own, so the scan mode of TP-21 works for it; later linked to material and stock (EXT-12) |
+| EXT-22 | Colony formation and the area Breeding | Splits, swarms caught, purchases and merges as records of their own, with the mother colony, the queen and follow-up tasks; the bottom bar gets "Bees" (colonies and apiaries) and "Breeding"; **free; taken up in M30** ([colony formation](../02-features/colony-formation.md), [ADR 0078](../07-decisions/0078-bees-and-breeding-areas-in-the-bottom-bar.md)) |
 | EXT-21 | Contacts of the apiaries | Name and phone number of the owner of the land, linked to apiaries (one contact per apiary, several apiaries per contact); **free; taken up in M29** ([apiary contacts](../02-features/apiary-contacts.md)) |
 | EXT-17 | Nicer labels that also advertise the app | **Taken up in M16** ([hive types and labels](../02-features/hive-types-and-labels.md)) |
 
@@ -221,3 +222,6 @@ Taken up on 2026-11-04 in milestone M16: see [hive types and labels](../02-featu
 
 ## EXT-21 – Contacts of the Apiaries
 Taken up on 2026-11-15 in milestone M29: see [apiary contacts](../02-features/apiary-contacts.md). Proposed by the owner: he needs the name and phone number of the people who let him use their land; some have several apiaries. Decided: one contact per apiary, free of charge, name and number required.
+
+## EXT-22 – Colony Formation and the Area Breeding
+Taken up on 2026-11-19 in milestone M30: see [colony formation](../02-features/colony-formation.md). Proposed by the owner, who breeds queens: the Colonies button should make room for a place of its own for breeding, and colony formation (splits, swarms, purchases, merging) should be part of it. Queen rearing, sale of queens and the breeding value stay in EXT-15 (part 2).

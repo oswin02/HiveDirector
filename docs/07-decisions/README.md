@@ -84,6 +84,7 @@ Each file records one decision that shaped the project, with the alternatives th
 | [0075](0075-no-invoices-records-and-export-for-the-tax-advisor.md) | No invoices: records and an export for the tax advisor | accepted |
 | [0076](0076-business-folder-and-stock-in-the-beekeeping-file.md) | The business folder, and stock in the beekeeping file | accepted |
 | [0077](0077-honey-and-material-stock-calculated-from-records.md) | Honey and material stock are calculated from the records | accepted |
+| [0078](0078-bees-and-breeding-areas-in-the-bottom-bar.md) | The bottom bar has "Bees" (switch Colonies / Apiaries) and "Breeding" instead of Colonies and Apiaries; amends ADR 0054 | accepted |
 
 ## Writing a New Record
 - File name: `NNNN-short-title.md`, numbered in order. Numbers are never reused.

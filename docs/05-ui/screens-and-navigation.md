@@ -1,6 +1,6 @@
 # HiveDirector – Screens and Navigation
 
-As of: 2026-11-18. Status: binding for the principles and the navigation structure (agreed 2026-10-29). The screen list is guidance; details may be refined while each screen is built, and changes are recorded here.
+As of: 2026-11-19. Status: binding for the principles and the navigation structure (agreed 2026-10-29). The screen list is guidance; details may be refined while each screen is built, and changes are recorded here.
 
 ## Principles
 - The same thing looks the same and sits in the same place on every screen: [rules for recurring UI elements](ui-patterns.md).
@@ -18,31 +18,31 @@ As of: 2026-11-18. Status: binding for the principles and the navigation structu
 - Every field can be read by screen readers with its label and value, also fields that open a picker (dates).
 
 ## Navigation Structure
-Bottom navigation with the areas **Colonies**, **Apiaries**, **Due**, **Business** (from M25, BU-01) and **More**, plus a floating scan button ([ADR 0054](../07-decisions/0054-colonies-and-apiaries-as-separate-areas.md), LO-05, LO-14 to LO-17); **Business** follows with the first business module. Up to 0.10 the areas were Colonies, Hives, Due and More; from 0.11 to 0.17 Apiaries (with the colony list as start for one apiary), Due and More. From medium window width (600 dp) a navigation rail at the left edge instead, with the scan button at its top (LS-01, LS-02).
+Bottom navigation with the areas **Bees**, **Due**, **Breeding** (from M30), **Business** (from M25, BU-01) and **More**, plus a floating scan button ([ADR 0078](../07-decisions/0078-bees-and-breeding-areas-in-the-bottom-bar.md), LO-05, LO-14 to LO-17). *Changed for M30:* up to 0.28 the areas were Colonies, Apiaries, Due, Business and More ([ADR 0054](../07-decisions/0054-colonies-and-apiaries-as-separate-areas.md)); Colonies and Apiaries are now the two views of **Bees**, and **Breeding** is new. Up to 0.10 the areas were Colonies, Hives, Due and More; from 0.11 to 0.17 Apiaries (with the colony list as start for one apiary), Due and More. From medium window width (600 dp) a navigation rail at the left edge instead, with the scan button at its top (LS-01, LS-02).
 
 | Area | Start screen | Purpose |
 |---|---|---|
-| Colonies | Colony list of all colonies | Colonies grouped by apiary with search and filters; opens a colony (LO-14) |
-| Apiaries | Apiary overview | Every apiary with what it needs; opens the colonies of an apiary and the work there (LO-15) |
+| Bees | Colony list or apiary overview, by the switch "Colonies \| Apiaries" at the top | "Colonies": all colonies grouped by apiary with search and filters; opens a colony (LO-14). "Apiaries": every apiary with what it needs; opens the colonies of an apiary and the work there (LO-15). The switch is kept (LO-16) |
 | Due | Due overview | Inspections due, treatment withdrawal ends, open out-winterings, tasks (RM-37, RM-40, WA-03) |
+| Breeding | Breeding start page | The modules Queens, Colony formation and Formed colonies, each a line with a count (CF-01) |
 | Business | Business start page | The modules Time, Logbook and, from M27, Income and expenses, Stock, Sales and Evaluations; the preview note while the gate is open, the page about the subscription when it is closed (BU-01, BU-02); the hints about a business folder that is not connected (BU-13) or unreachable (BU-15) and about the items below their minimum (ST-10), each a line with one action (LF-25) |
 | More | Menu | Top bar (LF-02); hives, harvest, templates, sync, people, settings, about, scrollable; a dot on the area and on the sync entry while there are unread sync notices (SY-20) |
 
-Each area keeps its own history. Tapping the active area returns to its start screen. Back on the start screen of another area goes to Colonies; back on Colonies leaves the app. The app opens on the area used last (LO-16). The scan button is shown on the start screens of the areas and on the colony list of an apiary (LS-02).
+Each area keeps its own history. Tapping the active area returns to its start screen. Back on the start screen of another area goes to Bees; back on Bees leaves the app. The switch of Bees keeps its choice and the history of each of its two views (LO-15, LO-16). The app opens on the area used last, and Bees on the switch used last (LO-16). The scan button is shown on the start screens of the areas and on the colony list of an apiary (LS-02).
 
-After a scan, the scanner makes way for the screen the scan leads to, so back returns to the tab. A label's link opened outside the app, e.g. with the phone's camera, starts the app on Colonies and is handled like a scan; a notice or a declined new hive returns to Colonies (QR-26).
+After a scan, the scanner makes way for the screen the scan leads to, so back returns to the tab. A label's link opened outside the app, e.g. with the phone's camera, starts the app on Bees and is handled like a scan; a notice or a declined new hive returns to Bees (QR-26).
 
 Main paths between screens. Edit screens are left out where they are reached only from their own list or detail.
 
 ```mermaid
 flowchart LR
     subgraph tabs ["Bottom navigation"]
-        colonies["Colonies"]
-        apiaries["Apiaries"]
+        bees["Bees"]
         due["Due"]
+        breeding["Breeding"]
         more["More"]
     end
-    apiaries --> overview["Apiary overview"]
+    bees -- switch Apiaries --> overview["Apiary overview"]
     overview --> acolonies["Colonies of an apiary"]
     more --> hives["Hives"]
     acolonies --> aedit["Apiary edit"]
@@ -54,7 +54,11 @@ flowchart LR
     link(("Label link")) --> scanner
     notification(["Notification"]) --> due
     acolonies --> cdetail["Colony detail"]
-    colonies --> cdetail
+    bees -- switch Colonies --> cdetail
+    breeding --> queens["Queens"]
+    breeding --> formation["Colony formation"]
+    cdetail -- Form colony --> formation
+    breeding --> formed["Formed colonies"]
     cdetail --> move["Move colony"]
     cdetail -- show all --> chistory["Colony history"]
     cdetail --> insp["Inspection edit"]
@@ -107,7 +111,7 @@ flowchart LR
 ## Screens
 | Screen | Reached from | Shows / does | Criteria |
 |---|---|---|---|
-| Colony list | Colonies (all colonies), apiary overview (the colonies of an apiary) | Cards grouped by apiary, filter active/all, queen badge, latest inspection and strength, notes for withdrawal period and due inspection, add colony; search and apiary filter, sorted by hive number; for the colonies of an apiary "n of m inspected today", the filter "Open today", "Migrate" for the whole apiary, and selecting colonies (long press, then tap; all active; by scan) to treat them, give them a task, apply a template or migrate their hives; "Scan with template", "Scan removals", "Queens" in the menu; "Navigate" for an apiary with coordinates; trash symbol while selecting; for the colonies of an apiary its open tasks above the colonies and "Add task" in the menu, and its contact with name and number: tap to call through the dialer, copy the number | HM-20, HM-23, QN-16, LF-03, LF-04, LF-05, LO-06, LO-07, LO-08, WA-05, WA-06, WA-07, WA-08, WA-12, TP-20, TP-21, AL-10, LF-21, HV-14, WA-21, WA-22, AC-07 |
+| Colony list | Bees (switch "Colonies"), apiary overview (the colonies of an apiary) | Cards grouped by apiary, filter active/all, queen badge, latest inspection and strength, notes for withdrawal period and due inspection, add colony; search and apiary filter, sorted by hive number; for the colonies of an apiary "n of m inspected today", the filter "Open today", "Migrate" for the whole apiary, and selecting colonies (long press, then tap; all active; by scan) to treat them, give them a task, apply a template or migrate their hives; "Scan with template", "Scan removals", "Queens" in the menu; "Navigate" for an apiary with coordinates; trash symbol while selecting; for the colonies of an apiary its open tasks above the colonies and "Add task" in the menu, and its contact with name and number: tap to call through the dialer, copy the number | HM-20, HM-23, QN-16, LF-03, LF-04, LF-05, LO-06, LO-07, LO-08, WA-05, WA-06, WA-07, WA-08, WA-12, TP-20, TP-21, AL-10, LF-21, HV-14, WA-21, WA-22, AC-07 |
 | Select by scan | Colony list of an apiary (select by scan) | Camera that keeps scanning; each colony of the apiary is added with a short vibration, the number selected, a notice for other hives; done returns to the list | WA-08 |
 | Move hives here by scan | Colony list of an apiary (menu) | Camera that keeps scanning; each hive of another apiary is counted with a short vibration, the number scanned, a notice for hives of this apiary and other codes; done opens Migrate with this apiary as target | WA-20 |
 | Record removal | Colony detail ("Record removal"), scan mode "Scan removals" | The date, person, honey type and the full combs or the kg of the colony; a hint on how to count; in the scan mode, back to the scanner after saving and a summary with "Undo all" at the end | HV-12, HV-13, HV-14, HV-16, HV-18, HV-23 |
@@ -120,7 +124,7 @@ flowchart LR
 | Treat colonies | Colony list of an apiary (selection) | The treatment fields once for all selected colonies, withdrawal days empty; a summary of how many treatments were saved | WA-09, RM-11 |
 | Task for colonies | Colony list of an apiary (selection) | Title, due date, person in charge and notes once for all selected colonies; a summary of how many tasks were created | WA-10 |
 | Migrate | Colony list of an apiary (migrate, or the selection), hive detail | The number of hives and where they stand; target apiary, "back to <apiary>" first and picked when the hives came from there on one day, or a new apiary by name; the date (today, not in the future); a summary of how many hives moved where | WA-12, WA-13, WA-15 |
-| Colony detail | Colony list, scan (occupied hive), notification | Header card with queen badge, name, hive, apiary and status (LF-08); active withdrawal period below it; after a scan "record inspection" at the top (IN-08) and a hint when the label shows an old number (QR-23); current hive, the queen section of `:feature:queens` with the current queen, her colour and the queen history (QN-11), "Add queen" or "Change queen", the Varroa tests with the exclusion from breeding (BT-09 to BT-12), the breeding assessment per year with the winter hardiness (BT-06, BT-07), the yield of the last three years with its quotient (BT-08), next due, inspection history with the traits of the year above it (BT-04, BT-05) and treatments, each with its person (WA-02) and the apiary on its date (WA-14), open tasks with their person, the honey harvest with the latest removals, each with its person, "Record removal" unless the hive type forbids it, and the harvest per batch and per year with the apiary on the batch date (WA-14); actions: inspect, move, treat, add task, edit, delete; up to four quick actions next to "Record inspection", more under "More actions", a saved one with "Undo" (TP-10, TP-11); the sections are limited to the recent entries, each with "Show all" for the colony history (HM-41) | HM-18, HM-23, QN-11, QN-16, BT-04, BT-05, BT-06, BT-07, BT-08, BT-09, BT-10, BT-11, BT-12, HM-25, HM-33, IN-10, IN-12, RM-13, RM-36, HV-07, HV-12, HV-18, HV-25, QR-22, LF-03, LF-08, WA-02, WA-14, HM-41, TP-10, TP-11 |
+| Colony detail | Bees (colony list), scan (occupied hive), notification | Header card with queen badge, name, hive, apiary and status (LF-08); active withdrawal period below it; after a scan "record inspection" at the top (IN-08) and a hint when the label shows an old number (QR-23); current hive, the queen section of `:feature:queens` with the current queen, her colour and the queen history (QN-11), "Add queen" or "Change queen", the Varroa tests with the exclusion from breeding (BT-09 to BT-12), the breeding assessment per year with the winter hardiness (BT-06, BT-07), the yield of the last three years with its quotient (BT-08), next due, inspection history with the traits of the year above it (BT-04, BT-05) and treatments, each with its person (WA-02) and the apiary on its date (WA-14), open tasks with their person, the honey harvest with the latest removals, each with its person, "Record removal" unless the hive type forbids it, and the harvest per batch and per year with the apiary on the batch date (WA-14); actions: inspect, move, treat, add task, edit, delete; up to four quick actions next to "Record inspection", more under "More actions", a saved one with "Undo" (TP-10, TP-11); the sections are limited to the recent entries, each with "Show all" for the colony history (HM-41) | HM-18, HM-23, QN-11, QN-16, BT-04, BT-05, BT-06, BT-07, BT-08, BT-09, BT-10, BT-11, BT-12, HM-25, HM-33, IN-10, IN-12, RM-13, RM-36, HV-07, HV-12, HV-18, HV-25, QR-22, LF-03, LF-08, WA-02, WA-14, HM-41, TP-10, TP-11 |
 | Colony history | Colony detail (show all) | All inspections, treatments, honey removals, harvest entries and placements of the colony in one list, newest first, grouped by year; an inspection or treatment opens for editing | HM-42, IN-10, HV-07, HV-12, HM-33 |
 | Colony edit | Colony list/detail, hive detail (put in colony) | Create or edit a colony, optional direct placement, the hive already chosen when coming from an empty hive; the hive picker has a scan button (HM-40); the queen is no longer part of the colony form (M28) | HM-20–22, HM-24, HM-27, HM-39, HM-40 |
 | Move colony | Colony detail | Pick a free hive, from the list or by scanning its label, and a date; places a colony without a hive | HM-30–32, HM-36–38, HM-40 |
@@ -141,7 +145,10 @@ flowchart LR
 | Contacts | Apiary overview (menu), apiary edit | Contacts by name with phone number and number of apiaries; search by name, number and notes; add contact | AC-02, AC-17 |
 | Contact page | Contacts | Name, number, notes and the apiaries of the contact; call and copy the number; edit and delete, deleting says how many apiaries lose their contact | AC-03, AC-07, AC-10 |
 | Contact edit | Contacts, contact page, apiary edit | Name, number, notes; "From phone contacts" with the system's contact picker for a new contact; a warning when another contact has the same number | AC-01, AC-04, AC-09 |
-| Queens | Colony list (menu) | Queens with badge, year, stud-book number, line, status and the colony they head, active first, newest year first; filter active/all; "+" adds a queen | QN-01, QN-02, QN-03 |
+| Queens | Breeding (module "Queens") | Queens with badge, year, stud-book number, line, status and the colony they head, active first, newest year first; filter active/all; "+" adds a queen | QN-01, QN-02, QN-03 |
+| Colony formation | Breeding (module "Colony formation"), colony detail (menu "Form colony") | One form for all kinds: kind, date, the mother colony, the combs taken (splits), the new colony with its hive (existing empty or new with number, type and apiary) or the colonies to merge with the queen that stays, the queen (cell, queen of the list or new, none), notes and the switch "Create follow-up tasks" | CF-02 to CF-08, CF-14 |
+| Formed colonies | Breeding (module "Formed colonies") | The formations newest first with date, kind, mother colony and new colony; filter by year and kind; a tap opens the formation | CF-12 |
+| Formation | Formed colonies, colony detail | Date, notes, combs and source can be changed; kind, mother colony and queen are shown; Delete after a confirmation | CF-09, CF-13 |
 | Queen page | Queens, queen section of the colony detail | Year with marking colour, number, breed, line, origin, marked, clipped, status with its date, mother and father, mating, notes; the pedigree up to 5 generations (QN-08); the colonies she headed with their dates; the yield of those colonies in the years she headed them (BT-08), the Varroa tests of those colonies on the days she headed them and the breeding exclusion of her colony (BT-11, BT-12); pencil in the top bar for the form; "Assign to colony" (moving her if she heads one, QN-12) and "End assignment" with the status that follows (QN-13) | QN-02, QN-03, QN-08, QN-11, QN-12, QN-13 |
 | Queen edit | Queens, queen page, queen section (add queen) | Year picked from a list with its marking colour (current year back to six years ago, plus an older stored year), stud-book number, marked, clipped, breed, line, origin, status and its date, mother (own queen or text), father (kind with own queen or text), mating (kind, station, date), notes; from a colony also the start date, and saving assigns her; Delete for a saved one, which deletes her assignments | QN-01, QN-03–07, QN-10, HM-26 |
 | Varroa tests | Colony detail (queen section: "Varroa tests") | The needle and powdered sugar tests of the colony, newest first, with date, queen of that day and result (cleared in percent; infestation in percent with bees); "+" opens the form of either kind; the breeding exclusion with its reason can be set and removed here, and shows on the colony and on the queen page | BT-09, BT-10, BT-11, BT-12 |
@@ -195,7 +202,7 @@ flowchart LR
 | About | More | App name and version, license, privacy note, legal notice with the support period, error report (show, share, delete), third-party libraries; a library opens its license text | AB-02–AB-09, ER-05–ER-07, AL-14 |
 
 ## MVP Flows (with Compose UI tests)
-1. **Create a colony:** Colonies tab → add → name → optional hive → save → colony detail.
+1. **Create a colony:** Bees tab → add → name → optional hive → save → colony detail.
 2. **Record an inspection:** Scan hive → colony detail → inspect → fields → save → history shows the new entry.
 3. **Set a task:** Due tab → add → title and date → save → listed in the due overview (WA-03; up to 0.11 "set a reminder").
 4. **Print labels:** More → Hives → select hives → export labels → PDF shared.

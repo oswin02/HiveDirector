@@ -1,6 +1,6 @@
 # HiveDirector – Data Model
 
-As of: 2026-11-18. Status: binding; the honey removal of M19 is in place. The label size and prefix per type and the container types of M20 are in place (database version 8). The tasks of containers of M22 are in place (database version 9). The attachments of M24, the vehicles, hours and trips of M25 and the honey quality of M26 are in place (database version 12). The contacts of the apiaries of M29 are in place (database version 13). The stock, money and sales records of M27 are in place (database version 14). The queens of M28 replace the queen fields of the colony (database version 15).
+As of: 2026-11-19. Status: binding; the honey removal of M19 is in place. The label size and prefix per type and the container types of M20 are in place (database version 8). The tasks of containers of M22 are in place (database version 9). The attachments of M24, the vehicles, hours and trips of M25 and the honey quality of M26 are in place (database version 12). The contacts of the apiaries of M29 are in place (database version 13). The stock, money and sales records of M27 are in place (database version 14). The queens of M28 replace the queen fields of the colony (database version 15).
 
 This document describes the domain model behind the MVP features in the [requirements](../01-product/requirements.md). If the two disagree, the requirements apply. The JSON representation used for sync is described in the [sync format](../04-architecture/sync-format.md).
 
@@ -51,6 +51,9 @@ erDiagram
     Colony ||--o{ NeedleTest : "colonyId"
     Colony ||--o{ SugarTest : "colonyId"
     Colony ||--o{ BreedingAssessment : "colonyId"
+    Colony ||--o{ ColonyFormation : "colonyId"
+    Colony |o..o{ ColonyFormation : "motherColonyId"
+    Queen |o..o{ ColonyFormation : "queenId"
     Queen |o..o{ Queen : "motherId, fatherQueenId"
     Queen ||--o{ KoerungResult : "queenId"
     Colony ||--o{ Inspection : "colonyId"
@@ -270,6 +273,25 @@ The result of a Körung (the assessment of a queen's bees, by a Körstelle or by
 - **Counters** (`counts`, stored as text `CODE=n;CODE=n` in the database and as a JSON object in the sync file; a missing code is not counted): workers' hair length `HAIR_SHORT`, `HAIR_MEDIUM`, `HAIR_LONG`; workers' felt band `FELT_BROAD` (F), `FELT_EQUAL` (ff), `FELT_NARROW` (f); workers' shell marks `WORKER_MARK_OE`, `WORKER_MARK_E`, `WORKER_MARK_R`; drones' shell marks `DRONE_MARK_OE`, `DRONE_MARK_E`, `DRONE_MARK_R`; workers' hair colour `COLOUR_GREY`, `COLOUR_YELLOW`, `COLOUR_BROWN`, `COLOUR_BLACK`.
 - The shares (percent) are calculated, not stored (KO-04): the count of a class divided by the sum of the counts of its trait. The sum of the counts of one trait cannot exceed the individuals of its sample when that is given (`workers`, `drones`).
 - The attachment (KO-05) is added with the sync format that follows; until then a result has none.
+
+### ColonyFormation
+How a colony was formed (CF-09): a split, a swarm caught, a purchase or a merge. The formed colony is the parent; for a merge it is the colony that stays.
+
+| Field | Type | Required | Notes |
+|---|---|---|---|
+| `colonyId` | UUID | yes | Hard reference: the formed colony, the parent |
+| `kind` | enum | yes | `BROOD_SPLIT`, `FLYING_SPLIT`, `ARTIFICIAL_SWARM`, `SHAKEN_SWARM`, `SWARM_CAUGHT`, `PURCHASED`, `PACKAGE`, `MERGE` |
+| `date` | LocalDate | yes | Not in the future |
+| `motherColonyId` | UUID | no | Soft reference: the colony it was formed from, or for a merge the colony that was merged in. Required for a split and a merge. |
+| `broodFrames` | Int | no | Brood combs taken, 0 to 30; only for a split |
+| `foodFrames` | Int | no | Food combs taken, 0 to 30; only for a split |
+| `queenGiven` | enum | yes | `CELL`, `QUEEN`, `NONE` (CF-06) |
+| `queenId` | UUID | no | Soft reference: the queen given, only with `QUEEN` |
+| `source` | String | no | Up to 60 characters: from whom or where, for `PURCHASED` and `PACKAGE` |
+| `notes` | String | no | |
+
+- The kind, the mother colony and the queen do not change after saving (CF-13).
+- The origin of the formed colony (`Colony.origin`) is set from the kind when the colony is made (CF-03); the record does not replace it.
 
 ### SugarTest
 A powdered sugar test of a colony (BT-10). The colony is the parent.
@@ -744,6 +766,8 @@ Every reference between records is either hard or soft. This decides what happen
 | `Booking.stockBookingId` | soft | Deleting the expense deletes the stock booking by the app, not by cascade (MO-08) |
 | `Attachment.bookingId` | hard | Deleted with it (cascade, MO-05) |
 | `Attachment.koerungId` | hard | Deleted with it (cascade, KO-05) |
+| `ColonyFormation.colonyId` | hard | Deleted with it (cascade, CF-11) |
+| `ColonyFormation.motherColonyId`, `ColonyFormation.queenId` | soft | Kept; shown as "deleted colony" or "deleted queen" (CF-11) |
 | `SaleLine.saleId` | hard | Deleted with it (cascade, SA-13) |
 | `Sale.customerId`, `SaleLine.productId`, `SaleLine.batchId`, `HoneyCorrection.batchId` | soft | Kept; shown as "deleted customer", "deleted product" or "deleted batch" (SA-13) |
 
@@ -813,6 +837,7 @@ Apps updated from a version before 0.8.0 kept everything in the settings store. 
 | M28 (#168, BT-06) | `BreedingAssessment`; database version 18 adds the table empty; sync format 17 |
 | M28 (#170, KO-01) | `KoerungResult`; database version 19 adds the table empty; sync format 18 |
 | M28 (#170, KO-05) | `Attachment.koerungId` and kind `KOERUNG_PAPER`; database version 20 adds the column empty; sync format 19 |
+| M30 | `ColonyFormation` ([colony formation](../02-features/colony-formation.md)); database version 21 adds the table empty; sync format 20 |
 
 ## Open Questions
 Open points about the data model are collected in [open questions](../08-delivery/open-questions.md).

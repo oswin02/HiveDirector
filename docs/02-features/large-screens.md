@@ -1,6 +1,6 @@
 # Feature – Large Screens
 
-As of: 2026-11-05. Status: binding. Agreed with the project owner on 2026-11-02 for milestone M14, after the layout check on tablet and Chromebook sizes for 0.10.0.
+As of: 2026-11-19. Status: binding. Agreed with the project owner on 2026-11-02 for milestone M14, after the layout check on tablet and Chromebook sizes for 0.10.0.
 
 HiveDirector is built for the phone at the hive, but it also runs on tablets and Chromebooks, for example for the paperwork at home. Up to 0.10.0 every screen stretches over the full width there: fields and buttons up to 1280 dp wide, amounts far from their names, the bottom bar far from the content. This spec makes the app fit large screens without changing how it works on the phone. The navigation decision is [ADR 0031](../07-decisions/0031-adaptive-navigation-suite.md).
 
@@ -14,7 +14,7 @@ Window widths follow Android's window size classes: compact below 600 dp, medium
 ## Acceptance Criteria
 | ID | Criterion |
 |---|---|
-| LS-01 | In a compact window the areas are in the bottom bar, as before (LO-05). From medium width they are in a navigation rail at the left edge, with the same icons, labels, order and behaviour (tapping the active area returns to its start screen, the dot on "More" for unread sync notices). |
+| LS-01 | In a compact window the areas are in the bottom bar, as before (LO-05). From medium width they are in a navigation rail at the left edge, with the same icons, labels, order and behaviour (tapping the active area returns to its start screen, the dot on "More" for unread sync notices); the switch of "Bees" sits at the top of its screen in both. |
 | LS-02 | With the navigation rail, the scan button sits at the top of the rail and is shown on the start screens of the areas and on the colony list of an apiary, where hives are scanned most, like the floating scan button in a compact window. |
 | LS-03 | Lists, forms, detail pages, the settings and "About" use at most 640 dp of width, centred in the space next to the navigation; the top bars span the full width. In a compact window nothing changes. |
 | LS-04 | The preview of the label page uses at most 840 dp of width, so the labels keep their proportions and the page stays readable. |

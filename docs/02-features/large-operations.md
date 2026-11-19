@@ -1,6 +1,6 @@
 # Feature – Large Operations: Speed and Overview
 
-As of: 2026-11-12. Status: binding. Agreed with the project owner on 2026-11-02 for milestone M12, after a measurement with the reference data below and a walk through the daily work of a professional operation. The app has not been released yet, so the concepts changed here need no migration.
+As of: 2026-11-19. Status: binding. Agreed with the project owner on 2026-11-02 for milestone M12, after a measurement with the reference data below and a walk through the daily work of a professional operation. The app has not been released yet, so the concepts changed here need no migration.
 
 HiveDirector must stay fast and give an overview for a professional operation, not only for a hobby beekeeper with a dozen colonies. A measurement on 2026-11-02 with the reference data showed: the database is fast (queries 15–300 ms, saving an inspection 22 ms) and so is the hive list (50 ms), but
 
@@ -37,11 +37,11 @@ The work at the apiary itself (what is inspected today, actions for many colonie
 | ID | Criterion |
 |---|---|
 | LO-04 | The apiary overview lists every apiary with its number of active colonies, the number of overdue inspections and of running withdrawal periods; apiaries with overdue inspections come first, then by name. Tapping an apiary shows its colonies; editing the apiary is reached from there. |
-| LO-05 | *Changed 2026-11-05 ([ADR 0054](../07-decisions/0054-colonies-and-apiaries-as-separate-areas.md)):* The bottom bar has the areas "Colonies", "Apiaries", "Due", "Business" (from M25, BU-01) and "More". Each area always shows what its name says. The scan button stays on the start screens of the areas. |
-| LO-14 | "Colonies" starts with the colony list of all colonies, grouped by apiary, with the search, the filter by apiary and the filters active, all (LO-06, LF-04). |
-| LO-15 | "Apiaries" always starts with the apiary overview (LO-04), also with one apiary or none. |
-| LO-16 | The app opens on the area used last. At the first start it opens on "Colonies" for up to three apiaries, else on "Apiaries". The area used last is a device setting. |
-| LO-17 | The hives are listed under "More" → "Hives" and reached from a colony and by scanning. The top bar of the colony list has no symbols for apiaries and hives, and the apiary overview no shortcuts to all colonies and all hives. Back on the start screen of another area goes to "Colonies"; back on "Colonies" leaves the app. |
+| LO-05 | *Changed 2026-11-19 ([ADR 0078](../07-decisions/0078-bees-and-breeding-areas-in-the-bottom-bar.md); before: [ADR 0054](../07-decisions/0054-colonies-and-apiaries-as-separate-areas.md)):* The bottom bar has the areas "Bees", "Due", "Breeding" (CF-01), "Business" (from M25, BU-01) and "More". "Bees" has the switch "Colonies \| Apiaries" at the top; each area always shows what its name and its switch say. The scan button stays on the start screens of the areas. |
+| LO-14 | The switch "Colonies" of the area "Bees" shows the colony list of all colonies, grouped by apiary, with the search, the filter by apiary and the filters active, all (LO-06, LF-04). |
+| LO-15 | The switch "Apiaries" always shows the apiary overview (LO-04), also with one apiary or none. Each switch keeps its own history. |
+| LO-16 | The app opens on the area used last, and "Bees" on the switch used last. At the first start it opens on "Bees" with "Colonies" for up to three apiaries, else with "Apiaries". The area and the switch used last are device settings. |
+| LO-17 | The hives are listed under "More" → "Hives" and reached from a colony and by scanning. The top bar of the colony list has no symbols for apiaries and hives, and the apiary overview no shortcuts to all colonies and all hives. Back on the start screen of another area goes to "Bees"; back on "Bees" leaves the app. The queens are no longer in the menu of the colony list but in the area "Breeding". |
 | LO-06 | The colony list and the hive list have a search field that finds colonies by display name or hive number and hives by number or name, ignoring case, while typing; and a filter by apiary. Search and filter work together with the existing filter of the colony list (active / all). |
 | LO-07 | Hive numbers and the names of colonies and apiaries are sorted naturally: numbers inside a text are compared as numbers, so "V-2" comes before "V-10", ignoring case. Within an apiary, colonies are sorted by the number of their hive. |
 | LO-08 | A colony can be created without a name ([ADR 0034](../07-decisions/0034-colony-known-by-its-hive.md)). Its display name is its name; without a name, the number of its current hive; without both, "Colony without name". Lists, pickers, notices and labels use the display name. |

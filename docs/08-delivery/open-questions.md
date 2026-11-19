@@ -1,6 +1,6 @@
 # HiveDirector – Open Questions
 
-As of: 2026-11-18. Status: draft.
+As of: 2026-11-19. Status: draft.
 
 All open points in one place. When a question is answered, move the answer into the right document (and a decision record if there were real alternatives), then delete the question here.
 
@@ -68,6 +68,13 @@ Questions about the extensions in the [backlog](backlog.md). They need answers o
 - Besides name, phone number and notes: e-mail, address, lease terms, the thanks given (e.g. honey)? Until decided only the three fields exist.
 - Should the contact of an apiary appear on the apiary's label or in the due overview (e.g. "call before the visit")? Not planned.
 - Is the privacy note's wording (AC-15) enough, or does it need a legal check as for the other personal data ([#98](https://github.com/oswin02/HiveDirector/issues/98))?
+
+### Colony Formation (M30)
+- **Days of the follow-up tasks (CF-14), interim values, to be checked by the owner:** split with a given queen: acceptance +3, eggs +14; with a queen cell: hatched +12, eggs +28; without queen or cell: queen cells +9, eggs +35; artificial and shaken swarm: combs built +7, eggs +14; swarm caught, purchase and package: queen, brood and stores +7; merge: +7. Which days does the owner use?
+- Which task texts should be used? Interim: short sentences that name the colony; the owner may prefer his own words.
+- A queen cell comes from the queen of a breeder colony: should the app record that queen as the mother of the queen that hatches (pedigree), once queen rearing exists (part 2 of EXT-15)? Not in M30.
+- Should a merge keep the history of the merged colony in the surviving one (its inspections, its harvest)? Until decided the merged colony keeps its records and ends with the status `MERGED` (HM-24).
+- Should the gate stay for the breeding functions once the whole app is offered for free? The owner decided on 2026-11-19 to keep it for now; it is not part of M30.
 
 ### EXT-16 Opt-in Data Pool and Comparisons
 - Is the developer willing to run a server, and who hosts it (EU)?

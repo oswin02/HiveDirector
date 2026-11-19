@@ -252,6 +252,7 @@ SAF gives no file locking. Two devices can write at nearly the same time:
 | 17 | M28: the yearly breeding assessment of a colony, see [format 17](#format-17); files of format 16 are upgraded |
 | 18 | M28: the Körung results of the queens, see [format 18](#format-18); files of format 17 are upgraded |
 | 19 | M28: the reports of the Körung results as attachments, see [format 19](#format-19); files of format 18 are upgraded |
+| 20 | M30: the colony formations, see [format 20](#format-20) (planned); files of format 19 are upgraded |
 
 ## Format 2
 Decided in [ADR 0032](../07-decisions/0032-sync-format-2.md); the app had not been released, so there is no upgrade step from format 1: a file `hivedirector-sync.json` is not looked at, and content of format 1 is reported as damaged (LO-03).
@@ -382,6 +383,13 @@ Adds the reports of the Körung results (M28, KO-05).
 - **Beekeeping file.** As format 18, but every record of `attachments` gains `koerungId` (UUID or `null`) after `bookingId`. The kind `KOERUNG_PAPER` is new. Person files and the business file do not change.
 - **Upgrade from format 18.** Every attachment gets `koerungId` `null`.
 - **Checks.** A report is a child of its Körung result (cascade; SY-15 for one that arrives later). The files lie in the folder `attachments` as for the other kinds (AT-04).
+
+## Format 20
+Adds the colony formation (M30, CF-09; planned).
+
+- **Beekeeping file.** As format 19, plus the array `colonyFormations` (`colonyId`, `kind`, `date`, `motherColonyId`, `broodFrames`, `foodFrames`, `queenGiven`, `queenId`, `source`, `notes`) after `koerungResults`. Person files and the business file do not change.
+- **Upgrade from format 19.** Nothing to convert: the array is empty.
+- **Checks.** A formation is a child of its colony (cascade; SY-15 for one that arrives later); the mother colony and the queen are soft references.
 
 ## Tests
 Run against a fake file, never against real cloud storage.
