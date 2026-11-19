@@ -20,11 +20,13 @@ How to write entries (docs/04-architecture/tech-stack-and-build.md#release-notes
 
 #### Neu
 - Völkerbildung: Auf der Seite eines aktiven Volks bildest du mit „Volk bilden“ ein neues Volk, und in der Völkerliste findest du denselben Eintrag im Menü „Völkerbildung“. Du wählst die Art (Brutableger, Flugling, Kunstschwarm, Kehrschwarm, Schwarm eingefangen, Zukauf, Paketbienen), das Datum, bei einem Ableger das Muttervolk und die entnommenen Brut- und Futterwaben, beim Zukauf von wem oder woher. Das neue Volk kommt in eine vorhandene leere Beute oder in eine neue, und du gibst ihm eine Weiselzelle, eine Königin aus der Liste oder eine neue Königin. Alles wird in einem Schritt gespeichert, das Muttervolk bleibt unverändert. Das Volk trägt die Herkunft der gewählten Art.
+- Völker vereinigen: Mit der Art „Völker vereinigen“ im selben Formular nimmst du ein Volk in ein anderes auf. Du wählst das Volk, das bleibt, und das Volk, das aufgenommen wird, und, wenn beide eine Königin haben, welche bleibt. Das aufgenommene Volk endet als „vereinigt“ und räumt seine Beute, die Königin, die nicht bleibt, wird als ersetzt eingetragen, die andere führt das bleibende Volk.
 
 ### English
 
 #### New
 - Colony formation: on the page of an active colony you form a new colony with "Form colony", and the same entry is in the menu "Colony formation" of the colony list. You choose the kind (brood split, flying split, artificial swarm, shaken swarm, swarm caught, purchase, package bees), the date, for a split the mother colony and the brood and food combs taken, for a purchase from whom or where. The new colony goes into an existing empty hive or a new one, and you give it a queen cell, a queen of the list or a new queen. Everything is saved in one step, the mother colony stays as it was. The colony gets the origin of the chosen kind.
+- Merging colonies: with the kind "Merge colonies" in the same form you take one colony into another. You choose the colony that stays and the colony that is merged in and, when both have a queen, which one stays. The merged colony ends as "merged" and empties its hive, the queen that does not stay is recorded as replaced, and the other heads the colony that stays.
 
 ## [0.28.0] – 2026-11-19
 

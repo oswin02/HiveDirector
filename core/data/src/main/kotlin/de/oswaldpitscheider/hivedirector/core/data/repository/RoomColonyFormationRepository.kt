@@ -5,17 +5,22 @@ import de.oswaldpitscheider.hivedirector.core.data.db.HiveDirectorDatabase
 import de.oswaldpitscheider.hivedirector.core.data.db.toDomain
 import de.oswaldpitscheider.hivedirector.core.data.db.toEntity
 import de.oswaldpitscheider.hivedirector.core.model.Clock
+import de.oswaldpitscheider.hivedirector.core.model.ColonyStatus
 import de.oswaldpitscheider.hivedirector.core.model.ColonyFormation
 import de.oswaldpitscheider.hivedirector.core.model.DeviceIdProvider
 import de.oswaldpitscheider.hivedirector.core.model.FormationKind
 import de.oswaldpitscheider.hivedirector.core.model.IdGenerator
 import de.oswaldpitscheider.hivedirector.core.model.QueenGiven
+import de.oswaldpitscheider.hivedirector.core.model.QueenStatus
 import de.oswaldpitscheider.hivedirector.core.model.TimeZoneProvider
 import de.oswaldpitscheider.hivedirector.core.model.calculation.ColonyFormations
+import de.oswaldpitscheider.hivedirector.core.model.calculation.Queens
 import de.oswaldpitscheider.hivedirector.core.model.repository.ColonyFormationRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.ColonyFormationRequest
+import de.oswaldpitscheider.hivedirector.core.model.repository.ColonyMergeRequest
 import de.oswaldpitscheider.hivedirector.core.model.repository.FormationHive
 import de.oswaldpitscheider.hivedirector.core.model.repository.FormedColony
+import de.oswaldpitscheider.hivedirector.core.model.repository.MergeQueen
 import de.oswaldpitscheider.hivedirector.core.model.repository.Placing
 import de.oswaldpitscheider.hivedirector.core.model.repository.QueenPlacing
 import de.oswaldpitscheider.hivedirector.core.model.repository.WriteResult
@@ -25,6 +30,7 @@ import de.oswaldpitscheider.hivedirector.core.model.validation.TaskInput
 import de.oswaldpitscheider.hivedirector.core.model.validation.Validated
 import de.oswaldpitscheider.hivedirector.core.model.validation.ValidationError
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import java.util.UUID
 import javax.inject.Inject
@@ -103,6 +109,49 @@ class RoomColonyFormationRepository @Inject constructor(
         is WriteResult.Saved -> value
         is WriteResult.Rejected -> throw Rollback(errors)
         WriteResult.NotFound -> throw Rollback(setOf(ValidationError.COLONY_NOT_FOUND))
+    }
+
+    override suspend fun merge(request: ColonyMergeRequest): WriteResult<ColonyFormation> {
+        if (request.formation.kind != FormationKind.MERGE) return WriteResult.Rejected(setOf(ValidationError.FORMATION_KIND_NOT_MERGE))
+        val stamp = stamp(clock, devices)
+        val today = stamp.today(zones.zone())
+        return try {
+            db.withTransaction { combine(request, stamp, today) }
+        } catch (rollback: Rollback) {
+            WriteResult.Rejected(rollback.errors)
+        }
+    }
+
+    private suspend fun combine(request: ColonyMergeRequest, stamp: RecordStamp, today: java.time.LocalDate): WriteResult<ColonyFormation> {
+        val input = request.formation
+        val stayingId = request.stayingColonyId
+        (input.toEntity(stamp.newMeta(ids), stayingId, today) as? Validated.Invalid)?.let { throw Rollback(it.errors) }
+        val mergedId = checkNotNull(input.motherColonyId)
+        if (mergedId == stayingId) throw Rollback(setOf(ValidationError.FORMATION_MERGE_SAME_COLONY))
+        val staying = db.colonyDao().findLive(stayingId)?.toDomain() ?: throw Rollback(setOf(ValidationError.COLONY_NOT_FOUND))
+        val merged = db.colonyDao().findLive(mergedId)?.toDomain() ?: throw Rollback(setOf(ValidationError.COLONY_NOT_FOUND))
+        if (staying.status != ColonyStatus.ACTIVE || merged.status != ColonyStatus.ACTIVE) throw Rollback(setOf(ValidationError.COLONY_NOT_ACTIVE))
+        val assignments = queens.observeAssignments().first()
+        val stayingQueen = Queens.current(stayingId, assignments)?.queenId
+        val mergedQueen = Queens.current(mergedId, assignments)?.queenId
+        // One queen continues; when the chosen colony has none, the other one's does.
+        val ofMerged = if (request.continues == MergeQueen.OF_MERGED) mergedQueen != null else stayingQueen == null && mergedQueen != null
+        val continuing = if (ofMerged) mergedQueen else stayingQueen
+        if (ofMerged) {
+            // QN-12: her old assignment closes, the colony's queen is replaced that day.
+            queens.assign(checkNotNull(mergedQueen), QueenPlacing(stayingId, input.date, previousStatus = QueenStatus.REPLACED)).saved()
+        } else if (mergedQueen != null) {
+            queens.end(mergedId, input.date, QueenStatus.REPLACED).saved()
+        }
+        // HM-24: leaving ACTIVE closes the placement of the merged colony.
+        colonies.update(
+            mergedId,
+            ColonyInput(merged.name, merged.origin, merged.originNotes, ColonyStatus.MERGED, merged.inspectionIntervalDays, merged.notes),
+        ).saved()
+        val record = input.copy(queenGiven = if (continuing != null) QueenGiven.QUEEN else QueenGiven.NONE, queenId = continuing)
+        val formation = (record.toEntity(stamp.newMeta(ids), stayingId, today) as Validated.Valid).value
+        formations.insert(formation.toEntity(syncedVersion = null))
+        return WriteResult.Saved(formation)
     }
 
     override suspend fun update(id: UUID, input: ColonyFormationInput): WriteResult<ColonyFormation> {

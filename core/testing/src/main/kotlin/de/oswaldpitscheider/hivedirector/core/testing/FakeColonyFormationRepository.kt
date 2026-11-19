@@ -6,6 +6,7 @@ import de.oswaldpitscheider.hivedirector.core.model.FormationKind
 import de.oswaldpitscheider.hivedirector.core.model.calculation.ColonyFormations
 import de.oswaldpitscheider.hivedirector.core.model.repository.ColonyFormationRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.ColonyFormationRequest
+import de.oswaldpitscheider.hivedirector.core.model.repository.ColonyMergeRequest
 import de.oswaldpitscheider.hivedirector.core.model.repository.FormedColony
 import de.oswaldpitscheider.hivedirector.core.model.repository.WriteResult
 import de.oswaldpitscheider.hivedirector.core.model.validation.ColonyFormationInput
@@ -25,6 +26,9 @@ class FakeColonyFormationRepository : ColonyFormationRepository {
 
     /** The requests that were made, in order. */
     val requests = mutableListOf<ColonyFormationRequest>()
+
+    /** The merges that were made, in order. */
+    val mergeRequests = mutableListOf<ColonyMergeRequest>()
 
     /** The colonies the fake made, in order. */
     val formed = mutableListOf<Colony>()
@@ -46,6 +50,20 @@ class FakeColonyFormationRepository : ColonyFormationRepository {
                 formed += colony
                 formations.value = formations.value + result.value
                 WriteResult.Saved(FormedColony(colony, result.value))
+            }
+        }
+    }
+
+    override suspend fun merge(request: ColonyMergeRequest): WriteResult<ColonyFormation> {
+        val input = request.formation
+        if (input.kind != FormationKind.MERGE) return WriteResult.Rejected(setOf(ValidationError.FORMATION_KIND_NOT_MERGE))
+        if (input.motherColonyId == request.stayingColonyId) return WriteResult.Rejected(setOf(ValidationError.FORMATION_MERGE_SAME_COLONY))
+        return when (val result = input.toEntity(testMeta(), request.stayingColonyId, TODAY)) {
+            is Validated.Invalid -> WriteResult.Rejected(result.errors)
+            is Validated.Valid -> {
+                mergeRequests += request
+                formations.value = formations.value + result.value
+                WriteResult.Saved(result.value)
             }
         }
     }

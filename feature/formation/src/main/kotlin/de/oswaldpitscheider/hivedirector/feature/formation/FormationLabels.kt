@@ -17,8 +17,7 @@ internal fun FormationKind.label(): Int = when (this) {
     FormationKind.SWARM_CAUGHT -> R.string.formation_kind_swarm_caught
     FormationKind.PURCHASED -> R.string.formation_kind_purchased
     FormationKind.PACKAGE -> R.string.formation_kind_package
-    // A merge has its own form (CF-08); its name is not needed here.
-    FormationKind.MERGE -> R.string.formation_kind_brood_split
+    FormationKind.MERGE -> R.string.formation_kind_merge
 }
 
 /** CF-04: one sentence that says what a kind is, for those who do not know the word. */
@@ -31,17 +30,19 @@ internal fun FormationKind.info(): Int = when (this) {
     FormationKind.SWARM_CAUGHT -> R.string.formation_kind_info_swarm_caught
     FormationKind.PURCHASED -> R.string.formation_kind_info_purchased
     FormationKind.PACKAGE -> R.string.formation_kind_info_package
-    FormationKind.MERGE -> R.string.formation_kind_info_brood_split
+    FormationKind.MERGE -> R.string.formation_kind_info_merge
 }
 
-/** The kinds the form offers: a merge has its own form (CF-08). */
-internal val FormKinds: List<FormationKind> = FormationKind.entries.filter { it != FormationKind.MERGE }
+/** The kinds the form offers, the merge of two colonies last (CF-08). */
+internal val FormKinds: List<FormationKind> = FormationKind.entries
 
 @StringRes
 internal fun ValidationError.message(): Int = when (this) {
     ValidationError.DATE_IN_FUTURE -> R.string.formation_error_future
     ValidationError.FORMATION_MOTHER_MISSING -> R.string.formation_error_mother
     ValidationError.COLONY_NOT_FOUND -> R.string.formation_error_mother_gone
+    ValidationError.FORMATION_MERGE_SAME_COLONY -> R.string.formation_error_merge_same
+    ValidationError.COLONY_NOT_ACTIVE -> R.string.formation_error_not_active
     ValidationError.FORMATION_FRAMES_OUT_OF_RANGE -> R.string.formation_error_frames
     ValidationError.NUMBER_INVALID_FORMAT -> R.string.formation_error_number
     ValidationError.FORMATION_SOURCE_TOO_LONG -> R.string.formation_error_source

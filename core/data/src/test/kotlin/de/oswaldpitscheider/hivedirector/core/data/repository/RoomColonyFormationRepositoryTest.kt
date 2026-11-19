@@ -3,6 +3,10 @@ package de.oswaldpitscheider.hivedirector.core.data.repository
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import de.oswaldpitscheider.hivedirector.core.data.DatabaseTest
 import de.oswaldpitscheider.hivedirector.core.model.Colony
+import de.oswaldpitscheider.hivedirector.core.model.repository.MergeQueen
+import de.oswaldpitscheider.hivedirector.core.model.repository.ColonyMergeRequest
+import de.oswaldpitscheider.hivedirector.core.model.QueenStatus
+import de.oswaldpitscheider.hivedirector.core.model.ColonyStatus
 import de.oswaldpitscheider.hivedirector.core.model.ColonyOrigin
 import de.oswaldpitscheider.hivedirector.core.model.FormationKind
 import de.oswaldpitscheider.hivedirector.core.model.Hive
@@ -245,5 +249,95 @@ class RoomColonyFormationRepositoryTest : DatabaseTest() {
         assertTrue(colonies.observeAll().first().any { it.meta.id == made.colony.meta.id })
         assertEquals(WriteResult.NotFound, formations.delete(made.formation.meta.id))
         assertEquals(WriteResult.NotFound, formations.update(made.formation.meta.id, split(m)))
+    }
+
+    // CF-08: merging two colonies.
+
+    private class Pair2(val staying: Colony, val merged: Colony, val stayingQueen: de.oswaldpitscheider.hivedirector.core.model.Queen?, val mergedQueen: de.oswaldpitscheider.hivedirector.core.model.Queen?)
+
+    private suspend fun twoColonies(stayingQueen: Boolean = true, mergedQueen: Boolean = true, tag: String = ""): Pair2 {
+        val stand = apiary()
+        val a = (colonies.create(ColonyInput("Bleibt")) as WriteResult.Saved).value
+        val b = (colonies.create(ColonyInput("Geht")) as WriteResult.Saved).value
+        val hiveA = (hives.create(HiveInput(number = "A-1$tag", apiaryId = stand.meta.id)) as WriteResult.Saved).value
+        val hiveB = (hives.create(HiveInput(number = "B-1$tag", apiaryId = stand.meta.id)) as WriteResult.Saved).value
+        colonies.place(a.meta.id, Placing(hiveA.meta.id, day.minusDays(60)))
+        colonies.place(b.meta.id, Placing(hiveB.meta.id, day.minusDays(60)))
+        val qa = if (stayingQueen) (queens.create(QueenInput(year = 2025, studbookNumber = "QA$tag"), de.oswaldpitscheider.hivedirector.core.model.repository.QueenPlacing(a.meta.id, day.minusDays(50))) as WriteResult.Saved).value else null
+        val qb = if (mergedQueen) (queens.create(QueenInput(year = 2026, studbookNumber = "QB$tag"), de.oswaldpitscheider.hivedirector.core.model.repository.QueenPlacing(b.meta.id, day.minusDays(50))) as WriteResult.Saved).value else null
+        return Pair2(a, b, qa, qb)
+    }
+
+    private fun mergeOf(c: Pair2, continues: MergeQueen, date: LocalDate = day) =
+        ColonyMergeRequest(ColonyFormationInput(FormationKind.MERGE, date, c.merged.meta.id, notes = "zu schwach"), c.staying.meta.id, continues)
+
+    @Test
+    fun `CF-08 the queen of the merged colony continues, she heads the colony that stays and the other queen is replaced`() = runTest {
+        val c = twoColonies()
+
+        val saved = (formations.merge(mergeOf(c, MergeQueen.OF_MERGED)) as WriteResult.Saved).value
+
+        assertEquals(FormationKind.MERGE, saved.kind)
+        assertEquals(c.staying.meta.id, saved.colonyId)
+        assertEquals(c.merged.meta.id, saved.motherColonyId)
+        assertEquals(QueenGiven.QUEEN, saved.queenGiven)
+        assertEquals(c.mergedQueen!!.meta.id, saved.queenId)
+        assertEquals("zu schwach", saved.notes)
+        assertEquals(ColonyStatus.MERGED, colonies.observeAll().first().single { it.meta.id == c.merged.meta.id }.status)
+        assertTrue(colonies.observeAllPlacements().first().filter { it.colonyId == c.merged.meta.id }.all { it.to != null })
+        assertTrue(colonies.observeAllPlacements().first().any { it.colonyId == c.staying.meta.id && it.to == null })
+        val open = queens.observeAssignments().first().filter { it.to == null }
+        assertEquals(listOf(c.staying.meta.id to c.mergedQueen.meta.id), open.map { it.colonyId to it.queenId })
+        assertEquals(QueenStatus.REPLACED, queens.observeAll().first().single { it.meta.id == c.stayingQueen!!.meta.id }.status)
+        assertEquals(QueenStatus.ACTIVE, queens.observeAll().first().single { it.meta.id == c.mergedQueen.meta.id }.status)
+        assertEquals(listOf(saved), formations.observeOfColony(c.staying.meta.id).first())
+    }
+
+    @Test
+    fun `CF-08 the queen of the colony that stays continues and the queen of the merged colony is replaced`() = runTest {
+        val c = twoColonies()
+
+        val saved = (formations.merge(mergeOf(c, MergeQueen.OF_STAYING)) as WriteResult.Saved).value
+
+        assertEquals(c.stayingQueen!!.meta.id, saved.queenId)
+        val open = queens.observeAssignments().first().filter { it.to == null }
+        assertEquals(listOf(c.staying.meta.id to c.stayingQueen.meta.id), open.map { it.colonyId to it.queenId })
+        assertEquals(QueenStatus.REPLACED, queens.observeAll().first().single { it.meta.id == c.mergedQueen!!.meta.id }.status)
+        assertEquals(ColonyStatus.MERGED, colonies.observeAll().first().single { it.meta.id == c.merged.meta.id }.status)
+    }
+
+    @Test
+    fun `CF-08 colonies without a queen are merged without one, and a lone queen of the merged colony moves over`() = runTest {
+        val none = twoColonies(stayingQueen = false, mergedQueen = false)
+        val noneSaved = (formations.merge(mergeOf(none, MergeQueen.OF_STAYING)) as WriteResult.Saved).value
+        assertEquals(QueenGiven.NONE, noneSaved.queenGiven)
+        assertNull(noneSaved.queenId)
+
+        val lone = twoColonies(stayingQueen = false, mergedQueen = true, tag = "2")
+        val loneSaved = (formations.merge(mergeOf(lone, MergeQueen.OF_MERGED)) as WriteResult.Saved).value
+        assertEquals(lone.mergedQueen!!.meta.id, loneSaved.queenId)
+        assertTrue(queens.observeAssignments().first().any { it.queenId == lone.mergedQueen.meta.id && it.colonyId == lone.staying.meta.id && it.to == null })
+    }
+
+    @Test
+    fun `CF-08 the same colony twice, a colony that is not active or not there and a future date are rejected and nothing changes`() = runTest {
+        val c = twoColonies()
+        val before = colonies.observeAll().first()
+
+        val same = formations.merge(ColonyMergeRequest(ColonyFormationInput(FormationKind.MERGE, day, c.staying.meta.id), c.staying.meta.id, MergeQueen.OF_STAYING))
+        val ghost = formations.merge(ColonyMergeRequest(ColonyFormationInput(FormationKind.MERGE, day, UUID.randomUUID()), c.staying.meta.id, MergeQueen.OF_STAYING))
+        val future = formations.merge(mergeOf(c, MergeQueen.OF_MERGED, LocalDate.parse("2099-01-01")))
+        val notMerge = formations.merge(ColonyMergeRequest(ColonyFormationInput(FormationKind.BROOD_SPLIT, day, c.merged.meta.id), c.staying.meta.id, MergeQueen.OF_STAYING))
+        colonies.update(c.merged.meta.id, ColonyInput("Geht", status = ColonyStatus.DEAD))
+        val inactive = formations.merge(mergeOf(c, MergeQueen.OF_MERGED))
+
+        assertEquals(WriteResult.Rejected(setOf(ValidationError.FORMATION_MERGE_SAME_COLONY)), same)
+        assertEquals(WriteResult.Rejected(setOf(ValidationError.COLONY_NOT_FOUND)), ghost)
+        assertEquals(WriteResult.Rejected(setOf(ValidationError.DATE_IN_FUTURE)), future)
+        assertEquals(WriteResult.Rejected(setOf(ValidationError.FORMATION_KIND_NOT_MERGE)), notMerge)
+        assertEquals(WriteResult.Rejected(setOf(ValidationError.COLONY_NOT_ACTIVE)), inactive)
+        assertTrue(formations.observeAll().first().isEmpty())
+        assertEquals(before.map { it.meta.id }, colonies.observeAll().first().map { it.meta.id })
+        assertEquals(2, queens.observeAssignments().first().count { it.to == null })
     }
 }

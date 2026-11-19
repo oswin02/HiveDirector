@@ -31,6 +31,15 @@ data class ColonyFormationRequest(
     val followUps: List<FormationFollowUp> = emptyList(),
 )
 
+/** CF-08: which queen continues in a merged colony. */
+enum class MergeQueen { OF_STAYING, OF_MERGED }
+
+/**
+ * CF-08: a merge of two colonies. [formation] has the kind MERGE and the colony merged in as its mother colony;
+ * [stayingColonyId] is the colony that stays; [continues] says which queen continues (one of them: when only one colony has a queen, hers).
+ */
+data class ColonyMergeRequest(val formation: ColonyFormationInput, val stayingColonyId: UUID, val continues: MergeQueen)
+
 /** The colony a formation made and the record of it. */
 data class FormedColony(val colony: Colony, val formation: ColonyFormation)
 
@@ -50,6 +59,13 @@ interface ColonyFormationRepository {
      * (`Rejected(FORMATION_KIND_IS_MERGE)`).
      */
     suspend fun form(request: ColonyFormationRequest): WriteResult<FormedColony>
+
+    /**
+     * CF-08: the colony merged in gets the status `MERGED` (its placement closes, HM-24), the queen that does not continue ends her
+     * assignment as `REPLACED` (QN-13), the queen of the merged colony who continues is assigned to the colony that stays (QN-12), and
+     * the formation belongs to the colony that stays; all or nothing.
+     */
+    suspend fun merge(request: ColonyMergeRequest): WriteResult<ColonyFormation>
 
     /** CF-13: the date, the combs, the source and the notes change; kind, mother colony and queen are kept from the saved formation. */
     suspend fun update(id: UUID, input: ColonyFormationInput): WriteResult<ColonyFormation>

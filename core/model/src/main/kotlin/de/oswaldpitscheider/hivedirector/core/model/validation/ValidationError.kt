@@ -81,6 +81,10 @@ enum class ValidationError {
     FORMATION_QUEEN_MISSING,
     /** CF-07: a merge is formed with `merge`, not with `form`. */
     FORMATION_KIND_IS_MERGE,
+    /** CF-08: a colony cannot be merged into itself. */
+    FORMATION_MERGE_SAME_COLONY,
+    /** CF-08: `merge` takes the kind MERGE only. */
+    FORMATION_KIND_NOT_MERGE,
     /** CF-05: the new colony needs a hive, an existing one or a new one. */
     FORMATION_HIVE_MISSING,
     /** KO-01: a sample with fewer than one individual. */

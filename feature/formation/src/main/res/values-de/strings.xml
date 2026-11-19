@@ -62,4 +62,13 @@
     <string name="formation_error_queen_assigned">Diese Königin führt schon ein Volk.</string>
     <string name="formation_error_queen_gone">Diese Königin gibt es nicht mehr.</string>
     <string name="formation_error_new_queen">Ein Jahrgang oder eine Nummer ist nötig; der Jahrgang zwischen 2000 und heute, die Nummer noch nicht vergeben.</string>
+    <string name="formation_kind_merge">Völker vereinigen</string>
+    <string name="formation_kind_info_merge">Zwei Völker werden eins: das aufgenommene Volk endet, eine der beiden Königinnen bleibt.</string>
+    <string name="formation_merge_staying">Volk, das bleibt</string>
+    <string name="formation_merge_merged">Volk, das aufgenommen wird</string>
+    <string name="formation_merge_queen_title">Welche Königin bleibt</string>
+    <string name="formation_merge_queen">Königin, die bleibt</string>
+    <string name="formation_merge_queen_of">Königin %1$s aus %2$s</string>
+    <string name="formation_error_merge_same">Ein Volk kann nicht mit sich selbst vereinigt werden.</string>
+    <string name="formation_error_not_active">Nur aktive Völker können vereinigt werden.</string>
 </resources>

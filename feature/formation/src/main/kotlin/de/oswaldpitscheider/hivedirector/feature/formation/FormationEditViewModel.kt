@@ -18,13 +18,16 @@ import de.oswaldpitscheider.hivedirector.core.model.calculation.ColonyApiaries
 import de.oswaldpitscheider.hivedirector.core.model.calculation.HiveTypeChoice
 import de.oswaldpitscheider.hivedirector.core.model.calculation.HiveTypes
 import de.oswaldpitscheider.hivedirector.core.model.calculation.Placements
+import de.oswaldpitscheider.hivedirector.core.model.calculation.Queens
 import de.oswaldpitscheider.hivedirector.core.model.repository.ApiaryRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.ColonyFormationRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.ColonyFormationRequest
+import de.oswaldpitscheider.hivedirector.core.model.repository.ColonyMergeRequest
 import de.oswaldpitscheider.hivedirector.core.model.repository.ColonyRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.FormationHive
 import de.oswaldpitscheider.hivedirector.core.model.repository.HiveRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.HiveTypeSettingRepository
+import de.oswaldpitscheider.hivedirector.core.model.repository.MergeQueen
 import de.oswaldpitscheider.hivedirector.core.model.repository.OwnHiveTypeRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.QueenRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.WriteResult
@@ -46,13 +49,18 @@ import java.util.UUID
 /** CF-05: the new colony goes into a hive that exists or into a new one. */
 enum class HiveMode { EXISTING, NEW }
 
-enum class FormationField { DATE, MOTHER, FRAMES, SOURCE, HIVE, HIVE_NUMBER, QUEEN, NEW_QUEEN }
+enum class FormationField { DATE, STAYING, MOTHER, FRAMES, SOURCE, HIVE, HIVE_NUMBER, QUEEN, NEW_QUEEN }
 
 /** The form fields of a colony formation as typed (CF-04 to CF-06). */
 data class FormationForm(
     val kind: FormationKind = FormationKind.BROOD_SPLIT,
     val date: LocalDate? = null,
+    /** For a merge the colony merged in; the mother colony of the other kinds. */
     val motherId: UUID? = null,
+    /** CF-08: the colony that stays in a merge. */
+    val stayingId: UUID? = null,
+    /** CF-08: which queen continues in a merge. */
+    val mergeQueen: MergeQueen = MergeQueen.OF_STAYING,
     val broodFrames: String = "",
     val foodFrames: String = "",
     val source: String = "",
@@ -87,6 +95,8 @@ data class FormationState(
     val apiaries: List<ApiaryChoice> = emptyList(),
     /** CF-06: the active queens without an open assignment. */
     val freeQueens: List<QueenChoice> = emptyList(),
+    /** CF-08: the queen heading each colony, by colony. */
+    val colonyQueens: Map<UUID, QueenChoice> = emptyMap(),
     val errors: Map<FormationField, ValidationError> = emptyMap(),
     val closed: Boolean = false,
 ) {
@@ -100,6 +110,25 @@ data class FormationState(
     val asksFrames: Boolean get() = kind.isSplit
 
     val asksSource: Boolean get() = kind == FormationKind.PURCHASED || kind == FormationKind.PACKAGE
+
+    /** CF-08: a merge forms no colony, so it asks for no hive, no queen to give and no name. */
+    val isMerge: Boolean get() = kind == FormationKind.MERGE
+
+    val asksHive: Boolean get() = !isMerge
+
+    val asksQueen: Boolean get() = !isMerge
+
+    val asksName: Boolean get() = !isMerge
+
+    /** CF-08: the active colonies, for the colony that stays and the colony merged in. */
+    val mergeable: List<ColonyChoice> get() = mothers
+
+    val stayingQueen: QueenChoice? get() = form.stayingId?.let(colonyQueens::get)
+
+    val mergedQueen: QueenChoice? get() = form.motherId?.let(colonyQueens::get)
+
+    /** CF-08: the queen is asked only when both colonies have one. */
+    val asksMergeQueen: Boolean get() = isMerge && stayingQueen != null && mergedQueen != null
 }
 
 /** CF-02, CF-04 to CF-06: forms a colony; [motherId] is the colony the form was opened from, or null. */
@@ -124,7 +153,7 @@ class FormationEditViewModel @AssistedInject constructor(
 
     private val today = clock.now().atZone(zones.zone()).toLocalDate()
 
-    private val _state = MutableStateFlow(FormationState(today, FormationForm(date = today, motherId = motherId, newHiveType = defaultType(FormationKind.BROOD_SPLIT))))
+    private val _state = MutableStateFlow(FormationState(today, FormationForm(date = today, motherId = motherId, stayingId = motherId, newHiveType = defaultType(FormationKind.BROOD_SPLIT))))
     val state: StateFlow<FormationState> = _state.asStateFlow()
 
     /** The new hive keeps what the beekeeper chose; only what was never chosen follows the kind and the mother colony. */
@@ -154,9 +183,14 @@ class FormationEditViewModel @AssistedInject constructor(
         }
         viewModelScope.launch {
             combine(queens.observeAll(), queens.observeAssignments()) { queenList, assignments ->
-                queenList.filter { queen -> queen.status == QueenStatus.ACTIVE && assignments.none { it.queenId == queen.meta.id && it.to == null && !it.meta.isDeleted } }
+                val free = queenList.filter { queen -> queen.status == QueenStatus.ACTIVE && assignments.none { it.queenId == queen.meta.id && it.to == null && !it.meta.isDeleted } }
                     .map { QueenChoice(it.meta.id, it.year, it.studbookNumber) }
-            }.collect { free -> _state.update { it.copy(freeQueens = free) } }
+                val byId = queenList.associateBy { it.meta.id }
+                val heading = Queens.currentByColony(assignments).mapNotNull { (colonyId, assignment) ->
+                    byId[assignment.queenId]?.let { colonyId to QueenChoice(it.meta.id, it.year, it.studbookNumber) }
+                }.toMap()
+                free to heading
+            }.collect { (free, heading) -> _state.update { withMergeQueen(it.copy(freeQueens = free, colonyQueens = heading)) } }
         }
     }
 
@@ -167,12 +201,27 @@ class FormationEditViewModel @AssistedInject constructor(
         var form = new
         if (new.kind != old.kind && !typeChosen) form = form.copy(newHiveType = defaultType(new.kind))
         if (new.motherId != old.motherId && !apiaryChosen) form = form.copy(newHiveApiaryId = new.motherId?.let(apiaryOfColony::get))
-        s.copy(form = form, errors = emptyMap())
+        // CF-08: the colony cannot be merged into itself, so a merge starts without the colony it was opened from as the merged one.
+        if (new.kind == FormationKind.MERGE && old.kind != FormationKind.MERGE && form.motherId == form.stayingId) form = form.copy(motherId = null)
+        withMergeQueen(s.copy(form = form, errors = emptyMap()))
+    }
+
+    /** CF-08: when only one of the two colonies has a queen, hers continues. */
+    private fun withMergeQueen(state: FormationState): FormationState {
+        val staying = state.stayingQueen
+        val merged = state.mergedQueen
+        val choice = when {
+            staying == null && merged != null -> MergeQueen.OF_MERGED
+            staying != null && merged == null -> MergeQueen.OF_STAYING
+            else -> state.form.mergeQueen
+        }
+        return if (choice == state.form.mergeQueen) state else state.copy(form = state.form.copy(mergeQueen = choice))
     }
 
     fun save() {
         val s = _state.value
         val form = s.form
+        if (s.isMerge) return merge(s)
         val errors = linkedMapOf<FormationField, ValidationError>()
         if (form.date == null) errors[FormationField.DATE] = ValidationError.DATE_IN_FUTURE
         val brood = frames(form.broodFrames, s.asksFrames, errors)
@@ -205,6 +254,29 @@ class FormationEditViewModel @AssistedInject constructor(
         )
         viewModelScope.launch {
             val result = formations.form(request)
+            _state.update {
+                when (result) {
+                    is WriteResult.Rejected -> it.copy(errors = result.errors.toFieldErrors())
+                    is WriteResult.Saved, WriteResult.NotFound -> it.copy(errors = emptyMap(), closed = true)
+                }
+            }
+        }
+    }
+
+    /** CF-08: merges the colony merged in into the colony that stays. */
+    private fun merge(s: FormationState) {
+        val form = s.form
+        val errors = linkedMapOf<FormationField, ValidationError>()
+        if (form.date == null) errors[FormationField.DATE] = ValidationError.DATE_IN_FUTURE
+        if (form.stayingId == null) errors[FormationField.STAYING] = ValidationError.FORMATION_MOTHER_MISSING
+        if (errors.isNotEmpty()) return _state.update { it.copy(errors = errors) }
+        val request = ColonyMergeRequest(
+            ColonyFormationInput(FormationKind.MERGE, checkNotNull(form.date), form.motherId, notes = form.notes),
+            checkNotNull(form.stayingId),
+            form.mergeQueen,
+        )
+        viewModelScope.launch {
+            val result = formations.merge(request)
             _state.update {
                 when (result) {
                     is WriteResult.Rejected -> it.copy(errors = result.errors.toFieldErrors())
@@ -260,7 +332,8 @@ private fun Set<ValidationError>.toFieldErrors(): Map<FormationField, Validation
         run {
         when (error) {
             ValidationError.DATE_IN_FUTURE -> put(FormationField.DATE, error)
-            ValidationError.FORMATION_MOTHER_MISSING, ValidationError.COLONY_NOT_FOUND -> put(FormationField.MOTHER, error)
+            ValidationError.FORMATION_MOTHER_MISSING, ValidationError.COLONY_NOT_FOUND, ValidationError.FORMATION_MERGE_SAME_COLONY, ValidationError.COLONY_NOT_ACTIVE ->
+                put(FormationField.MOTHER, error)
             ValidationError.FORMATION_FRAMES_OUT_OF_RANGE -> put(FormationField.FRAMES, error)
             ValidationError.FORMATION_SOURCE_TOO_LONG -> put(FormationField.SOURCE, error)
             ValidationError.HIVE_NUMBER_MISSING, ValidationError.HIVE_NUMBER_TOO_LONG, ValidationError.HIVE_NUMBER_CONTAINS_PIPE, ValidationError.HIVE_NUMBER_TAKEN ->

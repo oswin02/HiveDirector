@@ -61,4 +61,13 @@
     <string name="formation_error_queen_assigned">This queen heads a colony already.</string>
     <string name="formation_error_queen_gone">This queen is not there any more.</string>
     <string name="formation_error_new_queen">A year or a number is needed; the year between 2000 and now, the number unused.</string>
+    <string name="formation_kind_merge">Merge colonies</string>
+    <string name="formation_kind_info_merge">Two colonies become one: the colony merged in ends, one of the two queens stays.</string>
+    <string name="formation_merge_staying">Colony that stays</string>
+    <string name="formation_merge_merged">Colony merged in</string>
+    <string name="formation_merge_queen_title">Which queen stays</string>
+    <string name="formation_merge_queen">Queen that stays</string>
+    <string name="formation_merge_queen_of">Queen %1$s of %2$s</string>
+    <string name="formation_error_merge_same">A colony cannot be merged into itself.</string>
+    <string name="formation_error_not_active">Only active colonies can be merged.</string>
 </resources>

@@ -4,6 +4,7 @@ import de.oswaldpitscheider.hivedirector.core.model.FormationKind
 import de.oswaldpitscheider.hivedirector.core.model.HiveType
 import de.oswaldpitscheider.hivedirector.core.model.QueenGiven
 import de.oswaldpitscheider.hivedirector.core.model.calculation.HiveTypeChoice
+import de.oswaldpitscheider.hivedirector.core.model.repository.MergeQueen
 import de.oswaldpitscheider.hivedirector.core.model.ColonyStatus
 import de.oswaldpitscheider.hivedirector.core.model.validation.ValidationError
 import de.oswaldpitscheider.hivedirector.core.testing.FakeApiaryRepository
@@ -237,5 +238,72 @@ class FormationEditViewModelTest {
 
         assertEquals(QueenGiven.CELL, formations.requests.single().formation.queenGiven)
         assertNull(formations.requests.single().formation.queenId)
+    }
+
+    // CF-08: the merge variant of the form.
+
+    @Test
+    fun `CF-08 a merge asks for the colony that stays and the colony merged in and for nothing of a new colony`() {
+        val form = viewModel(linde.meta.id)
+
+        form.change { copy(kind = FormationKind.MERGE) }
+
+        assertTrue(form.state.value.isMerge)
+        assertFalse(form.state.value.asksFrames || form.state.value.asksSource || form.state.value.asksHive || form.state.value.asksQueen)
+        assertEquals(linde.meta.id, form.state.value.form.stayingId)
+        assertEquals(setOf(akazie.meta.id), form.state.value.mergeable.map { it.id }.toSet().minus(linde.meta.id))
+    }
+
+    @Test
+    fun `CF-08 the queen that continues is preselected when only one colony has a queen, and asked when both have one`() {
+        val qa = queen(2025, "QA")
+        val qb = queen(2026, "QB")
+        queens.queens.value = listOf(qa, qb)
+        queens.assignments.value = listOf(queenAssignment(qa, linde, "2026-01-01"), queenAssignment(qb, akazie, "2026-01-01"))
+        val form = viewModel(linde.meta.id)
+        form.change { copy(kind = FormationKind.MERGE, motherId = akazie.meta.id) }
+
+        assertTrue(form.state.value.asksMergeQueen)
+        assertEquals("QA", form.state.value.stayingQueen?.number)
+        assertEquals("QB", form.state.value.mergedQueen?.number)
+
+        queens.assignments.value = listOf(queenAssignment(qb, akazie, "2026-01-01"))
+        assertEquals(MergeQueen.OF_MERGED, form.state.value.form.mergeQueen)
+        assertFalse(form.state.value.asksMergeQueen)
+    }
+
+    @Test
+    fun `CF-08 a merge is saved with the colony that stays, the colony merged in and the queen that continues`() {
+        val qa = queen(2025, "QA")
+        val qb = queen(2026, "QB")
+        queens.queens.value = listOf(qa, qb)
+        queens.assignments.value = listOf(queenAssignment(qa, linde, "2026-01-01"), queenAssignment(qb, akazie, "2026-01-01"))
+        val form = viewModel(linde.meta.id)
+        form.change { copy(kind = FormationKind.MERGE, motherId = akazie.meta.id, mergeQueen = MergeQueen.OF_MERGED, notes = "schwach") }
+
+        form.save()
+
+        assertTrue(form.state.value.closed)
+        val request = formations.mergeRequests.single()
+        assertEquals(linde.meta.id, request.stayingColonyId)
+        assertEquals(akazie.meta.id, request.formation.motherColonyId)
+        assertEquals(MergeQueen.OF_MERGED, request.continues)
+        assertEquals("schwach", request.formation.notes)
+        assertTrue(formations.requests.isEmpty())
+    }
+
+    @Test
+    fun `CF-08 the same colony twice and a missing colony show their error at the field`() {
+        val form = viewModel(linde.meta.id)
+        form.change { copy(kind = FormationKind.MERGE) }
+        assertNull(form.state.value.form.motherId)
+        form.change { copy(motherId = linde.meta.id) }
+        form.save()
+        assertEquals(ValidationError.FORMATION_MERGE_SAME_COLONY, form.state.value.errors[FormationField.MOTHER])
+
+        form.change { copy(motherId = null) }
+        form.save()
+        assertEquals(ValidationError.FORMATION_MOTHER_MISSING, form.state.value.errors[FormationField.MOTHER])
+        assertTrue(formations.mergeRequests.isEmpty())
     }
 }
