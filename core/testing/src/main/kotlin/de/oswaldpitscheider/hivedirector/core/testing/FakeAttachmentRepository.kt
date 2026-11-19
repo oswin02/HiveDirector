@@ -31,6 +31,12 @@ class FakeAttachmentRepository : AttachmentRepository {
     override fun observeReportCounts(): Flow<Map<UUID, Int>> =
         attachments.map { list -> list.mapNotNull { it.analysisId }.groupingBy { it }.eachCount() }
 
+    override fun observePapers(koerungId: UUID): Flow<List<Attachment>> =
+        attachments.map { list -> list.filter { it.koerungId == koerungId }.sortedBy { it.position } }
+
+    override fun observePaperCounts(): Flow<Map<UUID, Int>> =
+        attachments.map { list -> list.mapNotNull { it.koerungId }.groupingBy { it }.eachCount() }
+
     override fun observeReceiptCounts(): Flow<Map<UUID, Int>> =
         attachments.map { list -> list.mapNotNull { it.purchaseId }.groupingBy { it }.eachCount() }
 
@@ -44,12 +50,13 @@ class FakeAttachmentRepository : AttachmentRepository {
     override suspend fun liveFileKeys(): Set<String> = attachments.value.map { it.fileKey }.toSet()
 
     override suspend fun add(input: AttachmentInput): WriteResult<Attachment> {
-        val owner = input.inspectionId ?: input.purchaseId ?: input.analysisId ?: input.bookingId
-        val same = attachments.value.filter { (it.inspectionId ?: it.purchaseId ?: it.analysisId ?: it.bookingId) == owner }
+        val owner = input.inspectionId ?: input.purchaseId ?: input.analysisId ?: input.bookingId ?: input.koerungId
+        val same = attachments.value.filter { (it.inspectionId ?: it.purchaseId ?: it.analysisId ?: it.bookingId ?: it.koerungId) == owner }
         val limit = when (input.kind) {
             AttachmentKind.PHOTO -> Attachment.MAX_PHOTOS_PER_INSPECTION
             AttachmentKind.RECEIPT -> if (input.bookingId != null) Attachment.MAX_RECEIPTS_PER_BOOKING else Attachment.MAX_RECEIPTS_PER_PURCHASE
             AttachmentKind.LAB_REPORT -> Attachment.MAX_REPORTS_PER_ANALYSIS
+            AttachmentKind.KOERUNG_PAPER -> Attachment.MAX_PAPERS_PER_KOERUNG
         }
         return when (val validated = input.toEntity(testMeta(), (same.maxOfOrNull { it.position } ?: -1) + 1)) {
             is Validated.Invalid -> WriteResult.Rejected(validated.errors)

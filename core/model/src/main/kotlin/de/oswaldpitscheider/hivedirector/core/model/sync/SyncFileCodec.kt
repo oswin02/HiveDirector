@@ -110,13 +110,13 @@ object SyncFileCodec {
      * record kinds of working at the apiary (format 3), the hive types (sync format, "Format 4", ADR 0042) and the
      * templates (format 5, TP-01).
      */
-    const val FORMAT_VERSION = 18
+    const val FORMAT_VERSION = 19
 
     /**
      * Upgrade steps for older files: the step at key n turns version n into n + 1. Format 1 has none: the app had
      * no users when format 2 replaced it, so a file of format 1 is not read (LO-03).
      */
-    private val upgrades: Map<Int, (JsonObject) -> JsonObject> = mapOf(2 to ::upgradeFrom2, 3 to ::upgradeFrom3, 4 to ::upgradeFrom4, 5 to ::upgradeFrom5, 6 to ::upgradeFrom6, 7 to ::upgradeFrom7, 8 to ::upgradeFrom8, 9 to ::upgradeFrom9, 10 to ::upgradeFrom10, 11 to ::upgradeFrom11, 12 to ::upgradeFrom12, 13 to ::upgradeFrom13, 14 to ::upgradeFrom14, 15 to ::upgradeFrom15, 16 to ::upgradeFrom16, 17 to ::upgradeFrom17)
+    private val upgrades: Map<Int, (JsonObject) -> JsonObject> = mapOf(2 to ::upgradeFrom2, 3 to ::upgradeFrom3, 4 to ::upgradeFrom4, 5 to ::upgradeFrom5, 6 to ::upgradeFrom6, 7 to ::upgradeFrom7, 8 to ::upgradeFrom8, 9 to ::upgradeFrom9, 10 to ::upgradeFrom10, 11 to ::upgradeFrom11, 12 to ::upgradeFrom12, 13 to ::upgradeFrom13, 14 to ::upgradeFrom14, 15 to ::upgradeFrom15, 16 to ::upgradeFrom16, 17 to ::upgradeFrom17, 18 to ::upgradeFrom18)
 
     /** WA-01 to WA-03: reminders become tasks, nothing has a person yet. WA-11: the apiary of a hive becomes a stay. */
     private fun upgradeFrom2(root: JsonObject): JsonObject {
@@ -328,6 +328,18 @@ object SyncFileCodec {
     }
 
     /** Format 17 (BT-06): no assessments yet. Only the beekeeping file has them. */
+    /** Format 19 (KO-05) gives every attachment of the beekeeping and the business file the owner `koerungId`, empty. */
+    private fun upgradeFrom18(root: JsonObject): JsonObject {
+        if (root.stringOrNull("area") == AREA_PERSON) return root
+        val attachments = JsonArray(
+            (root["attachments"] as? JsonArray).orEmpty().map { element ->
+                val record = element.jsonObject
+                if (record["deletedAt"] !is JsonNull) record else JsonObject(record + ("koerungId" to JsonNull))
+            },
+        )
+        return JsonObject(root + ("attachments" to attachments))
+    }
+
     /** Format 18 (KO-01) adds the Körung results, empty. */
     private fun upgradeFrom17(root: JsonObject): JsonObject {
         val area = root.stringOrNull("area")
@@ -727,6 +739,7 @@ object SyncFileCodec {
             "purchaseId" to record.purchaseId.json(),
             "analysisId" to record.analysisId.json(),
             "bookingId" to record.bookingId.json(),
+            "koerungId" to record.koerungId.json(),
             "kind" to record.kind.code.json(),
             "hash" to record.hash.json(),
             "mimeType" to record.mimeType.json(),
@@ -981,7 +994,7 @@ object SyncFileCodec {
             RecordKind.ATTACHMENT -> Attachment(
                 meta, o.uuidOrNull("inspectionId"), o.uuidOrNull("purchaseId"), o.code("kind", AttachmentKind::fromCode), o.string("hash"),
                 o.string("mimeType"), o.int("sizeBytes"), o.stringOrNull("fileName"), o.int("position"), o.uuidOrNull("analysisId"),
-                o.uuidOrNull("bookingId"),
+                o.uuidOrNull("bookingId"), o.uuidOrNull("koerungId"),
             )
             RecordKind.MEDICINE_PURCHASE -> MedicinePurchase(
                 meta, o.string("product"), o.stringOrNull("activeIngredient"), o.stringOrNull("batchNumber"), o.date("purchasedOn"),

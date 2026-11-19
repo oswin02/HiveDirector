@@ -29,6 +29,13 @@ interface AttachmentDao {
     @Query("SELECT analysisId, COUNT(*) AS reports FROM attachment WHERE analysisId IS NOT NULL AND " + VISIBLE_ATTACHMENT + " GROUP BY analysisId")
     fun observeReportCounts(): Flow<Map<@MapColumn("analysisId") UUID, @MapColumn("reports") Int>>
 
+    /** KO-05: the papers of the Körstelle of a Körung result. */
+    @Query("SELECT * FROM attachment WHERE koerungId = :koerungId AND " + VISIBLE_ATTACHMENT + " ORDER BY position, updatedAt")
+    fun observePapers(koerungId: UUID): Flow<List<AttachmentEntity>>
+
+    @Query("SELECT koerungId, COUNT(*) AS papers FROM attachment WHERE koerungId IS NOT NULL AND " + VISIBLE_ATTACHMENT + " GROUP BY koerungId")
+    fun observePaperCounts(): Flow<Map<@MapColumn("koerungId") UUID, @MapColumn("papers") Int>>
+
     /** PH-05: how many photos each inspection has. */
     @Query("SELECT inspectionId, COUNT(*) AS photos FROM attachment WHERE inspectionId IS NOT NULL AND " + VISIBLE_ATTACHMENT + " GROUP BY inspectionId")
     fun observePhotoCounts(): Flow<Map<@MapColumn("inspectionId") UUID, @MapColumn("photos") Int>>
@@ -55,8 +62,11 @@ interface AttachmentDao {
     @Query("SELECT COUNT(*) FROM attachment WHERE bookingId = :bookingId AND deletedAt IS NULL")
     suspend fun countOfBooking(bookingId: UUID): Int
 
+    @Query("SELECT COUNT(*) FROM attachment WHERE koerungId = :koerungId AND deletedAt IS NULL")
+    suspend fun countOfKoerung(koerungId: UUID): Int
+
     /** The next position of the owner: one more than the highest, so a removed photo leaves no clash. */
-    @Query("SELECT COALESCE(MAX(position) + 1, 0) FROM attachment WHERE (inspectionId = :ownerId OR purchaseId = :ownerId OR analysisId = :ownerId OR bookingId = :ownerId) AND deletedAt IS NULL")
+    @Query("SELECT COALESCE(MAX(position) + 1, 0) FROM attachment WHERE (inspectionId = :ownerId OR purchaseId = :ownerId OR analysisId = :ownerId OR bookingId = :ownerId OR koerungId = :ownerId) AND deletedAt IS NULL")
     suspend fun nextPosition(ownerId: UUID): Int
 
     /** AT-08: the keys of all records, live or deleted, to find files nobody refers to. */
@@ -96,6 +106,20 @@ interface AttachmentDao {
             "WHERE bookingId = :bookingId AND deletedAt IS NULL",
     )
     suspend fun deleteLiveOfBooking(bookingId: UUID, at: Instant, by: UUID)
+
+    /** Cascade from a deleted Körung result (KO-05, AT-09). */
+    @Query(
+        "UPDATE attachment SET deletedAt = :at, updatedAt = :at, updatedBy = :by, version = version + 1 " +
+            "WHERE koerungId = :koerungId AND deletedAt IS NULL",
+    )
+    suspend fun deleteLiveOfKoerung(koerungId: UUID, at: Instant, by: UUID)
+
+    /** Cascade from a deleted queen: the papers of all her results (KO-05, AT-09). */
+    @Query(
+        "UPDATE attachment SET deletedAt = :at, updatedAt = :at, updatedBy = :by, version = version + 1 " +
+            "WHERE koerungId IN (SELECT id FROM koerung_result WHERE queenId = :queenId) AND deletedAt IS NULL",
+    )
+    suspend fun deleteLiveOfQueenResults(queenId: UUID, at: Instant, by: UUID)
 
     /** Cascade from a deleted analysis or a deleted batch (HQ-06, HQ-12). */
     @Query(

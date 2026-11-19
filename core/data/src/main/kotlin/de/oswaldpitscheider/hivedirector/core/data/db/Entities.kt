@@ -214,7 +214,7 @@ data class TreatmentEntity(
 )
 
 /** Since version 10 (AT-01): a photo or a receipt; the content is a file next to the sync file. */
-@Entity(tableName = "attachment", primaryKeys = ["id"], indices = [Index("inspectionId"), Index("purchaseId"), Index("analysisId"), Index("bookingId")])
+@Entity(tableName = "attachment", primaryKeys = ["id"], indices = [Index("inspectionId"), Index("purchaseId"), Index("analysisId"), Index("bookingId"), Index("koerungId")])
 data class AttachmentEntity(
     @Embedded val meta: MetaColumns,
     val inspectionId: UUID?,
@@ -230,6 +230,8 @@ data class AttachmentEntity(
     val analysisId: UUID? = null,
     /** Since version 14 (MO-05): the booking a receipt belongs to; such a row belongs to the business file. */
     val bookingId: UUID? = null,
+    /** Since version 20 (KO-05): the Körung result a paper of the Körstelle belongs to. */
+    val koerungId: UUID? = null,
 )
 
 /** Since version 10 (TR-01): a purchase of a medicine. */

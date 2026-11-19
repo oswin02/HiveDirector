@@ -31,6 +31,7 @@ class FakeAttachmentAdder(
         AttachmentInput(
             inspectionId = ownerId.takeIf { kind == AttachmentKind.PHOTO }, purchaseId = ownerId.takeIf { kind == AttachmentKind.RECEIPT },
             analysisId = ownerId.takeIf { kind == AttachmentKind.LAB_REPORT },
+            koerungId = ownerId.takeIf { kind == AttachmentKind.KOERUNG_PAPER },
             kind = kind, hash = hash, mimeType = Attachment.MIME_JPEG, sizeBytes = size,
         )
     }

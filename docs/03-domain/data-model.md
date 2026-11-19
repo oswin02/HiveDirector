@@ -92,6 +92,7 @@ erDiagram
     StockItem |o..o{ HarvestFilling : "jarItemId, lidItemId, labelItemId"
     BookingSubcategory |o..o{ Booking : "subcategoryId"
     Booking ||--o{ Attachment : "bookingId"
+    KoerungResult ||--o{ Attachment : "koerungId"
     StockBooking |o..o{ Booking : "stockBookingId"
     Customer |o..o{ Sale : "customerId"
     Sale ||--o{ SaleLine : "saleId"
@@ -328,18 +329,19 @@ A photo or receipt. The content is a file next to the sync file, see [ADR 0069](
 
 | Field | Type | Required | Notes |
 |---|---|---|---|
-| `inspectionId` | UUID | one of the four | The inspection a photo belongs to (PH-01) |
-| `purchaseId` | UUID | one of the four | The medicine purchase a receipt belongs to (TR-02) |
-| `analysisId` | UUID | one of the four | The honey analysis a lab report belongs to (HQ-06) |
-| `bookingId` | UUID | one of the four | The booking a receipt belongs to (MO-05); such an attachment lives in the business file |
-| `kind` | AttachmentKind | yes | `PHOTO`, `RECEIPT`, `LAB_REPORT` |
+| `inspectionId` | UUID | one of the five | The inspection a photo belongs to (PH-01) |
+| `purchaseId` | UUID | one of the five | The medicine purchase a receipt belongs to (TR-02) |
+| `analysisId` | UUID | one of the five | The honey analysis a lab report belongs to (HQ-06) |
+| `bookingId` | UUID | one of the five | The booking a receipt belongs to (MO-05); such an attachment lives in the business file |
+| `koerungId` | UUID | one of the five | The Körung result a paper of the Körstelle belongs to (KO-05) |
+| `kind` | AttachmentKind | yes | `PHOTO`, `RECEIPT`, `LAB_REPORT`, `KOERUNG_PAPER` |
 | `hash` | String | yes | SHA-256 of the file, 64 hexadecimal characters; names the file |
 | `mimeType` | String | yes | `image/jpeg` or `application/pdf` |
 | `sizeBytes` | Int | yes | |
 | `fileName` | String | no | Name of the chosen file, for PDFs in the register (TR-05) |
 | `position` | Int ≥ 0 | yes | Order within the inspection or purchase |
 
-At most 10 photos per inspection (PH-01), 5 receipts per purchase (TR-02) and 3 lab reports per analysis (HQ-06). 5 receipts per booking (MO-05). Exactly one of `inspectionId`, `purchaseId`, `analysisId` and `bookingId` is set, matching `kind`.
+At most 10 photos per inspection (PH-01), 5 receipts per purchase (TR-02) and 3 lab reports per analysis (HQ-06). 5 receipts per booking (MO-05). 3 papers per Körung result (KO-05). Exactly one of `inspectionId`, `purchaseId`, `analysisId`, `bookingId` and `koerungId` is set, matching `kind`.
 
 ### MedicinePurchase
 | Field | Type | Required | Notes |
@@ -741,6 +743,7 @@ Every reference between records is either hard or soft. This decides what happen
 | `Booking.subcategoryId` | soft | Kept; the booking shows no subcategory (MO-03) |
 | `Booking.stockBookingId` | soft | Deleting the expense deletes the stock booking by the app, not by cascade (MO-08) |
 | `Attachment.bookingId` | hard | Deleted with it (cascade, MO-05) |
+| `Attachment.koerungId` | hard | Deleted with it (cascade, KO-05) |
 | `SaleLine.saleId` | hard | Deleted with it (cascade, SA-13) |
 | `Sale.customerId`, `SaleLine.productId`, `SaleLine.batchId`, `HoneyCorrection.batchId` | soft | Kept; shown as "deleted customer", "deleted product" or "deleted batch" (SA-13) |
 
@@ -809,6 +812,7 @@ Apps updated from a version before 0.8.0 kept everything in the settings store. 
 | M28 (#168) | `Inspection.gentleness`, `calmness`, `swarmTendency` and the same three fields of the inspection templates; database version 17 adds the columns empty; sync format 16 |
 | M28 (#168, BT-06) | `BreedingAssessment`; database version 18 adds the table empty; sync format 17 |
 | M28 (#170, KO-01) | `KoerungResult`; database version 19 adds the table empty; sync format 18 |
+| M28 (#170, KO-05) | `Attachment.koerungId` and kind `KOERUNG_PAPER`; database version 20 adds the column empty; sync format 19 |
 
 ## Open Questions
 Open points about the data model are collected in [open questions](../08-delivery/open-questions.md).

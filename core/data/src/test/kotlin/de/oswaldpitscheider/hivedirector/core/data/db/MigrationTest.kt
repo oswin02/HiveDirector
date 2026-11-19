@@ -499,4 +499,20 @@ class MigrationTest {
         db.query("SELECT id, version FROM queen").use { it.moveToFirst(); assertEquals(listOf("q1", "2"), (0 until it.columnCount).map(it::getString)) }
         db.close()
     }
+
+    @Test
+    fun `KO-05 migration 19 to 20 adds the empty owner column to the attachments and keeps them`() {
+        helper.createDatabase(DB_NAME, 19).apply {
+            execSQL(
+                "INSERT INTO attachment (inspectionId, kind, hash, mimeType, sizeBytes, position, id, version, updatedAt, updatedBy, syncedVersion) " +
+                    "VALUES ('i1', 'PHOTO', '" + "a".repeat(64) + "', 'image/jpeg', 100, 0, 'a1', 2, 1760000000000, 'd1', 2)",
+            )
+            close()
+        }
+
+        val db = helper.runMigrationsAndValidate(DB_NAME, 20, true, *HiveDirectorDatabase.MIGRATIONS)
+
+        db.query("SELECT id, koerungId, inspectionId FROM attachment").use { it.moveToFirst(); assertEquals(listOf("a1", null, "i1"), (0 until it.columnCount).map(it::getString)) }
+        db.close()
+    }
 }

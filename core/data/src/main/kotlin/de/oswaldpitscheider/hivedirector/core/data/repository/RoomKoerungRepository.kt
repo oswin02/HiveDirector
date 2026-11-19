@@ -54,6 +54,7 @@ class RoomKoerungRepository @Inject constructor(
             val row = results.findLive(id) ?: return@withTransaction WriteResult.NotFound
             val result = row.toDomain()
             results.update(result.copy(meta = stamp.delete(result.meta)).toEntity(row.meta.syncedVersion))
+            db.attachmentDao().deleteLiveOfKoerung(id, stamp.at, stamp.by)
             WriteResult.Saved(Unit)
         }
     }

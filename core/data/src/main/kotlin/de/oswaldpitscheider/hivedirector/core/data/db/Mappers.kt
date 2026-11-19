@@ -254,10 +254,10 @@ fun TreatmentEntity.toDomain() =
     Treatment(meta.toDomain(), colonyId, date, endDate, product, dose, withdrawalDays, notes, personId, purchaseId)
 
 fun Attachment.toEntity(syncedVersion: Int?) =
-    AttachmentEntity(meta.toColumns(syncedVersion), inspectionId, purchaseId, kind.code, hash, mimeType, sizeBytes, fileName, position, analysisId, bookingId)
+    AttachmentEntity(meta.toColumns(syncedVersion), inspectionId, purchaseId, kind.code, hash, mimeType, sizeBytes, fileName, position, analysisId, bookingId, koerungId)
 
 fun AttachmentEntity.toDomain() =
-    Attachment(meta.toDomain(), inspectionId, purchaseId, checkNotNull(AttachmentKind.fromCode(kind)), hash, mimeType, sizeBytes, fileName, position, analysisId, bookingId)
+    Attachment(meta.toDomain(), inspectionId, purchaseId, checkNotNull(AttachmentKind.fromCode(kind)), hash, mimeType, sizeBytes, fileName, position, analysisId, bookingId, koerungId)
 
 fun MedicinePurchase.toEntity(syncedVersion: Int?) =
     MedicinePurchaseEntity(meta.toColumns(syncedVersion), product, activeIngredient, batchNumber, purchasedOn, supplier, quantity, notes)

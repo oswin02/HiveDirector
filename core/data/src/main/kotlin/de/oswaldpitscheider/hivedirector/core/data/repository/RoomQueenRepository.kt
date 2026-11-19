@@ -83,6 +83,8 @@ class RoomQueenRepository @Inject constructor(
             val queen = row.toDomain()
             queens.update(queen.copy(meta = stamp.delete(queen.meta)).toEntity(row.meta.syncedVersion))
             queens.deleteLiveAssignmentsOfQueen(id, stamp.at, stamp.by)
+            // The papers first: they are found through the results, which the next line deletes.
+            db.attachmentDao().deleteLiveOfQueenResults(id, stamp.at, stamp.by)
             db.koerungResultDao().deleteLiveOfQueen(id, stamp.at, stamp.by)
             WriteResult.Saved(Unit)
         }

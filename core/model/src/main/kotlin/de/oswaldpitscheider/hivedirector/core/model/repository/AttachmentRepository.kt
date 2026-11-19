@@ -22,6 +22,12 @@ interface AttachmentRepository {
     /** How many live lab reports each analysis has; analyses without are missing. */
     fun observeReportCounts(): Flow<Map<UUID, Int>>
 
+    /** The papers of the Körstelle of a Körung result in the order they were added (KO-05). */
+    fun observePapers(koerungId: UUID): Flow<List<Attachment>>
+
+    /** How many live papers each Körung result has; results without are missing. */
+    fun observePaperCounts(): Flow<Map<UUID, Int>>
+
     /** TR-04: how many live receipts each purchase has; purchases without are missing. */
     fun observeReceiptCounts(): Flow<Map<UUID, Int>>
 

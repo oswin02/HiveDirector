@@ -205,6 +205,11 @@ object SyncFixtures {
         meta(32), inspectionId = null, purchaseId = null, kind = AttachmentKind.LAB_REPORT,
         hash = "c".repeat(64), mimeType = "application/pdf", sizeBytes = 120_000, fileName = "analyse.pdf", position = 0, analysisId = analysis.meta.id,
     )
+    /** Format 19 (KO-05): the paper of the Körstelle of the Körung result. */
+    val koerungPaper = Attachment(
+        meta(48), inspectionId = null, purchaseId = null, kind = AttachmentKind.KOERUNG_PAPER,
+        hash = "e".repeat(64), mimeType = "application/pdf", sizeBytes = 80_000, fileName = "koerung.pdf", position = 0, koerungId = koerungResult.meta.id,
+    )
     /** Format 5 (TP-01): one template of every kind. */
     val treatmentTemplate = Template(
         meta(16), "Oxalsäure träufeln", 0, quickAction = true,
@@ -224,7 +229,7 @@ object SyncFixtures {
 
     val allRecords = listOf(
         apiary, hive, typedHive, colony, placement, stay, inspection, treatment, batch, entry, person, task, apiaryTask, containerTask, ownType,
-        treatmentTemplate, inspectionTemplate, taskTemplate, typeSetting, removal, extraction, container, containerType, photo, receipt, labReport, purchase, vehicle, analysis, filling, liquefaction, cleaning, contact,
+        treatmentTemplate, inspectionTemplate, taskTemplate, typeSetting, removal, extraction, container, containerType, photo, receipt, labReport, koerungPaper, purchase, vehicle, analysis, filling, liquefaction, cleaning, contact,
         stockItem, stockBooking, queen, queenAssignment, needleTest, sugarTest, breedingAssessment, koerungResult,
     )
 
