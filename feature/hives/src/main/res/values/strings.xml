@@ -261,5 +261,6 @@
     <string name="hives_error_name_too_long">At most 60 characters</string>
     <string name="hives_queens">Queens</string>
     <string name="hives_formation">Colony formation</string>
+    <string name="hives_formed">Formed colonies</string>
     <string name="hives_form_colony">Form colony</string>
 </resources>

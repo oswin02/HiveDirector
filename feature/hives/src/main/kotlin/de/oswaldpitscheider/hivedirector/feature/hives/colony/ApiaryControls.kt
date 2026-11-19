@@ -54,6 +54,7 @@ internal fun ColonyListMenu(
     onMigrate: (MigrateSource) -> Unit,
     onQueens: () -> Unit,
     onFormation: () -> Unit,
+    onFormed: () -> Unit,
     onSelectAll: () -> Unit,
 ) {
     var open by remember { mutableStateOf(false) }
@@ -81,6 +82,8 @@ internal fun ColonyListMenu(
         item(R.string.hives_queens, onQueens)
         // CF-02: forming a colony without a mother colony chosen yet.
         item(R.string.hives_formation, onFormation)
+        // CF-12: the formed colonies, until the area Breeding lists them.
+        item(R.string.hives_formed, onFormed)
     }
 }
 

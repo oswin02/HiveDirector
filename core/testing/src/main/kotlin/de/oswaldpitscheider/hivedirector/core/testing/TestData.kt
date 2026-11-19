@@ -5,6 +5,9 @@ import de.oswaldpitscheider.hivedirector.core.model.Clock
 import de.oswaldpitscheider.hivedirector.core.model.Attachment
 import de.oswaldpitscheider.hivedirector.core.model.AttachmentKind
 import de.oswaldpitscheider.hivedirector.core.model.Colony
+import de.oswaldpitscheider.hivedirector.core.model.QueenGiven
+import de.oswaldpitscheider.hivedirector.core.model.FormationKind
+import de.oswaldpitscheider.hivedirector.core.model.ColonyFormation
 import de.oswaldpitscheider.hivedirector.core.model.HarvestRemoval
 import de.oswaldpitscheider.hivedirector.core.model.NeedleTest
 import de.oswaldpitscheider.hivedirector.core.model.Queen
@@ -159,6 +162,19 @@ fun koerungReport(result: KoerungResult, hashLetter: String): Attachment =
         meta = testMeta(), inspectionId = null, purchaseId = null, kind = AttachmentKind.KOERUNG_PAPER, hash = hashLetter.repeat(64),
         mimeType = Attachment.MIME_PDF, sizeBytes = 10, fileName = null, position = 0, koerungId = result.meta.id,
     )
+
+/** CF-09: how [colony] was formed on [date]; the mother colony is optional. */
+fun colonyFormation(
+    colony: Colony,
+    kind: FormationKind,
+    date: String,
+    mother: Colony? = null,
+    brood: Int? = null,
+    food: Int? = null,
+    source: String? = null,
+    notes: String? = null,
+): ColonyFormation =
+    ColonyFormation(testMeta(), colony.meta.id, kind, LocalDate.parse(date), mother?.meta?.id, brood, food, QueenGiven.NONE, null, source, notes)
 
 fun placement(colony: Colony, hive: Hive, from: String, to: String? = null): ColonyPlacement =
     ColonyPlacement(

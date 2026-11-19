@@ -106,6 +106,9 @@ import de.oswaldpitscheider.hivedirector.feature.sales.BatchStockLink
 import de.oswaldpitscheider.hivedirector.feature.sales.salesEntries
 import de.oswaldpitscheider.hivedirector.feature.stock.stockEntries
 import de.oswaldpitscheider.hivedirector.feature.formation.ColonyFormationRoute
+import de.oswaldpitscheider.hivedirector.feature.formation.ColonyFormationSection
+import de.oswaldpitscheider.hivedirector.feature.formation.FormationRoute
+import de.oswaldpitscheider.hivedirector.feature.formation.FormedColoniesRoute
 import de.oswaldpitscheider.hivedirector.feature.formation.formationEntries
 import de.oswaldpitscheider.hivedirector.feature.queens.AssessmentEditRoute
 import de.oswaldpitscheider.hivedirector.feature.queens.ColonyAssessment
@@ -269,9 +272,14 @@ fun HiveDirectorApp(
                     ),
                     queens = { backStack.navigate(QueensRoute) },
                     formation = { backStack.navigate(ColonyFormationRoute()) },
+                    formed = { backStack.navigate(FormedColoniesRoute) },
                     formColony = { backStack.navigate(ColonyFormationRoute(it)) },
                 )
-                formationEntries(back = { backStack.back() })
+                formationEntries(
+                    navigate = backStack::navigate,
+                    back = { backStack.back() },
+                    openColony = { backStack.navigate(ColonyDetailRoute(it)) },
+                )
                 queensEntries(
                     navigate = backStack::navigate,
                     back = { backStack.back() },
@@ -385,6 +393,12 @@ private fun ColonySections(colonyId: UUID, navigate: (NavKey) -> Unit) {
             onOpenQueen = { navigate(QueenRoute(it)) },
             onAddQueen = { navigate(QueenEditRoute(null, colonyId)) },
             onChangeQueen = { navigate(QueenAssignRoute(colonyId = colonyId)) },
+        )
+        // CF-10: how the colony was formed and the colonies formed from it, below the queen.
+        ColonyFormationSection(
+            colonyId = colonyId,
+            onOpenColony = { navigate(ColonyDetailRoute(it)) },
+            onOpenFormation = { navigate(FormationRoute(it)) },
         )
         // BT-09 to BT-12: the Varroa tests and the exclusion from breeding, below the queen.
         ColonyVarroa(

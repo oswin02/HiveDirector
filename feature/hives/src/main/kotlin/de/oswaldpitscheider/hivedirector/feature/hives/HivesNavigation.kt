@@ -105,6 +105,8 @@ fun EntryProviderScope<NavKey>.hivesEntries(
     queens: () -> Unit,
     /** CF-02: the form of a colony formation, from another feature. */
     formation: () -> Unit,
+    /** CF-12: the list of the formed colonies, from another feature. */
+    formed: () -> Unit,
     /** CF-02: the same form with this colony as the mother colony. */
     formColony: (UUID) -> Unit,
 ) {
@@ -117,6 +119,7 @@ fun EntryProviderScope<NavKey>.hivesEntries(
             onMigrate = { navigate(MigrateRoute(it)) },
             onQueens = queens,
             onFormation = formation,
+            onFormed = formed,
         )
     }
     entry<ApiaryColoniesRoute> { route ->
@@ -127,6 +130,7 @@ fun EntryProviderScope<NavKey>.hivesEntries(
             onMigrate = { navigate(MigrateRoute(it)) },
             onQueens = queens,
             onFormation = formation,
+            onFormed = formed,
             apiaryId = route.apiaryId,
             onBack = back,
             onEditApiary = { navigate(ApiaryEditRoute(route.apiaryId)) },
