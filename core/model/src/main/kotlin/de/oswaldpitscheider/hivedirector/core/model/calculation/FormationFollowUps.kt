@@ -10,7 +10,7 @@ enum class FollowUpTask { QUEEN_ACCEPTED, QUEEN_HATCHED, QUEEN_CELLS, LOOK_FOR_E
 data class FollowUp(val task: FollowUpTask, val days: Int)
 
 object FormationFollowUps {
-    /** CF-14: interim values that wait for the owner's check (open questions, Colony Formation M30). */
+    /** CF-14: the days confirmed by the owner on 2026-11-19. */
     fun of(kind: FormationKind, queenGiven: QueenGiven): List<FollowUp> = when (kind) {
         FormationKind.ARTIFICIAL_SWARM, FormationKind.SHAKEN_SWARM ->
             listOf(FollowUp(FollowUpTask.COMBS_AND_FEEDING, 7), FollowUp(FollowUpTask.LOOK_FOR_EGGS, 14))
