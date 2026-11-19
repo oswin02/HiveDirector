@@ -67,7 +67,6 @@ internal fun KoerungEditScreen(
                 onSelect = { viewModel.update(form.copy(kind = it)) },
             )
             Section(R.string.queens_koerung_samples_title, R.string.queens_koerung_samples_info)
-            FormTextField(stringResource(R.string.queens_koerung_wings), form.wingsQueen, { viewModel.update(form.copy(wingsQueen = it)) }, error = error(KoerungField.SAMPLE), wholeNumber = true)
             FormTextField(stringResource(R.string.queens_koerung_workers), form.workers, { viewModel.update(form.copy(workers = it)) }, error = error(KoerungField.SAMPLE), wholeNumber = true)
             FormTextField(stringResource(R.string.queens_koerung_drones), form.drones, { viewModel.update(form.copy(drones = it)) }, error = error(KoerungField.SAMPLE), wholeNumber = true)
             Section(R.string.queens_koerung_means_title, R.string.queens_koerung_means_info)

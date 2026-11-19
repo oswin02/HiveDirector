@@ -216,12 +216,12 @@ fun BreedingAssessmentEntity.toDomain() = BreedingAssessment(
 )
 
 fun KoerungResult.toEntity(syncedVersion: Int?) = KoerungResultEntity(
-    meta.toColumns(syncedVersion), queenId, date, kind.code, wingsQueen, workers, drones, cubitalIndexHundredths, hantelIndexHundredths,
+    meta.toColumns(syncedVersion), queenId, date, kind.code, workers, drones, cubitalIndexHundredths, hantelIndexHundredths,
     discoidalShiftHundredths, counts.entries.sortedBy { it.key.code }.joinToString(";") { "${it.key.code}=${it.value}" },
 )
 
 fun KoerungResultEntity.toDomain() = KoerungResult(
-    meta.toDomain(), queenId, date, requireNotNull(KoerungKind.fromCode(kind)) { "Unknown Körung kind $kind" }, wingsQueen, workers, drones,
+    meta.toDomain(), queenId, date, requireNotNull(KoerungKind.fromCode(kind)) { "Unknown Körung kind $kind" }, workers, drones,
     cubitalIndexHundredths, hantelIndexHundredths, discoidalShiftHundredths,
     counts.split(';').filter { it.isNotEmpty() }.mapNotNull { part ->
         val (code, value) = part.split('=', limit = 2).let { it[0] to it.getOrNull(1)?.toIntOrNull() }

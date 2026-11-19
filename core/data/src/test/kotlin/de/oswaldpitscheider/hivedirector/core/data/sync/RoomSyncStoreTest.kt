@@ -303,7 +303,7 @@ class RoomSyncStoreTest : DatabaseTest() {
         val sugar = SugarTest(RecordMeta(ids.newId(), 1, now, device, null), colony.meta.id, LocalDate.of(2026, 7, 3), 1524, 830, 5)
         val assessment = BreedingAssessment(RecordMeta(ids.newId(), 1, now, device, null), colony.meta.id, 2025, TraitScore(7), TraitScore(5), 9, 7)
         val koerung = KoerungResult(
-            RecordMeta(ids.newId(), 1, now, device, null), ids.newId(), LocalDate.of(2026, 9, 10), KoerungKind.FULL, 1, 50, 25, 235, 410, -35,
+            RecordMeta(ids.newId(), 1, now, device, null), ids.newId(), LocalDate.of(2026, 9, 10), KoerungKind.FULL, 50, 25, 235, 410, -35,
             mapOf(KoerungCount.HAIR_SHORT to 35, KoerungCount.FELT_EQUAL to 20),
         )
         val items = listOf(SyncItem.Live(colony), SyncItem.Live(needle), SyncItem.Live(sugar), SyncItem.Live(assessment), SyncItem.Live(koerung))

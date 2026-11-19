@@ -259,7 +259,6 @@ The result of a Körung (breeding assessment of the Körstelle) of a queen (KO-0
 | `queenId` | UUID | yes | Hard reference: the parent |
 | `date` | LocalDate | yes | Not in the future |
 | `kind` | enum | yes | `FULL`, `PARTIAL_1`, `PARTIAL_2` |
-| `wingsQueen` | Int | no | Individuals of the sample "queen's wing"; 1 or more |
 | `workers` | Int | no | Individuals of the sample "workers"; 1 or more |
 | `drones` | Int | no | Individuals of the sample "drones"; 1 or more |
 | `cubitalIndexHundredths` | Int | no | Mean cubital index in hundredths (2.35 is 235), 0 or more; the app only stores it |

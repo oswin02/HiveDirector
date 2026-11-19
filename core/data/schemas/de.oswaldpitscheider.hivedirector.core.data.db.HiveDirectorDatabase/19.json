@@ -2,7 +2,7 @@
   "formatVersion": 1,
   "database": {
     "version": 19,
-    "identityHash": "62fe50fac34e17e23d2ac83d5d989276",
+    "identityHash": "e30819ea68a8a851f8aabafbf07c3fd5",
     "entities": [
       {
         "tableName": "apiary",
@@ -4111,7 +4111,7 @@
       },
       {
         "tableName": "koerung_result",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`queenId` TEXT NOT NULL, `date` TEXT NOT NULL, `kind` TEXT NOT NULL, `wingsQueen` INTEGER, `workers` INTEGER, `drones` INTEGER, `cubitalIndexHundredths` INTEGER, `hantelIndexHundredths` INTEGER, `discoidalShiftHundredths` INTEGER, `counts` TEXT NOT NULL, `id` TEXT NOT NULL, `version` INTEGER NOT NULL, `updatedAt` INTEGER NOT NULL, `updatedBy` TEXT NOT NULL, `deletedAt` INTEGER, `syncedVersion` INTEGER, PRIMARY KEY(`id`))",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`queenId` TEXT NOT NULL, `date` TEXT NOT NULL, `kind` TEXT NOT NULL, `workers` INTEGER, `drones` INTEGER, `cubitalIndexHundredths` INTEGER, `hantelIndexHundredths` INTEGER, `discoidalShiftHundredths` INTEGER, `counts` TEXT NOT NULL, `id` TEXT NOT NULL, `version` INTEGER NOT NULL, `updatedAt` INTEGER NOT NULL, `updatedBy` TEXT NOT NULL, `deletedAt` INTEGER, `syncedVersion` INTEGER, PRIMARY KEY(`id`))",
         "fields": [
           {
             "fieldPath": "queenId",
@@ -4130,11 +4130,6 @@
             "columnName": "kind",
             "affinity": "TEXT",
             "notNull": true
-          },
-          {
-            "fieldPath": "wingsQueen",
-            "columnName": "wingsQueen",
-            "affinity": "INTEGER"
           },
           {
             "fieldPath": "workers",
@@ -4223,7 +4218,7 @@
     ],
     "setupQueries": [
       "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
-      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '62fe50fac34e17e23d2ac83d5d989276')"
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, 'e30819ea68a8a851f8aabafbf07c3fd5')"
     ]
   }
 }

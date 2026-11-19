@@ -30,7 +30,7 @@ class RoomKoerungRepositoryTest : DatabaseTest() {
     private suspend fun queen(): Queen = (queens.create(QueenInput(year = 2025)) as WriteResult.Saved).value
 
     private fun input(queen: Queen, date: LocalDate = day, counts: Map<KoerungCount, Int> = mapOf(KoerungCount.HAIR_SHORT to 35, KoerungCount.HAIR_MEDIUM to 15)) =
-        KoerungResultInput(queen.meta.id, date, KoerungKind.FULL, 1, 50, 25, 235, 410, -35, counts)
+        KoerungResultInput(queen.meta.id, date, KoerungKind.FULL, 50, 25, 235, 410, -35, counts)
 
     @Test
     fun `KO-01 KO-02 a result is saved with every field and its counts, newest first`() = runTest {

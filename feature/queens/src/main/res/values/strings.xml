@@ -176,7 +176,6 @@
     <string name="queens_koerung_kind_full">Full Körung</string>
     <string name="queens_koerung_kind_partial_1">Partial Körung 1</string>
     <string name="queens_koerung_kind_partial_2">Partial Körung 2</string>
-    <string name="queens_koerung_wings">Queen\'s wing: individuals</string>
     <string name="queens_koerung_workers">Workers: individuals</string>
     <string name="queens_koerung_drones">Drones: individuals</string>
     <string name="queens_koerung_cubital">Cubital index (mean)</string>
@@ -220,7 +219,7 @@
     <string name="queens_traits_recordings_below">Recordings: %1$d (the guide asks for 4 to 5)</string>
     <string name="queens_koerung_intro">Enter the result from the paper of the Körstelle here. The app does not re-measure anything: it stores your numbers and shows whether the features are within the limits.</string>
     <string name="queens_koerung_samples_title">Samples examined</string>
-    <string name="queens_koerung_samples_info">How many wings, workers and drones did the Körstelle examine? Leave a field empty if the paper gives no number.</string>
+    <string name="queens_koerung_samples_info">How many workers and drones did the Körstelle examine? Leave a field empty if the paper gives no number.</string>
     <string name="queens_koerung_means_title">Wing measurements</string>
     <string name="queens_koerung_means_info">The means are on the paper; you do not measure anything. The cubital index helps to tell the breed apart (Carnica or Mellifera). The hantel index is regarded as saying little.</string>
     <string name="queens_koerung_workers_title">Features of the workers</string>

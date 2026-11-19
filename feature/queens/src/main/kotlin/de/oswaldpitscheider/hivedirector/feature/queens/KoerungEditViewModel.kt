@@ -36,7 +36,6 @@ import java.util.UUID
 data class KoerungForm(
     val date: LocalDate? = null,
     val kind: KoerungKind = KoerungKind.FULL,
-    val wingsQueen: String = "",
     val workers: String = "",
     val drones: String = "",
     val cubital: String = "",
@@ -105,7 +104,6 @@ class KoerungEditViewModel @AssistedInject constructor(
 
     fun save() {
         val form = _state.value.form
-        val wings = parseWholeNumber(form.wingsQueen)
         val workers = parseWholeNumber(form.workers)
         val drones = parseWholeNumber(form.drones)
         val cubital = hundredths(form.cubital)
@@ -114,7 +112,7 @@ class KoerungEditViewModel @AssistedInject constructor(
         val counts = form.counts.mapValues { parseWholeNumber(it.value) }
         val errors = buildMap {
             if (form.date == null) put(KoerungField.DATE, ValidationError.DATE_IN_FUTURE)
-            if (listOf(wings, workers, drones).any { it is Validated.Invalid }) put(KoerungField.SAMPLE, ValidationError.NUMBER_INVALID_FORMAT)
+            if (listOf(workers, drones).any { it is Validated.Invalid }) put(KoerungField.SAMPLE, ValidationError.NUMBER_INVALID_FORMAT)
             if (listOf(cubital, hantel, discoidal).any { it is Validated.Invalid }) put(KoerungField.MEANS, ValidationError.NUMBER_INVALID_FORMAT)
             if (counts.values.any { it is Validated.Invalid }) put(KoerungField.COUNTS, ValidationError.NUMBER_INVALID_FORMAT)
         }
@@ -123,7 +121,6 @@ class KoerungEditViewModel @AssistedInject constructor(
             queenId = queenId ?: UUID(0, 0),
             date = checkNotNull(form.date),
             kind = form.kind,
-            wingsQueen = (wings as Validated.Valid).value,
             workers = (workers as Validated.Valid).value,
             drones = (drones as Validated.Valid).value,
             cubitalIndexHundredths = (cubital as Validated.Valid).value,
@@ -176,7 +173,6 @@ class KoerungEditViewModel @AssistedInject constructor(
 private fun KoerungResult.toForm() = KoerungForm(
     date = date,
     kind = kind,
-    wingsQueen = wingsQueen?.toString().orEmpty(),
     workers = workers?.toString().orEmpty(),
     drones = drones?.toString().orEmpty(),
     cubital = cubitalIndexHundredths?.let(::hundredthsText).orEmpty(),

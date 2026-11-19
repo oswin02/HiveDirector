@@ -67,8 +67,6 @@ data class KoerungResult(
     val queenId: UUID,
     val date: LocalDate,
     val kind: KoerungKind,
-    /** Individuals of the sample "queen's wing". */
-    val wingsQueen: Int? = null,
     val workers: Int? = null,
     val drones: Int? = null,
     val cubitalIndexHundredths: Int? = null,

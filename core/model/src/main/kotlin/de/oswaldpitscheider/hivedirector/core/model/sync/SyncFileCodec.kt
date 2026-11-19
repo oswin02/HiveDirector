@@ -646,7 +646,6 @@ object SyncFileCodec {
             "queenId" to record.queenId.json(),
             "date" to record.date.json(),
             "kind" to record.kind.code.json(),
-            "wingsQueen" to JsonPrimitive(record.wingsQueen),
             "workers" to JsonPrimitive(record.workers),
             "drones" to JsonPrimitive(record.drones),
             "cubitalIndexHundredths" to JsonPrimitive(record.cubitalIndexHundredths),
@@ -944,7 +943,7 @@ object SyncFileCodec {
                 o.intOrNull("earlyFlowStrength")?.let(::TraitScore), o.intOrNull("winteringIn"), o.intOrNull("winteringOut"),
             )
             RecordKind.KOERUNG_RESULT -> KoerungResult(
-                meta, o.uuid("queenId"), o.date("date"), o.code("kind", KoerungKind::fromCode), o.intOrNull("wingsQueen"), o.intOrNull("workers"),
+                meta, o.uuid("queenId"), o.date("date"), o.code("kind", KoerungKind::fromCode), o.intOrNull("workers"),
                 o.intOrNull("drones"), o.intOrNull("cubitalIndexHundredths"), o.intOrNull("hantelIndexHundredths"), o.intOrNull("discoidalShiftHundredths"),
                 (o["counts"] as? JsonObject).orEmpty().entries.mapNotNull { (code, value) -> KoerungCount.fromCode(code)?.let { it to (value as JsonPrimitive).int } }.toMap(),
             )

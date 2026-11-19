@@ -49,7 +49,6 @@ class KoerungEditViewModelTest {
         assertEquals(q.meta.id, saved.queenId)
         assertEquals(50, saved.workers)
         assertEquals(25, saved.drones)
-        assertNull(saved.wingsQueen)
         assertEquals(235, saved.cubitalIndexHundredths)
         assertEquals(410, saved.hantelIndexHundredths)
         assertEquals(-35, saved.discoidalShiftHundredths)

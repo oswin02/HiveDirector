@@ -546,7 +546,7 @@ abstract class HiveDirectorDatabase : RoomDatabase() {
         private val MIGRATION_18_19 = object : Migration(18, 19) {
             override fun migrate(db: SupportSQLiteDatabase) {
                 db.execSQL(
-                    "CREATE TABLE IF NOT EXISTS `koerung_result` (`queenId` TEXT NOT NULL, `date` TEXT NOT NULL, `kind` TEXT NOT NULL, `wingsQueen` INTEGER, " +
+                    "CREATE TABLE IF NOT EXISTS `koerung_result` (`queenId` TEXT NOT NULL, `date` TEXT NOT NULL, `kind` TEXT NOT NULL, " +
                         "`workers` INTEGER, `drones` INTEGER, `cubitalIndexHundredths` INTEGER, `hantelIndexHundredths` INTEGER, `discoidalShiftHundredths` INTEGER, " +
                         "`counts` TEXT NOT NULL, `id` TEXT NOT NULL, `version` INTEGER NOT NULL, `updatedAt` INTEGER NOT NULL, `updatedBy` TEXT NOT NULL, " +
                         "`deletedAt` INTEGER, `syncedVersion` INTEGER, PRIMARY KEY(`id`))",

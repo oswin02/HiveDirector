@@ -371,7 +371,7 @@ Adds the yearly breeding assessment of a colony (M28, BT-06).
 ## Format 18
 Adds the Körung result of a queen (M28, KO-01, KO-02).
 
-- **Beekeeping file.** As format 17, plus the array `koerungResults` (`queenId`, `date`, `kind`, `wingsQueen`, `workers`, `drones`, `cubitalIndexHundredths`, `hantelIndexHundredths`, `discoidalShiftHundredths`, `counts`) after `breedingAssessments`; `counts` is an object from counter code to whole number. Person files and the business file do not change.
+- **Beekeeping file.** As format 17, plus the array `koerungResults` (`queenId`, `date`, `kind`, `workers`, `drones`, `cubitalIndexHundredths`, `hantelIndexHundredths`, `discoidalShiftHundredths`, `counts`) after `breedingAssessments`; `counts` is an object from counter code to whole number. Person files and the business file do not change.
 - **Upgrade from format 17.** Nothing to convert: the array is empty.
 - **Checks.** A result is a child of its queen (cascade; SY-15 for one that arrives later).
 

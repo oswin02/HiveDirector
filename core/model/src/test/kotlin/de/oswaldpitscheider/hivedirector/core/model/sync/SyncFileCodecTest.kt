@@ -727,7 +727,7 @@ class SyncFileCodecTest {
 
         val result = root["koerungResults"]!!.jsonArray.single().jsonObject
         assertEquals(
-            listOf("queenId", "date", "kind", "wingsQueen", "workers", "drones", "cubitalIndexHundredths", "hantelIndexHundredths", "discoidalShiftHundredths", "counts"),
+            listOf("queenId", "date", "kind", "workers", "drones", "cubitalIndexHundredths", "hantelIndexHundredths", "discoidalShiftHundredths", "counts"),
             result.keys.toList().drop(5),
         )
         assertEquals("\"FULL\"", result["kind"].toString())

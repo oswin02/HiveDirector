@@ -144,7 +144,6 @@ data class KoerungResultEntity(
     val queenId: UUID,
     val date: LocalDate,
     val kind: String,
-    val wingsQueen: Int?,
     val workers: Int?,
     val drones: Int?,
     val cubitalIndexHundredths: Int?,

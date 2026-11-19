@@ -185,7 +185,7 @@ object SyncFixtures {
     val breedingAssessment = BreedingAssessment(meta(44), colony.meta.id, 2025, TraitScore(7), TraitScore(5), 9, 7)
     /** Format 18 (KO-01): a Körung result of the queen. */
     val koerungResult = KoerungResult(
-        meta(45), queen.meta.id, LocalDate.of(2026, 9, 10), KoerungKind.FULL, wingsQueen = 1, workers = 50, drones = 25,
+        meta(45), queen.meta.id, LocalDate.of(2026, 9, 10), KoerungKind.FULL, workers = 50, drones = 25,
         cubitalIndexHundredths = 235, hantelIndexHundredths = 410, discoidalShiftHundredths = -35,
         counts = mapOf(KoerungCount.HAIR_SHORT to 35, KoerungCount.HAIR_MEDIUM to 15, KoerungCount.FELT_EQUAL to 20),
     )

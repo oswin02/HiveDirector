@@ -177,7 +177,7 @@ def main(path):
             counts = {"HAIR_SHORT": 50 - medium, "HAIR_MEDIUM": medium, "FELT_BROAD": 50 - felt_equal, "FELT_EQUAL": felt_equal,
                       "WORKER_MARK_OE": 50 - rnd.randint(0, 12), "WORKER_MARK_E": rnd.randint(0, 12), "COLOUR_GREY": 50}
             counts["WORKER_MARK_OE"] = 50 - counts["WORKER_MARK_E"]
-            db.add("koerung_result", k_n, day=d, queenId=qid, date=d, kind="FULL" if year == 2025 else "PARTIAL_1", wingsQueen=1, workers=50, drones=25,
+            db.add("koerung_result", k_n, day=d, queenId=qid, date=d, kind="FULL" if year == 2025 else "PARTIAL_1", workers=50, drones=25,
                    cubitalIndexHundredths=rnd.randint(235, 285), hantelIndexHundredths=rnd.randint(390, 450), discoidalShiftHundredths=rnd.randint(-40, 10),
                    counts=";".join(f"{k}={v}" for k, v in sorted(counts.items())))
     # --- varroa tests of the breeding colonies and of a third of the others

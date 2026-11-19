@@ -14,7 +14,6 @@ data class KoerungResultInput(
     val queenId: UUID,
     val date: LocalDate,
     val kind: KoerungKind,
-    val wingsQueen: Int? = null,
     val workers: Int? = null,
     val drones: Int? = null,
     val cubitalIndexHundredths: Int? = null,
@@ -24,7 +23,7 @@ data class KoerungResultInput(
 ) {
     fun toEntity(meta: RecordMeta, today: LocalDate): Validated<KoerungResult> = validate {
         check(!date.isAfter(today), ValidationError.DATE_IN_FUTURE)
-        check(listOf(wingsQueen, workers, drones).all { it == null || it >= 1 }, ValidationError.KOERUNG_SAMPLE_INVALID)
+        check(listOf(workers, drones).all { it == null || it >= 1 }, ValidationError.KOERUNG_SAMPLE_INVALID)
         check(
             listOf(cubitalIndexHundredths, hantelIndexHundredths).all { it == null || it >= 0 } &&
                 discoidalShiftHundredths.let { it == null || it in -KoerungResult.DISCOIDAL_SHIFT_LIMIT..KoerungResult.DISCOIDAL_SHIFT_LIMIT },
@@ -37,13 +36,13 @@ data class KoerungResultInput(
                     KoerungSample.WORKERS -> workers
                     KoerungSample.DRONES -> drones
                 }
-                sample == null || KoerungCount.of(trait).sumOf { counts[it]?.coerceAtLeast(0) ?: 0 } <= sample
+                sample == null || sample < 1 || KoerungCount.of(trait).sumOf { counts[it]?.coerceAtLeast(0) ?: 0 } <= sample
             },
             ValidationError.KOERUNG_COUNTS_EXCEED_SAMPLE,
         )
         thenBuild {
             KoerungResult(
-                meta, queenId, date, kind, wingsQueen, workers, drones, cubitalIndexHundredths, hantelIndexHundredths, discoidalShiftHundredths,
+                meta, queenId, date, kind, workers, drones, cubitalIndexHundredths, hantelIndexHundredths, discoidalShiftHundredths,
                 counts.filterValues { it > 0 },
             )
         }

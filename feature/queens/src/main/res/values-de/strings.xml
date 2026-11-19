@@ -176,7 +176,6 @@
     <string name="queens_koerung_kind_full">Volle Körung</string>
     <string name="queens_koerung_kind_partial_1">Teilkörung 1</string>
     <string name="queens_koerung_kind_partial_2">Teilkörung 2</string>
-    <string name="queens_koerung_wings">Flügel der Königin: Individuen</string>
     <string name="queens_koerung_workers">Arbeiterinnen: Individuen</string>
     <string name="queens_koerung_drones">Drohnen: Individuen</string>
     <string name="queens_koerung_cubital">Cubitalindex (Mittel)</string>
@@ -220,7 +219,7 @@
     <string name="queens_traits_recordings_below">Bewertungen: %1$d (der Leitfaden verlangt 4 bis 5)</string>
     <string name="queens_koerung_intro">Trage hier das Ergebnis vom Papier der Körstelle ein. Die App misst nichts nach: Sie speichert deine Zahlen und zeigt, ob die Merkmale innerhalb der Grenzen liegen.</string>
     <string name="queens_koerung_samples_title">Untersuchte Proben</string>
-    <string name="queens_koerung_samples_info">Wie viele Flügel, Arbeiterinnen und Drohnen hat die Körstelle untersucht? Lass ein Feld leer, wenn das Papier keine Zahl nennt.</string>
+    <string name="queens_koerung_samples_info">Wie viele Arbeiterinnen und Drohnen hat die Körstelle untersucht? Lass ein Feld leer, wenn das Papier keine Zahl nennt.</string>
     <string name="queens_koerung_means_title">Messwerte der Flügel</string>
     <string name="queens_koerung_means_info">Die Mittelwerte stehen auf dem Papier, du musst nichts messen. Der Cubitalindex hilft, die Rasse zu unterscheiden (Carnica oder Mellifera). Der Hantelindex gilt als wenig aussagekräftig.</string>
     <string name="queens_koerung_workers_title">Merkmale der Arbeiterinnen</string>

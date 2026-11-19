@@ -18,20 +18,19 @@ class KoerungResultInputTest {
 
     private fun input(
         date: String = "2026-09-10",
-        wingsQueen: Int? = null,
         workers: Int? = 50,
         drones: Int? = null,
         cubital: Int? = null,
         hantel: Int? = null,
         discoidal: Int? = null,
         counts: Map<KoerungCount, Int> = emptyMap(),
-    ) = KoerungResultInput(queenId, LocalDate.parse(date), KoerungKind.FULL, wingsQueen, workers, drones, cubital, hantel, discoidal, counts)
+    ) = KoerungResultInput(queenId, LocalDate.parse(date), KoerungKind.FULL, workers, drones, cubital, hantel, discoidal, counts)
 
     private fun errors(input: KoerungResultInput) = (input.toEntity(meta, today) as? Validated.Invalid)?.errors.orEmpty()
 
     @Test
     fun `KO-01 a result with a date and a kind is valid, every sample and mean is optional`() {
-        val result = (KoerungResultInput(queenId, today, KoerungKind.PARTIAL_1, null, null, null, null, null, null, emptyMap()).toEntity(meta, today) as Validated.Valid).value
+        val result = (KoerungResultInput(queenId, today, KoerungKind.PARTIAL_1, null, null, null, null, null, emptyMap()).toEntity(meta, today) as Validated.Valid).value
 
         assertEquals(queenId, result.queenId)
         assertEquals(KoerungKind.PARTIAL_1, result.kind)
@@ -45,8 +44,8 @@ class KoerungResultInputTest {
     @Test
     fun `KO-01 a sample has one individual or more`() {
         assertEquals(setOf(ValidationError.KOERUNG_SAMPLE_INVALID), errors(input(workers = 0)))
-        assertEquals(setOf(ValidationError.KOERUNG_SAMPLE_INVALID), errors(input(wingsQueen = -1)))
-        assertTrue(errors(input(wingsQueen = 1, drones = 25)).isEmpty())
+        assertEquals(setOf(ValidationError.KOERUNG_SAMPLE_INVALID), errors(input(drones = -1)))
+        assertTrue(errors(input(workers = 1, drones = 25)).isEmpty())
     }
 
     @Test
