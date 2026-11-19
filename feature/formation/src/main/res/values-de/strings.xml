@@ -97,4 +97,12 @@
     <string name="formation_section_source">Von %1$s</string>
     <string name="formation_section_formed_title">Aus diesem Volk gebildete Völker</string>
     <string name="formation_section_line">%1$s · %2$s</string>
+    <string name="formation_follow_ups">Folgeaufgaben anlegen</string>
+    <string name="formation_task_queen_accepted">%1$s: Prüfen, ob die Königin angenommen wurde</string>
+    <string name="formation_task_queen_hatched">%1$s: Prüfen, ob die Königin geschlüpft ist</string>
+    <string name="formation_task_queen_cells">%1$s: Weiselzellen kontrollieren</string>
+    <string name="formation_task_look_for_eggs">%1$s: Nach Eiern schauen</string>
+    <string name="formation_task_combs_and_feeding">%1$s: Wabenbau und Fütterung prüfen</string>
+    <string name="formation_task_queen_brood_stores">%1$s: Königin, Brut und Vorrat prüfen</string>
+    <string name="formation_task_merged_colony">%1$s: Vereinigtes Volk prüfen</string>
 </resources>

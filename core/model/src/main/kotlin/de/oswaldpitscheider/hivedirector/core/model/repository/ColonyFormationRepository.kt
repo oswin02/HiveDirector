@@ -38,7 +38,12 @@ enum class MergeQueen { OF_STAYING, OF_MERGED }
  * CF-08: a merge of two colonies. [formation] has the kind MERGE and the colony merged in as its mother colony;
  * [stayingColonyId] is the colony that stays; [continues] says which queen continues (one of them: when only one colony has a queen, hers).
  */
-data class ColonyMergeRequest(val formation: ColonyFormationInput, val stayingColonyId: UUID, val continues: MergeQueen)
+data class ColonyMergeRequest(
+    val formation: ColonyFormationInput,
+    val stayingColonyId: UUID,
+    val continues: MergeQueen,
+    val followUps: List<FormationFollowUp> = emptyList(),
+)
 
 /** The colony a formation made and the record of it. */
 data class FormedColony(val colony: Colony, val formation: ColonyFormation)

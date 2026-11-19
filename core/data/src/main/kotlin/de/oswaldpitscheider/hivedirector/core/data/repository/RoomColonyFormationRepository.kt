@@ -151,6 +151,9 @@ class RoomColonyFormationRepository @Inject constructor(
         val record = input.copy(queenGiven = if (continuing != null) QueenGiven.QUEEN else QueenGiven.NONE, queenId = continuing)
         val formation = (record.toEntity(stamp.newMeta(ids), stayingId, today) as Validated.Valid).value
         formations.insert(formation.toEntity(syncedVersion = null))
+        request.followUps.forEach { task ->
+            tasks.create(TaskInput(colonyId = stayingId, dueDate = task.dueDate, title = task.title, personId = task.personId)).saved()
+        }
         return WriteResult.Saved(formation)
     }
 

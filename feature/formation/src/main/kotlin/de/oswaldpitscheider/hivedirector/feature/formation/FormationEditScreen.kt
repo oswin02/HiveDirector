@@ -25,6 +25,7 @@ import de.oswaldpitscheider.hivedirector.core.ui.component.DateField
 import de.oswaldpitscheider.hivedirector.core.ui.component.DropdownField
 import de.oswaldpitscheider.hivedirector.core.ui.component.FormActions
 import de.oswaldpitscheider.hivedirector.core.ui.component.FormTextField
+import de.oswaldpitscheider.hivedirector.core.ui.component.SwitchRow
 import de.oswaldpitscheider.hivedirector.core.ui.component.PickerField
 import de.oswaldpitscheider.hivedirector.core.ui.component.hiveTypeText
 import de.oswaldpitscheider.hivedirector.core.ui.layout.ReadableScaffold
@@ -179,6 +180,7 @@ internal fun FormationEditScreen(
             }
 
             }
+            SwitchRow(stringResource(R.string.formation_follow_ups), form.followUps, { viewModel.update(form.copy(followUps = it)) })
             FormTextField(stringResource(R.string.formation_notes), form.notes, { viewModel.update(form.copy(notes = it)) }, singleLine = false)
             FormActions(onSave = viewModel::save)
         }

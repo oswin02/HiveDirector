@@ -30,6 +30,10 @@ import de.oswaldpitscheider.hivedirector.core.model.repository.HiveTypeSettingRe
 import de.oswaldpitscheider.hivedirector.core.model.repository.MergeQueen
 import de.oswaldpitscheider.hivedirector.core.model.repository.OwnHiveTypeRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.QueenRepository
+import de.oswaldpitscheider.hivedirector.core.model.repository.SettingsRepository
+import de.oswaldpitscheider.hivedirector.core.model.repository.FormationFollowUp
+import de.oswaldpitscheider.hivedirector.core.model.calculation.FormationFollowUps
+import kotlinx.coroutines.flow.first
 import de.oswaldpitscheider.hivedirector.core.model.repository.WriteResult
 import de.oswaldpitscheider.hivedirector.core.model.validation.ColonyFormationInput
 import de.oswaldpitscheider.hivedirector.core.model.validation.HiveInput
@@ -77,6 +81,8 @@ data class FormationForm(
     val newQueenYear: String = "",
     val newQueenNumber: String = "",
     val notes: String = "",
+    /** CF-14: tasks that follow the formation. */
+    val followUps: Boolean = true,
 )
 
 data class ColonyChoice(val id: UUID, val name: String)
@@ -142,6 +148,8 @@ class FormationEditViewModel @AssistedInject constructor(
     ownTypes: OwnHiveTypeRepository,
     typeSettings: HiveTypeSettingRepository,
     queens: QueenRepository,
+    settings: SettingsRepository,
+    private val titles: FollowUpTitles,
     clock: Clock,
     zones: TimeZoneProvider,
 ) : ViewModel() {
@@ -160,6 +168,7 @@ class FormationEditViewModel @AssistedInject constructor(
     private var typeChosen = false
     private var apiaryChosen = false
     private var apiaryOfColony: Map<UUID, UUID> = emptyMap()
+    private val myPerson = settings.myPerson
 
     init {
         viewModelScope.launch {
@@ -253,7 +262,7 @@ class FormationEditViewModel @AssistedInject constructor(
             newQueen = newQueen,
         )
         viewModelScope.launch {
-            val result = formations.form(request)
+            val result = formations.form(request.copy(followUps = followUpsOf(form, colonyLabel(s), request.formation.kind, form.queenGiven)))
             _state.update {
                 when (result) {
                     is WriteResult.Rejected -> it.copy(errors = result.errors.toFieldErrors())
@@ -276,7 +285,8 @@ class FormationEditViewModel @AssistedInject constructor(
             form.mergeQueen,
         )
         viewModelScope.launch {
-            val result = formations.merge(request)
+            val staying = s.mergeable.firstOrNull { it.id == form.stayingId }?.name.orEmpty()
+            val result = formations.merge(request.copy(followUps = followUpsOf(form, staying, FormationKind.MERGE, QueenGiven.NONE)))
             _state.update {
                 when (result) {
                     is WriteResult.Rejected -> it.copy(errors = result.errors.toFieldErrors())
@@ -284,6 +294,25 @@ class FormationEditViewModel @AssistedInject constructor(
                 }
             }
         }
+    }
+
+    /** CF-14: the name of the new colony: its name, else the hive it goes into. */
+    private fun colonyLabel(s: FormationState): String {
+        val form = s.form
+        return form.colonyName.trim().ifEmpty {
+            when (form.hiveMode) {
+                HiveMode.NEW -> form.newHiveNumber.trim()
+                HiveMode.EXISTING -> s.freeHives.firstOrNull { it.id == form.hiveId }?.name.orEmpty()
+            }
+        }
+    }
+
+    /** CF-14: the tasks of the kind, due after the date, for the person of this device. */
+    private suspend fun followUpsOf(form: FormationForm, colony: String, kind: FormationKind, given: QueenGiven): List<FormationFollowUp> {
+        if (!form.followUps) return emptyList()
+        val date = form.date ?: return emptyList()
+        val person = myPerson.first()
+        return FormationFollowUps.of(kind, given).map { FormationFollowUp(titles.of(it.task, colony), date.plusDays(it.days.toLong()), person) }
     }
 
     /** CF-04: the combs of a split, 0 to 30; blank is no number, an invalid text is shown at the field. */

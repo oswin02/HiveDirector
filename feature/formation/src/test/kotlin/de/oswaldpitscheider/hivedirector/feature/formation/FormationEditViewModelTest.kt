@@ -14,6 +14,8 @@ import de.oswaldpitscheider.hivedirector.core.testing.FakeHiveRepository
 import de.oswaldpitscheider.hivedirector.core.testing.FakeHiveTypeSettingRepository
 import de.oswaldpitscheider.hivedirector.core.testing.FakeOwnHiveTypeRepository
 import de.oswaldpitscheider.hivedirector.core.testing.FakeQueenRepository
+import de.oswaldpitscheider.hivedirector.core.testing.FakeSettingsRepository
+import de.oswaldpitscheider.hivedirector.core.model.calculation.FollowUpTask
 import de.oswaldpitscheider.hivedirector.core.testing.MainDispatcherExtension
 import de.oswaldpitscheider.hivedirector.core.testing.TEST_CLOCK
 import de.oswaldpitscheider.hivedirector.core.testing.TEST_ZONE
@@ -47,6 +49,8 @@ class FormationEditViewModelTest {
     private val ownTypes = FakeOwnHiveTypeRepository()
     private val typeSettings = FakeHiveTypeSettingRepository()
     private val queens = FakeQueenRepository()
+    private val settings = FakeSettingsRepository()
+    private val titles = FollowUpTitles { task, colony -> "${task.name} $colony" }
 
     private val stand = apiary("Hang")
     private val other = apiary("Wiese")
@@ -63,7 +67,7 @@ class FormationEditViewModelTest {
     }
 
     private fun viewModel(motherId: UUID? = null) =
-        FormationEditViewModel(motherId, formations, colonies, hives, apiaries, ownTypes, typeSettings, queens, TEST_CLOCK, TEST_ZONE)
+        FormationEditViewModel(motherId, formations, colonies, hives, apiaries, ownTypes, typeSettings, queens, settings, titles, TEST_CLOCK, TEST_ZONE)
 
     private fun FormationEditViewModel.change(block: FormationForm.() -> FormationForm) = update(state.value.form.block())
 
@@ -305,5 +309,54 @@ class FormationEditViewModelTest {
         form.save()
         assertEquals(ValidationError.FORMATION_MOTHER_MISSING, form.state.value.errors[FormationField.MOTHER])
         assertTrue(formations.mergeRequests.isEmpty())
+    }
+
+    @Test
+    fun `CF-14 a split makes its tasks for the colony, dated from the formation, for the person of this device`() {
+        val person = UUID.randomUUID()
+        settings.myPerson.value = person
+        val form = viewModel(linde.meta.id)
+        form.change { copy(date = LocalDate.parse("2026-06-10"), colonyName = "Ableger", newHiveNumber = "N-1", queenGiven = QueenGiven.CELL) }
+
+        form.save()
+
+        val tasks = formations.requests.single().followUps
+        assertEquals(listOf("QUEEN_HATCHED Ableger", "LOOK_FOR_EGGS Ableger"), tasks.map { it.title })
+        assertEquals(listOf(LocalDate.parse("2026-06-22"), LocalDate.parse("2026-07-08")), tasks.map { it.dueDate })
+        assertEquals(setOf(person), tasks.map { it.personId }.toSet())
+    }
+
+    @Test
+    fun `CF-14 a colony without a name is named by its new hive`() {
+        val form = viewModel(linde.meta.id)
+        form.change { copy(newHiveNumber = "N-7") }
+
+        form.save()
+
+        assertEquals("QUEEN_CELLS N-7", formations.requests.single().followUps.first().title)
+    }
+
+    @Test
+    fun `CF-14 without the switch no task is made`() {
+        val form = viewModel(linde.meta.id)
+        assertTrue(form.state.value.form.followUps)
+        form.change { copy(newHiveNumber = "N-1", followUps = false) }
+
+        form.save()
+
+        assertTrue(formations.requests.single().followUps.isEmpty())
+    }
+
+    @Test
+    fun `CF-14 a merge makes its task for the colony that stays`() {
+        val form = viewModel(linde.meta.id)
+        form.change { copy(kind = FormationKind.MERGE, motherId = akazie.meta.id) }
+
+        form.save()
+
+        val task = formations.mergeRequests.single().followUps.single()
+        assertEquals("MERGED_COLONY Linde", task.title)
+        assertEquals(TODAY.plusDays(7), task.dueDate)
+        assertEquals(FollowUpTask.MERGED_COLONY.name + " Linde", task.title)
     }
 }

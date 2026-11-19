@@ -340,4 +340,28 @@ class RoomColonyFormationRepositoryTest : DatabaseTest() {
         assertEquals(before.map { it.meta.id }, colonies.observeAll().first().map { it.meta.id })
         assertEquals(2, queens.observeAssignments().first().count { it.to == null })
     }
+
+    @Test
+    fun `CF-14 a merge makes its follow-up tasks for the colony that stays`() = runTest {
+        val c = twoColonies(tag = "FU")
+        val request = mergeOf(c, MergeQueen.OF_STAYING).copy(followUps = listOf(FormationFollowUp("Check the merged colony", day.plusDays(7))))
+
+        formations.merge(request)
+
+        val open = tasks.observeOpen().first()
+        assertEquals(listOf("Check the merged colony"), open.map { it.title })
+        assertEquals(c.staying.meta.id, open.single().colonyId)
+        assertEquals(day.plusDays(7), open.single().dueDate)
+    }
+
+    @Test
+    fun `CF-14 a rejected merge leaves no task`() = runTest {
+        val c = twoColonies(tag = "FV")
+        val request = mergeOf(c, MergeQueen.OF_STAYING, date = LocalDate.parse("2999-01-01"))
+            .copy(followUps = listOf(FormationFollowUp("Check the merged colony", day.plusDays(7))))
+
+        assertTrue(formations.merge(request) is WriteResult.Rejected)
+
+        assertTrue(tasks.observeOpen().first().isEmpty())
+    }
 }

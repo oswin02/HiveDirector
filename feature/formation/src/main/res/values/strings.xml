@@ -96,4 +96,12 @@
     <string name="formation_section_source">From %1$s</string>
     <string name="formation_section_formed_title">Colonies formed from this colony</string>
     <string name="formation_section_line">%1$s · %2$s</string>
+    <string name="formation_follow_ups">Create follow-up tasks</string>
+    <string name="formation_task_queen_accepted">%1$s: Check that the queen was accepted</string>
+    <string name="formation_task_queen_hatched">%1$s: Check that the queen has hatched</string>
+    <string name="formation_task_queen_cells">%1$s: Check the queen cells</string>
+    <string name="formation_task_look_for_eggs">%1$s: Look for eggs</string>
+    <string name="formation_task_combs_and_feeding">%1$s: Check combs built and feeding</string>
+    <string name="formation_task_queen_brood_stores">%1$s: Check queen, brood and stores</string>
+    <string name="formation_task_merged_colony">%1$s: Check the merged colony</string>
 </resources>
