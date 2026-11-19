@@ -80,6 +80,10 @@ Updated with every release. More screens follow as they are built.
 |---|---|---|
 | <img src="docs/screenshots/de-23-business.png" width="240" alt="Der Bereich Business mit seinen Modulen, offen als Vorschau"> | <img src="docs/screenshots/de-24-time.png" width="240" alt="Arbeitszeit mit Stoppuhr und den Summen des Monats"> | <img src="docs/screenshots/de-25-logbook.png" width="240" alt="Fahrten des Jahres mit den Summen pro Fahrzeug"> |
 
+| Königin |
+|---|
+| <img src="docs/screenshots/de-28-queen-koerung.png" width="240" alt="Königin mit Körergebnis, Zuchtbewertung und den Zuchteigenschaften ihres Volks"> |
+
 </details>
 
 ### Your data stays yours

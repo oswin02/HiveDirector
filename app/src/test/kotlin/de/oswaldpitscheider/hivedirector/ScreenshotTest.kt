@@ -25,7 +25,15 @@ import de.oswaldpitscheider.hivedirector.core.model.QueenCells
 import de.oswaldpitscheider.hivedirector.core.model.repository.ApiaryRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.ColonyRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.ContactRepository
+import de.oswaldpitscheider.hivedirector.core.model.KoerungCount
+import de.oswaldpitscheider.hivedirector.core.model.KoerungKind
+import de.oswaldpitscheider.hivedirector.core.model.repository.BreedingAssessmentRepository
+import de.oswaldpitscheider.hivedirector.core.model.repository.KoerungRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.QueenPlacing
+import de.oswaldpitscheider.hivedirector.core.model.repository.VarroaTestRepository
+import de.oswaldpitscheider.hivedirector.core.model.validation.BreedingAssessmentInput
+import de.oswaldpitscheider.hivedirector.core.model.validation.KoerungResultInput
+import de.oswaldpitscheider.hivedirector.core.model.validation.NeedleTestInput
 import de.oswaldpitscheider.hivedirector.core.model.repository.QueenRepository
 import de.oswaldpitscheider.hivedirector.core.model.Grams
 import de.oswaldpitscheider.hivedirector.core.model.repository.HarvestContainerRepository
@@ -79,6 +87,7 @@ import java.time.LocalDate
 import javax.inject.Inject
 import de.oswaldpitscheider.hivedirector.feature.harvest.R as HarvestR
 import de.oswaldpitscheider.hivedirector.feature.hives.R as HivesR
+import de.oswaldpitscheider.hivedirector.feature.queens.R as QueensR
 import de.oswaldpitscheider.hivedirector.feature.settings.R as SettingsR
 import de.oswaldpitscheider.hivedirector.feature.inspections.R as InspectionsR
 import de.oswaldpitscheider.hivedirector.feature.labels.R as LabelsR
@@ -161,6 +170,15 @@ class ScreenshotTest {
 
     @Inject
     lateinit var queens: QueenRepository
+
+    @Inject
+    lateinit var koerung: KoerungRepository
+
+    @Inject
+    lateinit var assessments: BreedingAssessmentRepository
+
+    @Inject
+    lateinit var varroaTests: VarroaTestRepository
 
     /** Texts of the treatment and tasks in the sample, per language. */
     private data class CareSample(
@@ -306,10 +324,23 @@ class ScreenshotTest {
             }
             val today = LocalDate.now()
             // QN-16: each colony's queen gives the badge; years as in the colony list before M28.
-            created.zip(QUEEN_YEARS).forEach { (colony, year) ->
-                queens.create(QueenInput(year = year, marked = year == QUEEN_YEARS.first()), QueenPlacing(colony.value.meta.id, today.minusDays(200)))
+            val sampleQueens = created.zip(QUEEN_YEARS).map { (colony, year) ->
+                queens.create(QueenInput(year = year, marked = year == QUEEN_YEARS.first()), QueenPlacing(colony.value.meta.id, today.minusDays(200))) as WriteResult.Saved
             }
             val first = created.first().value.meta.id
+            // BT-06, BT-09, KO-01: the first queen's colony has an assessment and a needle test, she a Körung result.
+            assessments.create(BreedingAssessmentInput(first, today.year, springDevelopment = 6, earlyFlowStrength = 5, winteringIn = 10))
+            varroaTests.create(NeedleTestInput(first, today.minusDays(30), 100, 87))
+            koerung.create(
+                KoerungResultInput(
+                    sampleQueens.first().value.meta.id, today.minusDays(60), KoerungKind.FULL, workers = 50, drones = 25,
+                    cubitalIndexHundredths = 235, hantelIndexHundredths = 410, discoidalShiftHundredths = -35,
+                    counts = mapOf(
+                        KoerungCount.HAIR_SHORT to 40, KoerungCount.HAIR_MEDIUM to 10, KoerungCount.FELT_BROAD to 30, KoerungCount.FELT_EQUAL to 20,
+                        KoerungCount.WORKER_MARK_OE to 42, KoerungCount.WORKER_MARK_E to 8, KoerungCount.COLOUR_GREY to 50,
+                    ),
+                ),
+            )
             listOf(380L, 40L).forEach {
                 inspections.create(InspectionInput(first, today.minusDays(it), strength = 3, broodFrames = 4, foodStores = 2, personId = hans.meta.id))
             }
@@ -529,6 +560,18 @@ class ScreenshotTest {
         clickText(R.string.business_evaluations)
         composeRule.waitForText(composeRule.activity.getString(EvaluationsR.string.evaluations_yield))
         capture(locale, "27-evaluations")
+
+        // QN-08, BT-06, KO-06: the page of the first queen with her Körung result, the assessment and the traits of her colony.
+        clickTab(R.string.nav_colonies)
+        clickTab(R.string.nav_colonies)
+        clickInMenu(HivesR.string.hives_queens)
+        composeRule.waitForText(QUEEN_YEARS.first().toString())
+        composeRule.onAllNodes(hasText(QUEEN_YEARS.first().toString(), substring = true), useUnmergedTree = true)[0].performClick()
+        composeRule.waitForText(composeRule.activity.getString(QueensR.string.queens_koerung))
+        // The button below the results brings the results into view with their heading.
+        composeRule.onNode(hasText(composeRule.activity.getString(QueensR.string.queens_koerung_add))).performScrollTo()
+        composeRule.waitForIdle()
+        capture(locale, "28-queen-koerung")
 
         // AC-03, AC-07: the contact of an apiary opens from its page, with call, copy and its apiaries.
         clickTab(R.string.nav_apiaries)
