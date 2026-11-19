@@ -50,6 +50,10 @@ Every feature feeds the error log ([ADR 0030](docs/07-decisions/0030-local-error
 - Write for beekeepers: what they see or can do, no module names, class names or issue numbers. No entries for build, CI, refactoring, tests or documents.
 - At the end of every milestone, run the milestone check and release automatically; when the user asks for a release `vX.Y.Z` in between, release that version. The steps (check, changelog rename, release notes, screenshots, tag) are in the `milestone-release` skill.
 
+## User Manual
+- Every change users can notice also changes the manual in `docs/manual/<language>/`, in every language, in the same task ([ADR 0079](docs/07-decisions/0079-user-manual-as-markdown-and-pdf-per-release.md), [user manual](docs/02-features/user-manual.md)). Write for beekeepers, step by step, with the names of screens, buttons and fields as the app shows them. No entries for build, CI, refactoring, tests or documents.
+- `python3 tools/manual-check.py` must pass. The PDFs under `docs/manual/pdf/` are built only at a release (`tools/manual-build.py`, see the `milestone-release` skill), never by hand in between.
+
 ## Git
 - Create commits only when explicitly asked.
 - Every commit that changes code references a GitHub issue (`Refs #n` or `Closes #n`, see below), so every change can be traced. If no issue covers the change, propose one and create it before committing.

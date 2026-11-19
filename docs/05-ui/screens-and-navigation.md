@@ -26,7 +26,7 @@ Bottom navigation with the areas **Bees**, **Due**, **Breeding** (from M30), **B
 | Due | Due overview | Inspections due, treatment withdrawal ends, open out-winterings, tasks (RM-37, RM-40, WA-03) |
 | Breeding | Breeding start page | The modules Queens, Colony formation and Formed colonies, each a line with a count (CF-01) |
 | Business | Business start page | The modules Time, Logbook and, from M27, Income and expenses, Stock, Sales and Evaluations; the preview note while the gate is open, the page about the subscription when it is closed (BU-01, BU-02); the hints about a business folder that is not connected (BU-13) or unreachable (BU-15) and about the items below their minimum (ST-10), each a line with one action (LF-25) |
-| More | Menu | Top bar (LF-02); hives, harvest, templates, sync, people, settings, about, scrollable; a dot on the area and on the sync entry while there are unread sync notices (SY-20) |
+| More | Menu | Top bar (LF-02); hives, harvest, templates, sync, people, settings, user manual, about, scrollable; a dot on the area and on the sync entry while there are unread sync notices (SY-20) |
 
 Each area keeps its own history. Tapping the active area returns to its start screen. Back on the start screen of another area goes to Bees; back on Bees leaves the app. The switch of Bees keeps its choice and the history of each of its two views (LO-15, LO-16). The app opens on the area used last, and Bees on the switch used last (LO-16). The scan button is shown on the start screens of the areas and on the colony list of an apiary (LS-02).
 
@@ -200,6 +200,7 @@ flowchart LR
 | Sync | More | Folder, last sync, state (idle, running, error), sync now, choose or disconnect folder, notices of the last sync | SY-01, SY-02, SY-06–SY-13, SY-17–SY-20 |
 | Settings | More | Season intervals, reminder time, permissions with explanation, label page layout with the line with the app icon, the type line and whether any camera reads the labels, the consent for Google's scanning library, hive types, wallpaper colours, light or dark | RM-03, RM-31, RM-32, RM-33, QR-11, QR-29, QR-30, QR-49, QR-56, LF-01, LF-09 |
 | About | More | App name and version, license, privacy note, legal notice with the support period, error report (show, share, delete), third-party libraries; a library opens its license text | AB-02–AB-09, ER-05–ER-07, AL-14 |
+| User manual | More | Opens the PDF of the manual in the language of the app with the phone's PDF viewer; a message when no viewer is installed (UM-03) | UM-01–UM-04 |
 
 ## MVP Flows (with Compose UI tests)
 1. **Create a colony:** Bees tab → add → name → optional hive → save → colony detail.
