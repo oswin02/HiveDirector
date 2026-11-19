@@ -24,6 +24,12 @@ The round button with the QR symbol opens the scanner on the start pages. On lar
 
 At the first start the app opens on **Colonies** for up to three apiaries, on **Apiaries** for more. After that it opens where you were last.
 
+## On Tablets
+
+On a tablet or Chromebook the bar stands as a narrow column at the left edge, with the same areas in the same order. Tapping the area you are already in takes you back to its start page here, too. The scanner button sits at the top of the column. The content appears at a readable width, in the middle of the space beside the bar. Everything in this manual applies unchanged.
+
+![The list of colonies on a tablet, with the bar at the left edge](../../screenshots/en-tablet10-6-colonies.png)
+
 ## Your first working day
 
 1. Open **Bees** and choose **Apiaries** at the top. Tap **+** and add your first apiary (see the chapter "Apiaries and hives").

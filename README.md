@@ -49,6 +49,17 @@ Updated with every release. More screens follow as they are built.
 |---|---|---|
 | <img src="docs/screenshots/en-23-business.png" width="240" alt="The business area with its modules, open as a preview"> | <img src="docs/screenshots/en-24-time.png" width="240" alt="Working time with the timer and the totals of the month"> | <img src="docs/screenshots/en-25-logbook.png" width="240" alt="Trips of the year with the totals per vehicle"> |
 
+#### Tablets
+On a tablet or Chromebook the areas stand in a navigation rail at the left edge and the content keeps a readable width.
+
+| Colonies | Colony | Due |
+|---|---|---|
+| <img src="docs/screenshots/en-tablet10-6-colonies.png" width="240" alt="Colonies on a tablet, with the navigation rail"> | <img src="docs/screenshots/en-tablet10-7-colony-detail.png" width="240" alt="Colony on a tablet"> | <img src="docs/screenshots/en-tablet10-9-due.png" width="240" alt="Everything due on a tablet"> |
+
+| Inspection | Harvest batch | Sync |
+|---|---|---|
+| <img src="docs/screenshots/en-tablet10-8-inspection-edit.png" width="240" alt="Recording an inspection on a tablet"> | <img src="docs/screenshots/en-tablet10-11-harvest-batch.png" width="240" alt="Harvest batch on a tablet"> | <img src="docs/screenshots/en-tablet10-13-sync.png" width="240" alt="Choosing a sync folder on a tablet"> |
+
 <details>
 <summary>Deutsch</summary>
 
@@ -83,6 +94,17 @@ Updated with every release. More screens follow as they are built.
 | Königin |
 |---|
 | <img src="docs/screenshots/de-28-queen-koerung.png" width="240" alt="Königin mit Körergebnis, Zuchtbewertung und den Zuchteigenschaften ihres Volks"> |
+
+#### Tablets
+Auf einem Tablet oder Chromebook stehen die Bereiche in einer Leiste am linken Rand, und die Inhalte behalten eine lesbare Breite.
+
+| Völker | Volk | Fällig |
+|---|---|---|
+| <img src="docs/screenshots/de-tablet10-6-colonies.png" width="240" alt="Völker auf einem Tablet, mit der Leiste am Rand"> | <img src="docs/screenshots/de-tablet10-7-colony-detail.png" width="240" alt="Volk auf einem Tablet"> | <img src="docs/screenshots/de-tablet10-9-due.png" width="240" alt="Alles Fällige auf einem Tablet"> |
+
+| Durchsicht | Charge | Sync |
+|---|---|---|
+| <img src="docs/screenshots/de-tablet10-8-inspection-edit.png" width="240" alt="Durchsicht erfassen auf einem Tablet"> | <img src="docs/screenshots/de-tablet10-11-harvest-batch.png" width="240" alt="Charge auf einem Tablet"> | <img src="docs/screenshots/de-tablet10-13-sync.png" width="240" alt="Sync-Ordner wählen auf einem Tablet"> |
 
 </details>
 

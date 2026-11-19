@@ -16,15 +16,17 @@ How to write entries (docs/04-architecture/tech-stack-and-build.md#release-notes
 
 ## [Unreleased]
 
+## [0.30.0] – 2026-11-19
+
 ### Deutsch
 
 #### Neu
-- Betriebsanleitung: Unter „Mehr“ öffnet „Betriebsanleitung“ die Anleitung der App als PDF, in der Sprache der App, auch ohne Verbindung.
+- Betriebsanleitung: Unter „Mehr“ öffnet „Betriebsanleitung“ die vollständige Anleitung der App als PDF, in der Sprache der App, auch ohne Verbindung. Sie führt Schritt für Schritt durch alle Bereiche, von den ersten Schritten bis zur Honigernte, den Königinnen und der Synchronisation, mit Bildern.
 
 ### English
 
 #### New
-- User manual: under "More", "User manual" opens the manual of the app as a PDF, in the language of the app, also without a connection.
+- User manual: under "More", "User manual" opens the complete manual of the app as a PDF, in the language of the app, also without a connection. It leads step by step through all areas, from the first steps to the honey harvest, the queens and the sync, with pictures.
 
 ## [0.29.0] – 2026-11-19
 

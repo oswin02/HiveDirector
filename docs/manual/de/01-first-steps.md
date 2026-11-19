@@ -24,6 +24,12 @@ Der runde Knopf mit dem QR-Symbol öffnet auf den Startseiten den Scanner. Auf g
 
 Beim ersten Start öffnet die App bis zu drei Bienenstände direkt bei den **Völkern**, bei mehr Ständen bei den **Ständen**. Danach öffnet sie dort, wo du zuletzt warst.
 
+## Auf Tablets
+
+Auf einem Tablet oder Chromebook steht die Leiste als schmale Spalte am linken Rand, mit denselben Bereichen in derselben Reihenfolge. Ein Tipp auf den Bereich, in dem du schon bist, bringt dich auch hier zu seiner Startseite zurück. Der Scanner-Knopf sitzt oben in der Spalte. Die Inhalte erscheinen in lesbarer Breite, in der Mitte des Platzes neben der Leiste. Alles, was in dieser Anleitung steht, gilt unverändert.
+
+![Die Liste der Völker auf einem Tablet, mit der Leiste am linken Rand](../../screenshots/de-tablet10-6-colonies.png)
+
 ## Der erste Arbeitstag
 
 1. Öffne **Bienen** und wähle oben **Stände**. Tippe auf das **+** und lege deinen ersten Bienenstand an (siehe Kapitel „Stände und Beuten“).
