@@ -137,6 +137,22 @@ data class SugarTestEntity(
     val mites: Int,
 )
 
+/** Since version 21 (CF-09): how a colony was formed. */
+@Entity(tableName = "colony_formation", primaryKeys = ["id"], indices = [Index("colonyId")])
+data class ColonyFormationEntity(
+    @Embedded val meta: MetaColumns,
+    val colonyId: UUID,
+    val kind: String,
+    val date: LocalDate,
+    val motherColonyId: UUID?,
+    val broodFrames: Int?,
+    val foodFrames: Int?,
+    val queenGiven: String,
+    val queenId: UUID?,
+    val source: String?,
+    val notes: String?,
+)
+
 /** Since version 19 (KO-01): a Körung result of a queen. [counts] is text like `HAIR_SHORT=35;HAIR_MEDIUM=15`. */
 @Entity(tableName = "koerung_result", primaryKeys = ["id"], indices = [Index("queenId")])
 data class KoerungResultEntity(

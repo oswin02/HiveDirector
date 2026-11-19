@@ -56,7 +56,10 @@ import de.oswaldpitscheider.hivedirector.core.model.Product
 import de.oswaldpitscheider.hivedirector.core.model.Sale
 import de.oswaldpitscheider.hivedirector.core.model.SaleLine
 import de.oswaldpitscheider.hivedirector.core.model.BreedingAssessment
+import de.oswaldpitscheider.hivedirector.core.model.ColonyFormation
+import de.oswaldpitscheider.hivedirector.core.model.FormationKind
 import de.oswaldpitscheider.hivedirector.core.model.KoerungCount
+import de.oswaldpitscheider.hivedirector.core.model.QueenGiven
 import de.oswaldpitscheider.hivedirector.core.model.KoerungKind
 import de.oswaldpitscheider.hivedirector.core.model.KoerungResult
 import de.oswaldpitscheider.hivedirector.core.model.BreedingExclusion
@@ -205,6 +208,11 @@ object SyncFixtures {
         meta(32), inspectionId = null, purchaseId = null, kind = AttachmentKind.LAB_REPORT,
         hash = "c".repeat(64), mimeType = "application/pdf", sizeBytes = 120_000, fileName = "analyse.pdf", position = 0, analysisId = analysis.meta.id,
     )
+    /** Format 20 (CF-09): the colony was formed as a brood split of another colony, with a given queen. */
+    val colonyFormation = ColonyFormation(
+        meta(49), colony.meta.id, FormationKind.BROOD_SPLIT, LocalDate.of(2026, 5, 20), motherColonyId = id(99), broodFrames = 3, foodFrames = 2,
+        queenGiven = QueenGiven.QUEEN, queenId = queen.meta.id, source = null, notes = "Brutableger",
+    )
     /** Format 19 (KO-05): the Körung report of the Körung result. */
     val koerungPaper = Attachment(
         meta(48), inspectionId = null, purchaseId = null, kind = AttachmentKind.KOERUNG_PAPER,
@@ -230,7 +238,7 @@ object SyncFixtures {
     val allRecords = listOf(
         apiary, hive, typedHive, colony, placement, stay, inspection, treatment, batch, entry, person, task, apiaryTask, containerTask, ownType,
         treatmentTemplate, inspectionTemplate, taskTemplate, typeSetting, removal, extraction, container, containerType, photo, receipt, labReport, koerungPaper, purchase, vehicle, analysis, filling, liquefaction, cleaning, contact,
-        stockItem, stockBooking, queen, queenAssignment, needleTest, sugarTest, breedingAssessment, koerungResult,
+        stockItem, stockBooking, queen, queenAssignment, needleTest, sugarTest, breedingAssessment, koerungResult, colonyFormation,
     )
 
     val file = SyncFile(

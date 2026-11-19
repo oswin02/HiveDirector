@@ -39,6 +39,7 @@ fun <T : SyncedRecord> T.withMeta(meta: RecordMeta): T = when (this as SyncedRec
     is SugarTest -> (this as SugarTest).copy(meta = meta)
     is BreedingAssessment -> (this as BreedingAssessment).copy(meta = meta)
     is KoerungResult -> (this as KoerungResult).copy(meta = meta)
+    is ColonyFormation -> (this as ColonyFormation).copy(meta = meta)
     is Booking -> (this as Booking).copy(meta = meta)
     is BookingSubcategory -> (this as BookingSubcategory).copy(meta = meta)
     is Product -> (this as Product).copy(meta = meta)

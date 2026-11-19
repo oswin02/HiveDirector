@@ -31,7 +31,8 @@ interface SyncDao {
             "UNION ALL SELECT id, version FROM sale_line UNION ALL SELECT id, version FROM honey_correction " +
             "UNION ALL SELECT id, version FROM queen UNION ALL SELECT id, version FROM queen_assignment " +
             "UNION ALL SELECT id, version FROM needle_test UNION ALL SELECT id, version FROM sugar_test UNION ALL SELECT id, version FROM breeding_assessment " +
-            "UNION ALL SELECT id, version FROM koerung_result",
+            "UNION ALL SELECT id, version FROM koerung_result " +
+            "UNION ALL SELECT id, version FROM colony_formation",
     )
     suspend fun versions(): List<RecordVersion>
 
@@ -314,6 +315,15 @@ interface SyncDao {
     @Query("DELETE FROM koerung_result WHERE deletedAt IS NOT NULL AND deletedAt < :before")
     suspend fun purgeKoerungResults(before: Instant)
 
+    @Query("SELECT * FROM colony_formation")
+    suspend fun allColonyFormations(): List<ColonyFormationEntity>
+
+    @Upsert
+    suspend fun upsertColonyFormations(rows: List<ColonyFormationEntity>)
+
+    @Query("DELETE FROM colony_formation WHERE deletedAt IS NOT NULL AND deletedAt < :before")
+    suspend fun purgeColonyFormations(before: Instant)
+
     @Query("SELECT * FROM stock_item")
     suspend fun allStockItems(): List<StockItemEntity>
 
@@ -516,7 +526,8 @@ private const val UNSYNCED_BEES = "SELECT " +
     "(SELECT COUNT(*) FROM needle_test WHERE " + UNSYNCED + ") + " +
     "(SELECT COUNT(*) FROM sugar_test WHERE " + UNSYNCED + ") + " +
     "(SELECT COUNT(*) FROM breeding_assessment WHERE " + UNSYNCED + ") + " +
-    "(SELECT COUNT(*) FROM koerung_result WHERE " + UNSYNCED + ")"
+    "(SELECT COUNT(*) FROM koerung_result WHERE " + UNSYNCED + ") + " +
+    "(SELECT COUNT(*) FROM colony_formation WHERE " + UNSYNCED + ")"
 
 /** BU-10: the records of the business file, receipts of bookings included. */
 private const val BUSINESS_COUNTS =

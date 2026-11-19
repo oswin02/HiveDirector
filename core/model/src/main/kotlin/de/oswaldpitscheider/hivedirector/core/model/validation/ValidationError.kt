@@ -71,6 +71,18 @@ enum class ValidationError {
     ASSESSMENT_STREETS_OUT_OF_RANGE,
     /** BT-06: the colony has an assessment of this year already. */
     ASSESSMENT_YEAR_TAKEN,
+    /** CF-04: a split and a merge need the mother colony. */
+    FORMATION_MOTHER_MISSING,
+    /** CF-04: a number of combs outside 0 to 30. */
+    FORMATION_FRAMES_OUT_OF_RANGE,
+    /** CF-04: the source of a purchase has more than 60 characters. */
+    FORMATION_SOURCE_TOO_LONG,
+    /** CF-06: a queen was given but none is named and none is made. */
+    FORMATION_QUEEN_MISSING,
+    /** CF-07: a merge is formed with `merge`, not with `form`. */
+    FORMATION_KIND_IS_MERGE,
+    /** CF-05: the new colony needs a hive, an existing one or a new one. */
+    FORMATION_HIVE_MISSING,
     /** KO-01: a sample with fewer than one individual. */
     KOERUNG_SAMPLE_INVALID,
     /** KO-02: a cubital or hantel index below 0, or a discoidal shift outside -1 to +1. */

@@ -52,7 +52,10 @@ import de.oswaldpitscheider.hivedirector.core.model.validation.PersonInput
 import de.oswaldpitscheider.hivedirector.core.model.repository.WriteResult
 import de.oswaldpitscheider.hivedirector.core.model.validation.ColonyInput
 import de.oswaldpitscheider.hivedirector.core.model.BreedingAssessment
+import de.oswaldpitscheider.hivedirector.core.model.ColonyFormation
+import de.oswaldpitscheider.hivedirector.core.model.FormationKind
 import de.oswaldpitscheider.hivedirector.core.model.KoerungCount
+import de.oswaldpitscheider.hivedirector.core.model.QueenGiven
 import de.oswaldpitscheider.hivedirector.core.model.KoerungKind
 import de.oswaldpitscheider.hivedirector.core.model.KoerungResult
 import de.oswaldpitscheider.hivedirector.core.model.BreedingExclusion
@@ -306,7 +309,11 @@ class RoomSyncStoreTest : DatabaseTest() {
             RecordMeta(ids.newId(), 1, now, device, null), ids.newId(), LocalDate.of(2026, 9, 10), KoerungKind.FULL, 50, 25, 235, 410, -35,
             mapOf(KoerungCount.HAIR_SHORT to 35, KoerungCount.FELT_EQUAL to 20),
         )
-        val items = listOf(SyncItem.Live(colony), SyncItem.Live(needle), SyncItem.Live(sugar), SyncItem.Live(assessment), SyncItem.Live(koerung))
+        val formation = ColonyFormation(
+            RecordMeta(ids.newId(), 1, now, device, null), colony.meta.id, FormationKind.BROOD_SPLIT, LocalDate.of(2026, 5, 20), ids.newId(), 3, 2,
+            QueenGiven.CELL, null, null, "Brutableger",
+        )
+        val items = listOf(SyncItem.Live(colony), SyncItem.Live(needle), SyncItem.Live(sugar), SyncItem.Live(assessment), SyncItem.Live(koerung), SyncItem.Live(formation))
 
         store.save(items, LocalRecords.NONE, purgeBefore = now.minusSeconds(1))
 

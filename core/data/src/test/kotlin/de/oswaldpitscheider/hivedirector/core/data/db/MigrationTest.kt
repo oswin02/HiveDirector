@@ -515,4 +515,18 @@ class MigrationTest {
         db.query("SELECT id, koerungId, inspectionId FROM attachment").use { it.moveToFirst(); assertEquals(listOf("a1", null, "i1"), (0 until it.columnCount).map(it::getString)) }
         db.close()
     }
+
+    @Test
+    fun `CF-09 migration 20 to 21 adds the empty formation table and keeps the colonies`() {
+        helper.createDatabase(DB_NAME, 20).apply {
+            execSQL("INSERT INTO colony (name, status, id, version, updatedAt, updatedBy, syncedVersion) VALUES ('Linde', 'ACTIVE', 'c1', 4, 1760000000000, 'd1', 4)")
+            close()
+        }
+
+        val db = helper.runMigrationsAndValidate(DB_NAME, 21, true, *HiveDirectorDatabase.MIGRATIONS)
+
+        db.query("SELECT COUNT(*) FROM colony_formation").use { it.moveToFirst(); assertEquals(0, it.getInt(0)) }
+        db.query("SELECT name, version FROM colony").use { it.moveToFirst(); assertEquals(listOf("Linde", "4"), (0 until it.columnCount).map(it::getString)) }
+        db.close()
+    }
 }

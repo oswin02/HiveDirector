@@ -9,6 +9,10 @@ import de.oswaldpitscheider.hivedirector.core.model.repository.QueenPlacing
 import de.oswaldpitscheider.hivedirector.core.model.validation.QueenInput
 import de.oswaldpitscheider.hivedirector.core.data.repository.RoomInspectionRepository
 import de.oswaldpitscheider.hivedirector.core.model.Colony
+import de.oswaldpitscheider.hivedirector.core.data.repository.RoomColonyFormationRepository
+import de.oswaldpitscheider.hivedirector.core.model.validation.ColonyFormationInput
+import de.oswaldpitscheider.hivedirector.core.model.repository.ColonyFormationRequest
+import de.oswaldpitscheider.hivedirector.core.model.FormationKind
 import de.oswaldpitscheider.hivedirector.core.model.repository.WriteResult
 import de.oswaldpitscheider.hivedirector.core.model.validation.ColonyInput
 import de.oswaldpitscheider.hivedirector.core.model.validation.ContactInput
@@ -24,6 +28,7 @@ import kotlinx.coroutines.withTimeout
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import java.time.LocalDate
@@ -85,6 +90,26 @@ class RecordChangeTrailTest : DatabaseTest() {
         // One transaction writes both tables, so they come as one step.
         assertEquals(listOf("Changed queen, queen_assignment"), log.steps.toList())
         assertFalse(log.steps.any { it.contains("BZ") || it.contains("Troiseck") || it.contains("sanft") || it.contains("Linde") })
+    }
+
+    @Test
+    fun `CF-17 a formation leaves the kind of its records in the trail, without name, source or notes`() = runBlocking {
+        val colonies = RoomColonyRepository(db, clock, ids, devices) { ZoneOffset.UTC }
+        val mother = (colonies.create(ColonyInput("Mutter")) as WriteResult.Saved<Colony>).value
+        RecordChangeTrail(db, log).start(scope)
+        delay(200)
+        val formations = RoomColonyFormationRepository(db, clock, ids, devices) { ZoneOffset.UTC }
+
+        formations.form(
+            ColonyFormationRequest(
+                formation = ColonyFormationInput(FormationKind.BROOD_SPLIT, LocalDate.parse("2026-06-15"), mother.meta.id, broodFrames = 3, notes = "Brutableger vom Hang"),
+                colonyName = "Ableger Hang",
+            ),
+        )
+        awaitSteps(1)
+
+        assertTrue(log.steps.any { it.contains("colony_formation") })
+        assertFalse(log.steps.any { it.contains("Ableger") || it.contains("Hang") || it.contains("Mutter") })
     }
 
     @Test

@@ -22,7 +22,10 @@ import de.oswaldpitscheider.hivedirector.core.model.Contact
 import de.oswaldpitscheider.hivedirector.core.model.BreedingAssessment
 import de.oswaldpitscheider.hivedirector.core.model.BreedingExclusion
 import de.oswaldpitscheider.hivedirector.core.model.Colony
+import de.oswaldpitscheider.hivedirector.core.model.ColonyFormation
+import de.oswaldpitscheider.hivedirector.core.model.FormationKind
 import de.oswaldpitscheider.hivedirector.core.model.KoerungCount
+import de.oswaldpitscheider.hivedirector.core.model.QueenGiven
 import de.oswaldpitscheider.hivedirector.core.model.KoerungKind
 import de.oswaldpitscheider.hivedirector.core.model.KoerungResult
 import de.oswaldpitscheider.hivedirector.core.model.NeedleTest
@@ -227,6 +230,15 @@ fun KoerungResultEntity.toDomain() = KoerungResult(
         val (code, value) = part.split('=', limit = 2).let { it[0] to it.getOrNull(1)?.toIntOrNull() }
         KoerungCount.fromCode(code)?.let { count -> value?.let { count to it } }
     }.toMap(),
+)
+
+fun ColonyFormation.toEntity(syncedVersion: Int?) = ColonyFormationEntity(
+    meta.toColumns(syncedVersion), colonyId, kind.code, date, motherColonyId, broodFrames, foodFrames, queenGiven.code, queenId, source, notes,
+)
+
+fun ColonyFormationEntity.toDomain() = ColonyFormation(
+    meta.toDomain(), colonyId, requireNotNull(FormationKind.fromCode(kind)) { "Unknown formation kind $kind" }, date, motherColonyId, broodFrames, foodFrames,
+    requireNotNull(QueenGiven.fromCode(queenGiven)) { "Unknown queen choice $queenGiven" }, queenId, source, notes,
 )
 
 fun ColonyPlacement.toEntity(syncedVersion: Int?) =

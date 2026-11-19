@@ -4,6 +4,7 @@ import de.oswaldpitscheider.hivedirector.core.model.Apiary
 import de.oswaldpitscheider.hivedirector.core.model.Attachment
 import de.oswaldpitscheider.hivedirector.core.model.MedicinePurchase
 import de.oswaldpitscheider.hivedirector.core.model.Colony
+import de.oswaldpitscheider.hivedirector.core.model.ColonyFormation
 import de.oswaldpitscheider.hivedirector.core.model.ColonyPlacement
 import de.oswaldpitscheider.hivedirector.core.model.Contact
 import de.oswaldpitscheider.hivedirector.core.model.ContainerType
@@ -108,6 +109,8 @@ enum class RecordKind(val arrayName: String, val personal: Boolean = false, val 
     BREEDING_ASSESSMENT("breedingAssessments"),
     /** Format 18 (KO-01): written after the breeding assessments, in the beekeeping file. */
     KOERUNG_RESULT("koerungResults"),
+    /** Format 20 (CF-09): written after the Körung results, in the beekeeping file. */
+    COLONY_FORMATION("colonyFormations"),
     /** Format 13 (MO-03): the business file, in this order (BU-11). */
     BOOKING_SUBCATEGORY("bookingSubcategories", business = true),
     BOOKING("bookings", business = true),
@@ -156,6 +159,7 @@ enum class RecordKind(val arrayName: String, val personal: Boolean = false, val 
             is SugarTest -> SUGAR_TEST
             is BreedingAssessment -> BREEDING_ASSESSMENT
             is KoerungResult -> KOERUNG_RESULT
+            is ColonyFormation -> COLONY_FORMATION
             is BookingSubcategory -> BOOKING_SUBCATEGORY
             is Booking -> BOOKING
             is Product -> PRODUCT

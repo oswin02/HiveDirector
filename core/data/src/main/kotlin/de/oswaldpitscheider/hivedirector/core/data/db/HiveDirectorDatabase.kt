@@ -58,6 +58,7 @@ import java.util.UUID
         SugarTestEntity::class,
         BreedingAssessmentEntity::class,
         KoerungResultEntity::class,
+        ColonyFormationEntity::class,
     ],
     version = HiveDirectorDatabase.VERSION,
     exportSchema = true,
@@ -130,11 +131,12 @@ abstract class HiveDirectorDatabase : RoomDatabase() {
     abstract fun varroaTestDao(): VarroaTestDao
     abstract fun breedingAssessmentDao(): BreedingAssessmentDao
     abstract fun koerungResultDao(): KoerungResultDao
+    abstract fun colonyFormationDao(): ColonyFormationDao
 
     abstract fun syncDao(): SyncDao
 
     companion object {
-        const val VERSION = 20
+        const val VERSION = 21
 
         /** LO-08: a colony's name becomes optional. SQLite cannot drop NOT NULL, so the table is rebuilt. */
         private val MIGRATION_1_2 = object : Migration(1, 2) {
@@ -562,6 +564,17 @@ abstract class HiveDirectorDatabase : RoomDatabase() {
             }
         }
 
-        val MIGRATIONS: Array<Migration> = arrayOf(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9, MIGRATION_9_10, MIGRATION_10_11, MIGRATION_11_12, MIGRATION_12_13, MIGRATION_13_14, MIGRATION_14_15, MIGRATION_15_16, MIGRATION_16_17, MIGRATION_17_18, MIGRATION_18_19, MIGRATION_19_20)
+        private val MIGRATION_20_21 = object : Migration(20, 21) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    "CREATE TABLE IF NOT EXISTS `colony_formation` (`colonyId` TEXT NOT NULL, `kind` TEXT NOT NULL, `date` TEXT NOT NULL, `motherColonyId` TEXT, " +
+                        "`broodFrames` INTEGER, `foodFrames` INTEGER, `queenGiven` TEXT NOT NULL, `queenId` TEXT, `source` TEXT, `notes` TEXT, `id` TEXT NOT NULL, " +
+                        "`version` INTEGER NOT NULL, `updatedAt` INTEGER NOT NULL, `updatedBy` TEXT NOT NULL, `deletedAt` INTEGER, `syncedVersion` INTEGER, PRIMARY KEY(`id`))",
+                )
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_colony_formation_colonyId` ON `colony_formation` (`colonyId`)")
+            }
+        }
+
+        val MIGRATIONS: Array<Migration> = arrayOf(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9, MIGRATION_9_10, MIGRATION_10_11, MIGRATION_11_12, MIGRATION_12_13, MIGRATION_13_14, MIGRATION_14_15, MIGRATION_15_16, MIGRATION_16_17, MIGRATION_17_18, MIGRATION_18_19, MIGRATION_19_20, MIGRATION_20_21)
     }
 }

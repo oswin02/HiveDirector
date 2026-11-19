@@ -13,10 +13,13 @@ import de.oswaldpitscheider.hivedirector.core.model.Product
 import de.oswaldpitscheider.hivedirector.core.model.Sale
 import de.oswaldpitscheider.hivedirector.core.model.SaleLine
 import de.oswaldpitscheider.hivedirector.core.model.Queen
+import de.oswaldpitscheider.hivedirector.core.model.ColonyFormation
+import de.oswaldpitscheider.hivedirector.core.model.FormationKind
 import de.oswaldpitscheider.hivedirector.core.model.KoerungCount
 import de.oswaldpitscheider.hivedirector.core.model.KoerungKind
 import de.oswaldpitscheider.hivedirector.core.model.KoerungResult
 import de.oswaldpitscheider.hivedirector.core.model.NeedleTest
+import de.oswaldpitscheider.hivedirector.core.model.QueenGiven
 import de.oswaldpitscheider.hivedirector.core.model.QueenAssignment
 import de.oswaldpitscheider.hivedirector.core.model.SugarTest
 import de.oswaldpitscheider.hivedirector.core.model.TraitScore
@@ -110,13 +113,13 @@ object SyncFileCodec {
      * record kinds of working at the apiary (format 3), the hive types (sync format, "Format 4", ADR 0042) and the
      * templates (format 5, TP-01).
      */
-    const val FORMAT_VERSION = 19
+    const val FORMAT_VERSION = 20
 
     /**
      * Upgrade steps for older files: the step at key n turns version n into n + 1. Format 1 has none: the app had
      * no users when format 2 replaced it, so a file of format 1 is not read (LO-03).
      */
-    private val upgrades: Map<Int, (JsonObject) -> JsonObject> = mapOf(2 to ::upgradeFrom2, 3 to ::upgradeFrom3, 4 to ::upgradeFrom4, 5 to ::upgradeFrom5, 6 to ::upgradeFrom6, 7 to ::upgradeFrom7, 8 to ::upgradeFrom8, 9 to ::upgradeFrom9, 10 to ::upgradeFrom10, 11 to ::upgradeFrom11, 12 to ::upgradeFrom12, 13 to ::upgradeFrom13, 14 to ::upgradeFrom14, 15 to ::upgradeFrom15, 16 to ::upgradeFrom16, 17 to ::upgradeFrom17, 18 to ::upgradeFrom18)
+    private val upgrades: Map<Int, (JsonObject) -> JsonObject> = mapOf(2 to ::upgradeFrom2, 3 to ::upgradeFrom3, 4 to ::upgradeFrom4, 5 to ::upgradeFrom5, 6 to ::upgradeFrom6, 7 to ::upgradeFrom7, 8 to ::upgradeFrom8, 9 to ::upgradeFrom9, 10 to ::upgradeFrom10, 11 to ::upgradeFrom11, 12 to ::upgradeFrom12, 13 to ::upgradeFrom13, 14 to ::upgradeFrom14, 15 to ::upgradeFrom15, 16 to ::upgradeFrom16, 17 to ::upgradeFrom17, 18 to ::upgradeFrom18, 19 to ::upgradeFrom19)
 
     /** WA-01 to WA-03: reminders become tasks, nothing has a person yet. WA-11: the apiary of a hive becomes a stay. */
     private fun upgradeFrom2(root: JsonObject): JsonObject {
@@ -328,6 +331,13 @@ object SyncFileCodec {
     }
 
     /** Format 17 (BT-06): no assessments yet. Only the beekeeping file has them. */
+    /** Format 20 (CF-09) adds the colony formations, empty. */
+    private fun upgradeFrom19(root: JsonObject): JsonObject {
+        val area = root.stringOrNull("area")
+        if (area == AREA_PERSON || area == AREA_BUSINESS) return root
+        return JsonObject(root + ("colonyFormations" to JsonArray(emptyList())))
+    }
+
     /** Format 19 (KO-05) gives every attachment of the beekeeping and the business file the owner `koerungId`, empty. */
     private fun upgradeFrom18(root: JsonObject): JsonObject {
         if (root.stringOrNull("area") == AREA_PERSON) return root
@@ -665,6 +675,19 @@ object SyncFileCodec {
             "discoidalShiftHundredths" to JsonPrimitive(record.discoidalShiftHundredths),
             "counts" to JsonObject(record.counts.entries.sortedBy { it.key.code }.associate { it.key.code to JsonPrimitive(it.value) }),
         )
+        // Format 20 (CF-09): how a colony was formed, in the beekeeping file.
+        is ColonyFormation -> listOf(
+            "colonyId" to record.colonyId.json(),
+            "kind" to record.kind.code.json(),
+            "date" to record.date.json(),
+            "motherColonyId" to record.motherColonyId.json(),
+            "broodFrames" to JsonPrimitive(record.broodFrames),
+            "foodFrames" to JsonPrimitive(record.foodFrames),
+            "queenGiven" to record.queenGiven.code.json(),
+            "queenId" to record.queenId.json(),
+            "source" to record.source.json(),
+            "notes" to record.notes.json(),
+        )
         is StockBooking -> listOf(
             "itemId" to record.itemId.json(),
             "date" to record.date.json(),
@@ -959,6 +982,11 @@ object SyncFileCodec {
                 meta, o.uuid("queenId"), o.date("date"), o.code("kind", KoerungKind::fromCode), o.intOrNull("workers"),
                 o.intOrNull("drones"), o.intOrNull("cubitalIndexHundredths"), o.intOrNull("hantelIndexHundredths"), o.intOrNull("discoidalShiftHundredths"),
                 (o["counts"] as? JsonObject).orEmpty().entries.mapNotNull { (code, value) -> KoerungCount.fromCode(code)?.let { it to (value as JsonPrimitive).int } }.toMap(),
+            )
+            RecordKind.COLONY_FORMATION -> ColonyFormation(
+                meta, o.uuid("colonyId"), o.code("kind", FormationKind::fromCode), o.date("date"), o.uuidOrNull("motherColonyId"),
+                o.intOrNull("broodFrames"), o.intOrNull("foodFrames"), o.code("queenGiven", QueenGiven::fromCode), o.uuidOrNull("queenId"),
+                o.stringOrNull("source"), o.stringOrNull("notes"),
             )
             RecordKind.STOCK_BOOKING -> StockBooking(
                 meta, o.uuid("itemId"), o.date("date"), o.int("quantityMilli"), o.code("reason", StockReason::fromCode), o.stringOrNull("notes"),
