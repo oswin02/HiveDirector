@@ -182,7 +182,6 @@
     <string name="queens_koerung_cubital">Cubitalindex (Mittel)</string>
     <string name="queens_koerung_hantel">Hantelindex (Mittel)</string>
     <string name="queens_koerung_discoidal">Diskoidalverschiebung (Mittel, -1 bis 1)</string>
-    <string name="queens_koerung_means_hint">Die App speichert die Mittelwerte, sie berechnet sie nicht aus Flügeln.</string>
     <string name="queens_koerung_counts">Gezählte Individuen je Klasse</string>
     <string name="queens_koerung_trait_hair">Haarlänge (Arbeiterinnen)</string>
     <string name="queens_koerung_trait_felt">Filzbinde (Arbeiterinnen)</string>
@@ -219,4 +218,21 @@
     <string name="queens_traits_swarm">Schwarmtrieb %1$s</string>
     <string name="queens_traits_recordings">Bewertungen: %1$d</string>
     <string name="queens_traits_recordings_below">Bewertungen: %1$d (der Leitfaden verlangt 4 bis 5)</string>
+    <string name="queens_koerung_intro">Trage hier das Ergebnis vom Papier der Körstelle ein. Die App misst nichts nach: Sie speichert deine Zahlen und zeigt, ob die Merkmale innerhalb der Grenzen liegen.</string>
+    <string name="queens_koerung_samples_title">Untersuchte Proben</string>
+    <string name="queens_koerung_samples_info">Wie viele Flügel, Arbeiterinnen und Drohnen hat die Körstelle untersucht? Lass ein Feld leer, wenn das Papier keine Zahl nennt.</string>
+    <string name="queens_koerung_means_title">Messwerte der Flügel</string>
+    <string name="queens_koerung_means_info">Die Mittelwerte stehen auf dem Papier, du musst nichts messen. Der Cubitalindex hilft, die Rasse zu unterscheiden (Carnica oder Mellifera). Der Hantelindex gilt als wenig aussagekräftig.</string>
+    <string name="queens_koerung_workers_title">Merkmale der Arbeiterinnen</string>
+    <string name="queens_koerung_workers_info">Trage ein, wie viele Arbeiterinnen in jede Klasse fallen. Die Zahlen eines Merkmals dürfen zusammen nicht größer sein als die Zahl der untersuchten Arbeiterinnen.</string>
+    <string name="queens_koerung_drones_title">Merkmale der Drohnen</string>
+    <string name="queens_koerung_drones_info">Trage ein, wie viele Drohnen in jede Klasse fallen. Die Zahlen eines Merkmals dürfen zusammen nicht größer sein als die Zahl der untersuchten Drohnen.</string>
+    <string name="queens_koerung_trait_hair_info">Länge der Haare auf dem Rücken des Hinterleibs; hilft, Carnica und Mellifera zu unterscheiden.</string>
+    <string name="queens_koerung_trait_felt_info">Breite der Filzbinde, eines Haarstreifens am Hinterleib; hilft, Carnica und Mellifera zu unterscheiden.</string>
+    <string name="queens_koerung_limit">Grenze: höchstens %1$d %% (%2$s)</string>
+    <string name="queens_koerung_counted">Gezählt: %1$d</string>
+    <string name="queens_koerung_counted_of">Gezählt: %1$d von %2$d</string>
+    <string name="queens_koerung_verdict_within">Alle geprüften Merkmale liegen innerhalb der Grenzen.</string>
+    <string name="queens_koerung_verdict_outside">Außerhalb der Grenzen: %1$s.</string>
+    <string name="queens_koerung_not_approval">Das ist keine Zulassung; darüber entscheidet der Verband.</string>
 </resources>

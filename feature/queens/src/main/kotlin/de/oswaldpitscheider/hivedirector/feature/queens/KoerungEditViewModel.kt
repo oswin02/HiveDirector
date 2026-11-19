@@ -10,6 +10,7 @@ import de.oswaldpitscheider.hivedirector.core.model.Clock
 import de.oswaldpitscheider.hivedirector.core.model.KoerungCount
 import de.oswaldpitscheider.hivedirector.core.model.KoerungKind
 import de.oswaldpitscheider.hivedirector.core.model.KoerungResult
+import de.oswaldpitscheider.hivedirector.core.model.KoerungSample
 import de.oswaldpitscheider.hivedirector.core.model.KoerungTrait
 import de.oswaldpitscheider.hivedirector.core.model.TimeZoneProvider
 import de.oswaldpitscheider.hivedirector.core.model.calculation.Koerung
@@ -46,6 +47,9 @@ data class KoerungForm(
 
 enum class KoerungField { DATE, SAMPLE, MEANS, COUNTS }
 
+/** KO-07: [counted] individuals of a trait against the [sample] typed for it, or null without one. */
+data class KoerungCounted(val counted: Int, val sample: Int?)
+
 data class KoerungState(
     val isNew: Boolean,
     val loading: Boolean = false,
@@ -57,6 +61,10 @@ data class KoerungState(
     val checks: List<KoerungCheck> = emptyList(),
     /** KO-03: null without a checked trait. */
     val withinLimits: Boolean? = null,
+    /** KO-07: how many individuals of each trait with counts are counted. */
+    val counted: Map<KoerungTrait, KoerungCounted> = emptyMap(),
+    /** KO-07: the classes outside their limits, in the order of the form. */
+    val outside: List<KoerungCount> = emptyList(),
     val errors: Map<KoerungField, ValidationError> = emptyMap(),
     val confirmingDelete: Boolean = false,
     val closed: Boolean = false,
@@ -150,7 +158,18 @@ class KoerungEditViewModel @AssistedInject constructor(
     private fun withChecks(state: KoerungState): KoerungState {
         val counts = state.form.counts.mapNotNull { (count, text) -> (parseWholeNumber(text) as? Validated.Valid)?.value?.let { count to it } }.toMap()
         val shares = KoerungTrait.entries.mapNotNull { trait -> Koerung.shares(counts, trait)?.let { trait to it } }.toMap()
-        return state.copy(shares = shares, checks = Koerung.checks(counts), withinLimits = Koerung.withinLimits(counts))
+        val checks = Koerung.checks(counts)
+        val counted = shares.mapValues { (trait, list) ->
+            val typed = when (trait.sample) {
+                KoerungSample.WORKERS -> state.form.workers
+                KoerungSample.DRONES -> state.form.drones
+            }
+            KoerungCounted(list.first().counted, (parseWholeNumber(typed) as? Validated.Valid)?.value)
+        }
+        return state.copy(
+            shares = shares, checks = checks, withinLimits = Koerung.withinLimits(counts), counted = counted,
+            outside = checks.filter { !it.within }.map { it.count },
+        )
     }
 }
 

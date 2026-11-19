@@ -1,5 +1,6 @@
 package de.oswaldpitscheider.hivedirector.feature.queens
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
@@ -17,9 +18,9 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import de.oswaldpitscheider.hivedirector.core.model.KoerungCount
 import de.oswaldpitscheider.hivedirector.core.model.KoerungKind
+import de.oswaldpitscheider.hivedirector.core.model.KoerungSample
 import de.oswaldpitscheider.hivedirector.core.model.KoerungTrait
-import de.oswaldpitscheider.hivedirector.core.model.calculation.KoerungCheck
-import de.oswaldpitscheider.hivedirector.core.model.calculation.KoerungShare
+import de.oswaldpitscheider.hivedirector.core.model.calculation.KoerungLimits
 import de.oswaldpitscheider.hivedirector.core.ui.component.AppTopBar
 import de.oswaldpitscheider.hivedirector.core.ui.component.ConfirmDeleteDialog
 import de.oswaldpitscheider.hivedirector.core.ui.component.DateField
@@ -51,6 +52,7 @@ internal fun KoerungEditScreen(
         val form = state.form
         @Composable fun error(field: KoerungField) = state.errors[field]?.let { stringResource(it.message()) }
         Column(Modifier.padding(padding).verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Text(stringResource(R.string.queens_koerung_intro), style = MaterialTheme.typography.bodyMedium)
             DateField(
                 label = stringResource(R.string.queens_test_date),
                 date = form.date,
@@ -64,28 +66,22 @@ internal fun KoerungEditScreen(
                 selected = form.kind,
                 onSelect = { viewModel.update(form.copy(kind = it)) },
             )
+            Section(R.string.queens_koerung_samples_title, R.string.queens_koerung_samples_info)
             FormTextField(stringResource(R.string.queens_koerung_wings), form.wingsQueen, { viewModel.update(form.copy(wingsQueen = it)) }, error = error(KoerungField.SAMPLE), wholeNumber = true)
             FormTextField(stringResource(R.string.queens_koerung_workers), form.workers, { viewModel.update(form.copy(workers = it)) }, error = error(KoerungField.SAMPLE), wholeNumber = true)
             FormTextField(stringResource(R.string.queens_koerung_drones), form.drones, { viewModel.update(form.copy(drones = it)) }, error = error(KoerungField.SAMPLE), wholeNumber = true)
-            FormTextField(stringResource(R.string.queens_koerung_cubital), form.cubital, { viewModel.update(form.copy(cubital = it)) }, error = error(KoerungField.MEANS), hint = stringResource(R.string.queens_koerung_means_hint))
+            Section(R.string.queens_koerung_means_title, R.string.queens_koerung_means_info)
+            FormTextField(stringResource(R.string.queens_koerung_cubital), form.cubital, { viewModel.update(form.copy(cubital = it)) }, error = error(KoerungField.MEANS))
             FormTextField(stringResource(R.string.queens_koerung_hantel), form.hantel, { viewModel.update(form.copy(hantel = it)) }, error = error(KoerungField.MEANS))
             FormTextField(stringResource(R.string.queens_koerung_discoidal), form.discoidal, { viewModel.update(form.copy(discoidal = it)) }, error = error(KoerungField.MEANS))
-            SectionTitle(stringResource(R.string.queens_koerung_counts))
             error(KoerungField.COUNTS)?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium) }
-            KoerungTrait.entries.forEach { trait ->
-                Text(stringResource(trait.label()), style = MaterialTheme.typography.titleSmall)
-                KoerungCount.of(trait).forEach { count ->
-                    val share = state.shares[trait]?.firstOrNull { it.count == count }
-                    FormTextField(
-                        label = stringResource(count.label()),
-                        value = form.counts[count].orEmpty(),
-                        onValueChange = { viewModel.update(form.copy(counts = form.counts + (count to it))) },
-                        wholeNumber = true,
-                    )
-                    share?.let { Text(stringResource(R.string.queens_koerung_share, stringResource(count.label()), percentText(it.percent)), style = MaterialTheme.typography.bodySmall) }
+            KoerungSection.entries.filter { it.traits.isNotEmpty() }.forEach { section ->
+                Section(section.title(), section.info())
+                section.traits.forEach { trait ->
+                    TraitFields(trait, state, onCount = { count, text -> viewModel.update(form.copy(counts = form.counts + (count to text))) })
                 }
             }
-            KoerungChecks(state.shares, state.checks, state.withinLimits)
+            KoerungVerdict(state.withinLimits, state.outside)
             FormActions(onSave = viewModel::save, onDelete = if (state.isNew) null else viewModel::requestDelete)
         }
     }
@@ -94,26 +90,96 @@ internal fun KoerungEditScreen(
     }
 }
 
-/** KO-03: each limited class with its share, its limit and the source of the limit, and the verdict "within the limits". */
+/** KO-07: the heading of a part of the form with one sentence of explanation. */
 @Composable
-internal fun KoerungChecks(shares: Map<KoerungTrait, List<KoerungShare>>, checks: List<KoerungCheck>, withinLimits: Boolean?) {
-    if (shares.isEmpty()) return
-    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        withinLimits?.let {
+private fun Section(@StringRes title: Int, @StringRes info: Int) {
+    Column(verticalArrangement = Arrangement.spacedBy(2.dp), modifier = Modifier.padding(top = 8.dp)) {
+        Text(stringResource(title), style = MaterialTheme.typography.titleMedium)
+        Text(stringResource(info), style = MaterialTheme.typography.bodyMedium)
+    }
+}
+
+/** KO-07, KO-03, KO-04: a trait with its explanation, the individuals counted against the sample, and a field per class with its limit and share. */
+@Composable
+private fun TraitFields(trait: KoerungTrait, state: KoerungState, onCount: (KoerungCount, String) -> Unit) {
+    Column(verticalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.padding(top = 4.dp)) {
+        Text(stringResource(trait.label()), style = MaterialTheme.typography.titleSmall)
+        trait.infoText()?.let { Text(stringResource(it), style = MaterialTheme.typography.bodySmall) }
+        state.counted[trait]?.let { counted ->
+            val over = counted.sample != null && counted.counted > counted.sample
             Text(
-                stringResource(if (it) R.string.queens_koerung_within else R.string.queens_koerung_outside),
-                style = MaterialTheme.typography.titleMedium,
-                color = if (it) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.error,
+                if (counted.sample == null) stringResource(R.string.queens_koerung_counted, counted.counted)
+                else stringResource(R.string.queens_koerung_counted_of, counted.counted, counted.sample),
+                style = MaterialTheme.typography.bodySmall,
+                color = if (over) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface,
             )
         }
-        checks.forEach { check ->
-            Text(
-                stringResource(
-                    if (check.within) R.string.queens_koerung_check_within else R.string.queens_koerung_check_outside,
-                    stringResource(check.count.label()), percentText(check.percent), check.maxPercent, stringResource(check.source.label()),
-                ),
-                style = MaterialTheme.typography.bodyMedium,
+        KoerungCount.of(trait).forEach { count ->
+            val limit = KoerungLimits.of(count)
+            FormTextField(
+                label = stringResource(count.label()),
+                value = state.form.counts[count].orEmpty(),
+                onValueChange = { onCount(count, it) },
+                wholeNumber = true,
+                hint = limit?.let { stringResource(R.string.queens_koerung_limit, it.maxPercent, stringResource(it.source.label())) },
             )
+            state.shares[trait]?.firstOrNull { it.count == count }?.let { share ->
+                val outside = count in state.outside
+                Text(
+                    stringResource(R.string.queens_koerung_share, stringResource(count.label()), percentText(share.percent)) +
+                        if (limit == null) "" else " · " + stringResource(if (outside) R.string.queens_koerung_outside else R.string.queens_koerung_within),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = if (outside) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface,
+                )
+            }
         }
     }
+}
+
+/** KO-07, KO-03: the verdict names the classes outside the limits and says that it is no approval. */
+@Composable
+internal fun KoerungVerdict(withinLimits: Boolean?, outside: List<KoerungCount>) {
+    if (withinLimits == null) return
+    val names = outside.map { stringResource(it.label()) }
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp), modifier = Modifier.padding(top = 8.dp)) {
+        Text(
+            if (withinLimits) stringResource(R.string.queens_koerung_verdict_within)
+            else stringResource(R.string.queens_koerung_verdict_outside, names.joinToString(", ")),
+            style = MaterialTheme.typography.titleMedium,
+            color = if (withinLimits) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.error,
+        )
+        Text(stringResource(R.string.queens_koerung_not_approval), style = MaterialTheme.typography.bodySmall)
+    }
+}
+
+/** KO-07: the parts of the form that hold traits; the samples and the wing measurements hold none. */
+internal enum class KoerungSection(val traits: List<KoerungTrait>) {
+    SAMPLES(emptyList()),
+    MEANS(emptyList()),
+    WORKERS(KoerungTrait.entries.filter { it.sample == KoerungSample.WORKERS }),
+    DRONES(KoerungTrait.entries.filter { it.sample == KoerungSample.DRONES }),
+}
+
+@StringRes
+private fun KoerungSection.title(): Int = when (this) {
+    KoerungSection.SAMPLES -> R.string.queens_koerung_samples_title
+    KoerungSection.MEANS -> R.string.queens_koerung_means_title
+    KoerungSection.WORKERS -> R.string.queens_koerung_workers_title
+    KoerungSection.DRONES -> R.string.queens_koerung_drones_title
+}
+
+@StringRes
+private fun KoerungSection.info(): Int = when (this) {
+    KoerungSection.SAMPLES -> R.string.queens_koerung_samples_info
+    KoerungSection.MEANS -> R.string.queens_koerung_means_info
+    KoerungSection.WORKERS -> R.string.queens_koerung_workers_info
+    KoerungSection.DRONES -> R.string.queens_koerung_drones_info
+}
+
+/** KO-07: what a trait is in a few words; none for the traits that no source explains (open questions). */
+@StringRes
+internal fun KoerungTrait.infoText(): Int? = when (this) {
+    KoerungTrait.HAIR_LENGTH -> R.string.queens_koerung_trait_hair_info
+    KoerungTrait.FELT_BAND -> R.string.queens_koerung_trait_felt_info
+    KoerungTrait.WORKER_MARKS, KoerungTrait.HAIR_COLOUR, KoerungTrait.DRONE_MARKS -> null
 }

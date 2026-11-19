@@ -114,4 +114,28 @@ class KoerungEditViewModelTest {
         assertTrue(results.results.value.isEmpty())
         assertTrue(second.state.value.closed)
     }
+
+    @Test
+    fun `KO-07 each trait shows how many individuals are counted against the sample`() {
+        val viewModel = newForm()
+
+        viewModel.update(viewModel.state.value.form.copy(workers = "50", counts = mapOf(KoerungCount.HAIR_SHORT to "35", KoerungCount.HAIR_MEDIUM to "15", KoerungCount.DRONE_MARK_E to "4")))
+
+        val counted = viewModel.state.value.counted
+        assertEquals(KoerungCounted(counted = 50, sample = 50), counted.getValue(KoerungTrait.HAIR_LENGTH))
+        // The drones have no sample size typed: the count stands alone.
+        assertEquals(KoerungCounted(counted = 4, sample = null), counted.getValue(KoerungTrait.DRONE_MARKS))
+        assertNull(counted[KoerungTrait.FELT_BAND])
+    }
+
+    @Test
+    fun `KO-07 the verdict names the classes outside the limits and none when all are within`() {
+        val viewModel = newForm()
+
+        viewModel.update(viewModel.state.value.form.copy(counts = mapOf(KoerungCount.HAIR_SHORT to "20", KoerungCount.HAIR_MEDIUM to "20", KoerungCount.FELT_NARROW to "1", KoerungCount.FELT_BROAD to "9")))
+        assertEquals(listOf(KoerungCount.HAIR_MEDIUM, KoerungCount.FELT_NARROW), viewModel.state.value.outside)
+
+        viewModel.update(viewModel.state.value.form.copy(counts = mapOf(KoerungCount.HAIR_SHORT to "40", KoerungCount.HAIR_MEDIUM to "10")))
+        assertEquals(emptyList<KoerungCount>(), viewModel.state.value.outside)
+    }
 }

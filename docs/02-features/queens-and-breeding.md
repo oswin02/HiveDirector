@@ -73,6 +73,7 @@ The app does not measure wings or judge the Körung. The Körstelle does that. T
 | KO-04 | The percentages of a trait are calculated from the counts as entered, to one place: 35 short and 15 medium (50 individuals counted) give 70 % and 30 %. A limit is checked on the exact share, not on the rounded one. |
 | KO-05 | A result can carry an attachment, such as the paper of the Körstelle ([attachments](attachments-and-register.md)). |
 | KO-06 | A queen's page lists her results, newest first, and the tests and traits of the colonies she headed. |
+| KO-07 | The form of a Körung result is written for beekeepers who hold only the paper of the Körstelle. It opens with a sentence saying that the numbers are copied from that paper and that the app only stores them. It groups the fields under the headings "samples", "wing measurements", "features of the workers" and "features of the drones", each with one sentence of explanation. Hair length and felt band say in a few words what they are. Every class is named in plain words with its letter, shows the limit next to it when it has one, and each trait shows how many individuals are counted against the sample. The verdict names the traits outside the limits and says that it is no approval. Terms that no source explains (the shell marks, the discoidal shift, the hair colour) stay without an explanation until the open question is answered. |
 
 ### Premium and Sync
 | ID | Criterion |
