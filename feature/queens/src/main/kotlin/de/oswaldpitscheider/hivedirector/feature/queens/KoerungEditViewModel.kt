@@ -6,7 +6,16 @@ import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
 import dagger.hilt.android.lifecycle.HiltViewModel
+import de.oswaldpitscheider.hivedirector.core.model.Attachment
+import de.oswaldpitscheider.hivedirector.core.model.AttachmentKind
+import de.oswaldpitscheider.hivedirector.core.model.CapturedPhotos
 import de.oswaldpitscheider.hivedirector.core.model.Clock
+import de.oswaldpitscheider.hivedirector.core.model.PremiumAccess
+import de.oswaldpitscheider.hivedirector.core.model.attachment.AttachmentAdder
+import de.oswaldpitscheider.hivedirector.core.model.repository.AttachmentRepository
+import de.oswaldpitscheider.hivedirector.core.model.sync.AttachmentFiles
+import de.oswaldpitscheider.hivedirector.core.model.sync.SyncService
+import de.oswaldpitscheider.hivedirector.core.ui.attachment.AttachmentBlockController
 import de.oswaldpitscheider.hivedirector.core.model.KoerungCount
 import de.oswaldpitscheider.hivedirector.core.model.KoerungKind
 import de.oswaldpitscheider.hivedirector.core.model.KoerungResult
@@ -64,6 +73,8 @@ data class KoerungState(
     val counted: Map<KoerungTrait, KoerungCounted> = emptyMap(),
     /** KO-07: the classes outside their limits, in the order of the form. */
     val outside: List<KoerungCount> = emptyList(),
+    /** QN-17: false when the gate is closed: the papers stay in view, none can be added or removed. */
+    val breedingOpen: Boolean = true,
     val errors: Map<KoerungField, ValidationError> = emptyMap(),
     val confirmingDelete: Boolean = false,
     val closed: Boolean = false,
@@ -75,6 +86,12 @@ class KoerungEditViewModel @AssistedInject constructor(
     @Assisted("id") private val id: UUID?,
     @Assisted("queenId") private val queenId: UUID?,
     private val results: KoerungRepository,
+    adder: AttachmentAdder,
+    attachments: AttachmentRepository,
+    files: AttachmentFiles,
+    sync: SyncService,
+    captured: CapturedPhotos,
+    premium: PremiumAccess,
     clock: Clock,
     zones: TimeZoneProvider,
 ) : ViewModel() {
@@ -89,7 +106,16 @@ class KoerungEditViewModel @AssistedInject constructor(
     private val _state = MutableStateFlow(KoerungState(isNew = id == null, loading = id != null, form = KoerungForm(date = today), today = today))
     val state: StateFlow<KoerungState> = _state.asStateFlow()
 
+    /** KO-05: the papers of the Körstelle; for a new result they are kept until it is saved. */
+    val papers = AttachmentBlockController(
+        AttachmentKind.KOERUNG_PAPER, Attachment.MAX_PAPERS_PER_KOERUNG, viewModelScope, adder, files, sync, captured,
+    ) { attachments.observePapers(it) }
+
+    private var closeAfterHint = false
+
     init {
+        papers.owner(id)
+        viewModelScope.launch { premium.open.collect { open -> _state.update { it.copy(breedingOpen = open) } } }
         if (id != null) {
             viewModelScope.launch {
                 val result = results.observe(id).first()
@@ -130,13 +156,24 @@ class KoerungEditViewModel @AssistedInject constructor(
         )
         viewModelScope.launch {
             val result = if (id != null) results.update(id, input) else results.create(input.copy(queenId = checkNotNull(queenId)))
+            // KO-05: the papers kept for a new result are attached now that it exists.
+            if (result is WriteResult.Saved && id == null) papers.attachPending(result.value.meta.id)
+            // AT-07: with the hint to read, the form closes when the hint is dismissed.
+            closeAfterHint = papers.state.value.noSyncHint
             _state.update {
                 when (result) {
                     is WriteResult.Rejected -> it.copy(errors = result.errors.toFieldErrors())
-                    is WriteResult.Saved, WriteResult.NotFound -> it.copy(errors = emptyMap(), closed = true)
+                    is WriteResult.Saved -> it.copy(errors = emptyMap(), closed = !closeAfterHint)
+                    WriteResult.NotFound -> it.copy(closed = true)
                 }
             }
         }
+    }
+
+    /** AT-07: the hint was read; a result saved with its first paper closes now. */
+    fun dismissHint() {
+        papers.dismissHint()
+        if (closeAfterHint) _state.update { it.copy(closed = true) }
     }
 
     fun requestDelete() = _state.update { it.copy(confirmingDelete = id != null) }

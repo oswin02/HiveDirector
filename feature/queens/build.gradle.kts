@@ -14,6 +14,7 @@ dependencies {
     // Only for the Hilt bindings of the repositories; code uses the interfaces from :core:model.
     implementation(projects.core.data)
     api(libs.androidx.navigation3.runtime)
+    implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.lifecycle.runtime.compose)
     implementation(libs.androidx.hilt.lifecycle.viewmodel.compose)
 

@@ -234,4 +234,8 @@
     <string name="queens_koerung_verdict_within">Alle geprüften Merkmale liegen innerhalb der Grenzen.</string>
     <string name="queens_koerung_verdict_outside">Außerhalb der Grenzen: %1$s.</string>
     <string name="queens_koerung_not_approval">Das ist keine Zulassung; darüber entscheidet der Verband.</string>
+    <string name="queens_koerung_papers_title">Papier der Körstelle (%1$d von %2$d)</string>
+    <string name="queens_koerung_papers_limit">Ein Körergebnis hat höchstens %1$d Papiere.</string>
+    <string name="queens_koerung_papers_remove">Das Papier wird aus diesem Körergebnis entfernt.</string>
+    <string name="queens_koerung_papers_count">Papiere: %1$d</string>
 </resources>

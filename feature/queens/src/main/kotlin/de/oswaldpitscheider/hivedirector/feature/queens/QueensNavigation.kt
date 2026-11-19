@@ -34,6 +34,9 @@ fun EntryProviderScope<NavKey>.queensEntries(
     back: () -> Unit,
     /** QN-11: opens a colony the queen headed, in the hives feature. */
     openColony: (UUID) -> Unit,
+    /** KO-05: opens the camera of the app for [remaining] more papers (the scanner feature). */
+    takePhoto: (remaining: Int) -> Unit,
+    openSync: () -> Unit,
 ) {
     entry<QueensRoute> { QueensScreen(onBack = back, onAdd = { navigate(QueenEditRoute(null)) }, onOpen = { navigate(QueenRoute(it)) }) }
     entry<QueenRoute> { route ->
@@ -51,7 +54,7 @@ fun EntryProviderScope<NavKey>.queensEntries(
     entry<QueenEditRoute> { route -> QueenEditScreen(id = route.id, colonyId = route.colonyId, onClose = back) }
     entry<NeedleTestEditRoute> { route -> NeedleTestEditScreen(id = route.id, colonyId = route.colonyId, onClose = back) }
     entry<SugarTestEditRoute> { route -> SugarTestEditScreen(id = route.id, colonyId = route.colonyId, onClose = back) }
-    entry<KoerungEditRoute> { route -> KoerungEditScreen(id = route.id, queenId = route.queenId, onClose = back) }
+    entry<KoerungEditRoute> { route -> KoerungEditScreen(id = route.id, queenId = route.queenId, onClose = back, onTakePhoto = takePhoto, onOpenSync = openSync) }
     entry<AssessmentEditRoute> { route -> AssessmentEditScreen(id = route.id, colonyId = route.colonyId, onClose = back) }
     entry<QueenAssignRoute> { route -> QueenAssignScreen(colonyId = route.colonyId, queenId = route.queenId, onClose = back) }
 }

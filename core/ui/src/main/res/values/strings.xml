@@ -76,4 +76,14 @@
     <string name="core_ui_next">Next</string>
     <string name="core_ui_warning_saving_possible">Saving stays possible.</string>
     <string name="core_ui_share">Share</string>
+    <string name="core_ui_attachment_take">Take photo</string>
+    <string name="core_ui_attachment_file">Choose file</string>
+    <string name="core_ui_attachment_pdf">PDF</string>
+    <string name="core_ui_attachment_pending">File %d</string>
+    <string name="core_ui_attachment_not_usable">This file cannot be used. Choose an image or a PDF.</string>
+    <string name="core_ui_attachment_pdf_too_large">This PDF is larger than 10 MB.</string>
+    <string name="core_ui_attachment_remove_title">Remove attachment?</string>
+    <string name="core_ui_attachment_hint_title">Attachments without sync</string>
+    <string name="core_ui_attachment_hint_text">Without a sync folder, your attachments are lost with this phone. Set up sync to keep them and to see them on your other devices.</string>
+    <string name="core_ui_attachment_hint_setup">Set up sync</string>
 </resources>

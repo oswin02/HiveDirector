@@ -76,4 +76,14 @@
     <string name="core_ui_next">Weiter</string>
     <string name="core_ui_warning_saving_possible">Speichern bleibt möglich.</string>
     <string name="core_ui_share">Teilen</string>
+    <string name="core_ui_attachment_take">Foto aufnehmen</string>
+    <string name="core_ui_attachment_file">Datei wählen</string>
+    <string name="core_ui_attachment_pdf">PDF</string>
+    <string name="core_ui_attachment_pending">Datei %d</string>
+    <string name="core_ui_attachment_not_usable">Diese Datei kann nicht verwendet werden. Wähle ein Bild oder ein PDF.</string>
+    <string name="core_ui_attachment_pdf_too_large">Dieses PDF ist größer als 10 MB.</string>
+    <string name="core_ui_attachment_remove_title">Anhang entfernen?</string>
+    <string name="core_ui_attachment_hint_title">Anhänge ohne Sync</string>
+    <string name="core_ui_attachment_hint_text">Ohne Sync-Ordner gehen deine Anhänge mit diesem Handy verloren. Richte den Sync ein, um sie zu behalten und auf deinen anderen Geräten zu sehen.</string>
+    <string name="core_ui_attachment_hint_setup">Sync einrichten</string>
 </resources>

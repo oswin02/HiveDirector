@@ -1,10 +1,17 @@
 package de.oswaldpitscheider.hivedirector.feature.queens
 
+import de.oswaldpitscheider.hivedirector.core.model.AttachmentKind
+import de.oswaldpitscheider.hivedirector.core.model.CapturedPhotos
 import de.oswaldpitscheider.hivedirector.core.model.KoerungCount
+import de.oswaldpitscheider.hivedirector.core.model.attachment.AttachmentFileState
+import de.oswaldpitscheider.hivedirector.core.ui.attachment.AttachmentMessage
 import de.oswaldpitscheider.hivedirector.core.model.KoerungKind
 import de.oswaldpitscheider.hivedirector.core.model.KoerungTrait
 import de.oswaldpitscheider.hivedirector.core.model.validation.ValidationError
+import de.oswaldpitscheider.hivedirector.core.testing.FakeAttachmentAdder
 import de.oswaldpitscheider.hivedirector.core.testing.FakeKoerungRepository
+import de.oswaldpitscheider.hivedirector.core.testing.FakePremiumAccess
+import de.oswaldpitscheider.hivedirector.core.testing.FakeSyncService
 import de.oswaldpitscheider.hivedirector.core.testing.MainDispatcherExtension
 import de.oswaldpitscheider.hivedirector.core.testing.TEST_CLOCK
 import de.oswaldpitscheider.hivedirector.core.testing.TEST_ZONE
@@ -26,9 +33,18 @@ class KoerungEditViewModelTest {
     val main = MainDispatcherExtension()
 
     private val results = FakeKoerungRepository()
+    private val adder = FakeAttachmentAdder()
+    private val sync = FakeSyncService()
+    private val captured = CapturedPhotos()
+    private val premium = FakePremiumAccess()
     private val q = queen(2024)
 
-    private fun newForm() = KoerungEditViewModel(null, q.meta.id, results, TEST_CLOCK, TEST_ZONE)
+    private fun viewModel(id: java.util.UUID?, queenId: java.util.UUID?) =
+        KoerungEditViewModel(id, queenId, results, adder, adder.repository, adder.files, sync, captured, premium, TEST_CLOCK, TEST_ZONE)
+
+    private fun newForm() = viewModel(null, q.meta.id)
+
+    private fun uris(count: Int, base: String = "content://paper/") = (1..count).map { "$base$it" }
 
     @Test
     fun `KO-01 a new form proposes today and the full Körung, and saves with the samples, the means and the counts`() {
@@ -98,7 +114,7 @@ class KoerungEditViewModelTest {
     fun `KO-01 a saved result is loaded into the form, can be changed and deleted after a confirmation`() {
         val saved = koerungResult(q, "2026-06-01")
         results.results.value = listOf(saved)
-        val viewModel = KoerungEditViewModel(saved.meta.id, null, results, TEST_CLOCK, TEST_ZONE)
+        val viewModel = viewModel(saved.meta.id, null)
         assertEquals("50", viewModel.state.value.form.workers)
         assertEquals("35", viewModel.state.value.form.counts[KoerungCount.HAIR_SHORT])
 
@@ -106,7 +122,7 @@ class KoerungEditViewModelTest {
         viewModel.save()
         assertEquals(60, results.results.value.single().workers)
 
-        val second = KoerungEditViewModel(saved.meta.id, null, results, TEST_CLOCK, TEST_ZONE)
+        val second = viewModel(saved.meta.id, null)
         second.requestDelete()
         assertTrue(second.state.value.confirmingDelete)
         second.confirmDelete()
@@ -136,5 +152,94 @@ class KoerungEditViewModelTest {
 
         viewModel.update(viewModel.state.value.form.copy(counts = mapOf(KoerungCount.HAIR_SHORT to "40", KoerungCount.HAIR_MEDIUM to "10")))
         assertEquals(emptyList<KoerungCount>(), viewModel.state.value.outside)
+    }
+
+    @Test
+    fun `KO-05 papers are added to a saved result, as images or PDFs, and shown with their file`() {
+        val saved = koerungResult(q, "2026-06-01")
+        results.results.value = listOf(saved)
+        val edit = viewModel(saved.meta.id, null)
+
+        edit.papers.add(uris(2))
+
+        assertEquals(uris(2), adder.added)
+        assertEquals(listOf(AttachmentKind.KOERUNG_PAPER, AttachmentKind.KOERUNG_PAPER), adder.repository.attachments.value.map { it.kind })
+        assertEquals(setOf(saved.meta.id), adder.repository.attachments.value.mapNotNull { it.koerungId }.toSet())
+        assertTrue(edit.papers.state.value.items.all { it.file == AttachmentFileState.LOADED })
+    }
+
+    @Test
+    fun `KO-05 a fourth paper is refused with a message`() {
+        val saved = koerungResult(q, "2026-06-01")
+        results.results.value = listOf(saved)
+        val edit = viewModel(saved.meta.id, null)
+        edit.papers.add(uris(3))
+
+        edit.papers.add(uris(1, "content://more/"))
+
+        assertEquals(3, edit.papers.state.value.items.size)
+        assertEquals(AttachmentMessage.LIMIT_REACHED, edit.papers.state.value.message)
+        edit.papers.messageShown()
+        assertNull(edit.papers.state.value.message)
+    }
+
+    @Test
+    fun `KO-05 papers of a new result are kept as pending and attached when it is saved, at most three`() {
+        val edit = newForm()
+        edit.papers.add(uris(5))
+        assertEquals(uris(3), edit.papers.state.value.pending)
+        assertEquals(AttachmentMessage.LIMIT_REACHED, edit.papers.state.value.message)
+        edit.papers.removePending("content://paper/1")
+        assertTrue(adder.added.isEmpty())
+
+        edit.save()
+
+        assertTrue(edit.state.value.closed)
+        assertEquals(listOf("content://paper/2", "content://paper/3"), adder.added)
+        assertEquals(setOf(results.results.value.single().meta.id), adder.repository.attachments.value.mapNotNull { it.koerungId }.toSet())
+    }
+
+    @Test
+    fun `KO-05 AT-08 a paper is removed after asking`() {
+        val saved = koerungResult(q, "2026-06-01")
+        results.results.value = listOf(saved)
+        val edit = viewModel(saved.meta.id, null)
+        edit.papers.add(uris(1))
+        val id = edit.papers.state.value.items.single().attachment.meta.id
+
+        edit.papers.requestRemove(id)
+        assertEquals(id, edit.papers.state.value.removing)
+        edit.papers.dismissRemove()
+        assertEquals(1, edit.papers.state.value.items.size)
+        edit.papers.requestRemove(id)
+        edit.papers.confirmRemove()
+
+        assertTrue(edit.papers.state.value.items.isEmpty())
+        assertTrue(adder.repository.attachments.value.isEmpty())
+    }
+
+    @Test
+    fun `KO-05 a file that cannot be used shows a message and a photo of the camera arrives while the form is open`() {
+        val saved = koerungResult(q, "2026-06-01")
+        results.results.value = listOf(saved)
+        val edit = viewModel(saved.meta.id, null)
+
+        adder.failure = de.oswaldpitscheider.hivedirector.core.model.attachment.ImportError.UNSUPPORTED_TYPE
+        edit.papers.add(uris(1))
+        assertEquals(AttachmentMessage.NOT_USABLE, edit.papers.state.value.message)
+
+        adder.failure = null
+        captured.add("content://camera/1")
+        assertEquals(listOf("content://camera/1"), adder.added)
+    }
+
+    @Test
+    fun `KO-05 QN-17 a closed gate keeps the papers in view and says that none can be added or removed`() {
+        val edit = newForm()
+        assertTrue(edit.state.value.breedingOpen)
+
+        premium.open.value = false
+
+        assertFalse(edit.state.value.breedingOpen)
     }
 }

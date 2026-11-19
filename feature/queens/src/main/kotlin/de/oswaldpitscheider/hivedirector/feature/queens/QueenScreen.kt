@@ -232,7 +232,11 @@ private fun KoerungRowItem(row: QueenKoerungRow, onClick: () -> Unit) {
     }
     ListItem(
         headlineContent = { Text(stringResource(R.string.queens_koerung_row, dates.format(row.result.date), stringResource(row.result.kind.label()))) },
-        supportingContent = { Text(stringResource(verdict)) },
+        supportingContent = {
+            Text(
+                listOfNotNull(stringResource(verdict), row.papers.takeIf { it > 0 }?.let { stringResource(R.string.queens_koerung_papers_count, it) }).joinToString(" · "),
+            )
+        },
         modifier = Modifier.clickable(onClick = onClick),
     )
     HorizontalDivider()

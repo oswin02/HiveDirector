@@ -6,6 +6,7 @@ import de.oswaldpitscheider.hivedirector.core.model.QueenStatus
 import de.oswaldpitscheider.hivedirector.core.model.calculation.QueenColour
 import de.oswaldpitscheider.hivedirector.core.testing.FakeColonyRepository
 import de.oswaldpitscheider.hivedirector.core.testing.FakeBreedingAssessmentRepository
+import de.oswaldpitscheider.hivedirector.core.testing.FakeAttachmentRepository
 import de.oswaldpitscheider.hivedirector.core.testing.FakeHarvestRemovalRepository
 import de.oswaldpitscheider.hivedirector.core.testing.FakeInspectionRepository
 import de.oswaldpitscheider.hivedirector.core.testing.FakeKoerungRepository
@@ -47,10 +48,11 @@ class QueenViewModelTest {
     private val removals = FakeHarvestRemovalRepository()
     private val assessmentRepo = FakeBreedingAssessmentRepository()
     private val koerungRepo = FakeKoerungRepository()
+    private val attachmentRepo = FakeAttachmentRepository()
     private val inspectionRepo = FakeInspectionRepository()
     private val premium = FakePremiumAccess()
 
-    private fun viewModel(id: UUID) = QueenViewModel(id, queens, colonies, varroa, removals, assessmentRepo, koerungRepo, inspectionRepo, premium, TEST_CLOCK, TEST_ZONE)
+    private fun viewModel(id: UUID) = QueenViewModel(id, queens, colonies, varroa, removals, assessmentRepo, koerungRepo, attachmentRepo, inspectionRepo, premium, TEST_CLOCK, TEST_ZONE)
 
     private val QueenViewModel.page get() = state.value.page!!
 
@@ -252,4 +254,27 @@ class QueenViewModelTest {
         assertTrue(!viewModel.page.breedingOpen)
         assertEquals(1, viewModel.page.koerung.size)
     }
+
+    @Test
+    fun `KO-05 KO-06 each result of the page says how many papers it holds`() {
+        val q = queen(2024)
+        queens.queens.value = listOf(q)
+        val first = koerungResult(q, "2025-09-01")
+        val second = koerungResult(q, "2026-09-10")
+        koerungRepo.results.value = listOf(first, second)
+        attachmentRepo.attachments.value = listOf(
+            paper(second, "a"), paper(second, "b"),
+        )
+
+        val rows = viewModel(q.meta.id).page.koerung
+
+        assertEquals(listOf(second.meta.id to 2, first.meta.id to 0), rows.map { it.result.meta.id to it.papers })
+    }
+
+    private fun paper(result: de.oswaldpitscheider.hivedirector.core.model.KoerungResult, hashLetter: String) =
+        de.oswaldpitscheider.hivedirector.core.model.Attachment(
+            meta = de.oswaldpitscheider.hivedirector.core.testing.testMeta(), inspectionId = null, purchaseId = null,
+            kind = de.oswaldpitscheider.hivedirector.core.model.AttachmentKind.KOERUNG_PAPER, hash = hashLetter.repeat(64),
+            mimeType = de.oswaldpitscheider.hivedirector.core.model.Attachment.MIME_PDF, sizeBytes = 10, fileName = null, position = 0, koerungId = result.meta.id,
+        )
 }

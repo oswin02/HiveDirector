@@ -27,6 +27,7 @@ import de.oswaldpitscheider.hivedirector.core.model.calculation.SeasonTraits
 import de.oswaldpitscheider.hivedirector.core.model.calculation.Queens
 import de.oswaldpitscheider.hivedirector.core.model.calculation.RemovalYield
 import de.oswaldpitscheider.hivedirector.core.model.calculation.RemovalYields
+import de.oswaldpitscheider.hivedirector.core.model.repository.AttachmentRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.ColonyRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.BreedingAssessmentRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.HarvestRemovalRepository
@@ -55,8 +56,8 @@ data class QueenAssessmentRow(val colonyId: UUID, val colonyName: String?, val r
 /** BT-08: a yield of a colony in a year she headed it. */
 data class QueenYieldRow(val colonyId: UUID, val colonyName: String?, val yield: RemovalYield)
 
-/** KO-06, KO-03: a Körung result of the queen; [withinLimits] is null when no trait could be checked. */
-data class QueenKoerungRow(val result: KoerungResult, val withinLimits: Boolean?)
+/** KO-06, KO-03: a Körung result of the queen; [withinLimits] is null when no trait could be checked; [papers] are its attachments (KO-05). */
+data class QueenKoerungRow(val result: KoerungResult, val withinLimits: Boolean?, val papers: Int = 0)
 
 /** KO-06: the traits of a colony in a year she headed it. */
 data class QueenTraitRow(val colonyId: UUID, val colonyName: String?, val traits: SeasonTraits)
@@ -111,6 +112,7 @@ class QueenViewModel @AssistedInject constructor(
     removals: HarvestRemovalRepository,
     assessments: BreedingAssessmentRepository,
     koerung: KoerungRepository,
+    attachments: AttachmentRepository,
     inspections: InspectionRepository,
     premium: PremiumAccess,
     private val clock: Clock,
@@ -136,9 +138,13 @@ class QueenViewModel @AssistedInject constructor(
         val removals: List<HarvestRemoval>,
         val assessments: List<BreedingAssessment>,
         val koerung: List<KoerungResult>,
+        val paperCounts: Map<UUID, Int>,
         val inspections: List<Inspection>,
         val breedingOpen: Boolean,
     )
+
+    /** What the page reads besides the queens, the colonies and their tests. */
+    private data class Extras(val koerung: List<KoerungResult>, val inspections: List<Inspection>, val breedingOpen: Boolean, val paperCounts: Map<UUID, Int>)
 
     private val sources = combine(
         queens.observeAll(),
@@ -149,16 +155,18 @@ class QueenViewModel @AssistedInject constructor(
         ) { colonyList, needles, sugars, removed, assessed ->
             listOf(colonyList, needles, sugars, removed, assessed)
         },
-        combine(koerung.observeAll(), inspections.observeAll(), premium.open) { results, inspected, open -> Triple(results, inspected, open) },
+        combine(koerung.observeAll(), inspections.observeAll(), premium.open, attachments.observePaperCounts()) { results, inspected, open, papers ->
+            Extras(results, inspected, open, papers)
+        },
     ) { queenList, assignments, names, rest, more ->
         @Suppress("UNCHECKED_CAST")
         Sources(
             queenList, assignments, names, rest[0] as List<Colony>, rest[1] as List<NeedleTest>, rest[2] as List<SugarTest>, rest[3] as List<HarvestRemoval>,
-            rest[4] as List<BreedingAssessment>, more.first, more.second, more.third,
+            rest[4] as List<BreedingAssessment>, more.koerung, more.paperCounts, more.inspections, more.breedingOpen,
         )
     }
 
-    val state: StateFlow<QueenState> = combine(sources, ending) { (queenList, assignments, names, colonyList, needles, sugars, removed, assessed, koerungResults, inspected, breedingOpen), ending ->
+    val state: StateFlow<QueenState> = combine(sources, ending) { (queenList, assignments, names, colonyList, needles, sugars, removed, assessed, koerungResults, paperCounts, inspected, breedingOpen), ending ->
         val queen = queenList.firstOrNull { it.meta.id == id } ?: return@combine QueenState(loading = false, closed = true)
         val byId = queenList.associateBy { it.meta.id }
         val pedigree = Queens.pedigree(queen, queenList)
@@ -176,7 +184,7 @@ class QueenViewModel @AssistedInject constructor(
             varroa = varroaRows(needles, sugars, assignments, queenList).filter { it.queen?.id == id },
             assessments = assessmentsOf(id, assignments, assessed, names, today().year),
             yields = yieldsOf(id, assignments, removed, names, today().year),
-            koerung = koerungResults.filter { it.queenId == id }.sortedByDescending { it.date }.map { QueenKoerungRow(it, Koerung.withinLimits(it.counts)) },
+            koerung = koerungResults.filter { it.queenId == id }.sortedByDescending { it.date }.map { QueenKoerungRow(it, Koerung.withinLimits(it.counts), paperCounts[it.meta.id] ?: 0) },
             traits = traitsOf(id, assignments, inspected, names, today().year),
             breedingOpen = breedingOpen,
             exclusion = Queens.currentOfQueen(id, assignments)?.let { current -> colonyList.firstOrNull { it.meta.id == current.colonyId }?.breedingExclusion },

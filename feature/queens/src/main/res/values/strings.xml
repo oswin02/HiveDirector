@@ -234,4 +234,8 @@
     <string name="queens_koerung_verdict_within">All features checked are within the limits.</string>
     <string name="queens_koerung_verdict_outside">Outside the limits: %1$s.</string>
     <string name="queens_koerung_not_approval">This is no approval; the association decides on that.</string>
+    <string name="queens_koerung_papers_title">Paper of the Körstelle (%1$d of %2$d)</string>
+    <string name="queens_koerung_papers_limit">A Körung result holds at most %1$d papers.</string>
+    <string name="queens_koerung_papers_remove">The paper is removed from this Körung result.</string>
+    <string name="queens_koerung_papers_count">Papers: %1$d</string>
 </resources>

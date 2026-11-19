@@ -1,5 +1,7 @@
 package de.oswaldpitscheider.hivedirector.feature.queens
 
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -12,6 +14,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -21,13 +24,18 @@ import de.oswaldpitscheider.hivedirector.core.model.KoerungKind
 import de.oswaldpitscheider.hivedirector.core.model.KoerungSample
 import de.oswaldpitscheider.hivedirector.core.model.KoerungTrait
 import de.oswaldpitscheider.hivedirector.core.model.calculation.KoerungLimits
+import de.oswaldpitscheider.hivedirector.core.ui.attachment.AttachmentBlock
+import de.oswaldpitscheider.hivedirector.core.ui.attachment.AttachmentBlockActions
+import de.oswaldpitscheider.hivedirector.core.ui.attachment.AttachmentBlockTexts
 import de.oswaldpitscheider.hivedirector.core.ui.component.AppTopBar
 import de.oswaldpitscheider.hivedirector.core.ui.component.ConfirmDeleteDialog
 import de.oswaldpitscheider.hivedirector.core.ui.component.DateField
 import de.oswaldpitscheider.hivedirector.core.ui.component.DropdownField
 import de.oswaldpitscheider.hivedirector.core.ui.component.FormActions
 import de.oswaldpitscheider.hivedirector.core.ui.component.FormTextField
+import de.oswaldpitscheider.hivedirector.core.ui.diagnostics.LocalErrorLog
 import de.oswaldpitscheider.hivedirector.core.ui.layout.ReadableScaffold
+import de.oswaldpitscheider.hivedirector.core.ui.share.AttachmentSharing
 import de.oswaldpitscheider.hivedirector.core.ui.state.LoadingIndicator
 import java.util.UUID
 
@@ -37,6 +45,8 @@ internal fun KoerungEditScreen(
     id: UUID?,
     queenId: UUID?,
     onClose: () -> Unit,
+    onTakePhoto: (remaining: Int) -> Unit,
+    onOpenSync: () -> Unit,
     viewModel: KoerungEditViewModel = hiltViewModel<KoerungEditViewModel, KoerungEditViewModel.Factory>(
         key = "koerung/$id/$queenId",
         creationCallback = { it.create(id, queenId) },
@@ -44,6 +54,10 @@ internal fun KoerungEditScreen(
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     LaunchedEffect(state.closed) { if (state.closed) onClose() }
+    val papers by viewModel.papers.state.collectAsStateWithLifecycle()
+    val context = LocalContext.current
+    val log = LocalErrorLog.current
+    val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uris -> viewModel.papers.add(uris.map { it.toString() }) }
     ReadableScaffold(topBar = { AppTopBar(stringResource(if (state.isNew) R.string.queens_koerung_new else R.string.queens_koerung_edit), onBack = onClose) }) { padding ->
         if (state.loading) {
             LoadingIndicator(Modifier.padding(padding))
@@ -81,6 +95,31 @@ internal fun KoerungEditScreen(
                 }
             }
             KoerungVerdict(state.withinLimits, state.outside)
+            // KO-05: the papers of the Körstelle, shown with a closed gate too but then neither added nor removed (QN-17).
+            AttachmentBlock(
+                state = papers,
+                limit = viewModel.papers.limit,
+                texts = AttachmentBlockTexts(
+                    title = stringResource(R.string.queens_koerung_papers_title, papers.count, viewModel.papers.limit),
+                    limit = stringResource(R.string.queens_koerung_papers_limit, viewModel.papers.limit),
+                    removeText = stringResource(R.string.queens_koerung_papers_remove),
+                ),
+                actions = AttachmentBlockActions(
+                    loadSaved = viewModel.papers::bytes,
+                    onTake = { onTakePhoto(viewModel.papers.limit - papers.count) },
+                    onChooseFile = { picker.launch(arrayOf("image/*", "application/pdf")) },
+                    onOpenPdf = { AttachmentSharing.open(context, it.fileKey, it.mimeType, share = false, log) },
+                    onShare = { AttachmentSharing.open(context, it.fileKey, it.mimeType, share = true, log) },
+                    onRequestRemove = viewModel.papers::requestRemove,
+                    onConfirmRemove = viewModel.papers::confirmRemove,
+                    onDismissRemove = viewModel.papers::dismissRemove,
+                    onRemovePending = viewModel.papers::removePending,
+                    onDismissHint = viewModel::dismissHint,
+                    onOpenSync = onOpenSync,
+                    onMessageShown = viewModel.papers::messageShown,
+                ),
+                editable = state.breedingOpen,
+            )
             FormActions(onSave = viewModel::save, onDelete = if (state.isNew) null else viewModel::requestDelete)
         }
     }
