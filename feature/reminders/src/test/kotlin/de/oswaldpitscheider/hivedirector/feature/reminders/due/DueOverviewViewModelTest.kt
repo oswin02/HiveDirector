@@ -2,7 +2,10 @@ package de.oswaldpitscheider.hivedirector.feature.reminders.due
 
 import de.oswaldpitscheider.hivedirector.core.testing.CHANGED_AT
 import de.oswaldpitscheider.hivedirector.core.testing.FakeApiaryRepository
+import de.oswaldpitscheider.hivedirector.core.testing.FakeBreedingAssessmentRepository
 import de.oswaldpitscheider.hivedirector.core.testing.FakeColonyRepository
+import de.oswaldpitscheider.hivedirector.core.testing.FakePremiumAccess
+import de.oswaldpitscheider.hivedirector.core.testing.assessment
 import de.oswaldpitscheider.hivedirector.core.testing.FakeHarvestContainerRepository
 import de.oswaldpitscheider.hivedirector.core.model.HarvestContainer
 import de.oswaldpitscheider.hivedirector.core.testing.testMeta
@@ -42,6 +45,8 @@ class DueOverviewViewModelTest {
     private val inspections = FakeInspectionRepository()
     private val treatments = FakeTreatmentRepository()
     private val tasks = FakeTaskRepository()
+    private val assessments = FakeBreedingAssessmentRepository()
+    private val premium = FakePremiumAccess()
     private val hives = FakeHiveRepository().apply { hives.value = emptyList() }
     private val apiaries = FakeApiaryRepository().apply { apiaries.value = emptyList() }
     private val linde = colony("Linde").copy(inspectionIntervalDays = 7)
@@ -56,7 +61,7 @@ class DueOverviewViewModelTest {
     private val containers = FakeHarvestContainerRepository()
 
     private fun overview() = DueOverviewViewModel(
-        DueItemsSource(colonies, inspections, treatments, tasks, settings, hives, computation),
+        DueItemsSource(colonies, inspections, treatments, tasks, settings, hives, assessments, premium, computation),
         tasks,
         apiaries,
         persons,
@@ -304,5 +309,25 @@ class DueOverviewViewModelTest {
         assertEquals(ContainerLabel("Eimer 1"), rows.single { it.taskId == stir.meta.id }.container)
         assertEquals(ContainerLabel(null), rows.single { it.taskId == bottle.meta.id }.container)
         assertEquals(listOf(null, null), rows.map { it.groupKey })
+    }
+
+    @Test
+    fun `RM-40 an open out-wintering is listed with its colony and the assessment to open, and not with a closed gate`() {
+        val open = assessment(linde, 2025, winteringIn = 9)
+        assessments.assessments.value = listOf(open)
+        val view = overview()
+
+        val row = view.state.value.due.single { it.kind == DueKind.OUT_WINTERING }
+
+        assertEquals("out-wintering/${open.meta.id}", row.key)
+        assertEquals(LocalDate.parse("2026-03-01"), row.date)
+        assertEquals(linde.meta.id, row.colonyId)
+        assertEquals("Linde", row.colonyName)
+        assertEquals(open.meta.id, row.assessmentId)
+        assertEquals(2025, row.year)
+
+        premium.open.value = false
+
+        assertTrue(view.state.value.due.none { it.kind == DueKind.OUT_WINTERING })
     }
 }

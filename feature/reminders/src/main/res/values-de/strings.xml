@@ -50,6 +50,7 @@
     <string name="reminders_due_done">Erledigt</string>
     <string name="reminders_due_overdue">Überfällig · %1$s</string>
     <string name="reminders_due_inspection">Durchsicht von %1$s</string>
+    <string name="reminders_due_out_wintering">Auswinterung %1$d offen</string>
     <string name="reminders_due_withdrawal">Wartezeit endet: %1$s</string>
     <string name="reminders_mark_done">Als erledigt markieren</string>
     <string name="reminders_mark_open">Als nicht erledigt markieren</string>
@@ -75,6 +76,10 @@
     <plurals name="reminders_summary_withdrawals">
         <item quantity="one">%1$d Wartezeit endet</item>
         <item quantity="other">%1$d Wartezeiten enden</item>
+    </plurals>
+    <plurals name="reminders_summary_out_winterings">
+        <item quantity="one">%1$d Auswinterung offen</item>
+        <item quantity="other">%1$d Auswinterungen offen</item>
     </plurals>
     <plurals name="reminders_summary_tasks">
         <item quantity="one">%1$d Aufgabe</item>

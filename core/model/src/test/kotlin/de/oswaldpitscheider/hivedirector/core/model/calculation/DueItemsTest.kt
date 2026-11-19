@@ -1,5 +1,6 @@
 package de.oswaldpitscheider.hivedirector.core.model.calculation
 
+import de.oswaldpitscheider.hivedirector.core.model.BreedingAssessment
 import de.oswaldpitscheider.hivedirector.core.model.Colony
 import de.oswaldpitscheider.hivedirector.core.model.ColonyStatus
 import de.oswaldpitscheider.hivedirector.core.model.Inspection
@@ -26,11 +27,18 @@ class DueItemsTest {
     private fun task(title: String, due: String, colony: Colony? = null, done: Boolean = false) =
         Task(testMeta(), colony?.meta?.id, LocalDate.parse(due), title, doneAt = if (done) Instant.parse("2026-06-01T08:00:00Z") else null)
 
+    private fun assessment(colony: Colony, year: Int, wintering: Pair<Int?, Int?>, deleted: Boolean = false) =
+        BreedingAssessment(
+            if (deleted) testMeta().delete(Instant.parse("2026-06-01T08:00:00Z"), java.util.UUID(0, 1)) else testMeta(),
+            colony.meta.id, year, winteringIn = wintering.first, winteringOut = wintering.second,
+        )
+
     private fun items(
         inspections: List<Inspection> = emptyList(),
         treatments: List<Treatment> = emptyList(),
         tasks: List<Task> = emptyList(),
-    ) = DueItems.list(listOf(linde, akazie, sold), emptyList(), inspections, treatments, tasks, SeasonIntervals.DEFAULT, today)
+        assessments: List<BreedingAssessment> = emptyList(),
+    ) = DueItems.list(listOf(linde, akazie, sold), emptyList(), inspections, treatments, tasks, SeasonIntervals.DEFAULT, today, assessments)
 
     @Test
     fun `RM-37 inspections, withdrawal ends and open tasks sorted by date, overdue first`() {
@@ -88,5 +96,43 @@ class DueItemsTest {
 
         assertEquals(all.filterNot { it is DueItem.TaskDue && it.task == others }, shown)
         assertEquals(listOf(anyone), DueItems.mine(all, null).filterIsInstance<DueItem.TaskDue>().map { it.task })
+    }
+
+    @Test
+    fun `RM-40 an assessment with an in-wintering and no out-wintering is due on 1 March of the next year, overdue once it has passed`() {
+        val overdue = assessment(linde, 2025, 9 to null)
+        val coming = assessment(akazie, 2026, 8 to null)
+
+        val list = items(assessments = listOf(coming, overdue)).filterIsInstance<DueItem.OutWinteringOpen>()
+
+        assertEquals(
+            listOf(DueItem.OutWinteringOpen(overdue, linde), DueItem.OutWinteringOpen(coming, akazie)),
+            list,
+        )
+        assertEquals(listOf(LocalDate.parse("2026-03-01"), LocalDate.parse("2027-03-01")), list.map { it.date })
+    }
+
+    @Test
+    fun `RM-40 no item for an entered out-wintering, a missing in-wintering, an inactive colony or a deleted assessment`() {
+        val list = items(
+            assessments = listOf(
+                assessment(linde, 2024, 9 to 7),
+                assessment(linde, 2025, null to null),
+                assessment(sold, 2025, 9 to null),
+                assessment(akazie, 2025, 9 to null, deleted = true),
+            ),
+        )
+
+        assertEquals(emptyList<DueItem>(), list.filterIsInstance<DueItem.OutWinteringOpen>())
+    }
+
+    @Test
+    fun `RM-40 the open out-wintering is sorted among the others by its date and stays when only my tasks are shown`() {
+        val open = assessment(linde, 2025, 9 to null)
+
+        val list = items(inspections = listOf(inspection(akazie, "2026-06-12")), assessments = listOf(open))
+
+        assertEquals(listOf(DueItem.OutWinteringOpen(open, linde), DueItem.InspectionDue(akazie, LocalDate.parse("2026-06-19"))), list)
+        assertEquals(list, DueItems.mine(list, java.util.UUID(0, 5)))
     }
 }

@@ -50,6 +50,7 @@
     <string name="reminders_due_done">Done</string>
     <string name="reminders_due_overdue">Overdue · %1$s</string>
     <string name="reminders_due_inspection">Inspection of %1$s</string>
+    <string name="reminders_due_out_wintering">Out-wintering %1$d open</string>
     <string name="reminders_due_withdrawal">Withdrawal ends: %1$s</string>
     <string name="reminders_mark_done">Mark as done</string>
     <string name="reminders_mark_open">Mark as not done</string>
@@ -75,6 +76,10 @@
     <plurals name="reminders_summary_withdrawals">
         <item quantity="one">%1$d withdrawal period ends</item>
         <item quantity="other">%1$d withdrawal periods end</item>
+    </plurals>
+    <plurals name="reminders_summary_out_winterings">
+        <item quantity="one">%1$d out-wintering open</item>
+        <item quantity="other">%1$d out-winterings open</item>
     </plurals>
     <plurals name="reminders_summary_tasks">
         <item quantity="one">%1$d task</item>

@@ -285,6 +285,8 @@ fun HiveDirectorApp(
                     navigate = backStack::navigate,
                     back = { backStack.back() },
                     openColony = { backStack.navigate(ColonyDetailRoute(it)) },
+                    // RM-40: an open out-wintering opens the breeding assessment of its colony and year.
+                    openAssessment = { colonyId, assessmentId -> backStack.navigate(AssessmentEditRoute(assessmentId, colonyId)) },
                 )
                 settingsEntries(back = { backStack.back() }, navigate = { backStack.navigate(it) }, permissions = { NotificationPermissionStatus() })
                 harvestEntries(

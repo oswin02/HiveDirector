@@ -56,6 +56,7 @@ internal fun DueOverviewScreen(
     onAdd: () -> Unit,
     onOpenColony: (UUID) -> Unit,
     onOpenTask: (UUID) -> Unit,
+    onOpenAssessment: (colonyId: UUID, assessmentId: UUID) -> Unit,
     onShowAllDone: () -> Unit,
     viewModel: DueOverviewViewModel = hiltViewModel(),
 ) {
@@ -98,7 +99,7 @@ internal fun DueOverviewScreen(
                 group.entries.forEach { entry ->
                     when (entry) {
                         is DueEntry.Single -> item(key = entry.key) {
-                            DueItemCard(entry.row, group.group, dueChipDate(entry.date, locale), onOpenColony, onOpenTask, viewModel)
+                            DueItemCard(entry.row, group.group, dueChipDate(entry.date, locale), onOpenColony, onOpenTask, onOpenAssessment, viewModel)
                         }
                         is DueEntry.ApiaryInspections -> {
                             item(key = entry.key) {
@@ -107,7 +108,7 @@ internal fun DueOverviewScreen(
                             if (entry.expanded) {
                                 items(entry.rows, key = { it.key }) { row ->
                                     Box(Modifier.padding(start = 24.dp)) {
-                                        DueItemCard(row, group.group, dueChipDate(row.date, locale), onOpenColony, onOpenTask, viewModel)
+                                        DueItemCard(row, group.group, dueChipDate(row.date, locale), onOpenColony, onOpenTask, onOpenAssessment, viewModel)
                                     }
                                 }
                             }
@@ -126,7 +127,7 @@ internal fun DueOverviewScreen(
                                 // Inside the row each task names its colony.
                                 items(entry.rows, key = { it.key }) { row ->
                                     Box(Modifier.padding(start = 24.dp)) {
-                                        DueItemCard(row.copy(title = colonyLabel(row.colonyName), colonyName = null, personName = null), group.group, dueChipDate(row.date, locale), onOpenColony, onOpenTask, viewModel)
+                                        DueItemCard(row.copy(title = colonyLabel(row.colonyName), colonyName = null, personName = null), group.group, dueChipDate(row.date, locale), onOpenColony, onOpenTask, onOpenAssessment, viewModel)
                                     }
                                 }
                             }
@@ -176,13 +177,21 @@ private fun DueItemCard(
     date: String,
     onOpenColony: (UUID) -> Unit,
     onOpenTask: (UUID) -> Unit,
+    onOpenAssessment: (colonyId: UUID, assessmentId: UUID) -> Unit,
     viewModel: DueOverviewViewModel,
 ) {
     DueItemCard(
         row = row,
         group = group,
         date = date,
-        onClick = { if (row.taskId != null) onOpenTask(row.taskId) else row.colonyId?.let(onOpenColony) },
+        onClick = {
+            when {
+                row.taskId != null -> onOpenTask(row.taskId)
+                // RM-40: an open out-wintering opens its assessment.
+                row.assessmentId != null && row.colonyId != null -> onOpenAssessment(row.colonyId, row.assessmentId)
+                else -> row.colonyId?.let(onOpenColony)
+            }
+        },
         onDone = row.taskId?.let { id -> { viewModel.setDone(id, true) } },
     )
 }
@@ -247,6 +256,7 @@ private fun DueItemCard(row: DueRow, group: DueGroup, date: String, onClick: () 
     val headline = when (row.kind) {
         DueKind.INSPECTION -> stringResource(R.string.reminders_due_inspection, colonyLabel(row.title))
         DueKind.WITHDRAWAL -> stringResource(R.string.reminders_due_withdrawal, row.title.orEmpty())
+        DueKind.OUT_WINTERING -> stringResource(R.string.reminders_due_out_wintering, row.year ?: 0)
         DueKind.TASK -> row.title.orEmpty()
     }
     // The inspection names the colony in its headline already. WA-03, HV-30: a task names its apiary or container and person.

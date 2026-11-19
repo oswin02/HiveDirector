@@ -1,5 +1,6 @@
 package de.oswaldpitscheider.hivedirector.core.model.calculation
 
+import de.oswaldpitscheider.hivedirector.core.model.BreedingAssessment
 import de.oswaldpitscheider.hivedirector.core.model.Colony
 import de.oswaldpitscheider.hivedirector.core.model.Task
 import de.oswaldpitscheider.hivedirector.core.model.Treatment
@@ -32,5 +33,19 @@ class DueSummaryTest {
         val apiaryOf = mapOf(a.meta.id to orchard, b.meta.id to orchard, c.meta.id to forest)
 
         assertEquals(DueSummary(inspections = 4, apiaries = 2, withdrawalEnds = 1, tasks = 1), DueSummary.of(items, apiaryOf))
+    }
+
+    @Test
+    fun `RM-40 RM-38 the open out-winterings of the day are counted`() {
+        val a = colony()
+        val items = listOf(
+            DueItem.OutWinteringOpen(BreedingAssessment(testMeta(), a.meta.id, 2025, winteringIn = 9), a),
+            DueItem.OutWinteringOpen(BreedingAssessment(testMeta(), a.meta.id, 2024, winteringIn = 8), a),
+            DueItem.TaskDue(Task(testMeta(), dueDate = day, title = "Gläser"), null),
+        )
+
+        val summary = DueSummary.of(items, emptyMap())
+
+        assertEquals(DueSummary(inspections = 0, apiaries = 0, withdrawalEnds = 0, tasks = 1, outWinterings = 2), summary)
     }
 }

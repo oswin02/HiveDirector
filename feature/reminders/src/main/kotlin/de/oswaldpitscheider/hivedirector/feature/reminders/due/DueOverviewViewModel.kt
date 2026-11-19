@@ -25,7 +25,7 @@ import java.time.ZoneId
 import java.util.UUID
 import javax.inject.Inject
 
-enum class DueKind { INSPECTION, WITHDRAWAL, TASK }
+enum class DueKind { INSPECTION, WITHDRAWAL, OUT_WINTERING, TASK }
 
 /**
  * One line of the due overview. [title] is the colony's name for an inspection, the product for a
@@ -41,6 +41,10 @@ data class DueRow(
     val colonyId: UUID?,
     val colonyName: String?,
     val taskId: UUID? = null,
+    /** RM-40: the breeding assessment of an open out-wintering, which a tap opens. */
+    val assessmentId: UUID? = null,
+    /** RM-40: the year of the in-wintering of an open out-wintering. */
+    val year: Int? = null,
     /** LO-09, LO-10: the apiary of the colony, or of a task about an apiary (WA-03), for grouping and filtering. */
     val apiaryId: UUID? = null,
     /** WA-03: the apiary a task is about. */
@@ -185,6 +189,11 @@ private fun DueItem.toRow(
         DueRow("inspection/${colony.meta.id}", DueKind.INSPECTION, date, names[colony.meta.id], colony.meta.id, names[colony.meta.id], apiaryId = apiaryOf[colony.meta.id])
     is DueItem.WithdrawalEnds ->
         DueRow("treatment/${treatment.meta.id}", DueKind.WITHDRAWAL, date, treatment.product, treatment.colonyId, names[treatment.colonyId], apiaryId = apiaryOf[treatment.colonyId])
+    is DueItem.OutWinteringOpen ->
+        DueRow(
+            "out-wintering/${assessment.meta.id}", DueKind.OUT_WINTERING, date, names[colony.meta.id], colony.meta.id, names[colony.meta.id],
+            assessmentId = assessment.meta.id, year = assessment.year, apiaryId = apiaryOf[colony.meta.id],
+        )
     is DueItem.TaskDue -> {
         val colonyId = task.colonyId
         DueRow(

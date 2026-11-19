@@ -33,12 +33,19 @@ data class BatchTaskRoute(val colonyIds: List<UUID>) : NavKey
  * Screens of this feature, wired into the app's navigation by `:app` (ADR 0018). [openColony] opens the
  * colony detail, which belongs to another feature.
  */
-fun EntryProviderScope<NavKey>.remindersEntries(navigate: (NavKey) -> Unit, back: () -> Unit, openColony: (UUID) -> Unit) {
+fun EntryProviderScope<NavKey>.remindersEntries(
+    navigate: (NavKey) -> Unit,
+    back: () -> Unit,
+    openColony: (UUID) -> Unit,
+    /** RM-40: opens the breeding assessment of an open out-wintering, which belongs to another feature. */
+    openAssessment: (colonyId: UUID, assessmentId: UUID) -> Unit,
+) {
     entry<DueOverviewRoute> {
         DueOverviewScreen(
             onAdd = { navigate(TaskEditRoute(null)) },
             onOpenColony = openColony,
             onOpenTask = { navigate(TaskEditRoute(it)) },
+            onOpenAssessment = openAssessment,
             onShowAllDone = { navigate(DoneTasksRoute) },
         )
     }
