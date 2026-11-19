@@ -1,0 +1,4 @@
+title=Betriebsanleitung
+version=Version
+date=Stand
+contents=Inhalt

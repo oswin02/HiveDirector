@@ -1,0 +1,4 @@
+title=User manual
+version=Version
+date=As of
+contents=Contents

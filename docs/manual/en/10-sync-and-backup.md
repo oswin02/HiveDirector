@@ -1,0 +1,47 @@
+# Sync and Backup
+
+The app works completely on your phone and needs no connection. With **Sync** you keep several phones at the same state and back up your data outside the phone. It is optional.
+
+## Setting up the sync
+
+1. Open **More** → **Sync**.
+2. Tap **Choose folder** and choose a folder in Android's dialog, for example in Google Drive or Nextcloud. You do the same on every further phone with the same folder. You need no account with HiveDirector.
+3. From now on the app syncs by itself.
+
+<!-- screen: Sync -->
+
+![The sync](../../screenshots/en-13-sync.png)
+
+The page shows the **Folder**, the **Last sync** and the **Status**: **Ready**, **Syncing…** or **Error**. With **Sync now** you start it by hand, with **Choose another folder** you change, with **Disconnect folder** you end it.
+
+The app syncs when you open it, five seconds after the last change and by hand on request. Photos and receipts lie as **Attachments** next to the sync file in the folder.
+
+> **Warning:** Without a sync folder your data is lost with the phone if it breaks, also photos and receipts. Android also backs up entries and settings in your Google account, but not the sync folder. After changing phones you choose the folder again.
+
+## When things fit together or not
+
+If you changed the same thing on two phones, the app keeps the newer change and tells you under **Notices from the last sync**. Such notices stay until the next sync replaces them. As long as there are unread ones, "More" shows a dot.
+
+Typical notices:
+
+- **Deleted and changed afterwards:** The item stays.
+- **Changed on two devices at the same time:** Only one change was taken over.
+- **Two open placements or overlapping placements:** Check them at the colony and end one.
+- **Not synced for more than 180 days:** Data may be missing.
+
+If the app shows **Connection lost**, Android withdrew access to the folder or the folder was moved. Choose the folder again. Your data on the phone stays unchanged. If the sync file is damaged or comes from a newer app, the app writes nothing into it and shows a message.
+
+## Further folders for Business
+
+For the area Business there are folders of their own, so that only those who get the folder in the storage app can read it:
+
+- **Connect business folder:** for bookings, customers, products and sales. Every phone with this folder sees everything.
+- **Connect person folder:** for the working hours and trips of one person. First choose **This is me** under **More** → **People**.
+
+<!-- screen: Sync folders -->
+
+By disconnecting the business folder you remove the business data from this phone, the folder keeps it. A phone that is never disconnected keeps the last state.
+
+## Android backup and a new phone
+
+Android backs up entries and settings in your Google account if you have not switched the backup off in Android's settings. A new phone gets them back, but not the sync folder and not the state of the sync. You choose the folder again, and the phone counts as a new device.

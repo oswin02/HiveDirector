@@ -1,0 +1,47 @@
+# Sync und Sicherung
+
+Die App arbeitet vollständig auf deinem Telefon und braucht keine Verbindung. Mit der **Synchronisation** hältst du mehrere Telefone auf demselben Stand und sicherst deine Daten außerhalb des Telefons. Sie ist freiwillig.
+
+## Die Synchronisation einrichten
+
+1. Öffne **Mehr** → **Synchronisation**.
+2. Tippe auf **Ordner wählen** und wähle im Dialog von Android einen Ordner, zum Beispiel in Google Drive oder Nextcloud. Dasselbe tust du auf jedem weiteren Telefon mit demselben Ordner. Ein Konto bei HiveDirector brauchst du nicht.
+3. Die App synchronisiert von jetzt an selbst.
+
+<!-- screen: Sync -->
+
+![Die Synchronisation](../../screenshots/de-13-sync.png)
+
+Die Seite zeigt den **Ordner**, die **Letzte Synchronisation** und den **Status**: **Bereit**, **Synchronisiert …** oder **Fehler**. Mit **Jetzt synchronisieren** startest du sie von Hand, mit **Anderen Ordner wählen** wechselst du, mit **Ordner trennen** beendest du sie.
+
+Die App synchronisiert, wenn du sie öffnest, fünf Sekunden nach der letzten Änderung und auf Wunsch von Hand. Fotos und Belege liegen als **Anhänge** neben der Sync-Datei im Ordner.
+
+> **Achtung:** Ohne Sync-Ordner gehen deine Daten mit dem Telefon verloren, wenn es kaputt geht, auch Fotos und Belege. Android sichert Einträge und Einstellungen zusätzlich in deinem Google-Konto, aber nicht den Sync-Ordner. Du wählst den Ordner nach einem Telefonwechsel neu aus.
+
+## Wenn etwas zusammenpasst oder nicht
+
+Hast du auf zwei Telefonen dasselbe geändert, behält die App die jüngere Änderung und sagt es dir unter **Hinweise der letzten Synchronisation**. Solche Hinweise bleiben stehen, bis die nächste Synchronisation sie ersetzt. Solange es ungelesene gibt, zeigt „Mehr“ einen Punkt.
+
+Typische Hinweise:
+
+- **Gelöscht und danach geändert:** Das Element bleibt erhalten.
+- **Auf zwei Geräten gleichzeitig geändert:** Nur eine Änderung wurde übernommen.
+- **Zwei offene Belegungen oder überschneidende Belegungen:** Prüfe sie am Volk und beende eine.
+- **Länger als 180 Tage nicht synchronisiert:** Es können Daten fehlen.
+
+Zeigt die App **Verbindung verloren**, hat Android den Zugriff auf den Ordner entzogen oder der Ordner wurde verschoben. Wähle den Ordner neu. Deine Daten auf dem Telefon bleiben unverändert. Ist die Sync-Datei beschädigt oder stammt von einer neueren App, schreibt die App nichts hinein und zeigt eine Meldung.
+
+## Weitere Ordner für Business
+
+Für den Bereich Business gibt es eigene Ordner, damit nur lesen kann, wer den Ordner in der Speicher-App erhält:
+
+- **Business-Ordner verbinden:** für Buchungen, Kunden, Produkte und Verkäufe. Jedes Telefon mit diesem Ordner sieht alles.
+- **Personenordner verbinden:** für die Arbeitszeiten und Fahrten einer Person. Wähle vorher unter **Mehr** → **Personen** **Das bin ich**.
+
+<!-- screen: Sync folders -->
+
+Mit „Business-Ordner trennen“ entfernst du die Geschäftsdaten von diesem Telefon, der Ordner behält sie. Ein Telefon, das nie getrennt wird, behält den letzten Stand.
+
+## Android-Sicherung und ein neues Telefon
+
+Android sichert Einträge und Einstellungen in deinem Google-Konto, wenn du die Sicherung in den Android-Einstellungen nicht abgeschaltet hast. Ein neues Telefon bekommt sie zurück, aber nicht den Sync-Ordner und nicht den Stand der Synchronisation. Du wählst den Ordner neu, und das Telefon zählt als neues Gerät.

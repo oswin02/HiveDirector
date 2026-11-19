@@ -1,0 +1,65 @@
+# Aufgaben und Fälliges
+
+Der Bereich **Fällig** zeigt dir auf einen Blick, was ansteht: Durchsichten, das Ende von Wartezeiten, offene Auswinterungen und deine Aufgaben. Die App erinnert dich zusätzlich mit einer Benachrichtigung.
+
+## Die Übersicht Fällig
+
+Die Einträge sind nach **Überfällig**, **Diese Woche** und **Später** gruppiert. Ein Symbol zeigt die Art, ein Datumsfeld den Tag. Durchsichten, die an einem Bienenstand fällig sind, stehen in einer Zeile. Du kannst nach Bienenstand filtern und mit **Nur meine** nur die Aufgaben sehen, die dir zugeteilt sind.
+
+<!-- screen: Due overview -->
+
+![Die Übersicht Fällig](../../screenshots/de-9-due.png)
+
+- Ein Tipp auf einen Eintrag öffnet das Volk oder die Aufgabe.
+- Bei einer Aufgabe hakst du sie ab oder machst sie wieder offen. Erledigte Aufgaben der letzten 14 Tage stehen darunter, **Alle erledigten anzeigen** öffnet die ganze Liste.
+- Eine Aufgabe für mehrere Völker eines Bienenstands steht in einer Zeile.
+
+<!-- screen: Done tasks -->
+
+> **Tipp:** Wann eine Durchsicht fällig ist, ergibt sich aus der letzten Durchsicht plus dem Intervall des Volks. Ohne eigenes Intervall gilt das Intervall der Saison. Beides stellst du ein (siehe „Einstellungen“).
+
+## Eine Aufgabe anlegen
+
+1. Tippe unter **Fällig** auf das **+** (**Aufgabe hinzufügen**). Aufgaben legst du auch am Volk, am Bienenstand, am Behälter und an einer Charge an.
+2. Gib den **Titel** ein und wähle **Fällig am**. Das Datum darf auch in der Zukunft liegen.
+3. Wähle optional ein **Volk**, einen **Bienenstand** oder einen **Honigbehälter**. Eine Aufgabe gehört zu höchstens einem davon.
+4. Wähle, wer **Zuständig** ist. Voreingestellt ist die Person dieses Telefons, oder **Alle**.
+5. **Speichern**.
+
+<!-- screen: Task edit -->
+
+Aufgaben, die du für mehrere Völker brauchst, legst du in der Liste der Völker eines Stands an: wähle die Völker und tippe auf **Aufgabe**.
+
+## Benachrichtigungen
+
+Die App meldet Fälliges an seinem Tag zur eingestellten Uhrzeit (voreingestellt 8:00), ohne Server und ohne Verbindung. Unter **Einstellungen** stellst du die **Uhrzeit der Benachrichtigungen** ein.
+
+> **Tipp:** Erlaubt Android keine Benachrichtigungen, siehst du oben unter **Fällig** einen Hinweis. Ohne Erlaubnis funktioniert alles, die App zeigt Fälliges dann nur in der App.
+
+## Vorlagen
+
+Eine **Vorlage** hält eine Behandlung, eine Aufgabe oder eine Durchsicht fest, die du oft brauchst. Du findest sie unter **Mehr** → **Vorlagen**.
+
+1. Tippe auf **Vorlage hinzufügen** und wähle die Art. Sie lässt sich später nicht mehr ändern.
+2. Gib den **Namen** und die Felder der Art ein. Bei einer Behandlung bleibt die **Wartezeit in Tagen** leer, wenn du sie jedes Mal neu eingeben willst. Die Zahl steht auf der Packungsbeilage.
+3. Mit **Als Schnellaktion anzeigen** erscheint die Vorlage als Knopf auf der Seite des Volks.
+4. Die Reihenfolge änderst du mit **Nach oben** und **Nach unten**.
+
+<!-- screen: Templates -->
+<!-- screen: Template edit -->
+
+![Vorlagen](../../screenshots/de-19-templates.png)
+
+Wie du eine Vorlage anwendest, steht im Kapitel „Durchsichten“.
+
+## Personen
+
+Unter **Mehr** → **Personen** stehen alle, die im Betrieb arbeiten. Neue Durchsichten, Behandlungen und Aufgaben bekommen die Person dieses Telefons als Bearbeiter.
+
+1. **Person hinzufügen** und den **Namen** eingeben.
+2. Mit **Das bin ich (auf diesem Gerät)** legst du fest, wer das Telefon benutzt.
+3. Wer nicht mehr im Betrieb arbeitet, bekommt den Haken bei **Arbeitet noch im Betrieb** weg, bleibt aber bei seinen alten Einträgen stehen.
+
+<!-- screen: People -->
+
+![Personen](../../screenshots/de-15-people.png)

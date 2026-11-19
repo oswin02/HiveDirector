@@ -1,0 +1,99 @@
+# Königinnen und Zucht
+
+Der Bereich **Zucht** ist für alle, die ihre Königinnen im Blick behalten und neue Völker bilden. Er hat drei Module: **Königinnen**, **Völkerbildung** und **Gebildete Völker**. Rechts steht die Zahl der aktiven Königinnen und der Völker, die du dieses Jahr gebildet hast.
+
+<!-- screen: Queens -->
+
+![Die Startseite der Zucht](../../screenshots/de-29-breeding.png)
+
+## Königinnen
+
+Jede Königin ist ein eigener Eintrag: mit Jahrgang und Zeichenfarbe, Zuchtbuchnummer, Rasse, Linie, Herkunft, Mutter und Vater. Die Liste zeigt die aktiven Königinnen zuerst und die neuesten Jahrgänge vorn, mit dem Volk, das sie führt. **Alle Königinnen zeigen** blendet auch ersetzte, tote, verkaufte und verlorene ein.
+
+### Eine Königin anlegen
+
+1. Öffne **Zucht** → **Königinnen** und tippe auf **Königin hinzufügen**. Am Volk geht das auch mit **Königin hinzufügen**. Dann ist sie gleich dem Volk zugewiesen.
+2. Wähle den **Jahrgang**. Die Zeichenfarbe folgt daraus: Weiß, Gelb, Rot, Grün oder Blau.
+3. Trage die **Zuchtbuchnummer** ein, ob die Königin **Gezeichnet** oder **Geschnitten** ist, die **Rasse** (Carnica, Buckfast, Ligustica, Mellifera, Andere), die **Linie** und die **Herkunft** (Eigene Nachzucht, Züchter, Belegstelle, Gekauft, Schwarm, Unbekannt).
+4. Wähle den **Status** und seit wann (**Seit**): Aktiv, Ersetzt, Tot, Verkauft oder Verloren.
+5. Trage **Mutter** und **Vater** ein, als eigene Königin aus der Liste oder als Text. Beim Vater gibt es **Bekannter Vater (Besamung)**, **Drohnenvolk** und **Unbekannt (eigener Stand)**.
+6. Trage die **Begattung** ein: **Belegstelle**, **Eigener Stand** oder **Besamung**, mit Belegstelle und Datum.
+7. **Speichern**.
+
+<!-- screen: Queen edit -->
+
+### Die Seite einer Königin
+
+Die Seite zeigt alle Angaben und darunter den **Stammbaum** bis zu fünf Generationen, die Völker, die sie geführt hat, deren **Ertrag** in den Jahren ihrer Führung, die **Varroa-Tests** an den Tagen, an denen sie das Volk führte, und die **Körung**.
+
+<!-- screen: Queen page -->
+
+### Eine Königin einem Volk zuweisen oder wechseln
+
+Am Volk wählst du **Königin wechseln**, an der Königin **Einem Volk zuweisen**. Du wählst das Volk oder die Königin und das Datum (heute ist vorgegeben). Hat das Volk schon eine Königin, sagst du, was aus ihr wurde: ersetzt, tot, verloren, verkauft, oder dass ihr Status unverändert bleibt. Beim Speichern endet die alte Zuweisung und die neue beginnt.
+
+<!-- screen: Queen assign -->
+
+## Völkerbildung
+
+Mit der **Völkerbildung** bildest du ein neues Volk und hältst fest, wie es entstand. Du erreichst sie unter **Zucht** → **Völkerbildung** oder auf der Seite eines aktiven Volks mit **Volk bilden**. Beides führt zum selben Formular.
+
+1. Wähle die **Art**:
+   - **Brutableger**: ein neues Volk aus Brutwaben und Bienen eines Volks
+   - **Flugling**: ein neues Volk aus den Flugbienen
+   - **Kunstschwarm**: ein neues Volk aus Bienen, die von mehreren Waben abgestoßen wurden
+   - **Kehrschwarm**: ein Volk aus Bienen, die von den Waben in eine neue Beute gekehrt wurden
+   - **Schwarm eingefangen**: ein eingefangener Schwarm, auf Wunsch mit dem Volk, aus dem er vermutlich kam
+   - **Zukauf**: ein gekauftes Volk oder ein Ableger, mit **Von wem oder woher**
+   - **Paketbienen**: gekaufte Paketbienen
+   - **Völker vereinigen**: zwei Völker werden eins (siehe unten)
+2. Wähle das **Datum** und, bei Ablegern, das **Muttervolk** und die **Entnommenen Brutwaben** und **Entnommenen Futterwaben**. Die Zahl ist freiwillig (0 bis 30).
+3. Gib dem neuen Volk freiwillig einen **Namen**.
+4. Wähle die **Beute des neuen Volks**: eine **Vorhandene leere Beute** oder eine **Neue Beute** mit Nummer, Typ und Bienenstand. Ein Ableger beginnt im Ablegerkasten.
+5. Wähle, was das neue Volk **bekam**: **Eine Weiselzelle**, **Eine Königin** (aus der Liste oder neu angelegt) oder **Noch keine Königin**.
+6. Lass **Folgeaufgaben anlegen** eingeschaltet, wenn die App dir Termine setzen soll. Sie nennen das Volk und sind je nach Art nach 3 bis 35 Tagen fällig, zum Beispiel „Prüfen, ob die Königin angenommen wurde“ oder „Nach Eiern schauen“.
+7. **Speichern**. Das neue Volk, die Beute, die Königin, der Eintrag und die Aufgaben entstehen in einem Schritt. Das Muttervolk bleibt unverändert.
+
+<!-- screen: Colony formation -->
+
+> **Tipp:** Das neue Volk bekommt die Herkunft der gewählten Art. In der Seite des Volks steht dann „Wie das Volk entstand“, mit einem Tipp auf das Muttervolk. Beim Muttervolk steht „Aus diesem Volk gebildete Völker“.
+
+### Völker vereinigen
+
+Wählst du die Art **Völker vereinigen**, fragt das Formular nach dem **Volk, das bleibt**, und dem **Volk, das aufgenommen wird**. Haben beide eine Königin, wählst du, welche bleibt. Das aufgenommene Volk bekommt den Status **Vereinigt** und räumt seine Beute. Die Königin, die nicht bleibt, wird als ersetzt eingetragen.
+
+## Gebildete Völker
+
+Unter **Zucht** → **Gebildete Völker** stehen alle Völkerbildungen, die neuesten zuerst, mit Datum, Art, Muttervolk und neuem Volk. Du filterst nach Jahr und Art. Ein Tipp öffnet die Völkerbildung: Datum, Waben, Herkunft und Notizen lassen sich ändern, Art, Muttervolk und Königin werden angezeigt. **Löschen** entfernt nur den Eintrag, das Volk bleibt.
+
+<!-- screen: Formed colonies -->
+<!-- screen: Formation -->
+
+## Varroa-Tests
+
+Am Volk, im Abschnitt der Königin, stehen die **Varroa-Tests**. Mit **Nadeltest erfassen** trägst du Datum, **Geprüfte Zellen** (100 sind vorgeschlagen) und die **Nach 24 Stunden ausgeräumten Zellen** ein. Die App zeigt das Prozent beim Tippen. Mit **Puderzuckertest erfassen** trägst du **Gewicht mit Bienen**, **Leergewicht** und die **Gezählten Milben** ein. Die App zeigt Bienenzahl und Befall in Prozent.
+
+Dort kannst du auch einen Grund setzen, warum das Volk **Von der Zucht ausgeschlossen** ist: **Kalkbrut**, **Steinbrut** oder **Anderer Grund**. Der Ausschluss steht am Volk und auf der Seite der Königin.
+
+<!-- screen: Varroa tests -->
+<!-- screen: Needle test edit / Powdered sugar test edit -->
+
+## Zuchtbewertung
+
+Am Volk hältst du je Jahr eine **Zuchtbewertung** fest: **Frühjahrsentwicklung** und **Volksstärke zu Beginn der Frühtracht** (1 bis 4 in halben Schritten) und die besetzten **Wabengassen** bei Ein- und Auswinterung. Die App rechnet daraus die **Winterfestigkeit** mit Stufe. Eine frühere Bewertung ohne Auswinterung steht als **Auswinterung offen**, und die App erinnert dich im Frühjahr daran.
+
+<!-- screen: Breeding assessment -->
+<!-- screen: Breeding assessment edit -->
+
+## Körung
+
+Auf der Seite einer Königin trägst du mit **Körergebnis erfassen** ein, was im Körbericht steht: Datum, Art, untersuchte Arbeiterinnen und Drohnen, die drei Mittelwerte (Cubitalindex, Hantelindex, Diskoidalverschiebung) und je Merkmal, wie viele Individuen in welche Klasse fallen. Die App misst nichts nach. Sie speichert deine Zahlen und zeigt, ob sie **Innerhalb der Grenzen** oder **Außerhalb der Grenzen** liegen. Die Grenzen stammen aus den Zuchtrichtlinien für die Carnica und sind keine Zulassung.
+
+Den Körbericht selbst kannst du als Foto oder Datei zum Ergebnis ablegen (bis zu drei). Er muss nicht von einer Körstelle sein, denn viele Imker machen das selbst. Einen Bericht legst du aber trotzdem ab.
+
+<!-- screen: Körung -->
+<!-- screen: Körung edit -->
+
+![Die Körung einer Königin](../../screenshots/de-28-queen-koerung.png)
+
+> **Achtung:** Ein Ergebnis „innerhalb der Grenzen“ ist keine amtliche Körung. Es hilft dir bei der Auslese, ersetzt aber nicht den Körbericht.

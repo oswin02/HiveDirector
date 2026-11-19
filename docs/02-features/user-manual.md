@@ -23,7 +23,7 @@ A complete operating manual for the app, written for beekeepers, in every langua
 ### Content
 | ID | Criterion |
 |---|---|
-| UM-05 | The manual has the chapters: first steps; apiaries and hives; colonies; inspections; tasks and due items; queens and breeding (with colony formation); honey harvest; business (money, stock, sales, time, logbook, evaluations); labels and QR codes; sync and backup; settings; error report; data protection and legal notes; troubleshooting. Each chapter explains what it is for, then the steps for each task, with the names of the screens, buttons and fields as the app shows them. |
+| UM-05 | The manual has the chapters: first steps; apiaries and hives; labels and QR codes; colonies; inspections; tasks and due items; queens and breeding (with colony formation); honey harvest; business (money, stock, sales, time, logbook, evaluations); sync and backup; settings; error report; data protection and legal notes; troubleshooting. Each chapter explains what it is for, then the steps for each task, with the names of the screens, buttons and fields as the app shows them. |
 | UM-06 | Every screen of the [screens list](../05-ui/screens-and-navigation.md) is named in at least one chapter, by its name in that language. The manual describes the app as it is, including the gate as built (BU-02); it does not promise what is only planned. |
 | UM-07 | The manual shows the screenshots of the release in the language of the manual ([ADR 0020](../07-decisions/0020-screenshots-per-release.md)) where they help, with a caption; it does not depend on them for a step. |
 
