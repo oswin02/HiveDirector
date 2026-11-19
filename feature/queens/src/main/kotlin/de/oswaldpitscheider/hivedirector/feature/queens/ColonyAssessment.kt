@@ -38,7 +38,7 @@ fun ColonyAssessment(
             Text(stringResource(R.string.queens_assessment_empty), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(vertical = 8.dp))
         }
         state.rows.forEach { AssessmentRowItem(it, colonyName = null, onClick = { _ -> onOpen(it.assessment.meta.id) }) }
-        OutlinedButton(onClick = onAdd, modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp)) { Text(stringResource(R.string.queens_assessment_add)) }
+        if (state.canAdd) OutlinedButton(onClick = onAdd, modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp)) { Text(stringResource(R.string.queens_assessment_add)) }
     }
 }
 

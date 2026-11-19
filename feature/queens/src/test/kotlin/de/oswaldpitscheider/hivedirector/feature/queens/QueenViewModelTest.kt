@@ -173,4 +173,19 @@ class QueenViewModelTest {
         assertEquals(listOf("Linde" to 2025, "Bach" to 2024), rows.map { it.colonyName to it.row.assessment.year })
         assertEquals(2, rows.first().row.hardiness?.score)
     }
+
+    @Test
+    fun `QN-09 the page lists the daughters of the queen, oldest first, and not queens of other mothers`() {
+        val mother = queen(2023)
+        val younger = queen(2026, motherId = mother.meta.id)
+        val older = queen(2024, motherId = mother.meta.id).copy(line = "Troiseck")
+        val stranger = queen(2025)
+        queens.queens.value = listOf(mother, younger, older, stranger)
+
+        val daughters = viewModel(mother.meta.id).page.daughters
+
+        assertEquals(listOf(2024, 2026), daughters.map { it.year })
+        assertEquals("Troiseck", daughters.first().line)
+        assertTrue(viewModel(stranger.meta.id).page.daughters.isEmpty())
+    }
 }

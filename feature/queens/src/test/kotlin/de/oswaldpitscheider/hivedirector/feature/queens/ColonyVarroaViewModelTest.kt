@@ -2,6 +2,7 @@ package de.oswaldpitscheider.hivedirector.feature.queens
 
 import de.oswaldpitscheider.hivedirector.core.model.BreedingExclusion
 import de.oswaldpitscheider.hivedirector.core.testing.FakeColonyRepository
+import de.oswaldpitscheider.hivedirector.core.testing.FakePremiumAccess
 import de.oswaldpitscheider.hivedirector.core.testing.FakeQueenRepository
 import de.oswaldpitscheider.hivedirector.core.testing.FakeVarroaTestRepository
 import de.oswaldpitscheider.hivedirector.core.testing.MainDispatcherExtension
@@ -11,7 +12,9 @@ import de.oswaldpitscheider.hivedirector.core.testing.queen
 import de.oswaldpitscheider.hivedirector.core.testing.queenAssignment
 import de.oswaldpitscheider.hivedirector.core.testing.sugarTest
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertNull
+import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.extension.RegisterExtension
 import java.time.LocalDate
@@ -26,8 +29,9 @@ class ColonyVarroaViewModelTest {
     private val tests = FakeVarroaTestRepository()
     private val queens = FakeQueenRepository()
     private val colonies = FakeColonyRepository()
+    private val premium = FakePremiumAccess()
 
-    private fun viewModel(colony: de.oswaldpitscheider.hivedirector.core.model.Colony) = ColonyVarroaViewModel(colony.meta.id, tests, queens, colonies)
+    private fun viewModel(colony: de.oswaldpitscheider.hivedirector.core.model.Colony) = ColonyVarroaViewModel(colony.meta.id, tests, queens, colonies, premium)
 
     @Test
     fun `BT-11 both kinds of test are listed on the colony, newest first, with their result`() {
@@ -80,6 +84,22 @@ class ColonyVarroaViewModelTest {
         assertEquals(BreedingExclusion.CHALKBROOD, viewModel.state.value.exclusion)
 
         viewModel.setExclusion(null)
+        assertNull(viewModel.state.value.exclusion)
+    }
+
+    @Test
+    fun `QN-17 a closed gate keeps the tests in view but stops adding and changing the exclusion`() {
+        val linde = colony("Linde")
+        colonies.colonies.value = listOf(linde)
+        tests.needleTests.value = listOf(needleTest(linde, "2026-06-01"))
+        val viewModel = viewModel(linde)
+        assertTrue(viewModel.state.value.canAdd)
+
+        premium.open.value = false
+        viewModel.setExclusion(BreedingExclusion.OTHER)
+
+        assertFalse(viewModel.state.value.canAdd)
+        assertEquals(1, viewModel.state.value.rows.size)
         assertNull(viewModel.state.value.exclusion)
     }
 }

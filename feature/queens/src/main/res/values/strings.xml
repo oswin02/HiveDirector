@@ -59,6 +59,8 @@
     <string name="queens_pedigree">Pedigree</string>
     <string name="queens_pedigree_generation">%1$d. generation</string>
     <string name="queens_pedigree_outside">From outside: %1$s</string>
+    <string name="queens_daughters">Daughters</string>
+    <string name="queens_daughters_none">No daughters recorded.</string>
     <string name="queens_pedigree_empty">No mother recorded.</string>
     <string name="queens_colonies">Colonies</string>
     <string name="queens_colonies_empty">Has not headed a colony yet.</string>

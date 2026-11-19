@@ -70,6 +70,8 @@ data class QueenPage(
     val yields: List<QueenYieldRow> = emptyList(),
     /** BT-06, BT-07: the assessments of the colonies she headed, in the years she headed them, newest first. */
     val assessments: List<QueenAssessmentRow> = emptyList(),
+    /** QN-09: the queens that have her as their mother, oldest first. */
+    val daughters: List<QueenOption> = emptyList(),
 ) {
     val status: QueenStatus get() = queen.status
 }
@@ -140,6 +142,7 @@ class QueenViewModel @AssistedInject constructor(
             colonies = assignments.filter { it.queenId == id && !it.meta.isDeleted }.sortedByDescending { it.from }
                 .map { QueenColonyRow(it.colonyId, names[it.colonyId], it.from, it.to) },
             currentColonyId = Queens.currentOfQueen(id, assignments)?.colonyId,
+            daughters = queenList.filter { it.motherId == id }.sortedWith(compareBy({ it.year ?: Int.MAX_VALUE }, { it.studbookNumber })).map { it.option() },
             varroa = varroaRows(needles, sugars, assignments, queenList).filter { it.queen?.id == id },
             assessments = assessmentsOf(id, assignments, assessed, names, today().year),
             yields = yieldsOf(id, assignments, removed, names, today().year),

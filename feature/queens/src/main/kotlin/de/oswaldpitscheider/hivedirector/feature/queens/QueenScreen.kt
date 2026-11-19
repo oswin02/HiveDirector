@@ -143,6 +143,14 @@ internal fun QueenScreen(
                 )
             }
             page.pedigreeEnd?.let { Text(stringResource(R.string.queens_pedigree_outside, it), style = MaterialTheme.typography.bodyMedium) }
+
+            // QN-09: her daughters.
+            HorizontalDivider(Modifier.padding(top = 16.dp))
+            SectionTitle(stringResource(R.string.queens_daughters))
+            if (page.daughters.isEmpty()) Text(stringResource(R.string.queens_daughters_none), style = MaterialTheme.typography.bodyMedium)
+            page.daughters.forEach { daughter ->
+                FactItem(queenName(daughter), daughter.line.orEmpty(), onClick = { onOpenQueen(daughter.id) })
+            }
         }
     }
     state.ending?.let { ending ->

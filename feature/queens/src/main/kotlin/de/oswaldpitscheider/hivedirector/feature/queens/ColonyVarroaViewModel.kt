@@ -7,12 +7,14 @@ import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
 import dagger.hilt.android.lifecycle.HiltViewModel
 import de.oswaldpitscheider.hivedirector.core.model.BreedingExclusion
+import de.oswaldpitscheider.hivedirector.core.model.PremiumAccess
 import de.oswaldpitscheider.hivedirector.core.model.repository.ColonyRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.QueenRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.VarroaTestRepository
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import java.util.UUID
@@ -23,6 +25,8 @@ data class ColonyVarroaState(
     val rows: List<VarroaRow> = emptyList(),
     /** BT-12: why the colony is excluded from breeding, or null. */
     val exclusion: BreedingExclusion? = null,
+    /** QN-17: the breeding functions follow the gate; what is there stays in view. */
+    val canAdd: Boolean = true,
 )
 
 /** BT-09 to BT-12: the Varroa tests of a colony and its exclusion from breeding. */
@@ -32,6 +36,7 @@ class ColonyVarroaViewModel @AssistedInject constructor(
     tests: VarroaTestRepository,
     queens: QueenRepository,
     private val colonies: ColonyRepository,
+    private val premium: PremiumAccess,
 ) : ViewModel() {
 
     @AssistedFactory
@@ -45,17 +50,18 @@ class ColonyVarroaViewModel @AssistedInject constructor(
         tests.observeSugarTests(),
         queens.observeAssignments(),
         queens.observeAll(),
-        colonies.observe(colonyId),
-    ) { needles, sugars, assignments, queenList, colony ->
+        combine(colonies.observe(colonyId), premium.open) { colony, open -> colony to open },
+    ) { needles, sugars, assignments, queenList, (colony, open) ->
         ColonyVarroaState(
             loading = false,
             rows = varroaRows(needles.filter { it.colonyId == colonyId }, sugars.filter { it.colonyId == colonyId }, assignments, queenList),
             exclusion = colony?.breedingExclusion,
+            canAdd = open,
         )
     }.stateIn(viewModelScope, SharingStarted.Eagerly, ColonyVarroaState())
 
     /** BT-12: marks the colony as excluded from breeding, or removes the mark with null. */
     fun setExclusion(exclusion: BreedingExclusion?) {
-        viewModelScope.launch { colonies.setBreedingExclusion(colonyId, exclusion) }
+        viewModelScope.launch { if (premium.open.first()) colonies.setBreedingExclusion(colonyId, exclusion) }
     }
 }

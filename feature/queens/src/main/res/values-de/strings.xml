@@ -59,6 +59,8 @@
     <string name="queens_pedigree">Stammbaum</string>
     <string name="queens_pedigree_generation">%1$d. Generation</string>
     <string name="queens_pedigree_outside">Von außerhalb: %1$s</string>
+    <string name="queens_daughters">Töchter</string>
+    <string name="queens_daughters_none">Keine Töchter erfasst.</string>
     <string name="queens_pedigree_empty">Keine Mutter erfasst.</string>
     <string name="queens_colonies">Völker</string>
     <string name="queens_colonies_empty">Hat noch kein Volk geführt.</string>

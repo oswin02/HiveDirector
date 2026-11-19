@@ -8,26 +8,29 @@ import dagger.assisted.AssistedInject
 import dagger.hilt.android.lifecycle.HiltViewModel
 import de.oswaldpitscheider.hivedirector.core.model.BreedingAssessment
 import de.oswaldpitscheider.hivedirector.core.model.Clock
+import de.oswaldpitscheider.hivedirector.core.model.PremiumAccess
 import de.oswaldpitscheider.hivedirector.core.model.TimeZoneProvider
 import de.oswaldpitscheider.hivedirector.core.model.calculation.BreedingAssessments
 import de.oswaldpitscheider.hivedirector.core.model.calculation.WinterHardiness
 import de.oswaldpitscheider.hivedirector.core.model.repository.BreedingAssessmentRepository
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import java.util.UUID
 
 /** BT-06, BT-07: an assessment with its winter hardiness, which is null without both values. */
 data class AssessmentRow(val assessment: BreedingAssessment, val hardiness: WinterHardiness?, val outWinteringOpen: Boolean = false)
 
-data class ColonyAssessmentState(val loading: Boolean = true, val rows: List<AssessmentRow> = emptyList())
+/** [canAdd] is QN-17: the breeding functions follow the gate; what is there stays in view. */
+data class ColonyAssessmentState(val loading: Boolean = true, val rows: List<AssessmentRow> = emptyList(), val canAdd: Boolean = true)
 
 /** BT-06, BT-07: the yearly assessments of a colony, newest year first. */
 @HiltViewModel(assistedFactory = ColonyAssessmentViewModel.Factory::class)
 class ColonyAssessmentViewModel @AssistedInject constructor(
     @Assisted private val colonyId: UUID,
     assessments: BreedingAssessmentRepository,
+    premium: PremiumAccess,
     clock: Clock,
     zones: TimeZoneProvider,
 ) : ViewModel() {
@@ -40,8 +43,9 @@ class ColonyAssessmentViewModel @AssistedInject constructor(
     // Eagerly: the section stays current while a form is on top of the colony.
     private val thisYear = clock.now().atZone(zones.zone()).year
 
-    val state: StateFlow<ColonyAssessmentState> = assessments.observeAll()
-        .map { list -> ColonyAssessmentState(loading = false, rows = list.filter { it.colonyId == colonyId }.map { it.toRow(thisYear) }) }
+    val state: StateFlow<ColonyAssessmentState> = combine(assessments.observeAll(), premium.open) { list, open ->
+        ColonyAssessmentState(loading = false, rows = list.filter { it.colonyId == colonyId }.map { it.toRow(thisYear) }, canAdd = open)
+    }
         .stateIn(viewModelScope, SharingStarted.Eagerly, ColonyAssessmentState())
 }
 
