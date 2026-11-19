@@ -65,6 +65,12 @@ def markdown_to_html(text, folder):
             caption = html.escape(alt, quote=True)
             out.append(f'<figure><img src="{src}" alt="{caption}"><figcaption>{caption}</figcaption></figure>')
             i += 1
+        elif line.startswith(">"):
+            quote = []
+            while i < len(lines) and lines[i].startswith(">"):
+                quote.append(lines[i][1:].strip())
+                i += 1
+            out.append(f'<blockquote>{_inline(" ".join(quote))}</blockquote>')
         elif line.startswith("|"):
             rows = []
             while i < len(lines) and lines[i].startswith("|"):
@@ -84,7 +90,7 @@ def markdown_to_html(text, folder):
             out.append(f"<{tag}>" + "".join(f"<li>{_inline(item)}</li>" for item in items) + f"</{tag}>")
         else:
             para = []
-            while i < len(lines) and lines[i].strip() and not re.match(r"^(#|\||- |\d+\. |!\[)", lines[i]):
+            while i < len(lines) and lines[i].strip() and not re.match(r"^(#|\||>|- |\d+\. |!\[)", lines[i]):
                 para.append(lines[i].strip())
                 i += 1
             out.append(f"<p>{_inline(' '.join(para))}</p>")
@@ -111,19 +117,49 @@ def _words(root, language):
 
 
 STYLE = """
-@page { size: A4; margin: 22mm 18mm 22mm 18mm; @bottom-center { content: counter(page); font-size: 9pt; color: #555; } }
-@page :first { @bottom-center { content: none; } }
-body { font-family: sans-serif; font-size: 10.5pt; line-height: 1.45; color: #222; }
-h1 { font-size: 20pt; color: #7a5a00; border-bottom: 2px solid #f5b02e; padding-bottom: 4px; break-before: page; }
-h2 { font-size: 14pt; color: #4a3600; } h3 { font-size: 11.5pt; }
-table { border-collapse: collapse; width: 100%; margin: 8px 0; } th, td { border: 1px solid #ccc; padding: 4px 6px; text-align: left; vertical-align: top; }
-th { background: #fdf0d0; } code { font-family: monospace; background: #f3f0e8; padding: 0 2px; }
-figure { margin: 10px 0; text-align: center; break-inside: avoid; } figure img { max-width: 55%; max-height: 120mm; border: 1px solid #ccc; }
-figcaption { font-size: 9pt; color: #555; }
-.title { text-align: center; padding-top: 70mm; } .title h1 { border: none; break-before: auto; font-size: 34pt; margin-bottom: 6mm; }
-.title p { font-size: 14pt; } .contents h1 { break-before: page; } .contents ul { list-style: none; padding: 0; }
-.contents li { margin: 4px 0; } .contents a { color: #222; text-decoration: none; }
-.contents a::after { content: leader('.') target-counter(attr(href), page); }
+@page { size: A4; margin: 24mm 18mm 22mm 18mm;
+  @top-left { content: string(chapter); font-size: 8.5pt; color: #9a7a2a; letter-spacing: .04em; text-transform: uppercase; }
+  @top-right { content: "HiveDirector"; font-size: 8.5pt; color: #9a7a2a; letter-spacing: .04em; }
+  @bottom-center { content: counter(page); font-size: 9pt; color: #7a5a00; }
+  @bottom-left { content: string(version); font-size: 8pt; color: #aaa; } }
+@page :first { margin: 0; @top-left { content: none; } @top-right { content: none; } @bottom-center { content: none; } @bottom-left { content: none; } }
+@page toc { @top-left { content: none; } }
+html { font-family: "DejaVu Sans", sans-serif; }
+body { font-size: 10.5pt; line-height: 1.5; color: #3b2a00; }
+.cover { height: 297mm; background: #f5b02e; position: relative; page-break-after: always;
+  background-image: radial-gradient(circle at 85% 12%, #fbd177 0, #fbd177 38mm, transparent 38.3mm), radial-gradient(circle at 10% 95%, #f9c458 0, #f9c458 55mm, transparent 55.3mm); }
+.cover .box { position: absolute; left: 22mm; right: 22mm; top: 78mm; }
+.cover img { width: 46mm; height: 46mm; border-radius: 50%; box-shadow: 0 2mm 6mm rgba(59,42,0,.3); }
+.cover h1 { border: none; margin: 14mm 0 2mm; padding: 0; font-size: 44pt; line-height: 1.05; color: #3b2a00; break-before: auto; string-set: chapter ""; }
+.cover .sub { font-size: 22pt; color: #5a3f00; margin: 0 0 18mm; }
+.cover .meta { font-size: 12pt; color: #5a3f00; border-top: 1.2mm solid #3b2a00; padding-top: 5mm; display: inline-block; }
+.contents h1 { break-before: page; string-set: chapter ""; }
+.contents ul { list-style: none; padding: 0; margin-top: 10mm; }
+.contents li { margin: 0; padding: 5px 0; border-bottom: 1px solid #f0e2bc; font-size: 11.5pt; }
+.contents a { color: #3b2a00; text-decoration: none; }
+.contents a .no { display: inline-block; width: 9mm; color: #c88a00; font-weight: bold; }
+.contents a::after { content: leader('.') target-counter(attr(href), page); color: #7a5a00; }
+section { break-before: page; }
+h1 { font-size: 24pt; color: #3b2a00; margin: 0 0 8mm; padding: 0 0 4mm 0; border-bottom: 1.2mm solid #f5b02e; }
+h1 .t { string-set: chapter content(text); }
+h1 .no { display: block; font-size: 10pt; letter-spacing: .12em; text-transform: uppercase; color: #c88a00; margin-bottom: 2mm; }
+h2 { font-size: 14.5pt; color: #3b2a00; margin: 9mm 0 3mm; padding-left: 3.5mm; border-left: 1.6mm solid #f5b02e; break-after: avoid; }
+h3 { font-size: 11.5pt; color: #7a5a00; margin: 6mm 0 2mm; break-after: avoid; }
+p { margin: 0 0 3mm; orphans: 3; widows: 3; }
+ol { list-style: none; counter-reset: step; padding: 0; margin: 3mm 0 4mm; }
+ol li { counter-increment: step; position: relative; padding: 1mm 0 1.5mm 10mm; }
+ol li::before { content: counter(step); position: absolute; left: 0; top: .6mm; width: 6.4mm; height: 6.4mm; line-height: 6.4mm; text-align: center; border-radius: 50%; background: #f5b02e; color: #3b2a00; font-weight: bold; font-size: 9pt; }
+ul { padding-left: 6mm; margin: 3mm 0 4mm; } ul li { margin: .8mm 0; } ul li::marker { color: #f5b02e; }
+table { border-collapse: separate; border-spacing: 0; width: 100%; margin: 4mm 0 5mm; border: 1px solid #ecd9a6; border-radius: 3mm; overflow: hidden; font-size: 9.8pt; }
+th { background: #f5b02e; color: #3b2a00; text-align: left; padding: 2.2mm 3mm; }
+td { padding: 2mm 3mm; vertical-align: top; border-top: 1px solid #f0e2bc; } tr:nth-child(even) td { background: #fff8e6; }
+blockquote { margin: 4mm 0 5mm; padding: 3mm 4mm; background: #fff4d6; border-left: 1.6mm solid #f5b02e; border-radius: 0 2.5mm 2.5mm 0; break-inside: avoid; }
+blockquote strong:first-child { color: #9a6a00; }
+code { font-family: "DejaVu Sans Mono", monospace; font-size: 9pt; background: #f6efe0; padding: .2mm 1.2mm; border-radius: 1mm; }
+figure { margin: 5mm 0; text-align: center; break-inside: avoid; }
+figure img { max-width: 52%; max-height: 118mm; border-radius: 4mm; border: 1px solid #e3d3a4; box-shadow: 0 1.2mm 3.5mm rgba(59,42,0,.18); }
+figcaption { font-size: 8.8pt; color: #8a7a52; margin-top: 2mm; font-style: italic; }
+strong { color: #2a1d00; }
 """
 
 
@@ -138,12 +174,17 @@ def document_html(root, language, version, date):
             text = f.read()
         title = text.splitlines()[0][2:].strip()
         converted = markdown_to_html(text, folder)
-        converted = converted.replace(f"<h1>{_inline(title)}</h1>", f'<h1 id="ch-{number}">{_inline(title)}</h1>', 1)
-        toc.append(f'<li><a href="#ch-{number}">{number}. {html.escape(title)}</a></li>')
+        heading = f'<h1 id="ch-{number}"><span class="no">{int(number)}</span><span class="t">{_inline(title)}</span></h1>'
+        converted = converted.replace(f"<h1>{_inline(title)}</h1>", heading, 1)
+        toc.append(f'<li><a href="#ch-{number}"><span class="no">{int(number)}</span>{html.escape(title)}</a></li>')
         body.append(f"<section>{converted}</section>")
+    icon = os.path.join(root, "fastlane", "metadata", "android", "en-US", "images", "icon.png")
+    picture = f'<img src="file://{icon}" alt="">' if os.path.isfile(icon) else ""
+    stamp = f"{words['version']} {version}"
     head = (
-        f'<div class="title"><h1>{APP_NAME}</h1><p>{html.escape(words["title"])}</p>'
-        f'<p>{html.escape(words["version"])} {html.escape(version)}<br>{html.escape(words["date"])} {html.escape(date)}</p></div>'
+        f'<div class="cover" style="string-set: version \'{html.escape(stamp)}\'"><div class="box">{picture}<h1>{APP_NAME}</h1>'
+        f'<p class="sub">{html.escape(words["title"])}</p>'
+        f'<p class="meta">{html.escape(stamp)}<br>{html.escape(words["date"])} {html.escape(date)}</p></div></div>'
     )
     contents = f'<div class="contents"><h1>{html.escape(words["contents"])}</h1><ul>{"".join(toc)}</ul></div>'
     return (

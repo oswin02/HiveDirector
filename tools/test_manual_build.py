@@ -47,6 +47,12 @@ class MarkdownTest(unittest.TestCase):
         self.assertIn("<th>Name</th><th>Use</th>", html)
         self.assertIn("<td>Ab</td><td>cd</td>", html)
 
+    def test_a_quote_becomes_a_box_for_a_tip_or_a_warning(self):
+        html = self.html("> **Tip:** Start at once.\n> No account needed.\n\nNext paragraph.\n")
+
+        self.assertIn("<blockquote><strong>Tip:</strong> Start at once. No account needed.</blockquote>", html)
+        self.assertIn("<p>Next paragraph.</p>", html)
+
     def test_a_picture_becomes_a_figure_with_its_caption(self):
         html = manual_build.markdown_to_html("![The list](../../screenshots/de-6.png)\n", "/repo/docs/manual/de")
 
@@ -90,8 +96,8 @@ class DocumentTest(unittest.TestCase):
         self.assertIn("2026-11-19", html)
         self.assertLess(html.index("Erste Schritte"), html.index("Beuten"))
         self.assertIn('<a href="#ch-01">', html)
-        self.assertIn('<h1 id="ch-01">Erste Schritte</h1>', html)
-        self.assertIn('<h1 id="ch-02">Beuten</h1>', html)
+        self.assertIn('<h1 id="ch-01"><span class="no">1</span><span class="t">Erste Schritte</span></h1>', html)
+        self.assertIn('<h1 id="ch-02"><span class="no">2</span><span class="t">Beuten</span></h1>', html)
         self.assertIn('lang="de"', html)
 
     def test_the_words_of_the_title_page_come_from_the_language_folder_else_english(self):
@@ -108,6 +114,24 @@ class DocumentTest(unittest.TestCase):
         self.assertIn("Stand 2026-01-01", german)
         self.assertIn("Inhalt", german)
         self.assertIn("User manual", french)
+
+    def test_the_cover_shows_the_app_icon_when_there_is_one(self):
+        icon = "fastlane/metadata/android/en-US/images/icon.png"
+        root = self.repo({"docs/manual/en/01-start.md": "# Start\n", icon: "png"})
+
+        html = manual_build.document_html(root, "en", "1.0.0", "2026-01-01")
+
+        self.assertIn('<div class="cover"', html)
+        self.assertIn(f'<img src="file://{os.path.join(root, icon)}"', html)
+        self.assertIn("Version 1.0.0", html)
+
+    def test_the_cover_works_without_an_icon(self):
+        root = self.repo({"docs/manual/en/01-start.md": "# Start\n"})
+
+        html = manual_build.document_html(root, "en", "1.0.0", "2026-01-01")
+
+        self.assertIn('<div class="cover"', html)
+        self.assertNotIn("<img", html)
 
     def test_the_languages_are_the_folders_with_chapters_not_the_pdf_folder(self):
         root = self.repo({
