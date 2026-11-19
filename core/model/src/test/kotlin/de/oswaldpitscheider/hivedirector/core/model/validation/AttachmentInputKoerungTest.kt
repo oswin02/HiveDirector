@@ -7,7 +7,7 @@ import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 import java.util.UUID
 
-// KO-05: the paper of the Körstelle belongs to a Körung result.
+// KO-05: the Körung report belongs to a Körung result.
 class AttachmentInputKoerungTest {
 
     private val result = UUID(0, 9)

@@ -217,11 +217,11 @@
     <string name="queens_traits_swarm">Swarm tendency %1$s</string>
     <string name="queens_traits_recordings">Recordings: %1$d</string>
     <string name="queens_traits_recordings_below">Recordings: %1$d (the guide asks for 4 to 5)</string>
-    <string name="queens_koerung_intro">Enter the result from the paper of the Körstelle here. The app does not re-measure anything: it stores your numbers and shows whether the features are within the limits.</string>
+    <string name="queens_koerung_intro">Enter the result from the Körung report here. The app does not re-measure anything: it stores your numbers and shows whether the features are within the limits.</string>
     <string name="queens_koerung_samples_title">Samples examined</string>
-    <string name="queens_koerung_samples_info">How many workers and drones did the Körstelle examine? Leave a field empty if the paper gives no number.</string>
+    <string name="queens_koerung_samples_info">How many workers and drones were examined? Leave a field empty if the report gives no number.</string>
     <string name="queens_koerung_means_title">Wing measurements</string>
-    <string name="queens_koerung_means_info">The means are on the paper; you do not measure anything. The cubital index helps to tell the breed apart (Carnica or Mellifera). The hantel index is regarded as saying little.</string>
+    <string name="queens_koerung_means_info">The means are in the Körung report. The cubital index helps to tell the breed apart (Carnica or Mellifera). The hantel index is regarded as saying little.</string>
     <string name="queens_koerung_workers_title">Features of the workers</string>
     <string name="queens_koerung_workers_info">Enter how many workers fall into each class. The numbers of one feature must not add up to more than the workers examined.</string>
     <string name="queens_koerung_drones_title">Features of the drones</string>
@@ -234,8 +234,8 @@
     <string name="queens_koerung_verdict_within">All features checked are within the limits.</string>
     <string name="queens_koerung_verdict_outside">Outside the limits: %1$s.</string>
     <string name="queens_koerung_not_approval">This is no approval; the association decides on that.</string>
-    <string name="queens_koerung_papers_title">Paper of the Körstelle (%1$d of %2$d)</string>
-    <string name="queens_koerung_papers_limit">A Körung result holds at most %1$d papers.</string>
-    <string name="queens_koerung_papers_remove">The paper is removed from this Körung result.</string>
-    <string name="queens_koerung_papers_count">Papers: %1$d</string>
+    <string name="queens_koerung_papers_title">Körung report (%1$d of %2$d)</string>
+    <string name="queens_koerung_papers_limit">A Körung result holds at most %1$d reports.</string>
+    <string name="queens_koerung_papers_remove">The report is removed from this Körung result.</string>
+    <string name="queens_koerung_papers_count">Reports: %1$d</string>
 </resources>

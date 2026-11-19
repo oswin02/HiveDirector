@@ -2,7 +2,7 @@
 
 As of: 2026-11-19. Status: binding; format 19 (M28) is in place.
 
-This document describes the JSON file that devices share through the user's cloud storage, and how a sync run works. It describes format 2, which replaced format 1 (up to 0.10) in M12, and format 3, which adds the record kinds of M13 (see [format 3](#format-3)). Formats 4 to 8 add the hive types of M16, the templates of M17, the honey removal of M19, the label sizes and container types of M20 and the tasks of containers of M22 (see [format 4](#format-4) to [format 8](#format-8)). Formats 9 and 10 add the attachments and medicine purchases of M24 and, in M25, the vehicles and a file of its own for the hours and trips of each person (see [format 9](#format-9) and [format 10](#format-10)). Format 11 adds the honey quality of M26 (see [format 11](#format-11)), format 12 the contacts of the apiaries of M29 (see [format 12](#format-12)), format 13 the stock and the business file of M27 (see [format 13](#format-13)), format 14 the queens of M28 (see [format 14](#format-14)), format 15 the Varroa tests of M28 (see [format 15](#format-15)), format 16 the breeding traits of the inspection (see [format 16](#format-16)), format 17 the yearly breeding assessment (see [format 17](#format-17)), format 18 the Körung results of the queens (see [format 18](#format-18)), format 19 the papers of the Körung results (see [format 19](#format-19)). The records inside the file are described in the [data model](../03-domain/data-model.md). The binding rules are in the [requirements](../01-product/requirements.md).
+This document describes the JSON file that devices share through the user's cloud storage, and how a sync run works. It describes format 2, which replaced format 1 (up to 0.10) in M12, and format 3, which adds the record kinds of M13 (see [format 3](#format-3)). Formats 4 to 8 add the hive types of M16, the templates of M17, the honey removal of M19, the label sizes and container types of M20 and the tasks of containers of M22 (see [format 4](#format-4) to [format 8](#format-8)). Formats 9 and 10 add the attachments and medicine purchases of M24 and, in M25, the vehicles and a file of its own for the hours and trips of each person (see [format 9](#format-9) and [format 10](#format-10)). Format 11 adds the honey quality of M26 (see [format 11](#format-11)), format 12 the contacts of the apiaries of M29 (see [format 12](#format-12)), format 13 the stock and the business file of M27 (see [format 13](#format-13)), format 14 the queens of M28 (see [format 14](#format-14)), format 15 the Varroa tests of M28 (see [format 15](#format-15)), format 16 the breeding traits of the inspection (see [format 16](#format-16)), format 17 the yearly breeding assessment (see [format 17](#format-17)), format 18 the Körung results of the queens (see [format 18](#format-18)), format 19 the reports of the Körung results (see [format 19](#format-19)). The records inside the file are described in the [data model](../03-domain/data-model.md). The binding rules are in the [requirements](../01-product/requirements.md).
 
 ## The File
 - Name: `hivedirector-bees.json.gz`, in the folder the user selected through the system dialog (the beekeeping area, LO-03).
@@ -251,7 +251,7 @@ SAF gives no file locking. Two devices can write at nearly the same time:
 | 16 | M28: gentleness, calmness and swarm tendency of inspections and their templates, see [format 16](#format-16); files of format 15 are upgraded |
 | 17 | M28: the yearly breeding assessment of a colony, see [format 17](#format-17); files of format 16 are upgraded |
 | 18 | M28: the Körung results of the queens, see [format 18](#format-18); files of format 17 are upgraded |
-| 19 | M28: the papers of the Körung results as attachments, see [format 19](#format-19); files of format 18 are upgraded |
+| 19 | M28: the reports of the Körung results as attachments, see [format 19](#format-19); files of format 18 are upgraded |
 
 ## Format 2
 Decided in [ADR 0032](../07-decisions/0032-sync-format-2.md); the app had not been released, so there is no upgrade step from format 1: a file `hivedirector-sync.json` is not looked at, and content of format 1 is reported as damaged (LO-03).
@@ -377,11 +377,11 @@ Adds the Körung result of a queen (M28, KO-01, KO-02).
 - **Checks.** A result is a child of its queen (cascade; SY-15 for one that arrives later).
 
 ## Format 19
-Adds the papers of the Körung results (M28, KO-05).
+Adds the reports of the Körung results (M28, KO-05).
 
 - **Beekeeping file.** As format 18, but every record of `attachments` gains `koerungId` (UUID or `null`) after `bookingId`. The kind `KOERUNG_PAPER` is new. Person files and the business file do not change.
 - **Upgrade from format 18.** Every attachment gets `koerungId` `null`.
-- **Checks.** A paper is a child of its Körung result (cascade; SY-15 for one that arrives later). The files lie in the folder `attachments` as for the other kinds (AT-04).
+- **Checks.** A report is a child of its Körung result (cascade; SY-15 for one that arrives later). The files lie in the folder `attachments` as for the other kinds (AT-04).
 
 ## Tests
 Run against a fake file, never against real cloud storage.

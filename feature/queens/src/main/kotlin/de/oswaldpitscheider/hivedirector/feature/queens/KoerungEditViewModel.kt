@@ -106,7 +106,7 @@ class KoerungEditViewModel @AssistedInject constructor(
     private val _state = MutableStateFlow(KoerungState(isNew = id == null, loading = id != null, form = KoerungForm(date = today), today = today))
     val state: StateFlow<KoerungState> = _state.asStateFlow()
 
-    /** KO-05: the papers of the Körstelle; for a new result they are kept until it is saved. */
+    /** KO-05: the Körung reports; for a new result they are kept until it is saved. */
     val papers = AttachmentBlockController(
         AttachmentKind.KOERUNG_PAPER, Attachment.MAX_PAPERS_PER_KOERUNG, viewModelScope, adder, files, sync, captured,
     ) { attachments.observePapers(it) }

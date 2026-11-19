@@ -16,7 +16,7 @@ data class AttachmentInput(
     val analysisId: UUID? = null,
     /** MO-05: the booking a receipt belongs to; a receipt belongs to a purchase or to a booking. */
     val bookingId: UUID? = null,
-    /** KO-05: the Körung result a paper of the Körstelle belongs to. */
+    /** KO-05: the Körung result a Körung report belongs to. */
     val koerungId: UUID? = null,
     val kind: AttachmentKind,
     val hash: String,

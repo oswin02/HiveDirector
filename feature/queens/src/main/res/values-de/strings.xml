@@ -217,11 +217,11 @@
     <string name="queens_traits_swarm">Schwarmtrieb %1$s</string>
     <string name="queens_traits_recordings">Bewertungen: %1$d</string>
     <string name="queens_traits_recordings_below">Bewertungen: %1$d (der Leitfaden verlangt 4 bis 5)</string>
-    <string name="queens_koerung_intro">Trage hier das Ergebnis vom Papier der Körstelle ein. Die App misst nichts nach: Sie speichert deine Zahlen und zeigt, ob die Merkmale innerhalb der Grenzen liegen.</string>
+    <string name="queens_koerung_intro">Trage hier das Ergebnis aus dem Körbericht ein. Die App misst nichts nach: Sie speichert deine Zahlen und zeigt, ob die Merkmale innerhalb der Grenzen liegen.</string>
     <string name="queens_koerung_samples_title">Untersuchte Proben</string>
-    <string name="queens_koerung_samples_info">Wie viele Arbeiterinnen und Drohnen hat die Körstelle untersucht? Lass ein Feld leer, wenn das Papier keine Zahl nennt.</string>
+    <string name="queens_koerung_samples_info">Wie viele Arbeiterinnen und Drohnen wurden untersucht? Lass ein Feld leer, wenn der Bericht keine Zahl nennt.</string>
     <string name="queens_koerung_means_title">Messwerte der Flügel</string>
-    <string name="queens_koerung_means_info">Die Mittelwerte stehen auf dem Papier, du musst nichts messen. Der Cubitalindex hilft, die Rasse zu unterscheiden (Carnica oder Mellifera). Der Hantelindex gilt als wenig aussagekräftig.</string>
+    <string name="queens_koerung_means_info">Die Mittelwerte stehen im Körbericht. Der Cubitalindex hilft, die Rasse zu unterscheiden (Carnica oder Mellifera). Der Hantelindex gilt als wenig aussagekräftig.</string>
     <string name="queens_koerung_workers_title">Merkmale der Arbeiterinnen</string>
     <string name="queens_koerung_workers_info">Trage ein, wie viele Arbeiterinnen in jede Klasse fallen. Die Zahlen eines Merkmals dürfen zusammen nicht größer sein als die Zahl der untersuchten Arbeiterinnen.</string>
     <string name="queens_koerung_drones_title">Merkmale der Drohnen</string>
@@ -234,8 +234,8 @@
     <string name="queens_koerung_verdict_within">Alle geprüften Merkmale liegen innerhalb der Grenzen.</string>
     <string name="queens_koerung_verdict_outside">Außerhalb der Grenzen: %1$s.</string>
     <string name="queens_koerung_not_approval">Das ist keine Zulassung; darüber entscheidet der Verband.</string>
-    <string name="queens_koerung_papers_title">Papier der Körstelle (%1$d von %2$d)</string>
-    <string name="queens_koerung_papers_limit">Ein Körergebnis hat höchstens %1$d Papiere.</string>
-    <string name="queens_koerung_papers_remove">Das Papier wird aus diesem Körergebnis entfernt.</string>
-    <string name="queens_koerung_papers_count">Papiere: %1$d</string>
+    <string name="queens_koerung_papers_title">Körbericht (%1$d von %2$d)</string>
+    <string name="queens_koerung_papers_limit">Ein Körergebnis hat höchstens %1$d Berichte.</string>
+    <string name="queens_koerung_papers_remove">Der Bericht wird aus diesem Körergebnis entfernt.</string>
+    <string name="queens_koerung_papers_count">Berichte: %1$d</string>
 </resources>

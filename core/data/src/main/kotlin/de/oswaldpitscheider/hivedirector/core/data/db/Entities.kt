@@ -230,7 +230,7 @@ data class AttachmentEntity(
     val analysisId: UUID? = null,
     /** Since version 14 (MO-05): the booking a receipt belongs to; such a row belongs to the business file. */
     val bookingId: UUID? = null,
-    /** Since version 20 (KO-05): the Körung result a paper of the Körstelle belongs to. */
+    /** Since version 20 (KO-05): the Körung result a Körung report belongs to. */
     val koerungId: UUID? = null,
 )
 

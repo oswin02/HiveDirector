@@ -95,7 +95,7 @@ internal fun KoerungEditScreen(
                 }
             }
             KoerungVerdict(state.withinLimits, state.outside)
-            // KO-05: the papers of the Körstelle, shown with a closed gate too but then neither added nor removed (QN-17).
+            // KO-05: the Körung reports, shown with a closed gate too but then neither added nor removed (QN-17).
             AttachmentBlock(
                 state = papers,
                 limit = viewModel.papers.limit,

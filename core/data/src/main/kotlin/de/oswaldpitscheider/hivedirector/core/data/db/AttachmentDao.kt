@@ -29,7 +29,7 @@ interface AttachmentDao {
     @Query("SELECT analysisId, COUNT(*) AS reports FROM attachment WHERE analysisId IS NOT NULL AND " + VISIBLE_ATTACHMENT + " GROUP BY analysisId")
     fun observeReportCounts(): Flow<Map<@MapColumn("analysisId") UUID, @MapColumn("reports") Int>>
 
-    /** KO-05: the papers of the Körstelle of a Körung result. */
+    /** KO-05: the Körung reports of a Körung result. */
     @Query("SELECT * FROM attachment WHERE koerungId = :koerungId AND " + VISIBLE_ATTACHMENT + " ORDER BY position, updatedAt")
     fun observePapers(koerungId: UUID): Flow<List<AttachmentEntity>>
 

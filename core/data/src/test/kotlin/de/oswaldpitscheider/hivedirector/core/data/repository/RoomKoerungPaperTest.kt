@@ -23,7 +23,7 @@ import java.time.LocalDate
 import java.time.ZoneOffset
 import java.util.UUID
 
-// KO-05: the papers of the Körstelle at a Körung result.
+// KO-05: the Körung reports at a Körung result.
 @RunWith(AndroidJUnit4::class)
 class RoomKoerungPaperTest : DatabaseTest() {
 

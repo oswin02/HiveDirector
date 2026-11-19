@@ -205,7 +205,7 @@ object SyncFixtures {
         meta(32), inspectionId = null, purchaseId = null, kind = AttachmentKind.LAB_REPORT,
         hash = "c".repeat(64), mimeType = "application/pdf", sizeBytes = 120_000, fileName = "analyse.pdf", position = 0, analysisId = analysis.meta.id,
     )
-    /** Format 19 (KO-05): the paper of the Körstelle of the Körung result. */
+    /** Format 19 (KO-05): the Körung report of the Körung result. */
     val koerungPaper = Attachment(
         meta(48), inspectionId = null, purchaseId = null, kind = AttachmentKind.KOERUNG_PAPER,
         hash = "e".repeat(64), mimeType = "application/pdf", sizeBytes = 80_000, fileName = "koerung.pdf", position = 0, koerungId = koerungResult.meta.id,

@@ -272,7 +272,7 @@ fun HiveDirectorApp(
                     back = { backStack.back() },
                     // QN-11: a colony the queen headed opens its detail.
                     openColony = { backStack.navigate(ColonyDetailRoute(it)) },
-                    // KO-05: the papers of the Körstelle are taken with the camera of the app.
+                    // KO-05: the Körung reports are taken with the camera of the app.
                     takePhoto = { backStack.navigate(PhotoCaptureRoute(it)) },
                     openSync = { backStack.navigate(SyncRoute) },
                 )

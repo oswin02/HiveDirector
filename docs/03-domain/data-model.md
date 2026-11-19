@@ -253,7 +253,7 @@ The yearly breeding assessment of a colony (BT-06). The colony is the parent: de
 - **Winter hardiness quotient** (BT-07): `winteringOut / winteringIn`, calculated and not stored; the score is the nearest of 4 (1.0), 3 (0.75), 2 (0.5) and 1 (0.25 or less).
 
 ### KoerungResult
-The result of a Körung (breeding assessment of the Körstelle) of a queen (KO-01, KO-02). The queen is the parent: deleting the queen deletes her results.
+The result of a Körung (the assessment of a queen's bees, by a Körstelle or by the beekeeper) of a queen (KO-01, KO-02). The queen is the parent: deleting the queen deletes her results.
 
 | Field | Type | Required | Notes |
 |---|---|---|---|
@@ -333,7 +333,7 @@ A photo or receipt. The content is a file next to the sync file, see [ADR 0069](
 | `purchaseId` | UUID | one of the five | The medicine purchase a receipt belongs to (TR-02) |
 | `analysisId` | UUID | one of the five | The honey analysis a lab report belongs to (HQ-06) |
 | `bookingId` | UUID | one of the five | The booking a receipt belongs to (MO-05); such an attachment lives in the business file |
-| `koerungId` | UUID | one of the five | The Körung result a paper of the Körstelle belongs to (KO-05) |
+| `koerungId` | UUID | one of the five | The Körung result a Körung report belongs to (KO-05) |
 | `kind` | AttachmentKind | yes | `PHOTO`, `RECEIPT`, `LAB_REPORT`, `KOERUNG_PAPER` |
 | `hash` | String | yes | SHA-256 of the file, 64 hexadecimal characters; names the file |
 | `mimeType` | String | yes | `image/jpeg` or `application/pdf` |
@@ -341,7 +341,7 @@ A photo or receipt. The content is a file next to the sync file, see [ADR 0069](
 | `fileName` | String | no | Name of the chosen file, for PDFs in the register (TR-05) |
 | `position` | Int ≥ 0 | yes | Order within the inspection or purchase |
 
-At most 10 photos per inspection (PH-01), 5 receipts per purchase (TR-02) and 3 lab reports per analysis (HQ-06). 5 receipts per booking (MO-05). 3 papers per Körung result (KO-05). Exactly one of `inspectionId`, `purchaseId`, `analysisId`, `bookingId` and `koerungId` is set, matching `kind`.
+At most 10 photos per inspection (PH-01), 5 receipts per purchase (TR-02) and 3 lab reports per analysis (HQ-06). 5 receipts per booking (MO-05). 3 Körung reports per result (KO-05). Exactly one of `inspectionId`, `purchaseId`, `analysisId`, `bookingId` and `koerungId` is set, matching `kind`.
 
 ### MedicinePurchase
 | Field | Type | Required | Notes |

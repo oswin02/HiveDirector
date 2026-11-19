@@ -23,7 +23,7 @@ data class Attachment(
     val analysisId: UUID? = null,
     /** MO-05: hard reference to the booking a receipt belongs to; such an attachment lives in the business file (ADR 0076). */
     val bookingId: UUID? = null,
-    /** KO-05: hard reference to the Körung result a paper of the Körstelle belongs to. */
+    /** KO-05: hard reference to the Körung result a Körung report belongs to. */
     val koerungId: UUID? = null,
 ) : SyncedRecord {
     override val parentId: UUID? get() = inspectionId ?: purchaseId ?: analysisId ?: bookingId ?: koerungId
@@ -54,7 +54,7 @@ enum class AttachmentKind(val code: String) {
     /** HQ-06: a lab report of a honey analysis. */
     LAB_REPORT("LAB_REPORT"),
 
-    /** KO-05: the paper of the Körstelle of a Körung result. */
+    /** KO-05: the Körung report of a Körung result. */
     KOERUNG_PAPER("KOERUNG_PAPER"),
     ;
 
