@@ -29,6 +29,7 @@ class QueenBadgeTest {
         composeRule.setContent { MaterialTheme { QueenBadge(queenYear = 2025) } }
 
         composeRule.onNodeWithText("25").assertExists()
+        composeRule.waitForIdle()
         val pixels = composeRule.onRoot().captureToImage().toPixelMap()
         // The most frequent colour of the badge, apart from the background around it, is the marking colour; no single pixel
         // decides, so the edge smoothing of a renderer does not matter.
