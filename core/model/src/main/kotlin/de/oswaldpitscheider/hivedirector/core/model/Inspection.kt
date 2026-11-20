@@ -29,6 +29,8 @@ data class Inspection(
     val calmness: TraitScore? = null,
     /** BT-01: swarming tendency (Schwarmtrieb); 4 means no queen cells. */
     val swarmTendency: TraitScore? = null,
+    /** IN-14: combs given and taken. */
+    val combChanges: CombChanges = CombChanges.NONE,
 ) : SyncedRecord {
     override val parentId: UUID? get() = colonyId
 }

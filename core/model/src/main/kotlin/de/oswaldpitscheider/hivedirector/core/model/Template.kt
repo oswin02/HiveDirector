@@ -85,6 +85,8 @@ sealed interface TemplateContent {
         val gentleness: TraitScore? = null,
         val calmness: TraitScore? = null,
         val swarmTendency: TraitScore? = null,
+        /** TP-04: the combs given and taken of IN-14. */
+        val combChanges: CombChanges = CombChanges.NONE,
     ) : TemplateContent {
         override val kind: TemplateKind get() = TemplateKind.INSPECTION
     }

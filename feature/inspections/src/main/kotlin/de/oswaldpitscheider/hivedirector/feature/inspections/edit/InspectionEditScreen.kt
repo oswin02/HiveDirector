@@ -180,6 +180,8 @@ internal fun InspectionFields(state: InspectionEditState, viewModel: InspectionE
     TraitField(Trait.GENTLENESS, form.gentleness) { update(form.copy(gentleness = it)) }
     TraitField(Trait.CALMNESS, form.calmness) { update(form.copy(calmness = it)) }
     TraitField(Trait.SWARM_TENDENCY, form.swarmTendency) { update(form.copy(swarmTendency = it)) }
+    // IN-14: the combs given and taken, as on a hive card.
+    CombFields(form.combChanges, state.combsOpen, viewModel::toggleCombs) { update(form.copy(combChanges = it)) }
     PersonField(
         label = stringResource(UiR.string.core_ui_person),
         none = stringResource(UiR.string.core_ui_person_none),

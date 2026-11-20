@@ -21,9 +21,21 @@ Eine **Durchsicht** hält fest, was du beim Öffnen einer Beute gesehen hast. Au
 
 > **Tipp:** Für die Bewertung brauchst du keine Kommazahlen. Wähle die Note, die am besten passt, und, wenn es dazwischen liegt, eine halbe Note. So bleiben die Zahlen über die Jahre vergleichbar.
 
+### Waben geben und nehmen
+
+Wie auf der Stockkarte hältst du fest, was du dem Volk gegeben oder genommen hast:
+
+1. Tippe im Formular auf **Gegeben + / genommen −**. Der Abschnitt klappt auf.
+2. Tippe bei **Waben**, **Mittelwände**, **Brutwaben** oder **Futterwaben** auf **+** für jede gegebene und auf **−** für jede genommene Wabe. Zwei Mittelwände gegeben sind also zweimal **+** bei **Mittelwände**.
+3. Was auf 0 bleibt, wird nicht gespeichert.
+
+Im Verlauf des Volks steht das kurz bei der Durchsicht, etwa „+2 MW · −1 BW“ (W Waben, MW Mittelwände, BW Brutwaben, FW Futterwaben).
+
+> **Tipp:** Hängst du Brutwaben von einem Volk in ein anderes, trägst du beim einen **−** und beim anderen **+** ein. Für einen Ableger nimmst du besser die Völkerbildung (siehe „Königinnen und Zucht“).
+
 ### Aus einer Vorlage füllen
 
-Eine Durchsicht, die du oft gleich einträgst, speicherst du als Vorlage (siehe „Aufgaben und Fälliges“). Im Formular füllt **Aus Vorlage füllen** die leeren Felder.
+Eine Durchsicht, die du oft gleich einträgst, speicherst du als Vorlage (siehe „Aufgaben und Fälliges“). Im Formular füllt **Aus Vorlage füllen** die leeren Felder. Auch gegebene und genommene Waben kann eine Vorlage enthalten, etwa „Erweitern: +1 Mittelwand“.
 
 ### Fotos
 

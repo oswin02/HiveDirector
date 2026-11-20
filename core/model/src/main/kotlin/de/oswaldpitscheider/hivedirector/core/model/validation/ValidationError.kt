@@ -99,6 +99,9 @@ enum class ValidationError {
     KOERUNG_COUNTS_EXCEED_SAMPLE,
     /** BT-01: a breeding trait outside 1 to 4 in steps of 0.5. */
     TRAIT_OUT_OF_RANGE,
+
+    /** IN-14: combs given or taken outside −30 to +30. */
+    COMB_CHANGE_OUT_OF_RANGE,
     BROOD_FRAMES_OUT_OF_RANGE,
     PRODUCT_MISSING,
     WITHDRAWAL_DAYS_MISSING,

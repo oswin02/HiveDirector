@@ -1,5 +1,6 @@
 package de.oswaldpitscheider.hivedirector.core.data.repository
 
+import de.oswaldpitscheider.hivedirector.core.model.CombChanges
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import de.oswaldpitscheider.hivedirector.core.data.DatabaseTest
 import de.oswaldpitscheider.hivedirector.core.model.Colony
@@ -162,5 +163,17 @@ class RoomInspectionRepositoryTest : DatabaseTest() {
         val read = inspections.observe(saved.meta.id).first()
         assertEquals(saved, read)
         assertEquals(listOf(7, 8, 5), listOf(read?.gentleness?.halves, read?.calmness?.halves, read?.swarmTendency?.halves))
+    }
+
+    @Test
+    fun `IN-14 the combs given and taken are saved and read back`() = runTest {
+        val colony = colony()
+        val changes = CombChanges(combs = 1, foundation = 2, broodCombs = -1, foodCombs = -30)
+
+        val saved = (inspections.create(InspectionInput(colony.meta.id, today, combChanges = changes)) as WriteResult.Saved).value
+
+        val read = inspections.observe(saved.meta.id).first()
+        assertEquals(saved, read)
+        assertEquals(changes, read?.combChanges)
     }
 }

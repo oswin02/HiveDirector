@@ -1,5 +1,6 @@
 package de.oswaldpitscheider.hivedirector.core.model.validation
 
+import de.oswaldpitscheider.hivedirector.core.model.CombChanges
 import de.oswaldpitscheider.hivedirector.core.model.Inspection
 import de.oswaldpitscheider.hivedirector.core.model.QueenCells
 import de.oswaldpitscheider.hivedirector.core.model.RecordMeta
@@ -27,6 +28,8 @@ data class InspectionInput(
     val gentleness: Int? = null,
     val calmness: Int? = null,
     val swarmTendency: Int? = null,
+    /** IN-14 */
+    val combChanges: CombChanges = CombChanges.NONE,
 ) {
     /** [hiveId] is the hive of the colony's placement on [date] (IN-06). */
     fun toEntity(meta: RecordMeta, today: LocalDate, hiveId: UUID?): Validated<Inspection> = validate {
@@ -35,6 +38,7 @@ data class InspectionInput(
         check(foodStores.isEmptyOrIn(Scale1to5.RANGE), ValidationError.FOOD_STORES_OUT_OF_RANGE) // IN-03
         check(broodFrames.isEmptyOrIn(BROOD_FRAMES), ValidationError.BROOD_FRAMES_OUT_OF_RANGE) // IN-04
         check(listOf(gentleness, calmness, swarmTendency).all { it.isEmptyOrIn(TraitScore.HALVES) }, ValidationError.TRAIT_OUT_OF_RANGE) // BT-01
+        check(combChanges.inRange, ValidationError.COMB_CHANGE_OUT_OF_RANGE) // IN-14
         thenBuild {
             Inspection(
                 meta = meta,
@@ -55,6 +59,7 @@ data class InspectionInput(
                 gentleness = gentleness?.let(::TraitScore),
                 calmness = calmness?.let(::TraitScore),
                 swarmTendency = swarmTendency?.let(::TraitScore),
+                combChanges = combChanges,
             )
         }
     }

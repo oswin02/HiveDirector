@@ -66,4 +66,13 @@
     <string name="inspections_traits_swarm">Swarming tendency %1$s</string>
     <string name="inspections_traits_recordings">Recordings: %1$d</string>
     <string name="inspections_traits_guide">The guide asks for 4 to 5 recordings per season.</string>
+    <string name="inspections_combs_title">Given + / taken −</string>
+    <string name="inspections_comb_combs">Combs</string>
+    <string name="inspections_comb_foundation">Foundation</string>
+    <string name="inspections_comb_brood">Brood combs</string>
+    <string name="inspections_comb_food">Food combs</string>
+    <string name="inspections_comb_short_combs">%1$s combs</string>
+    <string name="inspections_comb_short_foundation">%1$s foundation</string>
+    <string name="inspections_comb_short_brood">%1$s brood combs</string>
+    <string name="inspections_comb_short_food">%1$s food combs</string>
 </resources>

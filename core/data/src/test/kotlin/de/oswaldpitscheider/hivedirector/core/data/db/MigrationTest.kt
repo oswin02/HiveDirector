@@ -529,4 +529,31 @@ class MigrationTest {
         db.query("SELECT name, version FROM colony").use { it.moveToFirst(); assertEquals(listOf("Linde", "4"), (0 until it.columnCount).map(it::getString)) }
         db.close()
     }
+
+    @Test
+    fun `IN-14 TP-04 migration 21 to 22 adds the empty comb columns to inspections and templates and keeps their rows`() {
+        helper.createDatabase(DB_NAME, 21).apply {
+            execSQL(
+                "INSERT INTO inspection (colonyId, date, strength, id, version, updatedAt, updatedBy, syncedVersion) " +
+                    "VALUES ('c1', '2026-06-01', 4, 'i1', 3, 1760000000000, 'd1', 3)",
+            )
+            execSQL(
+                "INSERT INTO template (kind, name, position, quickAction, queenSeen, id, version, updatedAt, updatedBy) " +
+                    "VALUES ('INSPECTION', 'Kurz', 0, 0, 1, 't1', 1, 1760000000000, 'd1')",
+            )
+            close()
+        }
+
+        val db = helper.runMigrationsAndValidate(DB_NAME, 22, true, *HiveDirectorDatabase.MIGRATIONS)
+
+        db.query("SELECT strength, combsChange, foundationChange, broodCombsChange, foodCombsChange, version, syncedVersion FROM inspection").use {
+            it.moveToFirst()
+            assertEquals(listOf("4", null, null, null, null, "3", "3"), (0 until it.columnCount).map(it::getString))
+        }
+        db.query("SELECT name, combsChange, foundationChange, broodCombsChange, foodCombsChange FROM template").use {
+            it.moveToFirst()
+            assertEquals(listOf("Kurz", null, null, null, null), (0 until it.columnCount).map(it::getString))
+        }
+        db.close()
+    }
 }

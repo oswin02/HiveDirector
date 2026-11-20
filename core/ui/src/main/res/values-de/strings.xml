@@ -54,6 +54,8 @@
     <string name="core_ui_undo_all">Alles rückgängig</string>
     <string name="core_ui_fewer">Weniger</string>
     <string name="core_ui_more">Mehr</string>
+    <string name="core_ui_unfolded">Aufgeklappt</string>
+    <string name="core_ui_folded">Eingeklappt</string>
     <string name="core_ui_type_prefix">Präfix für Etiketten auf Vorrat</string>
     <string name="core_ui_type_prefix_hint">Zum Beispiel DA- für Nummern wie DA-001</string>
     <string name="core_ui_type_label_width">Etikettbreite (mm)</string>

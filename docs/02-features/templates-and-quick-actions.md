@@ -1,6 +1,6 @@
 # Feature – Templates and Quick Actions
 
-As of: 2026-11-12. Status: binding. Taken up from the backlog (EXT-08) for milestone M17 on 2026-11-04. Agreed with the project owner on 2026-11-04: a treatment template may carry withdrawal days the beekeeper entered from the product label ([ADR 0043](../07-decisions/0043-withdrawal-days-in-templates.md)).
+As of: 2026-11-20. Status: binding. Taken up from the backlog (EXT-08) for milestone M17 on 2026-11-04. Agreed with the project owner on 2026-11-04: a treatment template may carry withdrawal days the beekeeper entered from the product label ([ADR 0043](../07-decisions/0043-withdrawal-days-in-templates.md)).
 
 Recurring work on many colonies takes few taps: a prepared action is applied to the colony on screen with one tap, to the colonies selected at an apiary, or to one colony after another by scanning their hives. Selecting colonies by scan for a treatment or a task already came with M13 (WA-08 to WA-10); this spec adds the templates. Fields: [data model](../03-domain/data-model.md#template). Everything here belongs to the beekeeping and stays free ([ADR 0036](../07-decisions/0036-business-area-is-premium.md)).
 
@@ -19,7 +19,7 @@ Recurring work on many colonies takes few taps: a prepared action is applied to 
 | TP-01 | Templates are listed under "More"; there the beekeeper adds, edits and deletes them and sets their order. A template has a kind (treatment, task or inspection) and a name. The name is trimmed, has 1–40 characters and is unique among the live templates, ignoring case. Other names are rejected with a message. The kind cannot change after saving. |
 | TP-02 | A treatment template holds the product (required), the dose, the length in days (1–60, empty for one day), the withdrawal days (0 or more, empty) and notes. The withdrawal-days field starts empty and is filled only by the beekeeper; the app never suggests a value (RM-11, [ADR 0043](../07-decisions/0043-withdrawal-days-in-templates.md)). |
 | TP-03 | A task template holds the title (required), the days until it is due (0–365, default 0), the person in charge and notes. |
-| TP-04 | An inspection template holds any of the values of an inspection (IN-01 to IN-07: strength, brood frames, eggs, open and capped brood, queen seen, queen cells, queenless suspected, food stores, and the breeding traits gentleness, calmness and swarm tendency, BT-03) and notes; at least one of them is set. |
+| TP-04 | An inspection template holds any of the values of an inspection (IN-01 to IN-07: strength, brood frames, eggs, open and capped brood, queen seen, queen cells, queenless suspected, food stores, and the breeding traits gentleness, calmness and swarm tendency, BT-03; *changed 2026-11-20:* the combs given and taken, IN-14) and notes; at least one of them is set. |
 | TP-05 | A record created from a template is an ordinary record: date today, the dates and values from the template, and for an inspection or a treatment this device's person (WA-02). A task's due date is today plus its days, a treatment's end date today plus its length minus one day. The record does not refer to the template; changing or deleting the template does not change it. The usual rules apply, e.g. the inspection's hive (data model) and the notifications (RM-35). |
 
 ### Quick Actions
@@ -27,7 +27,7 @@ Recurring work on many colonies takes few taps: a prepared action is applied to 
 |---|---|
 | TP-10 | A template can be marked as a quick action. The colony detail of an active colony shows the quick actions as buttons next to "Record inspection", in the order of the templates; at most four, more open from a "More actions" button. |
 | TP-11 | Tapping a quick action whose template holds every required value saves the record at once (TP-05) and shows a message with "Undo", which deletes the record again. A treatment template without withdrawal days instead opens the treatment form filled from the template, with the withdrawal days empty. |
-| TP-12 | An inspection template can also be applied in the inspection form: "Fill from template" sets the template's values in the fields that are still empty and leaves the rest as entered. |
+| TP-12 | An inspection template can also be applied in the inspection form: "Fill from template" sets the template's values in the fields that are still empty and leaves the rest as entered; a row of the combs given and taken (IN-14) at 0 counts as empty. |
 
 ### Many Colonies at Once
 | ID | Criterion |

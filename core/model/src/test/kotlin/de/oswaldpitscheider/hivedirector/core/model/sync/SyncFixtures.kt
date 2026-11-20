@@ -1,5 +1,6 @@
 package de.oswaldpitscheider.hivedirector.core.model.sync
 
+import de.oswaldpitscheider.hivedirector.core.model.CombChanges
 import de.oswaldpitscheider.hivedirector.core.model.Apiary
 import de.oswaldpitscheider.hivedirector.core.model.Colony
 import de.oswaldpitscheider.hivedirector.core.model.ColonyOrigin
@@ -113,6 +114,7 @@ object SyncFixtures {
         meta(5), colony.meta.id, hive.meta.id, LocalDate.of(2026, 6, 1), Scale1to5(4), 7, true, true, false,
         null, QueenCells.PLAY_CUPS, false, Scale1to5(3), null, personId = person.meta.id,
         gentleness = TraitScore(7), calmness = TraitScore(6), swarmTendency = TraitScore(8),
+        combChanges = CombChanges(foundation = 2, broodCombs = -1),
     )
     val treatment = Treatment(
         meta(6), colony.meta.id, LocalDate.of(2026, 7, 20), LocalDate.of(2026, 7, 24), "Oxalsäure", "50 ml", 0, null,
@@ -225,7 +227,9 @@ object SyncFixtures {
     )
     val inspectionTemplate = Template(
         meta(17), "Kurze Durchsicht", 1, quickAction = false,
-        TemplateContent.Inspection(strength = Scale1to5(4), eggsSeen = true, queenSeen = true, queenCells = QueenCells.NONE, gentleness = TraitScore(8)),
+        TemplateContent.Inspection(strength = Scale1to5(4), eggsSeen = true, queenSeen = true, queenCells = QueenCells.NONE, gentleness = TraitScore(8),
+            combChanges = CombChanges(foundation = 1),
+        ),
     )
     val taskTemplate = Template(
         meta(18), "Honigraum geben", 2, quickAction = false,

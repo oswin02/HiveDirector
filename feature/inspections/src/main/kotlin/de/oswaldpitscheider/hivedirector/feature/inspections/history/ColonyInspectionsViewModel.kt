@@ -1,5 +1,6 @@
 package de.oswaldpitscheider.hivedirector.feature.inspections.history
 
+import de.oswaldpitscheider.hivedirector.core.model.CombChanges
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.assisted.Assisted
@@ -45,6 +46,8 @@ data class InspectionRow(
     val apiaryName: String? = null,
     /** PH-05 */
     val photoCount: Int = 0,
+    /** IN-15 */
+    val combChanges: CombChanges = CombChanges.NONE,
 )
 
 data class ColonyInspectionsState(
@@ -116,4 +119,5 @@ internal fun Inspection.toRow(personName: String?, apiaryName: String?, photoCou
     personName = personName,
     apiaryName = apiaryName,
     photoCount = photoCount,
+    combChanges = combChanges,
 )

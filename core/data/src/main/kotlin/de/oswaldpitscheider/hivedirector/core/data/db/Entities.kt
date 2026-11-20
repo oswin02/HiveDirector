@@ -211,6 +211,11 @@ data class InspectionEntity(
     val gentleness: Int?,
     val calmness: Int?,
     val swarmTendency: Int?,
+    /** Since version 22 (IN-14): combs given (+) and taken (−) per kind; 0 is stored as null. */
+    val combsChange: Int?,
+    val foundationChange: Int?,
+    val broodCombsChange: Int?,
+    val foodCombsChange: Int?,
 )
 
 @Entity(tableName = "treatment", primaryKeys = ["id"], indices = [Index("colonyId"), Index("personId"), Index("purchaseId")])
@@ -450,6 +455,11 @@ data class TemplateEntity(
     val gentleness: Int?,
     val calmness: Int?,
     val swarmTendency: Int?,
+    /** Since version 22 (IN-14): combs given (+) and taken (−) per kind; 0 is stored as null. */
+    val combsChange: Int?,
+    val foundationChange: Int?,
+    val broodCombsChange: Int?,
+    val foodCombsChange: Int?,
 )
 
 /** Since version 3 (WA-01). */

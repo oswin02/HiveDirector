@@ -18,11 +18,17 @@ How to write entries (docs/04-architecture/tech-stack-and-build.md#release-notes
 
 ### Deutsch
 
+#### Neu
+- Durchsicht: Wie auf der Stockkarte trägst du unter „Gegeben + / genommen −“ mit je einem Tipp ein, wie viele Waben, Mittelwände, Brutwaben und Futterwaben du gegeben oder genommen hast. Der Verlauf des Volks zeigt es kurz, etwa „+2 MW · −1 BW“, und auch Vorlagen können es enthalten.
+
 #### Verbessert
 - Beuten hierher scannen: Jeder Scan gilt sofort. Beuten anderer Stände wandern ab heute hierher, neue Etiketten werden gleich als Beute mit Volk an diesem Stand angelegt, mit dem Beutentyp des Etiketts. So richtest du einen Stand mit Etiketten auf Vorrat in einem Durchgang ein. Am Ende zeigt die App, wie viele Beuten gewandert und wie viele neu sind; das Formular zum Wandern entfällt.
 - Aufgabe anlegen: Du wählst zuerst bei „Betrifft“, ob die Aufgabe ein Volk, einen Bienenstand, einen Honigbehälter oder nichts betrifft, und siehst dann nur noch die passende Auswahl statt aller drei Felder.
 
 ### English
+
+#### New
+- Inspection: as on a hive card, under "Given + / taken −" you note with one tap each how many combs, foundation sheets, brood combs and food combs you gave or took. The history of the colony shows it briefly, for example "+2 foundation · −1 brood combs", and templates can hold it too.
 
 #### Improved
 - Move hives here by scan: every scan takes effect at once. Hives of other apiaries move here from today, new labels become a hive with a colony at this apiary right away, with the hive type of the label. So you set up an apiary with labels printed in advance in one go. At the end the app shows how many hives moved and how many are new; the migration form is no longer needed.

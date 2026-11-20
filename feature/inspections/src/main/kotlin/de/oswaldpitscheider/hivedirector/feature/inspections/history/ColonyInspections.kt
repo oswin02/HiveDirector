@@ -1,5 +1,6 @@
 package de.oswaldpitscheider.hivedirector.feature.inspections.history
 
+import de.oswaldpitscheider.hivedirector.feature.inspections.edit.combSummary
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import de.oswaldpitscheider.hivedirector.core.ui.format.scoreText
@@ -136,6 +137,8 @@ private fun summary(row: InspectionRow): String = listOfNotNull(
     row.queenCells?.takeIf { it != QueenCells.NONE }?.let { stringResource(it.label()) },
     row.queenlessSuspected?.takeIf { it }?.let { stringResource(R.string.inspections_summary_queenless) },
     row.foodStores?.let { stringResource(R.string.inspections_summary_food, it) },
+    // IN-15
+    combSummary(row.combChanges),
     // PH-05
     row.photoCount.takeIf { it > 0 }?.let { pluralStringResource(R.plurals.inspections_summary_photos, it, it) },
 ).joinToString(" · ")

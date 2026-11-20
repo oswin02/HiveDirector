@@ -67,4 +67,13 @@
     <string name="inspections_traits_swarm">Schwarmtrieb %1$s</string>
     <string name="inspections_traits_recordings">Bewertungen: %1$d</string>
     <string name="inspections_traits_guide">Der Leitfaden verlangt 4 bis 5 Bewertungen je Saison.</string>
+    <string name="inspections_combs_title">Gegeben + / genommen −</string>
+    <string name="inspections_comb_combs">Waben</string>
+    <string name="inspections_comb_foundation">Mittelwände</string>
+    <string name="inspections_comb_brood">Brutwaben</string>
+    <string name="inspections_comb_food">Futterwaben</string>
+    <string name="inspections_comb_short_combs">%1$s W</string>
+    <string name="inspections_comb_short_foundation">%1$s MW</string>
+    <string name="inspections_comb_short_brood">%1$s BW</string>
+    <string name="inspections_comb_short_food">%1$s FW</string>
 </resources>
