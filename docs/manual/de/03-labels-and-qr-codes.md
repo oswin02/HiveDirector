@@ -40,7 +40,7 @@ Was passiert, hängt vom Etikett ab:
 
 - **Eine Beute mit Volk:** Die App öffnet das Volk. Oben steht **Durchsicht erfassen**.
 - **Eine leere Beute:** Die App öffnet die Beute und sagt dir, dass kein Volk darin wohnt.
-- **Ein Etikett, das auf Vorrat gedruckt wurde und noch keine Beute hat:** Die App fragt „Neue Beute …?“. Du kannst einen Namen und den Bienenstand wählen und festlegen, **Was lebt darin?**: ein neues Volk, ein Volk ohne Beute oder noch nichts.
+- **Ein Etikett, das auf Vorrat gedruckt wurde und noch keine Beute hat:** Die App fragt „Neue Beute …?“. Du kannst einen Namen und den Bienenstand wählen und festlegen, **Was lebt darin?**: ein neues Volk, ein Volk ohne Beute oder noch nichts. Scannst du aus der Völkerliste eines Bienenstands, ist dieser Stand schon gewählt.
 - **Ein Etikett einer gelöschten Beute oder ein fremder Code:** Die App sagt es dir und legt nichts an.
 
 > **Tipp:** Zeigt das Etikett eine alte Nummer, weil du die Beute umnummeriert hast, öffnet die App die Beute trotzdem und zeigt dir beide Nummern. Drucke dann ein neues Etikett.

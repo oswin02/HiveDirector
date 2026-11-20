@@ -40,7 +40,7 @@ What happens depends on the label:
 
 - **A hive with a colony:** The app opens the colony. At the top there is **Record inspection**.
 - **An empty hive:** The app opens the hive and tells you that no colony lives in it.
-- **A label printed in advance that has no hive yet:** The app asks "New hive …?". You can choose a name and the apiary and decide **What lives in it?**: a new colony, a colony without a hive, or nothing yet.
+- **A label printed in advance that has no hive yet:** The app asks "New hive …?". You can choose a name and the apiary and decide **What lives in it?**: a new colony, a colony without a hive, or nothing yet. If you scan from the colony list of an apiary, that apiary is already chosen.
 - **A label of a deleted hive or a foreign code:** The app tells you and creates nothing.
 
 > **Tip:** If the label shows an old number because you renumbered the hive, the app still opens the hive and shows you both numbers. Then print a new label.

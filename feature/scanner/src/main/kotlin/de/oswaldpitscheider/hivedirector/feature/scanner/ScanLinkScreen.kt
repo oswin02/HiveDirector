@@ -24,7 +24,10 @@ internal fun ScanLinkScreen(
     link: String,
     onNavigate: (ScanNavigation) -> Unit,
     onClose: () -> Unit,
-    viewModel: ScanViewModel = hiltViewModel(),
+    viewModel: ScanViewModel = hiltViewModel<ScanViewModel, ScanViewModel.Factory>(
+        key = "link/$link",
+        creationCallback = { it.create(null) },
+    ),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     // Once per link, also after a rotation.

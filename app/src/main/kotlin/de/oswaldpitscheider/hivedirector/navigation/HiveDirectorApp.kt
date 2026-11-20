@@ -87,7 +87,6 @@ import de.oswaldpitscheider.hivedirector.feature.scanner.ScanPickRoute
 import de.oswaldpitscheider.hivedirector.feature.scanner.ScanRemovalRoute
 import de.oswaldpitscheider.hivedirector.feature.scanner.ScanSelectRoute
 import de.oswaldpitscheider.hivedirector.feature.scanner.ScanTemplateRoute
-import de.oswaldpitscheider.hivedirector.feature.scanner.ScannerRoute
 import de.oswaldpitscheider.hivedirector.feature.scanner.scannerEntries
 import de.oswaldpitscheider.hivedirector.feature.settings.PeopleRoute
 import de.oswaldpitscheider.hivedirector.feature.settings.SettingsRoute
@@ -175,7 +174,7 @@ fun HiveDirectorApp(
         // LS-02: the scan button on the start screens and the colony list of an apiary, floating above the bar or at the top of the rail.
         primaryActionContent = {
             if (state.showsScanButton) {
-                FloatingActionButton(onClick = { backStack.navigate(ScannerRoute) }) {
+                FloatingActionButton(onClick = { backStack.navigate(state.scanRoute) }) {
                     Icon(painterResource(UiR.drawable.ic_qr_code_scanner), stringResource(R.string.scan_hive))
                 }
             }

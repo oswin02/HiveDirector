@@ -3,8 +3,8 @@ package de.oswaldpitscheider.hivedirector.feature.scanner
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
 
-/** The in-app scanner, reachable from every tab's start screen. */
-data object ScannerRoute : NavKey
+/** The in-app scanner, reachable from every tab's start screen; [apiaryId] is set when opened from an apiary's colony list (QR-57). */
+data class ScannerRoute(val apiaryId: java.util.UUID? = null) : NavKey
 
 /** QR-26: the link of a label, opened outside the app. */
 data class ScanLinkRoute(val link: String) : NavKey
@@ -35,7 +35,7 @@ data object ScanRemovalRoute : NavKey
  * a scan leads to; those screens belong to another feature.
  */
 fun EntryProviderScope<NavKey>.scannerEntries(back: () -> Unit, open: (ScanNavigation) -> Unit) {
-    entry<ScannerRoute> { ScannerScreen(onNavigate = open, onClose = back) }
+    entry<ScannerRoute> { key -> ScannerScreen(key.apiaryId, onNavigate = open, onClose = back) }
     entry<ScanLinkRoute> { key -> ScanLinkScreen(key.link, onNavigate = open, onClose = back) }
     entry<ScanSelectRoute> { key -> ScanSelectScreen(key.apiaryId, onClose = back) }
     entry<ScanMoveRoute> { key -> ScanMoveScreen(key.apiaryId, onNavigate = open, onClose = back) }

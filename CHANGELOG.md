@@ -16,6 +16,18 @@ How to write entries (docs/04-architecture/tech-stack-and-build.md#release-notes
 
 ## [Unreleased]
 
+## [0.30.1] – 2026-11-20
+
+### Deutsch
+
+#### Verbessert
+- Scannen: Scannst du in der Völkerliste eines Bienenstands ein neues Etikett, ist dieser Stand für die neue Beute schon gewählt.
+
+### English
+
+#### Improved
+- Scanning: when you scan a new label from the colony list of an apiary, that apiary is already chosen for the new hive.
+
 ## [0.30.0] – 2026-11-19
 
 ### Deutsch

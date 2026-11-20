@@ -54,7 +54,10 @@ class ScanViewModelTest {
     private val types = FakeOwnHiveTypeRepository(hives)
     private val containers = FakeHarvestContainerRepository()
     private val harvest = FakeHarvestRepository()
-    private val scan = ScanViewModel(hives, colonies, apiaries, types, FakeHiveSetup(hives, colonies), containers, harvest, log)
+    private fun scanner(atApiary: UUID? = null) =
+        ScanViewModel(atApiary, hives, colonies, apiaries, types, FakeHiveSetup(hives, colonies), containers, harvest, log)
+
+    private val scan = scanner()
 
     @Test
     fun `QR-22 and IN-08 and WA-18 a hive with a colony opens the colony for an inspection, whatever the colony list shows`() {
@@ -107,6 +110,31 @@ class ScanViewModelTest {
         assertEquals("Ableger", created.name)
         assertEquals(home.meta.id, created.apiaryId)
         assertEquals(ScanNavigation.Hive(id, printedNumber = null), scan.state.value.navigation)
+    }
+
+    @Test
+    fun `QR-57 opened from the colony list of an apiary, the offer preselects that apiary`() {
+        val atHome = scanner(atApiary = home.meta.id)
+
+        atHome.onCode(QrCode.encode(HiveNumber("V-007"), UUID.randomUUID()))
+
+        assertEquals(home.meta.id, atHome.state.value.newHive?.apiaryId)
+    }
+
+    @Test
+    fun `QR-57 opened from a start screen, the offer preselects no apiary`() {
+        scan.onCode(QrCode.encode(HiveNumber("V-007"), UUID.randomUUID()))
+
+        assertNull(scan.state.value.newHive?.apiaryId)
+    }
+
+    @Test
+    fun `QR-57 a deleted apiary is not preselected`() {
+        val gone = scanner(atApiary = UUID.randomUUID())
+
+        gone.onCode(QrCode.encode(HiveNumber("V-007"), UUID.randomUUID()))
+
+        assertNull(gone.state.value.newHive?.apiaryId)
     }
 
     @Test

@@ -2,6 +2,7 @@ package de.oswaldpitscheider.hivedirector.navigation
 
 import androidx.navigation3.runtime.NavKey
 import de.oswaldpitscheider.hivedirector.feature.hives.ApiaryColoniesRoute
+import de.oswaldpitscheider.hivedirector.feature.scanner.ScannerRoute
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -12,6 +13,9 @@ data class NavigationState(val selected: TopLevelDestination, val entries: List<
 
     /** The scanner is reachable in one tap from every tab's start screen and from the colony list of an apiary (LS-02). */
     val showsScanButton: Boolean get() = entries.size == 1 || entries.last() is ApiaryColoniesRoute
+
+    /** QR-57: the scanner the scan button opens; on the colony list of an apiary it knows that apiary. */
+    val scanRoute: ScannerRoute get() = ScannerRoute((entries.last() as? ApiaryColoniesRoute)?.apiaryId)
 }
 
 /**

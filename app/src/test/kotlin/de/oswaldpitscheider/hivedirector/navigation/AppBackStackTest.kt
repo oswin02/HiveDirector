@@ -123,8 +123,8 @@ class AppBackStackTest {
     fun `the scanner opens on top of the current screen and back returns there`() {
         backStack.select(TopLevelDestination.DUE)
 
-        backStack.navigate(ScannerRoute)
-        assertEquals(listOf(DueOverviewRoute, ScannerRoute), backStack.state.value.entries)
+        backStack.navigate(ScannerRoute())
+        assertEquals(listOf(DueOverviewRoute, ScannerRoute()), backStack.state.value.entries)
         backStack.back()
         assertEquals(listOf(DueOverviewRoute), backStack.state.value.entries)
     }
@@ -148,6 +148,17 @@ class AppBackStackTest {
 
         backStack.navigate(Detail("colony"))
         assertFalse(backStack.state.value.showsScanButton)
+    }
+
+    @Test
+    fun `QR-57 the scan button on the colony list of an apiary opens the scanner for that apiary`() {
+        val apiaryId = UUID.randomUUID()
+        assertEquals(ScannerRoute(), backStack.state.value.scanRoute)
+
+        backStack.select(TopLevelDestination.APIARIES)
+        backStack.navigate(ApiaryColoniesRoute(apiaryId))
+
+        assertEquals(ScannerRoute(apiaryId), backStack.state.value.scanRoute)
     }
 
     @Test

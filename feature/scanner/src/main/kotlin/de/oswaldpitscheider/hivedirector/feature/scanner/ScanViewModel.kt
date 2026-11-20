@@ -2,6 +2,9 @@ package de.oswaldpitscheider.hivedirector.feature.scanner
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import dagger.assisted.Assisted
+import dagger.assisted.AssistedFactory
+import dagger.assisted.AssistedInject
 import dagger.hilt.android.lifecycle.HiltViewModel
 import de.oswaldpitscheider.hivedirector.core.model.ColonyStatus
 import de.oswaldpitscheider.hivedirector.core.model.QrCode
@@ -31,7 +34,6 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import java.util.UUID
-import javax.inject.Inject
 
 /** Where a scan leads; `:app` maps it to the screens of other features. */
 sealed interface ScanNavigation {
@@ -129,8 +131,10 @@ data class ScanState(
 }
 
 /** Handles scanned codes (QR-22–QR-25, QR-27, IN-08, IN-09, ADR 0015, ADR 0024, ADR 0040). */
-@HiltViewModel
-class ScanViewModel @Inject constructor(
+@HiltViewModel(assistedFactory = ScanViewModel.Factory::class)
+class ScanViewModel @AssistedInject constructor(
+    /** QR-57: the apiary whose colony list opened the scanner. */
+    @Assisted private val atApiary: UUID?,
     private val hives: HiveRepository,
     private val colonies: ColonyRepository,
     private val apiaries: ApiaryRepository,
@@ -140,6 +144,11 @@ class ScanViewModel @Inject constructor(
     private val harvest: HarvestRepository,
     private val log: ErrorLog,
 ) : ViewModel() {
+
+    @AssistedFactory
+    interface Factory {
+        fun create(atApiary: UUID?): ScanViewModel
+    }
 
     private val _state = MutableStateFlow(ScanState())
     val state: StateFlow<ScanState> = _state.asStateFlow()
@@ -249,7 +258,12 @@ class ScanViewModel @Inject constructor(
         val choices = HiveTypes.choices(types.observeAll().first())
         _state.update {
             it.copy(
-                newHive = NewHiveForm(outcome.number.value, type = preselectedType(text, choices)),
+                newHive = NewHiveForm(
+                    outcome.number.value,
+                    // QR-57: only an apiary that still exists.
+                    apiaryId = atApiary?.takeIf { id -> options.any { it.first == id } },
+                    type = preselectedType(text, choices),
+                ),
                 apiaries = listOf<Pair<UUID?, String>>(null to "") + options,
                 freeColonies = free,
                 typeChoices = choices,

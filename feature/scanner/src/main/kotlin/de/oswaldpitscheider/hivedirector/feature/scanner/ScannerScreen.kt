@@ -50,9 +50,13 @@ internal interface ScannerEntryPoint {
 /** The in-app scanner (QR-20, QR-21) and what a scan leads to (QR-22–QR-25). */
 @Composable
 internal fun ScannerScreen(
+    atApiary: UUID?,
     onNavigate: (ScanNavigation) -> Unit,
     onClose: () -> Unit,
-    viewModel: ScanViewModel = hiltViewModel(),
+    viewModel: ScanViewModel = hiltViewModel<ScanViewModel, ScanViewModel.Factory>(
+        key = "scan/$atApiary",
+        creationCallback = { it.create(atApiary) },
+    ),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     LaunchedEffect(state.navigation) {
