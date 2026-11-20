@@ -22,7 +22,7 @@ The entries are grouped into **Overdue**, **This week** and **Later**. A symbol 
 
 1. Under **Due** tap the **+** (**Add task**). You also add tasks at the colony, at the apiary, at the container and at a batch.
 2. Enter the **Title** and choose the **Due date**. The date may also be in the future.
-3. Optionally choose a **Colony**, an **Apiary** or a **Honey container**. A task belongs to at most one of them.
+3. Under **About** choose what it is about: **Nothing**, **Colony**, **Apiary** or **Honey container**. Then only the choice for that kind appears. A task belongs to at most one of them. When you change the kind, the earlier choice is cleared.
 4. Choose who is **In charge**. The person of this phone is preset, or **Anyone**.
 5. **Save**.
 

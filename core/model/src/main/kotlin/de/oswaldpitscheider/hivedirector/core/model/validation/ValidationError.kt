@@ -13,6 +13,8 @@ enum class ValidationError {
     HIVE_TWO_TYPES,
     /** WA-03: a task names a colony or an apiary, not both. */
     TOO_MANY_SUBJECTS,
+    /** WA-23: the task form names a kind to be about, but nothing of that kind is chosen. */
+    SUBJECT_MISSING,
     COORDINATES_INCOMPLETE,
     LATITUDE_OUT_OF_RANGE,
     LONGITUDE_OUT_OF_RANGE,

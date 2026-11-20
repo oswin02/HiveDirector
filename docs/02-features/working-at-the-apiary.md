@@ -28,6 +28,7 @@ A professional operation works by apiary: a team drives out, goes through 20 to 
 | WA-17 | Tasks with a colony that have the same title, due date, person in charge and state, whose colonies stand at the same apiary, and, when done, were done on the same day, are one row in the due overview and in the list of done tasks: the title, the apiary, the number of colonies and the date. Tapping the row shows these tasks; there each can be opened and marked done or open, or all at once. A task without such partners stays a single row, as do tasks with an apiary and tasks without a colony. |
 | WA-21 | *Added 2026-11-08 ([ADR 0064](../07-decisions/0064-tasks-of-apiaries-and-containers.md)):* The colony list of an apiary shows the open tasks that name this apiary above the colonies, the earliest due first, each with its title, due date, marked when overdue, and person in charge; tapping one opens it. The tasks of its colonies are not shown there; they are on the colonies (HM-41). Without open tasks of the apiary nothing is shown. |
 | WA-22 | *Added 2026-11-08:* The menu of the colony list of an apiary offers "Add task": the task form (RM-20) with this apiary already chosen; it can be changed there. |
+| WA-23 | *Added 2026-11-20:* The task form (RM-20) asks first what the task is about: a field "About" with "Nothing", "Colony", "Apiary" and "Honey container", and shows only the one picker of the chosen kind. An existing task, and a task added at a colony, an apiary or a container (WA-22, HV-31), opens with its kind chosen. Changing the kind clears the earlier choice. A kind chosen without a pick is not saved; the picker shows an error. |
 
 ### Inspected Today
 Replaces the rounds of 2026-11-02 ([ADR 0053](../07-decisions/0053-inspections-in-the-beekeepers-order-instead-of-a-round.md)): the order of the inspections is the beekeeper's.
@@ -65,6 +66,7 @@ Replaces the rounds of 2026-11-02 ([ADR 0053](../07-decisions/0053-inspections-i
 - HM-03: deleting an apiary closes the open stays of its hives on that day; the hives keep their history (WA-11).
 - RM-20, RM-21: reminders are tasks (WA-03).
 - WA-03: a task may name a honey container instead of a colony or an apiary (HV-30).
+- RM-20, WA-03, HV-30: the task form chooses what the task is about first (WA-23).
 - The data model replaces `Hive.apiaryId` with stays and `Reminder` with `Task` (see [data model](../03-domain/data-model.md#history-of-the-model)).
 
 ## Out of Scope

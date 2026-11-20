@@ -31,7 +31,12 @@ import kotlinx.coroutines.launch
 import java.time.LocalDate
 import java.util.UUID
 
+/** WA-23: what a task is about; the form shows the one picker of the kind. */
+enum class TaskAbout { NOTHING, COLONY, APIARY, CONTAINER }
+
 data class TaskForm(
+    /** WA-23: the kind chosen first; the ids of the other kinds stay empty. */
+    val about: TaskAbout = TaskAbout.NOTHING,
     val title: String = "",
     val dueDate: LocalDate,
     val colonyId: UUID? = null,
@@ -45,7 +50,7 @@ data class TaskForm(
 )
 
 /** Fields that can show an error message. */
-enum class TaskField { TITLE, COLONY }
+enum class TaskField { TITLE, SUBJECT }
 
 data class TaskEditState(
     val isNew: Boolean,
@@ -96,6 +101,12 @@ class TaskEditViewModel @AssistedInject constructor(
         TaskEditState(
             isNew = id == null,
             form = TaskForm(
+                about = when (subject) {
+                    is TaskSubject.Colony -> TaskAbout.COLONY
+                    is TaskSubject.Apiary -> TaskAbout.APIARY
+                    is TaskSubject.Container -> TaskAbout.CONTAINER
+                    null -> TaskAbout.NOTHING
+                },
                 dueDate = clock.now().atZone(zones.zone()).toLocalDate(),
                 colonyId = (subject as? TaskSubject.Colony)?.id,
                 apiaryId = (subject as? TaskSubject.Apiary)?.id,
@@ -147,14 +158,22 @@ class TaskEditViewModel @AssistedInject constructor(
         _state.update { it.copy(containers = listOf<Pair<UUID?, String?>>(null to "") + live + deleted) }
     }
 
+    /** WA-23: choose what the task is about; the earlier choice is cleared. */
+    fun pickAbout(about: TaskAbout) = _state.update {
+        if (about == it.form.about) it else it.copy(
+            form = it.form.copy(about = about, colonyId = null, apiaryId = null, containerId = null),
+            errors = it.errors - TaskField.SUBJECT,
+        )
+    }
+
     fun update(form: TaskForm) = _state.update { it.copy(form = form) }
 
     /** WA-03, HV-30: a task names at most one of colony, apiary and container, so picking one clears the others. */
-    fun pickColony(colonyId: UUID?) = pick(colonyId) { copy(colonyId = colonyId) }
+    fun pickColony(colonyId: UUID?) = pick(colonyId) { copy(about = TaskAbout.COLONY, colonyId = colonyId) }
 
-    fun pickApiary(apiaryId: UUID?) = pick(apiaryId) { copy(apiaryId = apiaryId) }
+    fun pickApiary(apiaryId: UUID?) = pick(apiaryId) { copy(about = TaskAbout.APIARY, apiaryId = apiaryId) }
 
-    fun pickContainer(containerId: UUID?) = pick(containerId) { copy(containerId = containerId) }
+    fun pickContainer(containerId: UUID?) = pick(containerId) { copy(about = TaskAbout.CONTAINER, containerId = containerId) }
 
     private fun pick(id: UUID?, set: TaskForm.() -> TaskForm) = _state.update {
         val cleared = if (id != null) it.form.copy(colonyId = null, apiaryId = null, containerId = null) else it.form
@@ -163,6 +182,10 @@ class TaskEditViewModel @AssistedInject constructor(
 
     fun save() {
         val form = _state.value.form
+        if (form.missingSubject()) {
+            _state.update { it.copy(errors = it.errors + (TaskField.SUBJECT to ValidationError.SUBJECT_MISSING)) }
+            return
+        }
         val input = TaskInput(
             colonyId = form.colonyId, dueDate = form.dueDate, title = form.title, notes = form.notes,
             apiaryId = form.apiaryId, personId = form.personId, containerId = form.containerId,
@@ -192,8 +215,22 @@ class TaskEditViewModel @AssistedInject constructor(
     }
 }
 
+/** WA-23: a kind is chosen but nothing of that kind. */
+private fun TaskForm.missingSubject() = when (about) {
+    TaskAbout.NOTHING -> false
+    TaskAbout.COLONY -> colonyId == null
+    TaskAbout.APIARY -> apiaryId == null
+    TaskAbout.CONTAINER -> containerId == null
+}
+
 private fun Task.toForm() =
     TaskForm(
+        about = when {
+            colonyId != null -> TaskAbout.COLONY
+            apiaryId != null -> TaskAbout.APIARY
+            containerId != null -> TaskAbout.CONTAINER
+            else -> TaskAbout.NOTHING
+        },
         title = title, dueDate = dueDate, colonyId = colonyId, notes = notes.orEmpty(), apiaryId = apiaryId, personId = personId,
         containerId = containerId,
     )
@@ -203,6 +240,6 @@ private fun Set<ValidationError>.toFieldErrors(): Map<TaskField, ValidationError
 
 private fun ValidationError.field(): TaskField? = when (this) {
     ValidationError.TITLE_MISSING -> TaskField.TITLE
-    ValidationError.COLONY_NOT_FOUND, ValidationError.TOO_MANY_SUBJECTS -> TaskField.COLONY
+    ValidationError.COLONY_NOT_FOUND, ValidationError.TOO_MANY_SUBJECTS -> TaskField.SUBJECT
     else -> null
 }

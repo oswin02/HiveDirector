@@ -27,14 +27,13 @@
     <string name="reminders_task_edit">Edit task</string>
     <string name="reminders_task_title">Title</string>
     <string name="reminders_task_date">Due date</string>
+    <string name="reminders_task_about">About</string>
+    <string name="reminders_task_about_nothing">Nothing</string>
     <string name="reminders_task_colony">Colony</string>
-    <string name="reminders_task_no_colony">No colony</string>
     <string name="reminders_task_notes">Notes</string>
     <string name="reminders_task_apiary">Apiary</string>
-    <string name="reminders_task_no_apiary">No apiary</string>
     <!-- HV-30 -->
     <string name="reminders_task_container">Honey container</string>
-    <string name="reminders_task_no_container">No container</string>
     <string name="reminders_task_container_deleted">Deleted container</string>
     <string name="reminders_task_person">In charge</string>
     <string name="reminders_task_anyone">Anyone</string>
@@ -44,6 +43,7 @@
     <string name="reminders_colony_tasks">Tasks</string>
     <string name="reminders_error_title_missing">Enter a title.</string>
     <string name="reminders_error_colony_missing">This colony no longer exists.</string>
+    <string name="reminders_error_subject_missing">Choose one.</string>
     <!-- Due overview -->
     <string name="reminders_due_title">Due</string>
     <string name="reminders_due_empty">Nothing due</string>

@@ -27,14 +27,13 @@
     <string name="reminders_task_edit">Aufgabe bearbeiten</string>
     <string name="reminders_task_title">Titel</string>
     <string name="reminders_task_date">Fällig am</string>
+    <string name="reminders_task_about">Betrifft</string>
+    <string name="reminders_task_about_nothing">Nichts</string>
     <string name="reminders_task_colony">Volk</string>
-    <string name="reminders_task_no_colony">Kein Volk</string>
     <string name="reminders_task_notes">Notizen</string>
     <string name="reminders_task_apiary">Bienenstand</string>
-    <string name="reminders_task_no_apiary">Kein Bienenstand</string>
     <!-- HV-30 -->
     <string name="reminders_task_container">Honigbehälter</string>
-    <string name="reminders_task_no_container">Kein Behälter</string>
     <string name="reminders_task_container_deleted">Gelöschter Behälter</string>
     <string name="reminders_task_person">Zuständig</string>
     <string name="reminders_task_anyone">Alle</string>
@@ -44,6 +43,7 @@
     <string name="reminders_colony_tasks">Aufgaben</string>
     <string name="reminders_error_title_missing">Gib einen Titel ein.</string>
     <string name="reminders_error_colony_missing">Dieses Volk gibt es nicht mehr.</string>
+    <string name="reminders_error_subject_missing">Bitte auswählen.</string>
     <!-- Fällig -->
     <string name="reminders_due_title">Fällig</string>
     <string name="reminders_due_empty">Nichts fällig</string>

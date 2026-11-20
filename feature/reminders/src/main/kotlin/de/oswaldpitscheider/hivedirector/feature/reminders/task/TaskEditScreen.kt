@@ -16,6 +16,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import de.oswaldpitscheider.hivedirector.core.ui.component.AppTopBar
 import de.oswaldpitscheider.hivedirector.core.ui.component.ConfirmDeleteDialog
 import de.oswaldpitscheider.hivedirector.core.ui.component.DateField
+import de.oswaldpitscheider.hivedirector.core.ui.component.DropdownField
 import de.oswaldpitscheider.hivedirector.core.ui.component.FormActions
 import de.oswaldpitscheider.hivedirector.core.ui.component.FormTextField
 import de.oswaldpitscheider.hivedirector.core.ui.component.PersonField
@@ -50,7 +51,6 @@ internal fun TaskEditScreen(
         val form = state.form
         val update = viewModel::update
         val messages = state.errors.mapValues { stringResource(it.value.message()) }
-        val noColony = stringResource(R.string.reminders_task_no_colony)
         Column(
             modifier = Modifier
                 .padding(padding)
@@ -71,30 +71,47 @@ internal fun TaskEditScreen(
                 error = null,
                 onPick = { update(form.copy(dueDate = it)) },
             )
-            PickerField(
-                label = stringResource(R.string.reminders_task_colony),
-                options = state.colonies.map { (colonyId, name) -> colonyId to (if (colonyId == null) noColony else colonyLabel(name)) },
-                selected = form.colonyId,
-                onSelect = viewModel::pickColony,
-                error = messages[TaskField.COLONY],
+            // WA-23: first what the task is about, then only the picker of that kind.
+            DropdownField(
+                label = stringResource(R.string.reminders_task_about),
+                options = listOf(
+                    TaskAbout.NOTHING to stringResource(R.string.reminders_task_about_nothing),
+                    TaskAbout.COLONY to stringResource(R.string.reminders_task_colony),
+                    TaskAbout.APIARY to stringResource(R.string.reminders_task_apiary),
+                    TaskAbout.CONTAINER to stringResource(R.string.reminders_task_container),
+                ),
+                selected = form.about,
+                onSelect = viewModel::pickAbout,
             )
-            // WA-03: a task names a colony, an apiary or a container.
-            val noApiary = stringResource(R.string.reminders_task_no_apiary)
-            PickerField(
-                label = stringResource(R.string.reminders_task_apiary),
-                options = state.apiaries.map { (apiaryId, name) -> apiaryId to (if (apiaryId == null) noApiary else name) },
-                selected = form.apiaryId,
-                onSelect = viewModel::pickApiary,
-            )
-            // HV-30: or a honey container; one deleted since keeps its place without a name.
-            val noContainer = stringResource(R.string.reminders_task_no_container)
-            val deletedContainer = stringResource(R.string.reminders_task_container_deleted)
-            PickerField(
-                label = stringResource(R.string.reminders_task_container),
-                options = state.containers.map { (containerId, name) -> containerId to (if (containerId == null) noContainer else name ?: deletedContainer) },
-                selected = form.containerId,
-                onSelect = viewModel::pickContainer,
-            )
+            when (form.about) {
+                TaskAbout.NOTHING -> Unit
+                TaskAbout.COLONY -> PickerField(
+                    label = stringResource(R.string.reminders_task_colony),
+                    options = state.colonies.mapNotNull { (colonyId, name) -> colonyId?.let { it to colonyLabel(name) } },
+                    selected = form.colonyId,
+                    onSelect = viewModel::pickColony,
+                    error = messages[TaskField.SUBJECT],
+                )
+                // WA-03
+                TaskAbout.APIARY -> PickerField(
+                    label = stringResource(R.string.reminders_task_apiary),
+                    options = state.apiaries.mapNotNull { (apiaryId, name) -> apiaryId?.let { it to name } },
+                    selected = form.apiaryId,
+                    onSelect = viewModel::pickApiary,
+                    error = messages[TaskField.SUBJECT],
+                )
+                // HV-30: one deleted since keeps its place without a name.
+                TaskAbout.CONTAINER -> {
+                    val deletedContainer = stringResource(R.string.reminders_task_container_deleted)
+                    PickerField(
+                        label = stringResource(R.string.reminders_task_container),
+                        options = state.containers.mapNotNull { (containerId, name) -> containerId?.let { it to (name ?: deletedContainer) } },
+                        selected = form.containerId,
+                        onSelect = viewModel::pickContainer,
+                        error = messages[TaskField.SUBJECT],
+                    )
+                }
+            }
             PersonField(
                 label = stringResource(R.string.reminders_task_person),
                 none = stringResource(R.string.reminders_task_anyone),

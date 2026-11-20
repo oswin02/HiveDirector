@@ -22,7 +22,7 @@ Die Einträge sind nach **Überfällig**, **Diese Woche** und **Später** gruppi
 
 1. Tippe unter **Fällig** auf das **+** (**Aufgabe hinzufügen**). Aufgaben legst du auch am Volk, am Bienenstand, am Behälter und an einer Charge an.
 2. Gib den **Titel** ein und wähle **Fällig am**. Das Datum darf auch in der Zukunft liegen.
-3. Wähle optional ein **Volk**, einen **Bienenstand** oder einen **Honigbehälter**. Eine Aufgabe gehört zu höchstens einem davon.
+3. Wähle bei **Betrifft**, worum es geht: **Nichts**, **Volk**, **Bienenstand** oder **Honigbehälter**. Danach erscheint nur die Auswahl dazu. Eine Aufgabe gehört zu höchstens einem davon. Wechselst du die Art, ist die bisherige Auswahl geleert.
 4. Wähle, wer **Zuständig** ist. Voreingestellt ist die Person dieses Telefons, oder **Alle**.
 5. **Speichern**.
 

@@ -20,11 +20,13 @@ How to write entries (docs/04-architecture/tech-stack-and-build.md#release-notes
 
 #### Verbessert
 - Beuten hierher scannen: Jeder Scan gilt sofort. Beuten anderer Stände wandern ab heute hierher, neue Etiketten werden gleich als Beute mit Volk an diesem Stand angelegt, mit dem Beutentyp des Etiketts. So richtest du einen Stand mit Etiketten auf Vorrat in einem Durchgang ein. Am Ende zeigt die App, wie viele Beuten gewandert und wie viele neu sind; das Formular zum Wandern entfällt.
+- Aufgabe anlegen: Du wählst zuerst bei „Betrifft“, ob die Aufgabe ein Volk, einen Bienenstand, einen Honigbehälter oder nichts betrifft, und siehst dann nur noch die passende Auswahl statt aller drei Felder.
 
 ### English
 
 #### Improved
 - Move hives here by scan: every scan takes effect at once. Hives of other apiaries move here from today, new labels become a hive with a colony at this apiary right away, with the hive type of the label. So you set up an apiary with labels printed in advance in one go. At the end the app shows how many hives moved and how many are new; the migration form is no longer needed.
+- Adding a task: you first choose under "About" whether the task is about a colony, an apiary, a honey container or nothing, and then see only the matching choice instead of all three fields.
 
 ## [0.30.1] – 2026-11-20
 

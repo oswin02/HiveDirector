@@ -18,5 +18,6 @@ internal fun ValidationError.message(): Int = when (this) {
     ValidationError.NUMBER_INVALID_FORMAT -> UiR.string.core_ui_error_number_format
     ValidationError.TITLE_MISSING -> R.string.reminders_error_title_missing
     ValidationError.COLONY_NOT_FOUND -> R.string.reminders_error_colony_missing
+    ValidationError.SUBJECT_MISSING -> R.string.reminders_error_subject_missing
     else -> UiR.string.core_ui_error_generic
 }

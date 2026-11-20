@@ -231,4 +231,53 @@ class TaskEditViewModelTest {
 
         assertEquals(listOf<Pair<UUID?, String?>>(null to "", gone to null), edit.state.value.containers)
     }
+
+    @Test
+    fun `WA-23 a task opens with its kind chosen, from the subject or from the stored task, and nothing for a new one`() {
+        assertEquals(TaskAbout.NOTHING, editOf().state.value.form.about)
+        assertEquals(TaskAbout.COLONY, editOf(colonyId = linde.meta.id).state.value.form.about)
+        assertEquals(TaskAbout.APIARY, editOf(subject = TaskSubject.Apiary(UUID.randomUUID())).state.value.form.about)
+        assertEquals(TaskAbout.CONTAINER, editOf(subject = TaskSubject.Container(UUID.randomUUID())).state.value.form.about)
+        val stored = task("Mähen", TODAY.toString()).copy(apiaryId = UUID.randomUUID())
+        tasks.tasks.value = listOf(stored)
+
+        assertEquals(TaskAbout.APIARY, editOf(id = stored.meta.id).state.value.form.about)
+    }
+
+    @Test
+    fun `WA-23 changing the kind clears the earlier choice`() {
+        val edit = editOf(colonyId = linde.meta.id)
+
+        edit.pickAbout(TaskAbout.APIARY)
+
+        assertEquals(TaskAbout.APIARY, edit.state.value.form.about)
+        assertNull(edit.state.value.form.colonyId)
+        assertNull(edit.state.value.form.apiaryId)
+    }
+
+    @Test
+    fun `WA-23 a kind chosen without a pick is not saved and shows an error at the picker`() {
+        val edit = editOf()
+        edit.change { copy(title = "Mähen") }
+        edit.pickAbout(TaskAbout.APIARY)
+
+        edit.save()
+
+        assertEquals(ValidationError.SUBJECT_MISSING, edit.state.value.errors[TaskField.SUBJECT])
+        assertFalse(edit.state.value.closed)
+        assertTrue(tasks.tasks.value.isEmpty())
+    }
+
+    @Test
+    fun `WA-23 a task about nothing is saved without colony, apiary and container`() {
+        val edit = editOf(colonyId = linde.meta.id)
+        edit.change { copy(title = "Gläser bestellen") }
+        edit.pickAbout(TaskAbout.NOTHING)
+
+        edit.save()
+
+        assertNull(saved.colonyId)
+        assertNull(saved.apiaryId)
+        assertNull(saved.containerId)
+    }
 }
