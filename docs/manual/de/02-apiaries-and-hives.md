@@ -74,7 +74,21 @@ Zieht ein Bienenstand um, oder bringst du Beuten an einen anderen Ort, nutzt du 
 
 ![Beuten wandern](../../screenshots/de-17-migrate.png)
 
-> **Tipp:** Du kannst Beuten auch scannen. Im Menü eines Bienenstands sammelt **Beuten hierher scannen** alle Beuten, die du vor dem Wandern an einem anderen Stand scannst, und öffnet am Ende **Wandern**.
+### Beuten hierher scannen
+
+Mit **Beuten hierher scannen** füllst du einen Stand Beute für Beute mit der Kamera, zum Beispiel beim Einrichten oder beim Wandern an einen neuen Stand.
+
+1. Öffne den Bienenstand, an den die Beuten kommen.
+2. Tippe auf das Menü oben rechts und wähle **Beuten hierher scannen**.
+3. Scanne ein Etikett nach dem anderen. Jeder Scan gilt sofort und das Handy vibriert kurz:
+   - Eine Beute eines anderen Stands wandert ab heute mit ihrem Volk hierher.
+   - Ein neues Etikett, das noch keine Beute hat, wird als Beute mit einem neuen Volk an diesem Stand angelegt, mit dem Beutentyp des Etiketts.
+4. Unten siehst du, wie viele Beuten hierher gewandert und wie viele neu angelegt sind.
+5. Tippe auf **Fertig**. Die App zeigt eine Zusammenfassung; mit **OK** kommst du zurück zur Völkerliste des Stands.
+
+Eine Beute, die schon an diesem Stand steht, eine gelöschte Beute oder eine Nummer, die schon vergeben ist, zeigt einen Hinweis. Danach scannst du weiter.
+
+> **Tipp:** Hast du eine Beute aus Versehen gescannt, bringst du sie mit **Wandern** zurück. Eine aus Versehen angelegte Beute löschst du in ihren Details.
 
 <!-- screen: Move hives here by scan -->
 

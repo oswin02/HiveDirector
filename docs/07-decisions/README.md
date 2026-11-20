@@ -69,7 +69,7 @@ Each file records one decision that shaped the project, with the alternatives th
 | [0060](0060-labels-for-the-app-only.md) | Labels readable by the app only | accepted, extends 0038 |
 | [0061](0061-type-strip-at-the-label-edge.md) | The hive type along the label edge | accepted, changes 0049 and QR-30 |
 | [0062](0062-label-size-and-prefix-per-type.md) | Label size and prefix per type | accepted, extends 0042 and 0056 |
-| [0063](0063-scan-hives-to-the-target-apiary.md) | Scan hives to the target apiary | accepted, extends WA-08 and WA-12 |
+| [0063](0063-scan-hives-to-the-target-apiary.md) | Scan hives to the target apiary | accepted, extends WA-08 and WA-12; partly replaced by 0080 |
 | [0064](0064-tasks-of-apiaries-and-containers.md) | Tasks of apiaries and containers | accepted, extends WA-03 and HV-26 |
 | [0065](0065-coverage-with-jacoco-on-demand.md) | Coverage with JaCoCo, on demand | accepted |
 | [0066](0066-ml-kit-consent-before-the-first-scan.md) | ML Kit only after consent before the first scan | accepted, extends QR-20 and QR-21 |
@@ -86,6 +86,7 @@ Each file records one decision that shaped the project, with the alternatives th
 | [0077](0077-honey-and-material-stock-calculated-from-records.md) | Honey and material stock are calculated from the records | accepted |
 | [0078](0078-bees-and-breeding-areas-in-the-bottom-bar.md) | The bottom bar has "Bees" (switch Colonies / Apiaries) and "Breeding" instead of Colonies and Apiaries; amends ADR 0054 | accepted |
 | [0079](0079-user-manual-as-markdown-and-pdf-per-release.md) | The user manual is Markdown per language; its PDFs are built before every release, committed and shipped as assets; a check keeps the languages and the screens complete | accepted |
+| [0080](0080-move-and-set-up-hives-at-once-when-scanned.md) | "Move hives here by scan" moves hives of other apiaries and sets up new labels with a colony at each scan; "Done" shows a summary | accepted, changes WA-20 |
 
 ## Writing a New Record
 - File name: `NNNN-short-title.md`, numbered in order. Numbers are never reused.

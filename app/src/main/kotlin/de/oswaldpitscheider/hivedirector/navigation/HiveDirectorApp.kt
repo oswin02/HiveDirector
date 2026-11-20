@@ -241,8 +241,6 @@ fun HiveDirectorApp(
                             // QR-45: the batch in the container, or a new batch in a free one.
                             is ScanNavigation.Batch -> backStack.navigate(BatchDetailRoute(target.batchId))
                             is ScanNavigation.NewBatch -> backStack.navigate(BatchEditRoute(null, target.containerId))
-                            // WA-20: the scanned hives go to the migration with this apiary as target.
-                            is ScanNavigation.MoveHives -> backStack.navigate(MigrateRoute(MigrateSource.Hives(target.hiveIds), target.apiaryId))
                         }
                     },
                 )

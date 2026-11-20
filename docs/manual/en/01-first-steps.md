@@ -38,6 +38,8 @@ On a tablet or Chromebook the bar stands as a narrow column at the left edge, wi
 4. After opening a hive, scan its label and record the inspection (see "Inspections").
 5. Under **Due** you see when the next inspection is coming up.
 
+> **Tip:** If you printed labels in advance, setting up is quicker: open the new apiary, choose **Move hives here by scan** in the menu and scan all labels. Each becomes a hive with a colony at this apiary at once (see "Apiaries and hives").
+
 > **Tip:** You do not have to set up everything at once. A colony can be added without a hive, without a name and without a queen. You can add more later.
 
 ## Where do I find what?

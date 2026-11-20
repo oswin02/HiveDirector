@@ -64,7 +64,7 @@ data class PutInColonyRoute(val hiveId: UUID) : NavKey
 data class HiveEditRoute(val id: UUID?) : NavKey
 
 /** WA-12, WA-13: moves hives with their colonies to another apiary. */
-data class MigrateRoute(val source: MigrateSource, val target: UUID? = null) : NavKey
+data class MigrateRoute(val source: MigrateSource) : NavKey
 
 /**
  * AL-05: the apiary that gets a position [latitude] and [longitude] shared from a map app, a new one or an existing one.
@@ -195,7 +195,7 @@ fun EntryProviderScope<NavKey>.hivesEntries(
         )
     }
     entry<PutInColonyRoute> { route -> PutInColonyScreen(route.hiveId, onClose = back) }
-    entry<MigrateRoute> { route -> MigrateScreen(route.source, route.target, onClose = back) }
+    entry<MigrateRoute> { route -> MigrateScreen(route.source, onClose = back) }
     entry<HiveEditRoute> { route ->
         HiveEditScreen(
             id = route.id,

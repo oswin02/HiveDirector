@@ -74,7 +74,21 @@ When an apiary moves, or you take hives to another place, you use **Migrate**. Y
 
 ![Migrating hives](../../screenshots/en-17-migrate.png)
 
-> **Tip:** You can also scan hives. In the menu of an apiary, **Move hives here by scan** collects all hives that you scan at another apiary before moving, and opens **Migrate** at the end.
+### Move hives here by scan
+
+With **Move hives here by scan** you fill an apiary hive by hive with the camera, for example when you set up your operation or move hives to a new apiary.
+
+1. Open the apiary the hives come to.
+2. Tap the menu at the top right and choose **Move hives here by scan**.
+3. Scan one label after the other. Each scan takes effect at once and the phone vibrates briefly:
+   - A hive of another apiary moves here with its colony from today.
+   - A new label that has no hive yet becomes a hive with a new colony at this apiary, with the hive type of the label.
+4. At the bottom you see how many hives moved here and how many were created.
+5. Tap **Done**. The app shows a summary; **OK** takes you back to the colony list of the apiary.
+
+A hive that already stands at this apiary, a deleted hive or a number that is already taken shows a notice. Then you go on scanning.
+
+> **Tip:** If you scanned a hive by mistake, bring it back with **Migrate**. A hive created by mistake is deleted in its details.
 
 <!-- screen: Move hives here by scan -->
 

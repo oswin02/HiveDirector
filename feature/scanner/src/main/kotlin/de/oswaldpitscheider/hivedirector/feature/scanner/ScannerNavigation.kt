@@ -21,7 +21,7 @@ data class PhotoCaptureRoute(val remaining: Int) : NavKey
 /** WA-08: selects the colonies of an apiary by scanning hive after hive. */
 data class ScanSelectRoute(val apiaryId: java.util.UUID) : NavKey
 
-/** WA-20: scans the hives of other apiaries to move them to [apiaryId]. */
+/** WA-20: scans hives to move them to [apiaryId] or set them up there with a colony, each at once. */
 data class ScanMoveRoute(val apiaryId: java.util.UUID) : NavKey
 
 /** TP-21: scans hive after hive and gives each colony a record of a template; null asks for the template first. */
@@ -38,7 +38,7 @@ fun EntryProviderScope<NavKey>.scannerEntries(back: () -> Unit, open: (ScanNavig
     entry<ScannerRoute> { key -> ScannerScreen(key.apiaryId, onNavigate = open, onClose = back) }
     entry<ScanLinkRoute> { key -> ScanLinkScreen(key.link, onNavigate = open, onClose = back) }
     entry<ScanSelectRoute> { key -> ScanSelectScreen(key.apiaryId, onClose = back) }
-    entry<ScanMoveRoute> { key -> ScanMoveScreen(key.apiaryId, onNavigate = open, onClose = back) }
+    entry<ScanMoveRoute> { key -> ScanMoveScreen(key.apiaryId, onClose = back) }
     entry<ScanTemplateRoute> { key -> ScanTemplateScreen(key.templateId, onClose = back) }
     entry<ScanPickRoute> { ScanPickScreen(onClose = back) }
     entry<ScanContainerPickRoute> { ScanContainerPickScreen(onClose = back) }

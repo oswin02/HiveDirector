@@ -27,17 +27,15 @@ import de.oswaldpitscheider.hivedirector.core.ui.state.EmptyMessage
 import de.oswaldpitscheider.hivedirector.core.ui.state.LoadingIndicator
 import de.oswaldpitscheider.hivedirector.feature.hives.R
 import de.oswaldpitscheider.hivedirector.feature.hives.message
-import java.util.UUID
 
 /** WA-12, WA-13, WA-15: moves hives with their colonies to an existing or a new apiary on a date. */
 @Composable
 internal fun MigrateScreen(
     source: MigrateSource,
-    target: UUID?,
     onClose: () -> Unit,
     viewModel: MigrateViewModel = hiltViewModel<MigrateViewModel, MigrateViewModel.Factory>(
-        key = "migrate/$source/$target",
-        creationCallback = { it.create(source, target) },
+        key = "migrate/$source",
+        creationCallback = { it.create(source) },
     ),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()

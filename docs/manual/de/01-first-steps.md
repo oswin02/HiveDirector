@@ -38,6 +38,8 @@ Auf einem Tablet oder Chromebook steht die Leiste als schmale Spalte am linken R
 4. Nach dem Öffnen der Beute scannst du das Etikett und trägst die Durchsicht ein (siehe „Durchsichten“).
 5. Unter **Fällig** siehst du, wann die nächste Durchsicht ansteht.
 
+> **Tipp:** Hast du Etiketten auf Vorrat gedruckt, geht das Einrichten schneller: Öffne den neuen Stand, wähle im Menü **Beuten hierher scannen** und scanne alle Etiketten. Jedes wird sofort als Beute mit Volk an diesem Stand angelegt (siehe „Stände und Beuten“).
+
 > **Tipp:** Du musst nicht alles auf einmal einrichten. Ein Volk lässt sich auch ohne Beute, ohne Namen und ohne Königin anlegen. Ergänzen kannst du später.
 
 ## Wo steht was?

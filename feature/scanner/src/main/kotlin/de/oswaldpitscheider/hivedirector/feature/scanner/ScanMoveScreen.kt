@@ -28,11 +28,10 @@ import de.oswaldpitscheider.hivedirector.core.ui.component.AppTopBar
 import de.oswaldpitscheider.hivedirector.core.ui.component.NoticeDialog
 import java.util.UUID
 
-/** WA-20: collects the hives of other apiaries by scanning; "Done" opens their migration to this apiary. */
+/** WA-20, ADR 0080: each scan moves a hive here or sets up a new one with its colony; "Done" shows a summary. */
 @Composable
 internal fun ScanMoveScreen(
     apiaryId: UUID,
-    onNavigate: (ScanNavigation) -> Unit,
     onClose: () -> Unit,
     viewModel: ScanMoveViewModel = hiltViewModel<ScanMoveViewModel, ScanMoveViewModel.Factory>(
         key = "move/$apiaryId",
@@ -53,17 +52,17 @@ internal fun ScanMoveScreen(
                 ) {
                     Text(stringResource(R.string.scanner_move_hint), color = Color.White, style = MaterialTheme.typography.bodyMedium)
                     Text(
-                        pluralStringResource(R.plurals.scanner_move_count, state.count, state.count),
+                        pluralStringResource(R.plurals.scanner_move_moved, state.moved, state.moved),
+                        color = Color.White,
+                        style = MaterialTheme.typography.titleMedium,
+                    )
+                    Text(
+                        pluralStringResource(R.plurals.scanner_move_created, state.created, state.created),
                         color = Color.White,
                         style = MaterialTheme.typography.titleMedium,
                     )
                     Button(
-                        onClick = {
-                            when (val done = viewModel.done()) {
-                                is ScanMoveDone.Migrate -> onNavigate(ScanNavigation.MoveHives(done.apiaryId, done.hiveIds))
-                                ScanMoveDone.Close -> onClose()
-                            }
-                        },
+                        onClick = viewModel::done,
                         modifier = Modifier.fillMaxWidth(),
                     ) { Text(stringResource(R.string.scanner_move_done)) }
                 }
@@ -72,5 +71,13 @@ internal fun ScanMoveScreen(
     }
     state.notice?.let { notice ->
         NoticeDialog(noticeText(notice), onDismiss = viewModel::dismiss)
+    }
+    state.summary?.let { summary ->
+        NoticeDialog(onDismiss = onClose, title = stringResource(R.string.scanner_move_summary_title)) {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(pluralStringResource(R.plurals.scanner_move_moved, summary.moved, summary.moved))
+                Text(pluralStringResource(R.plurals.scanner_move_created, summary.created, summary.created))
+            }
+        }
     }
 }

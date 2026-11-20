@@ -108,10 +108,15 @@
     <string name="scanner_pick_container_hint">Scan the label of a free container.</string>
     <string name="scanner_notice_already_at_apiary">This hive already stands at this apiary. Scanning goes on.</string>
     <string name="scanner_move_title">Move hives here by scan</string>
-    <string name="scanner_move_hint">Scan the hives from other apiaries that you bring here. Nothing moves until you save the migration.</string>
+    <string name="scanner_move_hint">Scan the hives that come here: hives of other apiaries move here at once from today, new labels become a hive with a colony at once.</string>
     <string name="scanner_move_done">Done</string>
-    <plurals name="scanner_move_count">
-        <item quantity="one">%d hive scanned</item>
-        <item quantity="other">%d hives scanned</item>
+    <plurals name="scanner_move_moved">
+        <item quantity="one">%d hive moved here</item>
+        <item quantity="other">%d hives moved here</item>
     </plurals>
+    <plurals name="scanner_move_created">
+        <item quantity="one">%d new hive with a colony created</item>
+        <item quantity="other">%d new hives with a colony created</item>
+    </plurals>
+    <string name="scanner_move_summary_title">Done</string>
 </resources>

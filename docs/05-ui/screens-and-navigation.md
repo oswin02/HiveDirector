@@ -65,7 +65,7 @@ flowchart LR
     acolonies -- selection --> batch["Treat colonies / task / template for colonies"]
     acolonies --> selectscan["Select by scan"]
     acolonies --> movescan["Move hives here by scan"]
-    movescan -- done --> migrate
+    movescan -- done --> acolonies
     acolonies -- apiary or selection --> migrate["Migrate"]
     cdetail --> treat["Treatment edit"]
     cdetail --> redit["Task edit"]
@@ -113,7 +113,7 @@ flowchart LR
 |---|---|---|---|
 | Colony list | Bees (switch "Colonies"), apiary overview (the colonies of an apiary) | Cards grouped by apiary, filter active/all, queen badge, latest inspection and strength, notes for withdrawal period and due inspection, add colony; search and apiary filter, sorted by hive number; for the colonies of an apiary "n of m inspected today", the filter "Open today", "Migrate" for the whole apiary, and selecting colonies (long press, then tap; all active; by scan) to treat them, give them a task, apply a template or migrate their hives; "Scan with template", "Scan removals", "Queens" in the menu; "Navigate" for an apiary with coordinates; trash symbol while selecting; for the colonies of an apiary its open tasks above the colonies and "Add task" in the menu, and its contact with name and number: tap to call through the dialer, copy the number | HM-20, HM-23, QN-16, LF-03, LF-04, LF-05, LO-06, LO-07, LO-08, WA-05, WA-06, WA-07, WA-08, WA-12, TP-20, TP-21, AL-10, LF-21, HV-14, WA-21, WA-22, AC-07 |
 | Select by scan | Colony list of an apiary (select by scan) | Camera that keeps scanning; each colony of the apiary is added with a short vibration, the number selected, a notice for other hives; done returns to the list | WA-08 |
-| Move hives here by scan | Colony list of an apiary (menu) | Camera that keeps scanning; each hive of another apiary is counted with a short vibration, the number scanned, a notice for hives of this apiary and other codes; done opens Migrate with this apiary as target | WA-20 |
+| Move hives here by scan | Colony list of an apiary (menu) | Camera that keeps scanning; each hive of another apiary moves here and each new label becomes a hive with a colony here, at once, with a short vibration; the numbers moved and created, a notice for hives of this apiary, taken numbers and other codes; done shows a summary and returns to the colony list | WA-20 |
 | Record removal | Colony detail ("Record removal"), scan mode "Scan removals" | The date, person, honey type and the full combs or the kg of the colony; a hint on how to count; in the scan mode, back to the scanner after saving and a summary with "Undo all" at the end | HV-12, HV-13, HV-14, HV-16, HV-18, HV-23 |
 | Not extracted yet | Honey harvest (More) | The open removals by apiary, with colony, date, combs or kg, honey type and estimate; edit and delete | HV-15, HV-19, HV-21 |
 | Record extraction | Batch detail | Date, person, the open removals that were extracted, the amount in kg preset with their estimate, the optional water content with its verdict; the question about a changed honey type | HV-22, HV-23, HV-25, HQ-17, HQ-18 |
