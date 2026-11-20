@@ -1,6 +1,6 @@
 # Feature – Hive Management
 
-As of: 2026-11-18. Status: binding. Derived from the requirements and the data model; criteria beyond them were confirmed by the project owner on 2026-10-29.
+As of: 2026-11-20. Status: binding. Derived from the requirements and the data model; criteria beyond them were confirmed by the project owner on 2026-10-29.
 
 Covers apiaries, hives, colonies and placements. Fields and rules: [data model](../03-domain/data-model.md). Terms: [glossary](../01-product/glossary.md).
 
@@ -82,9 +82,11 @@ sequenceDiagram
 ### Detail Screens
 | ID | Criterion |
 |---|---|
-| HM-41 | Below the header and its facts, the colony detail shows in this order: the open tasks, the latest three inspections, the treatments that are running or started in the current calendar year, the honey harvest with the latest removals and the harvest of the current and the previous year (HV-12, HV-07) and the latest three placements. A section that leaves out older entries ends with "Show all", which opens the colony history ([ADR 0041](../07-decisions/0041-recent-entries-first.md)). |
+| HM-41 | *Changed 2026-11-20 ([ADR 0081](../07-decisions/0081-colony-detail-by-frequency.md)):* The colony detail shows from top to bottom: the header with its notices, the actions (HM-44), the open tasks, the recent entries (HM-45), the facts, the honey harvest with the latest removals and the harvest of the current and the previous year (HV-12, HV-07), the queen (QN-11), the Varroa tests (BT-09 to BT-12), the breeding assessment (BT-06, BT-07), the yield (BT-08), the traits of the year (BT-04, BT-05), the colony formation (CF-10) and the latest three placements; at the end "Move" (or "Place"), "Form colony" and "Edit". A section that leaves out older entries ends with "Show all", which opens the colony history ([ADR 0041](../07-decisions/0041-recent-entries-first.md)). Previously the queen and breeding sections came first, and the latest three inspections and the treatments of the year had sections of their own. |
 | HM-42 | The colony history lists all inspections, treatments, honey removals, harvest entries and placements of the colony in one list, newest first, grouped by year with a heading per year. Each entry shows its kind, its date and its key values; tapping an inspection or a treatment opens it for editing. |
 | HM-43 | The hive detail shows the latest three placements (HM-34) and the latest three stays (WA-11). A list that leaves out older entries ends with "Show all", which shows the whole list on the hive detail. |
+| HM-44 | *Added 2026-11-20 (ADR 0081):* Below the header and its notices, the colony detail shows its actions: "Record inspection" as the main button, below it "Treatment", "Task" and "Removal" side by side ("Removal" only when the hive type allows removals, HV-18), the next inspection due (IN-12) and the quick actions (TP-10). The sections of tasks, harvest and the rest have no add button for these records. |
+| HM-45 | *Added 2026-11-20 (ADR 0081):* Under "Recent" the colony detail lists the latest five entries of the colony history (HM-42: inspections, treatments, honey removals, harvest entries and placements), newest first, each as in the colony history; tapping an inspection, a treatment or a removal opens it. With more than five entries "Show all" opens the colony history; without any entry the section says so in one sentence. |
 
 ## Out of Scope
 - Map view of apiaries; not built, see EXT-18 in the [backlog](../08-delivery/backlog.md) ([apiary position and navigation](apiary-location.md))

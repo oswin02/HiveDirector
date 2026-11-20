@@ -47,7 +47,7 @@ Each file records one decision that shaped the project, with the alternatives th
 | [0038](0038-qr-code-is-a-link.md) | The QR code is a link to `hivedirector.app` that opens the app | accepted |
 | [0039](0039-skip-unchanged-sync.md) | A sync run without changes stops after reading the file | accepted |
 | [0040](0040-scan-sets-up-hive-and-colony.md) | The first scan sets up the hive and its colony | accepted |
-| [0041](0041-recent-entries-first.md) | Screens show the recent entries, the rest is one tap away | accepted |
+| [0041](0041-recent-entries-first.md) | Screens show the recent entries, the rest is one tap away | accepted; the order of HM-41 changed by 0081 |
 | [0042](0042-hive-types-as-codes-and-own-records.md) | Predefined hive types as codes, own types as synced records | accepted |
 | [0043](0043-withdrawal-days-in-templates.md) | A treatment template may carry the beekeeper's own withdrawal days | accepted |
 | [0044](0044-map-with-openstreetmap.md) | A map with OpenStreetMap data, the first feature using the internet | superseded by 0051 |
@@ -87,6 +87,7 @@ Each file records one decision that shaped the project, with the alternatives th
 | [0078](0078-bees-and-breeding-areas-in-the-bottom-bar.md) | The bottom bar has "Bees" (switch Colonies / Apiaries) and "Breeding" instead of Colonies and Apiaries; amends ADR 0054 | accepted |
 | [0079](0079-user-manual-as-markdown-and-pdf-per-release.md) | The user manual is Markdown per language; its PDFs are built before every release, committed and shipped as assets; a check keeps the languages and the screens complete | accepted |
 | [0080](0080-move-and-set-up-hives-at-once-when-scanned.md) | "Move hives here by scan" moves hives of other apiaries and sets up new labels with a colony at each scan; "Done" shows a summary | accepted, changes WA-20 |
+| [0081](0081-colony-detail-by-frequency.md) | The colony detail puts the frequent actions and the recent entries at the top, the rare sections further down | accepted, changes the order of HM-41 |
 
 ## Writing a New Record
 - File name: `NNNN-short-title.md`, numbered in order. Numbers are never reused.

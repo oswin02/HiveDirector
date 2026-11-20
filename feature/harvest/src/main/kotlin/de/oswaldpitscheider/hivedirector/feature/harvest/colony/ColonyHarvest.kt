@@ -2,7 +2,6 @@ package de.oswaldpitscheider.hivedirector.feature.harvest.colony
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.ListItem
@@ -28,23 +27,32 @@ import de.oswaldpitscheider.hivedirector.feature.harvest.kilograms
 import java.util.UUID
 
 /**
- * The colony's harvest of this and last year per batch and per year (HV-07, HM-41); nothing while it has none.
- * [onShowAll] opens the colony history for older harvest. Shown on the colony detail.
+ * HM-44, HV-12, HV-18: the button "Removal" among the actions of the colony detail; nothing for a hive type that
+ * forbids removals.
+ */
+@Composable
+fun RecordRemovalButton(colonyId: UUID, onRecord: () -> Unit, modifier: Modifier = Modifier, viewModel: ColonyHarvestViewModel = colonyHarvest(colonyId)) {
+    val state by viewModel.state.collectAsStateWithLifecycle()
+    if (state.loading || !state.canRecord) return
+    OutlinedButton(onClick = onRecord, modifier = modifier) {
+        Text(stringResource(R.string.harvest_colony_action_removal), maxLines = 1)
+    }
+}
+
+/**
+ * The colony's latest removals and its harvest of this and last year per batch and per year (HV-07, HV-12, HM-41);
+ * nothing while it has none. [onShowAll] opens the colony history for older harvest. Shown on the colony detail.
  */
 @Composable
 fun ColonyHarvest(
     colonyId: UUID,
-    onRecord: () -> Unit,
     onOpenRemoval: (UUID) -> Unit,
     onOpenBatch: (UUID) -> Unit,
     onShowAll: () -> Unit,
-    viewModel: ColonyHarvestViewModel = hiltViewModel<ColonyHarvestViewModel, ColonyHarvestViewModel.Factory>(
-        key = "harvest/$colonyId",
-        creationCallback = { it.create(colonyId) },
-    ),
+    viewModel: ColonyHarvestViewModel = colonyHarvest(colonyId),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    if (state.loading || (state.batches.isEmpty() && state.removals.isEmpty() && !state.more && !state.canRecord)) return
+    if (state.loading || (state.batches.isEmpty() && state.removals.isEmpty() && !state.more)) return
     val dates = rememberDateFormatter()
     Column {
         Text(
@@ -52,12 +60,6 @@ fun ColonyHarvest(
             style = MaterialTheme.typography.titleMedium,
             modifier = Modifier.padding(top = 16.dp),
         )
-        // HV-12, LF-15: recording a removal is an outlined button, as for treatments; HV-18: not for a hive type without removal.
-        if (state.canRecord) {
-            OutlinedButton(onClick = onRecord, modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp)) {
-                Text(stringResource(R.string.harvest_removal_record))
-            }
-        }
         state.removals.forEach { row ->
             RemovalListItem(row, dates.format(row.date), Modifier.clickable { onOpenRemoval(row.id) })
             HorizontalDivider()
@@ -130,3 +132,7 @@ fun HarvestRemovalHistoryRow(removal: HarvestRemoval, onOpen: () -> Unit) {
         modifier = Modifier.clickable(onClick = onOpen),
     )
 }
+
+@Composable
+private fun colonyHarvest(colonyId: UUID): ColonyHarvestViewModel =
+    hiltViewModel<ColonyHarvestViewModel, ColonyHarvestViewModel.Factory>(key = "harvest/$colonyId", creationCallback = { it.create(colonyId) })

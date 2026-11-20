@@ -260,4 +260,6 @@
     <string name="hives_error_phone_invalid">At least 3 digits; only digits, spaces and + - ( ) /, up to 30 characters</string>
     <string name="hives_error_name_too_long">At most 60 characters</string>
     <string name="hives_form_colony">Form colony</string>
+    <string name="hives_colony_recent">Recent</string>
+    <string name="hives_colony_recent_empty">Nothing has been recorded for this colony yet.</string>
 </resources>

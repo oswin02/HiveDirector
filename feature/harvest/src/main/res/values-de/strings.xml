@@ -36,7 +36,6 @@
     <string name="harvest_kind">Honigernte</string>
     <string name="harvest_entry_delete_title">Eintrag löschen?</string>
     <string name="harvest_entry_delete_text">Der Eintrag wird aus der Charge entfernt.</string>
-    <string name="harvest_removal_record">Entnahme erfassen</string>
     <string name="harvest_removal_new">Honigentnahme</string>
     <string name="harvest_removal_edit">Honigentnahme bearbeiten</string>
     <string name="harvest_removal_date">Datum</string>
@@ -317,4 +316,5 @@
     <string name="harvest_book_liquefaction_header">Datum|Lot|Honig (°C)|Gerät|Gerät (°C)</string>
     <string name="harvest_book_nothing">Nichts erfasst.</string>
     <string name="harvest_book_signature">Unterschrift des Imkers: ______________________________</string>
+    <string name="harvest_colony_action_removal">Entnahme</string>
 </resources>

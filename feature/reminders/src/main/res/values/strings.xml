@@ -12,9 +12,6 @@
     <string name="reminders_treatment_notes">Notes</string>
     <string name="reminders_treatment_delete_title">Delete treatment?</string>
     <string name="reminders_treatment_delete_text">The treatment and its withdrawal period are removed.</string>
-    <string name="reminders_treatments">Treatments</string>
-    <string name="reminders_treatments_empty">No treatments yet</string>
-    <string name="reminders_treatment_add">Record treatment</string>
     <string name="reminders_treatment_withdrawal_end">Withdrawal period until %1$s</string>
     <string name="reminders_withdrawal_active">Withdrawal period until %1$s</string>
     <string name="reminders_withdrawal_active_hint">Do not harvest honey before this day.</string>
@@ -124,4 +121,6 @@
     <string name="reminders_due_show_all_done">Show all done</string>
     <string name="reminders_done_title">Done tasks</string>
     <string name="reminders_done_empty">No task done yet.</string>
+    <string name="reminders_colony_action_treatment">Treatment</string>
+    <string name="reminders_colony_action_task">Task</string>
 </resources>

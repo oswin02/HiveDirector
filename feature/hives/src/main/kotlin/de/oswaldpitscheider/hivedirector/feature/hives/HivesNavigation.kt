@@ -13,6 +13,7 @@ import de.oswaldpitscheider.hivedirector.feature.hives.apiary.SharedPositionScre
 import de.oswaldpitscheider.hivedirector.feature.hives.apiary.ApiaryOverviewScreen
 import de.oswaldpitscheider.hivedirector.feature.hives.colony.ColonyDetailScreen
 import de.oswaldpitscheider.hivedirector.feature.hives.colony.ColonyEditScreen
+import de.oswaldpitscheider.hivedirector.feature.hives.colony.ColonyDetailSlots
 import de.oswaldpitscheider.hivedirector.feature.hives.colony.ColonyHistoryRows
 import de.oswaldpitscheider.hivedirector.feature.hives.colony.ColonyHistoryScreen
 import de.oswaldpitscheider.hivedirector.feature.hives.colony.ColonyListScreen
@@ -37,10 +38,10 @@ data object ColonyListRoute : NavKey
 data class ApiaryColoniesRoute(val apiaryId: UUID) : NavKey
 
 /**
- * Colony detail. [fromScan] opens it from a scan (IN-08); [printedNumber] is the number on the scanned label when
- * it differs from the hive's (QR-23).
+ * Colony detail. [printedNumber] is the number on the scanned label when it differs from the hive's (QR-23); after a
+ * scan "Record inspection" is the first button below the header (IN-08, HM-44).
  */
-data class ColonyDetailRoute(val id: UUID, val fromScan: Boolean = false, val printedNumber: String? = null) : NavKey
+data class ColonyDetailRoute(val id: UUID, val printedNumber: String? = null) : NavKey
 
 /** HM-42: all records of a colony, grouped by year. */
 data class ColonyHistoryRoute(val colonyId: UUID) : NavKey
@@ -85,9 +86,8 @@ data class ContactRoute(val id: UUID) : NavKey
 data class ContactEditRoute(val id: UUID?) : NavKey
 
 /**
- * Screens of this feature, wired into the app's navigation by `:app` (ADR 0018). [colonyNotices] and
- * [colonySections] show the parts of a colony's detail that belong to other features: notices at the top,
- * sections such as inspections and treatments below the facts; [apiaryTasks] the open tasks of an apiary (WA-21). [scanHive] opens the scanner for a hive picker,
+ * Screens of this feature, wired into the app's navigation by `:app` (ADR 0018). [colonySlots] show the parts of a
+ * colony's detail that belong to other features (HM-41, HM-44); [apiaryTasks] the open tasks of an apiary (WA-21). [scanHive] opens the scanner for a hive picker,
  * which hands the hive back through `PickedHive` (HM-40).
  */
 fun EntryProviderScope<NavKey>.hivesEntries(
@@ -97,8 +97,7 @@ fun EntryProviderScope<NavKey>.hivesEntries(
     labelsInAdvance: () -> Unit,
     scanHive: () -> Unit,
     selecting: SelectingActions,
-    colonyNotices: @Composable (colonyId: UUID, fromScan: Boolean) -> Unit,
-    colonySections: @Composable (colonyId: UUID) -> Unit,
+    colonySlots: ColonyDetailSlots,
     apiaryTasks: @Composable (apiaryId: UUID) -> Unit,
     historyRows: ColonyHistoryRows,
     /** LO-05: the switch "Colonies | Apiaries" of the area Bees, from `:app`, at the top of both start screens. */
@@ -146,9 +145,12 @@ fun EntryProviderScope<NavKey>.hivesEntries(
             id = route.id,
             notices = {
                 route.printedNumber?.let { ScanHint(stringResource(R.string.hives_scan_number_differs, it)) }
-                colonyNotices(route.id, route.fromScan)
+                colonySlots.notices(route.id)
             },
-            sections = { colonySections(route.id) },
+            actions = { colonySlots.actions(route.id) },
+            tasks = { colonySlots.tasks(route.id) },
+            sections = { colonySlots.sections(route.id) },
+            historyRows = historyRows,
             onOpenHive = { navigate(HiveDetailRoute(it)) },
             onMove = { navigate(MoveColonyRoute(route.id)) },
             onEdit = { navigate(ColonyEditRoute(route.id)) },

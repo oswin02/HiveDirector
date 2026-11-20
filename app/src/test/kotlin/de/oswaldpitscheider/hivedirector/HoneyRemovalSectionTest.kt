@@ -85,8 +85,8 @@ class HoneyRemovalSectionTest {
         composeRule.waitForText("Linde")
         composeRule.onNode(hasText("Linde")).performClick()
 
-        val removal = button(HarvestR.string.harvest_removal_record)
-        val treatment = button(RemindersR.string.reminders_treatment_add)
+        val removal = button(HarvestR.string.harvest_colony_action_removal)
+        val treatment = button(RemindersR.string.reminders_colony_action_treatment)
 
         assertNotEquals("filled", removal.insidePixel(), Color.Unspecified)
         org.junit.Assert.assertEquals(treatment.insidePixel(), removal.insidePixel())
@@ -98,14 +98,14 @@ class HoneyRemovalSectionTest {
         composeRule.onNode(hasText("Mini")).performClick()
         composeRule.waitForText(text(InspectionsR.string.inspections_add))
 
-        composeRule.onAllNodes(hasText(text(HarvestR.string.harvest_removal_record))).assertCountEquals(0)
+        composeRule.onAllNodes(hasText(text(HarvestR.string.harvest_colony_action_removal))).assertCountEquals(0)
     }
 
     @Test
     fun `HV-16 the removal form says that only full combs of the honey chamber count, and nothing about the brood chamber`() {
         composeRule.waitForText("Linde")
         composeRule.onNode(hasText("Linde")).performClick()
-        button(HarvestR.string.harvest_removal_record).performClick()
+        button(HarvestR.string.harvest_colony_action_removal).performClick()
 
         composeRule.waitForText(text(HarvestR.string.harvest_removal_combs_hint))
         composeRule.onAllNodes(hasText("brood", substring = true, ignoreCase = true)).assertCountEquals(0)
@@ -133,7 +133,7 @@ class HoneyRemovalSectionTest {
     fun `HV-13 HV-17 plus and minus change the combs by one, and the estimate follows`() {
         composeRule.waitForText("Linde")
         composeRule.onNode(hasText("Linde")).performClick()
-        button(HarvestR.string.harvest_removal_record).performClick()
+        button(HarvestR.string.harvest_colony_action_removal).performClick()
         composeRule.waitForText(text(HarvestR.string.harvest_removal_combs))
 
         repeat(3) { composeRule.onNode(hasContentDescription(text(UiR.string.core_ui_more))).performClick() }

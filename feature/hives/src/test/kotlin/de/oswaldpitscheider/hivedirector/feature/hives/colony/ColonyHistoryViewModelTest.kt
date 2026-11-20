@@ -93,4 +93,23 @@ class ColonyHistoryViewModelTest {
 
         assertEquals(listOf(ColonyHistoryEntry.OfRemoval(mine)), years.single().entries)
     }
+
+    @Test
+    fun `HM-45 recent are the latest five entries of every kind, newest first, and say when there are more`() {
+        colonies.placements.value = listOf(placement(linde, v1, "2026-04-01"))
+        val dates = listOf("2026-05-01", "2026-06-01", "2026-07-01", "2026-08-01")
+        inspections.inspections.value = dates.map { inspection(linde, date = it) }
+        val oxalic = treatment(linde, "2026-09-01", withdrawalDays = 0)
+        treatments.treatments.value = listOf(oxalic)
+
+        val state = historyOf().state.value
+
+        assertEquals(listOf("2026-09-01", "2026-08-01", "2026-07-01", "2026-06-01", "2026-05-01"), state.recent.map { it.date.toString() })
+        assertEquals(ColonyHistoryEntry.OfTreatment(oxalic), state.recent.first())
+        assertTrue(state.moreRecent)
+
+        treatments.treatments.value = emptyList()
+        assertEquals(5, historyOf().state.value.recent.size)
+        assertEquals(false, historyOf().state.value.moreRecent)
+    }
 }

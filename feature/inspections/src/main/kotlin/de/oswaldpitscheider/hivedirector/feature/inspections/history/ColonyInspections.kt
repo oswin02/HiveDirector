@@ -4,10 +4,7 @@ import de.oswaldpitscheider.hivedirector.feature.inspections.edit.combSummary
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import de.oswaldpitscheider.hivedirector.core.ui.format.scoreText
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Button
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -22,103 +19,71 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import de.oswaldpitscheider.hivedirector.core.model.QueenCells
 import de.oswaldpitscheider.hivedirector.core.model.Inspection
 import de.oswaldpitscheider.hivedirector.core.ui.component.FactItem
-import de.oswaldpitscheider.hivedirector.core.ui.component.ShowAllButton
 import de.oswaldpitscheider.hivedirector.core.ui.component.rememberDateFormatter
 import de.oswaldpitscheider.hivedirector.feature.inspections.R
 import de.oswaldpitscheider.hivedirector.feature.inspections.label
 import java.util.UUID
 
+/** IN-12, HM-44: the next inspection due, among the actions of the colony detail; nothing while none is due. */
+@Composable
+fun ColonyNextInspection(colonyId: UUID, viewModel: ColonyInspectionsViewModel = colonyInspections(colonyId)) {
+    val state by viewModel.state.collectAsStateWithLifecycle()
+    val due = state.nextDue ?: return
+    val text = rememberDateFormatter().format(due)
+    FactItem(
+        label = stringResource(R.string.inspections_next_due),
+        value = if (state.overdue) stringResource(R.string.inspections_overdue, text) else text,
+    )
+}
+
 /**
- * Next inspection due date, the action to record one, and the latest inspections (IN-10, IN-12, HM-41); [onShowAll]
- * opens the colony history. Shown on the colony detail. [actions] are more buttons of another feature below "Record
- * inspection", the quick actions (TP-10).
+ * BT-04, BT-05: the traits of the year on the colony detail, with the hint while there are fewer recordings than the
+ * guide asks for; nothing without any.
  */
 @Composable
-fun ColonyInspections(
-    colonyId: UUID,
-    onAdd: () -> Unit,
-    onOpen: (UUID) -> Unit,
-    onShowAll: () -> Unit,
-    actions: @Composable () -> Unit = {},
-    viewModel: ColonyInspectionsViewModel = hiltViewModel<ColonyInspectionsViewModel, ColonyInspectionsViewModel.Factory>(
-        key = "inspections/$colonyId",
-        creationCallback = { it.create(colonyId) },
-    ),
-) {
+fun ColonyTraits(colonyId: UUID, viewModel: ColonyInspectionsViewModel = colonyInspections(colonyId)) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    if (state.loading) return
-    val dates = rememberDateFormatter()
+    val traits = state.traits ?: return
     Column {
-        state.nextDue?.let { due ->
-            val text = dates.format(due)
-            FactItem(
-                label = stringResource(R.string.inspections_next_due),
-                value = if (state.overdue) stringResource(R.string.inspections_overdue, text) else text,
-            )
-        }
-        // BT-04, BT-05: the traits of the year, with the hint while there are fewer recordings than the guide asks for.
-        state.traits?.let { traits ->
-            Text(
-                stringResource(R.string.inspections_traits_title, traits.year),
-                style = MaterialTheme.typography.titleMedium,
-                modifier = Modifier.padding(top = 16.dp),
-            )
-            val parts = listOfNotNull(
-                traits.gentleness?.let { stringResource(R.string.inspections_traits_gentleness, it) },
-                traits.calmness?.let { stringResource(R.string.inspections_traits_calmness, it) },
-                traits.swarmTendency?.let { stringResource(R.string.inspections_traits_swarm, scoreText(it.halves)) },
-                stringResource(R.string.inspections_traits_recordings, traits.recordings),
-            )
-            Text(parts.joinToString(" · "), style = MaterialTheme.typography.bodyMedium)
-            if (traits.belowGuide) {
-                Text(stringResource(R.string.inspections_traits_guide), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            }
-        }
         Text(
-            stringResource(R.string.inspections_history),
+            stringResource(R.string.inspections_traits_title, traits.year),
             style = MaterialTheme.typography.titleMedium,
             modifier = Modifier.padding(top = 16.dp),
         )
-        Button(onClick = onAdd, modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp)) {
-            Text(stringResource(R.string.inspections_add))
+        val parts = listOfNotNull(
+            traits.gentleness?.let { stringResource(R.string.inspections_traits_gentleness, it) },
+            traits.calmness?.let { stringResource(R.string.inspections_traits_calmness, it) },
+            traits.swarmTendency?.let { stringResource(R.string.inspections_traits_swarm, scoreText(it.halves)) },
+            stringResource(R.string.inspections_traits_recordings, traits.recordings),
+        )
+        Text(parts.joinToString(" · "), style = MaterialTheme.typography.bodyMedium)
+        if (traits.belowGuide) {
+            Text(stringResource(R.string.inspections_traits_guide), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
-        actions()
-        if (state.rows.isEmpty()) {
-            Text(
-                stringResource(R.string.inspections_history_empty),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
-        state.rows.forEach { row ->
-            val summary = summary(row)
-            ListItem(
-                // WA-02: who inspected, next to the date.
-                headlineContent = { Text(listOfNotNull(dates.format(row.date), row.apiaryName, row.personName).joinToString(" · ")) },
-                supportingContent = summary.takeIf { it.isNotEmpty() }?.let { { Text(it) } },
-                modifier = Modifier.clickable { onOpen(row.id) },
-            )
-            HorizontalDivider()
-        }
-        if (state.more) ShowAllButton(onShowAll)
     }
 }
 
-/** HM-42: an inspection in the colony history, with its kind, date and key values; tapping opens it. */
 @Composable
-fun InspectionHistoryRow(inspection: Inspection, onOpen: (UUID) -> Unit, counts: PhotoCountsViewModel = hiltViewModel()) {
-    val photoCounts by counts.counts.collectAsStateWithLifecycle()
-    InspectionHistoryRowContent(inspection, photoCounts[inspection.meta.id] ?: 0, onOpen)
+private fun colonyInspections(colonyId: UUID): ColonyInspectionsViewModel =
+    hiltViewModel<ColonyInspectionsViewModel, ColonyInspectionsViewModel.Factory>(key = "inspections/$colonyId", creationCallback = { it.create(colonyId) })
+
+/**
+ * HM-42, HM-45: an inspection in the colony history and under "Recent", with its kind, date, apiary and person (WA-14,
+ * WA-02) and key values; tapping opens it.
+ */
+@Composable
+fun InspectionHistoryRow(inspection: Inspection, onOpen: (UUID) -> Unit) {
+    val state by colonyInspections(inspection.colonyId).state.collectAsStateWithLifecycle()
+    InspectionHistoryRowContent(state.rowsById[inspection.meta.id] ?: inspection.toRow(personName = null, apiaryName = null), onOpen)
 }
 
 /** PH-05: the row with the number of photos of the inspection. */
 @Composable
-internal fun InspectionHistoryRowContent(inspection: Inspection, photoCount: Int, onOpen: (UUID) -> Unit) {
-    val row = inspection.toRow(personName = null, apiaryName = null, photoCount = photoCount)
+internal fun InspectionHistoryRowContent(row: InspectionRow, onOpen: (UUID) -> Unit) {
     val summary = summary(row)
     ListItem(
         overlineContent = { Text(stringResource(R.string.inspections_kind)) },
-        headlineContent = { Text(rememberDateFormatter().format(row.date)) },
+        headlineContent = { Text(listOfNotNull(rememberDateFormatter().format(row.date), row.apiaryName, row.personName).joinToString(" · ")) },
         supportingContent = summary.takeIf { it.isNotEmpty() }?.let { { Text(it) } },
         modifier = Modifier.clickable { onOpen(row.id) },
     )

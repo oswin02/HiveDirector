@@ -4,6 +4,7 @@ import android.Manifest
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasSetTextAction
@@ -105,7 +106,8 @@ class CreateColonyFlowTest {
 
         // The colony opens, ready for the inspection, living in the new hive.
         composeRule.waitForText(text(HivesR.string.hives_colony_history))
-        composeRule.onNode(hasText(text(HivesR.string.hives_colony_hive)) and hasText("V-007")).assertExists()
+        // The placement under "Recent" and the fact both name the hive.
+        composeRule.onAllNodes(hasText(text(HivesR.string.hives_colony_hive)) and hasText("V-007")).onFirst().assertExists()
     }
 
     @Test
@@ -119,7 +121,8 @@ class CreateColonyFlowTest {
         composeRule.waitForText("Big blue")
         composeRule.onNode(hasText(text(UiR.string.core_ui_save))).performScrollTo().performClick()
         composeRule.waitForText(text(HivesR.string.hives_colony_history))
-        composeRule.onNode(hasText(text(HivesR.string.hives_colony_hive)) and hasText("Big blue")).assertExists()
+        // The placement under "Recent" and the fact both name the hive.
+        composeRule.onAllNodes(hasText(text(HivesR.string.hives_colony_hive)) and hasText("Big blue")).onFirst().assertExists()
     }
 
     @Test
@@ -135,7 +138,8 @@ class CreateColonyFlowTest {
         // The detail shows the colony's name in the title and in the header (LF-08), and the hive it lives in.
         composeRule.waitForText(text(HivesR.string.hives_colony_history))
         assertEquals(2, composeRule.onAllNodes(hasText("Linde")).fetchSemanticsNodes().size)
-        composeRule.onNode(hasText(text(HivesR.string.hives_colony_hive)) and hasText("Big blue")).assertExists()
+        // The placement under "Recent" and the fact both name the hive.
+        composeRule.onAllNodes(hasText(text(HivesR.string.hives_colony_hive)) and hasText("Big blue")).onFirst().assertExists()
     }
 
     private fun text(resId: Int) = composeRule.activity.getString(resId)

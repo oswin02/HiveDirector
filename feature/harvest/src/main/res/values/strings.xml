@@ -36,7 +36,6 @@
     <string name="harvest_kind">Harvest</string>
     <string name="harvest_entry_delete_title">Delete entry?</string>
     <string name="harvest_entry_delete_text">The entry is removed from the batch.</string>
-    <string name="harvest_removal_record">Record removal</string>
     <string name="harvest_removal_new">Honey removal</string>
     <string name="harvest_removal_edit">Edit honey removal</string>
     <string name="harvest_removal_date">Date</string>
@@ -317,4 +316,5 @@
     <string name="harvest_book_liquefaction_header">Date|Lot|Honey (°C)|Device|Device (°C)</string>
     <string name="harvest_book_nothing">Nothing recorded.</string>
     <string name="harvest_book_signature">Signature of the beekeeper: ______________________________</string>
+    <string name="harvest_colony_action_removal">Removal</string>
 </resources>

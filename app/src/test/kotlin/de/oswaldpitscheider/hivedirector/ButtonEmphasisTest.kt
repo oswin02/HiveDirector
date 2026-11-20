@@ -68,13 +68,13 @@ class ButtonEmphasisTest {
         composeRule.waitForText("Linde")
         composeRule.onNode(hasText("Linde")).performClick()
 
-        val inspection = button(InspectionsR.string.inspections_add)
-        val treatment = button(RemindersR.string.reminders_treatment_add)
-        val task = button(RemindersR.string.reminders_task_add)
-        val move = button(HivesR.string.hives_move)
-
-        val filled = inspection.insidePixel()
-        val outlined = listOf(treatment, task, move).map { it.insidePixel() }
+        // HM-44, HM-41: the actions are at the top, "Move" at the end; each colour is read while its button is in view.
+        val filled = button(InspectionsR.string.inspections_add).insidePixel()
+        val outlined = listOf(
+            RemindersR.string.reminders_colony_action_treatment,
+            RemindersR.string.reminders_colony_action_task,
+            HivesR.string.hives_move,
+        ).map { button(it).insidePixel() }
 
         assertNotEquals("record inspection is filled", outlined.first(), filled)
         assertEquals("treatment, task and move look the same, outlined", 1, outlined.distinct().size)

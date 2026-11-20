@@ -37,7 +37,7 @@ import de.oswaldpitscheider.hivedirector.feature.hives.R as HivesR
 import de.oswaldpitscheider.hivedirector.feature.inspections.R as InspectionsR
 import de.oswaldpitscheider.hivedirector.feature.reminders.R as RemindersR
 
-/** HM-41, HM-42: the order of the colony detail's sections, which come from several features, and "Show all". */
+/** HM-41, HM-42, HM-44, HM-45: the order of the colony detail's parts, which come from several features, and "Show all". */
 @HiltAndroidTest
 @RunWith(AndroidJUnit4::class)
 @Config(application = HiltTestApplication::class)
@@ -70,8 +70,8 @@ class ColonyDetailSectionsTest {
             val hive = (hives.create(HiveInput(number = "V-1")) as WriteResult.Saved<Hive>).value
             val linde = (colonies.create(ColonyInput(name = "Linde"), Placing(hive.meta.id, today.minusYears(2))) as WriteResult.Saved<Colony>).value
             tasks.create(TaskInput(colonyId = linde.meta.id, dueDate = today, title = "Futter geben"))
-            // Four inspections, one more than the detail shows; the oldest two years ago.
-            listOf(730L, 60L, 30L, 7L).forEach { inspections.create(InspectionInput(linde.meta.id, today.minusDays(it))) }
+            // Six inspections and the placement, two more entries than "Recent" shows; the oldest two years ago.
+            listOf(730L, 90L, 60L, 30L, 14L, 7L).forEach { inspections.create(InspectionInput(linde.meta.id, today.minusDays(it))) }
         }
     }
 
@@ -80,18 +80,21 @@ class ColonyDetailSectionsTest {
     private fun top(text: String) = composeRule.onAllNodes(hasText(text)).onFirst().getUnclippedBoundsInRoot().top
 
     @Test
-    fun `HM-41 open tasks first, then inspections, treatments and the placements, with show all for older entries`() {
+    fun `HM-41 HM-44 HM-45 the actions first, then the open tasks, the recent entries, the facts and the placements, with show all for older entries`() {
         composeRule.waitForText("Linde")
         composeRule.onNode(hasText("Linde")).performClick()
         composeRule.waitForText("Futter geben")
 
         val order = listOf(
+            text(InspectionsR.string.inspections_add),
             text(RemindersR.string.reminders_colony_tasks),
-            text(InspectionsR.string.inspections_history),
-            text(RemindersR.string.reminders_treatments),
+            text(HivesR.string.hives_colony_recent),
+            text(HivesR.string.hives_colony_hive),
             text(HivesR.string.hives_colony_history),
         ).map(::top)
-        assertTrue("sections in the order of HM-41: $order", order.zipWithNext().all { (a, b) -> a < b })
+        assertTrue("parts in the order of HM-41: $order", order.zipWithNext().all { (a, b) -> a < b })
+        // HM-44: treatment and task are added from the actions.
+        composeRule.onNode(hasText(text(RemindersR.string.reminders_colony_action_treatment))).assertExists()
 
         // HM-42: "Show all" opens the colony history, grouped by year.
         composeRule.onAllNodes(hasText(text(UiR.string.core_ui_show_all))).onFirst().performScrollTo().performClick()

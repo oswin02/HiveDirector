@@ -1,5 +1,6 @@
 package de.oswaldpitscheider.hivedirector.feature.inspections.edit
 
+import de.oswaldpitscheider.hivedirector.feature.inspections.history.toRow
 import android.app.Application
 import android.graphics.Bitmap
 import androidx.compose.material3.MaterialTheme
@@ -184,7 +185,7 @@ class InspectionPhotosTest {
             de.oswaldpitscheider.hivedirector.core.testing.colony("Linde"), "2026-06-01", strength = 4,
         )
         composeRule.setContent {
-            MaterialTheme { de.oswaldpitscheider.hivedirector.feature.inspections.history.InspectionHistoryRowContent(inspection, photoCount = 3, onOpen = {}) }
+            MaterialTheme { de.oswaldpitscheider.hivedirector.feature.inspections.history.InspectionHistoryRowContent(inspection.toRow(personName = null, apiaryName = null, photoCount = 3), onOpen = {}) }
         }
 
         composeRule.onNodeWithText("Strength 4 · 3 photos").assertIsDisplayed()
@@ -194,7 +195,7 @@ class InspectionPhotosTest {
     fun `PH-05 the history row of an inspection without photos says nothing about photos`() {
         val inspection = de.oswaldpitscheider.hivedirector.core.testing.inspection(de.oswaldpitscheider.hivedirector.core.testing.colony("Linde"), "2026-06-01", strength = 4)
         composeRule.setContent {
-            MaterialTheme { de.oswaldpitscheider.hivedirector.feature.inspections.history.InspectionHistoryRowContent(inspection, photoCount = 0, onOpen = {}) }
+            MaterialTheme { de.oswaldpitscheider.hivedirector.feature.inspections.history.InspectionHistoryRowContent(inspection.toRow(personName = null, apiaryName = null, photoCount = 0), onOpen = {}) }
         }
 
         composeRule.onNodeWithText("Strength 4").assertIsDisplayed()

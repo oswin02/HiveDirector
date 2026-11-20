@@ -49,7 +49,10 @@ import java.util.UUID
 internal fun ColonyDetailScreen(
     id: UUID,
     notices: @Composable () -> Unit,
+    actions: @Composable () -> Unit,
+    tasks: @Composable () -> Unit,
     sections: @Composable () -> Unit,
+    historyRows: ColonyHistoryRows,
     onOpenHive: (UUID) -> Unit,
     onMove: () -> Unit,
     onEdit: () -> Unit,
@@ -68,9 +71,13 @@ internal fun ColonyDetailScreen(
     ReadableScaffold(topBar = { AppTopBar(title, onBack = onClose) }) { padding ->
         StateContent(state.content, Modifier.padding(padding)) { colony ->
             ColonyDetailContent(
+                id,
                 colony,
                 notices = notices,
+                actions = actions,
+                tasks = tasks,
                 sections = sections,
+                historyRows = historyRows,
                 onOpenHive = onOpenHive,
                 onMove = onMove,
                 onEdit = onEdit,
@@ -84,9 +91,13 @@ internal fun ColonyDetailScreen(
 
 @Composable
 private fun ColonyDetailContent(
+    id: UUID,
     colony: ColonyDetail,
     notices: @Composable () -> Unit,
+    actions: @Composable () -> Unit,
+    tasks: @Composable () -> Unit,
     sections: @Composable () -> Unit,
+    historyRows: ColonyHistoryRows,
     onOpenHive: (UUID) -> Unit,
     onMove: () -> Unit,
     onEdit: () -> Unit,
@@ -99,8 +110,12 @@ private fun ColonyDetailContent(
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
+        // HM-41, HM-44, HM-45 (ADR 0081): the frequent parts first, the rare ones further down.
         ColonyHeader(colony)
         notices()
+        actions()
+        tasks()
+        ColonyRecent(id, historyRows, onShowHistory)
         val facts = buildList {
             add(Fact(stringResource(R.string.hives_colony_hive), colony.hiveName ?: stringResource(R.string.hives_colony_no_hive), colony.hiveId?.let { id -> { onOpenHive(id) } }, UiR.drawable.ic_hive))
             colony.origin?.let { add(Fact(stringResource(R.string.hives_colony_origin), stringResource(it.label()))) }

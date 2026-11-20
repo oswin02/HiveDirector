@@ -22,6 +22,7 @@ import de.oswaldpitscheider.hivedirector.core.model.HarvestRemoval
 import de.oswaldpitscheider.hivedirector.core.model.Inspection
 import de.oswaldpitscheider.hivedirector.core.model.Treatment
 import de.oswaldpitscheider.hivedirector.core.ui.component.AppTopBar
+import de.oswaldpitscheider.hivedirector.core.ui.component.ShowAllButton
 import de.oswaldpitscheider.hivedirector.core.ui.layout.ReadableScaffold
 import de.oswaldpitscheider.hivedirector.core.ui.state.EmptyMessage
 import de.oswaldpitscheider.hivedirector.core.ui.state.LoadingIndicator
@@ -67,21 +68,55 @@ internal fun ColonyHistoryScreen(
                         )
                     }
                     items(year.entries) { entry ->
-                        when (entry) {
-                            is ColonyHistoryEntry.OfInspection -> rows.inspection(entry.inspection)
-                            is ColonyHistoryEntry.OfTreatment -> rows.treatment(entry.treatment)
-                            is ColonyHistoryEntry.OfHarvest -> rows.harvest(entry.entry, entry.batch)
-                            is ColonyHistoryEntry.OfRemoval -> rows.removal(entry.removal)
-                            is ColonyHistoryEntry.OfPlacement -> ListItem(
-                                overlineContent = { Text(stringResource(R.string.hives_placement_kind)) },
-                                headlineContent = { Text(entry.hiveName ?: stringResource(R.string.hives_deleted_hive)) },
-                                supportingContent = { Text(placementPeriod(entry.from, entry.to)) },
-                            )
-                        }
+                        ColonyHistoryEntryRow(entry, rows)
                         HorizontalDivider()
                     }
                 }
             }
         }
     }
+}
+
+/** HM-42, HM-45: one entry of the colony history, drawn by the slot of its feature or, for a placement, here. */
+@Composable
+internal fun ColonyHistoryEntryRow(entry: ColonyHistoryEntry, rows: ColonyHistoryRows) {
+    when (entry) {
+        is ColonyHistoryEntry.OfInspection -> rows.inspection(entry.inspection)
+        is ColonyHistoryEntry.OfTreatment -> rows.treatment(entry.treatment)
+        is ColonyHistoryEntry.OfHarvest -> rows.harvest(entry.entry, entry.batch)
+        is ColonyHistoryEntry.OfRemoval -> rows.removal(entry.removal)
+        is ColonyHistoryEntry.OfPlacement -> ListItem(
+            overlineContent = { Text(stringResource(R.string.hives_placement_kind)) },
+            headlineContent = { Text(entry.hiveName ?: stringResource(R.string.hives_deleted_hive)) },
+            supportingContent = { Text(placementPeriod(entry.from, entry.to)) },
+        )
+    }
+}
+
+/** HM-45: the latest entries of the colony history with "Show all", on the colony detail. */
+@Composable
+internal fun ColonyRecent(
+    colonyId: UUID,
+    rows: ColonyHistoryRows,
+    onShowAll: () -> Unit,
+    viewModel: ColonyHistoryViewModel = hiltViewModel<ColonyHistoryViewModel, ColonyHistoryViewModel.Factory>(
+        key = "history/$colonyId",
+        creationCallback = { it.create(colonyId) },
+    ),
+) {
+    val state by viewModel.state.collectAsStateWithLifecycle()
+    if (state.loading) return
+    Text(stringResource(R.string.hives_colony_recent), style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(top = 16.dp))
+    if (state.recent.isEmpty()) {
+        Text(
+            stringResource(R.string.hives_colony_recent_empty),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+    state.recent.forEach { entry ->
+        ColonyHistoryEntryRow(entry, rows)
+        HorizontalDivider()
+    }
+    if (state.moreRecent) ShowAllButton(onShowAll)
 }

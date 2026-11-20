@@ -12,9 +12,6 @@
     <string name="reminders_treatment_notes">Notizen</string>
     <string name="reminders_treatment_delete_title">Behandlung löschen?</string>
     <string name="reminders_treatment_delete_text">Die Behandlung und ihre Wartezeit werden entfernt.</string>
-    <string name="reminders_treatments">Behandlungen</string>
-    <string name="reminders_treatments_empty">Noch keine Behandlungen</string>
-    <string name="reminders_treatment_add">Behandlung erfassen</string>
     <string name="reminders_treatment_withdrawal_end">Wartezeit bis %1$s</string>
     <string name="reminders_withdrawal_active">Wartezeit bis %1$s</string>
     <string name="reminders_withdrawal_active_hint">Vor diesem Tag keinen Honig ernten.</string>
@@ -124,4 +121,6 @@
     <string name="reminders_due_show_all_done">Alle erledigten anzeigen</string>
     <string name="reminders_done_title">Erledigte Aufgaben</string>
     <string name="reminders_done_empty">Noch keine Aufgabe erledigt.</string>
+    <string name="reminders_colony_action_treatment">Behandlung</string>
+    <string name="reminders_colony_action_task">Aufgabe</string>
 </resources>

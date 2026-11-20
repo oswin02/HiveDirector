@@ -22,6 +22,8 @@ How to write entries (docs/04-architecture/tech-stack-and-build.md#release-notes
 - Durchsicht: Wie auf der Stockkarte trägst du unter „Gegeben + / genommen −“ mit je einem Tipp ein, wie viele Waben, Mittelwände, Brutwaben und Futterwaben du gegeben oder genommen hast. Der Verlauf des Volks zeigt es kurz, etwa „+2 MW · −1 BW“, und auch Vorlagen können es enthalten.
 
 #### Verbessert
+- Seite eines Volks: Die häufigen Aktionen stehen jetzt ganz oben – Durchsicht erfassen, darunter Behandlung, Aufgabe und Entnahme, die nächste fällige Durchsicht und deine Schnellaktionen. Darunter die offenen Aufgaben und neu „Zuletzt“ mit den letzten fünf Einträgen am Volk in einer Liste. Königin, Varroa-Tests, Beurteilung und Völkerbildung stehen weiter unten.
+- Verlauf eines Volks: Durchsichten und Behandlungen zeigen jetzt auch Stand und Person.
 - Beuten hierher scannen: Jeder Scan gilt sofort. Beuten anderer Stände wandern ab heute hierher, neue Etiketten werden gleich als Beute mit Volk an diesem Stand angelegt, mit dem Beutentyp des Etiketts. So richtest du einen Stand mit Etiketten auf Vorrat in einem Durchgang ein. Am Ende zeigt die App, wie viele Beuten gewandert und wie viele neu sind; das Formular zum Wandern entfällt.
 - Aufgabe anlegen: Du wählst zuerst bei „Betrifft“, ob die Aufgabe ein Volk, einen Bienenstand, einen Honigbehälter oder nichts betrifft, und siehst dann nur noch die passende Auswahl statt aller drei Felder.
 
@@ -31,6 +33,8 @@ How to write entries (docs/04-architecture/tech-stack-and-build.md#release-notes
 - Inspection: as on a hive card, under "Given + / taken −" you note with one tap each how many combs, foundation sheets, brood combs and food combs you gave or took. The history of the colony shows it briefly, for example "+2 foundation · −1 brood combs", and templates can hold it too.
 
 #### Improved
+- Colony page: the frequent actions are now at the top – record inspection, below it treatment, task and removal, the next inspection due and your quick actions. Below them the open tasks and the new "Recent" with the latest five entries at the colony in one list. Queen, Varroa tests, assessment and colony formation are further down.
+- Colony history: inspections and treatments now also show the apiary and the person.
 - Move hives here by scan: every scan takes effect at once. Hives of other apiaries move here from today, new labels become a hive with a colony at this apiary right away, with the hive type of the label. So you set up an apiary with labels printed in advance in one go. At the end the app shows how many hives moved and how many are new; the migration form is no longer needed.
 - Adding a task: you first choose under "About" whether the task is about a colony, an apiary, a honey container or nothing, and then see only the matching choice instead of all three fields.
 

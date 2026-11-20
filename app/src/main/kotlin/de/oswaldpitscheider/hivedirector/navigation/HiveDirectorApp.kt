@@ -1,8 +1,12 @@
 package de.oswaldpitscheider.hivedirector.navigation
 
+import de.oswaldpitscheider.hivedirector.feature.hives.colony.ColonyDetailSlots
 import de.oswaldpitscheider.hivedirector.core.model.TaskSubject
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Column
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -46,6 +50,7 @@ import de.oswaldpitscheider.hivedirector.feature.harvest.BatchEditRoute
 import de.oswaldpitscheider.hivedirector.feature.harvest.BatchListRoute
 import de.oswaldpitscheider.hivedirector.feature.harvest.RemovalEditRoute
 import de.oswaldpitscheider.hivedirector.feature.harvest.colony.ColonyHarvest
+import de.oswaldpitscheider.hivedirector.feature.harvest.colony.RecordRemovalButton
 import de.oswaldpitscheider.hivedirector.feature.harvest.colony.HarvestHistoryRow
 import de.oswaldpitscheider.hivedirector.feature.harvest.colony.HarvestRemovalHistoryRow
 import de.oswaldpitscheider.hivedirector.feature.harvest.harvestEntries
@@ -60,7 +65,8 @@ import de.oswaldpitscheider.hivedirector.feature.hives.hivesEntries
 import de.oswaldpitscheider.hivedirector.feature.hives.migrate.MigrateSource
 import de.oswaldpitscheider.hivedirector.feature.inspections.InspectionEditRoute
 import de.oswaldpitscheider.hivedirector.feature.inspections.edit.InspectionTemplateFields
-import de.oswaldpitscheider.hivedirector.feature.inspections.history.ColonyInspections
+import de.oswaldpitscheider.hivedirector.feature.inspections.history.ColonyNextInspection
+import de.oswaldpitscheider.hivedirector.feature.inspections.history.ColonyTraits
 import de.oswaldpitscheider.hivedirector.feature.inspections.history.InspectionHistoryRow
 import de.oswaldpitscheider.hivedirector.feature.inspections.inspectionsEntries
 import de.oswaldpitscheider.hivedirector.feature.labels.ContainerLabelsRoute
@@ -72,7 +78,6 @@ import de.oswaldpitscheider.hivedirector.feature.reminders.TaskEditRoute
 import de.oswaldpitscheider.hivedirector.feature.reminders.subject.SubjectTasks
 import de.oswaldpitscheider.hivedirector.feature.reminders.TreatmentEditRoute
 import de.oswaldpitscheider.hivedirector.feature.reminders.colony.ColonyTasks
-import de.oswaldpitscheider.hivedirector.feature.reminders.colony.ColonyTreatments
 import de.oswaldpitscheider.hivedirector.feature.reminders.colony.ColonyWithdrawalNotice
 import de.oswaldpitscheider.hivedirector.feature.reminders.colony.TreatmentHistoryRow
 import de.oswaldpitscheider.hivedirector.feature.reminders.permission.NotificationPermissionStatus
@@ -128,6 +133,7 @@ import de.oswaldpitscheider.hivedirector.feature.templates.templatesEntries
 import java.util.UUID
 import de.oswaldpitscheider.hivedirector.core.ui.R as UiR
 import de.oswaldpitscheider.hivedirector.feature.inspections.R as InspectionsR
+import de.oswaldpitscheider.hivedirector.feature.reminders.R as RemindersR
 
 /** Bottom bar or navigation rail (LS-01), scan button (LS-02) and the screen on top of the back stack. */
 @OptIn(ExperimentalLayoutApi::class)
@@ -235,7 +241,7 @@ fun HiveDirectorApp(
                         backStack.back()
                         when (target) {
                             is ScanNavigation.Colony ->
-                                backStack.navigate(ColonyDetailRoute(target.colonyId, fromScan = true, printedNumber = target.printedNumber))
+                                backStack.navigate(ColonyDetailRoute(target.colonyId, printedNumber = target.printedNumber))
                             is ScanNavigation.Hive ->
                                 backStack.navigate(HiveDetailRoute(target.hiveId, fromScan = true, printedNumber = target.printedNumber))
                             // QR-45: the batch in the container, or a new batch in a free one.
@@ -260,8 +266,12 @@ fun HiveDirectorApp(
                         moveByScan = { backStack.navigate(ScanMoveRoute(it)) },
                         addTask = { backStack.navigate(TaskEditRoute(null, TaskSubject.Apiary(it))) },
                     ),
-                    colonyNotices = { colonyId, fromScan -> ColonyNotices(colonyId, fromScan, backStack::navigate) },
-                    colonySections = { colonyId -> ColonySections(colonyId, backStack::navigate) },
+                    colonySlots = ColonyDetailSlots(
+                        notices = { colonyId -> ColonyWithdrawalNotice(colonyId) },
+                        actions = { colonyId -> ColonyActions(colonyId, backStack::navigate) },
+                        tasks = { colonyId -> ColonyTasks(colonyId, onOpenTask = { backStack.navigate(TaskEditRoute(it)) }) },
+                        sections = { colonyId -> ColonySections(colonyId, backStack::navigate) },
+                    ),
                     apiaryTasks = { apiaryId -> SubjectTasks(TaskSubject.Apiary(apiaryId), onOpenTask = { backStack.navigate(TaskEditRoute(it)) }) },
                     historyRows = ColonyHistoryRows(
                         inspection = { InspectionHistoryRow(it, onOpen = { id -> backStack.navigate(InspectionEditRoute(it.colonyId, id)) }) },
@@ -364,40 +374,54 @@ fun HiveDirectorApp(
 }
 
 /** The top of the colony detail: an active withdrawal period, and after a scan the inspection in one tap (IN-08). */
+/**
+ * HM-44 (ADR 0081): the frequent actions of the colony detail below its header: "Record inspection", then treatment,
+ * task and removal side by side, the next inspection due and the quick actions (TP-10, TP-11).
+ */
 @Composable
-private fun ColonyNotices(colonyId: UUID, fromScan: Boolean, navigate: (NavKey) -> Unit) {
-    Column {
-        ColonyWithdrawalNotice(colonyId)
-        if (fromScan) {
-            Button(onClick = { navigate(InspectionEditRoute(colonyId, null)) }, modifier = Modifier.fillMaxWidth()) {
-                Text(stringResource(InspectionsR.string.inspections_add))
-            }
+private fun ColonyActions(colonyId: UUID, navigate: (NavKey) -> Unit) {
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(vertical = 8.dp)) {
+        Button(onClick = { navigate(InspectionEditRoute(colonyId, null)) }, modifier = Modifier.fillMaxWidth()) {
+            Text(stringResource(InspectionsR.string.inspections_add))
         }
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+            OutlinedButton(onClick = { navigate(TreatmentEditRoute(colonyId, null)) }, modifier = Modifier.weight(1f)) {
+                Text(stringResource(RemindersR.string.reminders_colony_action_treatment), maxLines = 1)
+            }
+            OutlinedButton(onClick = { navigate(TaskEditRoute(null, TaskSubject.Colony(colonyId))) }, modifier = Modifier.weight(1f)) {
+                Text(stringResource(RemindersR.string.reminders_colony_action_task), maxLines = 1)
+            }
+            // HV-18: only when the hive type allows removals.
+            RecordRemovalButton(colonyId, onRecord = { navigate(RemovalEditRoute(colonyId, null)) }, modifier = Modifier.weight(1f))
+        }
+        ColonyNextInspection(colonyId)
+        ColonyQuickActions(colonyId, onOpenTreatmentForm = { navigate(TreatmentEditRoute(colonyId, null, it)) })
     }
 }
 
 /**
- * The parts of the colony detail that belong to other features (architecture: slots filled by `:app`), in the order
- * of HM-41: open tasks, latest inspections, treatments, harvest. "Show all" opens the colony history.
+ * The rarer parts of the colony detail that belong to other features (architecture: slots filled by `:app`), below
+ * its facts in the order of HM-41 (ADR 0081): harvest, queen, Varroa tests, assessment, yield, traits of the year and
+ * colony formation. "Show all" opens the colony history.
  */
 @Composable
 private fun ColonySections(colonyId: UUID, navigate: (NavKey) -> Unit) {
     val showAll = { navigate(ColonyHistoryRoute(colonyId)) }
     Column {
-        // QN-11: the current queen and the earlier ones, first below the colony's facts.
+        ColonyHarvest(
+            colonyId = colonyId,
+            onOpenRemoval = { navigate(RemovalEditRoute(colonyId, it)) },
+            onOpenBatch = { navigate(BatchDetailRoute(it)) },
+            onShowAll = showAll,
+        )
+        // QN-11: the current queen and the earlier ones.
         ColonyQueen(
             colonyId = colonyId,
             onOpenQueen = { navigate(QueenRoute(it)) },
             onAddQueen = { navigate(QueenEditRoute(null, colonyId)) },
             onChangeQueen = { navigate(QueenAssignRoute(colonyId = colonyId)) },
         )
-        // CF-10: how the colony was formed and the colonies formed from it, below the queen.
-        ColonyFormationSection(
-            colonyId = colonyId,
-            onOpenColony = { navigate(ColonyDetailRoute(it)) },
-            onOpenFormation = { navigate(FormationRoute(it)) },
-        )
-        // BT-09 to BT-12: the Varroa tests and the exclusion from breeding, below the queen.
+        // BT-09 to BT-12: the Varroa tests and the exclusion from breeding.
         ColonyVarroa(
             colonyId = colonyId,
             onAddNeedleTest = { navigate(NeedleTestEditRoute(null, colonyId)) },
@@ -405,31 +429,16 @@ private fun ColonySections(colonyId: UUID, navigate: (NavKey) -> Unit) {
             onOpenNeedleTest = { navigate(NeedleTestEditRoute(it)) },
             onOpenSugarTest = { navigate(SugarTestEditRoute(it)) },
         )
-        // BT-08: the yield of the last years and its quotient.
-        // BT-06, BT-07: the yearly assessment and the winter hardiness.
+        // BT-06, BT-07: the yearly assessment and the winter hardiness; BT-08: the yield of the last years.
         ColonyAssessment(colonyId = colonyId, onAdd = { navigate(AssessmentEditRoute(null, colonyId)) }, onOpen = { navigate(AssessmentEditRoute(it)) })
         ColonyYield(colonyId = colonyId)
-        ColonyTasks(colonyId = colonyId, onAddTask = { navigate(TaskEditRoute(null, TaskSubject.Colony(colonyId))) }, onOpenTask = { navigate(TaskEditRoute(it)) })
-        ColonyInspections(
+        // BT-04, BT-05: the traits of the year.
+        ColonyTraits(colonyId)
+        // CF-10: how the colony was formed and the colonies formed from it.
+        ColonyFormationSection(
             colonyId = colonyId,
-            onAdd = { navigate(InspectionEditRoute(colonyId, null)) },
-            onOpen = { navigate(InspectionEditRoute(colonyId, it)) },
-            onShowAll = showAll,
-            // TP-10, TP-11: the quick actions below "Record inspection".
-            actions = { ColonyQuickActions(colonyId, onOpenTreatmentForm = { navigate(TreatmentEditRoute(colonyId, null, it)) }) },
-        )
-        ColonyTreatments(
-            colonyId = colonyId,
-            onAddTreatment = { navigate(TreatmentEditRoute(colonyId, null)) },
-            onOpenTreatment = { navigate(TreatmentEditRoute(colonyId, it)) },
-            onShowAll = showAll,
-        )
-        ColonyHarvest(
-            colonyId = colonyId,
-            onRecord = { navigate(RemovalEditRoute(colonyId, null)) },
-            onOpenRemoval = { navigate(RemovalEditRoute(colonyId, it)) },
-            onOpenBatch = { navigate(BatchDetailRoute(it)) },
-            onShowAll = showAll,
+            onOpenColony = { navigate(ColonyDetailRoute(it)) },
+            onOpenFormation = { navigate(FormationRoute(it)) },
         )
     }
 }

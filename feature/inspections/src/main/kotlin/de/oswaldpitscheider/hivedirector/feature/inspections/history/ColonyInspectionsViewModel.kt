@@ -14,7 +14,6 @@ import de.oswaldpitscheider.hivedirector.core.model.TimeZoneProvider
 import de.oswaldpitscheider.hivedirector.core.model.calculation.BreedingTraits
 import de.oswaldpitscheider.hivedirector.core.model.calculation.DueDateCalculator
 import de.oswaldpitscheider.hivedirector.core.model.calculation.SeasonTraits
-import de.oswaldpitscheider.hivedirector.core.model.calculation.RECENT_ENTRIES
 import de.oswaldpitscheider.hivedirector.core.model.repository.ColonyRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.ApiaryRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.HiveRepository
@@ -55,15 +54,13 @@ data class ColonyInspectionsState(
     /** IN-12, RM-01–04: calculated from the current inspections; null if the colony gets none. */
     val nextDue: LocalDate? = null,
     val overdue: Boolean = false,
-    /** Newest first (IN-10). */
-    val rows: List<InspectionRow> = emptyList(),
-    /** HM-41: older inspections are left out; "Show all" opens the colony history. */
-    val more: Boolean = false,
+    /** IN-10, HM-42, HM-45: every inspection of the colony as a row with its person, apiary and photos, by id. */
+    val rowsById: Map<UUID, InspectionRow> = emptyMap(),
     /** BT-04, BT-05: the traits of the year with recordings, or null without any. */
     val traits: SeasonTraits? = null,
 )
 
-/** The inspection section of the colony detail: next due date and history. */
+/** The inspections of a colony for its detail and history: next due date, traits of the year and the rows by id. */
 @HiltViewModel(assistedFactory = ColonyInspectionsViewModel.Factory::class)
 class ColonyInspectionsViewModel @AssistedInject constructor(
     @Assisted private val colonyId: UUID,
@@ -100,8 +97,7 @@ class ColonyInspectionsViewModel @AssistedInject constructor(
             loading = false,
             nextDue = nextDue,
             overdue = nextDue != null && nextDue < today,
-            rows = list.sortedByDescending { it.date }.take(RECENT_ENTRIES).map { it.toRow(it.personId?.let(names::get), apiaryOn.of(colonyId, it.date), photoCounts[it.meta.id] ?: 0) },
-            more = list.size > RECENT_ENTRIES,
+            rowsById = list.associate { it.meta.id to it.toRow(it.personId?.let(names::get), apiaryOn.of(colonyId, it.date), photoCounts[it.meta.id] ?: 0) },
             traits = BreedingTraits.latest(colonyId, today, list),
         )
     }.stateIn(viewModelScope, SharingStarted.Eagerly, ColonyInspectionsState())

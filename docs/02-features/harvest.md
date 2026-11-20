@@ -1,6 +1,6 @@
 # Feature – Honey Harvest
 
-As of: 2026-11-14. Status: binding. Derived from the requirements and the data model; criteria beyond them were confirmed by the project owner on 2026-10-29.
+As of: 2026-11-20. Status: binding. Derived from the requirements and the data model; criteria beyond them were confirmed by the project owner on 2026-10-29.
 
 Fields: [data model](../03-domain/data-model.md#harvestbatch). The quality data of a batch for the Qualitätszeichen Südtirol (analyses, fillings, operation book) is in [honey quality](honey-quality.md).
 
@@ -31,7 +31,7 @@ Fields: [data model](../03-domain/data-model.md#harvestbatch). The quality data 
 
 | ID | Criterion |
 |---|---|
-| HV-12 | The colony view has a section "Honey harvest" below the treatments: the button "Record removal" (outlined, LF-15; HV-18), the latest removals of that colony, newest first, with date, combs, the estimated kilograms (HV-17) and the batch code or "not extracted yet", and "Show all" (HV-07). |
+| HV-12 | The colony view has a section "Honey harvest" (*changed 2026-11-20:* below the facts, HM-41; the button "Removal" is among the actions, HM-44, HV-18): the latest removals of that colony, newest first, with date, combs, the estimated kilograms (HV-17) and the batch code or "not extracted yet", and "Show all" (HV-07). |
 | HV-13 | The removal form of a colony has the date (today first, not in the future), the person who removed the honey (WA-02: this device's person, which can be changed), the honey type (HV-23) and either the number of full combs (a whole number from 1 to 99), with the counting rule (HV-16), or the amount in kg when the beekeeper weighed it (HV-04). The combs field has buttons "+" and "−" that change the number by one within 1 to 99. With both, the kg count. Saving adds a removal of that colony with its estimate (HV-17) or its entered amount and returns to the colony. |
 | HV-14 | "Scan removals" (at an apiary, in the colony list and under More → Honey harvest) is a mode for the work at the hives: the date, the person and the honey type are set once (today first, not in the future); the beekeeper scans the label of a hive, enters the combs or the kg (HV-13) and saves, and the scanner is ready for the next hive. A short vibration and a message naming the colony confirm each removal. A hive without a colony, a hive of a type that forbids removals (HV-18), a deleted hive, a label no hive was created for and a code in another format show a notice, and scanning goes on. Hives of every apiary may be scanned. A colony scanned again in the same run, also after other colonies, opens its removal of this run with the values it has, and saving changes that removal; a label that is held in front of the camera without a pause counts once. A summary at the end lists the colonies with a removal and the notices; "Undo all" deletes the removals of this run as long as the summary is open, and a removal changed since, not in this run, is kept and named. |
 | HV-15 | "Honey harvest" under More stays the overview of the batches with their totals and codes (HV-06), and has the entries "Not extracted yet" (HV-21) and "Containers" (HV-26). |

@@ -42,17 +42,25 @@ At an apiary you can select colonies: press a colony for a while and tap more, o
 
 ## The page of a colony
 
-At the top are the queen badge, the name, the hive, the apiary and the status. Below you see a running withdrawal period, the current queen, the treatments, inspections, tasks and everything that belongs to the colony. With the large buttons you record an **inspection**, a **treatment**, a **removal** or a **task**.
+The page is ordered by what you need most often:
+
+1. **At the top** are the queen badge, the name, the hive, the apiary and the status, below them a running withdrawal period.
+2. **The actions:** **Record inspection** as the large button, below it **Treatment**, **Task** and **Removal** (not for hive types without removals, such as a nucleus box). Below them you see when the next inspection is due, and your quick actions.
+3. **Open tasks** of the colony.
+4. **Recent:** the latest five entries at the colony in one list, newest first: inspections, treatments, removals, harvest and hive changes; inspections and treatments with apiary and person. Tapping one opens it.
+5. **The facts** of the colony: hive, origin, interval and notes.
+6. **Further down** the rarer parts: the honey harvest, the queen, Varroa tests, assessment, yield, the traits of the year, colony formation and the latest hives.
+7. **At the very bottom** **Move**, **Form colony** and **Edit**.
 
 <!-- screen: Colony detail -->
 
 ![The page of a colony](../../screenshots/en-7-colony-detail.png)
 
-> **Tip:** When you have scanned a hive, **Record inspection** is at the very top. This takes you from the label to the entry in two steps.
+> **Tip:** When you scan a hive, the page of its colony opens and **Record inspection** is the first button. This takes you from the label to the entry in two steps.
 
 ### The history
 
-With **Show all** below the inspections you open the **History**: all inspections, treatments, honey removals, harvest entries and hive changes of the colony in one list, newest first and grouped by year. Tapping an inspection or treatment opens it for editing.
+With **Show all** below **Recent** you open the **History**: all inspections, treatments, honey removals, harvest entries and hive changes of the colony in one list, newest first and grouped by year. Tapping an inspection or treatment opens it for editing.
 
 <!-- screen: Colony history -->
 

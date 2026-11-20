@@ -66,7 +66,8 @@ class RecordInspectionFlowTest {
         composeRule.onNode(hasText("Linde")).performClick()
 
         composeRule.waitForText(text(InspectionsR.string.inspections_add))
-        composeRule.onNode(hasText(text(InspectionsR.string.inspections_history_empty))).assertExists()
+        val summary = composeRule.activity.getString(InspectionsR.string.inspections_summary_strength, 4)
+        composeRule.onNode(hasText(summary)).assertDoesNotExist()
         composeRule.onNode(hasText(text(InspectionsR.string.inspections_add))).performScrollTo().performClick()
 
         // Strength 4; the date stays today (IN-02).
@@ -82,10 +83,8 @@ class RecordInspectionFlowTest {
         composeRule.onAllNodes(hasText("4") and hasClickAction()).onFirst().performClick()
         composeRule.onNode(hasText(text(UiR.string.core_ui_save))).performScrollTo().performClick()
 
-        // Back on the colony detail, the history lists the new inspection with its strength.
-        val summary = composeRule.activity.getString(InspectionsR.string.inspections_summary_strength, 4)
+        // Back on the colony detail, "Recent" lists the new inspection with its strength (HM-45).
         composeRule.waitForText(summary)
-        composeRule.onNode(hasText(text(InspectionsR.string.inspections_history_empty))).assertDoesNotExist()
     }
 
     private fun text(resId: Int) = composeRule.activity.getString(resId)

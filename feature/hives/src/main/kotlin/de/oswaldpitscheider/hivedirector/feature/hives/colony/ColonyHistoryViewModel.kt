@@ -17,6 +17,7 @@ import de.oswaldpitscheider.hivedirector.core.model.repository.HarvestRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.HiveRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.InspectionRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.TreatmentRepository
+import de.oswaldpitscheider.hivedirector.core.model.calculation.RECENT_COLONY_ENTRIES
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
@@ -53,7 +54,14 @@ sealed interface ColonyHistoryEntry {
 
 data class HistoryYear(val year: Int, val entries: List<ColonyHistoryEntry>)
 
-data class ColonyHistoryState(val loading: Boolean = true, val years: List<HistoryYear> = emptyList())
+data class ColonyHistoryState(
+    val loading: Boolean = true,
+    val years: List<HistoryYear> = emptyList(),
+    /** HM-45: the latest entries for "Recent" on the colony detail, newest first. */
+    val recent: List<ColonyHistoryEntry> = emptyList(),
+    /** HM-45: there are older entries than [recent]; "Show all" opens the history. */
+    val moreRecent: Boolean = false,
+)
 
 /**
  * HM-42: all inspections, treatments, harvest entries and placements of a colony, newest first, grouped by year. The
@@ -90,9 +98,13 @@ class ColonyHistoryViewModel @AssistedInject constructor(
             entries.mapNotNull { entry -> batchById[entry.batchId]?.let { ColonyHistoryEntry.OfHarvest(entry, it) } } +
             removalList.map { ColonyHistoryEntry.OfRemoval(it) } +
             placements.map { ColonyHistoryEntry.OfPlacement(hiveNames[it.hiveId], it.from, it.to) }
-        val years = all.sortedByDescending { it.date }
-            .groupBy { it.date.year }
-            .map { (year, list) -> HistoryYear(year, list) }
-        ColonyHistoryState(loading = false, years = years)
+        val sorted = all.sortedByDescending { it.date }
+        val years = sorted.groupBy { it.date.year }.map { (year, list) -> HistoryYear(year, list) }
+        ColonyHistoryState(
+            loading = false,
+            years = years,
+            recent = sorted.take(RECENT_COLONY_ENTRIES),
+            moreRecent = sorted.size > RECENT_COLONY_ENTRIES,
+        )
     }.stateIn(viewModelScope, SharingStarted.Eagerly, ColonyHistoryState())
 }

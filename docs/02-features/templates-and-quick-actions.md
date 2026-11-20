@@ -25,7 +25,7 @@ Recurring work on many colonies takes few taps: a prepared action is applied to 
 ### Quick Actions
 | ID | Criterion |
 |---|---|
-| TP-10 | A template can be marked as a quick action. The colony detail of an active colony shows the quick actions as buttons next to "Record inspection", in the order of the templates; at most four, more open from a "More actions" button. |
+| TP-10 | A template can be marked as a quick action. The colony detail of an active colony shows the quick actions as buttons next to "Record inspection", in the order of the templates; at most four, more open from a "More actions" button. *Changed 2026-11-20:* they stand among the actions below the header (HM-44). |
 | TP-11 | Tapping a quick action whose template holds every required value saves the record at once (TP-05) and shows a message with "Undo", which deletes the record again. A treatment template without withdrawal days instead opens the treatment form filled from the template, with the withdrawal days empty. |
 | TP-12 | An inspection template can also be applied in the inspection form: "Fill from template" sets the template's values in the fields that are still empty and leaves the rest as entered; a row of the combs given and taken (IN-14) at 0 counts as empty. |
 

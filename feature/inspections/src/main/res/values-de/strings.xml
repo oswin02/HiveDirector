@@ -25,8 +25,6 @@
     <string name="inspections_delete_text">Die Durchsicht wird aus dem Verlauf des Volks entfernt.</string>
     <string name="inspections_error_scale_range">Wähle einen Wert von 1 bis 5.</string>
     <string name="inspections_error_brood_frames_range">Gib 0 bis 30 Waben an.</string>
-    <string name="inspections_history">Durchsichten</string>
-    <string name="inspections_history_empty">Noch keine Durchsichten</string>
     <string name="inspections_add">Durchsicht erfassen</string>
     <string name="inspections_next_due">Nächste Durchsicht</string>
     <string name="inspections_overdue">%1$s · überfällig</string>

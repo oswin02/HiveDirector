@@ -260,4 +260,6 @@
     <string name="hives_error_phone_invalid">Mindestens 3 Ziffern; nur Ziffern, Leerzeichen und + - ( ) /, höchstens 30 Zeichen</string>
     <string name="hives_error_name_too_long">Höchstens 60 Zeichen</string>
     <string name="hives_form_colony">Volk bilden</string>
+    <string name="hives_colony_recent">Zuletzt</string>
+    <string name="hives_colony_recent_empty">Für dieses Volk ist noch nichts erfasst.</string>
 </resources>

@@ -42,17 +42,25 @@ An einem Bienenstand kannst du Völker auswählen: lange auf ein Volk drücken, 
 
 ## Die Seite eines Volks
 
-Oben stehen das Königinnen-Abzeichen, der Name, die Beute, der Bienenstand und der Status. Darunter siehst du eine laufende Wartezeit, die aktuelle Königin, die Behandlungen, Durchsichten, Aufgaben und alles, was zum Volk gehört. Mit den großen Knöpfen erfasst du eine **Durchsicht**, eine **Behandlung**, eine **Entnahme** oder eine **Aufgabe**.
+Die Seite ist nach dem geordnet, was du am häufigsten brauchst:
+
+1. **Oben** stehen das Königinnen-Abzeichen, der Name, die Beute, der Bienenstand und der Status, darunter eine laufende Wartezeit.
+2. **Die Aktionen:** **Durchsicht erfassen** als großer Knopf, darunter **Behandlung**, **Aufgabe** und **Entnahme** (nicht bei Beutentypen ohne Entnahme, etwa einem Ablegerkasten). Darunter steht, wann die nächste Durchsicht fällig ist, und deine Schnellaktionen.
+3. **Offene Aufgaben** des Volks.
+4. **Zuletzt:** die letzten fünf Einträge am Volk in einer Liste, die neuesten zuerst: Durchsichten, Behandlungen, Entnahmen, Ernte und Beutenwechsel; Durchsichten und Behandlungen mit Stand und Person. Ein Tipp öffnet den Eintrag.
+5. **Die Angaben** zum Volk: Beute, Herkunft, Intervall und Notizen.
+6. **Weiter unten** das Seltenere: die Honigernte, die Königin, Varroa-Tests, Beurteilung, Ertrag, die Merkmale des Jahres, die Völkerbildung und die letzten Beuten.
+7. **Ganz unten** **Umsetzen**, **Volk bilden** und **Bearbeiten**.
 
 <!-- screen: Colony detail -->
 
 ![Die Seite eines Volks](../../screenshots/de-7-colony-detail.png)
 
-> **Tipp:** Wenn du eine Beute gescannt hast, steht ganz oben **Durchsicht erfassen**. So kommst du in zwei Schritten vom Etikett zum Eintrag.
+> **Tipp:** Scannst du eine Beute, öffnet sich die Seite ihres Volks, und **Durchsicht erfassen** ist der erste Knopf. So kommst du in zwei Schritten vom Etikett zum Eintrag.
 
 ### Der Verlauf
 
-Mit **Alle anzeigen** unter den Durchsichten öffnest du den **Verlauf**: alle Durchsichten, Behandlungen, Honigentnahmen, Ernteposten und Beutenwechsel des Volks in einer Liste, die neuesten zuerst und nach Jahr gruppiert. Ein Tipp auf eine Durchsicht oder Behandlung öffnet sie zum Bearbeiten.
+Mit **Alle anzeigen** unter **Zuletzt** öffnest du den **Verlauf**: alle Durchsichten, Behandlungen, Honigentnahmen, Ernteposten und Beutenwechsel des Volks in einer Liste, die neuesten zuerst und nach Jahr gruppiert. Ein Tipp auf eine Durchsicht oder Behandlung öffnet sie zum Bearbeiten.
 
 <!-- screen: Colony history -->
 

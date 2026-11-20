@@ -24,8 +24,6 @@
     <string name="inspections_delete_text">The inspection is removed from the colony\'s history.</string>
     <string name="inspections_error_scale_range">Choose a value from 1 to 5.</string>
     <string name="inspections_error_brood_frames_range">Enter 0 to 30 frames.</string>
-    <string name="inspections_history">Inspections</string>
-    <string name="inspections_history_empty">No inspections yet</string>
     <string name="inspections_add">Record inspection</string>
     <string name="inspections_next_due">Next inspection</string>
     <string name="inspections_overdue">%1$s · overdue</string>
