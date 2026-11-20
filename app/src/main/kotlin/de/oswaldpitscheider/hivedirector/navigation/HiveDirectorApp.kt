@@ -4,6 +4,7 @@ import de.oswaldpitscheider.hivedirector.feature.hives.colony.ColonyDetailSlots
 import de.oswaldpitscheider.hivedirector.core.model.TaskSubject
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.Arrangement
@@ -374,6 +375,9 @@ fun HiveDirectorApp(
 }
 
 /** The top of the colony detail: an active withdrawal period, and after a scan the inspection in one tap (IN-08). */
+/** HM-44: three buttons share a row, so their text gets the room the default padding would take. */
+private val ColonyActionPadding = PaddingValues(horizontal = 8.dp)
+
 /**
  * HM-44 (ADR 0081): the frequent actions of the colony detail below its header: "Record inspection", then treatment,
  * task and removal side by side, the next inspection due and the quick actions (TP-10, TP-11).
@@ -385,14 +389,14 @@ private fun ColonyActions(colonyId: UUID, navigate: (NavKey) -> Unit) {
             Text(stringResource(InspectionsR.string.inspections_add))
         }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-            OutlinedButton(onClick = { navigate(TreatmentEditRoute(colonyId, null)) }, modifier = Modifier.weight(1f)) {
+            OutlinedButton(onClick = { navigate(TreatmentEditRoute(colonyId, null)) }, modifier = Modifier.weight(1f), contentPadding = ColonyActionPadding) {
                 Text(stringResource(RemindersR.string.reminders_colony_action_treatment), maxLines = 1)
             }
-            OutlinedButton(onClick = { navigate(TaskEditRoute(null, TaskSubject.Colony(colonyId))) }, modifier = Modifier.weight(1f)) {
+            OutlinedButton(onClick = { navigate(TaskEditRoute(null, TaskSubject.Colony(colonyId))) }, modifier = Modifier.weight(1f), contentPadding = ColonyActionPadding) {
                 Text(stringResource(RemindersR.string.reminders_colony_action_task), maxLines = 1)
             }
             // HV-18: only when the hive type allows removals.
-            RecordRemovalButton(colonyId, onRecord = { navigate(RemovalEditRoute(colonyId, null)) }, modifier = Modifier.weight(1f))
+            RecordRemovalButton(colonyId, onRecord = { navigate(RemovalEditRoute(colonyId, null)) }, modifier = Modifier.weight(1f), contentPadding = ColonyActionPadding)
         }
         ColonyNextInspection(colonyId)
         ColonyQuickActions(colonyId, onOpenTreatmentForm = { navigate(TreatmentEditRoute(colonyId, null, it)) })

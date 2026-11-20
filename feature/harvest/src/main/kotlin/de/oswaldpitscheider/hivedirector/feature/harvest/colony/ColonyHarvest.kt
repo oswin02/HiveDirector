@@ -1,5 +1,7 @@
 package de.oswaldpitscheider.hivedirector.feature.harvest.colony
 
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
@@ -31,10 +33,16 @@ import java.util.UUID
  * forbids removals.
  */
 @Composable
-fun RecordRemovalButton(colonyId: UUID, onRecord: () -> Unit, modifier: Modifier = Modifier, viewModel: ColonyHarvestViewModel = colonyHarvest(colonyId)) {
+fun RecordRemovalButton(
+    colonyId: UUID,
+    onRecord: () -> Unit,
+    modifier: Modifier = Modifier,
+    contentPadding: PaddingValues = ButtonDefaults.ContentPadding,
+    viewModel: ColonyHarvestViewModel = colonyHarvest(colonyId),
+) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     if (state.loading || !state.canRecord) return
-    OutlinedButton(onClick = onRecord, modifier = modifier) {
+    OutlinedButton(onClick = onRecord, modifier = modifier, contentPadding = contentPadding) {
         Text(stringResource(R.string.harvest_colony_action_removal), maxLines = 1)
     }
 }

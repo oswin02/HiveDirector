@@ -567,6 +567,11 @@ class ScreenshotTest {
 
         composeRule.onNode(hasText(firstColony)).performClick()
         composeRule.waitForText(colonySample.first().originNotes!!)
+        // HM-44, HM-45: the parts of other features load on their own; the shot waits for the actions and "Recent".
+        composeRule.waitForText(composeRule.activity.getString(HarvestR.string.harvest_colony_action_removal))
+        composeRule.waitForText(composeRule.activity.getString(InspectionsR.string.inspections_next_due))
+        composeRule.waitForText(composeRule.activity.getString(HivesR.string.hives_colony_recent))
+        composeRule.waitForIdle()
         capture(locale, "7-colony-detail")
 
         // HM-42: "Show all" opens the colony history, grouped by year; an inspection opens from there.
