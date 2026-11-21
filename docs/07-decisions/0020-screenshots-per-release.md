@@ -1,6 +1,6 @@
 # 0020 – Screenshots of the App for Every Release
 
-Date: 2026-10-31. Status: accepted. Adds to [0019](0019-release-at-milestone-end.md).
+Date: 2026-10-31. Status: accepted, changed by [0086](0086-screenshots-only-at-milestone-end.md): recorded at the end of a milestone, not before every tag. Adds to [0019](0019-release-at-milestone-end.md).
 
 ## Context
 The README describes what HiveDirector does, but shows nothing of it. Beekeepers who find the repository or a release cannot see what the app looks like before they install it. Screenshots taken by hand go stale after a few releases. The project's rule is that no test needs an emulator or a device.

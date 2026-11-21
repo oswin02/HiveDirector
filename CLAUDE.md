@@ -20,6 +20,12 @@ Android app for beekeeping (Kotlin/Gradle).
 - Sync is tested against a fake file, not against real cloud storage.
 - The build must pass with `./gradlew test` before a task counts as done.
 
+## Saving Tokens
+- One task per session: after a finished task, start a new session instead of carrying a long history ([ADR 0086](docs/07-decisions/0086-screenshots-only-at-milestone-end.md) names the reason: every answer re-reads the whole history).
+- Read only the lines needed, cut command output with `grep`/`tail`, do not read whole diffs or logs. While working run the tests of the affected module; run `./gradlew test lintDebug` once at the end.
+- Open screenshots only when a screen they show was changed. Keep closing messages short.
+- Between milestones do not record screenshots (ADR 0086) and release only when the user asks.
+
 ## Workflow
 - Before any change to files, present a short plan and wait for approval.
 - After implementing, briefly summarize which files were changed.
@@ -48,7 +54,7 @@ Every feature feeds the error log ([ADR 0030](docs/07-decisions/0030-local-error
 ## Changelog
 - Every change users can notice adds entries under `## [Unreleased]` in `CHANGELOG.md` in the same task, in the `### Deutsch` and the `### English` part ([ADR 0014](docs/07-decisions/0014-release-notes-from-changelog.md)).
 - Write for beekeepers: what they see or can do, no module names, class names or issue numbers. No entries for build, CI, refactoring, tests or documents.
-- At the end of every milestone, run the milestone check and release automatically; when the user asks for a release `vX.Y.Z` in between, release that version. The steps (check, changelog rename, release notes, screenshots, tag) are in the `milestone-release` skill.
+- At the end of every milestone, run the milestone check and release automatically; when the user asks for a release `vX.Y.Z` in between, release that version. The steps (check, changelog rename, release notes, screenshots at milestone end only, tag) are in the `milestone-release` skill.
 
 ## User Manual
 - Every change users can notice also changes the manual in `docs/manual/<language>/`, in every language, in the same task ([ADR 0079](docs/07-decisions/0079-user-manual-as-markdown-and-pdf-per-release.md), [user manual](docs/02-features/user-manual.md)). Write for beekeepers, step by step, with the names of screens, buttons and fields as the app shows them. No entries for build, CI, refactoring, tests or documents.

@@ -26,7 +26,7 @@ Each file records one decision that shaped the project, with the alternatives th
 | [0017](0017-no-sql-foreign-keys.md) | No SQL foreign keys in the local database; repositories enforce references | accepted |
 | [0018](0018-navigation-3.md) | Navigation 3 with an app-owned back stack | accepted |
 | [0019](0019-release-at-milestone-end.md) | A release with tag `v0.Y.0` at the end of every milestone with user-visible changes; other releases on request | accepted |
-| [0020](0020-screenshots-per-release.md) | Screenshots rendered with Roborazzi on Robolectric, committed under `docs/screenshots/` and shown in the README before every tag | accepted |
+| [0020](0020-screenshots-per-release.md) | Screenshots rendered with Roborazzi on Robolectric, committed under `docs/screenshots/` and shown in the README before every tag | accepted; only at milestone end since 0086 |
 | [0021](0021-no-overlapping-placements.md) | Placements of a hive or a colony do not overlap; they share at most the move day | accepted |
 | [0022](0022-one-daily-alarm.md) | One exact alarm on the next day with something due; one notification per due item | accepted |
 | [0023](0023-google-play.md) | Published on Google Play; the ML Kit barcode model is built into the app | accepted |
@@ -92,6 +92,7 @@ Each file records one decision that shaped the project, with the alternatives th
 | [0083](0083-simplified-and-extended-view.md) | A simplified and an extended view, chosen per device, replace the premium gate; simplified by default | accepted, replaces 0036 and 0071 |
 | [0084](0084-combs-and-boxes-as-a-record-of-the-colony.md) | Combs and boxes given and taken are a record of the colony of their own, recorded from the colony detail; the honey supers and drone frames are their sum | accepted, removes IN-14 and IN-15 |
 | [0085](0085-winter-rest-as-a-season-without-inspections.md) | A season period can be a winter rest: due inspections that fall into it move to its last day | accepted, extends 0016 and RM-03 |
+| [0086](0086-screenshots-only-at-milestone-end.md) | Screenshots are recorded at the end of a milestone, not for every tag; releases in between keep them | accepted, changes 0020 |
 
 ## Writing a New Record
 - File name: `NNNN-short-title.md`, numbered in order. Numbers are never reused.
