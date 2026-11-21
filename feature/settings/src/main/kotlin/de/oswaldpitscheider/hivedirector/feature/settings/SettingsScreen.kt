@@ -175,15 +175,22 @@ private fun SeasonPeriodRow(row: SeasonRow, error: ValidationError?, canRemove: 
                 )
             }
         }
+        // RM-41: a winter rest has no days; no inspection is due in it.
+        SwitchRow(stringResource(R.string.settings_season_rest), row.rest, { onChange(row.copy(rest = it)) })
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
-                FormTextField(
-                    label = stringResource(R.string.settings_season_days),
-                    value = row.days,
-                    onValueChange = { onChange(row.copy(days = it)) },
-                    error = error?.let { stringResource(it.message()) },
-                    wholeNumber = true,
-                )
+                if (row.rest) {
+                    Hint(stringResource(R.string.settings_season_rest_hint))
+                    error?.let { Text(stringResource(it.message()), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
+                } else {
+                    FormTextField(
+                        label = stringResource(R.string.settings_season_days),
+                        value = row.days,
+                        onValueChange = { onChange(row.copy(days = it)) },
+                        error = error?.let { stringResource(it.message()) },
+                        wholeNumber = true,
+                    )
+                }
             }
             if (canRemove) {
                 TextButton(onClick = onRemove) { Text(stringResource(R.string.settings_season_remove)) }
@@ -304,6 +311,7 @@ private fun Hint(text: String) {
 @StringRes
 private fun ValidationError.message(): Int = when (this) {
     ValidationError.SEASON_START_TAKEN -> R.string.settings_error_start_taken
+    ValidationError.SEASON_NEEDS_DAYS -> R.string.settings_error_season_needs_days
     ValidationError.SEASON_START_INVALID -> R.string.settings_error_start_invalid
     ValidationError.INSPECTION_INTERVAL_OUT_OF_RANGE -> R.string.settings_error_interval
     ValidationError.NUMBER_INVALID_FORMAT -> UiR.string.core_ui_error_number_format

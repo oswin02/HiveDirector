@@ -17,7 +17,7 @@ Nothing is lost when you switch: records stay saved, keep syncing and are back a
 
 ## Inspections and notifications
 
-- **Inspection interval by season:** How many days lie between two inspections, for colonies without an interval of their own. Each period applies from its day (**Day**, **From month**) with its **Days between inspections**. With **Add period** and **Remove period** you adjust them, 1 to 60 days. By default 7 days from April to July and 14 days otherwise.
+- **Inspection interval by season:** How many days lie between two inspections, for colonies without an interval of their own. Each period applies from its day (**Day**, **From month**) with its **Days between inspections**. With **Add period** and **Remove period** you adjust them, 1 to 60 days. If you switch on **Winter rest** for a period, no inspection is due in it and the app does not remind you of one. The first inspection after it is due on its last day. By default 14 days in March, 7 days from April to July, 14 days from August to October and winter rest from November. If you saved your own periods earlier, they stay. For a winter rest, tap **Add period**, choose 1 November and switch on **Winter rest**.
 - **Time of notifications:** Due items are reported on their day at this time, preset 8:00.
 - **Notifications:** shows whether Android allows notifications and exact alarms, and explains what the app needs them for. Without permission the app shows due items only inside the app.
 

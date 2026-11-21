@@ -95,4 +95,7 @@
     <string name="settings_view_simplified">Vereinfacht</string>
     <string name="settings_view_extended">Erweitert</string>
     <string name="settings_view_hint">Die erweiterte Ansicht zeigt zusätzlich den Bereich Business (Zeit, Fahrtenbuch, Einnahmen und Ausgaben, Lager, Verkauf, Auswertungen) und die Zuchtfunktionen (Varroa-Tests, Beurteilung, Körung, Stammbaum). Deine Einträge bleiben in beiden Ansichten erhalten.</string>
+    <string name="settings_season_rest">Winterruhe</string>
+    <string name="settings_season_rest_hint">In der Winterruhe ist keine Durchsicht fällig. Die erste danach ist am letzten Tag der Winterruhe fällig.</string>
+    <string name="settings_error_season_needs_days">Mindestens ein Abschnitt braucht Tage.</string>
 </resources>

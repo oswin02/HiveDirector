@@ -52,6 +52,9 @@ enum class ValidationError {
     SEASON_START_INVALID,
     /** RM-03: another season period starts on the same day. */
     SEASON_START_TAKEN,
+
+    /** RM-41: every season period is a winter rest. */
+    SEASON_NEEDS_DAYS,
     QUEEN_YEAR_OUT_OF_RANGE,
     /** BT-09: fewer than one cell tested. */
     NEEDLE_CELLS_TESTED_INVALID,

@@ -99,11 +99,23 @@ class DataStoreSettingsRepositoryTest {
     }
 
     @Test
+    fun `RM-41 a winter rest is stored as rest and read back`() = runTest {
+        val dataStore = store()
+        val settings = DataStoreSettingsRepository(dataStore, device())
+        val withRest = SeasonIntervals(listOf(SeasonPeriod(MonthDay.of(3, 1), 10), SeasonPeriod(MonthDay.of(11, 15), null)))
+
+        settings.setSeasonIntervals(withRest)
+
+        assertEquals(withRest, settings.seasonIntervals.first())
+        assertEquals("03-01:10,11-15:rest", dataStore.data.first()[stringPreferencesKey("seasonIntervals")])
+    }
+
+    @Test
     fun `RM-03 unreadable season intervals fall back to the default`() = runTest {
         val dataStore = store()
         val settings = DataStoreSettingsRepository(dataStore, device())
 
-        for (broken in listOf("", "garbage", "04-01:0", "02-29:7", "13-01:7", "04-01:7,04-01:14")) {
+        for (broken in listOf("", "garbage", "04-01:0", "02-29:7", "13-01:7", "04-01:7,04-01:14", "11-01:rest")) {
             dataStore.edit { it[stringPreferencesKey("seasonIntervals")] = broken }
             assertEquals(SeasonIntervals.DEFAULT, settings.seasonIntervals.first(), broken)
         }

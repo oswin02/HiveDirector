@@ -16,7 +16,7 @@ Die Einträge sind nach **Überfällig**, **Diese Woche** und **Später** gruppi
 
 <!-- screen: Done tasks -->
 
-> **Tipp:** Wann eine Durchsicht fällig ist, ergibt sich aus der letzten Durchsicht plus dem Intervall des Volks. Ohne eigenes Intervall gilt das Intervall der Saison. Beides stellst du ein (siehe „Einstellungen“).
+> **Tipp:** Wann eine Durchsicht fällig ist, ergibt sich aus der letzten Durchsicht plus dem Intervall des Volks. Ohne eigenes Intervall gilt das Intervall der Saison. In der Winterruhe ist keine Durchsicht fällig. Beides stellst du ein (siehe „Einstellungen“).
 
 ## Eine Aufgabe anlegen
 

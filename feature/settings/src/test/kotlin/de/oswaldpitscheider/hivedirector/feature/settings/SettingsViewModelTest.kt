@@ -23,7 +23,9 @@ class SettingsViewModelTest {
     @RegisterExtension
     val main = MainDispatcherExtension()
 
-    private val settings = FakeSettingsRepository()
+    /** Two periods without a winter rest, as stored by a device that saved its own (the default has four, RM-41). */
+    private val twoSeasons = SeasonIntervals(listOf(SeasonPeriod(MonthDay.of(4, 1), 7), SeasonPeriod(MonthDay.of(8, 1), 14)))
+    private val settings = FakeSettingsRepository().apply { seasonIntervals.value = twoSeasons }
 
     private val view = FakeViewMode(extended = false)
 
@@ -90,7 +92,27 @@ class SettingsViewModelTest {
         vm.updateSeason(1, SeasonRow(8, 1, "14"))
         vm.saveSeasons()
         assertEquals(mapOf(1 to ValidationError.SEASON_START_TAKEN), vm.state.value.seasonErrors)
-        assertEquals(SeasonIntervals.DEFAULT, settings.seasonIntervals.value)
+        assertEquals(twoSeasons, settings.seasonIntervals.value)
+    }
+
+    @Test
+    fun `RM-41 a period switched to winter rest is saved without days, and all periods at rest are refused`() {
+        val vm = settingsOf()
+        vm.addSeason()
+        vm.updateSeason(2, SeasonRow(11, 1, "", rest = true))
+
+        vm.saveSeasons()
+
+        assertEquals(
+            SeasonIntervals(listOf(SeasonPeriod(MonthDay.of(4, 1), 7), SeasonPeriod(MonthDay.of(8, 1), 14), SeasonPeriod(MonthDay.of(11, 1), null))),
+            settings.seasonIntervals.value,
+        )
+        assertTrue(vm.state.value.seasons[2].rest)
+
+        vm.updateSeason(0, SeasonRow(4, 1, "7", rest = true))
+        vm.updateSeason(1, SeasonRow(8, 1, "14", rest = true))
+        vm.saveSeasons()
+        assertEquals(mapOf(0 to ValidationError.SEASON_NEEDS_DAYS), vm.state.value.seasonErrors)
     }
 
     @Test

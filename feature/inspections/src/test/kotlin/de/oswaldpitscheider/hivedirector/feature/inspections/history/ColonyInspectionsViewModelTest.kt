@@ -99,8 +99,8 @@ class ColonyInspectionsViewModelTest {
         // RM-02: without inspections, the first placement plus 14 days.
         assertEquals(LocalDate.parse("2026-09-15"), section.state.value.nextDue)
 
-        val saved = inspections.create(InspectionInput(linde.meta.id, LocalDate.parse("2026-10-25")))
-        assertEquals(LocalDate.parse("2026-11-08"), section.state.value.nextDue)
+        val saved = inspections.create(InspectionInput(linde.meta.id, LocalDate.parse("2026-10-15")))
+        assertEquals(LocalDate.parse("2026-10-29"), section.state.value.nextDue)
 
         val id = (saved as WriteResult.Saved).value.meta.id
         inspections.update(id, InspectionInput(linde.meta.id, LocalDate.parse("2026-10-10")))

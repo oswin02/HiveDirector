@@ -23,7 +23,7 @@ class ColonyGlanceTest {
         Inspection(testMeta().let { if (deleted) it.copy(deletedAt = it.updatedAt) else it }, colonyId = colony.meta.id, date = LocalDate.parse(date), strength = strength?.let(::Scale1to5))
 
     private fun glance(colony: Colony = linde, inspections: List<Inspection> = emptyList(), treatments: List<Treatment> = emptyList(), placements: List<ColonyPlacement> = emptyList()) =
-        ColonyGlances.of(colony, inspections, placements, treatments, SeasonIntervals.DEFAULT, today)
+        ColonyGlances.of(colony, inspections, placements, treatments, NO_REST, today)
 
     @Test
     fun `LF-04 the latest inspection of the colony gives the date and the strength`() {
@@ -71,5 +71,10 @@ class ColonyGlanceTest {
         val sold = linde.copy(status = ColonyStatus.SOLD)
 
         assertEquals(null, glance(colony = sold, inspections = listOf(inspection(sold, "2026-10-28"))).nextInspection)
+    }
+
+    private companion object {
+        /** The glance in November without the winter rest of the default (RM-41), which RM-41 tests cover. */
+        val NO_REST = SeasonIntervals(listOf(SeasonPeriod(java.time.MonthDay.of(1, 1), 14)))
     }
 }

@@ -25,8 +25,8 @@ import java.time.LocalTime
 import java.time.MonthDay
 import javax.inject.Inject
 
-/** One season period as shown in the form: start day and month, and the days as typed. */
-data class SeasonRow(val month: Int, val day: Int, val days: String)
+/** One season period as shown in the form: start day and month, and the days as typed, or a winter rest (RM-41). */
+data class SeasonRow(val month: Int, val day: Int, val days: String, val rest: Boolean = false)
 
 /** The label page as typed, all in whole mm (QR-11). */
 data class LabelPageForm(
@@ -131,14 +131,14 @@ class SettingsViewModel @Inject constructor(private val settings: SettingsReposi
 
     fun saveSeasons() {
         val rows = _state.value.seasons
-        val parsed = rows.map { parseWholeNumber(it.days) }
+        val parsed = rows.map { if (it.rest) Validated.Valid(null) else parseWholeNumber(it.days) }
         val formatErrors = parsed.withIndex().filter { it.value is Validated.Invalid }.associate { it.index to ValidationError.NUMBER_INVALID_FORMAT }
         if (formatErrors.isNotEmpty()) {
             _state.update { it.copy(seasonErrors = formatErrors) }
             return
         }
         val input = SeasonIntervalsInput(
-            rows.mapIndexed { i, row -> SeasonPeriodInput(MonthDay.of(row.month, row.day), (parsed[i] as Validated.Valid).value) },
+            rows.mapIndexed { i, row -> SeasonPeriodInput(MonthDay.of(row.month, row.day), (parsed[i] as Validated.Valid).value, row.rest) },
         )
         val seasons = input.toSeasonIntervals()
         if (seasons == null) {
@@ -231,4 +231,4 @@ private fun ValidationError.labelField(): LabelPageField = when (this) {
     else -> LabelPageField.PAGE
 }
 
-private fun SeasonIntervals.toRows(): List<SeasonRow> = periods.map { SeasonRow(it.start.monthValue, it.start.dayOfMonth, it.intervalDays.toString()) }
+private fun SeasonIntervals.toRows(): List<SeasonRow> = periods.map { SeasonRow(it.start.monthValue, it.start.dayOfMonth, it.intervalDays?.toString().orEmpty(), it.rest) }

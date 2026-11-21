@@ -95,4 +95,7 @@
     <string name="settings_view_simplified">Simplified</string>
     <string name="settings_view_extended">Extended</string>
     <string name="settings_view_hint">The extended view also shows the area Business (time, logbook, income and expenses, stock, sales, evaluations) and the breeding functions (Varroa tests, assessments, Körung, pedigree). Your records stay in both views.</string>
+    <string name="settings_season_rest">Winter rest</string>
+    <string name="settings_season_rest_hint">No inspection is due during the winter rest. The first one after it is due on its last day.</string>
+    <string name="settings_error_season_needs_days">At least one period needs days.</string>
 </resources>

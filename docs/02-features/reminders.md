@@ -1,6 +1,6 @@
 # Feature – Reminders and Treatments
 
-As of: 2026-11-20. Status: binding. Derived from the requirements and the data model; criteria beyond them were confirmed by the project owner on 2026-10-29.
+As of: 2026-11-21. Status: binding. Derived from the requirements and the data model; criteria beyond them were confirmed by the project owner on 2026-10-29.
 
 Setting a reminder is an MVP flow with a Compose UI test (see [testing strategy](../06-quality/testing-strategy.md)). Fields: [data model](../03-domain/data-model.md#reminder). Calculations: [data model](../03-domain/data-model.md#calculated-values).
 
@@ -17,7 +17,7 @@ Setting a reminder is an MVP flow with a Compose UI test (see [testing strategy]
 |---|---|
 | RM-01 | The next inspection due date is the date of the latest inspection plus the colony's `inspectionIntervalDays`, or the season default if empty. |
 | RM-02 | Without any inspection, the due date is the date of the colony's first placement plus the interval. Without a placement, there is no due date. |
-| RM-03 | The season default is the one for today's date: e.g. 7 days from April to July, 14 days otherwise. At a season change, due dates of colonies without their own interval shift accordingly. Periods and days are editable in the settings, never hard-coded. |
+| RM-03 | The season default is the one for today's date: e.g. 7 days from April to July, 14 days otherwise. At a season change, due dates of colonies without their own interval shift accordingly. Periods and days are editable in the settings, never hard-coded. *Changed 2026-11-21:* while today lies in a winter rest (RM-41), the interval of the first period after it applies. |
 | RM-04 | Only `ACTIVE` colonies get inspection due dates and notifications. |
 | RM-05 | Inspection due dates are calculated, never stored, and are not part of the sync file. |
 
@@ -68,6 +68,7 @@ flowchart TD
 | RM-38 | On a day with due items, the app shows one notification at the reminder time that sums up the inspections due, the ends of withdrawal periods, the open out-winterings and the reminders ([ADR 0022](../07-decisions/0022-one-daily-alarm.md)). *Changed 2026-11-02:* previously one notification per item (LO-11). |
 | RM-39 | Notifications missed while the phone was off or without the exact alarm permission are not shown afterwards; the items show as overdue in the overview. |
 | RM-40 | For an active colony whose breeding assessment of a year has an in-wintering and no out-wintering, the overview lists "Out-wintering <year> open" with the date 1 March of the following year (the spring of the out-wintering, BT-06). From that day the item is overdue until the out-wintering is entered; items with a later date are listed as coming. Tapping it opens the form of that assessment. A colony that is not active, or a deleted assessment, has no item. In the simplified view (QN-17) the item is not listed, because it leads into a breeding function (*changed 2026-11-20*, ADR 0083). |
+| RM-41 | *Added 2026-11-21 ([ADR 0085](../07-decisions/0085-winter-rest-as-a-season-without-inspections.md)):* A season period (RM-03) can be a winter rest instead of having days. A next inspection due date (RM-01, RM-02) that falls into a winter rest moves to its last day, the day before the next period with days starts; this holds for colonies with and without their own interval. At least one period has days. By default: from 1 March 14 days, from 1 April 7 days, from 1 August 14 days, from 1 November winter rest. |
 
 ## Out of Scope
 - Weather-based reminders

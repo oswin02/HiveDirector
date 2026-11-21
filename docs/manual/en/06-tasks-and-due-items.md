@@ -16,7 +16,7 @@ The entries are grouped into **Overdue**, **This week** and **Later**. A symbol 
 
 <!-- screen: Done tasks -->
 
-> **Tip:** When an inspection is due follows from the latest inspection plus the interval of the colony. Without an interval of its own, the interval of the season applies. You set both (see "Settings").
+> **Tip:** When an inspection is due follows from the latest inspection plus the interval of the colony. Without an interval of its own, the interval of the season applies. During the winter rest no inspection is due. You set both (see "Settings").
 
 ## Adding a task
 

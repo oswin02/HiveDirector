@@ -11,7 +11,8 @@ import java.time.LocalDate
 object DueDateCalculator {
     /**
      * Next inspection due date of [colony] (RM-01 to RM-04): the latest inspection, or else the first
-     * placement, plus the colony's own interval or the season default for [today]. Null for colonies that
+     * placement, plus the colony's own interval or the season default for [today], moved to the end of a winter rest it falls into
+     * (RM-41). Null for colonies that
      * are not `ACTIVE` and for colonies without inspection and placement.
      */
     fun nextInspectionDue(
@@ -27,7 +28,9 @@ object DueDateCalculator {
             ?: placements.filter { it.colonyId == id && !it.meta.isDeleted }.minOfOrNull { it.from }
             ?: return null
         val interval = colony.inspectionIntervalDays ?: seasons.intervalOn(today)
-        return base.plusDays(interval.toLong())
+        val due = base.plusDays(interval.toLong())
+        // RM-41: nothing is due in a winter rest; the first inspection after it is due on its last day.
+        return seasons.restEndOn(due) ?: due
     }
 
     /** End of the withdrawal period (RM-12, ADR 0009): end date, or start date if empty, plus the withdrawal days. */

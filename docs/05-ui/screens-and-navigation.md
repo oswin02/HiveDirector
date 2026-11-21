@@ -199,7 +199,7 @@ flowchart LR
 | Cleaning edit | Cleaning list, batch detail | Date, items cleaned and checked to tick, agent with the earlier ones offered, person, notes | HQ-13, HQ-14 |
 | Operation book | Batch list menu | Choice of the year, then the share dialog with the PDF | HQ-11 |
 | Sync | More | Folder, last sync, state (idle, running, error), sync now, choose or disconnect folder, notices of the last sync | SY-01, SY-02, SY-06–SY-13, SY-17–SY-20 |
-| Settings | More | Season intervals, reminder time, permissions with explanation, label page layout with the line with the app icon, the type line and whether any camera reads the labels, the consent for Google's scanning library, hive types, wallpaper colours, light or dark, the view "Simplified" or "Extended" | RM-03, RM-31, RM-32, RM-33, QR-11, QR-29, QR-30, QR-49, QR-56, LF-01, LF-09, BU-02 |
+| Settings | More | Season intervals (each with days or a winter rest, RM-41), reminder time, permissions with explanation, label page layout with the line with the app icon, the type line and whether any camera reads the labels, the consent for Google's scanning library, hive types, wallpaper colours, light or dark, the view "Simplified" or "Extended" | RM-03, RM-41, RM-31, RM-32, RM-33, QR-11, QR-29, QR-30, QR-49, QR-56, LF-01, LF-09, BU-02 |
 | About | More | App name and version, license, privacy note, legal notice with the support period, error report (show, share, delete), third-party libraries; a library opens its license text | AB-02–AB-09, ER-05–ER-07, AL-14 |
 | User manual | More | Opens the PDF of the manual in the language of the app with the phone's PDF viewer; a message when no viewer is installed (UM-03) | UM-01–UM-04 |
 

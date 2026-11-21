@@ -737,7 +737,7 @@ These values are never stored, so they cannot conflict during sync. Each calcula
 | Apiary of a record | The apiary where the hive of the record's colony stood on the record's date: inspections, treatments (start date) and harvest entries (batch date) (WA-14) |
 | "Back to" of a migration | The apiary all chosen hives came from, when each began its open stay on the same day and its stay before ended that day at that apiary (WA-15) |
 | Hive of a colony on a date | The hive of the placement with `from` ≤ date ≤ `to` (or `to` empty). On a move day the placement with the later `from` applies. Empty if there is none. |
-| Season default for a date | The interval of the season period whose start day is the latest on or before the date, counted back over the year end |
+| Season default for a date | The interval of the season period whose start day is the latest on or before the date, counted back over the year end; in a winter rest the interval of the first period with days after it (RM-03, RM-41) |
 | Next inspection due | Date of the latest inspection + `inspectionIntervalDays` of the colony, or the season default for today's date if empty. Without any inspection: the date of the colony's first placement + interval. |
 | End of withdrawal period | (`endDate`, or `date` if empty) + `withdrawalDays`. The app reminds the user on this date. |
 | Batch total | Sum of `amountGrams` of the batch's entries |
@@ -813,7 +813,7 @@ These live on each device, never in the sync file. They are kept in two stores:
 | Setting | Store | Notes |
 |---|---|---|
 | Device ID | Device state | Random UUID created on first use |
-| Season default intervals | Settings | Periods, each with a start day (day and month) and an interval of 1–60 days. A period applies until the day before the next start day; the last one runs over the year end. 1 to 12 periods with different start days, never 29 February. Default: from 1 April 7 days, from 1 August 14 days. Editable ([ADR 0016](../07-decisions/0016-season-periods-by-start-date.md)). Stored as text, e.g. `04-01:7,08-01:14`; an unreadable value falls back to the default. |
+| Season default intervals | Settings | Periods, each with a start day (day and month) and an interval of 1–60 days or a winter rest (RM-41). A period applies until the day before the next start day; the last one runs over the year end. 1 to 12 periods with different start days, never 29 February. At least one period has days. Default: from 1 March 14 days, from 1 April 7 days, from 1 August 14 days, from 1 November winter rest. Editable ([ADR 0016](../07-decisions/0016-season-periods-by-start-date.md), [ADR 0085](../07-decisions/0085-winter-rest-as-a-season-without-inspections.md)). Stored as text, e.g. `03-01:14,04-01:7,08-01:14,11-01:rest`; an unreadable value falls back to the default. |
 | Reminder time of day | Settings | When due notifications are shown. Default 08:00 (RM-31). |
 | Label page layout | Settings | Label width and height, page margin and gap between labels, in whole mm. Columns and rows are not stored: as many labels as fit on A4 (210 × 297 mm). Default: labels 60 × 65 mm, margin 10 mm, gap 0 mm, which gives 3 × 4 labels edge to edge (QR-11, QR-17). Label sides 40–200 mm (QR-40), margin and gap 0–50 mm; at least one label must fit (QR-14). |
 | Label lines | Settings | Whether labels show the line with the app icon (default on, QR-29) and the hive type (default off, QR-30). |

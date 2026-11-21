@@ -16,6 +16,16 @@ How to write entries (docs/04-architecture/tech-stack-and-build.md#release-notes
 
 ## [Unreleased]
 
+### Deutsch
+
+#### Neu
+- Winterruhe: In den Einstellungen kann ein Zeitraum der Durchsichtsintervalle auf **Winterruhe** stehen. Darin ist keine Durchsicht fällig und es kommen keine Erinnerungen; die erste Durchsicht danach ist am letzten Tag der Winterruhe fällig. Voreingestellt ist die Winterruhe von November bis Ende Februar; wer seine Zeiträume schon selbst gespeichert hat, fügt sie dort hinzu.
+
+### English
+
+#### New
+- Winter rest: in the settings, a period of the inspection intervals can be a **Winter rest**. No inspection is due in it and no reminders come; the first inspection after it is due on its last day. By default the winter rest runs from November to the end of February; if you saved your own periods, add it there.
+
 ## [0.30.5] – 2026-11-21
 
 ### Deutsch

@@ -129,4 +129,20 @@ class DueDateCalculatorTest {
         assertNull(DueDateCalculator.withdrawalActiveUntil(treatments, LocalDate.parse("2026-08-25")))
         assertNull(DueDateCalculator.withdrawalActiveUntil(emptyList(), summer))
     }
+
+    @Test
+    fun `RM-41 a due date in the winter rest moves to its last day, also with an own interval, one before it stays`() {
+        val late = listOf(inspection("2026-10-25"))
+
+        assertEquals(LocalDate.parse("2027-02-28"), due(inspections = late, today = autumn))
+        assertEquals(LocalDate.parse("2027-02-28"), due(colony.copy(inspectionIntervalDays = 10), late, today = autumn))
+        assertEquals(LocalDate.parse("2026-10-24"), due(inspections = listOf(inspection("2026-10-10")), today = autumn))
+    }
+
+    @Test
+    fun `RM-41 an inspection in the winter rest is next due at its end`() {
+        val today = LocalDate.parse("2026-12-10")
+
+        assertEquals(LocalDate.parse("2027-02-28"), due(inspections = listOf(inspection("2026-12-05")), today = today))
+    }
 }

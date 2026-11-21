@@ -17,7 +17,7 @@ Beim Umschalten geht nichts verloren: Einträge bleiben gespeichert, werden weit
 
 ## Durchsichten und Benachrichtigungen
 
-- **Durchsichtsintervall nach Saison:** Wie viele Tage zwischen zwei Durchsichten liegen sollen, für Völker ohne eigenes Intervall. Jeder Zeitraum gilt ab seinem Tag (**Tag**, **Ab Monat**) mit seinen **Tagen zwischen Durchsichten**. Mit **Zeitraum hinzufügen** und **Zeitraum entfernen** passt du sie an, 1 bis 60 Tage. Voreingestellt sind 7 Tage von April bis Juli und 14 Tage sonst.
+- **Durchsichtsintervall nach Saison:** Wie viele Tage zwischen zwei Durchsichten liegen sollen, für Völker ohne eigenes Intervall. Jeder Zeitraum gilt ab seinem Tag (**Tag**, **Ab Monat**) mit seinen **Tagen zwischen Durchsichten**. Mit **Zeitraum hinzufügen** und **Zeitraum entfernen** passt du sie an, 1 bis 60 Tage. Schaltest du bei einem Zeitraum **Winterruhe** ein, ist darin keine Durchsicht fällig, und die App erinnert auch nicht daran. Die erste Durchsicht danach ist am letzten Tag der Winterruhe fällig. Voreingestellt sind 14 Tage im März, 7 Tage von April bis Juli, 14 Tage von August bis Oktober und Winterruhe ab November. Hast du die Zeiträume früher selbst gespeichert, bleiben deine Zeiträume. Für eine Winterruhe tippst du auf **Zeitraum hinzufügen**, wählst 1. November und schaltest **Winterruhe** ein.
 - **Uhrzeit der Benachrichtigungen:** Fälliges wird an seinem Tag zu dieser Uhrzeit gemeldet, voreingestellt 8:00.
 - **Benachrichtigungen:** zeigt, ob Android die Benachrichtigungen und die exakten Alarme erlaubt, und erklärt, wofür die App sie braucht. Ohne Erlaubnis zeigt die App Fälliges nur in der App.
 
