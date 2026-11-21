@@ -79,7 +79,7 @@ class SyncFileCodecTest {
         val text = SyncFileCodec.encode(file)
         val apiary = json(text)["apiaries"]!!.jsonArray.single().jsonObject
 
-        assertTrue(text.startsWith("{\"format\":\"hivedirector-sync\",\"formatVersion\":22,\"area\":\"bees\",\"writtenAt\":"), text.take(80))
+        assertTrue(text.startsWith("{\"format\":\"hivedirector-sync\",\"formatVersion\":23,\"area\":\"bees\",\"writtenAt\":"), text.take(80))
         assertFalse(text.trimEnd().contains('\n'))
         assertEquals("null", apiary["notes"].toString())
         assertEquals(
@@ -431,7 +431,7 @@ class SyncFileCodecTest {
         val text = SyncFileCodec.encode(SyncFixtures.personFile)
         val root = json(text)
 
-        assertTrue(text.startsWith("{\"format\":\"hivedirector-sync\",\"formatVersion\":22,\"area\":\"person\",\"personId\":\"${SyncFixtures.person.meta.id}\",\"writtenAt\":"), text.take(150))
+        assertTrue(text.startsWith("{\"format\":\"hivedirector-sync\",\"formatVersion\":23,\"area\":\"person\",\"personId\":\"${SyncFixtures.person.meta.id}\",\"writtenAt\":"), text.take(150))
         assertEquals(listOf("devices", "timeEntries", "trips"), root.keys.toList().drop(6))
         val entry = root["timeEntries"]!!.jsonArray.single().jsonObject
         assertEquals(
@@ -507,7 +507,7 @@ class SyncFileCodecTest {
                 is Attachment, is MedicinePurchase -> null
                 is Treatment -> SyncItem.Live(record.copy(purchaseId = null))
                 is Contact, is StockItem, is StockBooking, is NeedleTest, is SugarTest, is BreedingAssessment, is KoerungResult, is ColonyFormation -> null
-                is Colony -> SyncItem.Live(record.copy(breedingExclusion = null))
+                is Colony -> SyncItem.Live(record.copy(breedingExclusion = null, inspectionSkippedOn = null))
                 // BT-01, BT-03: the breeding traits came with format 16.
                 is Inspection -> SyncItem.Live(record.copy(gentleness = null, calmness = null, swarmTendency = null))
                 is Template -> SyncItem.Live(
@@ -686,7 +686,7 @@ class SyncFileCodecTest {
         assertEquals(listOf("colonyId", "queenId", "from", "to"), assignment.keys.toList().drop(5))
         assertEquals(listOf("stockBookings", "queens", "queenAssignments"), root.keys.toList().dropLast(6).takeLast(3))
         assertEquals(
-            listOf("name", "origin", "originNotes", "status", "inspectionIntervalDays", "notes", "breedingExclusion"),
+            listOf("name", "origin", "originNotes", "status", "inspectionIntervalDays", "notes", "breedingExclusion", "inspectionSkippedOn"),
             root["colonies"]!!.jsonArray.single().jsonObject.keys.toList().drop(5),
         )
         assertEquals(file, (SyncFileCodec.decode(SyncFileCodec.encode(file)) as SyncDecodeResult.Ok).file)
@@ -815,6 +815,18 @@ class SyncFileCodecTest {
     }
 
     @Test
+    fun `RM-42 a file of format 22 is read with no skipped inspection on any colony, and format 23 keeps the date`() {
+        val old = (SyncFileCodec.decode(example(22)) as SyncDecodeResult.Ok).file
+        val current = (SyncFileCodec.decode(example(23)) as SyncDecodeResult.Ok).file
+
+        assertNull(old.items.filterIsInstance<SyncItem.Live>().map { it.record }.filterIsInstance<Colony>().single().inspectionSkippedOn)
+        assertEquals(
+            LocalDate.of(2026, 11, 20),
+            current.items.filterIsInstance<SyncItem.Live>().map { it.record }.filterIsInstance<Colony>().single().inspectionSkippedOn,
+        )
+    }
+
+    @Test
     fun `BT-12 a file of format 14 is read without tests and with no colony excluded from breeding`() {
         val read = (SyncFileCodec.decode(example(14)) as SyncDecodeResult.Ok).file
         val records = read.items.filterIsInstance<SyncItem.Live>().map { it.record }
@@ -853,7 +865,7 @@ class SyncFileCodecTest {
         val text = SyncFileCodec.encode(SyncFixtures.businessFile)
         val root = json(text)
 
-        assertTrue(text.startsWith("{\"format\":\"hivedirector-sync\",\"formatVersion\":22,\"area\":\"business\",\"writtenAt\":"), text.take(120))
+        assertTrue(text.startsWith("{\"format\":\"hivedirector-sync\",\"formatVersion\":23,\"area\":\"business\",\"writtenAt\":"), text.take(120))
         assertEquals(
             listOf("devices", "bookingSubcategories", "bookings", "products", "customers", "sales", "saleLines", "honeyCorrections", "attachments"),
             root.keys.toList().drop(5),

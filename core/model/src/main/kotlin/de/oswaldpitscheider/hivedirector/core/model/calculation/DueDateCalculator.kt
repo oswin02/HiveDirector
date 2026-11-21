@@ -10,7 +10,7 @@ import java.time.LocalDate
 /** Due dates that are calculated, never stored (RM-05, RM-12). Deleted records are ignored. */
 object DueDateCalculator {
     /**
-     * Next inspection due date of [colony] (RM-01 to RM-04): the latest inspection, or else the first
+     * Next inspection due date of [colony] (RM-01 to RM-04): the later of the latest inspection and the skip (RM-42), or else the first
      * placement, plus the colony's own interval or the season default for [today], moved to the end of a winter rest it falls into
      * (RM-41). Null for colonies that
      * are not `ACTIVE` and for colonies without inspection and placement.
@@ -24,7 +24,8 @@ object DueDateCalculator {
     ): LocalDate? {
         if (colony.status != ColonyStatus.ACTIVE) return null
         val id = colony.meta.id
-        val base = inspections.filter { it.colonyId == id && !it.meta.isDeleted }.maxOfOrNull { it.date }
+        // RM-42: a skip counts like an inspection on its day.
+        val base = listOfNotNull(inspections.filter { it.colonyId == id && !it.meta.isDeleted }.maxOfOrNull { it.date }, colony.inspectionSkippedOn).maxOrNull()
             ?: placements.filter { it.colonyId == id && !it.meta.isDeleted }.minOfOrNull { it.from }
             ?: return null
         val interval = colony.inspectionIntervalDays ?: seasons.intervalOn(today)

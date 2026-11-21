@@ -80,6 +80,8 @@ data class ColonyEntity(
     val notes: String?,
     /** Since version 16 (BT-12). */
     val breedingExclusion: String?,
+    /** Since version 24 (RM-42). */
+    val inspectionSkippedOn: LocalDate?,
 )
 
 /** Since version 15 (QN-01): a queen with her pedigree; replaces the queen columns of the colony. */

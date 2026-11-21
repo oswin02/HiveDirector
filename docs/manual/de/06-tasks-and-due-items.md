@@ -18,6 +18,16 @@ Die Einträge sind nach **Überfällig**, **Diese Woche** und **Später** gruppi
 
 > **Tipp:** Wann eine Durchsicht fällig ist, ergibt sich aus der letzten Durchsicht plus dem Intervall des Volks. Ohne eigenes Intervall gilt das Intervall der Saison. In der Winterruhe ist keine Durchsicht fällig. Beides stellst du ein (siehe „Einstellungen“).
 
+## Durchsichten überspringen
+
+Manchmal willst du ein Volk nicht öffnen, etwa im Winter. Eine fällige Durchsicht kannst du entfernen, ohne eine einzutragen:
+
+1. Öffne **Fällig**.
+2. Tippe auf das **✕** am Ende einer Durchsicht, die fällig oder überfällig ist. Bei einem Bienenstand mit mehreren Durchsichten öffnest du seine Zeile und tippst auf **Alle fälligen überspringen**.
+3. Die Durchsicht gilt, als hättest du heute eine gemacht. Die nächste ist nach dem Intervall fällig, oder am Ende der Winterruhe. In den Durchsichten des Volks erscheint kein Eintrag.
+
+Um alle Durchsichts-Erinnerungen auf diesem Gerät auszuschalten, tippst du oben bei **Fällig** auf **⋮** und wählst **Durchsichts-Erinnerungen ausschalten**. **Fällig** zeigt dann keine Durchsichten, und die App meldet sie nicht; Aufgaben, Wartezeiten und Auswinterungen bleiben. Eine Karte weist darauf hin, dass die Erinnerungen aus sind. **Einschalten** stellt sie wieder an; alles, was bis dahin fällig war, gilt als übersprungen, es erscheint also keine Reihe überfälliger Völker.
+
 ## Eine Aufgabe anlegen
 
 1. Tippe unter **Fällig** auf das **+** (**Aufgabe hinzufügen**). Aufgaben legst du auch am Volk, am Bienenstand, am Behälter und an einer Charge an.

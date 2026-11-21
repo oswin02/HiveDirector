@@ -39,6 +39,9 @@ interface ColonyRepository {
     /** BT-12: marks the colony as excluded from breeding with the reason, or removes the mark with null. */
     suspend fun setBreedingExclusion(id: UUID, exclusion: BreedingExclusion?): WriteResult<Colony>
 
+    /** RM-42: dates the skipped inspection of each live colony of [ids] with [on]; unknown and deleted colonies are ignored. */
+    suspend fun skipInspections(ids: List<UUID>, on: LocalDate)
+
     /** Deletes the colony with its placements, inspections, treatments and tasks, all with the same `deletedAt` (HM-25). */
     suspend fun delete(id: UUID): WriteResult<Unit>
 

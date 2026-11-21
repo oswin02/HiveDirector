@@ -116,6 +116,12 @@
         <item quantity="one">%1$d colony</item>
         <item quantity="other">%1$d colonies</item>
     </plurals>
+    <string name="reminders_due_skip_inspection">Skip inspection</string>
+    <string name="reminders_due_skip_all_inspections">Skip all due</string>
+    <string name="reminders_inspection_reminders_off_action">Switch inspection reminders off</string>
+    <string name="reminders_inspection_reminders_off_title">Inspection reminders are off</string>
+    <string name="reminders_inspection_reminders_off_hint">No inspections are listed or notified. Switching on counts everything that was due as acknowledged.</string>
+    <string name="reminders_inspection_reminders_switch_on">Switch on</string>
     <string name="reminders_mark_all_done">Mark all done</string>
     <string name="reminders_mark_all_open">Mark all open again</string>
     <string name="reminders_due_show_all_done">Show all done</string>

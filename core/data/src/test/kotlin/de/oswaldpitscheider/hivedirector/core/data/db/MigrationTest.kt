@@ -610,4 +610,23 @@ class MigrationTest {
         }
         db.close()
     }
+
+    @Test
+    fun `RM-42 migration 23 to 24 adds the skipped inspection to the colonies, empty, and keeps them`() {
+        helper.createDatabase(DB_NAME, 23).apply {
+            execSQL(
+                "INSERT INTO colony (name, status, id, version, updatedAt, updatedBy, syncedVersion) " +
+                    "VALUES ('Linde', 'ACTIVE', 'c1', 4, 1760000000000, 'd1', 4)",
+            )
+            close()
+        }
+
+        val db = helper.runMigrationsAndValidate(DB_NAME, 24, true, *HiveDirectorDatabase.MIGRATIONS)
+
+        db.query("SELECT name, inspectionSkippedOn, version, syncedVersion FROM colony").use {
+            it.moveToFirst()
+            assertEquals(listOf("Linde", null, "4", "4"), (0 until it.columnCount).map(it::getString))
+        }
+        db.close()
+    }
 }

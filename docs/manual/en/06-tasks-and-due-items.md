@@ -18,6 +18,16 @@ The entries are grouped into **Overdue**, **This week** and **Later**. A symbol 
 
 > **Tip:** When an inspection is due follows from the latest inspection plus the interval of the colony. Without an interval of its own, the interval of the season applies. During the winter rest no inspection is due. You set both (see "Settings").
 
+## Skipping inspections
+
+Sometimes you do not want to open a colony, for example in winter. You can remove a due inspection without recording one:
+
+1. Open **Due**.
+2. Tap the **✕** at the end of an inspection that is due or overdue. For an apiary with several inspections, open its row and tap **Skip all due**.
+3. The inspection counts as if you had made one today. The next one is due after the interval, or at the end of the winter rest. No entry appears in the inspections of the colony.
+
+To switch off all inspection reminders on this device, tap **⋮** at the top of **Due** and choose **Switch inspection reminders off**. **Due** then lists no inspections and the app sends no notification for them; tasks, withdrawal periods and out-winterings stay. A card says that the reminders are off. **Switch on** turns them on again; everything that was due until then counts as skipped, so no row of overdue colonies appears.
+
 ## Adding a task
 
 1. Under **Due** tap the **+** (**Add task**). You also add tasks at the colony, at the apiary, at the container and at a batch.

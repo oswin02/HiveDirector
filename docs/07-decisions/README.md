@@ -93,6 +93,7 @@ Each file records one decision that shaped the project, with the alternatives th
 | [0084](0084-combs-and-boxes-as-a-record-of-the-colony.md) | Combs and boxes given and taken are a record of the colony of their own, recorded from the colony detail; the honey supers and drone frames are their sum | accepted, removes IN-14 and IN-15 |
 | [0085](0085-winter-rest-as-a-season-without-inspections.md) | A season period can be a winter rest: due inspections that fall into it move to its last day | accepted, extends 0016 and RM-03 |
 | [0086](0086-screenshots-only-at-milestone-end.md) | Screenshots are recorded at the end of a milestone, not for every tag; releases in between keep them | accepted, changes 0020 |
+| [0087](0087-skip-an-inspection-and-switch-inspection-reminders-off.md) | A due inspection can be skipped per colony, and the inspection reminders are switched off per device |
 
 ## Writing a New Record
 - File name: `NNNN-short-title.md`, numbered in order. Numbers are never reused.

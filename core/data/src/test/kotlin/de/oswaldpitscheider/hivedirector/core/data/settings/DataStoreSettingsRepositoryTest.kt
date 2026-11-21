@@ -293,6 +293,17 @@ class DataStoreSettingsRepositoryTest {
     }
 
     @Test
+    fun `RM-44 inspection reminders are on until they are switched off`() = runTest {
+        val settings = DataStoreSettingsRepository(store(), device())
+
+        assertEquals(true, settings.inspectionReminders.first())
+
+        settings.setInspectionReminders(false)
+
+        assertEquals(false, settings.inspectionReminders.first())
+    }
+
+    @Test
     fun `LO-16 the area used last is remembered, none until one was left`() = runTest {
         val settings = DataStoreSettingsRepository(store(), device())
 

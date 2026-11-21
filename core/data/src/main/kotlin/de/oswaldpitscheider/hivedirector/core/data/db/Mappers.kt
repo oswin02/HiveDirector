@@ -180,13 +180,14 @@ fun TemplateEntity.toDomain() = Template(
 
 fun Colony.toEntity(syncedVersion: Int?) = ColonyEntity(
     meta.toColumns(syncedVersion), name, origin?.code, originNotes,
-    status.code, inspectionIntervalDays, notes, breedingExclusion?.code,
+    status.code, inspectionIntervalDays, notes, breedingExclusion?.code, inspectionSkippedOn,
 )
 
 fun ColonyEntity.toDomain() = Colony(
     meta.toDomain(), name, origin?.let { decode(it, "colony origin", ColonyOrigin::fromCode) }, originNotes,
     decode(status, "colony status", ColonyStatus::fromCode),
     inspectionIntervalDays, notes, breedingExclusion?.let { decode(it, "breeding exclusion", BreedingExclusion::fromCode) },
+    inspectionSkippedOn,
 )
 
 fun Queen.toEntity(syncedVersion: Int?) = QueenEntity(

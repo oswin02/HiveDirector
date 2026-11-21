@@ -230,6 +230,12 @@ class DataStoreSettingsRepository(
         dataStore.edit { it[SettingsKeys.LABEL_CODES] = value.name }
     }
 
+    override val inspectionReminders: Flow<Boolean> = dataStore.read { it[SettingsKeys.INSPECTION_REMINDERS] ?: true }
+
+    override suspend fun setInspectionReminders(on: Boolean) {
+        dataStore.edit { it[SettingsKeys.INSPECTION_REMINDERS] = on }
+    }
+
     override val onlyMine: Flow<Boolean> = dataStore.read { it[SettingsKeys.ONLY_MINE] ?: false }
 
     override suspend fun setOnlyMine(on: Boolean) {

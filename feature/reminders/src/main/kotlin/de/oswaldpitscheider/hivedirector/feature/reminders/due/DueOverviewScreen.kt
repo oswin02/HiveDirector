@@ -38,6 +38,8 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import de.oswaldpitscheider.hivedirector.core.ui.component.ApiaryFilterField
 import de.oswaldpitscheider.hivedirector.core.ui.component.AppTopBar
+import de.oswaldpitscheider.hivedirector.core.ui.component.MenuEntry
+import de.oswaldpitscheider.hivedirector.core.ui.component.MoreMenu
 import de.oswaldpitscheider.hivedirector.core.ui.component.NoteChip
 import de.oswaldpitscheider.hivedirector.core.ui.component.ShowAllButton
 import de.oswaldpitscheider.hivedirector.core.ui.component.colonyLabel
@@ -67,6 +69,10 @@ internal fun DueOverviewScreen(
                 IconButton(onClick = onAdd) {
                     Icon(painterResource(UiR.drawable.ic_add), stringResource(R.string.reminders_task_add))
                 }
+                // RM-44: rarely used, so in the menu; when it is off, the card below offers switching on.
+                if (state.inspectionReminders) {
+                    MoreMenu(listOf(MenuEntry(stringResource(R.string.reminders_inspection_reminders_off_action)) { viewModel.setInspectionReminders(false) }))
+                }
             }
         },
     ) { padding ->
@@ -80,6 +86,10 @@ internal fun DueOverviewScreen(
         LazyColumn(Modifier.padding(padding), contentPadding = PaddingValues(bottom = 88.dp)) {
             // RM-32, RM-33: explained before Android asks; without the permissions the list still works.
             item { NotificationPermissionCard(Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) }
+            // RM-44: says why no inspections are listed.
+            if (!state.inspectionReminders) {
+                item { InspectionRemindersOffCard { viewModel.setInspectionReminders(true) } }
+            }
             // LO-10: only with more than one apiary.
             item { Box(Modifier.padding(horizontal = 16.dp)) { ApiaryFilterField(state.apiaries, state.apiaryId, viewModel::setApiary) } }
             // WA-04: only once there are people.
@@ -106,6 +116,15 @@ internal fun DueOverviewScreen(
                                 ApiaryInspectionsCard(entry, group.group, dueChipDate(entry.date, locale)) { viewModel.toggle(entry.key) }
                             }
                             if (entry.expanded) {
+                                // RM-43: all due inspections of the apiary at once.
+                                if (entry.rows.any { it.canSkip }) {
+                                    item(key = entry.key + "/skip") {
+                                        TextButton(
+                                            onClick = { viewModel.skipInspections(entry.rows.mapNotNull { it.colonyId }) },
+                                            modifier = Modifier.padding(start = 24.dp),
+                                        ) { Text(stringResource(R.string.reminders_due_skip_all_inspections)) }
+                                    }
+                                }
                                 items(entry.rows, key = { it.key }) { row ->
                                     Box(Modifier.padding(start = 24.dp)) {
                                         DueItemCard(row, group.group, dueChipDate(row.date, locale), onOpenColony, onOpenTask, onOpenAssessment, viewModel)
@@ -193,6 +212,7 @@ private fun DueItemCard(
             }
         },
         onDone = row.taskId?.let { id -> { viewModel.setDone(id, true) } },
+        onSkip = row.colonyId?.takeIf { row.canSkip }?.let { id -> { viewModel.skipInspections(listOf(id)) } },
     )
 }
 
@@ -252,7 +272,7 @@ private fun ApiaryInspectionsCard(entry: DueEntry.ApiaryInspections, group: DueG
  * "mark done" box in place of the icon (RM-21).
  */
 @Composable
-private fun DueItemCard(row: DueRow, group: DueGroup, date: String, onClick: () -> Unit, onDone: (() -> Unit)?) {
+private fun DueItemCard(row: DueRow, group: DueGroup, date: String, onClick: () -> Unit, onDone: (() -> Unit)?, onSkip: (() -> Unit)? = null) {
     val headline = when (row.kind) {
         DueKind.INSPECTION -> stringResource(R.string.reminders_due_inspection, colonyLabel(row.title))
         DueKind.WITHDRAWAL -> stringResource(R.string.reminders_due_withdrawal, row.title.orEmpty())
@@ -282,6 +302,29 @@ private fun DueItemCard(row: DueRow, group: DueGroup, date: String, onClick: () 
             }
             Spacer(Modifier.width(8.dp))
             NoteChip(date, group.tone)
+            // RM-42: the one further action of an inspection that is due: skip it without recording one.
+            if (onSkip != null) {
+                IconButton(onClick = onSkip) { Icon(painterResource(UiR.drawable.ic_close), stringResource(R.string.reminders_due_skip_inspection)) }
+            }
+        }
+    }
+}
+
+/** RM-44: shown instead of the inspections while the device switch is off. */
+@Composable
+private fun InspectionRemindersOffCard(onSwitchOn: () -> Unit) {
+    Card(
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
+    ) {
+        Column(Modifier.padding(horizontal = 16.dp, vertical = 12.dp)) {
+            Text(stringResource(R.string.reminders_inspection_reminders_off_title), style = MaterialTheme.typography.titleSmall)
+            Text(
+                stringResource(R.string.reminders_inspection_reminders_off_hint),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            TextButton(onClick = onSwitchOn) { Text(stringResource(R.string.reminders_inspection_reminders_switch_on)) }
         }
     }
 }

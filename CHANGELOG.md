@@ -16,6 +16,18 @@ How to write entries (docs/04-architecture/tech-stack-and-build.md#release-notes
 
 ## [Unreleased]
 
+### Deutsch
+
+#### Neu
+- Durchsichten überspringen: Bei **Fällig** entfernst du eine fällige Durchsicht mit dem **✕**, ohne eine einzutragen. Bei einem Bienenstand mit mehreren Durchsichten überspringst du alle fälligen auf einmal. Die nächste Durchsicht ist erst nach dem Intervall fällig, in der Winterruhe an deren Ende.
+- Durchsichts-Erinnerungen ausschalten: Im Menü **⋮** bei **Fällig** schaltest du alle Erinnerungen an Durchsichten aus, etwa für die Winterpause. Beim Einschalten gilt alles bisher Fällige als übersprungen.
+
+### English
+
+#### New
+- Skip inspections: In **Due** you remove a due inspection with the **✕** without recording one. For an apiary with several inspections you skip all due ones at once. The next inspection is due only after the interval, or at the end of the winter rest.
+- Switch inspection reminders off: In the **⋮** menu of **Due** you switch off all reminders for inspections, for example for the winter break. Switching on again counts everything that was due as skipped.
+
 ## [0.30.6] – 2026-11-21
 
 ### Deutsch

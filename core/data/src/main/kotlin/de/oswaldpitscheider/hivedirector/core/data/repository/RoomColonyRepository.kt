@@ -92,8 +92,8 @@ class RoomColonyRepository @Inject constructor(
             val previous = row.toDomain()
             val colony = when (val validated = input.toEntity(stamp.touch(previous.meta), today)) {
                 is Validated.Invalid -> return@withTransaction WriteResult.Rejected(validated.errors)
-                // BT-12: the form does not carry the exclusion; it stays.
-                is Validated.Valid -> validated.value.copy(breedingExclusion = previous.breedingExclusion)
+                // BT-12, RM-42: the form carries neither the exclusion nor the skipped inspection; they stay.
+                is Validated.Valid -> validated.value.copy(breedingExclusion = previous.breedingExclusion, inspectionSkippedOn = previous.inspectionSkippedOn)
             }
             colonies.update(colony.toEntity(row.meta.syncedVersion))
             // HM-24: leaving ACTIVE closes the open placement today. HM-27: returning reopens nothing.
@@ -111,6 +111,17 @@ class RoomColonyRepository @Inject constructor(
             val colony = row.toDomain().let { it.copy(meta = stamp.touch(it.meta), breedingExclusion = exclusion) }
             colonies.update(colony.toEntity(row.meta.syncedVersion))
             WriteResult.Saved(colony)
+        }
+    }
+
+    override suspend fun skipInspections(ids: List<UUID>, on: LocalDate) {
+        val stamp = stamp(clock, devices)
+        db.withTransaction {
+            ids.distinct().forEach { id ->
+                val row = colonies.findLive(id) ?: return@forEach
+                val colony = row.toDomain().let { it.copy(meta = stamp.touch(it.meta), inspectionSkippedOn = on) }
+                colonies.update(colony.toEntity(row.meta.syncedVersion))
+            }
         }
     }
 

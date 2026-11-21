@@ -116,6 +116,12 @@
         <item quantity="one">%1$d Volk</item>
         <item quantity="other">%1$d Völker</item>
     </plurals>
+    <string name="reminders_due_skip_inspection">Durchsicht überspringen</string>
+    <string name="reminders_due_skip_all_inspections">Alle fälligen überspringen</string>
+    <string name="reminders_inspection_reminders_off_action">Durchsichts-Erinnerungen ausschalten</string>
+    <string name="reminders_inspection_reminders_off_title">Durchsichts-Erinnerungen sind aus</string>
+    <string name="reminders_inspection_reminders_off_hint">Es werden keine Durchsichten angezeigt oder gemeldet. Beim Einschalten gilt alles bisher Fällige als quittiert.</string>
+    <string name="reminders_inspection_reminders_switch_on">Einschalten</string>
     <string name="reminders_mark_all_done">Alle erledigt</string>
     <string name="reminders_mark_all_open">Alle wieder offen</string>
     <string name="reminders_due_show_all_done">Alle erledigten anzeigen</string>

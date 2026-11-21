@@ -154,6 +154,12 @@ class FakeSettingsRepository : SettingsRepository {
         labelCodes.value = value
     }
 
+    override val inspectionReminders = MutableStateFlow(true)
+
+    override suspend fun setInspectionReminders(on: Boolean) {
+        inspectionReminders.value = on
+    }
+
     override val onlyMine = MutableStateFlow(false)
 
     override suspend fun setOnlyMine(on: Boolean) {

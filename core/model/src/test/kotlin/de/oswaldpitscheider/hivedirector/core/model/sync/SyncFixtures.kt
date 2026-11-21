@@ -106,7 +106,7 @@ object SyncFixtures {
     val typedHive = Hive(meta(15), HiveNumber("V-2026-015"), null, null, HiveStatus.ACTIVE, null, ownTypeId = ownType.meta.id)
     val colony = Colony(
         meta(3), "Akazie", ColonyOrigin.SWARM, "Schwarm vom Nachbarn",
-        ColonyStatus.ACTIVE, 9, "sanft", BreedingExclusion.CHALKBROOD,
+        ColonyStatus.ACTIVE, 9, "sanft", BreedingExclusion.CHALKBROOD, LocalDate.of(2026, 11, 20),
     )
     val placement = ColonyPlacement(meta(4), colony.meta.id, hive.meta.id, LocalDate.of(2026, 5, 1), null)
     val stay = HiveStay(meta(13), hive.meta.id, apiary.meta.id, LocalDate.of(2026, 4, 1), null)

@@ -117,13 +117,13 @@ object SyncFileCodec {
      * record kinds of working at the apiary (format 3), the hive types (sync format, "Format 4", ADR 0042) and the
      * templates (format 5, TP-01).
      */
-    const val FORMAT_VERSION = 22
+    const val FORMAT_VERSION = 23
 
     /**
      * Upgrade steps for older files: the step at key n turns version n into n + 1. Format 1 has none: the app had
      * no users when format 2 replaced it, so a file of format 1 is not read (LO-03).
      */
-    private val upgrades: Map<Int, (JsonObject) -> JsonObject> = mapOf(2 to ::upgradeFrom2, 3 to ::upgradeFrom3, 4 to ::upgradeFrom4, 5 to ::upgradeFrom5, 6 to ::upgradeFrom6, 7 to ::upgradeFrom7, 8 to ::upgradeFrom8, 9 to ::upgradeFrom9, 10 to ::upgradeFrom10, 11 to ::upgradeFrom11, 12 to ::upgradeFrom12, 13 to ::upgradeFrom13, 14 to ::upgradeFrom14, 15 to ::upgradeFrom15, 16 to ::upgradeFrom16, 17 to ::upgradeFrom17, 18 to ::upgradeFrom18, 19 to ::upgradeFrom19, 20 to ::upgradeFrom20, 21 to ::upgradeFrom21)
+    private val upgrades: Map<Int, (JsonObject) -> JsonObject> = mapOf(2 to ::upgradeFrom2, 3 to ::upgradeFrom3, 4 to ::upgradeFrom4, 5 to ::upgradeFrom5, 6 to ::upgradeFrom6, 7 to ::upgradeFrom7, 8 to ::upgradeFrom8, 9 to ::upgradeFrom9, 10 to ::upgradeFrom10, 11 to ::upgradeFrom11, 12 to ::upgradeFrom12, 13 to ::upgradeFrom13, 14 to ::upgradeFrom14, 15 to ::upgradeFrom15, 16 to ::upgradeFrom16, 17 to ::upgradeFrom17, 18 to ::upgradeFrom18, 19 to ::upgradeFrom19, 20 to ::upgradeFrom20, 21 to ::upgradeFrom21, 22 to ::upgradeFrom22)
 
     /** WA-01 to WA-03: reminders become tasks, nothing has a person yet. WA-11: the apiary of a hive becomes a stay. */
     private fun upgradeFrom2(root: JsonObject): JsonObject {
@@ -383,6 +383,16 @@ object SyncFileCodec {
         return JsonObject(root + ("inspections" to withoutCombs("inspections")) + ("templates" to withoutCombs("templates")) + ("combChanges" to JsonArray(made)))
     }
 
+    /** Format 23 (RM-42): no colony has a skipped inspection. Only the beekeeping file has colonies. */
+    private fun upgradeFrom22(root: JsonObject): JsonObject {
+        val area = root.stringOrNull("area")
+        if (area == AREA_PERSON || area == AREA_BUSINESS) return root
+        val colonies = root.getValue("colonies").jsonArray.map { it.jsonObject }
+        return JsonObject(
+            root + ("colonies" to JsonArray(colonies.map { if (it["deletedAt"] is JsonNull) JsonObject(it + ("inspectionSkippedOn" to JsonNull)) else it })),
+        )
+    }
+
     /** CB-02: the synced fields of [CombChanges], in the order of [CombKind]. */
     private val CHANGE_FIELDS = COMB_FIELDS + listOf("droneFramesChange", "honeySupersChange")
 
@@ -569,6 +579,7 @@ object SyncFileCodec {
             "inspectionIntervalDays" to JsonPrimitive(record.inspectionIntervalDays),
             "notes" to record.notes.json(),
             "breedingExclusion" to record.breedingExclusion.json(),
+            "inspectionSkippedOn" to record.inspectionSkippedOn.json(),
         )
         is HiveStay -> listOf(
             "hiveId" to record.hiveId.json(),
@@ -991,7 +1002,7 @@ object SyncFileCodec {
             RecordKind.COLONY -> Colony(
                 meta, o.stringOrNull("name"), o.codeOrNull("origin", ColonyOrigin::fromCode), o.stringOrNull("originNotes"),
                 o.code("status", ColonyStatus::fromCode), o.intOrNull("inspectionIntervalDays"), o.stringOrNull("notes"),
-                o.codeOrNull("breedingExclusion", BreedingExclusion::fromCode),
+                o.codeOrNull("breedingExclusion", BreedingExclusion::fromCode), o.dateOrNull("inspectionSkippedOn"),
             )
             RecordKind.COLONY_PLACEMENT -> ColonyPlacement(
                 meta, o.uuid("colonyId"), o.uuid("hiveId"), o.date("from"), o.dateOrNull("to"),

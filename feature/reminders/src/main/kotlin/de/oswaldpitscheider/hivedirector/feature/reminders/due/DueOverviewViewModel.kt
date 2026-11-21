@@ -55,6 +55,8 @@ data class DueRow(
     val container: ContainerLabel? = null,
     /** WA-17: tasks with the same key are one row; null for a row that is never grouped. */
     val groupKey: TaskGroups.Key? = null,
+    /** RM-42: an inspection that is due or overdue can be skipped. */
+    val canSkip: Boolean = false,
 )
 
 data class DueOverviewState(
@@ -73,6 +75,8 @@ data class DueOverviewState(
     /** WA-04: limited to this device's person, offered once there are people. */
     val onlyMine: Boolean = false,
     val canLimitToMine: Boolean = false,
+    /** RM-44: the device switch; while off, no inspections are listed. */
+    val inspectionReminders: Boolean = true,
 )
 
 /** The Due tab: everything due, grouped by urgency, and the done tasks (RM-21, RM-37, LF-06). */
@@ -86,6 +90,7 @@ class DueOverviewViewModel @Inject constructor(
     private val settings: SettingsRepository,
     clock: Clock,
     zones: TimeZoneProvider,
+    private val reminders: InspectionReminders,
 ) : ViewModel() {
 
     private val zone = zones.zone()
@@ -96,16 +101,19 @@ class DueOverviewViewModel @Inject constructor(
 
     private val items = combine(source.items(today), source.apiaryOfColonies(), source.colonyNames(), ::Triple)
 
-    private val lookups = combine(apiaries.observeAll(), persons.observeAll(), settings.onlyMine, ::Triple)
+    private val lookups = combine(combine(apiaries.observeAll(), persons.observeAll(), settings.onlyMine, ::Triple), settings.inspectionReminders, ::Pair)
 
     /** HV-30: the names of the live containers. */
     private val containerNames = containers.observeAll().map { list -> list.associate { it.meta.id to it.name } }
 
     val state: StateFlow<DueOverviewState> =
-        combine(items, combine(tasks.observeDone(), containerNames, ::Pair), lookups, expanded, apiaryFilter) { (items, apiaryOf, names), (done, containerNames), (apiaryList, people, onlyMine), open, filter ->
+        combine(items, combine(tasks.observeDone(), containerNames, ::Pair), lookups, expanded, apiaryFilter) { (items, apiaryOf, names), (done, containerNames), (lookup, remindersOn), open, filter ->
+            val (apiaryList, people, onlyMine) = lookup
             val apiaryNames = apiaryList.associate { it.meta.id to it.name }
             val personNames = people.associate { it.meta.id to it.name }
-            val due = items.map { it.toRow(names, apiaryOf, apiaryNames, personNames, containerNames, zone) }.filter { filter == null || it.apiaryId == filter }
+            val due = items.map { it.toRow(names, apiaryOf, apiaryNames, personNames, containerNames, zone) }
+                .map { if (it.kind == DueKind.INSPECTION && it.date <= today) it.copy(canSkip = true) else it }
+                .filter { filter == null || it.apiaryId == filter }
             // WA-16: the tasks done in the last days; the rest is in the list of all done tasks.
             val recentlyDone = TaskGroups.recentlyDone(done, today, zone)
             DueOverviewState(
@@ -119,6 +127,7 @@ class DueOverviewViewModel @Inject constructor(
                 apiaryId = filter,
                 onlyMine = onlyMine,
                 canLimitToMine = people.isNotEmpty(),
+                inspectionReminders = remindersOn,
             )
         }.stateIn(viewModelScope, SharingStarted.Eagerly, DueOverviewState())
 
@@ -128,6 +137,17 @@ class DueOverviewViewModel @Inject constructor(
     /** WA-04: kept on this device; the daily notification follows it too. */
     fun setOnlyMine(on: Boolean) {
         viewModelScope.launch { settings.setOnlyMine(on) }
+    }
+
+    /** RM-42, RM-43: skips the inspections of [colonyIds]; only those due or overdue, the others keep their date. */
+    fun skipInspections(colonyIds: List<UUID>) {
+        val due = state.value.due.filter { it.canSkip }.mapNotNull { it.colonyId }.toSet()
+        viewModelScope.launch { reminders.skip(colonyIds.filter { it in due }, today) }
+    }
+
+    /** RM-44, RM-45: the device switch; switching on acknowledges what was due. */
+    fun setInspectionReminders(on: Boolean) {
+        viewModelScope.launch { reminders.setOn(on, today) }
     }
 
     /** LO-10: null shows all apiaries. */

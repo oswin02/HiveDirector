@@ -141,6 +141,11 @@ interface SettingsRepository {
 
     suspend fun setOnlyMine(on: Boolean)
 
+    /** RM-44: the due overview and the notification list inspections; on until switched off on this device. */
+    val inspectionReminders: Flow<Boolean>
+
+    suspend fun setInspectionReminders(on: Boolean)
+
     /** LO-16: the name of the area of the bottom bar used last, opened at the next start; null until one was left. */
     val lastArea: Flow<String?>
 

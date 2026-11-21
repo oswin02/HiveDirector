@@ -15,6 +15,7 @@ import de.oswaldpitscheider.hivedirector.core.model.repository.TreatmentReposito
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOn
 import java.time.LocalDate
 import java.util.UUID
@@ -32,7 +33,15 @@ class DueItemsSource @Inject constructor(
     private val view: ViewMode,
     @param:ComputationDispatcher private val computation: CoroutineDispatcher,
 ) {
-    fun items(today: LocalDate): Flow<List<DueItem>> {
+    /** RM-44: without the inspections while the inspection reminders are off on this device. */
+    fun items(today: LocalDate): Flow<List<DueItem>> =
+        combine(all(today), settings.inspectionReminders) { list, on -> if (on) list else list.filter { it !is DueItem.InspectionDue } }
+
+    /** RM-45: the colonies whose inspection is due or overdue on [today], whatever the switch says. */
+    suspend fun inspectionsDue(today: LocalDate): List<UUID> =
+        all(today).first().filterIsInstance<DueItem.InspectionDue>().filter { it.date <= today }.map { it.colony.meta.id }
+
+    private fun all(today: LocalDate): Flow<List<DueItem>> {
         val records = combine(colonies.observeAll(), colonies.observeAllPlacements(), inspections.observeAll(), ::Triple)
         // WA-04: limited to this device's person when chosen; the overview and the notification both use this list.
         val mine = combine(settings.onlyMine, settings.myPerson, ::Pair)

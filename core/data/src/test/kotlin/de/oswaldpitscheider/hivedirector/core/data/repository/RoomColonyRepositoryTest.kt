@@ -120,6 +120,25 @@ class RoomColonyRepositoryTest : DatabaseTest() {
     }
 
     @Test
+    fun `RM-42 RM-43 skipping inspections dates the chosen live colonies, bumps their version and leaves the others, and an edit keeps the skip`() = runTest {
+        val linde = (colonies.create(ColonyInput("Linde")) as WriteResult.Saved).value
+        val akazie = (colonies.create(ColonyInput("Akazie")) as WriteResult.Saved).value
+        val untouched = (colonies.create(ColonyInput("Birke")) as WriteResult.Saved).value
+        val gone = (colonies.create(ColonyInput("Weide")) as WriteResult.Saved).value
+        colonies.delete(gone.meta.id)
+        later()
+
+        colonies.skipInspections(listOf(linde.meta.id, akazie.meta.id, gone.meta.id, UUID.randomUUID()), today)
+        colonies.update(linde.meta.id, ColonyInput("Linde Nord"))
+
+        assertEquals(today, colonies.observe(linde.meta.id).first()?.inspectionSkippedOn)
+        assertEquals(today, colonies.observe(akazie.meta.id).first()?.inspectionSkippedOn)
+        assertNull(colonies.observe(untouched.meta.id).first()?.inspectionSkippedOn)
+        assertEquals(2, colonies.observe(akazie.meta.id).first()?.meta?.version)
+        assertEquals(1, colonies.observe(untouched.meta.id).first()?.meta?.version)
+    }
+
+    @Test
     fun `HM-25 deleting a colony deletes its placements, inspections, treatments and tasks with the same deletedAt`() = runTest {
         val hive = hive("V-1")
         val colony = colony(placing = Placing(hive.meta.id, earlier))

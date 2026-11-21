@@ -47,6 +47,38 @@ class DueDateCalculatorTest {
     }
 
     @Test
+    fun `RM-42 a skip counts like an inspection on that day`() {
+        val skipped = colony.copy(inspectionSkippedOn = LocalDate.parse("2026-06-14"))
+
+        assertEquals(LocalDate.parse("2026-06-21"), due(skipped, listOf(inspection("2026-06-01"))))
+    }
+
+    @Test
+    fun `RM-42 an inspection after the skip counts, a skip after the inspection counts`() {
+        val skipped = colony.copy(inspectionSkippedOn = LocalDate.parse("2026-06-05"))
+
+        assertEquals(LocalDate.parse("2026-06-17"), due(skipped, listOf(inspection("2026-06-10"))))
+        assertEquals(LocalDate.parse("2026-06-12"), due(skipped, listOf(inspection("2026-06-01"))))
+    }
+
+    @Test
+    fun `RM-42 a skip counts without any inspection or placement`() {
+        assertEquals(LocalDate.parse("2026-06-22"), due(colony.copy(inspectionSkippedOn = LocalDate.parse("2026-06-15"))))
+    }
+
+    @Test
+    fun `RM-42 a skip does not give a due date to a colony that is not active`() {
+        assertNull(due(colony.copy(status = ColonyStatus.DEAD, inspectionSkippedOn = LocalDate.parse("2026-06-15"))))
+    }
+
+    @Test
+    fun `RM-42 RM-41 a skip in the autumn is moved to the end of the winter rest`() {
+        val skipped = colony.copy(inspectionSkippedOn = LocalDate.parse("2026-10-30"))
+
+        assertEquals(LocalDate.parse("2027-02-28"), due(skipped, today = LocalDate.parse("2026-10-30")))
+    }
+
+    @Test
     fun `RM-01 without an own interval the season default is used`() {
         assertEquals(LocalDate.parse("2026-06-17"), due(inspections = listOf(inspection("2026-06-10"))))
     }

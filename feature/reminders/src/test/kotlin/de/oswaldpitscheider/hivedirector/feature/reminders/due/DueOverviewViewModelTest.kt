@@ -69,6 +69,7 @@ class DueOverviewViewModelTest {
         settings,
         TEST_CLOCK,
         TEST_ZONE,
+        InspectionReminders(DueItemsSource(colonies, inspections, treatments, tasks, settings, hives, assessments, view, computation), colonies, settings),
     )
 
     @Test
@@ -329,5 +330,60 @@ class DueOverviewViewModelTest {
         view.extended.value = false
 
         assertTrue(due.state.value.due.none { it.kind == DueKind.OUT_WINTERING })
+    }
+
+    @Test
+    fun `RM-44 with the inspection reminders off, the overview lists no inspections but everything else`() {
+        inspections.inspections.value = listOf(inspection(linde, "2026-10-20"))
+        tasks.tasks.value = listOf(task("Gläser", "2026-11-05"))
+        settings.inspectionReminders.value = false
+
+        val state = overview().state.value
+
+        assertEquals(listOf(DueKind.TASK), state.due.map { it.kind })
+        assertFalse(state.inspectionReminders)
+        assertTrue(overview().also { settings.inspectionReminders.value = true }.state.value.inspectionReminders)
+    }
+
+    @Test
+    fun `RM-42 RM-43 skipping the due inspections counts like an inspection today, an inspection that is not due is left alone`() {
+        val akazie = colony("Akazie").copy(inspectionIntervalDays = 7)
+        colonies.colonies.value = listOf(linde, akazie)
+        inspections.inspections.value = listOf(inspection(linde, "2026-10-20"), inspection(akazie, "2026-10-30"))
+        val overview = overview()
+
+        overview.skipInspections(listOf(linde.meta.id, akazie.meta.id))
+
+        assertEquals(LocalDate.parse("2026-10-31"), colonies.colonies.value.single { it.meta.id == linde.meta.id }.inspectionSkippedOn)
+        assertEquals(null, colonies.colonies.value.single { it.meta.id == akazie.meta.id }.inspectionSkippedOn)
+        // Both next dates fall into the winter rest from 1 November (RM-41): the end of the rest.
+        assertEquals(listOf(LocalDate.parse("2027-02-28"), LocalDate.parse("2027-02-28")), overview.state.value.due.map { it.date })
+    }
+
+    @Test
+    fun `RM-45 switching the inspection reminders on again acknowledges what was due, the others keep their date`() {
+        val akazie = colony("Akazie").copy(inspectionIntervalDays = 7)
+        colonies.colonies.value = listOf(linde, akazie)
+        inspections.inspections.value = listOf(inspection(linde, "2026-10-20"), inspection(akazie, "2026-10-30"))
+        settings.inspectionReminders.value = false
+        val overview = overview()
+
+        overview.setInspectionReminders(true)
+
+        assertTrue(settings.inspectionReminders.value)
+        assertEquals(LocalDate.parse("2026-10-31"), colonies.colonies.value.single { it.meta.id == linde.meta.id }.inspectionSkippedOn)
+        assertEquals(null, colonies.colonies.value.single { it.meta.id == akazie.meta.id }.inspectionSkippedOn)
+        assertTrue(overview.state.value.due.none { it.date <= LocalDate.parse("2026-10-31") })
+    }
+
+    @Test
+    fun `RM-44 switching the inspection reminders off only saves the switch`() {
+        inspections.inspections.value = listOf(inspection(linde, "2026-10-20"))
+        val overview = overview()
+
+        overview.setInspectionReminders(false)
+
+        assertFalse(settings.inspectionReminders.value)
+        assertEquals(null, colonies.colonies.value.single().inspectionSkippedOn)
     }
 }

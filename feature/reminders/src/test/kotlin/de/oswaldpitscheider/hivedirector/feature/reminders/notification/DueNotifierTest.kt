@@ -63,6 +63,16 @@ class DueNotifierTest {
     }
 
     @Test
+    fun `RM-44 with the inspection reminders off, the notification leaves out the inspections`() {
+        shadowOf(context).grantPermissions(Manifest.permission.POST_NOTIFICATIONS)
+        data.settings.inspectionReminders.value = false
+
+        show()
+
+        assertEquals("1 withdrawal period ends · 1 task", notifications.allNotifications.single().text())
+    }
+
+    @Test
     fun `WA-04 limited to mine, the notification leaves out the tasks of others`() {
         shadowOf(context).grantPermissions(Manifest.permission.POST_NOTIFICATIONS)
         data.tasks.tasks.value = listOf(füttern.copy(personId = java.util.UUID.randomUUID()))

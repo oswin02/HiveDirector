@@ -165,6 +165,7 @@ A hive standing at an apiary; together the stays are the hive's history of apiar
 | `originNotes` | String | no | E.g. the mother colony or the seller |
 | `status` | ColonyStatus | yes | `ACTIVE`, `DEAD`, `MERGED`, `SOLD`, `ABSCONDED` |
 | `inspectionIntervalDays` | Int | no | Overrides the season default. Range 1–60. |
+| `inspectionSkippedOn` | LocalDate | no | RM-42: the day the colony's due inspection was last skipped; counts like an inspection date for the next due date. Not set until a skip. |
 | `breedingExclusion` | BreedingExclusion | no | `CHALKBROOD`, `STONEBROOD`, `OTHER`: the colony is excluded from breeding (BT-12). Empty when it is not. |
 | `notes` | String | no | |
 
@@ -738,7 +739,7 @@ These values are never stored, so they cannot conflict during sync. Each calcula
 | "Back to" of a migration | The apiary all chosen hives came from, when each began its open stay on the same day and its stay before ended that day at that apiary (WA-15) |
 | Hive of a colony on a date | The hive of the placement with `from` ≤ date ≤ `to` (or `to` empty). On a move day the placement with the later `from` applies. Empty if there is none. |
 | Season default for a date | The interval of the season period whose start day is the latest on or before the date, counted back over the year end; in a winter rest the interval of the first period with days after it (RM-03, RM-41) |
-| Next inspection due | Date of the latest inspection + `inspectionIntervalDays` of the colony, or the season default for today's date if empty. Without any inspection: the date of the colony's first placement + interval. |
+| Next inspection due | The base date + `inspectionIntervalDays` of the colony, or the season default for today's date if empty. The base date is the later of the latest inspection and `inspectionSkippedOn` (RM-42); without both, the date of the colony's first placement. |
 | End of withdrawal period | (`endDate`, or `date` if empty) + `withdrawalDays`. The app reminds the user on this date. |
 | Batch total | Sum of `amountGrams` of the batch's entries |
 | Stock of an item | Sum of `quantityMilli` of its bookings minus 1000 × `jars` of every filling that names it as jar, lid or label item (ST-04) |

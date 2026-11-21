@@ -87,6 +87,10 @@ class FakeColonyRepository : ColonyRepository {
         return WriteResult.Saved(updated)
     }
 
+    override suspend fun skipInspections(ids: List<UUID>, on: LocalDate) {
+        colonies.value = colonies.value.map { if (it.meta.id in ids) it.copy(inspectionSkippedOn = on) else it }
+    }
+
     override suspend fun delete(id: UUID): WriteResult<Unit> = deleteAll(listOf(id))
 
     override suspend fun deleteAll(ids: List<UUID>): WriteResult<Unit> {

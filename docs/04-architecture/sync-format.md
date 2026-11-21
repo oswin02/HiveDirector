@@ -255,6 +255,7 @@ SAF gives no file locking. Two devices can write at nearly the same time:
 | 20 | M30: the colony formations, see [format 20](#format-20); files of format 19 are upgraded |
 | 21 | Combs given and taken at an inspection, see [format 21](#format-21); files of format 20 are upgraded |
 | 22 | Combs and boxes as records of their own, see [format 22](#format-22); files of format 21 are upgraded |
+| 23 | `inspectionSkippedOn` on the colony (RM-42), see [format 23](#format-23); files of format 22 are upgraded |
 
 ## Format 2
 Decided in [ADR 0032](../07-decisions/0032-sync-format-2.md); the app had not been released, so there is no upgrade step from format 1: a file `hivedirector-sync.json` is not looked at, and content of format 1 is reported as damaged (LO-03).
@@ -436,3 +437,6 @@ Sync run (Robolectric with in-memory database and fake file):
 - Tombstones older than 180 days are removed on both sides
 - 180-day notice for a device that has not synced for too long
 - Lost folder permission leaves local data unchanged
+
+### Format 23
+- **Colony.** Every colony gets `inspectionSkippedOn` (a date or `null`) after `breedingExclusion`. The upgrade from format 22 sets `null` in every live colony of the beekeeping file ([ADR 0087](../07-decisions/0087-skip-an-inspection-and-switch-inspection-reminders-off.md)).
