@@ -16,21 +16,12 @@ How to write entries (docs/04-architecture/tech-stack-and-build.md#release-notes
 
 ## [Unreleased]
 
+## [0.30.6] – 2026-11-21
+
 ### Deutsch
 
 #### Neu
 - Winterruhe: In den Einstellungen kann ein Zeitraum der Durchsichtsintervalle auf **Winterruhe** stehen. Darin ist keine Durchsicht fällig und es kommen keine Erinnerungen; die erste Durchsicht danach ist am letzten Tag der Winterruhe fällig. Voreingestellt ist die Winterruhe von November bis Ende Februar; wer seine Zeiträume schon selbst gespeichert hat, fügt sie dort hinzu.
-
-### English
-
-#### New
-- Winter rest: in the settings, a period of the inspection intervals can be a **Winter rest**. No inspection is due in it and no reminders come; the first inspection after it is due on its last day. By default the winter rest runs from November to the end of February; if you saved your own periods, add it there.
-
-## [0.30.5] – 2026-11-21
-
-### Deutsch
-
-#### Neu
 - Waben und Zargen: Auf der Seite eines Volks trägst du mit **Waben und Zargen** ein, was du gegeben oder genommen hast, auch ohne Durchsicht: Waben, Mittelwände, Brut- und Futterwaben, Baurahmen und Honigräume, jeweils mit + und −.
 - Die Seite eines Volks zeigt, wie viele Honigräume und Baurahmen im Volk sind.
 - Drohnenbrut geschnitten: Wenn du einen Baurahmen einhängst oder Drohnenbrut schneidest, erinnert dich die App auf Wunsch nach 7 Tagen ans nächste Schneiden.
@@ -42,6 +33,7 @@ How to write entries (docs/04-architecture/tech-stack-and-build.md#release-notes
 ### English
 
 #### New
+- Winter rest: in the settings, a period of the inspection intervals can be a **Winter rest**. No inspection is due in it and no reminders come; the first inspection after it is due on its last day. By default the winter rest runs from November to the end of February; if you saved your own periods, add it there.
 - Combs and boxes: on the page of a colony, **Combs and boxes** records what you gave or took, also without an inspection: combs, foundation, brood and food combs, drone frames and honey supers, each with + and −.
 - The page of a colony shows how many honey supers and drone frames the colony has.
 - Drone brood cut: when you hang in a drone frame or cut drone brood, the app can remind you after 7 days to cut it again.
