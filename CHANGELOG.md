@@ -16,17 +16,7 @@ How to write entries (docs/04-architecture/tech-stack-and-build.md#release-notes
 
 ## [Unreleased]
 
-### Deutsch
-
-#### Verbessert
-- „Von der Zucht ausgeschlossen“ steht jetzt bei der Zuchtbewertung des Volks statt bei den Varroa-Tests, denn die Gründe sind Brutkrankheiten.
-
-### English
-
-#### Improved
-- "Excluded from breeding" now sits with the breeding assessment of the colony instead of the Varroa tests, since its reasons are brood diseases.
-
-## [0.30.4] – 2026-11-21
+## [0.30.5] – 2026-11-21
 
 ### Deutsch
 
@@ -37,6 +27,7 @@ How to write entries (docs/04-architecture/tech-stack-and-build.md#release-notes
 
 #### Verbessert
 - Die gegebenen und genommenen Waben stehen nicht mehr in der Durchsicht, sondern bei **Waben und Zargen**. Was du schon in Durchsichten eingetragen hast, übernimmt die App dorthin. In Vorlagen für Durchsichten gibt es die Waben nicht mehr.
+- „Von der Zucht ausgeschlossen“ steht jetzt bei der Zuchtbewertung des Volks statt bei den Varroa-Tests, denn die Gründe sind Brutkrankheiten.
 
 ### English
 
@@ -47,6 +38,7 @@ How to write entries (docs/04-architecture/tech-stack-and-build.md#release-notes
 
 #### Improved
 - Combs given and taken are no longer part of the inspection but of **Combs and boxes**. What you already entered in inspections is moved there. Inspection templates no longer hold combs.
+- "Excluded from breeding" now sits with the breeding assessment of the colony instead of the Varroa tests, since its reasons are brood diseases.
 
 ## [0.30.3] – 2026-11-21
 
