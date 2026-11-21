@@ -1,6 +1,5 @@
 package de.oswaldpitscheider.hivedirector.core.model.validation
 
-import de.oswaldpitscheider.hivedirector.core.model.CombChanges
 import de.oswaldpitscheider.hivedirector.core.model.QueenCells
 import de.oswaldpitscheider.hivedirector.core.model.Scale1to5
 import de.oswaldpitscheider.hivedirector.core.model.testMeta
@@ -125,21 +124,5 @@ class InspectionInputTest {
         assertNull(inspection.gentleness)
         assertNull(inspection.calmness)
         assertNull(inspection.swarmTendency)
-    }
-
-    @Test
-    fun `IN-14 combs given and taken from -30 to +30 are saved per kind`() {
-        val changes = CombChanges(combs = 30, foundation = 2, broodCombs = -1, foodCombs = -30)
-
-        val inspection = input.copy(combChanges = changes).toEntity(testMeta(), TODAY, hiveId = null).valid()
-
-        assertEquals(changes, inspection.combChanges)
-    }
-
-    @ParameterizedTest
-    @ValueSource(ints = [-31, 31])
-    fun `IN-14 combs given or taken beyond 30 are rejected`(value: Int) {
-        input.copy(combChanges = CombChanges(foodCombs = value)).toEntity(testMeta(), TODAY, hiveId = null)
-            .assertRejectedWithExactly(ValidationError.COMB_CHANGE_OUT_OF_RANGE)
     }
 }

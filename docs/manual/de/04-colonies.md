@@ -45,9 +45,9 @@ An einem Bienenstand kannst du Völker auswählen: lange auf ein Volk drücken, 
 Die Seite ist nach dem geordnet, was du am häufigsten brauchst:
 
 1. **Oben** stehen das Königinnen-Abzeichen, der Name, die Beute, der Bienenstand und der Status, darunter eine laufende Wartezeit.
-2. **Die Aktionen:** **Durchsicht erfassen** als großer Knopf, darunter **Behandlung**, **Aufgabe** und **Entnahme** (nicht bei Beutentypen ohne Entnahme, etwa einem Ablegerkasten). Darunter steht, wann die nächste Durchsicht fällig ist, und deine Schnellaktionen.
+2. **Die Aktionen:** **Durchsicht erfassen** als großer Knopf, darunter **Waben und Zargen** und **Behandlung**, darunter **Aufgabe** und **Entnahme** (nicht bei Beutentypen ohne Entnahme, etwa einem Ablegerkasten). Darunter stehen die **Honigräume** und **Baurahmen** im Volk, wann die nächste Durchsicht fällig ist, und deine Schnellaktionen.
 3. **Offene Aufgaben** des Volks.
-4. **Zuletzt:** die letzten fünf Einträge am Volk in einer Liste, die neuesten zuerst: Durchsichten, Behandlungen, Entnahmen, Ernte und Beutenwechsel; Durchsichten und Behandlungen mit Stand und Person. Ein Tipp öffnet den Eintrag.
+4. **Zuletzt:** die letzten fünf Einträge am Volk in einer Liste, die neuesten zuerst: Durchsichten, Waben und Zargen, Behandlungen, Entnahmen, Ernte und Beutenwechsel; Durchsichten und Behandlungen mit Stand und Person. Ein Tipp öffnet den Eintrag.
 5. **Die Angaben** zum Volk: Beute, Herkunft, Intervall und Notizen.
 6. **Weiter unten** das Seltenere: die Honigernte, die Königin, Varroa-Tests, Beurteilung, Ertrag, die Merkmale des Jahres, die Völkerbildung und die letzten Beuten.
 7. **Ganz unten** **Umsetzen**, **Volk bilden** und **Bearbeiten**.
@@ -60,11 +60,28 @@ Die Seite ist nach dem geordnet, was du am häufigsten brauchst:
 
 ### Der Verlauf
 
-Mit **Alle anzeigen** unter **Zuletzt** öffnest du den **Verlauf**: alle Durchsichten, Behandlungen, Honigentnahmen, Ernteposten und Beutenwechsel des Volks in einer Liste, die neuesten zuerst und nach Jahr gruppiert. Ein Tipp auf eine Durchsicht oder Behandlung öffnet sie zum Bearbeiten.
+Mit **Alle anzeigen** unter **Zuletzt** öffnest du den **Verlauf**: alle Durchsichten, Waben und Zargen, Behandlungen, Honigentnahmen, Ernteposten und Beutenwechsel des Volks in einer Liste, die neuesten zuerst und nach Jahr gruppiert. Ein Tipp auf eine Durchsicht, einen Eintrag zu Waben und Zargen oder eine Behandlung öffnet ihn zum Bearbeiten.
 
 <!-- screen: Colony history -->
 
 ![Der Verlauf eines Volks](../../screenshots/de-18-colony-history.png)
+
+### Waben und Zargen
+
+Wie auf der Stockkarte hältst du fest, was du dem Volk gegeben oder genommen hast, auch ohne Durchsicht, etwa wenn du einen Honigraum aufsetzt:
+
+1. Tippe auf der Seite des Volks auf **Waben und Zargen**.
+2. Das **Datum** ist heute vorgegeben.
+3. Tippe bei **Waben**, **Mittelwände**, **Brutwaben**, **Futterwaben**, **Baurahmen** oder **Honigräume** auf **+** für jedes gegebene und auf **−** für jedes genommene Stück. Einen Honigraum aufsetzen ist einmal **+** bei **Honigräume**, ihn abnehmen einmal **−**.
+4. Hast du die Drohnenbrut aus dem Baurahmen geschnitten, schalte **Drohnenbrut geschnitten** ein.
+5. Hängst du einen Baurahmen ein oder schneidest du Drohnenbrut, bietet die App **An Drohnenbrut schneiden erinnern** an, vorgegeben **In Tagen** 7. Die App legt dann die Aufgabe **Drohnenbrut schneiden** für das Volk an. Willst du das nicht, schalte es aus.
+6. Tippe auf **Speichern**. Was auf 0 bleibt, wird nicht gespeichert.
+
+<!-- screen: Combs and boxes -->
+
+Auf der Seite des Volks stehen danach die **Honigräume** und **Baurahmen**, die im Volk sind, etwa „Honigräume: 2“. Die App zählt dafür alle Einträge zusammen. Im Verlauf steht der Eintrag kurz, etwa „+1 HR · +2 MW“ (W Waben, MW Mittelwände, BW Brutwaben, FW Futterwaben, BR Baurahmen, HR Honigräume).
+
+> **Tipp:** Hängst du Brutwaben von einem Volk in ein anderes, trägst du beim einen **−** und beim anderen **+** ein. Für einen Ableger nimmst du besser die Völkerbildung (siehe „Königinnen und Zucht“).
 
 ### Ein Volk umsetzen
 
@@ -78,4 +95,4 @@ Stirbt ein Volk, wird es verkauft oder vereinigt, setzt du beim Bearbeiten den *
 
 ### Ein Volk löschen
 
-**Löschen** entfernt das Volk samt Belegungen, Durchsichten, Behandlungen und Aufgaben. Ernteposten bleiben, wie sie sind. Die App fragt zuvor nach. Brauchst du das Volk nur nicht mehr aktiv, ist der Status die bessere Wahl, denn er bewahrt die Geschichte.
+**Löschen** entfernt das Volk samt Belegungen, Durchsichten, Waben und Zargen, Behandlungen und Aufgaben. Ernteposten bleiben, wie sie sind. Die App fragt zuvor nach. Brauchst du das Volk nur nicht mehr aktiv, ist der Status die bessere Wahl, denn er bewahrt die Geschichte.

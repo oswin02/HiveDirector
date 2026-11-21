@@ -1,5 +1,6 @@
 package de.oswaldpitscheider.hivedirector.core.data.db
 
+import de.oswaldpitscheider.hivedirector.core.model.CombChange
 import de.oswaldpitscheider.hivedirector.core.model.CombChanges
 import de.oswaldpitscheider.hivedirector.core.model.orNullIfZero
 import de.oswaldpitscheider.hivedirector.core.model.Booking
@@ -161,8 +162,6 @@ fun Template.toEntity(syncedVersion: Int?): TemplateEntity {
         inspection?.cappedBroodSeen, inspection?.queenSeen, inspection?.queenCells?.code, inspection?.queenlessSuspected,
         inspection?.foodStores?.value, content.notes,
         inspection?.gentleness?.halves, inspection?.calmness?.halves, inspection?.swarmTendency?.halves,
-        inspection?.combChanges?.combs?.orNullIfZero(), inspection?.combChanges?.foundation?.orNullIfZero(),
-        inspection?.combChanges?.broodCombs?.orNullIfZero(), inspection?.combChanges?.foodCombs?.orNullIfZero(),
     )
 }
 
@@ -175,7 +174,6 @@ fun TemplateEntity.toDomain() = Template(
             strength?.let(::Scale1to5), broodFrames, eggsSeen, openBroodSeen, cappedBroodSeen, queenSeen,
             queenCells?.let { decode(it, "queen cells", QueenCells::fromCode) }, queenlessSuspected, foodStores?.let(::Scale1to5), notes,
             gentleness?.let(::TraitScore), calmness?.let(::TraitScore), swarmTendency?.let(::TraitScore),
-            CombChanges.of(combsChange, foundationChange, broodCombsChange, foodCombsChange),
         )
     },
 )
@@ -237,6 +235,17 @@ fun KoerungResultEntity.toDomain() = KoerungResult(
     }.toMap(),
 )
 
+fun CombChange.toEntity(syncedVersion: Int?) = CombChangeEntity(
+    meta.toColumns(syncedVersion), colonyId, hiveId, date,
+    changes.combs.orNullIfZero(), changes.foundation.orNullIfZero(), changes.broodCombs.orNullIfZero(), changes.foodCombs.orNullIfZero(),
+    changes.droneFrames.orNullIfZero(), changes.honeySupers.orNullIfZero(), droneBroodCut, personId, notes,
+)
+
+fun CombChangeEntity.toDomain() = CombChange(
+    meta.toDomain(), colonyId, hiveId, date,
+    CombChanges.of(combsChange, foundationChange, broodCombsChange, foodCombsChange, droneFramesChange, honeySupersChange), droneBroodCut, personId, notes,
+)
+
 fun ColonyFormation.toEntity(syncedVersion: Int?) = ColonyFormationEntity(
     meta.toColumns(syncedVersion), colonyId, kind.code, date, motherColonyId, broodFrames, foodFrames, queenGiven.code, queenId, source, notes,
 )
@@ -255,7 +264,6 @@ fun Inspection.toEntity(syncedVersion: Int?) = InspectionEntity(
     meta.toColumns(syncedVersion), colonyId, hiveId, date, strength?.value, broodFrames, eggsSeen, openBroodSeen,
     cappedBroodSeen, queenSeen, queenCells?.code, queenlessSuspected, foodStores?.value, notes, personId,
     gentleness?.halves, calmness?.halves, swarmTendency?.halves,
-    combChanges.combs.orNullIfZero(), combChanges.foundation.orNullIfZero(), combChanges.broodCombs.orNullIfZero(), combChanges.foodCombs.orNullIfZero(),
 )
 
 fun InspectionEntity.toDomain() = Inspection(
@@ -263,7 +271,6 @@ fun InspectionEntity.toDomain() = Inspection(
     cappedBroodSeen, queenSeen, queenCells?.let { decode(it, "queen cells", QueenCells::fromCode) },
     queenlessSuspected, foodStores?.let(::Scale1to5), notes, personId,
     gentleness?.let(::TraitScore), calmness?.let(::TraitScore), swarmTendency?.let(::TraitScore),
-    CombChanges.of(combsChange, foundationChange, broodCombsChange, foodCombsChange),
 )
 
 fun Treatment.toEntity(syncedVersion: Int?) =

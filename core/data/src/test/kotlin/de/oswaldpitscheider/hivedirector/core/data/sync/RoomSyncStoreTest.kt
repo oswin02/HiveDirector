@@ -23,6 +23,7 @@ import de.oswaldpitscheider.hivedirector.core.data.db.toEntity
 
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import de.oswaldpitscheider.hivedirector.core.data.DatabaseTest
+import de.oswaldpitscheider.hivedirector.core.data.repository.RoomCombChangeRepository
 import de.oswaldpitscheider.hivedirector.core.data.repository.RoomColonyRepository
 import de.oswaldpitscheider.hivedirector.core.data.repository.RoomContactRepository
 import de.oswaldpitscheider.hivedirector.core.model.Apiary
@@ -53,6 +54,8 @@ import de.oswaldpitscheider.hivedirector.core.model.repository.WriteResult
 import de.oswaldpitscheider.hivedirector.core.model.validation.ColonyInput
 import de.oswaldpitscheider.hivedirector.core.model.BreedingAssessment
 import de.oswaldpitscheider.hivedirector.core.model.ColonyFormation
+import de.oswaldpitscheider.hivedirector.core.model.CombChange
+import de.oswaldpitscheider.hivedirector.core.model.CombChanges
 import de.oswaldpitscheider.hivedirector.core.model.FormationKind
 import de.oswaldpitscheider.hivedirector.core.model.KoerungCount
 import de.oswaldpitscheider.hivedirector.core.model.QueenGiven
@@ -319,6 +322,24 @@ class RoomSyncStoreTest : DatabaseTest() {
 
         assertEquals(items.toSet(), store.read().items.toSet())
         assertEquals(0, store.observeUnsynced().first())
+    }
+
+    @Test
+    fun `CB-08 combs and boxes are saved from the file and read back, one changed here counts as unsynced`() = runTest {
+        val colony = Colony(RecordMeta(ids.newId(), 1, now, device, null), "Linde")
+        val record = CombChange(
+            RecordMeta(ids.newId(), 1, now, device, null), colony.meta.id, ids.newId(), LocalDate.of(2026, 6, 10),
+            CombChanges(foundation = 2, droneFrames = 1, honeySupers = -1), droneBroodCut = true, personId = ids.newId(), notes = "Raps",
+        )
+        val items = listOf(SyncItem.Live(colony), SyncItem.Live(record))
+
+        store.save(items, LocalRecords.NONE, purgeBefore = now.minusSeconds(1))
+
+        assertEquals(items.toSet(), store.read().items.toSet())
+        assertEquals(0, store.observeUnsynced().first())
+        RoomCombChangeRepository(db, clock, ids, devices) { ZoneOffset.UTC }
+            .delete(record.meta.id)
+        assertEquals(1, store.observeUnsynced().first())
     }
 
     @Test

@@ -100,8 +100,14 @@ enum class ValidationError {
     /** BT-01: a breeding trait outside 1 to 4 in steps of 0.5. */
     TRAIT_OUT_OF_RANGE,
 
-    /** IN-14: combs given or taken outside −30 to +30. */
+    /** CB-02: combs or boxes given or taken outside −30 to +30. */
     COMB_CHANGE_OUT_OF_RANGE,
+
+    /** CB-02: every row at 0 and no drone brood cut. */
+    COMB_CHANGE_EMPTY,
+
+    /** CB-04: the days until the task to cut drone brood are not 1 to 60. */
+    REMINDER_DAYS_OUT_OF_RANGE,
     BROOD_FRAMES_OUT_OF_RANGE,
     PRODUCT_MISSING,
     WITHDRAWAL_DAYS_MISSING,

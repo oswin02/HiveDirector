@@ -25,5 +25,8 @@ internal fun ValidationError.message(): Int = when (this) {
     ValidationError.STRENGTH_OUT_OF_RANGE, ValidationError.FOOD_STORES_OUT_OF_RANGE -> R.string.inspections_error_scale_range
     ValidationError.BROOD_FRAMES_OUT_OF_RANGE -> R.string.inspections_error_brood_frames_range
     ValidationError.NUMBER_INVALID_FORMAT -> UiR.string.core_ui_error_number_format
+    ValidationError.COMB_CHANGE_EMPTY -> R.string.inspections_error_combs_empty
+    ValidationError.COMB_CHANGE_OUT_OF_RANGE -> R.string.inspections_error_combs_range
+    ValidationError.REMINDER_DAYS_OUT_OF_RANGE -> R.string.inspections_error_remind_days
     else -> UiR.string.core_ui_error_generic
 }

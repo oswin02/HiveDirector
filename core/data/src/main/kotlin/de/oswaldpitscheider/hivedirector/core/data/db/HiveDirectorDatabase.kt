@@ -11,6 +11,7 @@ import de.oswaldpitscheider.hivedirector.core.model.calculation.Queens
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneOffset
+import de.oswaldpitscheider.hivedirector.core.model.CombChange
 import java.util.UUID
 
 @Database(
@@ -59,6 +60,7 @@ import java.util.UUID
         BreedingAssessmentEntity::class,
         KoerungResultEntity::class,
         ColonyFormationEntity::class,
+        CombChangeEntity::class,
     ],
     version = HiveDirectorDatabase.VERSION,
     exportSchema = true,
@@ -132,13 +134,14 @@ abstract class HiveDirectorDatabase : RoomDatabase() {
     abstract fun breedingAssessmentDao(): BreedingAssessmentDao
     abstract fun koerungResultDao(): KoerungResultDao
     abstract fun colonyFormationDao(): ColonyFormationDao
+    abstract fun combChangeDao(): CombChangeDao
 
     abstract fun syncDao(): SyncDao
 
     abstract fun viewDao(): ViewDao
 
     companion object {
-        const val VERSION = 22
+        const val VERSION = 23
 
         /** LO-08: a colony's name becomes optional. SQLite cannot drop NOT NULL, so the table is rebuilt. */
         private val MIGRATION_1_2 = object : Migration(1, 2) {
@@ -588,6 +591,70 @@ abstract class HiveDirectorDatabase : RoomDatabase() {
             }
         }
 
-        val MIGRATIONS: Array<Migration> = arrayOf(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9, MIGRATION_9_10, MIGRATION_10_11, MIGRATION_11_12, MIGRATION_12_13, MIGRATION_13_14, MIGRATION_14_15, MIGRATION_15_16, MIGRATION_16_17, MIGRATION_17_18, MIGRATION_18_19, MIGRATION_19_20, MIGRATION_20_21, MIGRATION_21_22)
+        /**
+         * CB-08: the combs of live inspections become records of combs and boxes with an id derived from the
+         * inspection's, as the upgrade of a sync file of format 21 makes them; then the inspection and template tables
+         * are rebuilt without the comb columns (SQLite of the minimum Android version cannot drop columns).
+         */
+        private val MIGRATION_22_23 = object : Migration(22, 23) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    "CREATE TABLE IF NOT EXISTS `comb_change` (`colonyId` TEXT NOT NULL, `hiveId` TEXT, `date` TEXT NOT NULL, `combsChange` INTEGER, " +
+                        "`foundationChange` INTEGER, `broodCombsChange` INTEGER, `foodCombsChange` INTEGER, `droneFramesChange` INTEGER, `honeySupersChange` INTEGER, " +
+                        "`droneBroodCut` INTEGER NOT NULL, `personId` TEXT, `notes` TEXT, `id` TEXT NOT NULL, `version` INTEGER NOT NULL, `updatedAt` INTEGER NOT NULL, " +
+                        "`updatedBy` TEXT NOT NULL, `deletedAt` INTEGER, `syncedVersion` INTEGER, PRIMARY KEY(`id`))",
+                )
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_comb_change_colonyId` ON `comb_change` (`colonyId`)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_comb_change_hiveId` ON `comb_change` (`hiveId`)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_comb_change_personId` ON `comb_change` (`personId`)")
+                val combs = listOf("combsChange", "foundationChange", "broodCombsChange", "foodCombsChange")
+                db.query(
+                    "SELECT id, updatedAt, updatedBy, colonyId, hiveId, date, personId, ${combs.joinToString()} FROM inspection " +
+                        "WHERE deletedAt IS NULL AND (${combs.joinToString(" OR ") { "$it IS NOT NULL" }})",
+                ).use { cursor ->
+                    while (cursor.moveToNext()) {
+                        val id = CombChange.idFromInspection(UUID.fromString(cursor.getString(0)))
+                        db.execSQL(
+                            "INSERT INTO comb_change (id, version, updatedAt, updatedBy, deletedAt, syncedVersion, colonyId, hiveId, date, " +
+                                "${combs.joinToString()}, droneFramesChange, honeySupersChange, droneBroodCut, personId, notes) " +
+                                "VALUES (?, 1, ?, ?, NULL, NULL, ?, ?, ?, ?, ?, ?, ?, NULL, NULL, 0, ?, NULL)",
+                            arrayOf<Any?>(
+                                id.toString(), cursor.getLong(1), cursor.getString(2), cursor.getString(3), cursor.getString(4), cursor.getString(5),
+                                *(7..10).map { if (cursor.isNull(it)) null else cursor.getInt(it) }.toTypedArray(), cursor.getString(6),
+                            ),
+                        )
+                    }
+                }
+                rebuild(
+                    db, "inspection",
+                    "`colonyId` TEXT NOT NULL, `hiveId` TEXT, `date` TEXT NOT NULL, `strength` INTEGER, `broodFrames` INTEGER, `eggsSeen` INTEGER, " +
+                        "`openBroodSeen` INTEGER, `cappedBroodSeen` INTEGER, `queenSeen` INTEGER, `queenCells` TEXT, `queenlessSuspected` INTEGER, `foodStores` INTEGER, " +
+                        "`notes` TEXT, `personId` TEXT, `gentleness` INTEGER, `calmness` INTEGER, `swarmTendency` INTEGER, `id` TEXT NOT NULL, `version` INTEGER NOT NULL, " +
+                        "`updatedAt` INTEGER NOT NULL, `updatedBy` TEXT NOT NULL, `deletedAt` INTEGER, `syncedVersion` INTEGER, PRIMARY KEY(`id`)",
+                    listOf("colonyId", "hiveId", "personId"),
+                )
+                rebuild(
+                    db, "template",
+                    "`kind` TEXT NOT NULL, `name` TEXT NOT NULL, `position` INTEGER NOT NULL, `quickAction` INTEGER NOT NULL, `product` TEXT, `dose` TEXT, " +
+                        "`lengthDays` INTEGER, `withdrawalDays` INTEGER, `title` TEXT, `dueInDays` INTEGER, `personId` TEXT, `strength` INTEGER, `broodFrames` INTEGER, " +
+                        "`eggsSeen` INTEGER, `openBroodSeen` INTEGER, `cappedBroodSeen` INTEGER, `queenSeen` INTEGER, `queenCells` TEXT, `queenlessSuspected` INTEGER, " +
+                        "`foodStores` INTEGER, `notes` TEXT, `gentleness` INTEGER, `calmness` INTEGER, `swarmTendency` INTEGER, `id` TEXT NOT NULL, " +
+                        "`version` INTEGER NOT NULL, `updatedAt` INTEGER NOT NULL, `updatedBy` TEXT NOT NULL, `deletedAt` INTEGER, `syncedVersion` INTEGER, PRIMARY KEY(`id`)",
+                    listOf("personId"),
+                )
+            }
+
+            /** Copies [table] into a new table of [columns] (the columns it keeps), replaces it and creates its [indexed] columns' indices. */
+            private fun rebuild(db: SupportSQLiteDatabase, table: String, columns: String, indexed: List<String>) {
+                val names = Regex("`(\\w+)` (TEXT|INTEGER)").findAll(columns).map { "`${it.groupValues[1]}`" }.joinToString()
+                db.execSQL("CREATE TABLE `${table}_new` ($columns)")
+                db.execSQL("INSERT INTO `${table}_new` ($names) SELECT $names FROM `$table`")
+                db.execSQL("DROP TABLE `$table`")
+                db.execSQL("ALTER TABLE `${table}_new` RENAME TO `$table`")
+                indexed.forEach { db.execSQL("CREATE INDEX IF NOT EXISTS `index_${table}_$it` ON `$table` (`$it`)") }
+            }
+        }
+
+        val MIGRATIONS: Array<Migration> = arrayOf(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9, MIGRATION_9_10, MIGRATION_10_11, MIGRATION_11_12, MIGRATION_12_13, MIGRATION_13_14, MIGRATION_14_15, MIGRATION_15_16, MIGRATION_16_17, MIGRATION_17_18, MIGRATION_18_19, MIGRATION_19_20, MIGRATION_20_21, MIGRATION_21_22, MIGRATION_22_23)
     }
 }

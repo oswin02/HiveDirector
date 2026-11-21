@@ -132,6 +132,7 @@ class RoomColonyRepository @Inject constructor(
                 db.varroaTestDao().deleteLiveOfColony(id, stamp.at, stamp.by)
                 db.breedingAssessmentDao().deleteLiveOfColony(id, stamp.at, stamp.by)
                 db.colonyFormationDao().deleteLiveOfColony(id, stamp.at, stamp.by)
+                db.combChangeDao().deleteLiveOfColony(id, stamp.at, stamp.by)
                 db.attachmentDao().deleteLiveOfColony(id, stamp.at, stamp.by)
                 db.inspectionDao().deleteLiveOfColony(id, stamp.at, stamp.by)
                 db.treatmentDao().deleteLiveOfColony(id, stamp.at, stamp.by)

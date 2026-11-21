@@ -48,6 +48,5 @@ object TemplateRecords {
         gentleness = content.gentleness?.halves,
         calmness = content.calmness?.halves,
         swarmTendency = content.swarmTendency?.halves,
-        combChanges = content.combChanges,
     )
 }

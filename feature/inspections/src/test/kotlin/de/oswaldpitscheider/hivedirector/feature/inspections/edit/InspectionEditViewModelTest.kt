@@ -1,6 +1,5 @@
 package de.oswaldpitscheider.hivedirector.feature.inspections.edit
 
-import de.oswaldpitscheider.hivedirector.core.model.CombChanges
 import de.oswaldpitscheider.hivedirector.core.model.CapturedPhotos
 import de.oswaldpitscheider.hivedirector.core.model.Inspection
 import de.oswaldpitscheider.hivedirector.core.model.attachment.AttachmentFileState
@@ -494,40 +493,5 @@ class InspectionEditViewModelTest {
         )
 
         assertEquals(listOf(4, 7, null), listOf(edit.state.value.form.gentleness, edit.state.value.form.calmness, edit.state.value.form.swarmTendency))
-    }
-
-    @Test
-    fun `IN-14 the combs given and taken are saved, rows at 0 stay empty`() {
-        val edit = editOf()
-        edit.change { copy(combChanges = CombChanges(foundation = 2, broodCombs = -1)) }
-
-        edit.save()
-
-        assertEquals(CombChanges(foundation = 2, broodCombs = -1), saved.combChanges)
-    }
-
-    @Test
-    fun `IN-14 the section is folded while every row is at 0, opens with a tap, and is unfolded for an inspection with combs`() {
-        val edit = editOf()
-        assertFalse(edit.state.value.combsOpen)
-        edit.toggleCombs()
-        assertTrue(edit.state.value.combsOpen)
-
-        val stored = inspection(linde, date = "2026-10-20").copy(combChanges = CombChanges(combs = 1))
-        inspections.inspections.value = listOf(stored)
-
-        assertTrue(editOf(stored.meta.id).state.value.combsOpen)
-    }
-
-    @Test
-    fun `TP-12 fill from template sets the combs of the rows still at 0`() {
-        val template = template("Erweitern", TemplateContent.Inspection(combChanges = CombChanges(combs = 1, foundation = 2)))
-        val edit = editOf()
-        edit.change { copy(combChanges = CombChanges(combs = -1)) }
-
-        edit.fillFrom(template)
-
-        assertEquals(CombChanges(combs = -1, foundation = 2), edit.state.value.form.combChanges)
-        assertTrue(edit.state.value.combsOpen)
     }
 }

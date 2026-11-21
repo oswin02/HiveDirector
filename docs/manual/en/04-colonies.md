@@ -45,9 +45,9 @@ At an apiary you can select colonies: press a colony for a while and tap more, o
 The page is ordered by what you need most often:
 
 1. **At the top** are the queen badge, the name, the hive, the apiary and the status, below them a running withdrawal period.
-2. **The actions:** **Record inspection** as the large button, below it **Treatment**, **Task** and **Removal** (not for hive types without removals, such as a nucleus box). Below them you see when the next inspection is due, and your quick actions.
+2. **The actions:** **Record inspection** as the large button, below it **Combs and boxes** and **Treatment**, below them **Task** and **Removal** (not for hive types without removals, such as a nucleus box). Below them you see the **Honey supers** and **Drone frames** in the colony, when the next inspection is due, and your quick actions.
 3. **Open tasks** of the colony.
-4. **Recent:** the latest five entries at the colony in one list, newest first: inspections, treatments, removals, harvest and hive changes; inspections and treatments with apiary and person. Tapping one opens it.
+4. **Recent:** the latest five entries at the colony in one list, newest first: inspections, combs and boxes, treatments, removals, harvest and hive changes; inspections and treatments with apiary and person. Tapping one opens it.
 5. **The facts** of the colony: hive, origin, interval and notes.
 6. **Further down** the rarer parts: the honey harvest, the queen, Varroa tests, assessment, yield, the traits of the year, colony formation and the latest hives.
 7. **At the very bottom** **Move**, **Form colony** and **Edit**.
@@ -60,11 +60,28 @@ The page is ordered by what you need most often:
 
 ### The history
 
-With **Show all** below **Recent** you open the **History**: all inspections, treatments, honey removals, harvest entries and hive changes of the colony in one list, newest first and grouped by year. Tapping an inspection or treatment opens it for editing.
+With **Show all** below **Recent** you open the **History**: all inspections, combs and boxes, treatments, honey removals, harvest entries and hive changes of the colony in one list, newest first and grouped by year. Tapping an inspection, an entry of combs and boxes or a treatment opens it for editing.
 
 <!-- screen: Colony history -->
 
 ![The history of a colony](../../screenshots/en-18-colony-history.png)
+
+### Combs and boxes
+
+As on a hive card, you note what you gave to the colony or took from it, also without an inspection, for example when you put on a honey super:
+
+1. On the page of the colony tap **Combs and boxes**.
+2. The **Date** is today.
+3. At **Combs**, **Foundation**, **Brood combs**, **Food combs**, **Drone frames** or **Honey supers** tap **+** for each piece given and **−** for each piece taken. Putting on a honey super is one tap on **+** at **Honey supers**, taking it off one tap on **−**.
+4. If you cut the drone brood out of the drone frame, switch on **Drone brood cut**.
+5. When you hang in a drone frame or cut drone brood, the app offers **Remind me to cut drone brood**, with **In days** 7. The app then creates the task **Cut drone brood** for the colony. If you do not want it, switch it off.
+6. Tap **Save**. What stays at 0 is not saved.
+
+<!-- screen: Combs and boxes -->
+
+The page of the colony then shows the **Honey supers** and **Drone frames** in the colony, for example "Honey supers: 2". The app adds up all entries for this. The history shows the entry briefly, for example "+1 honey supers · +2 foundation".
+
+> **Tip:** When you move brood combs from one colony to another, enter **−** at the one and **+** at the other. For a split, use the colony formation instead (see "Queens and breeding").
 
 ### Moving a colony
 
@@ -78,4 +95,4 @@ If a colony dies, is sold or merged, you set the **Status** when editing: **Dead
 
 ### Deleting a colony
 
-**Delete** removes the colony together with placements, inspections, treatments and tasks. Harvest entries stay as they are. The app asks first. If you only no longer need the colony as active, the status is the better choice, because it keeps the history.
+**Delete** removes the colony together with placements, inspections, combs and boxes, treatments and tasks. Harvest entries stay as they are. The app asks first. If you only no longer need the colony as active, the status is the better choice, because it keeps the history.

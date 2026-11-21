@@ -1,6 +1,5 @@
 package de.oswaldpitscheider.hivedirector.core.data.repository
 
-import de.oswaldpitscheider.hivedirector.core.model.CombChanges
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import de.oswaldpitscheider.hivedirector.core.data.DatabaseTest
 import de.oswaldpitscheider.hivedirector.core.model.Template
@@ -114,13 +113,5 @@ class RoomTemplateRepositoryTest : DatabaseTest() {
 
         val read = templates.find(template.meta.id)?.content as TemplateContent.Inspection
         assertEquals(listOf(8, null, 6), listOf(read.gentleness?.halves, read.calmness?.halves, read.swarmTendency?.halves))
-    }
-
-    @Test
-    fun `TP-04 an inspection template keeps its combs given and taken`() = runTest {
-        val template = create("Erweitern", InspectionTemplateInput(combChanges = CombChanges(foundation = 1, foodCombs = -2)))
-
-        val read = templates.find(template.meta.id)?.content as TemplateContent.Inspection
-        assertEquals(CombChanges(foundation = 1, foodCombs = -2), read.combChanges)
     }
 }

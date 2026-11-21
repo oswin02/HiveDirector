@@ -90,6 +90,7 @@ Each file records one decision that shaped the project, with the alternatives th
 | [0081](0081-colony-detail-by-frequency.md) | The colony detail puts the frequent actions and the recent entries at the top, the rare sections further down | accepted, changes the order of HM-41 |
 | [0082](0082-open-source-under-apache-2.md) | HiveDirector is open source under the Apache License 2.0; the repository is published as it is | accepted, replaces 0025 |
 | [0083](0083-simplified-and-extended-view.md) | A simplified and an extended view, chosen per device, replace the premium gate; simplified by default | accepted, replaces 0036 and 0071 |
+| [0084](0084-combs-and-boxes-as-a-record-of-the-colony.md) | Combs and boxes given and taken are a record of the colony of their own, recorded from the colony detail; the honey supers and drone frames are their sum | accepted, removes IN-14 and IN-15 |
 
 ## Writing a New Record
 - File name: `NNNN-short-title.md`, numbered in order. Numbers are never reused.

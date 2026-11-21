@@ -1,6 +1,5 @@
 package de.oswaldpitscheider.hivedirector.core.model.validation
 
-import de.oswaldpitscheider.hivedirector.core.model.CombChanges
 import de.oswaldpitscheider.hivedirector.core.model.QueenCells
 import de.oswaldpitscheider.hivedirector.core.model.Scale1to5
 import de.oswaldpitscheider.hivedirector.core.model.TemplateContent
@@ -112,13 +111,5 @@ class TemplateInputTest {
 
         assertEquals(listOf(7, 6, 8), listOf(content.gentleness?.halves, content.calmness?.halves, content.swarmTendency?.halves))
         InspectionTemplateInput(calmness = 9).toContent().assertRejectedWith(ValidationError.TRAIT_OUT_OF_RANGE)
-    }
-
-    @Test
-    fun `TP-04 an inspection template holds the combs given and taken, which alone make it complete, and rejects more than 30`() {
-        val content = InspectionTemplateInput(combChanges = CombChanges(foundation = 1)).toContent().valid() as TemplateContent.Inspection
-
-        assertEquals(CombChanges(foundation = 1), content.combChanges)
-        InspectionTemplateInput(combChanges = CombChanges(combs = 31)).toContent().assertRejectedWith(ValidationError.COMB_CHANGE_OUT_OF_RANGE)
     }
 }

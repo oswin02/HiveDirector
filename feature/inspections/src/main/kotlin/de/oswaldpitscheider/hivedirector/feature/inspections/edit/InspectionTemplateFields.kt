@@ -3,10 +3,6 @@ package de.oswaldpitscheider.hivedirector.feature.inspections.edit
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import de.oswaldpitscheider.hivedirector.core.model.validation.InspectionTemplateInput
@@ -54,8 +50,5 @@ fun InspectionTemplateFields(values: InspectionTemplateInput, onChange: (Inspect
         TraitField(Trait.GENTLENESS, values.gentleness) { onChange(values.copy(gentleness = it)) }
         TraitField(Trait.CALMNESS, values.calmness) { onChange(values.copy(calmness = it)) }
         TraitField(Trait.SWARM_TENDENCY, values.swarmTendency) { onChange(values.copy(swarmTendency = it)) }
-        // TP-04: the combs given and taken of IN-14.
-        var combsOpen by rememberSaveable { mutableStateOf(!values.combChanges.isEmpty) }
-        CombFields(values.combChanges, combsOpen, { combsOpen = !combsOpen }) { onChange(values.copy(combChanges = it)) }
     }
 }

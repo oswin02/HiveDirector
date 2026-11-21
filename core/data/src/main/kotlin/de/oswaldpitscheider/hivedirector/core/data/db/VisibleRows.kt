@@ -26,6 +26,9 @@ const val VISIBLE_ATTACHMENT = "deletedAt IS NULL AND (" +
     "koerungId IN (SELECT id FROM koerung_result WHERE deletedAt IS NULL AND queenId IN (SELECT id FROM queen WHERE deletedAt IS NULL)) OR " +
     "analysisId IN (SELECT id FROM harvest_analysis WHERE deletedAt IS NULL AND batchId IN (SELECT id FROM harvest_batch WHERE deletedAt IS NULL)))"
 
+/** CB-02: live, and its colony is live. */
+const val VISIBLE_COMB_CHANGE = "deletedAt IS NULL AND colonyId IN (SELECT id FROM colony WHERE deletedAt IS NULL)"
+
 /** CF-09: live, and its colony is live. */
 const val VISIBLE_COLONY_FORMATION = "deletedAt IS NULL AND colonyId IN (SELECT id FROM colony WHERE deletedAt IS NULL)"
 

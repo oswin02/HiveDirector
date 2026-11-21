@@ -8,6 +8,7 @@ import androidx.test.platform.app.InstrumentationRegistry
 import de.oswaldpitscheider.hivedirector.core.model.calculation.HiveStays
 import de.oswaldpitscheider.hivedirector.core.model.calculation.Queens
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -531,7 +532,7 @@ class MigrationTest {
     }
 
     @Test
-    fun `IN-14 TP-04 migration 21 to 22 adds the empty comb columns to inspections and templates and keeps their rows`() {
+    fun `migration 21 to 22 adds the empty comb columns to inspections and templates and keeps their rows`() {
         helper.createDatabase(DB_NAME, 21).apply {
             execSQL(
                 "INSERT INTO inspection (colonyId, date, strength, id, version, updatedAt, updatedBy, syncedVersion) " +
@@ -553,6 +554,59 @@ class MigrationTest {
         db.query("SELECT name, combsChange, foundationChange, broodCombsChange, foodCombsChange FROM template").use {
             it.moveToFirst()
             assertEquals(listOf("Kurz", null, null, null, null), (0 until it.columnCount).map(it::getString))
+        }
+        db.close()
+    }
+
+    @Test
+    fun `CB-08 migration 22 to 23 turns the combs of live inspections into records of their own and drops the comb columns`() {
+        helper.createDatabase(DB_NAME, 22).apply {
+            execSQL(
+                "INSERT INTO inspection (colonyId, hiveId, date, strength, personId, foundationChange, broodCombsChange, id, version, updatedAt, updatedBy, syncedVersion) " +
+                    "VALUES ('c1', 'h1', '2026-06-01', 4, 'p1', 2, -1, '6f1c2a52-8f0e-4d55-9a65-0e2f6b3c1d11', 3, 1760000000000, 'd1', 3)",
+            )
+            execSQL("INSERT INTO inspection (colonyId, date, queenSeen, id, version, updatedAt, updatedBy) VALUES ('c1', '2026-06-02', 1, 'i2', 1, 1760000000000, 'd1')")
+            execSQL(
+                "INSERT INTO inspection (colonyId, date, combsChange, id, version, updatedAt, updatedBy, deletedAt) " +
+                    "VALUES ('c1', '2026-06-03', 1, 'i3', 2, 1760000000000, 'd1', 1760000000000)",
+            )
+            execSQL(
+                "INSERT INTO template (kind, name, position, quickAction, queenSeen, foundationChange, id, version, updatedAt, updatedBy) " +
+                    "VALUES ('INSPECTION', 'Kurz', 0, 0, 1, 1, 't1', 1, 1760000000000, 'd1')",
+            )
+            close()
+        }
+
+        val db = helper.runMigrationsAndValidate(DB_NAME, 23, true, *HiveDirectorDatabase.MIGRATIONS)
+
+        db.query(
+            "SELECT id, version, updatedAt, updatedBy, deletedAt, syncedVersion, colonyId, hiveId, date, combsChange, foundationChange, broodCombsChange, " +
+                "foodCombsChange, droneFramesChange, honeySupersChange, droneBroodCut, personId, notes FROM comb_change",
+        ).use {
+            assertEquals(1, it.count)
+            it.moveToFirst()
+            assertEquals(
+                listOf(
+                    java.util.UUID.nameUUIDFromBytes("comb-change:6f1c2a52-8f0e-4d55-9a65-0e2f6b3c1d11".toByteArray()).toString(), "1", "1760000000000", "d1", null, null, "c1", "h1",
+                    "2026-06-01", null, "2", "-1", null, null, null, "0", "p1", null,
+                ),
+                (0 until it.columnCount).map(it::getString),
+            )
+        }
+        db.query("SELECT id, strength, queenSeen, version, syncedVersion FROM inspection ORDER BY date").use {
+            assertEquals(3, it.count)
+            it.moveToFirst()
+            assertEquals(listOf("6f1c2a52-8f0e-4d55-9a65-0e2f6b3c1d11", "4", null, "3", "3"), (0 until it.columnCount).map(it::getString))
+        }
+        db.query("SELECT name, queenSeen FROM template").use {
+            it.moveToFirst()
+            assertEquals(listOf("Kurz", "1"), (0 until it.columnCount).map(it::getString))
+        }
+        listOf("inspection", "template").forEach { table ->
+            db.query("PRAGMA table_info(`$table`)").use {
+                val columns = buildList { while (it.moveToNext()) add(it.getString(it.getColumnIndexOrThrow("name"))) }
+                assertTrue(columns.none { name -> name.endsWith("Change") })
+            }
         }
         db.close()
     }

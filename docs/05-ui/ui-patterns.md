@@ -45,7 +45,7 @@ The same thing looks the same and sits in the same place on every screen. A new 
 | Picking | A choice among fixed values is a dropdown. A choice among records is the searchable picker, which searches from 16 entries on (LO-12). | `DropdownField`, `PickerField` |
 | Dates | Dates are picked, not typed; a date that must not be in the future offers no later day. | `DateField` |
 | Numbers | Decimal fields accept `,` and `.`. An amount of money is shown with two decimals when it has cents ("6.50"), also in a field that is edited. | `FormTextField`, `formatEuroInput` |
-| Counts given and taken | A number that is given (+) or taken (−) is changed with "−" and "+" only and shown with its sign ("+2", "−1"); the rows of a group share one section that is folded while every row is at 0 (IN-14). | `SignedCountRow`, `FoldingSection` |
+| Counts given and taken | A number that is given (+) or taken (−) is changed with "−" and "+" only and shown with its sign ("+2", "−1"); the rows of a group stand together in the order of the form (CB-02). | `SignedCountRow` |
 | Repeated blocks | A form with repeated blocks (the lines of a sale) keeps a block short: related fields share a row where the width allows it, so two blocks fit on a screen. | – |
 | Dialog or screen | Records of the operation are edited on a screen (LF-14); a dialog is for small lists of the settings kind with up to three fields. | – |
 | Keyboard | The keyboard never covers the field or the buttons (LF-10). | – |

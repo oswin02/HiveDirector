@@ -12,6 +12,9 @@ English terms are used in code, documents and the English UI. German terms are u
 | Colony | Volk | The bees. Can move from one hive to another. |
 | Placement | Belegung | Which colony lives in which hive, and since when |
 | Inspection | Durchsicht | One look into a colony on a given day |
+| Combs and boxes | Waben und Zargen | What the beekeeper gave (+) or took (−) at a colony: combs, foundation, brood and food combs, drone frames and honey supers (CB-02) |
+| Drone frame | Baurahmen | An empty frame the bees fill with drone brood, which is cut out against the Varroa mite |
+| Honey super | Honigraum | A box with honey combs put on top of the brood box |
 | Treatment | Behandlung | A varroa or other treatment with a withdrawal period |
 | Withdrawal period | Wartezeit | Number of days after a treatment before honey may be harvested again. Taken from the product label. |
 | Harvest batch | Erntecharge | Honey with a batch code and a honey type, in a container; it can hold several extractions |

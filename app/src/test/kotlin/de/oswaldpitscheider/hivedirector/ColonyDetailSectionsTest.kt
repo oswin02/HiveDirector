@@ -13,6 +13,9 @@ import dagger.hilt.android.testing.HiltAndroidRule
 import dagger.hilt.android.testing.HiltAndroidTest
 import dagger.hilt.android.testing.HiltTestApplication
 import de.oswaldpitscheider.hivedirector.core.model.Colony
+import de.oswaldpitscheider.hivedirector.core.model.CombChanges
+import de.oswaldpitscheider.hivedirector.core.model.repository.CombChangeRepository
+import de.oswaldpitscheider.hivedirector.core.model.validation.CombChangeInput
 import de.oswaldpitscheider.hivedirector.core.model.Hive
 import de.oswaldpitscheider.hivedirector.core.model.repository.ColonyRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.HiveRepository
@@ -61,6 +64,9 @@ class ColonyDetailSectionsTest {
     @Inject
     lateinit var tasks: TaskRepository
 
+    @Inject
+    lateinit var combs: CombChangeRepository
+
     private val today = LocalDate.now()
 
     @Before
@@ -72,6 +78,9 @@ class ColonyDetailSectionsTest {
             tasks.create(TaskInput(colonyId = linde.meta.id, dueDate = today, title = "Futter geben"))
             // Six inspections and the placement, two more entries than "Recent" shows; the oldest two years ago.
             listOf(730L, 90L, 60L, 30L, 14L, 7L).forEach { inspections.create(InspectionInput(linde.meta.id, today.minusDays(it))) }
+            // CB-07: two honey supers put on, one drone frame hung in and taken out again.
+            combs.create(CombChangeInput(linde.meta.id, today.minusDays(40), CombChanges(honeySupers = 2, droneFrames = 1)))
+            combs.create(CombChangeInput(linde.meta.id, today.minusDays(20), CombChanges(droneFrames = -1)))
         }
     }
 
@@ -103,5 +112,18 @@ class ColonyDetailSectionsTest {
         val oldest = today.minusDays(730).year.toString()
         composeRule.onNode(hasScrollToNodeAction()).performScrollToNode(hasText(oldest))
         composeRule.onNode(hasText(oldest)).assertExists()
+    }
+
+    @Test
+    fun `CB-01 CB-07 the actions have Combs and boxes, which opens its form, and the colony shows its honey supers`() {
+        composeRule.waitForText("Linde")
+        composeRule.onNode(hasText("Linde")).performClick()
+        composeRule.waitForText(composeRule.activity.getString(InspectionsR.string.inspections_honey_supers_count, 2))
+
+        // CB-07: no drone frame is left, so none is shown.
+        composeRule.onNode(hasText(composeRule.activity.getString(InspectionsR.string.inspections_drone_frames_count, 0))).assertDoesNotExist()
+        // The button comes before the entries of "Recent" with the same name.
+        composeRule.onAllNodes(hasText(text(InspectionsR.string.inspections_combs_action))).onFirst().performClick()
+        composeRule.waitForText(text(InspectionsR.string.inspections_combs_hint))
     }
 }

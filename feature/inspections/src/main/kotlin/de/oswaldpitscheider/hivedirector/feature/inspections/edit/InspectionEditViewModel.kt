@@ -17,7 +17,6 @@ import de.oswaldpitscheider.hivedirector.core.model.repository.AttachmentReposit
 import de.oswaldpitscheider.hivedirector.core.model.sync.AttachmentFiles
 import de.oswaldpitscheider.hivedirector.core.model.sync.SyncService
 import kotlinx.coroutines.flow.combine
-import de.oswaldpitscheider.hivedirector.core.model.CombChanges
 import de.oswaldpitscheider.hivedirector.core.model.Inspection
 import de.oswaldpitscheider.hivedirector.core.model.QueenCells
 import de.oswaldpitscheider.hivedirector.core.model.Template
@@ -60,8 +59,6 @@ data class InspectionForm(
     val gentleness: Int? = null,
     val calmness: Int? = null,
     val swarmTendency: Int? = null,
-    /** IN-14: combs given and taken, 0 for none. */
-    val combChanges: CombChanges = CombChanges.NONE,
     val notes: String = "",
     /** WA-02: who inspected. */
     val personId: UUID? = null,
@@ -100,8 +97,6 @@ data class InspectionEditState(
     val noSyncHint: Boolean = false,
     /** AT-08: the photo that waits for the confirmation of its removal. */
     val removingPhoto: UUID? = null,
-    /** IN-14: the section of the combs given and taken is unfolded. */
-    val combsOpen: Boolean = false,
 ) {
     /** PH-01: how many photos the inspection has now, saved or pending. */
     val photoCount: Int get() = photos.size + pending.size
@@ -191,22 +186,19 @@ class InspectionEditViewModel @AssistedInject constructor(
                     if (inspection == null) {
                         it.copy(loading = false, closed = true)
                     } else {
-                        it.copy(loading = false, form = inspection.toForm(), combsOpen = !inspection.combChanges.isEmpty)
+                        it.copy(loading = false, form = inspection.toForm())
                     }
                 }
             }
         }
     }
 
-    /** IN-14: folds or unfolds the section of the combs given and taken. */
-    fun toggleCombs() = _state.update { it.copy(combsOpen = !it.combsOpen) }
-
     fun update(form: InspectionForm) = _state.update { it.copy(form = form) }
 
     /** TP-12: sets the values of [template] in the fields that are still empty and leaves the others as entered. */
     fun fillFrom(template: Template) {
         val content = template.content as? TemplateContent.Inspection ?: return
-        _state.update { it.copy(form = it.form.filledFrom(content), combsOpen = it.combsOpen || !content.combChanges.isEmpty) }
+        _state.update { it.copy(form = it.form.filledFrom(content)) }
     }
 
     /** IN-03: picking the chosen value again sets it back to "not assessed". */
@@ -297,7 +289,6 @@ class InspectionEditViewModel @AssistedInject constructor(
             gentleness = form.gentleness,
             calmness = form.calmness,
             swarmTendency = form.swarmTendency,
-            combChanges = form.combChanges,
             notes = form.notes,
             personId = form.personId,
         )
@@ -348,7 +339,6 @@ private fun InspectionForm.filledFrom(content: TemplateContent.Inspection) = cop
     gentleness = gentleness ?: content.gentleness?.halves,
     calmness = calmness ?: content.calmness?.halves,
     swarmTendency = swarmTendency ?: content.swarmTendency?.halves,
-    combChanges = combChanges.filledFrom(content.combChanges),
     notes = notes.ifBlank { content.notes.orEmpty() },
 )
 
@@ -368,7 +358,6 @@ private fun Inspection.toForm() = InspectionForm(
     gentleness = gentleness?.halves,
     calmness = calmness?.halves,
     swarmTendency = swarmTendency?.halves,
-    combChanges = combChanges,
     notes = notes.orEmpty(),
     personId = personId,
 )

@@ -5,6 +5,8 @@ import de.oswaldpitscheider.hivedirector.core.model.Clock
 import de.oswaldpitscheider.hivedirector.core.model.Attachment
 import de.oswaldpitscheider.hivedirector.core.model.AttachmentKind
 import de.oswaldpitscheider.hivedirector.core.model.Colony
+import de.oswaldpitscheider.hivedirector.core.model.CombChange
+import de.oswaldpitscheider.hivedirector.core.model.CombChanges
 import de.oswaldpitscheider.hivedirector.core.model.QueenGiven
 import de.oswaldpitscheider.hivedirector.core.model.FormationKind
 import de.oswaldpitscheider.hivedirector.core.model.ColonyFormation
@@ -184,6 +186,10 @@ fun placement(colony: Colony, hive: Hive, from: String, to: String? = null): Col
         from = LocalDate.parse(from),
         to = to?.let(LocalDate::parse),
     )
+
+/** CB-02: combs and boxes given and taken at [colony] on [date]. */
+fun combChange(colony: Colony, date: String, changes: CombChanges, droneBroodCut: Boolean = false): CombChange =
+    CombChange(meta = testMeta(), colonyId = colony.meta.id, date = LocalDate.parse(date), changes = changes, droneBroodCut = droneBroodCut)
 
 fun inspection(colony: Colony, date: String, strength: Int? = null): Inspection =
     Inspection(

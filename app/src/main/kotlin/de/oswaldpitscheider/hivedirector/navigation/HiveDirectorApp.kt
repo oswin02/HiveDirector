@@ -64,7 +64,10 @@ import de.oswaldpitscheider.hivedirector.feature.hives.colony.ColonyHistoryRows
 import de.oswaldpitscheider.hivedirector.feature.hives.colony.SelectingActions
 import de.oswaldpitscheider.hivedirector.feature.hives.hivesEntries
 import de.oswaldpitscheider.hivedirector.feature.hives.migrate.MigrateSource
+import de.oswaldpitscheider.hivedirector.feature.inspections.CombChangeEditRoute
 import de.oswaldpitscheider.hivedirector.feature.inspections.InspectionEditRoute
+import de.oswaldpitscheider.hivedirector.feature.inspections.combs.ColonyBoxes
+import de.oswaldpitscheider.hivedirector.feature.inspections.combs.CombChangeHistoryRow
 import de.oswaldpitscheider.hivedirector.feature.inspections.edit.InspectionTemplateFields
 import de.oswaldpitscheider.hivedirector.feature.inspections.history.ColonyNextInspection
 import de.oswaldpitscheider.hivedirector.feature.inspections.history.ColonyTraits
@@ -281,6 +284,7 @@ fun HiveDirectorApp(
                         treatment = { TreatmentHistoryRow(it, onOpen = { id -> backStack.navigate(TreatmentEditRoute(it.colonyId, id)) }) },
                         harvest = { entry, batch -> HarvestHistoryRow(entry, batch) },
                         removal = { HarvestRemovalHistoryRow(it, onOpen = { backStack.navigate(RemovalEditRoute(it.colonyId, it.meta.id)) }) },
+                        combChange = { CombChangeHistoryRow(it, onOpen = { id -> backStack.navigate(CombChangeEditRoute(it.colonyId, id)) }) },
                     ),
                     beesSwitch = { BeesSwitch(state.selected, onSelect = backStack::select) },
                     formColony = { backStack.navigate(ColonyFormationRoute(it)) },
@@ -390,16 +394,24 @@ private fun ColonyActions(colonyId: UUID, navigate: (NavKey) -> Unit) {
         Button(onClick = { navigate(InspectionEditRoute(colonyId, null)) }, modifier = Modifier.fillMaxWidth()) {
             Text(stringResource(InspectionsR.string.inspections_add))
         }
+        // CB-01: combs and boxes next to the treatment, task and removal below them.
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+            OutlinedButton(onClick = { navigate(CombChangeEditRoute(colonyId, null)) }, modifier = Modifier.weight(1f), contentPadding = ColonyActionPadding) {
+                Text(stringResource(InspectionsR.string.inspections_combs_action), maxLines = 1)
+            }
             OutlinedButton(onClick = { navigate(TreatmentEditRoute(colonyId, null)) }, modifier = Modifier.weight(1f), contentPadding = ColonyActionPadding) {
                 Text(stringResource(RemindersR.string.reminders_colony_action_treatment), maxLines = 1)
             }
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
             OutlinedButton(onClick = { navigate(TaskEditRoute(null, TaskSubject.Colony(colonyId))) }, modifier = Modifier.weight(1f), contentPadding = ColonyActionPadding) {
                 Text(stringResource(RemindersR.string.reminders_colony_action_task), maxLines = 1)
             }
             // HV-18: only when the hive type allows removals.
             RecordRemovalButton(colonyId, onRecord = { navigate(RemovalEditRoute(colonyId, null)) }, modifier = Modifier.weight(1f), contentPadding = ColonyActionPadding)
         }
+        // CB-07: the honey supers and drone frames in the colony.
+        ColonyBoxes(colonyId)
         ColonyNextInspection(colonyId)
         ColonyQuickActions(colonyId, onOpenTreatmentForm = { navigate(TreatmentEditRoute(colonyId, null, it)) })
     }

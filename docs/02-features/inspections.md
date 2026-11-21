@@ -1,6 +1,6 @@
 # Feature – Inspections
 
-As of: 2026-11-20. Status: binding. Derived from the requirements and the data model; criteria beyond them were confirmed by the project owner on 2026-10-29.
+As of: 2026-11-21. Status: binding. Derived from the requirements and the data model; criteria beyond them were confirmed by the project owner on 2026-10-29.
 
 Recording an inspection is an MVP flow with a Compose UI test (see [testing strategy](../06-quality/testing-strategy.md)). Fields: [data model](../03-domain/data-model.md#inspection).
 
@@ -26,12 +26,11 @@ Recording an inspection is an MVP flow with a Compose UI test (see [testing stra
 | IN-11 | Editing an inspection increases its `version` and updates `updatedAt` and `updatedBy`. |
 | IN-12 | After saving, editing or deleting an inspection, the colony's next inspection due date is recalculated (see [reminders](reminders.md)). |
 | IN-13 | *Removed 2026-10-29:* inspections are not restricted to `ACTIVE` colonies; they can be recorded for colonies of any status. |
-| IN-14 | *Added 2026-11-20:* As on a hive card, an inspection records the combs given (+) and taken (−): the section "Given + / taken −" has the rows "Combs" (drawn or empty combs), "Foundation", "Brood combs" and "Food combs", each a number from −30 to +30 with "−" and "+" next to it, starting at 0. A row at 0 is stored as empty. The section is folded while every row is at 0 and opens with a tap; an inspection with a value opens it unfolded. |
-| IN-15 | *Added 2026-11-20:* The inspection history shows the rows other than 0 in the order of the form, each with its sign and short name (German W, MW, BW, FW), e.g. "+2 MW · −1 BW". |
+| IN-14 | *Removed 2026-11-21 ([ADR 0084](../07-decisions/0084-combs-and-boxes-as-a-record-of-the-colony.md)):* the combs given and taken are a record of the colony of their own ([combs and boxes](combs-and-boxes.md), CB-01 to CB-08). From 2026-11-20 the inspection had a section "Given + / taken −" for them. |
+| IN-15 | *Removed 2026-11-21 (ADR 0084):* the colony history shows the combs given and taken as records of their own (CB-06). |
 
 ## Out of Scope
 - Photos (see [open questions](../08-delivery/open-questions.md))
 - Quick presets such as "all normal"
 - Voice input
-- Per-frame records; IN-14 counts combs per kind, not single combs
-- The colony a comb went to or came from, and booking foundation from the stock (see [open questions](../08-delivery/open-questions.md))
+- Per-frame records; combs given and taken are counted per kind in [combs and boxes](combs-and-boxes.md)

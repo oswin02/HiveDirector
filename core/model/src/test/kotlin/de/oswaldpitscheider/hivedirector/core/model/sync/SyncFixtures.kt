@@ -1,5 +1,6 @@
 package de.oswaldpitscheider.hivedirector.core.model.sync
 
+import de.oswaldpitscheider.hivedirector.core.model.CombChange
 import de.oswaldpitscheider.hivedirector.core.model.CombChanges
 import de.oswaldpitscheider.hivedirector.core.model.Apiary
 import de.oswaldpitscheider.hivedirector.core.model.Colony
@@ -114,7 +115,6 @@ object SyncFixtures {
         meta(5), colony.meta.id, hive.meta.id, LocalDate.of(2026, 6, 1), Scale1to5(4), 7, true, true, false,
         null, QueenCells.PLAY_CUPS, false, Scale1to5(3), null, personId = person.meta.id,
         gentleness = TraitScore(7), calmness = TraitScore(6), swarmTendency = TraitScore(8),
-        combChanges = CombChanges(foundation = 2, broodCombs = -1),
     )
     val treatment = Treatment(
         meta(6), colony.meta.id, LocalDate.of(2026, 7, 20), LocalDate.of(2026, 7, 24), "Oxalsäure", "50 ml", 0, null,
@@ -227,9 +227,7 @@ object SyncFixtures {
     )
     val inspectionTemplate = Template(
         meta(17), "Kurze Durchsicht", 1, quickAction = false,
-        TemplateContent.Inspection(strength = Scale1to5(4), eggsSeen = true, queenSeen = true, queenCells = QueenCells.NONE, gentleness = TraitScore(8),
-            combChanges = CombChanges(foundation = 1),
-        ),
+        TemplateContent.Inspection(strength = Scale1to5(4), eggsSeen = true, queenSeen = true, queenCells = QueenCells.NONE, gentleness = TraitScore(8)),
     )
     val taskTemplate = Template(
         meta(18), "Honigraum geben", 2, quickAction = false,
@@ -239,10 +237,16 @@ object SyncFixtures {
     /** A tombstone as it arrives from the file: common fields only. */
     val tombstone = SyncItem.Tombstone(RecordKind.HIVE, meta(10, version = 4, deletedAt = AT))
 
+    /** Format 22 (CB-02): combs and boxes given and taken at the colony. */
+    val combChange = CombChange(
+        meta(50), colony.meta.id, hive.meta.id, LocalDate.of(2026, 6, 10), CombChanges(foundation = 2, droneFrames = 1, honeySupers = 1),
+        droneBroodCut = true, personId = person.meta.id, notes = "Honigraum aufgesetzt",
+    )
+
     val allRecords = listOf(
         apiary, hive, typedHive, colony, placement, stay, inspection, treatment, batch, entry, person, task, apiaryTask, containerTask, ownType,
         treatmentTemplate, inspectionTemplate, taskTemplate, typeSetting, removal, extraction, container, containerType, photo, receipt, labReport, koerungPaper, purchase, vehicle, analysis, filling, liquefaction, cleaning, contact,
-        stockItem, stockBooking, queen, queenAssignment, needleTest, sugarTest, breedingAssessment, koerungResult, colonyFormation,
+        stockItem, stockBooking, queen, queenAssignment, needleTest, sugarTest, breedingAssessment, koerungResult, colonyFormation, combChange,
     )
 
     val file = SyncFile(

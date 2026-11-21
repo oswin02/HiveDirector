@@ -1,6 +1,5 @@
 package de.oswaldpitscheider.hivedirector.core.model.validation
 
-import de.oswaldpitscheider.hivedirector.core.model.CombChanges
 import de.oswaldpitscheider.hivedirector.core.model.QueenCells
 import de.oswaldpitscheider.hivedirector.core.model.RecordMeta
 import de.oswaldpitscheider.hivedirector.core.model.Scale1to5
@@ -32,7 +31,7 @@ data class TemplateInput(
                 is TemplateContent.Task -> TaskTemplateInput(c.title, c.dueInDays, c.personId, c.notes)
                 is TemplateContent.Inspection -> InspectionTemplateInput(
                     c.strength?.value, c.broodFrames, c.eggsSeen, c.openBroodSeen, c.cappedBroodSeen, c.queenSeen, c.queenCells,
-                    c.queenlessSuspected, c.foodStores?.value, c.notes, c.gentleness?.halves, c.calmness?.halves, c.swarmTendency?.halves, c.combChanges,
+                    c.queenlessSuspected, c.foodStores?.value, c.notes, c.gentleness?.halves, c.calmness?.halves, c.swarmTendency?.halves,
                 )
             },
         )
@@ -90,17 +89,14 @@ data class InspectionTemplateInput(
     val gentleness: Int? = null,
     val calmness: Int? = null,
     val swarmTendency: Int? = null,
-    /** TP-04, IN-14 */
-    val combChanges: CombChanges = CombChanges.NONE,
 ) : TemplateContentInput {
     override fun toContent(): Validated<TemplateContent> = validate {
         val values = listOf(strength, broodFrames, eggsSeen, openBroodSeen, cappedBroodSeen, queenSeen, queenCells, queenlessSuspected, foodStores, gentleness, calmness, swarmTendency)
-        check(values.any { it != null } || !combChanges.isEmpty || normalizeText(notes) != null, ValidationError.INSPECTION_TEMPLATE_EMPTY)
+        check(values.any { it != null } || normalizeText(notes) != null, ValidationError.INSPECTION_TEMPLATE_EMPTY)
         check(strength.isEmptyOrIn(Scale1to5.RANGE), ValidationError.STRENGTH_OUT_OF_RANGE)
         check(foodStores.isEmptyOrIn(Scale1to5.RANGE), ValidationError.FOOD_STORES_OUT_OF_RANGE)
         check(broodFrames.isEmptyOrIn(InspectionInput.BROOD_FRAMES), ValidationError.BROOD_FRAMES_OUT_OF_RANGE)
         check(listOf(gentleness, calmness, swarmTendency).all { it.isEmptyOrIn(TraitScore.HALVES) }, ValidationError.TRAIT_OUT_OF_RANGE)
-        check(combChanges.inRange, ValidationError.COMB_CHANGE_OUT_OF_RANGE)
         thenBuild {
             TemplateContent.Inspection(
                 strength = strength?.let(::Scale1to5),
@@ -116,7 +112,6 @@ data class InspectionTemplateInput(
                 gentleness = gentleness?.let(::TraitScore),
                 calmness = calmness?.let(::TraitScore),
                 swarmTendency = swarmTendency?.let(::TraitScore),
-                combChanges = combChanges,
             )
         }
     }

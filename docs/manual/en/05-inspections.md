@@ -19,23 +19,13 @@ An **inspection** records what you saw when you opened a hive. From the inspecti
 
 ![Recording an inspection](../../screenshots/en-8-inspection-edit.png)
 
+> **Note:** Combs, honey supers and drone frames given and taken are not entered here but with **Combs and boxes** on the page of the colony (see "Colonies").
+
 > **Tip:** You do not need decimals for the scores. Choose the score that fits best and, if it is in between, a half score. This keeps the numbers comparable over the years.
-
-### Giving and taking combs
-
-As on a hive card, you note what you gave to the colony or took from it:
-
-1. In the form tap **Given + / taken −**. The section opens.
-2. At **Combs**, **Foundation**, **Brood combs** or **Food combs** tap **+** for each comb given and **−** for each comb taken. Two sheets of foundation given are two taps on **+** at **Foundation**.
-3. What stays at 0 is not saved.
-
-The history of the colony shows it briefly with the inspection, for example "+2 foundation · −1 brood combs".
-
-> **Tip:** When you move brood combs from one colony to another, enter **−** at the one and **+** at the other. For a split, use the colony formation instead (see "Queens and breeding").
 
 ### Filling from a template
 
-An inspection that you often enter the same way you save as a template (see "Tasks and due items"). In the form, **Fill from template** fills the empty fields. A template can also hold combs given and taken, for example "Expand: +1 foundation".
+An inspection that you often enter the same way you save as a template (see "Tasks and due items"). In the form, **Fill from template** fills the empty fields.
 
 ### Photos
 

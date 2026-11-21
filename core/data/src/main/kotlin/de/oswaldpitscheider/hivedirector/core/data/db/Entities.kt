@@ -137,6 +137,24 @@ data class SugarTestEntity(
     val mites: Int,
 )
 
+/** Since version 23 (CB-02): combs and boxes given (+) and taken (−) at a colony; 0 is stored as null. */
+@Entity(tableName = "comb_change", primaryKeys = ["id"], indices = [Index("colonyId"), Index("hiveId"), Index("personId")])
+data class CombChangeEntity(
+    @Embedded val meta: MetaColumns,
+    val colonyId: UUID,
+    val hiveId: UUID?,
+    val date: LocalDate,
+    val combsChange: Int?,
+    val foundationChange: Int?,
+    val broodCombsChange: Int?,
+    val foodCombsChange: Int?,
+    val droneFramesChange: Int?,
+    val honeySupersChange: Int?,
+    val droneBroodCut: Boolean,
+    val personId: UUID?,
+    val notes: String?,
+)
+
 /** Since version 21 (CF-09): how a colony was formed. */
 @Entity(tableName = "colony_formation", primaryKeys = ["id"], indices = [Index("colonyId")])
 data class ColonyFormationEntity(
@@ -211,11 +229,6 @@ data class InspectionEntity(
     val gentleness: Int?,
     val calmness: Int?,
     val swarmTendency: Int?,
-    /** Since version 22 (IN-14): combs given (+) and taken (−) per kind; 0 is stored as null. */
-    val combsChange: Int?,
-    val foundationChange: Int?,
-    val broodCombsChange: Int?,
-    val foodCombsChange: Int?,
 )
 
 @Entity(tableName = "treatment", primaryKeys = ["id"], indices = [Index("colonyId"), Index("personId"), Index("purchaseId")])
@@ -455,11 +468,6 @@ data class TemplateEntity(
     val gentleness: Int?,
     val calmness: Int?,
     val swarmTendency: Int?,
-    /** Since version 22 (IN-14): combs given (+) and taken (−) per kind; 0 is stored as null. */
-    val combsChange: Int?,
-    val foundationChange: Int?,
-    val broodCombsChange: Int?,
-    val foodCombsChange: Int?,
 )
 
 /** Since version 3 (WA-01). */

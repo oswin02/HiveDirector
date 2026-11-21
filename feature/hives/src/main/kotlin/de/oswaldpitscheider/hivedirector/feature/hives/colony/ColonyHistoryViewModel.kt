@@ -6,12 +6,14 @@ import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
 import dagger.hilt.android.lifecycle.HiltViewModel
+import de.oswaldpitscheider.hivedirector.core.model.CombChange
 import de.oswaldpitscheider.hivedirector.core.model.HarvestBatch
 import de.oswaldpitscheider.hivedirector.core.model.HarvestEntry
 import de.oswaldpitscheider.hivedirector.core.model.HarvestRemoval
 import de.oswaldpitscheider.hivedirector.core.model.Inspection
 import de.oswaldpitscheider.hivedirector.core.model.Treatment
 import de.oswaldpitscheider.hivedirector.core.model.repository.ColonyRepository
+import de.oswaldpitscheider.hivedirector.core.model.repository.CombChangeRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.HarvestRemovalRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.HarvestRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.HiveRepository
@@ -46,6 +48,11 @@ sealed interface ColonyHistoryEntry {
         override val date: LocalDate get() = removal.date
     }
 
+    /** CB-06: combs and boxes given and taken at the colony. */
+    data class OfCombChange(val change: CombChange) : ColonyHistoryEntry {
+        override val date: LocalDate get() = change.date
+    }
+
     /** [hiveName] is null for a deleted hive (HM-18). */
     data class OfPlacement(val hiveName: String?, val from: LocalDate, val to: LocalDate?) : ColonyHistoryEntry {
         override val date: LocalDate get() = from
@@ -64,7 +71,7 @@ data class ColonyHistoryState(
 )
 
 /**
- * HM-42: all inspections, treatments, harvest entries and placements of a colony, newest first, grouped by year. The
+ * HM-42: all inspections, combs and boxes (CB-06), treatments, harvest entries and placements of a colony, newest first, grouped by year. The
  * rows of other features are drawn by their slots (ADR 0046).
  */
 @HiltViewModel(assistedFactory = ColonyHistoryViewModel.Factory::class)
@@ -76,6 +83,7 @@ class ColonyHistoryViewModel @AssistedInject constructor(
     treatments: TreatmentRepository,
     harvest: HarvestRepository,
     removals: HarvestRemovalRepository,
+    combs: CombChangeRepository,
 ) : ViewModel() {
 
     @AssistedFactory
@@ -85,15 +93,16 @@ class ColonyHistoryViewModel @AssistedInject constructor(
 
     // Eagerly: the history stays current after an inspection or treatment opened from it was edited.
     val state: StateFlow<ColonyHistoryState> = combine(
-        inspections.observeOfColony(colonyId),
+        combine(inspections.observeOfColony(colonyId), combs.observeOfColony(colonyId), ::Pair),
         treatments.observeOfColony(colonyId),
         combine(harvest.observeEntriesOfColony(colonyId), harvest.observeBatches(), removals.observeOfColony(colonyId), ::Triple),
         colonies.observePlacements(colonyId),
         hives.observeAll(),
-    ) { inspectionList, treatmentList, (entries, batches, removalList), placements, hiveList ->
+    ) { (inspectionList, combList), treatmentList, (entries, batches, removalList), placements, hiveList ->
         val batchById = batches.associateBy { it.meta.id }
         val hiveNames = hiveList.associate { it.meta.id to it.displayName }
         val all = inspectionList.map { ColonyHistoryEntry.OfInspection(it) } +
+            combList.map { ColonyHistoryEntry.OfCombChange(it) } +
             treatmentList.map { ColonyHistoryEntry.OfTreatment(it) } +
             entries.mapNotNull { entry -> batchById[entry.batchId]?.let { ColonyHistoryEntry.OfHarvest(entry, it) } } +
             removalList.map { ColonyHistoryEntry.OfRemoval(it) } +

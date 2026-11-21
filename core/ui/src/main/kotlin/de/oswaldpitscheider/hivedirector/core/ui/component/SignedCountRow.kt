@@ -20,7 +20,7 @@ import de.oswaldpitscheider.hivedirector.core.ui.R
 
 /**
  * A whole number from [range] that is given (+) or taken (−), changed with "−" and "+" only and shown with its sign,
- * e.g. the combs of an inspection (IN-14).
+ * e.g. the combs and boxes given and taken at a colony (CB-02).
  */
 @Composable
 fun SignedCountRow(label: String, value: Int, range: IntRange, onChange: (Int) -> Unit, modifier: Modifier = Modifier) {

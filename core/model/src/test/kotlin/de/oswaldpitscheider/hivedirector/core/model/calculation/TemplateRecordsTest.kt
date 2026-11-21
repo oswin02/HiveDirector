@@ -1,6 +1,5 @@
 package de.oswaldpitscheider.hivedirector.core.model.calculation
 
-import de.oswaldpitscheider.hivedirector.core.model.CombChanges
 import de.oswaldpitscheider.hivedirector.core.model.TraitScore
 import de.oswaldpitscheider.hivedirector.core.model.QueenCells
 import de.oswaldpitscheider.hivedirector.core.model.Scale1to5
@@ -66,14 +65,5 @@ class TemplateRecordsTest {
         val input = TemplateRecords.inspection(content, colony, LocalDate.of(2026, 5, 1), personId = null)
 
         assertEquals(listOf(8, 7, 5), listOf(input.gentleness, input.calmness, input.swarmTendency))
-    }
-
-    @Test
-    fun `TP-04 an inspection made from a template takes its combs given and taken`() {
-        val content = TemplateContent.Inspection(combChanges = CombChanges(foundation = 2, broodCombs = -1))
-
-        val input = TemplateRecords.inspection(content, UUID.randomUUID(), LocalDate.of(2026, 5, 1), personId = null)
-
-        assertEquals(CombChanges(foundation = 2, broodCombs = -1), input.combChanges)
     }
 }

@@ -1,6 +1,6 @@
 # HiveDirector – Sync Format
 
-As of: 2026-11-20. Status: binding; format 21 is in place.
+As of: 2026-11-21. Status: binding; format 22 is in place.
 
 This document describes the JSON file that devices share through the user's cloud storage, and how a sync run works. It describes format 2, which replaced format 1 (up to 0.10) in M12, and format 3, which adds the record kinds of M13 (see [format 3](#format-3)). Formats 4 to 8 add the hive types of M16, the templates of M17, the honey removal of M19, the label sizes and container types of M20 and the tasks of containers of M22 (see [format 4](#format-4) to [format 8](#format-8)). Formats 9 and 10 add the attachments and medicine purchases of M24 and, in M25, the vehicles and a file of its own for the hours and trips of each person (see [format 9](#format-9) and [format 10](#format-10)). Format 11 adds the honey quality of M26 (see [format 11](#format-11)), format 12 the contacts of the apiaries of M29 (see [format 12](#format-12)), format 13 the stock and the business file of M27 (see [format 13](#format-13)), format 14 the queens of M28 (see [format 14](#format-14)), format 15 the Varroa tests of M28 (see [format 15](#format-15)), format 16 the breeding traits of the inspection (see [format 16](#format-16)), format 17 the yearly breeding assessment (see [format 17](#format-17)), format 18 the Körung results of the queens (see [format 18](#format-18)), format 19 the reports of the Körung results (see [format 19](#format-19)). The records inside the file are described in the [data model](../03-domain/data-model.md). The binding rules are in the [requirements](../01-product/requirements.md).
 
@@ -254,6 +254,7 @@ SAF gives no file locking. Two devices can write at nearly the same time:
 | 19 | M28: the reports of the Körung results as attachments, see [format 19](#format-19); files of format 18 are upgraded |
 | 20 | M30: the colony formations, see [format 20](#format-20); files of format 19 are upgraded |
 | 21 | Combs given and taken at an inspection, see [format 21](#format-21); files of format 20 are upgraded |
+| 22 | Combs and boxes as records of their own, see [format 22](#format-22); files of format 21 are upgraded |
 
 ## Format 2
 Decided in [ADR 0032](../07-decisions/0032-sync-format-2.md); the app had not been released, so there is no upgrade step from format 1: a file `hivedirector-sync.json` is not looked at, and content of format 1 is reported as damaged (LO-03).
@@ -397,6 +398,13 @@ Adds the combs given and taken at an inspection (IN-14).
 
 - **Beekeeping file.** As format 20, plus the optional fields `combsChange`, `foundationChange`, `broodCombsChange` and `foodCombsChange` (whole numbers from −30 to 30, never 0) at the end of each record of `inspections`, and the same four fields at the end of each inspection `templates` record. Person files and the business file do not change.
 - **Upgrade from format 20.** The four fields are added empty to every live inspection and to every live inspection template.
+
+## Format 22
+Combs and boxes become records of their own (CB-01 to CB-08, [ADR 0084](../07-decisions/0084-combs-and-boxes-as-a-record-of-the-colony.md)).
+
+- **Beekeeping file.** As format 21, without the four comb fields of `inspections` and of the inspection `templates`, plus the array `combChanges` (`colonyId`, `hiveId`, `date`, `combsChange`, `foundationChange`, `broodCombsChange`, `foodCombsChange`, `droneFramesChange`, `honeySupersChange`, `droneBroodCut`, `personId`, `notes`; the changes are whole numbers from −30 to 30, never 0) after `colonyFormations`. Person files and the business file do not change.
+- **Upgrade from format 21.** Every live inspection with a comb field other than empty gives a record of `combChanges` with its `colonyId`, `hiveId`, `date`, `personId` and comb fields, `droneBroodCut` false, no notes, the id derived from the inspection's id (data model, [CombChange](../03-domain/data-model.md#combchange)), version 1 and the inspection's `updatedAt` and `updatedBy`. The comb fields are removed from all inspections and templates. The database migration to version 23 makes the same records, so a device that migrated and a file that was upgraded agree.
+- **Checks.** A record is a child of its colony (cascade; SY-15 for one that arrives later); the hive and the person are soft references.
 
 ## Tests
 Run against a fake file, never against real cloud storage.

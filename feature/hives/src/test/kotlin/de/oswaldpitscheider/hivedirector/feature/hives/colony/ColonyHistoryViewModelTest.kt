@@ -1,6 +1,9 @@
 package de.oswaldpitscheider.hivedirector.feature.hives.colony
 
+import de.oswaldpitscheider.hivedirector.core.model.CombChanges
 import de.oswaldpitscheider.hivedirector.core.testing.FakeColonyRepository
+import de.oswaldpitscheider.hivedirector.core.testing.FakeCombChangeRepository
+import de.oswaldpitscheider.hivedirector.core.testing.combChange
 import de.oswaldpitscheider.hivedirector.core.testing.FakeHarvestRepository
 import de.oswaldpitscheider.hivedirector.core.testing.FakeHiveRepository
 import de.oswaldpitscheider.hivedirector.core.testing.FakeInspectionRepository
@@ -39,8 +42,9 @@ class ColonyHistoryViewModelTest {
     private val harvest = FakeHarvestRepository()
 
     private val removals = FakeHarvestRemovalRepository()
+    private val combs = FakeCombChangeRepository()
 
-    private fun historyOf() = ColonyHistoryViewModel(linde.meta.id, colonies, hives, inspections, treatments, harvest, removals)
+    private fun historyOf() = ColonyHistoryViewModel(linde.meta.id, colonies, hives, inspections, treatments, harvest, removals, combs)
 
     @Test
     fun `HM-42 all records of the colony in one list, newest first, grouped by year`() {
@@ -71,6 +75,19 @@ class ColonyHistoryViewModelTest {
             ),
             years[1].entries,
         )
+    }
+
+    @Test
+    fun `CB-06 the records of combs and boxes of the colony are entries of the history and of Recent`() {
+        val supers = combChange(linde, "2026-06-10", CombChanges(honeySupers = 1))
+        combs.changes.value = listOf(supers, combChange(akazie, "2026-06-11", CombChanges(foundation = 1)))
+        val spring = inspection(linde, date = "2026-05-01")
+        inspections.inspections.value = listOf(spring)
+
+        val state = historyOf().state.value
+
+        assertEquals(listOf(ColonyHistoryEntry.OfCombChange(supers), ColonyHistoryEntry.OfInspection(spring)), state.years.single().entries)
+        assertEquals(listOf(ColonyHistoryEntry.OfCombChange(supers), ColonyHistoryEntry.OfInspection(spring)), state.recent)
     }
 
     @Test

@@ -1,6 +1,5 @@
 package de.oswaldpitscheider.hivedirector.feature.inspections.history
 
-import de.oswaldpitscheider.hivedirector.core.model.CombChanges
 import de.oswaldpitscheider.hivedirector.core.model.ColonyStatus
 import de.oswaldpitscheider.hivedirector.core.model.QueenCells
 import de.oswaldpitscheider.hivedirector.core.model.repository.WriteResult
@@ -188,13 +187,5 @@ class ColonyInspectionsViewModelTest {
         inspections.inspections.value = listOf(inspection(linde, date = "2026-07-01"))
 
         assertNull(sectionOf().state.value.traits)
-    }
-
-    @Test
-    fun `IN-15 a row of the history has the combs given and taken`() {
-        val changes = CombChanges(foundation = 2, broodCombs = -1)
-        inspections.inspections.value = listOf(inspection(linde, date = "2026-10-20").copy(combChanges = changes))
-
-        assertEquals(changes, sectionOf().state.value.rows.single().combChanges)
     }
 }

@@ -1,6 +1,6 @@
 # HiveDirector – Data Model
 
-As of: 2026-11-20. Status: binding; the honey removal of M19 is in place. The label size and prefix per type and the container types of M20 are in place (database version 8). The tasks of containers of M22 are in place (database version 9). The attachments of M24, the vehicles, hours and trips of M25 and the honey quality of M26 are in place (database version 12). The contacts of the apiaries of M29 are in place (database version 13). The stock, money and sales records of M27 are in place (database version 14). The queens of M28 replace the queen fields of the colony (database version 15).
+As of: 2026-11-21. Status: binding; the honey removal of M19 is in place. The label size and prefix per type and the container types of M20 are in place (database version 8). The tasks of containers of M22 are in place (database version 9). The attachments of M24, the vehicles, hours and trips of M25 and the honey quality of M26 are in place (database version 12). The contacts of the apiaries of M29 are in place (database version 13). The stock, money and sales records of M27 are in place (database version 14). The queens of M28 replace the queen fields of the colony (database version 15).
 
 This document describes the domain model behind the MVP features in the [requirements](../01-product/requirements.md). If the two disagree, the requirements apply. The JSON representation used for sync is described in the [sync format](../04-architecture/sync-format.md).
 
@@ -57,6 +57,9 @@ erDiagram
     Queen |o..o{ Queen : "motherId, fatherQueenId"
     Queen ||--o{ KoerungResult : "queenId"
     Colony ||--o{ Inspection : "colonyId"
+    Colony ||--o{ CombChange : "colonyId"
+    Hive |o..o{ CombChange : "hiveId"
+    Person |o..o{ CombChange : "personId"
     Hive |o..o{ Inspection : "hiveId"
     Colony ||--o{ Treatment : "colonyId"
     Colony |o--o{ Task : "colonyId"
@@ -324,7 +327,6 @@ A powdered sugar test of a colony (BT-10). The colony is the parent.
 | `gentleness` | TraitScore | no | Sanftmut, BT-01 |
 | `calmness` | TraitScore | no | Wabensitz, BT-01 |
 | `swarmTendency` | TraitScore | no | Schwarmtrieb, BT-01; 4 means no queen cells |
-| `combsChange`, `foundationChange`, `broodCombsChange`, `foodCombsChange` | Int −30–30 | no | Combs, foundation, brood combs and food combs given (+) or taken (−), IN-14; 0 is stored as empty |
 | `personId` | UUID | no | Who inspected (WA-02); a new inspection gets this device's person |
 | `notes` | String | no | |
 
@@ -333,6 +335,23 @@ A powdered sugar test of a colony (BT-10). The colony is the parent.
 - Per colony and breeding year the app calculates, not stores: the average of `gentleness` and of `calmness` over the inspections that have it, rounded to one place, with the number of those inspections; and the swarm tendency as the lowest `swarmTendency` of the inspections whose `queenCells` is neither `EMERGENCY` nor `SUPERSEDURE` (guide 2.6).
 
 - **Yield** (BT-08): per colony and calendar year the sum of the `amount` of its live `HarvestRemoval` records in grams, shown in kg; the average is taken over the colonies with at least one removal that year; the quotient is yield / average, two places. Calculated, not stored.
+
+### CombChange
+Combs and boxes given (+) and taken (−) at a colony, as on a hive card (CB-02, [combs and boxes](../02-features/combs-and-boxes.md)). The colony is the parent.
+
+| Field | Type | Required | Notes |
+|---|---|---|---|
+| `colonyId` | UUID | yes | Hard reference: the parent |
+| `hiveId` | UUID | no | The hive of the colony's placement on `date`, as for the inspection (CB-03) |
+| `date` | LocalDate | yes | Not in the future |
+| `combsChange`, `foundationChange`, `broodCombsChange`, `foodCombsChange`, `droneFramesChange`, `honeySupersChange` | Int −30–30 | no | Combs, foundation, brood combs, food combs, drone frames and honey supers given (+) or taken (−); 0 is stored as empty |
+| `droneBroodCut` | Boolean | yes | The drone brood was cut out (CB-02) |
+| `personId` | UUID | no | Who did it (WA-02); a new record gets this device's person |
+| `notes` | String | no | |
+
+- At least one change is not 0 or `droneBroodCut` is true.
+- The honey supers and drone frames of a colony are the sums of `honeySupersChange` and `droneFramesChange` over its live records (CB-07). Calculated, not stored.
+- The record made from the combs of an inspection (CB-08) has the id `UUID.nameUUIDFromBytes("comb-change:" + inspectionId)` (a version 3 UUID), version 1 and the `updatedAt` and `updatedBy` of the inspection, so every device makes the same record.
 
 ### Treatment
 | Field | Type | Required | Notes |
@@ -561,7 +580,7 @@ A prepared treatment, task or inspection (TP-01, [templates and quick actions](.
 | `title` | String | task | |
 | `dueInDays` | Int 0–365 | task | Days from the day the task is created to its due date |
 | `personId` | UUID | no | Task only: the person in charge |
-| `strength`, `broodFrames`, `eggsSeen`, `openBroodSeen`, `cappedBroodSeen`, `queenSeen`, `queenCells`, `queenlessSuspected`, `foodStores`, `gentleness`, `calmness`, `swarmTendency`, `combsChange`, `foundationChange`, `broodCombsChange`, `foodCombsChange` | as in [Inspection](#inspection) | no | Inspection only; at least one of them set |
+| `strength`, `broodFrames`, `eggsSeen`, `openBroodSeen`, `cappedBroodSeen`, `queenSeen`, `queenCells`, `queenlessSuspected`, `foodStores`, `gentleness`, `calmness`, `swarmTendency` | as in [Inspection](#inspection) | no | Inspection only; at least one of them set |
 | `notes` | String | no | Copied into the record's notes |
 
 - Fields of another kind are empty. "treatment" or "task" in the Required column means required for that kind.
@@ -777,7 +796,7 @@ The parent of a record is the target of its hard reference.
 ## Deleting
 - Deleting means setting `deletedAt` and increasing `version`. The record stays as a tombstone.
 - A cascade gives the parent and all records deleted with it the same `deletedAt`. This is how a cascade is recognised later (see [sync format](../04-architecture/sync-format.md#cascade-restore)).
-- Deleting a colony also deletes its placements, inspections, treatments and tasks, each as its own tombstone. Harvest entries keep their `colonyId` and show "deleted colony", so harvest totals stay correct.
+- Deleting a colony also deletes its placements, inspections, combs and boxes, treatments and tasks, each as its own tombstone. Harvest entries keep their `colonyId` and show "deleted colony", so harvest totals stay correct.
 - Deleting a harvest batch also deletes its entries and extractions; the removals of the extractions are open again.
 - Deleting an apiary ends the open stays of its hives on that day. The hives and their history are kept (HM-03).
 - Deleting a hive also deletes its stays.
@@ -839,7 +858,8 @@ Apps updated from a version before 0.8.0 kept everything in the settings store. 
 | M28 (#170, KO-01) | `KoerungResult`; database version 19 adds the table empty; sync format 18 |
 | M28 (#170, KO-05) | `Attachment.koerungId` and kind `KOERUNG_PAPER`; database version 20 adds the column empty; sync format 19 |
 | M30 | `ColonyFormation` ([colony formation](../02-features/colony-formation.md)); database version 21 adds the table empty; sync format 20 |
-| 0.31 (IN-14) | `Inspection.combsChange`, `foundationChange`, `broodCombsChange`, `foodCombsChange` and the same four fields of the inspection templates; database version 22 adds the columns empty; sync format 21 |
+| 0.30.2 (IN-14) | `Inspection.combsChange`, `foundationChange`, `broodCombsChange`, `foodCombsChange` and the same four fields of the inspection templates; database version 22 adds the columns empty; sync format 21 |
+| CB-08 | `CombChange` ([combs and boxes](../02-features/combs-and-boxes.md)) replaces the four comb fields of the inspection and of its templates; database version 23 adds the table, turns the combs of live inspections into records and rebuilds the inspection and template tables without the comb columns; sync format 22 |
 
 ## Open Questions
 Open points about the data model are collected in [open questions](../08-delivery/open-questions.md).

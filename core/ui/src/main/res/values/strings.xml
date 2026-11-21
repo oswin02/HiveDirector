@@ -54,8 +54,6 @@
     <string name="core_ui_undo_all">Undo all</string>
     <string name="core_ui_fewer">Fewer</string>
     <string name="core_ui_more">More</string>
-    <string name="core_ui_unfolded">Unfolded</string>
-    <string name="core_ui_folded">Folded</string>
     <string name="core_ui_type_prefix">Prefix for labels in advance</string>
     <string name="core_ui_type_prefix_hint">For example DA- for numbers like DA-001</string>
     <string name="core_ui_type_label_width">Label width (mm)</string>

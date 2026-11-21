@@ -16,6 +16,26 @@ How to write entries (docs/04-architecture/tech-stack-and-build.md#release-notes
 
 ## [Unreleased]
 
+### Deutsch
+
+#### Neu
+- Waben und Zargen: Auf der Seite eines Volks trägst du mit **Waben und Zargen** ein, was du gegeben oder genommen hast, auch ohne Durchsicht: Waben, Mittelwände, Brut- und Futterwaben, Baurahmen und Honigräume, jeweils mit + und −.
+- Die Seite eines Volks zeigt, wie viele Honigräume und Baurahmen im Volk sind.
+- Drohnenbrut geschnitten: Wenn du einen Baurahmen einhängst oder Drohnenbrut schneidest, erinnert dich die App auf Wunsch nach 7 Tagen ans nächste Schneiden.
+
+#### Verbessert
+- Die gegebenen und genommenen Waben stehen nicht mehr in der Durchsicht, sondern bei **Waben und Zargen**. Was du schon in Durchsichten eingetragen hast, übernimmt die App dorthin. In Vorlagen für Durchsichten gibt es die Waben nicht mehr.
+
+### English
+
+#### New
+- Combs and boxes: on the page of a colony, **Combs and boxes** records what you gave or took, also without an inspection: combs, foundation, brood and food combs, drone frames and honey supers, each with + and −.
+- The page of a colony shows how many honey supers and drone frames the colony has.
+- Drone brood cut: when you hang in a drone frame or cut drone brood, the app can remind you after 7 days to cut it again.
+
+#### Improved
+- Combs given and taken are no longer part of the inspection but of **Combs and boxes**. What you already entered in inspections is moved there. Inspection templates no longer hold combs.
+
 ## [0.30.3] – 2026-11-21
 
 ### Deutsch
