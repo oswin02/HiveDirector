@@ -61,7 +61,7 @@ Every feature feeds the error log ([ADR 0030](docs/07-decisions/0030-local-error
 - `python3 tools/manual-check.py` must pass. The PDFs under `docs/manual/pdf/` are built only at a release (`tools/manual-build.py`, see the `milestone-release` skill), never by hand in between.
 
 ## Git
-- Create commits only when explicitly asked.
+- Create a commit yourself once a task is done and verified; no need to ask first.
 - Every commit that changes code references a GitHub issue (`Refs #n` or `Closes #n`, see below), so every change can be traced. If no issue covers the change, propose one and create it before committing.
 - Push only when the user explicitly asks for it in that message (`git push github main --follow-tags`). Never push on your own, never force-push, and never push other branches or tags than the ones asked for.
 - Create tags only at the end of a milestone or when the user asks for a release (see Changelog). Never move or delete an existing tag.
