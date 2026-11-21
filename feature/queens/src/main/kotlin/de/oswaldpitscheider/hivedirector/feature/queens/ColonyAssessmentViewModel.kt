@@ -7,15 +7,19 @@ import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
 import dagger.hilt.android.lifecycle.HiltViewModel
 import de.oswaldpitscheider.hivedirector.core.model.BreedingAssessment
+import de.oswaldpitscheider.hivedirector.core.model.BreedingExclusion
 import de.oswaldpitscheider.hivedirector.core.model.Clock
 import de.oswaldpitscheider.hivedirector.core.model.ViewMode
 import de.oswaldpitscheider.hivedirector.core.model.TimeZoneProvider
 import de.oswaldpitscheider.hivedirector.core.model.calculation.BreedingAssessments
 import de.oswaldpitscheider.hivedirector.core.model.calculation.WinterHardiness
 import de.oswaldpitscheider.hivedirector.core.model.repository.BreedingAssessmentRepository
+import de.oswaldpitscheider.hivedirector.core.model.repository.ColonyRepository
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.stateIn
 import java.util.UUID
 
@@ -23,14 +27,21 @@ import java.util.UUID
 data class AssessmentRow(val assessment: BreedingAssessment, val hardiness: WinterHardiness?, val outWinteringOpen: Boolean = false)
 
 /** [extended] is QN-17, BU-02: the breeding functions show only in the extended view; the records stay in view. */
-data class ColonyAssessmentState(val loading: Boolean = true, val rows: List<AssessmentRow> = emptyList(), val extended: Boolean = true)
+data class ColonyAssessmentState(
+    val loading: Boolean = true,
+    val rows: List<AssessmentRow> = emptyList(),
+    /** BT-12: why the colony is excluded from breeding, or null. */
+    val exclusion: BreedingExclusion? = null,
+    val extended: Boolean = true,
+)
 
-/** BT-06, BT-07: the yearly assessments of a colony, newest year first. */
+/** BT-06, BT-07: the yearly assessments of a colony, newest year first; BT-12: its exclusion from breeding. */
 @HiltViewModel(assistedFactory = ColonyAssessmentViewModel.Factory::class)
 class ColonyAssessmentViewModel @AssistedInject constructor(
     @Assisted private val colonyId: UUID,
     assessments: BreedingAssessmentRepository,
-    view: ViewMode,
+    private val colonies: ColonyRepository,
+    private val view: ViewMode,
     clock: Clock,
     zones: TimeZoneProvider,
 ) : ViewModel() {
@@ -43,10 +54,20 @@ class ColonyAssessmentViewModel @AssistedInject constructor(
     // Eagerly: the section stays current while a form is on top of the colony.
     private val thisYear = clock.now().atZone(zones.zone()).year
 
-    val state: StateFlow<ColonyAssessmentState> = combine(assessments.observeAll(), view.extended) { list, open ->
-        ColonyAssessmentState(loading = false, rows = list.filter { it.colonyId == colonyId }.map { it.toRow(thisYear) }, extended = open)
+    val state: StateFlow<ColonyAssessmentState> = combine(assessments.observeAll(), colonies.observe(colonyId), view.extended) { list, colony, open ->
+        ColonyAssessmentState(
+            loading = false,
+            rows = list.filter { it.colonyId == colonyId }.map { it.toRow(thisYear) },
+            exclusion = colony?.breedingExclusion,
+            extended = open,
+        )
     }
         .stateIn(viewModelScope, SharingStarted.Eagerly, ColonyAssessmentState())
+
+    /** BT-12: marks the colony as excluded from breeding, or removes the mark with null; not in the simplified view (QN-17). */
+    fun setExclusion(exclusion: BreedingExclusion?) {
+        viewModelScope.launch { if (view.extended.first()) colonies.setBreedingExclusion(colonyId, exclusion) }
+    }
 }
 
 /** BT-06: the out-wintering is open once the spring after the in-wintering has begun, that is from the year after [year]. */

@@ -75,14 +75,14 @@ Under **Breeding** → **Formed colonies** are all colony formations, newest fir
 
 At the colony, in the section of the queen, are the **Varroa tests**. With **Record needle test** you enter the date, **Cells tested** (100 are proposed) and the **Cells cleared after 24 hours**. The app shows the percentage while you type. With **Record powdered sugar test** you enter **Weight with bees**, **Empty weight** and the **Mites counted**. The app shows the number of bees and the infestation in percent.
 
-There you can also set a reason why the colony is **Excluded from breeding**: **Chalkbrood**, **Stonebrood** or **Other reason**. The exclusion shows at the colony and on the page of the queen.
-
 <!-- screen: Varroa tests -->
 <!-- screen: Needle test edit / Powdered sugar test edit -->
 
 ## Breeding assessment
 
 At the colony you record one **Breeding assessment** per year: **Spring development** and **Colony strength at the start of the early flow** (1 to 4 in half steps) and the occupied bee streets at in- and out-wintering. From this the app calculates the **Winter hardiness** with a level. An earlier assessment without an out-wintering is shown as **out-wintering open**, and the app reminds you in spring.
+
+In the same section you set a reason why the colony is **Excluded from breeding**: **Chalkbrood**, **Stonebrood** or **Other reason**. The exclusion shows at the colony and on the page of the queen. **Not excluded** takes it back.
 
 <!-- screen: Breeding assessment -->
 <!-- screen: Breeding assessment edit -->

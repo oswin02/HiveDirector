@@ -16,6 +16,16 @@ How to write entries (docs/04-architecture/tech-stack-and-build.md#release-notes
 
 ## [Unreleased]
 
+### Deutsch
+
+#### Verbessert
+- „Von der Zucht ausgeschlossen“ steht jetzt bei der Zuchtbewertung des Volks statt bei den Varroa-Tests, denn die Gründe sind Brutkrankheiten.
+
+### English
+
+#### Improved
+- "Excluded from breeding" now sits with the breeding assessment of the colony instead of the Varroa tests, since its reasons are brood diseases.
+
 ## [0.30.4] – 2026-11-21
 
 ### Deutsch

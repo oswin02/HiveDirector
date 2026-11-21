@@ -18,14 +18,11 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import de.oswaldpitscheider.hivedirector.core.model.BreedingExclusion
-import de.oswaldpitscheider.hivedirector.core.ui.component.DropdownField
 import de.oswaldpitscheider.hivedirector.core.ui.component.rememberDateFormatter
 import java.util.UUID
 
 /**
- * BT-09 to BT-12: the Varroa section of the colony detail, put there by `:app`: the exclusion from breeding with its reason,
- * the tests with their results and the queen of their day, and the two ways to record a test.
+ * BT-09 to BT-11: the Varroa section of the colony detail, put there by `:app`: the tests with their results and the queen of their day, and the two ways to record a test.
  */
 @Composable
 fun ColonyVarroa(
@@ -44,13 +41,6 @@ fun ColonyVarroa(
     if (state.loading || !state.extended) return
     Column {
         SectionTitle(stringResource(R.string.queens_varroa))
-        DropdownField(
-            label = stringResource(R.string.queens_exclusion),
-            options = listOf<Pair<BreedingExclusion?, String>>(null to stringResource(R.string.queens_exclusion_none)) +
-                BreedingExclusion.entries.map { it to stringResource(it.label()) },
-            selected = state.exclusion,
-            onSelect = viewModel::setExclusion,
-        )
         if (state.rows.isEmpty()) {
             Text(stringResource(R.string.queens_varroa_empty), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(vertical = 8.dp))
         }

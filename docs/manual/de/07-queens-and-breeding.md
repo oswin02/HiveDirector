@@ -75,14 +75,14 @@ Unter **Zucht** → **Gebildete Völker** stehen alle Völkerbildungen, die neue
 
 Am Volk, im Abschnitt der Königin, stehen die **Varroa-Tests**. Mit **Nadeltest erfassen** trägst du Datum, **Geprüfte Zellen** (100 sind vorgeschlagen) und die **Nach 24 Stunden ausgeräumten Zellen** ein. Die App zeigt das Prozent beim Tippen. Mit **Puderzuckertest erfassen** trägst du **Gewicht mit Bienen**, **Leergewicht** und die **Gezählten Milben** ein. Die App zeigt Bienenzahl und Befall in Prozent.
 
-Dort kannst du auch einen Grund setzen, warum das Volk **Von der Zucht ausgeschlossen** ist: **Kalkbrut**, **Steinbrut** oder **Anderer Grund**. Der Ausschluss steht am Volk und auf der Seite der Königin.
-
 <!-- screen: Varroa tests -->
 <!-- screen: Needle test edit / Powdered sugar test edit -->
 
 ## Zuchtbewertung
 
 Am Volk hältst du je Jahr eine **Zuchtbewertung** fest: **Frühjahrsentwicklung** und **Volksstärke zu Beginn der Frühtracht** (1 bis 4 in halben Schritten) und die besetzten **Wabengassen** bei Ein- und Auswinterung. Die App rechnet daraus die **Winterfestigkeit** mit Stufe. Eine frühere Bewertung ohne Auswinterung steht als **Auswinterung offen**, und die App erinnert dich im Frühjahr daran.
+
+Im selben Abschnitt setzt du einen Grund, warum das Volk **Von der Zucht ausgeschlossen** ist: **Kalkbrut**, **Steinbrut** oder **Anderer Grund**. Der Ausschluss steht am Volk und auf der Seite der Königin. Mit **Nicht ausgeschlossen** nimmst du ihn zurück.
 
 <!-- screen: Breeding assessment -->
 <!-- screen: Breeding assessment edit -->
