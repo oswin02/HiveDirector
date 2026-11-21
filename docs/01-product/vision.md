@@ -1,6 +1,6 @@
 # HiveDirector – Vision
 
-As of: 2026-11-06. Status: draft (derived from the requirements and the README).
+As of: 2026-11-20. Status: draft (derived from the requirements and the README).
 
 ## Purpose
 HiveDirector is a universal beekeeping app for Android. Beekeepers use it at the apiary to keep track of their hives, colonies, inspections, treatments and honey harvests, and to be reminded when the next inspection or the end of a withdrawal period is due.
@@ -21,7 +21,7 @@ These principles decide trade-offs that the detailed documents do not cover.
 4. **The physical hive is the anchor.** Each hive carries a QR code for life. Scanning it is the quickest way to the right colony.
 5. **No guessing on behalf of the user.** The app never invents medical or legal values (e.g. withdrawal periods) and never resolves data conflicts silently. When a sync overwrites or cancels a change, it shows a notice; when data becomes inconsistent, it lets the user decide.
 6. **Readable data.** The sync files are JSON, compressed with gzip; unpacked, users and developers can read them and are not locked in. *Changed 2026-11-02:* previously uncompressed ([ADR 0032](../07-decisions/0032-sync-format-2.md)).
-7. **Open data.** The app is proprietary ([ADR 0025](../07-decisions/0025-proprietary-license.md)), but its data format is open and documented, so beekeepers can always take their data with them.
+7. **Open source and open data.** The app is open source under the Apache License 2.0 ([ADR 0082](../07-decisions/0082-open-source-under-apache-2.md)), and its data format is open and documented, so beekeepers can always take their data with them.
 
 ## MVP Scope
 The first release covers exactly the five features listed in the [requirements](requirements.md#feature-scope-mvp), plus sync:

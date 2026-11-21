@@ -358,6 +358,8 @@ class ScreenshotTest {
             val team = listOf(hans, maria) + bulk.extraPeople.map { (persons.create(PersonInput(it)) as WriteResult.Saved).value }
             persons.create(PersonInput("Sepp", active = false))
             settings.setMyPerson(hans.meta.id)
+            // BU-02: the screenshots show the extended view with the business area and the breeding functions.
+            settings.setExtendedView(true)
             // AC-05: the first apiary has a contact.
             val owner = (contacts.create(ContactInput(CONTACT_NAME, "+39 0471 123456", care.contactNotes)) as WriteResult.Saved).value
             // A realistic operation: 8 apiaries and 100 colonies in hives of mixed types, so the lists look like a larger beekeeping.

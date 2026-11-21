@@ -91,4 +91,8 @@
     <string name="settings_hive_types_error_large">This weight is too large.</string>
     <string name="settings_hive_types_error_format">Enter the weight in kg, e.g. 2,5.</string>
     <string name="settings_hive_types_label_size">%1$d × %2$d mm</string>
+    <string name="settings_view">View</string>
+    <string name="settings_view_simplified">Simplified</string>
+    <string name="settings_view_extended">Extended</string>
+    <string name="settings_view_hint">The extended view also shows the area Business (time, logbook, income and expenses, stock, sales, evaluations) and the breeding functions (Varroa tests, assessments, Körung, pedigree). Your records stay in both views.</string>
 </resources>

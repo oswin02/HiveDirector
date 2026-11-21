@@ -112,65 +112,65 @@ internal fun QueenScreen(
                 )
             }
 
-            // BT-11: her tests, from the days she headed the colony.
-            HorizontalDivider(Modifier.padding(top = 16.dp))
-            SectionTitle(stringResource(R.string.queens_varroa))
-            if (page.varroa.isEmpty()) Text(stringResource(R.string.queens_varroa_none), style = MaterialTheme.typography.bodyMedium)
-            page.varroa.forEach { row -> VarroaRowItem(row.copy(queen = null), colonyName = page.colonies.firstOrNull { it.colonyId == row.colonyId }?.colonyName, onClick = null) }
+            // QN-17, BU-02: the breeding functions, only in the extended view.
+            if (page.extended) {
+                // BT-11: her tests, from the days she headed the colony.
+                HorizontalDivider(Modifier.padding(top = 16.dp))
+                SectionTitle(stringResource(R.string.queens_varroa))
+                if (page.varroa.isEmpty()) Text(stringResource(R.string.queens_varroa_none), style = MaterialTheme.typography.bodyMedium)
+                page.varroa.forEach { row -> VarroaRowItem(row.copy(queen = null), colonyName = page.colonies.firstOrNull { it.colonyId == row.colonyId }?.colonyName, onClick = null) }
 
-            // BT-06, BT-07: the assessments of her colonies in the years she headed them.
-            HorizontalDivider(Modifier.padding(top = 16.dp))
-            SectionTitle(stringResource(R.string.queens_assessment))
-            if (page.assessments.isEmpty()) Text(stringResource(R.string.queens_assessment_none), style = MaterialTheme.typography.bodyMedium)
-            page.assessments.forEach { AssessmentRowItem(it.row, colonyName = it.colonyName, onClick = null) }
+                // BT-06, BT-07: the assessments of her colonies in the years she headed them.
+                HorizontalDivider(Modifier.padding(top = 16.dp))
+                SectionTitle(stringResource(R.string.queens_assessment))
+                if (page.assessments.isEmpty()) Text(stringResource(R.string.queens_assessment_none), style = MaterialTheme.typography.bodyMedium)
+                page.assessments.forEach { AssessmentRowItem(it.row, colonyName = it.colonyName, onClick = null) }
 
-            // KO-06, KO-03: her Körung results, with the verdict against the limits.
-            HorizontalDivider(Modifier.padding(top = 16.dp))
-            SectionTitle(stringResource(R.string.queens_koerung))
-            if (page.koerung.isEmpty()) Text(stringResource(R.string.queens_koerung_none), style = MaterialTheme.typography.bodyMedium)
-            page.koerung.forEach { row -> KoerungRowItem(row, onClick = { onOpenKoerung(row.result.meta.id) }) }
-            // QN-17: with a closed gate the results stay in view, nothing can be added.
-            if (page.breedingOpen) {
+                // KO-06, KO-03: her Körung results, with the verdict against the limits.
+                HorizontalDivider(Modifier.padding(top = 16.dp))
+                SectionTitle(stringResource(R.string.queens_koerung))
+                if (page.koerung.isEmpty()) Text(stringResource(R.string.queens_koerung_none), style = MaterialTheme.typography.bodyMedium)
+                page.koerung.forEach { row -> KoerungRowItem(row, onClick = { onOpenKoerung(row.result.meta.id) }) }
                 OutlinedButton(onClick = onAddKoerung, modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp)) { Text(stringResource(R.string.queens_koerung_add)) }
-            }
 
-            // KO-06, BT-04, BT-05: the traits of her colonies in the years she headed them.
-            HorizontalDivider(Modifier.padding(top = 16.dp))
-            SectionTitle(stringResource(R.string.queens_traits))
-            if (page.traits.isEmpty()) Text(stringResource(R.string.queens_traits_none), style = MaterialTheme.typography.bodyMedium)
-            page.traits.forEach { row -> TraitRowItem(row, onClick = if (row.colonyName != null) ({ onOpenColony(row.colonyId) }) else null) }
+                // KO-06, BT-04, BT-05: the traits of her colonies in the years she headed them.
+                HorizontalDivider(Modifier.padding(top = 16.dp))
+                SectionTitle(stringResource(R.string.queens_traits))
+                if (page.traits.isEmpty()) Text(stringResource(R.string.queens_traits_none), style = MaterialTheme.typography.bodyMedium)
+                page.traits.forEach { row -> TraitRowItem(row, onClick = if (row.colonyName != null) ({ onOpenColony(row.colonyId) }) else null) }
 
-            // BT-08: the yield of her colonies in the years she headed them.
-            HorizontalDivider(Modifier.padding(top = 16.dp))
-            SectionTitle(stringResource(R.string.queens_yield))
-            if (page.yields.isEmpty()) Text(stringResource(R.string.queens_yield_none), style = MaterialTheme.typography.bodyMedium)
-            page.yields.forEach { row ->
-                FactItem(
-                    "${row.yield.year} · ${row.colonyName ?: stringResource(R.string.queens_colony_deleted)}",
-                    yieldText(row.yield),
-                    onClick = if (row.colonyName != null) ({ onOpenColony(row.colonyId) }) else null,
-                    icon = UiR.drawable.ic_hive,
-                )
-            }
+                // BT-08: the yield of her colonies in the years she headed them.
+                HorizontalDivider(Modifier.padding(top = 16.dp))
+                SectionTitle(stringResource(R.string.queens_yield))
+                if (page.yields.isEmpty()) Text(stringResource(R.string.queens_yield_none), style = MaterialTheme.typography.bodyMedium)
+                page.yields.forEach { row ->
+                    FactItem(
+                        "${row.yield.year} · ${row.colonyName ?: stringResource(R.string.queens_colony_deleted)}",
+                        yieldText(row.yield),
+                        onClick = if (row.colonyName != null) ({ onOpenColony(row.colonyId) }) else null,
+                        icon = UiR.drawable.ic_hive,
+                    )
+                }
 
-            HorizontalDivider(Modifier.padding(top = 16.dp))
-            SectionTitle(stringResource(R.string.queens_pedigree))
-            if (page.pedigree.isEmpty() && page.pedigreeEnd == null) Text(stringResource(R.string.queens_pedigree_empty), style = MaterialTheme.typography.bodyMedium)
-            page.pedigree.forEachIndexed { index, ancestor ->
-                FactItem(
-                    stringResource(R.string.queens_pedigree_generation, index + 1),
-                    listOfNotNull(queenName(ancestor), ancestor.line).joinToString(" · "),
-                    onClick = { onOpenQueen(ancestor.id) },
-                )
-            }
-            page.pedigreeEnd?.let { Text(stringResource(R.string.queens_pedigree_outside, it), style = MaterialTheme.typography.bodyMedium) }
+                HorizontalDivider(Modifier.padding(top = 16.dp))
+                SectionTitle(stringResource(R.string.queens_pedigree))
+                if (page.pedigree.isEmpty() && page.pedigreeEnd == null) Text(stringResource(R.string.queens_pedigree_empty), style = MaterialTheme.typography.bodyMedium)
+                page.pedigree.forEachIndexed { index, ancestor ->
+                    FactItem(
+                        stringResource(R.string.queens_pedigree_generation, index + 1),
+                        listOfNotNull(queenName(ancestor), ancestor.line).joinToString(" · "),
+                        onClick = { onOpenQueen(ancestor.id) },
+                    )
+                }
+                page.pedigreeEnd?.let { Text(stringResource(R.string.queens_pedigree_outside, it), style = MaterialTheme.typography.bodyMedium) }
 
-            // QN-09: her daughters.
-            HorizontalDivider(Modifier.padding(top = 16.dp))
-            SectionTitle(stringResource(R.string.queens_daughters))
-            if (page.daughters.isEmpty()) Text(stringResource(R.string.queens_daughters_none), style = MaterialTheme.typography.bodyMedium)
-            page.daughters.forEach { daughter ->
-                FactItem(queenName(daughter), daughter.line.orEmpty(), onClick = { onOpenQueen(daughter.id) })
+                // QN-09: her daughters.
+                HorizontalDivider(Modifier.padding(top = 16.dp))
+                SectionTitle(stringResource(R.string.queens_daughters))
+                if (page.daughters.isEmpty()) Text(stringResource(R.string.queens_daughters_none), style = MaterialTheme.typography.bodyMedium)
+                page.daughters.forEach { daughter ->
+                    FactItem(queenName(daughter), daughter.line.orEmpty(), onClick = { onOpenQueen(daughter.id) })
+                }
             }
         }
     }

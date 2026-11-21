@@ -51,8 +51,10 @@ class MainActivity : ComponentActivity() {
                 CompositionLocalProvider(LocalErrorLog provides errorLog) {
                     val noPositionShared by navigation.noPositionShared.collectAsStateWithLifecycle()
                     val resolvingShared by navigation.resolvingShared.collectAsStateWithLifecycle()
+                    val extendedView by navigation.extended.collectAsStateWithLifecycle()
                     HiveDirectorApp(
                         backStack = navigation.backStack,
+                        extendedView = extendedView,
                         onExit = ::finish,
                         noPositionShared = noPositionShared,
                         onDismissNoPositionShared = navigation::dismissNoPositionShared,

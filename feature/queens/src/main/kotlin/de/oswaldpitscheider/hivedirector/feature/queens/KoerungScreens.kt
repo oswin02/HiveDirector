@@ -95,7 +95,7 @@ internal fun KoerungEditScreen(
                 }
             }
             KoerungVerdict(state.withinLimits, state.outside)
-            // KO-05: the Körung reports, shown with a closed gate too but then neither added nor removed (QN-17).
+            // KO-05: the Körung reports, shown in the simplified view too (opened from elsewhere) but then neither added nor removed (QN-17).
             AttachmentBlock(
                 state = papers,
                 limit = viewModel.papers.limit,
@@ -118,7 +118,7 @@ internal fun KoerungEditScreen(
                     onOpenSync = onOpenSync,
                     onMessageShown = viewModel.papers::messageShown,
                 ),
-                editable = state.breedingOpen,
+                editable = state.extended,
             )
             FormActions(onSave = viewModel::save, onDelete = if (state.isNew) null else viewModel::requestDelete)
         }

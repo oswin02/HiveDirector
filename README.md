@@ -1,6 +1,6 @@
 # HiveDirector
 
-Universal beekeeping app for Android: keep track of your hives, colonies, inspections, honey harvests and treatments, right at the apiary.
+Universal beekeeping app for Android: keep track of your hives, colonies, inspections, honey harvests and treatments, right at the apiary. Free and open source under the Apache License 2.0.
 
 > **Status:** feature-complete MVP, preparing the Google Play release. Colonies, hives with their types, apiaries, inspections, treatments, tasks, people, migration, the honey harvest, coloured QR labels, templates with quick actions, the position of apiaries and navigation to them, the scanner and sync work.
 
@@ -47,7 +47,7 @@ Updated with every release. More screens follow as they are built.
 
 | Business | Time | Logbook |
 |---|---|---|
-| <img src="docs/screenshots/en-23-business.png" width="240" alt="The business area with its modules, open as a preview"> | <img src="docs/screenshots/en-24-time.png" width="240" alt="Working time with the timer and the totals of the month"> | <img src="docs/screenshots/en-25-logbook.png" width="240" alt="Trips of the year with the totals per vehicle"> |
+| <img src="docs/screenshots/en-23-business.png" width="240" alt="The business area with its modules, in the extended view"> | <img src="docs/screenshots/en-24-time.png" width="240" alt="Working time with the timer and the totals of the month"> | <img src="docs/screenshots/en-25-logbook.png" width="240" alt="Trips of the year with the totals per vehicle"> |
 
 #### Tablets
 On a tablet or Chromebook the areas stand in a navigation rail at the left edge and the content keeps a readable width.
@@ -89,7 +89,7 @@ On a tablet or Chromebook the areas stand in a navigation rail at the left edge 
 
 | Business | Zeit | Fahrtenbuch |
 |---|---|---|
-| <img src="docs/screenshots/de-23-business.png" width="240" alt="Der Bereich Business mit seinen Modulen, offen als Vorschau"> | <img src="docs/screenshots/de-24-time.png" width="240" alt="Arbeitszeit mit Stoppuhr und den Summen des Monats"> | <img src="docs/screenshots/de-25-logbook.png" width="240" alt="Fahrten des Jahres mit den Summen pro Fahrzeug"> |
+| <img src="docs/screenshots/de-23-business.png" width="240" alt="Der Bereich Business mit seinen Modulen, in der erweiterten Ansicht"> | <img src="docs/screenshots/de-24-time.png" width="240" alt="Arbeitszeit mit Stoppuhr und den Summen des Monats"> | <img src="docs/screenshots/de-25-logbook.png" width="240" alt="Fahrten des Jahres mit den Summen pro Fahrzeug"> |
 
 | Königin |
 |---|
@@ -203,12 +203,7 @@ HIVEDIRECTOR_KEY_PASSWORD=<key-password>
 Without them, `./gradlew assembleRelease` produces an unsigned APK.
 
 ### Contributing
-- Read [`docs/README.md`](docs/README.md) first. The documents in `docs/` define the project; if code and documents disagree, the documents win.
-- Work test-first: write a failing test (red), make it pass (green), then clean up (refactor).
-- `./gradlew test` must pass before a change counts as done.
-- Keep all user-facing text in string resources, in English (`values/`) and German (`values-de/`).
-- Write commit messages in English.
-- Working rules for AI-assisted development are in [`CLAUDE.md`](CLAUDE.md).
+Contributions are welcome. [`CONTRIBUTING.md`](CONTRIBUTING.md) describes how the project works: documents first, test first, texts in English and German, and the checks before a pull request. Report security problems as described in [`SECURITY.md`](SECURITY.md).
 
 ## License
-HiveDirector is proprietary software. All rights reserved. See the [LICENSE](LICENSE) file.
+HiveDirector is open source under the [Apache License 2.0](LICENSE); see also [`NOTICE`](NOTICE). Third-party libraries keep their own licenses and are listed in the app under About → Libraries.

@@ -1,7 +1,7 @@
 package de.oswaldpitscheider.hivedirector.feature.reminders.due
 
 import de.oswaldpitscheider.hivedirector.core.data.di.ComputationDispatcher
-import de.oswaldpitscheider.hivedirector.core.model.PremiumAccess
+import de.oswaldpitscheider.hivedirector.core.model.ViewMode
 import de.oswaldpitscheider.hivedirector.core.model.calculation.ColonyApiaries
 import de.oswaldpitscheider.hivedirector.core.model.calculation.DueItem
 import de.oswaldpitscheider.hivedirector.core.model.calculation.DueItems
@@ -29,15 +29,15 @@ class DueItemsSource @Inject constructor(
     private val settings: SettingsRepository,
     private val hives: HiveRepository,
     private val assessments: BreedingAssessmentRepository,
-    private val premium: PremiumAccess,
+    private val view: ViewMode,
     @param:ComputationDispatcher private val computation: CoroutineDispatcher,
 ) {
     fun items(today: LocalDate): Flow<List<DueItem>> {
         val records = combine(colonies.observeAll(), colonies.observeAllPlacements(), inspections.observeAll(), ::Triple)
         // WA-04: limited to this device's person when chosen; the overview and the notification both use this list.
         val mine = combine(settings.onlyMine, settings.myPerson, ::Pair)
-        // RM-40: with a closed gate the open out-winterings are left out, they lead into a breeding function (QN-17).
-        val breeding = combine(assessments.observeAll(), premium.open) { list, open -> if (open) list else emptyList() }
+        // RM-40: in the simplified view the open out-winterings are left out, they lead into a breeding function (QN-17).
+        val breeding = combine(assessments.observeAll(), view.extended) { list, open -> if (open) list else emptyList() }
         val extras = combine(mine, breeding, ::Pair)
         return combine(records, treatments.observeAll(), tasks.observeOpen(), settings.seasonIntervals, extras) {
                 (colonyList, placements, inspectionList), treatmentList, open, seasons, (person, assessmentList) ->

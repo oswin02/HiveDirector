@@ -1,6 +1,6 @@
 # 0025 – Proprietary License
 
-Date: 2026-11-01. Status: accepted.
+Date: 2026-11-01. Status: replaced by [0082](0082-open-source-under-apache-2.md).
 
 ## Context
 The vision and [ADR 0001](0001-no-backend-file-sync.md) described HiveDirector as free software under the GNU GPL v3.0. During M6 the project owner replaced the `LICENSE` file with a proprietary license (all rights reserved), and the README followed. The about screen (AB-03) and the store listing need one answer.

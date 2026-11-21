@@ -1,5 +1,6 @@
 package de.oswaldpitscheider.hivedirector
 
+import de.oswaldpitscheider.hivedirector.core.model.ViewMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
@@ -40,6 +41,9 @@ class AreasTest {
     @Inject
     lateinit var apiaries: ApiaryRepository
 
+    @Inject
+    lateinit var viewMode: ViewMode
+
     @Before
     fun setUp() {
         hiltRule.inject()
@@ -63,10 +67,14 @@ class AreasTest {
     }
 
     @Test
-    fun `LO-05 the bar has Bees, Due, Breeding, Business and More, and the switch of Bees is at the top`() {
+    fun `LO-05 BU-02 the bar has Bees, Due, Breeding and More, Business in the extended view, and the switch of Bees is at the top`() {
         view(R.string.nav_colonies).assertExists()
         view(R.string.nav_apiaries).assertExists()
-        listOf(R.string.nav_bees, R.string.nav_due, R.string.nav_breeding, R.string.nav_business, R.string.nav_more).forEach { tab(it).assertExists() }
+        listOf(R.string.nav_bees, R.string.nav_due, R.string.nav_breeding, R.string.nav_more).forEach { tab(it).assertExists() }
+        // BU-17: a new installation starts in the simplified view.
+        composeRule.onAllNodes(hasText(text(R.string.nav_business)) and SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Tab)).assertCountEquals(0)
+        kotlinx.coroutines.runBlocking { viewMode.setExtended(true) }
+        tab(R.string.nav_business).assertExists()
         composeRule.onAllNodes(hasText(text(R.string.nav_colonies)) and SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Tab)).assertCountEquals(0)
         composeRule.onAllNodes(hasText(text(R.string.nav_apiaries)) and SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Tab)).assertCountEquals(0)
     }

@@ -100,7 +100,7 @@ abstract class DatabaseTest {
         db.openHelper.writableDatabase.execSQL("UPDATE $table SET syncedVersion = ? WHERE id = ?", arrayOf<Any>(version, id.toString()))
     }
 
-    private fun insert(table: String, values: ContentValues.() -> Unit): UUID {
+    protected fun insert(table: String, values: ContentValues.() -> Unit): UUID {
         val id = UUID.randomUUID()
         val row = ContentValues().apply {
             put("id", id.toString())

@@ -81,6 +81,12 @@ internal fun SettingsScreen(
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
+            // BU-02: the simplified or the extended view of this device.
+            SectionTitle(R.string.settings_view)
+            ViewChoice(state.extendedView, viewModel::setExtendedView)
+            Hint(stringResource(R.string.settings_view_hint))
+            HorizontalDivider()
+
             SectionTitle(R.string.settings_appearance)
             SwitchRow(stringResource(R.string.settings_wallpaper_colours), state.wallpaperColours, viewModel::setWallpaperColours)
             Hint(stringResource(R.string.settings_wallpaper_colours_hint))
@@ -249,6 +255,21 @@ private fun ReminderTimeDialog(initial: LocalTime, onPick: (LocalTime) -> Unit, 
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(UiR.string.core_ui_cancel)) } },
     )
+}
+
+/** BU-02: simplified or extended, as two connected buttons. */
+@Composable
+private fun ViewChoice(extended: Boolean, onSelect: (Boolean) -> Unit) {
+    val views = listOf(false to R.string.settings_view_simplified, true to R.string.settings_view_extended)
+    SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
+        views.forEachIndexed { index, (value, label) ->
+            SegmentedButton(
+                selected = value == extended,
+                onClick = { onSelect(value) },
+                shape = SegmentedButtonDefaults.itemShape(index, views.size),
+            ) { Text(stringResource(label)) }
+        }
+    }
 }
 
 /** LF-09: like the system, light or dark, as three connected buttons. */

@@ -23,7 +23,7 @@ The provider and the postal address are in the section **Legal notice**. It also
 
 ## License and libraries
 
-The license of the app is written in English and is shown in English in both languages. Under **Third-party libraries** are all libraries the app is built from, with their license. Tapping a library shows its license text.
+HiveDirector is open source under the Apache License 2.0: you may use, share and change the app as long as you follow the license. The source code is on GitHub. The license is written in English and is shown in English in both languages. Under **Third-party libraries** are all libraries the app is built from, with their license. Tapping a library shows its license text.
 
 ## This manual
 

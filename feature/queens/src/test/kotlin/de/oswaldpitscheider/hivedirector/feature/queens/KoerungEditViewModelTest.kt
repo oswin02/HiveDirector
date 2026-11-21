@@ -11,7 +11,7 @@ import de.oswaldpitscheider.hivedirector.core.model.KoerungTrait
 import de.oswaldpitscheider.hivedirector.core.model.validation.ValidationError
 import de.oswaldpitscheider.hivedirector.core.testing.FakeAttachmentAdder
 import de.oswaldpitscheider.hivedirector.core.testing.FakeKoerungRepository
-import de.oswaldpitscheider.hivedirector.core.testing.FakePremiumAccess
+import de.oswaldpitscheider.hivedirector.core.testing.FakeViewMode
 import de.oswaldpitscheider.hivedirector.core.testing.FakeSyncService
 import de.oswaldpitscheider.hivedirector.core.testing.MainDispatcherExtension
 import de.oswaldpitscheider.hivedirector.core.testing.TEST_CLOCK
@@ -38,11 +38,11 @@ class KoerungEditViewModelTest {
     private val adder = FakeAttachmentAdder()
     private val sync = FakeSyncService()
     private val captured = CapturedPhotos()
-    private val premium = FakePremiumAccess()
+    private val view = FakeViewMode()
     private val q = queen(2024)
 
     private fun viewModel(id: UUID?, queenId: UUID?) =
-        KoerungEditViewModel(id, queenId, results, adder, adder.repository, adder.files, sync, captured, premium, TEST_CLOCK, TEST_ZONE)
+        KoerungEditViewModel(id, queenId, results, adder, adder.repository, adder.files, sync, captured, view, TEST_CLOCK, TEST_ZONE)
 
     private fun newForm() = viewModel(null, q.meta.id)
 
@@ -236,12 +236,12 @@ class KoerungEditViewModelTest {
     }
 
     @Test
-    fun `KO-05 QN-17 a closed gate keeps the papers in view and says that none can be added or removed`() {
+    fun `KO-05 QN-17 the simplified view keeps the papers in view and says that none can be added or removed`() {
         val edit = newForm()
-        assertTrue(edit.state.value.breedingOpen)
+        assertTrue(edit.state.value.extended)
 
-        premium.open.value = false
+        view.extended.value = false
 
-        assertFalse(edit.state.value.breedingOpen)
+        assertFalse(edit.state.value.extended)
     }
 }

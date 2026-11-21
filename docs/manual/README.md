@@ -8,5 +8,5 @@ The manual of the app, one folder per language (`de/`, `en/`), one file per chap
 - Every screen of the [screens list](../05-ui/screens-and-navigation.md) is marked where a chapter describes it: `<!-- screen: Colony detail -->` (the English name of the screens list, in every language).
 - Tips and warnings are quotes that start with a bold word: `> **Tipp:** …`, `> **Achtung:** …`.
 - Pictures are the screenshots of the release in the language of the chapter: `![Caption](../../screenshots/de-6-colonies.png)`.
-- Describe the app as it is, the gate as built; do not promise what is only planned.
+- Describe the app as it is, with both views; do not promise what is only planned.
 - A change that users notice changes the chapter in every language in the same task (CLAUDE.md).

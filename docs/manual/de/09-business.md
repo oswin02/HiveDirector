@@ -2,7 +2,7 @@
 
 Im Bereich **Business** verwaltest du die Seite deines Betriebs, die nicht direkt mit den Bienen zu tun hat: Arbeitszeit, Fahrten, Einnahmen und Ausgaben, Lager, Verkauf und Auswertungen.
 
-> **Hinweis:** Die Business-Module sind zurzeit eine Vorschau. Oben auf der Startseite steht, dass der Bereich später Teil eines kostenpflichtigen Abos wird. Alles rund um deine Bienen bleibt davon unberührt, auch die Honigernte, Aufgaben, Etiketten und die Synchronisation.
+> **Hinweis:** Den Bereich **Business** siehst du nur in der **erweiterten Ansicht**. Du schaltest sie unter **Mehr** → **Einstellungen** → **Ansicht** ein (siehe „Einstellungen“). Deine Einträge bleiben auch in der vereinfachten Ansicht erhalten und werden weiter synchronisiert.
 
 <!-- screen: Sync folders -->
 

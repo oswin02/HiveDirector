@@ -2,7 +2,7 @@ package de.oswaldpitscheider.hivedirector
 
 import de.oswaldpitscheider.hivedirector.feature.sales.SalesRoute
 import de.oswaldpitscheider.hivedirector.feature.money.MoneyRoute
-import de.oswaldpitscheider.hivedirector.navigation.BusinessGateViewModel
+import de.oswaldpitscheider.hivedirector.navigation.ExtendedViewViewModel
 import de.oswaldpitscheider.hivedirector.feature.stock.StockRoute
 import de.oswaldpitscheider.hivedirector.core.testing.stockItem
 import de.oswaldpitscheider.hivedirector.core.testing.stockBooking
@@ -16,7 +16,7 @@ import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import de.oswaldpitscheider.hivedirector.core.testing.FakePremiumAccess
+import de.oswaldpitscheider.hivedirector.core.testing.FakeViewMode
 import de.oswaldpitscheider.hivedirector.feature.logbook.LogbookRoute
 import de.oswaldpitscheider.hivedirector.feature.time.TimeRoute
 import de.oswaldpitscheider.hivedirector.navigation.BusinessEntries
@@ -33,7 +33,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
 
-/** The area Business and its gate (BU-01, BU-02, ADR 0071). */
+/** The area Business, shown in the extended view (BU-01, BU-02, ADR 0083). */
 @RunWith(AndroidJUnit4::class)
 @Config(qualifiers = "w411dp-h891dp")
 class BusinessStartTest {
@@ -53,7 +53,7 @@ class BusinessStartTest {
     fun `BU-01 TT-04 the business start page lists the module Time`() {
         assertEquals(listOf(TimeRoute), BusinessEntries.all.map { it.route }.filterIsInstance<TimeRoute>())
 
-        composeRule.setContent { BusinessStartScreen(BusinessStartState.Open(BusinessEntries.all), onOpen = {}) }
+        composeRule.setContent { BusinessStartScreen(BusinessStartState(BusinessEntries.all), onOpen = {}) }
 
         composeRule.onNode(hasText(text(R.string.business_time))).assertExists()
     }
@@ -62,36 +62,9 @@ class BusinessStartTest {
     fun `BU-01 VL-06 the business start page lists the module Logbook`() {
         assertEquals(listOf(LogbookRoute), BusinessEntries.all.map { it.route }.filterIsInstance<LogbookRoute>())
 
-        composeRule.setContent { BusinessStartScreen(BusinessStartState.Open(BusinessEntries.all), onOpen = {}) }
+        composeRule.setContent { BusinessStartScreen(BusinessStartState(BusinessEntries.all), onOpen = {}) }
 
         composeRule.onNode(hasText(text(R.string.business_logbook))).assertExists()
-    }
-
-    @Test
-    fun `BU-02 an open gate shows the area, a closed one the page about the subscription`() = runBlocking {
-        val premium = FakePremiumAccess(open = true)
-        val viewModel = BusinessStartViewModel(premium, FakeSettingsRepository(), TEST_CLOCK, FakeStockRepository())
-
-        assertTrue(viewModel.state.first() is BusinessStartState.Open)
-
-        premium.open.value = false
-
-        assertEquals(BusinessStartState.Locked, viewModel.state.first())
-    }
-
-    @Test
-    fun `BU-02 the open area says at its top that it is a preview of a paid subscription`() {
-        composeRule.setContent { BusinessStartScreen(BusinessStartState.Open(emptyList()), onOpen = {}) }
-
-        composeRule.onNode(hasText(text(R.string.business_preview), substring = true)).assertExists()
-    }
-
-    @Test
-    fun `BU-02 the locked area shows only the page about the subscription`() {
-        composeRule.setContent { BusinessStartScreen(BusinessStartState.Locked, onOpen = {}) }
-
-        composeRule.onNode(hasText(text(R.string.business_locked), substring = true)).assertExists()
-        composeRule.onAllNodes(hasText(text(R.string.business_preview), substring = true)).assertCountEquals(0)
     }
 
     @Test
@@ -101,19 +74,19 @@ class BusinessStartTest {
             businessFolder.value = "content://business"
             lastBusinessSync.value = last
         }
-        val viewModel = BusinessStartViewModel(FakePremiumAccess(open = true), settings, TEST_CLOCK, FakeStockRepository())
+        val viewModel = BusinessStartViewModel(settings, TEST_CLOCK, FakeStockRepository())
 
-        assertEquals(BusinessFolderHint(last), (viewModel.state.first() as BusinessStartState.Open).folderHint)
+        assertEquals(BusinessFolderHint(last), viewModel.state.first().folderHint)
 
         settings.lastBusinessSync.value = TEST_CLOCK.now()
-        assertEquals(null, (viewModel.state.first() as BusinessStartState.Open).folderHint)
+        assertEquals(null, viewModel.state.first().folderHint)
     }
 
     @Test
     fun `BU-15 the hint on the start page leads to the sync screen`() {
         var opened: Any? = null
         val hint = BusinessFolderHint(java.time.Instant.parse("2026-10-01T08:00:00Z"))
-        composeRule.setContent { BusinessStartScreen(BusinessStartState.Open(emptyList(), hint), onOpen = { opened = it }) }
+        composeRule.setContent { BusinessStartScreen(BusinessStartState(emptyList(), hint), onOpen = { opened = it }) }
 
         composeRule.onNode(hasText(text(R.string.business_folder_stale_action))).performClick()
 
@@ -123,18 +96,18 @@ class BusinessStartTest {
     @Test
     fun `BU-13 without a connected business folder the start page says so, with it it does not`() = runBlocking {
         val settings = FakeSettingsRepository().apply { businessFolder.value = null }
-        val viewModel = BusinessStartViewModel(FakePremiumAccess(open = true), settings, TEST_CLOCK, FakeStockRepository())
+        val viewModel = BusinessStartViewModel(settings, TEST_CLOCK, FakeStockRepository())
 
-        assertTrue((viewModel.state.first() as BusinessStartState.Open).folderMissing)
+        assertTrue(viewModel.state.first().folderMissing)
 
         settings.businessFolder.value = "content://business"
-        assertEquals(false, (viewModel.state.first() as BusinessStartState.Open).folderMissing)
+        assertEquals(false, viewModel.state.first().folderMissing)
     }
 
     @Test
     fun `BU-13 LF-25 the hint about the missing folder is a line with one action that leads to the sync screen`() {
         var opened: Any? = null
-        composeRule.setContent { BusinessStartScreen(BusinessStartState.Open(emptyList(), folderMissing = true), onOpen = { opened = it }) }
+        composeRule.setContent { BusinessStartScreen(BusinessStartState(emptyList(), folderMissing = true), onOpen = { opened = it }) }
 
         composeRule.onNode(hasText(text(R.string.business_folder_missing))).assertExists()
         composeRule.onNode(hasText(text(R.string.business_folder_connect))).performClick()
@@ -146,7 +119,7 @@ class BusinessStartTest {
     fun `BU-01 ST-09 the business start page lists the module Stock`() {
         assertEquals(listOf(StockRoute()), BusinessEntries.all.map { it.route }.filterIsInstance<StockRoute>())
 
-        composeRule.setContent { BusinessStartScreen(BusinessStartState.Open(BusinessEntries.all), onOpen = {}) }
+        composeRule.setContent { BusinessStartScreen(BusinessStartState(BusinessEntries.all), onOpen = {}) }
 
         composeRule.onNode(hasText(text(R.string.business_stock))).assertExists()
     }
@@ -155,7 +128,7 @@ class BusinessStartTest {
     fun `BU-01 MO-06 the business start page lists the module Income and expenses`() {
         assertEquals(listOf(MoneyRoute), BusinessEntries.all.map { it.route }.filterIsInstance<MoneyRoute>())
 
-        composeRule.setContent { BusinessStartScreen(BusinessStartState.Open(BusinessEntries.all), onOpen = {}) }
+        composeRule.setContent { BusinessStartScreen(BusinessStartState(BusinessEntries.all), onOpen = {}) }
 
         composeRule.onNode(hasText(text(R.string.business_money))).assertExists()
     }
@@ -164,7 +137,7 @@ class BusinessStartTest {
     fun `BU-01 SA-07 the business start page lists the module Sales`() {
         assertEquals(listOf(SalesRoute), BusinessEntries.all.map { it.route }.filterIsInstance<SalesRoute>())
 
-        composeRule.setContent { BusinessStartScreen(BusinessStartState.Open(BusinessEntries.all), onOpen = {}) }
+        composeRule.setContent { BusinessStartScreen(BusinessStartState(BusinessEntries.all), onOpen = {}) }
 
         composeRule.onNode(hasText(text(R.string.business_sales))).assertExists()
     }
@@ -172,16 +145,16 @@ class BusinessStartTest {
     @Test
     fun `ST-10 the start page counts the active items at or below their minimum`() = runBlocking {
         val stock = FakeStockRepository()
-        val viewModel = BusinessStartViewModel(FakePremiumAccess(open = true), FakeSettingsRepository(), TEST_CLOCK, stock)
+        val viewModel = BusinessStartViewModel(FakeSettingsRepository(), TEST_CLOCK, stock)
         stock.items.value = listOf(stockItem("Glas", minimumMilli = 10_000), stockItem("Deckel", minimumMilli = 5_000), stockItem("Alt", minimumMilli = 1_000, active = false))
         stock.bookings.value = listOf(stockBooking(stock.items.value[0], 4_000), stockBooking(stock.items.value[1], 6_000))
 
-        assertEquals(1, (viewModel.state.first() as BusinessStartState.Open).lowStock)
+        assertEquals(1, viewModel.state.first().lowStock)
     }
 
     @Test
     fun `ST-10 without items at or below their minimum the start page has no hint`() {
-        composeRule.setContent { BusinessStartScreen(BusinessStartState.Open(emptyList(), lowStock = 0), onOpen = {}) }
+        composeRule.setContent { BusinessStartScreen(BusinessStartState(emptyList(), lowStock = 0), onOpen = {}) }
 
         composeRule.onAllNodes(hasText(text(R.string.business_low_stock_action))).assertCountEquals(0)
     }
@@ -189,7 +162,7 @@ class BusinessStartTest {
     @Test
     fun `ST-10 the hint on the start page opens the stock list filtered to the low items`() {
         var opened: Any? = null
-        composeRule.setContent { BusinessStartScreen(BusinessStartState.Open(emptyList(), lowStock = 2), onOpen = { opened = it }) }
+        composeRule.setContent { BusinessStartScreen(BusinessStartState(emptyList(), lowStock = 2), onOpen = { opened = it }) }
 
         composeRule.onNode(hasText(text(R.string.business_low_stock_action))).performClick()
 
@@ -197,14 +170,13 @@ class BusinessStartTest {
     }
 
     @Test
-    fun `BU-02 ST-06 the gate for the stock choice of a filling follows the premium access`() = runBlocking {
-        val premium = FakePremiumAccess(open = false)
-        val gate = BusinessGateViewModel(premium)
+    fun `BU-02 ST-06 the stock choice of a filling follows the view`() = runBlocking {
+        val view = FakeViewMode(extended = false)
+        val extended = ExtendedViewViewModel(view)
 
-        assertEquals(false, gate.open.value)
+        assertEquals(false, extended.extended.value)
 
-        premium.open.value = true
-        assertEquals(true, gate.open.first { it })
+        view.extended.value = true
+        assertEquals(true, extended.extended.first { it })
     }
 }
-

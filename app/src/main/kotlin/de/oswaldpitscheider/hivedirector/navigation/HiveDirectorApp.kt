@@ -142,6 +142,8 @@ import de.oswaldpitscheider.hivedirector.feature.reminders.R as RemindersR
 fun HiveDirectorApp(
     backStack: AppBackStack,
     onExit: () -> Unit,
+    /** BU-02: the extended view shows the area Business in the bar. */
+    extendedView: Boolean = true,
     noPositionShared: Boolean = false,
     onDismissNoPositionShared: () -> Unit = {},
     resolvingShared: Boolean = false,
@@ -167,7 +169,7 @@ fun HiveDirectorApp(
     NavigationSuiteScaffold(
         navigationSuiteType = type,
         navigationItems = {
-            NavArea.entries.forEach { area ->
+            NavArea.shown(extendedView).forEach { area ->
                 NavigationSuiteItem(
                     selected = area == state.area,
                     onClick = { backStack.selectArea(area) },
@@ -316,9 +318,9 @@ fun HiveDirectorApp(
                     scanRemovals = { backStack.navigate(ScanRemovalRoute) },
                     printContainerLabels = { backStack.navigate(ContainerLabelsRoute(it)) },
                     // ST-06: the stock choice sits in the filling form, but only while the business area is open (BU-02, BU-03).
-                    fillingItems = { items, onChange, isNew -> BusinessGated { FillingItemChoice(items, onChange, isNew) } },
+                    fillingItems = { items, onChange, isNew -> ExtendedOnly { FillingItemChoice(items, onChange, isNew) } },
                     // SA-11: the stock and sales of a batch, only while the business area is open (BU-02, BU-03).
-                    batchBusinessLink = { batchId -> BusinessGated { BatchStockLink(batchId) { backStack.navigate(BatchSalesRoute(it)) } } },
+                    batchBusinessLink = { batchId -> ExtendedOnly { BatchStockLink(batchId) { backStack.navigate(BatchSalesRoute(it)) } } },
                     scanContainer = { backStack.navigate(ScanContainerPickRoute) },
                     containerTasks = { containerId ->
                         val subject = TaskSubject.Container(containerId)

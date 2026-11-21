@@ -2,6 +2,8 @@
 
 The area **Breeding** is for those who keep track of their queens and make new colonies. It has three modules: **Queens**, **Colony formation** and **Formed colonies**. On the right are the number of active queens and of the colonies you formed this year.
 
+> **Note:** The breeding functions (Varroa tests, assessments, Körung, traits, yield and pedigree) show only in the **extended view** (see "Settings"). Recording queens and forming colonies work in both views.
+
 <!-- screen: Queens -->
 
 ![The start page of Breeding](../../screenshots/en-29-breeding.png)

@@ -10,7 +10,7 @@ import de.oswaldpitscheider.hivedirector.core.model.Attachment
 import de.oswaldpitscheider.hivedirector.core.model.AttachmentKind
 import de.oswaldpitscheider.hivedirector.core.model.CapturedPhotos
 import de.oswaldpitscheider.hivedirector.core.model.Clock
-import de.oswaldpitscheider.hivedirector.core.model.PremiumAccess
+import de.oswaldpitscheider.hivedirector.core.model.ViewMode
 import de.oswaldpitscheider.hivedirector.core.model.attachment.AttachmentAdder
 import de.oswaldpitscheider.hivedirector.core.model.repository.AttachmentRepository
 import de.oswaldpitscheider.hivedirector.core.model.sync.AttachmentFiles
@@ -73,8 +73,8 @@ data class KoerungState(
     val counted: Map<KoerungTrait, KoerungCounted> = emptyMap(),
     /** KO-07: the classes outside their limits, in the order of the form. */
     val outside: List<KoerungCount> = emptyList(),
-    /** QN-17: false when the gate is closed: the papers stay in view, none can be added or removed. */
-    val breedingOpen: Boolean = true,
+    /** QN-17: false in the simplified view: the papers stay in view, none can be added or removed. */
+    val extended: Boolean = true,
     val errors: Map<KoerungField, ValidationError> = emptyMap(),
     val confirmingDelete: Boolean = false,
     val closed: Boolean = false,
@@ -91,7 +91,7 @@ class KoerungEditViewModel @AssistedInject constructor(
     files: AttachmentFiles,
     sync: SyncService,
     captured: CapturedPhotos,
-    premium: PremiumAccess,
+    view: ViewMode,
     clock: Clock,
     zones: TimeZoneProvider,
 ) : ViewModel() {
@@ -115,7 +115,7 @@ class KoerungEditViewModel @AssistedInject constructor(
 
     init {
         papers.owner(id)
-        viewModelScope.launch { premium.open.collect { open -> _state.update { it.copy(breedingOpen = open) } } }
+        viewModelScope.launch { view.extended.collect { open -> _state.update { it.copy(extended = open) } } }
         if (id != null) {
             viewModelScope.launch {
                 val result = results.observe(id).first()

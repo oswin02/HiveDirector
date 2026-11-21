@@ -1,11 +1,11 @@
 # HiveDirector – Cyber Resilience
 
-As of: 2026-11-12. Status: draft. The decisions in it were agreed with the project owner on 2026-11-12. The legal reading is based on summaries of Regulation (EU) 2024/2847 (Cyber Resilience Act, CRA) and has not been checked against the text or by a lawyer; check the points marked *to check* before relying on them.
+As of: 2026-11-20. Status: draft. The decisions in it were agreed with the project owner on 2026-11-12. The legal reading is based on summaries of Regulation (EU) 2024/2847 (Cyber Resilience Act, CRA) and has not been checked against the text or by a lawyer; check the points marked *to check* before relying on them.
 
 How HiveDirector meets the CRA and what it does about security vulnerabilities. The tools are chosen in [ADR 0068](../07-decisions/0068-security-tooling.md), the support period in [ADR 0067](../07-decisions/0067-support-period-of-five-years-or-more.md). The checklist is [issue #97](https://github.com/oswin02/HiveDirector/issues/97).
 
 ## Role and Scope
-- HiveDirector is a product with digital elements that is offered on Google Play, and the premium subscription ([ADR 0036](../07-decisions/0036-business-area-is-premium.md)) makes it a commercial activity. The CRA is treated as applying.
+- HiveDirector is a product with digital elements that is offered on Google Play. *Changed 2026-11-20:* it is free open source software without a sale or a subscription ([ADR 0082](../07-decisions/0082-open-source-under-apache-2.md), [ADR 0083](../07-decisions/0083-simplified-and-extended-view.md)), and the CRA leaves open source software outside a commercial activity out of its scope; whether that holds for a free app on Google Play is *to check*. Until then the CRA is treated as applying.
 - The manufacturer is the owner of the project, Oswald Pitscheider (name and address as in the legal notice, AB-06).
 - The product is in no "important" or "critical" class. The conformity assessment is an internal check by the manufacturer (*to check*).
 - Dates: the duty to report actively exploited vulnerabilities and severe incidents applies since 2026-09-11, all other duties from 2027-12-11. The app is not yet public on Google Play (2026-11-11); this process must work before it is.

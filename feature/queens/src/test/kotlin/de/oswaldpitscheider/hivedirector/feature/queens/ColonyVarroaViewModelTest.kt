@@ -2,7 +2,7 @@ package de.oswaldpitscheider.hivedirector.feature.queens
 
 import de.oswaldpitscheider.hivedirector.core.model.BreedingExclusion
 import de.oswaldpitscheider.hivedirector.core.testing.FakeColonyRepository
-import de.oswaldpitscheider.hivedirector.core.testing.FakePremiumAccess
+import de.oswaldpitscheider.hivedirector.core.testing.FakeViewMode
 import de.oswaldpitscheider.hivedirector.core.testing.FakeQueenRepository
 import de.oswaldpitscheider.hivedirector.core.testing.FakeVarroaTestRepository
 import de.oswaldpitscheider.hivedirector.core.testing.MainDispatcherExtension
@@ -29,9 +29,9 @@ class ColonyVarroaViewModelTest {
     private val tests = FakeVarroaTestRepository()
     private val queens = FakeQueenRepository()
     private val colonies = FakeColonyRepository()
-    private val premium = FakePremiumAccess()
+    private val view = FakeViewMode()
 
-    private fun viewModel(colony: de.oswaldpitscheider.hivedirector.core.model.Colony) = ColonyVarroaViewModel(colony.meta.id, tests, queens, colonies, premium)
+    private fun viewModel(colony: de.oswaldpitscheider.hivedirector.core.model.Colony) = ColonyVarroaViewModel(colony.meta.id, tests, queens, colonies, view)
 
     @Test
     fun `BT-11 both kinds of test are listed on the colony, newest first, with their result`() {
@@ -88,17 +88,17 @@ class ColonyVarroaViewModelTest {
     }
 
     @Test
-    fun `QN-17 a closed gate keeps the tests in view but stops adding and changing the exclusion`() {
+    fun `QN-17 BU-02 the simplified view hides the Varroa section and stops changing the exclusion, the tests stay`() {
         val linde = colony("Linde")
         colonies.colonies.value = listOf(linde)
         tests.needleTests.value = listOf(needleTest(linde, "2026-06-01"))
         val viewModel = viewModel(linde)
-        assertTrue(viewModel.state.value.canAdd)
+        assertTrue(viewModel.state.value.extended)
 
-        premium.open.value = false
+        view.extended.value = false
         viewModel.setExclusion(BreedingExclusion.OTHER)
 
-        assertFalse(viewModel.state.value.canAdd)
+        assertFalse(viewModel.state.value.extended)
         assertEquals(1, viewModel.state.value.rows.size)
         assertNull(viewModel.state.value.exclusion)
     }

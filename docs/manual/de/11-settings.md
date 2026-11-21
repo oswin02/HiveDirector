@@ -4,6 +4,17 @@ Die **Einstellungen** erreichst du unter **Mehr** → **Einstellungen**. Sie gel
 
 <!-- screen: Settings -->
 
+## Ansicht
+
+Ganz oben wählst du die **Ansicht** dieses Telefons:
+
+1. **Vereinfacht** (voreingestellt) zeigt alles rund um deine Bienen: Völker, Beuten, Durchsichten, Behandlungen, Honigernte, Aufgaben, Königinnen und Völkerbildung.
+2. **Erweitert** zeigt zusätzlich den Bereich **Business** in der Leiste unten (Zeit, Fahrtenbuch, Einnahmen und Ausgaben, Lager, Verkauf, Auswertungen) und die Zuchtfunktionen: Varroa-Tests und Beurteilung auf der Seite eines Volks, Körung, Merkmale, Ertrag und Stammbaum auf der Seite einer Königin.
+
+Beim Umschalten geht nichts verloren: Einträge bleiben gespeichert, werden weiter synchronisiert und sind in der erweiterten Ansicht sofort wieder da. Jedes Telefon hat seine eigene Ansicht.
+
+> **Tipp:** Hattest du vor dem Update schon Einträge im Bereich Business oder Zuchtdaten auf dem Telefon, startet es einmalig in der erweiterten Ansicht.
+
 ## Durchsichten und Benachrichtigungen
 
 - **Durchsichtsintervall nach Saison:** Wie viele Tage zwischen zwei Durchsichten liegen sollen, für Völker ohne eigenes Intervall. Jeder Zeitraum gilt ab seinem Tag (**Tag**, **Ab Monat**) mit seinen **Tagen zwischen Durchsichten**. Mit **Zeitraum hinzufügen** und **Zeitraum entfernen** passt du sie an, 1 bis 60 Tage. Voreingestellt sind 7 Tage von April bis Juli und 14 Tage sonst.

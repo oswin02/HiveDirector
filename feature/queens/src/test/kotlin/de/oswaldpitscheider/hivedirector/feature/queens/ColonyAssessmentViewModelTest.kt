@@ -1,7 +1,7 @@
 package de.oswaldpitscheider.hivedirector.feature.queens
 
 import de.oswaldpitscheider.hivedirector.core.testing.FakeBreedingAssessmentRepository
-import de.oswaldpitscheider.hivedirector.core.testing.FakePremiumAccess
+import de.oswaldpitscheider.hivedirector.core.testing.FakeViewMode
 import de.oswaldpitscheider.hivedirector.core.testing.MainDispatcherExtension
 import de.oswaldpitscheider.hivedirector.core.testing.TEST_CLOCK
 import de.oswaldpitscheider.hivedirector.core.testing.TEST_ZONE
@@ -22,7 +22,7 @@ class ColonyAssessmentViewModelTest {
     val main = MainDispatcherExtension()
 
     private val assessments = FakeBreedingAssessmentRepository()
-    private val premium = FakePremiumAccess()
+    private val view = FakeViewMode()
     private val linde = colony("Linde")
     private val other = colony("Akazie")
 
@@ -34,7 +34,7 @@ class ColonyAssessmentViewModelTest {
             assessment(other, 2025, winteringIn = 9, winteringOut = 9),
         )
 
-        val rows = ColonyAssessmentViewModel(linde.meta.id, assessments, premium, TEST_CLOCK, TEST_ZONE).state.value.rows
+        val rows = ColonyAssessmentViewModel(linde.meta.id, assessments, view, TEST_CLOCK, TEST_ZONE).state.value.rows
 
         assertEquals(listOf(2025, 2024), rows.map { it.assessment.year })
         assertNull(rows[0].hardiness)
@@ -46,7 +46,7 @@ class ColonyAssessmentViewModelTest {
     fun `BT-06 a colony without an assessment lists none`() {
         assessments.assessments.value = listOf(assessment(other, 2025))
 
-        assertEquals(emptyList<Any>(), ColonyAssessmentViewModel(linde.meta.id, assessments, premium, TEST_CLOCK, TEST_ZONE).state.value.rows)
+        assertEquals(emptyList<Any>(), ColonyAssessmentViewModel(linde.meta.id, assessments, view, TEST_CLOCK, TEST_ZONE).state.value.rows)
     }
 
     @Test
@@ -58,21 +58,21 @@ class ColonyAssessmentViewModelTest {
             assessment(linde, 2023),
         )
 
-        val rows = ColonyAssessmentViewModel(linde.meta.id, assessments, premium, TEST_CLOCK, TEST_ZONE).state.value.rows
+        val rows = ColonyAssessmentViewModel(linde.meta.id, assessments, view, TEST_CLOCK, TEST_ZONE).state.value.rows
 
         // Today is 31 October 2026: the spring after the in-wintering of 2026 has not come yet.
         assertEquals(listOf(2026 to false, 2025 to true, 2024 to false, 2023 to false), rows.map { it.assessment.year to it.outWinteringOpen })
     }
 
     @Test
-    fun `QN-17 a closed gate keeps the assessments in view but stops adding`() {
+    fun `QN-17 BU-02 the simplified view hides the assessment section, the assessments stay`() {
         assessments.assessments.value = listOf(assessment(linde, 2025, winteringIn = 9))
-        val viewModel = ColonyAssessmentViewModel(linde.meta.id, assessments, premium, TEST_CLOCK, TEST_ZONE)
-        assertTrue(viewModel.state.value.canAdd)
+        val viewModel = ColonyAssessmentViewModel(linde.meta.id, assessments, view, TEST_CLOCK, TEST_ZONE)
+        assertTrue(viewModel.state.value.extended)
 
-        premium.open.value = false
+        view.extended.value = false
 
-        assertFalse(viewModel.state.value.canAdd)
+        assertFalse(viewModel.state.value.extended)
         assertEquals(1, viewModel.state.value.rows.size)
     }
 }

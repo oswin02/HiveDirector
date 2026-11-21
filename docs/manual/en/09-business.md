@@ -2,7 +2,7 @@
 
 In the area **Business** you manage the side of your operation that has no direct connection to the bees: working time, trips, income and expenses, stock, sales and evaluations.
 
-> **Note:** The business modules are currently a preview. At the top of the start page it says that the area becomes part of a paid subscription later. Everything about your bees stays unaffected, also the honey harvest, tasks, labels and the sync.
+> **Note:** You see the area **Business** only in the **extended view**. Switch it on under **More** → **Settings** → **View** (see "Settings"). Your records stay in the simplified view too and keep syncing.
 
 <!-- screen: Sync folders -->
 

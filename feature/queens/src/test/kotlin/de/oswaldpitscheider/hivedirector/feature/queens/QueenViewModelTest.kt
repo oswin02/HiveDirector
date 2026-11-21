@@ -10,7 +10,7 @@ import de.oswaldpitscheider.hivedirector.core.testing.FakeAttachmentRepository
 import de.oswaldpitscheider.hivedirector.core.testing.FakeHarvestRemovalRepository
 import de.oswaldpitscheider.hivedirector.core.testing.FakeInspectionRepository
 import de.oswaldpitscheider.hivedirector.core.testing.FakeKoerungRepository
-import de.oswaldpitscheider.hivedirector.core.testing.FakePremiumAccess
+import de.oswaldpitscheider.hivedirector.core.testing.FakeViewMode
 import de.oswaldpitscheider.hivedirector.core.testing.inspectionWithTraits
 import de.oswaldpitscheider.hivedirector.core.testing.koerungReport
 import de.oswaldpitscheider.hivedirector.core.testing.koerungResult
@@ -51,9 +51,9 @@ class QueenViewModelTest {
     private val koerungRepo = FakeKoerungRepository()
     private val attachmentRepo = FakeAttachmentRepository()
     private val inspectionRepo = FakeInspectionRepository()
-    private val premium = FakePremiumAccess()
+    private val view = FakeViewMode()
 
-    private fun viewModel(id: UUID) = QueenViewModel(id, queens, colonies, varroa, removals, assessmentRepo, koerungRepo, attachmentRepo, inspectionRepo, premium, TEST_CLOCK, TEST_ZONE)
+    private fun viewModel(id: UUID) = QueenViewModel(id, queens, colonies, varroa, removals, assessmentRepo, koerungRepo, attachmentRepo, inspectionRepo, view, TEST_CLOCK, TEST_ZONE)
 
     private val QueenViewModel.page get() = state.value.page!!
 
@@ -243,16 +243,16 @@ class QueenViewModelTest {
     }
 
     @Test
-    fun `QN-17 the page says whether the breeding functions are open, a closed gate keeps the results in view`() {
+    fun `QN-17 BU-02 the page says whether the breeding functions show, the simplified view hides them and the results stay`() {
         val q = queen(2024)
         queens.queens.value = listOf(q)
         koerungRepo.results.value = listOf(koerungResult(q, "2026-09-10"))
         val viewModel = viewModel(q.meta.id)
-        assertTrue(viewModel.page.breedingOpen)
+        assertTrue(viewModel.page.extended)
 
-        premium.open.value = false
+        view.extended.value = false
 
-        assertTrue(!viewModel.page.breedingOpen)
+        assertTrue(!viewModel.page.extended)
         assertEquals(1, viewModel.page.koerung.size)
     }
 

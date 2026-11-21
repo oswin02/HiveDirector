@@ -16,6 +16,24 @@ How to write entries (docs/04-architecture/tech-stack-and-build.md#release-notes
 
 ## [Unreleased]
 
+### Deutsch
+
+#### Neu
+- HiveDirector ist jetzt Open Source unter der Apache-Lizenz 2.0, kostenlos, ohne Werbung und ohne In-App-Käufe.
+- Ansicht: In den Einstellungen wählst du zwischen **Vereinfacht** (voreingestellt) und **Erweitert**. Die erweiterte Ansicht zeigt zusätzlich den Bereich Business und die Zuchtfunktionen (Varroa-Tests, Beurteilung, Körung, Merkmale, Ertrag und Stammbaum). Deine Einträge bleiben in beiden Ansichten erhalten. Wer schon Business- oder Zuchtdaten auf dem Telefon hat, startet einmalig in der erweiterten Ansicht.
+
+#### Verbessert
+- Der Hinweis, dass der Bereich Business später kostenpflichtig wird, entfällt.
+
+### English
+
+#### New
+- HiveDirector is now open source under the Apache License 2.0, free of charge, without ads and without in-app purchases.
+- View: in the settings you choose between **Simplified** (the default) and **Extended**. The extended view also shows the business area and the breeding functions (Varroa tests, assessments, Körung, traits, yield and pedigree). Your records stay in both views. A phone that already holds business or breeding data starts once in the extended view.
+
+#### Improved
+- The note that the business area will become paid later is gone.
+
 ## [0.30.2] – 2026-11-20
 
 ### Deutsch

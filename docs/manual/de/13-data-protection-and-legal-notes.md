@@ -23,7 +23,7 @@ Der Anbieter und seine Anschrift stehen im Abschnitt **Impressum**. Dort steht a
 
 ## Lizenz und Bibliotheken
 
-Die Lizenz der App ist auf Englisch verfasst und wird in beiden Sprachen auf Englisch gezeigt. Unter **Bibliotheken anderer Anbieter** stehen alle Bibliotheken, aus denen die App gebaut ist, mit ihrer Lizenz. Ein Tipp auf eine Bibliothek zeigt ihren Lizenztext.
+HiveDirector ist Open Source unter der Apache-Lizenz 2.0: Du darfst die App nutzen, weitergeben und verändern, solange du die Lizenz beachtest. Den Quelltext gibt es auf GitHub. Die Lizenz ist auf Englisch verfasst und wird in beiden Sprachen auf Englisch gezeigt. Unter **Bibliotheken anderer Anbieter** stehen alle Bibliotheken, aus denen die App gebaut ist, mit ihrer Lizenz. Ein Tipp auf eine Bibliothek zeigt ihren Lizenztext.
 
 ## Diese Anleitung
 

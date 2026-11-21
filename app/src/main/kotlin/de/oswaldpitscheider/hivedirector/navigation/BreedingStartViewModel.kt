@@ -23,7 +23,7 @@ import javax.inject.Inject
 /** A module of the area Breeding on its start page: a line with an optional [count] (CF-01). */
 data class BreedingModule(@param:StringRes val title: Int, val route: NavKey, val count: Int?)
 
-/** CF-01, CF-15: the three modules of the area Breeding; nothing here depends on the gate. */
+/** CF-01, CF-15: the three modules of the area Breeding; nothing here depends on the view. */
 @HiltViewModel
 class BreedingStartViewModel @Inject constructor(
     queens: QueenRepository,

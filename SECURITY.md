@@ -1,6 +1,6 @@
 # Security Policy / Sicherheitsrichtlinie
 
-The policy is also on the website: https://hivedirector.app/security/ (this repository is private).
+The policy is also on the website: https://hivedirector.app/security/. Please report vulnerabilities privately as described here, not in a public issue.
 
 ## English
 Found a security vulnerability in HiveDirector? Please write to **hivedirector@proton.me** (German, English or Italian).

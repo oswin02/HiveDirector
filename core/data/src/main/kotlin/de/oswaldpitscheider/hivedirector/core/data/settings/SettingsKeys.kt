@@ -11,6 +11,7 @@ internal object SettingsKeys {
     val LABEL_PAGE = stringPreferencesKey("labelPage")
     val WALLPAPER_COLOURS = booleanPreferencesKey("wallpaperColours")
     val THEME_MODE = stringPreferencesKey("themeMode")
+    val EXTENDED_VIEW = booleanPreferencesKey("extendedView")
     val ONLY_MINE = booleanPreferencesKey("onlyMine")
     val LAST_AREA = stringPreferencesKey("lastArea")
     val LABEL_APP_LINE = booleanPreferencesKey("labelAppLine")

@@ -1,5 +1,6 @@
 package de.oswaldpitscheider.hivedirector.feature.settings
 
+import de.oswaldpitscheider.hivedirector.core.model.ViewMode
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -54,6 +55,8 @@ data class SettingsState(
     val wallpaperColours: Boolean = false,
     /** LF-09: light, dark or like the system. */
     val themeMode: ThemeMode = ThemeMode.SYSTEM,
+    /** BU-02: the extended view with the business area and the breeding functions. */
+    val extendedView: Boolean = false,
     /** QR-29: the line with the app icon on the labels. */
     val labelAppLine: Boolean = true,
     /** QR-56: the consent for Google's scanning library. */
@@ -72,7 +75,7 @@ data class SettingsState(
 
 /** Device settings: season default intervals (RM-03), the time of day for notifications (RM-31), the label page (QR-11) and the colours (LF-01). */
 @HiltViewModel
-class SettingsViewModel @Inject constructor(private val settings: SettingsRepository) : ViewModel() {
+class SettingsViewModel @Inject constructor(private val settings: SettingsRepository, private val view: ViewMode) : ViewModel() {
 
     private val _state = MutableStateFlow(SettingsState())
     val state: StateFlow<SettingsState> = _state.asStateFlow()
@@ -91,6 +94,9 @@ class SettingsViewModel @Inject constructor(private val settings: SettingsReposi
         }
         viewModelScope.launch {
             settings.wallpaperColours.collect { on -> _state.update { it.copy(wallpaperColours = on) } }
+        }
+        viewModelScope.launch {
+            view.extended.collect { on -> _state.update { it.copy(extendedView = on) } }
         }
         viewModelScope.launch {
             settings.scannerConsent.collect { agreed -> _state.update { it.copy(scannerConsent = agreed) } }
@@ -190,6 +196,11 @@ class SettingsViewModel @Inject constructor(private val settings: SettingsReposi
 
     fun setLabelCodes(codes: LabelCodes) {
         viewModelScope.launch { settings.setLabelCodes(codes) }
+    }
+
+    /** BU-02: switches between the simplified and the extended view. */
+    fun setExtendedView(on: Boolean) {
+        viewModelScope.launch { view.setExtended(on) }
     }
 
     fun setWallpaperColours(on: Boolean) {

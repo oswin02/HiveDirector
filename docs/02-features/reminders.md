@@ -1,6 +1,6 @@
 # Feature – Reminders and Treatments
 
-As of: 2026-11-19. Status: binding. Derived from the requirements and the data model; criteria beyond them were confirmed by the project owner on 2026-10-29.
+As of: 2026-11-20. Status: binding. Derived from the requirements and the data model; criteria beyond them were confirmed by the project owner on 2026-10-29.
 
 Setting a reminder is an MVP flow with a Compose UI test (see [testing strategy](../06-quality/testing-strategy.md)). Fields: [data model](../03-domain/data-model.md#reminder). Calculations: [data model](../03-domain/data-model.md#calculated-values).
 
@@ -67,7 +67,7 @@ flowchart TD
 | RM-37 | The app shows an overview of everything due, sorted by date, with overdue items first: the next inspection of every active colony, withdrawal periods not yet ended, open out-winterings of the breeding assessments (RM-40), and open reminders, without a time limit. Done reminders are listed separately below. |
 | RM-38 | On a day with due items, the app shows one notification at the reminder time that sums up the inspections due, the ends of withdrawal periods, the open out-winterings and the reminders ([ADR 0022](../07-decisions/0022-one-daily-alarm.md)). *Changed 2026-11-02:* previously one notification per item (LO-11). |
 | RM-39 | Notifications missed while the phone was off or without the exact alarm permission are not shown afterwards; the items show as overdue in the overview. |
-| RM-40 | For an active colony whose breeding assessment of a year has an in-wintering and no out-wintering, the overview lists "Out-wintering <year> open" with the date 1 March of the following year (the spring of the out-wintering, BT-06). From that day the item is overdue until the out-wintering is entered; items with a later date are listed as coming. Tapping it opens the form of that assessment. A colony that is not active, or a deleted assessment, has no item. With a closed gate (QN-17) the item is not listed, because it leads into a breeding function. |
+| RM-40 | For an active colony whose breeding assessment of a year has an in-wintering and no out-wintering, the overview lists "Out-wintering <year> open" with the date 1 March of the following year (the spring of the out-wintering, BT-06). From that day the item is overdue until the out-wintering is entered; items with a later date are listed as coming. Tapping it opens the form of that assessment. A colony that is not active, or a deleted assessment, has no item. In the simplified view (QN-17) the item is not listed, because it leads into a breeding function (*changed 2026-11-20*, ADR 0083). |
 
 ## Out of Scope
 - Weather-based reminders

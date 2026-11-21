@@ -42,4 +42,10 @@ class TopLevelDestinationTest {
             TopLevelDestination.entries.map { it.root },
         )
     }
+
+    @Test
+    fun `BU-02 the simplified view leaves the area business out of the bar, the extended view shows every area`() {
+        assertEquals(listOf(NavArea.BEES, NavArea.DUE, NavArea.BREEDING, NavArea.MORE), NavArea.shown(extended = false))
+        assertEquals(NavArea.entries, NavArea.shown(extended = true))
+    }
 }

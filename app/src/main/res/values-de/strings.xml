@@ -22,10 +22,8 @@
         <item quantity="one">%d Artikel hat höchstens den Mindestbestand.</item>
         <item quantity="other">%d Artikel haben höchstens den Mindestbestand.</item>
     </plurals>
-    <string name="business_preview">Vorschau: Der Bereich Business wird später Teil eines kostenpflichtigen Abos. Alles rund um deine Bienen bleibt kostenlos.</string>
     <string name="business_folder_stale">Der Business-Ordner wurde seit %1$s nicht mehr synchronisiert. Geld, Kunden und Verkäufe auf diesem Handy sind der Stand von diesem Tag.</string>
     <string name="business_folder_stale_action">Sync öffnen</string>
-    <string name="business_locked">Der Bereich Business gehört zum Abo. Deine Einträge bleiben auf dem Telefon und werden weiter synchronisiert; hinzufügen oder ändern kannst du erst mit aktivem Abo. Alles rund um deine Bienen bleibt kostenlos.</string>
     <string name="scan_hive">Beute scannen</string>
     <string name="more_hives">Beuten</string>
     <string name="more_harvest">Honigernte</string>

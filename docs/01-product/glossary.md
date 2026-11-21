@@ -1,6 +1,6 @@
 # HiveDirector – Glossary
 
-As of: 2026-11-19. Status: binding.
+As of: 2026-11-20. Status: binding.
 
 English terms are used in code, documents and the English UI. German terms are used in the German UI.
 
@@ -24,7 +24,8 @@ English terms are used in code, documents and the English UI. German terms are u
 | Extractor | Schleuder | The honey extractor used for a batch |
 | Task | Aufgabe | Something to do by a date, for a colony, an apiary or neither, optionally with a person in charge; up to 0.11 "reminder" |
 | Person | Person | Someone who works in the operation; not an account |
-| Business area | Bereich Business | The premium part of the app: working hours, vehicle logbook and later money and stock ([ADR 0036](../07-decisions/0036-business-area-is-premium.md)) |
+| Extended view | Erweiterte Ansicht | The view of a device that shows the business area and the breeding functions; the simplified view hides them (BU-02) |
+| Business area | Bereich Business | The part of the app for running an operation: working hours, vehicle logbook, money, stock, sales and evaluations; shown in the extended view ([ADR 0083](../07-decisions/0083-simplified-and-extended-view.md)) |
 | Time entry | Zeiteintrag | The working time of a person on a day, with an activity (TT-01) |
 | Trip | Fahrt | A drive with a vehicle, with distance and purpose, in the vehicle logbook (VL-02) |
 | Person folder | Personenordner | The sync folder with the file of one person's hours and trips (BU-04) |

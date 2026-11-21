@@ -53,8 +53,8 @@ class BreedingStartViewModelTest {
     }
 
     @Test
-    fun `CF-15 the modules are the same, whatever the gate says`() = runTest {
-        // The page has no access to the gate: nothing is hidden, nothing locked.
+    fun `CF-15 the modules are the same in both views`() = runTest {
+        // The page has no access to the view: nothing is hidden, nothing locked.
         val modules = viewModel.state.first { it.isNotEmpty() }
 
         assertEquals(3, modules.size)

@@ -53,6 +53,12 @@ class DataStoreSettingsRepository(
         dataStore.edit { it[SettingsKeys.LABEL_PAGE] = LabelPageText.format(value) }
     }
 
+    override val extendedView: Flow<Boolean?> = dataStore.read { it[SettingsKeys.EXTENDED_VIEW] }
+
+    override suspend fun setExtendedView(on: Boolean) {
+        dataStore.edit { it[SettingsKeys.EXTENDED_VIEW] = on }
+    }
+
     override val themeMode: Flow<ThemeMode> = dataStore.read { prefs ->
         prefs[SettingsKeys.THEME_MODE]?.let { stored -> ThemeMode.entries.firstOrNull { it.name == stored } } ?: ThemeMode.SYSTEM
     }

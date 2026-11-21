@@ -44,6 +44,11 @@ interface SettingsRepository {
 
     suspend fun setLabelCodes(value: LabelCodes)
 
+    /** BU-02, BU-17: whether this device shows the extended view; null until chosen or decided once (ADR 0083). */
+    val extendedView: Flow<Boolean?>
+
+    suspend fun setExtendedView(on: Boolean)
+
     /** Light, dark or like the system; like the system until chosen (LF-09). */
     val themeMode: Flow<ThemeMode>
 

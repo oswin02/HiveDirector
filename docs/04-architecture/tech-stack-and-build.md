@@ -1,6 +1,6 @@
 # HiveDirector – Tech Stack and Build
 
-As of: 2026-11-12. Status: binding.
+As of: 2026-11-20. Status: binding.
 
 The exact versions live in [`gradle/libs.versions.toml`](../../gradle/libs.versions.toml). This document says what is used and why, not which patch version. When rebuilding, take the newest stable versions and update this list if a major version changes.
 
@@ -13,7 +13,7 @@ The exact versions live in [`gradle/libs.versions.toml`](../../gradle/libs.versi
 | Target and compile SDK | 37 |
 | Java/Kotlin bytecode target | 17 |
 | Gradle daemon JVM | 25 (toolchain pinned in `gradle/gradle-daemon-jvm.properties`) |
-| License | Proprietary, see `LICENSE` ([ADR 0025](../07-decisions/0025-proprietary-license.md)) |
+| License | Apache License 2.0, see `LICENSE` and `NOTICE` ([ADR 0082](../07-decisions/0082-open-source-under-apache-2.md)) |
 
 ## Libraries
 | Purpose | Library | Status |

@@ -91,4 +91,8 @@
     <string name="settings_hive_types_error_large">Dieses Gewicht ist zu groß.</string>
     <string name="settings_hive_types_error_format">Gib das Gewicht in kg ein, z. B. 2,5.</string>
     <string name="settings_hive_types_label_size">%1$d × %2$d mm</string>
+    <string name="settings_view">Ansicht</string>
+    <string name="settings_view_simplified">Vereinfacht</string>
+    <string name="settings_view_extended">Erweitert</string>
+    <string name="settings_view_hint">Die erweiterte Ansicht zeigt zusätzlich den Bereich Business (Zeit, Fahrtenbuch, Einnahmen und Ausgaben, Lager, Verkauf, Auswertungen) und die Zuchtfunktionen (Varroa-Tests, Beurteilung, Körung, Stammbaum). Deine Einträge bleiben in beiden Ansichten erhalten.</string>
 </resources>

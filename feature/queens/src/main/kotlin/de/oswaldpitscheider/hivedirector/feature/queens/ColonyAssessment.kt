@@ -31,14 +31,15 @@ fun ColonyAssessment(
     ),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    if (state.loading) return
+    // QN-17, BU-02: a breeding function, only in the extended view.
+    if (state.loading || !state.extended) return
     Column {
         SectionTitle(stringResource(R.string.queens_assessment))
         if (state.rows.isEmpty()) {
             Text(stringResource(R.string.queens_assessment_empty), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(vertical = 8.dp))
         }
         state.rows.forEach { AssessmentRowItem(it, colonyName = null, onClick = { _ -> onOpen(it.assessment.meta.id) }) }
-        if (state.canAdd) OutlinedButton(onClick = onAdd, modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp)) { Text(stringResource(R.string.queens_assessment_add)) }
+        OutlinedButton(onClick = onAdd, modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp)) { Text(stringResource(R.string.queens_assessment_add)) }
     }
 }
 

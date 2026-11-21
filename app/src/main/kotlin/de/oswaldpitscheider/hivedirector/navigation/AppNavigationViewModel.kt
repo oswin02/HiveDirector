@@ -1,5 +1,10 @@
 package de.oswaldpitscheider.hivedirector.navigation
 
+import kotlinx.coroutines.flow.filter
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.SharingStarted
+import de.oswaldpitscheider.hivedirector.core.model.ViewMode
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -34,7 +39,11 @@ class AppNavigationViewModel @Inject constructor(
     private val settings: SettingsRepository,
     private val apiaries: ApiaryRepository,
     private val shortLinks: ShortLinkPosition,
+    view: ViewMode,
 ) : ViewModel() {
+    /** BU-02: whether the bar shows the area Business. */
+    val extended: StateFlow<Boolean> = view.extended.stateIn(viewModelScope, SharingStarted.Eagerly, true)
+
     val backStack = AppBackStack { log.step(Steps.screen(screenName(it))) }
 
     init {
@@ -43,6 +52,12 @@ class AppNavigationViewModel @Inject constructor(
             val last = settings.lastArea.first()
             val count = if (last != null) 0 else apiaries.observeAll().first().size
             backStack.start(StartArea.of(last, count))
+        }
+        // BU-02: the simplified view has no area Business; who is there (or comes back to it) goes to the start area.
+        viewModelScope.launch {
+            combine(extended, backStack.state) { on, state -> !on && state.area == NavArea.BUSINESS }
+                .filter { it }
+                .collect { backStack.select(TopLevelDestination.START) }
         }
         // Every area shown after the first one is remembered; the first is the default, not a choice.
         viewModelScope.launch {

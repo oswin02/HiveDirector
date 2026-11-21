@@ -2,6 +2,8 @@
 
 Der Bereich **Zucht** ist für alle, die ihre Königinnen im Blick behalten und neue Völker bilden. Er hat drei Module: **Königinnen**, **Völkerbildung** und **Gebildete Völker**. Rechts steht die Zahl der aktiven Königinnen und der Völker, die du dieses Jahr gebildet hast.
 
+> **Hinweis:** Die Zuchtfunktionen (Varroa-Tests, Beurteilung, Körung, Merkmale, Ertrag und Stammbaum) siehst du nur in der **erweiterten Ansicht** (siehe „Einstellungen“). Königinnen erfassen und Völker bilden geht in beiden Ansichten.
+
 <!-- screen: Queens -->
 
 ![Die Startseite der Zucht](../../screenshots/de-29-breeding.png)

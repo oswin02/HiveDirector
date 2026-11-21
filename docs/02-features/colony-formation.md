@@ -1,6 +1,6 @@
 # Feature – Colony Formation and the Breeding Area
 
-As of: 2026-11-19. Status: binding for the scope, confirmed by the owner on 2026-11-19. Taken up for milestone M30 with the new bottom bar ([ADR 0078](../07-decisions/0078-bees-and-breeding-areas-in-the-bottom-bar.md)). Decisions of the owner on 2026-11-19: colony formation is more than splits (splits, swarm caught, shaken swarm, purchase, merging); the mother colony, the frames, the queen and follow-up tasks are recorded; it starts from the mother colony and from the new area "Breeding", through the same screen; the new colony goes into an existing empty hive or a new hive made in the same step.
+As of: 2026-11-20. Status: binding for the scope, confirmed by the owner on 2026-11-19. Taken up for milestone M30 with the new bottom bar ([ADR 0078](../07-decisions/0078-bees-and-breeding-areas-in-the-bottom-bar.md)). Decisions of the owner on 2026-11-19: colony formation is more than splits (splits, swarm caught, shaken swarm, purchase, merging); the mother colony, the frames, the queen and follow-up tasks are recorded; it starts from the mother colony and from the new area "Breeding", through the same screen; the new colony goes into an existing empty hive or a new hive made in the same step.
 
 Colonies are formed by splitting one, catching a swarm, buying one or merging two. Until now the colony only carried a label for its origin (`origin`, `originNotes`) that the beekeeper typed after the fact. Colony formation records the event as it happens, in one step: the new colony, its hive, the queen it gets, the link to its mother colony and the tasks that follow, so the line of the colonies (which colony came from which) is known like the pedigree of the queens.
 
@@ -56,10 +56,10 @@ Colonies are formed by splitting one, catching a swarm, buying one or merging tw
 |---|---|
 | CF-14 | A switch "Create follow-up tasks" (on by default) adds ordinary tasks ([reminders](reminders.md), WA-01 to WA-03) for the new colony, due on the date plus the days in the table, in the person in charge of this device. Days confirmed by the owner on 2026-11-19: a split with `QUEEN`: "Check that the queen was accepted" +3, "Look for eggs" +14; with `CELL`: "Check that the queen has hatched" +12, "Look for eggs" +28; with `NONE`: "Check the queen cells" +9, "Look for eggs" +35. `ARTIFICIAL_SWARM` and `SHAKEN_SWARM`: "Check combs built and feeding" +7, "Look for eggs" +14. `SWARM_CAUGHT`, `PURCHASED`, `PACKAGE`: "Check queen, brood and stores" +7. `MERGE`: "Check the merged colony" +7. The task texts name the colony. The tasks are not tied to the formation after they are made. |
 
-### Premium and Sync
+### Views and Sync
 | ID | Criterion |
 |---|---|
-| CF-15 | Colony formation and the area "Breeding" are free, whatever the gate says (BU-03). |
+| CF-15 | Colony formation and the area "Breeding" are part of both views (BU-03). *Changed 2026-11-20:* "both views" instead of "whatever the gate says" (ADR 0083). |
 | CF-16 | Formations sync like the other records of the beekeeping file ([sync](sync.md)): two devices that form a colony from the same mother colony produce two colonies and two formations. A formation of a colony that arrives deleted is deleted with it (SY-15). |
 | CF-17 | Reading and writing formations adds their changes to the error trail without content (error log); the new table is in `RecordChangeTrail.TABLES`; a note, a text of the source or a name is never part of a message. |
 

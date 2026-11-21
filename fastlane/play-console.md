@@ -56,6 +56,6 @@ Not collected: location (the app reads it on the device only when the beekeeper 
 | Default language | German (de-DE), with English (en-US) |
 | App or game | App |
 | Category | Productivity |
-| Free or paid | Decided by the owner |
+| Free or paid | Free, without in-app purchases or ads; the app is open source ([ADR 0082](../docs/07-decisions/0082-open-source-under-apache-2.md)) |
 | Contact email | hivedirector@proton.me (also in `PRIVACY.md`) |
 | Upload | `HiveDirector-X.Y.Z.aab` from the GitHub release |

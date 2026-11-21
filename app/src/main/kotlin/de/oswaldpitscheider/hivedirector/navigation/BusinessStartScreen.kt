@@ -31,7 +31,7 @@ import de.oswaldpitscheider.hivedirector.core.ui.layout.ReadableScaffold
 /** Start screen of the area Business (BU-01). */
 @Composable
 internal fun BusinessStartRoute(onOpen: (NavKey) -> Unit, viewModel: BusinessStartViewModel = hiltViewModel()) {
-    val state by viewModel.state.collectAsState(initial = BusinessStartState.Open(emptyList()))
+    val state by viewModel.state.collectAsState(initial = BusinessStartState(emptyList()))
     BusinessStartScreen(state, onOpen)
 }
 
@@ -39,38 +39,23 @@ internal fun BusinessStartRoute(onOpen: (NavKey) -> Unit, viewModel: BusinessSta
 internal fun BusinessStartScreen(state: BusinessStartState, onOpen: (NavKey) -> Unit) {
     ReadableScaffold(topBar = { AppTopBar(stringResource(R.string.nav_business)) }) { padding ->
         Column(Modifier.padding(padding).verticalScroll(rememberScrollState())) {
-            when (state) {
-                is BusinessStartState.Open -> {
-                    // BU-02: the note is always at the top while the gate is open.
-                    Text(
-                        stringResource(R.string.business_preview),
-                        style = MaterialTheme.typography.bodyMedium,
-                        modifier = Modifier.padding(16.dp),
-                    )
-                    // BU-13, LF-25: the business records stay on this phone until the folder is connected.
-                    if (state.folderMissing) {
-                        HintRow(
-                            stringResource(R.string.business_folder_missing),
-                            action = stringResource(R.string.business_folder_connect),
-                            onAction = { onOpen(SyncRoute) },
-                            modifier = Modifier.padding(horizontal = 16.dp),
-                        )
-                    }
-                    state.folderHint?.let { hint -> FolderHint(hint, onOpenSync = { onOpen(SyncRoute) }) }
-                    if (state.lowStock > 0) LowStockHint(state.lowStock, onOpen = { onOpen(StockRoute(onlyLow = true)) })
-                    state.entries.forEach { entry ->
-                        ListItem(
-                            headlineContent = { Text(stringResource(entry.title)) },
-                            modifier = Modifier.clickable { onOpen(entry.route) },
-                        )
-                        HorizontalDivider()
-                    }
-                }
-                BusinessStartState.Locked -> Text(
-                    stringResource(R.string.business_locked),
-                    style = MaterialTheme.typography.bodyLarge,
-                    modifier = Modifier.padding(16.dp),
+            // BU-13, LF-25: the business records stay on this phone until the folder is connected.
+            if (state.folderMissing) {
+                HintRow(
+                    stringResource(R.string.business_folder_missing),
+                    action = stringResource(R.string.business_folder_connect),
+                    onAction = { onOpen(SyncRoute) },
+                    modifier = Modifier.padding(horizontal = 16.dp),
                 )
+            }
+            state.folderHint?.let { hint -> FolderHint(hint, onOpenSync = { onOpen(SyncRoute) }) }
+            if (state.lowStock > 0) LowStockHint(state.lowStock, onOpen = { onOpen(StockRoute(onlyLow = true)) })
+            state.entries.forEach { entry ->
+                ListItem(
+                    headlineContent = { Text(stringResource(entry.title)) },
+                    modifier = Modifier.clickable { onOpen(entry.route) },
+                )
+                HorizontalDivider()
             }
         }
     }

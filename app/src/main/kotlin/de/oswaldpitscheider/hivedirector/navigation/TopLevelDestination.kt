@@ -20,6 +20,11 @@ enum class NavArea(@param:StringRes val label: Int, @param:DrawableRes val icon:
 
     /** The views of the area, in display order; each keeps its own history (LO-15). */
     val views: List<TopLevelDestination> get() = TopLevelDestination.entries.filter { it.area == this }
+
+    companion object {
+        /** BU-02: the areas the bar shows; the simplified view leaves out "Business". */
+        fun shown(extended: Boolean): List<NavArea> = if (extended) entries else entries - BUSINESS
+    }
 }
 
 /** The views with a start screen each: one per area, two for "Bees" (the switch "Colonies | Apiaries"). */

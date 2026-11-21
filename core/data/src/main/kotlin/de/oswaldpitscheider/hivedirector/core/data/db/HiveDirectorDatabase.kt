@@ -135,6 +135,8 @@ abstract class HiveDirectorDatabase : RoomDatabase() {
 
     abstract fun syncDao(): SyncDao
 
+    abstract fun viewDao(): ViewDao
+
     companion object {
         const val VERSION = 22
 

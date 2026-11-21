@@ -62,7 +62,7 @@ Every feature feeds the error log ([ADR 0030](docs/07-decisions/0030-local-error
 - Commit messages in English only.
 
 ## GitHub Issues
-The repository is the private GitHub repository `oswin02/HiveDirector`, remote `github` ([ADR 0011](docs/07-decisions/0011-github-instead-of-codeberg.md)). Use the `gh` CLI (already logged in). `docs/` stays authoritative; milestones and issues on GitHub mirror the [roadmap](docs/08-delivery/roadmap.md) and the acceptance criteria. Milestone `Mn` = roadmap milestone `Mn`. Issues list their criteria as a checklist.
+The repository is the GitHub repository `oswin02/HiveDirector`, remote `github`, open source under the Apache License 2.0 ([ADR 0082](docs/07-decisions/0082-open-source-under-apache-2.md)) ([ADR 0011](docs/07-decisions/0011-github-instead-of-codeberg.md)). Use the `gh` CLI (already logged in). `docs/` stays authoritative; milestones and issues on GitHub mirror the [roadmap](docs/08-delivery/roadmap.md) and the acceptance criteria. Milestone `Mn` = roadmap milestone `Mn`. Issues list their criteria as a checklist.
 
 Keep existing issues in sync, without asking:
 - Name the issue a task belongs to before starting it.

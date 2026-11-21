@@ -33,6 +33,12 @@ class FakeSettingsRepository : SettingsRepository {
         labelPage.value = value
     }
 
+    override val extendedView = MutableStateFlow<Boolean?>(null)
+
+    override suspend fun setExtendedView(on: Boolean) {
+        extendedView.value = on
+    }
+
     override val themeMode = MutableStateFlow(ThemeMode.SYSTEM)
 
     override suspend fun setThemeMode(mode: ThemeMode) {

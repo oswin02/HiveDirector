@@ -1,6 +1,6 @@
 # 0071 – The Premium Gate Is a Port, and It Is Open as a Preview
 
-Date: 2026-11-12. Status: accepted. Carries out the boundary of [ADR 0036](0036-business-area-is-premium.md); billing stays open.
+Date: 2026-11-12. Status: replaced by [0083](0083-simplified-and-extended-view.md). Carries out the boundary of [ADR 0036](0036-business-area-is-premium.md); billing stays open.
 
 ## Context
 The business area is a premium subscription ([ADR 0036](0036-business-area-is-premium.md)). Earning money on Google Play needs the trader details and the subscription terms ([#99](https://github.com/oswin02/HiveDirector/issues/99)), a price, and a change of the privacy policy, and it is not yet decided how a subscription reaches the other phones of an operation. The first business modules (M25) should not wait for this.

@@ -1,6 +1,6 @@
 # 0036 – The Business Area Is Premium
 
-Date: 2026-11-02. Status: accepted for the boundary; billing is open ([open questions](../08-delivery/open-questions.md#business)).
+Date: 2026-11-02. Status: replaced by [0083](0083-simplified-and-extended-view.md); it was accepted for the boundary, with billing open.
 
 ## Context
 The owner proposed a premium subscription. The app will grow from beekeeping into running an operation: vehicle logbook, working hours, staff, stock, honey sales, income, expenses, invoices and evaluations ([backlog](../08-delivery/backlog.md)). A boundary decides what every beekeeper gets and what is paid.

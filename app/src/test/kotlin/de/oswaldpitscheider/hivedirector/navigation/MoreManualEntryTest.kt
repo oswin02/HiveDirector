@@ -14,7 +14,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
 
-// UM-01, UM-04: the entry "User manual" in More, with no gate in front of it.
+// UM-01, UM-04: the entry "User manual" in More, in both views.
 @RunWith(AndroidJUnit4::class)
 class MoreManualEntryTest {
 
@@ -47,8 +47,8 @@ class MoreManualEntryTest {
     }
 
     @Test
-    fun `UM-04 the screen needs no information about the gate, so the entry is always there`() {
-        // MoreScreen has no parameter for the gate (BU-02): the entry cannot be hidden by it.
+    fun `UM-04 the screen needs no information about the view, so the entry is always there`() {
+        // MoreScreen has no parameter for the view (BU-02): the entry cannot be hidden by it.
         show()
 
         composeRule.onNodeWithText("User manual").assertIsDisplayed()

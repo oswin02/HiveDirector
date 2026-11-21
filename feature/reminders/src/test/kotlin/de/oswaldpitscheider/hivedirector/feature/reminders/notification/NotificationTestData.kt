@@ -4,7 +4,7 @@ import de.oswaldpitscheider.hivedirector.core.testing.FakeBreedingAssessmentRepo
 import de.oswaldpitscheider.hivedirector.core.testing.FakeColonyRepository
 import de.oswaldpitscheider.hivedirector.core.testing.FakeHiveRepository
 import de.oswaldpitscheider.hivedirector.core.testing.FakeInspectionRepository
-import de.oswaldpitscheider.hivedirector.core.testing.FakePremiumAccess
+import de.oswaldpitscheider.hivedirector.core.testing.FakeViewMode
 import de.oswaldpitscheider.hivedirector.core.testing.FakeTaskRepository
 import de.oswaldpitscheider.hivedirector.core.testing.FakeSettingsRepository
 import de.oswaldpitscheider.hivedirector.core.testing.FakeTreatmentRepository
@@ -20,7 +20,7 @@ class FakeDueData {
     val settings = FakeSettingsRepository()
     val hives = FakeHiveRepository().apply { hives.value = emptyList() }
     val assessments = FakeBreedingAssessmentRepository()
-    val premium = FakePremiumAccess()
+    val view = FakeViewMode()
     val computation = RecordingDispatcher()
-    val source = DueItemsSource(colonies, inspections, treatments, tasks, settings, hives, assessments, premium, computation)
+    val source = DueItemsSource(colonies, inspections, treatments, tasks, settings, hives, assessments, view, computation)
 }

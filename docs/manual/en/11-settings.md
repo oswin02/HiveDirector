@@ -4,6 +4,17 @@ You reach the **Settings** under **More** → **Settings**. They apply to this p
 
 <!-- screen: Settings -->
 
+## View
+
+At the very top you choose the **View** of this phone:
+
+1. **Simplified** (the default) shows everything about your bees: colonies, hives, inspections, treatments, honey harvest, tasks, queens and colony formation.
+2. **Extended** also shows the area **Business** in the bar at the bottom (time, logbook, income and expenses, stock, sales, evaluations) and the breeding functions: Varroa tests and assessments on the page of a colony, Körung, traits, yield and pedigree on the page of a queen.
+
+Nothing is lost when you switch: records stay saved, keep syncing and are back at once in the extended view. Each phone has its own view.
+
+> **Tip:** If the phone already held records of the business area or breeding data before the update, it starts once in the extended view.
+
 ## Inspections and notifications
 
 - **Inspection interval by season:** How many days lie between two inspections, for colonies without an interval of their own. Each period applies from its day (**Day**, **From month**) with its **Days between inspections**. With **Add period** and **Remove period** you adjust them, 1 to 60 days. By default 7 days from April to July and 14 days otherwise.

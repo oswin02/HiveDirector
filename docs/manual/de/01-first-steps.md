@@ -13,7 +13,7 @@ Unten findest du fünf Bereiche. Ein Tipp auf den Bereich, in dem du schon bist,
 | Bienen | Deine Völker und Bienenstände. Oben wechselst du mit **Völker** und **Stände** zwischen den beiden Ansichten. |
 | Fällig | Durchsichten, Aufgaben und Wartezeiten, die anstehen. |
 | Zucht | Königinnen, Völkerbildung und gebildete Völker. |
-| Business | Zeit, Fahrtenbuch, Einnahmen und Ausgaben, Bestand, Verkauf und Auswertungen. |
+| Business | Zeit, Fahrtenbuch, Einnahmen und Ausgaben, Bestand, Verkauf und Auswertungen; nur in der erweiterten Ansicht (siehe „Einstellungen“). |
 | Mehr | Beuten, Honigernte, Behandlungsregister, Vorlagen, Synchronisation, Personen, Einstellungen, diese Anleitung und die Infos zur App. |
 
 Der runde Knopf mit dem QR-Symbol öffnet auf den Startseiten den Scanner. Auf großen Bildschirmen steht die Leiste als schmale Spalte am linken Rand, mit denselben Bereichen.

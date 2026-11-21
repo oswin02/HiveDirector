@@ -1,5 +1,6 @@
 package de.oswaldpitscheider.hivedirector.navigation
 
+import de.oswaldpitscheider.hivedirector.core.testing.FakeViewMode
 import de.oswaldpitscheider.hivedirector.core.model.calculation.Redirect
 import de.oswaldpitscheider.hivedirector.core.model.calculation.RedirectSource
 import de.oswaldpitscheider.hivedirector.core.model.calculation.ShortLinkPosition
@@ -34,6 +35,7 @@ class AppNavigationViewModelTest {
     private val log = FakeErrorLog()
     private val settings = FakeSettingsRepository()
     private val apiaries = FakeApiaryRepository()
+    private val view = FakeViewMode(extended = true)
 
     private val navigation by lazy {
         AppNavigationViewModel(
@@ -48,6 +50,7 @@ class AppNavigationViewModelTest {
                 },
                 retryDelayMillis = 0,
             ),
+            view,
         )
     }
 
@@ -189,5 +192,15 @@ class AppNavigationViewModelTest {
         navigation.backStack.select(TopLevelDestination.MORE)
 
         assertEquals("MORE", settings.lastArea.value)
+    }
+
+    @Test
+    fun `BU-02 switching to the simplified view while the area business is open leads to the start area`() {
+        navigation.backStack.select(TopLevelDestination.BUSINESS)
+
+        view.extended.value = false
+
+        assertEquals(TopLevelDestination.START, navigation.backStack.state.value.selected)
+        assertEquals(false, navigation.extended.value)
     }
 }

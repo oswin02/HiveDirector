@@ -1,6 +1,6 @@
 # HiveDirector – Requirements
 
-As of: 2026-11-06. Status: binding. Source: agreed with the project owner.
+As of: 2026-11-20. Status: binding. Source: agreed with the project owner.
 
 This document is the binding basis for all work in the repository. If code and this document contradict each other, the document applies until it is explicitly changed.
 
@@ -82,7 +82,7 @@ Agreed with the project owner on 2026-11-02. Not released to anyone yet, so basi
 - Hives migrate between apiaries, a whole apiary or selected hives at once; every hive keeps its history of apiaries.
 - People are recorded by name, without an account. Reminders become tasks that can be assigned to a person.
 - A business area follows: vehicle logbook, working hours, staff and tasks, material and stock, honey stock and sales, income and expenses (no invoices, [ADR 0075](../07-decisions/0075-no-invoices-records-and-export-for-the-tax-advisor.md)), and evaluations ([backlog](../08-delivery/backlog.md)).
-- Premium: everything about the bees stays free for every beekeeper. The business area is offered as a premium subscription ([ADR 0036](../07-decisions/0036-business-area-is-premium.md)); how it is billed is open ([open questions](../08-delivery/open-questions.md#business)).
+- Open source and views: the whole app is open source under the Apache License 2.0 and nothing is sold ([ADR 0082](../07-decisions/0082-open-source-under-apache-2.md)). A simplified view (the default) shows the beekeeping; the extended view adds the business area and the breeding functions ([ADR 0083](../07-decisions/0083-simplified-and-extended-view.md)).
 
 ## Language
 - German and English from the start

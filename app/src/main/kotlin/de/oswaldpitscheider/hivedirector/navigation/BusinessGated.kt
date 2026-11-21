@@ -5,9 +5,9 @@ import androidx.compose.runtime.getValue
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 
-/** BU-02, BU-03: shows [content] only while the business area is open; a part of the business area inside a bees screen. */
+/** BU-02, BU-03: shows [content] only in the extended view; a part of the business area inside a bees screen. */
 @Composable
-internal fun BusinessGated(viewModel: BusinessGateViewModel = hiltViewModel(), content: @Composable () -> Unit) {
-    val open by viewModel.open.collectAsStateWithLifecycle()
-    if (open) content()
+internal fun ExtendedOnly(viewModel: ExtendedViewViewModel = hiltViewModel(), content: @Composable () -> Unit) {
+    val extended by viewModel.extended.collectAsStateWithLifecycle()
+    if (extended) content()
 }

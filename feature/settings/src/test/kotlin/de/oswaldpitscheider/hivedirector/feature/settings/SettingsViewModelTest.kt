@@ -1,5 +1,6 @@
 package de.oswaldpitscheider.hivedirector.feature.settings
 
+import de.oswaldpitscheider.hivedirector.core.testing.FakeViewMode
 import de.oswaldpitscheider.hivedirector.core.model.LabelCodes
 import de.oswaldpitscheider.hivedirector.core.model.ThemeMode
 import de.oswaldpitscheider.hivedirector.core.model.calculation.LabelPage
@@ -24,7 +25,9 @@ class SettingsViewModelTest {
 
     private val settings = FakeSettingsRepository()
 
-    private fun settingsOf() = SettingsViewModel(settings)
+    private val view = FakeViewMode(extended = false)
+
+    private fun settingsOf() = SettingsViewModel(settings, view)
 
     @Test
     fun `LF-09 the theme mode choice shows the stored mode and saves a change`() {
@@ -186,5 +189,18 @@ class SettingsViewModelTest {
 
         assertEquals(LabelCodes.APP_ONLY, settings.labelCodes.value)
         assertEquals(LabelCodes.APP_ONLY, vm.state.value.labelCodes)
+    }
+
+    @Test
+    fun `BU-02 the view shows the stored choice and switches between simplified and extended`() {
+        val vm = settingsOf()
+        assertEquals(false, vm.state.value.extendedView)
+
+        vm.setExtendedView(true)
+
+        assertEquals(true, view.extended.value)
+        assertEquals(true, vm.state.value.extendedView)
+        vm.setExtendedView(false)
+        assertEquals(false, vm.state.value.extendedView)
     }
 }
