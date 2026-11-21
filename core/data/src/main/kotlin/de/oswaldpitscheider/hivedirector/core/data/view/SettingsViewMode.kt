@@ -13,9 +13,12 @@ class SettingsViewMode @Inject constructor(
     private val settings: SettingsRepository,
     private val db: HiveDirectorDatabase,
 ) : ViewMode {
-    /** BU-17: without a stored choice, the records on the device decide once, and that answer is kept. */
+    /**
+     * BU-17: without a stored choice, the records on the device decide once, and that answer is kept. It is stored only while
+     * nothing is stored, so a view chosen meanwhile wins, and the flow then shows that choice.
+     */
     override val extended: Flow<Boolean> = settings.extendedView
-        .map { stored -> stored ?: db.viewDao().hasExtendedRecords().also { settings.setExtendedView(it) } }
+        .map { stored -> stored ?: db.viewDao().hasExtendedRecords().also { settings.initExtendedView(it) } }
         .distinctUntilChanged()
 
     override suspend fun setExtended(on: Boolean) = settings.setExtendedView(on)

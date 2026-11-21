@@ -49,6 +49,9 @@ interface SettingsRepository {
 
     suspend fun setExtendedView(on: Boolean)
 
+    /** BU-17: stores the first answer [on] only while no view is stored, so a choice made meanwhile is kept. */
+    suspend fun initExtendedView(on: Boolean)
+
     /** Light, dark or like the system; like the system until chosen (LF-09). */
     val themeMode: Flow<ThemeMode>
 

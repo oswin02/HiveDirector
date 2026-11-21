@@ -39,6 +39,10 @@ class FakeSettingsRepository : SettingsRepository {
         extendedView.value = on
     }
 
+    override suspend fun initExtendedView(on: Boolean) {
+        extendedView.compareAndSet(null, on)
+    }
+
     override val themeMode = MutableStateFlow(ThemeMode.SYSTEM)
 
     override suspend fun setThemeMode(mode: ThemeMode) {

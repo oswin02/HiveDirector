@@ -57,6 +57,19 @@ class DataStoreSettingsRepositoryTest {
     }
 
     @Test
+    fun `BU-17 the first answer is stored only while no view is chosen, a choice made meanwhile is kept`() = runTest {
+        val settings = DataStoreSettingsRepository(store(), device())
+
+        settings.setExtendedView(true)
+        settings.initExtendedView(false)
+        assertEquals(true, settings.extendedView.first())
+
+        val fresh = DataStoreSettingsRepository(PreferenceDataStoreFactory.create(scope = backgroundScope) { File(dir, "other.preferences_pb") }, device())
+        fresh.initExtendedView(false)
+        assertEquals(false, fresh.extendedView.first())
+    }
+
+    @Test
     fun `LF-01 wallpaper colours are off until switched on, and kept in the settings store`() = runTest {
         val dataStore = store()
         val device = device()

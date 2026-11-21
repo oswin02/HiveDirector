@@ -59,6 +59,11 @@ class DataStoreSettingsRepository(
         dataStore.edit { it[SettingsKeys.EXTENDED_VIEW] = on }
     }
 
+    // One edit reads and writes, so it cannot overwrite a choice stored in between.
+    override suspend fun initExtendedView(on: Boolean) {
+        dataStore.edit { if (SettingsKeys.EXTENDED_VIEW !in it) it[SettingsKeys.EXTENDED_VIEW] = on }
+    }
+
     override val themeMode: Flow<ThemeMode> = dataStore.read { prefs ->
         prefs[SettingsKeys.THEME_MODE]?.let { stored -> ThemeMode.entries.firstOrNull { it.name == stored } } ?: ThemeMode.SYSTEM
     }

@@ -58,6 +58,21 @@ class SettingsViewModeTest : DatabaseTest() {
     }
 
     @Test
+    fun `BU-17 BU-02 the view chosen while the first answer is worked out is not overwritten by it`() = runTest {
+        // The beekeeper (or a test) chooses the extended view before the first answer of an empty device is stored.
+        val racing = object : de.oswaldpitscheider.hivedirector.core.model.repository.SettingsRepository by settings {
+            override suspend fun initExtendedView(on: Boolean) {
+                settings.setExtendedView(true)
+                settings.initExtendedView(on)
+            }
+        }
+
+        SettingsViewMode(racing, db).extended.first()
+
+        assertEquals(true, settings.extendedView.value)
+    }
+
+    @Test
     fun `BU-02 the chosen view is kept`() = runTest {
         val view = view()
         view.setExtended(true)
