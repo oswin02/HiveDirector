@@ -23,7 +23,7 @@ Bottom navigation with the areas **Bees**, **Due**, **Breeding** (from M30), **B
 | Area | Start screen | Purpose |
 |---|---|---|
 | Bees | Colony list or apiary overview, by the switch "Colonies \| Apiaries" at the top | "Colonies": all colonies grouped by apiary with search and filters; opens a colony (LO-14). "Apiaries": every apiary with what it needs; opens the colonies of an apiary and the work there (LO-15). The switch is kept (LO-16) |
-| Due | Due overview | Inspections due, treatment withdrawal ends, open out-winterings, tasks (RM-37, RM-40, WA-03) |
+| Due | Due overview | Inspections due (skippable, switchable off per device: RM-42 to RM-45), treatment withdrawal ends, open out-winterings, tasks (RM-37, RM-40, WA-03) |
 | Breeding | Breeding start page | The modules Queens, Colony formation and Formed colonies, each a line with a count (CF-01) |
 | Business | Business start page | The modules Time, Logbook and, from M27, Income and expenses, Stock, Sales and Evaluations; only in the extended view (BU-01, BU-02); the hints about a business folder that is not connected (BU-13) or unreachable (BU-15) and about the items below their minimum (ST-10), each a line with one action (LF-25) |
 | More | Menu | Top bar (LF-02); hives, harvest, templates, sync, people, settings, user manual, about, scrollable; a dot on the area and on the sync entry while there are unread sync notices (SY-20) |
