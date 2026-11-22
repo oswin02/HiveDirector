@@ -236,6 +236,18 @@ class DataStoreSettingsRepository(
         dataStore.edit { it[SettingsKeys.INSPECTION_REMINDERS] = on }
     }
 
+    override val dueAheadDays: Flow<Int?> = dataStore.read { it[SettingsKeys.DUE_AHEAD_DAYS] }
+
+    override suspend fun setDueAheadDays(days: Int?) {
+        dataStore.edit { if (days == null) it.remove(SettingsKeys.DUE_AHEAD_DAYS) else it[SettingsKeys.DUE_AHEAD_DAYS] = days }
+    }
+
+    override val doneDays: Flow<Int> = dataStore.read { it[SettingsKeys.DONE_DAYS] ?: 14 }
+
+    override suspend fun setDoneDays(days: Int) {
+        dataStore.edit { it[SettingsKeys.DONE_DAYS] = days }
+    }
+
     override val onlyMine: Flow<Boolean> = dataStore.read { it[SettingsKeys.ONLY_MINE] ?: false }
 
     override suspend fun setOnlyMine(on: Boolean) {

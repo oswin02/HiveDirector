@@ -11,12 +11,22 @@ Die Einträge sind nach **Überfällig**, **Diese Woche** und **Später** gruppi
 ![Die Übersicht Fällig](../../screenshots/de-9-due.png)
 
 - Ein Tipp auf einen Eintrag öffnet das Volk oder die Aufgabe.
-- Bei einer Aufgabe hakst du sie ab oder machst sie wieder offen. Erledigte Aufgaben der letzten 14 Tage stehen darunter, **Alle erledigten anzeigen** öffnet die ganze Liste.
+- Bei einer Aufgabe hakst du sie ab oder machst sie wieder offen. Erledigte Aufgaben der letzten 14 Tage (einstellbar, siehe unten) stehen darunter, **Alle erledigten anzeigen** öffnet die ganze Liste.
 - Eine Aufgabe für mehrere Völker eines Bienenstands steht in einer Zeile.
 
 <!-- screen: Done tasks -->
 
 > **Tipp:** Wann eine Durchsicht fällig ist, ergibt sich aus der letzten Durchsicht plus dem Intervall des Volks. Ohne eigenes Intervall gilt das Intervall der Saison. In der Winterruhe ist keine Durchsicht fällig. Beides stellst du ein (siehe „Einstellungen“).
+
+## Zeitraum einstellen
+
+Damit eine Durchsicht im März jetzt nicht die Liste füllt, begrenzt du, wie weit **Fällig** vorausschaut:
+
+1. Tippe oben bei **Fällig** auf **⋮** und wähle **Zeitraum anzeigen**.
+2. Wähle bei **Fälliges anzeigen für die nächsten** 7, 14, 30 oder 90 Tage, oder **Alle**.
+3. Wähle bei **Erledigte anzeigen der letzten** 7, 14, 30 oder 90 Tage.
+
+Was später fällig ist, steht nicht in der Liste. Eine Zeile darunter sagt, wie viele Einträge ausgeblendet sind, und zeigt mit einem Tipp wieder alle. Heute Fälliges und Überfälliges bleibt immer sichtbar. Die Termine und die tägliche Meldung ändern sich nicht. Die Einstellung gilt nur für dieses Gerät.
 
 ## Durchsichten überspringen
 

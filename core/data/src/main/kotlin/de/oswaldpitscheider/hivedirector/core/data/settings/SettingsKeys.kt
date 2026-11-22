@@ -1,6 +1,7 @@
 package de.oswaldpitscheider.hivedirector.core.data.settings
 
 import androidx.datastore.preferences.core.booleanPreferencesKey
+import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 
@@ -14,6 +15,8 @@ internal object SettingsKeys {
     val EXTENDED_VIEW = booleanPreferencesKey("extendedView")
     val ONLY_MINE = booleanPreferencesKey("onlyMine")
     val INSPECTION_REMINDERS = booleanPreferencesKey("inspectionReminders")
+    val DUE_AHEAD_DAYS = intPreferencesKey("dueAheadDays")
+    val DONE_DAYS = intPreferencesKey("doneDays")
     val LAST_AREA = stringPreferencesKey("lastArea")
     val LABEL_APP_LINE = booleanPreferencesKey("labelAppLine")
     val LABEL_TYPE_LINE = booleanPreferencesKey("labelTypeLine")

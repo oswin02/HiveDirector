@@ -160,6 +160,18 @@ class FakeSettingsRepository : SettingsRepository {
         inspectionReminders.value = on
     }
 
+    override val dueAheadDays = MutableStateFlow<Int?>(null)
+
+    override suspend fun setDueAheadDays(days: Int?) {
+        dueAheadDays.value = days
+    }
+
+    override val doneDays = MutableStateFlow(14)
+
+    override suspend fun setDoneDays(days: Int) {
+        doneDays.value = days
+    }
+
     override val onlyMine = MutableStateFlow(false)
 
     override suspend fun setOnlyMine(on: Boolean) {

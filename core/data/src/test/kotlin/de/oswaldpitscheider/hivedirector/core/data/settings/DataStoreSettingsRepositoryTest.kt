@@ -304,6 +304,24 @@ class DataStoreSettingsRepositoryTest {
     }
 
     @Test
+    fun `RM-46 the display period of the due overview is saved, all ahead and 14 days of done tasks until chosen`() = runTest {
+        val settings = DataStoreSettingsRepository(store(), device())
+
+        assertEquals(null, settings.dueAheadDays.first())
+        assertEquals(14, settings.doneDays.first())
+
+        settings.setDueAheadDays(30)
+        settings.setDoneDays(90)
+
+        assertEquals(30, settings.dueAheadDays.first())
+        assertEquals(90, settings.doneDays.first())
+
+        settings.setDueAheadDays(null)
+
+        assertEquals(null, settings.dueAheadDays.first())
+    }
+
+    @Test
     fun `LO-16 the area used last is remembered, none until one was left`() = runTest {
         val settings = DataStoreSettingsRepository(store(), device())
 

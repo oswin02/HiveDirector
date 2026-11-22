@@ -38,9 +38,9 @@ object TaskGroups {
         }
     }
 
-    /** WA-16: the [done] tasks done in the last [RECENT_DAYS] days, counted by the day of their `doneAt`, in their order. */
-    fun recentlyDone(done: List<Task>, today: LocalDate, zone: ZoneId): List<Task> {
-        val first = today.minusDays(RECENT_DAYS - 1)
+    /** WA-16, RM-46: the [done] tasks done in the last [days] days, counted by the day of their `doneAt`, in their order. */
+    fun recentlyDone(done: List<Task>, today: LocalDate, zone: ZoneId, days: Int = RECENT_DAYS.toInt()): List<Task> {
+        val first = today.minusDays(days - 1L)
         return done.filter { task -> task.doneAt?.atZone(zone)?.toLocalDate()?.let { it >= first } == true }
     }
 }

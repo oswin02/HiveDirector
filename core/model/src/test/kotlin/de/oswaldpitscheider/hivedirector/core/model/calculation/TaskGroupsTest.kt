@@ -87,4 +87,12 @@ class TaskGroupsTest {
 
         assertEquals(listOf(todayDone, today13), TaskGroups.recentlyDone(listOf(todayDone, today13, day14), today, zone))
     }
+
+    @Test
+    fun `RM-46 the number of days of done tasks can be chosen`() {
+        val day7 = task(doneAt = "2026-10-25T10:00:00Z")
+        val day8 = task(doneAt = "2026-10-24T10:00:00Z")
+
+        assertEquals(listOf(day7), TaskGroups.recentlyDone(listOf(day7, day8), today, zone, days = 7))
+    }
 }

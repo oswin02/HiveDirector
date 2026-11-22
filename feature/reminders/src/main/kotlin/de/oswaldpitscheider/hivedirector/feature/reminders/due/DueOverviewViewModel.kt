@@ -77,6 +77,11 @@ data class DueOverviewState(
     val canLimitToMine: Boolean = false,
     /** RM-44: the device switch; while off, no inspections are listed. */
     val inspectionReminders: Boolean = true,
+    /** RM-46: the display period of this device: days ahead (null: all) and days of done tasks. */
+    val dueAheadDays: Int? = null,
+    val doneDays: Int = 14,
+    /** RM-47: how many due items lie beyond [dueAheadDays] and are hidden. */
+    val hiddenAhead: Int = 0,
 )
 
 /** The Due tab: everything due, grouped by urgency, and the done tasks (RM-21, RM-37, LF-06). */
@@ -101,21 +106,29 @@ class DueOverviewViewModel @Inject constructor(
 
     private val items = combine(source.items(today), source.apiaryOfColonies(), source.colonyNames(), ::Triple)
 
-    private val lookups = combine(combine(apiaries.observeAll(), persons.observeAll(), settings.onlyMine, ::Triple), settings.inspectionReminders, ::Pair)
+    private val lookups = combine(
+        combine(apiaries.observeAll(), persons.observeAll(), settings.onlyMine, ::Triple),
+        settings.inspectionReminders,
+        combine(settings.dueAheadDays, settings.doneDays, ::Pair),
+        ::Triple,
+    )
 
     /** HV-30: the names of the live containers. */
     private val containerNames = containers.observeAll().map { list -> list.associate { it.meta.id to it.name } }
 
     val state: StateFlow<DueOverviewState> =
-        combine(items, combine(tasks.observeDone(), containerNames, ::Pair), lookups, expanded, apiaryFilter) { (items, apiaryOf, names), (done, containerNames), (lookup, remindersOn), open, filter ->
+        combine(items, combine(tasks.observeDone(), containerNames, ::Pair), lookups, expanded, apiaryFilter) { (items, apiaryOf, names), (done, containerNames), (lookup, remindersOn, period), open, filter ->
+            val (aheadDays, doneDays) = period
             val (apiaryList, people, onlyMine) = lookup
             val apiaryNames = apiaryList.associate { it.meta.id to it.name }
             val personNames = people.associate { it.meta.id to it.name }
-            val due = items.map { it.toRow(names, apiaryOf, apiaryNames, personNames, containerNames, zone) }
+            val all = items.map { it.toRow(names, apiaryOf, apiaryNames, personNames, containerNames, zone) }
                 .map { if (it.kind == DueKind.INSPECTION && it.date <= today) it.copy(canSkip = true) else it }
                 .filter { filter == null || it.apiaryId == filter }
+            // RM-47: only the display is limited; today and overdue items always stay.
+            val (due, hidden) = aheadDays?.let { days -> all.partition { it.date <= today.plusDays(days.toLong()) } } ?: (all to emptyList())
             // WA-16: the tasks done in the last days; the rest is in the list of all done tasks.
-            val recentlyDone = TaskGroups.recentlyDone(done, today, zone)
+            val recentlyDone = TaskGroups.recentlyDone(done, today, zone, doneDays)
             DueOverviewState(
                 loading = false,
                 due = due,
@@ -128,6 +141,9 @@ class DueOverviewViewModel @Inject constructor(
                 onlyMine = onlyMine,
                 canLimitToMine = people.isNotEmpty(),
                 inspectionReminders = remindersOn,
+                dueAheadDays = aheadDays,
+                doneDays = doneDays,
+                hiddenAhead = hidden.size,
             )
         }.stateIn(viewModelScope, SharingStarted.Eagerly, DueOverviewState())
 
@@ -148,6 +164,16 @@ class DueOverviewViewModel @Inject constructor(
     /** RM-44, RM-45: the device switch; switching on acknowledges what was due. */
     fun setInspectionReminders(on: Boolean) {
         viewModelScope.launch { reminders.setOn(on, today) }
+    }
+
+    /** RM-46: kept on this device; null shows everything ahead. */
+    fun setDueAheadDays(days: Int?) {
+        viewModelScope.launch { settings.setDueAheadDays(days) }
+    }
+
+    /** RM-46, WA-16: kept on this device. */
+    fun setDoneDays(days: Int) {
+        viewModelScope.launch { settings.setDoneDays(days) }
     }
 
     /** LO-10: null shows all apiaries. */

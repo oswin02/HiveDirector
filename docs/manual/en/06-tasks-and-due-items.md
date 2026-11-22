@@ -11,12 +11,22 @@ The entries are grouped into **Overdue**, **This week** and **Later**. A symbol 
 ![The Due overview](../../screenshots/en-9-due.png)
 
 - Tapping an entry opens the colony or the task.
-- For a task you tick it off or make it open again. Tasks done in the last 14 days are below, **Show all done** opens the whole list.
+- For a task you tick it off or make it open again. Tasks done in the last 14 days (adjustable, see below) are below, **Show all done** opens the whole list.
 - A task for several colonies of an apiary appears in one row.
 
 <!-- screen: Done tasks -->
 
 > **Tip:** When an inspection is due follows from the latest inspection plus the interval of the colony. Without an interval of its own, the interval of the season applies. During the winter rest no inspection is due. You set both (see "Settings").
+
+## Set the display period
+
+So an inspection in March does not fill the list now, you limit how far **Due** looks ahead:
+
+1. At the top of **Due**, tap **⋮** and choose **Display period**.
+2. At **Show due items for the next**, choose 7, 14, 30 or 90 days, or **All**.
+3. At **Show done tasks of the last**, choose 7, 14, 30 or 90 days.
+
+What is due later is not in the list. A line below says how many items are hidden and shows them all again with a tap. Items due today and overdue ones always stay visible. The due dates and the daily notification do not change. The setting applies to this device only.
 
 ## Skipping inspections
 

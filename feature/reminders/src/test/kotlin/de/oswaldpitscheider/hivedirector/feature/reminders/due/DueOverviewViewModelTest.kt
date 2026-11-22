@@ -386,4 +386,53 @@ class DueOverviewViewModelTest {
         assertFalse(settings.inspectionReminders.value)
         assertEquals(null, colonies.colonies.value.single().inspectionSkippedOn)
     }
+
+    @Test
+    fun `RM-46 RM-47 the look-ahead hides later items and says how many, today and overdue always stay`() {
+        inspections.inspections.value = listOf(inspection(linde, "2026-10-20"))
+        tasks.tasks.value = listOf(task("Überfällig", "2026-10-20"), task("Heute", "2026-10-31"), task("Bald", "2026-11-07"), task("Später", "2026-11-08"), task("März", "2027-03-10"))
+        settings.dueAheadDays.value = 7
+
+        val state = overview().state.value
+
+        assertEquals(listOf("Überfällig", "Heute", "Bald"), state.due.filter { it.kind == DueKind.TASK }.map { it.title })
+        assertEquals(2, state.hiddenAhead)
+    }
+
+    @Test
+    fun `RM-46 without a limit all due items are shown, whatever lies ahead`() {
+        tasks.tasks.value = listOf(task("März", "2027-03-10"))
+
+        val state = overview().state.value
+
+        assertEquals(listOf("März"), state.due.filter { it.kind == DueKind.TASK }.map { it.title })
+        assertEquals(0, state.hiddenAhead)
+    }
+
+    @Test
+    fun `RM-46 WA-16 the done tasks follow the chosen number of days`() {
+        tasks.tasks.value = listOf(
+            task("Vorgestern", "2026-10-20", doneAt = Instant.parse("2026-10-29T10:00:00Z")),
+            task("Vor neun Tagen", "2026-10-20", doneAt = Instant.parse("2026-10-22T10:00:00Z")),
+        )
+        settings.doneDays.value = 7
+
+        val state = overview().state.value
+
+        assertEquals(listOf("Vorgestern"), state.done.map { it.title })
+        assertTrue(state.moreDone)
+    }
+
+    @Test
+    fun `RM-46 the display period is only saved on this device`() {
+        val overview = overview()
+
+        overview.setDueAheadDays(30)
+        overview.setDoneDays(90)
+
+        assertEquals(30, settings.dueAheadDays.value)
+        assertEquals(90, settings.doneDays.value)
+        assertEquals(30, overview.state.value.dueAheadDays)
+        assertEquals(90, overview.state.value.doneDays)
+    }
 }

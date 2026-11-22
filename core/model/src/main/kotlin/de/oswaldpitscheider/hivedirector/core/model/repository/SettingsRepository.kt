@@ -146,6 +146,16 @@ interface SettingsRepository {
 
     suspend fun setInspectionReminders(on: Boolean)
 
+    /** RM-46: how many days ahead the due overview shows items on this device; null shows all. */
+    val dueAheadDays: Flow<Int?>
+
+    suspend fun setDueAheadDays(days: Int?)
+
+    /** RM-46, WA-16: how many days of done tasks the due overview shows on this device; 14 until chosen. */
+    val doneDays: Flow<Int>
+
+    suspend fun setDoneDays(days: Int)
+
     /** LO-16: the name of the area of the bottom bar used last, opened at the next start; null until one was left. */
     val lastArea: Flow<String?>
 

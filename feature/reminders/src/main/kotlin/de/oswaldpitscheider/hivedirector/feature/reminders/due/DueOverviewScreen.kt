@@ -2,6 +2,7 @@ package de.oswaldpitscheider.hivedirector.feature.reminders.due
 
 import de.oswaldpitscheider.hivedirector.core.ui.layout.ReadableScaffold
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -25,6 +26,9 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
@@ -38,9 +42,11 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import de.oswaldpitscheider.hivedirector.core.ui.component.ApiaryFilterField
 import de.oswaldpitscheider.hivedirector.core.ui.component.AppTopBar
+import de.oswaldpitscheider.hivedirector.core.ui.component.DropdownField
 import de.oswaldpitscheider.hivedirector.core.ui.component.MenuEntry
 import de.oswaldpitscheider.hivedirector.core.ui.component.MoreMenu
 import de.oswaldpitscheider.hivedirector.core.ui.component.NoteChip
+import de.oswaldpitscheider.hivedirector.core.ui.component.NoticeDialog
 import de.oswaldpitscheider.hivedirector.core.ui.component.ShowAllButton
 import de.oswaldpitscheider.hivedirector.core.ui.component.colonyLabel
 import de.oswaldpitscheider.hivedirector.core.ui.component.colors
@@ -63,16 +69,24 @@ internal fun DueOverviewScreen(
     viewModel: DueOverviewViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    var periodOpen by remember { mutableStateOf(false) }
+    // RM-46: the display period of this device.
+    if (periodOpen) {
+        DisplayPeriodDialog(state.dueAheadDays, state.doneDays, viewModel::setDueAheadDays, viewModel::setDoneDays) { periodOpen = false }
+    }
     ReadableScaffold(
         topBar = {
             AppTopBar(stringResource(R.string.reminders_due_title)) {
                 IconButton(onClick = onAdd) {
                     Icon(painterResource(UiR.drawable.ic_add), stringResource(R.string.reminders_task_add))
                 }
-                // RM-44: rarely used, so in the menu; when it is off, the card below offers switching on.
-                if (state.inspectionReminders) {
-                    MoreMenu(listOf(MenuEntry(stringResource(R.string.reminders_inspection_reminders_off_action)) { viewModel.setInspectionReminders(false) }))
-                }
+                // RM-44, RM-46: rarely used, so in the menu; when the reminders are off, the card below offers switching on.
+                val entries = listOfNotNull(
+                    MenuEntry(stringResource(R.string.reminders_display_period)) { periodOpen = true },
+                    MenuEntry(stringResource(R.string.reminders_inspection_reminders_off_action)) { viewModel.setInspectionReminders(false) }
+                        .takeIf { state.inspectionReminders },
+                )
+                MoreMenu(entries)
             }
         },
     ) { padding ->
@@ -151,6 +165,14 @@ internal fun DueOverviewScreen(
                                 }
                             }
                         }
+                    }
+                }
+            }
+            // RM-47: says how many items lie beyond the look-ahead and shows them all.
+            if (state.hiddenAhead > 0) {
+                item {
+                    TextButton(onClick = { viewModel.setDueAheadDays(null) }, modifier = Modifier.padding(horizontal = 8.dp)) {
+                        Text(pluralStringResource(R.plurals.reminders_due_hidden_ahead, state.hiddenAhead, state.hiddenAhead))
                     }
                 }
             }
@@ -336,5 +358,34 @@ private fun KindIcon(kind: DueKind, group: DueGroup) {
     val (container, content) = group.tone.colors()
     Box(Modifier.padding(6.dp).size(36.dp).background(container, CircleShape), contentAlignment = Alignment.Center) {
         Icon(painterResource(icon), null, tint = content, modifier = Modifier.size(20.dp))
+    }
+}
+
+/** RM-46: how many days ahead and how many days of done tasks the overview shows on this device. */
+@Composable
+private fun DisplayPeriodDialog(
+    aheadDays: Int?,
+    doneDays: Int,
+    onAhead: (Int?) -> Unit,
+    onDone: (Int) -> Unit,
+    onDismiss: () -> Unit,
+) {
+    val days = listOf(7, 14, 30, 90)
+    NoticeDialog(onDismiss, stringResource(R.string.reminders_display_period)) {
+        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            DropdownField(
+                label = stringResource(R.string.reminders_display_ahead),
+                options = days.map<Int, Pair<Int?, String>> { it to pluralStringResource(R.plurals.reminders_display_days, it, it) } +
+                    (null to stringResource(R.string.reminders_display_all)),
+                selected = aheadDays,
+                onSelect = onAhead,
+            )
+            DropdownField(
+                label = stringResource(R.string.reminders_display_done),
+                options = days.map { it to pluralStringResource(R.plurals.reminders_display_days, it, it) },
+                selected = doneDays,
+                onSelect = onDone,
+            )
+        }
     }
 }

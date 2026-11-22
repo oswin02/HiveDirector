@@ -56,6 +56,19 @@
     <string name="reminders_channel_description">Durchsichten, Ende von Wartezeiten und Aufgaben an ihrem Tag</string>
     <!-- LO-09 -->
     <string name="reminders_due_no_apiary">Ohne Bienenstand</string>
+    <!-- RM-46, RM-47: Zeitraum der Fällig-Ansicht -->
+    <string name="reminders_display_period">Zeitraum anzeigen</string>
+    <string name="reminders_display_ahead">Fälliges anzeigen für die nächsten</string>
+    <string name="reminders_display_done">Erledigte anzeigen der letzten</string>
+    <string name="reminders_display_all">Alle</string>
+    <plurals name="reminders_display_days">
+        <item quantity="one">%1$d Tag</item>
+        <item quantity="other">%1$d Tage</item>
+    </plurals>
+    <plurals name="reminders_due_hidden_ahead">
+        <item quantity="one">%1$d späterer Eintrag ausgeblendet – alle anzeigen</item>
+        <item quantity="other">%1$d spätere Einträge ausgeblendet – alle anzeigen</item>
+    </plurals>
     <plurals name="reminders_due_apiary_inspections">
         <item quantity="one">%1$d Durchsicht fällig</item>
         <item quantity="other">%1$d Durchsichten fällig</item>

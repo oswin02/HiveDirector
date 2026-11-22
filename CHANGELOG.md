@@ -16,6 +16,16 @@ How to write entries (docs/04-architecture/tech-stack-and-build.md#release-notes
 
 ## [Unreleased]
 
+### Deutsch
+
+#### Neu
+- Zeitraum der Ansicht **Fällig**: Im Menü **⋮** stellst du unter **Zeitraum anzeigen** ein, für wie viele Tage im Voraus Fälliges und wie viele Tage erledigte Aufgaben du sehen willst. Später Fälliges ist dann ausgeblendet, eine Zeile darunter sagt, wie viele Einträge es sind.
+
+### English
+
+#### New
+- Display period of **Due**: In the **⋮** menu, **Display period** sets how many days ahead you see due items and how many days of done tasks. Items due later are hidden; a line below says how many.
+
 ## [0.31.0] – 2026-11-21
 
 ### Deutsch

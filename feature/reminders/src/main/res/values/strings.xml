@@ -56,6 +56,19 @@
     <string name="reminders_channel_description">Inspections, ends of withdrawal periods and tasks on their day</string>
     <!-- LO-09 -->
     <string name="reminders_due_no_apiary">Without apiary</string>
+    <!-- RM-46, RM-47: display period of the due overview -->
+    <string name="reminders_display_period">Display period</string>
+    <string name="reminders_display_ahead">Show due items for the next</string>
+    <string name="reminders_display_done">Show done tasks of the last</string>
+    <string name="reminders_display_all">All</string>
+    <plurals name="reminders_display_days">
+        <item quantity="one">%1$d day</item>
+        <item quantity="other">%1$d days</item>
+    </plurals>
+    <plurals name="reminders_due_hidden_ahead">
+        <item quantity="one">%1$d later item hidden – show all</item>
+        <item quantity="other">%1$d later items hidden – show all</item>
+    </plurals>
     <plurals name="reminders_due_apiary_inspections">
         <item quantity="one">%1$d inspection due</item>
         <item quantity="other">%1$d inspections due</item>
