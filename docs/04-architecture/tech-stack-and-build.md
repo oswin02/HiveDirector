@@ -119,7 +119,7 @@ Debug builds use the application ID `de.oswaldpitscheider.hivedirector.debug` an
 5. Waits for the CI run of the tagged commit and fails when it did not pass or does not exist.
 6. Creates a GitHub release with these notes, `HiveDirector-X.Y.Z.apk`, `HiveDirector-X.Y.Z.aab`, a `.sha256` file for each, and the SBOM `HiveDirector-X.Y.Z.cdx.json`.
 
-7. Uploads the App Bundle to the internal test track of Google Play ([ADR 0088](../07-decisions/0088-play-upload-from-the-release-workflow.md)), with the Play release notes. It is skipped with a warning when the secret `PLAY_SERVICE_ACCOUNT_JSON` is not set. Promotion to other tracks is done in the Play Console.
+7. Uploads the App Bundle to the internal test track of Google Play ([ADR 0088](../07-decisions/0088-play-upload-from-the-release-workflow.md)), with the Play release notes. It is skipped with a warning when the secret `PLAY_SERVICE_ACCOUNT_JSON` is not set. Promotion to other tracks is done in the Play Console. If the upload fails, start [`play-upload.yml`](../../.github/workflows/play-upload.yml) in GitHub (Actions, Run workflow) with the tag; it uploads the App Bundle of that release again.
 
 The key of the release keystore is Play's upload key; Google Play signs the installed app with its own key (Play App Signing). The first App Bundle of the app was uploaded by hand, as Google requires. One-time setup for the upload: in Google Cloud enable the "Google Play Android Developer API" and create a service account with a JSON key; in the Play Console (Users and permissions) invite the service account and give it the right to release to testing tracks; set the key with `gh secret set PLAY_SERVICE_ACCOUNT_JSON < key.json` and delete the file.
 

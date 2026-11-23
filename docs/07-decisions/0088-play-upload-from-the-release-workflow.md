@@ -7,6 +7,7 @@ The first version is in the Play Console (uploaded by hand, as Google requires f
 
 ## Decision
 - **Upload from the workflow.** After the GitHub release, `release.yml` uploads `HiveDirector-X.Y.Z.aab` to the track `internal` with status `completed`, using `r0adkll/upload-google-play` pinned to a commit. Promotion to closed or production testing stays in the Play Console.
+- **Upload again by hand.** The workflow `play-upload.yml` is started in GitHub (Actions, Run workflow) with a tag `vX.Y.Z`. It takes the App Bundle from that GitHub release and uploads it the same way. It serves a failed upload and the check of the service account's access, without a new release.
 - **Access.** A Google Cloud service account with the Play Console right to release to testing tracks, its JSON key in the repository secret `PLAY_SERVICE_ACCOUNT_JSON`. The step runs only for tags (the workflow runs only for tags). Without the secret the step is skipped with a warning, so the GitHub release is never blocked.
 - **Release notes.** `tools/play-notes.py` writes `whatsnew-de-DE` and `whatsnew-en-US` from the changelog section of the version, whole entries, at most 500 characters per language (Play's limit).
 - **Warnings of the Play Console.** The release build keeps native debug symbols in the bundle (`ndk.debugSymbolLevel = "SYMBOL_TABLE"`). There is no mapping file: minification is off.
