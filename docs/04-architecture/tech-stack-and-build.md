@@ -110,19 +110,21 @@ Without them, the release build is unsigned. Minification is off for now.
 Debug builds use the application ID `de.oswaldpitscheider.hivedirector.debug` and the name "HiveDirector Debug". They install next to a release build on the same device, with their own data, and never replace it.
 
 ### Release from CI
-[`.github/workflows/release.yml`](../../.github/workflows/release.yml) builds a signed APK and App Bundle and the SBOM when a tag `vX.Y.Z` is pushed ([ADR 0013](../07-decisions/0013-release-apk-from-ci.md), [ADR 0028](../07-decisions/0028-play-upload-by-hand.md)):
+[`.github/workflows/release.yml`](../../.github/workflows/release.yml) builds a signed APK and App Bundle and the SBOM when a tag `vX.Y.Z` is pushed ([ADR 0013](../07-decisions/0013-release-apk-from-ci.md), [ADR 0088](../07-decisions/0088-play-upload-from-the-release-workflow.md)):
 
 1. Checks the tag format and derives `versionName = X.Y.Z` and `versionCode = X * 10000 + Y * 100 + Z`.
-2. Takes the release notes for `X.Y.Z` from `CHANGELOG.md` with `tools/release-notes.py`; fails if they are missing (see below).
+2. Takes the release notes for `X.Y.Z` from `CHANGELOG.md` with `tools/release-notes.py` and the Play release notes (`tools/play-notes.py`, at most 500 characters per language); fails if they are missing (see below).
 3. Builds `assembleRelease`, `bundleRelease` and `cyclonedxDirectBom` with the signing values from the repository secrets below, passed as `ORG_GRADLE_PROJECT_*` environment variables. It does not run the tests: they run in the CI ([ADR 0050](../07-decisions/0050-release-waits-for-ci-instead-of-testing-again.md)).
 4. Fails unless `apksigner verify` accepts the APK and `jarsigner -verify` accepts the App Bundle.
 5. Waits for the CI run of the tagged commit and fails when it did not pass or does not exist.
 6. Creates a GitHub release with these notes, `HiveDirector-X.Y.Z.apk`, `HiveDirector-X.Y.Z.aab`, a `.sha256` file for each, and the SBOM `HiveDirector-X.Y.Z.cdx.json`.
 
-The owner uploads the App Bundle to the Google Play Console by hand. The key of the release keystore is Play's upload key; Google Play signs the installed app with its own key (Play App Signing).
+7. Uploads the App Bundle to the internal test track of Google Play ([ADR 0088](../07-decisions/0088-play-upload-from-the-release-workflow.md)), with the Play release notes. It is skipped with a warning when the secret `PLAY_SERVICE_ACCOUNT_JSON` is not set. Promotion to other tracks is done in the Play Console.
+
+The key of the release keystore is Play's upload key; Google Play signs the installed app with its own key (Play App Signing). The first App Bundle of the app was uploaded by hand, as Google requires. One-time setup for the upload: in Google Cloud enable the "Google Play Android Developer API" and create a service account with a JSON key; in the Play Console (Users and permissions) invite the service account and give it the right to release to testing tracks; set the key with `gh secret set PLAY_SERVICE_ACCOUNT_JSON < key.json` and delete the file.
 
 ### Store Listing
-The Google Play texts and images live in [`fastlane/metadata/android/`](../../fastlane/metadata/android/), one folder per language (`de-DE`, `en-US`), in the layout of fastlane's `supply` ([ADR 0028](../07-decisions/0028-play-upload-by-hand.md)): `title.txt` (at most 30 characters), `short_description.txt` (at most 80), `full_description.txt` (at most 4000) and `images/`. `python3 tools/store-check.py` checks the lengths; it runs with the other tool tests. The store screenshots are rendered with `./gradlew recordScreenshots` next to the README screenshots: for phones at 1080 × 2160 pixels, because Google Play allows at most an aspect ratio of 2:1, and for 7-inch and 10-inch tablets at 1200 × 1920 and 1600 × 2560 pixels with the navigation rail (LS-06). The answers for the Play Console forms (data safety, content rating) and the privacy policy are in [`fastlane/play-console.md`](../../fastlane/play-console.md) and [`PRIVACY.md`](../../PRIVACY.md).
+The Google Play texts and images live in [`fastlane/metadata/android/`](../../fastlane/metadata/android/), one folder per language (`de-DE`, `en-US`), in the layout of fastlane's `supply` ([ADR 0028](../07-decisions/0028-play-upload-by-hand.md), [ADR 0088](../07-decisions/0088-play-upload-from-the-release-workflow.md)): `title.txt` (at most 30 characters), `short_description.txt` (at most 80), `full_description.txt` (at most 4000) and `images/`. `python3 tools/store-check.py` checks the lengths; it runs with the other tool tests. The store screenshots are rendered with `./gradlew recordScreenshots` next to the README screenshots: for phones at 1080 × 2160 pixels, because Google Play allows at most an aspect ratio of 2:1, and for 7-inch and 10-inch tablets at 1200 × 1920 and 1600 × 2560 pixels with the navigation rail (LS-06). The answers for the Play Console forms (data safety, content rating) and the privacy policy are in [`fastlane/play-console.md`](../../fastlane/play-console.md) and [`PRIVACY.md`](../../PRIVACY.md).
 
 | Repository secret | Content |
 |---|---|
@@ -130,6 +132,7 @@ The Google Play texts and images live in [`fastlane/metadata/android/`](../../fa
 | `HIVEDIRECTOR_STORE_PASSWORD` | Keystore password |
 | `HIVEDIRECTOR_KEY_ALIAS` | Key alias |
 | `HIVEDIRECTOR_KEY_PASSWORD` | Key password |
+| `PLAY_SERVICE_ACCOUNT_JSON` | JSON key of the Play service account (upload to the internal test track) |
 
 The owner sets the secrets with `gh secret set <NAME>` (for the keystore: `base64 -w0 <keystore> | gh secret set HIVEDIRECTOR_KEYSTORE_BASE64`). A release is made at the end of every milestone with user-visible changes, otherwise on request ([ADR 0019](../07-decisions/0019-release-at-milestone-end.md)): `git tag -a vX.Y.Z -m "HiveDirector X.Y.Z"` and `git push github main --follow-tags`.
 

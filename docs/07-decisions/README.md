@@ -94,6 +94,7 @@ Each file records one decision that shaped the project, with the alternatives th
 | [0085](0085-winter-rest-as-a-season-without-inspections.md) | A season period can be a winter rest: due inspections that fall into it move to its last day | accepted, extends 0016 and RM-03 |
 | [0086](0086-screenshots-only-at-milestone-end.md) | Screenshots are recorded at the end of a milestone, not for every tag; releases in between keep them | accepted, changes 0020 |
 | [0087](0087-skip-an-inspection-and-switch-inspection-reminders-off.md) | A due inspection can be skipped per colony, and the inspection reminders are switched off per device |
+| [0088](0088-play-upload-from-the-release-workflow.md) | The release workflow uploads the App Bundle to the Google Play internal test track |
 
 ## Writing a New Record
 - File name: `NNNN-short-title.md`, numbered in order. Numbers are never reused.

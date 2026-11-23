@@ -1,6 +1,6 @@
 # 0028 – App Bundle From CI, Uploaded to Google Play by Hand
 
-Date: 2026-11-01. Status: accepted.
+Date: 2026-11-01. Status: superseded by [0088](0088-play-upload-from-the-release-workflow.md).
 
 ## Context
 Google Play accepts new apps only as Android App Bundles (AAB) and signs them itself with Play App Signing; the developer signs the upload with an upload key. The release workflow so far builds only a signed APK for GitHub ([ADR 0013](0013-release-apk-from-ci.md)). The store texts and images need a place in the repository.

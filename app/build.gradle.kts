@@ -58,6 +58,8 @@ android {
         release {
             isMinifyEnabled = false
             signingConfig = signingConfigs.findByName("release")
+            // Native debug symbols go into the App Bundle so Google Play can read crashes in native code (ADR 0088).
+            ndk.debugSymbolLevel = "SYMBOL_TABLE"
         }
     }
 }
