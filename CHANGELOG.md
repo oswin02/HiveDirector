@@ -16,6 +16,18 @@ How to write entries (docs/04-architecture/tech-stack-and-build.md#release-notes
 
 ## [Unreleased]
 
+## [0.32.1] – 2026-11-24
+
+### Deutsch
+
+#### Verbessert
+- Die App ist jetzt als Testversion bei Google Play erhältlich.
+
+### English
+
+#### Improved
+- The app is now available as a test version on Google Play.
+
 ## [0.32.0] – 2026-11-22
 
 ### Deutsch
