@@ -80,7 +80,7 @@ Mit **Beuten hierher scannen** füllst du einen Stand Beute für Beute mit der K
 
 1. Öffne den Bienenstand, an den die Beuten kommen.
 2. Tippe auf das Menü oben rechts und wähle **Beuten hierher scannen**.
-3. Scanne ein Etikett nach dem anderen. Jeder Scan gilt sofort und das Handy vibriert kurz:
+3. Scanne ein Etikett nach dem anderen. Jeder Scan gilt sofort und das Handy vibriert kurz und gibt einen Ton von sich:
    - Eine Beute eines anderen Stands wandert ab heute mit ihrem Volk hierher.
    - Ein neues Etikett, das noch keine Beute hat, wird als Beute mit einem neuen Volk an diesem Stand angelegt, mit dem Beutentyp des Etiketts.
 4. Unten siehst du, wie viele Beuten hierher gewandert und wie viele neu angelegt sind.

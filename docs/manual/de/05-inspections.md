@@ -59,7 +59,7 @@ Die Wartezeit zählt ab dem Ende der Behandlung, ohne Ende ab dem Beginn. Das Vo
 Eine **Vorlage** ist ein Eintrag, den du oft brauchst: eine Behandlung, eine Aufgabe oder eine Durchsicht. Vorlagen legst du unter **Mehr** → **Vorlagen** an (siehe „Aufgaben und Fälliges“). Hier nutzt du sie:
 
 - **Vorlage anwenden:** Wähle in der Liste der Völker eines Bienenstands mehrere Völker, tippe auf **Vorlage** und wähle sie. Ist es eine Behandlung ohne Wartezeit, fragt die App die Tage einmal. Am Ende zeigt sie, welche Völker einen Eintrag bekamen und welche nicht, und bietet **Alles rückgängig**.
-- **Mit Vorlage scannen:** Wähle die Vorlage und scanne Beute für Beute. Jedes Volk bekommt den Eintrag mit einer kurzen Vibration. Am Ende wieder die Übersicht mit **Alles rückgängig**.
+- **Mit Vorlage scannen:** Wähle die Vorlage und scanne Beute für Beute. Jedes Volk bekommt den Eintrag mit einer kurzen Vibration und einem Ton. Am Ende wieder die Übersicht mit **Alles rückgängig**.
 - **Schnellaktion:** Markierst du eine Vorlage als **Als Schnellaktion anzeigen**, erscheint sie als Knopf auf der Seite des Volks.
 
 <!-- screen: Apply template -->

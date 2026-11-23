@@ -80,7 +80,7 @@ With **Move hives here by scan** you fill an apiary hive by hive with the camera
 
 1. Open the apiary the hives come to.
 2. Tap the menu at the top right and choose **Move hives here by scan**.
-3. Scan one label after the other. Each scan takes effect at once and the phone vibrates briefly:
+3. Scan one label after the other. Each scan takes effect at once and the phone vibrates briefly and beeps:
    - A hive of another apiary moves here with its colony from today.
    - A new label that has no hive yet becomes a hive with a new colony at this apiary, with the hive type of the label.
 4. At the bottom you see how many hives moved here and how many were created.
