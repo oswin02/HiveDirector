@@ -42,7 +42,7 @@ class DueItemsSource @Inject constructor(
         all(today).first().filterIsInstance<DueItem.InspectionDue>().filter { it.date <= today }.map { it.colony.meta.id }
 
     private fun all(today: LocalDate): Flow<List<DueItem>> {
-        val records = combine(colonies.observeAll(), colonies.observeAllPlacements(), inspections.observeAll(), ::Triple)
+        val records = combine(colonies.observeAll(), colonies.observeAllPlacements(), inspections.observeLatestPerColony(), ::Triple)
         // WA-04: limited to this device's person when chosen; the overview and the notification both use this list.
         val mine = combine(settings.onlyMine, settings.myPerson, ::Pair)
         // RM-40: in the simplified view the open out-winterings are left out, they lead into a breeding function (QN-17).

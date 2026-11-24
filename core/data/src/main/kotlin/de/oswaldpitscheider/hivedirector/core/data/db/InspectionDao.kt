@@ -17,6 +17,14 @@ interface InspectionDao {
     @Query("SELECT * FROM inspection WHERE " + VISIBLE_CHILD_OF_COLONY)
     fun observeAllLive(): Flow<List<InspectionEntity>>
 
+    /** The newest live inspection of each colony: latest date, then latest change (LO-01). */
+    @Query(
+        "SELECT * FROM inspection AS i WHERE " + VISIBLE_CHILD_OF_COLONY + " AND NOT EXISTS (" +
+            "SELECT 1 FROM inspection AS n WHERE n.colonyId = i.colonyId AND n.deletedAt IS NULL AND " +
+            "(n.date > i.date OR (n.date = i.date AND (n.updatedAt > i.updatedAt OR (n.updatedAt = i.updatedAt AND n.id > i.id)))))",
+    )
+    fun observeLatestLivePerColony(): Flow<List<InspectionEntity>>
+
     @Query("SELECT * FROM inspection WHERE id = :id AND " + VISIBLE_CHILD_OF_COLONY)
     fun observeLive(id: UUID): Flow<InspectionEntity?>
 

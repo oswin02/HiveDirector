@@ -165,6 +165,19 @@ class ColonyListViewModelTest {
     }
 
     @Test
+    fun `LO-01 the colony list reads the latest inspection of each colony, not all inspections`() = runTest {
+        val linde = colony("Linde")
+        colonies.colonies.value = listOf(linde)
+
+        viewModel.state.test {
+            skipItems(1)
+            hives.hives.value = emptyList()
+            awaitItem()
+        }
+        assertEquals(0, inspections.allReads)
+    }
+
+    @Test
     fun `LO-07 apiaries are sorted naturally by name and colonies by the number of their hive`() = runTest {
         val nine = apiary("Stand 9")
         val ten = apiary("Stand 10")

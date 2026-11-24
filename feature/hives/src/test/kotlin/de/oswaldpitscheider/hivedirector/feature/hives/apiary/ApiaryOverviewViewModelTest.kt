@@ -30,8 +30,9 @@ class ApiaryOverviewViewModelTest {
     private val contacts = FakeContactRepository(apiaries.apiaries)
     private val hives = FakeHiveRepository().apply { hives.value = emptyList() }
     private val computation = RecordingDispatcher()
+    private val inspections = FakeInspectionRepository()
     private val viewModel = ApiaryOverviewViewModel(
-        apiaries, contacts, hives, FakeColonyRepository(), FakeInspectionRepository(), FakeTreatmentRepository(), FakeSettingsRepository(), TEST_CLOCK, TEST_ZONE, computation,
+        apiaries, contacts, hives, FakeColonyRepository(), inspections, FakeTreatmentRepository(), FakeSettingsRepository(), TEST_CLOCK, TEST_ZONE, computation,
     )
 
     @Test
@@ -71,5 +72,15 @@ class ApiaryOverviewViewModelTest {
             assertEquals(listOf("Obstwiese", "Waldrand"), (awaitItem() as ScreenState.Content).value.map { it.name })
         }
         assertTrue(computation.dispatched > 0)
+    }
+
+    @Test
+    fun `LO-01 the overview reads the latest inspection of each colony, not all inspections`() = runTest {
+        viewModel.state.test {
+            skipItems(1)
+            apiaries.apiaries.value = listOf(apiary("Waldrand"))
+            awaitItem()
+        }
+        assertEquals(0, inspections.allReads)
     }
 }

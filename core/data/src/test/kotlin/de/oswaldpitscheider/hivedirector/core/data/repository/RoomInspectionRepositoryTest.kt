@@ -64,6 +64,19 @@ class RoomInspectionRepositoryTest : DatabaseTest() {
     }
 
     @Test
+    fun `LO-01 only the latest live inspection of each colony is read`() = runTest {
+        val linde = colony()
+        val akazie = colony()
+        create(linde, may1)
+        val lindeLatest = create(linde, june1)
+        val akazieOnly = create(akazie, may1)
+        val deleted = create(akazie, today)
+        inspections.delete(deleted.meta.id)
+
+        assertEquals(setOf(lindeLatest.meta.id, akazieOnly.meta.id), inspections.observeLatestPerColony().first().map { it.meta.id }.toSet())
+    }
+
+    @Test
     fun `invalid input is rejected`() = runTest {
         val colony = colony()
 

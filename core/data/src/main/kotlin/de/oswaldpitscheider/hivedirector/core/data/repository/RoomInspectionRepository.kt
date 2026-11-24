@@ -36,6 +36,9 @@ class RoomInspectionRepository @Inject constructor(
 
     override fun observeAll(): Flow<List<Inspection>> = inspections.observeAllLive().map { rows -> rows.map { it.toDomain() } }
 
+    override fun observeLatestPerColony(): Flow<List<Inspection>> =
+        inspections.observeLatestLivePerColony().map { rows -> rows.map { it.toDomain() } }
+
     override fun observe(id: UUID): Flow<Inspection?> = inspections.observeLive(id).map { it?.toDomain() }
 
     override suspend fun create(input: InspectionInput): WriteResult<Inspection> {

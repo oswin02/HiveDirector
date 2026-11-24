@@ -13,6 +13,9 @@ interface InspectionRepository {
     /** All live inspections, e.g. for the due overview (RM-37). */
     fun observeAll(): Flow<List<Inspection>>
 
+    /** The newest live inspection of each colony, for lists and due items that need no more (LO-01). */
+    fun observeLatestPerColony(): Flow<List<Inspection>>
+
     fun observe(id: UUID): Flow<Inspection?>
 
     /** Sets `hiveId` to the hive of the colony's placement on the inspection date (IN-06). */

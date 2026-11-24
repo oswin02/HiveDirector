@@ -80,6 +80,16 @@ class DueOverviewViewModelTest {
     }
 
     @Test
+    fun `LO-01 the due items read the latest inspection of each colony, not all inspections`() {
+        inspections.inspections.value = listOf(inspection(linde, "2026-10-01"), inspection(linde, "2026-10-20"))
+
+        val rows = overview().state.value.due
+
+        assertEquals(listOf("2026-10-27"), rows.map { it.date.toString() })
+        assertEquals(0, inspections.allReads)
+    }
+
+    @Test
     fun `RM-37 everything due is listed by date, overdue first`() {
         inspections.inspections.value = listOf(inspection(linde, "2026-10-20"))
         treatments.treatments.value = listOf(treatment(linde, "2026-10-30", withdrawalDays = 10, product = "Oxalsäure"))

@@ -20,7 +20,17 @@ class FakeInspectionRepository : InspectionRepository {
     override fun observeOfColony(colonyId: UUID): Flow<List<Inspection>> =
         inspections.map { list -> list.filter { it.colonyId == colonyId }.sortedByDescending { it.date } }
 
-    override fun observeAll(): Flow<List<Inspection>> = inspections
+    /** How often [observeAll] was called; screens that need only the latest inspections must not (LO-01). */
+    var allReads = 0
+        private set
+
+    override fun observeAll(): Flow<List<Inspection>> {
+        allReads++
+        return inspections
+    }
+
+    override fun observeLatestPerColony(): Flow<List<Inspection>> =
+        inspections.map { list -> list.groupBy { it.colonyId }.values.map { group -> group.maxBy { it.date } } }
 
     override fun observe(id: UUID): Flow<Inspection?> = inspections.map { list -> list.find { it.meta.id == id } }
 

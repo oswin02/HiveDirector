@@ -55,7 +55,7 @@ class ApiaryOverviewViewModel @Inject constructor(
 
     private val selectedContact = MutableStateFlow<UUID?>(null)
 
-    private val items = combine(records, inspections.observeAll(), treatments.observeAll(), settings.seasonIntervals) { r, inspectionList, treatmentList, seasons ->
+    private val items = combine(records, inspections.observeLatestPerColony(), treatments.observeAll(), settings.seasonIntervals) { r, inspectionList, treatmentList, seasons ->
         ApiaryOverviewItems.build(r.apiaries, r.hives, r.colonies, r.placements, inspectionList, treatmentList, seasons, today)
     }.flowOn(computation)
 

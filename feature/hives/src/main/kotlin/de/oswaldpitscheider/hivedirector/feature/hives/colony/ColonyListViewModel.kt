@@ -113,7 +113,7 @@ class ColonyListViewModel @Inject constructor(
 
     private val groups = combine(
         records,
-        inspections.observeAll(),
+        inspections.observeLatestPerColony(),
         treatments.observeAll(),
         settings.seasonIntervals,
     ) { records, inspectionList, treatmentList, seasons ->
