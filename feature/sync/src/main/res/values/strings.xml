@@ -59,6 +59,14 @@
         <item quantity="one">%2$d hive has the number %1$s. Give it a new number.</item>
         <item quantity="other">%2$d hives have the number %1$s. Give one of them a new number.</item>
     </plurals>
+    <plurals name="sync_notice_copies_merged">
+        <item quantity="one">%d copy of the sync file made by your storage app was merged. You can delete it from the folder.</item>
+        <item quantity="other">%d copies of the sync file made by your storage app were merged. You can delete them from the folder.</item>
+    </plurals>
+    <plurals name="sync_notice_copies_skipped">
+        <item quantity="one">%d copy of the sync file made by your storage app is damaged or needs a newer app, so it was left out.</item>
+        <item quantity="other">%d copies of the sync file made by your storage app are damaged or need a newer app, so they were left out.</item>
+    </plurals>
     <string name="sync_notice_two_open">%1$s has two open placements. Please check and end one of them.</string>
     <string name="sync_notice_overlap">The placements of %1$s overlap in time. Please check them.</string>
     <string name="sync_notice_deleted_hive">%1$s lives in a deleted hive according to the data. Move it to another hive.</string>

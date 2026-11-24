@@ -22,6 +22,8 @@ Die App synchronisiert, wenn du sie öffnest, fünf Sekunden nach der letzten Ä
 
 Hast du auf zwei Telefonen dasselbe geändert, behält die App die jüngere Änderung und sagt es dir unter **Hinweise der letzten Synchronisation**. Solche Hinweise bleiben stehen, bis die nächste Synchronisation sie ersetzt. Solange es ungelesene gibt, zeigt „Mehr“ einen Punkt.
 
+Speichern zwei Telefone fast gleichzeitig, legt manche Speicher-App eine Kopie der Sync-Datei im Ordner an, zum Beispiel `hivedirector-bees (1).json.gz`. Die App liest solche Kopien bei der nächsten Synchronisation mit und führt sie wie die Datei selbst zusammen. Unter **Hinweise der letzten Synchronisation** steht, wie viele Kopien zusammengeführt wurden. Eine Kopie, die beschädigt ist oder eine neuere App braucht, lässt die App aus und meldet das dort; die Synchronisation läuft trotzdem weiter. Die App löscht keine Kopie im Ordner.
+
 Typische Hinweise:
 
 - **Gelöscht und danach geändert:** Das Element bleibt erhalten.

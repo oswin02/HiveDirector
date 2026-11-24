@@ -7,6 +7,8 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import de.oswaldpitscheider.hivedirector.core.model.diagnostics.ErrorArea
 import de.oswaldpitscheider.hivedirector.core.model.diagnostics.ErrorLog
 import de.oswaldpitscheider.hivedirector.core.model.sync.AttachmentFolder
+import de.oswaldpitscheider.hivedirector.core.model.sync.ConflictCopies
+import de.oswaldpitscheider.hivedirector.core.model.sync.ConflictCopy
 import de.oswaldpitscheider.hivedirector.core.model.sync.FolderRead
 import de.oswaldpitscheider.hivedirector.core.model.sync.SyncFileCompression
 import de.oswaldpitscheider.hivedirector.core.model.sync.SyncArea
@@ -58,6 +60,33 @@ class SafSyncFolder @Inject constructor(
 
     override suspend fun exists(uri: String, area: SyncArea): Boolean? = withContext(Dispatchers.IO) {
         folder(uri)?.let { it.findFile(area.fileName) != null }
+    }
+
+    override suspend fun conflictCopies(uri: String): List<ConflictCopy>? = withContext(Dispatchers.IO) {
+        val root = folder(uri) ?: return@withContext null
+        try {
+            root.listFiles().filter { it.isFile }.mapNotNull { file ->
+                file.name?.takeIf(ConflictCopies::matches)?.let { ConflictCopy(it, "${file.length()}:${file.lastModified()}") }
+            }.sortedBy { it.name }
+        } catch (e: SecurityException) {
+            lost(e, null)
+        }
+    }
+
+    override suspend fun readCopy(uri: String, name: String): FolderRead = withContext(Dispatchers.IO) {
+        val folder = folder(uri) ?: return@withContext FolderRead.Lost
+        if (!ConflictCopies.matches(name)) return@withContext FolderRead.Missing
+        val file = folder.findFile(name) ?: return@withContext FolderRead.Missing
+        try {
+            context.contentResolver.openInputStream(file.uri)?.use { input ->
+                val bytes = input.readBytes()
+                FolderRead.Content(SyncFileCompression.decompress(bytes) ?: bytes.decodeToString())
+            } ?: FolderRead.Lost
+        } catch (e: IOException) {
+            lost(e, FolderRead.Lost)
+        } catch (e: SecurityException) {
+            lost(e, FolderRead.Lost)
+        }
     }
 
     override suspend fun displayName(uri: String): String? = withContext(Dispatchers.IO) { folder(uri)?.name }

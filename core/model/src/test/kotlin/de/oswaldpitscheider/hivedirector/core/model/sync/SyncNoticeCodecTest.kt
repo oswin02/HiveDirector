@@ -26,6 +26,8 @@ class SyncNoticeCodecTest {
                 SyncNotice.HiveWithTwoTypes(colony),
                 SyncNotice.OpenPlacementInDeletedHive(colony),
                 SyncNotice.HiddenRecord(inspection),
+                SyncNotice.ConflictCopiesMerged(2),
+                SyncNotice.ConflictCopiesSkipped(1),
                 SyncNotice.LongTimeNoSync,
                 SyncNotice.VerifyFailed,
             ),

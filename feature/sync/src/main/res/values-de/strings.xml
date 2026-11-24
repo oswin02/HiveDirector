@@ -59,6 +59,14 @@
         <item quantity="one">%2$d Beute hat die Nummer %1$s. Gib ihr eine neue Nummer.</item>
         <item quantity="other">%2$d Beuten haben die Nummer %1$s. Gib einer davon eine neue Nummer.</item>
     </plurals>
+    <plurals name="sync_notice_copies_merged">
+        <item quantity="one">%d Kopie der Sync-Datei, die deine Speicher-App angelegt hat, wurde zusammengeführt. Du kannst sie im Ordner löschen.</item>
+        <item quantity="other">%d Kopien der Sync-Datei, die deine Speicher-App angelegt hat, wurden zusammengeführt. Du kannst sie im Ordner löschen.</item>
+    </plurals>
+    <plurals name="sync_notice_copies_skipped">
+        <item quantity="one">%d Kopie der Sync-Datei, die deine Speicher-App angelegt hat, ist beschädigt oder braucht eine neuere App und wurde ausgelassen.</item>
+        <item quantity="other">%d Kopien der Sync-Datei, die deine Speicher-App angelegt hat, sind beschädigt oder brauchen eine neuere App und wurden ausgelassen.</item>
+    </plurals>
     <string name="sync_notice_two_open">%1$s hat zwei offene Belegungen. Bitte prüfe sie und beende eine davon.</string>
     <string name="sync_notice_overlap">Die Belegungen von %1$s überschneiden sich zeitlich. Bitte prüfe sie.</string>
     <string name="sync_notice_deleted_hive">%1$s steht laut den Daten in einer gelöschten Beute. Setze es in eine andere Beute um.</string>

@@ -16,6 +16,8 @@ import de.oswaldpitscheider.hivedirector.core.model.sync.SyncedFile
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
+import java.net.URLDecoder
+import java.net.URLEncoder
 import java.time.Instant
 import java.time.LocalTime
 import java.util.UUID
@@ -187,7 +189,7 @@ class DataStoreSettingsRepository(
     override val lastSyncedFile: Flow<SyncedFile?> = device.read { prefs ->
         val fingerprint = prefs[DeviceKeys.SYNCED_FILE_FINGERPRINT]
         val lastSync = prefs[DeviceKeys.SYNCED_FILE_LAST_SYNC]
-        if (fingerprint == null || lastSync == null) null else SyncedFile(fingerprint, Instant.ofEpochMilli(lastSync), yearHashesOf(prefs[DeviceKeys.SYNCED_YEAR_HASHES]))
+        if (fingerprint == null || lastSync == null) null else SyncedFile(fingerprint, Instant.ofEpochMilli(lastSync), yearHashesOf(prefs[DeviceKeys.SYNCED_YEAR_HASHES]), copyStampsOf(prefs[DeviceKeys.SYNCED_COPY_STAMPS]))
     }
 
     override suspend fun setLastSyncedFile(value: SyncedFile?) {
@@ -196,8 +198,10 @@ class DataStoreSettingsRepository(
                 prefs.remove(DeviceKeys.SYNCED_FILE_FINGERPRINT)
                 prefs.remove(DeviceKeys.SYNCED_FILE_LAST_SYNC)
                 prefs.remove(DeviceKeys.SYNCED_YEAR_HASHES)
+                prefs.remove(DeviceKeys.SYNCED_COPY_STAMPS)
             } else {
                 prefs[DeviceKeys.SYNCED_YEAR_HASHES] = value.yearHashes.entries.sortedBy { it.key }.joinToString(",") { "${it.key}=${it.value}" }
+                prefs[DeviceKeys.SYNCED_COPY_STAMPS] = value.copyStamps.toSortedMap().entries.joinToString(",") { "${URLEncoder.encode(it.key, "UTF-8")}=${URLEncoder.encode(it.value, "UTF-8")}" }
                 prefs[DeviceKeys.SYNCED_FILE_FINGERPRINT] = value.fingerprint
                 prefs[DeviceKeys.SYNCED_FILE_LAST_SYNC] = value.lastSyncAt.toEpochMilli()
             }
@@ -273,3 +277,9 @@ class DataStoreSettingsRepository(
 /** SY-24: the year hashes as stored, `2019=hash,2020=hash`; an entry that does not parse is left out, so that file is read again. */
 private fun yearHashesOf(stored: String?): Map<Int, String> =
     stored.orEmpty().split(',').mapNotNull { entry -> entry.split('=', limit = 2).takeIf { it.size == 2 }?.let { (year, hash) -> year.toIntOrNull()?.let { it to hash } } }.toMap()
+
+/** SY-26: the stamps of the merged conflict copies as stored, `name=stamp,name=stamp` with both URL-encoded; an entry that does not parse is left out, so that copy is read again. */
+private fun copyStampsOf(stored: String?): Map<String, String> =
+    stored.orEmpty().split(',').mapNotNull { entry ->
+        entry.split('=', limit = 2).takeIf { it.size == 2 }?.let { (name, stamp) -> URLDecoder.decode(name, "UTF-8") to URLDecoder.decode(stamp, "UTF-8") }
+    }.toMap()

@@ -282,6 +282,20 @@ class DataStoreSettingsRepositoryTest {
     }
 
     @Test
+    fun `SY-26 the stamps of the merged conflict copies are kept with the last synced file`() = runTest {
+        val dataStore = store()
+        val device = device()
+        val file = SyncedFile(
+            "3:abc", java.time.Instant.parse("2026-11-02T10:00:00Z"), mapOf(2019 to "h"),
+            mapOf("hivedirector-bees (1).json.gz" to "123:456", "hivedirector-bees (2).json.gz" to "7:8"),
+        )
+
+        DataStoreSettingsRepository(dataStore, device).setLastSyncedFile(file)
+
+        assertEquals(file, DataStoreSettingsRepository(dataStore, device).lastSyncedFile.first())
+    }
+
+    @Test
     fun `WA-04 the due overview shows everything until limited to mine`() = runTest {
         val settings = DataStoreSettingsRepository(store(), device())
 

@@ -1,6 +1,9 @@
 package de.oswaldpitscheider.hivedirector.core.testing
 
+import de.oswaldpitscheider.hivedirector.core.model.sync.ConflictCopies
+import de.oswaldpitscheider.hivedirector.core.model.sync.ConflictCopy
 import de.oswaldpitscheider.hivedirector.core.model.sync.FolderRead
+import de.oswaldpitscheider.hivedirector.core.model.sync.Sha256
 import de.oswaldpitscheider.hivedirector.core.model.sync.SyncArea
 import de.oswaldpitscheider.hivedirector.core.model.sync.SyncFolder
 import kotlinx.coroutines.CompletableDeferred
@@ -11,6 +14,12 @@ import kotlinx.coroutines.CompletableDeferred
  */
 class FakeSyncFolder : SyncFolder {
     private val files = mutableMapOf<SyncArea, String>()
+
+    /** The conflict copies of the cloud app (SY-26): file name to unpacked text. */
+    val copies = sortedMapOf<String, String>()
+
+    /** The names of the conflict copies read, in order. */
+    val readCopies = mutableListOf<String>()
 
     /** The content of the beekeeping sync file; null while there is none. */
     var text: String?
@@ -66,6 +75,18 @@ class FakeSyncFolder : SyncFolder {
     }
 
     override suspend fun exists(uri: String, area: SyncArea): Boolean? = if (isLost(area)) null else files[area] != null
+
+    override suspend fun conflictCopies(uri: String): List<ConflictCopy>? =
+        if (lost) null else copies.entries.filter { ConflictCopies.matches(it.key) }.map { (name, text) -> ConflictCopy(name, Sha256.hex(text.encodeToByteArray())) }.sortedBy { it.name }
+
+    override suspend fun readCopy(uri: String, name: String): FolderRead {
+        readCopies += name
+        return when {
+            lost -> FolderRead.Lost
+            copies[name] == null -> FolderRead.Missing
+            else -> FolderRead.Content(copies.getValue(name))
+        }
+    }
 
     override suspend fun displayName(uri: String): String? = if (lost) null else "HiveDirector"
 }

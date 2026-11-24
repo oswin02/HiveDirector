@@ -108,7 +108,10 @@ class SyncRunner @Inject constructor(
         // Remembered for the beekeeping file only; the small files of the persons are read and compared every time.
         val fingerprint = (read as? FolderRead.Content)?.takeIf { area == SyncArea.Bees }?.let { SyncedFile.fingerprint(it.text) }
         val last = if (area == SyncArea.Bees) settings.lastSyncedFile.first() else null
-        if (fingerprint != null && last != null && last.fingerprint == fingerprint &&
+        // SY-26: the conflict copies in the folder; one that is new or was changed since it was merged ends the shortcut.
+        val copies = if (area == SyncArea.Bees && read !is FolderRead.Lost) folder.conflictCopies(uri) ?: return Outcome(folderLost()) else emptyList()
+        val newCopies = copies.filter { last?.copyStamps?.get(it.name) != it.stamp }
+        if (fingerprint != null && last != null && last.fingerprint == fingerprint && newCopies.isEmpty() &&
             !last.lastSyncAt.isBefore(now.minus(LAST_SYNC_REFRESH)) && store.unsyncedCount(area) == 0
         ) {
             loadMissingFiles(uri)
@@ -166,9 +169,28 @@ class SyncRunner @Inject constructor(
             }
         }
 
+        // SY-26: the conflict copies are further input of the merge. One that is damaged or too new is skipped and noted.
+        val copyItems = mutableListOf<SyncItem>()
+        val mergedCopies = mutableMapOf<String, String>()
+        var skippedCopies = 0
+        for (copy in newCopies) {
+            val decoded = when (val copyRead = folder.readCopy(uri, copy.name)) {
+                FolderRead.Lost -> return Outcome(folderLost())
+                FolderRead.Missing -> continue
+                is FolderRead.Content -> SyncFileCodec.decode(copyRead.text, SyncArea.Bees)
+            }
+            when (decoded) {
+                is SyncDecodeResult.Ok -> { copyItems += decoded.file.items; mergedCopies[copy.name] = copy.stamp }
+                is SyncDecodeResult.Damaged -> { skippedCopies++; log.problem(ErrorArea.SYNC, "Conflict copy damaged: ${decoded.reason}") }
+                is SyncDecodeResult.TooNew -> { skippedCopies++; log.problem(ErrorArea.SYNC, "Conflict copy needs a newer app: format version ${decoded.formatVersion}") }
+            }
+        }
+        // What this device knows to be merged: the copies still in the folder that were merged before or just now.
+        val copyStamps = copies.mapNotNull { copy -> (mergedCopies[copy.name] ?: last?.copyStamps?.get(copy.name)?.takeIf { it == copy.stamp })?.let { copy.name to it } }.toMap()
+
         // 3.-5. Merge, then save locally and drop old tombstones in one transaction.
         val local = store.read(area)
-        val merged = SyncMerge.merge(local.items, remote.items + yearItems, local.base)
+        val merged = SyncMerge.merge(local.items, remote.items + yearItems + copyItems, local.base)
         val kept = merged.items.filterNot { item -> item.meta.deletedAt?.isBefore(cutoff) == true }
         store.save(kept, local, cutoff)
 
@@ -203,6 +225,8 @@ class SyncRunner @Inject constructor(
 
         val notices = buildList {
             if (remote.devices[device]?.isBefore(cutoff) == true) add(SyncNotice.LongTimeNoSync)
+            if (mergedCopies.isNotEmpty()) add(SyncNotice.ConflictCopiesMerged(mergedCopies.size))
+            if (skippedCopies > 0) add(SyncNotice.ConflictCopiesSkipped(skippedCopies))
             addAll(merged.notices)
             addAll(SyncChecks.check(kept))
             if (!verified) add(SyncNotice.VerifyFailed)
@@ -212,8 +236,8 @@ class SyncRunner @Inject constructor(
             settings.setLastSyncedFile(
                 when {
                     !verified -> null
-                    written != null -> SyncedFile(SyncedFile.fingerprint(written), now, yearFiles)
-                    else -> fingerprint?.let { SyncedFile(it, lastSyncInFile!!, yearFiles) }
+                    written != null -> SyncedFile(SyncedFile.fingerprint(written), now, yearFiles, copyStamps)
+                    else -> fingerprint?.let { SyncedFile(it, lastSyncInFile!!, yearFiles, copyStamps) }
                 },
             )
         }

@@ -56,6 +56,8 @@ object SyncNoticeCodec {
             is SyncNotice.HiveWithTwoTypes -> fields["subject"] = encode(notice.subject)
             is SyncNotice.OpenPlacementInDeletedHive -> fields["subject"] = encode(notice.colony)
             is SyncNotice.HiddenRecord -> fields["subject"] = encode(notice.subject)
+            is SyncNotice.ConflictCopiesMerged -> fields["count"] = JsonPrimitive(notice.count)
+            is SyncNotice.ConflictCopiesSkipped -> fields["count"] = JsonPrimitive(notice.count)
             SyncNotice.LongTimeNoSync, SyncNotice.VerifyFailed -> Unit
         }
         return JsonObject(fields)
@@ -78,6 +80,8 @@ object SyncNoticeCodec {
             "HiveWithTwoTypes" -> SyncNotice.HiveWithTwoTypes(subject())
             "OpenPlacementInDeletedHive" -> SyncNotice.OpenPlacementInDeletedHive(subject())
             "HiddenRecord" -> SyncNotice.HiddenRecord(subject())
+            "ConflictCopiesMerged" -> SyncNotice.ConflictCopiesMerged(o.getValue("count").jsonPrimitive.int)
+            "ConflictCopiesSkipped" -> SyncNotice.ConflictCopiesSkipped(o.getValue("count").jsonPrimitive.int)
             "LongTimeNoSync" -> SyncNotice.LongTimeNoSync
             "VerifyFailed" -> SyncNotice.VerifyFailed
             else -> throw IllegalArgumentException("Unknown notice type '$type'")

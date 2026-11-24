@@ -22,6 +22,8 @@ The app syncs when you open it, five seconds after the last change and by hand o
 
 If you changed the same thing on two phones, the app keeps the newer change and tells you under **Notices from the last sync**. Such notices stay until the next sync replaces them. As long as there are unread ones, "More" shows a dot.
 
+If two phones save almost at the same time, some storage apps make a copy of the sync file in the folder, for example `hivedirector-bees (1).json.gz`. At the next sync the app reads such copies too and merges them like the file itself. Under **Notices from the last sync** you see how many copies were merged. A copy that is damaged or needs a newer app is left out and reported there; the sync carries on. The app does not delete any copy in the folder.
+
 Typical notices:
 
 - **Deleted and changed afterwards:** The item stays.

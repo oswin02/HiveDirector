@@ -29,6 +29,8 @@ internal fun noticeText(notice: SyncNotice): String = when (notice) {
     is SyncNotice.HiveWithTwoTypes -> stringResource(R.string.sync_notice_hive_with_two_types, subject(notice.subject))
     is SyncNotice.OpenPlacementInDeletedHive -> stringResource(R.string.sync_notice_deleted_hive, subject(notice.colony))
     is SyncNotice.HiddenRecord -> stringResource(R.string.sync_notice_hidden, subject(notice.subject))
+    is SyncNotice.ConflictCopiesMerged -> pluralStringResource(R.plurals.sync_notice_copies_merged, notice.count, notice.count)
+    is SyncNotice.ConflictCopiesSkipped -> pluralStringResource(R.plurals.sync_notice_copies_skipped, notice.count, notice.count)
     SyncNotice.LongTimeNoSync -> stringResource(R.string.sync_notice_long_time)
     SyncNotice.VerifyFailed -> stringResource(R.string.sync_notice_verify_failed)
 }

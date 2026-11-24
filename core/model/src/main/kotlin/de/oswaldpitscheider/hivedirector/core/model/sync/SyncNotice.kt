@@ -41,6 +41,12 @@ sealed interface SyncNotice {
     /** SY-15: a live record whose parent is deleted. It stays hidden and does not bring the parent back. */
     data class HiddenRecord(val subject: RecordSubject) : SyncNotice
 
+    /** SY-26: conflict copies of the cloud app were read and merged like the file itself. */
+    data class ConflictCopiesMerged(val count: Int) : SyncNotice
+
+    /** SY-26: conflict copies that are damaged or need a newer app were left out of the merge. */
+    data class ConflictCopiesSkipped(val count: Int) : SyncNotice
+
     /** SY-11: this device has not synced for more than 180 days; data may be missing. */
     data object LongTimeNoSync : SyncNotice
 

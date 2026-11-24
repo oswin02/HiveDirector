@@ -11,9 +11,24 @@ interface SyncFolder {
     /** Whether the file of [area] is in the folder (SY-23); null when the folder can no longer be reached (SY-06). */
     suspend fun exists(uri: String, area: SyncArea): Boolean?
 
+    /**
+     * SY-26: the conflict copies of the beekeeping file in the folder, sorted by name; null when the folder can no
+     * longer be reached (SY-06).
+     */
+    suspend fun conflictCopies(uri: String): List<ConflictCopy>?
+
+    /** SY-26: the conflict copy [name] from [conflictCopies], unpacked. Never written or deleted by the app. */
+    suspend fun readCopy(uri: String, name: String): FolderRead
+
     /** The folder's name for the sync screen, or null when it cannot be reached. */
     suspend fun displayName(uri: String): String?
 }
+
+/**
+ * A conflict copy of the cloud app next to the beekeeping file. [stamp] changes whenever the file's content does
+ * (size and time of the last change), so a copy already merged need not be read again.
+ */
+data class ConflictCopy(val name: String, val stamp: String)
 
 sealed interface FolderRead {
     /** No sync file yet: the first sync creates it. */
