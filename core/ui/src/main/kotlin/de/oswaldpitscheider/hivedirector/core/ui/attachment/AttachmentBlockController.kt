@@ -53,6 +53,8 @@ class AttachmentBlockController(
     private val files: AttachmentFiles,
     private val sync: SyncService,
     captured: CapturedPhotos,
+    /** How one file is added to the record; the receipts of a booking live in the business file and have their own way. */
+    private val addFile: suspend (ownerId: UUID, uri: String) -> AddResult = { id, uri -> adder.add(kind, id, uri) },
     private val observeSaved: (UUID) -> Flow<List<Attachment>>,
 ) {
     private val _state = MutableStateFlow(AttachmentBlockState())
@@ -110,7 +112,7 @@ class AttachmentBlockController(
     }
 
     /** One file; false when the rest should not be tried (limit, owner gone). */
-    private suspend fun attach(id: UUID, uri: String): Boolean = when (val result = adder.add(kind, id, uri)) {
+    private suspend fun attach(id: UUID, uri: String): Boolean = when (val result = addFile(id, uri)) {
         is AddResult.Added -> {
             if (result.noSyncHint) _state.update { it.copy(noSyncHint = true) }
             true

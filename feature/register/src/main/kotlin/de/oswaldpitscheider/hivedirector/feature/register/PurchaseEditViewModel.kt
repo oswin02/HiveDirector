@@ -12,10 +12,7 @@ import de.oswaldpitscheider.hivedirector.core.model.CapturedPhotos
 import de.oswaldpitscheider.hivedirector.core.model.Clock
 import de.oswaldpitscheider.hivedirector.core.model.MedicinePurchase
 import de.oswaldpitscheider.hivedirector.core.model.TimeZoneProvider
-import de.oswaldpitscheider.hivedirector.core.model.attachment.AddResult
 import de.oswaldpitscheider.hivedirector.core.model.attachment.AttachmentAdder
-import de.oswaldpitscheider.hivedirector.core.model.attachment.AttachmentFileState
-import de.oswaldpitscheider.hivedirector.core.model.attachment.ImportError
 import de.oswaldpitscheider.hivedirector.core.model.repository.AttachmentRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.MedicinePurchaseRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.WriteResult
@@ -23,10 +20,10 @@ import de.oswaldpitscheider.hivedirector.core.model.sync.AttachmentFiles
 import de.oswaldpitscheider.hivedirector.core.model.sync.SyncService
 import de.oswaldpitscheider.hivedirector.core.model.validation.MedicinePurchaseInput
 import de.oswaldpitscheider.hivedirector.core.model.validation.ValidationError
+import de.oswaldpitscheider.hivedirector.core.ui.attachment.AttachmentBlockController
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -47,12 +44,6 @@ data class PurchaseForm(
 /** Fields that can show an error message. */
 enum class PurchaseField { DATE, PRODUCT }
 
-/** A saved receipt with the state of its file (AT-05, AT-06). */
-data class ReceiptItem(val attachment: Attachment, val file: AttachmentFileState)
-
-/** TR-02, AT-03: why the last receipt was not added. */
-enum class ReceiptMessage { LIMIT_REACHED, NOT_USABLE, PDF_TOO_LARGE }
-
 data class PurchaseEditState(
     val isNew: Boolean,
     val today: LocalDate,
@@ -62,29 +53,18 @@ data class PurchaseEditState(
     val confirmingDelete: Boolean = false,
     /** The screen should close: saved, deleted, or the purchase no longer exists. */
     val closed: Boolean = false,
-    /** TR-02: the receipts of a saved purchase, in the order they were added. */
-    val receipts: List<ReceiptItem> = emptyList(),
-    /** TR-02: addresses of the receipts of a new purchase, attached when it is saved. */
-    val pending: List<String> = emptyList(),
-    val message: ReceiptMessage? = null,
-    /** AT-07 */
-    val noSyncHint: Boolean = false,
-    /** AT-08: the receipt that waits for the confirmation of its removal. */
-    val removingReceipt: UUID? = null,
-) {
-    val receiptCount: Int get() = receipts.size + pending.size
-}
+)
 
 /** Records a new medicine purchase when [id] is null, otherwise edits it (TR-01, TR-02, TR-07). */
 @HiltViewModel(assistedFactory = PurchaseEditViewModel.Factory::class)
 class PurchaseEditViewModel @AssistedInject constructor(
     @Assisted private val id: UUID?,
     private val purchases: MedicinePurchaseRepository,
-    private val adder: AttachmentAdder,
+    adder: AttachmentAdder,
     attachments: AttachmentRepository,
-    private val files: AttachmentFiles,
+    files: AttachmentFiles,
     sync: SyncService,
-    private val captured: CapturedPhotos,
+    captured: CapturedPhotos,
     clock: Clock,
     zones: TimeZoneProvider,
 ) : ViewModel() {
@@ -99,90 +79,29 @@ class PurchaseEditViewModel @AssistedInject constructor(
     private val _state = MutableStateFlow(PurchaseEditState(isNew = id == null, today = today, form = PurchaseForm(date = today), loading = id != null))
     val state: StateFlow<PurchaseEditState> = _state.asStateFlow()
 
+    /** TR-02: the receipts of the purchase, up to five; kept as pending while the purchase is new. */
+    val receipts = AttachmentBlockController(
+        AttachmentKind.RECEIPT, Attachment.MAX_RECEIPTS_PER_PURCHASE, viewModelScope, adder, files, sync, captured,
+    ) { attachments.observeReceipts(it) }.also { controller -> id?.let(controller::owner) }
+
     private var closeAfterHint = false
 
     init {
-        // TR-02: photos taken with the camera in the app arrive while this form stays open behind the camera.
-        captured.clear()
-        viewModelScope.launch {
-            captured.photos.collect { if (it.isNotEmpty()) addReceipts(captured.take()) }
-        }
         if (id != null) {
             viewModelScope.launch {
                 val purchase = purchases.observe(id).first()
                 _state.update { if (purchase == null) it.copy(loading = false, closed = true) else it.copy(loading = false, form = purchase.toForm()) }
-            }
-            viewModelScope.launch {
-                combine(attachments.observeReceipts(id), sync.status) { list, _ -> list }.collect { list ->
-                    val present = files.keys()
-                    val damaged = files.damagedKeys()
-                    val items = list.map { receipt ->
-                        ReceiptItem(receipt, if (receipt.fileKey in present) AttachmentFileState.LOADED else if (receipt.fileKey in damaged) AttachmentFileState.DAMAGED else AttachmentFileState.LOADING)
-                    }
-                    _state.update { it.copy(receipts = items) }
-                }
             }
         }
     }
 
     fun update(form: PurchaseForm) = _state.update { it.copy(form = form) }
 
-    /** TR-02: adds receipts to a saved purchase, or keeps them until a new one is saved. */
-    fun addReceipts(uris: List<String>) {
-        if (uris.isEmpty()) return
-        viewModelScope.launch {
-            if (id == null) {
-                val room = (Attachment.MAX_RECEIPTS_PER_PURCHASE - _state.value.receiptCount).coerceAtLeast(0)
-                _state.update {
-                    it.copy(pending = it.pending + uris.take(room), message = if (uris.size > room) ReceiptMessage.LIMIT_REACHED else it.message)
-                }
-            } else {
-                uris.forEach { uri -> if (!attach(id, uri)) return@launch }
-            }
-        }
-    }
-
-    /** Adds one receipt; false when the rest should not be tried (limit, purchase gone). */
-    private suspend fun attach(purchaseId: UUID, uri: String): Boolean =
-        when (val result = adder.add(AttachmentKind.RECEIPT, purchaseId, uri)) {
-            is AddResult.Added -> {
-                if (result.noSyncHint) _state.update { it.copy(noSyncHint = true) }
-                true
-            }
-            is AddResult.NotImported -> {
-                val message = if (result.error == ImportError.PDF_TOO_LARGE) ReceiptMessage.PDF_TOO_LARGE else ReceiptMessage.NOT_USABLE
-                _state.update { it.copy(message = message) }
-                true
-            }
-            is AddResult.Rejected -> {
-                _state.update { it.copy(message = ReceiptMessage.LIMIT_REACHED) }
-                false
-            }
-            AddResult.OwnerNotFound -> false
-        }
-
-    fun removePending(uri: String) = _state.update { it.copy(pending = it.pending - uri) }
-
-    fun messageShown() = _state.update { it.copy(message = null) }
-
     /** AT-07: the hint was read; a purchase saved with its first receipts closes now. */
-    fun dismissHint() = _state.update { it.copy(noSyncHint = false, closed = closeAfterHint || it.closed) }
-
-    /** AT-08: asks before a receipt is removed. */
-    fun requestRemoveReceipt(receiptId: UUID) = _state.update { it.copy(removingReceipt = receiptId) }
-
-    fun dismissRemoveReceipt() = _state.update { it.copy(removingReceipt = null) }
-
-    fun confirmRemoveReceipt() {
-        val receiptId = _state.value.removingReceipt ?: return
-        viewModelScope.launch {
-            adder.remove(receiptId)
-            _state.update { it.copy(removingReceipt = null) }
-        }
+    fun dismissHint() {
+        receipts.dismissHint()
+        _state.update { it.copy(closed = closeAfterHint || it.closed) }
     }
-
-    /** The content of a receipt's file, for its thumbnail and the full-screen view. */
-    suspend fun receiptBytes(fileKey: String): ByteArray? = files.read(fileKey)
 
     fun save() {
         val form = _state.value.form
@@ -199,10 +118,9 @@ class PurchaseEditViewModel @AssistedInject constructor(
             val result = if (id == null) purchases.create(input) else purchases.update(id, input)
             if (result is WriteResult.Saved && id == null) {
                 // TR-02: the receipts kept for a new purchase are attached now that it exists.
-                for (uri in _state.value.pending) if (!attach(result.value.meta.id, uri)) break
-                _state.update { it.copy(pending = emptyList()) }
+                receipts.attachPending(result.value.meta.id)
             }
-            closeAfterHint = _state.value.noSyncHint
+            closeAfterHint = receipts.state.value.noSyncHint
             _state.update {
                 when (result) {
                     is WriteResult.Rejected -> it.copy(errors = result.errors.toFieldErrors())

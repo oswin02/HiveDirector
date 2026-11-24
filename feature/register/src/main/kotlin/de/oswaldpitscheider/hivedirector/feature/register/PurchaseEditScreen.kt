@@ -17,7 +17,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import de.oswaldpitscheider.hivedirector.core.model.Attachment
 import de.oswaldpitscheider.hivedirector.core.model.validation.ValidationError
 import de.oswaldpitscheider.hivedirector.core.ui.component.AppTopBar
 import de.oswaldpitscheider.hivedirector.core.ui.component.ConfirmDeleteDialog
@@ -26,6 +25,9 @@ import de.oswaldpitscheider.hivedirector.core.ui.component.FormActions
 import de.oswaldpitscheider.hivedirector.core.ui.component.FormTextField
 import de.oswaldpitscheider.hivedirector.core.ui.layout.ReadableScaffold
 import de.oswaldpitscheider.hivedirector.core.ui.share.AttachmentSharing
+import de.oswaldpitscheider.hivedirector.core.ui.attachment.AttachmentBlock
+import de.oswaldpitscheider.hivedirector.core.ui.attachment.AttachmentBlockActions
+import de.oswaldpitscheider.hivedirector.core.ui.attachment.AttachmentBlockTexts
 import de.oswaldpitscheider.hivedirector.core.ui.state.LoadingIndicator
 import java.util.UUID
 
@@ -46,7 +48,7 @@ internal fun PurchaseEditScreen(
     val context = LocalContext.current
     val log = LocalErrorLog.current
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uris ->
-        viewModel.addReceipts(uris.map { it.toString() })
+        viewModel.receipts.add(uris.map { it.toString() })
     }
 
     val title = if (state.isNew) R.string.register_new_purchase else R.string.register_edit_purchase
@@ -60,21 +62,28 @@ internal fun PurchaseEditScreen(
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             PurchaseFields(state, viewModel)
-            ReceiptsSection(
-                state = state,
-                actions = ReceiptActions(
-                    loadSaved = viewModel::receiptBytes,
-                    onTake = { onTakePhoto(Attachment.MAX_RECEIPTS_PER_PURCHASE - state.receiptCount) },
+            val receipts by viewModel.receipts.state.collectAsStateWithLifecycle()
+            AttachmentBlock(
+                state = receipts,
+                limit = viewModel.receipts.limit,
+                texts = AttachmentBlockTexts(
+                    title = stringResource(R.string.register_receipts, receipts.count, viewModel.receipts.limit),
+                    limit = stringResource(R.string.register_receipt_limit),
+                    removeText = stringResource(R.string.register_receipt_remove_text),
+                ),
+                actions = AttachmentBlockActions(
+                    loadSaved = viewModel.receipts::bytes,
+                    onTake = { onTakePhoto(viewModel.receipts.limit - receipts.count) },
                     onChooseFile = { picker.launch(arrayOf("image/*", "application/pdf")) },
-                    onOpenPdf = { AttachmentSharing.open(context, it.attachment.fileKey, it.attachment.mimeType, share = false, log) },
-                    onShare = { AttachmentSharing.open(context, it.attachment.fileKey, it.attachment.mimeType, share = true, log) },
-                    onRequestRemove = viewModel::requestRemoveReceipt,
-                    onConfirmRemove = viewModel::confirmRemoveReceipt,
-                    onDismissRemove = viewModel::dismissRemoveReceipt,
-                    onRemovePending = viewModel::removePending,
+                    onOpenPdf = { AttachmentSharing.open(context, it.fileKey, it.mimeType, share = false, log) },
+                    onShare = { AttachmentSharing.open(context, it.fileKey, it.mimeType, share = true, log) },
+                    onRequestRemove = viewModel.receipts::requestRemove,
+                    onConfirmRemove = viewModel.receipts::confirmRemove,
+                    onDismissRemove = viewModel.receipts::dismissRemove,
+                    onRemovePending = viewModel.receipts::removePending,
                     onDismissHint = viewModel::dismissHint,
                     onOpenSync = onOpenSync,
-                    onMessageShown = viewModel::messageShown,
+                    onMessageShown = viewModel.receipts::messageShown,
                 ),
             )
             FormActions(viewModel::save, onDelete = if (state.isNew) null else viewModel::requestDelete)

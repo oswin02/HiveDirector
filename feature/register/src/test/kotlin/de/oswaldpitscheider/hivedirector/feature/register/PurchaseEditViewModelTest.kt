@@ -4,6 +4,7 @@ import de.oswaldpitscheider.hivedirector.core.model.AttachmentKind
 import de.oswaldpitscheider.hivedirector.core.model.CapturedPhotos
 import de.oswaldpitscheider.hivedirector.core.model.MedicinePurchase
 import de.oswaldpitscheider.hivedirector.core.model.attachment.AttachmentFileState
+import de.oswaldpitscheider.hivedirector.core.ui.attachment.AttachmentMessage
 import de.oswaldpitscheider.hivedirector.core.model.attachment.ImportError
 import de.oswaldpitscheider.hivedirector.core.model.sync.SyncStatus
 import de.oswaldpitscheider.hivedirector.core.model.validation.ValidationError
@@ -104,25 +105,25 @@ class PurchaseEditViewModelTest {
         val purchase = existing()
         val edit = editOf(purchase.meta.id)
 
-        edit.addReceipts(uris(2))
+        edit.receipts.add(uris(2))
 
         assertEquals(uris(2), adder.added)
         assertEquals(listOf(AttachmentKind.RECEIPT, AttachmentKind.RECEIPT), adder.repository.attachments.value.map { it.kind })
-        assertTrue(edit.state.value.receipts.all { it.file == AttachmentFileState.LOADED })
+        assertTrue(edit.receipts.state.value.items.all { it.file == AttachmentFileState.LOADED })
     }
 
     @Test
     fun `TR-02 a sixth receipt is refused with a message`() {
         val purchase = existing()
         val edit = editOf(purchase.meta.id)
-        edit.addReceipts(uris(5))
+        edit.receipts.add(uris(5))
 
-        edit.addReceipts(uris(1, "content://more/"))
+        edit.receipts.add(uris(1, "content://more/"))
 
-        assertEquals(5, edit.state.value.receipts.size)
-        assertEquals(ReceiptMessage.LIMIT_REACHED, edit.state.value.message)
-        edit.messageShown()
-        assertNull(edit.state.value.message)
+        assertEquals(5, edit.receipts.state.value.items.size)
+        assertEquals(AttachmentMessage.LIMIT_REACHED, edit.receipts.state.value.message)
+        edit.receipts.messageShown()
+        assertNull(edit.receipts.state.value.message)
     }
 
     @Test
@@ -130,8 +131,8 @@ class PurchaseEditViewModelTest {
         val edit = editOf()
         edit.change { copy(product = "Oxalsäure") }
 
-        edit.addReceipts(uris(2))
-        assertEquals(uris(2), edit.state.value.pending)
+        edit.receipts.add(uris(2))
+        assertEquals(uris(2), edit.receipts.state.value.pending)
         assertTrue(adder.added.isEmpty())
         edit.save()
 
@@ -144,13 +145,13 @@ class PurchaseEditViewModelTest {
     fun `TR-02 more than 5 pending receipts are refused and a pending one can be taken away`() {
         val edit = editOf()
 
-        edit.addReceipts(uris(4))
-        edit.addReceipts(uris(3, "content://more/"))
-        assertEquals(5, edit.state.value.pending.size)
-        assertEquals(ReceiptMessage.LIMIT_REACHED, edit.state.value.message)
+        edit.receipts.add(uris(4))
+        edit.receipts.add(uris(3, "content://more/"))
+        assertEquals(5, edit.receipts.state.value.pending.size)
+        assertEquals(AttachmentMessage.LIMIT_REACHED, edit.receipts.state.value.message)
 
-        edit.removePending(uris(4).first())
-        assertEquals(4, edit.state.value.pending.size)
+        edit.receipts.removePending(uris(4).first())
+        assertEquals(4, edit.receipts.state.value.pending.size)
     }
 
     @Test
@@ -159,7 +160,7 @@ class PurchaseEditViewModelTest {
 
         captured.add("file:///cache/photos/1.jpg")
 
-        assertEquals(listOf("file:///cache/photos/1.jpg"), edit.state.value.pending)
+        assertEquals(listOf("file:///cache/photos/1.jpg"), edit.receipts.state.value.pending)
         assertTrue(captured.photos.value.isEmpty())
     }
 
@@ -169,10 +170,10 @@ class PurchaseEditViewModelTest {
         val edit = editOf(purchase.meta.id)
         adder.failure = ImportError.UNSUPPORTED_TYPE
 
-        edit.addReceipts(uris(1))
+        edit.receipts.add(uris(1))
 
-        assertEquals(ReceiptMessage.NOT_USABLE, edit.state.value.message)
-        assertTrue(edit.state.value.receipts.isEmpty())
+        assertEquals(AttachmentMessage.NOT_USABLE, edit.receipts.state.value.message)
+        assertTrue(edit.receipts.state.value.items.isEmpty())
     }
 
     @Test
@@ -181,9 +182,9 @@ class PurchaseEditViewModelTest {
         val edit = editOf(purchase.meta.id)
         adder.failure = ImportError.PDF_TOO_LARGE
 
-        edit.addReceipts(uris(1))
+        edit.receipts.add(uris(1))
 
-        assertEquals(ReceiptMessage.PDF_TOO_LARGE, edit.state.value.message)
+        assertEquals(AttachmentMessage.PDF_TOO_LARGE, edit.receipts.state.value.message)
     }
 
     @Test
@@ -191,11 +192,11 @@ class PurchaseEditViewModelTest {
         val edit = editOf()
         edit.change { copy(product = "Oxalsäure") }
         adder.hintPending = true
-        edit.addReceipts(uris(1))
+        edit.receipts.add(uris(1))
 
         edit.save()
 
-        assertTrue(edit.state.value.noSyncHint)
+        assertTrue(edit.receipts.state.value.noSyncHint)
         assertFalse(edit.state.value.closed)
         edit.dismissHint()
         assertTrue(edit.state.value.closed)
@@ -205,8 +206,8 @@ class PurchaseEditViewModelTest {
     fun `AT-05 AT-06 a receipt whose file has not arrived shows as loading, a damaged one as damaged`() {
         val purchase = existing()
         val edit = editOf(purchase.meta.id)
-        edit.addReceipts(uris(2))
-        val (first, second) = edit.state.value.receipts.map { it.attachment.fileKey }
+        edit.receipts.add(uris(2))
+        val (first, second) = edit.receipts.state.value.items.map { it.attachment.fileKey }
         runBlocking {
             adder.files.delete(first)
             adder.files.delete(second)
@@ -216,25 +217,25 @@ class PurchaseEditViewModelTest {
         sync.status.value = SyncStatus.Running
         sync.status.value = SyncStatus.Idle
 
-        assertEquals(listOf(AttachmentFileState.LOADING, AttachmentFileState.DAMAGED), edit.state.value.receipts.map { it.file })
+        assertEquals(listOf(AttachmentFileState.LOADING, AttachmentFileState.DAMAGED), edit.receipts.state.value.items.map { it.file })
     }
 
     @Test
     fun `AT-08 a receipt is removed only after the confirmation`() {
         val purchase = existing()
         val edit = editOf(purchase.meta.id)
-        edit.addReceipts(uris(2))
-        val first = edit.state.value.receipts.first().attachment.meta.id
+        edit.receipts.add(uris(2))
+        val first = edit.receipts.state.value.items.first().attachment.meta.id
 
-        edit.requestRemoveReceipt(first)
-        edit.dismissRemoveReceipt()
-        assertEquals(2, edit.state.value.receipts.size)
+        edit.receipts.requestRemove(first)
+        edit.receipts.dismissRemove()
+        assertEquals(2, edit.receipts.state.value.items.size)
 
-        edit.requestRemoveReceipt(first)
-        edit.confirmRemoveReceipt()
+        edit.receipts.requestRemove(first)
+        edit.receipts.confirmRemove()
 
-        assertEquals(1, edit.state.value.receipts.size)
-        assertNull(edit.state.value.removingReceipt)
-        assertFalse(first in edit.state.value.receipts.map { it.attachment.meta.id })
+        assertEquals(1, edit.receipts.state.value.items.size)
+        assertNull(edit.receipts.state.value.removing)
+        assertFalse(first in edit.receipts.state.value.items.map { it.attachment.meta.id })
     }
 }
