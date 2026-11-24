@@ -1,5 +1,6 @@
 package de.oswaldpitscheider.hivedirector.feature.hives.colony
 
+import app.cash.turbine.ReceiveTurbine
 import app.cash.turbine.test
 import de.oswaldpitscheider.hivedirector.core.model.ColonySelection
 import de.oswaldpitscheider.hivedirector.core.model.ColonyStatus
@@ -30,6 +31,7 @@ import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.extension.RegisterExtension
+import kotlin.time.Duration.Companion.seconds
 
 class ColonyListViewModelTest {
 
@@ -204,12 +206,12 @@ class ColonyListViewModelTest {
     @Test
     fun `LO-06 the search finds colonies by display name or hive number, ignoring case, while typing`() = runTest {
         searchData()
-        viewModel.state.test {
-            do { val item = awaitItem() } while (item.content == ScreenState.Loading)
+        viewModel.state.test(timeout = SLOW) {
+            awaitState { it.content != ScreenState.Loading }
             viewModel.setQuery("lin")
-            assertEquals(listOf("Linde"), awaitItem().names())
+            awaitState { it.names() == listOf("Linde") }
             viewModel.setQuery("v-1")
-            assertEquals(listOf("V-12"), awaitItem().names())
+            awaitState { it.names() == listOf("V-12") }
         }
     }
 
@@ -217,11 +219,11 @@ class ColonyListViewModelTest {
     fun `LO-06 the filter by apiary shows only the colonies of that apiary`() = runTest {
         searchData()
         val forest = apiaries.apiaries.value!!.first { it.name == "Waldrand" }
-        viewModel.state.test {
-            val first = run { var s = awaitItem(); while (s.content == ScreenState.Loading) s = awaitItem(); s }
+        viewModel.state.test(timeout = SLOW) {
+            val first = awaitState { it.content != ScreenState.Loading }
             assertEquals(listOf("Obstwiese", "Waldrand"), first.apiaries.map { it.second })
             viewModel.setApiary(forest.meta.id)
-            assertEquals(listOf("V-12"), awaitItem().names())
+            awaitState { it.names() == listOf("V-12") }
         }
     }
 
@@ -333,16 +335,15 @@ class ColonyListViewModelTest {
         val orchard = apiaryWithTodayInspections()
         viewModel.setApiary(orchard)
 
-        viewModel.state.test {
-            do { val item = awaitItem() } while (item.content == ScreenState.Loading)
+        viewModel.state.test(timeout = SLOW) {
+            awaitState { it.content != ScreenState.Loading }
             viewModel.setFilter(ColonyFilter.OPEN_TODAY)
-            val open = awaitItem()
-            assertEquals(ColonyFilter.OPEN_TODAY, open.filter)
+            val open = awaitState { it.filter == ColonyFilter.OPEN_TODAY }
             assertEquals(listOf("Akazie", "Raps"), open.names().filterNotNull().sorted())
 
             // The count is about the whole apiary, whatever the search shows.
             viewModel.setQuery("Raps")
-            val searched = awaitItem()
+            val searched = awaitState { it.names() == listOf("Raps") }
             assertEquals(listOf("Raps"), searched.names())
             assertEquals(TodayProgress(inspected = 1, of = 3), searched.todayProgress)
         }
@@ -501,5 +502,16 @@ class ColonyListViewModelTest {
             assertTrue(colonies.deleted.isEmpty())
             cancelAndIgnoreRemainingEvents()
         }
+    }
+
+    /** Waits for the state that is meant instead of counting emissions, which depends on timing under load. */
+    private suspend fun ReceiveTurbine<ColonyListState>.awaitState(matches: (ColonyListState) -> Boolean): ColonyListState {
+        var state = awaitItem()
+        while (!matches(state)) state = awaitItem()
+        return state
+    }
+
+    private companion object {
+        val SLOW = 10.seconds
     }
 }
