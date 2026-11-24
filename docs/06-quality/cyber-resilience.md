@@ -32,6 +32,8 @@ How HiveDirector meets the CRA and what it does about security vulnerabilities. 
 - Dependabot watches the Gradle dependencies and the GitHub Actions weekly and reports known vulnerabilities.
 - Security updates go into the next release; for an actively exploited vulnerability the release is made at once.
 - Every GitHub Action is pinned by its commit SHA, with the version as a comment, so a changed action cannot enter a release build unnoticed.
+- Gradle dependency verification ([#145](https://github.com/oswin02/HiveDirector/issues/145)): `gradle/verification-metadata.xml` holds the SHA-256 checksum of every library and build tool; a library whose checksum differs fails the build.
+- After a dependency or plugin update, renew the checksums with `./gradlew --write-verification-metadata sha256 test lintDebug assembleRelease bundleRelease cyclonedxDirectBom`, then read the diff of the file: only the updated libraries may change. A Dependabot pull request needs this step before it is merged (check out its branch, run the command, commit the file).
 
 ## Support Period
 Security updates are free of charge for at least five years after the release of a version, and as long as the app is in the store ([ADR 0067](../07-decisions/0067-support-period-of-five-years-or-more.md), AB-08).
@@ -66,7 +68,6 @@ The documentation and the EU declaration of conformity are kept for ten years or
 Due before the product is made available after 2027-12-11. Content and form follow the Regulation's annexes, and the owner has to sign it. Nothing is prepared yet; it is tracked in [#144](https://github.com/oswin02/HiveDirector/issues/144), the open point is in [open questions](../08-delivery/open-questions.md#security-and-compliance).
 
 ## Not Part of This Step
-- Gradle dependency verification (checksums of all libraries), [#145](https://github.com/oswin02/HiveDirector/issues/145).
 - Shrinking the release build with R8, [#146](https://github.com/oswin02/HiveDirector/issues/146).
 
 Both are possible later.

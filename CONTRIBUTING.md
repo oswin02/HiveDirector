@@ -24,6 +24,12 @@ python3 tools/module-check.py
 python3 tools/manual-check.py
 ```
 
+## Updating dependencies
+Gradle checks the checksum of every library against `gradle/verification-metadata.xml`. After changing a version, renew the file and review its diff (only the updated libraries may change):
+```bash
+./gradlew --write-verification-metadata sha256 test lintDebug assembleRelease bundleRelease cyclonedxDirectBom
+```
+
 ## Pull requests
 - One topic per pull request, with commit messages in English that reference the issue (`Refs #n` or `Closes #n`).
 - Never add keystores, `google-services.json`, `local.properties`, `.env` files, API keys or passwords.
