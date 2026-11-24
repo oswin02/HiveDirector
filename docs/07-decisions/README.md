@@ -96,6 +96,7 @@ Each file records one decision that shaped the project, with the alternatives th
 | [0087](0087-skip-an-inspection-and-switch-inspection-reminders-off.md) | A due inspection can be skipped per colony, and the inspection reminders are switched off per device |
 | [0088](0088-play-upload-from-the-release-workflow.md) | The release workflow uploads the App Bundle to the Google Play internal test track |
 | [0089](0089-reference-data-of-ten-years.md) | The reference data covers ten years; the speed limits hold, the sync file limit is 4 MB for two years and 12 MB for ten |
+| [0090](0090-sync-file-per-year-and-conflict-copies.md) | The beekeeping sync file is split per year for older dated records, and conflict copies of the cloud are merged | accepted |
 
 ## Writing a New Record
 - File name: `NNNN-short-title.md`, numbered in order. Numbers are never reused.

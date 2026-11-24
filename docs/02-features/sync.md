@@ -4,7 +4,7 @@ As of: 2026-11-12. Status: binding. Derived from the requirements and the data m
 
 This document describes sync from the user's point of view. The file layout, merge algorithm and sync run are in the [sync format](../04-architecture/sync-format.md). Decisions: [ADR 0001](../07-decisions/0001-no-backend-file-sync.md), [ADR 0002](../07-decisions/0002-saf-instead-of-drive-api.md), [ADR 0003](../07-decisions/0003-merge-by-version-counter.md).
 
-Every device keeps all data in its own local database and works offline. Devices meet only in one shared file:
+Every device keeps all data in its own local database and works offline. Devices meet only in one shared file (and, for older records, one file per year next to it, SY-22):
 
 ```mermaid
 flowchart LR
@@ -53,8 +53,13 @@ flowchart LR
 | SY-19 | Placements of one colony or one hive whose periods overlap after a merge are shown as a notice. The app does not resolve them automatically; for "hive on a date" the placement with the latest start applies (IN-06). |
 | SY-20 | The notices of the last sync stay on the sync screen until the next sync replaces them, also after a restart. While there are unread notices, "More" and its sync entry show a dot. |
 | SY-21 | Android's backup and the transfer to a new phone carry the records and the settings, but not this device's sync state: the device ID, the sync folder, the last sync and its notices. A restored app gets a new device ID, so two phones never look like one device to the sync, and the sync folder is chosen again ([ADR 0026](../07-decisions/0026-android-backup-without-device-state.md)). |
+| SY-22 | From format 24 ([ADR 0090](../07-decisions/0090-sync-file-per-year-and-conflict-copies.md)) the inspections, treatments, needle tests, sugar tests and comb changes dated before the previous calendar year are kept in a file per year, `hivedirector-bees-<year>.json.gz`, next to `hivedirector-bees.json.gz`. The main file keeps everything else and names the year files. The user sees no difference. |
+| SY-23 | A sync run merges the main file and the year files as one set of records. A record found in the wrong file is written to the right one; no record is lost or doubled. A year file that is missing is not damaged (SY-07): its records are written again from the local data. |
+| SY-24 | A file is written only when its content changed: a change to a record of the current year writes the main file only, and with nothing changed no file is written (LO-02). A year file whose modification time and size did not change since the last run is not read again. |
+| SY-25 | With the ten-year reference data ([ADR 0089](../07-decisions/0089-reference-data-of-ten-years.md)) the main file is smaller than 4 MB and every year file smaller than 2 MB. |
+| SY-26 | A file in the folder named like a sync file with something added by the cloud app, for example `hivedirector-bees (1).json.gz`, is read as a conflict copy and merged like the file itself. The sync notice says how many conflict copies were merged. |
+| SY-27 | The sync screen offers to delete the merged conflict copies, after a confirmation that names how many files go. The app never deletes a file in the folder on its own. |
 
 ## Out of Scope
 - Direct WebDAV, Dropbox or OneDrive SDK integration (later, see [requirements](../01-product/requirements.md#later))
-- Merging cloud conflict copies
 - Background sync while the app is closed

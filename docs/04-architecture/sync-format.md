@@ -1,6 +1,6 @@
 # HiveDirector – Sync Format
 
-As of: 2026-11-21. Status: binding; format 23 is in place.
+As of: 2026-11-21. Status: binding; format 23 is in place, format 24 is specified for M34.
 
 This document describes the JSON file that devices share through the user's cloud storage, and how a sync run works. It describes format 2, which replaced format 1 (up to 0.10) in M12, and format 3, which adds the record kinds of M13 (see [format 3](#format-3)). Formats 4 to 8 add the hive types of M16, the templates of M17, the honey removal of M19, the label sizes and container types of M20 and the tasks of containers of M22 (see [format 4](#format-4) to [format 8](#format-8)). Formats 9 and 10 add the attachments and medicine purchases of M24 and, in M25, the vehicles and a file of its own for the hours and trips of each person (see [format 9](#format-9) and [format 10](#format-10)). Format 11 adds the honey quality of M26 (see [format 11](#format-11)), format 12 the contacts of the apiaries of M29 (see [format 12](#format-12)), format 13 the stock and the business file of M27 (see [format 13](#format-13)), format 14 the queens of M28 (see [format 14](#format-14)), format 15 the Varroa tests of M28 (see [format 15](#format-15)), format 16 the breeding traits of the inspection (see [format 16](#format-16)), format 17 the yearly breeding assessment (see [format 17](#format-17)), format 18 the Körung results of the queens (see [format 18](#format-18)), format 19 the reports of the Körung results (see [format 19](#format-19)). The records inside the file are described in the [data model](../03-domain/data-model.md). The binding rules are in the [requirements](../01-product/requirements.md).
 
@@ -225,7 +225,7 @@ Only one sync runs at a time. A trigger during a running sync schedules one more
 ### Concurrent Writes
 SAF gives no file locking. Two devices can write at nearly the same time:
 - If one overwrites the other's file, nothing is lost: the overwritten device still has its changes locally and pushes them on its next sync.
-- Some cloud apps create conflict copies (e.g. `hivedirector-sync (1).json`). The app reads only the main file. Merging conflict copies is a later improvement.
+- Some cloud apps create conflict copies (e.g. `hivedirector-bees (1).json.gz`). From format 24 the app reads them as further input of the merge ([format 24](#format-24), SY-26); until then it reads only the main file.
 
 ## Format Versions
 - Every change to this format increases `formatVersion` and adds one upgrade step with a unit test, like a Room migration.
@@ -256,6 +256,7 @@ SAF gives no file locking. Two devices can write at nearly the same time:
 | 21 | Combs given and taken at an inspection, see [format 21](#format-21); files of format 20 are upgraded |
 | 22 | Combs and boxes as records of their own, see [format 22](#format-22); files of format 21 are upgraded |
 | 23 | `inspectionSkippedOn` on the colony (RM-42), see [format 23](#format-23); files of format 22 are upgraded |
+| 24 | M34: year files and conflict copies of the beekeeping area, see [format 24](#format-24); files of format 23 are upgraded |
 
 ## Format 2
 Decided in [ADR 0032](../07-decisions/0032-sync-format-2.md); the app had not been released, so there is no upgrade step from format 1: a file `hivedirector-sync.json` is not looked at, and content of format 1 is reported as damaged (LO-03).
@@ -440,3 +441,11 @@ Sync run (Robolectric with in-memory database and fake file):
 
 ### Format 23
 - **Colony.** Every colony gets `inspectionSkippedOn` (a date or `null`) after `breedingExclusion`. The upgrade from format 22 sets `null` in every live colony of the beekeeping file ([ADR 0087](../07-decisions/0087-skip-an-inspection-and-switch-inspection-reminders-off.md)).
+
+### Format 24
+Decided in [ADR 0090](../07-decisions/0090-sync-file-per-year-and-conflict-copies.md); specified for M34, not yet implemented (SY-22 to SY-27).
+- **Main file.** A new field `yearFiles` after `devices` lists the years (integers, ascending) of the year files that exist. The upgrade from format 23 writes `[]` and then moves the records at the first sync that runs on the new version.
+- **Year files.** `hivedirector-bees-<year>.json.gz`, in the folder of the main file, the same structure with `"area": "bees"` and `formatVersion` 24, `devices` empty and the arrays of the five kinds `inspections`, `treatments`, `needleTests`, `sugarTests` and `combChanges` only. A record belongs to the file of the year of its `date`; records dated in the current or the previous calendar year (by the device's date) stay in the main file. Tombstones always stay in the main file; they are removed after 180 days as before.
+- **Merge.** All files are read; the records of all of them are merged by ID with the rules of format 1 as one set. After the merge each record is placed by its date. A file is written when the records placed in it differ from what was read; a year file is read again only when its modification time or size changed since this device's last read (the device keeps them locally, never in the file).
+- **Conflict copies.** Files in the folder whose name starts with the base name of a sync file (`hivedirector-bees`) and ends in `.json.gz`, but is not the name of a main or year file, are read as further input of the merge; a copy that is damaged or too new is skipped and noted in the sync notices. The app does not delete them; the sync screen deletes the merged ones on request (SY-27).
+- **Tests.** The upgrade from format 23; a record that moves from the main file to a year file when the year turns; a record whose date changes into another year; a missing year file; a year file that did not change is not written; a conflict copy with a change and a deletion merges like a second device; the sizes of SY-25 with the reference data.
