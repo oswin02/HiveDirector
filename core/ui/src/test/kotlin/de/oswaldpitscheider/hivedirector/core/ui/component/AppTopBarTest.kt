@@ -27,7 +27,13 @@ class AppTopBarTest {
             MaterialTheme(colorScheme = HoneyLightColorScheme) { AppTopBar("Völker") }
         }
 
-        val pixels = composeRule.onRoot().captureToImage().toPixelMap()
-        assertEquals(HoneyLightColorScheme.primaryContainer.toArgb(), pixels[pixels.width - 2, 2].toArgb())
+        // Under load the first capture can still show an undrawn frame, so capture again until the tint is there.
+        fun tint(): Int {
+            val pixels = composeRule.onRoot().captureToImage().toPixelMap()
+            return pixels[pixels.width - 2, 2].toArgb()
+        }
+        val expected = HoneyLightColorScheme.primaryContainer.toArgb()
+        runCatching { composeRule.waitUntil(timeoutMillis = 10_000) { composeRule.waitForIdle(); tint() == expected } }
+        assertEquals(expected, tint())
     }
 }

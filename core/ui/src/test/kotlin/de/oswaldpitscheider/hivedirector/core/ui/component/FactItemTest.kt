@@ -50,6 +50,13 @@ class FactItemTest {
     fun `LF-11 a row that can be tapped stands on a card in the secondary container colour, a plain row does not`() {
         show()
 
+        // Under load the first capture can still show an undrawn frame, so capture again until the card is there.
+        runCatching {
+            composeRule.waitUntil(timeoutMillis = 10_000) {
+                composeRule.waitForIdle()
+                background("link") == HoneyLightColorScheme.secondaryContainer.toArgb()
+            }
+        }
         assertEquals(HoneyLightColorScheme.secondaryContainer.toArgb(), background("link"))
         assertNotEquals(HoneyLightColorScheme.secondaryContainer.toArgb(), background("plain"))
     }
