@@ -8,6 +8,9 @@ interface SyncFolder {
     /** Writes the file, packed with gzip; false when the folder can no longer be reached (SY-06). */
     suspend fun write(uri: String, text: String, area: SyncArea = SyncArea.Bees): Boolean
 
+    /** Whether the file of [area] is in the folder (SY-23); null when the folder can no longer be reached (SY-06). */
+    suspend fun exists(uri: String, area: SyncArea): Boolean?
+
     /** The folder's name for the sync screen, or null when it cannot be reached. */
     suspend fun displayName(uri: String): String?
 }

@@ -45,6 +45,7 @@ internal object DeviceKeys {
     val ATTACHMENT_HINT_SEEN = booleanPreferencesKey("attachmentHintSeen")
     val SYNCED_FILE_FINGERPRINT = stringPreferencesKey("syncedFileFingerprint")
     val SYNCED_FILE_LAST_SYNC = longPreferencesKey("syncedFileLastSyncMillis")
+    val SYNCED_YEAR_HASHES = stringPreferencesKey("syncedYearHashes")
 
     /** Kept in the settings before 0.8.0 and moved into the device state by [deviceDataStore]. */
     val MOVED_FROM_SETTINGS = listOf(SYNC_FOLDER, LAST_SUCCESSFUL_SYNC, SYNC_NOTICES)

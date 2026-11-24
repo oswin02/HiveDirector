@@ -187,7 +187,7 @@ class DataStoreSettingsRepository(
     override val lastSyncedFile: Flow<SyncedFile?> = device.read { prefs ->
         val fingerprint = prefs[DeviceKeys.SYNCED_FILE_FINGERPRINT]
         val lastSync = prefs[DeviceKeys.SYNCED_FILE_LAST_SYNC]
-        if (fingerprint == null || lastSync == null) null else SyncedFile(fingerprint, Instant.ofEpochMilli(lastSync))
+        if (fingerprint == null || lastSync == null) null else SyncedFile(fingerprint, Instant.ofEpochMilli(lastSync), yearHashesOf(prefs[DeviceKeys.SYNCED_YEAR_HASHES]))
     }
 
     override suspend fun setLastSyncedFile(value: SyncedFile?) {
@@ -195,7 +195,9 @@ class DataStoreSettingsRepository(
             if (value == null) {
                 prefs.remove(DeviceKeys.SYNCED_FILE_FINGERPRINT)
                 prefs.remove(DeviceKeys.SYNCED_FILE_LAST_SYNC)
+                prefs.remove(DeviceKeys.SYNCED_YEAR_HASHES)
             } else {
+                prefs[DeviceKeys.SYNCED_YEAR_HASHES] = value.yearHashes.entries.sortedBy { it.key }.joinToString(",") { "${it.key}=${it.value}" }
                 prefs[DeviceKeys.SYNCED_FILE_FINGERPRINT] = value.fingerprint
                 prefs[DeviceKeys.SYNCED_FILE_LAST_SYNC] = value.lastSyncAt.toEpochMilli()
             }
@@ -267,3 +269,7 @@ class DataStoreSettingsRepository(
         val DEFAULT_REMINDER_TIME: LocalTime = LocalTime.of(8, 0)
     }
 }
+
+/** SY-24: the year hashes as stored, `2019=hash,2020=hash`; an entry that does not parse is left out, so that file is read again. */
+private fun yearHashesOf(stored: String?): Map<Int, String> =
+    stored.orEmpty().split(',').mapNotNull { entry -> entry.split('=', limit = 2).takeIf { it.size == 2 }?.let { (year, hash) -> year.toIntOrNull()?.let { it to hash } } }.toMap()

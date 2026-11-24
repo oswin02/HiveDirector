@@ -100,6 +100,7 @@ import kotlinx.serialization.json.double
 import kotlinx.serialization.json.int
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneOffset
@@ -117,13 +118,13 @@ object SyncFileCodec {
      * record kinds of working at the apiary (format 3), the hive types (sync format, "Format 4", ADR 0042) and the
      * templates (format 5, TP-01).
      */
-    const val FORMAT_VERSION = 23
+    const val FORMAT_VERSION = 24
 
     /**
      * Upgrade steps for older files: the step at key n turns version n into n + 1. Format 1 has none: the app had
      * no users when format 2 replaced it, so a file of format 1 is not read (LO-03).
      */
-    private val upgrades: Map<Int, (JsonObject) -> JsonObject> = mapOf(2 to ::upgradeFrom2, 3 to ::upgradeFrom3, 4 to ::upgradeFrom4, 5 to ::upgradeFrom5, 6 to ::upgradeFrom6, 7 to ::upgradeFrom7, 8 to ::upgradeFrom8, 9 to ::upgradeFrom9, 10 to ::upgradeFrom10, 11 to ::upgradeFrom11, 12 to ::upgradeFrom12, 13 to ::upgradeFrom13, 14 to ::upgradeFrom14, 15 to ::upgradeFrom15, 16 to ::upgradeFrom16, 17 to ::upgradeFrom17, 18 to ::upgradeFrom18, 19 to ::upgradeFrom19, 20 to ::upgradeFrom20, 21 to ::upgradeFrom21, 22 to ::upgradeFrom22)
+    private val upgrades: Map<Int, (JsonObject) -> JsonObject> = mapOf(2 to ::upgradeFrom2, 3 to ::upgradeFrom3, 4 to ::upgradeFrom4, 5 to ::upgradeFrom5, 6 to ::upgradeFrom6, 7 to ::upgradeFrom7, 8 to ::upgradeFrom8, 9 to ::upgradeFrom9, 10 to ::upgradeFrom10, 11 to ::upgradeFrom11, 12 to ::upgradeFrom12, 13 to ::upgradeFrom13, 14 to ::upgradeFrom14, 15 to ::upgradeFrom15, 16 to ::upgradeFrom16, 17 to ::upgradeFrom17, 18 to ::upgradeFrom18, 19 to ::upgradeFrom19, 20 to ::upgradeFrom20, 21 to ::upgradeFrom21, 22 to ::upgradeFrom22, 23 to ::upgradeFrom23)
 
     /** WA-01 to WA-03: reminders become tasks, nothing has a person yet. WA-11: the apiary of a hive becomes a stay. */
     private fun upgradeFrom2(root: JsonObject): JsonObject {
@@ -383,6 +384,13 @@ object SyncFileCodec {
         return JsonObject(root + ("inspections" to withoutCombs("inspections")) + ("templates" to withoutCombs("templates")) + ("combChanges" to JsonArray(made)))
     }
 
+    /** Format 24 (SY-22): the beekeeping file lists no year files yet. Person and business files have none. */
+    private fun upgradeFrom23(root: JsonObject): JsonObject {
+        val area = root.stringOrNull("area")
+        if (area == AREA_PERSON || area == AREA_BUSINESS) return root
+        return JsonObject(root + ("yearFiles" to JsonObject(emptyMap())))
+    }
+
     /** Format 23 (RM-42): no colony has a skipped inspection. Only the beekeeping file has colonies. */
     private fun upgradeFrom22(root: JsonObject): JsonObject {
         val area = root.stringOrNull("area")
@@ -449,7 +457,7 @@ object SyncFileCodec {
         root["format"] = JsonPrimitive(FORMAT)
         root["formatVersion"] = JsonPrimitive(FORMAT_VERSION)
         when (val area = file.area) {
-            SyncArea.Bees -> root["area"] = JsonPrimitive(AREA_BEES)
+            SyncArea.Bees, is SyncArea.BeesYear -> root["area"] = JsonPrimitive(AREA_BEES)
             is SyncArea.Person -> {
                 root["area"] = JsonPrimitive(AREA_PERSON)
                 root["personId"] = area.id.json()
@@ -458,10 +466,15 @@ object SyncFileCodec {
         }
         root["writtenAt"] = file.writtenAt.json()
         root["writtenBy"] = file.writtenBy.json()
-        root["devices"] = JsonObject(
-            file.devices.entries.sortedBy { it.key.toString() }
-                .associate { (device, lastSync) -> device.toString() to JsonObject(mapOf("lastSyncAt" to lastSync.json())) },
-        )
+        if (file.area !is SyncArea.BeesYear) {
+            root["devices"] = JsonObject(
+                file.devices.entries.sortedBy { it.key.toString() }
+                    .associate { (device, lastSync) -> device.toString() to JsonObject(mapOf("lastSyncAt" to lastSync.json())) },
+            )
+        }
+        if (file.area == SyncArea.Bees) {
+            root["yearFiles"] = JsonObject(file.yearFiles.entries.sortedBy { it.key }.associate { (year, hash) -> year.toString() to JsonPrimitive(hash) })
+        }
         kindsOf(file.area).forEach { kind ->
             root[kind.arrayName] = JsonArray(
                 file.items.filter { it.kind == kind && belongsTo(file.area, it) }.sortedBy { it.meta.id.toString() }.map(::encodeItem),
@@ -476,6 +489,7 @@ object SyncFileCodec {
      */
     private fun kindsOf(area: SyncArea): List<RecordKind> = when (area) {
         SyncArea.Bees -> RecordKind.entries.filter { !it.personal && !it.business }
+        is SyncArea.BeesYear -> YearSplit.KINDS
         is SyncArea.Person -> RecordKind.entries.filter { it.personal }
         SyncArea.Business -> RecordKind.entries.filter { it.business } + RecordKind.ATTACHMENT
     }
@@ -509,7 +523,7 @@ object SyncFileCodec {
         if (version < OLDEST_READ) return SyncDecodeResult.Damaged("format version $version is no longer read")
         return try {
             val current = (version until FORMAT_VERSION).fold(root) { content, from -> upgrades.getValue(from)(content) }
-            if (areaOf(current) != expected) return SyncDecodeResult.Damaged("file of another area")
+            if (areaOf(current) != (if (expected is SyncArea.BeesYear) SyncArea.Bees else expected)) return SyncDecodeResult.Damaged("file of another area")
             SyncDecodeResult.Ok(read(current, expected))
         } catch (e: RuntimeException) {
             // Only the kind of error: parser messages may quote the file and with it content of records (ER-02).
@@ -527,13 +541,14 @@ object SyncFileCodec {
     private fun read(root: JsonObject, area: SyncArea): SyncFile = SyncFile(
         writtenAt = root.instantOrNull("writtenAt"),
         writtenBy = root.uuidOrNull("writtenBy"),
-        devices = root.getValue("devices").jsonObject.entries.associate { (device, entry) ->
+        devices = (root["devices"] as? JsonObject).orEmpty().entries.associate { (device, entry) ->
             UUID.fromString(device) to entry.jsonObject.instant("lastSyncAt")
         },
         items = kindsOf(area).flatMap { kind ->
             root.getValue(kind.arrayName).jsonArray.map { decodeItem(kind, it.jsonObject) }
         }.filter { belongsTo(area, it) },
         area = area,
+        yearFiles = (root["yearFiles"] as? JsonObject).orEmpty().entries.associate { (year, hash) -> year.toInt() to hash.jsonPrimitive.content },
     )
 
     // --- Records ---

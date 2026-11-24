@@ -18,6 +18,14 @@ sealed interface SyncArea {
         override val fileName: String get() = "hivedirector-person-$id.json.gz"
     }
 
+    /**
+     * SY-22: the older dated records of the beekeeping data, `hivedirector-bees-<year>.json.gz` next to the main file
+     * (ADR 0090). It holds the kinds of [YearSplit.KINDS] dated in [year] and has no `devices`.
+     */
+    data class BeesYear(val year: Int) : SyncArea {
+        override val fileName: String get() = "hivedirector-bees-$year.json.gz"
+    }
+
     /** BU-10: income, expenses, products, customers and sales, in a folder only the management shares. */
     data object Business : SyncArea {
         override val fileName: String = "hivedirector-business.json.gz"

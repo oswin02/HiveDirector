@@ -204,7 +204,7 @@ class RoomSyncStore @Inject constructor(private val db: HiveDirectorDatabase) {
 
     /** ADR 0039: records of [area] changed since the last sync, or never synced. */
     suspend fun unsyncedCount(area: SyncArea = SyncArea.Bees): Int = when (area) {
-        SyncArea.Bees -> dao.unsyncedBees()
+        SyncArea.Bees, is SyncArea.BeesYear -> dao.unsyncedBees()
         is SyncArea.Person -> dao.unsyncedOfPerson(area.id)
         SyncArea.Business -> dao.unsyncedBusiness()
     }
@@ -236,7 +236,7 @@ class RoomSyncStore @Inject constructor(private val db: HiveDirectorDatabase) {
     }
 
     private fun SyncedRecord.isIn(area: SyncArea): Boolean = when (area) {
-        SyncArea.Bees -> this !is TimeEntry && this !is Trip && !isBusiness()
+        SyncArea.Bees, is SyncArea.BeesYear -> this !is TimeEntry && this !is Trip && !isBusiness()
         is SyncArea.Person -> (this is TimeEntry && personId == area.id) || (this is Trip && personId == area.id)
         SyncArea.Business -> isBusiness()
     }

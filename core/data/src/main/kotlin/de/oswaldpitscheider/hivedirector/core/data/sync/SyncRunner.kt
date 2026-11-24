@@ -8,6 +8,7 @@ import de.oswaldpitscheider.hivedirector.core.model.diagnostics.ErrorLog
 import de.oswaldpitscheider.hivedirector.core.model.diagnostics.Steps
 import de.oswaldpitscheider.hivedirector.core.model.repository.SettingsRepository
 import de.oswaldpitscheider.hivedirector.core.model.sync.FolderRead
+import de.oswaldpitscheider.hivedirector.core.model.sync.Sha256
 import de.oswaldpitscheider.hivedirector.core.model.sync.SyncChecks
 import de.oswaldpitscheider.hivedirector.core.model.sync.SyncDecodeResult
 import de.oswaldpitscheider.hivedirector.core.model.sync.SyncArea
@@ -23,6 +24,7 @@ import de.oswaldpitscheider.hivedirector.core.model.sync.SyncNotices
 import de.oswaldpitscheider.hivedirector.core.model.sync.SyncService
 import de.oswaldpitscheider.hivedirector.core.model.sync.SyncStatus
 import de.oswaldpitscheider.hivedirector.core.model.sync.SyncTrigger
+import de.oswaldpitscheider.hivedirector.core.model.sync.YearSplit
 import de.oswaldpitscheider.hivedirector.core.model.sync.asInFile
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.channels.Channel
@@ -32,6 +34,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import java.time.Duration
+import java.time.ZoneOffset
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -130,9 +133,42 @@ class SyncRunner @Inject constructor(
         val device = devices.deviceId()
         val cutoff = now.minus(TOMBSTONE_LIFETIME)
 
+        // SY-22 to SY-24: the year files whose fingerprint differs from the one merged at the last sync are read too.
+        val seen = last?.yearHashes.orEmpty()
+        val yearItems = mutableListOf<SyncItem>()
+        val missingYears = mutableSetOf<Int>()
+        if (area == SyncArea.Bees) {
+            for ((year, listed) in remote.yearFiles) {
+                val yearArea = SyncArea.BeesYear(year)
+                if (seen[year] == listed) {
+                    when (folder.exists(uri, yearArea)) {
+                        null -> return Outcome(folderLost())
+                        false -> missingYears += year
+                        true -> Unit
+                    }
+                    continue
+                }
+                when (val yearRead = folder.read(uri, yearArea)) {
+                    FolderRead.Lost -> return Outcome(folderLost())
+                    FolderRead.Missing -> missingYears += year
+                    is FolderRead.Content -> when (val decoded = SyncFileCodec.decode(yearRead.text, yearArea)) {
+                        is SyncDecodeResult.Ok -> yearItems += decoded.file.items
+                        is SyncDecodeResult.Damaged -> {
+                            log.problem(ErrorArea.SYNC, "Sync file damaged: ${decoded.reason}")
+                            return Outcome(SyncStatus.Failed(SyncError.FILE_DAMAGED))
+                        }
+                        is SyncDecodeResult.TooNew -> {
+                            log.problem(ErrorArea.SYNC, "Sync file needs a newer app: format version ${decoded.formatVersion}")
+                            return Outcome(SyncStatus.Failed(SyncError.UPDATE_NEEDED))
+                        }
+                    }
+                }
+            }
+        }
+
         // 3.-5. Merge, then save locally and drop old tombstones in one transaction.
         val local = store.read(area)
-        val merged = SyncMerge.merge(local.items, remote.items, local.base)
+        val merged = SyncMerge.merge(local.items, remote.items + yearItems, local.base)
         val kept = merged.items.filterNot { item -> item.meta.deletedAt?.isBefore(cutoff) == true }
         store.save(kept, local, cutoff)
 
@@ -144,10 +180,25 @@ class SyncRunner @Inject constructor(
 
         // 6.-7. Write the file and read it back, unless it holds these records already (LO-02).
         val inFile = kept.map { it.asInFile() }
+        // SY-22: only the beekeeping file is split; the year files are written first, because the main file lists their fingerprints.
+        val split = if (area == SyncArea.Bees) YearSplit.split(inFile, now.atOffset(ZoneOffset.UTC).toLocalDate()) else YearSplit.Split(inFile, emptyMap())
+        val yearFiles = sortedMapOf<Int, String>()
+        var yearWritten = false
+        for (year in (split.years.keys + remote.yearFiles.keys).sorted()) {
+            val yearArea = SyncArea.BeesYear(year)
+            // No writer and no time in a year file: the same records give the same text, so an unchanged file is not written (SY-24).
+            val text = SyncFileCodec.encode(SyncFile(null, null, emptyMap(), split.years[year].orEmpty(), yearArea))
+            val hash = Sha256.hex(text.encodeToByteArray())
+            yearFiles[year] = hash
+            if (hash == remote.yearFiles[year] && year !in missingYears) continue
+            if (split.years[year].isNullOrEmpty() && year in missingYears) { yearFiles.remove(year); continue }
+            if (!folder.write(uri, text, yearArea)) return Outcome(folderLost())
+            yearWritten = true
+        }
         val lastSyncInFile = remote.devices[device]
         val upToDate = lastSyncInFile != null && !lastSyncInFile.isBefore(now.minus(LAST_SYNC_REFRESH)) &&
-            inFile.size == remote.items.size && inFile.toSet() == remote.items.toSet()
-        val written = if (upToDate) null else SyncFileCodec.encode(SyncFile(now, device, remote.devices + (device to now), inFile, area))
+            split.main.size == remote.items.size && split.main.toSet() == remote.items.toSet() && yearFiles == remote.yearFiles && !yearWritten
+        val written = if (upToDate) null else SyncFileCodec.encode(SyncFile(now, device, remote.devices + (device to now), split.main, area, yearFiles))
         val verified = written == null || write(uri, written, area) ?: return Outcome(folderLost())
 
         val notices = buildList {
@@ -161,8 +212,8 @@ class SyncRunner @Inject constructor(
             settings.setLastSyncedFile(
                 when {
                     !verified -> null
-                    written != null -> SyncedFile(SyncedFile.fingerprint(written), now)
-                    else -> fingerprint?.let { SyncedFile(it, lastSyncInFile!!) }
+                    written != null -> SyncedFile(SyncedFile.fingerprint(written), now, yearFiles)
+                    else -> fingerprint?.let { SyncedFile(it, lastSyncInFile!!, yearFiles) }
                 },
             )
         }

@@ -4,6 +4,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import de.oswaldpitscheider.hivedirector.core.data.DatabaseTest
 import de.oswaldpitscheider.hivedirector.core.model.SyncedRecord
 import de.oswaldpitscheider.hivedirector.core.model.sync.SyncFileCompression
+import de.oswaldpitscheider.hivedirector.core.model.sync.SyncArea
 import de.oswaldpitscheider.hivedirector.core.model.sync.SyncItem
 import de.oswaldpitscheider.hivedirector.core.testing.FakeAttachmentFiles
 import de.oswaldpitscheider.hivedirector.core.testing.FakeAttachmentFolder
@@ -40,26 +41,35 @@ class SyncScaleTest : DatabaseTest() {
     }
 
     @Test
-    fun `LO-03 with two years of reference data the compressed file is smaller than 4 MB`() = runBlocking {
-        val bytes = compressedBytes(ReferenceData(years = 2))
+    fun `LO-03 with two years of reference data the compressed main file is smaller than 4 MB`() = runBlocking {
+        val sizes = compressedSizes(ReferenceData(years = 2))
 
-        assertTrue("$bytes bytes", bytes < 4 * 1024 * 1024)
+        assertTrue("${sizes.main} bytes", sizes.main < 4 * 1024 * 1024)
     }
 
     @Test
-    fun `LO-03 with ten years of reference data the compressed file is smaller than 12 MB`() = runBlocking {
-        val bytes = compressedBytes(ReferenceData())
+    fun `SY-25 with ten years of reference data the main file is smaller than 4 MB and every year file smaller than 2 MB`() = runBlocking {
+        val sizes = compressedSizes(ReferenceData())
 
-        assertTrue("$bytes bytes", bytes < 12 * 1024 * 1024)
+        assertTrue("main ${sizes.main} bytes", sizes.main < 4 * 1024 * 1024)
+        assertTrue("largest year file ${sizes.largestYear} bytes", sizes.largestYear < 2 * 1024 * 1024)
+        assertTrue("${sizes.years} year files", sizes.years >= 8)
     }
 
-    private suspend fun compressedBytes(data: ReferenceData): Int {
+    private class Sizes(val main: Int, val largestYear: Int, val years: Int)
+
+    private suspend fun compressedSizes(data: ReferenceData): Sizes {
         val all: List<SyncedRecord> = data.apiaries + data.hives + data.colonies + data.placements + data.inspections + data.treatments + data.tasks + data.harvestBatches + data.harvestEntries
         val store = RoomSyncStore(db)
         store.save(all.map { SyncItem.Live(it) }, LocalRecords.NONE, Instant.EPOCH)
         val folder = FakeSyncFolder()
         SyncRunner(store, folder, FakeSettingsRepository().apply { syncFolder.value = "content://folder" }, clock, devices, FakeErrorLog(), AttachmentSync(FakeAttachmentFiles(), FakeAttachmentFolder(), clock, FakeErrorLog())).syncOnce()
-        return SyncFileCompression.compress(folder.text!!).size
+        val years = folder.writtenAreas.filterIsInstance<SyncArea.BeesYear>().distinct()
+        return Sizes(
+            main = SyncFileCompression.compress(folder.text!!).size,
+            largestYear = years.maxOfOrNull { SyncFileCompression.compress(folder.text(it)!!).size } ?: 0,
+            years = years.size,
+        )
     }
 
     @Test

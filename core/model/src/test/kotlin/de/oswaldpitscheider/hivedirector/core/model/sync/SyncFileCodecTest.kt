@@ -79,7 +79,7 @@ class SyncFileCodecTest {
         val text = SyncFileCodec.encode(file)
         val apiary = json(text)["apiaries"]!!.jsonArray.single().jsonObject
 
-        assertTrue(text.startsWith("{\"format\":\"hivedirector-sync\",\"formatVersion\":23,\"area\":\"bees\",\"writtenAt\":"), text.take(80))
+        assertTrue(text.startsWith("{\"format\":\"hivedirector-sync\",\"formatVersion\":24,\"area\":\"bees\",\"writtenAt\":"), text.take(80))
         assertFalse(text.trimEnd().contains('\n'))
         assertEquals("null", apiary["notes"].toString())
         assertEquals(
@@ -141,7 +141,7 @@ class SyncFileCodecTest {
     fun `SY-14 the file holds only the synced records and the device list, no device-local settings`() {
         assertEquals(
             listOf(
-                "format", "formatVersion", "area", "writtenAt", "writtenBy", "devices", "apiaries", "hives", "colonies",
+                "format", "formatVersion", "area", "writtenAt", "writtenBy", "devices", "yearFiles", "apiaries", "hives", "colonies",
                 "colonyPlacements", "hiveStays", "inspections", "treatments", "harvestBatches", "harvestEntries", "persons", "tasks",
                 "ownHiveTypes", "templates", "hiveTypeSettings", "harvestRemovals", "harvestExtractions", "harvestContainers", "containerTypes", "attachments", "medicinePurchases", "vehicles", "harvestAnalyses", "harvestFillings", "harvestLiquefactions", "harvestCleanings", "contacts", "stockItems", "stockBookings", "queens", "queenAssignments", "needleTests", "sugarTests", "breedingAssessments", "koerungResults", "colonyFormations", "combChanges",
             ),
@@ -431,7 +431,7 @@ class SyncFileCodecTest {
         val text = SyncFileCodec.encode(SyncFixtures.personFile)
         val root = json(text)
 
-        assertTrue(text.startsWith("{\"format\":\"hivedirector-sync\",\"formatVersion\":23,\"area\":\"person\",\"personId\":\"${SyncFixtures.person.meta.id}\",\"writtenAt\":"), text.take(150))
+        assertTrue(text.startsWith("{\"format\":\"hivedirector-sync\",\"formatVersion\":24,\"area\":\"person\",\"personId\":\"${SyncFixtures.person.meta.id}\",\"writtenAt\":"), text.take(150))
         assertEquals(listOf("devices", "timeEntries", "trips"), root.keys.toList().drop(6))
         val entry = root["timeEntries"]!!.jsonArray.single().jsonObject
         assertEquals(
@@ -815,6 +815,34 @@ class SyncFileCodecTest {
     }
 
     @Test
+    fun `SY-22 a file of format 23 is read with no year files, and format 24 keeps their fingerprints`() {
+        val old = (SyncFileCodec.decode(example(23)) as SyncDecodeResult.Ok).file
+        val current = (SyncFileCodec.decode(example(24)) as SyncDecodeResult.Ok).file
+
+        assertEquals(emptyMap<Int, String>(), old.yearFiles)
+        assertEquals(emptyMap<Int, String>(), current.yearFiles)
+        val withYears = file.copy(yearFiles = mapOf(2021 to "aa", 2019 to "bb"))
+        val text = SyncFileCodec.encode(withYears)
+        assertTrue(text.contains("\"yearFiles\":{\"2019\":\"bb\",\"2021\":\"aa\"}"), text.take(300))
+        assertEquals(SyncDecodeResult.Ok(withYears), SyncFileCodec.decode(text))
+    }
+
+    @Test
+    fun `SY-22 a year file holds only the five dated kinds and reads back as such`() {
+        val area = SyncArea.BeesYear(2020)
+        val old = LocalDate.of(2020, 5, 5)
+        val items = listOf(SyncItem.Live(SyncFixtures.inspection.copy(date = old)), SyncItem.Live(SyncFixtures.apiary))
+        val text = SyncFileCodec.encode(SyncFile(file.writtenAt, file.writtenBy, emptyMap(), items, area))
+        val root = json(text)
+
+        assertEquals("\"bees\"", root["area"].toString())
+        assertEquals(1, root["inspections"]!!.jsonArray.size)
+        assertTrue("apiaries" !in root && "colonies" !in root && "yearFiles" !in root && "devices" !in root)
+        assertEquals(listOf(items.first()), (SyncFileCodec.decode(text, area) as SyncDecodeResult.Ok).file.items)
+        assertTrue(SyncFileCodec.decode(text, SyncArea.Bees) is SyncDecodeResult.Damaged)
+    }
+
+    @Test
     fun `RM-42 a file of format 22 is read with no skipped inspection on any colony, and format 23 keeps the date`() {
         val old = (SyncFileCodec.decode(example(22)) as SyncDecodeResult.Ok).file
         val current = (SyncFileCodec.decode(example(23)) as SyncDecodeResult.Ok).file
@@ -865,7 +893,7 @@ class SyncFileCodecTest {
         val text = SyncFileCodec.encode(SyncFixtures.businessFile)
         val root = json(text)
 
-        assertTrue(text.startsWith("{\"format\":\"hivedirector-sync\",\"formatVersion\":23,\"area\":\"business\",\"writtenAt\":"), text.take(120))
+        assertTrue(text.startsWith("{\"format\":\"hivedirector-sync\",\"formatVersion\":24,\"area\":\"business\",\"writtenAt\":"), text.take(120))
         assertEquals(
             listOf("devices", "bookingSubcategories", "bookings", "products", "customers", "sales", "saleLines", "honeyCorrections", "attachments"),
             root.keys.toList().drop(5),

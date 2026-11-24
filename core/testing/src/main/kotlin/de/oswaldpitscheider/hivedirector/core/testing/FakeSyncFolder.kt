@@ -28,6 +28,10 @@ class FakeSyncFolder : SyncFolder {
     var writes = 0
         private set
 
+    /** The areas read and written, in order, e.g. to see that an unchanged year file is not touched (SY-24). */
+    val readAreas = mutableListOf<SyncArea>()
+    val writtenAreas = mutableListOf<SyncArea>()
+
     /** Changes what lands in the file, e.g. to simulate a cloud app that alters it. */
     var onWrite: (String) -> String = { it }
 
@@ -44,6 +48,7 @@ class FakeSyncFolder : SyncFolder {
 
     override suspend fun read(uri: String, area: SyncArea): FolderRead {
         reads++
+        readAreas += area
         gate?.await()
         return when {
             isLost(area) -> FolderRead.Lost
@@ -55,9 +60,12 @@ class FakeSyncFolder : SyncFolder {
     override suspend fun write(uri: String, text: String, area: SyncArea): Boolean {
         if (isLost(area)) return false
         writes++
+        writtenAreas += area
         files[area] = onWrite(text)
         return true
     }
+
+    override suspend fun exists(uri: String, area: SyncArea): Boolean? = if (isLost(area)) null else files[area] != null
 
     override suspend fun displayName(uri: String): String? = if (lost) null else "HiveDirector"
 }

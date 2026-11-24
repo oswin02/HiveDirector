@@ -5,9 +5,10 @@ import java.time.Instant
 
 /**
  * ADR 0039: the sync file as this device left it after its last successful sync, so a run without changes can stop
- * after reading the file. [lastSyncAt] is this device's last sync as written in that file.
+ * after reading the file. [lastSyncAt] is this device's last sync as written in that file. [yearHashes] are the
+ * fingerprints of the year files (SY-24) this device has merged: year to SHA-256 of the file's text.
  */
-data class SyncedFile(val fingerprint: String, val lastSyncAt: Instant) {
+data class SyncedFile(val fingerprint: String, val lastSyncAt: Instant, val yearHashes: Map<Int, String> = emptyMap()) {
     companion object {
         /** SHA-256 of [text], with the format version, so the first run after an app update is a full one. */
         fun fingerprint(text: String): String {

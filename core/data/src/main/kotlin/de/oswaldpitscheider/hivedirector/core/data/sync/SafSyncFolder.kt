@@ -56,6 +56,10 @@ class SafSyncFolder @Inject constructor(
         }
     }
 
+    override suspend fun exists(uri: String, area: SyncArea): Boolean? = withContext(Dispatchers.IO) {
+        folder(uri)?.let { it.findFile(area.fileName) != null }
+    }
+
     override suspend fun displayName(uri: String): String? = withContext(Dispatchers.IO) { folder(uri)?.name }
 
     override suspend fun list(uri: String): Map<String, Instant?>? = withContext(Dispatchers.IO) {

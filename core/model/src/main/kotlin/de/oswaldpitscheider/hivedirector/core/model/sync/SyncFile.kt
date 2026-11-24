@@ -13,6 +13,8 @@ data class SyncFile(
     val items: List<SyncItem>,
     /** Which part of the data the file holds (BU-04). */
     val area: SyncArea = SyncArea.Bees,
+    /** SY-22: the year files next to the main file: year to the SHA-256 of the file's text. Only the main file has them. */
+    val yearFiles: Map<Int, String> = emptyMap(),
 ) {
     companion object {
         val EMPTY = SyncFile(writtenAt = null, writtenBy = null, devices = emptyMap(), items = emptyList())
