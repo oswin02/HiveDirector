@@ -1,6 +1,6 @@
 # HiveDirector – Roadmap
 
-As of: 2026-11-21. Status: draft.
+As of: 2026-11-24. Status: draft.
 
 The order in which the app is built, from an empty repository to the MVP. Each milestone ends with `./gradlew test` passing, with a passing test for every acceptance criterion assigned to it, and with the milestone check from `CLAUDE.md` before its release. Later milestones build on earlier ones; do not skip ahead.
 
@@ -40,7 +40,7 @@ The order in which the app is built, from an empty repository to the MVP. Each m
 | M31 | User manual | A complete operating manual in German and English as a PDF opened from "More"; Markdown per chapter and language, PDFs built before every release with the screenshots, a check that keeps the languages and the screens complete ([user manual](../02-features/user-manual.md), [ADR 0079](../07-decisions/0079-user-manual-as-markdown-and-pdf-per-release.md)) | UM-01 to UM-10 | done |
 | M32 | Open source and views | The app becomes open source under the Apache License 2.0 with `NOTICE`, `CONTRIBUTING.md` and an open README ([ADR 0082](../07-decisions/0082-open-source-under-apache-2.md)); the premium gate becomes the view "Simplified" or "Extended" in the settings, simplified by default, extended once for devices that already hold business or breeding records ([ADR 0083](../07-decisions/0083-simplified-and-extended-view.md)) | BU-02, BU-03, BU-17, QN-17, CF-15, RM-40, RM-42 to RM-45, UM-04, UM-06 | done |
 | M33 | Public release | Everything for the first public release: the repository becomes public together with it (decided 2026-11-21), the launch video for the store listing ([#138](https://github.com/oswin02/HiveDirector/issues/138)) and Gradle dependency verification ([#145](https://github.com/oswin02/HiveDirector/issues/145)) before the code is public | – | open |
-| M34 | Sync that does not grow | The beekeeping sync file per year for older dated records, and merging the conflict copies of the cloud ([sync](../02-features/sync.md), [sync format](../04-architecture/sync-format.md#format-24), [ADR 0090](../07-decisions/0090-sync-file-per-year-and-conflict-copies.md)); backlog issue [#189](https://github.com/oswin02/HiveDirector/issues/189) | SY-22 to SY-27 | open |
+| M34 | Sync that does not grow | The beekeeping sync file per year for older dated records, and merging the conflict copies of the cloud ([sync](../02-features/sync.md), [sync format](../04-architecture/sync-format.md#format-24), [ADR 0090](../07-decisions/0090-sync-file-per-year-and-conflict-copies.md)); backlog issue [#189](https://github.com/oswin02/HiveDirector/issues/189) | SY-22 to SY-27 | done |
 
 The launch video for the store listing and the website ([#138](https://github.com/oswin02/HiveDirector/issues/138)) needs no specification; it belongs to M33 and is made before the public release.
 
