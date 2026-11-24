@@ -16,6 +16,16 @@ How to write entries (docs/04-architecture/tech-stack-and-build.md#release-notes
 
 ## [Unreleased]
 
+### Deutsch
+
+#### Behoben
+- Eine beschädigte Kopie der Sync-Datei im Ordner bremst die Synchronisation nicht mehr bei jedem Durchgang aus, und der Hinweis darauf kommt nicht mehr jedes Mal wieder.
+
+### English
+
+#### Fixed
+- A damaged copy of the sync file in the folder no longer slows down every sync, and the notice about it no longer returns every time.
+
 ## [0.33.0] – 2026-11-24
 
 ### Deutsch

@@ -189,7 +189,7 @@ class DataStoreSettingsRepository(
     override val lastSyncedFile: Flow<SyncedFile?> = device.read { prefs ->
         val fingerprint = prefs[DeviceKeys.SYNCED_FILE_FINGERPRINT]
         val lastSync = prefs[DeviceKeys.SYNCED_FILE_LAST_SYNC]
-        if (fingerprint == null || lastSync == null) null else SyncedFile(fingerprint, Instant.ofEpochMilli(lastSync), yearHashesOf(prefs[DeviceKeys.SYNCED_YEAR_HASHES]), copyStampsOf(prefs[DeviceKeys.SYNCED_COPY_STAMPS]))
+        if (fingerprint == null || lastSync == null) null else SyncedFile(fingerprint, Instant.ofEpochMilli(lastSync), yearHashesOf(prefs[DeviceKeys.SYNCED_YEAR_HASHES]), copyStampsOf(prefs[DeviceKeys.SYNCED_COPY_STAMPS]), copyStampsOf(prefs[DeviceKeys.SYNCED_SKIPPED_COPIES]))
     }
 
     override suspend fun setLastSyncedFile(value: SyncedFile?) {
@@ -199,9 +199,11 @@ class DataStoreSettingsRepository(
                 prefs.remove(DeviceKeys.SYNCED_FILE_LAST_SYNC)
                 prefs.remove(DeviceKeys.SYNCED_YEAR_HASHES)
                 prefs.remove(DeviceKeys.SYNCED_COPY_STAMPS)
+                prefs.remove(DeviceKeys.SYNCED_SKIPPED_COPIES)
             } else {
                 prefs[DeviceKeys.SYNCED_YEAR_HASHES] = value.yearHashes.entries.sortedBy { it.key }.joinToString(",") { "${it.key}=${it.value}" }
                 prefs[DeviceKeys.SYNCED_COPY_STAMPS] = value.copyStamps.toSortedMap().entries.joinToString(",") { "${URLEncoder.encode(it.key, "UTF-8")}=${URLEncoder.encode(it.value, "UTF-8")}" }
+                prefs[DeviceKeys.SYNCED_SKIPPED_COPIES] = value.skippedCopies.toSortedMap().entries.joinToString(",") { "${URLEncoder.encode(it.key, "UTF-8")}=${URLEncoder.encode(it.value, "UTF-8")}" }
                 prefs[DeviceKeys.SYNCED_FILE_FINGERPRINT] = value.fingerprint
                 prefs[DeviceKeys.SYNCED_FILE_LAST_SYNC] = value.lastSyncAt.toEpochMilli()
             }

@@ -143,6 +143,55 @@ class SyncConflictCopiesTest : DatabaseTest() {
     }
 
     @Test
+    fun `SY-28 a damaged copy that did not change is not read again, and the shortcut holds`() = runTest {
+        a.colony()
+        folder.copies[copy] = "no sync file"
+        a.runner.syncOnce()
+        later()
+        a.runner.syncOnce()
+        folder.readCopies.clear()
+        later()
+
+        assertEquals(SyncStatus.Idle, a.runner.syncOnce())
+
+        assertTrue(folder.readCopies.isEmpty())
+        assertTrue(a.settings.lastSyncedFile.first()!!.copyStamps.isEmpty())
+    }
+
+    @Test
+    fun `SY-28 a damaged copy that changed is read again`() = runTest {
+        a.colony()
+        folder.copies[copy] = "no sync file"
+        a.runner.syncOnce()
+        later()
+        a.runner.syncOnce()
+        folder.copies[copy] = "still no sync file, but longer"
+        folder.readCopies.clear()
+        later()
+
+        a.runner.syncOnce()
+
+        assertEquals(listOf(copy), folder.readCopies)
+    }
+
+    @Test
+    fun `SY-28 a copy skipped by an older app version is read again`() = runTest {
+        a.colony()
+        folder.copies[copy] = "no sync file"
+        a.runner.syncOnce()
+        later()
+        a.runner.syncOnce()
+        val last = a.settings.lastSyncedFile.first()!!
+        a.settings.lastSyncedFile.value = last.copy(skippedCopies = last.skippedCopies.mapValues { "0:" + it.value.substringAfter(':') })
+        folder.readCopies.clear()
+        later()
+
+        a.runner.syncOnce()
+
+        assertEquals(listOf(copy), folder.readCopies)
+    }
+
+    @Test
     fun `SY-26 a copy that was merged is not read again, and the shortcut of ADR 0039 still holds`() = runTest {
         a.colony()
         a.runner.syncOnce()

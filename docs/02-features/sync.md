@@ -59,6 +59,7 @@ flowchart LR
 | SY-25 | With the ten-year reference data ([ADR 0089](../07-decisions/0089-reference-data-of-ten-years.md)) the main file is smaller than 4 MB and every year file smaller than 2 MB. |
 | SY-26 | A file in the folder named like a sync file with something added by the cloud app, for example `hivedirector-bees (1).json.gz`, is read as a conflict copy and merged like the file itself. The sync notice says how many conflict copies were merged. |
 | SY-27 | The sync screen offers to delete the merged conflict copies, after a confirmation that names how many files go. The app never deletes a file in the folder on its own. |
+| SY-28 | A conflict copy that is damaged or needs a newer app is skipped once and remembered as seen: while it is unchanged and nothing else changed, a sync takes the shortcut of [ADR 0039](../07-decisions/0039-skip-unchanged-sync.md) and does not read it again. A copy that changed, or a copy that was skipped by an older app version, is read again. A skipped copy is never offered for deletion (SY-27). |
 
 ## Out of Scope
 - Direct WebDAV, Dropbox or OneDrive SDK integration (later, see [requirements](../01-product/requirements.md#later))

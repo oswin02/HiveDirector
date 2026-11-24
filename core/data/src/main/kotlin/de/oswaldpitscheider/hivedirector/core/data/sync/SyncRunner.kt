@@ -110,7 +110,7 @@ class SyncRunner @Inject constructor(
         val last = if (area == SyncArea.Bees) settings.lastSyncedFile.first() else null
         // SY-26: the conflict copies in the folder; one that is new or was changed since it was merged ends the shortcut.
         val copies = if (area == SyncArea.Bees && read !is FolderRead.Lost) folder.conflictCopies(uri) ?: return Outcome(folderLost()) else emptyList()
-        val newCopies = copies.filter { last?.copyStamps?.get(it.name) != it.stamp }
+        val newCopies = copies.filter { last?.copyStamps?.get(it.name) != it.stamp && last?.skippedCopies?.get(it.name) != SyncedFile.skipKey(it.stamp) }
         if (fingerprint != null && last != null && last.fingerprint == fingerprint && newCopies.isEmpty() &&
             !last.lastSyncAt.isBefore(now.minus(LAST_SYNC_REFRESH)) && store.unsyncedCount(area) == 0
         ) {
@@ -172,6 +172,7 @@ class SyncRunner @Inject constructor(
         // SY-26: the conflict copies are further input of the merge. One that is damaged or too new is skipped and noted.
         val copyItems = mutableListOf<SyncItem>()
         val mergedCopies = mutableMapOf<String, String>()
+        val skippedStamps = mutableMapOf<String, String>()
         var skippedCopies = 0
         for (copy in newCopies) {
             val decoded = when (val copyRead = folder.readCopy(uri, copy.name)) {
@@ -181,11 +182,13 @@ class SyncRunner @Inject constructor(
             }
             when (decoded) {
                 is SyncDecodeResult.Ok -> { copyItems += decoded.file.items; mergedCopies[copy.name] = copy.stamp }
-                is SyncDecodeResult.Damaged -> { skippedCopies++; log.problem(ErrorArea.SYNC, "Conflict copy damaged: ${decoded.reason}") }
-                is SyncDecodeResult.TooNew -> { skippedCopies++; log.problem(ErrorArea.SYNC, "Conflict copy needs a newer app: format version ${decoded.formatVersion}") }
+                is SyncDecodeResult.Damaged -> { skippedCopies++; skippedStamps[copy.name] = SyncedFile.skipKey(copy.stamp); log.problem(ErrorArea.SYNC, "Conflict copy damaged: ${decoded.reason}") }
+                is SyncDecodeResult.TooNew -> { skippedCopies++; skippedStamps[copy.name] = SyncedFile.skipKey(copy.stamp); log.problem(ErrorArea.SYNC, "Conflict copy needs a newer app: format version ${decoded.formatVersion}") }
             }
         }
         // What this device knows to be merged: the copies still in the folder that were merged before or just now.
+        // SY-28: a skipped copy is remembered as seen, so an unchanged one is not read again.
+        val skipped = copies.mapNotNull { copy -> (skippedStamps[copy.name] ?: last?.skippedCopies?.get(copy.name)?.takeIf { it == SyncedFile.skipKey(copy.stamp) })?.let { copy.name to it } }.toMap()
         val copyStamps = copies.mapNotNull { copy -> (mergedCopies[copy.name] ?: last?.copyStamps?.get(copy.name)?.takeIf { it == copy.stamp })?.let { copy.name to it } }.toMap()
 
         // 3.-5. Merge, then save locally and drop old tombstones in one transaction.
@@ -236,8 +239,8 @@ class SyncRunner @Inject constructor(
             settings.setLastSyncedFile(
                 when {
                     !verified -> null
-                    written != null -> SyncedFile(SyncedFile.fingerprint(written), now, yearFiles, copyStamps)
-                    else -> fingerprint?.let { SyncedFile(it, lastSyncInFile!!, yearFiles, copyStamps) }
+                    written != null -> SyncedFile(SyncedFile.fingerprint(written), now, yearFiles, copyStamps, skipped)
+                    else -> fingerprint?.let { SyncedFile(it, lastSyncInFile!!, yearFiles, copyStamps, skipped) }
                 },
             )
         }
