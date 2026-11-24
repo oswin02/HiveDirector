@@ -12,11 +12,14 @@ import de.oswaldpitscheider.hivedirector.core.model.sync.SyncArea
 import de.oswaldpitscheider.hivedirector.core.model.sync.SyncNotices
 import de.oswaldpitscheider.hivedirector.core.model.sync.AttachmentOverview
 import de.oswaldpitscheider.hivedirector.core.model.sync.AttachmentStatus
+import de.oswaldpitscheider.hivedirector.core.model.sync.ConflictCopies
 import de.oswaldpitscheider.hivedirector.core.model.sync.SyncFolder
+import de.oswaldpitscheider.hivedirector.core.model.sync.SyncedFile
 import de.oswaldpitscheider.hivedirector.core.model.sync.SyncNotice
 import de.oswaldpitscheider.hivedirector.core.model.sync.SyncService
 import de.oswaldpitscheider.hivedirector.core.model.sync.SyncStatus
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
@@ -47,6 +50,8 @@ data class SyncScreenState(
     val thisIsMeMissing: Boolean = false,
     /** BU-10: the connected business folder; null while none is connected. */
     val businessFolder: BusinessFolderState? = null,
+    /** SY-27: conflict copies in the folder that were merged and can be deleted. */
+    val mergedCopies: Int = 0,
 )
 
 /** The business folder and how its last sync went (BU-10). [folderName] is null when the folder cannot be reached. */
@@ -77,6 +82,15 @@ class SyncViewModel @Inject constructor(
     /** BU-10: whether a business folder is connected, with the name of its folder. */
     private val businessFolderName = settings.businessFolder.mapLatest { uri -> uri?.let { it to folder.displayName(it) } }
 
+    /** Counts again after a sync and after copies were deleted. */
+    private val copiesChanged = MutableStateFlow(0)
+
+    /** SY-27: the conflict copies in the folder that were merged and have not changed since. */
+    private val mergedCopies = combine(settings.syncFolder, settings.lastSyncedFile, service.status, copiesChanged) { uri, last, _, _ -> uri to last }
+        .mapLatest { (uri, last) -> uri?.let { mergedIn(it, last).size } ?: 0 }
+
+    private suspend fun mergedIn(uri: String, last: SyncedFile?) = ConflictCopies.merged(folder.conflictCopies(uri).orEmpty(), last)
+
     private val sync = combine(chosenFolder, settings.lastSuccessfulSync, service.status, settings.syncNotices, attachments.status) { a, b, c, d, e ->
         listOf(a, b, c, d, e)
     }
@@ -87,8 +101,8 @@ class SyncViewModel @Inject constructor(
         personFolderNames,
         service.folderStates,
         persons.observeAll(),
-        combine(settings.myPerson, businessFolderName, ::Pair),
-    ) { main, folderNames, folderStates, people, (me, business) ->
+        combine(settings.myPerson, businessFolderName, mergedCopies, ::Triple),
+    ) { main, folderNames, folderStates, people, (me, business, copies) ->
         @Suppress("UNCHECKED_CAST")
         val (uri, name) = main[0] as Pair<String?, String?>
         val lastSync = main[1] as Instant?
@@ -111,6 +125,7 @@ class SyncViewModel @Inject constructor(
             connectablePersons = people.filter { it.active && it.meta.id !in folderNames },
             thisIsMeMissing = me == null,
             businessFolder = business?.let { (_, folderName) -> BusinessFolderState(folderName, folderStates[SyncArea.Business] ?: SyncStatus.Idle) },
+            mergedCopies = copies,
         )
     }.stateIn(viewModelScope, SharingStarted.Eagerly, SyncScreenState())
 
@@ -159,6 +174,25 @@ class SyncViewModel @Inject constructor(
             settings.businessFolder.first()?.let(permissions::release)
             settings.disconnectBusinessFolder()
             businessRecords.removeAll()
+        }
+    }
+
+    /** SY-27: deletes the merged conflict copies, after the confirmation on the screen. */
+    fun deleteMergedCopies() {
+        viewModelScope.launch {
+            val uri = settings.syncFolder.first() ?: return@launch
+            val last = settings.lastSyncedFile.first()
+            val gone = mutableSetOf<String>()
+            for (copy in mergedIn(uri, last)) {
+                when (folder.deleteCopy(uri, copy.name)) {
+                    true -> gone += copy.name
+                    false -> Unit
+                    null -> break
+                }
+            }
+            // The deleted copies are no longer remembered; a failed one stays and can be deleted again.
+            if (last != null && gone.isNotEmpty()) settings.setLastSyncedFile(last.copy(copyStamps = last.copyStamps - gone))
+            copiesChanged.value++
         }
     }
 

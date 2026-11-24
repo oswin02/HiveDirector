@@ -244,4 +244,64 @@ class SyncViewModelTest {
         assertEquals(1, businessRecords.removed)
         assertEquals(null, state.businessFolder)
     }
+
+    private val copyName = "hivedirector-bees (1).json.gz"
+    private fun stampOf(text: String) = de.oswaldpitscheider.hivedirector.core.model.sync.Sha256.hex(text.encodeToByteArray())
+    private fun merged(vararg copies: Pair<String, String>) {
+        settings.syncFolder.value = drive
+        settings.lastSyncedFile.value = de.oswaldpitscheider.hivedirector.core.model.sync.SyncedFile(
+            "x", Instant.parse("2026-11-01T10:00:00Z"), copyStamps = copies.associate { (name, text) -> name to stampOf(text) },
+        )
+    }
+
+    @Test
+    fun `SY-27 the screen counts the conflict copies that were merged and did not change since`() {
+        folder.copies[copyName] = "a"
+        folder.copies["hivedirector-bees (2).json.gz"] = "b"
+        folder.copies["hivedirector-bees (3).json.gz"] = "c"
+        merged(copyName to "a", "hivedirector-bees (2).json.gz" to "changed since")
+
+        assertEquals(1, state.mergedCopies)
+    }
+
+    @Test
+    fun `SY-27 deleting removes the merged copies only and forgets them`() {
+        folder.copies[copyName] = "a"
+        folder.copies["hivedirector-bees (2).json.gz"] = "b"
+        folder.text = "main"
+        merged(copyName to "a")
+
+        viewModel.deleteMergedCopies()
+
+        assertEquals(listOf("hivedirector-bees (2).json.gz"), folder.copies.keys.toList())
+        assertEquals("main", folder.text)
+        assertEquals(0, state.mergedCopies)
+        assertEquals(emptyMap<String, String>(), settings.lastSyncedFile.value?.copyStamps)
+    }
+
+    @Test
+    fun `SY-27 the app deletes nothing on its own`() {
+        folder.copies[copyName] = "a"
+        merged(copyName to "a")
+
+        assertEquals(1, state.mergedCopies)
+        service.requestSync()
+
+        assertEquals(listOf<String>(), folder.deleted)
+        assertEquals(setOf(copyName), folder.copies.keys)
+    }
+
+    @Test
+    fun `SY-27 a copy that cannot be deleted stays listed and the others still go`() {
+        folder.copies[copyName] = "a"
+        folder.copies["hivedirector-bees (2).json.gz"] = "b"
+        folder.undeletable += copyName
+        merged(copyName to "a", "hivedirector-bees (2).json.gz" to "b")
+
+        viewModel.deleteMergedCopies()
+
+        assertEquals(setOf(copyName), folder.copies.keys)
+        assertEquals(1, state.mergedCopies)
+        assertEquals(setOf(copyName), settings.lastSyncedFile.value?.copyStamps?.keys)
+    }
 }

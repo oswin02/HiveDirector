@@ -42,6 +42,15 @@
     <string name="sync_state_error">Fehler</string>
     <string name="sync_now">Jetzt synchronisieren</string>
     <string name="sync_disconnect">Ordner trennen</string>
+    <plurals name="sync_delete_copies">
+        <item quantity="one">%d zusammengeführte Kopie löschen</item>
+        <item quantity="other">%d zusammengeführte Kopien löschen</item>
+    </plurals>
+    <string name="sync_delete_copies_title">Zusammengeführte Kopien löschen?</string>
+    <plurals name="sync_delete_copies_text">
+        <item quantity="one">%d Kopie der Sync-Datei wird aus dem Ordner gelöscht. Ihre Daten sind bereits zusammengeführt. Das lässt sich nicht rückgängig machen.</item>
+        <item quantity="other">%d Kopien der Sync-Datei werden aus dem Ordner gelöscht. Ihre Daten sind bereits zusammengeführt. Das lässt sich nicht rückgängig machen.</item>
+    </plurals>
     <string name="sync_disconnect_title">Synchronisation beenden?</string>
     <string name="sync_disconnect_text">Deine Daten bleiben auf diesem Handy. Auch die Sync-Datei im Ordner bleibt erhalten.</string>
     <string name="sync_error_connection_lost">Verbindung verloren. Der Ordner ist nicht mehr erreichbar. Wähle ihn erneut aus. Deine Daten auf diesem Handy sind unverändert.</string>

@@ -42,6 +42,15 @@
     <string name="sync_state_error">Error</string>
     <string name="sync_now">Sync now</string>
     <string name="sync_disconnect">Disconnect folder</string>
+    <plurals name="sync_delete_copies">
+        <item quantity="one">Delete %d merged copy</item>
+        <item quantity="other">Delete %d merged copies</item>
+    </plurals>
+    <string name="sync_delete_copies_title">Delete merged copies?</string>
+    <plurals name="sync_delete_copies_text">
+        <item quantity="one">%d copy of the sync file is deleted from the folder. Its data is already merged. This cannot be undone.</item>
+        <item quantity="other">%d copies of the sync file are deleted from the folder. Their data is already merged. This cannot be undone.</item>
+    </plurals>
     <string name="sync_disconnect_title">Stop syncing?</string>
     <string name="sync_disconnect_text">Your data stays on this phone. The sync file in the folder stays as well.</string>
     <string name="sync_error_connection_lost">Connection lost. The folder cannot be reached any more. Choose it again. Your data on this phone is unchanged.</string>

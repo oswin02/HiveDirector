@@ -20,6 +20,12 @@ interface SyncFolder {
     /** SY-26: the conflict copy [name] from [conflictCopies], unpacked. Never written or deleted by the app. */
     suspend fun readCopy(uri: String, name: String): FolderRead
 
+    /**
+     * SY-27: deletes the conflict copy [name] from the folder, only on the user's request. True when it is gone (also when it
+     * was not there any more), false when it could not be deleted, null when the folder can no longer be reached (SY-06).
+     */
+    suspend fun deleteCopy(uri: String, name: String): Boolean?
+
     /** The folder's name for the sync screen, or null when it cannot be reached. */
     suspend fun displayName(uri: String): String?
 }

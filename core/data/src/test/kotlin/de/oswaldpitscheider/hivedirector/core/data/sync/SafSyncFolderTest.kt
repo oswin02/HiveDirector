@@ -173,6 +173,21 @@ class SafSyncFolderTest {
     }
 
     @Test
+    fun `SY-26 SY-27 conflict copies are listed with a stamp, read, and deleted on request, nothing else`() = runTest {
+        folder.write(folderUri, "main")
+        File(root, "hivedirector-bees (1).json.gz").writeBytes(SyncFileCompression.compress("copy"))
+        File(root, "notes.json.gz").writeText("x")
+
+        assertEquals(listOf("hivedirector-bees (1).json.gz"), folder.conflictCopies(folderUri)?.map { it.name })
+        assertEquals(FolderRead.Content("copy"), folder.readCopy(folderUri, "hivedirector-bees (1).json.gz"))
+        assertEquals(false, folder.deleteCopy(folderUri, SafSyncFolder.FILE_NAME))
+        assertTrue(file().exists())
+        assertEquals(true, folder.deleteCopy(folderUri, "hivedirector-bees (1).json.gz"))
+        assertEquals(emptyList<String>(), folder.conflictCopies(folderUri)?.map { it.name })
+        assertTrue(File(root, "notes.json.gz").exists())
+    }
+
+    @Test
     fun `SY-06 the listing tells the time of change and a lost folder is null`() = runTest {
         folder.write(folderUri, "abc.jpg", byteArrayOf(1))
         attachmentFile("abc.jpg").setLastModified(1_700_000_000_000)

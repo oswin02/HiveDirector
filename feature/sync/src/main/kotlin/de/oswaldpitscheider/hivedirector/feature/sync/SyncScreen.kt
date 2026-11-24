@@ -53,6 +53,7 @@ import java.time.format.FormatStyle
 internal fun SyncScreen(onClose: () -> Unit, viewModel: SyncViewModel = hiltViewModel()) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     var confirmingDisconnect by rememberSaveable { mutableStateOf(false) }
+    var confirmingCopies by rememberSaveable { mutableStateOf(false) }
     // SY-02, SY-03: the system dialog offers every folder provider: Drive, Nextcloud, OneDrive, local storage.
     val chooseFolder = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
         uri?.let { viewModel.choose(it.toString()) }
@@ -95,6 +96,7 @@ internal fun SyncScreen(onClose: () -> Unit, viewModel: SyncViewModel = hiltView
                     state = state,
                     onSyncNow = viewModel::syncNow,
                     onChooseFolder = { chooseFolder.launch(null) },
+                    onDeleteCopies = { confirmingCopies = true },
                     onDisconnect = { confirmingDisconnect = true },
                 )
             }
@@ -179,6 +181,20 @@ internal fun SyncScreen(onClose: () -> Unit, viewModel: SyncViewModel = hiltView
         )
     }
 
+    // SY-27: the count in the question is the one the screen shows.
+    if (confirmingCopies && state.mergedCopies > 0) {
+        ConfirmDialog(
+            title = stringResource(R.string.sync_delete_copies_title),
+            text = pluralStringResource(R.plurals.sync_delete_copies_text, state.mergedCopies, state.mergedCopies),
+            confirmLabel = stringResource(UiR.string.core_ui_delete),
+            onConfirm = {
+                confirmingCopies = false
+                viewModel.deleteMergedCopies()
+            },
+            onDismiss = { confirmingCopies = false },
+        )
+    }
+
     if (confirmingDisconnect) {
         ConfirmDialog(
             title = stringResource(R.string.sync_disconnect_title),
@@ -240,7 +256,7 @@ private fun PersonFolders(state: SyncScreenState, onConnect: () -> Unit, onDisco
 }
 
 @Composable
-private fun Connected(state: SyncScreenState, onSyncNow: () -> Unit, onChooseFolder: () -> Unit, onDisconnect: () -> Unit) {
+private fun Connected(state: SyncScreenState, onSyncNow: () -> Unit, onChooseFolder: () -> Unit, onDeleteCopies: () -> Unit, onDisconnect: () -> Unit) {
     val running = state.status == SyncStatus.Running
     FactItem(
         label = stringResource(R.string.sync_folder),
@@ -261,6 +277,12 @@ private fun Connected(state: SyncScreenState, onSyncNow: () -> Unit, onChooseFol
     }
     OutlinedButton(onClick = onChooseFolder, modifier = Modifier.fillMaxWidth()) {
         Text(stringResource(R.string.sync_choose_other_folder))
+    }
+    // SY-27
+    if (state.mergedCopies > 0) {
+        OutlinedButton(onClick = onDeleteCopies, modifier = Modifier.fillMaxWidth()) {
+            Text(pluralStringResource(R.plurals.sync_delete_copies, state.mergedCopies, state.mergedCopies))
+        }
     }
     TextButton(onClick = onDisconnect, modifier = Modifier.fillMaxWidth()) {
         Text(stringResource(R.string.sync_disconnect))

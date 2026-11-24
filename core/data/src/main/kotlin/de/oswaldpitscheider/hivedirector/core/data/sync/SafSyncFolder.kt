@@ -89,6 +89,17 @@ class SafSyncFolder @Inject constructor(
         }
     }
 
+    override suspend fun deleteCopy(uri: String, name: String): Boolean? = withContext(Dispatchers.IO) {
+        val folder = folder(uri) ?: return@withContext null
+        if (!ConflictCopies.matches(name)) return@withContext false
+        val file = folder.findFile(name) ?: return@withContext true
+        try {
+            file.delete().also { if (!it) log.problem(ErrorArea.SYNC_FOLDER, "Conflict copy could not be deleted") }
+        } catch (e: SecurityException) {
+            lost(e, null)
+        }
+    }
+
     override suspend fun displayName(uri: String): String? = withContext(Dispatchers.IO) { folder(uri)?.name }
 
     override suspend fun list(uri: String): Map<String, Instant?>? = withContext(Dispatchers.IO) {

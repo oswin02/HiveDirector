@@ -19,11 +19,13 @@ How to write entries (docs/04-architecture/tech-stack-and-build.md#release-notes
 ### Deutsch
 
 #### Neu
+- Auf dem Bildschirm Synchronisation kannst du zusammengeführte Kopien der Sync-Datei aus dem Ordner löschen, nach einer Rückfrage, die sagt, wie viele Dateien gelöscht werden. Die App löscht nie von selbst.
 - Legt deine Speicher-App bei gleichzeitigem Speichern auf zwei Telefonen eine Kopie der Sync-Datei an (z. B. „hivedirector-bees (1).json.gz“), führt die App sie jetzt ebenfalls zusammen, und nichts geht verloren. Die Hinweise der letzten Synchronisation sagen, wie viele Kopien zusammengeführt wurden. Eine beschädigte Kopie wird ausgelassen und ebenfalls gemeldet.
 
 ### English
 
 #### New
+- On the sync screen you can delete merged copies of the sync file from the folder, after a question that says how many files go. The app never deletes anything on its own.
 - If your storage app makes a copy of the sync file when two phones save at the same time (for example "hivedirector-bees (1).json.gz"), the app now merges it too, so nothing is lost. The notices of the last sync say how many copies were merged. A damaged copy is left out and reported as well.
 
 ## [0.32.1] – 2026-11-24

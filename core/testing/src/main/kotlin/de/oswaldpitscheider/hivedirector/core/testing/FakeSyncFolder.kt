@@ -18,6 +18,10 @@ class FakeSyncFolder : SyncFolder {
     /** The conflict copies of the cloud app (SY-26): file name to unpacked text. */
     val copies = sortedMapOf<String, String>()
 
+    /** SY-27: copies the folder refuses to delete, and the names deleted so far. */
+    val undeletable = mutableSetOf<String>()
+    val deleted = mutableListOf<String>()
+
     /** The names of the conflict copies read, in order. */
     val readCopies = mutableListOf<String>()
 
@@ -86,6 +90,12 @@ class FakeSyncFolder : SyncFolder {
             copies[name] == null -> FolderRead.Missing
             else -> FolderRead.Content(copies.getValue(name))
         }
+    }
+
+    override suspend fun deleteCopy(uri: String, name: String): Boolean? = when {
+        lost -> null
+        name in undeletable -> false
+        else -> { copies.remove(name); deleted += name; true }
     }
 
     override suspend fun displayName(uri: String): String? = if (lost) null else "HiveDirector"
