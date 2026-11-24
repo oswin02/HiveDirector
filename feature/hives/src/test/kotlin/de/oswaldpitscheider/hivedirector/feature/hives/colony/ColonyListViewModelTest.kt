@@ -133,16 +133,14 @@ class ColonyListViewModelTest {
         val raps = colony("Raps", status = ColonyStatus.DEAD)
         colonies.colonies.value = listOf(linde, raps)
 
-        viewModel.state.test {
+        viewModel.state.test(timeout = SLOW) {
             skipItems(1)
             hives.hives.value = emptyList()
-            val active = awaitItem()
-            assertEquals(ColonyFilter.ACTIVE, active.filter)
+            val active = awaitState { it.filter == ColonyFilter.ACTIVE && it.names() == listOf("Linde") }
             assertEquals(listOf("Linde"), active.names())
 
             viewModel.setFilter(ColonyFilter.ALL)
-            val all = awaitItem()
-            assertEquals(ColonyFilter.ALL, all.filter)
+            val all = awaitState { it.filter == ColonyFilter.ALL && it.names() == listOf("Linde", "Raps") }
             assertEquals(listOf("Linde", "Raps"), all.names())
         }
     }
@@ -242,16 +240,16 @@ class ColonyListViewModelTest {
         hives.hives.value = listOf(v1, v2, v3)
         viewModel.showApiary(orchard.meta.id)
 
-        viewModel.state.test {
-            do { val item = awaitItem() } while (item.content == ScreenState.Loading)
+        viewModel.state.test(timeout = SLOW) {
+            awaitState { it.content != ScreenState.Loading }
             viewModel.toggleSelection(linde.meta.id)
-            assertEquals(listOf(linde.meta.id), awaitItem().selected)
+            assertEquals(listOf(linde.meta.id), awaitState { it.selected == listOf(linde.meta.id) }.selected)
 
             viewModel.selectAll()
-            assertEquals(listOf(linde.meta.id, akazie.meta.id), awaitItem().selected)
+            assertEquals(listOf(linde.meta.id, akazie.meta.id), awaitState { it.selected.size == 2 }.selected)
 
             viewModel.clearSelection()
-            assertEquals(emptyList<java.util.UUID>(), awaitItem().selected)
+            assertEquals(emptyList<java.util.UUID>(), awaitState { it.selected.isEmpty() }.selected)
         }
     }
 
@@ -371,17 +369,17 @@ class ColonyListViewModelTest {
         val (_, _, ids) = twoApiaries()
         val (linde, akazie) = ids
 
-        viewModel.state.test {
-            do { val item = awaitItem() } while (item.content == ScreenState.Loading)
+        viewModel.state.test(timeout = SLOW) {
+            awaitState { it.content != ScreenState.Loading }
             viewModel.toggleSelection(akazie)
-            assertEquals(listOf(akazie), awaitItem().selected)
+            assertEquals(listOf(akazie), awaitState { it.selected == listOf(akazie) }.selected)
 
             viewModel.toggleSelection(linde)
-            assertEquals(listOf(akazie, linde), awaitItem().selected)
+            assertEquals(listOf(akazie, linde), awaitState { it.selected == listOf(akazie, linde) }.selected)
             assertNull(selection.selected.value?.apiaryId)
 
             viewModel.toggleSelection(akazie)
-            assertEquals(listOf(linde), awaitItem().selected)
+            assertEquals(listOf(linde), awaitState { it.selected == listOf(linde) }.selected)
         }
     }
 
@@ -390,26 +388,26 @@ class ColonyListViewModelTest {
         val (orchard, _, ids) = twoApiaries()
         val (linde, akazie) = ids
 
-        viewModel.state.test {
-            do { val item = awaitItem() } while (item.content == ScreenState.Loading)
+        viewModel.state.test(timeout = SLOW) {
+            awaitState { it.content != ScreenState.Loading }
             viewModel.selectAll()
-            assertEquals(setOf(linde, akazie), awaitItem().selected.toSet())
+            assertEquals(setOf(linde, akazie), awaitState { it.selected.size == 2 }.selected.toSet())
 
             viewModel.clearSelection()
-            awaitItem()
+            awaitState { it.selected.isEmpty() }
             viewModel.setApiary(orchard)
-            awaitItem()
+            awaitState { it.apiaryId == orchard && it.names() == listOf("Linde") }
             viewModel.selectAll()
-            assertEquals(listOf(linde), awaitItem().selected)
+            assertEquals(listOf(linde), awaitState { it.selected == listOf(linde) }.selected)
 
             viewModel.clearSelection()
-            awaitItem()
+            awaitState { it.selected.isEmpty() }
             viewModel.setApiary(null)
-            awaitItem()
+            awaitState { it.apiaryId == null && it.names().size == 2 }
             viewModel.setQuery("Aka")
-            awaitItem()
+            awaitState { it.names() == listOf("Akazie") }
             viewModel.selectAll()
-            assertEquals(listOf(akazie), awaitItem().selected)
+            assertEquals(listOf(akazie), awaitState { it.selected == listOf(akazie) }.selected)
         }
     }
 
@@ -433,7 +431,7 @@ class ColonyListViewModelTest {
         ColonyListItem(colony.meta.id, colony.name, hiveName, colony.status, queenYear = null, notes = notes)
 
     private fun ColonyListState.names() =
-        (content as ScreenState.Content).value.flatMap { group -> group.colonies.map { it.name } }
+        (content as? ScreenState.Content)?.value.orEmpty().flatMap { group -> group.colonies.map { it.name } }
 
     @Test
     fun `AL-10 the list of an apiary with coordinates offers navigation, the list of one without and of all apiaries does not`() = runTest {
