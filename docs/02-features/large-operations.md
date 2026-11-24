@@ -13,7 +13,7 @@ HiveDirector must stay fast and give an overview for a professional operation, n
 
 A phone is roughly three to five times slower than that computer.
 
-**Reference data:** 100 apiaries, 1500 hives, 1000 colonies; two years of records: 30,000 inspections, 3,000 treatments, 3,000 placements, 200 tasks.
+**Reference data:** 100 apiaries, 1500 hives, 1000 colonies; ten years of records ([ADR 0089](../07-decisions/0089-reference-data-of-ten-years.md)): 150,000 inspections, 15,000 treatments, 11,000 placements, 200 tasks; per year one harvest batch with an entry per colony, 5,000 time entries of ten persons, 2,000 bookings and 1,000 sales. `ReferenceData(years = 2)` gives the first two years only.
 
 The work at the apiary itself (what is inspected today, actions for many colonies, migration, people, tasks) follows in M13 ([working at the apiary](working-at-the-apiary.md)).
 
@@ -31,7 +31,7 @@ The work at the apiary itself (what is inspected today, actions for many colonie
 |---|---|
 | LO-01 | With the reference data, the apiary overview, the colony list, the hive list and the due overview each build their content in less than 300 ms in a JVM test, and never on the main thread; the app stays responsive while they are built. Records are looked up per colony once, not by searching all records per colony. The apiary overview, the colony list and the due overview read only the latest inspection of each colony, not all inspections. |
 | LO-02 | A sync writes into the local database only the records the merge changed; with the reference data and nothing changed, a sync run takes less than 2 s in a JVM test. When the file in the folder already holds exactly the merged records, it is not written again, unless this device's last sync in the file (SY-11) is more than a day old. |
-| LO-03 | The beekeeping data is synced in sync format 2: one file `hivedirector-bees.json.gz` in the shared folder, compact JSON compressed with gzip, `formatVersion` 2 ([ADR 0032](../07-decisions/0032-sync-format-2.md)). With the reference data the file is smaller than 4 MB. A file of format 1 (`hivedirector-sync.json`) is ignored. |
+| LO-03 | The beekeeping data is synced in sync format 2: one file `hivedirector-bees.json.gz` in the shared folder, compact JSON compressed with gzip, `formatVersion` 2 ([ADR 0032](../07-decisions/0032-sync-format-2.md)). With two years of the reference data the file is smaller than 4 MB, with ten years smaller than 12 MB (measured: 9.8 MB; the end of the growth is [#189](https://github.com/oswin02/HiveDirector/issues/189)). A file of format 1 (`hivedirector-sync.json`) is ignored. |
 
 ### Overview and Navigation
 | ID | Criterion |

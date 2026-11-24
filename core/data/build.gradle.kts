@@ -33,3 +33,6 @@ dependencies {
 tasks.matching { it.name.matches(Regex("merge.+UnitTestAssets")) }.configureEach {
     dependsOn(tasks.named("copyRoomSchemas"))
 }
+
+// The sync scale tests hold the ten-year reference data (about 340,000 records) in memory (LO-02, LO-03).
+tasks.withType<Test>().configureEach { maxHeapSize = "3g" }

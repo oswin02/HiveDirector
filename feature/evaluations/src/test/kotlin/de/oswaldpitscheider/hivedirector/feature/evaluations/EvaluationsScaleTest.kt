@@ -1,13 +1,6 @@
 package de.oswaldpitscheider.hivedirector.feature.evaluations
 
-import de.oswaldpitscheider.hivedirector.core.model.ActivityType
-import de.oswaldpitscheider.hivedirector.core.model.Booking
-import de.oswaldpitscheider.hivedirector.core.model.BookingCategory
-import de.oswaldpitscheider.hivedirector.core.model.BookingType
-import de.oswaldpitscheider.hivedirector.core.model.Grams
-import de.oswaldpitscheider.hivedirector.core.model.HarvestEntry
 import de.oswaldpitscheider.hivedirector.core.model.HiveStay
-import de.oswaldpitscheider.hivedirector.core.model.TimeEntry
 import de.oswaldpitscheider.hivedirector.core.testing.FakeApiaryRepository
 import de.oswaldpitscheider.hivedirector.core.testing.FakeBookingRepository
 import de.oswaldpitscheider.hivedirector.core.testing.FakeColonyRepository
@@ -26,10 +19,7 @@ import de.oswaldpitscheider.hivedirector.core.testing.MainDispatcherExtension
 import de.oswaldpitscheider.hivedirector.core.testing.ReferenceData
 import de.oswaldpitscheider.hivedirector.core.testing.TEST_CLOCK
 import de.oswaldpitscheider.hivedirector.core.testing.TEST_ZONE
-import de.oswaldpitscheider.hivedirector.core.testing.batch
 import de.oswaldpitscheider.hivedirector.core.testing.fastestMillis
-import de.oswaldpitscheider.hivedirector.core.testing.product
-import de.oswaldpitscheider.hivedirector.core.testing.sale
 import de.oswaldpitscheider.hivedirector.core.testing.testMeta
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -39,7 +29,7 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.extension.RegisterExtension
 import java.time.LocalDate
 
-/** EV-12 with the reference data of a large operation, plus a year of harvest, hours, bookings and sales. */
+/** EV-12 with the reference data of a large operation, with ten years of harvest, hours, bookings and sales. */
 @OptIn(ExperimentalCoroutinesApi::class)
 class EvaluationsScaleTest {
 
@@ -56,27 +46,18 @@ class EvaluationsScaleTest {
             placements.value = data.placements
         }
         val hives = FakeHiveRepository().apply {
-            stays.value = data.hives.mapNotNull { hive -> hive.apiaryId?.let { HiveStay(testMeta(), hive.meta.id, it, LocalDate.of(2023, 1, 1)) } }
+            stays.value = data.hives.mapNotNull { hive -> hive.apiaryId?.let { HiveStay(testMeta(), hive.meta.id, it, LocalDate.of(2016, 1, 1)) } }
         }
         val apiaries = FakeApiaryRepository().apply { apiaries.value = data.apiaries }
-        val batch = batch("L26A01", "2026-06-10")
         val harvest = FakeHarvestRepository().apply {
-            batches.value = listOf(batch)
-            entries.value = data.colonies.map { HarvestEntry(testMeta(), batch.meta.id, it.meta.id, Grams(15_000)) }
+            batches.value = data.harvestBatches
+            entries.value = data.harvestEntries
         }
         val treatments = FakeTreatmentRepository().apply { treatments.value = data.treatments }
-        val times = FakeTimeEntryRepository().apply {
-            entries.value = (0 until 5_000).map {
-                TimeEntry(testMeta(), java.util.UUID(9, (it % 5).toLong()), LocalDate.of(2026, 1 + it % 10, 1 + it % 27), 60, ActivityType.entries[it % 9], colonyId = data.colonies[it % 1000].meta.id)
-            }
-        }
-        val bookings = FakeBookingRepository().apply {
-            bookings.value = (0 until 2_000).map { Booking(testMeta(), BookingType.EXPENSE, LocalDate.of(2026, 1 + it % 10, 1 + it % 27), BookingCategory.MATERIAL, null, 1_000 + it) }
-        }
-        val products = FakeProductRepository()
-        val jars = product("Honig 500 g")
-        products.products.value = listOf(jars)
-        val sales = FakeSaleRepository(products).apply { sales.value = (0 until 1_000).map { sale(jars, batch.meta.id, 5, 800, "2026-07-%02d".format(1 + it % 28)) } }
+        val times = FakeTimeEntryRepository().apply { entries.value = data.timeEntries }
+        val bookings = FakeBookingRepository().apply { bookings.value = data.bookings }
+        val products = FakeProductRepository().apply { products.value = listOf(data.jars) }
+        val sales = FakeSaleRepository(products).apply { sales.value = data.sales }
         val settings = FakeSettingsRepository().apply { businessFolder.value = "content://folder" }
 
         var state: EvaluationsState? = null

@@ -18,14 +18,14 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import java.time.Instant
 
-/** LO-02 with the reference data of a large operation: 38,800 records. */
+/** LO-02 with the reference data of a large operation: about 340,000 records of ten years. */
 @RunWith(AndroidJUnit4::class)
 class SyncScaleTest : DatabaseTest() {
 
     @Test
     fun `LO-02 with the reference data and nothing changed, a sync run takes less than 2 s`() = runBlocking {
         val data = ReferenceData()
-        val all: List<SyncedRecord> = data.apiaries + data.hives + data.colonies + data.placements + data.inspections + data.treatments + data.tasks
+        val all: List<SyncedRecord> = data.apiaries + data.hives + data.colonies + data.placements + data.inspections + data.treatments + data.tasks + data.harvestBatches + data.harvestEntries
         val store = RoomSyncStore(db)
         // New records: none of them was read before, so every one is stored.
         store.save(all.map { SyncItem.Live(it) }, LocalRecords.NONE, Instant.EPOCH)
@@ -40,17 +40,26 @@ class SyncScaleTest : DatabaseTest() {
     }
 
     @Test
-    fun `LO-03 with the reference data the compressed file is smaller than 4 MB`() = runBlocking {
-        val data = ReferenceData()
-        val all: List<SyncedRecord> = data.apiaries + data.hives + data.colonies + data.placements + data.inspections + data.treatments + data.tasks
+    fun `LO-03 with two years of reference data the compressed file is smaller than 4 MB`() = runBlocking {
+        val bytes = compressedBytes(ReferenceData(years = 2))
+
+        assertTrue("$bytes bytes", bytes < 4 * 1024 * 1024)
+    }
+
+    @Test
+    fun `LO-03 with ten years of reference data the compressed file is smaller than 12 MB`() = runBlocking {
+        val bytes = compressedBytes(ReferenceData())
+
+        assertTrue("$bytes bytes", bytes < 12 * 1024 * 1024)
+    }
+
+    private suspend fun compressedBytes(data: ReferenceData): Int {
+        val all: List<SyncedRecord> = data.apiaries + data.hives + data.colonies + data.placements + data.inspections + data.treatments + data.tasks + data.harvestBatches + data.harvestEntries
         val store = RoomSyncStore(db)
         store.save(all.map { SyncItem.Live(it) }, LocalRecords.NONE, Instant.EPOCH)
         val folder = FakeSyncFolder()
         SyncRunner(store, folder, FakeSettingsRepository().apply { syncFolder.value = "content://folder" }, clock, devices, FakeErrorLog(), AttachmentSync(FakeAttachmentFiles(), FakeAttachmentFolder(), clock, FakeErrorLog())).syncOnce()
-
-        val bytes = SyncFileCompression.compress(folder.text!!).size
-
-        assertTrue("$bytes bytes", bytes < 4 * 1024 * 1024)
+        return SyncFileCompression.compress(folder.text!!).size
     }
 
     @Test

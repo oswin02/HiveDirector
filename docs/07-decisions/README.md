@@ -95,6 +95,7 @@ Each file records one decision that shaped the project, with the alternatives th
 | [0086](0086-screenshots-only-at-milestone-end.md) | Screenshots are recorded at the end of a milestone, not for every tag; releases in between keep them | accepted, changes 0020 |
 | [0087](0087-skip-an-inspection-and-switch-inspection-reminders-off.md) | A due inspection can be skipped per colony, and the inspection reminders are switched off per device |
 | [0088](0088-play-upload-from-the-release-workflow.md) | The release workflow uploads the App Bundle to the Google Play internal test track |
+| [0089](0089-reference-data-of-ten-years.md) | The reference data covers ten years; the speed limits hold, the sync file limit is 4 MB for two years and 12 MB for ten |
 
 ## Writing a New Record
 - File name: `NNNN-short-title.md`, numbered in order. Numbers are never reused.
