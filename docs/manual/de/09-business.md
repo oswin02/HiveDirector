@@ -109,7 +109,7 @@ Die **Auswertungen** zeigen dir für ein Jahr die wichtigsten Zahlen deines Betr
 - **Ertrag:** Honig des Jahres, Durchschnitt pro Volk, Kilogramm pro Bienenstand und die letzten Jahre.
 - **Winter:** wie viele Völker in den Winter gingen und wie viele verloren sind, mit der Rate.
 - **Behandlungen:** welche Mittel du wie oft eingesetzt hast.
-- **Arbeitszeit:** Stunden je Tätigkeit.
+- **Arbeitszeit:** Stunden je Tätigkeit. Gezählt werden die Personen, deren Ordner auf diesem Gerät verbunden ist; eine Zeile nennt sie. Wer die Stunden aller Mitarbeiter sehen will, verbindet deren Ordner.
 - **Einnahmen und Ausgaben:** nach Kategorie und Monat.
 - **Kosten pro Kilogramm:** Ausgaben geteilt durch den Honig des Jahres. Arbeitsstunden werden nicht bewertet.
 - **Verkauf:** Verkäufe nach Produkt und Kunde und der Honigbestand heute.

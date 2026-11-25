@@ -109,7 +109,7 @@ The **Evaluations** show you the most important figures of your operation for a 
 - **Yield:** honey of the year, average per colony, kilograms per apiary and the last years.
 - **Winter:** how many colonies went into winter and how many were lost, with the rate.
 - **Treatments:** which products you used how often.
-- **Working hours:** hours per activity.
+- **Working hours:** hours per activity. The persons whose folder is connected on this device are counted; a line names them. To see the hours of all staff, connect their folders.
 - **Income and expenses:** by category and month.
 - **Cost per kilogram:** expenses divided by the honey of the year. Working hours are not valued.
 - **Sales:** sales by product and customer and the honey stock today.
