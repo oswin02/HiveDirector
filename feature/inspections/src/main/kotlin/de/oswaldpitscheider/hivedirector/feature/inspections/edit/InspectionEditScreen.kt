@@ -38,6 +38,9 @@ import de.oswaldpitscheider.hivedirector.core.ui.share.AttachmentSharing
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import de.oswaldpitscheider.hivedirector.core.ui.R as UiR
+import de.oswaldpitscheider.hivedirector.core.ui.attachment.AttachmentBlock
+import de.oswaldpitscheider.hivedirector.core.ui.attachment.AttachmentBlockActions
+import de.oswaldpitscheider.hivedirector.core.ui.attachment.AttachmentBlockTexts
 import de.oswaldpitscheider.hivedirector.core.ui.component.AppTopBar
 import de.oswaldpitscheider.hivedirector.core.ui.component.ConfirmDeleteDialog
 import de.oswaldpitscheider.hivedirector.core.ui.component.DateField
@@ -82,7 +85,7 @@ internal fun InspectionEditScreen(
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             InspectionFields(state, viewModel)
-            InspectionPhotos(state, viewModel, onTakePhoto, onOpenSync)
+            InspectionPhotos(viewModel, onTakePhoto, onOpenSync)
             FormActions(viewModel::save, onDelete = if (state.isNew) null else viewModel::requestDelete)
         }
     }
@@ -99,33 +102,43 @@ internal fun InspectionEditScreen(
 
 /** The photos block with the camera, the gallery and sharing wired to Android (PH-01 to PH-03). */
 @Composable
-private fun InspectionPhotos(state: InspectionEditState, viewModel: InspectionEditViewModel, onTakePhoto: (Int) -> Unit, onOpenSync: () -> Unit) {
+private fun InspectionPhotos(viewModel: InspectionEditViewModel, onTakePhoto: (Int) -> Unit, onOpenSync: () -> Unit) {
     val context = LocalContext.current
+    val photos by viewModel.photos.state.collectAsStateWithLifecycle()
     val gallery = rememberLauncherForActivityResult(ActivityResultContracts.PickMultipleVisualMedia()) { uris ->
-        viewModel.addPhotos(uris.map { it.toString() })
+        viewModel.photos.add(uris.map { it.toString() })
     }
-    InspectionPhotosSection(
-        state = state,
-        actions = PhotoActions(
-            loadSaved = viewModel::photoBytes,
+    AttachmentBlock(
+        state = photos,
+        limit = viewModel.photos.limit,
+        texts = AttachmentBlockTexts(
+            title = stringResource(R.string.inspections_photos, photos.count, viewModel.photos.limit),
+            limit = stringResource(R.string.inspections_photo_limit),
+            removeText = stringResource(R.string.inspections_photo_remove_text),
+            chooseLabel = stringResource(R.string.inspections_photo_gallery),
+            notUsable = stringResource(R.string.inspections_photo_not_usable),
+        ),
+        actions = AttachmentBlockActions(
+            loadSaved = viewModel.photos::bytes,
             loadPending = { uri -> withContext(Dispatchers.IO) { context.contentResolver.openInputStream(uri.toUri())?.use { it.readBytes() } } },
-            onTake = { onTakePhoto(Attachment.MAX_PHOTOS_PER_INSPECTION - state.photoCount) },
-            onGallery = { gallery.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) },
+            onTake = { onTakePhoto(viewModel.photos.limit - photos.count) },
+            onChooseFile = { gallery.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) },
+            onOpenPdf = {},
             onShare = { sharePhoto(context, it) },
-            onRequestRemove = viewModel::requestRemovePhoto,
-            onConfirmRemove = viewModel::confirmRemovePhoto,
-            onDismissRemove = viewModel::dismissRemovePhoto,
-            onRemovePending = viewModel::removePending,
+            onRequestRemove = viewModel.photos::requestRemove,
+            onConfirmRemove = viewModel.photos::confirmRemove,
+            onDismissRemove = viewModel.photos::dismissRemove,
+            onRemovePending = viewModel.photos::removePending,
             onDismissHint = viewModel::dismissHint,
             onOpenSync = onOpenSync,
-            onMessageShown = viewModel::photoMessageShown,
+            onMessageShown = viewModel.photos::messageShown,
         ),
     )
 }
 
 /** PH-03: hands the stored file of a photo to the share sheet. */
-private fun sharePhoto(context: Context, photo: PhotoItem) {
-    AttachmentSharing.shareIntent(context, photo.attachment.fileKey, photo.attachment.mimeType)?.let(context::startActivity)
+private fun sharePhoto(context: Context, photo: Attachment) {
+    AttachmentSharing.shareIntent(context, photo.fileKey, photo.mimeType)?.let(context::startActivity)
 }
 
 /** The fields of an inspection. */

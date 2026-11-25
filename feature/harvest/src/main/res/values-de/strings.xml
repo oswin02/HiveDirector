@@ -189,18 +189,8 @@
     <string name="harvest_analysis_delete_title">Analyse löschen?</string>
     <string name="harvest_analysis_delete_text">Die Analyse und ihre Laborberichte werden gelöscht.</string>
     <string name="harvest_report_title">Laborberichte (%1$d von %2$d)</string>
-    <string name="harvest_report_take">Foto aufnehmen</string>
-    <string name="harvest_report_file">Datei wählen</string>
-    <string name="harvest_report_pdf">PDF</string>
-    <string name="harvest_report_pending">Laborbericht %d</string>
     <string name="harvest_report_limit">Eine Analyse hat höchstens 3 Laborberichte.</string>
-    <string name="harvest_report_not_usable">Diese Datei kann nicht als Laborbericht verwendet werden. Wähle ein Bild oder ein PDF.</string>
-    <string name="harvest_report_pdf_too_large">Dieses PDF ist größer als 10 MB.</string>
-    <string name="harvest_report_remove_title">Laborbericht entfernen?</string>
     <string name="harvest_report_remove_text">Der Laborbericht wird aus dieser Analyse entfernt.</string>
-    <string name="harvest_report_hint_title">Laborberichte ohne Sync</string>
-    <string name="harvest_report_hint_text">Ohne Sync-Ordner gehen deine Laborberichte mit diesem Handy verloren. Richte den Sync ein, um sie zu behalten und auf deinen anderen Geräten zu sehen.</string>
-    <string name="harvest_report_hint_setup">Sync einrichten</string>
 
     <!-- Abfüllung, Wiederverflüssigung und Lagerung (HQ-07 bis HQ-10) -->
     <string name="harvest_fillings">Abfüllungen</string>

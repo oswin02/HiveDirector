@@ -39,15 +39,10 @@
     <string name="inspections_kind">Durchsicht</string>
     <string name="inspections_fill_from_template">Aus Vorlage füllen</string>
     <string name="inspections_photos">Fotos (%1$d von %2$d)</string>
-    <string name="inspections_photo_take">Foto aufnehmen</string>
     <string name="inspections_photo_gallery">Aus der Galerie wählen</string>
     <string name="inspections_photo_limit">Eine Inspektion hat höchstens 10 Fotos.</string>
     <string name="inspections_photo_not_usable">Diese Datei kann nicht als Foto verwendet werden.</string>
-    <string name="inspections_photo_remove_title">Foto entfernen?</string>
     <string name="inspections_photo_remove_text">Das Foto wird aus dieser Inspektion entfernt.</string>
-    <string name="inspections_photo_hint_title">Fotos ohne Sync</string>
-    <string name="inspections_photo_hint_text">Ohne Sync-Ordner gehen deine Fotos mit diesem Handy verloren. Richte die Synchronisation ein, um sie zu behalten und auf deinen anderen Geräten zu sehen.</string>
-    <string name="inspections_photo_hint_setup">Sync einrichten</string>
     <plurals name="inspections_summary_photos">
         <item quantity="one">%d Foto</item>
         <item quantity="other">%d Fotos</item>

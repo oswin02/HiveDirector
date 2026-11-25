@@ -6,6 +6,7 @@ import de.oswaldpitscheider.hivedirector.core.model.HarvestAnalysis
 import de.oswaldpitscheider.hivedirector.core.model.HoneyValue
 import de.oswaldpitscheider.hivedirector.core.model.QualityClass
 import de.oswaldpitscheider.hivedirector.core.model.attachment.AttachmentFileState
+import de.oswaldpitscheider.hivedirector.core.ui.attachment.AttachmentMessage
 import de.oswaldpitscheider.hivedirector.core.model.calculation.Verdict
 import de.oswaldpitscheider.hivedirector.core.model.validation.ValidationError
 import de.oswaldpitscheider.hivedirector.core.testing.FakeAttachmentAdder
@@ -145,25 +146,25 @@ class AnalysisEditViewModelTest {
         val analysis = existing()
         val edit = editOf(analysis.meta.id)
 
-        edit.addReports(uris(2))
+        edit.reports.add(uris(2))
 
         assertEquals(uris(2), adder.added)
         assertEquals(listOf(AttachmentKind.LAB_REPORT, AttachmentKind.LAB_REPORT), adder.repository.attachments.value.map { it.kind })
-        assertTrue(edit.state.value.reports.all { it.file == AttachmentFileState.LOADED })
+        assertTrue(edit.reports.state.value.items.all { it.file == AttachmentFileState.LOADED })
     }
 
     @Test
     fun `HQ-06 a fourth lab report is refused with a message`() {
         val analysis = existing()
         val edit = editOf(analysis.meta.id)
-        edit.addReports(uris(3))
+        edit.reports.add(uris(3))
 
-        edit.addReports(uris(1, "content://more/"))
+        edit.reports.add(uris(1, "content://more/"))
 
-        assertEquals(3, edit.state.value.reports.size)
-        assertEquals(ReportMessage.LIMIT_REACHED, edit.state.value.message)
-        edit.messageShown()
-        assertNull(edit.state.value.message)
+        assertEquals(3, edit.reports.state.value.items.size)
+        assertEquals(AttachmentMessage.LIMIT_REACHED, edit.reports.state.value.message)
+        edit.reports.messageShown()
+        assertNull(edit.reports.state.value.message)
     }
 
     @Test
@@ -171,8 +172,8 @@ class AnalysisEditViewModelTest {
         val edit = editOf()
         edit.value(HoneyValue.WATER, "17")
 
-        edit.addReports(uris(2))
-        assertEquals(uris(2), edit.state.value.pending)
+        edit.reports.add(uris(2))
+        assertEquals(uris(2), edit.reports.state.value.pending)
         assertTrue(adder.added.isEmpty())
         edit.save()
 
@@ -185,30 +186,30 @@ class AnalysisEditViewModelTest {
     fun `HQ-06 a pending lab report can be taken back, and more than three are not kept`() {
         val edit = editOf()
 
-        edit.addReports(uris(5))
-        assertEquals(uris(3), edit.state.value.pending)
-        assertEquals(ReportMessage.LIMIT_REACHED, edit.state.value.message)
-        edit.removePending("content://report/1")
+        edit.reports.add(uris(5))
+        assertEquals(uris(3), edit.reports.state.value.pending)
+        assertEquals(AttachmentMessage.LIMIT_REACHED, edit.reports.state.value.message)
+        edit.reports.removePending("content://report/1")
 
-        assertEquals(listOf("content://report/2", "content://report/3"), edit.state.value.pending)
+        assertEquals(listOf("content://report/2", "content://report/3"), edit.reports.state.value.pending)
     }
 
     @Test
     fun `HQ-06 a lab report is removed after asking`() {
         val analysis = existing()
         val edit = editOf(analysis.meta.id)
-        edit.addReports(uris(1))
-        val id = edit.state.value.reports.single().attachment.meta.id
+        edit.reports.add(uris(1))
+        val id = edit.reports.state.value.items.single().attachment.meta.id
 
-        edit.requestRemoveReport(id)
-        assertEquals(id, edit.state.value.removingReport)
-        edit.dismissRemoveReport()
-        assertEquals(1, edit.state.value.reports.size)
-        edit.requestRemoveReport(id)
-        edit.confirmRemoveReport()
+        edit.reports.requestRemove(id)
+        assertEquals(id, edit.reports.state.value.removing)
+        edit.reports.dismissRemove()
+        assertEquals(1, edit.reports.state.value.items.size)
+        edit.reports.requestRemove(id)
+        edit.reports.confirmRemove()
 
-        assertTrue(edit.state.value.reports.isEmpty())
-        assertNull(edit.state.value.removingReport)
+        assertTrue(edit.reports.state.value.items.isEmpty())
+        assertNull(edit.reports.state.value.removing)
     }
 
     @Test
@@ -216,11 +217,11 @@ class AnalysisEditViewModelTest {
         adder.hintPending = true
         val edit = editOf()
         edit.value(HoneyValue.WATER, "17")
-        edit.addReports(uris(1))
+        edit.reports.add(uris(1))
 
         edit.save()
 
-        assertTrue(edit.state.value.noSyncHint)
+        assertTrue(edit.reports.state.value.noSyncHint)
         assertFalse(edit.state.value.closed)
         edit.dismissHint()
         assertTrue(edit.state.value.closed)

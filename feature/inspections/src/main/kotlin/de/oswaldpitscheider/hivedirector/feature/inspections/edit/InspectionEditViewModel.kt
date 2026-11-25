@@ -10,13 +10,10 @@ import de.oswaldpitscheider.hivedirector.core.model.Attachment
 import de.oswaldpitscheider.hivedirector.core.model.AttachmentKind
 import de.oswaldpitscheider.hivedirector.core.model.CapturedPhotos
 import de.oswaldpitscheider.hivedirector.core.model.Clock
-import de.oswaldpitscheider.hivedirector.core.model.attachment.AddResult
 import de.oswaldpitscheider.hivedirector.core.model.attachment.AttachmentAdder
-import de.oswaldpitscheider.hivedirector.core.model.attachment.AttachmentFileState
 import de.oswaldpitscheider.hivedirector.core.model.repository.AttachmentRepository
 import de.oswaldpitscheider.hivedirector.core.model.sync.AttachmentFiles
 import de.oswaldpitscheider.hivedirector.core.model.sync.SyncService
-import kotlinx.coroutines.flow.combine
 import de.oswaldpitscheider.hivedirector.core.model.Inspection
 import de.oswaldpitscheider.hivedirector.core.model.QueenCells
 import de.oswaldpitscheider.hivedirector.core.model.Template
@@ -34,6 +31,7 @@ import de.oswaldpitscheider.hivedirector.core.model.validation.InspectionInput
 import de.oswaldpitscheider.hivedirector.core.model.validation.Validated
 import de.oswaldpitscheider.hivedirector.core.model.validation.ValidationError
 import de.oswaldpitscheider.hivedirector.core.model.validation.parseWholeNumber
+import de.oswaldpitscheider.hivedirector.core.ui.attachment.AttachmentBlockController
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -64,12 +62,6 @@ data class InspectionForm(
     val personId: UUID? = null,
 )
 
-/** A saved photo of the inspection with the state of its file. */
-data class PhotoItem(val attachment: Attachment, val file: AttachmentFileState)
-
-/** PH-01, AT-03: why the last photo was not added. */
-enum class PhotoMessage { LIMIT_REACHED, NOT_USABLE }
-
 /** Fields that can show an error message. */
 enum class InspectionField { DATE, STRENGTH, BROOD_FRAMES, FOOD_STORES }
 
@@ -88,19 +80,7 @@ data class InspectionEditState(
     val people: List<Person> = emptyList(),
     /** TP-12: the inspection templates to fill the form from, in their order. */
     val templates: List<Template> = emptyList(),
-    /** PH-02: the photos of a saved inspection, in the order they were added. */
-    val photos: List<PhotoItem> = emptyList(),
-    /** PH-01: addresses of the photos of a new inspection, attached when it is saved. */
-    val pending: List<String> = emptyList(),
-    val photoMessage: PhotoMessage? = null,
-    /** AT-07: say that the photos are lost with the phone without a sync folder. */
-    val noSyncHint: Boolean = false,
-    /** AT-08: the photo that waits for the confirmation of its removal. */
-    val removingPhoto: UUID? = null,
 ) {
-    /** PH-01: how many photos the inspection has now, saved or pending. */
-    val photoCount: Int get() = photos.size + pending.size
-
     /** WA-02: "nobody" first, then the active people and the inspection's own person. */
     val persons: List<Pair<UUID?, String>> get() = PersonChoices.options(people, form.personId)
 }
@@ -115,11 +95,11 @@ class InspectionEditViewModel @AssistedInject constructor(
     colonies: ColonyRepository,
     persons: PersonRepository,
     settings: SettingsRepository,
-    private val photoAdder: AttachmentAdder,
+    photoAdder: AttachmentAdder,
     attachments: AttachmentRepository,
-    private val files: AttachmentFiles,
+    files: AttachmentFiles,
     sync: SyncService,
-    private val captured: CapturedPhotos,
+    captured: CapturedPhotos,
     clock: Clock,
     zones: TimeZoneProvider,
 ) : ViewModel() {
@@ -142,6 +122,13 @@ class InspectionEditViewModel @AssistedInject constructor(
     )
     val state: StateFlow<InspectionEditState> = _state.asStateFlow()
 
+    /** PH-01, PH-02: the photos of the inspection, up to ten; kept as pending while the inspection is new. */
+    val photos = AttachmentBlockController(
+        AttachmentKind.PHOTO, Attachment.MAX_PHOTOS_PER_INSPECTION, viewModelScope, photoAdder, files, sync, captured,
+    ) { attachments.observePhotos(it) }.also { controller -> id?.let(controller::owner) }
+
+    private var closeAfterHint = false
+
     init {
         viewModelScope.launch {
             colonies.observeDisplayNames().first()[colonyId].let { name -> _state.update { it.copy(colonyName = name) } }
@@ -152,24 +139,6 @@ class InspectionEditViewModel @AssistedInject constructor(
         viewModelScope.launch {
             templates.observeAll().collect { all ->
                 _state.update { it.copy(templates = all.filter { template -> template.content is TemplateContent.Inspection }) }
-            }
-        }
-        // PH-01: photos taken with the camera in the app arrive while this form stays open behind the camera.
-        captured.clear()
-        viewModelScope.launch {
-            captured.photos.collect { if (it.isNotEmpty()) addPhotos(captured.take()) }
-        }
-        if (id != null) {
-            // PH-02, AT-05, AT-06: the photos with the state of their files, renewed when a sync ends.
-            viewModelScope.launch {
-                combine(attachments.observePhotos(id), sync.status) { list, _ -> list }.collect { list ->
-                    val present = files.keys()
-                    val damaged = files.damagedKeys()
-                    val items = list.map { photo ->
-                        PhotoItem(photo, if (photo.fileKey in present) AttachmentFileState.LOADED else if (photo.fileKey in damaged) AttachmentFileState.DAMAGED else AttachmentFileState.LOADING)
-                    }
-                    _state.update { it.copy(photos = items) }
-                }
             }
         }
         if (id == null) {
@@ -206,65 +175,10 @@ class InspectionEditViewModel @AssistedInject constructor(
 
     fun pickFoodStores(value: Int) = _state.update { it.copy(form = it.form.copy(foodStores = value.unlessEqual(it.form.foodStores))) }
 
-    /** PH-01, PH-04, PH-06: adds photos to a saved inspection, or keeps them until a new one is saved. */
-    fun addPhotos(uris: List<String>) {
-        if (uris.isEmpty()) return
-        viewModelScope.launch {
-            if (id == null) {
-                val room = (Attachment.MAX_PHOTOS_PER_INSPECTION - _state.value.photoCount).coerceAtLeast(0)
-                _state.update {
-                    it.copy(
-                        pending = it.pending + uris.take(room),
-                        photoMessage = if (uris.size > room) PhotoMessage.LIMIT_REACHED else it.photoMessage,
-                    )
-                }
-            } else {
-                uris.forEach { uri -> if (!attach(id, uri)) return@launch }
-            }
-        }
-    }
-
-    /** Adds one photo; false when the rest should not be tried (limit, inspection gone). */
-    private suspend fun attach(inspectionId: UUID, uri: String): Boolean =
-        when (val result = photoAdder.add(AttachmentKind.PHOTO, inspectionId, uri)) {
-            is AddResult.Added -> {
-                if (result.noSyncHint) _state.update { it.copy(noSyncHint = true) }
-                true
-            }
-            is AddResult.NotImported -> {
-                _state.update { it.copy(photoMessage = PhotoMessage.NOT_USABLE) }
-                true
-            }
-            is AddResult.Rejected -> {
-                _state.update { it.copy(photoMessage = PhotoMessage.LIMIT_REACHED) }
-                false
-            }
-            AddResult.OwnerNotFound -> false
-        }
-
-    /** PH-02: the content of a saved photo's file, for its thumbnail and the full-screen view. */
-    suspend fun photoBytes(fileKey: String): ByteArray? = files.read(fileKey)
-
-    fun removePending(uri: String) = _state.update { it.copy(pending = it.pending - uri) }
-
-    fun photoMessageShown() = _state.update { it.copy(photoMessage = null) }
-
     /** AT-07: the hint was read; an inspection saved with its first photos closes now. */
-    fun dismissHint() = _state.update { it.copy(noSyncHint = false, closed = closeAfterHint || it.closed) }
-
-    private var closeAfterHint = false
-
-    /** AT-08, PH-03: asks before a photo is removed. */
-    fun requestRemovePhoto(photoId: UUID) = _state.update { it.copy(removingPhoto = photoId) }
-
-    fun dismissRemovePhoto() = _state.update { it.copy(removingPhoto = null) }
-
-    fun confirmRemovePhoto() {
-        val photoId = _state.value.removingPhoto ?: return
-        viewModelScope.launch {
-            photoAdder.remove(photoId)
-            _state.update { it.copy(removingPhoto = null) }
-        }
+    fun dismissHint() {
+        photos.dismissHint()
+        _state.update { it.copy(closed = closeAfterHint || it.closed) }
     }
 
     fun save() {
@@ -296,12 +210,10 @@ class InspectionEditViewModel @AssistedInject constructor(
             val result = if (id == null) inspections.create(input) else inspections.update(id, input)
             if (result is WriteResult.Saved && id == null) {
                 // PH-01: the photos kept for a new inspection are attached now that it exists.
-                val pending = _state.value.pending
-                for (uri in pending) if (!attach(result.value.meta.id, uri)) break
-                _state.update { it.copy(pending = emptyList()) }
+                photos.attachPending(result.value.meta.id)
             }
             // AT-07: with the hint to read, the form closes only after it.
-            closeAfterHint = _state.value.noSyncHint
+            closeAfterHint = photos.state.value.noSyncHint
             _state.update {
                 when (result) {
                     is WriteResult.Rejected -> it.copy(errors = result.errors.toFieldErrors())

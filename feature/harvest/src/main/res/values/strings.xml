@@ -189,18 +189,8 @@
     <string name="harvest_analysis_delete_title">Delete analysis?</string>
     <string name="harvest_analysis_delete_text">The analysis and its lab reports are deleted.</string>
     <string name="harvest_report_title">Lab reports (%1$d of %2$d)</string>
-    <string name="harvest_report_take">Take photo</string>
-    <string name="harvest_report_file">Choose file</string>
-    <string name="harvest_report_pdf">PDF</string>
-    <string name="harvest_report_pending">Lab report %d</string>
     <string name="harvest_report_limit">An analysis holds at most 3 lab reports.</string>
-    <string name="harvest_report_not_usable">This file cannot be used as a lab report. Choose an image or a PDF.</string>
-    <string name="harvest_report_pdf_too_large">This PDF is larger than 10 MB.</string>
-    <string name="harvest_report_remove_title">Remove lab report?</string>
     <string name="harvest_report_remove_text">The lab report is removed from this analysis.</string>
-    <string name="harvest_report_hint_title">Lab reports without sync</string>
-    <string name="harvest_report_hint_text">Without a sync folder, your lab reports are lost with this phone. Set up sync to keep them and to see them on your other devices.</string>
-    <string name="harvest_report_hint_setup">Set up sync</string>
 
     <!-- Fillings, re-liquefying and storage (HQ-07 to HQ-10) -->
     <string name="harvest_fillings">Fillings</string>

@@ -23,10 +23,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import de.oswaldpitscheider.hivedirector.core.model.Attachment
+import de.oswaldpitscheider.hivedirector.core.model.attachment.AttachmentFileState
 import de.oswaldpitscheider.hivedirector.core.ui.R
 import de.oswaldpitscheider.hivedirector.core.ui.component.AttachmentImage
 import de.oswaldpitscheider.hivedirector.core.ui.component.AttachmentViewer
@@ -36,12 +38,17 @@ import de.oswaldpitscheider.hivedirector.core.ui.component.ViewerItem
 import kotlinx.coroutines.delay
 import java.util.UUID
 
-/** The words of one attachment block: its title with the numbers, the limit message and the question before a removal. */
-class AttachmentBlockTexts(val title: String, val limit: String, val removeText: String)
+/**
+ * The words of one attachment block: its title with the numbers, the limit message and the question before a removal.
+ * [chooseLabel] replaces "Choose file" and [notUsable] the message about an unusable file where only pictures can be chosen (the gallery).
+ */
+class AttachmentBlockTexts(val title: String, val limit: String, val removeText: String, val chooseLabel: String? = null, val notUsable: String? = null)
 
 /** What the block does; the screen wires the camera, the file picker, opening a PDF and the way to the sync. */
 class AttachmentBlockActions(
     val loadSaved: suspend (fileKey: String) -> ByteArray?,
+    /** Where only pictures are added: loads a file that waits for a new record, so it shows as a small picture instead of a chip. */
+    val loadPending: (suspend (uri: String) -> ByteArray?)? = null,
     val onTake: () -> Unit,
     val onChooseFile: () -> Unit,
     val onOpenPdf: (Attachment) -> Unit,
@@ -88,7 +95,16 @@ fun AttachmentBlock(state: AttachmentBlockState, limit: Int, texts: AttachmentBl
                     }
                 }
                 state.pending.forEachIndexed { index, uri ->
-                    AssistChip(
+                    val loadPending = actions.loadPending
+                    if (loadPending != null) {
+                        Box(Modifier.size(THUMBNAIL).clip(RoundedCornerShape(8.dp))) {
+                            AttachmentImage(AttachmentFileState.LOADED, { loadPending(uri) }, maxSidePx = THUMBNAIL_PX, modifier = Modifier.size(THUMBNAIL))
+                            TextButton(
+                                onClick = { actions.onRemovePending(uri) },
+                                modifier = Modifier.align(Alignment.TopEnd).testTag("pending-$index"),
+                            ) { Text("✕", color = Color.White) }
+                        }
+                    } else AssistChip(
                         onClick = { actions.onRemovePending(uri) },
                         label = { Text(stringResource(R.string.core_ui_attachment_pending, index + 1)) },
                         trailingIcon = { Text("✕") },
@@ -100,7 +116,7 @@ fun AttachmentBlock(state: AttachmentBlockState, limit: Int, texts: AttachmentBl
         if (editable) {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedButton(onClick = actions.onTake, enabled = !full) { Text(stringResource(R.string.core_ui_attachment_take)) }
-                OutlinedButton(onClick = actions.onChooseFile, enabled = !full) { Text(stringResource(R.string.core_ui_attachment_file)) }
+                OutlinedButton(onClick = actions.onChooseFile, enabled = !full) { Text(texts.chooseLabel ?: stringResource(R.string.core_ui_attachment_file)) }
             }
             if (full) Text(texts.limit, style = MaterialTheme.typography.bodySmall)
         }
@@ -112,7 +128,7 @@ fun AttachmentBlock(state: AttachmentBlockState, limit: Int, texts: AttachmentBl
             Text(
                 when (message) {
                     AttachmentMessage.LIMIT_REACHED -> texts.limit
-                    AttachmentMessage.NOT_USABLE -> stringResource(R.string.core_ui_attachment_not_usable)
+                    AttachmentMessage.NOT_USABLE -> texts.notUsable ?: stringResource(R.string.core_ui_attachment_not_usable)
                     AttachmentMessage.PDF_TOO_LARGE -> stringResource(R.string.core_ui_attachment_pdf_too_large)
                 },
                 style = MaterialTheme.typography.bodySmall,

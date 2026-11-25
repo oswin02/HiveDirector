@@ -69,15 +69,15 @@ class AttachmentBlockTest {
         var messageShown = 0
     }
 
-    private fun show(state: AttachmentBlockState, calls: Calls = Calls()): Calls {
+    private fun show(state: AttachmentBlockState, calls: Calls = Calls(), loadPending: (suspend (String) -> ByteArray?)? = null, chooseLabel: String? = null, notUsable: String? = null): Calls {
         composeRule.setContent {
             MaterialTheme {
                 AttachmentBlock(
                     state = state,
                     limit = 5,
-                    texts = AttachmentBlockTexts(title = "Files", limit = LIMIT_TEXT, removeText = REMOVE_TEXT),
+                    texts = AttachmentBlockTexts(title = "Files", limit = LIMIT_TEXT, removeText = REMOVE_TEXT, chooseLabel = chooseLabel, notUsable = notUsable),
                     actions = AttachmentBlockActions(
-                        loadSaved = { jpeg() },
+                        loadSaved = { jpeg() }, loadPending = loadPending,
                         onTake = { calls.take++ }, onChooseFile = { calls.file++ }, onOpenPdf = { calls.opened += AttachmentItem(it, AttachmentFileState.LOADED) }, onShare = {},
                         onRequestRemove = { calls.removeAsked += it }, onConfirmRemove = { calls.removeConfirmed++ }, onDismissRemove = { calls.removeDismissed++ },
                         onRemovePending = { calls.pendingRemoved += it },
@@ -199,6 +199,48 @@ class AttachmentBlockTest {
         composeRule.onNodeWithTag("pending-0").performClick()
 
         assertEquals(listOf("content://r/1"), calls.pendingRemoved)
+    }
+
+    @Test
+    fun `PH-01 with a way to load pending files they show as small pictures`() {
+        show(state(pending = listOf("content://p/1", "content://p/2")), loadPending = { jpeg() })
+
+        composeRule.waitUntil(5_000) { composeRule.onAllNodesWithTag(ATTACHMENT_PICTURE_TAG, useUnmergedTree = true).fetchSemanticsNodes().size == 2 }
+        composeRule.onNodeWithTag("pending-1").performClick()
+    }
+
+    @Test
+    fun `PH-01 a pending picture has a button that takes it away again`() {
+        val calls = show(state(pending = listOf("content://p/1")), loadPending = { jpeg() })
+
+        composeRule.onNodeWithTag("pending-0").performClick()
+
+        assertEquals(listOf("content://p/1"), calls.pendingRemoved)
+    }
+
+    @Test
+    fun `PH-01 the button to choose a file can have its own words`() {
+        val calls = show(state(), chooseLabel = "From the gallery")
+
+        composeRule.onNodeWithText("From the gallery").performClick()
+
+        assertEquals(1, calls.file)
+    }
+
+    @Test
+    fun `PH-01 where only pictures are added the message about an unusable file can say so`() {
+        show(state { copy(message = AttachmentMessage.NOT_USABLE) }, notUsable = "Not a photo.")
+
+        composeRule.onNodeWithText("Not a photo.").assertIsDisplayed()
+    }
+
+    @Test
+    fun `PH-02 a tap on a small picture opens it full screen`() {
+        show(state(listOf(image(1), image(2))))
+
+        composeRule.onNodeWithTag("attachment-1").performClick()
+
+        composeRule.onNodeWithText("2 / 2").assertIsDisplayed()
     }
 
     private companion object {

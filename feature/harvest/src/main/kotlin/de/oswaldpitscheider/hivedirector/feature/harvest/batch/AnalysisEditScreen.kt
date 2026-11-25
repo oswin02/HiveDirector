@@ -19,9 +19,11 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import de.oswaldpitscheider.hivedirector.core.model.Attachment
 import de.oswaldpitscheider.hivedirector.core.model.HoneyValue
 import de.oswaldpitscheider.hivedirector.core.model.calculation.Verdict
+import de.oswaldpitscheider.hivedirector.core.ui.attachment.AttachmentBlock
+import de.oswaldpitscheider.hivedirector.core.ui.attachment.AttachmentBlockActions
+import de.oswaldpitscheider.hivedirector.core.ui.attachment.AttachmentBlockTexts
 import de.oswaldpitscheider.hivedirector.core.ui.component.AppTopBar
 import de.oswaldpitscheider.hivedirector.core.ui.component.ConfirmDeleteDialog
 import de.oswaldpitscheider.hivedirector.core.ui.component.DateField
@@ -51,7 +53,7 @@ internal fun AnalysisEditScreen(
     val context = LocalContext.current
     val log = LocalErrorLog.current
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uris ->
-        viewModel.addReports(uris.map { it.toString() })
+        viewModel.reports.add(uris.map { it.toString() })
     }
 
     val title = if (state.isNew) R.string.harvest_analysis_new else R.string.harvest_analysis_edit
@@ -65,21 +67,28 @@ internal fun AnalysisEditScreen(
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             AnalysisFields(state, viewModel)
-            ReportsSection(
-                state = state,
-                actions = ReportActions(
-                    loadSaved = viewModel::reportBytes,
-                    onTake = { onTakePhoto(Attachment.MAX_REPORTS_PER_ANALYSIS - state.reportCount) },
+            val reports by viewModel.reports.state.collectAsStateWithLifecycle()
+            AttachmentBlock(
+                state = reports,
+                limit = viewModel.reports.limit,
+                texts = AttachmentBlockTexts(
+                    title = stringResource(R.string.harvest_report_title, reports.count, viewModel.reports.limit),
+                    limit = stringResource(R.string.harvest_report_limit),
+                    removeText = stringResource(R.string.harvest_report_remove_text),
+                ),
+                actions = AttachmentBlockActions(
+                    loadSaved = viewModel.reports::bytes,
+                    onTake = { onTakePhoto(viewModel.reports.limit - reports.count) },
                     onChooseFile = { picker.launch(arrayOf("image/*", "application/pdf")) },
-                    onOpenPdf = { AttachmentSharing.open(context, it.attachment.fileKey, it.attachment.mimeType, share = false, log) },
-                    onShare = { AttachmentSharing.open(context, it.attachment.fileKey, it.attachment.mimeType, share = true, log) },
-                    onRequestRemove = viewModel::requestRemoveReport,
-                    onConfirmRemove = viewModel::confirmRemoveReport,
-                    onDismissRemove = viewModel::dismissRemoveReport,
-                    onRemovePending = viewModel::removePending,
+                    onOpenPdf = { AttachmentSharing.open(context, it.fileKey, it.mimeType, share = false, log) },
+                    onShare = { AttachmentSharing.open(context, it.fileKey, it.mimeType, share = true, log) },
+                    onRequestRemove = viewModel.reports::requestRemove,
+                    onConfirmRemove = viewModel.reports::confirmRemove,
+                    onDismissRemove = viewModel.reports::dismissRemove,
+                    onRemovePending = viewModel.reports::removePending,
                     onDismissHint = viewModel::dismissHint,
                     onOpenSync = onOpenSync,
-                    onMessageShown = viewModel::messageShown,
+                    onMessageShown = viewModel.reports::messageShown,
                 ),
             )
             FormActions(viewModel::save, onDelete = if (state.isNew) null else viewModel::requestDelete)
