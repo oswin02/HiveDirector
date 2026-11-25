@@ -72,7 +72,11 @@ class AreasTest {
         view(R.string.nav_apiaries).assertExists()
         listOf(R.string.nav_bees, R.string.nav_due, R.string.nav_breeding, R.string.nav_more).forEach { tab(it).assertExists() }
         // BU-17: a new installation starts in the simplified view.
-        composeRule.onAllNodes(hasText(text(R.string.nav_business)) and SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Tab)).assertCountEquals(0)
+        // The bar starts with the extended view until the stored view is read (Room and DataStore are not tracked by the
+        // Compose idling), so the test waits for the business tab to go instead of checking at once.
+        val businessTab = hasText(text(R.string.nav_business)) and SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Tab)
+        composeRule.waitUntil(timeoutMillis = 30_000) { composeRule.onAllNodes(businessTab).fetchSemanticsNodes().isEmpty() }
+        composeRule.onAllNodes(businessTab).assertCountEquals(0)
         kotlinx.coroutines.runBlocking { viewMode.setExtended(true) }
         tab(R.string.nav_business).assertExists()
         composeRule.onAllNodes(hasText(text(R.string.nav_colonies)) and SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Tab)).assertCountEquals(0)
