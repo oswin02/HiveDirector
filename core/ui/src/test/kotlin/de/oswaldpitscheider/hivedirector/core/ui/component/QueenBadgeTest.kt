@@ -1,9 +1,10 @@
 package de.oswaldpitscheider.hivedirector.core.ui.component
 
+import android.graphics.Bitmap
+import android.graphics.Canvas
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.graphics.toArgb
-import androidx.compose.ui.graphics.toPixelMap
-import androidx.compose.ui.test.captureToImage
+import androidx.compose.ui.platform.ViewRootForTest
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -11,7 +12,6 @@ import androidx.compose.ui.test.onRoot
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import de.oswaldpitscheider.hivedirector.core.model.calculation.QueenColour
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -30,15 +30,8 @@ class QueenBadgeTest {
         composeRule.setContent { MaterialTheme { QueenBadge(queenYear = 2025) } }
 
         composeRule.onNodeWithText("25").assertExists()
-        // Under load the first capture can still show only the background, so capture again until the badge is drawn.
-        var dominant: Int? = null
-        composeRule.waitUntil(timeoutMillis = 10_000) {
-            composeRule.waitForIdle()
-            dominant = dominantColourOfBadge()
-            dominant != null
-        }
-        assertNotNull("the badge was drawn in a colour other than the background", dominant)
-        assertEquals(QueenColour.BLUE.color().toArgb(), dominant)
+        composeRule.waitForIdle()
+        assertEquals(QueenColour.BLUE.color().toArgb(), dominantColourOfBadge())
     }
 
     @Test
@@ -50,14 +43,17 @@ class QueenBadgeTest {
     }
 
     /**
-     * The most frequent opaque colour of the badge apart from the background around it, or null while only the background
-     * is drawn. No single pixel decides, so the edge smoothing of a renderer does not matter.
+     * The most frequent opaque colour of the badge apart from the background around it. No single pixel decides, so the
+     * edge smoothing of a renderer does not matter. The view draws itself into a bitmap: `captureToImage` copies from the
+     * window's surface, which stays empty once other test classes have run in the same JVM (#236).
      */
     private fun dominantColourOfBadge(): Int? {
-        val pixels = composeRule.onRoot().captureToImage().toPixelMap()
-        val background = pixels[0, 0].toArgb()
+        val view = (composeRule.onRoot().fetchSemanticsNode().root as ViewRootForTest).view
+        val bitmap = Bitmap.createBitmap(view.width, view.height, Bitmap.Config.ARGB_8888)
+        view.draw(Canvas(bitmap))
+        val background = bitmap.getPixel(0, 0)
         val counts = HashMap<Int, Int>()
-        for (x in 0 until pixels.width) for (y in 0 until pixels.height) counts.merge(pixels[x, y].toArgb(), 1, Int::plus)
+        for (x in 0 until bitmap.width) for (y in 0 until bitmap.height) counts.merge(bitmap.getPixel(x, y), 1, Int::plus)
         return counts.filterKeys { it != background && (it ushr 24) == 0xFF }.maxByOrNull { it.value }?.key
     }
 }
