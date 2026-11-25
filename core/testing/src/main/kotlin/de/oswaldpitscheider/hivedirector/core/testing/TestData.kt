@@ -231,4 +231,5 @@ fun batchStock(
     looseGrams: Long = 0,
     jars: Map<Int, Int> = emptyMap(),
     unknownSizeJars: Int = 0,
-) = de.oswaldpitscheider.hivedirector.core.model.calculation.BatchStock(batch, looseGrams, jars, unknownSizeJars)
+    lastChange: java.time.Instant = batch.meta.updatedAt,
+) = de.oswaldpitscheider.hivedirector.core.model.calculation.BatchStock(batch, looseGrams, jars, unknownSizeJars, lastChange)

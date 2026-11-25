@@ -3,6 +3,7 @@ package de.oswaldpitscheider.hivedirector.feature.sales
 import de.oswaldpitscheider.hivedirector.core.model.HarvestBatch
 import de.oswaldpitscheider.hivedirector.core.testing.FakeHoneyStockRepository
 import de.oswaldpitscheider.hivedirector.core.testing.MainDispatcherExtension
+import de.oswaldpitscheider.hivedirector.core.testing.TEST_CLOCK
 import de.oswaldpitscheider.hivedirector.core.testing.batch
 import de.oswaldpitscheider.hivedirector.core.testing.batchStock
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -30,7 +31,7 @@ class HoneyStockViewModelTest {
         val emptiedAndGone = batchStock(batch("C", "2026-08-05", "Wald", emptied = true))
         honey.stocks.value = listOf(open, emptiedWithStock, emptiedAndGone)
 
-        val state = HoneyStockViewModel(honey).state.value
+        val state = HoneyStockViewModel(honey, TEST_CLOCK).state.value
 
         assertEquals(listOf("B", "A"), state.rows.map { it.batch.code })
         assertFalse(state.loading)
@@ -44,7 +45,7 @@ class HoneyStockViewModelTest {
             batchStock(batch("C", "2026-08-05", "Wald"), looseGrams = 500),
         )
 
-        val totals = HoneyStockViewModel(honey).state.value.totals
+        val totals = HoneyStockViewModel(honey, TEST_CLOCK).state.value.totals
 
         assertEquals(mapOf<String?, Long>("Blüte" to 2_000L, "Wald" to 500L), totals.looseGramsByType)
         assertEquals(mapOf<String?, Map<Int, Int>>("Blüte" to mapOf(500 to 14, 250 to 6)), totals.jarsByType)
@@ -54,6 +55,17 @@ class HoneyStockViewModelTest {
     fun `SA-09 jars of unknown size are counted for the batch`() {
         honey.stocks.value = listOf(batchStock(batch("A", "2026-07-01", null), unknownSizeJars = 12))
 
-        assertEquals(12, HoneyStockViewModel(honey).state.value.rows.single().unknownSizeJars)
+        assertEquals(12, HoneyStockViewModel(honey, TEST_CLOCK).state.value.rows.single().unknownSizeJars)
+    }
+
+    @Test
+    fun `SA-09 an open batch without stock is listed for 90 days after its last change, then it disappears`() {
+        val now = TEST_CLOCK.now()
+        honey.stocks.value = listOf(
+            batchStock(batch("A", "2026-07-01", "Blüte"), lastChange = now.minus(java.time.Duration.ofDays(30))),
+            batchStock(batch("B", "2026-07-02", "Blüte"), lastChange = now.minus(java.time.Duration.ofDays(120))),
+        )
+
+        assertEquals(listOf("A"), HoneyStockViewModel(honey, TEST_CLOCK).state.value.rows.map { it.batch.code })
     }
 }

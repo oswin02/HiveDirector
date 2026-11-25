@@ -163,7 +163,7 @@ class EvaluationsViewModel @Inject constructor(
     honey: HoneyStockRepository,
     settings: SettingsRepository,
     private val log: ErrorLog,
-    clock: Clock,
+    private val clock: Clock,
     zones: TimeZoneProvider,
     @param:ComputationDispatcher private val computation: CoroutineDispatcher,
 ) : ViewModel() {
@@ -243,7 +243,7 @@ class EvaluationsViewModel @Inject constructor(
             money = if (folder) MoneyFigures.of(year, business.bookings, business.sales) else null,
             cost = if (folder) CostPerKg.of(year, business.bookings, harvest.batches, harvest.entries, harvest.extractions) else null,
             sales = if (folder) SalesFigures.of(year, business.sales) else null,
-            stock = if (folder) HoneyStock.listed(business.stocks) else null,
+            stock = if (folder) HoneyStock.listed(business.stocks, clock.now()) else null,
             showAllColonies = picked.showAllColonies,
         )
     }

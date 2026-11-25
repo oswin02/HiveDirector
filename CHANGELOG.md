@@ -19,6 +19,7 @@ How to write entries (docs/04-architecture/tech-stack-and-build.md#release-notes
 ### Deutsch
 
 #### Verbessert
+- Der Honigbestand zeigt eine Charge ohne Bestand nur noch 90 Tage nach ihrer letzten Änderung. Danach verschwindet sie aus der Liste und bleibt über die Ernte erreichbar.
 - Bei Arbeitszeit und Fahrten wählst du die Person selbst. Die Person, die das Gerät benutzt, ist schon ausgewählt. Eintragen geht auch, wenn unter Personen noch niemand „Das bin ich“ ist.
 
 #### Behoben
@@ -27,6 +28,7 @@ How to write entries (docs/04-architecture/tech-stack-and-build.md#release-notes
 ### English
 
 #### Improved
+- The honey stock shows a batch with no stock only for 90 days after its last change. After that it leaves the list and stays reachable through the harvest.
 - For working time and trips you choose the person yourself. The person using the device is already selected. You can also record them when nobody is set as “This is me” under People yet.
 
 #### Fixed

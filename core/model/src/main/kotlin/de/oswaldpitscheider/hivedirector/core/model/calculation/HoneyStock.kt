@@ -7,6 +7,8 @@ import de.oswaldpitscheider.hivedirector.core.model.HarvestFilling
 import de.oswaldpitscheider.hivedirector.core.model.HoneyCorrection
 import de.oswaldpitscheider.hivedirector.core.model.Product
 import de.oswaldpitscheider.hivedirector.core.model.SaleLine
+import java.time.Duration
+import java.time.Instant
 import java.util.UUID
 
 /**
@@ -21,6 +23,8 @@ data class BatchStock(
     val jars: Map<Int, Int>,
     /** Jars of fillings without a jar size; they cannot be sold, only counted. */
     val unknownSizeJars: Int,
+    /** SA-09: when the batch or something that belongs to it (harvest, filling, sale, correction) was last changed. */
+    val lastChange: Instant = batch.meta.updatedAt,
 ) {
     /** Whether anything is on stock or missing (stock not 0). */
     val hasStock: Boolean get() = looseGrams != 0L || jars.isNotEmpty()
@@ -51,9 +55,16 @@ object HoneyStock {
         exceptSale: UUID? = null,
     ): BatchStock {
         val id = batch.meta.id
-        val ownFillings = fillings.filter { it.batchId == id && !it.meta.isDeleted }
-        val sold = soldLines.filter { it.batchId == id && !it.meta.isDeleted && it.saleId != exceptSale }
-        val corrected = corrections.filter { it.batchId == id && !it.meta.isDeleted }
+        val ownEntries = entries.filter { it.batchId == id }
+        val ownExtractions = extractions.filter { it.batchId == id }
+        val allFillings = fillings.filter { it.batchId == id }
+        val allSold = soldLines.filter { it.batchId == id }
+        val allCorrected = corrections.filter { it.batchId == id }
+        val ownFillings = allFillings.filter { !it.meta.isDeleted }
+        val sold = allSold.filter { !it.meta.isDeleted && it.saleId != exceptSale }
+        val corrected = allCorrected.filter { !it.meta.isDeleted }
+        val lastChange = (listOf(batch.meta) + ownEntries.map { it.meta } + ownExtractions.map { it.meta } +
+            allFillings.map { it.meta } + allSold.map { it.meta } + allCorrected.map { it.meta }).maxOf { it.updatedAt }
 
         var loose = HarvestTotals.batchTotal(batch, entries, extractions).value.toLong()
         val jars = mutableMapOf<Int, Int>()
@@ -73,11 +84,15 @@ object HoneyStock {
             val size = correction.jarGrams
             if (size != null) jars.merge(size, correction.jars ?: 0) { a, b -> a - b } else loose -= correction.grams ?: 0
         }
-        return BatchStock(batch, loose, jars.filterValues { it != 0 }, unknown)
+        return BatchStock(batch, loose, jars.filterValues { it != 0 }, unknown, lastChange)
     }
 
-    /** SA-09: batches that are not emptied, or that still have stock. */
-    fun listed(stocks: List<BatchStock>): List<BatchStock> = stocks.filter { it.batch.emptiedOn == null || it.hasStock }
+    /** SA-09: a batch without stock disappears this long after its last change. */
+    val EMPTY_BATCH_LISTED: Duration = Duration.ofDays(90)
+
+    /** SA-09: batches with stock, and batches without that are not emptied and were changed within the last 90 days. */
+    fun listed(stocks: List<BatchStock>, now: Instant): List<BatchStock> =
+        stocks.filter { it.hasStock || (it.batch.emptiedOn == null && it.lastChange.isAfter(now.minus(EMPTY_BATCH_LISTED))) }
 
     fun totals(stocks: List<BatchStock>): HoneyStockTotals {
         val loose = mutableMapOf<String?, Long>()

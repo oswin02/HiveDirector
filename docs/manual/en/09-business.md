@@ -90,7 +90,7 @@ Under **Sales** you see the sales of a month with sum and customer, with a filte
 <!-- screen: Sales (M27) -->
 <!-- screen: Sale edit -->
 
-- **Honey stock:** batches with loose honey in kg and jars per size, with sums per honey type and size. Here you correct the stock.
+- **Honey stock:** batches with loose honey in kg and jars per size, with sums per honey type and size. Here you correct the stock. A batch with no stock that you have not marked as emptied stays in the list for 90 days after its last change and then disappears; you still find it through the harvest.
 - **Sales of a batch:** stock, sales and corrections of a batch. With the share symbol you pass them on as CSV for traceability.
 - **Products:** name, honey type, jar size, the two prices and active or not.
 - **Customers:** name, retailer, phone, address and notes, with a link to their sales and batches.

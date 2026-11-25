@@ -29,7 +29,7 @@ As of: 2026-11-17. Status: binding, confirmed by the owner on 2026-11-16. Taken 
 | ID | Criterion |
 |---|---|
 | SA-08 | The honey stock is calculated per batch: the loose kilograms are the batch total minus the filled jars × jar size, the loose sales and the corrections in kilograms; the jars of a size are the filled jars of that size minus the sold and corrected jars of that size. A filling without jar size counts in "jars of unknown size" and not in the kilograms; the stock says so and links to the filling. *Changed 2026-11-17 (#193):* the batch page lists the fillings without a jar size, each opening its filling. A negative value stays visible and is explained by a sentence: more was filled or sold loose than was harvested, or more jars of a size were sold than were filled. |
-| SA-09 | The stock page lists the batches with stock (not emptied, or stock other than zero) with their honey type, loose kilograms and jars per size, and the totals per honey type and jar size. |
+| SA-09 | The stock page lists the batches with stock (stock other than zero) and the batches without stock that are not emptied and were changed within the last 90 days (the batch itself, its harvest, fillings, sales or corrections; after that it disappears from the page and stays reachable through the harvest), with their honey type, loose kilograms and jars per size, and the totals per honey type and jar size. |
 | SA-10 | A correction has a batch, a date, either jars of a size or kilograms, a reason (breakage, own use, gift, loss, inventory) and notes. Inventory enters the counted amount and books the difference. |
 
 ### Traceability

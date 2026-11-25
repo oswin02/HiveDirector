@@ -90,7 +90,7 @@ Unter **Verkauf** siehst du die Verkäufe eines Monats mit Summe und Kunde, mit 
 <!-- screen: Sales (M27) -->
 <!-- screen: Sale edit -->
 
-- **Honigbestand:** Chargen mit losem Honig in kg und Gläsern je Größe, mit Summen je Honigsorte und Größe. Hier korrigierst du den Bestand.
+- **Honigbestand:** Chargen mit losem Honig in kg und Gläsern je Größe, mit Summen je Honigsorte und Größe. Hier korrigierst du den Bestand. Eine Charge ohne Bestand, die du nicht als leer markiert hast, bleibt noch 90 Tage nach ihrer letzten Änderung in der Liste und verschwindet dann; über die Ernte findest du sie weiterhin.
 - **Verkäufe einer Charge:** Bestand, Verkäufe und Korrekturen einer Charge. Mit dem Teilen-Symbol gibst du sie als CSV für die Rückverfolgbarkeit weiter.
 - **Produkte:** Name, Honigsorte, Glasgröße, die zwei Preise und aktiv oder nicht.
 - **Kunden:** Name, Händler, Telefon, Adresse und Notizen, mit Verweis auf seine Verkäufe und Chargen.

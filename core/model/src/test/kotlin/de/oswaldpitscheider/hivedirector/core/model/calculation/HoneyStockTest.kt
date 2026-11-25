@@ -15,6 +15,7 @@ import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
+import java.time.Duration
 import java.time.Instant
 import java.time.LocalDate
 import java.util.UUID
@@ -130,13 +131,44 @@ class HoneyStockTest {
         assertEquals(mapOf(500 to 20), result.jars)
     }
 
+    private val now = Instant.parse("2026-11-25T08:00:00Z")
+
     @Test
     fun `SA-09 a batch is listed when it is not emptied or when it still has stock`() {
         val emptiedButStocked = stockOf(batch("A", "2026-07-01", emptiedOn = "2026-08-01"), loose = 100)
         val emptiedAndGone = stockOf(batch("B", "2026-07-01", emptiedOn = "2026-08-01"))
         val openAndEmpty = stockOf(batch("C", "2026-07-01"))
 
-        assertEquals(listOf("A", "C"), HoneyStock.listed(listOf(emptiedButStocked, emptiedAndGone, openAndEmpty)).map { it.batch.code })
+        // The test records were changed on 2026-05-01, long ago; C is hidden by the 90 days, so it is checked right after.
+        val soon = Instant.parse("2026-05-02T08:00:00Z")
+        assertEquals(listOf("A", "C"), HoneyStock.listed(listOf(emptiedButStocked, emptiedAndGone, openAndEmpty), soon).map { it.batch.code })
+    }
+
+    @Test
+    fun `SA-09 a batch without stock that is not emptied disappears 90 days after its last change`() {
+        val empty = stockOf(batch("C", "2026-07-01"))
+        val changed = empty.lastChange
+
+        assertEquals(1, HoneyStock.listed(listOf(empty), changed.plus(Duration.ofDays(89))).size)
+        assertEquals(0, HoneyStock.listed(listOf(empty), changed.plus(Duration.ofDays(91))).size)
+    }
+
+    @Test
+    fun `SA-09 a batch with stock stays listed however long ago it was changed`() {
+        val stocked = stockOf(batch("A", "2026-07-01"), loose = 100)
+
+        assertEquals(1, HoneyStock.listed(listOf(stocked), now.plus(Duration.ofDays(900))).size)
+    }
+
+    @Test
+    fun `SA-09 the last change is the latest change of the batch or of what belongs to it, deleted records included`() {
+        val b = batch("A", "2026-07-01")
+        val late = Instant.parse("2026-09-01T08:00:00Z")
+        val sale = jarsSold(b, 1, 500).let { it.copy(meta = it.meta.copy(updatedAt = late)) }
+
+        val result = HoneyStock.of(b, listOf(entry(b, 1_000)), emptyList(), emptyList(), listOf(sale), emptyList())
+
+        assertEquals(late, result.lastChange)
     }
 
     @Test
