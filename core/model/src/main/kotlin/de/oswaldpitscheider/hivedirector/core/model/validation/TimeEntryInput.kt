@@ -16,7 +16,7 @@ data class TimeEntryInput(
     val colonyId: UUID? = null,
     val notes: String? = null,
 ) {
-    fun toEntity(meta: RecordMeta, personId: UUID, today: LocalDate): Validated<TimeEntry> = validate {
+    fun toEntity(meta: RecordMeta, personId: UUID, today: LocalDate, createdBy: UUID? = null): Validated<TimeEntry> = validate {
         val activity = required(activity, ValidationError.ACTIVITY_MISSING)
         check(!date.isAfter(today), ValidationError.DATE_IN_FUTURE)
         check(minutes != null && minutes in 1..TimeEntry.MAX_MINUTES, ValidationError.DURATION_OUT_OF_RANGE)
@@ -31,6 +31,7 @@ data class TimeEntryInput(
                 apiaryId = apiaryId,
                 colonyId = colonyId,
                 notes = normalizeText(notes),
+                createdBy = createdBy,
             )
         }
     }

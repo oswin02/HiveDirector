@@ -615,6 +615,7 @@ Working time of a person (TT-01). Lives in the person's file.
 | `apiaryId` | UUID | no | Not together with `colonyId` |
 | `colonyId` | UUID | no | Not together with `apiaryId` |
 | `notes` | String | no | |
+| `createdBy` | UUID | no | Device ID of the device that made the entry; never changes (TT-06, [ADR 0092](../07-decisions/0092-the-creating-device-may-change-an-entry-for-another-person.md)). Missing on entries made before |
 
 ### Trip
 A trip with a vehicle (VL-02). Lives in the person's file.
@@ -629,6 +630,7 @@ A trip with a vehicle (VL-02). Lives in the person's file.
 | `fromApiaryId`, `toApiaryId` | UUID | no | Start and destination as an apiary |
 | `fromText`, `toText` | String | no | Start and destination as free text, when no apiary is chosen |
 | `purpose` | String | no | |
+| `createdBy` | UUID | no | As on the time entry (VL-07) |
 
 ### StockItem
 Material of the operation (ST-01). Lives in the beekeeping file ([ADR 0076](../07-decisions/0076-business-folder-and-stock-in-the-beekeeping-file.md)).
@@ -861,6 +863,7 @@ Apps updated from a version before 0.8.0 kept everything in the settings store. 
 | M30 | `ColonyFormation` ([colony formation](../02-features/colony-formation.md)); database version 21 adds the table empty; sync format 20 |
 | 0.30.2 (IN-14) | `Inspection.combsChange`, `foundationChange`, `broodCombsChange`, `foodCombsChange` and the same four fields of the inspection templates; database version 22 adds the columns empty; sync format 21 |
 | CB-08 | `CombChange` ([combs and boxes](../02-features/combs-and-boxes.md)) replaces the four comb fields of the inspection and of its templates; database version 23 adds the table, turns the combs of live inspections into records and rebuilds the inspection and template tables without the comb columns; sync format 22 |
+| TT-06, VL-07 | `TimeEntry.createdBy`, `Trip.createdBy`; database version 25 adds the columns empty; sync format 25 |
 
 ## Open Questions
 Open points about the data model are collected in [open questions](../08-delivery/open-questions.md).

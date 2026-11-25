@@ -98,6 +98,7 @@ Each file records one decision that shaped the project, with the alternatives th
 | [0089](0089-reference-data-of-ten-years.md) | The reference data covers ten years; the speed limits hold, the sync file limit is 4 MB for two years and 12 MB for ten |
 | [0090](0090-sync-file-per-year-and-conflict-copies.md) | The beekeeping sync file is split per year for older dated records, and conflict copies of the cloud are merged | accepted |
 | [0091](0091-attachments-not-in-the-android-backup.md) | Attachments stay out of the Android backup, the sync screen warns before the backup limit | accepted |
+| [0092](0092-the-creating-device-may-change-an-entry-for-another-person.md) | The device that made an entry for another person may change it | accepted |
 
 ## Writing a New Record
 - File name: `NNNN-short-title.md`, numbered in order. Numbers are never reused.

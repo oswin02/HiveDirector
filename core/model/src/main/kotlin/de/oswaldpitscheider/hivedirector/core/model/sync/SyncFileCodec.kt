@@ -118,13 +118,13 @@ object SyncFileCodec {
      * record kinds of working at the apiary (format 3), the hive types (sync format, "Format 4", ADR 0042) and the
      * templates (format 5, TP-01).
      */
-    const val FORMAT_VERSION = 24
+    const val FORMAT_VERSION = 25
 
     /**
      * Upgrade steps for older files: the step at key n turns version n into n + 1. Format 1 has none: the app had
      * no users when format 2 replaced it, so a file of format 1 is not read (LO-03).
      */
-    private val upgrades: Map<Int, (JsonObject) -> JsonObject> = mapOf(2 to ::upgradeFrom2, 3 to ::upgradeFrom3, 4 to ::upgradeFrom4, 5 to ::upgradeFrom5, 6 to ::upgradeFrom6, 7 to ::upgradeFrom7, 8 to ::upgradeFrom8, 9 to ::upgradeFrom9, 10 to ::upgradeFrom10, 11 to ::upgradeFrom11, 12 to ::upgradeFrom12, 13 to ::upgradeFrom13, 14 to ::upgradeFrom14, 15 to ::upgradeFrom15, 16 to ::upgradeFrom16, 17 to ::upgradeFrom17, 18 to ::upgradeFrom18, 19 to ::upgradeFrom19, 20 to ::upgradeFrom20, 21 to ::upgradeFrom21, 22 to ::upgradeFrom22, 23 to ::upgradeFrom23)
+    private val upgrades: Map<Int, (JsonObject) -> JsonObject> = mapOf(2 to ::upgradeFrom2, 3 to ::upgradeFrom3, 4 to ::upgradeFrom4, 5 to ::upgradeFrom5, 6 to ::upgradeFrom6, 7 to ::upgradeFrom7, 8 to ::upgradeFrom8, 9 to ::upgradeFrom9, 10 to ::upgradeFrom10, 11 to ::upgradeFrom11, 12 to ::upgradeFrom12, 13 to ::upgradeFrom13, 14 to ::upgradeFrom14, 15 to ::upgradeFrom15, 16 to ::upgradeFrom16, 17 to ::upgradeFrom17, 18 to ::upgradeFrom18, 19 to ::upgradeFrom19, 20 to ::upgradeFrom20, 21 to ::upgradeFrom21, 22 to ::upgradeFrom22, 23 to ::upgradeFrom23, 24 to ::upgradeFrom24)
 
     /** WA-01 to WA-03: reminders become tasks, nothing has a person yet. WA-11: the apiary of a hive becomes a stay. */
     private fun upgradeFrom2(root: JsonObject): JsonObject {
@@ -382,6 +382,15 @@ object SyncFileCodec {
         }
         fun withoutCombs(name: String) = JsonArray(root.getValue(name).jsonArray.map { JsonObject(it.jsonObject - COMB_FIELDS.toSet()) })
         return JsonObject(root + ("inspections" to withoutCombs("inspections")) + ("templates" to withoutCombs("templates")) + ("combChanges" to JsonArray(made)))
+    }
+
+    /** Format 25 (TT-06, VL-07, ADR 0092): no time entry and no trip has a creating device. Only person files have them. */
+    private fun upgradeFrom24(root: JsonObject): JsonObject {
+        if (root.stringOrNull("area") != AREA_PERSON) return root
+        fun JsonElement.withCreatedBy(): JsonElement = if (jsonObject["deletedAt"] is JsonNull) JsonObject(jsonObject + ("createdBy" to JsonNull)) else this
+        fun JsonObject.withNullIn(key: String): Map<String, JsonElement> =
+            (this[key] as? JsonArray)?.let { mapOf(key to JsonArray(it.map { record -> record.withCreatedBy() })) }.orEmpty()
+        return JsonObject(root + root.withNullIn("timeEntries") + root.withNullIn("trips"))
     }
 
     /** Format 24 (SY-22): the beekeeping file lists no year files yet. Person and business files have none. */
@@ -890,6 +899,7 @@ object SyncFileCodec {
             "apiaryId" to record.apiaryId.json(),
             "colonyId" to record.colonyId.json(),
             "notes" to record.notes.json(),
+            "createdBy" to record.createdBy.json(),
         )
         is Trip -> listOf(
             "personId" to record.personId.json(),
@@ -903,6 +913,7 @@ object SyncFileCodec {
             "toApiaryId" to record.toApiaryId.json(),
             "toText" to record.toText.json(),
             "purpose" to record.purpose.json(),
+            "createdBy" to record.createdBy.json(),
         )
         is HarvestEntry -> listOf(
             "batchId" to record.batchId.json(),
@@ -1131,11 +1142,11 @@ object SyncFileCodec {
             RecordKind.VEHICLE -> Vehicle(meta, o.string("name"), o.stringOrNull("plate"), o.boolean("active"))
             RecordKind.TIME_ENTRY -> TimeEntry(
                 meta, o.uuid("personId"), o.date("date"), o.int("durationMinutes"), o.code("activity", ActivityType::fromCode),
-                o.uuidOrNull("apiaryId"), o.uuidOrNull("colonyId"), o.stringOrNull("notes"),
+                o.uuidOrNull("apiaryId"), o.uuidOrNull("colonyId"), o.stringOrNull("notes"), o.uuidOrNull("createdBy"),
             )
             RecordKind.TRIP -> Trip(
                 meta, o.uuid("personId"), o.uuid("vehicleId"), o.date("date"), o.int("distanceKm"), o.intOrNull("startKm"), o.intOrNull("endKm"),
-                o.uuidOrNull("fromApiaryId"), o.stringOrNull("fromText"), o.uuidOrNull("toApiaryId"), o.stringOrNull("toText"), o.stringOrNull("purpose"),
+                o.uuidOrNull("fromApiaryId"), o.stringOrNull("fromText"), o.uuidOrNull("toApiaryId"), o.stringOrNull("toText"), o.stringOrNull("purpose"), o.uuidOrNull("createdBy"),
             )
             RecordKind.HARVEST_ENTRY -> HarvestEntry(meta, o.uuid("batchId"), o.uuidOrNull("colonyId"), Grams(o.int("amountGrams")))
             RecordKind.PERSON -> Person(meta, o.string("name"), o.boolean("active"))

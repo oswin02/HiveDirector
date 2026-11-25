@@ -297,16 +297,16 @@ fun Vehicle.toEntity(syncedVersion: Int?) = VehicleEntity(meta.toColumns(syncedV
 fun VehicleEntity.toDomain() = Vehicle(meta.toDomain(), name, plate, active)
 
 fun TimeEntry.toEntity(syncedVersion: Int?) =
-    TimeEntryEntity(meta.toColumns(syncedVersion), personId, date, durationMinutes, activity.code, apiaryId, colonyId, notes)
+    TimeEntryEntity(meta.toColumns(syncedVersion), personId, date, durationMinutes, activity.code, apiaryId, colonyId, notes, createdBy)
 
 fun TimeEntryEntity.toDomain() =
-    TimeEntry(meta.toDomain(), personId, date, durationMinutes, checkNotNull(ActivityType.fromCode(activity)), apiaryId, colonyId, notes)
+    TimeEntry(meta.toDomain(), personId, date, durationMinutes, checkNotNull(ActivityType.fromCode(activity)), apiaryId, colonyId, notes, createdBy)
 
 fun Trip.toEntity(syncedVersion: Int?) =
-    TripEntity(meta.toColumns(syncedVersion), personId, vehicleId, date, distanceKm, startKm, endKm, fromApiaryId, fromText, toApiaryId, toText, purpose)
+    TripEntity(meta.toColumns(syncedVersion), personId, vehicleId, date, distanceKm, startKm, endKm, fromApiaryId, fromText, toApiaryId, toText, purpose, createdBy)
 
 fun TripEntity.toDomain() =
-    Trip(meta.toDomain(), personId, vehicleId, date, distanceKm, startKm, endKm, fromApiaryId, fromText, toApiaryId, toText, purpose)
+    Trip(meta.toDomain(), personId, vehicleId, date, distanceKm, startKm, endKm, fromApiaryId, fromText, toApiaryId, toText, purpose, createdBy)
 
 fun HarvestBatch.toEntity(syncedVersion: Int?) =
     HarvestBatchEntity(meta.toColumns(syncedVersion), code, date, extractorName, honeyType, notes, containerId, emptiedOn, qualityClass?.code, qualityMark)

@@ -19,7 +19,7 @@ data class TripInput(
     val toText: String? = null,
     val purpose: String? = null,
 ) {
-    fun toEntity(meta: RecordMeta, personId: UUID, today: LocalDate): Validated<Trip> = validate {
+    fun toEntity(meta: RecordMeta, personId: UUID, today: LocalDate, createdBy: UUID? = null): Validated<Trip> = validate {
         val vehicle = required(vehicleId, ValidationError.VEHICLE_MISSING)
         check(!date.isAfter(today), ValidationError.DATE_IN_FUTURE)
         check((startKm == null) == (endKm == null), ValidationError.READINGS_INCOMPLETE)
@@ -42,6 +42,7 @@ data class TripInput(
                 toApiaryId = toApiaryId,
                 toText = if (toApiaryId == null) normalizeText(toText) else null,
                 purpose = normalizeText(purpose),
+                createdBy = createdBy,
             )
         }
     }

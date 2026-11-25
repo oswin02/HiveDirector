@@ -18,7 +18,7 @@ Geschäftsdaten (Buchungen, Kunden, Verkäufe, Preise) liegen in einem eigenen O
 
 Unter **Business** → **Zeit** erfasst du deine Arbeitsstunden.
 
-1. Tippe auf **+**. Die **Person** ist schon die, die das Gerät benutzt (**Das bin ich**); du kannst eine andere wählen, zum Beispiel wenn du die Stunden für jemanden einträgst. Wähle dann Datum, Stunden und Minuten und die **Tätigkeit** (Durchsicht, Behandlung, Ernte, Honigverarbeitung, Fütterung, Arbeit am Stand, Werkstatt, Verwaltung oder Sonstiges). Optional wählst du einen Bienenstand oder ein Volk.
+1. Tippe auf **+**. Die **Person** ist schon die, die das Gerät benutzt (**Das bin ich**); du kannst eine andere wählen, zum Beispiel wenn du die Stunden für jemanden einträgst; solche Einträge kannst du auf deinem Gerät später ändern und löschen, auf anderen Geräten nur die Person selbst. Wähle dann Datum, Stunden und Minuten und die **Tätigkeit** (Durchsicht, Behandlung, Ernte, Honigverarbeitung, Fütterung, Arbeit am Stand, Werkstatt, Verwaltung oder Sonstiges). Optional wählst du einen Bienenstand oder ein Volk.
 2. Statt Stunden einzugeben, startest du die **Stoppuhr** mit der Tätigkeit. Beim Stoppen öffnet sich der Eintrag mit der gelaufenen Zeit, auf ganze Minuten aufgerundet, die du noch ändern kannst. Es läuft immer nur eine Stoppuhr pro Telefon.
 3. Die Liste zeigt einen Monat mit der Summe, du blätterst von Monat zu Monat und siehst Summen je Tätigkeit und Bienenstand. Mit dem Teilen-Symbol exportierst du den Monat oder das Jahr als CSV-Datei.
 
@@ -34,7 +34,7 @@ Die App erfasst nur die Stunden, die du einträgst oder mit der Stoppuhr startes
 Unter **Fahrtenbuch** hältst du Fahrten fest, zum Beispiel zum Bienenstand.
 
 1. Lege im Menü ein **Fahrzeug** an (Name, optional Kennzeichen).
-2. Tippe auf **+** (**Fahrt erfassen**). Die **Person** ist schon die des Geräts und lässt sich ändern. Wähle Fahrzeug und Datum und trage die Strecke in Kilometern ein, oder den Kilometerstand bei Beginn und Ende. Der Anfangsstand wird aus der letzten Fahrt vorgeschlagen.
+2. Tippe auf **+** (**Fahrt erfassen**). Die **Person** ist schon die des Geräts und lässt sich ändern. Eine Fahrt für eine andere Person kannst du auf deinem Gerät weiter ändern und löschen. Wähle Fahrzeug und Datum und trage die Strecke in Kilometern ein, oder den Kilometerstand bei Beginn und Ende. Der Anfangsstand wird aus der letzten Fahrt vorgeschlagen.
 3. Trage **Start** und **Ziel** ein (ein Bienenstand oder Text) und den **Zweck**. Die letzten fünf Zwecke stehen zur Auswahl.
 4. **Speichern**.
 

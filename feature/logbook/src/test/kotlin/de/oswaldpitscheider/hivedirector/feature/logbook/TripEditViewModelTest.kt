@@ -2,6 +2,7 @@ package de.oswaldpitscheider.hivedirector.feature.logbook
 
 import de.oswaldpitscheider.hivedirector.core.model.Trip
 import de.oswaldpitscheider.hivedirector.core.model.validation.ValidationError
+import de.oswaldpitscheider.hivedirector.core.testing.TEST_DEVICE
 import de.oswaldpitscheider.hivedirector.core.testing.FakeApiaryRepository
 import de.oswaldpitscheider.hivedirector.core.testing.FakePersonRepository
 import de.oswaldpitscheider.hivedirector.core.testing.FakeSettingsRepository
@@ -49,9 +50,9 @@ class TripEditViewModelTest {
         settings.myPerson.value = hans.meta.id
     }
 
-    private fun new() = TripEditViewModel(null, trips, vehicles, apiaries, persons, settings, TEST_CLOCK, TEST_ZONE)
+    private fun new() = TripEditViewModel(null, trips, vehicles, apiaries, persons, settings, { TEST_DEVICE }, TEST_CLOCK, TEST_ZONE)
 
-    private fun existing(trip: Trip) = TripEditViewModel(trip.meta.id, trips, vehicles, apiaries, persons, settings, TEST_CLOCK, TEST_ZONE)
+    private fun existing(trip: Trip) = TripEditViewModel(trip.meta.id, trips, vehicles, apiaries, persons, settings, { TEST_DEVICE }, TEST_CLOCK, TEST_ZONE)
 
     private fun trip(date: String = "2026-09-01", km: Int = 10, vehicle: UUID = pickup.meta.id, start: Int? = null, end: Int? = null, purpose: String? = null) =
         Trip(testMeta(), hans.meta.id, vehicle, LocalDate.parse(date), km, start, end, purpose = purpose)
@@ -275,5 +276,20 @@ class TripEditViewModelTest {
         settings.myPerson.value = null
 
         assertTrue(existing(own).state.value.readOnly)
+    }
+
+    @Test
+    fun `VL-07 a trip for another person opens editable on the device that made it, and read-only on any other`() {
+        val made = trip().copy(personId = UUID.randomUUID(), createdBy = TEST_DEVICE)
+        val other = trip().copy(personId = UUID.randomUUID(), createdBy = UUID.randomUUID())
+        trips.trips.value = listOf(made, other)
+
+        val viewModel = existing(made)
+        assertFalse(viewModel.state.value.readOnly)
+        viewModel.update(viewModel.state.value.form.copy(distance = "99"))
+        viewModel.save()
+
+        assertEquals(99, trips.trips.value.first { it.meta.id == made.meta.id }.distanceKm)
+        assertTrue(existing(other).state.value.readOnly)
     }
 }

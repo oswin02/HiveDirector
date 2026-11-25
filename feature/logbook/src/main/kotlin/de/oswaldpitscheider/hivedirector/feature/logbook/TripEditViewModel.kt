@@ -7,6 +7,7 @@ import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
 import dagger.hilt.android.lifecycle.HiltViewModel
 import de.oswaldpitscheider.hivedirector.core.model.Clock
+import de.oswaldpitscheider.hivedirector.core.model.DeviceIdProvider
 import de.oswaldpitscheider.hivedirector.core.model.Person
 import de.oswaldpitscheider.hivedirector.core.model.TimeZoneProvider
 import de.oswaldpitscheider.hivedirector.core.model.Trip
@@ -78,6 +79,7 @@ class TripEditViewModel @AssistedInject constructor(
     apiaries: ApiaryRepository,
     persons: PersonRepository,
     private val settings: SettingsRepository,
+    private val devices: DeviceIdProvider,
     clock: Clock,
     zones: TimeZoneProvider,
 ) : ViewModel() {
@@ -115,8 +117,10 @@ class TripEditViewModel @AssistedInject constructor(
                 _state.update { it.copy(form = it.form.copy(personId = it.form.personId ?: me)) }
             } else {
                 val mine = settings.myPerson.first()
+                // TT-06, VL-07: the owner's device and the device that made the entry may change it.
+                val device = devices.deviceId()
                 _state.update {
-                    if (entry == null) it.copy(loading = false, closed = true) else it.copy(loading = false, form = entry.toForm(), readOnly = entry.personId != mine)
+                    if (entry == null) it.copy(loading = false, closed = true) else it.copy(loading = false, form = entry.toForm(), readOnly = entry.personId != mine && entry.createdBy != device)
                 }
             }
         }

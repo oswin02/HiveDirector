@@ -37,7 +37,7 @@ class RoomTripRepository @Inject constructor(
     override suspend fun create(person: UUID, input: TripInput): WriteResult<Trip> {
         val stamp = stamp(clock, devices)
         return db.withTransaction {
-            input.toEntity(stamp.newMeta(ids), person, stamp.today(zones.zone())).saveWith { trips.insert(it.toEntity(syncedVersion = null)) }
+            input.toEntity(stamp.newMeta(ids), person, stamp.today(zones.zone()), createdBy = stamp.by).saveWith { trips.insert(it.toEntity(syncedVersion = null)) }
         }
     }
 
@@ -45,7 +45,7 @@ class RoomTripRepository @Inject constructor(
         val stamp = stamp(clock, devices)
         return db.withTransaction {
             val row = trips.findLive(id) ?: return@withTransaction WriteResult.NotFound
-            input.toEntity(stamp.touch(row.meta.toDomain()), row.personId, stamp.today(zones.zone()))
+            input.toEntity(stamp.touch(row.meta.toDomain()), row.personId, stamp.today(zones.zone()), row.createdBy)
                 .saveWith { trips.update(it.toEntity(row.meta.syncedVersion)) }
         }
     }

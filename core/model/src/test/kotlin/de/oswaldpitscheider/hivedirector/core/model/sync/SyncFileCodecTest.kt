@@ -1,5 +1,7 @@
 package de.oswaldpitscheider.hivedirector.core.model.sync
 
+import de.oswaldpitscheider.hivedirector.core.model.TimeEntry
+import de.oswaldpitscheider.hivedirector.core.model.Trip
 import de.oswaldpitscheider.hivedirector.core.model.CombChange
 import de.oswaldpitscheider.hivedirector.core.model.RecordMeta
 import de.oswaldpitscheider.hivedirector.core.model.CombChanges
@@ -79,7 +81,7 @@ class SyncFileCodecTest {
         val text = SyncFileCodec.encode(file)
         val apiary = json(text)["apiaries"]!!.jsonArray.single().jsonObject
 
-        assertTrue(text.startsWith("{\"format\":\"hivedirector-sync\",\"formatVersion\":24,\"area\":\"bees\",\"writtenAt\":"), text.take(80))
+        assertTrue(text.startsWith("{\"format\":\"hivedirector-sync\",\"formatVersion\":25,\"area\":\"bees\",\"writtenAt\":"), text.take(80))
         assertFalse(text.trimEnd().contains('\n'))
         assertEquals("null", apiary["notes"].toString())
         assertEquals(
@@ -431,16 +433,16 @@ class SyncFileCodecTest {
         val text = SyncFileCodec.encode(SyncFixtures.personFile)
         val root = json(text)
 
-        assertTrue(text.startsWith("{\"format\":\"hivedirector-sync\",\"formatVersion\":24,\"area\":\"person\",\"personId\":\"${SyncFixtures.person.meta.id}\",\"writtenAt\":"), text.take(150))
+        assertTrue(text.startsWith("{\"format\":\"hivedirector-sync\",\"formatVersion\":25,\"area\":\"person\",\"personId\":\"${SyncFixtures.person.meta.id}\",\"writtenAt\":"), text.take(150))
         assertEquals(listOf("devices", "timeEntries", "trips"), root.keys.toList().drop(6))
         val entry = root["timeEntries"]!!.jsonArray.single().jsonObject
         assertEquals(
-            listOf("personId", "date", "durationMinutes", "activity", "apiaryId", "colonyId", "notes"),
+            listOf("personId", "date", "durationMinutes", "activity", "apiaryId", "colonyId", "notes", "createdBy"),
             entry.keys.toList().drop(5),
         )
         val trip = root["trips"]!!.jsonArray.single().jsonObject
         assertEquals(
-            listOf("personId", "vehicleId", "date", "distanceKm", "startKm", "endKm", "fromApiaryId", "fromText", "toApiaryId", "toText", "purpose"),
+            listOf("personId", "vehicleId", "date", "distanceKm", "startKm", "endKm", "fromApiaryId", "fromText", "toApiaryId", "toText", "purpose", "createdBy"),
             trip.keys.toList().drop(5),
         )
     }
@@ -843,6 +845,22 @@ class SyncFileCodecTest {
     }
 
     @Test
+    fun `TT-06 VL-07 a person file keeps the creating device, and a file of format 24 without it is read with none`() {
+        fun records(text: String) = (SyncFileCodec.decode(text, SyncFixtures.personFile.area) as SyncDecodeResult.Ok).file.items
+            .filterIsInstance<SyncItem.Live>().map { it.record }
+        val text = SyncFileCodec.encode(SyncFixtures.personFile)
+        val current = records(text)
+        val old = records(
+            text.replace("\"formatVersion\":25", "\"formatVersion\":24").replace(Regex(",\"createdBy\":(null|\"[0-9a-f-]+\")"), ""),
+        )
+
+        assertEquals(SyncFixtures.DEVICE_B, current.filterIsInstance<TimeEntry>().single().createdBy)
+        assertNull(current.filterIsInstance<Trip>().single().createdBy)
+        assertNull(old.filterIsInstance<TimeEntry>().single().createdBy)
+        assertNull(old.filterIsInstance<Trip>().single().createdBy)
+    }
+
+    @Test
     fun `RM-42 a file of format 22 is read with no skipped inspection on any colony, and format 23 keeps the date`() {
         val old = (SyncFileCodec.decode(example(22)) as SyncDecodeResult.Ok).file
         val current = (SyncFileCodec.decode(example(23)) as SyncDecodeResult.Ok).file
@@ -893,7 +911,7 @@ class SyncFileCodecTest {
         val text = SyncFileCodec.encode(SyncFixtures.businessFile)
         val root = json(text)
 
-        assertTrue(text.startsWith("{\"format\":\"hivedirector-sync\",\"formatVersion\":24,\"area\":\"business\",\"writtenAt\":"), text.take(120))
+        assertTrue(text.startsWith("{\"format\":\"hivedirector-sync\",\"formatVersion\":25,\"area\":\"business\",\"writtenAt\":"), text.take(120))
         assertEquals(
             listOf("devices", "bookingSubcategories", "bookings", "products", "customers", "sales", "saleLines", "honeyCorrections", "attachments"),
             root.keys.toList().drop(5),

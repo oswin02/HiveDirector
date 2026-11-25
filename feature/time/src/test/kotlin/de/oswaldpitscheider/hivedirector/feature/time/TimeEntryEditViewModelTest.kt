@@ -3,6 +3,7 @@ package de.oswaldpitscheider.hivedirector.feature.time
 import de.oswaldpitscheider.hivedirector.core.model.ActivityType
 import de.oswaldpitscheider.hivedirector.core.model.TimeEntry
 import de.oswaldpitscheider.hivedirector.core.model.validation.ValidationError
+import de.oswaldpitscheider.hivedirector.core.testing.TEST_DEVICE
 import de.oswaldpitscheider.hivedirector.core.testing.FakeApiaryRepository
 import de.oswaldpitscheider.hivedirector.core.testing.FakeColonyRepository
 import de.oswaldpitscheider.hivedirector.core.testing.FakePersonRepository
@@ -48,9 +49,9 @@ class TimeEntryEditViewModelTest {
         settings.myPerson.value = hans.meta.id
     }
 
-    private fun new(prefill: TimerPrefill? = null) = TimeEntryEditViewModel(null, prefill, entries, apiaries, colonies, persons, settings, TEST_CLOCK, TEST_ZONE)
+    private fun new(prefill: TimerPrefill? = null) = TimeEntryEditViewModel(null, prefill, entries, apiaries, colonies, persons, settings, { TEST_DEVICE }, TEST_CLOCK, TEST_ZONE)
 
-    private fun existing(entry: TimeEntry) = TimeEntryEditViewModel(entry.meta.id, null, entries, apiaries, colonies, persons, settings, TEST_CLOCK, TEST_ZONE)
+    private fun existing(entry: TimeEntry) = TimeEntryEditViewModel(entry.meta.id, null, entries, apiaries, colonies, persons, settings, { TEST_DEVICE }, TEST_CLOCK, TEST_ZONE)
 
     @Test
     fun `TT-01 a new entry starts today, with no duration and no activity`() {
@@ -218,7 +219,7 @@ class TimeEntryEditViewModelTest {
 
     @Test
     fun `TT-06 an entry that is gone closes the form`() {
-        val viewModel = TimeEntryEditViewModel(UUID.randomUUID(), null, entries, apiaries, colonies, persons, settings, TEST_CLOCK, TEST_ZONE)
+        val viewModel = TimeEntryEditViewModel(UUID.randomUUID(), null, entries, apiaries, colonies, persons, settings, { TEST_DEVICE }, TEST_CLOCK, TEST_ZONE)
 
         assertTrue(viewModel.state.value.closed)
     }
@@ -247,5 +248,34 @@ class TimeEntryEditViewModelTest {
         settings.myPerson.value = null
 
         assertTrue(existing(own).state.value.readOnly)
+    }
+
+    @Test
+    fun `TT-06 an entry for another person opens editable on the device that made it, and read-only on any other`() {
+        val made = TimeEntry(testMeta(), UUID.randomUUID(), TODAY, 60, ActivityType.INSPECTION, createdBy = TEST_DEVICE)
+        val other = TimeEntry(testMeta(), UUID.randomUUID(), TODAY, 60, ActivityType.INSPECTION, createdBy = UUID.randomUUID())
+        entries.entries.value = listOf(made, other)
+
+        val viewModel = existing(made)
+        assertFalse(viewModel.state.value.readOnly)
+        viewModel.update(viewModel.state.value.form.copy(hours = "5"))
+        viewModel.save()
+
+        assertEquals(300, entries.entries.value.first { it.meta.id == made.meta.id }.durationMinutes)
+        assertTrue(existing(other).state.value.readOnly)
+    }
+
+    @Test
+    fun `TT-06 the device that made an entry may delete it also without a person on the device`() {
+        val made = TimeEntry(testMeta(), UUID.randomUUID(), TODAY, 60, ActivityType.INSPECTION, createdBy = TEST_DEVICE)
+        entries.entries.value = listOf(made)
+        settings.myPerson.value = null
+        val viewModel = existing(made)
+
+        assertFalse(viewModel.state.value.readOnly)
+        viewModel.requestDelete()
+        viewModel.confirmDelete()
+
+        assertTrue(entries.entries.value.isEmpty())
     }
 }

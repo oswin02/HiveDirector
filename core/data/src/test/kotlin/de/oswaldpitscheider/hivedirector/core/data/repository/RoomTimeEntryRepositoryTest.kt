@@ -87,6 +87,18 @@ class RoomTimeEntryRepositoryTest : DatabaseTest() {
     }
 
     @Test
+    fun `TT-06 an entry remembers the device that made it, and a change does not move it`() = runTest {
+        val saved = create(hans, today, 60)
+        assertEquals(device, saved.createdBy)
+        later()
+
+        val changed = (entries.update(saved.meta.id, TimeEntryInput(today, 75, ActivityType.HARVEST)) as WriteResult.Saved).value
+
+        assertEquals(device, changed.createdBy)
+        assertEquals(device, entries.observe(saved.meta.id).first()?.createdBy)
+    }
+
+    @Test
     fun `TT-06 a deleted entry is hidden and stays as a tombstone for the sync`() = runTest {
         val saved = create(hans, today)
         later()

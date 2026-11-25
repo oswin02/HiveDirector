@@ -9,6 +9,7 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import de.oswaldpitscheider.hivedirector.core.model.ActivityType
 import de.oswaldpitscheider.hivedirector.core.model.Person
 import de.oswaldpitscheider.hivedirector.core.model.Clock
+import de.oswaldpitscheider.hivedirector.core.model.DeviceIdProvider
 import de.oswaldpitscheider.hivedirector.core.model.TimeEntry
 import de.oswaldpitscheider.hivedirector.core.model.TimeZoneProvider
 import de.oswaldpitscheider.hivedirector.core.model.calculation.PersonChoices
@@ -81,6 +82,7 @@ class TimeEntryEditViewModel @AssistedInject constructor(
     colonies: ColonyRepository,
     persons: PersonRepository,
     private val settings: SettingsRepository,
+    private val devices: DeviceIdProvider,
     clock: Clock,
     zones: TimeZoneProvider,
 ) : ViewModel() {
@@ -114,8 +116,10 @@ class TimeEntryEditViewModel @AssistedInject constructor(
             viewModelScope.launch {
                 val entry = entries.observe(id).first()
                 val mine = settings.myPerson.first()
+                // TT-06, VL-07: the owner's device and the device that made the entry may change it.
+                val device = devices.deviceId()
                 _state.update {
-                    if (entry == null) it.copy(loading = false, closed = true) else it.copy(loading = false, form = entry.toForm(), readOnly = entry.personId != mine)
+                    if (entry == null) it.copy(loading = false, closed = true) else it.copy(loading = false, form = entry.toForm(), readOnly = entry.personId != mine && entry.createdBy != device)
                 }
             }
         }

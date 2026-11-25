@@ -1,6 +1,6 @@
 # 0070 – Person Folders, and Vehicles in the Beekeeping File
 
-Date: 2026-11-12. Status: accepted. Carries out [ADR 0032](0032-sync-format-2.md) for the person area.
+Date: 2026-11-12. Status: accepted. Extended by [0092](0092-the-creating-device-may-change-an-entry-for-another-person.md). Carries out [ADR 0032](0032-sync-format-2.md) for the person area.
 
 ## Context
 [ADR 0032](0032-sync-format-2.md) splits the data into the beekeeping, person and business areas, each with a folder, so that staff see only their own hours and trips. M25 brings the first person records: time entries and trips. A trip needs a vehicle, and every driver must see the vehicles, but the vehicles are not secret.

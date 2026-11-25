@@ -304,6 +304,8 @@ data class TimeEntryEntity(
     val apiaryId: UUID?,
     val colonyId: UUID?,
     val notes: String?,
+    /** Since version 25 (TT-06). */
+    val createdBy: UUID?,
 )
 
 /** Since version 11 (VL-02): a trip with a vehicle. */
@@ -321,6 +323,8 @@ data class TripEntity(
     val toApiaryId: UUID?,
     val toText: String?,
     val purpose: String?,
+    /** Since version 25 (VL-07). */
+    val createdBy: UUID?,
 )
 
 @Entity(tableName = "harvest_batch", primaryKeys = ["id"], indices = [Index("containerId")])

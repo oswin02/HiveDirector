@@ -91,6 +91,18 @@ class RoomLogbookRepositoryTest : DatabaseTest() {
     }
 
     @Test
+    fun `VL-07 a trip remembers the device that made it, and a change does not move it`() = runTest {
+        val saved = trip(vehicle(), today, 10)
+        assertEquals(device, saved.createdBy)
+        later()
+
+        val changed = (trips.update(saved.meta.id, TripInput(today, saved.vehicleId, 12)) as WriteResult.Saved).value
+
+        assertEquals(device, changed.createdBy)
+        assertEquals(device, trips.observe(saved.meta.id).first()?.createdBy)
+    }
+
+    @Test
     fun `VL-07 a trip can be changed, its person stays, and deleted as a tombstone`() = runTest {
         val saved = trip(vehicle(), today, 10)
         later()

@@ -629,4 +629,31 @@ class MigrationTest {
         }
         db.close()
     }
+
+    @Test
+    fun `TT-06 migration 24 to 25 adds the creating device to time entries and trips, empty, and keeps them`() {
+        helper.createDatabase(DB_NAME, 24).apply {
+            execSQL(
+                "INSERT INTO time_entry (personId, date, durationMinutes, activity, id, version, updatedAt, updatedBy, syncedVersion) " +
+                    "VALUES ('p1', '2026-06-01', 90, 'INSPECTION', 't1', 2, 1760000000000, 'd1', 2)",
+            )
+            execSQL(
+                "INSERT INTO trip (personId, vehicleId, date, distanceKm, id, version, updatedAt, updatedBy, syncedVersion) " +
+                    "VALUES ('p1', 'v1', '2026-06-01', 12, 'r1', 3, 1760000000000, 'd1', 3)",
+            )
+            close()
+        }
+
+        val db = helper.runMigrationsAndValidate(DB_NAME, 25, true, *HiveDirectorDatabase.MIGRATIONS)
+
+        db.query("SELECT durationMinutes, createdBy, version, syncedVersion FROM time_entry").use {
+            it.moveToFirst()
+            assertEquals(listOf("90", null, "2", "2"), (0 until it.columnCount).map(it::getString))
+        }
+        db.query("SELECT distanceKm, createdBy, version, syncedVersion FROM trip").use {
+            it.moveToFirst()
+            assertEquals(listOf("12", null, "3", "3"), (0 until it.columnCount).map(it::getString))
+        }
+        db.close()
+    }
 }

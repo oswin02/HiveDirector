@@ -22,6 +22,8 @@ data class Trip(
     val toApiaryId: UUID? = null,
     val toText: String? = null,
     val purpose: String? = null,
+    /** VL-07: the device that made the trip, as [TimeEntry.createdBy]. */
+    val createdBy: UUID? = null,
 ) : SyncedRecord {
     override val parentId: UUID? get() = null
 }

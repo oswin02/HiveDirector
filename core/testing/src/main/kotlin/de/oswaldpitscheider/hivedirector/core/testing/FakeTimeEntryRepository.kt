@@ -22,7 +22,7 @@ class FakeTimeEntryRepository : TimeEntryRepository {
 
     override fun observePersons(): Flow<Set<UUID>> = entries.map { list -> list.map { it.personId }.toSet() }
 
-    override suspend fun create(person: UUID, input: TimeEntryInput): WriteResult<TimeEntry> = when (val result = input.toEntity(testMeta(), person, TODAY)) {
+    override suspend fun create(person: UUID, input: TimeEntryInput): WriteResult<TimeEntry> = when (val result = input.toEntity(testMeta(), person, TODAY, TEST_DEVICE)) {
         is Validated.Invalid -> WriteResult.Rejected(result.errors)
         is Validated.Valid -> {
             entries.value = entries.value + result.value
@@ -32,7 +32,7 @@ class FakeTimeEntryRepository : TimeEntryRepository {
 
     override suspend fun update(id: UUID, input: TimeEntryInput): WriteResult<TimeEntry> {
         val existing = entries.value.find { it.meta.id == id } ?: return WriteResult.NotFound
-        return when (val result = input.toEntity(existing.meta.touch(CHANGED_AT, TEST_DEVICE), existing.personId, TODAY)) {
+        return when (val result = input.toEntity(existing.meta.touch(CHANGED_AT, TEST_DEVICE), existing.personId, TODAY, existing.createdBy)) {
             is Validated.Invalid -> WriteResult.Rejected(result.errors)
             is Validated.Valid -> {
                 entries.value = entries.value.map { if (it.meta.id == id) result.value else it }

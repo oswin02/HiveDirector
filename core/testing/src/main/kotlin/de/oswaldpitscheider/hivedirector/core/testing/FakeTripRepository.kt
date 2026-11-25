@@ -22,7 +22,7 @@ class FakeTripRepository : TripRepository {
 
     override fun observe(id: UUID): Flow<Trip?> = trips.map { list -> list.find { it.meta.id == id } }
 
-    override suspend fun create(person: UUID, input: TripInput): WriteResult<Trip> = when (val result = input.toEntity(testMeta(), person, TODAY)) {
+    override suspend fun create(person: UUID, input: TripInput): WriteResult<Trip> = when (val result = input.toEntity(testMeta(), person, TODAY, TEST_DEVICE)) {
         is Validated.Invalid -> WriteResult.Rejected(result.errors)
         is Validated.Valid -> {
             trips.value = trips.value + result.value
@@ -32,7 +32,7 @@ class FakeTripRepository : TripRepository {
 
     override suspend fun update(id: UUID, input: TripInput): WriteResult<Trip> {
         val existing = trips.value.find { it.meta.id == id } ?: return WriteResult.NotFound
-        return when (val result = input.toEntity(existing.meta.touch(CHANGED_AT, TEST_DEVICE), existing.personId, TODAY)) {
+        return when (val result = input.toEntity(existing.meta.touch(CHANGED_AT, TEST_DEVICE), existing.personId, TODAY, existing.createdBy)) {
             is Validated.Invalid -> WriteResult.Rejected(result.errors)
             is Validated.Valid -> {
                 trips.value = trips.value.map { if (it.meta.id == id) result.value else it }

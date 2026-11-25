@@ -153,7 +153,7 @@ object SyncFixtures {
     /** Format 10 (VL-01): a vehicle, in the beekeeping file. */
     val vehicle = Vehicle(meta(28), "Transporter", "BZ 123 AB", active = true)
     /** Format 10 (TT-01): working time of [person], in the person file. */
-    val timeEntry = TimeEntry(meta(29), person.meta.id, LocalDate.of(2026, 8, 1), 135, ActivityType.INSPECTION, apiary.meta.id, null, "Honigraum")
+    val timeEntry = TimeEntry(meta(29), person.meta.id, LocalDate.of(2026, 8, 1), 135, ActivityType.INSPECTION, apiary.meta.id, null, "Honigraum", createdBy = DEVICE_B)
     /** Format 10 (VL-02): a trip of [person] with the [vehicle]. */
     val trip = Trip(
         meta(30), person.meta.id, vehicle.meta.id, LocalDate.of(2026, 8, 1), 42, 10_000, 10_042, apiary.meta.id, null, null, "Lager", "Honigraum",

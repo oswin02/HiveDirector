@@ -17,6 +17,8 @@ data class TimeEntry(
     /** Soft reference, not together with [apiaryId]. */
     val colonyId: UUID? = null,
     val notes: String? = null,
+    /** TT-06: the device that made the entry, which may change it also for another person; never changes, missing before ADR 0092. */
+    val createdBy: UUID? = null,
 ) : SyncedRecord {
     override val parentId: UUID? get() = null
 
