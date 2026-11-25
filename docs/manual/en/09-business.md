@@ -18,7 +18,7 @@ Business data (bookings, customers, sales, prices) lies in a folder of its own, 
 
 Under **Business** → **Time** you record your working hours.
 
-1. Tap **+** and choose date, hours and minutes and the **Activity** (inspection, treatment, harvest, honey processing, feeding, work at the apiary, workshop, administration or other). Optionally choose an apiary or a colony.
+1. Tap **+**. The **Person** is already the one using the device (**This is me**); you can choose another, for example when you enter hours for someone else. Then choose date, hours and minutes and the **Activity** (inspection, treatment, harvest, honey processing, feeding, work at the apiary, workshop, administration or other). Optionally choose an apiary or a colony.
 2. Instead of entering hours, you start the **Timer** with the activity. When you stop it, the entry opens with the elapsed time, rounded up to whole minutes, which you can still change. Only one timer runs per phone.
 3. The list shows one month with the sum, you page from month to month and see sums per activity and apiary. With the share symbol you export the month or the year as a CSV file.
 
@@ -34,7 +34,7 @@ The app records only the hours you enter or start with the timer, and no places.
 Under **Logbook** you record trips, for example to the apiary.
 
 1. Add a **Vehicle** in the menu (name, optionally licence plate).
-2. Tap **+** (**Add trip**), choose vehicle and date and enter the distance in kilometres, or the odometer reading at the start and at the end. The start reading is proposed from the last trip.
+2. Tap **+** (**Add trip**). The **Person** is already the device's person and can be changed. Choose vehicle and date and enter the distance in kilometres, or the odometer reading at the start and at the end. The start reading is proposed from the last trip.
 3. Enter **From** and **To** (an apiary or text) and the **Purpose**. The last five purposes are offered.
 4. **Save**.
 

@@ -11,6 +11,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import de.oswaldpitscheider.hivedirector.core.ui.R as UiR
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -26,6 +27,7 @@ import de.oswaldpitscheider.hivedirector.core.ui.component.FormTextField
 import de.oswaldpitscheider.hivedirector.core.ui.component.PickerField
 import de.oswaldpitscheider.hivedirector.core.ui.layout.ReadableScaffold
 import de.oswaldpitscheider.hivedirector.core.ui.state.LoadingIndicator
+import java.util.UUID
 
 /** Records working time, or edits an entry (TT-01 to TT-03, TT-06). */
 @Composable
@@ -50,6 +52,15 @@ internal fun TimeEntryEditScreen(
             modifier = Modifier.padding(padding).verticalScroll(rememberScrollState()).padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
+            if (state.isNew) {
+                DropdownField(
+                    label = stringResource(UiR.string.core_ui_person),
+                    options = listOf<Pair<UUID?, String>>(null to stringResource(R.string.time_person_choose)) + state.personOptions,
+                    selected = form.personId,
+                    onSelect = { viewModel.update(form.copy(personId = it)) },
+                    error = if (state.personMissing) stringResource(R.string.time_person_missing) else null,
+                )
+            }
             DateField(
                 label = stringResource(R.string.time_date),
                 date = form.date,
@@ -90,9 +101,6 @@ internal fun TimeEntryEditScreen(
                 onSelect = { viewModel.update(form.copy(subject = it)) },
             )
             FormTextField(stringResource(R.string.time_notes), form.notes, { viewModel.update(form.copy(notes = it)) }, singleLine = false)
-            if (state.thisIsMeMissing) {
-                Text(stringResource(R.string.time_this_is_me), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
-            }
             if (state.readOnly) {
                 Text(stringResource(R.string.time_read_only), style = MaterialTheme.typography.bodyMedium)
             } else {

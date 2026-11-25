@@ -3,6 +3,7 @@ package de.oswaldpitscheider.hivedirector.feature.logbook
 import de.oswaldpitscheider.hivedirector.core.model.Trip
 import de.oswaldpitscheider.hivedirector.core.model.validation.ValidationError
 import de.oswaldpitscheider.hivedirector.core.testing.FakeApiaryRepository
+import de.oswaldpitscheider.hivedirector.core.testing.FakePersonRepository
 import de.oswaldpitscheider.hivedirector.core.testing.FakeSettingsRepository
 import de.oswaldpitscheider.hivedirector.core.testing.FakeTripRepository
 import de.oswaldpitscheider.hivedirector.core.testing.FakeVehicleRepository
@@ -16,6 +17,7 @@ import de.oswaldpitscheider.hivedirector.core.testing.testMeta
 import de.oswaldpitscheider.hivedirector.core.testing.vehicle
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.extension.RegisterExtension
@@ -33,7 +35,9 @@ class TripEditViewModelTest {
     private val vehicles = FakeVehicleRepository()
     private val apiaries = FakeApiaryRepository()
     private val settings = FakeSettingsRepository()
+    private val persons = FakePersonRepository()
     private val hans = person("Hans")
+    private val anna = person("Anna")
     private val pickup = vehicle("Pickup")
     private val old = vehicle("Old van", active = false)
     private val linde = apiary("Linde")
@@ -41,12 +45,13 @@ class TripEditViewModelTest {
     init {
         vehicles.vehicles.value = listOf(pickup, old)
         apiaries.apiaries.value = listOf(linde)
+        persons.persons.value = listOf(anna, hans)
         settings.myPerson.value = hans.meta.id
     }
 
-    private fun new() = TripEditViewModel(null, trips, vehicles, apiaries, settings, TEST_CLOCK, TEST_ZONE)
+    private fun new() = TripEditViewModel(null, trips, vehicles, apiaries, persons, settings, TEST_CLOCK, TEST_ZONE)
 
-    private fun existing(trip: Trip) = TripEditViewModel(trip.meta.id, trips, vehicles, apiaries, settings, TEST_CLOCK, TEST_ZONE)
+    private fun existing(trip: Trip) = TripEditViewModel(trip.meta.id, trips, vehicles, apiaries, persons, settings, TEST_CLOCK, TEST_ZONE)
 
     private fun trip(date: String = "2026-09-01", km: Int = 10, vehicle: UUID = pickup.meta.id, start: Int? = null, end: Int? = null, purpose: String? = null) =
         Trip(testMeta(), hans.meta.id, vehicle, LocalDate.parse(date), km, start, end, purpose = purpose)
@@ -76,15 +81,43 @@ class TripEditViewModelTest {
     }
 
     @Test
-    fun `VL-02 without a person on this device nothing is saved`() {
+    fun `VL-02 a new trip has the person of the device preselected, among the active persons`() {
+        val inactive = person("Karl", active = false)
+        persons.persons.value = listOf(anna, hans, inactive)
+
+        val state = new().state.value
+
+        assertEquals(hans.meta.id, state.form.personId)
+        assertEquals(listOf(anna.meta.id to "Anna", hans.meta.id to "Hans"), state.personOptions)
+    }
+
+    @Test
+    fun `VL-02 another person can be chosen, and the trip is saved for them`() {
+        val viewModel = new()
+        viewModel.update(viewModel.state.value.form.copy(personId = anna.meta.id, vehicleId = pickup.meta.id, distance = "5"))
+
+        viewModel.save()
+
+        assertEquals(anna.meta.id, trips.trips.value.single().personId)
+    }
+
+    @Test
+    fun `VL-02 without a person on this device one is chosen, and without one nothing is saved`() {
         settings.myPerson.value = null
         val viewModel = new()
         viewModel.update(viewModel.state.value.form.copy(vehicleId = pickup.meta.id, distance = "5"))
+        assertNull(viewModel.state.value.form.personId)
 
         viewModel.save()
 
         assertTrue(trips.trips.value.isEmpty())
-        assertTrue(viewModel.state.value.thisIsMeMissing)
+        assertTrue(viewModel.state.value.personMissing)
+
+        viewModel.update(viewModel.state.value.form.copy(personId = anna.meta.id))
+        assertFalse(viewModel.state.value.personMissing)
+        viewModel.save()
+
+        assertEquals(anna.meta.id, trips.trips.value.single().personId)
     }
 
     @Test

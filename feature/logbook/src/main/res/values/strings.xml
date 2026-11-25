@@ -14,7 +14,8 @@
     <string name="logbook_by_person">By person</string>
     <string name="logbook_empty">No trips recorded in this year yet.</string>
     <string name="logbook_no_vehicles">Add a vehicle first to record trips.</string>
-    <string name="logbook_this_is_me">Choose \"This is me\" under More → People to record your own trips.</string>
+    <string name="logbook_person_choose">Choose a person</string>
+    <string name="logbook_person_missing">Choose the person this trip is for.</string>
     <string name="logbook_disclaimer">This is the operation\'s own record. The app does not claim that it meets the formal requirements of an official logbook of the tax authority.</string>
     <string name="logbook_unknown_person">Unknown person</string>
     <string name="logbook_unknown_vehicle">Unknown vehicle</string>

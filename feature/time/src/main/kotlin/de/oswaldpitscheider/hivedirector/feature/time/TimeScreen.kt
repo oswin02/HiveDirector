@@ -84,7 +84,7 @@ internal fun TimeScreen(
         topBar = {
             AppTopBar(stringResource(R.string.time_title), onBack = onBack) {
                 ShareAction(ShareFormat.CSV, onClick = viewModel::export)
-                AddAction(stringResource(R.string.time_add), onClick = onAdd, enabled = state.canAdd)
+                AddAction(stringResource(R.string.time_add), onClick = onAdd)
             }
         },
     ) { padding ->
@@ -97,7 +97,6 @@ internal fun TimeScreen(
             item { TimerCard(state, viewModel::startTimer, viewModel::stopTimer) }
             item { Period(state, viewModel) }
             item { Totals(state) }
-            if (state.thisIsMeMissing) item { Text(stringResource(R.string.time_this_is_me), style = MaterialTheme.typography.bodySmall) }
             if (state.rows.isEmpty()) {
                 item { Text(stringResource(R.string.time_empty), style = MaterialTheme.typography.bodyMedium) }
             } else {

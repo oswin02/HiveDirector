@@ -33,7 +33,7 @@ An operation with staff wants to know how many hours go into which apiary and ho
 ### Time Tracking
 | ID | Criterion |
 |---|---|
-| TT-01 | A time entry has the person, a date that is not in the future, a duration of 1 to 1440 minutes, an activity, optionally an apiary or a colony (not both), and notes. The person is the device's person (WA-02) and cannot be changed on a normal device; a device that has connected other persons' folders offers the choice. |
+| TT-01 | A time entry has the person, a date that is not in the future, a duration of 1 to 1440 minutes, an activity, optionally an apiary or a colony (not both), and notes. The form offers the active persons to choose from (WA-02); a new entry has the device's person preselected, and when the device has none, no one, so that saving asks for a choice. |
 | TT-02 | The activities are a fixed list: inspection, treatment, harvest, honey processing, feeding, work at the apiary, workshop, administration, other. The list is not editable. |
 | TT-03 | The duration is entered in hours and minutes. Alternatively the beekeeper starts a timer with an activity and optionally an apiary, and stops it later; the stop opens the entry with the elapsed time rounded up to whole minutes, which can be changed before saving. Only one timer runs per device. It is stored on the device and survives a restart of the app. A timer older than 24 hours is not turned into an entry: the stop asks for the duration. |
 | TT-04 | The list of the time entries is newest first, one month at a time with the sum of the month; it shows the entries of the device's person. Where the device has records of other persons, a filter chooses one person or all. |
@@ -46,7 +46,7 @@ An operation with staff wants to know how many hours go into which apiary and ho
 | ID | Criterion |
 |---|---|
 | VL-01 | Vehicles are added, renamed and marked inactive in the logbook: a name of 1 to 60 characters and optionally the licence plate. An inactive vehicle is no longer offered but stays on the trips. |
-| VL-02 | A trip has the person, the vehicle, a date that is not in the future, the distance, optionally the odometer reading at the start and at the end, a start and a destination, and a purpose. Start and destination are an apiary or free text. The person is the device's person as in TT-01. |
+| VL-02 | A trip has the person, the vehicle, a date that is not in the future, the distance, optionally the odometer reading at the start and at the end, a start and a destination, and a purpose. Start and destination are an apiary or free text. The person is chosen as in TT-01 (the device's person preselected). |
 | VL-03 | The distance is entered in whole kilometres, or it is the difference of the two odometer readings, which must then both be given with the end not below the start. A distance of 0 is refused. |
 | VL-04 | After choosing the vehicle the start reading is suggested from the end reading of the vehicle's latest trip. |
 | VL-05 | The purpose is free text; the last five purposes are offered for a quick choice. |

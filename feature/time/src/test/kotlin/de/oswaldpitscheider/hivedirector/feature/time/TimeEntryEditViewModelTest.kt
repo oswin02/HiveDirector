@@ -5,6 +5,7 @@ import de.oswaldpitscheider.hivedirector.core.model.TimeEntry
 import de.oswaldpitscheider.hivedirector.core.model.validation.ValidationError
 import de.oswaldpitscheider.hivedirector.core.testing.FakeApiaryRepository
 import de.oswaldpitscheider.hivedirector.core.testing.FakeColonyRepository
+import de.oswaldpitscheider.hivedirector.core.testing.FakePersonRepository
 import de.oswaldpitscheider.hivedirector.core.testing.FakeSettingsRepository
 import de.oswaldpitscheider.hivedirector.core.testing.FakeTimeEntryRepository
 import de.oswaldpitscheider.hivedirector.core.testing.MainDispatcherExtension
@@ -34,19 +35,22 @@ class TimeEntryEditViewModelTest {
     private val apiaries = FakeApiaryRepository()
     private val colonies = FakeColonyRepository()
     private val settings = FakeSettingsRepository()
+    private val persons = FakePersonRepository()
     private val hans = person("Hans")
+    private val anna = person("Anna")
     private val linde = apiary("Linde")
     private val akazie = colony("Akazie")
 
     init {
         apiaries.apiaries.value = listOf(linde)
         colonies.colonies.value = listOf(akazie)
+        persons.persons.value = listOf(anna, hans)
         settings.myPerson.value = hans.meta.id
     }
 
-    private fun new(prefill: TimerPrefill? = null) = TimeEntryEditViewModel(null, prefill, entries, apiaries, colonies, settings, TEST_CLOCK, TEST_ZONE)
+    private fun new(prefill: TimerPrefill? = null) = TimeEntryEditViewModel(null, prefill, entries, apiaries, colonies, persons, settings, TEST_CLOCK, TEST_ZONE)
 
-    private fun existing(entry: TimeEntry) = TimeEntryEditViewModel(entry.meta.id, null, entries, apiaries, colonies, settings, TEST_CLOCK, TEST_ZONE)
+    private fun existing(entry: TimeEntry) = TimeEntryEditViewModel(entry.meta.id, null, entries, apiaries, colonies, persons, settings, TEST_CLOCK, TEST_ZONE)
 
     @Test
     fun `TT-01 a new entry starts today, with no duration and no activity`() {
@@ -121,15 +125,43 @@ class TimeEntryEditViewModelTest {
     }
 
     @Test
-    fun `TT-01 without This is me there is no person to save for`() {
-        settings.myPerson.value = null
+    fun `TT-01 a new entry has the person of the device preselected, among the active persons`() {
+        val inactive = person("Karl", active = false)
+        persons.persons.value = listOf(anna, hans, inactive)
+
+        val state = new().state.value
+
+        assertEquals(hans.meta.id, state.form.personId)
+        assertEquals(listOf(anna.meta.id to "Anna", hans.meta.id to "Hans"), state.personOptions)
+    }
+
+    @Test
+    fun `TT-01 another person can be chosen, and the entry is saved for them`() {
         val viewModel = new()
-        viewModel.update(viewModel.state.value.form.copy(minutes = "10", activity = ActivityType.OTHER))
+        viewModel.update(viewModel.state.value.form.copy(personId = anna.meta.id, minutes = "20", activity = ActivityType.OTHER))
 
         viewModel.save()
 
-        assertTrue(viewModel.state.value.thisIsMeMissing)
+        assertEquals(anna.meta.id, entries.entries.value.single().personId)
+    }
+
+    @Test
+    fun `TT-01 without This is me a person is chosen, and without one nothing is saved`() {
+        settings.myPerson.value = null
+        val viewModel = new()
+        viewModel.update(viewModel.state.value.form.copy(minutes = "10", activity = ActivityType.OTHER))
+        assertNull(viewModel.state.value.form.personId)
+
+        viewModel.save()
+
+        assertTrue(viewModel.state.value.personMissing)
         assertTrue(entries.entries.value.isEmpty())
+
+        viewModel.update(viewModel.state.value.form.copy(personId = anna.meta.id))
+        assertFalse(viewModel.state.value.personMissing)
+        viewModel.save()
+
+        assertEquals(anna.meta.id, entries.entries.value.single().personId)
     }
 
     @Test
@@ -186,7 +218,7 @@ class TimeEntryEditViewModelTest {
 
     @Test
     fun `TT-06 an entry that is gone closes the form`() {
-        val viewModel = TimeEntryEditViewModel(UUID.randomUUID(), null, entries, apiaries, colonies, settings, TEST_CLOCK, TEST_ZONE)
+        val viewModel = TimeEntryEditViewModel(UUID.randomUUID(), null, entries, apiaries, colonies, persons, settings, TEST_CLOCK, TEST_ZONE)
 
         assertTrue(viewModel.state.value.closed)
     }

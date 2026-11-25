@@ -22,6 +22,7 @@ import de.oswaldpitscheider.hivedirector.core.model.validation.ValidationError
 import de.oswaldpitscheider.hivedirector.core.ui.component.AppTopBar
 import de.oswaldpitscheider.hivedirector.core.ui.component.ConfirmDeleteDialog
 import de.oswaldpitscheider.hivedirector.core.ui.component.DateField
+import de.oswaldpitscheider.hivedirector.core.ui.R as UiR
 import de.oswaldpitscheider.hivedirector.core.ui.component.DropdownField
 import de.oswaldpitscheider.hivedirector.core.ui.component.FormActions
 import de.oswaldpitscheider.hivedirector.core.ui.component.FormTextField
@@ -53,6 +54,15 @@ internal fun TripEditScreen(
             modifier = Modifier.padding(padding).verticalScroll(rememberScrollState()).padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
+            if (state.isNew) {
+                DropdownField(
+                    label = stringResource(UiR.string.core_ui_person),
+                    options = listOf<Pair<UUID?, String>>(null to stringResource(R.string.logbook_person_choose)) + state.personOptions,
+                    selected = form.personId,
+                    onSelect = { viewModel.update(form.copy(personId = it)) },
+                    error = if (state.personMissing) stringResource(R.string.logbook_person_missing) else null,
+                )
+            }
             DateField(
                 label = stringResource(R.string.trip_date),
                 date = form.date,
@@ -119,9 +129,6 @@ internal fun TripEditScreen(
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.horizontalScroll(rememberScrollState())) {
                     state.purposes.forEach { purpose -> AssistChip(onClick = { viewModel.update(form.copy(purpose = purpose)) }, label = { Text(purpose) }) }
                 }
-            }
-            if (state.thisIsMeMissing) {
-                Text(stringResource(R.string.logbook_this_is_me), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
             }
             if (state.readOnly) {
                 Text(stringResource(R.string.trip_read_only), style = MaterialTheme.typography.bodyMedium)

@@ -7,10 +7,13 @@ import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
 import dagger.hilt.android.lifecycle.HiltViewModel
 import de.oswaldpitscheider.hivedirector.core.model.Clock
+import de.oswaldpitscheider.hivedirector.core.model.Person
 import de.oswaldpitscheider.hivedirector.core.model.TimeZoneProvider
 import de.oswaldpitscheider.hivedirector.core.model.Trip
+import de.oswaldpitscheider.hivedirector.core.model.calculation.PersonChoices
 import de.oswaldpitscheider.hivedirector.core.model.calculation.TripSuggestions
 import de.oswaldpitscheider.hivedirector.core.model.repository.ApiaryRepository
+import de.oswaldpitscheider.hivedirector.core.model.repository.PersonRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.SettingsRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.TripRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.VehicleRepository
@@ -38,6 +41,8 @@ data class TripForm(
     val toApiaryId: UUID? = null,
     val toText: String = "",
     val purpose: String = "",
+    /** VL-02: the person the trip is for. */
+    val personId: UUID? = null,
 )
 
 enum class TripField { DATE, VEHICLE, DISTANCE, READINGS }
@@ -50,15 +55,19 @@ data class TripEditState(
     val errors: Map<TripField, ValidationError> = emptyMap(),
     val confirmingDelete: Boolean = false,
     val closed: Boolean = false,
-    /** VL-02: a new trip is for this device's person, and there is none. */
-    val thisIsMeMissing: Boolean = false,
+    /** VL-02: a new trip was saved without a person chosen. */
+    val personMissing: Boolean = false,
+    val people: List<Person> = emptyList(),
     val vehicles: List<Pair<UUID, String>> = emptyList(),
     val apiaries: List<Pair<UUID, String>> = emptyList(),
     /** VL-05 */
     val purposes: List<String> = emptyList(),
     /** VL-07: the trip belongs to another person than the device's; it is shown, not changed. */
     val readOnly: Boolean = false,
-)
+) {
+    /** VL-02: the active persons to choose from, id to name. */
+    val personOptions: List<Pair<UUID, String>> get() = PersonChoices.of(people, form.personId).map { it.meta.id to it.name }
+}
 
 /** Records a trip when [id] is null, otherwise edits it (VL-02 to VL-05, VL-07). */
 @HiltViewModel(assistedFactory = TripEditViewModel.Factory::class)
@@ -67,6 +76,7 @@ class TripEditViewModel @AssistedInject constructor(
     private val trips: TripRepository,
     vehicles: VehicleRepository,
     apiaries: ApiaryRepository,
+    persons: PersonRepository,
     private val settings: SettingsRepository,
     clock: Clock,
     zones: TimeZoneProvider,
@@ -86,6 +96,7 @@ class TripEditViewModel @AssistedInject constructor(
     private var known: List<Trip> = emptyList()
 
     init {
+        viewModelScope.launch { persons.observeAll().collect { people -> _state.update { it.copy(people = people) } } }
         viewModelScope.launch {
             known = trips.observeAll().first()
             val all = vehicles.observeAll().first()
@@ -98,7 +109,11 @@ class TripEditViewModel @AssistedInject constructor(
                     purposes = TripSuggestions.purposes(known),
                 )
             }
-            if (id != null) {
+            if (id == null) {
+                // VL-02: a new trip gets the person using this device, when there is one.
+                val me = settings.myPerson.first()
+                _state.update { it.copy(form = it.form.copy(personId = it.form.personId ?: me)) }
+            } else {
                 val mine = settings.myPerson.first()
                 _state.update {
                     if (entry == null) it.copy(loading = false, closed = true) else it.copy(loading = false, form = entry.toForm(), readOnly = entry.personId != mine)
@@ -107,7 +122,7 @@ class TripEditViewModel @AssistedInject constructor(
         }
     }
 
-    fun update(form: TripForm) = _state.update { if (it.readOnly) it else it.copy(form = form, thisIsMeMissing = false) }
+    fun update(form: TripForm) = _state.update { if (it.readOnly) it else it.copy(form = form, personMissing = false) }
 
     /** VL-04: the start reading is suggested from the latest trip of the vehicle, unless one is typed already. */
     fun chooseVehicle(vehicle: UUID?) {
@@ -136,9 +151,9 @@ class TripEditViewModel @AssistedInject constructor(
                 purpose = form.purpose,
             )
             val result = if (id == null) {
-                val person = settings.myPerson.first()
+                val person = form.personId
                 if (person == null) {
-                    _state.update { it.copy(thisIsMeMissing = true) }
+                    _state.update { it.copy(personMissing = true) }
                     return@launch
                 }
                 trips.create(person, input)
@@ -189,4 +204,5 @@ private fun Trip.toForm() = TripForm(
     toApiaryId = toApiaryId,
     toText = toText.orEmpty(),
     purpose = purpose.orEmpty(),
+    personId = personId,
 )

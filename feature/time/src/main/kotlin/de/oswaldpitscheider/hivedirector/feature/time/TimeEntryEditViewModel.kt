@@ -7,11 +7,14 @@ import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
 import dagger.hilt.android.lifecycle.HiltViewModel
 import de.oswaldpitscheider.hivedirector.core.model.ActivityType
+import de.oswaldpitscheider.hivedirector.core.model.Person
 import de.oswaldpitscheider.hivedirector.core.model.Clock
 import de.oswaldpitscheider.hivedirector.core.model.TimeEntry
 import de.oswaldpitscheider.hivedirector.core.model.TimeZoneProvider
+import de.oswaldpitscheider.hivedirector.core.model.calculation.PersonChoices
 import de.oswaldpitscheider.hivedirector.core.model.repository.ApiaryRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.ColonyRepository
+import de.oswaldpitscheider.hivedirector.core.model.repository.PersonRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.SettingsRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.TimeEntryRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.WriteResult
@@ -43,6 +46,8 @@ data class TimeForm(
     val activity: ActivityType? = null,
     val subject: TimeSubject = TimeSubject.None,
     val notes: String = "",
+    /** TT-01: the person the entry is for. */
+    val personId: UUID? = null,
 )
 
 enum class TimeField { DATE, DURATION, ACTIVITY }
@@ -55,12 +60,16 @@ data class TimeEntryEditState(
     val errors: Map<TimeField, ValidationError> = emptyMap(),
     val confirmingDelete: Boolean = false,
     val closed: Boolean = false,
-    /** TT-01: a new entry is for this device's person, and there is none. */
-    val thisIsMeMissing: Boolean = false,
+    /** TT-01: a new entry was saved without a person chosen. */
+    val personMissing: Boolean = false,
+    val people: List<Person> = emptyList(),
     val subjects: List<Pair<TimeSubject, String>> = emptyList(),
     /** TT-06: the entry belongs to another person than the device's; it is shown, not changed. */
     val readOnly: Boolean = false,
-)
+) {
+    /** TT-01: the active persons to choose from, id to name. */
+    val personOptions: List<Pair<UUID, String>> get() = PersonChoices.of(people, form.personId).map { it.meta.id to it.name }
+}
 
 /** Records working time when [id] is null, otherwise edits an entry (TT-01 to TT-03, TT-06). [prefill] comes from the timer. */
 @HiltViewModel(assistedFactory = TimeEntryEditViewModel.Factory::class)
@@ -70,6 +79,7 @@ class TimeEntryEditViewModel @AssistedInject constructor(
     private val entries: TimeEntryRepository,
     apiaries: ApiaryRepository,
     colonies: ColonyRepository,
+    persons: PersonRepository,
     private val settings: SettingsRepository,
     clock: Clock,
     zones: TimeZoneProvider,
@@ -93,7 +103,14 @@ class TimeEntryEditViewModel @AssistedInject constructor(
             val colonyNames = colonies.observeDisplayNames().first().entries.sortedBy { it.value }.map { TimeSubject.Colony(it.key) as TimeSubject to it.value }
             _state.update { it.copy(subjects = places + colonyNames) }
         }
-        if (id != null) {
+        viewModelScope.launch { persons.observeAll().collect { people -> _state.update { it.copy(people = people) } } }
+        if (id == null) {
+            // TT-01: a new entry gets the person using this device, when there is one.
+            viewModelScope.launch {
+                val me = settings.myPerson.first()
+                _state.update { it.copy(form = it.form.copy(personId = it.form.personId ?: me)) }
+            }
+        } else {
             viewModelScope.launch {
                 val entry = entries.observe(id).first()
                 val mine = settings.myPerson.first()
@@ -104,7 +121,7 @@ class TimeEntryEditViewModel @AssistedInject constructor(
         }
     }
 
-    fun update(form: TimeForm) = _state.update { if (it.readOnly) it else it.copy(form = form, thisIsMeMissing = false) }
+    fun update(form: TimeForm) = _state.update { if (it.readOnly) it else it.copy(form = form, personMissing = false) }
 
     fun save() {
         if (_state.value.readOnly) return
@@ -113,9 +130,9 @@ class TimeEntryEditViewModel @AssistedInject constructor(
             val minutes = minutesOf(form)
             val input = TimeEntryInput(form.date, minutes, form.activity, (form.subject as? TimeSubject.Apiary)?.id, (form.subject as? TimeSubject.Colony)?.id, form.notes)
             val result = if (id == null) {
-                val person = settings.myPerson.first()
+                val person = form.personId
                 if (person == null) {
-                    _state.update { it.copy(thisIsMeMissing = true) }
+                    _state.update { it.copy(personMissing = true) }
                     return@launch
                 }
                 entries.create(person, input)
@@ -174,4 +191,5 @@ private fun TimeEntry.toForm() = TimeForm(
     activity = activity,
     subject = apiaryId?.let { TimeSubject.Apiary(it) } ?: colonyId?.let { TimeSubject.Colony(it) } ?: TimeSubject.None,
     notes = notes.orEmpty(),
+    personId = personId,
 )

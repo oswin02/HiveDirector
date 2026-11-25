@@ -13,7 +13,8 @@
     <string name="time_by_person">Nach Person</string>
     <string name="time_no_apiary">Kein Stand</string>
     <string name="time_empty">In diesem Zeitraum sind noch keine Stunden erfasst.</string>
-    <string name="time_this_is_me">Wähle unter Mehr → Personen „Das bin ich“, um deine eigenen Stunden zu erfassen.</string>
+    <string name="time_person_choose">Person wählen</string>
+    <string name="time_person_missing">Wähle die Person, für die die Zeit eingetragen wird.</string>
     <string name="time_timer">Stoppuhr</string>
     <string name="time_timer_start">Stoppuhr starten</string>
     <string name="time_timer_stop">Stoppuhr beenden</string>

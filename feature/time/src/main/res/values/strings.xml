@@ -13,7 +13,8 @@
     <string name="time_by_person">By person</string>
     <string name="time_no_apiary">No apiary</string>
     <string name="time_empty">No hours recorded in this period yet.</string>
-    <string name="time_this_is_me">Choose \"This is me\" under More → People to record your own hours.</string>
+    <string name="time_person_choose">Choose a person</string>
+    <string name="time_person_missing">Choose the person this time is for.</string>
     <string name="time_timer">Timer</string>
     <string name="time_timer_start">Start timer</string>
     <string name="time_timer_stop">Stop timer</string>

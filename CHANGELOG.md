@@ -18,10 +18,16 @@ How to write entries (docs/04-architecture/tech-stack-and-build.md#release-notes
 
 ### Deutsch
 
+#### Verbessert
+- Bei Arbeitszeit und Fahrten wählst du die Person selbst. Die Person, die das Gerät benutzt, ist schon ausgewählt. Eintragen geht auch, wenn unter Personen noch niemand „Das bin ich“ ist.
+
 #### Behoben
 - Eine beschädigte Kopie der Sync-Datei im Ordner bremst die Synchronisation nicht mehr bei jedem Durchgang aus, und der Hinweis darauf kommt nicht mehr jedes Mal wieder.
 
 ### English
+
+#### Improved
+- For working time and trips you choose the person yourself. The person using the device is already selected. You can also record them when nobody is set as “This is me” under People yet.
 
 #### Fixed
 - A damaged copy of the sync file in the folder no longer slows down every sync, and the notice about it no longer returns every time.

@@ -124,18 +124,11 @@ class TimeViewModelTest {
     }
 
     @Test
-    fun `TT-04 without This is me everything on the device is shown, but nothing can be added`() {
+    fun `TT-04 without This is me everything on the device is shown`() {
         setUp(me = null)
         entries.entries.value = listOf(entry(hans.meta.id, "2026-10-02", 60))
 
-        assertTrue(state.thisIsMeMissing)
-        assertFalse(state.canAdd)
         assertEquals(1, state.rows.size)
-
-        settings.myPerson.value = hans.meta.id
-
-        assertFalse(state.thisIsMeMissing)
-        assertTrue(state.canAdd)
     }
 
     @Test

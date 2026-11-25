@@ -14,7 +14,8 @@
     <string name="logbook_by_person">Nach Person</string>
     <string name="logbook_empty">In diesem Jahr sind noch keine Fahrten erfasst.</string>
     <string name="logbook_no_vehicles">Lege zuerst ein Fahrzeug an, um Fahrten zu erfassen.</string>
-    <string name="logbook_this_is_me">Wähle unter Mehr → Personen „Das bin ich“, um eigene Fahrten zu erfassen.</string>
+    <string name="logbook_person_choose">Person wählen</string>
+    <string name="logbook_person_missing">Wähle die Person, für die die Fahrt eingetragen wird.</string>
     <string name="logbook_disclaimer">Das ist die eigene Aufzeichnung des Betriebs. Die App behauptet nicht, die formalen Anforderungen an ein amtliches Fahrtenbuch der Steuerbehörde zu erfüllen.</string>
     <string name="logbook_unknown_person">Unbekannte Person</string>
     <string name="logbook_unknown_vehicle">Unbekanntes Fahrzeug</string>

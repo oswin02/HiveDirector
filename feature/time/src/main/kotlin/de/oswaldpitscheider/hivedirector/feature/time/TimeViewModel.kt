@@ -49,8 +49,6 @@ data class TimeState(
     val filter: PersonFilter = PersonFilter.Mine,
     /** TT-04: empty unless entries of several persons are on the device. */
     val personOptions: List<Pair<UUID, String>> = emptyList(),
-    /** TT-01: entries are for this device's person; without one nothing can be added. */
-    val thisIsMeMissing: Boolean = false,
     /** TT-03: the apiaries the timer can be started for. */
     val apiaryOptions: List<Pair<UUID, String>> = emptyList(),
     /** TT-03 */
@@ -61,9 +59,7 @@ data class TimeState(
     val exportFailed: Boolean = false,
     /** TT-08 */
     val noticeVisible: Boolean = false,
-) {
-    val canAdd: Boolean get() = !thisIsMeMissing
-}
+)
 
 /** The working time of a month or a year, with totals, the timer and the CSV export (TT-03 to TT-08). */
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -134,7 +130,6 @@ class TimeViewModel @Inject constructor(
             totals = TimeTotals.of(s.rows.map { it.entry }),
             filter = s.view.filter,
             personOptions = personOptions,
-            thisIsMeMissing = s.me == null,
             apiaryOptions = places.map { it.meta.id to it.name },
             timer = t.timer,
             stopped = t.stopped,
