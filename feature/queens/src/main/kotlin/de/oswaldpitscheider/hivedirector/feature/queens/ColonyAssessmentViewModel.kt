@@ -33,6 +33,9 @@ data class ColonyAssessmentState(
     /** BT-12: why the colony is excluded from breeding, or null. */
     val exclusion: BreedingExclusion? = null,
     val extended: Boolean = true,
+    val thisYear: Int = 0,
+    /** BT-06: the year the way out-wintering is for: the latest with an open out-wintering, otherwise last year. */
+    val outWinteringYear: Int = 0,
 )
 
 /** BT-06, BT-07: the yearly assessments of a colony, newest year first; BT-12: its exclusion from breeding. */
@@ -55,11 +58,14 @@ class ColonyAssessmentViewModel @AssistedInject constructor(
     private val thisYear = clock.now().atZone(zones.zone()).year
 
     val state: StateFlow<ColonyAssessmentState> = combine(assessments.observeAll(), colonies.observe(colonyId), view.extended) { list, colony, open ->
+        val rows = list.filter { it.colonyId == colonyId }.map { it.toRow(thisYear) }
         ColonyAssessmentState(
             loading = false,
-            rows = list.filter { it.colonyId == colonyId }.map { it.toRow(thisYear) },
+            rows = rows,
             exclusion = colony?.breedingExclusion,
             extended = open,
+            thisYear = thisYear,
+            outWinteringYear = rows.filter { it.outWinteringOpen }.maxOfOrNull { it.assessment.year } ?: (thisYear - 1),
         )
     }
         .stateIn(viewModelScope, SharingStarted.Eagerly, ColonyAssessmentState())

@@ -82,7 +82,9 @@ At the colony, in the section of the queen, are the **Varroa tests**. With **Rec
 
 At the colony you record one **Breeding assessment** per year: **Spring development** and **Colony strength at the start of the early flow** (1 to 4, each score with its meaning, in-between values with the point between two scores) and the occupied bee streets at in- and out-wintering. From this the app calculates the **Winter hardiness** with a level. An earlier assessment without an out-wintering is shown as **out-wintering open**, and the app reminds you in spring.
 
-In the same section you set a reason why the colony is **Excluded from breeding**: **Chalkbrood**, **Stonebrood** or **Other reason**. The exclusion shows at the colony and on the page of the queen. **Not excluded** takes it back.
+Tap **Add assessment** and the app first asks what you record now: **Spring**, **In-wintering**, **Out-wintering** or **Excluded from breeding**. You see only the fields for it, and the values go into the assessment of the year without changing the others. The out-wintering belongs to the year of the in-wintering. A saved assessment opens with all fields, to correct them.
+
+With **Excluded from breeding** you set a reason why the colony is not used for breeding: **Chalkbrood**, **Stonebrood** or **Other reason**. The exclusion shows at the colony and on the page of the queen. While it applies, the section shows a line with the reason; tap it to change it. **Not excluded** takes it back.
 
 <!-- screen: Breeding assessment -->
 <!-- screen: Breeding assessment edit -->

@@ -144,6 +144,13 @@
     <string name="queens_assessment_empty">No assessment recorded for this colony.</string>
     <string name="queens_assessment_none">No assessments recorded for her colonies.</string>
     <string name="queens_assessment_add">Add assessment</string>
+    <string name="queens_assessment_choose">What are you recording?</string>
+    <string name="queens_assessment_way_spring">Spring: development and colony strength</string>
+    <string name="queens_assessment_way_in">In-wintering: bee streets</string>
+    <string name="queens_assessment_way_out">Out-wintering: bee streets</string>
+    <string name="queens_assessment_title_spring">Spring %1$d</string>
+    <string name="queens_assessment_title_in">In-wintering %1$d</string>
+    <string name="queens_assessment_title_out">Out-wintering %1$d</string>
     <string name="queens_assessment_new">New assessment</string>
     <string name="queens_assessment_edit">Breeding assessment</string>
     <string name="queens_assessment_spring_score_4">Colony fully developed by 1 May</string>

@@ -144,6 +144,13 @@
     <string name="queens_assessment_empty">Für dieses Volk ist keine Bewertung erfasst.</string>
     <string name="queens_assessment_none">Für ihre Völker sind keine Bewertungen erfasst.</string>
     <string name="queens_assessment_add">Bewertung hinzufügen</string>
+    <string name="queens_assessment_choose">Was hältst du fest?</string>
+    <string name="queens_assessment_way_spring">Frühjahr: Entwicklung und Volksstärke</string>
+    <string name="queens_assessment_way_in">Einwinterung: Wabengassen</string>
+    <string name="queens_assessment_way_out">Auswinterung: Wabengassen</string>
+    <string name="queens_assessment_title_spring">Frühjahr %1$d</string>
+    <string name="queens_assessment_title_in">Einwinterung %1$d</string>
+    <string name="queens_assessment_title_out">Auswinterung %1$d</string>
     <string name="queens_assessment_new">Neue Bewertung</string>
     <string name="queens_assessment_edit">Zuchtbewertung</string>
     <string name="queens_assessment_spring_score_4">Volk ist bis zum 1. Mai voll entwickelt</string>

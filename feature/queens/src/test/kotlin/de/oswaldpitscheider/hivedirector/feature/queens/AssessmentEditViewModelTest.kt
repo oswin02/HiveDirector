@@ -26,7 +26,8 @@ class AssessmentEditViewModelTest {
     private val assessments = FakeBreedingAssessmentRepository()
     private val linde = colony("Linde")
 
-    private fun viewModel(id: UUID? = null, colonyId: UUID? = linde.meta.id) = AssessmentEditViewModel(id, colonyId, assessments, TEST_CLOCK, TEST_ZONE)
+    private fun viewModel(id: UUID? = null, colonyId: UUID? = linde.meta.id, step: AssessmentStep = AssessmentStep.ALL, year: Int? = null) =
+        AssessmentEditViewModel(id, colonyId, step, year, assessments, TEST_CLOCK, TEST_ZONE)
 
     @Test
     fun `BT-06 a new assessment starts with this year and offers the last years`() {
@@ -101,5 +102,54 @@ class AssessmentEditViewModelTest {
     @Test
     fun `a missing assessment closes the form`() {
         assertTrue(viewModel(id = UUID.randomUUID(), colonyId = null).state.value.closed)
+    }
+
+    @Test
+    fun `BT-06 the way spring makes the assessment of this year with the two scores and nothing else`() {
+        val viewModel = viewModel(step = AssessmentStep.SPRING, year = 2026)
+
+        assertEquals(AssessmentStep.SPRING, viewModel.state.value.step)
+        assertEquals(2026, viewModel.state.value.form.year)
+        viewModel.update(viewModel.state.value.form.copy(springDevelopment = 7, earlyFlowStrength = 6))
+        viewModel.save()
+
+        val saved = assessments.assessments.value.single()
+        assertEquals(listOf(linde.meta.id, 2026, 7, 6, null, null), listOf(saved.colonyId, saved.year, saved.springDevelopment?.halves, saved.earlyFlowStrength?.halves, saved.winteringIn, saved.winteringOut))
+        assertTrue(viewModel.state.value.closed)
+    }
+
+    @Test
+    fun `BT-06 a way adds its values to the assessment of the year that exists and keeps the others`() {
+        assessments.assessments.value = listOf(assessment(linde, 2026, winteringIn = 9))
+        val viewModel = viewModel(step = AssessmentStep.SPRING, year = 2026)
+
+        assertFalse(viewModel.state.value.isNew)
+        assertEquals("9", viewModel.state.value.form.winteringIn)
+        viewModel.update(viewModel.state.value.form.copy(springDevelopment = 8))
+        viewModel.save()
+
+        val saved = assessments.assessments.value.single()
+        assertEquals(listOf(8, 9), listOf(saved.springDevelopment?.halves, saved.winteringIn))
+    }
+
+    @Test
+    fun `BT-06 BT-07 the way out-wintering of an open assessment adds the bee streets and shows the winter hardiness`() {
+        val open = assessment(linde, 2025, winteringIn = 8)
+        assessments.assessments.value = listOf(open)
+        val viewModel = viewModel(id = open.meta.id, colonyId = null, step = AssessmentStep.OUT)
+
+        assertEquals(AssessmentStep.OUT, viewModel.state.value.step)
+        viewModel.update(viewModel.state.value.form.copy(winteringOut = "6"))
+        assertEquals(3, viewModel.state.value.hardiness?.score)
+        viewModel.save()
+
+        assertEquals(listOf(8, 6), assessments.assessments.value.single().let { listOf(it.winteringIn, it.winteringOut) })
+    }
+
+    @Test
+    fun `BT-06 a way for a year without an assessment is new, one for a saved assessment is not`() {
+        assertTrue(viewModel(step = AssessmentStep.IN, year = 2026).state.value.isNew)
+        assessments.assessments.value = listOf(assessment(linde, 2026))
+        assertFalse(viewModel(step = AssessmentStep.IN, year = 2026).state.value.isNew)
     }
 }

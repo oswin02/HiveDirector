@@ -118,6 +118,7 @@ import de.oswaldpitscheider.hivedirector.feature.formation.ColonyFormationSectio
 import de.oswaldpitscheider.hivedirector.feature.formation.FormationRoute
 import de.oswaldpitscheider.hivedirector.feature.formation.formationEntries
 import de.oswaldpitscheider.hivedirector.feature.queens.AssessmentEditRoute
+import de.oswaldpitscheider.hivedirector.feature.queens.AssessmentStep
 import de.oswaldpitscheider.hivedirector.feature.queens.ColonyAssessment
 import de.oswaldpitscheider.hivedirector.feature.queens.ColonyQueen
 import de.oswaldpitscheider.hivedirector.feature.queens.ColonyVarroa
@@ -313,7 +314,7 @@ fun HiveDirectorApp(
                     back = { backStack.back() },
                     openColony = { backStack.navigate(ColonyDetailRoute(it)) },
                     // RM-40: an open out-wintering opens the breeding assessment of its colony and year.
-                    openAssessment = { colonyId, assessmentId -> backStack.navigate(AssessmentEditRoute(assessmentId, colonyId)) },
+                    openAssessment = { colonyId, assessmentId -> backStack.navigate(AssessmentEditRoute(assessmentId, colonyId, AssessmentStep.OUT)) },
                 )
                 settingsEntries(back = { backStack.back() }, navigate = { backStack.navigate(it) }, permissions = { NotificationPermissionStatus() })
                 harvestEntries(
@@ -448,7 +449,11 @@ private fun ColonySections(colonyId: UUID, navigate: (NavKey) -> Unit) {
             onOpenSugarTest = { navigate(SugarTestEditRoute(it)) },
         )
         // BT-06, BT-07: the yearly assessment and the winter hardiness; BT-08: the yield of the last years.
-        ColonyAssessment(colonyId = colonyId, onAdd = { navigate(AssessmentEditRoute(null, colonyId)) }, onOpen = { navigate(AssessmentEditRoute(it)) })
+        ColonyAssessment(
+            colonyId = colonyId,
+            onAdd = { step, year -> navigate(AssessmentEditRoute(null, colonyId, step, year)) },
+            onOpen = { navigate(AssessmentEditRoute(it)) },
+        )
         ColonyYield(colonyId = colonyId)
         // BT-04, BT-05: the traits of the year.
         ColonyTraits(colonyId)

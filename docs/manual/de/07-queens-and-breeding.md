@@ -82,7 +82,9 @@ Am Volk, im Abschnitt der Königin, stehen die **Varroa-Tests**. Mit **Nadeltest
 
 Am Volk hältst du je Jahr eine **Zuchtbewertung** fest: **Frühjahrsentwicklung** und **Volksstärke zu Beginn der Frühtracht** (1 bis 4, jede Note mit ihrer Bedeutung, Zwischenwerte mit dem Punkt zwischen zwei Noten) und die besetzten **Wabengassen** bei Ein- und Auswinterung. Die App rechnet daraus die **Winterfestigkeit** mit Stufe. Eine frühere Bewertung ohne Auswinterung steht als **Auswinterung offen**, und die App erinnert dich im Frühjahr daran.
 
-Im selben Abschnitt setzt du einen Grund, warum das Volk **Von der Zucht ausgeschlossen** ist: **Kalkbrut**, **Steinbrut** oder **Anderer Grund**. Der Ausschluss steht am Volk und auf der Seite der Königin. Mit **Nicht ausgeschlossen** nimmst du ihn zurück.
+Tippst du auf **Bewertung hinzufügen**, fragt die App zuerst, was du jetzt festhältst: **Frühjahr**, **Einwinterung**, **Auswinterung** oder **Von der Zucht ausgeschlossen**. Du siehst nur die Felder dazu, und die Werte kommen in die Bewertung des Jahres, ohne die anderen zu ändern. Die Auswinterung gehört zum Jahr der Einwinterung. Eine gespeicherte Bewertung öffnest du mit allen Feldern, um sie zu korrigieren.
+
+Mit **Von der Zucht ausgeschlossen** setzt du einen Grund, warum das Volk nicht zur Zucht dient: **Kalkbrut**, **Steinbrut** oder **Anderer Grund**. Der Ausschluss steht am Volk und auf der Seite der Königin. Solange er gilt, steht im Abschnitt eine Zeile mit dem Grund; tippst du darauf, änderst du ihn. Mit **Nicht ausgeschlossen** nimmst du ihn zurück.
 
 <!-- screen: Breeding assessment -->
 <!-- screen: Breeding assessment edit -->

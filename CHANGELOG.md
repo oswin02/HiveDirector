@@ -19,6 +19,7 @@ How to write entries (docs/04-architecture/tech-stack-and-build.md#release-notes
 ### Deutsch
 
 #### Verbessert
+- Bei **Bewertung hinzufügen** der Zuchtbewertung wählst du zuerst, was du festhältst: Frühjahr, Einwinterung, Auswinterung oder Von der Zucht ausgeschlossen. Du siehst nur die Felder, die dazu gehören, und die Werte kommen in die Bewertung des Jahres. Die Erinnerung „Auswinterung offen“ öffnet gleich die Auswinterung.
 - Die Noten der Zuchteigenschaften (Sanftmut, Wabensitz, Schwarmtrieb) und der Zuchtbewertung (Frühjahrsentwicklung, Volksstärke) wählst du jetzt an einer Skala, die neben jeder Note ihre Bedeutung zeigt. Zwischenwerte tippst du als kleinen Punkt zwischen zwei Noten. Die Beschreibung der Schwarmtrieb-Noten folgt dem Leitfaden.
 - Fotos und Belege sind nicht mehr in der Android-Sicherung, damit sie nicht den Platz der Einträge aufbrauchen. Sie kommen aus dem Sync-Ordner zurück. Wird die Datenbank sehr groß, zeigt die Seite Synchronisation einen Hinweis, dass der Sync-Ordner deine Sicherung ist.
 - Der Honigbestand zeigt eine Charge ohne Bestand nur noch 90 Tage nach ihrer letzten Änderung. Danach verschwindet sie aus der Liste und bleibt über die Ernte erreichbar.
@@ -31,6 +32,7 @@ How to write entries (docs/04-architecture/tech-stack-and-build.md#release-notes
 ### English
 
 #### Improved
+- **Add assessment** of the breeding assessment first asks what you record: spring, in-wintering, out-wintering or excluded from breeding. You see only the fields that belong to it, and the values go into the assessment of the year. The reminder "out-wintering open" opens the out-wintering directly.
 - The scores of the breeding traits (gentleness, calmness on the comb, swarming tendency) and of the breeding assessment (spring development, colony strength) are now picked on a scale that shows what each score means next to it. In-between values are a small point between two scores. The descriptions of the swarming scores follow the guide.
 - Photos and receipts are no longer in Android's backup, so they do not use up the room of the entries. They come back from the sync folder. When the database becomes very large, the Sync page shows a notice that the sync folder is your backup.
 - The honey stock shows a batch with no stock only for 90 days after its last change. After that it leaves the list and stays reachable through the harvest.

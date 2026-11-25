@@ -7,6 +7,7 @@ import de.oswaldpitscheider.hivedirector.core.testing.FakeViewMode
 import de.oswaldpitscheider.hivedirector.core.testing.MainDispatcherExtension
 import de.oswaldpitscheider.hivedirector.core.testing.TEST_CLOCK
 import de.oswaldpitscheider.hivedirector.core.testing.TEST_ZONE
+import de.oswaldpitscheider.hivedirector.core.testing.TODAY
 import de.oswaldpitscheider.hivedirector.core.testing.assessment
 import de.oswaldpitscheider.hivedirector.core.testing.colony
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -99,5 +100,22 @@ class ColonyAssessmentViewModelTest {
         viewModel.setExclusion(BreedingExclusion.OTHER)
 
         assertNull(colonies.colonies.value.single { it.meta.id == linde.meta.id }.breedingExclusion)
+    }
+
+    private fun viewModel() = ColonyAssessmentViewModel(linde.meta.id, assessments, colonies, view, TEST_CLOCK, TEST_ZONE)
+
+    @Test
+    fun `BT-06 the way out-wintering is for the latest year with an open out-wintering, otherwise for last year`() {
+        assertEquals(TODAY.year, viewModel().state.value.thisYear)
+        assertEquals(TODAY.year - 1, viewModel().state.value.outWinteringYear)
+
+        assessments.assessments.value = listOf(
+            assessment(linde, TODAY.year - 1, winteringIn = 9, winteringOut = 7),
+            assessment(linde, TODAY.year - 2, winteringIn = 9),
+        )
+        assertEquals(TODAY.year - 2, viewModel().state.value.outWinteringYear)
+
+        assessments.assessments.value = assessments.assessments.value + assessment(linde, TODAY.year - 1, winteringIn = 9).copy(winteringOut = null)
+        assertEquals(TODAY.year - 1, viewModel().state.value.outWinteringYear)
     }
 }

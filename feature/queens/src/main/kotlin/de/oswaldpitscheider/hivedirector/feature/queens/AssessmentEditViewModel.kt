@@ -36,8 +36,15 @@ data class AssessmentForm(
 
 enum class AssessmentField { YEAR, WINTERING_IN, WINTERING_OUT, SCORE }
 
+/**
+ * What the beekeeper records now (BT-06): the fields are measured at different times of the year. [ALL] shows every field,
+ * to correct a saved assessment.
+ */
+enum class AssessmentStep { ALL, SPRING, IN, OUT }
+
 data class AssessmentEditState(
     val isNew: Boolean,
+    val step: AssessmentStep = AssessmentStep.ALL,
     val loading: Boolean = false,
     val form: AssessmentForm,
     /** BT-07: while both bee street numbers are valid and the in-wintering is not 0. */
@@ -54,6 +61,8 @@ data class AssessmentEditState(
 class AssessmentEditViewModel @AssistedInject constructor(
     @Assisted("id") private val id: UUID?,
     @Assisted("colonyId") private val colonyId: UUID?,
+    @Assisted private val step: AssessmentStep,
+    @Assisted("year") year: Int?,
     private val assessments: BreedingAssessmentRepository,
     clock: Clock,
     zones: TimeZoneProvider,
@@ -61,7 +70,12 @@ class AssessmentEditViewModel @AssistedInject constructor(
 
     @AssistedFactory
     interface Factory {
-        fun create(@Assisted("id") id: UUID?, @Assisted("colonyId") colonyId: UUID?): AssessmentEditViewModel
+        fun create(
+            @Assisted("id") id: UUID?,
+            @Assisted("colonyId") colonyId: UUID?,
+            step: AssessmentStep,
+            @Assisted("year") year: Int?,
+        ): AssessmentEditViewModel
     }
 
     private val today = clock.now().atZone(zones.zone()).toLocalDate()
@@ -69,28 +83,38 @@ class AssessmentEditViewModel @AssistedInject constructor(
     private val _state = MutableStateFlow(
         AssessmentEditState(
             isNew = id == null,
-            loading = id != null,
-            form = AssessmentForm(year = today.year),
+            step = step,
+            loading = id != null || (step != AssessmentStep.ALL && colonyId != null),
+            form = AssessmentForm(year = year ?: today.year),
             years = (today.year downTo today.year - YEARS_BACK).toList(),
         ),
     )
     val state: StateFlow<AssessmentEditState> = _state.asStateFlow()
 
+    /** The assessment that is changed: the one opened, or the one of the year that a way finds for the colony (BT-06). */
+    private var target: UUID? = id
+
     init {
         if (id != null) {
+            viewModelScope.launch { show(assessments.observe(id).first()) }
+        } else if (step != AssessmentStep.ALL && colonyId != null) {
+            val wanted = year ?: today.year
             viewModelScope.launch {
-                val saved = assessments.observe(id).first()
-                _state.update {
-                    if (saved == null) it.copy(loading = false, closed = true)
-                    else {
-                        val form = AssessmentForm(
-                            saved.year, saved.springDevelopment?.halves, saved.earlyFlowStrength?.halves,
-                            saved.winteringIn?.toString().orEmpty(), saved.winteringOut?.toString().orEmpty(),
-                        )
-                        it.copy(loading = false, form = form, hardiness = hardinessOf(form))
-                    }
-                }
+                val found = assessments.observeAll().first().find { it.colonyId == colonyId && it.year == wanted }
+                target = found?.meta?.id
+                if (found == null) _state.update { it.copy(loading = false) } else show(found)
             }
+        }
+    }
+
+    private fun show(saved: BreedingAssessment?) = _state.update {
+        if (saved == null) it.copy(loading = false, closed = true)
+        else {
+            val form = AssessmentForm(
+                saved.year, saved.springDevelopment?.halves, saved.earlyFlowStrength?.halves,
+                saved.winteringIn?.toString().orEmpty(), saved.winteringOut?.toString().orEmpty(),
+            )
+            it.copy(loading = false, isNew = false, form = form, hardiness = hardinessOf(form))
         }
     }
 
@@ -114,7 +138,7 @@ class AssessmentEditViewModel @AssistedInject constructor(
             winteringOut = (streetsOut as Validated.Valid).value,
         )
         viewModelScope.launch {
-            val result = if (id != null) assessments.update(id, input) else assessments.create(input.copy(colonyId = checkNotNull(colonyId)))
+            val result = target?.let { assessments.update(it, input) } ?: assessments.create(input.copy(colonyId = checkNotNull(colonyId)))
             _state.update {
                 when (result) {
                     is WriteResult.Rejected -> it.copy(errors = result.errors.toFieldErrors())
