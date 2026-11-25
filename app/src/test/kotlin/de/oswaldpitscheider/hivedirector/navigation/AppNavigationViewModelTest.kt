@@ -16,6 +16,10 @@ import de.oswaldpitscheider.hivedirector.feature.hives.SharedPositionRoute
 import kotlinx.coroutines.CompletableDeferred
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertNull
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableSharedFlow
+import de.oswaldpitscheider.hivedirector.core.model.ViewMode
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.extension.RegisterExtension
@@ -202,5 +206,16 @@ class AppNavigationViewModelTest {
 
         assertEquals(TopLevelDestination.START, navigation.backStack.state.value.selected)
         assertEquals(false, navigation.extended.value)
+    }
+
+    @Test
+    fun `BU-02 until the stored view is read the bar does not know it, so it shows no area business`() {
+        val late = MutableSharedFlow<Boolean>()
+        val vm = AppNavigationViewModel(log, settings, apiaries, ShortLinkPosition(RedirectSource { Redirect.None(404) }, retryDelayMillis = 0), object : ViewMode {
+            override val extended: Flow<Boolean> = late
+            override suspend fun setExtended(on: Boolean) = Unit
+        })
+
+        assertNull(vm.extended.value)
     }
 }

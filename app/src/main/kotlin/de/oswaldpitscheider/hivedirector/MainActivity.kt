@@ -54,7 +54,7 @@ class MainActivity : ComponentActivity() {
                     val extendedView by navigation.extended.collectAsStateWithLifecycle()
                     HiveDirectorApp(
                         backStack = navigation.backStack,
-                        extendedView = extendedView,
+                        extendedView = extendedView == true,
                         onExit = ::finish,
                         noPositionShared = noPositionShared,
                         onDismissNoPositionShared = navigation::dismissNoPositionShared,

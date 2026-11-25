@@ -41,8 +41,8 @@ class AppNavigationViewModel @Inject constructor(
     private val shortLinks: ShortLinkPosition,
     view: ViewMode,
 ) : ViewModel() {
-    /** BU-02: whether the bar shows the area Business. */
-    val extended: StateFlow<Boolean> = view.extended.stateIn(viewModelScope, SharingStarted.Eagerly, true)
+    /** BU-02: whether the bar shows the area Business; null until the stored view is read, so the bar shows no area it may not have. */
+    val extended: StateFlow<Boolean?> = view.extended.stateIn(viewModelScope, SharingStarted.Eagerly, null)
 
     val backStack = AppBackStack { log.step(Steps.screen(screenName(it))) }
 
@@ -55,7 +55,7 @@ class AppNavigationViewModel @Inject constructor(
         }
         // BU-02: the simplified view has no area Business; who is there (or comes back to it) goes to the start area.
         viewModelScope.launch {
-            combine(extended, backStack.state) { on, state -> !on && state.area == NavArea.BUSINESS }
+            combine(extended, backStack.state) { on, state -> on == false && state.area == NavArea.BUSINESS }
                 .filter { it }
                 .collect { backStack.select(TopLevelDestination.START) }
         }
