@@ -11,7 +11,7 @@ An **inspection** records what you saw when you opened a hive. From the inspecti
    - **Frames with brood**
    - **Queen seen** and **Queenless suspected**
    - **Queen cells**: None, Play cups, Swarm cells, Supersedure cells or Emergency cells
-   - **Gentleness**, **Calmness on the comb** and **Swarming tendency** from 1 to 4 in half steps. Each score comes with a description.
+   - **Gentleness**, **Calmness on the comb** and **Swarming tendency** from 1 to 4 in half steps. The scores 4 to 1 stand on the left and their meaning on the right: tap the line that fits the colony. For an in-between score (for example 2.5) tap the small point between two scores. Tap the chosen score again to remove it.
    - **Notes** and **Photos**
 4. Tap **Save**.
 

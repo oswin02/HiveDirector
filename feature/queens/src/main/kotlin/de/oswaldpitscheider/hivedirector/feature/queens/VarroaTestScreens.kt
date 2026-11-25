@@ -15,16 +15,15 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import de.oswaldpitscheider.hivedirector.core.model.TraitScore
 import de.oswaldpitscheider.hivedirector.core.ui.component.AppTopBar
 import de.oswaldpitscheider.hivedirector.core.ui.component.ConfirmDeleteDialog
 import de.oswaldpitscheider.hivedirector.core.ui.component.DateField
 import de.oswaldpitscheider.hivedirector.core.ui.component.DropdownField
+import de.oswaldpitscheider.hivedirector.core.ui.component.ScoreField
 import de.oswaldpitscheider.hivedirector.core.ui.component.FormActions
 import de.oswaldpitscheider.hivedirector.core.ui.component.FormTextField
 import de.oswaldpitscheider.hivedirector.core.ui.layout.ReadableScaffold
 import de.oswaldpitscheider.hivedirector.core.ui.state.LoadingIndicator
-import de.oswaldpitscheider.hivedirector.core.ui.format.scoreText
 import java.util.UUID
 
 /** BT-09: records, changes or deletes a needle test; the percentage cleared shows while the numbers are typed. */
@@ -157,8 +156,6 @@ internal fun AssessmentEditScreen(
         }
         val form = state.form
         @Composable fun error(field: AssessmentField) = state.errors[field]?.let { stringResource(it.message()) }
-        val notAssessed = stringResource(R.string.queens_assessment_not_assessed)
-        val scores = listOf<Pair<Int?, String>>(null to notAssessed) + TraitScore.HALVES.map { it to scoreText(it) }
         Column(Modifier.padding(padding).verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             // The year of a saved assessment does not change: its id comes from colony and year.
             DropdownField(
@@ -168,18 +165,24 @@ internal fun AssessmentEditScreen(
                 onSelect = { viewModel.update(form.copy(year = it)) },
                 error = error(AssessmentField.YEAR),
             )
-            DropdownField(
+            ScoreField(
                 label = stringResource(R.string.queens_assessment_spring),
-                options = scores,
-                selected = form.springDevelopment,
-                onSelect = { viewModel.update(form.copy(springDevelopment = it)) },
+                descriptions = listOf(
+                    R.string.queens_assessment_spring_score_4, R.string.queens_assessment_spring_score_3,
+                    R.string.queens_assessment_spring_score_2, R.string.queens_assessment_spring_score_1,
+                ).map { stringResource(it) },
+                halves = form.springDevelopment,
+                onChange = { viewModel.update(form.copy(springDevelopment = it)) },
                 error = error(AssessmentField.SCORE),
             )
-            DropdownField(
+            ScoreField(
                 label = stringResource(R.string.queens_assessment_early_flow),
-                options = scores,
-                selected = form.earlyFlowStrength,
-                onSelect = { viewModel.update(form.copy(earlyFlowStrength = it)) },
+                descriptions = listOf(
+                    R.string.queens_assessment_early_flow_score_4, R.string.queens_assessment_early_flow_score_3,
+                    R.string.queens_assessment_early_flow_score_2, R.string.queens_assessment_early_flow_score_1,
+                ).map { stringResource(it) },
+                halves = form.earlyFlowStrength,
+                onChange = { viewModel.update(form.copy(earlyFlowStrength = it)) },
             )
             FormTextField(
                 label = stringResource(R.string.queens_assessment_in),

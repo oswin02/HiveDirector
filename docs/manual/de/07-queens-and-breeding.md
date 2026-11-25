@@ -80,7 +80,7 @@ Am Volk, im Abschnitt der Königin, stehen die **Varroa-Tests**. Mit **Nadeltest
 
 ## Zuchtbewertung
 
-Am Volk hältst du je Jahr eine **Zuchtbewertung** fest: **Frühjahrsentwicklung** und **Volksstärke zu Beginn der Frühtracht** (1 bis 4 in halben Schritten) und die besetzten **Wabengassen** bei Ein- und Auswinterung. Die App rechnet daraus die **Winterfestigkeit** mit Stufe. Eine frühere Bewertung ohne Auswinterung steht als **Auswinterung offen**, und die App erinnert dich im Frühjahr daran.
+Am Volk hältst du je Jahr eine **Zuchtbewertung** fest: **Frühjahrsentwicklung** und **Volksstärke zu Beginn der Frühtracht** (1 bis 4, jede Note mit ihrer Bedeutung, Zwischenwerte mit dem Punkt zwischen zwei Noten) und die besetzten **Wabengassen** bei Ein- und Auswinterung. Die App rechnet daraus die **Winterfestigkeit** mit Stufe. Eine frühere Bewertung ohne Auswinterung steht als **Auswinterung offen**, und die App erinnert dich im Frühjahr daran.
 
 Im selben Abschnitt setzt du einen Grund, warum das Volk **Von der Zucht ausgeschlossen** ist: **Kalkbrut**, **Steinbrut** oder **Anderer Grund**. Der Ausschluss steht am Volk und auf der Seite der Königin. Mit **Nicht ausgeschlossen** nimmst du ihn zurück.
 

@@ -146,6 +146,14 @@
     <string name="queens_assessment_add">Bewertung hinzufügen</string>
     <string name="queens_assessment_new">Neue Bewertung</string>
     <string name="queens_assessment_edit">Zuchtbewertung</string>
+    <string name="queens_assessment_spring_score_4">Volk ist bis zum 1. Mai voll entwickelt</string>
+    <string name="queens_assessment_spring_score_3">Honigraum kann erst etwa eine Woche später gegeben werden</string>
+    <string name="queens_assessment_spring_score_2">Volk kann die Frühtracht noch nicht nutzen</string>
+    <string name="queens_assessment_spring_score_1">Volk kümmert, ungewiss ob es die normale Sammelstärke erreicht</string>
+    <string name="queens_assessment_early_flow_score_4">Beute voll: Brut- und Honigraum voll mit Bienen</string>
+    <string name="queens_assessment_early_flow_score_3">Brutraum voll besetzt, Honigraum etwa zur Hälfte</string>
+    <string name="queens_assessment_early_flow_score_2">Brutraum noch nicht voll, im Honigraum nur wenige Bienen</string>
+    <string name="queens_assessment_early_flow_score_1">Honigraum ohne Bienen</string>
     <string name="queens_assessment_year">Jahr der Einwinterung</string>
     <string name="queens_assessment_spring">Frühjahrsentwicklung</string>
     <string name="queens_assessment_early_flow">Volksstärke zu Beginn der Frühtracht</string>
@@ -153,7 +161,6 @@
     <string name="queens_assessment_out">Wabengassen bei der Auswinterung (Frühjahr %1$d)</string>
     <string name="queens_assessment_out_open">Auswinterung offen</string>
     <string name="queens_assessment_streets_hint">Besetzte Wabengassen, 0 bis 30. Die Auswinterung ist das Frühjahr nach dem Jahr.</string>
-    <string name="queens_assessment_not_assessed">Nicht bewertet</string>
     <string name="queens_assessment_hardiness">Winterfestigkeit %1$.2f · Stufe %2$d</string>
     <string name="queens_assessment_line_spring">Frühjahr %1$s</string>
     <string name="queens_assessment_line_flow">Frühtracht %1$s</string>

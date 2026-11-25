@@ -11,7 +11,7 @@ Eine **Durchsicht** hält fest, was du beim Öffnen einer Beute gesehen hast. Au
    - **Waben mit Brut**
    - **Königin gesehen** und **Verdacht auf Weisellosigkeit**
    - **Weiselzellen**: Keine, Spielnäpfchen, Schwarmzellen, Umweiselungszellen oder Nachschaffungszellen
-   - **Sanftmut**, **Wabensitz** und **Schwarmtrieb** von 1 bis 4 in halben Schritten. Zu jeder Note steht, was sie bedeutet.
+   - **Sanftmut**, **Wabensitz** und **Schwarmtrieb** von 1 bis 4 in halben Schritten. Links stehen die Noten 4 bis 1, rechts ihre Bedeutung: tippe die Zeile, die zum Volk passt. Eine Zwischennote (zum Beispiel 2,5) wählst du mit dem kleinen Punkt zwischen zwei Noten. Tippst du die gewählte Note noch einmal, ist sie wieder entfernt.
    - **Notizen** und **Fotos**
 4. Tippe auf **Speichern**.
 

@@ -146,6 +146,14 @@
     <string name="queens_assessment_add">Add assessment</string>
     <string name="queens_assessment_new">New assessment</string>
     <string name="queens_assessment_edit">Breeding assessment</string>
+    <string name="queens_assessment_spring_score_4">Colony fully developed by 1 May</string>
+    <string name="queens_assessment_spring_score_3">Honey super can only be given about a week later</string>
+    <string name="queens_assessment_spring_score_2">Colony cannot use the early flow yet</string>
+    <string name="queens_assessment_spring_score_1">Colony is sluggish, unclear whether it will reach normal foraging strength</string>
+    <string name="queens_assessment_early_flow_score_4">Hive full: brood and honey chambers full of bees</string>
+    <string name="queens_assessment_early_flow_score_3">Brood chamber full of bees, honey chamber about half</string>
+    <string name="queens_assessment_early_flow_score_2">Brood chamber not full yet, only a few bees in the honey chamber</string>
+    <string name="queens_assessment_early_flow_score_1">No bees in the honey chamber</string>
     <string name="queens_assessment_year">Year of the in-wintering</string>
     <string name="queens_assessment_spring">Spring development</string>
     <string name="queens_assessment_early_flow">Colony strength at the start of the early flow</string>
@@ -153,7 +161,6 @@
     <string name="queens_assessment_out">Bee streets at the out-wintering (spring %1$d)</string>
     <string name="queens_assessment_out_open">out-wintering open</string>
     <string name="queens_assessment_streets_hint">Occupied bee streets (Wabengassen), 0 to 30. The out-wintering is the spring after the year.</string>
-    <string name="queens_assessment_not_assessed">Not assessed</string>
     <string name="queens_assessment_hardiness">Winter hardiness %1$.2f · score %2$d</string>
     <string name="queens_assessment_line_spring">Spring %1$s</string>
     <string name="queens_assessment_line_flow">Early flow %1$s</string>
