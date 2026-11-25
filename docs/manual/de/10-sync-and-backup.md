@@ -47,3 +47,5 @@ Mit „Business-Ordner trennen“ entfernst du die Geschäftsdaten von diesem Te
 ## Android-Sicherung und ein neues Telefon
 
 Android sichert Einträge und Einstellungen in deinem Google-Konto, wenn du die Sicherung in den Android-Einstellungen nicht abgeschaltet hast. Ein neues Telefon bekommt sie zurück, aber nicht den Sync-Ordner und nicht den Stand der Synchronisation. Du wählst den Ordner neu, und das Telefon zählt als neues Gerät.
+
+Fotos und Belege sichert Android nicht. Sie kommen aus dem Sync-Ordner zurück, sobald du ihn wieder verbunden hast; bis dahin zeigen sie „Wird geladen“. Wird die Datenbank sehr groß (nach einigen Jahren in einem großen Betrieb), zeigt die Seite **Synchronisation** einen Hinweis: Die Android-Sicherung trägt die Einträge dann vielleicht nicht mehr, und der Sync-Ordner ist deine Sicherung. Verbinde ihn, wenn du es noch nicht getan hast.

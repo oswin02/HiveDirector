@@ -6,6 +6,7 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import de.oswaldpitscheider.hivedirector.core.model.Person
 import de.oswaldpitscheider.hivedirector.core.model.repository.PersonRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.SettingsRepository
+import de.oswaldpitscheider.hivedirector.core.model.sync.DatabaseSize
 import de.oswaldpitscheider.hivedirector.core.model.sync.PersonalRecords
 import de.oswaldpitscheider.hivedirector.core.model.sync.BusinessRecords
 import de.oswaldpitscheider.hivedirector.core.model.sync.SyncArea
@@ -24,6 +25,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -52,7 +54,11 @@ data class SyncScreenState(
     val businessFolder: BusinessFolderState? = null,
     /** SY-27: conflict copies in the folder that were merged and can be deleted. */
     val mergedCopies: Int = 0,
+    /** SY-29: the database is so large that Android's backup may not carry it; the sync folder is the backup. */
+    val backupNotice: Boolean = false,
 )
+
+private data class Quad<A, B, C, D>(val first: A, val second: B, val third: C, val fourth: D)
 
 /** The business folder and how its last sync went (BU-10). [folderName] is null when the folder cannot be reached. */
 data class BusinessFolderState(val folderName: String?, val status: SyncStatus)
@@ -72,6 +78,7 @@ class SyncViewModel @Inject constructor(
     persons: PersonRepository,
     private val personalRecords: PersonalRecords,
     private val businessRecords: BusinessRecords,
+    private val databaseSize: DatabaseSize,
 ) : ViewModel() {
 
     private val chosenFolder = settings.syncFolder.mapLatest { uri -> uri to uri?.let { folder.displayName(it) } }
@@ -89,6 +96,9 @@ class SyncViewModel @Inject constructor(
     private val mergedCopies = combine(settings.syncFolder, settings.lastSyncedFile, service.status, copiesChanged) { uri, last, _, _ -> uri to last }
         .mapLatest { (uri, last) -> uri?.let { mergedIn(it, last).size } ?: 0 }
 
+    /** SY-29: measured again when a sync ends, because the database grows with the records the sync brings. */
+    private val backupNotice = service.status.map { databaseSize.bytes() > DatabaseSize.BACKUP_NOTICE_BYTES }
+
     private suspend fun mergedIn(uri: String, last: SyncedFile?) = ConflictCopies.merged(folder.conflictCopies(uri).orEmpty(), last)
 
     private val sync = combine(chosenFolder, settings.lastSuccessfulSync, service.status, settings.syncNotices, attachments.status) { a, b, c, d, e ->
@@ -101,8 +111,8 @@ class SyncViewModel @Inject constructor(
         personFolderNames,
         service.folderStates,
         persons.observeAll(),
-        combine(settings.myPerson, businessFolderName, mergedCopies, ::Triple),
-    ) { main, folderNames, folderStates, people, (me, business, copies) ->
+        combine(settings.myPerson, businessFolderName, mergedCopies, backupNotice, ::Quad),
+    ) { main, folderNames, folderStates, people, (me, business, copies, notice) ->
         @Suppress("UNCHECKED_CAST")
         val (uri, name) = main[0] as Pair<String?, String?>
         val lastSync = main[1] as Instant?
@@ -126,6 +136,7 @@ class SyncViewModel @Inject constructor(
             thisIsMeMissing = me == null,
             businessFolder = business?.let { (_, folderName) -> BusinessFolderState(folderName, folderStates[SyncArea.Business] ?: SyncStatus.Idle) },
             mergedCopies = copies,
+            backupNotice = notice,
         )
     }.stateIn(viewModelScope, SharingStarted.Eagerly, SyncScreenState())
 

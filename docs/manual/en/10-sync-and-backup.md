@@ -47,3 +47,5 @@ By disconnecting the business folder you remove the business data from this phon
 ## Android backup and a new phone
 
 Android backs up entries and settings in your Google account if you have not switched the backup off in Android's settings. A new phone gets them back, but not the sync folder and not the state of the sync. You choose the folder again, and the phone counts as a new device.
+
+Android does not back up photos and receipts. They come back from the sync folder as soon as you have connected it again; until then they show "Loading". When the database becomes very large (after some years in a large operation), the **Sync** page shows a notice: Android's backup may then no longer carry your entries, and the sync folder is your backup. Connect it if you have not done so yet.

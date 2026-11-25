@@ -31,6 +31,8 @@
     <string name="sync_person_connect">Connect person folder</string>
     <string name="sync_person_choose">Whose folder?</string>
     <string name="sync_person_unknown">Unknown person</string>
+    <string name="sync_backup_notice">Your data has grown large. Android\'s backup may no longer carry your entries. The sync folder is your backup: keep syncing.</string>
+    <string name="sync_backup_notice_off">Your data has grown large. Android\'s backup may no longer carry your entries. Connect a sync folder: it is your backup, and your photos and receipts are only kept there.</string>
     <string name="sync_person_this_is_me">Choose \"This is me\" under More → People to connect your own folder.</string>
     <string name="sync_person_add_people">Add people under More → People first.</string>
     <string name="sync_person_disconnect_title">Disconnect this folder?</string>

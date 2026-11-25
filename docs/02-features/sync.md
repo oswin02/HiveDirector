@@ -60,6 +60,7 @@ flowchart LR
 | SY-26 | A file in the folder named like a sync file with something added by the cloud app, for example `hivedirector-bees (1).json.gz`, is read as a conflict copy and merged like the file itself. The sync notice says how many conflict copies were merged. |
 | SY-27 | The sync screen offers to delete the merged conflict copies, after a confirmation that names how many files go. The app never deletes a file in the folder on its own. |
 | SY-28 | A conflict copy that is damaged or needs a newer app is skipped once and remembered as seen: while it is unchanged and nothing else changed, a sync takes the shortcut of [ADR 0039](../07-decisions/0039-skip-unchanged-sync.md) and does not read it again. A copy that changed, or a copy that was skipped by an older app version, is read again. A skipped copy is never offered for deletion (SY-27). |
+| SY-29 | The attachments (`files/attachments`) are not in Android's backup and not in the transfer to a new phone; they come back from the sync folder (AT-05). When the local database, with its write-ahead log, is larger than 20 MB, the sync screen shows a notice that Android's backup may not carry the records any more and that the sync folder is the backup. The notice is shown whether or not a folder is connected; without a folder it says to connect one. It names no figure of Android ([ADR 0091](../07-decisions/0091-attachments-not-in-the-android-backup.md)). |
 
 ## Out of Scope
 - Direct WebDAV, Dropbox or OneDrive SDK integration (later, see [requirements](../01-product/requirements.md#later))

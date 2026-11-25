@@ -809,7 +809,7 @@ The parent of a record is the target of its hard reference.
 These live on each device, never in the sync file. They are kept in two stores:
 
 - **Settings** (`settings`): the beekeeper's choices. Android's backup and the transfer to a new phone carry them, together with the database.
-- **Device state** (`device`): what identifies this device to the sync. It is excluded from Android's backup and from the transfer to a new phone (SY-21, [ADR 0026](../07-decisions/0026-android-backup-without-device-state.md)).
+- **Device state** (`device`): what identifies this device to the sync. It is excluded from Android's backup and from the transfer to a new phone (SY-21, [ADR 0026](../07-decisions/0026-android-backup-without-device-state.md)). The attachment files (`files/attachments`) are excluded too (SY-29, [ADR 0091](../07-decisions/0091-attachments-not-in-the-android-backup.md)).
 
 | Setting | Store | Notes |
 |---|---|---|

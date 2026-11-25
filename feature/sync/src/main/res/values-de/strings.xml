@@ -31,6 +31,8 @@
     <string name="sync_person_connect">Personenordner verbinden</string>
     <string name="sync_person_choose">Wessen Ordner?</string>
     <string name="sync_person_unknown">Unbekannte Person</string>
+    <string name="sync_backup_notice">Deine Daten sind groß geworden. Die Android-Sicherung trägt deine Einträge vielleicht nicht mehr. Der Sync-Ordner ist deine Sicherung: synchronisiere weiter.</string>
+    <string name="sync_backup_notice_off">Deine Daten sind groß geworden. Die Android-Sicherung trägt deine Einträge vielleicht nicht mehr. Verbinde einen Sync-Ordner: Er ist deine Sicherung, und nur dort bleiben deine Fotos und Belege erhalten.</string>
     <string name="sync_person_this_is_me">Wähle unter Mehr → Personen „Das bin ich“, um deinen eigenen Ordner zu verbinden.</string>
     <string name="sync_person_add_people">Lege zuerst unter Mehr → Personen Personen an.</string>
     <string name="sync_person_disconnect_title">Diesen Ordner trennen?</string>

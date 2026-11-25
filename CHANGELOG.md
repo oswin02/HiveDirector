@@ -19,6 +19,7 @@ How to write entries (docs/04-architecture/tech-stack-and-build.md#release-notes
 ### Deutsch
 
 #### Verbessert
+- Fotos und Belege sind nicht mehr in der Android-Sicherung, damit sie nicht den Platz der Einträge aufbrauchen. Sie kommen aus dem Sync-Ordner zurück. Wird die Datenbank sehr groß, zeigt die Seite Synchronisation einen Hinweis, dass der Sync-Ordner deine Sicherung ist.
 - Der Honigbestand zeigt eine Charge ohne Bestand nur noch 90 Tage nach ihrer letzten Änderung. Danach verschwindet sie aus der Liste und bleibt über die Ernte erreichbar.
 - Bei Arbeitszeit und Fahrten wählst du die Person selbst. Die Person, die das Gerät benutzt, ist schon ausgewählt. Eintragen geht auch, wenn unter Personen noch niemand „Das bin ich“ ist.
 
@@ -28,6 +29,7 @@ How to write entries (docs/04-architecture/tech-stack-and-build.md#release-notes
 ### English
 
 #### Improved
+- Photos and receipts are no longer in Android's backup, so they do not use up the room of the entries. They come back from the sync folder. When the database becomes very large, the Sync page shows a notice that the sync folder is your backup.
 - The honey stock shows a batch with no stock only for 90 days after its last change. After that it leaves the list and stays reachable through the harvest.
 - For working time and trips you choose the person yourself. The person using the device is already selected. You can also record them when nobody is set as “This is me” under People yet.
 

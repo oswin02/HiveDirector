@@ -11,19 +11,21 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.xmlpull.v1.XmlPullParser
 
-// SY-21: Android's data extraction rules leave out the device store, in the cloud backup and in the transfer to a new phone.
+// SY-21, SY-29: Android's data extraction rules leave out the device store and the attachment files, in the cloud backup and in
+// the transfer to a new phone.
 @RunWith(AndroidJUnit4::class)
 class BackupRulesTest {
 
     private val context = ApplicationProvider.getApplicationContext<Context>()
 
     @Test
-    fun `SY-21 the backup and the device transfer exclude the device store and nothing else`() {
+    fun `SY-21 SY-29 the backup and the device transfer exclude the device store and the attachments and nothing else`() {
         val device = context.preferencesDataStoreFile(DataModule.DEVICE_STATE_NAME).relativeTo(context.filesDir).path
+        val both = listOf("file" to device, "file" to DataModule.ATTACHMENTS_DIR)
 
         val excluded = excludedFiles()
 
-        assertEquals(mapOf("cloud-backup" to listOf("file" to device), "device-transfer" to listOf("file" to device)), excluded)
+        assertEquals(mapOf("cloud-backup" to both, "device-transfer" to both), excluded)
     }
 
     /** Section ("cloud-backup", "device-transfer") -> its excluded (domain, path) pairs. */

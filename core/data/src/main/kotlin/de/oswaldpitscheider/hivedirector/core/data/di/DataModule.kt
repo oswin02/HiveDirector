@@ -132,9 +132,12 @@ annotation class DeviceStateStore
 @Module
 @InstallIn(SingletonComponent::class)
 object DataModule {
-    private const val DATABASE_NAME = "hivedirector.db"
+    const val DATABASE_NAME = "hivedirector.db"
     private const val SETTINGS_NAME = "settings"
     const val DEVICE_STATE_NAME = "device"
+
+    /** The attachment files under `files`, left out of Android's backup (SY-29). */
+    const val ATTACHMENTS_DIR = "attachments"
 
     @Provides
     @Singleton

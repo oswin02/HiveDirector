@@ -7,7 +7,9 @@ import de.oswaldpitscheider.hivedirector.core.model.sync.SyncError
 import de.oswaldpitscheider.hivedirector.core.model.sync.SyncNotice
 import de.oswaldpitscheider.hivedirector.core.model.sync.SyncNotices
 import de.oswaldpitscheider.hivedirector.core.model.sync.SyncStatus
+import de.oswaldpitscheider.hivedirector.core.model.sync.DatabaseSize
 import de.oswaldpitscheider.hivedirector.core.testing.FakeAttachmentOverview
+import de.oswaldpitscheider.hivedirector.core.testing.FakeDatabaseSize
 import de.oswaldpitscheider.hivedirector.core.testing.FakePersonRepository
 import de.oswaldpitscheider.hivedirector.core.testing.FakePersonalRecords
 import de.oswaldpitscheider.hivedirector.core.testing.FakeBusinessRecords
@@ -39,6 +41,7 @@ class SyncViewModelTest {
     private val people = FakePersonRepository()
     private val personalRecords = FakePersonalRecords()
     private val businessRecords = FakeBusinessRecords()
+    private val databaseSize = FakeDatabaseSize()
     private val permissions = object : FolderPermissions {
         val held = mutableListOf<String>()
         override fun persist(uri: String) {
@@ -48,7 +51,7 @@ class SyncViewModelTest {
             held -= uri
         }
     }
-    private val viewModel by lazy { SyncViewModel(settings, service, folder, permissions, attachments, people, personalRecords, businessRecords) }
+    private val viewModel by lazy { SyncViewModel(settings, service, folder, permissions, attachments, people, personalRecords, businessRecords, databaseSize) }
     private val state get() = viewModel.state.value
 
     private val drive = "content://com.google.android.apps.docs.storage/tree/acc%3D1%3Bdoc%3Dencoded%3DHiveDirector"
@@ -303,5 +306,24 @@ class SyncViewModelTest {
         assertEquals(setOf(copyName), folder.copies.keys)
         assertEquals(1, state.mergedCopies)
         assertEquals(setOf(copyName), settings.lastSyncedFile.value?.copyStamps?.keys)
+    }
+
+    @Test
+    fun `SY-29 a database over the backup limit shows the notice, with and without a folder, a smaller one does not`() {
+        assertFalse(state.backupNotice)
+
+        databaseSize.size = DatabaseSize.BACKUP_NOTICE_BYTES
+        service.status.value = SyncStatus.Running
+        service.status.value = SyncStatus.Idle
+        assertFalse(state.backupNotice)
+
+        databaseSize.size = DatabaseSize.BACKUP_NOTICE_BYTES + 1
+        service.status.value = SyncStatus.Running
+        service.status.value = SyncStatus.Idle
+        assertTrue(state.backupNotice)
+        assertNull(state.folderUri)
+
+        viewModel.choose(drive)
+        assertTrue(state.backupNotice)
     }
 }

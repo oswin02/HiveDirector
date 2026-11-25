@@ -8,7 +8,9 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
 import de.oswaldpitscheider.hivedirector.core.data.sync.FileAttachmentFiles
+import de.oswaldpitscheider.hivedirector.core.data.sync.FileDatabaseSize
 import de.oswaldpitscheider.hivedirector.core.data.sync.RoomAttachmentOverview
+import de.oswaldpitscheider.hivedirector.core.model.sync.DatabaseSize
 import de.oswaldpitscheider.hivedirector.core.data.sync.RoomPersonalRecords
 import de.oswaldpitscheider.hivedirector.core.data.sync.RoomBusinessRecords
 import de.oswaldpitscheider.hivedirector.core.model.sync.PersonalRecords
@@ -46,9 +48,12 @@ abstract class SyncModule {
     @Binds @Singleton
     abstract fun service(impl: SyncRunner): SyncService
 
+    @Binds @Singleton
+    abstract fun databaseSize(impl: FileDatabaseSize): DatabaseSize
+
     companion object {
         /** AT-01: the files of the attachments in the app's own storage. */
         @Provides @Singleton
-        fun attachmentFiles(@ApplicationContext context: Context): AttachmentFiles = FileAttachmentFiles(File(context.filesDir, "attachments"))
+        fun attachmentFiles(@ApplicationContext context: Context): AttachmentFiles = FileAttachmentFiles(File(context.filesDir, DataModule.ATTACHMENTS_DIR))
     }
 }

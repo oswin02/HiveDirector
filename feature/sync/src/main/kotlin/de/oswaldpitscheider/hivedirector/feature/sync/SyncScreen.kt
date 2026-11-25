@@ -86,6 +86,10 @@ internal fun SyncScreen(onClose: () -> Unit, viewModel: SyncViewModel = hiltView
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
+            // SY-29: the database may be too large for Android's backup.
+            if (state.backupNotice) {
+                Notice(stringResource(if (state.folderUri == null) R.string.sync_backup_notice_off else R.string.sync_backup_notice))
+            }
             if (state.folderUri == null) {
                 Text(stringResource(R.string.sync_off_explanation), style = MaterialTheme.typography.bodyMedium)
                 Button(onClick = { chooseFolder.launch(null) }, modifier = Modifier.fillMaxWidth()) {
