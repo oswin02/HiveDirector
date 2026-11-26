@@ -73,7 +73,7 @@ Each file records one decision that shaped the project, with the alternatives th
 | [0064](0064-tasks-of-apiaries-and-containers.md) | Tasks of apiaries and containers | accepted, extends WA-03 and HV-26 |
 | [0065](0065-coverage-with-jacoco-on-demand.md) | Coverage with JaCoCo, on demand | accepted |
 | [0066](0066-ml-kit-consent-before-the-first-scan.md) | ML Kit only after consent before the first scan | accepted, extends QR-20 and QR-21 |
-| [0067](0067-support-period-of-five-years-or-more.md) | Support period of five years or more | accepted |
+| [0067](0067-support-period-of-five-years-or-more.md) | Support period of five years or more | superseded by 0094 |
 | [0068](0068-security-tooling.md) | Security tooling: mail contact, Dependabot, CycloneDX, pinned actions | accepted |
 | [0069](0069-attachments-as-files-next-to-the-sync-file.md) | Attachments as files next to the sync file | accepted |
 | [0070](0070-person-folders-and-vehicles-in-the-beekeeping-file.md) | Person folders, and vehicles in the beekeeping file | accepted |
@@ -100,6 +100,7 @@ Each file records one decision that shaped the project, with the alternatives th
 | [0091](0091-attachments-not-in-the-android-backup.md) | Attachments stay out of the Android backup, the sync screen warns before the backup limit | accepted |
 | [0092](0092-the-creating-device-may-change-an-entry-for-another-person.md) | The device that made an entry for another person may change it | accepted |
 | [0093](0093-cra-process-kept-declaration-only-if-commercial.md) | CRA process kept, declaration of conformity only if the app becomes commercial | proposed |
+| [0094](0094-no-promise-about-the-length-of-security-updates.md) | No promise about the length of security updates | accepted |
 
 ## Writing a New Record
 - File name: `NNNN-short-title.md`, numbered in order. Numbers are never reused.

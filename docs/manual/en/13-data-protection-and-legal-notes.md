@@ -17,7 +17,7 @@ Under **More** → **About HiveDirector** you find the version of the app, the l
 
 ## Legal notice and maintenance
 
-The provider and the postal address are in the section **Legal notice**. It also says that security updates are free of charge: at least five years after the release of a version and for as long as the app is available in the store.
+The provider and the postal address are in the section **Legal notice**.
 
 > **Warning:** The treatments in HiveDirector serve your own bookkeeping. They are not the official register of veterinary medicines and do not replace it. The logbook is also your own record and does not by itself meet the requirements of an official logbook.
 

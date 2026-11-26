@@ -13,7 +13,7 @@ Before issuing: fill the fields in `<angle brackets>`, check them against the Re
 5. The object of the declaration described above is in conformity with Regulation (EU) 2024/2847 of the European Parliament and of the Council of 23 October 2024 (Cyber Resilience Act); the fulfilment of the essential cybersecurity requirements of Annex I has been demonstrated.
 6. **Standards, specifications, certification:** `<none applied / list of harmonised standards or common specifications used>`.
 7. **Conformity assessment:** internal control procedure (module A of Annex VIII), carried out by the manufacturer. No notified body involved. Technical documentation as in [cyber resilience](cyber-resilience.md#technical-documentation), kept by the manufacturer.
-8. **Additional information:** support period until `<end date>` (Annex II point 7); point of contact for vulnerabilities and disclosure policy: `<hivedirector@proton.me>`, `SECURITY.md`; SBOM of the release: GitHub release, `HiveDirector-X.Y.Z.cdx.json`.
+8. **Additional information:** support period until `<end date, to be decided before issuing; the app promises none today, ADR 0094>` (Annex II point 7); point of contact for vulnerabilities and disclosure policy: `<hivedirector@proton.me>`, `SECURITY.md`; SBOM of the release: GitHub release, `HiveDirector-X.Y.Z.cdx.json`.
 
 Signed for and on behalf of the manufacturer:
 

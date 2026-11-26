@@ -36,8 +36,6 @@ Alles funktioniert offline auf deinem Handy. Die Sync-Datei nutzt ein offenes JS
 
 Die Behandlungen in HiveDirector dienen deiner eigenen Buchführung. Sie sind nicht das amtliche Register der Tierarzneimittel und ersetzen es nicht.
 
-Sicherheitsupdates sind kostenlos: mindestens fünf Jahre nach dem Erscheinen einer Version und so lange, wie die App im Store erhältlich ist.
-
 OFFEN UND KOSTENLOS
 HiveDirector ist Open Source unter der Apache-Lizenz 2.0, ohne Werbung und ohne In-App-Käufe. In den Einstellungen wechselst du von der vereinfachten in die erweiterte Ansicht: Sie zeigt zusätzlich den Bereich Business (Arbeitszeit, Fahrtenbuch, Einnahmen und Ausgaben, Lager, Verkauf, Auswertungen) und die Zuchtfunktionen (Varroa-Tests, Beurteilung, Körung).
 

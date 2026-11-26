@@ -17,7 +17,7 @@ Unter **Mehr** → **Über HiveDirector** findest du die Version der App, die Li
 
 ## Impressum und Wartung
 
-Der Anbieter und seine Anschrift stehen im Abschnitt **Impressum**. Dort steht auch, dass Sicherheitsupdates kostenlos sind: mindestens fünf Jahre nach dem Erscheinen einer Version und so lange, wie die App im Store erhältlich ist.
+Der Anbieter und seine Anschrift stehen im Abschnitt **Impressum**.
 
 > **Achtung:** Die Behandlungen in HiveDirector dienen deiner eigenen Buchführung. Sie sind nicht das amtliche Register der Tierarzneimittel und ersetzen es nicht. Auch das Fahrtenbuch ist deine eigene Aufzeichnung und erfüllt nicht von sich aus die Anforderungen an ein amtliches Fahrtenbuch.
 

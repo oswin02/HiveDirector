@@ -36,8 +36,6 @@ Everything works offline on your phone. The sync file uses an open JSON format, 
 
 The treatment records in HiveDirector support your own bookkeeping. They are not the official record of veterinary medicines and do not replace it.
 
-Security updates are free of charge for at least five years after the release of a version, and for as long as the app is available in the store.
-
 OPEN AND FREE
 HiveDirector is open source under the Apache License 2.0, without ads and without in-app purchases. In the settings you switch from the simplified to the extended view: it adds the business area (working hours, vehicle logbook, income and expenses, stock, sales, evaluations) and the breeding functions (Varroa tests, assessments, Körung).
 

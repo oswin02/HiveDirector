@@ -10,7 +10,7 @@ The Cyber Resilience Act (Regulation (EU) 2024/2847) applies to products with di
 
 ## Decision
 - While none of the signs above applies, the app is treated as outside the scope of the CRA. The EU declaration of conformity is not issued and no CE marking is affixed.
-- The process stays as written in [cyber resilience](../06-quality/cyber-resilience.md): vulnerability reporting address, handling steps, SBOM per release, dependency checks, support period of five years ([ADR 0067](0067-support-period-of-five-years-or-more.md)), technical documentation. It costs little, serves the users, and is what the Regulation would require anyway.
+- The process stays as written in [cyber resilience](../06-quality/cyber-resilience.md): vulnerability reporting address, handling steps, SBOM per release, dependency checks, technical documentation. The support period is not promised ([ADR 0094](0094-no-promise-about-the-length-of-security-updates.md)). It costs little, serves the users, and is what the Regulation would require anyway.
 - A draft declaration is kept in `docs/06-quality/` so that it can be issued quickly.
 - If a sign appears (a paid feature, a subscription, paid support, donations beyond costs, a data condition), a new decision record is written before it goes live, and the declaration and the CE marking are due from 2027-12-11 for every release made available after that date.
 

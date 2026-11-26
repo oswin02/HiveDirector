@@ -16,6 +16,16 @@ How to write entries (docs/04-architecture/tech-stack-and-build.md#release-notes
 
 ## [Unreleased]
 
+### Deutsch
+
+#### Geändert
+- „Über die App“ und der Store-Eintrag sagen nichts mehr darüber, wie lange es Sicherheitsupdates gibt.
+
+### English
+
+#### Changed
+- "About" and the store listing no longer say how long security updates are provided.
+
 ## [0.34.0] – 2026-11-26
 
 ### Deutsch

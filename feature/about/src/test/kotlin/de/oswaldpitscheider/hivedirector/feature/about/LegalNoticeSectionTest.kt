@@ -1,8 +1,10 @@
 package de.oswaldpitscheider.hivedirector.feature.about
 
 import android.app.Application
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -40,20 +42,20 @@ class LegalNoticeSectionTest {
     }
 
     @Test
-    fun `AB-08 the about screen states the support period`() {
+    fun `the legal notice promises no length of security updates`() {
         composeRule.setContent { LegalNoticeSection() }
 
-        composeRule.onNodeWithText(text(R.string.about_legal_support)).assertIsDisplayed()
-        assertTrue(text(R.string.about_legal_support).contains("at least five years"))
+        composeRule.onAllNodesWithText("five years", substring = true).assertCountEquals(0)
+        composeRule.onAllNodesWithText("security updates", substring = true, ignoreCase = true).assertCountEquals(0)
     }
 
     @Test
     @Config(qualifiers = "de")
-    fun `AB-08 the support period is stated in German too`() {
+    fun `the legal notice promises no length of security updates in German either`() {
         composeRule.setContent { LegalNoticeSection() }
 
-        composeRule.onNodeWithText(text(R.string.about_legal_support)).assertIsDisplayed()
-        assertTrue(text(R.string.about_legal_support).contains("mindestens fünf Jahre"))
+        composeRule.onAllNodesWithText("fünf Jahre", substring = true).assertCountEquals(0)
+        composeRule.onAllNodesWithText("Sicherheitsupdates", substring = true).assertCountEquals(0)
     }
 
     @Test

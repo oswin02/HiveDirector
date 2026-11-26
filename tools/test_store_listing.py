@@ -1,4 +1,4 @@
-"""Checks what the store texts in fastlane/metadata/android/ say (AB-08, AB-09). Run: python3 -m unittest discover -s tools"""
+"""Checks what the store texts in fastlane/metadata/android/ say (AB-09). Run: python3 -m unittest discover -s tools"""
 import os
 import unittest
 
@@ -12,9 +12,11 @@ def full_description(locale):
 
 class StoreListingTest(unittest.TestCase):
 
-    def test_ab_08_the_store_listing_states_the_support_period_in_both_languages(self):
-        self.assertIn("mindestens fünf Jahre", full_description("de-DE"))
-        self.assertIn("at least five years", full_description("en-US"))
+    def test_the_store_listing_promises_no_length_of_security_updates(self):
+        self.assertNotIn("fünf Jahre", full_description("de-DE"))
+        self.assertNotIn("Sicherheitsupdates", full_description("de-DE"))
+        self.assertNotIn("five years", full_description("en-US"))
+        self.assertNotIn("security updates", full_description("en-US"))
 
     def test_ab_09_the_store_listing_says_the_treatments_are_not_the_official_register(self):
         self.assertIn("nicht das amtliche Register", full_description("de-DE"))

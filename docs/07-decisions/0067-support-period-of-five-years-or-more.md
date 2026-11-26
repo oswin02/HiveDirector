@@ -1,6 +1,6 @@
 # 0067 – Support Period of Five Years or More
 
-Date: 2026-11-11. Status: accepted.
+Date: 2026-11-11. Status: superseded by [ADR 0094](0094-no-promise-about-the-length-of-security-updates.md) (2026-11-26).
 
 ## Context
 The Cyber Resilience Act (Regulation (EU) 2024/2847) applies to HiveDirector as a product with digital elements, as soon as it is sold or offered commercially (premium subscription, [ADR 0036](0036-business-area-is-premium.md)). The manufacturer must set a support period for security updates. By Art. 13 it is at least five years, unless the product is expected to be in use for a shorter time (sources: summaries of the Regulation; the text itself is to be checked). The reporting duty for exploited vulnerabilities applies since 2026-09-11.
