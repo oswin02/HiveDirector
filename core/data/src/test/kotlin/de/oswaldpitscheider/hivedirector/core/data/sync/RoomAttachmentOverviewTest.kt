@@ -12,6 +12,7 @@ import de.oswaldpitscheider.hivedirector.core.model.sync.AttachmentStatus
 import de.oswaldpitscheider.hivedirector.core.model.validation.AttachmentInput
 import de.oswaldpitscheider.hivedirector.core.model.validation.ColonyInput
 import de.oswaldpitscheider.hivedirector.core.model.validation.InspectionInput
+import de.oswaldpitscheider.hivedirector.core.testing.FakeSettingsRepository
 import de.oswaldpitscheider.hivedirector.core.testing.FakeAttachmentFiles
 import de.oswaldpitscheider.hivedirector.core.testing.FakeAttachmentFolder
 import de.oswaldpitscheider.hivedirector.core.testing.FakeErrorLog
@@ -31,7 +32,7 @@ class RoomAttachmentOverviewTest : DatabaseTest() {
     private val files = FakeAttachmentFiles()
     private val service = FakeSyncService()
     private val repository by lazy { RoomAttachmentRepository(db, clock, ids, devices) }
-    private val overview by lazy { RoomAttachmentOverview(repository, AttachmentSync(files, FakeAttachmentFolder(), clock, FakeErrorLog()), service) }
+    private val overview by lazy { RoomAttachmentOverview(repository, AttachmentSync(files, FakeAttachmentFolder(), clock, FakeErrorLog()), service, FakeSettingsRepository(), clock) }
 
     private suspend fun photo(content: String, store: Boolean): Attachment {
         val colony = (RoomColonyRepository(db, clock, ids, devices, { ZoneOffset.UTC }).create(ColonyInput("Linde"), null) as WriteResult.Saved).value

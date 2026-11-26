@@ -1,5 +1,7 @@
 package de.oswaldpitscheider.hivedirector.feature.sync
 
+import de.oswaldpitscheider.hivedirector.core.model.sync.AttachmentLoadPeriod
+import de.oswaldpitscheider.hivedirector.core.ui.component.DropdownField
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
@@ -98,6 +100,7 @@ internal fun SyncScreen(onClose: () -> Unit, viewModel: SyncViewModel = hiltView
             } else {
                 Connected(
                     state = state,
+                    onLoadPeriod = viewModel::setAttachmentLoadPeriod,
                     onSyncNow = viewModel::syncNow,
                     onChooseFolder = { chooseFolder.launch(null) },
                     onDeleteCopies = { confirmingCopies = true },
@@ -260,7 +263,7 @@ private fun PersonFolders(state: SyncScreenState, onConnect: () -> Unit, onDisco
 }
 
 @Composable
-private fun Connected(state: SyncScreenState, onSyncNow: () -> Unit, onChooseFolder: () -> Unit, onDeleteCopies: () -> Unit, onDisconnect: () -> Unit) {
+private fun Connected(state: SyncScreenState, onLoadPeriod: (AttachmentLoadPeriod) -> Unit, onSyncNow: () -> Unit, onChooseFolder: () -> Unit, onDeleteCopies: () -> Unit, onDisconnect: () -> Unit) {
     val running = state.status == SyncStatus.Running
     FactItem(
         label = stringResource(R.string.sync_folder),
@@ -276,6 +279,13 @@ private fun Connected(state: SyncScreenState, onSyncNow: () -> Unit, onChooseFol
     (state.status as? SyncStatus.Failed)?.let { Notice(stringResource(errorText(it.error))) }
     // AT-10
     if (state.attachments.count > 0) FactItem(label = stringResource(R.string.sync_attachments), value = attachmentsText(state.attachments))
+    // AT-13
+    DropdownField(
+        label = stringResource(R.string.sync_load_period),
+        options = AttachmentLoadPeriod.entries.map { it to stringResource(loadPeriodLabel(it)) },
+        selected = state.attachmentLoadPeriod,
+        onSelect = onLoadPeriod,
+    )
     Button(onClick = onSyncNow, enabled = !running, modifier = Modifier.fillMaxWidth()) {
         Text(stringResource(R.string.sync_now))
     }
@@ -293,6 +303,12 @@ private fun Connected(state: SyncScreenState, onSyncNow: () -> Unit, onChooseFol
     }
 }
 
+private fun loadPeriodLabel(period: AttachmentLoadPeriod) = when (period) {
+    AttachmentLoadPeriod.THIS_AND_LAST_SEASON -> R.string.sync_load_period_season
+    AttachmentLoadPeriod.LAST_3_YEARS -> R.string.sync_load_period_3_years
+    AttachmentLoadPeriod.ALL -> R.string.sync_load_period_all
+}
+
 /** AT-10, e.g. "12 files · 4.6 MB · 3 still to load". */
 @Composable
 private fun attachmentsText(status: AttachmentStatus): String {
@@ -300,6 +316,7 @@ private fun attachmentsText(status: AttachmentStatus): String {
     val parts = buildList {
         add(pluralStringResource(R.plurals.sync_attachments_count, status.count, status.count))
         add(Formatter.formatShortFileSize(context, status.bytes))
+        if (status.onRequest > 0) add(pluralStringResource(R.plurals.sync_attachments_on_request, status.onRequest, status.onRequest))
         if (status.toLoad > 0) add(pluralStringResource(R.plurals.sync_attachments_to_load, status.toLoad, status.toLoad))
         if (status.damaged > 0) add(pluralStringResource(R.plurals.sync_attachments_damaged, status.damaged, status.damaged))
     }

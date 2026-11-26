@@ -18,10 +18,16 @@ How to write entries (docs/04-architecture/tech-stack-and-build.md#release-notes
 
 ### Deutsch
 
+#### Verbessert
+- Fotos und Belege laden sich nicht mehr alle aufs Telefon: Die App lädt selbst nur die dieser und der letzten Saison (einstellbar in der Synchronisierung: letzte 3 Jahre oder alle). Ältere zeigen „Zum Laden antippen“.
+
 #### Geändert
 - „Über die App“ und der Store-Eintrag sagen nichts mehr darüber, wie lange es Sicherheitsupdates gibt.
 
 ### English
+
+#### Improved
+- Photos and receipts no longer all load onto every phone: the app loads by itself only those of this and last season (changeable in sync: last 3 years or all). Older ones show "Tap to load".
 
 #### Changed
 - "About" and the store listing no longer say how long security updates are provided.

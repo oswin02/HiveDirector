@@ -102,6 +102,7 @@ Each file records one decision that shaped the project, with the alternatives th
 | [0093](0093-cra-process-kept-declaration-only-if-commercial.md) | CRA process kept, declaration of conformity only if the app becomes commercial | accepted |
 | [0094](0094-no-promise-about-the-length-of-security-updates.md) | No promise about the length of security updates | accepted |
 | [0095](0095-ci-nightly-on-release-and-manually.md) | CI only nightly, with a release and manually | accepted |
+| [0096](0096-attachments-loaded-by-age-and-on-request.md) | Attachments are loaded by age (setting) and otherwise on request | accepted |
 
 ## Writing a New Record
 - File name: `NNNN-short-title.md`, numbered in order. Numbers are never reused.

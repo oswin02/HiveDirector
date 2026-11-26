@@ -78,6 +78,7 @@ internal fun AnalysisEditScreen(
                 ),
                 actions = AttachmentBlockActions(
                     loadSaved = viewModel.reports::bytes,
+                    onLoad = viewModel.reports::load,
                     onTake = { onTakePhoto(viewModel.reports.limit - reports.count) },
                     onChooseFile = { picker.launch(arrayOf("image/*", "application/pdf")) },
                     onOpenPdf = { AttachmentSharing.open(context, it.fileKey, it.mimeType, share = false, log) },

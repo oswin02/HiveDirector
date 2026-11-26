@@ -149,6 +149,7 @@ internal fun BookingEditScreen(
                 ),
                 actions = AttachmentBlockActions(
                     loadSaved = viewModel.receipts::bytes,
+                    onLoad = viewModel.receipts::load,
                     onTake = { onTakePhoto(viewModel.receipts.limit - receipts.count) },
                     onChooseFile = { picker.launch(arrayOf("image/*", "application/pdf")) },
                     onOpenPdf = { AttachmentSharing.open(context, it.fileKey, it.mimeType, share = false, log) },

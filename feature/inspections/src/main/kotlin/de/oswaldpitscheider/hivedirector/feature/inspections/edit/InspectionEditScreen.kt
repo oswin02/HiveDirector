@@ -120,6 +120,7 @@ private fun InspectionPhotos(viewModel: InspectionEditViewModel, onTakePhoto: (I
         ),
         actions = AttachmentBlockActions(
             loadSaved = viewModel.photos::bytes,
+            onLoad = viewModel.photos::load,
             loadPending = { uri -> withContext(Dispatchers.IO) { context.contentResolver.openInputStream(uri.toUri())?.use { it.readBytes() } } },
             onTake = { onTakePhoto(viewModel.photos.limit - photos.count) },
             onChooseFile = { gallery.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) },

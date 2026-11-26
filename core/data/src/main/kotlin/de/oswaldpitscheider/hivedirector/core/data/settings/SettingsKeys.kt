@@ -41,6 +41,7 @@ internal object DeviceKeys {
     val PERSON_FOLDERS = stringPreferencesKey("personFolders")
     val BUSINESS_FOLDER = stringPreferencesKey("businessFolder")
     val LAST_BUSINESS_SYNC = longPreferencesKey("lastBusinessSyncMillis")
+    val ATTACHMENT_LOAD_PERIOD = stringPreferencesKey("attachmentLoadPeriod")
     val SCANNER_CONSENT = booleanPreferencesKey("scannerConsent")
     val ATTACHMENT_HINT_SEEN = booleanPreferencesKey("attachmentHintSeen")
     val SYNCED_FILE_FINGERPRINT = stringPreferencesKey("syncedFileFingerprint")

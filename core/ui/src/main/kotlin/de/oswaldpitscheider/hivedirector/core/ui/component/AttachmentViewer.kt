@@ -31,7 +31,7 @@ const val ATTACHMENT_REMOVE_TAG = "attachment-remove"
 const val ATTACHMENT_CLOSE_TAG = "attachment-close"
 
 /** One picture of the full-screen view. */
-class ViewerItem(val key: Any, val state: AttachmentFileState, val load: suspend () -> ByteArray?)
+class ViewerItem(val key: Any, val state: AttachmentFileState, val load: suspend () -> ByteArray?, val onRequestLoad: () -> Unit = {})
 
 /**
  * PH-02, PH-03: the photos full screen, opening on [startIndex]; swiping goes to the next. Sharing and removing act on the
@@ -63,6 +63,8 @@ fun AttachmentViewer(items: List<ViewerItem>, startIndex: Int, onClose: () -> Un
             }
             HorizontalPager(state = pager, modifier = Modifier.fillMaxSize().testTag(ATTACHMENT_PAGER_TAG), key = { items[it].key }) { page ->
                 Box(modifier = Modifier.fillMaxSize()) {
+                    // AT-14: the beekeeper swiped to a file that waits for a tap.
+                    if (items[page].state == AttachmentFileState.ON_REQUEST) androidx.compose.runtime.LaunchedEffect(items[page].key) { items[page].onRequestLoad() }
                     AttachmentImage(items[page].state, items[page].load, maxSidePx = VIEWER_SIDE_PX, modifier = Modifier.fillMaxSize(), contentScale = ContentScale.Fit)
                 }
             }

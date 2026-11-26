@@ -61,6 +61,8 @@ class AttachmentBlockController(
     val state: StateFlow<AttachmentBlockState> = _state.asStateFlow()
 
     private var ownerId: UUID? = null
+    private val reloaded = MutableStateFlow(0)
+    private val loading = MutableStateFlow<Set<UUID>>(emptySet())
 
     init {
         captured.clear()
@@ -72,7 +74,7 @@ class AttachmentBlockController(
         ownerId = id
         if (id == null) return
         scope.launch {
-            combine(observeSaved(id), sync.status) { list, _ -> list }.collect { list ->
+            combine(observeSaved(id), sync.status, reloaded, loading) { list, _, _, busy -> list to busy }.collect { (list, busy) ->
                 val present = files.keys()
                 val damaged = files.damagedKeys()
                 val items = list.map { attachment ->
@@ -81,7 +83,11 @@ class AttachmentBlockController(
                         when (attachment.fileKey) {
                             in present -> AttachmentFileState.LOADED
                             in damaged -> AttachmentFileState.DAMAGED
-                            else -> AttachmentFileState.LOADING
+                            else -> when {
+                                attachment.meta.id in busy -> AttachmentFileState.LOADING
+                                sync.loadsOnRequest(attachment) -> AttachmentFileState.ON_REQUEST
+                                else -> AttachmentFileState.LOADING
+                            }
                         },
                     )
                 }
@@ -144,6 +150,17 @@ class AttachmentBlockController(
         scope.launch {
             adder.remove(id)
             _state.update { it.copy(removing = null) }
+        }
+    }
+
+    /** AT-14: a tap on an attachment outside the loading period loads its file; it stays on request when that fails. */
+    fun load(attachment: Attachment) {
+        if (attachment.meta.id in loading.value) return
+        loading.update { it + attachment.meta.id }
+        scope.launch {
+            sync.loadAttachment(attachment)
+            loading.update { it - attachment.meta.id }
+            reloaded.update { it + 1 }
         }
     }
 

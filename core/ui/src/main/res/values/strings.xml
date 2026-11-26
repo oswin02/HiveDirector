@@ -9,6 +9,7 @@
     <string name="core_ui_delete">Delete</string>
     <string name="core_ui_cancel">Cancel</string>
     <string name="core_ui_attachment_loading">Loading</string>
+    <string name="core_ui_attachment_on_request">Tap to load</string>
     <string name="core_ui_attachment_damaged">Attachment damaged</string>
     <string name="core_ui_attachment_close">Close</string>
     <string name="core_ui_attachment_share">Share</string>

@@ -14,6 +14,16 @@ class FakeSyncService : SyncService {
     var requests = 0
         private set
 
+    /** AT-14: attachments (by record id) outside the loading period. */
+    val onRequest = mutableSetOf<java.util.UUID>()
+
+    /** AT-14: what a tap on an attachment does; the test puts the file where it belongs. */
+    var loader: (de.oswaldpitscheider.hivedirector.core.model.Attachment) -> Boolean = { true }
+
+    override suspend fun loadsOnRequest(attachment: de.oswaldpitscheider.hivedirector.core.model.Attachment) = attachment.meta.id in onRequest
+
+    override suspend fun loadAttachment(attachment: de.oswaldpitscheider.hivedirector.core.model.Attachment) = loader(attachment)
+
     override fun requestSync() {
         requests++
     }

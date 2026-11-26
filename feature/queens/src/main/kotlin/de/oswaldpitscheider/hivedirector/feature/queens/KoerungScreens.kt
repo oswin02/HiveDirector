@@ -106,6 +106,7 @@ internal fun KoerungEditScreen(
                 ),
                 actions = AttachmentBlockActions(
                     loadSaved = viewModel.papers::bytes,
+                    onLoad = viewModel.papers::load,
                     onTake = { onTakePhoto(viewModel.papers.limit - papers.count) },
                     onChooseFile = { picker.launch(arrayOf("image/*", "application/pdf")) },
                     onOpenPdf = { AttachmentSharing.open(context, it.fileKey, it.mimeType, share = false, log) },

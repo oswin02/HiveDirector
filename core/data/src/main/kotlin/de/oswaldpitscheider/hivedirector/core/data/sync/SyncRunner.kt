@@ -248,16 +248,29 @@ class SyncRunner @Inject constructor(
         if (area == SyncArea.Business) settings.setLastBusinessSync(now)
         // Format 9: load the files this device lacks, then remove the ones nobody refers to (AT-05, AT-08). Neither fails the sync.
         if (withFiles) {
-            attachments.pull(uri, live)
+            attachments.pull(uri, live, loadSince())
             attachments.clean(uri, store.attachmentKeys())
         }
         return Outcome(SyncStatus.Idle, notices)
     }
 
+    /** AT-13: attachments changed before this time are not loaded by a sync; null loads all. */
+    private suspend fun loadSince() = settings.attachmentLoadPeriod.first().since(clock.now(), java.time.ZoneId.systemDefault())
+
+    override suspend fun loadsOnRequest(attachment: Attachment): Boolean {
+        val since = loadSince() ?: return false
+        return attachment.meta.updatedAt.isBefore(since)
+    }
+
+    override suspend fun loadAttachment(attachment: Attachment): Boolean {
+        val uri = (if (attachment.bookingId != null) settings.businessFolder else settings.syncFolder).first() ?: return false
+        return attachments.load(uri, attachment)
+    }
+
     /** A run that finds nothing to merge still retries the files that were not delivered before (AT-05). */
     private suspend fun loadMissingFiles(uri: String) {
         val live = store.liveAttachments().filter { it.bookingId == null }
-        if (live.isNotEmpty() && attachments.status(live).toLoad > 0) attachments.pull(uri, live)
+        if (live.isNotEmpty() && attachments.status(live, loadSince()).toLoad > 0) attachments.pull(uri, live, loadSince())
     }
 
     /** Writes the file and reads it back; null when the folder cannot be written, else whether it reads back the same. */

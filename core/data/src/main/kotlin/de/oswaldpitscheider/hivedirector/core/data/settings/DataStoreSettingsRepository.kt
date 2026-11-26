@@ -170,6 +170,13 @@ class DataStoreSettingsRepository(
         device.edit { it[DeviceKeys.LAST_BUSINESS_SYNC] = at.toEpochMilli() }
     }
 
+    override val attachmentLoadPeriod: Flow<de.oswaldpitscheider.hivedirector.core.model.sync.AttachmentLoadPeriod> =
+        device.read { prefs -> de.oswaldpitscheider.hivedirector.core.model.sync.AttachmentLoadPeriod.fromCode(prefs[DeviceKeys.ATTACHMENT_LOAD_PERIOD]) }
+
+    override suspend fun setAttachmentLoadPeriod(period: de.oswaldpitscheider.hivedirector.core.model.sync.AttachmentLoadPeriod) {
+        device.edit { it[DeviceKeys.ATTACHMENT_LOAD_PERIOD] = period.code }
+    }
+
     override val lastSuccessfulSync: Flow<Instant?> = device.read { prefs ->
         prefs[DeviceKeys.LAST_SUCCESSFUL_SYNC]?.let(Instant::ofEpochMilli)
     }

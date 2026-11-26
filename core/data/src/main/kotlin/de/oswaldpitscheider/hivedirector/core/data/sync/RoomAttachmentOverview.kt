@@ -15,10 +15,12 @@ class RoomAttachmentOverview @Inject constructor(
     attachments: RoomAttachmentRepository,
     sync: AttachmentSync,
     service: SyncService,
+    private val settings: de.oswaldpitscheider.hivedirector.core.model.repository.SettingsRepository,
+    private val clock: de.oswaldpitscheider.hivedirector.core.model.Clock,
 ) : AttachmentOverview {
     @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
     override val status: Flow<AttachmentStatus> =
-        combine(attachments.observeAllLive(), service.status) { live, _ -> live }
-            .mapLatest { sync.status(it) }
+        combine(attachments.observeAllLive(), service.status, settings.attachmentLoadPeriod) { live, _, period -> live to period }
+            .mapLatest { (live, period) -> sync.status(live, period.since(clock.now(), java.time.ZoneId.systemDefault())) }
             .distinctUntilChanged()
 }

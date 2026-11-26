@@ -17,6 +17,14 @@
         <item quantity="one">%d noch zu laden</item>
         <item quantity="other">%d noch zu laden</item>
     </plurals>
+    <string name="sync_load_period">Fotos und Belege selbst laden</string>
+    <string name="sync_load_period_season">Diese und letzte Saison</string>
+    <string name="sync_load_period_3_years">Letzte 3 Jahre</string>
+    <string name="sync_load_period_all">Alle</string>
+    <plurals name="sync_attachments_on_request">
+        <item quantity="one">%d auf Antippen</item>
+        <item quantity="other">%d auf Antippen</item>
+    </plurals>
     <plurals name="sync_attachments_damaged">
         <item quantity="one">%d beschädigt</item>
         <item quantity="other">%d beschädigt</item>

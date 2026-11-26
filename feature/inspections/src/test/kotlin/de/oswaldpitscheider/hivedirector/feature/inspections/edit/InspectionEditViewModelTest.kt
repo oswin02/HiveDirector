@@ -450,6 +450,39 @@ class InspectionEditViewModelTest {
     }
 
     @Test
+    fun `AT-14 a photo outside the loading period shows as on request, and a tap loads its file`() {
+        val existing = inspection(linde, "2026-10-31").also { inspections.inspections.value = listOf(it) }
+        val edit = editOf(existing.meta.id)
+        edit.photos.add(uris(1))
+        val photo = edit.photos.state.value.items.single().attachment
+        kotlinx.coroutines.runBlocking { adder.files.delete(photo.fileKey) }
+        sync.onRequest += photo.meta.id
+        sync.status.value = SyncStatus.Running
+        sync.status.value = SyncStatus.Idle
+        assertEquals(listOf(AttachmentFileState.ON_REQUEST), edit.photos.state.value.items.map { it.file })
+
+        sync.loader = { kotlinx.coroutines.runBlocking { adder.files.put(it.fileKey, byteArrayOf(1)) }; true }
+        edit.photos.load(photo)
+
+        assertEquals(listOf(AttachmentFileState.LOADED), edit.photos.state.value.items.map { it.file })
+    }
+
+    @Test
+    fun `AT-14 a tap that fails leaves the photo on request`() {
+        val existing = inspection(linde, "2026-10-31").also { inspections.inspections.value = listOf(it) }
+        val edit = editOf(existing.meta.id)
+        edit.photos.add(uris(1))
+        val photo = edit.photos.state.value.items.single().attachment
+        kotlinx.coroutines.runBlocking { adder.files.delete(photo.fileKey) }
+        sync.onRequest += photo.meta.id
+        sync.loader = { false }
+
+        edit.photos.load(photo)
+
+        assertEquals(listOf(AttachmentFileState.ON_REQUEST), edit.photos.state.value.items.map { it.file })
+    }
+
+    @Test
     fun `AT-08 PH-03 a photo is removed only after the confirmation`() {
         val existing = inspection(linde, "2026-10-31").also { inspections.inspections.value = listOf(it) }
         val edit = editOf(existing.meta.id)

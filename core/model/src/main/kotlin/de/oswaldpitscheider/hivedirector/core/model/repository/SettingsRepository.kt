@@ -116,6 +116,11 @@ interface SettingsRepository {
 
     suspend fun setLastBusinessSync(at: Instant)
 
+    /** AT-13, ADR 0096: how far back a sync loads attachment files by itself; kept on this device only. */
+    val attachmentLoadPeriod: Flow<de.oswaldpitscheider.hivedirector.core.model.sync.AttachmentLoadPeriod>
+
+    suspend fun setAttachmentLoadPeriod(period: de.oswaldpitscheider.hivedirector.core.model.sync.AttachmentLoadPeriod)
+
     /** End of the last successful sync on this device, for the status display; null before the first one. */
     val lastSuccessfulSync: Flow<Instant?>
 

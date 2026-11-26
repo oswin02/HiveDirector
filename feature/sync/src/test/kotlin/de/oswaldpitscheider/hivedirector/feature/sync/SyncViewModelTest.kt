@@ -1,5 +1,6 @@
 package de.oswaldpitscheider.hivedirector.feature.sync
 
+import de.oswaldpitscheider.hivedirector.core.model.sync.AttachmentLoadPeriod
 import de.oswaldpitscheider.hivedirector.core.model.sync.AttachmentStatus
 import de.oswaldpitscheider.hivedirector.core.model.sync.RecordKind
 import de.oswaldpitscheider.hivedirector.core.model.sync.RecordSubject
@@ -56,6 +57,16 @@ class SyncViewModelTest {
 
     private val drive = "content://com.google.android.apps.docs.storage/tree/acc%3D1%3Bdoc%3Dencoded%3DHiveDirector"
     private val nextcloud = "content://com.nextcloud.client.documents/tree/bienen"
+
+    @Test
+    fun `AT-13 the screen shows the loading period, this and last season by default, and a choice is kept on the device`() {
+        assertEquals(AttachmentLoadPeriod.THIS_AND_LAST_SEASON, viewModel.state.value.attachmentLoadPeriod)
+
+        viewModel.setAttachmentLoadPeriod(AttachmentLoadPeriod.LAST_3_YEARS)
+
+        assertEquals(AttachmentLoadPeriod.LAST_3_YEARS, settings.attachmentLoadPeriod.value)
+        assertEquals(AttachmentLoadPeriod.LAST_3_YEARS, viewModel.state.value.attachmentLoadPeriod)
+    }
 
     @Test
     fun `SY-01 without a folder sync is off and the screen says so`() {

@@ -1,5 +1,6 @@
 package de.oswaldpitscheider.hivedirector.feature.sync
 
+import de.oswaldpitscheider.hivedirector.core.model.sync.AttachmentLoadPeriod
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -44,6 +45,8 @@ data class SyncScreenState(
     val notices: List<SyncNotice> = emptyList(),
     /** AT-10 */
     val attachments: AttachmentStatus = AttachmentStatus.NONE,
+    /** AT-13 */
+    val attachmentLoadPeriod: AttachmentLoadPeriod = AttachmentLoadPeriod.DEFAULT,
     /** BU-04, BU-06: the connected person folders, by the person's name. */
     val personFolders: List<PersonFolderState> = emptyList(),
     /** BU-05: the active people without a folder, who can be chosen for "Connect person folder". */
@@ -101,11 +104,18 @@ class SyncViewModel @Inject constructor(
 
     private suspend fun mergedIn(uri: String, last: SyncedFile?) = ConflictCopies.merged(folder.conflictCopies(uri).orEmpty(), last)
 
-    private val sync = combine(chosenFolder, settings.lastSuccessfulSync, service.status, settings.syncNotices, attachments.status) { a, b, c, d, e ->
+    private val attachmentsAndPeriod = combine(attachments.status, settings.attachmentLoadPeriod) { status, period -> status to period }
+
+    private val sync = combine(chosenFolder, settings.lastSuccessfulSync, service.status, settings.syncNotices, attachmentsAndPeriod) { a, b, c, d, e ->
         listOf(a, b, c, d, e)
     }
 
     // Eagerly, so a sync that ends while the screen is open shows at once.
+    /** AT-13: how far back a sync loads attachment files by itself. */
+    fun setAttachmentLoadPeriod(period: AttachmentLoadPeriod) {
+        viewModelScope.launch { settings.setAttachmentLoadPeriod(period) }
+    }
+
     val state: StateFlow<SyncScreenState> = combine(
         sync,
         personFolderNames,
@@ -118,7 +128,7 @@ class SyncViewModel @Inject constructor(
         val lastSync = main[1] as Instant?
         val status = main[2] as SyncStatus
         val notices = main[3] as SyncNotices
-        val attachmentStatus = main[4] as AttachmentStatus
+        val (attachmentStatus, loadPeriod) = main[4] as Pair<AttachmentStatus, AttachmentLoadPeriod>
         val named = people.associateBy { it.meta.id }
         SyncScreenState(
             loading = false,
@@ -129,6 +139,7 @@ class SyncViewModel @Inject constructor(
             status = if (uri == null) SyncStatus.Idle else status,
             notices = notices.notices,
             attachments = attachmentStatus,
+            attachmentLoadPeriod = loadPeriod,
             personFolders = folderNames.map { (person, folderName) ->
                 PersonFolderState(person, named[person]?.name, folderName, folderStates[SyncArea.Person(person)] ?: SyncStatus.Idle)
             }.sortedBy { it.personName },

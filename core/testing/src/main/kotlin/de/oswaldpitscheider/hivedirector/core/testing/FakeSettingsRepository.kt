@@ -94,6 +94,12 @@ class FakeSettingsRepository : SettingsRepository {
         lastBusinessSync.value = null
     }
 
+    override val attachmentLoadPeriod = MutableStateFlow(de.oswaldpitscheider.hivedirector.core.model.sync.AttachmentLoadPeriod.DEFAULT)
+
+    override suspend fun setAttachmentLoadPeriod(period: de.oswaldpitscheider.hivedirector.core.model.sync.AttachmentLoadPeriod) {
+        attachmentLoadPeriod.value = period
+    }
+
     override val lastBusinessSync = MutableStateFlow<Instant?>(null)
 
     override suspend fun setLastBusinessSync(at: Instant) {

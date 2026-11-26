@@ -54,6 +54,8 @@ class AttachmentBlockActions(
     val onOpenPdf: (Attachment) -> Unit,
     val onShare: (Attachment) -> Unit,
     val onRequestRemove: (UUID) -> Unit,
+    /** AT-14: a tap on an attachment whose file waits for it. */
+    val onLoad: (Attachment) -> Unit = {},
     val onConfirmRemove: () -> Unit,
     val onDismissRemove: () -> Unit,
     val onRemovePending: (String) -> Unit,
@@ -89,7 +91,7 @@ fun AttachmentBlock(state: AttachmentBlockState, limit: Int, texts: AttachmentBl
                             }
                         }
                     } else {
-                        Box(Modifier.size(THUMBNAIL).clip(RoundedCornerShape(8.dp)).clickable { viewing = images.indexOf(item) }.testTag("attachment-$index")) {
+                        Box(Modifier.size(THUMBNAIL).clip(RoundedCornerShape(8.dp)).clickable { if (item.file == AttachmentFileState.ON_REQUEST) actions.onLoad(item.attachment) else viewing = images.indexOf(item) }.testTag("attachment-$index")) {
                             AttachmentImage(item.file, { actions.loadSaved(item.attachment.fileKey) }, maxSidePx = THUMBNAIL_PX, modifier = Modifier.size(THUMBNAIL))
                         }
                     }
@@ -140,7 +142,7 @@ fun AttachmentBlock(state: AttachmentBlockState, limit: Int, texts: AttachmentBl
     viewing?.let { index ->
         LaunchedEffect(images.size) { if (images.isEmpty()) viewing = null }
         AttachmentViewer(
-            items = images.map { item -> ViewerItem(item.attachment.meta.id, item.file) { actions.loadSaved(item.attachment.fileKey) } },
+            items = images.map { item -> ViewerItem(item.attachment.meta.id, item.file, { actions.loadSaved(item.attachment.fileKey) }, { actions.onLoad(item.attachment) }) },
             startIndex = index.coerceAtLeast(0),
             onClose = { viewing = null },
             onShare = { actions.onShare(images[it].attachment) },

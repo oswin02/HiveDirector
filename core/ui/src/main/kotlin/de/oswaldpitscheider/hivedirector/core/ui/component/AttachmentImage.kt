@@ -27,10 +27,11 @@ import kotlin.math.max
 const val ATTACHMENT_PICTURE_TAG = "attachment-picture"
 const val ATTACHMENT_DAMAGED_TAG = "attachment-damaged"
 const val ATTACHMENT_LOADING_TAG = "attachment-loading"
+const val ATTACHMENT_ON_REQUEST_TAG = "attachment-on-request"
 
 /**
  * PH-02: a photo of an attachment, shrunk while it is decoded so a row of them stays light. [state] tells whether the file
- * is on the phone: a file that has not arrived shows "Loading" (AT-05), a damaged one "Attachment damaged" (AT-06). The same
+ * is on the phone: a file that has not arrived shows "Loading" (AT-05), a damaged one "Attachment damaged" (AT-06), one outside the loading period "Tap to load" (AT-14). The same
  * text shows for bytes that are no picture.
  */
 @Composable
@@ -45,6 +46,7 @@ fun AttachmentImage(
         when (state) {
             AttachmentFileState.LOADING -> Placeholder(stringResource(R.string.core_ui_attachment_loading), ATTACHMENT_LOADING_TAG, progress = true)
             AttachmentFileState.DAMAGED -> Placeholder(stringResource(R.string.core_ui_attachment_damaged), ATTACHMENT_DAMAGED_TAG)
+            AttachmentFileState.ON_REQUEST -> Placeholder(stringResource(R.string.core_ui_attachment_on_request), ATTACHMENT_ON_REQUEST_TAG)
             AttachmentFileState.LOADED -> {
                 val decoded by produceState<Decoded>(Decoded.Loading, load, maxSidePx) {
                     value = withContext(Dispatchers.IO) {

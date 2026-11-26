@@ -4,6 +4,7 @@ import de.oswaldpitscheider.hivedirector.core.model.Attachment
 import de.oswaldpitscheider.hivedirector.core.model.AttachmentKind
 import de.oswaldpitscheider.hivedirector.core.model.Clock
 import de.oswaldpitscheider.hivedirector.core.model.diagnostics.ErrorArea
+import de.oswaldpitscheider.hivedirector.core.model.sync.AttachmentLoadPeriod
 import de.oswaldpitscheider.hivedirector.core.model.sync.AttachmentStatus
 import de.oswaldpitscheider.hivedirector.core.model.sync.Sha256
 import de.oswaldpitscheider.hivedirector.core.testing.FakeAttachmentFiles
@@ -172,5 +173,79 @@ class AttachmentSyncTest {
         val status = sync.status(listOf(photo, other))
 
         assertEquals(AttachmentStatus(count = 2, bytes = bytes.size.toLong(), toLoad = 1, damaged = 0), status)
+    }
+
+    // AT-05, AT-13 to AT-15, ADR 0096: loading by age and on request.
+    private val zone = java.time.ZoneOffset.UTC
+    private val old = attachment("old photo".encodeToByteArray()).let { it.copy(meta = it.meta.copy(updatedAt = Instant.parse("2023-05-01T10:00:00Z"))) }
+    private val recent = attachment("recent photo".encodeToByteArray()).let { it.copy(meta = it.meta.copy(updatedAt = Instant.parse("2026-05-01T10:00:00Z"))) }
+
+    private fun inFolder(vararg list: Attachment) = list.forEach { folder.files[it.fileKey] = if (it == old) "old photo".encodeToByteArray() else "recent photo".encodeToByteArray() }
+
+    @Test
+    fun `AT-13 the periods start at the first of January of the season they reach back to`() {
+        assertEquals(Instant.parse("2025-01-01T00:00:00Z"), AttachmentLoadPeriod.THIS_AND_LAST_SEASON.since(now, zone))
+        assertEquals(Instant.parse("2024-01-01T00:00:00Z"), AttachmentLoadPeriod.LAST_3_YEARS.since(now, zone))
+        assertEquals(null, AttachmentLoadPeriod.ALL.since(now, zone))
+    }
+
+    @Test
+    fun `AT-05 a sync loads only the attachments inside the period`() = runTest {
+        inFolder(old, recent)
+
+        val missing = sync.pull(uri, listOf(old, recent), AttachmentLoadPeriod.THIS_AND_LAST_SEASON.since(now, zone))
+
+        assertEquals(0, missing)
+        assertTrue(recent.fileKey in mine.keys())
+        assertFalse(old.fileKey in mine.keys())
+    }
+
+    @Test
+    fun `AT-13 with the period all, every attachment is loaded`() = runTest {
+        inFolder(old, recent)
+
+        sync.pull(uri, listOf(old, recent), null)
+
+        assertTrue(old.fileKey in mine.keys() && recent.fileKey in mine.keys())
+    }
+
+    @Test
+    fun `AT-14 a tap loads one file outside the period and checks its hash`() = runTest {
+        inFolder(old)
+
+        assertTrue(sync.load(uri, old))
+
+        assertTrue(old.fileKey in mine.keys())
+    }
+
+    @Test
+    fun `AT-14 a failed load of one file returns false and logs a damaged file`() = runTest {
+        folder.files[old.fileKey] = "something else".encodeToByteArray()
+
+        assertFalse(sync.load(uri, old))
+
+        assertFalse(old.fileKey in mine.keys())
+        assertTrue(log.problems.isNotEmpty())
+    }
+
+    @Test
+    fun `AT-15 a file loaded on request stays when the period is shorter, and a longer period loads it with the next sync`() = runTest {
+        inFolder(old)
+        sync.load(uri, old)
+
+        sync.pull(uri, listOf(old), AttachmentLoadPeriod.THIS_AND_LAST_SEASON.since(now, zone))
+        assertTrue(old.fileKey in mine.keys())
+
+        mine.delete(old.fileKey)
+        sync.pull(uri, listOf(old), AttachmentLoadPeriod.ALL.since(now, zone))
+        assertTrue(old.fileKey in mine.keys())
+    }
+
+    @Test
+    fun `AT-10 the status counts what waits for a tap apart from what the next sync loads`() = runTest {
+        val status = sync.status(listOf(old, recent), AttachmentLoadPeriod.THIS_AND_LAST_SEASON.since(now, zone))
+
+        assertEquals(1, status.toLoad)
+        assertEquals(1, status.onRequest)
     }
 }

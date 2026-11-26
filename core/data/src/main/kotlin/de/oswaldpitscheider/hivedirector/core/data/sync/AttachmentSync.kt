@@ -9,6 +9,7 @@ import de.oswaldpitscheider.hivedirector.core.model.sync.AttachmentFolder
 import de.oswaldpitscheider.hivedirector.core.model.sync.AttachmentStatus
 import de.oswaldpitscheider.hivedirector.core.model.sync.Sha256
 import java.time.Duration
+import java.time.Instant
 import javax.inject.Inject
 
 /** The files next to the sync file, as in docs/04-architecture/sync-format.md ("Format 9"). */
@@ -30,14 +31,16 @@ class AttachmentSync @Inject constructor(
     }
 
     /**
-     * AT-05, AT-06: loads the files this device lacks and checks their hash. Returns how many are still missing; a file that
+     * AT-05, AT-06: loads the files this device lacks and checks their hash; with [since], only those of attachments changed
+     * since then (AT-13, ADR 0096). Returns how many are still missing; a file that
      * is not there yet, or not delivered, is tried again in the next run and is no error.
      */
-    suspend fun pull(uri: String, live: Collection<Attachment>): Int {
-        val inFolder = folder.list(uri)?.keys ?: return live.map { it.fileKey }.distinct().count { it !in files.keys() }
+    suspend fun pull(uri: String, live: Collection<Attachment>, since: Instant? = null): Int {
+        val wanted = live.filter { inPeriod(it, since) }
+        val inFolder = folder.list(uri)?.keys ?: return wanted.map { it.fileKey }.distinct().count { it !in files.keys() }
         val local = files.keys()
         var missing = 0
-        live.distinctBy { it.fileKey }.filter { it.fileKey !in local }.forEach { attachment ->
+        wanted.distinctBy { it.fileKey }.filter { it.fileKey !in local }.forEach { attachment ->
             val key = attachment.fileKey
             val bytes = if (key in inFolder) folder.read(uri, key) else null
             when {
@@ -53,6 +56,22 @@ class AttachmentSync @Inject constructor(
         return missing
     }
 
+    /** AT-14: loads the one file of [attachment] on a tap and checks its hash. False when it did not arrive or does not match. */
+    suspend fun load(uri: String, attachment: Attachment): Boolean {
+        val key = attachment.fileKey
+        if (key in files.keys()) return true
+        val bytes = folder.read(uri, key) ?: return false
+        if (Sha256.hex(bytes) != attachment.hash) {
+            files.markDamaged(key)
+            log.problem(ErrorArea.ATTACHMENTS, "Attachment file does not match its hash: $key")
+            return false
+        }
+        files.put(key, bytes)
+        return true
+    }
+
+    private fun inPeriod(attachment: Attachment, since: Instant?) = since == null || !attachment.meta.updatedAt.isBefore(since)
+
     /**
      * AT-08: removes files no record refers to ([referenced] holds the keys of all attachment records, live or deleted).
      * A file in the folder must also be a week old: the device that wrote it lists it in the sync file only afterwards.
@@ -66,13 +85,15 @@ class AttachmentSync @Inject constructor(
         files.keys().filter { it !in referenced }.forEach { files.delete(it) }
     }
 
-    suspend fun status(live: Collection<Attachment>): AttachmentStatus {
+    suspend fun status(live: Collection<Attachment>, since: Instant? = null): AttachmentStatus {
         val local = files.keys()
         val keys = live.map { it.fileKey }.toSet()
+        val automatic = live.filter { inPeriod(it, since) }.map { it.fileKey }.toSet()
         return AttachmentStatus(
             count = live.size,
             bytes = files.totalBytes(),
-            toLoad = keys.count { it !in local },
+            toLoad = automatic.count { it !in local },
+            onRequest = (keys - automatic).count { it !in local },
             damaged = files.damagedKeys().count { it in keys },
         )
     }

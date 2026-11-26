@@ -11,6 +11,12 @@ interface SyncService {
 
     /** Starts a sync, or schedules exactly one more when one is running (SY-05). */
     fun requestSync()
+
+    /** AT-14, ADR 0096: whether a sync leaves the file of [attachment] unloaded because it lies outside the loading period. */
+    suspend fun loadsOnRequest(attachment: de.oswaldpitscheider.hivedirector.core.model.Attachment): Boolean
+
+    /** AT-14: loads the one file of [attachment] from its folder; false when it did not arrive or does not match its hash. */
+    suspend fun loadAttachment(attachment: de.oswaldpitscheider.hivedirector.core.model.Attachment): Boolean
 }
 
 sealed interface SyncStatus {
