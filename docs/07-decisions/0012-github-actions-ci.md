@@ -1,6 +1,6 @@
 # 0012 – GitHub Actions for Continuous Integration
 
-Date: 2026-10-30. Status: accepted.
+Date: 2026-10-30. Status: accepted. Changed by [ADR 0095](0095-ci-nightly-on-release-and-manually.md).
 
 ## Context
 `./gradlew test` passing is the rule for any work to count as done. So far it only runs on the developer's machine, so a commit that breaks the build on a clean checkout (a missing file, a local-only setting) goes unnoticed. [ADR 0011](0011-github-instead-of-codeberg.md) moved the repository to GitHub and named CI there as an option for when it is needed.

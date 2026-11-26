@@ -82,7 +82,7 @@ The exact versions live in [`gradle/libs.versions.toml`](../../gradle/libs.versi
 Command-line builds need `JAVA_HOME` (JDK 17 or newer, e.g. Android Studio's bundled JBR) and `ANDROID_HOME` (Android SDK with platform 37).
 
 ## Continuous Integration
-[`.github/workflows/ci.yml`](../../.github/workflows/ci.yml) runs `./gradlew test` and `./gradlew lintDebug` on GitHub Actions for every push to `main` and every pull request ([ADR 0012](../07-decisions/0012-github-actions-ci.md)):
+[`.github/workflows/ci.yml`](../../.github/workflows/ci.yml) runs `./gradlew test` and `./gradlew lintDebug` on GitHub Actions: nightly when `main` changed, in every release and when started by hand ([ADR 0012](../07-decisions/0012-github-actions-ci.md), [ADR 0095](../07-decisions/0095-ci-nightly-on-release-and-manually.md)):
 
 - Ubuntu runner with its preinstalled Android SDK; no `local.properties` and no secrets.
 - JDK 25 (Temurin) for the pinned Gradle daemon JVM; bytecode still targets 17.
@@ -116,7 +116,7 @@ Debug builds use the application ID `de.oswaldpitscheider.hivedirector.debug` an
 2. Takes the release notes for `X.Y.Z` from `CHANGELOG.md` with `tools/release-notes.py` and the Play release notes (`tools/play-notes.py`, at most 500 characters per language); fails if they are missing (see below).
 3. Builds `assembleRelease`, `bundleRelease` and `cyclonedxDirectBom` with the signing values from the repository secrets below, passed as `ORG_GRADLE_PROJECT_*` environment variables. It does not run the tests: they run in the CI ([ADR 0050](../07-decisions/0050-release-waits-for-ci-instead-of-testing-again.md)).
 4. Fails unless `apksigner verify` accepts the APK and `jarsigner -verify` accepts the App Bundle.
-5. Waits for the CI run of the tagged commit and fails when it did not pass or does not exist.
+5. Runs the CI for the tagged commit as part of the workflow (in parallel with the build) and publishes only when it passed ([ADR 0095](../07-decisions/0095-ci-nightly-on-release-and-manually.md)).
 6. Creates a GitHub release with these notes, `HiveDirector-X.Y.Z.apk`, `HiveDirector-X.Y.Z.aab`, a `.sha256` file for each, and the SBOM `HiveDirector-X.Y.Z.cdx.json`.
 
 7. Uploads the App Bundle to the internal test track of Google Play ([ADR 0088](../07-decisions/0088-play-upload-from-the-release-workflow.md)), with the Play release notes. It is skipped with a warning when the secret `PLAY_SERVICE_ACCOUNT_JSON` is not set. Promotion to other tracks is done in the Play Console. If the upload fails, start [`play-upload.yml`](../../.github/workflows/play-upload.yml) in GitHub (Actions, Run workflow) with the tag; it uploads the App Bundle of that release again.

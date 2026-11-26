@@ -64,6 +64,9 @@ class SupplyChainTest(unittest.TestCase):
                 uses += [(os.path.basename(path), line.strip()) for line in f if re.match(r"\s*(- )?uses:", line)]
         self.assertGreater(len(uses), 0)
         for name, line in uses:
+            # A workflow of this repository (./.github/workflows/...) has no commit to pin.
+            if re.match(r"(- )?uses: \./\.github/workflows/[\w.-]+\.yml$", line):
+                continue
             self.assertRegex(line, r"uses: [\w./-]+@[0-9a-f]{40}( #.*)?$", f"{name}: {line}")
 
     def test_the_release_attaches_a_cyclonedx_sbom(self):

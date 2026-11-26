@@ -1,21 +1,50 @@
-# Runs all JVM and Robolectric tests and Android lint on every push to main and every pull request.
-# See docs/07-decisions/0012-github-actions-ci.md.
+# Runs all JVM and Robolectric tests and Android lint: nightly when main changed, in every release and when started by hand.
+# See docs/07-decisions/0012-github-actions-ci.md and 0095-ci-nightly-on-release-and-manually.md.
 name: CI
 
 on:
-  push:
-    branches: [main]
-  pull_request:
+  schedule:
+    - cron: "0 2 * * *"
+  workflow_dispatch:
+  workflow_call:
 
 permissions:
   contents: read
+  # Reads the last successful nightly run.
+  actions: read
 
 concurrency:
-  group: ci-${{ github.ref }}
+  group: ci-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
+  # A nightly run is skipped when main has no commit since the last successful nightly run.
+  changes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      run: ${{ steps.check.outputs.run }}
+    steps:
+      - id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          EVENT: ${{ github.event_name }}
+          SHA: ${{ github.sha }}
+        run: |
+          if [ "$EVENT" = "schedule" ]; then
+            last=$(gh run list --workflow ci.yml --event schedule --status success --branch main --limit 1 --json headSha --jq '.[0].headSha // empty')
+            if [ "$last" = "$SHA" ]; then
+              echo "No new commit since the last successful nightly run; skipping."
+              echo "run=false" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+          fi
+          echo "run=true" >> "$GITHUB_OUTPUT"
+
   test:
+    needs: changes
+    if: needs.changes.outputs.run == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:

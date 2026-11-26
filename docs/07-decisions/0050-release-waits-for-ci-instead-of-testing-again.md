@@ -1,6 +1,6 @@
 # 0050 – The Release Waits for the CI Instead of Testing Again
 
-Date: 2026-11-05. Status: accepted. Changes [ADR 0013](0013-release-apk-from-ci.md).
+Date: 2026-11-05. Status: accepted. Changes [ADR 0013](0013-release-apk-from-ci.md). Changed by [ADR 0095](0095-ci-nightly-on-release-and-manually.md).
 
 ## Context
 A push with `git push github main --follow-tags` starts two workflows at once: the CI on `main` (tests, lint, tool tests, [ADR 0012](0012-github-actions-ci.md)) and the release on the tag. The release ran `./gradlew test` a second time before building, so every release tested the same commit twice, about 7 to 10 runner minutes more, and it did not run lint at all.

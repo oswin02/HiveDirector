@@ -18,7 +18,7 @@ Each file records one decision that shaped the project, with the alternatives th
 | [0009](0009-withdrawal-from-treatment-end.md) | Withdrawal period counted from the optional end of the treatment | accepted |
 | [0010](0010-deleted-references-and-cascade-restore.md) | Hard and soft references; cascade restore when a deletion is cancelled | accepted |
 | [0011](0011-github-instead-of-codeberg.md) | GitHub instead of Codeberg for repository and issues | accepted |
-| [0012](0012-github-actions-ci.md) | GitHub Actions runs `./gradlew test` on every push and pull request | accepted |
+| [0012](0012-github-actions-ci.md) | GitHub Actions runs `./gradlew test` on every push and pull request | changed by 0095 |
 | [0013](0013-release-apk-from-ci.md) | Signed release APK built by GitHub Actions on `vX.Y.Z` tags | accepted |
 | [0014](0014-release-notes-from-changelog.md) | Release notes from `CHANGELOG.md`, written for users, in German and English | accepted |
 | [0015](0015-scan-opens-colony.md) | A scan of an occupied hive opens its colony, an empty hive opens the hive | accepted |
@@ -101,6 +101,7 @@ Each file records one decision that shaped the project, with the alternatives th
 | [0092](0092-the-creating-device-may-change-an-entry-for-another-person.md) | The device that made an entry for another person may change it | accepted |
 | [0093](0093-cra-process-kept-declaration-only-if-commercial.md) | CRA process kept, declaration of conformity only if the app becomes commercial | accepted |
 | [0094](0094-no-promise-about-the-length-of-security-updates.md) | No promise about the length of security updates | accepted |
+| [0095](0095-ci-nightly-on-release-and-manually.md) | CI only nightly, with a release and manually | accepted |
 
 ## Writing a New Record
 - File name: `NNNN-short-title.md`, numbered in order. Numbers are never reused.

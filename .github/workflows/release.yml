@@ -1,6 +1,6 @@
 # Builds a signed release APK and App Bundle and the SBOM for a tag vX.Y.Z and attaches them to a GitHub release.
 # See docs/07-decisions/0013-release-apk-from-ci.md, 0014-release-notes-from-changelog.md, 0028-play-upload-by-hand.md, 0088-play-upload-from-the-release-workflow.md,
-# 0050-release-waits-for-ci-instead-of-testing-again.md, 0068-security-tooling.md
+# 0050-release-waits-for-ci-instead-of-testing-again.md, 0068-security-tooling.md, 0095-ci-nightly-on-release-and-manually.md
 # and docs/04-architecture/tech-stack-and-build.md.
 name: Release
 
@@ -10,7 +10,7 @@ on:
 
 permissions:
   contents: write
-  # Reads the CI run of the tagged commit.
+  # Lets the called CI workflow read earlier runs.
   actions: read
 
 concurrency:
@@ -18,7 +18,11 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  release:
+  # Tests and lint for the tagged commit, in parallel with the build. Nothing is published unless this passes (ADR 0095).
+  ci:
+    uses: ./.github/workflows/ci.yml
+
+  build:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -95,33 +99,47 @@ jobs:
           (cd dist && sha256sum "HiveDirector-$VERSION.apk" > "HiveDirector-$VERSION.apk.sha256" \
             && sha256sum "HiveDirector-$VERSION.aab" > "HiveDirector-$VERSION.aab.sha256")
 
-      # The tests and lint run in the CI workflow for the pushed commit; the release is only created when that run passed.
-      # This step starts after the build, so the build and the CI run in parallel. See docs/07-decisions/0050.
-      - name: Wait for the CI of this commit
-        env:
-          GH_TOKEN: ${{ github.token }}
-          GH_REPO: ${{ github.repository }}
-          SHA: ${{ github.sha }}
+      # The publish job needs the files and the notes, but not the keystore.
+      - name: Keep the files for the publish job
         run: |
-          run_id=""
-          for _ in $(seq 1 12); do
-            run_id=$(gh run list --workflow ci.yml --commit "$SHA" --event push --limit 1 --json databaseId --jq '.[0].databaseId // empty')
-            [ -n "$run_id" ] && break
-            sleep 10
-          done
-          if [ -z "$run_id" ]; then
-            echo "::error::No CI run found for commit $SHA. Push the commit to main first; the CI has to pass before a release."
-            exit 1
-          fi
-          gh run watch "$run_id" --interval 15 --exit-status
+          cp "$RUNNER_TEMP/release-notes.md" dist/release-notes.md
+          cp -r "$RUNNER_TEMP/play-notes" dist/play-notes
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release-files
+          path: dist/
+          retention-days: 1
+
+      - name: Remove keystore
+        if: always()
+        run: rm -f "$RUNNER_TEMP/release.jks"
+
+  # Publishes only after the build and the CI passed.
+  publish:
+    needs: [ci, build]
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Derive version from tag
+        id: version
+        env:
+          TAG: ${{ github.ref_name }}
+        run: echo "name=${TAG#v}" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        with:
+          name: release-files
+          path: dist
 
       - name: Create GitHub release
         env:
           GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
           TAG: ${{ github.ref_name }}
           VERSION: ${{ steps.version.outputs.name }}
         run: |
-          gh release create "$TAG" --title "HiveDirector $VERSION" --notes-file "$RUNNER_TEMP/release-notes.md" --verify-tag \
+          gh release create "$TAG" --title "HiveDirector $VERSION" --notes-file dist/release-notes.md --verify-tag \
             "dist/HiveDirector-$VERSION.apk" "dist/HiveDirector-$VERSION.apk.sha256" \
             "dist/HiveDirector-$VERSION.aab" "dist/HiveDirector-$VERSION.aab.sha256" \
             "dist/HiveDirector-$VERSION.cdx.json"
@@ -149,8 +167,4 @@ jobs:
           releaseFiles: dist/HiveDirector-${{ steps.version.outputs.name }}.aab
           track: internal
           status: completed
-          whatsNewDirectory: ${{ runner.temp }}/play-notes
-
-      - name: Remove keystore
-        if: always()
-        run: rm -f "$RUNNER_TEMP/release.jks"
+          whatsNewDirectory: dist/play-notes
