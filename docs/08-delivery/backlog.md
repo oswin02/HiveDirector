@@ -17,8 +17,8 @@ IDs (`EXT-NN`) are stable and never reused.
 | EXT-01 | Time tracking per person | **Taken up in M25** ([business area](../02-features/business-area.md)) |
 | EXT-02 | Vehicle logbook for several vehicles and people | **Taken up in M25** ([business area](../02-features/business-area.md)) |
 | EXT-03 | Treatment register for measures against varroa, with purchase receipts | **Taken up in M24** ([attachments and register](../02-features/attachments-and-register.md)) |
-| EXT-04 | General calendar for events | Overlaps with reminders and the due overview |
-| EXT-05 | Growing degree sum (Grünland-Temperatursumme) for weather stations in South Tyrol | First feature with internet access; external data source |
+| EXT-04 | General calendar for events | Overlaps with reminders and the due overview; **planned in M37**, specification pending |
+| EXT-05 | Growing degree sum (Grünland-Temperatursumme) for weather stations in South Tyrol | First feature with internet access; external data source; **planned in M39**, specification pending |
 | EXT-06 | Photos per inspection | **Taken up in M24** ([attachments and register](../02-features/attachments-and-register.md)) |
 | EXT-07 | Further sync providers: WebDAV/Nextcloud directly, Dropbox and OneDrive SDKs | See [requirements – later](../01-product/requirements.md#later) and [ADR 0002](../07-decisions/0002-saf-instead-of-drive-api.md) |
 | EXT-08 | Templates, batch scanning and quick actions | **Taken up in M17** ([templates and quick actions](../02-features/templates-and-quick-actions.md)) |
@@ -28,11 +28,11 @@ IDs (`EXT-NN`) are stable and never reused.
 | EXT-12 | Material and stock | **Taken up in M27** ([material and stock](../02-features/material-and-stock.md)) |
 | EXT-13 | Honey stock and sales | **Taken up in M27** ([honey stock and sales](../02-features/honey-stock-and-sales.md)) |
 | EXT-14 | Evaluations | **Taken up in M27** ([evaluations](../02-features/evaluations.md)) |
-| EXT-15 | Queens, breeding and pedigree | New synced record Queen with mother, origin and line; queen rearing, mating, performance testing and selection (Körung) of the Südtiroler Imkerbund, sale of queens; calculated on the device; **business area, premium; milestone M28** |
+| EXT-15 | Queens, breeding and pedigree | New synced record Queen with mother, origin and line; queen rearing, mating, performance testing and selection (Körung) of the Südtiroler Imkerbund, sale of queens; calculated on the device; **business area, premium; milestone M28**; part 2 **planned in M38**, waits for the Obmann |
 | EXT-16 | Opt-in data pool and comparisons | Beekeepers who opt in share data for comparisons across operations; needs a server of the developer, which changes [ADR 0001](../07-decisions/0001-no-backend-file-sync.md); **premium, opt-in** |
-| EXT-18 | Map of the apiaries | Placing an apiary on a map and one map of all apiaries; dropped from M18 ([ADR 0051](../07-decisions/0051-no-map-position-from-gps-and-other-apps.md)); needs a tile server decision first |
+| EXT-18 | Map of the apiaries | Placing an apiary on a map and one map of all apiaries; dropped from M18 ([ADR 0051](../07-decisions/0051-no-map-position-from-gps-and-other-apps.md)); needs a tile server decision first; **planned in M40** after M39, specification pending |
 | EXT-19 | AI-assisted varroa detection on diaper images | Camera capture, image stitching, an offline detection model on the device; feeds the varroa count; overlaps with EXT-06 (photos) |
-| EXT-20 | Feeding as a record of its own | New record Feeding with feed and amount; a template kind of its own, so the scan mode of TP-21 works for it; later linked to material and stock (EXT-12) |
+| EXT-20 | Feeding as a record of its own | New record Feeding with feed and amount; a template kind of its own, so the scan mode of TP-21 works for it; later linked to material and stock (EXT-12); **planned in M35**, specification pending |
 | EXT-22 | Colony formation and the area Breeding | Splits, swarms caught, purchases and merges as records of their own, with the mother colony, the queen and follow-up tasks; the bottom bar gets "Bees" (colonies and apiaries) and "Breeding"; **free; taken up in M30** ([colony formation](../02-features/colony-formation.md), [ADR 0078](../07-decisions/0078-bees-and-breeding-areas-in-the-bottom-bar.md)) |
 | EXT-21 | Contacts of the apiaries | Name and phone number of the owner of the land, linked to apiaries (one contact per apiary, several apiaries per contact); **free; taken up in M29** ([apiary contacts](../02-features/apiary-contacts.md)) |
 | EXT-17 | Nicer labels that also advertise the app | **Taken up in M16** ([hive types and labels](../02-features/hive-types-and-labels.md)) |
