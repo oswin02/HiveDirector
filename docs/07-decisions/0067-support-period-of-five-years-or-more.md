@@ -17,4 +17,4 @@ The Cyber Resilience Act (Regulation (EU) 2024/2847) applies to HiveDirector as 
 ## Consequences
 - If the app is taken out of the store, updates remain available for the rest of the five years, or users get a clear notice before.
 - Dependencies with known vulnerabilities must be updated during the whole period; the tools for finding and listing them are set separately (open question on the Cyber Resilience Act).
-- The technical documentation and the declaration of conformity are kept for ten years or for the support period, whichever is longer (to be checked against the Regulation).
+- The technical documentation and the declaration of conformity are kept for ten years or for the support period, whichever is longer (Art. 13(13), checked 2026-11-26).

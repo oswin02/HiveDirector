@@ -5,9 +5,9 @@ As of: 2026-11-20. Status: draft. The decisions in it were agreed with the proje
 How HiveDirector meets the CRA and what it does about security vulnerabilities. The tools are chosen in [ADR 0068](../07-decisions/0068-security-tooling.md), the support period in [ADR 0067](../07-decisions/0067-support-period-of-five-years-or-more.md). The checklist is [issue #97](https://github.com/oswin02/HiveDirector/issues/97).
 
 ## Role and Scope
-- HiveDirector is a product with digital elements that is offered on Google Play. *Changed 2026-11-20:* it is free open source software without a sale or a subscription ([ADR 0082](../07-decisions/0082-open-source-under-apache-2.md), [ADR 0083](../07-decisions/0083-simplified-and-extended-view.md)), and the CRA leaves open source software outside a commercial activity out of its scope; whether that holds for a free app on Google Play is *to check*. Until then the CRA is treated as applying.
+- HiveDirector is a product with digital elements that is offered on Google Play. *Changed 2026-11-20:* it is free open source software without a sale or a subscription ([ADR 0082](../07-decisions/0082-open-source-under-apache-2.md), [ADR 0083](../07-decisions/0083-simplified-and-extended-view.md)), and the CRA leaves open source software outside a commercial activity out of its scope. *Checked 2026-11-26 against the text:* the Regulation covers only products supplied "in the course of a commercial activity", "whether in return for payment or free of charge" (Art. 3(22)); software that is not monetised by its manufacturer is not a commercial activity (Recital 18), and neither is accepting donations without the intention of making a profit (Recital 15). Publishing on Google Play does not make it one. It does become one by a price for the app or for support above actual cost, by donations above the costs, by a platform through which other services are monetised, or by making the processing of personal data a condition of use for reasons other than security, compatibility or interoperability (Recital 15). So the app is outside the scope as long as none of these applies ([ADR 0093](../07-decisions/0093-cra-process-kept-declaration-only-if-commercial.md)). The process below is kept all the same.
 - The manufacturer is the owner of the project, Oswald Pitscheider (name and address as in the legal notice, AB-06).
-- The product is in no "important" or "critical" class. The conformity assessment is an internal check by the manufacturer (*to check*).
+- The product is in no "important" or "critical" class. *Checked 2026-11-26:* Annex III (important products, class I and II) and Annex IV (critical products) name operating systems, browsers, password managers, VPNs, firewalls, smart home products and the like; a record-keeping app for beekeepers is in none of them, so it is a default product. For a default product the manufacturer may use the internal control procedure (module A of Annex VIII), Art. 32(1)(a).
 - Dates: the duty to report actively exploited vulnerabilities and severe incidents applies since 2026-09-11, all other duties from 2027-12-11. The app is not yet public on Google Play (2026-11-11); this process must work before it is.
 
 ## Reporting a Vulnerability
@@ -19,14 +19,14 @@ How HiveDirector meets the CRA and what it does about security vulnerabilities. 
 1. **Receive and confirm.** Write down date, reporter, version and the report in a private log (not in the public repository).
 2. **Assess.** Reproduce, decide severity and whether the vulnerability is actively exploited.
 3. **Fix.** Change the code test-first, release a new version, state the fix in the release notes in plain words.
-4. **Report to the authorities** when a vulnerability is actively exploited or an incident is severe (CRA Art. 14): an early warning within 24 hours of becoming aware, a notification within 72 hours, a final report 14 days after a fix or measure is available (for incidents: one month after the notification). Reports go through ENISA's single reporting platform, which routes them to the national CSIRT as well (*to check on the ENISA website: whether the platform is live and its address; the sources disagreed*).
+4. **Report to the authorities** when a vulnerability is actively exploited or an incident is severe (CRA Art. 14): an early warning within 24 hours of becoming aware, a notification within 72 hours, a final report 14 days after a fix or measure is available (for incidents: one month after the notification). Reports go through ENISA's single reporting platform, which routes them to the national CSIRT as well. The Regulation names the single reporting platform managed by ENISA and says it routes to the national CSIRT designated as coordinator (Art. 14 and 16, Recitals 65 and 69); the duty applies from 2026-09-11. The deadlines above are confirmed by Art. 14. Only whether the platform is live and its address is still *to check on the ENISA website* before the app goes public. While the app is outside the scope (see above) the duty does not bind, but the steps stay the process.
 5. **Inform users.** Release notes and the store listing; for a serious case also a notice on the website.
 6. **Close.** Add the case to the log and check whether the risk assessment below needs a change.
 
 ## Software Bill of Materials
 - Every release has a machine-readable SBOM in the CycloneDX JSON format, generated from the Gradle build, attached to the GitHub release as `HiveDirector-X.Y.Z.cdx.json`.
 - The list of libraries in the about screen ([ADR 0027](../07-decisions/0027-third-party-notices-from-build.md)) is for users and is not the SBOM.
-- Which format the CRA expects in detail is set by its Annex I Part II and the later technical guidance (*to check*).
+- *Checked 2026-11-26:* Annex I Part II point 1 asks for a software bill of materials "in a commonly used and machine-readable format covering at the very least the top-level dependencies". CycloneDX JSON with all dependencies meets that. The Regulation fixes no format; later technical guidance may, so renew the check when it appears. The SBOM need not be handed to users (Annex II point 9: only if the manufacturer decides to), the release asset is a choice.
 
 ## Dependencies
 - Dependabot watches the Gradle dependencies and the GitHub Actions weekly and reports known vulnerabilities.
@@ -62,10 +62,15 @@ What the technical documentation consists of, and where it lives:
 - The test results of every change, in the CI runs; `./gradlew test` passes before a task counts as done.
 - The log of reported vulnerabilities (private, with the owner).
 
-The documentation and the EU declaration of conformity are kept for ten years or for the support period, whichever is longer (*to check*). The repository is private on GitHub: keep a copy of the documentation and of each release outside GitHub as well.
+The documentation and the EU declaration of conformity are kept for ten years after the product was placed on the market or for the support period, whichever is longer (Art. 13(13), checked 2026-11-26). The repository is private on GitHub: keep a copy of the documentation and of each release outside GitHub as well.
 
 ## Declaration of Conformity and CE Marking
-Due before the product is made available after 2027-12-11. Content and form follow the Regulation's annexes, and the owner has to sign it. Nothing is prepared yet; it is tracked in [#144](https://github.com/oswin02/HiveDirector/issues/144), the open point is in [open questions](../08-delivery/open-questions.md#security-and-compliance).
+Due before a product in scope is made available on the market after 2027-12-11 (Art. 13, 28, 30). While the app is outside the scope the declaration is not issued and no CE marking is affixed ([ADR 0093](../07-decisions/0093-cra-process-kept-declaration-only-if-commercial.md)); a draft is ready in [EU declaration of conformity (draft)](eu-declaration-of-conformity-draft.md) so that it can be issued within a release if the app becomes commercial. Tracked in [#144](https://github.com/oswin02/HiveDirector/issues/144), the open point is in [open questions](../08-delivery/open-questions.md#security-and-compliance).
+
+What the Regulation requires, checked 2026-11-26:
+- **Declaration** (Art. 28, Annex V): name, type and identification of the product, manufacturer's name and address, the statement that it is issued under the manufacturer's sole responsibility, the object of the declaration, the statement of conformity with the Union harmonisation legislation, the standards or specifications used, notified body if any, place, date, name, function and signature. It states that the essential requirements of Annex I are demonstrated. It is made available in the languages of the Member States where the product is sold.
+- **CE marking** (Art. 29, 30): for software on the declaration itself or on an easily accessible page of the website that accompanies it; affixed before the product is placed on the market.
+- **Information for users** (Annex II): manufacturer's name and contact, the single point of contact for vulnerabilities and the disclosure policy, identification and intended purpose, known risks, where the declaration can be read, the type of support and the **end date of the support period**, instructions for secure use, updates and decommissioning, and optionally where the SBOM is. The about screen and the website carry most of this already (AB-06 to AB-09, `SECURITY.md`); the end date of the support period is the one item to add when the declaration is issued.
 
 ## Not Part of This Step
 - Shrinking the release build with R8, [#146](https://github.com/oswin02/HiveDirector/issues/146).
@@ -74,4 +79,5 @@ Both are possible later.
 
 ## Upkeep
 - Renew the `Expires` date of `security.txt` at every release; it must never be more than a year ahead.
-- Check the points marked *to check* before the app goes public.
+- Check the points marked *to check* before the app goes public (left: whether the ENISA platform is live).
+- Every time money, donations, paid support or a condition on personal data comes near the app, check Recital 15 and [ADR 0093](../07-decisions/0093-cra-process-kept-declaration-only-if-commercial.md) first.
