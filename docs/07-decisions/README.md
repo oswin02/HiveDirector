@@ -103,6 +103,7 @@ Each file records one decision that shaped the project, with the alternatives th
 | [0094](0094-no-promise-about-the-length-of-security-updates.md) | No promise about the length of security updates | accepted |
 | [0095](0095-ci-nightly-on-release-and-manually.md) | CI only nightly, with a release and manually | accepted |
 | [0096](0096-attachments-loaded-by-age-and-on-request.md) | Attachments are loaded by age (setting) and otherwise on request | accepted |
+| [0097](0097-feeding-as-a-record-with-a-fixed-feed-list.md) | Feeding as a record of the colony with a fixed feed list and the unit by feed | accepted |
 
 ## Writing a New Record
 - File name: `NNNN-short-title.md`, numbered in order. Numbers are never reused.

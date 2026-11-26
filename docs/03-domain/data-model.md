@@ -52,6 +52,7 @@ erDiagram
     Colony ||--o{ SugarTest : "colonyId"
     Colony ||--o{ BreedingAssessment : "colonyId"
     Colony ||--o{ ColonyFormation : "colonyId"
+    Colony ||--o{ Feeding : "colonyId"
     Colony |o..o{ ColonyFormation : "motherColonyId"
     Queen |o..o{ ColonyFormation : "queenId"
     Queen |o..o{ Queen : "motherId, fatherQueenId"
@@ -354,6 +355,23 @@ Combs and boxes given (+) and taken (−) at a colony, as on a hive card (CB-02,
 - The honey supers and drone frames of a colony are the sums of `honeySupersChange` and `droneFramesChange` over its live records (CB-07). Calculated, not stored.
 - The record made from the combs of an inspection (CB-08) has the id `UUID.nameUUIDFromBytes("comb-change:" + inspectionId)` (a version 3 UUID), version 1 and the `updatedAt` and `updatedBy` of the inspection, so every device makes the same record.
 
+### Feeding
+Feed given to a colony (FD-04, [feeding](../02-features/feeding.md)). The colony is the parent.
+
+| Field | Type | Required | Notes |
+|---|---|---|---|
+| `colonyId` | UUID | yes | Hard reference: the parent |
+| `hiveId` | UUID | no | The hive of the colony's placement on `date`, as for the inspection (FD-05) |
+| `date` | LocalDate | yes | Not in the future |
+| `feed` | FeedKind | yes | `SYRUP_1_1`, `SYRUP_3_2`, `INVERT_SYRUP`, `FONDANT`, `HONEY`, `POLLEN_SUBSTITUTE`, `OTHER` (FD-01) |
+| `unit` | FeedUnit | yes | `LITRE` or `KILOGRAM`; follows from `feed`, chosen only for `OTHER` (FD-02) |
+| `product` | String | no | Up to 40 characters, e.g. the brand |
+| `amountMilli` | Int 1–100000 | no | Thousandths of the unit (millilitres or grams); entered with up to two decimals, so a multiple of 10 |
+| `personId` | UUID | no | Who fed (WA-02); a new feeding gets this device's person |
+| `notes` | String | no | |
+
+- The totals per year and unit (FD-10) and per feed (FD-11) are sums over the live records. Calculated, not stored.
+
 ### Treatment
 | Field | Type | Required | Notes |
 |---|---|---|---|
@@ -570,7 +588,7 @@ A prepared treatment, task or inspection (TP-01, [templates and quick actions](.
 
 | Field | Type | Required | Notes |
 |---|---|---|---|
-| `kind` | TemplateKind | yes | `TREATMENT`, `TASK`, `INSPECTION`. Does not change after creation. |
+| `kind` | TemplateKind | yes | `TREATMENT`, `TASK`, `INSPECTION`, `FEEDING` (FD-12). Does not change after creation. |
 | `name` | String | yes | 1–40 characters after trimming. Unique among live templates, ignoring case. |
 | `position` | Int ≥ 0 | yes | Order in the template list and of the quick actions. Equal positions are sorted by name. |
 | `quickAction` | Boolean | yes | Shown as a button on the colony detail (TP-10) |
@@ -582,9 +600,10 @@ A prepared treatment, task or inspection (TP-01, [templates and quick actions](.
 | `dueInDays` | Int 0–365 | task | Days from the day the task is created to its due date |
 | `personId` | UUID | no | Task only: the person in charge |
 | `strength`, `broodFrames`, `eggsSeen`, `openBroodSeen`, `cappedBroodSeen`, `queenSeen`, `queenCells`, `queenlessSuspected`, `foodStores`, `gentleness`, `calmness`, `swarmTendency` | as in [Inspection](#inspection) | no | Inspection only; at least one of them set |
+| `feed`, `unit`, `product`, `amountMilli` | as in [Feeding](#feeding) | feeding: `feed` | Feeding only (FD-12); `product` is shared with the treatment column |
 | `notes` | String | no | Copied into the record's notes |
 
-- Fields of another kind are empty. "treatment" or "task" in the Required column means required for that kind.
+- Fields of another kind are empty. "treatment", "task" or "feeding" in the Required column means required for that kind.
 
 ### Person
 Someone who works in the operation (WA-01). Not an account: anyone with the sync folder can pick any person.
@@ -758,6 +777,8 @@ Every reference between records is either hard or soft. This decides what happen
 | `ColonyPlacement.colonyId` | hard | Deleted with it (cascade) |
 | `Inspection.colonyId` | hard | Deleted with it (cascade) |
 | `Treatment.colonyId` | hard | Deleted with it (cascade) |
+| `Feeding.colonyId` | hard | Deleted with it (cascade) (FD-07) |
+| `Feeding.hiveId`, `Feeding.personId` | soft | Kept; the feeding shows a deleted hive or an inactive person like an inspection |
 | `Task.colonyId` | hard | Deleted with it (cascade) |
 | `HiveStay.hiveId` | hard | Deleted with it (cascade) |
 | `HarvestEntry.batchId` | hard | Deleted with it (cascade) |
@@ -864,6 +885,7 @@ Apps updated from a version before 0.8.0 kept everything in the settings store. 
 | 0.30.2 (IN-14) | `Inspection.combsChange`, `foundationChange`, `broodCombsChange`, `foodCombsChange` and the same four fields of the inspection templates; database version 22 adds the columns empty; sync format 21 |
 | CB-08 | `CombChange` ([combs and boxes](../02-features/combs-and-boxes.md)) replaces the four comb fields of the inspection and of its templates; database version 23 adds the table, turns the combs of live inspections into records and rebuilds the inspection and template tables without the comb columns; sync format 22 |
 | TT-06, VL-07 | `TimeEntry.createdBy`, `Trip.createdBy`; database version 25 adds the columns empty; sync format 25 |
+| M35 (planned) | `Feeding`; `Template.feed`, `unit` and `amountMilli` and the kind `FEEDING` ([feeding](../02-features/feeding.md), [ADR 0097](../07-decisions/0097-feeding-as-a-record-with-a-fixed-feed-list.md)); database version 26 adds the table and the columns empty; sync format 26 |
 
 ## Open Questions
 Open points about the data model are collected in [open questions](../08-delivery/open-questions.md).

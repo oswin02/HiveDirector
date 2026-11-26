@@ -16,7 +16,7 @@ Recurring work on many colonies takes few taps: a prepared action is applied to 
 ### Templates
 | ID | Criterion |
 |---|---|
-| TP-01 | Templates are listed under "More"; there the beekeeper adds, edits and deletes them and sets their order. A template has a kind (treatment, task or inspection) and a name. The name is trimmed, has 1–40 characters and is unique among the live templates, ignoring case. Other names are rejected with a message. The kind cannot change after saving. |
+| TP-01 | Templates are listed under "More"; there the beekeeper adds, edits and deletes them and sets their order. A template has a kind (treatment, task, inspection or, *added 2026-11-26*, feeding, FD-12) and a name. The name is trimmed, has 1–40 characters and is unique among the live templates, ignoring case. Other names are rejected with a message. The kind cannot change after saving. |
 | TP-02 | A treatment template holds the product (required), the dose, the length in days (1–60, empty for one day), the withdrawal days (0 or more, empty) and notes. The withdrawal-days field starts empty and is filled only by the beekeeper; the app never suggests a value (RM-11, [ADR 0043](../07-decisions/0043-withdrawal-days-in-templates.md)). |
 | TP-03 | A task template holds the title (required), the days until it is due (0–365, default 0), the person in charge and notes. |
 | TP-04 | An inspection template holds any of the values of an inspection (IN-01 to IN-07: strength, brood frames, eggs, open and capped brood, queen seen, queen cells, queenless suspected, food stores, and the breeding traits gentleness, calmness and swarm tendency, BT-03) and notes; *changed 2026-11-21:* the combs given and taken it held from 2026-11-20 are a record of their own (CB-08); at least one of them is set. |
@@ -39,10 +39,10 @@ Recurring work on many colonies takes few taps: a prepared action is applied to 
 | TP-24 | In the template list, a template that is a quick action (TP-10) shows a small bolt symbol after its name; the list has no checkboxes. The mark is a switch "Show as quick action" in the form of the template. |
 
 ## Changed Criteria
+- Feeding templates (FD-12, FD-13) come with [feeding](feeding.md) in M35.
 - RM-11: the withdrawal days stay empty in every form unless the beekeeper entered them in a template (TP-02, [ADR 0043](../07-decisions/0043-withdrawal-days-in-templates.md)).
 
 ## Out of Scope
-- Feeding as a record of its own ([backlog EXT-20](../08-delivery/backlog.md#ext-20--feeding)); until it exists, feeding is written in a task or in the notes
 - Templates that create several records at once, e.g. a treatment and a task
 - Templates per apiary or per person
 - Templates for harvest entries

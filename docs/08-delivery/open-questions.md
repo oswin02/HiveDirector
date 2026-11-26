@@ -118,6 +118,10 @@ Decided on 2026-11-12: attachments are synced, 10 photos of 1600 px per inspecti
 - Transferring honey from one container into another: wanted by the owner for later (2026-11-07). Does the batch move with its whole amount and a date, and does the old container become free? Not specified yet.
 - The honey type of a removal is free text with the earlier types offered. Should the types become a list of their own, as hive types are?
 
+### Feeding (M35)
+- Should a feeding book its feed out of the stock (ST-02, kind feed) when the business area is used? Not in M35; the fixed feed list (FD-01) keeps it possible.
+- Should the honey quality mark check that no colony of a batch was fed during the flow (honey quality)? Not in M35.
+
 ### Combs and Boxes (CB-02)
 - A brood comb taken from one colony is often given to another ("−2 BW i.35" on a hive card). Should the record name that colony and record the "+" there too? Today the beekeeper enters both records, or uses the colony formation for a split.
 - Should foundation given at an inspection be booked out of the stock (ST-02, kind frames and foundation)?

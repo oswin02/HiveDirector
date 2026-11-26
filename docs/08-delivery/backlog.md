@@ -32,7 +32,7 @@ IDs (`EXT-NN`) are stable and never reused.
 | EXT-16 | Opt-in data pool and comparisons | Beekeepers who opt in share data for comparisons across operations; needs a server of the developer, which changes [ADR 0001](../07-decisions/0001-no-backend-file-sync.md); **premium, opt-in** |
 | EXT-18 | Map of the apiaries | Placing an apiary on a map and one map of all apiaries; dropped from M18 ([ADR 0051](../07-decisions/0051-no-map-position-from-gps-and-other-apps.md)); needs a tile server decision first; **planned in M40** after M39, specification pending |
 | EXT-19 | AI-assisted varroa detection on diaper images | Camera capture, image stitching, an offline detection model on the device; feeds the varroa count; overlaps with EXT-06 (photos) |
-| EXT-20 | Feeding as a record of its own | New record Feeding with feed and amount; a template kind of its own, so the scan mode of TP-21 works for it; later linked to material and stock (EXT-12); **planned in M35**, specification pending |
+| EXT-20 | Feeding as a record of its own | New record Feeding with feed and amount; a template kind of its own, so the scan mode of TP-21 works for it; later linked to material and stock (EXT-12); **taken up in M35** ([feeding](../02-features/feeding.md)) |
 | EXT-22 | Colony formation and the area Breeding | Splits, swarms caught, purchases and merges as records of their own, with the mother colony, the queen and follow-up tasks; the bottom bar gets "Bees" (colonies and apiaries) and "Breeding"; **free; taken up in M30** ([colony formation](../02-features/colony-formation.md), [ADR 0078](../07-decisions/0078-bees-and-breeding-areas-in-the-bottom-bar.md)) |
 | EXT-21 | Contacts of the apiaries | Name and phone number of the owner of the land, linked to apiaries (one contact per apiary, several apiaries per contact); **free; taken up in M29** ([apiary contacts](../02-features/apiary-contacts.md)) |
 | EXT-17 | Nicer labels that also advertise the app | **Taken up in M16** ([hive types and labels](../02-features/hive-types-and-labels.md)) |
@@ -216,7 +216,7 @@ Taken up on 2026-11-04 in milestone M16: see [hive types and labels](../02-featu
 - A history of feedings on the colony detail; totals per colony and season
 - Later a link to material and stock (EXT-12), where the feed is taken from the stock
 
-**Open:** which feeds and units are offered (own list, or free text like the product of a treatment); whether a feeding sets back reminders (the inspection date does not move).
+Taken up on 2026-11-26 in milestone M35: see [feeding](../02-features/feeding.md) and [ADR 0097](../07-decisions/0097-feeding-as-a-record-with-a-fixed-feed-list.md). Decided: a fixed feed list with a text for the product, the unit by feed, no change of the inspection date and an optional task "Feed again", totals per calendar year.
 
 **Affects:** data model (Feeding), sync format, templates (new kind), colony detail, the due overview (no change planned).
 
