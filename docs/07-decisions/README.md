@@ -99,7 +99,7 @@ Each file records one decision that shaped the project, with the alternatives th
 | [0090](0090-sync-file-per-year-and-conflict-copies.md) | The beekeeping sync file is split per year for older dated records, and conflict copies of the cloud are merged | accepted |
 | [0091](0091-attachments-not-in-the-android-backup.md) | Attachments stay out of the Android backup, the sync screen warns before the backup limit | accepted |
 | [0092](0092-the-creating-device-may-change-an-entry-for-another-person.md) | The device that made an entry for another person may change it | accepted |
-| [0093](0093-cra-process-kept-declaration-only-if-commercial.md) | CRA process kept, declaration of conformity only if the app becomes commercial | proposed |
+| [0093](0093-cra-process-kept-declaration-only-if-commercial.md) | CRA process kept, declaration of conformity only if the app becomes commercial | accepted |
 | [0094](0094-no-promise-about-the-length-of-security-updates.md) | No promise about the length of security updates | accepted |
 
 ## Writing a New Record

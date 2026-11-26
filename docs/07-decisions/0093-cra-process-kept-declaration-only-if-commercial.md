@@ -1,6 +1,6 @@
 # 0093 – CRA Process Kept, Declaration of Conformity Only If the App Becomes Commercial
 
-Date: 2026-11-26. Status: proposed (the owner confirms; the legal reading is the project's own, not legal advice).
+Date: 2026-11-26. Status: accepted (confirmed by the owner on 2026-11-26; the legal reading is the project's own, not legal advice, a check by a lawyer before the public release is advisable).
 
 ## Context
 The Cyber Resilience Act (Regulation (EU) 2024/2847) applies to products with digital elements "made available on the market", that is supplied in the course of a commercial activity, with or without payment (Art. 3(22)). Since [ADR 0082](0082-open-source-under-apache-2.md) the app is free open source software without a sale, a subscription or advertising. Read against the text (checked 2026-11-26):
