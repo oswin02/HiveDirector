@@ -1,6 +1,6 @@
 # Feature – Hive Management
 
-As of: 2026-11-21. Status: binding. Derived from the requirements and the data model; criteria beyond them were confirmed by the project owner on 2026-10-29.
+As of: 2026-11-27. Status: binding. Derived from the requirements and the data model; criteria beyond them were confirmed by the project owner on 2026-10-29.
 
 Covers apiaries, hives, colonies and placements. Fields and rules: [data model](../03-domain/data-model.md). Terms: [glossary](../01-product/glossary.md).
 
@@ -87,6 +87,8 @@ sequenceDiagram
 | HM-43 | The hive detail shows the latest three placements (HM-34) and the latest three stays (WA-11). A list that leaves out older entries ends with "Show all", which shows the whole list on the hive detail. |
 | HM-44 | *Added 2026-11-20 (ADR 0081):* Below the header and its notices, the colony detail shows its actions: "Record inspection" as the main button, below it *(changed 2026-11-21)* "Combs and boxes" (CB-01) and "Treatment" side by side, below them *(changed 2026-11-26)* "Feeding" (FD-03) and "Task" and below them "Removal" (only when the hive type allows removals, HV-18), the next inspection due (IN-12) and the quick actions (TP-10). The sections of tasks, harvest and the rest have no add button for these records. |
 | HM-45 | *Added 2026-11-20 (ADR 0081):* Under "Recent" the colony detail lists the latest five entries of the colony history (HM-42: inspections, treatments, combs and boxes, feedings, honey removals, harvest entries and placements), newest first, each as in the colony history; tapping an inspection, a treatment, a record of combs and boxes, a feeding or a removal opens it. With more than five entries "Show all" opens the colony history; without any entry the section says so in one sentence. |
+| HM-46 | *Added 2026-11-27 ([ADR 0099](../07-decisions/0099-swipe-between-colonies-and-apiaries.md)):* Swiping the colony detail to the left shows the next colony and swiping to the right the previous one. The colonies are those of the list the detail was opened from, in its order (LO-07): opened from the colony list of an apiary, the colonies of that apiary; opened from "Colonies" in the area "Bees", all colonies, grouped by apiary as the list shows them (LO-14). The filter active / all and the filter by apiary (LO-06) count as they were when the colony was tapped; the search text does not. The first and the last colony have no further colony in that direction and do not wrap around. |
+| HM-47 | *Added 2026-11-27 (ADR 0099):* The colony detail swiped to shows its own header, actions and entries from the top, and its name in the top bar. One step back leads to the list the detail was opened from, not to the colonies swiped through. Only the colony shown and its neighbours are built. A detail opened another way (scan, due overview, notification, history, task, hive) shows one colony without swiping. |
 
 ## Out of Scope
 - Map view of apiaries; not built, see EXT-18 in the [backlog](../08-delivery/backlog.md) ([apiary position and navigation](apiary-location.md))

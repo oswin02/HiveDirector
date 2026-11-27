@@ -105,6 +105,7 @@ Each file records one decision that shaped the project, with the alternatives th
 | [0096](0096-attachments-loaded-by-age-and-on-request.md) | Attachments are loaded by age (setting) and otherwise on request | accepted |
 | [0097](0097-feeding-as-a-record-with-a-fixed-feed-list.md) | Feeding as a record of the colony with a fixed feed list and the unit by feed | accepted |
 | [0098](0098-calendar-shows-events-and-due-items-beside-the-tasks.md) | Calendar with events of their own beside the calculated due items, as a view of "Due" | accepted |
+| [0099](0099-swipe-between-colonies-and-apiaries.md) | Swipe between the colonies of a list and between the apiaries | accepted |
 
 ## Writing a New Record
 - File name: `NNNN-short-title.md`, numbered in order. Numbers are never reused.
