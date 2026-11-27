@@ -33,7 +33,7 @@ The same thing looks the same and sits in the same place on every screen. A new 
 ## Lists and Navigation in Time
 | Element | Rule | Part |
 |---|---|---|
-| Month or year | Lists by period show "‹ Previous", the period, "Next ›" in one row; "Next" is disabled in the current period (LF-26). | `PeriodRow` |
+| Month or year | Lists by period show "‹ Previous", the period, "Next ›" in one row; "Next" is disabled in the current period (LF-26); only the calendar looks ahead and never disables it (CA-08). | `PeriodRow` |
 | Sums | The sum of the period stands directly under the period row, the label left and the amount right (LF-26). | – |
 | Search and filter | Search comes first, then the filters, then the list. A filter over records that can grow (apiaries, customers, colonies) is the searchable picker. | `SearchField`, `ListFilters`, `PickerField` |
 | Long lists | A list builds only its visible rows. A table inside a page shows at most 20 rows and "Show all". | `LazyColumn`, `ShowAllButton` |

@@ -67,6 +67,8 @@ erDiagram
     Apiary |o..o{ Task : "apiaryId"
     HarvestContainer |o..o{ Task : "containerId"
     Person |o..o{ Task : "personId"
+    Colony |o--o{ CalendarEvent : "colonyId"
+    Apiary |o..o{ CalendarEvent : "apiaryId"
     Person |o..o{ Inspection : "personId"
     Person |o..o{ Treatment : "personId"
     HarvestBatch ||--o{ HarvestEntry : "batchId"
@@ -452,6 +454,19 @@ Created by the user; up to 0.11 called Reminder ([ADR 0035](../07-decisions/0035
 | `notes` | String | no | |
 | `doneAt` | Instant | no | Set when the user marks it as done |
 
+### CalendarEvent
+A date of the operation that is no task, e.g. a meeting or a migration (CA-01, [calendar](../02-features/calendar.md)). Inspection due dates, withdrawal ends, out-winterings and tasks are shown beside it but not stored as events (CA-10).
+
+| Field | Type | Required | Notes |
+|---|---|---|---|
+| `title` | String | yes | Up to 60 characters |
+| `startDate` | LocalDate | yes | May be in the past or the future |
+| `endDate` | LocalDate | no | Not before `startDate`, at most 366 days after it; empty for a single day |
+| `startTime` | LocalTime | no | Hours and minutes, only shown |
+| `apiaryId` | UUID | no | The apiary the event is about |
+| `colonyId` | UUID | no | The colony the event is about; an event names at most one of `colonyId` and `apiaryId` |
+| `notes` | String | no | |
+
 ### OwnHiveType
 A hive type defined by the operation, in addition to the predefined ones (HT-04, [ADR 0042](../07-decisions/0042-hive-types-as-codes-and-own-records.md)).
 
@@ -780,6 +795,7 @@ Every reference between records is either hard or soft. This decides what happen
 | `Feeding.colonyId` | hard | Deleted with it (cascade) (FD-07) |
 | `Feeding.hiveId`, `Feeding.personId` | soft | Kept; the feeding shows a deleted hive or an inactive person like an inspection |
 | `Task.colonyId` | hard | Deleted with it (cascade) |
+| `CalendarEvent.colonyId` | hard | Deleted with it (cascade) (CA-03) |
 | `HiveStay.hiveId` | hard | Deleted with it (cascade) |
 | `HarvestEntry.batchId` | hard | Deleted with it (cascade) |
 | `ColonyPlacement.hiveId` | soft | Kept; shown as "deleted hive" |
@@ -799,6 +815,7 @@ Every reference between records is either hard or soft. This decides what happen
 | `TimeEntry.apiaryId`, `TimeEntry.colonyId`, `Trip.fromApiaryId`, `Trip.toApiaryId`, `Trip.vehicleId` | soft | Kept; shown as "Unknown apiary", "Unknown colony" or "Unknown vehicle" (BU-07) |
 | `TimeEntry.personId`, `Trip.personId` | soft | People are not deleted, only marked inactive |
 | `Task.apiaryId` | soft | Kept; the task shows no apiary |
+| `CalendarEvent.apiaryId` | soft | Kept; the event shows no apiary (CA-03) |
 | `Apiary.contactId` | soft | Kept; the apiary shows no contact (AC-10) |
 | `Task.containerId` | soft | Kept; shown as "deleted container" (HV-30) |
 | `Task.personId`, `Inspection.personId`, `Treatment.personId`, `Template.personId`, `HarvestRemoval.personId`, `HarvestExtraction.personId` | soft | People are not deleted, only marked inactive (WA-01) |
@@ -886,6 +903,7 @@ Apps updated from a version before 0.8.0 kept everything in the settings store. 
 | CB-08 | `CombChange` ([combs and boxes](../02-features/combs-and-boxes.md)) replaces the four comb fields of the inspection and of its templates; database version 23 adds the table, turns the combs of live inspections into records and rebuilds the inspection and template tables without the comb columns; sync format 22 |
 | TT-06, VL-07 | `TimeEntry.createdBy`, `Trip.createdBy`; database version 25 adds the columns empty; sync format 25 |
 | M35 | `Feeding`; `Template.feed`, `unit` and `amountMilli` and the kind `FEEDING` ([feeding](../02-features/feeding.md), [ADR 0097](../07-decisions/0097-feeding-as-a-record-with-a-fixed-feed-list.md)); database version 26 adds the table and the columns empty; sync format 26 |
+| M37 | `CalendarEvent` ([calendar](../02-features/calendar.md), [ADR 0098](../07-decisions/0098-calendar-shows-events-and-due-items-beside-the-tasks.md)); database version 27 adds the table empty; sync format 27 |
 
 ## Open Questions
 Open points about the data model are collected in [open questions](../08-delivery/open-questions.md).

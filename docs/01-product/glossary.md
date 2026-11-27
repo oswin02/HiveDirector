@@ -26,6 +26,7 @@ English terms are used in code, documents and the English UI. German terms are u
 | Harvest entry | Ernteposten | An amount within a batch, for one colony or for the whole extractor |
 | Honey removal | Honigentnahme | Full combs of the honey chamber taken from a colony at an apiary, before the extraction; with an estimated amount |
 | Extractor | Schleuder | The honey extractor used for a batch |
+| Event | Termin | A date of the operation in the calendar that is no task, e.g. a meeting or a migration, with an optional end date and time (CA-01) |
 | Task | Aufgabe | Something to do by a date, for a colony, an apiary or neither, optionally with a person in charge; up to 0.11 "reminder" |
 | Person | Person | Someone who works in the operation; not an account |
 | Extended view | Erweiterte Ansicht | The view of a device that shows the business area and the breeding functions; the simplified view hides them (BU-02) |

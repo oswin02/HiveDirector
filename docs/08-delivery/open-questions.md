@@ -88,8 +88,8 @@ Decided on 2026-11-12: attachments are synced, 10 photos of 1600 px per inspecti
 - Should the app warn when the attachments in the cloud folder pass a size (e.g. 1 GB)? AT-10 only shows the amount.
 
 ### EXT-04 Calendar
-- Does the calendar replace, extend or only display the reminders and the due overview from the MVP?
-- Export to the system calendar (e.g. iCal file) needed?
+Decided on 2026-11-27 for M37 ([calendar](../02-features/calendar.md), [ADR 0098](../07-decisions/0098-calendar-shows-events-and-due-items-beside-the-tasks.md)): the calendar adds events of their own and shows them beside the due items; the tasks and the due overview stay; no export to the system calendar. Still open:
+- Is an export to the system calendar (iCal file) or repeating events wanted later, e.g. for the meetings of the association?
 
 ### EXT-05 Growing Degree Sum
 - Is the assumed calculation (January × 0.5, February × 0.75, from March × 1, threshold 200 °C) the one you want?

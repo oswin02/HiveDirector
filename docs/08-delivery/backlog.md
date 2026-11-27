@@ -17,7 +17,7 @@ IDs (`EXT-NN`) are stable and never reused.
 | EXT-01 | Time tracking per person | **Taken up in M25** ([business area](../02-features/business-area.md)) |
 | EXT-02 | Vehicle logbook for several vehicles and people | **Taken up in M25** ([business area](../02-features/business-area.md)) |
 | EXT-03 | Treatment register for measures against varroa, with purchase receipts | **Taken up in M24** ([attachments and register](../02-features/attachments-and-register.md)) |
-| EXT-04 | General calendar for events | Overlaps with reminders and the due overview; **planned in M37**, specification pending |
+| EXT-04 | General calendar for events | Overlaps with reminders and the due overview; **taken up in M37** ([calendar](../02-features/calendar.md)) |
 | EXT-05 | Growing degree sum (Grünland-Temperatursumme) for weather stations in South Tyrol | First feature with internet access; external data source; **planned in M39**, specification pending |
 | EXT-06 | Photos per inspection | **Taken up in M24** ([attachments and register](../02-features/attachments-and-register.md)) |
 | EXT-07 | Further sync providers: WebDAV/Nextcloud directly, Dropbox and OneDrive SDKs | See [requirements – later](../01-product/requirements.md#later) and [ADR 0002](../07-decisions/0002-saf-instead-of-drive-api.md) |
@@ -88,6 +88,8 @@ Several extensions need the same building blocks. Decide them once, before the f
 - Month and agenda view combining events, inspection due dates, withdrawal ends and reminders
 
 **Affects:** data model (CalendarEvent), relationship to Reminder and the due overview, new feature module `:feature:calendar`.
+
+Taken up on 2026-11-27 in milestone M37: see [calendar](../02-features/calendar.md) and [ADR 0098](../07-decisions/0098-calendar-shows-events-and-due-items-beside-the-tasks.md). Decided: events are a record of their own, the calendar shows them beside the calculated due items and replaces neither the tasks nor the due overview, no export to the system calendar.
 
 ## EXT-05 – Growing Degree Sum for South Tyrol
 **Goal:** Show the Grünland-Temperatursumme for selected weather stations in South Tyrol, as an indicator for vegetation and flowering start in spring.

@@ -39,7 +39,7 @@ How the app looks and what it shows at a glance: its own honey colours, the quee
 | LF-23 | A row of a list is tapped to open or edit its record and carries at most one further action, as a symbol; it has no text buttons such as "Edit", "Mark inactive" or "Delete". |
 | LF-24 | A warning that does not stop saving, such as more honey sold than on stock, is shown in the tertiary colour and says that saving stays possible. The error colour is kept for what cannot be saved. |
 | LF-25 | A lasting hint, such as the business folder not being connected or not synced for 14 days, is a line in the normal text colour with one action, at the top of the start page of its area, not on every screen of it. |
-| LF-26 | Lists by month show "‹ Previous", the month and "Next ›" in one row, with "Next" disabled in the current month; the sums of the month stand directly below it. |
+| LF-26 | Lists by month show "‹ Previous", the month and "Next ›" in one row, with "Next" disabled in the current month; the sums of the month stand directly below it. *Changed 2026-11-27:* the calendar never disables "Next" (CA-08). |
 
 ## Out of Scope
 - A choice between several colour themes

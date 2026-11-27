@@ -461,3 +461,9 @@ Decided in [ADR 0097](../07-decisions/0097-feeding-as-a-record-with-a-fixed-feed
 - **Templates.** Every live template gets `feed`, `unit` and `amountMilli` after `swarmTendency`; a template of the new kind `FEEDING` holds the feed there and its product in `product`. The upgrade from format 25 sets `null`.
 - **Year files.** Feedings are the sixth dated kind of the year files (SY-22); a year file of format 25 without `feedings` is read as having none.
 - **Tests.** The example file of format 26; the upgrade from format 25 for the main file, the year files and the templates; a file of format 25 is read without feedings.
+
+### Format 27
+Decided in [ADR 0098](../07-decisions/0098-calendar-shows-events-and-due-items-beside-the-tasks.md) (CA-17).
+- **Beekeeping file.** A new array `calendarEvents` after `tasks`, with the fields `title`, `startDate`, `endDate` (a date or `null`), `startTime` (`"HH:mm"` or `null`), `apiaryId`, `colonyId` and `notes`. The upgrade from format 26 writes `[]`.
+- **Year files.** Events are no dated kind of the year files (SY-22); they always stay in the main file.
+- **Tests.** The example file of format 27; the upgrade from format 26; a file of format 26 is read without events; an event of a colony deleted on another device is deleted with it.
