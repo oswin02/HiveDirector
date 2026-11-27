@@ -73,6 +73,14 @@
         <item quantity="one">%1$d inspection due</item>
         <item quantity="other">%1$d inspections due</item>
     </plurals>
+    <plurals name="reminders_due_apiary_out_winterings">
+        <item quantity="one">%1$d out-wintering open</item>
+        <item quantity="other">%1$d out-winterings open</item>
+    </plurals>
+    <plurals name="reminders_due_apiary_withdrawals">
+        <item quantity="one">%1$d withdrawal period ends</item>
+        <item quantity="other">%1$d withdrawal periods end</item>
+    </plurals>
     <!-- LO-11: the daily notification -->
     <string name="reminders_notification_title">Due today</string>
     <plurals name="reminders_summary_inspections">

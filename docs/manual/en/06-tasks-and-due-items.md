@@ -4,7 +4,7 @@ The area **Due** shows you at a glance what is coming up: inspections, the end o
 
 ## The Due overview
 
-The entries are grouped into **Overdue**, **This week** and **Later**. A symbol shows the kind, a date field the day. Inspections that are due at one apiary appear in one row. You can filter by apiary and with **Only mine** see only the tasks assigned to you.
+The entries are grouped into **Overdue**, **This week** and **Later**. A symbol shows the kind, a date field the day. Inspections, open out-winterings and ends of withdrawal periods that are due at one apiary at the same time appear in one row per kind; tap it to see the colonies. You can filter by apiary and with **Only mine** see only the tasks assigned to you.
 
 <!-- screen: Due overview -->
 

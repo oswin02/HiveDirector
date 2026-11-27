@@ -182,17 +182,18 @@ class DueOverviewViewModel @Inject constructor(
     }
 
     /**
-     * LO-09: the inspections of an apiary with more than one in this group become one row, placed where its earliest
-     * inspection is. WA-17: tasks with the same group key become one row where the first of them is. Everything else
-     * stays a row of its own, in the order of RM-37.
+     * LO-09: the items of one kind (inspection, open out-wintering, end of a withdrawal period) at an apiary with more
+     * than one in this group become one row, placed where its earliest item is. WA-17: tasks with the same group key
+     * become one row where the first of them is. Everything else stays a row of its own, in the order of RM-37.
      */
     private fun entries(group: DueGroup, rows: List<DueRow>, apiaryNames: Map<UUID, String>, open: Set<String>): List<DueEntry> {
-        val byApiary = rows.filter { it.kind == DueKind.INSPECTION }.groupBy { it.apiaryId }.filterValues { it.size > 1 }
+        val byApiary = rows.filter { it.kind in APIARY_KINDS }.groupBy { it.kind to it.apiaryId }.filterValues { it.size > 1 }
         val byTaskGroup = rows.filter { it.groupKey != null }.groupBy { it.groupKey }.filterValues { it.size > 1 }
-        val shownApiaries = mutableSetOf<UUID?>()
+        val shownApiaries = mutableSetOf<Pair<DueKind, UUID?>>()
         val shownTaskGroups = mutableSetOf<TaskGroups.Key?>()
         return rows.mapNotNull { row ->
-            val inspections = if (row.kind == DueKind.INSPECTION) byApiary[row.apiaryId] else null
+            val apiaryKey = row.kind to row.apiaryId
+            val items = byApiary[apiaryKey]
             val tasks = byTaskGroup[row.groupKey]
             when {
                 tasks != null -> if (!shownTaskGroups.add(row.groupKey)) {
@@ -202,11 +203,10 @@ class DueOverviewViewModel @Inject constructor(
                     val entry = DueEntry.Tasks(group, key.title, apiaryNames[key.apiaryId], tasks)
                     entry.copy(expanded = entry.key in open)
                 }
-                inspections == null -> DueEntry.Single(row)
-                row.apiaryId in shownApiaries -> null
+                items == null -> DueEntry.Single(row)
+                !shownApiaries.add(apiaryKey) -> null
                 else -> {
-                    shownApiaries += row.apiaryId
-                    val entry = DueEntry.ApiaryInspections(group, row.apiaryId, row.apiaryId?.let(apiaryNames::get), inspections)
+                    val entry = DueEntry.ApiaryItems(group, row.kind, row.apiaryId, row.apiaryId?.let(apiaryNames::get), items)
                     entry.copy(expanded = entry.key in open)
                 }
             }
@@ -252,3 +252,6 @@ private fun DueItem.toRow(
         )
     }
 }
+
+/** LO-09: the kinds of due items that are bundled per apiary. */
+private val APIARY_KINDS = setOf(DueKind.INSPECTION, DueKind.OUT_WINTERING, DueKind.WITHDRAWAL)

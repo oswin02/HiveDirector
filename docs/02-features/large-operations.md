@@ -49,7 +49,7 @@ The work at the apiary itself (what is inspected today, actions for many colonie
 ### Due Items and Notifications
 | ID | Criterion |
 |---|---|
-| LO-09 | In the due overview, the inspections due in the same group (overdue, this week, later) at the same apiary are one row: the apiary, the number of colonies and the earliest date. Tapping the row shows these colonies. Withdrawal ends and tasks stay single rows. Each group shows how many items it holds. |
+| LO-09 | In the due overview, the items of one kind due in the same group (overdue, this week, later) at the same apiary are one row: the apiary, the number of colonies and the earliest date. The kinds are inspections, open out-winterings (RM-40) and ends of withdrawal periods; each kind has its own row. Tapping the row shows these colonies. A single item of a kind stays a row of its own; tasks are grouped by WA-17. *Changed 2026-11-27:* previously only inspections were one row, so many open out-winterings after in-wintering filled the list. Each group shows how many items it holds. |
 | LO-10 | The due overview can be filtered by apiary. |
 | LO-11 | On a day with due items, the app shows one notification at the reminder time that sums them up, e.g. "Today: 34 inspections at 3 apiaries, 2 withdrawal periods end, 1 reminder". Tapping it opens the due overview. It replaces the notification per item (RM-38). |
 

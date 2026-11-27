@@ -16,6 +16,16 @@ How to write entries (docs/04-architecture/tech-stack-and-build.md#release-notes
 
 ## [Unreleased]
 
+### Deutsch
+
+#### Verbessert
+- Fällig: Offene Auswinterungen und ablaufende Wartezeiten stehen wie die Durchsichten je Bienenstand in einer Zeile, mit der Zahl der Völker. Ein Tipp zeigt die einzelnen Völker. Nach dem Einwintern vieler Völker bleibt die Liste so übersichtlich.
+
+### English
+
+#### Improved
+- Due: Open out-winterings and ends of withdrawal periods now appear in one row per apiary, like inspections, with the number of colonies. Tap it to see the single colonies. After in-wintering many colonies the list stays easy to read.
+
 ## [0.35.0] – 2026-11-27
 
 ### Deutsch

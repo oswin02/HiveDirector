@@ -7,6 +7,7 @@ import de.oswaldpitscheider.hivedirector.core.testing.FakeColonyRepository
 import de.oswaldpitscheider.hivedirector.core.testing.FakeViewMode
 import de.oswaldpitscheider.hivedirector.core.testing.assessment
 import de.oswaldpitscheider.hivedirector.core.testing.FakeHarvestContainerRepository
+import de.oswaldpitscheider.hivedirector.core.model.Colony
 import de.oswaldpitscheider.hivedirector.core.model.HarvestContainer
 import de.oswaldpitscheider.hivedirector.core.testing.testMeta
 import de.oswaldpitscheider.hivedirector.core.testing.FakeHiveRepository
@@ -210,7 +211,7 @@ class DueOverviewViewModelTest {
     }
 
     /** Obstwiese: three colonies, Waldrand: one, all overdue; plus a general task this week. */
-    private fun apiaryData() {
+    private fun apiaryData(): List<Colony> {
         val orchard = apiary("Obstwiese")
         val forest = apiary("Waldrand")
         apiaries.apiaries.value = listOf(orchard, forest)
@@ -221,6 +222,45 @@ class DueOverviewViewModelTest {
         colonies.placements.value = colonyList.mapIndexed { i, c -> placement(c, hiveList[i], "2026-04-01") }
         inspections.inspections.value = colonyList.mapIndexed { i, c -> inspection(c, "2026-10-1$i") }
         tasks.tasks.value = listOf(task("Gläser", "2026-11-03"))
+        return colonyList
+    }
+
+    private fun apiaryItems(kind: DueKind) = overview().state.value.groups.flatMap { it.entries }
+        .filterIsInstance<DueEntry.ApiaryItems>().filter { it.kind == kind }
+
+    @Test
+    fun `LO-09 open out-winterings at one apiary in one group are one row, a single one stays a row of its own`() {
+        val colonyList = apiaryData()
+        assessments.assessments.value = colonyList.map { assessment(it, 2025, winteringIn = 9) }
+
+        val rows = apiaryItems(DueKind.OUT_WINTERING)
+
+        assertEquals(listOf("Obstwiese"), rows.map { it.apiaryName })
+        assertEquals(3, rows.single().rows.size)
+        val singles = overview().state.value.groups.flatMap { it.entries }.filterIsInstance<DueEntry.Single>()
+        assertEquals(listOf("Volk 4"), singles.filter { it.row.kind == DueKind.OUT_WINTERING }.map { it.row.title })
+    }
+
+    @Test
+    fun `LO-09 ends of withdrawal periods at one apiary in one group are one row`() {
+        val colonyList = apiaryData()
+        treatments.treatments.value = colonyList.take(3).map { treatment(it, "2026-10-30", withdrawalDays = 10, product = "Oxalsäure") }
+
+        val rows = apiaryItems(DueKind.WITHDRAWAL)
+
+        assertEquals(3, rows.single().rows.size)
+        assertEquals("Obstwiese", rows.single().apiaryName)
+    }
+
+    @Test
+    fun `LO-09 inspections, out-winterings and withdrawal ends of one apiary are separate rows`() {
+        val colonyList = apiaryData()
+        assessments.assessments.value = colonyList.take(2).map { assessment(it, 2025, winteringIn = 9) }
+        treatments.treatments.value = colonyList.take(2).map { treatment(it, "2026-10-30", withdrawalDays = 10, product = "Oxalsäure") }
+
+        val kinds = overview().state.value.groups.flatMap { it.entries }.filterIsInstance<DueEntry.ApiaryItems>().map { it.kind }
+
+        assertEquals(setOf(DueKind.INSPECTION, DueKind.OUT_WINTERING, DueKind.WITHDRAWAL), kinds.toSet())
     }
 
     @Test
@@ -229,7 +269,7 @@ class DueOverviewViewModelTest {
 
         val overdue = overview().state.value.groups.first { it.group == DueGroup.OVERDUE }
 
-        val apiaryRow = overdue.entries.filterIsInstance<DueEntry.ApiaryInspections>().single()
+        val apiaryRow = overdue.entries.filterIsInstance<DueEntry.ApiaryItems>().single()
         assertEquals("Obstwiese", apiaryRow.apiaryName)
         assertEquals(3, apiaryRow.rows.size)
         assertEquals(LocalDate.parse("2026-10-17"), apiaryRow.date)
@@ -240,11 +280,11 @@ class DueOverviewViewModelTest {
     fun `LO-09 tapping the row of an apiary shows its colonies`() {
         apiaryData()
         val overview = overview()
-        val row = overview.state.value.groups.first().entries.filterIsInstance<DueEntry.ApiaryInspections>().single()
+        val row = overview.state.value.groups.first().entries.filterIsInstance<DueEntry.ApiaryItems>().single()
 
         overview.toggle(row.key)
 
-        val expanded = overview.state.value.groups.first().entries.filterIsInstance<DueEntry.ApiaryInspections>().single()
+        val expanded = overview.state.value.groups.first().entries.filterIsInstance<DueEntry.ApiaryItems>().single()
         assertTrue(expanded.expanded)
         assertEquals(listOf("Volk 1", "Volk 2", "Volk 3"), expanded.rows.map { it.title })
     }

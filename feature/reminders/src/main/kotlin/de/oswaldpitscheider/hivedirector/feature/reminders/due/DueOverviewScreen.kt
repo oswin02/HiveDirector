@@ -125,13 +125,13 @@ internal fun DueOverviewScreen(
                         is DueEntry.Single -> item(key = entry.key) {
                             DueItemCard(entry.row, group.group, dueChipDate(entry.date, locale), onOpenColony, onOpenTask, onOpenAssessment, viewModel)
                         }
-                        is DueEntry.ApiaryInspections -> {
+                        is DueEntry.ApiaryItems -> {
                             item(key = entry.key) {
-                                ApiaryInspectionsCard(entry, group.group, dueChipDate(entry.date, locale)) { viewModel.toggle(entry.key) }
+                                ApiaryItemsCard(entry, group.group, dueChipDate(entry.date, locale)) { viewModel.toggle(entry.key) }
                             }
                             if (entry.expanded) {
                                 // RM-43: all due inspections of the apiary at once.
-                                if (entry.rows.any { it.canSkip }) {
+                                if (entry.kind == DueKind.INSPECTION && entry.rows.any { it.canSkip }) {
                                     item(key = entry.key + "/skip") {
                                         TextButton(
                                             onClick = { viewModel.skipInspections(entry.rows.mapNotNull { it.colonyId }) },
@@ -264,21 +264,29 @@ private fun TasksCard(entry: DueEntry.Tasks, group: DueGroup, date: String, onCl
     }
 }
 
-/** LO-09: the inspections due at one apiary in one group; a tap shows or hides its colonies. */
+/** LO-09: the items of one kind due at one apiary in one group; a tap shows or hides its colonies. */
 @Composable
-private fun ApiaryInspectionsCard(entry: DueEntry.ApiaryInspections, group: DueGroup, date: String, onClick: () -> Unit) {
+private fun ApiaryItemsCard(entry: DueEntry.ApiaryItems, group: DueGroup, date: String, onClick: () -> Unit) {
     Card(
         onClick = onClick,
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
         modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
     ) {
         Row(Modifier.padding(horizontal = 12.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-            KindIcon(DueKind.INSPECTION, group)
+            KindIcon(entry.kind, group)
             Spacer(Modifier.width(8.dp))
             Column(Modifier.weight(1f)) {
                 Text(entry.apiaryName ?: stringResource(R.string.reminders_due_no_apiary), style = MaterialTheme.typography.bodyLarge)
                 Text(
-                    pluralStringResource(R.plurals.reminders_due_apiary_inspections, entry.rows.size, entry.rows.size),
+                    pluralStringResource(
+                        when (entry.kind) {
+                            DueKind.OUT_WINTERING -> R.plurals.reminders_due_apiary_out_winterings
+                            DueKind.WITHDRAWAL -> R.plurals.reminders_due_apiary_withdrawals
+                            else -> R.plurals.reminders_due_apiary_inspections
+                        },
+                        entry.rows.size,
+                        entry.rows.size,
+                    ),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )

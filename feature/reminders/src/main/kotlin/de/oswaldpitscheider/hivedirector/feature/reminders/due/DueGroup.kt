@@ -41,15 +41,19 @@ sealed interface DueEntry {
         override val rows: List<DueRow> get() = listOf(row)
     }
 
-    /** LO-09: the inspections due at one apiary in one group; [apiaryName] null for colonies without an apiary. */
-    data class ApiaryInspections(
+    /**
+     * LO-09: the items of one [kind] (inspections, open out-winterings, ends of withdrawal periods) due at one apiary in
+     * one group; [apiaryName] null for colonies without an apiary.
+     */
+    data class ApiaryItems(
         val group: DueGroup,
+        val kind: DueKind,
         val apiaryId: UUID?,
         val apiaryName: String?,
         override val rows: List<DueRow>,
         val expanded: Boolean = false,
     ) : DueEntry {
-        override val key: String get() = "apiary/$group/$apiaryId"
+        override val key: String get() = "apiary/$group/$kind/$apiaryId"
         override val date: LocalDate get() = rows.minOf { it.date }
     }
 

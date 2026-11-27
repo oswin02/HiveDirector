@@ -4,7 +4,7 @@ Der Bereich **Fällig** zeigt dir auf einen Blick, was ansteht: Durchsichten, da
 
 ## Die Übersicht Fällig
 
-Die Einträge sind nach **Überfällig**, **Diese Woche** und **Später** gruppiert. Ein Symbol zeigt die Art, ein Datumsfeld den Tag. Durchsichten, die an einem Bienenstand fällig sind, stehen in einer Zeile. Du kannst nach Bienenstand filtern und mit **Nur meine** nur die Aufgaben sehen, die dir zugeteilt sind.
+Die Einträge sind nach **Überfällig**, **Diese Woche** und **Später** gruppiert. Ein Symbol zeigt die Art, ein Datumsfeld den Tag. Durchsichten, offene Auswinterungen und ablaufende Wartezeiten, die an einem Bienenstand zugleich fällig sind, stehen je Art in einer Zeile; tippe darauf, um die Völker zu sehen. Du kannst nach Bienenstand filtern und mit **Nur meine** nur die Aufgaben sehen, die dir zugeteilt sind.
 
 <!-- screen: Due overview -->
 
