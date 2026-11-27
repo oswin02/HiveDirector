@@ -6,6 +6,7 @@ import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import de.oswaldpitscheider.hivedirector.core.testing.TEST_CLOCK
 import de.oswaldpitscheider.hivedirector.core.testing.TEST_ZONE
+import de.oswaldpitscheider.hivedirector.core.testing.calendarEvent
 import de.oswaldpitscheider.hivedirector.core.testing.task
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
@@ -24,7 +25,7 @@ class AlarmReminderSchedulerTest {
     private val context = ApplicationProvider.getApplicationContext<Application>()
     private val alarms = shadowOf(context.getSystemService(AlarmManager::class.java))
     private val data = FakeDueData()
-    private val scheduler = AlarmReminderScheduler(context, data.source, data.settings, TEST_CLOCK, TEST_ZONE)
+    private val scheduler = AlarmReminderScheduler(context, data.source, data.events, data.settings, TEST_CLOCK, TEST_ZONE)
 
     @Before
     fun allowExactAlarms() {
@@ -45,6 +46,16 @@ class AlarmReminderSchedulerTest {
         assertEquals(Instant.parse("2026-11-02T08:00:00Z"), nextAlarm)
         assertEquals(AlarmManager.RTC_WAKEUP, alarms.peekNextScheduledAlarm()!!.getType())
         assertEquals(1, alarms.scheduledAlarms.size)
+    }
+
+    @Test
+    fun `CA-05 the alarm rings at the reminder time on the day an event starts, also when nothing is due that day`() {
+        data.tasks.tasks.value = listOf(task("Füttern", "2026-11-05"))
+        data.events.events.value = listOf(calendarEvent("Versammlung", "2026-11-03", time = "20:00"))
+
+        reschedule()
+
+        assertEquals(Instant.parse("2026-11-03T08:00:00Z"), nextAlarm)
     }
 
     @Test

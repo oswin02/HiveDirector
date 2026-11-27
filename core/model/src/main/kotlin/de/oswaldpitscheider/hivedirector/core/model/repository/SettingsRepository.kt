@@ -1,5 +1,7 @@
 package de.oswaldpitscheider.hivedirector.core.model.repository
 
+import de.oswaldpitscheider.hivedirector.core.model.CalendarView
+import de.oswaldpitscheider.hivedirector.core.model.DueSwitch
 import de.oswaldpitscheider.hivedirector.core.model.LabelCodes
 import de.oswaldpitscheider.hivedirector.core.model.RunningTimer
 import de.oswaldpitscheider.hivedirector.core.model.ThemeMode
@@ -165,4 +167,14 @@ interface SettingsRepository {
     val lastArea: Flow<String?>
 
     suspend fun setLastArea(name: String)
+
+    /** CA-06: the switch of the area Due used last, the overview the first time. */
+    val dueSwitch: Flow<DueSwitch>
+
+    suspend fun setDueSwitch(value: DueSwitch)
+
+    /** CA-07: the view of the calendar used last, the month the first time. */
+    val calendarView: Flow<CalendarView>
+
+    suspend fun setCalendarView(value: CalendarView)
 }

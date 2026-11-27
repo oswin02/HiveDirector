@@ -172,6 +172,19 @@ data class FeedingEntity(
     val notes: String?,
 )
 
+/** Since version 27 (CA-01): an event of the operation; [startTime] is "HH:mm". */
+@Entity(tableName = "calendar_event", primaryKeys = ["id"], indices = [Index("colonyId"), Index("apiaryId"), Index("startDate")])
+data class CalendarEventEntity(
+    @Embedded val meta: MetaColumns,
+    val title: String,
+    val startDate: LocalDate,
+    val endDate: LocalDate?,
+    val startTime: String?,
+    val apiaryId: UUID?,
+    val colonyId: UUID?,
+    val notes: String?,
+)
+
 /** Since version 21 (CF-09): how a colony was formed. */
 @Entity(tableName = "colony_formation", primaryKeys = ["id"], indices = [Index("colonyId")])
 data class ColonyFormationEntity(

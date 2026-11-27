@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Calendar -->
+    <string name="calendar_title">Calendar</string>
+    <string name="calendar_add_event">Add event</string>
+    <string name="calendar_show_agenda">Show agenda</string>
+    <string name="calendar_show_month">Show month</string>
+    <string name="calendar_today">Today</string>
+    <string name="calendar_only_mine">Only mine</string>
+    <string name="calendar_empty_day">Nothing on this day</string>
+    <string name="calendar_empty_agenda">Nothing planned</string>
+    <string name="calendar_no_apiary">Without apiary</string>
+    <string name="calendar_inspection">Inspection of %1$s</string>
+    <string name="calendar_withdrawal">Withdrawal ends: %1$s</string>
+    <string name="calendar_out_wintering">Out-wintering %1$d open</string>
+    <string name="calendar_event_at">%1$s · %2$s</string>
+    <string name="calendar_overdue_since">Since %1$s</string>
+    <plurals name="calendar_group_inspections">
+        <item quantity="one">%1$d inspection due</item>
+        <item quantity="other">%1$d inspections due</item>
+    </plurals>
+    <plurals name="calendar_group_out_winterings">
+        <item quantity="one">%1$d out-wintering open</item>
+        <item quantity="other">%1$d out-winterings open</item>
+    </plurals>
+    <plurals name="calendar_group_withdrawals">
+        <item quantity="one">%1$d withdrawal period ends</item>
+        <item quantity="other">%1$d withdrawal periods end</item>
+    </plurals>
+    <plurals name="calendar_group_tasks">
+        <item quantity="one">%1$d colony</item>
+        <item quantity="other">%1$d colonies</item>
+    </plurals>
+    <!-- Event edit -->
+    <string name="calendar_event_new">New event</string>
+    <string name="calendar_event_edit">Edit event</string>
+    <string name="calendar_event_title">Title</string>
+    <string name="calendar_event_start_date">Start date</string>
+    <string name="calendar_event_end_date">End date (optional)</string>
+    <string name="calendar_event_start_time">Start time (optional)</string>
+    <string name="calendar_event_about">About</string>
+    <string name="calendar_event_about_nothing">Nothing</string>
+    <string name="calendar_event_apiary">Apiary</string>
+    <string name="calendar_event_colony">Colony</string>
+    <string name="calendar_event_notes">Notes</string>
+    <string name="calendar_event_delete_title">Delete event?</string>
+    <string name="calendar_event_delete_text">The event is removed.</string>
+    <string name="calendar_error_title_missing">Enter a title.</string>
+    <string name="calendar_error_title_long">The title has at most 60 characters.</string>
+    <string name="calendar_error_end_before_start">The end date must not be before the start date.</string>
+    <string name="calendar_error_too_long">An event lasts at most 366 days.</string>
+    <string name="calendar_error_colony_missing">This colony no longer exists.</string>
+</resources>

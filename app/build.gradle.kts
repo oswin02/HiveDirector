@@ -74,6 +74,7 @@ dependencies {
     implementation(projects.feature.formation)
     implementation(projects.feature.inspections)
     implementation(projects.feature.reminders)
+    implementation(projects.feature.calendar)
     implementation(projects.feature.settings)
     implementation(projects.feature.harvest)
     implementation(projects.feature.labels)

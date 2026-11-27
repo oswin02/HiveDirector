@@ -1,5 +1,7 @@
 package de.oswaldpitscheider.hivedirector.core.testing
 
+import de.oswaldpitscheider.hivedirector.core.model.CalendarView
+import de.oswaldpitscheider.hivedirector.core.model.DueSwitch
 import de.oswaldpitscheider.hivedirector.core.model.LabelCodes
 import de.oswaldpitscheider.hivedirector.core.model.RunningTimer
 import de.oswaldpitscheider.hivedirector.core.model.ThemeMode
@@ -188,5 +190,17 @@ class FakeSettingsRepository : SettingsRepository {
 
     override suspend fun setLastArea(name: String) {
         lastArea.value = name
+    }
+
+    override val dueSwitch = MutableStateFlow(DueSwitch.OVERVIEW)
+
+    override suspend fun setDueSwitch(value: DueSwitch) {
+        dueSwitch.value = value
+    }
+
+    override val calendarView = MutableStateFlow(CalendarView.MONTH)
+
+    override suspend fun setCalendarView(value: CalendarView) {
+        calendarView.value = value
     }
 }

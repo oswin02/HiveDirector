@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Kalender -->
+    <string name="calendar_title">Kalender</string>
+    <string name="calendar_add_event">Termin hinzufügen</string>
+    <string name="calendar_show_agenda">Agenda anzeigen</string>
+    <string name="calendar_show_month">Monat anzeigen</string>
+    <string name="calendar_today">Heute</string>
+    <string name="calendar_only_mine">Nur meine</string>
+    <string name="calendar_empty_day">An diesem Tag ist nichts</string>
+    <string name="calendar_empty_agenda">Nichts geplant</string>
+    <string name="calendar_no_apiary">Ohne Bienenstand</string>
+    <string name="calendar_inspection">Durchsicht von %1$s</string>
+    <string name="calendar_withdrawal">Wartezeit endet: %1$s</string>
+    <string name="calendar_out_wintering">Auswinterung %1$d offen</string>
+    <string name="calendar_event_at">%1$s · %2$s</string>
+    <string name="calendar_overdue_since">Seit %1$s</string>
+    <plurals name="calendar_group_inspections">
+        <item quantity="one">%1$d Durchsicht fällig</item>
+        <item quantity="other">%1$d Durchsichten fällig</item>
+    </plurals>
+    <plurals name="calendar_group_out_winterings">
+        <item quantity="one">%1$d Auswinterung offen</item>
+        <item quantity="other">%1$d Auswinterungen offen</item>
+    </plurals>
+    <plurals name="calendar_group_withdrawals">
+        <item quantity="one">%1$d Wartezeit endet</item>
+        <item quantity="other">%1$d Wartezeiten enden</item>
+    </plurals>
+    <plurals name="calendar_group_tasks">
+        <item quantity="one">%1$d Volk</item>
+        <item quantity="other">%1$d Völker</item>
+    </plurals>
+    <!-- Termin bearbeiten -->
+    <string name="calendar_event_new">Neuer Termin</string>
+    <string name="calendar_event_edit">Termin bearbeiten</string>
+    <string name="calendar_event_title">Titel</string>
+    <string name="calendar_event_start_date">Beginn</string>
+    <string name="calendar_event_end_date">Ende (optional)</string>
+    <string name="calendar_event_start_time">Uhrzeit (optional)</string>
+    <string name="calendar_event_about">Betrifft</string>
+    <string name="calendar_event_about_nothing">Nichts</string>
+    <string name="calendar_event_apiary">Bienenstand</string>
+    <string name="calendar_event_colony">Volk</string>
+    <string name="calendar_event_notes">Notizen</string>
+    <string name="calendar_event_delete_title">Termin löschen?</string>
+    <string name="calendar_event_delete_text">Der Termin wird entfernt.</string>
+    <string name="calendar_error_title_missing">Gib einen Titel ein.</string>
+    <string name="calendar_error_title_long">Der Titel hat höchstens 60 Zeichen.</string>
+    <string name="calendar_error_end_before_start">Das Ende darf nicht vor dem Beginn liegen.</string>
+    <string name="calendar_error_too_long">Ein Termin dauert höchstens 366 Tage.</string>
+    <string name="calendar_error_colony_missing">Dieses Volk gibt es nicht mehr.</string>
+</resources>

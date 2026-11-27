@@ -1,7 +1,5 @@
-package de.oswaldpitscheider.hivedirector.feature.reminders.due
+package de.oswaldpitscheider.hivedirector.core.model
 
-import de.oswaldpitscheider.hivedirector.core.data.di.ComputationDispatcher
-import de.oswaldpitscheider.hivedirector.core.model.ViewMode
 import de.oswaldpitscheider.hivedirector.core.model.calculation.ColonyApiaries
 import de.oswaldpitscheider.hivedirector.core.model.calculation.DueItem
 import de.oswaldpitscheider.hivedirector.core.model.calculation.DueItems
@@ -19,10 +17,12 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOn
 import java.time.LocalDate
 import java.util.UUID
-import javax.inject.Inject
 
-/** Everything due, recalculated from the current data on every change (RM-05, RM-35, RM-37). */
-class DueItemsSource @Inject constructor(
+/**
+ * Everything due, recalculated from the current data on every change (RM-05, RM-35, RM-37). The due overview, the daily
+ * notification and the calendar (CA-10) all read it, so they always show the same items.
+ */
+class DueItemsSource(
     private val colonies: ColonyRepository,
     private val inspections: InspectionRepository,
     private val treatments: TreatmentRepository,
@@ -31,7 +31,7 @@ class DueItemsSource @Inject constructor(
     private val hives: HiveRepository,
     private val assessments: BreedingAssessmentRepository,
     private val view: ViewMode,
-    @param:ComputationDispatcher private val computation: CoroutineDispatcher,
+    private val computation: CoroutineDispatcher,
 ) {
     /** RM-44: without the inspections while the inspection reminders are off on this device. */
     fun items(today: LocalDate): Flow<List<DueItem>> =

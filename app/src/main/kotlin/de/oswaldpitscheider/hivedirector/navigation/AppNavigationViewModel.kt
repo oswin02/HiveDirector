@@ -4,6 +4,7 @@ import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.SharingStarted
+import de.oswaldpitscheider.hivedirector.core.model.DueSwitch
 import de.oswaldpitscheider.hivedirector.core.model.ViewMode
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -59,15 +60,25 @@ class AppNavigationViewModel @Inject constructor(
                 .filter { it }
                 .collect { backStack.select(TopLevelDestination.START) }
         }
+        // CA-06: "Due" opens on the switch used last; the overview the first time.
+        viewModelScope.launch {
+            backStack.setLastDue(if (settings.dueSwitch.first() == DueSwitch.CALENDAR) TopLevelDestination.CALENDAR else TopLevelDestination.DUE)
+        }
+        viewModelScope.launch {
+            backStack.state.map { it.selected }.distinctUntilChanged().filter { it.area == NavArea.DUE }
+                .collect { settings.setDueSwitch(if (it == TopLevelDestination.CALENDAR) DueSwitch.CALENDAR else DueSwitch.OVERVIEW) }
+        }
         // Every area shown after the first one is remembered; the first is the default, not a choice.
         viewModelScope.launch {
             backStack.state.map { it.selected }.distinctUntilChanged().drop(1).collect { settings.setLastArea(it.name) }
         }
     }
 
-    /** LO-11, RM-36: the daily notification opens the due overview. */
+    /** LO-11, RM-36, CA-05: the daily notification opens the due overview, or the calendar on a day with only events. */
     fun open(target: NotificationTarget) = when (target) {
         NotificationTarget.Due -> backStack.select(TopLevelDestination.DUE)
+        // CA-05: a day with only events opens the calendar, which starts on today.
+        NotificationTarget.Calendar -> backStack.select(TopLevelDestination.CALENDAR)
     }
 
     /** AL-05: a shared place without a position shows a message once; closing it clears it. */

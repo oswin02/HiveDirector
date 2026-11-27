@@ -1,6 +1,6 @@
 # Tasks and Due Items
 
-The area **Due** shows you at a glance what is coming up: inspections, the end of withdrawal periods, open out-winterings and your tasks. The app also reminds you with a notification.
+The area **Due** shows you at a glance what is coming up: inspections, the end of withdrawal periods, open out-winterings and your tasks. The app also reminds you with a notification. At the top, the switch **Overview | Calendar** changes between the list and the calendar with your own events; each remembers where you were, and the app opens **Due** on the one you used last.
 
 ## The Due overview
 
@@ -50,9 +50,37 @@ To switch off all inspection reminders on this device, tap **⋮** at the top of
 
 Tasks that you need for several colonies you create in the colony list of an apiary: select the colonies and tap **Task**.
 
+## The calendar
+
+The calendar shows the dates of your operation and everything that is due in a month or as an agenda. It does not replace the due overview: both show the same due items, and the calendar adds your own events, for example the meeting of the association or the migration to the chestnut.
+
+<!-- screen: Calendar -->
+
+- **Month:** At the top you see the month with **‹ Previous** and **Next ›**; you can go as far ahead as you like. Below are the weeks, Monday first. Today has a frame, the day you tapped is highlighted. Small dots show what is on a day, one colour for events, inspections, ends of withdrawal periods, out-winterings and tasks; with more than three kinds a **+** follows. The entries of the selected day are listed below the grid.
+- **Agenda:** Tap the list symbol at the top. The agenda lists the days from today on that have entries, up to a year ahead. The symbol then changes to the calendar; tap it to return to the month. The app remembers the view you used last.
+- **Today:** The symbol at the top goes to the month of today and selects today.
+- **Order:** In a day the events with a time come first, by time, then the events without a time, then what is due. Inspections, out-winterings and ends of withdrawal periods of one apiary stand in one row, and so do the same tasks for several colonies; tap the row to see the single entries.
+- **Overdue:** An inspection, out-wintering or task that was due earlier stands on today with **Since** and its date. A withdrawal period that has ended is no longer shown.
+- **Open:** Tapping an inspection or a task opens the colony or the task, an end of a withdrawal period its treatment, an open out-wintering its breeding assessment, an event its form.
+- **Filter:** The filter by apiary, **Only mine** and switching the inspection reminders off apply in the calendar as in the due overview. The filter by apiary also hides the events of other apiaries and of their colonies; events without apiary and colony always stay.
+
+## Adding an event
+
+1. In the calendar tap the **+** (**Add event**). The day you selected in the month is preset as the start date.
+2. Enter the **Title** (up to 60 characters) and check the **Start date**. It may also lie in the past.
+3. For several days choose an **End date** (not before the start date, at most 366 days later). Choose a **Start time** if the event has one.
+4. Under **About** choose **Nothing**, **Apiary** or **Colony**. An event belongs to at most one of them.
+5. Add **Notes** if you like and **Save**.
+
+<!-- screen: Event edit -->
+
+Tap an event to change it. **Delete** asks first. If you delete a colony, its events are deleted with it; an event of a deleted apiary stays and shows no apiary. An event is no task: it has no person and cannot be ticked off, and it does not appear in the due overview. Events are synchronised with your other devices like your other records.
+
 ## Notifications
 
 The app reports due items on their day at the set time (preset 8:00), without a server and without a connection. Under **Settings** you set the **Time of notifications**.
+
+On a day an event starts, the notification counts it too, for example "1 event". A day with only events gets the notification as well, and tapping it opens the calendar. The time stays the set time, also for an event with a start time.
 
 > **Tip:** If Android does not allow notifications, you see a hint at the top of **Due**. Without permission everything works; the app then shows due items only inside the app.
 

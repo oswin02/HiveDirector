@@ -1,6 +1,6 @@
 # Aufgaben und Fälliges
 
-Der Bereich **Fällig** zeigt dir auf einen Blick, was ansteht: Durchsichten, das Ende von Wartezeiten, offene Auswinterungen und deine Aufgaben. Die App erinnert dich zusätzlich mit einer Benachrichtigung.
+Der Bereich **Fällig** zeigt dir auf einen Blick, was ansteht: Durchsichten, das Ende von Wartezeiten, offene Auswinterungen und deine Aufgaben. Die App erinnert dich zusätzlich mit einer Benachrichtigung. Oben wechselt der Schalter **Übersicht | Kalender** zwischen der Liste und dem Kalender mit deinen eigenen Terminen; jede Ansicht merkt sich, wo du warst, und die App öffnet **Fällig** auf der zuletzt benutzten.
 
 ## Die Übersicht Fällig
 
@@ -50,9 +50,37 @@ Um alle Durchsichts-Erinnerungen auf diesem Gerät auszuschalten, tippst du oben
 
 Aufgaben, die du für mehrere Völker brauchst, legst du in der Liste der Völker eines Stands an: wähle die Völker und tippe auf **Aufgabe**.
 
+## Der Kalender
+
+Der Kalender zeigt die Termine deines Betriebs und alles, was fällig ist, als Monat oder als Agenda. Er ersetzt die Übersicht nicht: beide zeigen dasselbe Fällige, der Kalender fügt deine eigenen Termine hinzu, zum Beispiel die Versammlung des Vereins oder die Wanderung zur Kastanie.
+
+<!-- screen: Calendar -->
+
+- **Monat:** Oben siehst du den Monat mit **‹ Zurück** und **Weiter ›**; du kannst beliebig weit vorausblättern. Darunter stehen die Wochen, der Montag zuerst. Heute hat einen Rahmen, der angetippte Tag ist hervorgehoben. Kleine Punkte zeigen, was an einem Tag ist, je eine Farbe für Termine, Durchsichten, Ende von Wartezeiten, Auswinterungen und Aufgaben; bei mehr als drei Arten folgt ein **+**. Die Einträge des gewählten Tages stehen unter dem Raster.
+- **Agenda:** Tippe oben auf das Listensymbol. Die Agenda listet die Tage ab heute auf, an denen etwas ist, bis ein Jahr voraus. Das Symbol wechselt dann zum Kalender; tippe darauf, um zum Monat zurückzukehren. Die App merkt sich die zuletzt benutzte Ansicht.
+- **Heute:** Das Symbol oben springt zum Monat von heute und wählt heute.
+- **Reihenfolge:** An einem Tag stehen zuerst die Termine mit Uhrzeit, nach der Uhrzeit, dann die Termine ohne Uhrzeit, dann das Fällige. Durchsichten, Auswinterungen und Ende von Wartezeiten eines Bienenstands stehen in einer Zeile, ebenso gleiche Aufgaben für mehrere Völker; tippe auf die Zeile, um die einzelnen Einträge zu sehen.
+- **Überfällig:** Eine Durchsicht, Auswinterung oder Aufgabe, die früher fällig war, steht an heute mit **Seit** und ihrem Datum. Eine abgelaufene Wartezeit wird nicht mehr gezeigt.
+- **Öffnen:** Tippen auf eine Durchsicht oder eine Aufgabe öffnet das Volk oder die Aufgabe, auf das Ende einer Wartezeit ihre Behandlung, auf eine offene Auswinterung ihre Zuchtbewertung, auf einen Termin sein Formular.
+- **Filter:** Der Filter nach Bienenstand, **Nur meine** und das Ausschalten der Durchsicht-Erinnerungen gelten im Kalender wie in der Übersicht. Der Filter nach Bienenstand blendet auch die Termine anderer Bienenstände und ihrer Völker aus; Termine ohne Bienenstand und Volk bleiben immer.
+
+## Einen Termin anlegen
+
+1. Tippe im Kalender auf das **+** (**Termin hinzufügen**). Der im Monat gewählte Tag ist als Beginn voreingestellt.
+2. Gib den **Titel** ein (bis 60 Zeichen) und prüfe den **Beginn**. Er darf auch in der Vergangenheit liegen.
+3. Für mehrere Tage wähle ein **Ende (optional)** (nicht vor dem Beginn, höchstens 366 Tage danach). Wähle eine **Uhrzeit (optional)**, wenn der Termin eine hat.
+4. Unter **Betrifft** wähle **Nichts**, **Bienenstand** oder **Volk**. Ein Termin gehört zu höchstens einem davon.
+5. Ergänze auf Wunsch **Notizen** und **Speichere**.
+
+<!-- screen: Event edit -->
+
+Tippe auf einen Termin, um ihn zu ändern. **Löschen** fragt vorher nach. Löschst du ein Volk, werden seine Termine mit gelöscht; der Termin eines gelöschten Bienenstands bleibt und zeigt keinen Bienenstand. Ein Termin ist keine Aufgabe: er hat keine Person, lässt sich nicht abhaken und erscheint nicht in der Übersicht Fällig. Termine werden wie deine anderen Einträge mit deinen anderen Geräten abgeglichen.
+
 ## Benachrichtigungen
 
 Die App meldet Fälliges an seinem Tag zur eingestellten Uhrzeit (voreingestellt 8:00), ohne Server und ohne Verbindung. Unter **Einstellungen** stellst du die **Uhrzeit der Benachrichtigungen** ein.
+
+An einem Tag, an dem ein Termin beginnt, zählt die Benachrichtigung ihn mit, zum Beispiel „1 Termin“. Auch ein Tag nur mit Terminen bekommt die Benachrichtigung, und ein Tipp darauf öffnet den Kalender. Die Uhrzeit bleibt die eingestellte, auch bei einem Termin mit Uhrzeit.
 
 > **Tipp:** Erlaubt Android keine Benachrichtigungen, siehst du oben unter **Fällig** einen Hinweis. Ohne Erlaubnis funktioniert alles, die App zeigt Fälliges dann nur in der App.
 

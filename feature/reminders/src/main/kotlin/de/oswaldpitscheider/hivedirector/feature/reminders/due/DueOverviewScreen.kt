@@ -61,6 +61,7 @@ import de.oswaldpitscheider.hivedirector.core.ui.R as UiR
 /** Start screen of the Due tab, grouped by urgency (RM-21, RM-37, LF-06, LF-07). */
 @Composable
 internal fun DueOverviewScreen(
+    dueSwitch: @Composable () -> Unit,
     onAdd: () -> Unit,
     onOpenColony: (UUID) -> Unit,
     onOpenTask: (UUID) -> Unit,
@@ -98,6 +99,8 @@ internal fun DueOverviewScreen(
         val locale = LocalConfiguration.current.locales[0]
         // The bottom padding keeps the last row clear of the scan button.
         LazyColumn(Modifier.padding(padding), contentPadding = PaddingValues(bottom = 88.dp)) {
+            // CA-06: the switch "Overview | Calendar".
+            item { dueSwitch() }
             // RM-32, RM-33: explained before Android asks; without the permissions the list still works.
             item { NotificationPermissionCard(Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) }
             // RM-44: says why no inspections are listed.

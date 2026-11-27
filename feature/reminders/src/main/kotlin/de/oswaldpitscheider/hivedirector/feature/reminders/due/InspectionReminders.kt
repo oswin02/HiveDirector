@@ -1,5 +1,6 @@
 package de.oswaldpitscheider.hivedirector.feature.reminders.due
 
+import de.oswaldpitscheider.hivedirector.core.model.DueItemsSource
 import de.oswaldpitscheider.hivedirector.core.model.repository.ColonyRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.SettingsRepository
 import java.time.LocalDate

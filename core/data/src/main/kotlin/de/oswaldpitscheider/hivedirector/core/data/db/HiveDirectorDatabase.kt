@@ -62,6 +62,7 @@ import java.util.UUID
         ColonyFormationEntity::class,
         CombChangeEntity::class,
         FeedingEntity::class,
+        CalendarEventEntity::class,
     ],
     version = HiveDirectorDatabase.VERSION,
     exportSchema = true,
@@ -137,13 +138,14 @@ abstract class HiveDirectorDatabase : RoomDatabase() {
     abstract fun colonyFormationDao(): ColonyFormationDao
     abstract fun combChangeDao(): CombChangeDao
     abstract fun feedingDao(): FeedingDao
+    abstract fun calendarEventDao(): CalendarEventDao
 
     abstract fun syncDao(): SyncDao
 
     abstract fun viewDao(): ViewDao
 
     companion object {
-        const val VERSION = 26
+        const val VERSION = 27
 
         /** LO-08: a colony's name becomes optional. SQLite cannot drop NOT NULL, so the table is rebuilt. */
         private val MIGRATION_1_2 = object : Migration(1, 2) {
@@ -690,6 +692,20 @@ abstract class HiveDirectorDatabase : RoomDatabase() {
             }
         }
 
-        val MIGRATIONS: Array<Migration> = arrayOf(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9, MIGRATION_9_10, MIGRATION_10_11, MIGRATION_11_12, MIGRATION_12_13, MIGRATION_13_14, MIGRATION_14_15, MIGRATION_15_16, MIGRATION_16_17, MIGRATION_17_18, MIGRATION_18_19, MIGRATION_19_20, MIGRATION_20_21, MIGRATION_21_22, MIGRATION_22_23, MIGRATION_23_24, MIGRATION_24_25, MIGRATION_25_26)
+        /** CA-17: no events yet. */
+        private val MIGRATION_26_27 = object : Migration(26, 27) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    "CREATE TABLE IF NOT EXISTS `calendar_event` (`title` TEXT NOT NULL, `startDate` TEXT NOT NULL, `endDate` TEXT, `startTime` TEXT, " +
+                        "`apiaryId` TEXT, `colonyId` TEXT, `notes` TEXT, `id` TEXT NOT NULL, `version` INTEGER NOT NULL, `updatedAt` INTEGER NOT NULL, " +
+                        "`updatedBy` TEXT NOT NULL, `deletedAt` INTEGER, `syncedVersion` INTEGER, PRIMARY KEY(`id`))",
+                )
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_calendar_event_colonyId` ON `calendar_event` (`colonyId`)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_calendar_event_apiaryId` ON `calendar_event` (`apiaryId`)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_calendar_event_startDate` ON `calendar_event` (`startDate`)")
+            }
+        }
+
+        val MIGRATIONS: Array<Migration> = arrayOf(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9, MIGRATION_9_10, MIGRATION_10_11, MIGRATION_11_12, MIGRATION_12_13, MIGRATION_13_14, MIGRATION_14_15, MIGRATION_15_16, MIGRATION_16_17, MIGRATION_17_18, MIGRATION_18_19, MIGRATION_19_20, MIGRATION_20_21, MIGRATION_21_22, MIGRATION_22_23, MIGRATION_23_24, MIGRATION_24_25, MIGRATION_25_26, MIGRATION_26_27)
     }
 }

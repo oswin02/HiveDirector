@@ -131,6 +131,23 @@ class RecordChangeTrailTest : DatabaseTest() {
     }
 
     @Test
+    fun `CA-18 an event leaves its kind in the trail, without title, notes, dates or time`() = runBlocking {
+        RecordChangeTrail(db, log).start(scope)
+        delay(200)
+        val events = de.oswaldpitscheider.hivedirector.core.data.repository.RoomCalendarEventRepository(db, clock, ids, devices)
+
+        events.create(
+            de.oswaldpitscheider.hivedirector.core.model.validation.CalendarEventInput(
+                "Vereinsabend", LocalDate.parse("2027-03-12"), startTime = java.time.LocalTime.of(20, 15), notes = "Gasthof Linde",
+            ),
+        )
+        awaitSteps(1)
+
+        assertEquals(listOf("Changed calendar_event"), log.steps.toList())
+        assertFalse(log.steps.any { it.contains("Verein") || it.contains("2027") || it.contains("20") || it.contains("Gasthof") })
+    }
+
+    @Test
     fun `ST-13 MO-12 SA-14 every table of records is watched by the trail`() {
         val tables = db.openHelper.readableDatabase.query(
             "SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT IN ('room_master_table', 'android_metadata', 'sqlite_sequence')",

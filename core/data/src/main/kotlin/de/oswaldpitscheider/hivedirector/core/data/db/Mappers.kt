@@ -1,5 +1,6 @@
 package de.oswaldpitscheider.hivedirector.core.data.db
 
+import de.oswaldpitscheider.hivedirector.core.model.CalendarEvent
 import de.oswaldpitscheider.hivedirector.core.model.CombChange
 import de.oswaldpitscheider.hivedirector.core.model.CombChanges
 import de.oswaldpitscheider.hivedirector.core.model.FeedKind
@@ -22,6 +23,7 @@ import de.oswaldpitscheider.hivedirector.core.model.StockKind
 import de.oswaldpitscheider.hivedirector.core.model.StockReason
 import de.oswaldpitscheider.hivedirector.core.model.StockUnit
 
+import java.time.LocalTime
 import java.util.UUID
 import de.oswaldpitscheider.hivedirector.core.model.Apiary
 import de.oswaldpitscheider.hivedirector.core.model.Contact
@@ -185,6 +187,12 @@ fun TemplateEntity.toDomain() = Template(
         )
     },
 )
+
+fun CalendarEvent.toEntity(syncedVersion: Int?) =
+    CalendarEventEntity(meta.toColumns(syncedVersion), title, startDate, endDate, startTime?.toString(), apiaryId, colonyId, notes)
+
+fun CalendarEventEntity.toDomain() =
+    CalendarEvent(meta.toDomain(), title, startDate, endDate, startTime?.let(LocalTime::parse), apiaryId, colonyId, notes)
 
 fun Feeding.toEntity(syncedVersion: Int?) = FeedingEntity(
     meta.toColumns(syncedVersion), colonyId, hiveId, date, feed.code, unit.code, product, amountMilli, personId, notes,

@@ -48,4 +48,13 @@ class DueSummaryTest {
 
         assertEquals(DueSummary(inspections = 0, apiaries = 0, withdrawalEnds = 0, tasks = 1, outWinterings = 2), summary)
     }
+
+    @Test
+    fun `CA-05 the events that start on the day are counted with the items`() {
+        val a = colony()
+        val items = listOf(DueItem.InspectionDue(a, day))
+
+        assertEquals(DueSummary(inspections = 1, apiaries = 1, withdrawalEnds = 0, tasks = 0, events = 2), DueSummary.of(items, mapOf(a.meta.id to orchard), events = 2))
+        assertEquals(DueSummary(inspections = 0, apiaries = 0, withdrawalEnds = 0, tasks = 0, events = 1), DueSummary.of(emptyList(), emptyMap(), events = 1))
+    }
 }

@@ -49,6 +49,16 @@ class YearSplitTest {
     }
 
     @Test
+    fun `CA-17 SY-22 an event stays in the main file whatever its age`() {
+        val oldEvent = SyncFixtures.calendarEvent.copy(startDate = LocalDate.of(2018, 3, 12))
+
+        val split = YearSplit.split(live(oldEvent), today)
+
+        assertEquals(live(oldEvent), split.main)
+        assertEquals(emptyMap<Int, List<SyncItem>>(), split.years)
+    }
+
+    @Test
     fun `SY-22 a tombstone stays in the main file whatever the age of its record`() {
         val tombstone = SyncItem.Tombstone(RecordKind.INSPECTION, SyncFixtures.meta(105, deletedAt = SyncFixtures.AT))
 

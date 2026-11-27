@@ -18,6 +18,8 @@ internal object SettingsKeys {
     val DUE_AHEAD_DAYS = intPreferencesKey("dueAheadDays")
     val DONE_DAYS = intPreferencesKey("doneDays")
     val LAST_AREA = stringPreferencesKey("lastArea")
+    val DUE_SWITCH = stringPreferencesKey("dueSwitch")
+    val CALENDAR_VIEW = stringPreferencesKey("calendarView")
     val LABEL_APP_LINE = booleanPreferencesKey("labelAppLine")
     val LABEL_TYPE_LINE = booleanPreferencesKey("labelTypeLine")
     val LABEL_CODES = stringPreferencesKey("labelCodes")

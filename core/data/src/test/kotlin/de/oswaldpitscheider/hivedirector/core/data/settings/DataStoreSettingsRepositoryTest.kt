@@ -4,6 +4,8 @@ import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
+import de.oswaldpitscheider.hivedirector.core.model.CalendarView
+import de.oswaldpitscheider.hivedirector.core.model.DueSwitch
 import de.oswaldpitscheider.hivedirector.core.model.LabelCodes
 import de.oswaldpitscheider.hivedirector.core.model.ThemeMode
 import de.oswaldpitscheider.hivedirector.core.model.calculation.LabelPage
@@ -40,6 +42,30 @@ class DataStoreSettingsRepositoryTest {
 
     private fun TestScope.device() =
         PreferenceDataStoreFactory.create(scope = backgroundScope) { File(dir, "device.preferences_pb") }
+
+    @Test
+    fun `CA-06 the switch of Due is the overview until the calendar is used, and an unreadable value falls back to it`() = runTest {
+        val dataStore = store()
+        val settings = DataStoreSettingsRepository(dataStore, device())
+
+        assertEquals(DueSwitch.OVERVIEW, settings.dueSwitch.first())
+
+        settings.setDueSwitch(DueSwitch.CALENDAR)
+        assertEquals(DueSwitch.CALENDAR, settings.dueSwitch.first())
+
+        dataStore.edit { it[stringPreferencesKey("dueSwitch")] = "WEEK" }
+        assertEquals(DueSwitch.OVERVIEW, settings.dueSwitch.first())
+    }
+
+    @Test
+    fun `CA-07 the calendar opens on the month until the agenda is used`() = runTest {
+        val settings = DataStoreSettingsRepository(store(), device())
+
+        assertEquals(CalendarView.MONTH, settings.calendarView.first())
+
+        settings.setCalendarView(CalendarView.AGENDA)
+        assertEquals(CalendarView.AGENDA, settings.calendarView.first())
+    }
 
     @Test
     fun `LF-09 the theme mode is like the system until chosen, and an unreadable value falls back to it`() = runTest {

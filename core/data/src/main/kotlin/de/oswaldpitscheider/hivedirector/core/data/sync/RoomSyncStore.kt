@@ -17,6 +17,7 @@ import de.oswaldpitscheider.hivedirector.core.model.Contact
 import de.oswaldpitscheider.hivedirector.core.model.BreedingAssessment
 import de.oswaldpitscheider.hivedirector.core.model.ColonyFormation
 import de.oswaldpitscheider.hivedirector.core.model.CombChange
+import de.oswaldpitscheider.hivedirector.core.model.CalendarEvent
 import de.oswaldpitscheider.hivedirector.core.model.Feeding
 import de.oswaldpitscheider.hivedirector.core.model.KoerungResult
 import de.oswaldpitscheider.hivedirector.core.model.NeedleTest
@@ -140,6 +141,7 @@ class RoomSyncStore @Inject constructor(private val db: HiveDirectorDatabase) {
             dao.upsertColonyFormations(records.filterIsInstance<ColonyFormation>().map { it.toEntity(it.meta.version) })
             dao.upsertCombChanges(records.filterIsInstance<CombChange>().map { it.toEntity(it.meta.version) })
             dao.upsertFeedings(records.filterIsInstance<Feeding>().map { it.toEntity(it.meta.version) })
+            dao.upsertCalendarEvents(records.filterIsInstance<CalendarEvent>().map { it.toEntity(it.meta.version) })
             dao.upsertBookings(records.filterIsInstance<Booking>().map { it.toEntity(it.meta.version) })
             dao.upsertBookingSubcategories(records.filterIsInstance<BookingSubcategory>().map { it.toEntity(it.meta.version) })
             dao.upsertProducts(records.filterIsInstance<Product>().map { it.toEntity(it.meta.version) })
@@ -187,6 +189,7 @@ class RoomSyncStore @Inject constructor(private val db: HiveDirectorDatabase) {
             dao.purgeColonyFormations(purgeBefore)
             dao.purgeCombChanges(purgeBefore)
             dao.purgeFeedings(purgeBefore)
+            dao.purgeCalendarEvents(purgeBefore)
             dao.purgeBookings(purgeBefore)
             dao.purgeBookingSubcategories(purgeBefore)
             dao.purgeProducts(purgeBefore)
@@ -287,6 +290,7 @@ class RoomSyncStore @Inject constructor(private val db: HiveDirectorDatabase) {
             dao.allColonyFormations().map { it.toDomain() to it.meta } +
             dao.allCombChanges().map { it.toDomain() to it.meta } +
             dao.allFeedings().map { it.toDomain() to it.meta } +
+            dao.allCalendarEvents().map { it.toDomain() to it.meta } +
             dao.allBookings().map { it.toDomain() to it.meta } +
             dao.allBookingSubcategories().map { it.toDomain() to it.meta } +
             dao.allProducts().map { it.toDomain() to it.meta } +

@@ -118,6 +118,12 @@ enum class ValidationError {
     /** FD-04: a product of more than 40 characters. */
     FEEDING_PRODUCT_TOO_LONG,
 
+    /** CA-01: a title of more than 60 characters. */
+    EVENT_TITLE_TOO_LONG,
+
+    /** CA-01: an end date more than 366 days after the start date. */
+    EVENT_TOO_LONG,
+
     /** CB-04: the days until the task to cut drone brood are not 1 to 60. */
     REMINDER_DAYS_OUT_OF_RANGE,
     BROOD_FRAMES_OUT_OF_RANGE,

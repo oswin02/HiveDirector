@@ -18,10 +18,18 @@ How to write entries (docs/04-architecture/tech-stack-and-build.md#release-notes
 
 ### Deutsch
 
+#### Neu
+- Kalender: Unter Fällig wechselst du oben zwischen **Übersicht** und **Kalender**. Der Kalender zeigt einen Monat mit Punkten für alles, was an einem Tag ansteht, oder eine Agenda ab heute. Er enthält deine eigenen Termine, zum Beispiel die Versammlung des Vereins oder die Wanderung zur Kastanie, mit Beginn, Ende, Uhrzeit und Bienenstand oder Volk, und dazu alles Fällige: Durchsichten, ablaufende Wartezeiten, offene Auswinterungen und Aufgaben. Der Filter nach Bienenstand und „Nur meine“ gelten auch hier.
+- Die tägliche Benachrichtigung zählt Termine mit, die an dem Tag beginnen, und kommt auch an einem Tag nur mit Terminen. Ein Tipp darauf öffnet dann den Kalender.
+
 #### Verbessert
 - Fällig: Offene Auswinterungen und ablaufende Wartezeiten stehen wie die Durchsichten je Bienenstand in einer Zeile, mit der Zahl der Völker. Ein Tipp zeigt die einzelnen Völker. Nach dem Einwintern vieler Völker bleibt die Liste so übersichtlich.
 
 ### English
+
+#### New
+- Calendar: Under Due you switch at the top between **Overview** and **Calendar**. The calendar shows a month with dots for everything on a day, or an agenda from today on. It holds your own events, for example the meeting of the association or the migration to the chestnut, with start, end, time and apiary or colony, and everything that is due: inspections, ending withdrawal periods, open out-winterings and tasks. The filter by apiary and "Only mine" apply here too.
+- The daily notification counts the events that start that day, and also comes on a day with only events. Tapping it then opens the calendar.
 
 #### Improved
 - Due: Open out-winterings and ends of withdrawal periods now appear in one row per apiary, like inspections, with the number of colonies. Tap it to see the single colonies. After in-wintering many colonies the list stays easy to read.

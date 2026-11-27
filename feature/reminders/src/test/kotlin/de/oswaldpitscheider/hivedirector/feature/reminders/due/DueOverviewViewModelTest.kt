@@ -1,5 +1,7 @@
 package de.oswaldpitscheider.hivedirector.feature.reminders.due
 
+import de.oswaldpitscheider.hivedirector.core.model.DueFilter
+import de.oswaldpitscheider.hivedirector.core.model.DueItemsSource
 import de.oswaldpitscheider.hivedirector.core.testing.CHANGED_AT
 import de.oswaldpitscheider.hivedirector.core.testing.FakeApiaryRepository
 import de.oswaldpitscheider.hivedirector.core.testing.FakeBreedingAssessmentRepository
@@ -61,6 +63,8 @@ class DueOverviewViewModelTest {
     private val persons = FakePersonRepository()
     private val containers = FakeHarvestContainerRepository()
 
+    private val filter = DueFilter()
+
     private fun overview() = DueOverviewViewModel(
         DueItemsSource(colonies, inspections, treatments, tasks, settings, hives, assessments, view, computation),
         tasks,
@@ -71,6 +75,7 @@ class DueOverviewViewModelTest {
         TEST_CLOCK,
         TEST_ZONE,
         InspectionReminders(DueItemsSource(colonies, inspections, treatments, tasks, settings, hives, assessments, view, computation), colonies, settings),
+        filter,
     )
 
     @Test
@@ -484,5 +489,29 @@ class DueOverviewViewModelTest {
         assertEquals(90, settings.doneDays.value)
         assertEquals(30, overview.state.value.dueAheadDays)
         assertEquals(90, overview.state.value.doneDays)
+    }
+
+    @Test
+    fun `CA-14 the filter by apiary is the one of the calendar, a choice made there holds here`() {
+        val hang = apiary("Hang")
+        val wald = apiary("Wald")
+        val v1 = hive("V-1", apiaryId = hang.meta.id)
+        val v2 = hive("V-2", apiaryId = wald.meta.id)
+        val akazie = colony("Akazie").copy(inspectionIntervalDays = 7)
+        apiaries.apiaries.value = listOf(hang, wald)
+        hives.hives.value = listOf(v1, v2)
+        colonies.colonies.value = listOf(linde, akazie)
+        colonies.placements.value = listOf(placement(linde, v1, "2026-04-01"), placement(akazie, v2, "2026-04-01"))
+        inspections.inspections.value = listOf(inspection(linde, "2026-10-24"), inspection(akazie, "2026-10-24"))
+        val overview = overview()
+        assertEquals(2, overview.state.value.due.size)
+
+        filter.setApiary(wald.meta.id)
+
+        assertEquals(wald.meta.id, overview.state.value.apiaryId)
+        assertEquals(listOf("Akazie"), overview.state.value.due.map { it.title })
+
+        overview.setApiary(null)
+        assertEquals(null, filter.apiaryId.value)
     }
 }

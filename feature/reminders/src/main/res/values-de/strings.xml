@@ -103,6 +103,10 @@
         <item quantity="one">%1$d Aufgabe</item>
         <item quantity="other">%1$d Aufgaben</item>
     </plurals>
+    <plurals name="reminders_summary_events">
+        <item quantity="one">%1$d Termin</item>
+        <item quantity="other">%1$d Termine</item>
+    </plurals>
     <!-- Berechtigungen -->
     <string name="reminders_permission_title">Benachrichtigung am Fälligkeitstag</string>
     <string name="reminders_permission_notifications_text">HiveDirector zeigt eine Benachrichtigung an dem Tag, an dem eine Durchsicht, das Ende einer Wartezeit oder eine Aufgabe fällig ist. Dafür fragt Android, ob du Benachrichtigungen erlaubst.</string>

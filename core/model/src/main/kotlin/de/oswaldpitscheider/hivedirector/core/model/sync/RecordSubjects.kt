@@ -3,6 +3,7 @@ package de.oswaldpitscheider.hivedirector.core.model.sync
 import de.oswaldpitscheider.hivedirector.core.model.Apiary
 import de.oswaldpitscheider.hivedirector.core.model.Attachment
 import de.oswaldpitscheider.hivedirector.core.model.MedicinePurchase
+import de.oswaldpitscheider.hivedirector.core.model.CalendarEvent
 import de.oswaldpitscheider.hivedirector.core.model.Colony
 import de.oswaldpitscheider.hivedirector.core.model.ColonyFormation
 import de.oswaldpitscheider.hivedirector.core.model.CombChange
@@ -99,6 +100,7 @@ internal object RecordSubjects {
             is ColonyFormation -> named(record.colonyId)
             is CombChange -> named(record.colonyId)
             is Feeding -> named(record.colonyId)
+            is CalendarEvent -> record.title
             is BookingSubcategory -> record.name
             is Product -> record.name
             // Money and customers name nothing in notices: they show on devices of the operation's staff too (BU-12, ER-02).
@@ -132,6 +134,7 @@ internal object RecordSubjects {
         is ColonyFormation -> record.date
         is CombChange -> record.date
         is Feeding -> record.date
+        is CalendarEvent -> record.startDate
         is Booking -> record.date
         is Sale -> record.date
         is HoneyCorrection -> record.date

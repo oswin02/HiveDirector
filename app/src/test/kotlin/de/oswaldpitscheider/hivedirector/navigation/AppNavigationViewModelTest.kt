@@ -1,5 +1,7 @@
 package de.oswaldpitscheider.hivedirector.navigation
 
+import de.oswaldpitscheider.hivedirector.core.model.DueSwitch
+import de.oswaldpitscheider.hivedirector.feature.reminders.notification.NotificationTarget
 import de.oswaldpitscheider.hivedirector.core.testing.FakeViewMode
 import de.oswaldpitscheider.hivedirector.core.model.calculation.Redirect
 import de.oswaldpitscheider.hivedirector.core.model.calculation.RedirectSource
@@ -217,5 +219,33 @@ class AppNavigationViewModelTest {
         })
 
         assertNull(vm.extended.value)
+    }
+
+    @Test
+    fun `CA-05 the notification of a day with only events opens the calendar`() {
+        navigation.open(NotificationTarget.Calendar)
+
+        assertEquals(TopLevelDestination.CALENDAR, navigation.backStack.state.value.selected)
+    }
+
+    @Test
+    fun `CA-06 due opens on the switch used last, which is kept on the device`() {
+        settings.dueSwitch.value = DueSwitch.CALENDAR
+        navigation.backStack.select(TopLevelDestination.COLONIES)
+
+        navigation.backStack.selectArea(NavArea.DUE)
+        assertEquals(TopLevelDestination.CALENDAR, navigation.backStack.state.value.selected)
+
+        navigation.backStack.select(TopLevelDestination.DUE)
+        assertEquals(DueSwitch.OVERVIEW, settings.dueSwitch.value)
+        navigation.backStack.select(TopLevelDestination.CALENDAR)
+        assertEquals(DueSwitch.CALENDAR, settings.dueSwitch.value)
+    }
+
+    @Test
+    fun `CA-06 the first time due opens on the overview`() {
+        navigation.backStack.selectArea(NavArea.DUE)
+
+        assertEquals(TopLevelDestination.DUE, navigation.backStack.state.value.selected)
     }
 }

@@ -1,5 +1,6 @@
 package de.oswaldpitscheider.hivedirector.feature.reminders
 
+import androidx.compose.runtime.Composable
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
 import de.oswaldpitscheider.hivedirector.feature.reminders.batch.BatchTaskScreen
@@ -39,9 +40,12 @@ fun EntryProviderScope<NavKey>.remindersEntries(
     openColony: (UUID) -> Unit,
     /** RM-40: opens the breeding assessment of an open out-wintering, which belongs to another feature. */
     openAssessment: (colonyId: UUID, assessmentId: UUID) -> Unit,
+    /** The switch "Overview | Calendar" at the top of the due overview (CA-06). */
+    dueSwitch: @Composable () -> Unit = {},
 ) {
     entry<DueOverviewRoute> {
         DueOverviewScreen(
+            dueSwitch = dueSwitch,
             onAdd = { navigate(TaskEditRoute(null)) },
             onOpenColony = openColony,
             onOpenTask = { navigate(TaskEditRoute(it)) },

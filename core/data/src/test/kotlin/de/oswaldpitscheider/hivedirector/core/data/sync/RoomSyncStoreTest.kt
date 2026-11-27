@@ -368,6 +368,23 @@ class RoomSyncStoreTest : DatabaseTest() {
     }
 
     @Test
+    fun `CA-17 events are saved from the file and read back, one changed here counts as unsynced`() = runTest {
+        val colony = Colony(RecordMeta(ids.newId(), 1, now, device, null), "Linde")
+        val record = de.oswaldpitscheider.hivedirector.core.model.CalendarEvent(
+            RecordMeta(ids.newId(), 1, now, device, null), "Wanderung", LocalDate.of(2027, 6, 10), LocalDate.of(2027, 6, 30),
+            java.time.LocalTime.of(7, 30), null, colony.meta.id, "Kastanie",
+        )
+        val items = listOf(SyncItem.Live(colony), SyncItem.Live(record))
+
+        store.save(items, LocalRecords.NONE, purgeBefore = now.minusSeconds(1))
+
+        assertEquals(items.toSet(), store.read().items.toSet())
+        assertEquals(0, store.observeUnsynced().first())
+        de.oswaldpitscheider.hivedirector.core.data.repository.RoomCalendarEventRepository(db, clock, ids, devices).delete(record.meta.id)
+        assertEquals(1, store.observeUnsynced().first())
+    }
+
+    @Test
     fun `QN-18 a queen changed here counts as unsynced, and a change from another device is saved`() = runTest {
         val queens = RoomQueenRepository(db, clock, ids, devices) { java.time.ZoneOffset.UTC }
         val queen = (queens.create(QueenInput(year = 2025)) as WriteResult.Saved).value

@@ -8,6 +8,8 @@
     <string name="breeding_formed">Formed colonies</string>
     <string name="nav_colonies">Colonies</string>
     <string name="nav_apiaries">Apiaries</string>
+    <string name="nav_overview">Overview</string>
+    <string name="nav_calendar">Calendar</string>
     <string name="nav_due">Due</string>
     <string name="nav_business">Business</string>
     <string name="nav_more">More</string>

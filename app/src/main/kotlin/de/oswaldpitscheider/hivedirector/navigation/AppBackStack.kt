@@ -19,7 +19,7 @@ data class NavigationState(val selected: TopLevelDestination, val entries: List<
 }
 
 /**
- * Back stack of the whole app (ADR 0018). Each view keeps its own history; "Bees" has two (LO-15).
+ * Back stack of the whole app (ADR 0018). Each view keeps its own history; "Bees" and "Due" have two (LO-15, CA-06).
  * Back on the start screen of another area goes to "Bees", on the view used last; back on the start screen of "Bees"
  * is not handled, so the app closes. [onShow] hears of every screen that comes to the front (ER-08).
  */
@@ -29,6 +29,9 @@ class AppBackStack(private val onShow: (NavKey) -> Unit = {}) {
 
     /** The view of "Bees" shown last (LO-16). */
     private var lastBees = TopLevelDestination.START
+
+    /** CA-06: the switch of "Due" shown last. */
+    private var lastDue = TopLevelDestination.DUE
 
     private val _state = MutableStateFlow(stateOf(TopLevelDestination.START))
     val state: StateFlow<NavigationState> = _state.asStateFlow()
@@ -49,8 +52,17 @@ class AppBackStack(private val onShow: (NavKey) -> Unit = {}) {
 
     /** A tap on [area] in the bar: "Bees" opens on the view used last; the area that is shown returns to its start screen. */
     fun selectArea(area: NavArea) {
-        val target = if (area == NavArea.BEES) lastBees else area.views.first()
+        val target = when (area) {
+            NavArea.BEES -> lastBees
+            NavArea.DUE -> lastDue
+            else -> area.views.first()
+        }
         select(if (_state.value.area == area) _state.value.selected else target)
+    }
+
+    /** CA-06: the switch of "Due" used last, read from the device at the start; a tap on "Due" opens it. */
+    fun setLastDue(tab: TopLevelDestination) {
+        if (tab.area == NavArea.DUE) lastDue = tab
     }
 
     fun navigate(key: NavKey) {
@@ -89,6 +101,7 @@ class AppBackStack(private val onShow: (NavKey) -> Unit = {}) {
     private fun show(tab: TopLevelDestination) {
         val before = _state.value.entries.last()
         if (tab.area == NavArea.BEES) lastBees = tab
+        if (tab.area == NavArea.DUE) lastDue = tab
         _state.value = stateOf(tab)
         val front = _state.value.entries.last()
         if (front != before) onShow(front)

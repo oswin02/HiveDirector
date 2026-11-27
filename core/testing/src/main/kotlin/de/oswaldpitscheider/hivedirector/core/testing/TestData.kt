@@ -241,3 +241,16 @@ fun feeding(colony: Colony, date: String, feed: FeedKind, amountMilli: Int? = nu
         meta = testMeta(), colonyId = colony.meta.id, date = LocalDate.parse(date), feed = feed, unit = feed.unitOr(null),
         product = product, amountMilli = amountMilli,
     )
+
+fun calendarEvent(
+    title: String,
+    start: String,
+    end: String? = null,
+    time: String? = null,
+    apiaryId: java.util.UUID? = null,
+    colonyId: java.util.UUID? = null,
+): de.oswaldpitscheider.hivedirector.core.model.CalendarEvent =
+    de.oswaldpitscheider.hivedirector.core.model.CalendarEvent(
+        meta = testMeta(), title = title, startDate = LocalDate.parse(start), endDate = end?.let(LocalDate::parse),
+        startTime = time?.let(java.time.LocalTime::parse), apiaryId = apiaryId, colonyId = colonyId,
+    )

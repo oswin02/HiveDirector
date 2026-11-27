@@ -32,6 +32,9 @@ const val VISIBLE_COMB_CHANGE = "deletedAt IS NULL AND colonyId IN (SELECT id FR
 /** FD-04: live, and its colony is live. */
 const val VISIBLE_FEEDING = "deletedAt IS NULL AND colonyId IN (SELECT id FROM colony WHERE deletedAt IS NULL)"
 
+/** CA-03: live, and the colony it names, if any, is live; an event of a deleted apiary stays. */
+const val VISIBLE_CALENDAR_EVENT = "deletedAt IS NULL AND (colonyId IS NULL OR colonyId IN (SELECT id FROM colony WHERE deletedAt IS NULL))"
+
 /** CF-09: live, and its colony is live. */
 const val VISIBLE_COLONY_FORMATION = "deletedAt IS NULL AND colonyId IN (SELECT id FROM colony WHERE deletedAt IS NULL)"
 

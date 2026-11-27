@@ -103,6 +103,10 @@
         <item quantity="one">%1$d task</item>
         <item quantity="other">%1$d tasks</item>
     </plurals>
+    <plurals name="reminders_summary_events">
+        <item quantity="one">%1$d event</item>
+        <item quantity="other">%1$d events</item>
+    </plurals>
     <!-- Permissions -->
     <string name="reminders_permission_title">Notifications on the due day</string>
     <string name="reminders_permission_notifications_text">HiveDirector shows a notification on the day an inspection, the end of a withdrawal period or a task is due. For this, Android asks you to allow notifications.</string>

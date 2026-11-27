@@ -104,6 +104,16 @@ class SyncChecksTest {
     }
 
     @Test
+    fun `CA-17 SY-15 an event of a colony deleted on another device is hidden with it, an event of a deleted apiary is not`() {
+        val notices = SyncChecks.check(live(SyncFixtures.colonyEvent, SyncFixtures.calendarEvent) + deleted(colony) + deleted(SyncFixtures.apiary))
+
+        assertEquals(
+            listOf(SyncNotice.HiddenRecord(subject(SyncFixtures.colonyEvent, "Wanderung", SyncFixtures.colonyEvent.startDate))),
+            notices,
+        )
+    }
+
+    @Test
     fun `SY-15 a parent deleted locally with its content gives the child a name`() {
         val deletedColony = SyncItem.Live(colony.copy(meta = colony.meta.delete(SyncFixtures.AT, DEVICE_A)))
 

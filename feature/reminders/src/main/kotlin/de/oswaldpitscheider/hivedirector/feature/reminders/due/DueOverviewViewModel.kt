@@ -1,9 +1,11 @@
 package de.oswaldpitscheider.hivedirector.feature.reminders.due
 
+import de.oswaldpitscheider.hivedirector.core.model.DueItemsSource
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import de.oswaldpitscheider.hivedirector.core.model.Clock
+import de.oswaldpitscheider.hivedirector.core.model.DueFilter
 import de.oswaldpitscheider.hivedirector.core.model.TimeZoneProvider
 import de.oswaldpitscheider.hivedirector.core.model.calculation.DueItem
 import de.oswaldpitscheider.hivedirector.core.model.calculation.TaskGroups
@@ -96,13 +98,13 @@ class DueOverviewViewModel @Inject constructor(
     clock: Clock,
     zones: TimeZoneProvider,
     private val reminders: InspectionReminders,
+    private val filter: DueFilter,
 ) : ViewModel() {
 
     private val zone = zones.zone()
     private val today = clock.now().atZone(zone).toLocalDate()
 
     private val expanded = MutableStateFlow<Set<String>>(emptySet())
-    private val apiaryFilter = MutableStateFlow<UUID?>(null)
 
     private val items = combine(source.items(today), source.apiaryOfColonies(), source.colonyNames(), ::Triple)
 
@@ -117,7 +119,7 @@ class DueOverviewViewModel @Inject constructor(
     private val containerNames = containers.observeAll().map { list -> list.associate { it.meta.id to it.name } }
 
     val state: StateFlow<DueOverviewState> =
-        combine(items, combine(tasks.observeDone(), containerNames, ::Pair), lookups, expanded, apiaryFilter) { (items, apiaryOf, names), (done, containerNames), (lookup, remindersOn, period), open, filter ->
+        combine(items, combine(tasks.observeDone(), containerNames, ::Pair), lookups, expanded, filter.apiaryId) { (items, apiaryOf, names), (done, containerNames), (lookup, remindersOn, period), open, filter ->
             val (aheadDays, doneDays) = period
             val (apiaryList, people, onlyMine) = lookup
             val apiaryNames = apiaryList.associate { it.meta.id to it.name }
@@ -176,10 +178,8 @@ class DueOverviewViewModel @Inject constructor(
         viewModelScope.launch { settings.setDoneDays(days) }
     }
 
-    /** LO-10: null shows all apiaries. */
-    fun setApiary(apiaryId: UUID?) {
-        apiaryFilter.value = apiaryId
-    }
+    /** LO-10: null shows all apiaries; the calendar follows (CA-14). */
+    fun setApiary(apiaryId: UUID?) = filter.setApiary(apiaryId)
 
     /**
      * LO-09: the items of one kind (inspection, open out-wintering, end of a withdrawal period) at an apiary with more

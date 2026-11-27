@@ -1,5 +1,7 @@
 package de.oswaldpitscheider.hivedirector.core.data.settings
 
+import de.oswaldpitscheider.hivedirector.core.model.CalendarView
+import de.oswaldpitscheider.hivedirector.core.model.DueSwitch
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
@@ -273,6 +275,22 @@ class DataStoreSettingsRepository(
 
     override suspend fun setLastArea(name: String) {
         dataStore.edit { it[SettingsKeys.LAST_AREA] = name }
+    }
+
+    override val dueSwitch: Flow<DueSwitch> = dataStore.read { prefs ->
+        prefs[SettingsKeys.DUE_SWITCH]?.let { stored -> DueSwitch.entries.firstOrNull { it.name == stored } } ?: DueSwitch.OVERVIEW
+    }
+
+    override suspend fun setDueSwitch(value: DueSwitch) {
+        dataStore.edit { it[SettingsKeys.DUE_SWITCH] = value.name }
+    }
+
+    override val calendarView: Flow<CalendarView> = dataStore.read { prefs ->
+        prefs[SettingsKeys.CALENDAR_VIEW]?.let { stored -> CalendarView.entries.firstOrNull { it.name == stored } } ?: CalendarView.MONTH
+    }
+
+    override suspend fun setCalendarView(value: CalendarView) {
+        dataStore.edit { it[SettingsKeys.CALENDAR_VIEW] = value.name }
     }
 
     private fun <T> DataStore<Preferences>.read(value: (Preferences) -> T): Flow<T> = data.map(value).distinctUntilChanged()

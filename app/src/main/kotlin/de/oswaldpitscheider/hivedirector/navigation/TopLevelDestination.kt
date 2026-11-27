@@ -4,6 +4,7 @@ import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.navigation3.runtime.NavKey
 import de.oswaldpitscheider.hivedirector.R
+import de.oswaldpitscheider.hivedirector.feature.calendar.CalendarRoute
 import de.oswaldpitscheider.hivedirector.feature.hives.ApiariesRoute
 import de.oswaldpitscheider.hivedirector.feature.hives.ColonyListRoute
 import de.oswaldpitscheider.hivedirector.feature.reminders.DueOverviewRoute
@@ -27,11 +28,12 @@ enum class NavArea(@param:StringRes val label: Int, @param:DrawableRes val icon:
     }
 }
 
-/** The views with a start screen each: one per area, two for "Bees" (the switch "Colonies | Apiaries"). */
+/** The views with a start screen each: one per area, two for "Bees" (the switch "Colonies | Apiaries") and for "Due" ("Overview | Calendar", CA-06). */
 enum class TopLevelDestination(val root: NavKey, val area: NavArea) {
     COLONIES(ColonyListRoute, NavArea.BEES),
     APIARIES(ApiariesRoute, NavArea.BEES),
     DUE(DueOverviewRoute, NavArea.DUE),
+    CALENDAR(CalendarRoute, NavArea.DUE),
     BREEDING(BreedingRoute, NavArea.BREEDING),
     BUSINESS(BusinessRoute, NavArea.BUSINESS),
     MORE(MoreRoute, NavArea.MORE),

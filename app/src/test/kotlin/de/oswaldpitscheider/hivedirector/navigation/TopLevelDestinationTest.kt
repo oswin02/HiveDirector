@@ -1,5 +1,6 @@
 package de.oswaldpitscheider.hivedirector.navigation
 
+import de.oswaldpitscheider.hivedirector.feature.calendar.CalendarRoute
 import de.oswaldpitscheider.hivedirector.feature.hives.ApiariesRoute
 import de.oswaldpitscheider.hivedirector.feature.hives.ColonyListRoute
 import de.oswaldpitscheider.hivedirector.feature.hives.ContactsRoute
@@ -16,9 +17,10 @@ class TopLevelDestinationTest {
     }
 
     @Test
-    fun `LO-05 bees has the two views colonies and apiaries, every other area one`() {
+    fun `LO-05 CA-06 bees has the two views colonies and apiaries, due overview and calendar, every other area one`() {
         assertEquals(listOf(TopLevelDestination.COLONIES, TopLevelDestination.APIARIES), NavArea.BEES.views)
-        assertEquals(listOf(TopLevelDestination.DUE), NavArea.DUE.views)
+        // CA-06: Due has the two views "Overview" and "Calendar".
+        assertEquals(listOf(TopLevelDestination.DUE, TopLevelDestination.CALENDAR), NavArea.DUE.views)
         assertEquals(listOf(TopLevelDestination.BREEDING), NavArea.BREEDING.views)
         assertEquals(listOf(TopLevelDestination.BUSINESS), NavArea.BUSINESS.views)
         assertEquals(listOf(TopLevelDestination.MORE), NavArea.MORE.views)
@@ -38,7 +40,7 @@ class TopLevelDestinationTest {
     @Test
     fun `LO-05 every view has its own start screen`() {
         assertEquals(
-            listOf(ColonyListRoute, ApiariesRoute, DueOverviewRoute, BreedingRoute, BusinessRoute, MoreRoute),
+            listOf(ColonyListRoute, ApiariesRoute, DueOverviewRoute, CalendarRoute, BreedingRoute, BusinessRoute, MoreRoute),
             TopLevelDestination.entries.map { it.root },
         )
     }
@@ -47,5 +49,12 @@ class TopLevelDestinationTest {
     fun `BU-02 the simplified view leaves the area business out of the bar, the extended view shows every area`() {
         assertEquals(listOf(NavArea.BEES, NavArea.DUE, NavArea.BREEDING, NavArea.MORE), NavArea.shown(extended = false))
         assertEquals(NavArea.entries, NavArea.shown(extended = true))
+    }
+
+    @Test
+    fun `CA-16 the calendar is a view of the area due, which the simplified view shows as the extended view does`() {
+        assertEquals(NavArea.DUE, TopLevelDestination.CALENDAR.area)
+        assertEquals(true, NavArea.DUE in NavArea.shown(extended = false))
+        assertEquals(true, NavArea.DUE in NavArea.shown(extended = true))
     }
 }

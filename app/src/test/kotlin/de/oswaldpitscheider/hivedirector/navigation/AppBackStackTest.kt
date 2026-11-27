@@ -1,5 +1,6 @@
 package de.oswaldpitscheider.hivedirector.navigation
 
+import de.oswaldpitscheider.hivedirector.feature.calendar.CalendarRoute
 import androidx.navigation3.runtime.NavKey
 import de.oswaldpitscheider.hivedirector.feature.hives.ApiariesRoute
 import de.oswaldpitscheider.hivedirector.feature.hives.ApiaryColoniesRoute
@@ -234,5 +235,51 @@ class AppBackStackTest {
         assertEquals(TopLevelDestination.APIARIES, backStack.state.value.selected)
 
         assertFalse(backStack.back())
+    }
+
+    @Test
+    fun `CA-06 each switch of due keeps its own history`() {
+        backStack.select(TopLevelDestination.DUE)
+        backStack.navigate(Detail("task"))
+
+        backStack.select(TopLevelDestination.CALENDAR)
+        assertEquals(listOf(CalendarRoute), backStack.state.value.entries)
+        backStack.navigate(Detail("event"))
+        backStack.select(TopLevelDestination.DUE)
+
+        assertEquals(listOf(DueOverviewRoute, Detail("task")), backStack.state.value.entries)
+        backStack.select(TopLevelDestination.CALENDAR)
+        assertEquals(listOf(CalendarRoute, Detail("event")), backStack.state.value.entries)
+    }
+
+    @Test
+    fun `CA-06 a tap on due from another area opens the switch used last, the overview the first time`() {
+        backStack.selectArea(NavArea.DUE)
+        assertEquals(TopLevelDestination.DUE, backStack.state.value.selected)
+
+        backStack.select(TopLevelDestination.CALENDAR)
+        backStack.navigate(Detail("event"))
+        backStack.selectArea(NavArea.BEES)
+        backStack.selectArea(NavArea.DUE)
+
+        assertEquals(NavigationState(TopLevelDestination.CALENDAR, listOf(CalendarRoute, Detail("event"))), backStack.state.value)
+        assertEquals(NavArea.DUE, backStack.state.value.area)
+    }
+
+    @Test
+    fun `CA-06 the switch used last that was stored on the device is where a tap on due opens`() {
+        backStack.setLastDue(TopLevelDestination.CALENDAR)
+
+        backStack.selectArea(NavArea.DUE)
+
+        assertEquals(TopLevelDestination.CALENDAR, backStack.state.value.selected)
+    }
+
+    @Test
+    fun `LO-17 back on the calendar leads to bees like on every start screen of another area`() {
+        backStack.select(TopLevelDestination.CALENDAR)
+
+        assertTrue(backStack.back())
+        assertEquals(NavArea.BEES, backStack.state.value.area)
     }
 }

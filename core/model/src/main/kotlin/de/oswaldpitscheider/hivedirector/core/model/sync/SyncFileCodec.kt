@@ -1,5 +1,6 @@
 package de.oswaldpitscheider.hivedirector.core.model.sync
 
+import de.oswaldpitscheider.hivedirector.core.model.CalendarEvent
 import de.oswaldpitscheider.hivedirector.core.model.CombChange
 import de.oswaldpitscheider.hivedirector.core.model.FeedKind
 import de.oswaldpitscheider.hivedirector.core.model.FeedUnit
@@ -106,6 +107,7 @@ import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import java.time.Instant
 import java.time.LocalDate
+import java.time.LocalTime
 import java.time.ZoneOffset
 import java.time.format.DateTimeFormatter
 import java.util.UUID
@@ -121,13 +123,13 @@ object SyncFileCodec {
      * record kinds of working at the apiary (format 3), the hive types (sync format, "Format 4", ADR 0042) and the
      * templates (format 5, TP-01).
      */
-    const val FORMAT_VERSION = 26
+    const val FORMAT_VERSION = 27
 
     /**
      * Upgrade steps for older files: the step at key n turns version n into n + 1. Format 1 has none: the app had
      * no users when format 2 replaced it, so a file of format 1 is not read (LO-03).
      */
-    private val upgrades: Map<Int, (JsonObject) -> JsonObject> = mapOf(2 to ::upgradeFrom2, 3 to ::upgradeFrom3, 4 to ::upgradeFrom4, 5 to ::upgradeFrom5, 6 to ::upgradeFrom6, 7 to ::upgradeFrom7, 8 to ::upgradeFrom8, 9 to ::upgradeFrom9, 10 to ::upgradeFrom10, 11 to ::upgradeFrom11, 12 to ::upgradeFrom12, 13 to ::upgradeFrom13, 14 to ::upgradeFrom14, 15 to ::upgradeFrom15, 16 to ::upgradeFrom16, 17 to ::upgradeFrom17, 18 to ::upgradeFrom18, 19 to ::upgradeFrom19, 20 to ::upgradeFrom20, 21 to ::upgradeFrom21, 22 to ::upgradeFrom22, 23 to ::upgradeFrom23, 24 to ::upgradeFrom24, 25 to ::upgradeFrom25)
+    private val upgrades: Map<Int, (JsonObject) -> JsonObject> = mapOf(2 to ::upgradeFrom2, 3 to ::upgradeFrom3, 4 to ::upgradeFrom4, 5 to ::upgradeFrom5, 6 to ::upgradeFrom6, 7 to ::upgradeFrom7, 8 to ::upgradeFrom8, 9 to ::upgradeFrom9, 10 to ::upgradeFrom10, 11 to ::upgradeFrom11, 12 to ::upgradeFrom12, 13 to ::upgradeFrom13, 14 to ::upgradeFrom14, 15 to ::upgradeFrom15, 16 to ::upgradeFrom16, 17 to ::upgradeFrom17, 18 to ::upgradeFrom18, 19 to ::upgradeFrom19, 20 to ::upgradeFrom20, 21 to ::upgradeFrom21, 22 to ::upgradeFrom22, 23 to ::upgradeFrom23, 24 to ::upgradeFrom24, 25 to ::upgradeFrom25, 26 to ::upgradeFrom26)
 
     /** WA-01 to WA-03: reminders become tasks, nothing has a person yet. WA-11: the apiary of a hive becomes a stay. */
     private fun upgradeFrom2(root: JsonObject): JsonObject {
@@ -385,6 +387,15 @@ object SyncFileCodec {
         }
         fun withoutCombs(name: String) = JsonArray(root.getValue(name).jsonArray.map { JsonObject(it.jsonObject - COMB_FIELDS.toSet()) })
         return JsonObject(root + ("inspections" to withoutCombs("inspections")) + ("templates" to withoutCombs("templates")) + ("combChanges" to JsonArray(made)))
+    }
+
+    /** Format 27 (CA-17): no events yet. Only the beekeeping file has them (events are no kind of the year files, SY-22). */
+    private fun upgradeFrom26(root: JsonObject): JsonObject {
+        val area = root.stringOrNull("area")
+        if (area == AREA_PERSON || area == AREA_BUSINESS) return root
+        val upgraded = LinkedHashMap(root)
+        upgraded["calendarEvents"] = JsonArray(emptyList())
+        return JsonObject(upgraded)
     }
 
     /**
@@ -802,6 +813,16 @@ object SyncFileCodec {
             "personId" to record.personId.json(),
             "notes" to record.notes.json(),
         )
+        // Format 27 (CA-01): an event of the operation, in the beekeeping file.
+        is CalendarEvent -> listOf(
+            "title" to record.title.json(),
+            "startDate" to record.startDate.json(),
+            "endDate" to record.endDate.json(),
+            "startTime" to record.startTime?.toString().json(),
+            "apiaryId" to record.apiaryId.json(),
+            "colonyId" to record.colonyId.json(),
+            "notes" to record.notes.json(),
+        )
         // Format 26 (FD-04): feed given to a colony, in the beekeeping file.
         is Feeding -> listOf(
             "colonyId" to record.colonyId.json(),
@@ -1128,6 +1149,10 @@ object SyncFileCodec {
                 meta, o.uuid("queenId"), o.date("date"), o.code("kind", KoerungKind::fromCode), o.intOrNull("workers"),
                 o.intOrNull("drones"), o.intOrNull("cubitalIndexHundredths"), o.intOrNull("hantelIndexHundredths"), o.intOrNull("discoidalShiftHundredths"),
                 (o["counts"] as? JsonObject).orEmpty().entries.mapNotNull { (code, value) -> KoerungCount.fromCode(code)?.let { it to (value as JsonPrimitive).int } }.toMap(),
+            )
+            RecordKind.CALENDAR_EVENT -> CalendarEvent(
+                meta, o.string("title"), o.date("startDate"), o.dateOrNull("endDate"), o.stringOrNull("startTime")?.let(LocalTime::parse),
+                o.uuidOrNull("apiaryId"), o.uuidOrNull("colonyId"), o.stringOrNull("notes"),
             )
             RecordKind.FEEDING -> Feeding(
                 meta, o.uuid("colonyId"), o.uuidOrNull("hiveId"), o.date("date"), o.code("feed", FeedKind::fromCode),

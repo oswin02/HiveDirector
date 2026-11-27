@@ -679,4 +679,27 @@ class MigrationTest {
         }
         db.close()
     }
+
+    @Test
+    fun `CA-17 migration 26 to 27 adds the table of events, empty, and keeps the feedings`() {
+        helper.createDatabase(DB_NAME, 26).apply {
+            execSQL(
+                "INSERT INTO feeding (colonyId, date, feed, unit, id, version, updatedAt, updatedBy, syncedVersion) " +
+                    "VALUES ('c1', '2026-09-01', 'FONDANT', 'KILOGRAM', 'f1', 3, 1760000000000, 'd1', 3)",
+            )
+            close()
+        }
+
+        val db = helper.runMigrationsAndValidate(DB_NAME, 27, true, *HiveDirectorDatabase.MIGRATIONS)
+
+        db.query("SELECT COUNT(*) FROM calendar_event").use {
+            it.moveToFirst()
+            assertEquals(0, it.getInt(0))
+        }
+        db.query("SELECT feed, version FROM feeding").use {
+            it.moveToFirst()
+            assertEquals(listOf("FONDANT", "3"), (0 until it.columnCount).map(it::getString))
+        }
+        db.close()
+    }
 }

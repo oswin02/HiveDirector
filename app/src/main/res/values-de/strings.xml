@@ -8,6 +8,8 @@
     <string name="breeding_formed">Gebildete Völker</string>
     <string name="nav_colonies">Völker</string>
     <string name="nav_apiaries">Stände</string>
+    <string name="nav_overview">Übersicht</string>
+    <string name="nav_calendar">Kalender</string>
     <string name="nav_due">Fällig</string>
     <string name="nav_business">Business</string>
     <string name="nav_more">Mehr</string>

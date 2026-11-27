@@ -3,6 +3,7 @@ package de.oswaldpitscheider.hivedirector.core.model.sync
 import de.oswaldpitscheider.hivedirector.core.model.Apiary
 import de.oswaldpitscheider.hivedirector.core.model.Attachment
 import de.oswaldpitscheider.hivedirector.core.model.MedicinePurchase
+import de.oswaldpitscheider.hivedirector.core.model.CalendarEvent
 import de.oswaldpitscheider.hivedirector.core.model.Colony
 import de.oswaldpitscheider.hivedirector.core.model.ColonyFormation
 import de.oswaldpitscheider.hivedirector.core.model.CombChange
@@ -61,6 +62,8 @@ enum class RecordKind(val arrayName: String, val personal: Boolean = false, val 
     HARVEST_ENTRY("harvestEntries"),
     PERSON("persons"),
     TASK("tasks"),
+    /** Format 27 (CA-17): written after the tasks, in the beekeeping file; no dated kind of the year files (SY-22). */
+    CALENDAR_EVENT("calendarEvents"),
     /** Format 4 (HT-04): written after all other arrays. */
     OWN_HIVE_TYPE("ownHiveTypes"),
     /** Format 5 (TP-01): written after all other arrays. */
@@ -168,6 +171,7 @@ enum class RecordKind(val arrayName: String, val personal: Boolean = false, val 
             is ColonyFormation -> COLONY_FORMATION
             is CombChange -> COMB_CHANGE
             is Feeding -> FEEDING
+            is CalendarEvent -> CALENDAR_EVENT
             is BookingSubcategory -> BOOKING_SUBCATEGORY
             is Booking -> BOOKING
             is Product -> PRODUCT

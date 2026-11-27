@@ -17,9 +17,10 @@ import de.oswaldpitscheider.hivedirector.core.model.TimeZoneProvider
 import de.oswaldpitscheider.hivedirector.core.model.calculation.DueSummary
 import de.oswaldpitscheider.hivedirector.core.model.calculation.NotificationPlan
 import de.oswaldpitscheider.hivedirector.core.model.diagnostics.ErrorArea
+import de.oswaldpitscheider.hivedirector.core.model.repository.CalendarEventRepository
 import de.oswaldpitscheider.hivedirector.core.model.diagnostics.ErrorLog
 import de.oswaldpitscheider.hivedirector.feature.reminders.R
-import de.oswaldpitscheider.hivedirector.feature.reminders.due.DueItemsSource
+import de.oswaldpitscheider.hivedirector.core.model.DueItemsSource
 import kotlinx.coroutines.flow.first
 import javax.inject.Inject
 import de.oswaldpitscheider.hivedirector.core.ui.R as UiR
@@ -28,17 +29,20 @@ import de.oswaldpitscheider.hivedirector.core.ui.R as UiR
 class DueNotifier @Inject constructor(
     @param:ApplicationContext private val context: Context,
     private val source: DueItemsSource,
+    private val events: CalendarEventRepository,
     private val clock: Clock,
     private val zones: TimeZoneProvider,
     private val log: ErrorLog,
 ) {
-    /** LO-11, RM-38: one notification that sums up what is due today; tapping it opens the due overview (RM-36). */
+    /** LO-11, RM-38: one notification that sums up what is due today; tapping it opens the due overview (RM-36), or the calendar on a day with only events (CA-05). */
     suspend fun showDueToday() {
         if (!allowed()) return
         val today = clock.now().atZone(zones.zone()).toLocalDate()
         val items = NotificationPlan.dueOn(source.items(today).first(), today)
-        if (items.isEmpty()) return
-        val summary = DueSummary.of(items, source.apiaryOfColonies().first())
+        // CA-05: the events that start today are counted too, and a day with only events gets the notification.
+        val starting = NotificationPlan.eventsOn(events.observeAll().first(), today)
+        if (items.isEmpty() && starting.isEmpty()) return
+        val summary = DueSummary.of(items, source.apiaryOfColonies().first(), starting.size)
         ensureChannel(context)
         val text = summary.text()
         val notification = NotificationCompat.Builder(context, CHANNEL_ID)
@@ -46,7 +50,7 @@ class DueNotifier @Inject constructor(
             .setContentTitle(context.getString(R.string.reminders_notification_title))
             .setContentText(text)
             .setStyle(NotificationCompat.BigTextStyle().bigText(text))
-            .setContentIntent(openIntent(NotificationTarget.Due, NOTIFICATION_ID))
+            .setContentIntent(openIntent(if (items.isEmpty()) NotificationTarget.Calendar else NotificationTarget.Due, NOTIFICATION_ID))
             .setAutoCancel(true)
             .setCategory(NotificationCompat.CATEGORY_REMINDER)
             .build()
@@ -74,6 +78,7 @@ class DueNotifier @Inject constructor(
             if (withdrawalEnds > 0) res.getQuantityString(R.plurals.reminders_summary_withdrawals, withdrawalEnds, withdrawalEnds) else null,
             if (outWinterings > 0) res.getQuantityString(R.plurals.reminders_summary_out_winterings, outWinterings, outWinterings) else null,
             if (tasks > 0) res.getQuantityString(R.plurals.reminders_summary_tasks, tasks, tasks) else null,
+            if (events > 0) res.getQuantityString(R.plurals.reminders_summary_events, events, events) else null,
         ).joinToString(" · ")
     }
 

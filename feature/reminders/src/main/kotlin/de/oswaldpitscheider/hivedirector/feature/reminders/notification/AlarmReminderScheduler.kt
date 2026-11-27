@@ -9,8 +9,9 @@ import de.oswaldpitscheider.hivedirector.core.model.Clock
 import de.oswaldpitscheider.hivedirector.core.model.ReminderScheduler
 import de.oswaldpitscheider.hivedirector.core.model.TimeZoneProvider
 import de.oswaldpitscheider.hivedirector.core.model.calculation.NotificationPlan
+import de.oswaldpitscheider.hivedirector.core.model.repository.CalendarEventRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.SettingsRepository
-import de.oswaldpitscheider.hivedirector.feature.reminders.due.DueItemsSource
+import de.oswaldpitscheider.hivedirector.core.model.DueItemsSource
 import kotlinx.coroutines.flow.first
 import javax.inject.Inject
 
@@ -22,6 +23,7 @@ import javax.inject.Inject
 class AlarmReminderScheduler @Inject constructor(
     @param:ApplicationContext private val context: Context,
     private val source: DueItemsSource,
+    private val events: CalendarEventRepository,
     private val settings: SettingsRepository,
     private val clock: Clock,
     private val zones: TimeZoneProvider,
@@ -31,7 +33,7 @@ class AlarmReminderScheduler @Inject constructor(
         val zone = zones.zone()
         val now = clock.now()
         val items = source.items(now.atZone(zone).toLocalDate()).first()
-        val next = NotificationPlan.nextAlarm(items, settings.reminderTime.first(), now, zone)
+        val next = NotificationPlan.nextAlarm(items, settings.reminderTime.first(), now, zone, events.observeAll().first())
         val alarms = context.getSystemService(AlarmManager::class.java)
         val alarm = alarmIntent(context)
         alarms.cancel(alarm)

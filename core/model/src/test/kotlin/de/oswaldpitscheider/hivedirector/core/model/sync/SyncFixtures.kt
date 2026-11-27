@@ -3,7 +3,9 @@ package de.oswaldpitscheider.hivedirector.core.model.sync
 import de.oswaldpitscheider.hivedirector.core.model.CombChange
 import de.oswaldpitscheider.hivedirector.core.model.FeedKind
 import de.oswaldpitscheider.hivedirector.core.model.FeedUnit
+import de.oswaldpitscheider.hivedirector.core.model.CalendarEvent
 import de.oswaldpitscheider.hivedirector.core.model.Feeding
+import java.time.LocalTime
 import de.oswaldpitscheider.hivedirector.core.model.CombChanges
 import de.oswaldpitscheider.hivedirector.core.model.Apiary
 import de.oswaldpitscheider.hivedirector.core.model.Colony
@@ -256,8 +258,14 @@ object SyncFixtures {
         TemplateContent.Feeding(FeedKind.FONDANT, null, "Apifonda", 2_000, notes = null),
     )
 
+    /** Format 27 (CA-01): an event of the apiary, and one of the colony over several days. */
+    val calendarEvent = CalendarEvent(
+        meta(53), "Vereinsversammlung", LocalDate.of(2027, 3, 12), null, LocalTime.of(20, 0), apiary.meta.id, null, "Gasthof",
+    )
+    val colonyEvent = CalendarEvent(meta(54), "Wanderung", LocalDate.of(2027, 6, 10), LocalDate.of(2027, 6, 30), null, null, colony.meta.id, null)
+
     val allRecords = listOf(
-        apiary, hive, typedHive, colony, placement, stay, inspection, treatment, batch, entry, person, task, apiaryTask, containerTask, ownType,
+        apiary, hive, typedHive, colony, placement, stay, inspection, treatment, batch, entry, person, task, apiaryTask, containerTask, calendarEvent, colonyEvent, ownType,
         treatmentTemplate, inspectionTemplate, taskTemplate, feedingTemplate, typeSetting, removal, extraction, container, containerType, photo, receipt, labReport, koerungPaper, purchase, vehicle, analysis, filling, liquefaction, cleaning, contact,
         stockItem, stockBooking, queen, queenAssignment, needleTest, sugarTest, breedingAssessment, koerungResult, colonyFormation, combChange, feeding,
     )

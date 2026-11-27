@@ -28,6 +28,7 @@ import de.oswaldpitscheider.hivedirector.core.data.repository.RoomContactReposit
 import de.oswaldpitscheider.hivedirector.core.data.repository.RoomBreedingAssessmentRepository
 import de.oswaldpitscheider.hivedirector.core.data.repository.RoomColonyFormationRepository
 import de.oswaldpitscheider.hivedirector.core.data.repository.RoomCombChangeRepository
+import de.oswaldpitscheider.hivedirector.core.data.repository.RoomCalendarEventRepository
 import de.oswaldpitscheider.hivedirector.core.data.repository.RoomFeedingRepository
 import de.oswaldpitscheider.hivedirector.core.data.repository.RoomKoerungRepository
 import de.oswaldpitscheider.hivedirector.core.data.repository.RoomQueenRepository
@@ -45,6 +46,7 @@ import de.oswaldpitscheider.hivedirector.core.model.repository.ContactRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.BreedingAssessmentRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.ColonyFormationRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.CombChangeRepository
+import de.oswaldpitscheider.hivedirector.core.model.repository.CalendarEventRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.FeedingRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.KoerungRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.QueenRepository
@@ -277,6 +279,10 @@ abstract class RepositoryModule {
     @Binds
     @Singleton
     abstract fun feedings(impl: RoomFeedingRepository): FeedingRepository
+
+    @Binds
+    @Singleton
+    abstract fun calendarEvents(impl: RoomCalendarEventRepository): CalendarEventRepository
 
     @Binds @Singleton
     abstract fun stock(impl: RoomStockRepository): StockRepository

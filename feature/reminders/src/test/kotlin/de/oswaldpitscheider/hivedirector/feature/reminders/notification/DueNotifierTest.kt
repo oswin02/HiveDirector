@@ -10,6 +10,7 @@ import de.oswaldpitscheider.hivedirector.core.testing.FakeErrorLog
 import de.oswaldpitscheider.hivedirector.core.testing.TEST_CLOCK
 import de.oswaldpitscheider.hivedirector.core.testing.TEST_ZONE
 import de.oswaldpitscheider.hivedirector.core.testing.apiary
+import de.oswaldpitscheider.hivedirector.core.testing.calendarEvent
 import de.oswaldpitscheider.hivedirector.core.testing.colony
 import de.oswaldpitscheider.hivedirector.core.testing.hive
 import de.oswaldpitscheider.hivedirector.core.testing.inspection
@@ -29,7 +30,7 @@ class DueNotifierTest {
     private val context = ApplicationProvider.getApplicationContext<Application>()
     private val notifications = shadowOf(context.getSystemService(NotificationManager::class.java))
     private val data = FakeDueData()
-    private val notifier = DueNotifier(context, data.source, TEST_CLOCK, TEST_ZONE, FakeErrorLog())
+    private val notifier = DueNotifier(context, data.source, data.events, TEST_CLOCK, TEST_ZONE, FakeErrorLog())
 
     private val linde = colony("Linde").copy(inspectionIntervalDays = 7)
     private val akazie = colony("Akazie")
@@ -104,6 +105,50 @@ class DueNotifierTest {
         show()
 
         assertEquals(NotificationTarget.Due, notifications.allNotifications.single().target())
+    }
+
+    @Test
+    fun `CA-05 the events that start today are counted with the due items, one that runs on is not`() {
+        shadowOf(context).grantPermissions(Manifest.permission.POST_NOTIFICATIONS)
+        data.events.events.value = listOf(
+            calendarEvent("Treffen", "2026-10-31"),
+            calendarEvent("Wanderung", "2026-10-31", end = "2026-11-10", time = "07:00"),
+            calendarEvent("Läuft", "2026-10-30", end = "2026-11-02"),
+        )
+
+        show()
+
+        assertEquals("1 inspection · 1 withdrawal period ends · 1 task · 2 events", notifications.allNotifications.single().text())
+        assertEquals(NotificationTarget.Due, notifications.allNotifications.single().target())
+    }
+
+    @Test
+    fun `CA-05 a day with only events gets the notification, and tapping it opens the calendar`() {
+        shadowOf(context).grantPermissions(Manifest.permission.POST_NOTIFICATIONS)
+        data.inspections.inspections.value = emptyList()
+        data.colonies.colonies.value = emptyList()
+        data.treatments.treatments.value = emptyList()
+        data.tasks.tasks.value = emptyList()
+        data.events.events.value = listOf(calendarEvent("Versammlung", "2026-10-31", time = "20:00"))
+
+        show()
+
+        val shown = notifications.allNotifications.single()
+        assertEquals("1 event", shown.text())
+        assertEquals(NotificationTarget.Calendar, shown.target())
+    }
+
+    @Test
+    fun `CA-05 without anything due and without an event that starts today nothing is shown`() {
+        shadowOf(context).grantPermissions(Manifest.permission.POST_NOTIFICATIONS)
+        data.colonies.colonies.value = emptyList()
+        data.tasks.tasks.value = emptyList()
+        data.treatments.treatments.value = emptyList()
+        data.events.events.value = listOf(calendarEvent("Gestern", "2026-10-30"), calendarEvent("Läuft", "2026-10-30", end = "2026-11-02"))
+
+        show()
+
+        assertTrue(notifications.allNotifications.isEmpty())
     }
 
     @Test

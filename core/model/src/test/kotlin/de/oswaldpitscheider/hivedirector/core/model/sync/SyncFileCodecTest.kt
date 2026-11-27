@@ -23,6 +23,7 @@ import de.oswaldpitscheider.hivedirector.core.model.calculation.HiveStays
 import java.time.LocalDate
 import de.oswaldpitscheider.hivedirector.core.model.Person
 import de.oswaldpitscheider.hivedirector.core.model.Task
+import de.oswaldpitscheider.hivedirector.core.model.CalendarEvent
 import de.oswaldpitscheider.hivedirector.core.model.Feeding
 import de.oswaldpitscheider.hivedirector.core.model.Template
 import de.oswaldpitscheider.hivedirector.core.model.Treatment
@@ -82,7 +83,7 @@ class SyncFileCodecTest {
         val text = SyncFileCodec.encode(file)
         val apiary = json(text)["apiaries"]!!.jsonArray.single().jsonObject
 
-        assertTrue(text.startsWith("{\"format\":\"hivedirector-sync\",\"formatVersion\":26,\"area\":\"bees\",\"writtenAt\":"), text.take(80))
+        assertTrue(text.startsWith("{\"format\":\"hivedirector-sync\",\"formatVersion\":27,\"area\":\"bees\",\"writtenAt\":"), text.take(80))
         assertFalse(text.trimEnd().contains('\n'))
         assertEquals("null", apiary["notes"].toString())
         assertEquals(
@@ -145,7 +146,7 @@ class SyncFileCodecTest {
         assertEquals(
             listOf(
                 "format", "formatVersion", "area", "writtenAt", "writtenBy", "devices", "yearFiles", "apiaries", "hives", "colonies",
-                "colonyPlacements", "hiveStays", "inspections", "treatments", "harvestBatches", "harvestEntries", "persons", "tasks",
+                "colonyPlacements", "hiveStays", "inspections", "treatments", "harvestBatches", "harvestEntries", "persons", "tasks", "calendarEvents",
                 "ownHiveTypes", "templates", "hiveTypeSettings", "harvestRemovals", "harvestExtractions", "harvestContainers", "containerTypes", "attachments", "medicinePurchases", "vehicles", "harvestAnalyses", "harvestFillings", "harvestLiquefactions", "harvestCleanings", "contacts", "stockItems", "stockBookings", "queens", "queenAssignments", "needleTests", "sugarTests", "breedingAssessments", "koerungResults", "colonyFormations", "combChanges", "feedings",
             ),
             json(SyncFileCodec.encode(file)).keys.toList(),
@@ -434,7 +435,7 @@ class SyncFileCodecTest {
         val text = SyncFileCodec.encode(SyncFixtures.personFile)
         val root = json(text)
 
-        assertTrue(text.startsWith("{\"format\":\"hivedirector-sync\",\"formatVersion\":26,\"area\":\"person\",\"personId\":\"${SyncFixtures.person.meta.id}\",\"writtenAt\":"), text.take(150))
+        assertTrue(text.startsWith("{\"format\":\"hivedirector-sync\",\"formatVersion\":27,\"area\":\"person\",\"personId\":\"${SyncFixtures.person.meta.id}\",\"writtenAt\":"), text.take(150))
         assertEquals(listOf("devices", "timeEntries", "trips"), root.keys.toList().drop(6))
         val entry = root["timeEntries"]!!.jsonArray.single().jsonObject
         assertEquals(
@@ -524,6 +525,8 @@ class SyncFileCodecTest {
                 is CombChange -> null
                 // FD-15: feedings and feeding templates came with format 26.
                 is Feeding -> null
+                // CA-17: the events came with format 27.
+                is CalendarEvent -> null
                 is Apiary -> SyncItem.Live(record.copy(contactId = null))
                 // QN-15: before format 14 the colony carried its queen, which the upgrade turns into a queen of her own.
                 is Queen -> SyncItem.Live(takenOverQueen.first)
@@ -855,7 +858,7 @@ class SyncFileCodecTest {
         val text = SyncFileCodec.encode(SyncFixtures.personFile)
         val current = records(text)
         val old = records(
-            text.replace("\"formatVersion\":26", "\"formatVersion\":24").replace(Regex(",\"createdBy\":(null|\"[0-9a-f-]+\")"), ""),
+            text.replace("\"formatVersion\":27", "\"formatVersion\":24").replace(Regex(",\"createdBy\":(null|\"[0-9a-f-]+\")"), ""),
         )
 
         assertEquals(SyncFixtures.DEVICE_B, current.filterIsInstance<TimeEntry>().single().createdBy)
@@ -915,7 +918,7 @@ class SyncFileCodecTest {
         val text = SyncFileCodec.encode(SyncFixtures.businessFile)
         val root = json(text)
 
-        assertTrue(text.startsWith("{\"format\":\"hivedirector-sync\",\"formatVersion\":26,\"area\":\"business\",\"writtenAt\":"), text.take(120))
+        assertTrue(text.startsWith("{\"format\":\"hivedirector-sync\",\"formatVersion\":27,\"area\":\"business\",\"writtenAt\":"), text.take(120))
         assertEquals(
             listOf("devices", "bookingSubcategories", "bookings", "products", "customers", "sales", "saleLines", "honeyCorrections", "attachments"),
             root.keys.toList().drop(5),
@@ -1040,8 +1043,54 @@ class SyncFileCodecTest {
         val old = LocalDate.of(2020, 5, 5)
         val items = listOf(SyncItem.Live(SyncFixtures.inspection.copy(date = old)))
         val text = SyncFileCodec.encode(SyncFile(file.writtenAt, file.writtenBy, emptyMap(), items, area))
-        val format25 = text.replace("\"formatVersion\":26", "\"formatVersion\":25").replace(",\"feedings\":[]", "")
+        val format25 = text.replace("\"formatVersion\":27", "\"formatVersion\":25").replace(",\"feedings\":[]", "")
 
         assertEquals(items, (SyncFileCodec.decode(format25, area) as SyncDecodeResult.Ok).file.items)
+    }
+
+    @Test
+    fun `CA-17 format 27 holds the events after the tasks, with every field of the data model`() {
+        val root = json(SyncFileCodec.encode(file))
+
+        assertEquals(listOf("tasks", "calendarEvents", "ownHiveTypes"), root.keys.toList().dropWhile { it != "tasks" }.take(3))
+        val events = root["calendarEvents"]!!.jsonArray.map { it.jsonObject }
+        assertEquals(
+            listOf("title", "startDate", "endDate", "startTime", "apiaryId", "colonyId", "notes"),
+            events.first().keys.toList().drop(5),
+        )
+        val meeting = events.single { it["title"].toString() == "\"Vereinsversammlung\"" }
+        assertEquals(listOf("\"2027-03-12\"", "null", "\"20:00\"", "null"), listOf("startDate", "endDate", "startTime", "colonyId").map { meeting[it].toString() })
+        val migration = events.single { it["title"].toString() == "\"Wanderung\"" }
+        assertEquals(listOf("\"2027-06-30\"", "null"), listOf("endDate", "startTime").map { migration[it].toString() })
+        assertEquals(file, (SyncFileCodec.decode(SyncFileCodec.encode(file)) as SyncDecodeResult.Ok).file)
+    }
+
+    @Test
+    fun `CA-17 a file of format 26 is read as having no events`() {
+        val read = (SyncFileCodec.decode(example(26)) as SyncDecodeResult.Ok).file
+        val records = read.items.filterIsInstance<SyncItem.Live>().map { it.record }
+
+        assertTrue(records.none { it is CalendarEvent })
+        assertEquals(SyncFixtures.feeding, records.filterIsInstance<Feeding>().single())
+    }
+
+    @Test
+    fun `CA-17 SY-22 a year file of format 26 without events is read, and events are no kind of a year file`() {
+        val area = SyncArea.BeesYear(2020)
+        val old = LocalDate.of(2020, 5, 5)
+        val items = listOf(SyncItem.Live(SyncFixtures.inspection.copy(date = old)))
+        val text = SyncFileCodec.encode(SyncFile(file.writtenAt, file.writtenBy, emptyMap(), items, area))
+
+        assertTrue("calendarEvents" !in json(text))
+        assertEquals(items, (SyncFileCodec.decode(text.replace("\"formatVersion\":27", "\"formatVersion\":27"), area) as SyncDecodeResult.Ok).file.items)
+    }
+
+    @Test
+    fun `CA-16 events belong to the beekeeping file, which both views sync, and to no business or person file`() {
+        assertFalse(RecordKind.CALENDAR_EVENT.business)
+        assertFalse(RecordKind.CALENDAR_EVENT.personal)
+        val business = SyncFileCodec.encode(SyncFixtures.businessFile)
+
+        assertFalse("calendarEvents" in business)
     }
 }

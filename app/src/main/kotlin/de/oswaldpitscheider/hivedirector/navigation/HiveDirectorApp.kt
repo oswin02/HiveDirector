@@ -89,6 +89,7 @@ import de.oswaldpitscheider.hivedirector.feature.reminders.colony.ColonyTasks
 import de.oswaldpitscheider.hivedirector.feature.reminders.colony.ColonyWithdrawalNotice
 import de.oswaldpitscheider.hivedirector.feature.reminders.colony.TreatmentHistoryRow
 import de.oswaldpitscheider.hivedirector.feature.reminders.permission.NotificationPermissionStatus
+import de.oswaldpitscheider.hivedirector.feature.calendar.calendarEntries
 import de.oswaldpitscheider.hivedirector.feature.reminders.remindersEntries
 import de.oswaldpitscheider.hivedirector.feature.register.RegisterRoute
 import de.oswaldpitscheider.hivedirector.feature.register.registerEntries
@@ -321,6 +322,17 @@ fun HiveDirectorApp(
                     openColony = { backStack.navigate(ColonyDetailRoute(it)) },
                     // RM-40: an open out-wintering opens the breeding assessment of its colony and year.
                     openAssessment = { colonyId, assessmentId -> backStack.navigate(AssessmentEditRoute(assessmentId, colonyId, AssessmentStep.OUT)) },
+                    dueSwitch = { DueViewSwitch(state.selected, onSelect = backStack::select) },
+                )
+                calendarEntries(
+                    navigate = backStack::navigate,
+                    back = { backStack.back() },
+                    dueSwitch = { DueViewSwitch(state.selected, onSelect = backStack::select) },
+                    openColony = { backStack.navigate(ColonyDetailRoute(it)) },
+                    // CA-13: a withdrawal end opens its treatment.
+                    openTreatment = { colonyId, treatmentId -> backStack.navigate(TreatmentEditRoute(colonyId, treatmentId)) },
+                    openAssessment = { colonyId, assessmentId -> backStack.navigate(AssessmentEditRoute(assessmentId, colonyId, AssessmentStep.OUT)) },
+                    openTask = { backStack.navigate(TaskEditRoute(it)) },
                 )
                 settingsEntries(back = { backStack.back() }, navigate = { backStack.navigate(it) }, permissions = { NotificationPermissionStatus() })
                 harvestEntries(
