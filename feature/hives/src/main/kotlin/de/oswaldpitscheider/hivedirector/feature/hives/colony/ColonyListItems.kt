@@ -3,6 +3,7 @@ package de.oswaldpitscheider.hivedirector.feature.hives.colony
 import de.oswaldpitscheider.hivedirector.core.model.Apiary
 import de.oswaldpitscheider.hivedirector.core.model.Colony
 import de.oswaldpitscheider.hivedirector.core.model.ColonyPlacement
+import de.oswaldpitscheider.hivedirector.core.model.ColonyStatus
 import de.oswaldpitscheider.hivedirector.core.model.Hive
 import de.oswaldpitscheider.hivedirector.core.model.Inspection
 import de.oswaldpitscheider.hivedirector.core.model.Queen
@@ -30,6 +31,22 @@ internal data class ColonyRow(val apiaryId: UUID?, val apiaryName: String?, val 
  * number, colonies without a hive last by name (LO-07).
  */
 internal object ColonyListItems {
+    /** The rows the list shows for the filter, the apiary and the search text (LF-04, LO-06). */
+    fun shown(rows: List<ColonyRow>, filter: ColonyFilter, apiaryId: UUID?, query: String): List<ColonyRow> = rows.filter { row ->
+        when (filter) {
+            ColonyFilter.ALL -> true
+            ColonyFilter.ACTIVE -> row.item.status == ColonyStatus.ACTIVE
+            ColonyFilter.OPEN_TODAY -> row.item.status == ColonyStatus.ACTIVE && !row.item.inspectedToday
+        } &&
+            (apiaryId == null || row.apiaryId == apiaryId) &&
+            row.matches(query)
+    }
+
+    /** LO-14: the rows grouped by the name of their apiary, the group without an apiary last. */
+    fun grouped(shown: List<ColonyRow>): List<ColonyGroup> = shown.groupBy({ it.apiaryName }, { it.item })
+        .map { (apiaryName, colonies) -> ColonyGroup(apiaryName, colonies) }
+        .sortedWith(compareBy(nullsLast(NaturalOrder)) { it.apiaryName })
+
     fun build(
         colonies: List<Colony>,
         placements: List<ColonyPlacement>,

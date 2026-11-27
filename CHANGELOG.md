@@ -19,6 +19,7 @@ How to write entries (docs/04-architecture/tech-stack-and-build.md#release-notes
 ### Deutsch
 
 #### Neu
+- Die Seite eines Volks lässt sich nach links und rechts wischen: zum nächsten und zum vorigen Volk der Liste, aus der du kommst, in ihrer Reihenfolge. Ebenso wischst du von einem Bienenstand zum nächsten, in der Reihenfolge der Übersicht.
 - Kalender: Unter Fällig wechselst du oben zwischen **Übersicht** und **Kalender**. Der Kalender zeigt einen Monat mit Punkten für alles, was an einem Tag ansteht, oder eine Agenda ab heute. Er enthält deine eigenen Termine, zum Beispiel die Versammlung des Vereins oder die Wanderung zur Kastanie, mit Beginn, Ende, Uhrzeit und Bienenstand oder Volk, und dazu alles Fällige: Durchsichten, ablaufende Wartezeiten, offene Auswinterungen und Aufgaben. Der Filter nach Bienenstand und „Nur meine“ gelten auch hier.
 - Die tägliche Benachrichtigung zählt Termine mit, die an dem Tag beginnen, und kommt auch an einem Tag nur mit Terminen. Ein Tipp darauf öffnet dann den Kalender.
 
@@ -28,6 +29,7 @@ How to write entries (docs/04-architecture/tech-stack-and-build.md#release-notes
 ### English
 
 #### New
+- The page of a colony can be swiped to the left and right: to the next and the previous colony of the list you came from, in its order. In the same way you swipe from one apiary to the next, in the order of the overview.
 - Calendar: Under Due you switch at the top between **Overview** and **Calendar**. The calendar shows a month with dots for everything on a day, or an agenda from today on. It holds your own events, for example the meeting of the association or the migration to the chestnut, with start, end, time and apiary or colony, and everything that is due: inspections, ending withdrawal periods, open out-winterings and tasks. The filter by apiary and "Only mine" apply here too.
 - The daily notification counts the events that start that day, and also comes on a day with only events. Tapping it then opens the calendar.
 

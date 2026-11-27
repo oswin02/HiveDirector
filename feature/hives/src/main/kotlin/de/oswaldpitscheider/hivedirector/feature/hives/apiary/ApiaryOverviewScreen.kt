@@ -44,7 +44,8 @@ import de.oswaldpitscheider.hivedirector.core.ui.R as UiR
 @Composable
 internal fun ApiaryOverviewScreen(
     onAdd: () -> Unit,
-    onOpen: (UUID) -> Unit,
+    /** LO-18: the apiary tapped and the apiaries shown, in their order, to swipe through. */
+    onOpen: (apiaryId: UUID, shown: List<UUID>) -> Unit,
     /** AC-17: the contacts, from the menu. */
     onContacts: () -> Unit,
     onBack: (() -> Unit)? = null,
@@ -85,7 +86,7 @@ internal fun ApiaryOverviewScreen(
                 },
             ) { apiaries ->
                 LazyColumn {
-                    items(apiaries, key = { it.id }) { apiary -> ApiaryRow(apiary, onNavigate = navigate) { onOpen(apiary.id) } }
+                    items(apiaries, key = { it.id }) { apiary -> ApiaryRow(apiary, onNavigate = navigate) { onOpen(apiary.id, apiaries.map { it.id }) } }
                 }
             }
         }

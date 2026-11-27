@@ -23,6 +23,8 @@ Unter **Bienen** → **Stände** siehst du alle Bienenstände mit ihrem Ort, der
 
 Hat ein Stand Koordinaten, startet **Navigieren** die Karten-App.
 
+Öffnest du einen Bienenstand aus der Übersicht, wischst du nach links zum nächsten Stand und nach rechts zum vorigen, in der Reihenfolge der Übersicht. Nach dem letzten Stand kommt keiner mehr. Jeder Stand zeigt seine eigenen Völker, Aufgaben und seinen Kontakt. Solange Völker ausgewählt sind, wischt die Seite nicht, und ein Stand, den du über einen Kontakt geöffnet hast, auch nicht.
+
 ### Der Besitzer des Grunds
 
 Zu jedem Bienenstand kannst du einen **Kontakt** hinterlegen, zum Beispiel den Besitzer des Grunds. Beim Bearbeiten wählst du **Kontakt wählen**, legst einen neuen an oder wählst **Kontakt entfernen**. Aus der Liste der Stände zeigt das Menü die **Kontakte**.

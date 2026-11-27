@@ -7,7 +7,7 @@ Working through an apiary, the beekeeper opens a colony, goes back to the list a
 
 ## Decision
 - The colony detail is a pager over the colonies of the list it was opened from: of one apiary, or all colonies (HM-46). The colonies are not carried in the route, only the scope: an apiary or all, with the filters active / all and by apiary at the moment of the tap. The pager reads the list of that scope in the order of the colony list (LO-07).
-- The page of an apiary is a pager over the apiaries in the order of the apiary overview (LO-18).
+- The page of an apiary is a pager over the apiaries in the order of the apiary overview (LO-18). That order depends on the overdue inspections, so the route carries the ids of the apiaries (a few dozen), frozen when the page opens.
 - The first and the last page do not wrap around; one step back leaves the pager, not the pages swiped through (HM-47).
 - A detail opened from a scan, the due overview, a notification, a history, a task or a hive stays one colony without swiping.
 

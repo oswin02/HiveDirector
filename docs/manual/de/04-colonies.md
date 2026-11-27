@@ -58,6 +58,10 @@ Die Seite ist nach dem geordnet, was du am häufigsten brauchst:
 
 > **Tipp:** Scannst du eine Beute, öffnet sich die Seite ihres Volks, und **Durchsicht erfassen** ist der erste Knopf. So kommst du in zwei Schritten vom Etikett zum Eintrag.
 
+### Zum nächsten Volk wischen
+
+Öffnest du ein Volk aus der Liste, wischst du die Seite nach links zum nächsten Volk und nach rechts zum vorigen. Du gehst die Völker der Liste durch, aus der du kommst, in ihrer Reihenfolge: aus den Völkern eines Bienenstands nur die dieses Stands, aus **Völker** alle, nach Bienenstand gruppiert. Der Filter **Aktiv** oder **Alle** und der Filter nach Bienenstand gelten so, wie sie waren, als du getippt hast; der Suchtext nicht. Nach dem letzten Volk der Liste kommt keines mehr. Jedes Volk zeigt seine eigene Seite von oben, und ein Schritt zurück führt zur Liste. Ein Volk, das du anders öffnest, zum Beispiel durch Scannen oder aus dem Fälligen, erscheint allein und lässt sich nicht wischen.
+
 ### Der Verlauf
 
 Mit **Alle anzeigen** unter **Zuletzt** öffnest du den **Verlauf**: alle Durchsichten, Waben und Zargen, Fütterungen, Behandlungen, Honigentnahmen, Ernteposten und Beutenwechsel des Volks in einer Liste, die neuesten zuerst und nach Jahr gruppiert. Ein Tipp auf eine Durchsicht, einen Eintrag zu Waben und Zargen, eine Fütterung oder eine Behandlung öffnet ihn zum Bearbeiten.

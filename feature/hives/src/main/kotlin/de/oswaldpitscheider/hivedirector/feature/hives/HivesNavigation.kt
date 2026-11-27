@@ -1,11 +1,15 @@
 package de.oswaldpitscheider.hivedirector.feature.hives
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.ui.res.stringResource
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
 import de.oswaldpitscheider.hivedirector.feature.hives.apiary.ApiaryContactRow
 import de.oswaldpitscheider.hivedirector.feature.hives.apiary.ApiaryEditScreen
+import de.oswaldpitscheider.hivedirector.feature.hives.apiary.ApiaryPagerViewModel
 import de.oswaldpitscheider.hivedirector.feature.hives.contact.ContactEditScreen
 import de.oswaldpitscheider.hivedirector.feature.hives.contact.ContactScreen
 import de.oswaldpitscheider.hivedirector.feature.hives.contact.ContactsScreen
@@ -17,6 +21,8 @@ import de.oswaldpitscheider.hivedirector.feature.hives.colony.ColonyDetailSlots
 import de.oswaldpitscheider.hivedirector.feature.hives.colony.ColonyHistoryRows
 import de.oswaldpitscheider.hivedirector.feature.hives.colony.ColonyHistoryScreen
 import de.oswaldpitscheider.hivedirector.feature.hives.colony.ColonyListScreen
+import de.oswaldpitscheider.hivedirector.feature.hives.colony.ColonyPagerViewModel
+import de.oswaldpitscheider.hivedirector.feature.hives.colony.ColonyScope
 import de.oswaldpitscheider.hivedirector.feature.hives.colony.MoveColonyScreen
 import de.oswaldpitscheider.hivedirector.feature.hives.colony.SelectingActions
 import de.oswaldpitscheider.hivedirector.feature.hives.hive.HiveDetailScreen
@@ -34,14 +40,18 @@ data object ApiariesRoute : NavKey
 /** Start of the area "Colonies" (LO-05, LO-14): all colonies, grouped by apiary. */
 data object ColonyListRoute : NavKey
 
-/** The colonies of one apiary (LO-04); editing the apiary is reached from there. */
-data class ApiaryColoniesRoute(val apiaryId: UUID) : NavKey
+/**
+ * The colonies of one apiary (LO-04); editing the apiary is reached from there. [apiaryIds] are the apiaries of the
+ * overview at the tap, in its order, to swipe through (LO-18); empty for an apiary opened from a contact (AC-03).
+ */
+data class ApiaryColoniesRoute(val apiaryId: UUID, val apiaryIds: List<UUID> = emptyList()) : NavKey
 
 /**
  * Colony detail. [printedNumber] is the number on the scanned label when it differs from the hive's (QR-23); after a
- * scan "Record inspection" is the first button below the header (IN-08, HM-44).
+ * scan "Record inspection" is the first button below the header (IN-08, HM-44). With a [scope] the detail swipes
+ * through the colonies of the list it was opened from (HM-46); without one it is a single colony (HM-47).
  */
-data class ColonyDetailRoute(val id: UUID, val printedNumber: String? = null) : NavKey
+data class ColonyDetailRoute(val id: UUID, val printedNumber: String? = null, val scope: ColonyScope? = null) : NavKey
 
 /** HM-42: all records of a colony, grouped by year. */
 data class ColonyHistoryRoute(val colonyId: UUID) : NavKey
@@ -109,24 +119,31 @@ fun EntryProviderScope<NavKey>.hivesEntries(
     entry<ColonyListRoute> {
         ColonyListScreen(
             onAdd = { navigate(ColonyEditRoute(null)) },
-            onOpen = { navigate(ColonyDetailRoute(it)) },
+            onOpen = { id, scope -> navigate(ColonyDetailRoute(id, scope = scope)) },
             selecting = selecting,
             onMigrate = { navigate(MigrateRoute(it)) },
             beesSwitch = beesSwitch,
         )
     }
     entry<ApiaryColoniesRoute> { route ->
-        ColonyListScreen(
-            onAdd = { navigate(ColonyEditRoute(null)) },
-            onOpen = { navigate(ColonyDetailRoute(it)) },
-            selecting = selecting,
-            onMigrate = { navigate(MigrateRoute(it)) },
-            apiaryId = route.apiaryId,
-            onBack = back,
-            onEditApiary = { navigate(ApiaryEditRoute(route.apiaryId)) },
-            apiaryTasks = { apiaryTasks(route.apiaryId) },
-            apiaryContact = { ApiaryContactRow(route.apiaryId, onOpenContact = { navigate(ContactRoute(it)) }) },
-        )
+        val page: @Composable (UUID) -> Unit = { apiaryId ->
+            ColonyListScreen(
+                onAdd = { navigate(ColonyEditRoute(null)) },
+                onOpen = { id, scope -> navigate(ColonyDetailRoute(id, scope = scope)) },
+                selecting = selecting,
+                onMigrate = { navigate(MigrateRoute(it)) },
+                apiaryId = apiaryId,
+                onBack = back,
+                onEditApiary = { navigate(ApiaryEditRoute(apiaryId)) },
+                apiaryTasks = { apiaryTasks(apiaryId) },
+                apiaryContact = { ApiaryContactRow(apiaryId, onOpenContact = { navigate(ContactRoute(it)) }) },
+            )
+        }
+        if (route.apiaryIds.size < 2) page(route.apiaryId) else {
+            // LO-18: no swiping while colonies are selected (WA-08).
+            val swipes by hiltViewModel<ApiaryPagerViewModel>().swipes.collectAsStateWithLifecycle()
+            SwipePager(SwipeOrder(route.apiaryIds, route.apiaryId), swipeEnabled = swipes, page = page)
+        }
     }
     entry<ContactsRoute> {
         ContactsScreen(onAdd = { navigate(ContactEditRoute(null)) }, onOpen = { navigate(ContactRoute(it)) }, onBack = back)
@@ -141,23 +158,35 @@ fun EntryProviderScope<NavKey>.hivesEntries(
     }
     entry<ContactEditRoute> { route -> ContactEditScreen(id = route.id, onClose = back) }
     entry<ColonyDetailRoute> { route ->
-        ColonyDetailScreen(
-            id = route.id,
-            notices = {
-                route.printedNumber?.let { ScanHint(stringResource(R.string.hives_scan_number_differs, it)) }
-                colonySlots.notices(route.id)
-            },
-            actions = { colonySlots.actions(route.id) },
-            tasks = { colonySlots.tasks(route.id) },
-            sections = { colonySlots.sections(route.id) },
-            historyRows = historyRows,
-            onOpenHive = { navigate(HiveDetailRoute(it)) },
-            onMove = { navigate(MoveColonyRoute(route.id)) },
-            onEdit = { navigate(ColonyEditRoute(route.id)) },
-            onShowHistory = { navigate(ColonyHistoryRoute(route.id)) },
-            onFormColony = { formColony(route.id) },
-            onClose = back,
-        )
+        val page: @Composable (UUID) -> Unit = { id ->
+            ColonyDetailScreen(
+                id = id,
+                notices = {
+                    if (id == route.id) route.printedNumber?.let { ScanHint(stringResource(R.string.hives_scan_number_differs, it)) }
+                    colonySlots.notices(id)
+                },
+                actions = { colonySlots.actions(id) },
+                tasks = { colonySlots.tasks(id) },
+                sections = { colonySlots.sections(id) },
+                historyRows = historyRows,
+                onOpenHive = { navigate(HiveDetailRoute(it)) },
+                onMove = { navigate(MoveColonyRoute(id)) },
+                onEdit = { navigate(ColonyEditRoute(id)) },
+                onShowHistory = { navigate(ColonyHistoryRoute(id)) },
+                onFormColony = { formColony(id) },
+                onClose = back,
+            )
+        }
+        val scope = route.scope
+        // HM-47: a detail opened another way is one colony; with a scope it swipes through the colonies of the list.
+        if (scope == null) page(route.id) else {
+            val pager = hiltViewModel<ColonyPagerViewModel, ColonyPagerViewModel.Factory>(
+                key = "pager/${route.id}/$scope",
+                creationCallback = { it.create(scope) },
+            )
+            val order by pager.order.collectAsStateWithLifecycle()
+            SwipePager(SwipeOrder(order, route.id), page = page)
+        }
     }
     entry<ColonyHistoryRoute> { route -> ColonyHistoryScreen(route.colonyId, historyRows, onClose = back) }
     entry<MoveColonyRoute> { route -> MoveColonyScreen(id = route.id, onClose = back, onScanHive = scanHive) }
@@ -226,7 +255,7 @@ fun EntryProviderScope<NavKey>.hivesEntries(
 private fun ApiaryOverview(navigate: (NavKey) -> Unit, onBack: (() -> Unit)?, beesSwitch: @Composable () -> Unit) {
     ApiaryOverviewScreen(
         onAdd = { navigate(ApiaryEditRoute(null)) },
-        onOpen = { navigate(ApiaryColoniesRoute(it)) },
+        onOpen = { id, shown -> navigate(ApiaryColoniesRoute(id, shown)) },
         onContacts = { navigate(ContactsRoute) },
         onBack = onBack,
         beesSwitch = beesSwitch,

@@ -58,6 +58,10 @@ The page is ordered by what you need most often:
 
 > **Tip:** When you scan a hive, the page of its colony opens and **Record inspection** is the first button. This takes you from the label to the entry in two steps.
 
+### Swiping to the next colony
+
+When you open a colony from the list, swipe the page to the left to see the next colony and to the right to see the previous one. You go through the colonies of the list you came from, in its order: from the colonies of an apiary only those of that apiary, from **Colonies** all of them, grouped by apiary. The filter **Active** or **All** and the filter by apiary count as they were when you tapped; the search text does not. After the last colony of the list there is no further one. Each colony shows its own page from the top, and one step back leads to the list. A colony you open in another way, for example by scanning or from the due items, is shown alone and does not swipe.
+
 ### The history
 
 With **Show all** below **Recent** you open the **History**: all inspections, combs and boxes, feedings, treatments, honey removals, harvest entries and hive changes of the colony in one list, newest first and grouped by year. Tapping an inspection, an entry of combs and boxes, a feeding or a treatment opens it for editing.

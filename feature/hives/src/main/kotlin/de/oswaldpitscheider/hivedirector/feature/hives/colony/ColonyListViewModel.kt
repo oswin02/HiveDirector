@@ -156,20 +156,9 @@ class ColonyListViewModel @Inject constructor(
     val state: StateFlow<ColonyListState> =
         combine(groups, filter, query, apiaryId, optionsAndSelection) { rows, filter, query, apiaryId, (options, selected, links, scope, confirming) ->
             latestRows = rows
-            val shown = rows.filter { row ->
-                when (filter) {
-                    ColonyFilter.ALL -> true
-                    ColonyFilter.ACTIVE -> row.item.status == ColonyStatus.ACTIVE
-                    ColonyFilter.OPEN_TODAY -> row.item.status == ColonyStatus.ACTIVE && !row.item.inspectedToday
-                } &&
-                    (apiaryId == null || row.apiaryId == apiaryId) &&
-                    row.matches(query)
-            }
+            val shown = ColonyListItems.shown(rows, filter, apiaryId, query)
             latestShown = shown
-            val grouped = shown.groupBy({ it.apiaryName }, { it.item })
-                .map { (apiaryName, colonies) -> ColonyGroup(apiaryName, colonies) }
-                // By apiary name; the group without an apiary last.
-                .sortedWith(compareBy(nullsLast(NaturalOrder)) { it.apiaryName })
+            val grouped = ColonyListItems.grouped(shown)
             ColonyListState(
                 filter = filter, query = query, apiaryId = apiaryId, apiaries = options, content = grouped.toScreenState(),
                 selected = selected?.takeIf { it.apiaryId == scope }?.colonyIds.orEmpty(),

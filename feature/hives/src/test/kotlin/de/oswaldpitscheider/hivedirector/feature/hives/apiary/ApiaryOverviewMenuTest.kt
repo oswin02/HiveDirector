@@ -41,7 +41,7 @@ class ApiaryOverviewMenuTest {
             FakeInspectionRepository(), FakeTreatmentRepository(), FakeSettingsRepository(), TEST_CLOCK, TEST_ZONE, Dispatchers.Unconfined,
         )
         var opened = 0
-        composeRule.setContent { ApiaryOverviewScreen(onAdd = {}, onOpen = {}, onContacts = { opened++ }, viewModel = viewModel) }
+        composeRule.setContent { ApiaryOverviewScreen(onAdd = {}, onOpen = { _, _ -> }, onContacts = { opened++ }, viewModel = viewModel) }
 
         composeRule.onNodeWithContentDescription(text(UiR.string.core_ui_more_actions)).performClick()
         composeRule.onNodeWithText(text(R.string.hives_contacts)).performClick()

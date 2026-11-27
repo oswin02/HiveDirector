@@ -23,6 +23,8 @@ Under **Bees** → **Apiaries** you see all apiaries with their location, the nu
 
 When an apiary has coordinates, **Navigate** starts the map app.
 
+When you open an apiary from the overview, swipe to the left for the next apiary and to the right for the previous one, in the order of the overview. After the last apiary there is no further one. Each apiary shows its own colonies, tasks and contact. While you have colonies selected the page does not swipe, and neither does an apiary you opened from a contact.
+
 ### The owner of the land
 
 For each apiary you can store a **Contact**, for example the owner of the land. When editing, choose **Choose contact**, create a new one or choose **Remove contact**. From the list of apiaries, the menu shows the **Contacts**.

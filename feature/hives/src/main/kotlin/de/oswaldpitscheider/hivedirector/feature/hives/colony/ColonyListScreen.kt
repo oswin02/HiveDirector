@@ -69,7 +69,8 @@ import de.oswaldpitscheider.hivedirector.core.ui.R as UiR
 @Composable
 internal fun ColonyListScreen(
     onAdd: () -> Unit,
-    onOpen: (UUID) -> Unit,
+    /** HM-46: the colony tapped and the list it was tapped in, to swipe through. */
+    onOpen: (UUID, ColonyScope) -> Unit,
     /** WA-08 to WA-10, WA-19: what is done with selected colonies, in every colony list. */
     selecting: SelectingActions,
     /** WA-12: migrates the hives of an apiary or of the selected colonies. */
@@ -169,7 +170,7 @@ internal fun ColonyListScreen(
                             ColonyCard(
                                 colony = colony,
                                 selected = colony.id in selected,
-                                onClick = { if (inSelection) toggle() else onOpen(colony.id) },
+                                onClick = { if (inSelection) toggle() else onOpen(colony.id, ColonyScope.of(state.filter, apiaryId ?: state.apiaryId)) },
                                 onLongClick = toggle,
                             )
                         }
