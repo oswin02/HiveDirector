@@ -7,6 +7,7 @@ import de.oswaldpitscheider.hivedirector.core.model.TemplateContent
 import de.oswaldpitscheider.hivedirector.core.model.calculation.TemplateRecords
 import de.oswaldpitscheider.hivedirector.core.model.repository.AppliedRecord
 import de.oswaldpitscheider.hivedirector.core.model.repository.ApplyResult
+import de.oswaldpitscheider.hivedirector.core.model.repository.FeedingRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.InspectionRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.SavedRecord
 import de.oswaldpitscheider.hivedirector.core.model.repository.TaskRepository
@@ -24,6 +25,7 @@ class RoomTemplateApplier @Inject constructor(
     private val treatments: TreatmentRepository,
     private val tasks: TaskRepository,
     private val inspections: InspectionRepository,
+    private val feedings: FeedingRepository,
 ) : TemplateApplier {
 
     override suspend fun apply(template: Template, colonyIds: List<UUID>, today: LocalDate, personId: UUID?, withdrawalDays: Int?, purchaseId: UUID?): ApplyResult {
@@ -56,6 +58,9 @@ class RoomTemplateApplier @Inject constructor(
             is TemplateContent.Inspection ->
                 (inspections.create(TemplateRecords.inspection(content, colonyId, today, personId)) as? WriteResult.Saved)
                     ?.value?.let { SavedRecord.Inspection(it.meta.id) to it.meta.version }
+            is TemplateContent.Feeding ->
+                (feedings.create(TemplateRecords.feeding(content, colonyId, today, personId)) as? WriteResult.Saved)
+                    ?.value?.let { SavedRecord.Feeding(it.meta.id) to it.meta.version }
         }
 
     override suspend fun undo(records: List<AppliedRecord>): UndoResult = db.withTransaction {
@@ -78,6 +83,7 @@ class RoomTemplateApplier @Inject constructor(
         is SavedRecord.Treatment -> treatments.observe(record.id).first()?.meta?.version
         is SavedRecord.Task -> tasks.observe(record.id).first()?.meta?.version
         is SavedRecord.Inspection -> inspections.observe(record.id).first()?.meta?.version
+        is SavedRecord.Feeding -> feedings.observe(record.id).first()?.meta?.version
     }
 
     private suspend fun delete(record: SavedRecord) {
@@ -85,6 +91,7 @@ class RoomTemplateApplier @Inject constructor(
             is SavedRecord.Treatment -> treatments.delete(record.id)
             is SavedRecord.Task -> tasks.delete(record.id)
             is SavedRecord.Inspection -> inspections.delete(record.id)
+            is SavedRecord.Feeding -> feedings.delete(record.id)
         }
     }
 }

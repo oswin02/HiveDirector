@@ -132,6 +132,7 @@
     <string name="sync_kind_koerung_result">Körergebnis</string>
     <string name="sync_kind_colony_formation">Völkerbildung</string>
     <string name="sync_kind_comb_change">Waben und Zargen</string>
+    <string name="sync_kind_feeding">Fütterung</string>
     <string name="sync_kind_booking_subcategory">Unterkategorie</string>
     <string name="sync_kind_booking">Buchung</string>
     <string name="sync_kind_product">Produkt</string>

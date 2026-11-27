@@ -1,9 +1,12 @@
 package de.oswaldpitscheider.hivedirector.feature.hives.colony
 
 import de.oswaldpitscheider.hivedirector.core.model.CombChanges
+import de.oswaldpitscheider.hivedirector.core.model.FeedKind
 import de.oswaldpitscheider.hivedirector.core.testing.FakeColonyRepository
 import de.oswaldpitscheider.hivedirector.core.testing.FakeCombChangeRepository
+import de.oswaldpitscheider.hivedirector.core.testing.FakeFeedingRepository
 import de.oswaldpitscheider.hivedirector.core.testing.combChange
+import de.oswaldpitscheider.hivedirector.core.testing.feeding
 import de.oswaldpitscheider.hivedirector.core.testing.FakeHarvestRepository
 import de.oswaldpitscheider.hivedirector.core.testing.FakeHiveRepository
 import de.oswaldpitscheider.hivedirector.core.testing.FakeInspectionRepository
@@ -43,8 +46,9 @@ class ColonyHistoryViewModelTest {
 
     private val removals = FakeHarvestRemovalRepository()
     private val combs = FakeCombChangeRepository()
+    private val feedings = FakeFeedingRepository()
 
-    private fun historyOf() = ColonyHistoryViewModel(linde.meta.id, colonies, hives, inspections, treatments, harvest, removals, combs)
+    private fun historyOf() = ColonyHistoryViewModel(linde.meta.id, colonies, hives, inspections, treatments, harvest, removals, combs, feedings)
 
     @Test
     fun `HM-42 all records of the colony in one list, newest first, grouped by year`() {
@@ -88,6 +92,19 @@ class ColonyHistoryViewModelTest {
 
         assertEquals(listOf(ColonyHistoryEntry.OfCombChange(supers), ColonyHistoryEntry.OfInspection(spring)), state.years.single().entries)
         assertEquals(listOf(ColonyHistoryEntry.OfCombChange(supers), ColonyHistoryEntry.OfInspection(spring)), state.recent)
+    }
+
+    @Test
+    fun `FD-09 the feedings of the colony are entries of the history and of Recent, newest first`() {
+        val syrup = feeding(linde, "2026-09-10", FeedKind.SYRUP_3_2, 5_000)
+        feedings.feedings.value = listOf(syrup, feeding(akazie, "2026-09-11", FeedKind.FONDANT, 2_500))
+        val spring = inspection(linde, date = "2026-05-01")
+        inspections.inspections.value = listOf(spring)
+
+        val state = historyOf().state.value
+
+        assertEquals(listOf(ColonyHistoryEntry.OfFeeding(syrup), ColonyHistoryEntry.OfInspection(spring)), state.years.single().entries)
+        assertEquals(listOf(ColonyHistoryEntry.OfFeeding(syrup), ColonyHistoryEntry.OfInspection(spring)), state.recent)
     }
 
     @Test

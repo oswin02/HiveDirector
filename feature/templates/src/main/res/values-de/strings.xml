@@ -59,4 +59,24 @@
     <string name="templates_batch_kept">Inzwischen geändert, behalten für:</string>
     <string name="templates_scan_with_template">Mit Vorlage scannen</string>
     <string name="templates_error_withdrawal_days_missing">Gib die Wartezeit ein.</string>
+    <string name="templates_kind_feeding">Fütterung</string>
+    <string name="templates_feed">Futter</string>
+    <string name="templates_feed_choose">Futter wählen</string>
+    <string name="templates_feed_syrup_1_1">Zuckerlösung 1:1</string>
+    <string name="templates_feed_syrup_3_2">Zuckerlösung 3:2</string>
+    <string name="templates_feed_invert_syrup">Invertsirup</string>
+    <string name="templates_feed_fondant">Futterteig</string>
+    <string name="templates_feed_honey">Honig</string>
+    <string name="templates_feed_pollen_substitute">Pollenersatz</string>
+    <string name="templates_feed_other">Sonstiges</string>
+    <string name="templates_feed_unit">Einheit</string>
+    <string name="templates_feed_unit_litre">Liter (l)</string>
+    <string name="templates_feed_unit_kilogram">Kilogramm (kg)</string>
+    <string name="templates_feed_product">Produkt (optional)</string>
+    <string name="templates_feed_amount">Menge (optional)</string>
+    <string name="templates_feed_amount_litre">Menge in l (optional)</string>
+    <string name="templates_feed_amount_kilogram">Menge in kg (optional)</string>
+    <string name="templates_error_feed_missing">Wähle ein Futter.</string>
+    <string name="templates_error_feeding_amount">Gib eine Menge von 0,01 bis 100 mit höchstens zwei Nachkommastellen an.</string>
+    <string name="templates_error_feeding_product">Verwende höchstens 40 Zeichen.</string>
 </resources>

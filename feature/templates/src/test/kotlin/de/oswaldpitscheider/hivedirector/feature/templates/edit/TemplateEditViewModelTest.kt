@@ -1,5 +1,7 @@
 package de.oswaldpitscheider.hivedirector.feature.templates.edit
 
+import de.oswaldpitscheider.hivedirector.core.model.FeedKind
+import de.oswaldpitscheider.hivedirector.core.model.FeedUnit
 import de.oswaldpitscheider.hivedirector.core.model.Scale1to5
 import de.oswaldpitscheider.hivedirector.core.model.TemplateContent
 import de.oswaldpitscheider.hivedirector.core.model.TemplateKind
@@ -161,5 +163,63 @@ class TemplateEditViewModelTest {
         assertEquals(mapOf(TemplateField.DUE_IN_DAYS to ValidationError.NUMBER_INVALID_FORMAT), edit.state.value.errors)
         assertTrue(templates.templates.value.isEmpty())
     }
-}
 
+    @Test
+    fun `FD-12 a new feeding template is saved with its feed, product and amount`() {
+        val edit = editOf()
+        edit.change { copy(kind = TemplateKind.FEEDING, name = "Futterteig", quickAction = true, feed = FeedKind.FONDANT, product = " Apifonda ", amount = "2,5", notes = "Winter") }
+
+        edit.save()
+
+        assertTrue(edit.state.value.closed)
+        val saved = templates.templates.value.single()
+        assertTrue(saved.quickAction)
+        assertEquals(TemplateContent.Feeding(FeedKind.FONDANT, null, "Apifonda", 2_500, "Winter"), saved.content)
+    }
+
+    @Test
+    fun `FD-12 the unit is chosen only for the feed other, and the amount may stay empty`() {
+        val edit = editOf()
+        edit.change { copy(kind = TemplateKind.FEEDING, name = "Eigen", feed = FeedKind.OTHER, feedUnit = FeedUnit.LITRE) }
+        assertTrue(edit.state.value.unitChoosable)
+
+        edit.save()
+
+        assertEquals(TemplateContent.Feeding(FeedKind.OTHER, FeedUnit.LITRE, null, null, null), templates.templates.value.single().content)
+        val fixed = editOf()
+        fixed.change { copy(kind = TemplateKind.FEEDING, name = "Sirup", feed = FeedKind.SYRUP_3_2, feedUnit = FeedUnit.LITRE) }
+        assertFalse(fixed.state.value.unitChoosable)
+    }
+
+    @Test
+    fun `FD-12 a feeding template without a feed or with an amount out of range shows a message`() {
+        val edit = editOf()
+        edit.change { copy(kind = TemplateKind.FEEDING, name = "Futter") }
+        edit.save()
+        assertEquals(mapOf(TemplateField.FEED to ValidationError.FEED_MISSING), edit.state.value.errors)
+
+        edit.change { copy(feed = FeedKind.HONEY, amount = "100,5") }
+        edit.save()
+        assertEquals(mapOf(TemplateField.AMOUNT to ValidationError.FEEDING_AMOUNT_INVALID), edit.state.value.errors)
+
+        edit.change { copy(amount = "abc") }
+        edit.save()
+        assertEquals(mapOf(TemplateField.AMOUNT to ValidationError.FEEDING_AMOUNT_INVALID), edit.state.value.errors)
+        assertTrue(templates.templates.value.isEmpty())
+    }
+
+    @Test
+    fun `FD-12 a saved feeding template shows its values and keeps its kind`() {
+        val teig = template("Teig", TemplateContent.Feeding(FeedKind.FONDANT, null, "Apifonda", 2_500, "Winter"), quickAction = true)
+        templates.templates.value = listOf(teig)
+
+        val edit = editOf(teig.meta.id)
+
+        assertFalse(edit.state.value.canChangeKind)
+        assertEquals(TemplateKind.FEEDING, edit.state.value.form.kind)
+        assertEquals(FeedKind.FONDANT, edit.state.value.form.feed)
+        assertEquals("Apifonda", edit.state.value.form.product)
+        assertEquals("2,5", edit.state.value.form.amount.replace('.', ','))
+        assertEquals("Winter", edit.state.value.form.notes)
+    }
+}

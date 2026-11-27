@@ -1,6 +1,8 @@
 package de.oswaldpitscheider.hivedirector.feature.inspections
 
 import androidx.annotation.StringRes
+import de.oswaldpitscheider.hivedirector.core.model.FeedKind
+import de.oswaldpitscheider.hivedirector.core.model.FeedUnit
 import de.oswaldpitscheider.hivedirector.core.model.QueenCells
 import de.oswaldpitscheider.hivedirector.core.model.validation.ValidationError
 import de.oswaldpitscheider.hivedirector.core.ui.R as UiR
@@ -28,5 +30,27 @@ internal fun ValidationError.message(): Int = when (this) {
     ValidationError.COMB_CHANGE_EMPTY -> R.string.inspections_error_combs_empty
     ValidationError.COMB_CHANGE_OUT_OF_RANGE -> R.string.inspections_error_combs_range
     ValidationError.REMINDER_DAYS_OUT_OF_RANGE -> R.string.inspections_error_remind_days
+    ValidationError.FEED_MISSING -> R.string.inspections_error_feed_missing
+    ValidationError.FEEDING_AMOUNT_INVALID -> R.string.inspections_error_feeding_amount
+    ValidationError.FEEDING_PRODUCT_TOO_LONG -> R.string.inspections_error_feeding_product
     else -> UiR.string.core_ui_error_generic
+}
+
+/** FD-01: the feeds as the beekeeper calls them. */
+@StringRes
+internal fun FeedKind.label(): Int = when (this) {
+    FeedKind.SYRUP_1_1 -> R.string.inspections_feed_syrup_1_1
+    FeedKind.SYRUP_3_2 -> R.string.inspections_feed_syrup_3_2
+    FeedKind.INVERT_SYRUP -> R.string.inspections_feed_invert_syrup
+    FeedKind.FONDANT -> R.string.inspections_feed_fondant
+    FeedKind.HONEY -> R.string.inspections_feed_honey
+    FeedKind.POLLEN_SUBSTITUTE -> R.string.inspections_feed_pollen_substitute
+    FeedKind.OTHER -> R.string.inspections_feed_other
+}
+
+/** FD-02: "5 l" or "2,5 kg" around an amount already written as text. */
+@StringRes
+internal fun FeedUnit.amountLabel(): Int = when (this) {
+    FeedUnit.LITRE -> R.string.inspections_amount_litre
+    FeedUnit.KILOGRAM -> R.string.inspections_amount_kilogram
 }

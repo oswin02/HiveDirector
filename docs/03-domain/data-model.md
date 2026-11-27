@@ -1,6 +1,6 @@
 # HiveDirector – Data Model
 
-As of: 2026-11-21. Status: binding; the honey removal of M19 is in place. The label size and prefix per type and the container types of M20 are in place (database version 8). The tasks of containers of M22 are in place (database version 9). The attachments of M24, the vehicles, hours and trips of M25 and the honey quality of M26 are in place (database version 12). The contacts of the apiaries of M29 are in place (database version 13). The stock, money and sales records of M27 are in place (database version 14). The queens of M28 replace the queen fields of the colony (database version 15). The skipped inspection of the colony (RM-42) is in place (database version 24).
+As of: 2026-11-21. Status: binding; the honey removal of M19 is in place. The label size and prefix per type and the container types of M20 are in place (database version 8). The tasks of containers of M22 are in place (database version 9). The attachments of M24, the vehicles, hours and trips of M25 and the honey quality of M26 are in place (database version 12). The contacts of the apiaries of M29 are in place (database version 13). The stock, money and sales records of M27 are in place (database version 14). The queens of M28 replace the queen fields of the colony (database version 15). The skipped inspection of the colony (RM-42) is in place (database version 24). The feedings of M35 are in place (database version 26).
 
 This document describes the domain model behind the MVP features in the [requirements](../01-product/requirements.md). If the two disagree, the requirements apply. The JSON representation used for sync is described in the [sync format](../04-architecture/sync-format.md).
 
@@ -885,7 +885,7 @@ Apps updated from a version before 0.8.0 kept everything in the settings store. 
 | 0.30.2 (IN-14) | `Inspection.combsChange`, `foundationChange`, `broodCombsChange`, `foodCombsChange` and the same four fields of the inspection templates; database version 22 adds the columns empty; sync format 21 |
 | CB-08 | `CombChange` ([combs and boxes](../02-features/combs-and-boxes.md)) replaces the four comb fields of the inspection and of its templates; database version 23 adds the table, turns the combs of live inspections into records and rebuilds the inspection and template tables without the comb columns; sync format 22 |
 | TT-06, VL-07 | `TimeEntry.createdBy`, `Trip.createdBy`; database version 25 adds the columns empty; sync format 25 |
-| M35 (planned) | `Feeding`; `Template.feed`, `unit` and `amountMilli` and the kind `FEEDING` ([feeding](../02-features/feeding.md), [ADR 0097](../07-decisions/0097-feeding-as-a-record-with-a-fixed-feed-list.md)); database version 26 adds the table and the columns empty; sync format 26 |
+| M35 | `Feeding`; `Template.feed`, `unit` and `amountMilli` and the kind `FEEDING` ([feeding](../02-features/feeding.md), [ADR 0097](../07-decisions/0097-feeding-as-a-record-with-a-fixed-feed-list.md)); database version 26 adds the table and the columns empty; sync format 26 |
 
 ## Open Questions
 Open points about the data model are collected in [open questions](../08-delivery/open-questions.md).

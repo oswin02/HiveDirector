@@ -14,7 +14,11 @@ import dagger.hilt.android.testing.HiltAndroidTest
 import dagger.hilt.android.testing.HiltTestApplication
 import de.oswaldpitscheider.hivedirector.core.model.Colony
 import de.oswaldpitscheider.hivedirector.core.model.CombChanges
+import de.oswaldpitscheider.hivedirector.core.model.FeedKind
 import de.oswaldpitscheider.hivedirector.core.model.repository.CombChangeRepository
+import de.oswaldpitscheider.hivedirector.core.model.repository.FeedingRepository
+import de.oswaldpitscheider.hivedirector.core.model.repository.SettingsRepository
+import de.oswaldpitscheider.hivedirector.core.model.validation.FeedingInput
 import de.oswaldpitscheider.hivedirector.core.model.validation.CombChangeInput
 import de.oswaldpitscheider.hivedirector.core.model.Hive
 import de.oswaldpitscheider.hivedirector.core.model.repository.ColonyRepository
@@ -67,6 +71,12 @@ class ColonyDetailSectionsTest {
     @Inject
     lateinit var combs: CombChangeRepository
 
+    @Inject
+    lateinit var feedings: FeedingRepository
+
+    @Inject
+    lateinit var settings: SettingsRepository
+
     private val today = LocalDate.now()
 
     @Before
@@ -81,6 +91,9 @@ class ColonyDetailSectionsTest {
             // CB-07: two honey supers put on, one drone frame hung in and taken out again.
             combs.create(CombChangeInput(linde.meta.id, today.minusDays(40), CombChanges(honeySupers = 2, droneFrames = 1)))
             combs.create(CombChangeInput(linde.meta.id, today.minusDays(20), CombChanges(droneFrames = -1)))
+            // FD-10: 5 litres of sugar syrup and 2.5 kilograms of fondant this year.
+            feedings.create(FeedingInput(linde.meta.id, today.minusDays(10), FeedKind.SYRUP_3_2, amountMilli = 5_000))
+            feedings.create(FeedingInput(linde.meta.id, today.minusDays(5), FeedKind.FONDANT, amountMilli = 2_500))
         }
     }
 
@@ -125,5 +138,30 @@ class ColonyDetailSectionsTest {
         // The button comes before the entries of "Recent" with the same name.
         composeRule.onAllNodes(hasText(text(InspectionsR.string.inspections_combs_action))).onFirst().performClick()
         composeRule.waitForText(text(InspectionsR.string.inspections_combs_hint))
+    }
+
+    @Test
+    fun `FD-03 FD-10 the actions have Feeding, which opens its form, and the colony shows what it was fed this year`() {
+        composeRule.waitForText("Linde")
+        composeRule.onNode(hasText("Linde")).performClick()
+        val kilograms = java.text.NumberFormat.getNumberInstance(composeRule.activity.resources.configuration.locales[0]).format(2.5)
+        val fed = composeRule.activity.getString(InspectionsR.string.inspections_fed_in, today.year, "5 l · $kilograms kg")
+        composeRule.waitForText(fed)
+
+        // The button comes before the entries of "Recent" with the same name.
+        composeRule.onAllNodes(hasText(text(InspectionsR.string.inspections_feeding_action))).onFirst().performClick()
+        composeRule.waitForText(text(InspectionsR.string.inspections_feeding_feed))
+    }
+
+    @Test
+    fun `FD-14 Feeding is there in the simplified and in the extended view`() {
+        composeRule.waitForText("Linde")
+        composeRule.onNode(hasText("Linde")).performClick()
+        composeRule.waitForText(text(InspectionsR.string.inspections_feeding_action))
+
+        composeRule.seed { settings.setExtendedView(true) }
+
+        composeRule.waitForText(text(InspectionsR.string.inspections_feeding_action))
+        composeRule.onAllNodes(hasText(text(InspectionsR.string.inspections_feeding_action))).onFirst().assertExists()
     }
 }

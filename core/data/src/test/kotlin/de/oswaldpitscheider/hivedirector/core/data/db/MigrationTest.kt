@@ -656,4 +656,27 @@ class MigrationTest {
         }
         db.close()
     }
+
+    @Test
+    fun `FD-15 migration 25 to 26 adds the feedings table and the feeding columns of the templates, empty, and keeps the templates`() {
+        helper.createDatabase(DB_NAME, 25).apply {
+            execSQL(
+                "INSERT INTO template (kind, name, position, quickAction, product, dose, id, version, updatedAt, updatedBy, syncedVersion) " +
+                    "VALUES ('TREATMENT', 'Oxal', 0, 1, 'Oxalsäure', '50 ml', 't1', 4, 1760000000000, 'd1', 4)",
+            )
+            close()
+        }
+
+        val db = helper.runMigrationsAndValidate(DB_NAME, 26, true, *HiveDirectorDatabase.MIGRATIONS)
+
+        db.query("SELECT name, product, feed, unit, amountMilli, version, syncedVersion FROM template").use {
+            it.moveToFirst()
+            assertEquals(listOf("Oxal", "Oxalsäure", null, null, null, "4", "4"), (0 until it.columnCount).map(it::getString))
+        }
+        db.query("SELECT COUNT(*) FROM feeding").use {
+            it.moveToFirst()
+            assertEquals(0, it.getInt(0))
+        }
+        db.close()
+    }
 }

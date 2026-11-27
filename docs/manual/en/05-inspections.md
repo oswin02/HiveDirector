@@ -19,7 +19,7 @@ An **inspection** records what you saw when you opened a hive. From the inspecti
 
 ![Recording an inspection](../../screenshots/en-8-inspection-edit.png)
 
-> **Note:** Combs, honey supers and drone frames given and taken are not entered here but with **Combs and boxes** on the page of the colony (see "Colonies").
+> **Note:** Combs, honey supers and drone frames given and taken are not entered here but with **Combs and boxes** on the page of the colony, and what you fed with **Feeding** (see "Colonies").
 
 > **Tip:** You do not need decimals for the scores. Choose the score that fits best and, if it is in between, a half score. This keeps the numbers comparable over the years.
 

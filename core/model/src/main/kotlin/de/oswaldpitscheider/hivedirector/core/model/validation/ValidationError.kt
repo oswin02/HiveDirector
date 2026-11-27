@@ -109,6 +109,15 @@ enum class ValidationError {
     /** CB-02: every row at 0 and no drone brood cut. */
     COMB_CHANGE_EMPTY,
 
+    /** FD-04: a feeding without a feed. */
+    FEED_MISSING,
+
+    /** FD-04: an amount of 0 or less, above 100 or with more than two decimals. */
+    FEEDING_AMOUNT_INVALID,
+
+    /** FD-04: a product of more than 40 characters. */
+    FEEDING_PRODUCT_TOO_LONG,
+
     /** CB-04: the days until the task to cut drone brood are not 1 to 60. */
     REMINDER_DAYS_OUT_OF_RANGE,
     BROOD_FRAMES_OUT_OF_RANGE,

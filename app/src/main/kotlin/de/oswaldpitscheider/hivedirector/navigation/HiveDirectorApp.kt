@@ -65,9 +65,13 @@ import de.oswaldpitscheider.hivedirector.feature.hives.colony.SelectingActions
 import de.oswaldpitscheider.hivedirector.feature.hives.hivesEntries
 import de.oswaldpitscheider.hivedirector.feature.hives.migrate.MigrateSource
 import de.oswaldpitscheider.hivedirector.feature.inspections.CombChangeEditRoute
+import de.oswaldpitscheider.hivedirector.feature.inspections.FeedingEditRoute
+import de.oswaldpitscheider.hivedirector.feature.inspections.FeedingsRoute
 import de.oswaldpitscheider.hivedirector.feature.inspections.InspectionEditRoute
 import de.oswaldpitscheider.hivedirector.feature.inspections.combs.ColonyBoxes
 import de.oswaldpitscheider.hivedirector.feature.inspections.combs.CombChangeHistoryRow
+import de.oswaldpitscheider.hivedirector.feature.inspections.feeding.ColonyFeedings
+import de.oswaldpitscheider.hivedirector.feature.inspections.feeding.FeedingHistoryRow
 import de.oswaldpitscheider.hivedirector.feature.inspections.edit.InspectionTemplateFields
 import de.oswaldpitscheider.hivedirector.feature.inspections.history.ColonyNextInspection
 import de.oswaldpitscheider.hivedirector.feature.inspections.history.ColonyTraits
@@ -286,6 +290,7 @@ fun HiveDirectorApp(
                         harvest = { entry, batch -> HarvestHistoryRow(entry, batch) },
                         removal = { HarvestRemovalHistoryRow(it, onOpen = { backStack.navigate(RemovalEditRoute(it.colonyId, it.meta.id)) }) },
                         combChange = { CombChangeHistoryRow(it, onOpen = { id -> backStack.navigate(CombChangeEditRoute(it.colonyId, id)) }) },
+                        feeding = { FeedingHistoryRow(it, onOpen = { id -> backStack.navigate(FeedingEditRoute(it.colonyId, id)) }) },
                     ),
                     beesSwitch = { BeesSwitch(state.selected, onSelect = backStack::select) },
                     formColony = { backStack.navigate(ColonyFormationRoute(it)) },
@@ -308,6 +313,7 @@ fun HiveDirectorApp(
                     back = { backStack.back() },
                     takePhoto = { backStack.navigate(PhotoCaptureRoute(it)) },
                     openSync = { backStack.navigate(SyncRoute) },
+                    openFeeding = { colonyId, id -> backStack.navigate(FeedingEditRoute(colonyId, id)) },
                 )
                 remindersEntries(
                     navigate = backStack::navigate,
@@ -386,8 +392,8 @@ fun HiveDirectorApp(
 private val ColonyActionPadding = PaddingValues(horizontal = 8.dp)
 
 /**
- * HM-44 (ADR 0081): the frequent actions of the colony detail below its header: "Record inspection", then treatment,
- * task and removal side by side, the next inspection due and the quick actions (TP-10, TP-11).
+ * HM-44 (ADR 0081): the frequent actions of the colony detail below its header: "Record inspection", then combs and boxes
+ * and treatment, feeding and task, and removal, the next inspection due and the quick actions (TP-10, TP-11).
  */
 @Composable
 private fun ColonyActions(colonyId: UUID, navigate: (NavKey) -> Unit) {
@@ -404,15 +410,21 @@ private fun ColonyActions(colonyId: UUID, navigate: (NavKey) -> Unit) {
                 Text(stringResource(RemindersR.string.reminders_colony_action_treatment), maxLines = 1)
             }
         }
+        // FD-03: feeding next to the task.
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+            OutlinedButton(onClick = { navigate(FeedingEditRoute(colonyId, null)) }, modifier = Modifier.weight(1f), contentPadding = ColonyActionPadding) {
+                Text(stringResource(InspectionsR.string.inspections_feeding_action), maxLines = 1)
+            }
             OutlinedButton(onClick = { navigate(TaskEditRoute(null, TaskSubject.Colony(colonyId))) }, modifier = Modifier.weight(1f), contentPadding = ColonyActionPadding) {
                 Text(stringResource(RemindersR.string.reminders_colony_action_task), maxLines = 1)
             }
-            // HV-18: only when the hive type allows removals.
-            RecordRemovalButton(colonyId, onRecord = { navigate(RemovalEditRoute(colonyId, null)) }, modifier = Modifier.weight(1f), contentPadding = ColonyActionPadding)
         }
+        // HV-18: only when the hive type allows removals.
+        RecordRemovalButton(colonyId, onRecord = { navigate(RemovalEditRoute(colonyId, null)) }, modifier = Modifier.fillMaxWidth(), contentPadding = ColonyActionPadding)
         // CB-07: the honey supers and drone frames in the colony.
         ColonyBoxes(colonyId)
+        // FD-10: what the colony was fed this year.
+        ColonyFeedings(colonyId, onOpen = { navigate(FeedingsRoute(colonyId)) })
         ColonyNextInspection(colonyId)
         ColonyQuickActions(colonyId, onOpenTreatmentForm = { navigate(TreatmentEditRoute(colonyId, null, it)) })
     }

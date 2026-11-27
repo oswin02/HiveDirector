@@ -6,6 +6,7 @@ import de.oswaldpitscheider.hivedirector.core.model.MedicinePurchase
 import de.oswaldpitscheider.hivedirector.core.model.Colony
 import de.oswaldpitscheider.hivedirector.core.model.ColonyFormation
 import de.oswaldpitscheider.hivedirector.core.model.CombChange
+import de.oswaldpitscheider.hivedirector.core.model.Feeding
 import de.oswaldpitscheider.hivedirector.core.model.ColonyPlacement
 import de.oswaldpitscheider.hivedirector.core.model.Contact
 import de.oswaldpitscheider.hivedirector.core.model.Booking
@@ -97,6 +98,7 @@ internal object RecordSubjects {
             is KoerungResult -> named(record.queenId)
             is ColonyFormation -> named(record.colonyId)
             is CombChange -> named(record.colonyId)
+            is Feeding -> named(record.colonyId)
             is BookingSubcategory -> record.name
             is Product -> record.name
             // Money and customers name nothing in notices: they show on devices of the operation's staff too (BU-12, ER-02).
@@ -129,6 +131,7 @@ internal object RecordSubjects {
         is KoerungResult -> record.date
         is ColonyFormation -> record.date
         is CombChange -> record.date
+        is Feeding -> record.date
         is Booking -> record.date
         is Sale -> record.date
         is HoneyCorrection -> record.date

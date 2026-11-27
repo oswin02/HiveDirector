@@ -19,7 +19,7 @@ Eine **Durchsicht** hält fest, was du beim Öffnen einer Beute gesehen hast. Au
 
 ![Eine Durchsicht erfassen](../../screenshots/de-8-inspection-edit.png)
 
-> **Hinweis:** Gegebene und genommene Waben, Honigräume und Baurahmen trägst du nicht hier, sondern mit **Waben und Zargen** auf der Seite des Volks ein (siehe „Völker“).
+> **Hinweis:** Gegebene und genommene Waben, Honigräume und Baurahmen trägst du nicht hier, sondern mit **Waben und Zargen** auf der Seite des Volks ein, was du gefüttert hast, mit **Fütterung** (siehe „Völker“).
 
 > **Tipp:** Für die Bewertung brauchst du keine Kommazahlen. Wähle die Note, die am besten passt, und, wenn es dazwischen liegt, eine halbe Note. So bleiben die Zahlen über die Jahre vergleichbar.
 

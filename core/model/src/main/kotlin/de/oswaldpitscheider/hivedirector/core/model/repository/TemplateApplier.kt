@@ -13,6 +13,9 @@ sealed interface SavedRecord {
     data class Task(override val id: UUID) : SavedRecord
 
     data class Inspection(override val id: UUID) : SavedRecord
+
+    /** FD-13 */
+    data class Feeding(override val id: UUID) : SavedRecord
 }
 
 /** One record made from a template for [colonyId]; [version] is the one it was saved with. */

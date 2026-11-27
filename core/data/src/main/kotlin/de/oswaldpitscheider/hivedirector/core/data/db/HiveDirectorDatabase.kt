@@ -61,6 +61,7 @@ import java.util.UUID
         KoerungResultEntity::class,
         ColonyFormationEntity::class,
         CombChangeEntity::class,
+        FeedingEntity::class,
     ],
     version = HiveDirectorDatabase.VERSION,
     exportSchema = true,
@@ -135,13 +136,14 @@ abstract class HiveDirectorDatabase : RoomDatabase() {
     abstract fun koerungResultDao(): KoerungResultDao
     abstract fun colonyFormationDao(): ColonyFormationDao
     abstract fun combChangeDao(): CombChangeDao
+    abstract fun feedingDao(): FeedingDao
 
     abstract fun syncDao(): SyncDao
 
     abstract fun viewDao(): ViewDao
 
     companion object {
-        const val VERSION = 25
+        const val VERSION = 26
 
         /** LO-08: a colony's name becomes optional. SQLite cannot drop NOT NULL, so the table is rebuilt. */
         private val MIGRATION_1_2 = object : Migration(1, 2) {
@@ -670,6 +672,24 @@ abstract class HiveDirectorDatabase : RoomDatabase() {
             }
         }
 
-        val MIGRATIONS: Array<Migration> = arrayOf(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9, MIGRATION_9_10, MIGRATION_10_11, MIGRATION_11_12, MIGRATION_12_13, MIGRATION_13_14, MIGRATION_14_15, MIGRATION_15_16, MIGRATION_16_17, MIGRATION_17_18, MIGRATION_18_19, MIGRATION_19_20, MIGRATION_20_21, MIGRATION_21_22, MIGRATION_22_23, MIGRATION_23_24, MIGRATION_24_25)
+        /** FD-15: no feedings yet, and no template has the feeding fields. */
+        private val MIGRATION_25_26 = object : Migration(25, 26) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    "CREATE TABLE IF NOT EXISTS `feeding` (`colonyId` TEXT NOT NULL, `hiveId` TEXT, `date` TEXT NOT NULL, `feed` TEXT NOT NULL, " +
+                        "`unit` TEXT NOT NULL, `product` TEXT, `amountMilli` INTEGER, `personId` TEXT, `notes` TEXT, `id` TEXT NOT NULL, " +
+                        "`version` INTEGER NOT NULL, `updatedAt` INTEGER NOT NULL, `updatedBy` TEXT NOT NULL, `deletedAt` INTEGER, " +
+                        "`syncedVersion` INTEGER, PRIMARY KEY(`id`))",
+                )
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_feeding_colonyId` ON `feeding` (`colonyId`)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_feeding_hiveId` ON `feeding` (`hiveId`)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_feeding_personId` ON `feeding` (`personId`)")
+                db.execSQL("ALTER TABLE `template` ADD COLUMN `feed` TEXT")
+                db.execSQL("ALTER TABLE `template` ADD COLUMN `unit` TEXT")
+                db.execSQL("ALTER TABLE `template` ADD COLUMN `amountMilli` INTEGER")
+            }
+        }
+
+        val MIGRATIONS: Array<Migration> = arrayOf(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9, MIGRATION_9_10, MIGRATION_10_11, MIGRATION_11_12, MIGRATION_12_13, MIGRATION_13_14, MIGRATION_14_15, MIGRATION_15_16, MIGRATION_16_17, MIGRATION_17_18, MIGRATION_18_19, MIGRATION_19_20, MIGRATION_20_21, MIGRATION_21_22, MIGRATION_22_23, MIGRATION_23_24, MIGRATION_24_25, MIGRATION_25_26)
     }
 }

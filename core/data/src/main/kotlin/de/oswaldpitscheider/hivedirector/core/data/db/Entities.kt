@@ -157,6 +157,21 @@ data class CombChangeEntity(
     val notes: String?,
 )
 
+/** Since version 26 (FD-04): feed given to a colony; [amountMilli] is in thousandths of the unit. */
+@Entity(tableName = "feeding", primaryKeys = ["id"], indices = [Index("colonyId"), Index("hiveId"), Index("personId")])
+data class FeedingEntity(
+    @Embedded val meta: MetaColumns,
+    val colonyId: UUID,
+    val hiveId: UUID?,
+    val date: LocalDate,
+    val feed: String,
+    val unit: String,
+    val product: String?,
+    val amountMilli: Int?,
+    val personId: UUID?,
+    val notes: String?,
+)
+
 /** Since version 21 (CF-09): how a colony was formed. */
 @Entity(tableName = "colony_formation", primaryKeys = ["id"], indices = [Index("colonyId")])
 data class ColonyFormationEntity(
@@ -474,6 +489,10 @@ data class TemplateEntity(
     val gentleness: Int?,
     val calmness: Int?,
     val swarmTendency: Int?,
+    /** Since version 26 (FD-12): the feeding fields; `product` is shared with the treatment. */
+    val feed: String?,
+    val unit: String?,
+    val amountMilli: Int?,
 )
 
 /** Since version 3 (WA-01). */

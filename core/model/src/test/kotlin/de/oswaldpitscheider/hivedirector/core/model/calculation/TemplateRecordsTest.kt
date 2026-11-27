@@ -1,9 +1,12 @@
 package de.oswaldpitscheider.hivedirector.core.model.calculation
 
+import de.oswaldpitscheider.hivedirector.core.model.FeedKind
+import de.oswaldpitscheider.hivedirector.core.model.FeedUnit
 import de.oswaldpitscheider.hivedirector.core.model.TraitScore
 import de.oswaldpitscheider.hivedirector.core.model.QueenCells
 import de.oswaldpitscheider.hivedirector.core.model.Scale1to5
 import de.oswaldpitscheider.hivedirector.core.model.TemplateContent
+import de.oswaldpitscheider.hivedirector.core.model.validation.FeedingInput
 import de.oswaldpitscheider.hivedirector.core.model.validation.InspectionInput
 import de.oswaldpitscheider.hivedirector.core.model.validation.TaskInput
 import de.oswaldpitscheider.hivedirector.core.model.validation.TreatmentInput
@@ -65,5 +68,22 @@ class TemplateRecordsTest {
         val input = TemplateRecords.inspection(content, colony, LocalDate.of(2026, 5, 1), personId = null)
 
         assertEquals(listOf(8, 7, 5), listOf(input.gentleness, input.calmness, input.swarmTendency))
+    }
+
+    @Test
+    fun `FD-13 a feeding starts today with the values of the template and this device's person`() {
+        val syrup = TemplateContent.Feeding(FeedKind.SYRUP_3_2, null, "Apiinvert", 5_000, "Herbst")
+
+        assertEquals(
+            FeedingInput(colony, today, FeedKind.SYRUP_3_2, null, "Apiinvert", 5_000, me, "Herbst"),
+            TemplateRecords.feeding(syrup, colony, today, me),
+        )
+    }
+
+    @Test
+    fun `FD-13 the unit of a template of the feed other is kept`() {
+        val other = TemplateContent.Feeding(FeedKind.OTHER, FeedUnit.LITRE, null, null, null)
+
+        assertEquals(FeedingInput(colony, today, FeedKind.OTHER, FeedUnit.LITRE, personId = me), TemplateRecords.feeding(other, colony, today, me))
     }
 }

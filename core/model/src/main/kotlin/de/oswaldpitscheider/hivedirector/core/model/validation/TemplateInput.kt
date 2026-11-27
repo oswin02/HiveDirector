@@ -1,5 +1,8 @@
 package de.oswaldpitscheider.hivedirector.core.model.validation
 
+import de.oswaldpitscheider.hivedirector.core.model.FeedKind
+import de.oswaldpitscheider.hivedirector.core.model.FeedUnit
+import de.oswaldpitscheider.hivedirector.core.model.Feeding
 import de.oswaldpitscheider.hivedirector.core.model.QueenCells
 import de.oswaldpitscheider.hivedirector.core.model.RecordMeta
 import de.oswaldpitscheider.hivedirector.core.model.Scale1to5
@@ -33,6 +36,7 @@ data class TemplateInput(
                     c.strength?.value, c.broodFrames, c.eggsSeen, c.openBroodSeen, c.cappedBroodSeen, c.queenSeen, c.queenCells,
                     c.queenlessSuspected, c.foodStores?.value, c.notes, c.gentleness?.halves, c.calmness?.halves, c.swarmTendency?.halves,
                 )
+                is TemplateContent.Feeding -> FeedingTemplateInput(c.feed, c.unit, c.product, c.amountMilli, c.notes)
             },
         )
     }
@@ -114,5 +118,25 @@ data class InspectionTemplateInput(
                 swarmTendency = swarmTendency?.let(::TraitScore),
             )
         }
+    }
+}
+
+/** FD-12: the unit is only read for [FeedKind.OTHER] (FD-02). */
+data class FeedingTemplateInput(
+    val feed: FeedKind? = null,
+    val unit: FeedUnit? = null,
+    val product: String? = null,
+    val amountMilli: Int? = null,
+    val notes: String? = null,
+) : TemplateContentInput {
+    override fun toContent(): Validated<TemplateContent> = validate {
+        val feed = required(feed, ValidationError.FEED_MISSING)
+        val product = normalizeText(product)
+        check((product?.length ?: 0) <= Feeding.PRODUCT_MAX_LENGTH, ValidationError.FEEDING_PRODUCT_TOO_LONG)
+        check(
+            amountMilli == null || (amountMilli in Feeding.AMOUNT_MILLI_RANGE && amountMilli % Feeding.AMOUNT_MILLI_STEP == 0),
+            ValidationError.FEEDING_AMOUNT_INVALID,
+        )
+        thenBuild { TemplateContent.Feeding(feed.value, unit.takeIf { feed.value == FeedKind.OTHER }, product, amountMilli, normalizeText(notes)) }
     }
 }

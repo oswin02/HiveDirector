@@ -18,6 +18,10 @@ How to write entries (docs/04-architecture/tech-stack-and-build.md#release-notes
 
 ### Deutsch
 
+#### Neu
+- Fütterung: Auf der Seite des Volks hältst du mit **Fütterung** fest, was du gegeben hast – Zuckerlösung, Invertsirup, Futterteig, Honig, Pollenersatz oder anderes, mit Produkt und Menge in Litern oder Kilogramm. Auf Wunsch erinnert dich die App ans Nachfüttern. Das Volk zeigt, was es dieses Jahr bekam, und eine Liste nach Jahren fasst die Mengen je Futter zusammen.
+- Vorlagen gibt es jetzt auch für Fütterungen: als Schnellaktion, für ausgewählte Völker am Bienenstand und beim Scannen von Beute zu Beute.
+
 #### Verbessert
 - Fotos und Belege laden sich nicht mehr alle aufs Telefon: Die App lädt selbst nur die dieser und der letzten Saison (einstellbar in der Synchronisierung: letzte 3 Jahre oder alle). Ältere zeigen „Zum Laden antippen“.
 
@@ -25,6 +29,10 @@ How to write entries (docs/04-architecture/tech-stack-and-build.md#release-notes
 - „Über die App“ und der Store-Eintrag sagen nichts mehr darüber, wie lange es Sicherheitsupdates gibt.
 
 ### English
+
+#### New
+- Feeding: on the page of a colony, **Feeding** records what you gave – sugar syrup, invert syrup, fondant, honey, pollen substitute or other, with product and amount in litres or kilograms. If you like, the app reminds you to feed again. The colony shows what it was fed this year, and a list by year adds up the amounts per feed.
+- Templates now also exist for feedings: as a quick action, for the colonies selected at an apiary and when scanning hive after hive.
 
 #### Improved
 - Photos and receipts no longer all load onto every phone: the app loads by itself only those of this and last season (changeable in sync: last 3 years or all). Older ones show "Tap to load".

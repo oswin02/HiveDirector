@@ -7,6 +7,9 @@ enum class TemplateKind(override val code: String) : StableCode {
     TREATMENT("TREATMENT"),
     TASK("TASK"),
     INSPECTION("INSPECTION"),
+
+    /** FD-12 */
+    FEEDING("FEEDING"),
     ;
 
     companion object {
@@ -15,7 +18,7 @@ enum class TemplateKind(override val code: String) : StableCode {
 }
 
 /**
- * A prepared treatment, task or inspection (TP-01). Records made from it are ordinary records and do not refer to it
+ * A prepared treatment, task, inspection or feeding (TP-01, FD-12). Records made from it are ordinary records and do not refer to it
  * (TP-05). Its [content] holds only the fields of its kind.
  */
 data class Template(
@@ -87,5 +90,17 @@ sealed interface TemplateContent {
         val swarmTendency: TraitScore? = null,
     ) : TemplateContent {
         override val kind: TemplateKind get() = TemplateKind.INSPECTION
+    }
+
+    /** FD-12: the feed, for [FeedKind.OTHER] its unit, the product and the amount of a feeding. */
+    data class Feeding(
+        val feed: FeedKind,
+        /** FD-02: only kept for [FeedKind.OTHER]. */
+        val unit: FeedUnit? = null,
+        val product: String? = null,
+        val amountMilli: Int? = null,
+        override val notes: String? = null,
+    ) : TemplateContent {
+        override val kind: TemplateKind get() = TemplateKind.FEEDING
     }
 }

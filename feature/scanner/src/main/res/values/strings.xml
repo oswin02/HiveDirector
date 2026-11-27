@@ -57,6 +57,7 @@
     <string name="scanner_template_kind_treatment">Treatment</string>
     <string name="scanner_template_kind_task">Task</string>
     <string name="scanner_template_kind_inspection">Inspection</string>
+    <string name="scanner_template_kind_feeding">Feeding</string>
     <string name="scanner_template_withdrawal_days">Withdrawal days</string>
     <string name="scanner_template_withdrawal_days_hint">Take them from the product label. They apply to every colony you scan.</string>
     <string name="scanner_template_error_days_missing">Enter the withdrawal days.</string>

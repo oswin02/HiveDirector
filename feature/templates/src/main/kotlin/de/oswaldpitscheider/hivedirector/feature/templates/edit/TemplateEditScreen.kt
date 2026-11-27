@@ -16,14 +16,19 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import de.oswaldpitscheider.hivedirector.core.model.FeedKind
+import de.oswaldpitscheider.hivedirector.core.model.FeedUnit
+import de.oswaldpitscheider.hivedirector.core.model.Feeding
 import de.oswaldpitscheider.hivedirector.core.model.Template
 import de.oswaldpitscheider.hivedirector.core.model.TemplateKind
 import de.oswaldpitscheider.hivedirector.core.model.validation.InspectionTemplateInput
 import de.oswaldpitscheider.hivedirector.core.ui.component.AppTopBar
 import de.oswaldpitscheider.hivedirector.core.ui.component.ConfirmDeleteDialog
+import de.oswaldpitscheider.hivedirector.core.ui.component.DropdownField
 import de.oswaldpitscheider.hivedirector.core.ui.component.FormActions
 import de.oswaldpitscheider.hivedirector.core.ui.component.FormTextField
 import de.oswaldpitscheider.hivedirector.core.ui.component.PersonField
@@ -31,6 +36,7 @@ import de.oswaldpitscheider.hivedirector.core.ui.component.SwitchRow
 import de.oswaldpitscheider.hivedirector.core.ui.layout.ReadableScaffold
 import de.oswaldpitscheider.hivedirector.core.ui.state.LoadingIndicator
 import de.oswaldpitscheider.hivedirector.feature.templates.R
+import de.oswaldpitscheider.hivedirector.feature.templates.amountLabel
 import de.oswaldpitscheider.hivedirector.feature.templates.label
 import de.oswaldpitscheider.hivedirector.feature.templates.message
 import java.util.UUID
@@ -94,6 +100,7 @@ internal fun TemplateEditScreen(
                         Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
                     }
                 }
+                TemplateKind.FEEDING -> FeedingFields(state, messages, update)
             }
             FormTextField(
                 label = stringResource(R.string.templates_notes),
@@ -188,5 +195,41 @@ private fun TaskFields(
         options = persons,
         selected = form.personId,
         onSelect = { update(form.copy(personId = it)) },
+    )
+}
+
+/** FD-12: the feed, for "other" its unit, the product and the amount. */
+@Composable
+private fun FeedingFields(state: TemplateEditState, messages: Map<TemplateField, String>, update: (TemplateForm) -> Unit) {
+    val form = state.form
+    DropdownField(
+        label = stringResource(R.string.templates_feed),
+        options = listOf<Pair<FeedKind?, String>>(null to stringResource(R.string.templates_feed_choose)) +
+            FeedKind.entries.map { it to stringResource(it.label()) },
+        selected = form.feed,
+        onSelect = { update(form.copy(feed = it)) },
+        error = messages[TemplateField.FEED],
+    )
+    if (state.unitChoosable) {
+        DropdownField(
+            label = stringResource(R.string.templates_feed_unit),
+            options = FeedUnit.entries.map { it to stringResource(it.label()) },
+            selected = form.feedUnit,
+            onSelect = { update(form.copy(feedUnit = it)) },
+        )
+    }
+    FormTextField(
+        label = stringResource(R.string.templates_feed_product),
+        value = form.product,
+        onValueChange = { update(form.copy(product = it)) },
+        error = messages[TemplateField.PRODUCT],
+        maxLength = Feeding.PRODUCT_MAX_LENGTH,
+    )
+    FormTextField(
+        label = stringResource(state.unit?.amountLabel() ?: R.string.templates_feed_amount),
+        value = form.amount,
+        onValueChange = { update(form.copy(amount = it)) },
+        error = messages[TemplateField.AMOUNT],
+        keyboardType = KeyboardType.Decimal,
     )
 }

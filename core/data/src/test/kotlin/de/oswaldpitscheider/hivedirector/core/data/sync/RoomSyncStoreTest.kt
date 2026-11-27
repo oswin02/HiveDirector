@@ -24,6 +24,7 @@ import de.oswaldpitscheider.hivedirector.core.data.db.toEntity
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import de.oswaldpitscheider.hivedirector.core.data.DatabaseTest
 import de.oswaldpitscheider.hivedirector.core.data.repository.RoomCombChangeRepository
+import de.oswaldpitscheider.hivedirector.core.data.repository.RoomFeedingRepository
 import de.oswaldpitscheider.hivedirector.core.data.repository.RoomColonyRepository
 import de.oswaldpitscheider.hivedirector.core.data.repository.RoomContactRepository
 import de.oswaldpitscheider.hivedirector.core.model.Apiary
@@ -56,6 +57,9 @@ import de.oswaldpitscheider.hivedirector.core.model.BreedingAssessment
 import de.oswaldpitscheider.hivedirector.core.model.ColonyFormation
 import de.oswaldpitscheider.hivedirector.core.model.CombChange
 import de.oswaldpitscheider.hivedirector.core.model.CombChanges
+import de.oswaldpitscheider.hivedirector.core.model.FeedKind
+import de.oswaldpitscheider.hivedirector.core.model.FeedUnit
+import de.oswaldpitscheider.hivedirector.core.model.Feeding
 import de.oswaldpitscheider.hivedirector.core.model.FormationKind
 import de.oswaldpitscheider.hivedirector.core.model.KoerungCount
 import de.oswaldpitscheider.hivedirector.core.model.QueenGiven
@@ -339,6 +343,27 @@ class RoomSyncStoreTest : DatabaseTest() {
         assertEquals(0, store.observeUnsynced().first())
         RoomCombChangeRepository(db, clock, ids, devices) { ZoneOffset.UTC }
             .delete(record.meta.id)
+        assertEquals(1, store.observeUnsynced().first())
+    }
+
+    @Test
+    fun `FD-15 feedings and feeding templates are saved from the file and read back, one changed here counts as unsynced`() = runTest {
+        val colony = Colony(RecordMeta(ids.newId(), 1, now, device, null), "Linde")
+        val record = Feeding(
+            RecordMeta(ids.newId(), 1, now, device, null), colony.meta.id, ids.newId(), LocalDate.of(2026, 9, 1), FeedKind.OTHER, FeedUnit.LITRE,
+            product = "Eigenmischung", amountMilli = 12_500, personId = ids.newId(), notes = "Einfütterung",
+        )
+        val template = Template(
+            RecordMeta(ids.newId(), 1, now, device, null), "Futterteig", 0, true,
+            TemplateContent.Feeding(FeedKind.FONDANT, null, "Apifonda", 2_000, "Winter"),
+        )
+        val items = listOf(SyncItem.Live(colony), SyncItem.Live(record), SyncItem.Live(template))
+
+        store.save(items, LocalRecords.NONE, purgeBefore = now.minusSeconds(1))
+
+        assertEquals(items.toSet(), store.read().items.toSet())
+        assertEquals(0, store.observeUnsynced().first())
+        RoomFeedingRepository(db, clock, ids, devices) { ZoneOffset.UTC }.delete(record.meta.id)
         assertEquals(1, store.observeUnsynced().first())
     }
 

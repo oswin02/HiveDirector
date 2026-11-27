@@ -58,10 +58,10 @@ Die App meldet Fälliges an seinem Tag zur eingestellten Uhrzeit (voreingestellt
 
 ## Vorlagen
 
-Eine **Vorlage** hält eine Behandlung, eine Aufgabe oder eine Durchsicht fest, die du oft brauchst. Du findest sie unter **Mehr** → **Vorlagen**.
+Eine **Vorlage** hält eine Behandlung, eine Aufgabe, eine Durchsicht oder eine Fütterung fest, die du oft brauchst. Du findest sie unter **Mehr** → **Vorlagen**.
 
 1. Tippe auf **Vorlage hinzufügen** und wähle die Art. Sie lässt sich später nicht mehr ändern.
-2. Gib den **Namen** und die Felder der Art ein. Bei einer Behandlung bleibt die **Wartezeit in Tagen** leer, wenn du sie jedes Mal neu eingeben willst. Die Zahl steht auf der Packungsbeilage.
+2. Gib den **Namen** und die Felder der Art ein. Bei einer Behandlung bleibt die **Wartezeit in Tagen** leer, wenn du sie jedes Mal neu eingeben willst. Die Zahl steht auf der Packungsbeilage. Bei einer Fütterung wählst du das **Futter** und gibst, wenn du magst, Produkt und Menge ein.
 3. Mit **Als Schnellaktion anzeigen** erscheint die Vorlage als Knopf auf der Seite des Volks.
 4. Die Reihenfolge änderst du mit **Nach oben** und **Nach unten**.
 

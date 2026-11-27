@@ -3,6 +3,9 @@ package de.oswaldpitscheider.hivedirector.core.data.diagnostics
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import de.oswaldpitscheider.hivedirector.core.data.DatabaseTest
 import de.oswaldpitscheider.hivedirector.core.data.repository.RoomColonyRepository
+import de.oswaldpitscheider.hivedirector.core.data.repository.RoomFeedingRepository
+import de.oswaldpitscheider.hivedirector.core.model.validation.FeedingInput
+import de.oswaldpitscheider.hivedirector.core.model.FeedKind
 import de.oswaldpitscheider.hivedirector.core.data.repository.RoomContactRepository
 import de.oswaldpitscheider.hivedirector.core.data.repository.RoomQueenRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.QueenPlacing
@@ -110,6 +113,21 @@ class RecordChangeTrailTest : DatabaseTest() {
 
         assertTrue(log.steps.any { it.contains("colony_formation") })
         assertFalse(log.steps.any { it.contains("Ableger") || it.contains("Hang") || it.contains("Mutter") })
+    }
+
+    @Test
+    fun `FD-16 a feeding leaves its kind in the trail, without product, amount or notes`() = runBlocking {
+        val colonies = RoomColonyRepository(db, clock, ids, devices) { ZoneOffset.UTC }
+        val linde = (colonies.create(ColonyInput("Linde")) as WriteResult.Saved<Colony>).value
+        RecordChangeTrail(db, log).start(scope)
+        delay(200)
+        val feedings = RoomFeedingRepository(db, clock, ids, devices) { ZoneOffset.UTC }
+
+        feedings.create(FeedingInput(linde.meta.id, LocalDate.parse("2026-06-15"), FeedKind.SYRUP_3_2, null, "Apiinvert", 5_250, notes = "Herbst am Hang"))
+        awaitSteps(1)
+
+        assertEquals(listOf("Changed feeding"), log.steps.toList())
+        assertFalse(log.steps.any { it.contains("Apiinvert") || it.contains("5") || it.contains("Hang") || it.contains("Linde") })
     }
 
     @Test

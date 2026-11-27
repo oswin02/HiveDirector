@@ -45,9 +45,9 @@ An einem Bienenstand kannst du Völker auswählen: lange auf ein Volk drücken, 
 Die Seite ist nach dem geordnet, was du am häufigsten brauchst:
 
 1. **Oben** stehen das Königinnen-Abzeichen, der Name, die Beute, der Bienenstand und der Status, darunter eine laufende Wartezeit.
-2. **Die Aktionen:** **Durchsicht erfassen** als großer Knopf, darunter **Waben und Zargen** und **Behandlung**, darunter **Aufgabe** und **Entnahme** (nicht bei Beutentypen ohne Entnahme, etwa einem Ablegerkasten). Darunter stehen die **Honigräume** und **Baurahmen** im Volk, wann die nächste Durchsicht fällig ist, und deine Schnellaktionen.
+2. **Die Aktionen:** **Durchsicht erfassen** als großer Knopf, darunter **Waben und Zargen** und **Behandlung**, darunter **Fütterung** und **Aufgabe** und darunter **Entnahme** (nicht bei Beutentypen ohne Entnahme, etwa einem Ablegerkasten). Darunter stehen die **Honigräume** und **Baurahmen** im Volk, was das Volk dieses Jahr gefüttert bekam, wann die nächste Durchsicht fällig ist, und deine Schnellaktionen.
 3. **Offene Aufgaben** des Volks.
-4. **Zuletzt:** die letzten fünf Einträge am Volk in einer Liste, die neuesten zuerst: Durchsichten, Waben und Zargen, Behandlungen, Entnahmen, Ernte und Beutenwechsel; Durchsichten und Behandlungen mit Stand und Person. Ein Tipp öffnet den Eintrag.
+4. **Zuletzt:** die letzten fünf Einträge am Volk in einer Liste, die neuesten zuerst: Durchsichten, Waben und Zargen, Fütterungen, Behandlungen, Entnahmen, Ernte und Beutenwechsel; Durchsichten und Behandlungen mit Stand und Person. Ein Tipp öffnet den Eintrag.
 5. **Die Angaben** zum Volk: Beute, Herkunft, Intervall und Notizen.
 6. **Weiter unten** das Seltenere: die Honigernte, die Königin, Varroa-Tests, Beurteilung, Ertrag, die Merkmale des Jahres, die Völkerbildung und die letzten Beuten.
 7. **Ganz unten** **Umsetzen**, **Volk bilden** und **Bearbeiten**.
@@ -60,7 +60,7 @@ Die Seite ist nach dem geordnet, was du am häufigsten brauchst:
 
 ### Der Verlauf
 
-Mit **Alle anzeigen** unter **Zuletzt** öffnest du den **Verlauf**: alle Durchsichten, Waben und Zargen, Behandlungen, Honigentnahmen, Ernteposten und Beutenwechsel des Volks in einer Liste, die neuesten zuerst und nach Jahr gruppiert. Ein Tipp auf eine Durchsicht, einen Eintrag zu Waben und Zargen oder eine Behandlung öffnet ihn zum Bearbeiten.
+Mit **Alle anzeigen** unter **Zuletzt** öffnest du den **Verlauf**: alle Durchsichten, Waben und Zargen, Fütterungen, Behandlungen, Honigentnahmen, Ernteposten und Beutenwechsel des Volks in einer Liste, die neuesten zuerst und nach Jahr gruppiert. Ein Tipp auf eine Durchsicht, einen Eintrag zu Waben und Zargen, eine Fütterung oder eine Behandlung öffnet ihn zum Bearbeiten.
 
 <!-- screen: Colony history -->
 
@@ -82,6 +82,25 @@ Wie auf der Stockkarte hältst du fest, was du dem Volk gegeben oder genommen ha
 Auf der Seite des Volks stehen danach die **Honigräume** und **Baurahmen**, die im Volk sind, etwa „Honigräume: 2“. Die App zählt dafür alle Einträge zusammen. Im Verlauf steht der Eintrag kurz, etwa „+1 HR · +2 MW“ (W Waben, MW Mittelwände, BW Brutwaben, FW Futterwaben, BR Baurahmen, HR Honigräume).
 
 > **Tipp:** Hängst du Brutwaben von einem Volk in ein anderes, trägst du beim einen **−** und beim anderen **+** ein. Für einen Ableger nimmst du besser die Völkerbildung (siehe „Königinnen und Zucht“).
+
+### Fütterung
+
+Du hältst fest, was du einem Volk gefüttert hast, auch ohne Durchsicht:
+
+1. Tippe auf der Seite des Volks auf **Fütterung**.
+2. Das **Datum** ist heute vorgegeben.
+3. Wähle das **Futter**: Zuckerlösung 1:1, Zuckerlösung 3:2, Invertsirup, Futterteig, Honig, Pollenersatz oder Sonstiges. Die Einheit ergibt sich aus dem Futter: Liter bei Sirup und Lösungen, Kilogramm bei Futterteig, Honig und Pollenersatz. Nur bei **Sonstiges** wählst du Liter oder Kilogramm selbst.
+4. Wenn du magst, gib das **Produkt** ein, etwa die Marke, und die **Menge**. Die Menge darf zwei Nachkommastellen haben, etwa 2,5.
+5. Willst du nachfüttern, schalte **Erinnere mich ans Nachfüttern** ein und gib **In Tagen** an. Die App legt dann die Aufgabe **Nachfüttern** für das Volk an.
+6. Tippe auf **Speichern**.
+
+<!-- screen: Feeding -->
+
+Eine Fütterung verschiebt die nächste Durchsicht nicht. Auf der Seite des Volks steht, was das Volk dieses Jahr gefüttert bekam, etwa „Gefüttert 2026: 18 l · 2,5 kg“. Ein Tipp darauf öffnet die Liste der **Fütterungen**, die neuesten zuerst und nach Jahr gruppiert. Jedes Jahr zeigt die Summe je Futter, etwa „Zuckerlösung 3:2: 15 l“.
+
+<!-- screen: Feedings -->
+
+> **Tipp:** Viele Völker bekommen dasselbe Futter? Lege eine Vorlage der Art **Fütterung** an (siehe „Aufgaben und Fälliges“) und wende sie auf die ausgewählten Völker am Bienenstand an oder scanne Beute für Beute.
 
 ### Ein Volk umsetzen
 

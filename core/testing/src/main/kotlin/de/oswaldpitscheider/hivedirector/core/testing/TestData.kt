@@ -7,6 +7,8 @@ import de.oswaldpitscheider.hivedirector.core.model.AttachmentKind
 import de.oswaldpitscheider.hivedirector.core.model.Colony
 import de.oswaldpitscheider.hivedirector.core.model.CombChange
 import de.oswaldpitscheider.hivedirector.core.model.CombChanges
+import de.oswaldpitscheider.hivedirector.core.model.FeedKind
+import de.oswaldpitscheider.hivedirector.core.model.Feeding
 import de.oswaldpitscheider.hivedirector.core.model.QueenGiven
 import de.oswaldpitscheider.hivedirector.core.model.FormationKind
 import de.oswaldpitscheider.hivedirector.core.model.ColonyFormation
@@ -233,3 +235,9 @@ fun batchStock(
     unknownSizeJars: Int = 0,
     lastChange: java.time.Instant = batch.meta.updatedAt,
 ) = de.oswaldpitscheider.hivedirector.core.model.calculation.BatchStock(batch, looseGrams, jars, unknownSizeJars, lastChange)
+
+fun feeding(colony: Colony, date: String, feed: FeedKind, amountMilli: Int? = null, product: String? = null): Feeding =
+    Feeding(
+        meta = testMeta(), colonyId = colony.meta.id, date = LocalDate.parse(date), feed = feed, unit = feed.unitOr(null),
+        product = product, amountMilli = amountMilli,
+    )

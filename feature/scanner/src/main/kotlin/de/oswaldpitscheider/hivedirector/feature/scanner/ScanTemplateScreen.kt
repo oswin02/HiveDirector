@@ -147,6 +147,7 @@ private fun TemplateKind.label(): Int = when (this) {
     TemplateKind.TREATMENT -> R.string.scanner_template_kind_treatment
     TemplateKind.TASK -> R.string.scanner_template_kind_task
     TemplateKind.INSPECTION -> R.string.scanner_template_kind_inspection
+    TemplateKind.FEEDING -> R.string.scanner_template_kind_feeding
 }
 
 private fun ValidationError.message(): Int = when (this) {

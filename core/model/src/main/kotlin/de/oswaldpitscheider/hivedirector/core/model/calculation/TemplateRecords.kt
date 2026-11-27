@@ -1,6 +1,7 @@
 package de.oswaldpitscheider.hivedirector.core.model.calculation
 
 import de.oswaldpitscheider.hivedirector.core.model.TemplateContent
+import de.oswaldpitscheider.hivedirector.core.model.validation.FeedingInput
 import de.oswaldpitscheider.hivedirector.core.model.validation.InspectionInput
 import de.oswaldpitscheider.hivedirector.core.model.validation.TaskInput
 import de.oswaldpitscheider.hivedirector.core.model.validation.TreatmentInput
@@ -48,5 +49,17 @@ object TemplateRecords {
         gentleness = content.gentleness?.halves,
         calmness = content.calmness?.halves,
         swarmTendency = content.swarmTendency?.halves,
+    )
+
+    /** FD-13: [personId] is this device's person (WA-02). The repository adds the hive of the colony (FD-05). */
+    fun feeding(content: TemplateContent.Feeding, colonyId: UUID, today: LocalDate, personId: UUID?): FeedingInput = FeedingInput(
+        colonyId = colonyId,
+        date = today,
+        feed = content.feed,
+        unit = content.unit,
+        product = content.product,
+        amountMilli = content.amountMilli,
+        personId = personId,
+        notes = content.notes,
     )
 }

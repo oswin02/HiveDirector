@@ -132,6 +132,7 @@
     <string name="sync_kind_koerung_result">Körung result</string>
     <string name="sync_kind_colony_formation">Colony formation</string>
     <string name="sync_kind_comb_change">Combs and boxes</string>
+    <string name="sync_kind_feeding">Feeding</string>
     <string name="sync_kind_booking_subcategory">Subcategory</string>
     <string name="sync_kind_booking">Booking</string>
     <string name="sync_kind_product">Product</string>

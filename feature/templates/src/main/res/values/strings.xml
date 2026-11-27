@@ -59,4 +59,24 @@
     <string name="templates_batch_kept">Changed since, kept for:</string>
     <string name="templates_scan_with_template">Scan with template</string>
     <string name="templates_error_withdrawal_days_missing">Enter the withdrawal days.</string>
+    <string name="templates_kind_feeding">Feeding</string>
+    <string name="templates_feed">Feed</string>
+    <string name="templates_feed_choose">Choose a feed</string>
+    <string name="templates_feed_syrup_1_1">Sugar syrup 1:1</string>
+    <string name="templates_feed_syrup_3_2">Sugar syrup 3:2</string>
+    <string name="templates_feed_invert_syrup">Invert syrup</string>
+    <string name="templates_feed_fondant">Fondant</string>
+    <string name="templates_feed_honey">Honey</string>
+    <string name="templates_feed_pollen_substitute">Pollen substitute</string>
+    <string name="templates_feed_other">Other</string>
+    <string name="templates_feed_unit">Unit</string>
+    <string name="templates_feed_unit_litre">Litres (l)</string>
+    <string name="templates_feed_unit_kilogram">Kilograms (kg)</string>
+    <string name="templates_feed_product">Product (optional)</string>
+    <string name="templates_feed_amount">Amount (optional)</string>
+    <string name="templates_feed_amount_litre">Amount in l (optional)</string>
+    <string name="templates_feed_amount_kilogram">Amount in kg (optional)</string>
+    <string name="templates_error_feed_missing">Choose a feed.</string>
+    <string name="templates_error_feeding_amount">Enter an amount from 0.01 to 100 with up to two decimals.</string>
+    <string name="templates_error_feeding_product">Use at most 40 characters.</string>
 </resources>

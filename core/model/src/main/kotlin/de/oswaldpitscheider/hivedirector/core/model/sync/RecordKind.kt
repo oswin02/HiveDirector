@@ -6,6 +6,7 @@ import de.oswaldpitscheider.hivedirector.core.model.MedicinePurchase
 import de.oswaldpitscheider.hivedirector.core.model.Colony
 import de.oswaldpitscheider.hivedirector.core.model.ColonyFormation
 import de.oswaldpitscheider.hivedirector.core.model.CombChange
+import de.oswaldpitscheider.hivedirector.core.model.Feeding
 import de.oswaldpitscheider.hivedirector.core.model.ColonyPlacement
 import de.oswaldpitscheider.hivedirector.core.model.Contact
 import de.oswaldpitscheider.hivedirector.core.model.ContainerType
@@ -114,6 +115,8 @@ enum class RecordKind(val arrayName: String, val personal: Boolean = false, val 
     COLONY_FORMATION("colonyFormations"),
     /** Format 22 (CB-02): written after the colony formations, in the beekeeping file. */
     COMB_CHANGE("combChanges"),
+    /** Format 26 (FD-15): written after the combs and boxes, in the beekeeping file. */
+    FEEDING("feedings"),
     /** Format 13 (MO-03): the business file, in this order (BU-11). */
     BOOKING_SUBCATEGORY("bookingSubcategories", business = true),
     BOOKING("bookings", business = true),
@@ -164,6 +167,7 @@ enum class RecordKind(val arrayName: String, val personal: Boolean = false, val 
             is KoerungResult -> KOERUNG_RESULT
             is ColonyFormation -> COLONY_FORMATION
             is CombChange -> COMB_CHANGE
+            is Feeding -> FEEDING
             is BookingSubcategory -> BOOKING_SUBCATEGORY
             is Booking -> BOOKING
             is Product -> PRODUCT

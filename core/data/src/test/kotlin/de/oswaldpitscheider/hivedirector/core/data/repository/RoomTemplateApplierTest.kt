@@ -6,6 +6,8 @@ import de.oswaldpitscheider.hivedirector.core.model.Colony
 import de.oswaldpitscheider.hivedirector.core.model.QueenCells
 import de.oswaldpitscheider.hivedirector.core.model.RecordMeta
 import de.oswaldpitscheider.hivedirector.core.model.Scale1to5
+import de.oswaldpitscheider.hivedirector.core.model.FeedKind
+import de.oswaldpitscheider.hivedirector.core.model.FeedUnit
 import de.oswaldpitscheider.hivedirector.core.model.Template
 import de.oswaldpitscheider.hivedirector.core.model.TemplateContent
 import de.oswaldpitscheider.hivedirector.core.model.repository.AppliedRecord
@@ -32,7 +34,8 @@ class RoomTemplateApplierTest : DatabaseTest() {
     private val tasks by lazy { RoomTaskRepository(db, clock, ids, devices) }
     private val inspections by lazy { RoomInspectionRepository(db, clock, ids, devices) { ZoneOffset.UTC } }
     private val colonies by lazy { RoomColonyRepository(db, clock, ids, devices) { ZoneOffset.UTC } }
-    private val applier by lazy { RoomTemplateApplier(db, treatments, tasks, inspections) }
+    private val feedings by lazy { RoomFeedingRepository(db, clock, ids, devices) { ZoneOffset.UTC } }
+    private val applier by lazy { RoomTemplateApplier(db, treatments, tasks, inspections, feedings) }
 
     private val today = LocalDate.of(2026, 6, 15)
     private val me = UUID.randomUUID()
@@ -175,5 +178,32 @@ class RoomTemplateApplierTest : DatabaseTest() {
         assertEquals(listOf(null), treatments.observeAll().first().map { it.purchaseId })
         assertEquals(1, task.saved.size)
         assertEquals(1, inspection.saved.size)
+    }
+
+    @Test
+    fun `FD-13 one feeding per colony is saved as an ordinary record of today by the person, and undo all deletes them`() = runTest {
+        val linde = colony("Linde")
+        val akazie = colony("Akazie")
+        val syrup = template(TemplateContent.Feeding(FeedKind.SYRUP_3_2, null, "Apiinvert", 5_000, "Herbst"))
+
+        val result = applier.apply(syrup, listOf(linde.meta.id, akazie.meta.id), today, me).done()
+
+        assertEquals(listOf(linde.meta.id, akazie.meta.id), result.saved.map { it.colonyId })
+        assertTrue(result.saved.all { it.record is SavedRecord.Feeding && it.version == 1 })
+        listOf(linde, akazie).forEach { colony ->
+            val feeding = feedings.observeOfColony(colony.meta.id).first().single()
+            assertEquals(today, feeding.date)
+            assertEquals(FeedKind.SYRUP_3_2, feeding.feed)
+            assertEquals(FeedUnit.LITRE, feeding.unit)
+            assertEquals("Apiinvert", feeding.product)
+            assertEquals(5_000, feeding.amountMilli)
+            assertEquals("Herbst", feeding.notes)
+            assertEquals(me, feeding.personId)
+        }
+
+        val undone = applier.undo(result.saved)
+
+        assertEquals(2, undone.removed.size)
+        assertEquals(emptyList<Any>(), feedings.observeOfColony(linde.meta.id).first())
     }
 }

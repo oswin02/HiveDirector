@@ -2,6 +2,9 @@ package de.oswaldpitscheider.hivedirector.core.data.db
 
 import de.oswaldpitscheider.hivedirector.core.model.CombChange
 import de.oswaldpitscheider.hivedirector.core.model.CombChanges
+import de.oswaldpitscheider.hivedirector.core.model.FeedKind
+import de.oswaldpitscheider.hivedirector.core.model.FeedUnit
+import de.oswaldpitscheider.hivedirector.core.model.Feeding
 import de.oswaldpitscheider.hivedirector.core.model.orNullIfZero
 import de.oswaldpitscheider.hivedirector.core.model.Booking
 import de.oswaldpitscheider.hivedirector.core.model.BookingCategory
@@ -154,14 +157,16 @@ fun Template.toEntity(syncedVersion: Int?): TemplateEntity {
     val treatment = content as? TemplateContent.Treatment
     val task = content as? TemplateContent.Task
     val inspection = content as? TemplateContent.Inspection
+    val feeding = content as? TemplateContent.Feeding
     return TemplateEntity(
         meta.toColumns(syncedVersion), kind.code, name, position, quickAction,
-        treatment?.product, treatment?.dose, treatment?.lengthDays, treatment?.withdrawalDays,
+        treatment?.product ?: feeding?.product, treatment?.dose, treatment?.lengthDays, treatment?.withdrawalDays,
         task?.title, task?.dueInDays, task?.personId,
         inspection?.strength?.value, inspection?.broodFrames, inspection?.eggsSeen, inspection?.openBroodSeen,
         inspection?.cappedBroodSeen, inspection?.queenSeen, inspection?.queenCells?.code, inspection?.queenlessSuspected,
         inspection?.foodStores?.value, content.notes,
         inspection?.gentleness?.halves, inspection?.calmness?.halves, inspection?.swarmTendency?.halves,
+        feeding?.feed?.code, feeding?.unit?.code, feeding?.amountMilli,
     )
 }
 
@@ -175,7 +180,19 @@ fun TemplateEntity.toDomain() = Template(
             queenCells?.let { decode(it, "queen cells", QueenCells::fromCode) }, queenlessSuspected, foodStores?.let(::Scale1to5), notes,
             gentleness?.let(::TraitScore), calmness?.let(::TraitScore), swarmTendency?.let(::TraitScore),
         )
+        TemplateKind.FEEDING -> TemplateContent.Feeding(
+            decode(checkNotNull(feed), "feed", FeedKind::fromCode), unit?.let { decode(it, "feed unit", FeedUnit::fromCode) }, product, amountMilli, notes,
+        )
     },
+)
+
+fun Feeding.toEntity(syncedVersion: Int?) = FeedingEntity(
+    meta.toColumns(syncedVersion), colonyId, hiveId, date, feed.code, unit.code, product, amountMilli, personId, notes,
+)
+
+fun FeedingEntity.toDomain() = Feeding(
+    meta.toDomain(), colonyId, hiveId, date, decode(feed, "feed", FeedKind::fromCode), decode(unit, "feed unit", FeedUnit::fromCode),
+    product, amountMilli, personId, notes,
 )
 
 fun Colony.toEntity(syncedVersion: Int?) = ColonyEntity(

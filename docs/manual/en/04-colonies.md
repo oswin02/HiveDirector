@@ -45,9 +45,9 @@ At an apiary you can select colonies: press a colony for a while and tap more, o
 The page is ordered by what you need most often:
 
 1. **At the top** are the queen badge, the name, the hive, the apiary and the status, below them a running withdrawal period.
-2. **The actions:** **Record inspection** as the large button, below it **Combs and boxes** and **Treatment**, below them **Task** and **Removal** (not for hive types without removals, such as a nucleus box). Below them you see the **Honey supers** and **Drone frames** in the colony, when the next inspection is due, and your quick actions.
+2. **The actions:** **Record inspection** as the large button, below it **Combs and boxes** and **Treatment**, below them **Feeding** and **Task**, and below them **Removal** (not for hive types without removals, such as a nucleus box). Below them you see the **Honey supers** and **Drone frames** in the colony, what the colony was fed this year, when the next inspection is due, and your quick actions.
 3. **Open tasks** of the colony.
-4. **Recent:** the latest five entries at the colony in one list, newest first: inspections, combs and boxes, treatments, removals, harvest and hive changes; inspections and treatments with apiary and person. Tapping one opens it.
+4. **Recent:** the latest five entries at the colony in one list, newest first: inspections, combs and boxes, feedings, treatments, removals, harvest and hive changes; inspections and treatments with apiary and person. Tapping one opens it.
 5. **The facts** of the colony: hive, origin, interval and notes.
 6. **Further down** the rarer parts: the honey harvest, the queen, Varroa tests, assessment, yield, the traits of the year, colony formation and the latest hives.
 7. **At the very bottom** **Move**, **Form colony** and **Edit**.
@@ -60,7 +60,7 @@ The page is ordered by what you need most often:
 
 ### The history
 
-With **Show all** below **Recent** you open the **History**: all inspections, combs and boxes, treatments, honey removals, harvest entries and hive changes of the colony in one list, newest first and grouped by year. Tapping an inspection, an entry of combs and boxes or a treatment opens it for editing.
+With **Show all** below **Recent** you open the **History**: all inspections, combs and boxes, feedings, treatments, honey removals, harvest entries and hive changes of the colony in one list, newest first and grouped by year. Tapping an inspection, an entry of combs and boxes, a feeding or a treatment opens it for editing.
 
 <!-- screen: Colony history -->
 
@@ -82,6 +82,25 @@ As on a hive card, you note what you gave to the colony or took from it, also wi
 The page of the colony then shows the **Honey supers** and **Drone frames** in the colony, for example "Honey supers: 2". The app adds up all entries for this. The history shows the entry briefly, for example "+1 honey supers · +2 foundation".
 
 > **Tip:** When you move brood combs from one colony to another, enter **−** at the one and **+** at the other. For a split, use the colony formation instead (see "Queens and breeding").
+
+### Feeding
+
+You note what you fed to a colony, also without an inspection:
+
+1. On the page of the colony tap **Feeding**.
+2. The **Date** is today.
+3. Choose the **Feed**: sugar syrup 1:1, sugar syrup 3:2, invert syrup, fondant, honey, pollen substitute or other. The unit follows from the feed: litres for syrups, kilograms for fondant, honey and pollen substitute. Only for **Other** you choose litres or kilograms yourself.
+4. If you like, enter the **Product**, for example the brand, and the **Amount**. The amount may have two decimals, for example 2.5.
+5. If you want to feed again, switch on **Remind me to feed again** and enter **In days**. The app then creates the task **Feed again** for the colony.
+6. Tap **Save**.
+
+<!-- screen: Feeding -->
+
+A feeding does not move the next inspection. The page of the colony shows what the colony was fed this year, for example "Fed in 2026: 18 l · 2.5 kg". A tap on it opens the list of **Feedings**, newest first and grouped by year. Each year shows the sum per feed, for example "Sugar syrup 3:2: 15 l".
+
+<!-- screen: Feedings -->
+
+> **Tip:** Many colonies get the same feed? Make a template of the kind **Feeding** (see "Tasks and due items") and apply it to the selected colonies at the apiary or by scanning hive after hive.
 
 ### Moving a colony
 

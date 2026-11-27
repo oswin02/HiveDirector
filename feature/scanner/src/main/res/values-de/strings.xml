@@ -57,6 +57,7 @@
     <string name="scanner_template_kind_treatment">Behandlung</string>
     <string name="scanner_template_kind_task">Aufgabe</string>
     <string name="scanner_template_kind_inspection">Durchsicht</string>
+    <string name="scanner_template_kind_feeding">Fütterung</string>
     <string name="scanner_template_withdrawal_days">Wartezeit in Tagen</string>
     <string name="scanner_template_withdrawal_days_hint">Vom Beipackzettel des Mittels. Sie gelten für jedes Volk, das du scannst.</string>
     <string name="scanner_template_error_days_missing">Gib die Wartezeit ein.</string>

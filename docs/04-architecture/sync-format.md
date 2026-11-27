@@ -258,6 +258,7 @@ SAF gives no file locking. Two devices can write at nearly the same time:
 | 23 | `inspectionSkippedOn` on the colony (RM-42), see [format 23](#format-23); files of format 22 are upgraded |
 | 24 | M34: year files and conflict copies of the beekeeping area, see [format 24](#format-24); files of format 23 are upgraded |
 | 25 | `createdBy` on time entries and trips (TT-06, VL-07), see [format 25](#format-25); files of format 24 are upgraded |
+| 26 | M35: feedings and feeding templates (FD-15), see [format 26](#format-26); files of format 25 are upgraded |
 
 ## Format 2
 Decided in [ADR 0032](../07-decisions/0032-sync-format-2.md); the app had not been released, so there is no upgrade step from format 1: a file `hivedirector-sync.json` is not looked at, and content of format 1 is reported as damaged (LO-03).
@@ -453,3 +454,10 @@ Decided in [ADR 0090](../07-decisions/0090-sync-file-per-year-and-conflict-copie
 
 ### Format 25
 - **Time entries and trips.** Every time entry and trip gets `createdBy` (a device ID or `null`) after its last field. The upgrade from format 24 sets `null` ([ADR 0092](../07-decisions/0092-the-creating-device-may-change-an-entry-for-another-person.md)). The merge is unchanged: the field is part of the record that wins.
+
+### Format 26
+Decided in [ADR 0097](../07-decisions/0097-feeding-as-a-record-with-a-fixed-feed-list.md) (FD-15).
+- **Beekeeping file.** A new array `feedings` after `combChanges`, with the fields `colonyId`, `hiveId`, `date`, `feed` (`SYRUP_1_1`, `SYRUP_3_2`, `INVERT_SYRUP`, `FONDANT`, `HONEY`, `POLLEN_SUBSTITUTE`, `OTHER`), `unit` (`LITRE`, `KILOGRAM`), `product`, `amountMilli` (thousandths of the unit or `null`), `personId` and `notes`. The upgrade from format 25 writes `[]`.
+- **Templates.** Every live template gets `feed`, `unit` and `amountMilli` after `swarmTendency`; a template of the new kind `FEEDING` holds the feed there and its product in `product`. The upgrade from format 25 sets `null`.
+- **Year files.** Feedings are the sixth dated kind of the year files (SY-22); a year file of format 25 without `feedings` is read as having none.
+- **Tests.** The example file of format 26; the upgrade from format 25 for the main file, the year files and the templates; a file of format 25 is read without feedings.

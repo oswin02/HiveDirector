@@ -1,6 +1,9 @@
 package de.oswaldpitscheider.hivedirector.core.model.sync
 
 import de.oswaldpitscheider.hivedirector.core.model.CombChange
+import de.oswaldpitscheider.hivedirector.core.model.FeedKind
+import de.oswaldpitscheider.hivedirector.core.model.FeedUnit
+import de.oswaldpitscheider.hivedirector.core.model.Feeding
 import de.oswaldpitscheider.hivedirector.core.model.CombChanges
 import de.oswaldpitscheider.hivedirector.core.model.CombKind
 import de.oswaldpitscheider.hivedirector.core.model.orNullIfZero
@@ -118,13 +121,13 @@ object SyncFileCodec {
      * record kinds of working at the apiary (format 3), the hive types (sync format, "Format 4", ADR 0042) and the
      * templates (format 5, TP-01).
      */
-    const val FORMAT_VERSION = 25
+    const val FORMAT_VERSION = 26
 
     /**
      * Upgrade steps for older files: the step at key n turns version n into n + 1. Format 1 has none: the app had
      * no users when format 2 replaced it, so a file of format 1 is not read (LO-03).
      */
-    private val upgrades: Map<Int, (JsonObject) -> JsonObject> = mapOf(2 to ::upgradeFrom2, 3 to ::upgradeFrom3, 4 to ::upgradeFrom4, 5 to ::upgradeFrom5, 6 to ::upgradeFrom6, 7 to ::upgradeFrom7, 8 to ::upgradeFrom8, 9 to ::upgradeFrom9, 10 to ::upgradeFrom10, 11 to ::upgradeFrom11, 12 to ::upgradeFrom12, 13 to ::upgradeFrom13, 14 to ::upgradeFrom14, 15 to ::upgradeFrom15, 16 to ::upgradeFrom16, 17 to ::upgradeFrom17, 18 to ::upgradeFrom18, 19 to ::upgradeFrom19, 20 to ::upgradeFrom20, 21 to ::upgradeFrom21, 22 to ::upgradeFrom22, 23 to ::upgradeFrom23, 24 to ::upgradeFrom24)
+    private val upgrades: Map<Int, (JsonObject) -> JsonObject> = mapOf(2 to ::upgradeFrom2, 3 to ::upgradeFrom3, 4 to ::upgradeFrom4, 5 to ::upgradeFrom5, 6 to ::upgradeFrom6, 7 to ::upgradeFrom7, 8 to ::upgradeFrom8, 9 to ::upgradeFrom9, 10 to ::upgradeFrom10, 11 to ::upgradeFrom11, 12 to ::upgradeFrom12, 13 to ::upgradeFrom13, 14 to ::upgradeFrom14, 15 to ::upgradeFrom15, 16 to ::upgradeFrom16, 17 to ::upgradeFrom17, 18 to ::upgradeFrom18, 19 to ::upgradeFrom19, 20 to ::upgradeFrom20, 21 to ::upgradeFrom21, 22 to ::upgradeFrom22, 23 to ::upgradeFrom23, 24 to ::upgradeFrom24, 25 to ::upgradeFrom25)
 
     /** WA-01 to WA-03: reminders become tasks, nothing has a person yet. WA-11: the apiary of a hive becomes a stay. */
     private fun upgradeFrom2(root: JsonObject): JsonObject {
@@ -382,6 +385,25 @@ object SyncFileCodec {
         }
         fun withoutCombs(name: String) = JsonArray(root.getValue(name).jsonArray.map { JsonObject(it.jsonObject - COMB_FIELDS.toSet()) })
         return JsonObject(root + ("inspections" to withoutCombs("inspections")) + ("templates" to withoutCombs("templates")) + ("combChanges" to JsonArray(made)))
+    }
+
+    /**
+     * Format 26 (FD-15): no feedings yet, and the templates have no feeding fields. Only the beekeeping file and its
+     * year files have feedings; the year files hold no templates.
+     */
+    private fun upgradeFrom25(root: JsonObject): JsonObject {
+        val area = root.stringOrNull("area")
+        if (area == AREA_PERSON || area == AREA_BUSINESS) return root
+        val upgraded = LinkedHashMap(root)
+        upgraded["feedings"] = JsonArray(emptyList())
+        (root["templates"] as? JsonArray)?.let { templates ->
+            upgraded["templates"] = JsonArray(
+                templates.map {
+                    if (it.jsonObject["deletedAt"] is JsonNull) JsonObject(it.jsonObject + mapOf("feed" to JsonNull, "unit" to JsonNull, "amountMilli" to JsonNull)) else it
+                },
+            )
+        }
+        return JsonObject(upgraded)
     }
 
     /** Format 25 (TT-06, VL-07, ADR 0092): no time entry and no trip has a creating device. Only person files have them. */
@@ -780,6 +802,18 @@ object SyncFileCodec {
             "personId" to record.personId.json(),
             "notes" to record.notes.json(),
         )
+        // Format 26 (FD-04): feed given to a colony, in the beekeeping file.
+        is Feeding -> listOf(
+            "colonyId" to record.colonyId.json(),
+            "hiveId" to record.hiveId.json(),
+            "date" to record.date.json(),
+            "feed" to record.feed.json(),
+            "unit" to record.unit.json(),
+            "product" to record.product.json(),
+            "amountMilli" to record.amountMilli.json(),
+            "personId" to record.personId.json(),
+            "notes" to record.notes.json(),
+        )
         // Format 20 (CF-09): how a colony was formed, in the beekeeping file.
         is ColonyFormation -> listOf(
             "colonyId" to record.colonyId.json(),
@@ -976,12 +1010,13 @@ object SyncFileCodec {
             val treatment = record.content as? TemplateContent.Treatment
             val task = record.content as? TemplateContent.Task
             val inspection = record.content as? TemplateContent.Inspection
+            val feeding = record.content as? TemplateContent.Feeding
             listOf(
                 "kind" to record.kind.json(),
                 "name" to record.name.json(),
                 "position" to JsonPrimitive(record.position),
                 "quickAction" to JsonPrimitive(record.quickAction),
-                "product" to treatment?.product.json(),
+                "product" to (treatment?.product ?: feeding?.product).json(),
                 "dose" to treatment?.dose.json(),
                 "lengthDays" to JsonPrimitive(treatment?.lengthDays),
                 "withdrawalDays" to JsonPrimitive(treatment?.withdrawalDays),
@@ -1001,6 +1036,10 @@ object SyncFileCodec {
                 "gentleness" to JsonPrimitive(inspection?.gentleness?.halves),
                 "calmness" to JsonPrimitive(inspection?.calmness?.halves),
                 "swarmTendency" to JsonPrimitive(inspection?.swarmTendency?.halves),
+                // Format 26 (FD-12)
+                "feed" to feeding?.feed.json(),
+                "unit" to feeding?.unit.json(),
+                "amountMilli" to JsonPrimitive(feeding?.amountMilli),
             )
         }
     }
@@ -1089,6 +1128,11 @@ object SyncFileCodec {
                 meta, o.uuid("queenId"), o.date("date"), o.code("kind", KoerungKind::fromCode), o.intOrNull("workers"),
                 o.intOrNull("drones"), o.intOrNull("cubitalIndexHundredths"), o.intOrNull("hantelIndexHundredths"), o.intOrNull("discoidalShiftHundredths"),
                 (o["counts"] as? JsonObject).orEmpty().entries.mapNotNull { (code, value) -> KoerungCount.fromCode(code)?.let { it to (value as JsonPrimitive).int } }.toMap(),
+            )
+            RecordKind.FEEDING -> Feeding(
+                meta, o.uuid("colonyId"), o.uuidOrNull("hiveId"), o.date("date"), o.code("feed", FeedKind::fromCode),
+                o.code("unit", FeedUnit::fromCode), o.stringOrNull("product"), o.intOrNull("amountMilli"), o.uuidOrNull("personId"),
+                o.stringOrNull("notes"),
             )
             RecordKind.COMB_CHANGE -> CombChange(
                 meta, o.uuid("colonyId"), o.uuidOrNull("hiveId"), o.date("date"), o.combChanges(), o.boolean("droneBroodCut"),
@@ -1184,6 +1228,10 @@ object SyncFileCodec {
                         o.intOrNull("foodStores")?.let(::Scale1to5), o.stringOrNull("notes"),
                         o.intOrNull("gentleness")?.let(::TraitScore), o.intOrNull("calmness")?.let(::TraitScore),
                         o.intOrNull("swarmTendency")?.let(::TraitScore),
+                    )
+                    TemplateKind.FEEDING -> TemplateContent.Feeding(
+                        o.code("feed", FeedKind::fromCode), o.codeOrNull("unit", FeedUnit::fromCode), o.stringOrNull("product"),
+                        o.intOrNull("amountMilli"), o.stringOrNull("notes"),
                     )
                 },
             )

@@ -58,10 +58,10 @@ The app reports due items on their day at the set time (preset 8:00), without a 
 
 ## Templates
 
-A **template** records a treatment, a task or an inspection that you need often. You find it under **More** → **Templates**.
+A **template** records a treatment, a task, an inspection or a feeding that you need often. You find it under **More** → **Templates**.
 
 1. Tap **Add template** and choose the kind. It cannot be changed later.
-2. Enter the **Name** and the fields of the kind. For a treatment, the **Withdrawal period in days** stays empty if you want to enter it each time. The number is on the package leaflet.
+2. Enter the **Name** and the fields of the kind. For a treatment, the **Withdrawal period in days** stays empty if you want to enter it each time. The number is on the package leaflet. For a feeding you choose the **Feed** and, if you like, enter the product and the amount.
 3. With **Show as quick action** the template appears as a button on the page of the colony.
 4. You change the order with **Move up** and **Move down**.
 

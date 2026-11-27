@@ -1,5 +1,7 @@
 package de.oswaldpitscheider.hivedirector.core.model.validation
 
+import de.oswaldpitscheider.hivedirector.core.model.FeedUnit
+import de.oswaldpitscheider.hivedirector.core.model.FeedKind
 import de.oswaldpitscheider.hivedirector.core.model.QueenCells
 import de.oswaldpitscheider.hivedirector.core.model.Scale1to5
 import de.oswaldpitscheider.hivedirector.core.model.TemplateContent
@@ -111,5 +113,32 @@ class TemplateInputTest {
 
         assertEquals(listOf(7, 6, 8), listOf(content.gentleness?.halves, content.calmness?.halves, content.swarmTendency?.halves))
         InspectionTemplateInput(calmness = 9).toContent().assertRejectedWith(ValidationError.TRAIT_OUT_OF_RANGE)
+    }
+
+    @Test
+    fun `FD-12 a feeding template needs a feed, keeps the unit only for other, a product up to 40 characters and an amount of 0,01 to 100`() {
+        fun template(content: TemplateContentInput) = TemplateInput("Futter", content = content).toEntity(testMeta(), 0)
+
+        assertEquals(TemplateKind.FEEDING, template(FeedingTemplateInput(FeedKind.FONDANT, null, "Apifonda", 2_000, "  Winter ")).valid().kind)
+        assertEquals(
+            TemplateContent.Feeding(FeedKind.FONDANT, null, "Apifonda", 2_000, "Winter"),
+            template(FeedingTemplateInput(FeedKind.FONDANT, FeedUnit.LITRE, " Apifonda ", 2_000, "  Winter ")).valid().content,
+        )
+        assertEquals(
+            TemplateContent.Feeding(FeedKind.OTHER, FeedUnit.LITRE, null, null, null),
+            template(FeedingTemplateInput(FeedKind.OTHER, FeedUnit.LITRE)).valid().content,
+        )
+        template(FeedingTemplateInput()).assertRejectedWithExactly(ValidationError.FEED_MISSING)
+        template(FeedingTemplateInput(FeedKind.HONEY, product = "x".repeat(41))).assertRejectedWithExactly(ValidationError.FEEDING_PRODUCT_TOO_LONG)
+        template(FeedingTemplateInput(FeedKind.HONEY, amountMilli = 1_005)).assertRejectedWithExactly(ValidationError.FEEDING_AMOUNT_INVALID)
+        template(FeedingTemplateInput(FeedKind.HONEY, amountMilli = 100_010)).assertRejectedWithExactly(ValidationError.FEEDING_AMOUNT_INVALID)
+    }
+
+    @Test
+    fun `FD-12 a saved feeding template opens as the same form`() {
+        val saved = TemplateInput("Futter", true, FeedingTemplateInput(FeedKind.SYRUP_3_2, null, "Apiinvert", 5_000, "Herbst")).toEntity(testMeta(), 2).valid()
+
+        assertEquals(TemplateInput("Futter", true, FeedingTemplateInput(FeedKind.SYRUP_3_2, null, "Apiinvert", 5_000, "Herbst")), TemplateInput.of(saved))
+        assertTrue(saved.complete)
     }
 }

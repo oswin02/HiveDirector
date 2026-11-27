@@ -21,6 +21,7 @@ class FakeTemplateApplier(
     private val treatments: FakeTreatmentRepository = FakeTreatmentRepository(),
     private val tasks: FakeTaskRepository = FakeTaskRepository(),
     private val inspections: FakeInspectionRepository = FakeInspectionRepository(),
+    private val feedings: FakeFeedingRepository = FakeFeedingRepository(),
 ) : TemplateApplier {
 
     override suspend fun apply(template: Template, colonyIds: List<UUID>, today: LocalDate, personId: UUID?, withdrawalDays: Int?, purchaseId: UUID?): ApplyResult {
@@ -50,6 +51,9 @@ class FakeTemplateApplier(
             is TemplateContent.Inspection ->
                 (inspections.create(TemplateRecords.inspection(content, colonyId, today, personId)) as? WriteResult.Saved)
                     ?.value?.let { SavedRecord.Inspection(it.meta.id) to it.meta.version }
+            is TemplateContent.Feeding ->
+                (feedings.create(TemplateRecords.feeding(content, colonyId, today, personId)) as? WriteResult.Saved)
+                    ?.value?.let { SavedRecord.Feeding(it.meta.id) to it.meta.version }
         }
 
     override suspend fun undo(records: List<AppliedRecord>): UndoResult {
@@ -60,6 +64,7 @@ class FakeTemplateApplier(
                 is SavedRecord.Treatment -> treatments.treatments.value.find { it.meta.id == record.id }?.meta?.version
                 is SavedRecord.Task -> tasks.tasks.value.find { it.meta.id == record.id }?.meta?.version
                 is SavedRecord.Inspection -> inspections.inspections.value.find { it.meta.id == record.id }?.meta?.version
+                is SavedRecord.Feeding -> feedings.feedings.value.find { it.meta.id == record.id }?.meta?.version
             } ?: return@forEach
             if (version != applied.version) {
                 kept += applied
@@ -68,6 +73,7 @@ class FakeTemplateApplier(
                     is SavedRecord.Treatment -> treatments.delete(record.id)
                     is SavedRecord.Task -> tasks.delete(record.id)
                     is SavedRecord.Inspection -> inspections.delete(record.id)
+                    is SavedRecord.Feeding -> feedings.delete(record.id)
                 }
                 removed += applied
             }

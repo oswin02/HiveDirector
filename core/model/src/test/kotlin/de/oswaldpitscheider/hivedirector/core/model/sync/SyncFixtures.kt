@@ -1,6 +1,9 @@
 package de.oswaldpitscheider.hivedirector.core.model.sync
 
 import de.oswaldpitscheider.hivedirector.core.model.CombChange
+import de.oswaldpitscheider.hivedirector.core.model.FeedKind
+import de.oswaldpitscheider.hivedirector.core.model.FeedUnit
+import de.oswaldpitscheider.hivedirector.core.model.Feeding
 import de.oswaldpitscheider.hivedirector.core.model.CombChanges
 import de.oswaldpitscheider.hivedirector.core.model.Apiary
 import de.oswaldpitscheider.hivedirector.core.model.Colony
@@ -243,10 +246,20 @@ object SyncFixtures {
         droneBroodCut = true, personId = person.meta.id, notes = "Honigraum aufgesetzt",
     )
 
+    /** Format 26 (FD-04): a feeding of the colony, and a feeding template (FD-12). */
+    val feeding = Feeding(
+        meta(51), colony.meta.id, hive.meta.id, LocalDate.of(2026, 9, 1), FeedKind.SYRUP_3_2, FeedUnit.LITRE,
+        product = "Apiinvert", amountMilli = 5_000, personId = person.meta.id, notes = "Einfütterung",
+    )
+    val feedingTemplate = Template(
+        meta(52), "Futterteig 2 kg", 3, quickAction = true,
+        TemplateContent.Feeding(FeedKind.FONDANT, null, "Apifonda", 2_000, notes = null),
+    )
+
     val allRecords = listOf(
         apiary, hive, typedHive, colony, placement, stay, inspection, treatment, batch, entry, person, task, apiaryTask, containerTask, ownType,
-        treatmentTemplate, inspectionTemplate, taskTemplate, typeSetting, removal, extraction, container, containerType, photo, receipt, labReport, koerungPaper, purchase, vehicle, analysis, filling, liquefaction, cleaning, contact,
-        stockItem, stockBooking, queen, queenAssignment, needleTest, sugarTest, breedingAssessment, koerungResult, colonyFormation, combChange,
+        treatmentTemplate, inspectionTemplate, taskTemplate, feedingTemplate, typeSetting, removal, extraction, container, containerType, photo, receipt, labReport, koerungPaper, purchase, vehicle, analysis, filling, liquefaction, cleaning, contact,
+        stockItem, stockBooking, queen, queenAssignment, needleTest, sugarTest, breedingAssessment, koerungResult, colonyFormation, combChange, feeding,
     )
 
     val file = SyncFile(

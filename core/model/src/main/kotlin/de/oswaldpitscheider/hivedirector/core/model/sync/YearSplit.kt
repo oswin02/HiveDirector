@@ -1,6 +1,7 @@
 package de.oswaldpitscheider.hivedirector.core.model.sync
 
 import de.oswaldpitscheider.hivedirector.core.model.CombChange
+import de.oswaldpitscheider.hivedirector.core.model.Feeding
 import de.oswaldpitscheider.hivedirector.core.model.Inspection
 import de.oswaldpitscheider.hivedirector.core.model.NeedleTest
 import de.oswaldpitscheider.hivedirector.core.model.SugarTest
@@ -13,7 +14,7 @@ import java.time.LocalDate
  */
 object YearSplit {
     /** The kinds that grow every year and are rarely changed after a year. */
-    val KINDS: List<RecordKind> = listOf(RecordKind.INSPECTION, RecordKind.TREATMENT, RecordKind.NEEDLE_TEST, RecordKind.SUGAR_TEST, RecordKind.COMB_CHANGE)
+    val KINDS: List<RecordKind> = listOf(RecordKind.INSPECTION, RecordKind.TREATMENT, RecordKind.NEEDLE_TEST, RecordKind.SUGAR_TEST, RecordKind.COMB_CHANGE, RecordKind.FEEDING)
 
     data class Split(val main: List<SyncItem>, val years: Map<Int, List<SyncItem>>)
 
@@ -26,6 +27,7 @@ object YearSplit {
             is NeedleTest -> record.date.year
             is SugarTest -> record.date.year
             is CombChange -> record.date.year
+            is Feeding -> record.date.year
             else -> return null
         }
         return year.takeIf { it < today.year - 1 }

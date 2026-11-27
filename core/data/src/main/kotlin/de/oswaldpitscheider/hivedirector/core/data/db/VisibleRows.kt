@@ -29,6 +29,9 @@ const val VISIBLE_ATTACHMENT = "deletedAt IS NULL AND (" +
 /** CB-02: live, and its colony is live. */
 const val VISIBLE_COMB_CHANGE = "deletedAt IS NULL AND colonyId IN (SELECT id FROM colony WHERE deletedAt IS NULL)"
 
+/** FD-04: live, and its colony is live. */
+const val VISIBLE_FEEDING = "deletedAt IS NULL AND colonyId IN (SELECT id FROM colony WHERE deletedAt IS NULL)"
+
 /** CF-09: live, and its colony is live. */
 const val VISIBLE_COLONY_FORMATION = "deletedAt IS NULL AND colonyId IN (SELECT id FROM colony WHERE deletedAt IS NULL)"
 

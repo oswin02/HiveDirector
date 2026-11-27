@@ -17,6 +17,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import de.oswaldpitscheider.hivedirector.core.model.CombChange
+import de.oswaldpitscheider.hivedirector.core.model.Feeding
 import de.oswaldpitscheider.hivedirector.core.model.HarvestBatch
 import de.oswaldpitscheider.hivedirector.core.model.HarvestEntry
 import de.oswaldpitscheider.hivedirector.core.model.HarvestRemoval
@@ -40,6 +41,8 @@ class ColonyHistoryRows(
     val removal: @Composable (HarvestRemoval) -> Unit,
     /** CB-06: combs and boxes given and taken. */
     val combChange: @Composable (CombChange) -> Unit,
+    /** FD-09: a feeding. */
+    val feeding: @Composable (Feeding) -> Unit,
 )
 
 /** HM-42: all records of the colony, newest first, with a heading per year; a list that builds only its visible rows. */
@@ -89,6 +92,7 @@ internal fun ColonyHistoryEntryRow(entry: ColonyHistoryEntry, rows: ColonyHistor
         is ColonyHistoryEntry.OfHarvest -> rows.harvest(entry.entry, entry.batch)
         is ColonyHistoryEntry.OfRemoval -> rows.removal(entry.removal)
         is ColonyHistoryEntry.OfCombChange -> rows.combChange(entry.change)
+        is ColonyHistoryEntry.OfFeeding -> rows.feeding(entry.feeding)
         is ColonyHistoryEntry.OfPlacement -> ListItem(
             overlineContent = { Text(stringResource(R.string.hives_placement_kind)) },
             headlineContent = { Text(entry.hiveName ?: stringResource(R.string.hives_deleted_hive)) },

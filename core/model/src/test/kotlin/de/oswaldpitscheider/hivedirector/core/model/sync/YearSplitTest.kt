@@ -30,7 +30,7 @@ class YearSplitTest {
     }
 
     @Test
-    fun `SY-22 all five dated kinds are split, other records stay in the main file`() {
+    fun `SY-22 all six dated kinds are split, other records stay in the main file`() {
         val old = LocalDate.of(2020, 5, 5)
         val dated = live(
             SyncFixtures.inspection.copy(date = old),
@@ -38,6 +38,7 @@ class YearSplitTest {
             SyncFixtures.needleTest.copy(date = old),
             SyncFixtures.sugarTest.copy(date = old),
             SyncFixtures.combChange.copy(date = old),
+            SyncFixtures.feeding.copy(date = old),
         )
         val others = live(SyncFixtures.apiary, SyncFixtures.colony, SyncFixtures.placement, SyncFixtures.batch)
 
