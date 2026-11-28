@@ -1,5 +1,7 @@
 package de.oswaldpitscheider.hivedirector.feature.weather
 
+import de.oswaldpitscheider.hivedirector.core.model.BloomGuide
+import de.oswaldpitscheider.hivedirector.core.model.BloomPlant
 import de.oswaldpitscheider.hivedirector.core.model.diagnostics.ErrorArea
 import de.oswaldpitscheider.hivedirector.core.model.weather.ChosenStation
 import de.oswaldpitscheider.hivedirector.core.model.weather.FetchProgress
@@ -311,6 +313,39 @@ class WeatherViewModelTest {
 
         vm.select(null)
         assertNull(vm.state.value.course)
+    }
+
+    @Test
+    fun `GD-23 the course lists the guide values with how much is to go`() = runTest {
+        source.celsius = 1.0 // the sum is 137.5 on 9 June
+        settings.chosenWeatherStations.value = listOf(bozen)
+        val vm = viewModel()
+        vm.open()
+        advanceUntilIdle()
+
+        vm.select(bozen.code)
+        val bloom = vm.state.value.course!!.bloom
+
+        assertEquals(BloomGuide.VALUES.map { it.plant }, bloom.map { it.plant })
+        assertEquals(listOf(200.0, 400.0, 500.0, 700.0), bloom.map { it.value })
+        assertTrue(bloom.all { it.reachedOn == null })
+        assertEquals(listOf(62.5, 262.5, 362.5, 562.5), bloom.map { it.toGo })
+    }
+
+    @Test
+    fun `GD-23 a guide value that is reached shows its day and nothing to go`() = runTest {
+        source.celsius = 10.0 // 155 in January, 365 on 28 February, then 10 a day
+        settings.chosenWeatherStations.value = listOf(bozen)
+        val vm = viewModel()
+        vm.open()
+        advanceUntilIdle()
+
+        vm.select(bozen.code)
+        val bloom = vm.state.value.course!!.bloom
+
+        assertEquals(LocalDate.of(2026, 2, 6), bloom.first { it.plant == BloomPlant.FORSYTHIA }.reachedOn)
+        assertEquals(LocalDate.of(2026, 4, 3), bloom.first { it.plant == BloomPlant.APPLE_DANDELION }.reachedOn)
+        assertTrue(bloom.all { it.toGo == null })
     }
 
     @Test

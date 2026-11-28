@@ -108,6 +108,7 @@ Each file records one decision that shaped the project, with the alternatives th
 | [0099](0099-swipe-between-colonies-and-apiaries.md) | Swipe between the colonies of a list and between the apiaries | accepted |
 | [0100](0100-weather-data-from-the-open-data-hub-in-steps.md) | Weather data from the Open Data Hub, fetched in steps of 5 days | accepted |
 | [0101](0101-daily-means-on-the-device-and-a-cache-of-three-years.md) | Daily means calculated on the device, a cache of three years | accepted |
+| [0102](0102-guide-values-for-blooms-from-an-unofficial-list.md) | Guide values for blooms from an unofficial list, marked as such | accepted |
 
 ## Writing a New Record
 - File name: `NNNN-short-title.md`, numbered in order. Numbers are never reused.

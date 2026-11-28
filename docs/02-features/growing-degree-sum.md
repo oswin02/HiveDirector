@@ -47,6 +47,14 @@ A pure function in `:core:model`, tested on the JVM.
 | GD-17 | Per chosen station the screen shows a card with the name, the sum of this year with its threshold bar to 200, the day it is as of and either "Reached on <date>" or "<n> to go". The days without data are noted below when there are any ("3 days without data, sum may be higher"). |
 | GD-18 | Tapping a card opens its course over the year: the weighted sum per day as a line, the threshold line at 200, and the lines of earlier years, thin, when they are loaded (GD-14). Tapping a day shows its date, its daily mean and the sum on it. |
 
+### Guide Values for Blooms
+Added on 2026-11-28 at the owner's request ([ADR 0102](../07-decisions/0102-guide-values-for-blooms-from-an-unofficial-list.md)).
+
+| ID | Criterion |
+|---|---|
+| GD-22 | A pure function in `:core:model` names the guide values: forsythia at 200, birch (early bloom) at 400, cherry at 500, apple and dandelion at 700. For the course of a year it gives for each value the first day on which the sum is that value or more, or none until then. |
+| GD-23 | The course screen (GD-18) lists the guide values under the chart: the name, the value and either "Reached on <date>" or "<n> to go" for this year. A note says that they are guide values from an unofficial list and that South Tyrol, the elevation and the year can differ. Nothing is predicted: a value not yet reached shows only how much is to go. |
+
 ### Data and Privacy
 | ID | Criterion |
 |---|---|
@@ -55,7 +63,8 @@ A pure function in `:core:model`, tested on the JVM.
 | GD-21 | No other feature depends on the weather data, and the app works unchanged when they are never fetched. |
 
 ## Out of Scope
-- A forecast or a date predicted for the threshold.
+- A forecast or a date predicted for the threshold or for a bloom.
+- Guide values per plant checked against South Tyrolean observations, and the bloom of other plants (open question, see EXT-05).
 - Stations of other provinces or other data sources, a map of the stations (M40).
 - Notifications at a threshold, and the sum on the apiary page.
 - Adjusting the sum for the elevation of an apiary against that of the station.

@@ -8,6 +8,8 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.clickable
@@ -38,6 +40,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import de.oswaldpitscheider.hivedirector.core.model.BloomPlant
 import de.oswaldpitscheider.hivedirector.core.model.GrowingDegreeSum
 import de.oswaldpitscheider.hivedirector.core.model.weather.FetchProgress
 import de.oswaldpitscheider.hivedirector.core.ui.component.AddAction
@@ -212,7 +215,10 @@ private fun progressText(withNumbers: Int, without: Int, progress: FetchProgress
 @Composable
 private fun CourseContent(course: Course, viewModel: WeatherViewModel) {
     val dates = rememberDateFormatter()
-    Column(Modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    Column(
+        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
         CourseChart(
             lines = course.series.map { CourseLine(it.values, thin = !it.current) },
             threshold = GrowingDegreeSum.THRESHOLD,
@@ -232,7 +238,36 @@ private fun CourseContent(course: Course, viewModel: WeatherViewModel) {
         } else {
             DayDetailView(detail, dates)
         }
+        BloomGuideView(course.bloom, dates)
     }
+}
+
+/** GD-23: the guide values for blooms with the day reached this year or how much is to go. */
+@Composable
+private fun BloomGuideView(bloom: List<BloomStatus>, dates: DateTimeFormatter) {
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Text(stringResource(R.string.weather_bloom_title), style = MaterialTheme.typography.titleMedium)
+        bloom.forEach { status ->
+            val statusText = status.reachedOn?.let { stringResource(R.string.weather_reached, dates.format(it)) }
+                ?: stringResource(R.string.weather_bloom_to_go, oneDecimal(status.toGo ?: 0.0))
+            Text(
+                stringResource(R.string.weather_bloom_row, stringResource(bloomName(status.plant)), status.value.toInt().toString(), statusText),
+                style = MaterialTheme.typography.bodyLarge,
+            )
+        }
+        Text(
+            stringResource(R.string.weather_bloom_note),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+}
+
+private fun bloomName(plant: BloomPlant): Int = when (plant) {
+    BloomPlant.FORSYTHIA -> R.string.weather_bloom_forsythia
+    BloomPlant.BIRCH -> R.string.weather_bloom_birch
+    BloomPlant.CHERRY -> R.string.weather_bloom_cherry
+    BloomPlant.APPLE_DANDELION -> R.string.weather_bloom_apple_dandelion
 }
 
 @Composable

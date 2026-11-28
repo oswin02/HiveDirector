@@ -3,6 +3,8 @@ package de.oswaldpitscheider.hivedirector.feature.weather
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import de.oswaldpitscheider.hivedirector.core.model.BloomGuide
+import de.oswaldpitscheider.hivedirector.core.model.BloomPlant
 import de.oswaldpitscheider.hivedirector.core.model.Clock
 import de.oswaldpitscheider.hivedirector.core.model.GrowingDegreeSum
 import de.oswaldpitscheider.hivedirector.core.model.repository.SettingsRepository
@@ -68,6 +70,9 @@ data class YearSeries(val year: Int, val values: List<Double?>, val current: Boo
 /** The tapped day (GD-18); [earlier] holds the sums of earlier years on the same day. */
 data class DayDetail(val date: LocalDate, val dailyMean: Double?, val sum: Double, val earlier: List<Pair<Int, Double>>)
 
+/** A guide value for a bloom (GD-23): the day this year's sum reached it, or how much is to go. */
+data class BloomStatus(val plant: BloomPlant, val value: Double, val reachedOn: LocalDate?, val toGo: Double?)
+
 data class Course(
     val code: String,
     val name: String,
@@ -75,6 +80,7 @@ data class Course(
     val series: List<YearSeries>,
     val selectedSlot: Int?,
     val detail: DayDetail?,
+    val bloom: List<BloomStatus>,
 )
 
 data class WeatherState(
@@ -293,7 +299,13 @@ class WeatherViewModel @Inject constructor(
                 }
             }
         }
-        return Course(station.code, station.name, year, years.map { it.first }, slot, detail)
+        val reachedOn = BloomGuide.reachedOn(currentPoints)
+        val sumNow = currentPoints.lastOrNull()?.sum ?: 0.0
+        val bloom = BloomGuide.VALUES.map { guide ->
+            val day = reachedOn[guide.plant]
+            BloomStatus(guide.plant, guide.value, day, toGo = if (day == null) guide.value - sumNow else null)
+        }
+        return Course(station.code, station.name, year, years.map { it.first }, slot, detail, bloom)
     }
 
     private companion object {

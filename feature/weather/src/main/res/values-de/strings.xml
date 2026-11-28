@@ -39,6 +39,14 @@
         <item quantity="one">%d Tag ohne Daten, die Summe kann höher sein</item>
         <item quantity="other">%d Tage ohne Daten, die Summe kann höher sein</item>
     </plurals>
+    <string name="weather_bloom_title">Richtwerte für Blüten</string>
+    <string name="weather_bloom_row">%1$s, %2$s: %3$s</string>
+    <string name="weather_bloom_forsythia">Forsythie</string>
+    <string name="weather_bloom_birch">Birke, Vorblüte</string>
+    <string name="weather_bloom_cherry">Kirsche</string>
+    <string name="weather_bloom_apple_dandelion">Apfel und Löwenzahn</string>
+    <string name="weather_bloom_to_go">Noch %1$s</string>
+    <string name="weather_bloom_note">Richtwerte aus einer inoffiziellen Liste. Südtirol, die Höhenlage und das Jahr können abweichen.</string>
     <string name="weather_station_removed">Station entfernt</string>
     <string name="weather_undo">Rückgängig</string>
 </resources>

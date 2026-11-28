@@ -96,6 +96,7 @@ Decided on 2026-11-28 for M39 ([growing degree sum](../02-features/growing-degre
 - Licence and naming of the data of the province in the Open Data Hub: which licence applies to the air temperature of the stations (the datasets differ), and how the source must be named. To be settled before the release of the feature.
 - The rate limit of the Hub: the time window behind `x-rate-limit-limit: 10` is not stated. Ask the Open Data Hub (NOI Techpark) whether 70 requests in a row for a first fetch are acceptable, or whether a key is advised.
 - Which definition of the daily mean does the Landeswetterdienst use for the Grünland-Temperatursumme (mean of all measurements, or minimum and maximum)? The app takes the mean of all measurements (GD-04).
+- Guide values for blooms (GD-22): the values come from a newspaper list, not from a table of the Landeswetterdienst or the Versuchszentrum Laimburg. Ask them for values for South Tyrol (and for hazel, willow, robinia and linden, which the list lacks) and replace the guide values, see [ADR 0102](../07-decisions/0102-guide-values-for-blooms-from-an-unofficial-list.md).
 - Should the sum say anything about the elevation of the station against the apiary? The app shows only the station's sum.
 
 ### Honey Quality Mark (HQ-01 to HQ-19, [spec](../02-features/honey-quality.md))
