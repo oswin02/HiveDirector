@@ -35,10 +35,22 @@ The beekeeper places an apiary by a tap on a map and sees all apiaries on one ma
 | AM-11 | The first time a map opens, one note says that the map loads tiles from the OpenStreetMap server, that the server sees the area shown and the address of the phone, and that the position of the phone is not sent. The note is shown again only when the tile server changes. |
 | AM-12 | The about screen's privacy note (AB-05) names the map and the server; the third-party notices list MapLibre (AB-04). |
 
+### Weather Stations on a Map
+*Added 2026-11-28* ([ADR 0105](../07-decisions/0105-weather-stations-on-a-map-in-the-station-choice.md)). It uses the stations of the [growing degree sum](growing-degree-sum.md).
+
+| ID | Criterion |
+|---|---|
+| AM-13 | The choice of a station (GD-07) offers "Map" in its title bar. The map shows a marker for every station of the list and starts on the area of the apiaries with coordinates and the nearest station of each (GD-07); without such an apiary it shows all stations. |
+| AM-14 | Chosen stations differ from the others by shape or sign, not only by colour. The apiaries with coordinates are shown for orientation, with their names, in a form that cannot be mistaken for a station. Stations close together merge as in AM-05. |
+| AM-15 | A tap on a station opens a card with its name in the app's language, the distance to the nearest apiary with coordinates, the sum of this year only when the device already holds it, and "Choose" or "Remove". Choosing and removing follow GD-08, including the limit of 5 stations and "Undo". |
+| AM-16 | Opening the map and tapping a station fetch no weather data. The stations come from the list on the device (GD-09); only the map tiles load, as in AM-08. |
+| AM-17 | The attribution, the first-open note, zooming, the offline state and the tile cache are those of the apiary maps (AM-03, AM-07 to AM-11). |
+
 ## Out of Scope
 - Offline maps and downloading areas in advance.
 - Other map layers (satellite, relief, flight ranges), drawing areas, measuring distances and routes inside the app.
-- Showing the weather stations (M39) on the map.
+- Weather stations on the map of all apiaries (they have their own map, AM-13).
+- The elevation of a station or an apiary.
 - A GPX export of the apiaries.
 - Showing the position of the phone as a moving point.
 

@@ -65,7 +65,7 @@ Added on 2026-11-28 at the owner's request ([ADR 0102](../07-decisions/0102-guid
 ## Out of Scope
 - A forecast or a date predicted for the threshold or for a bloom.
 - Guide values per plant checked against South Tyrolean observations, and the bloom of other plants (open question, see EXT-05).
-- Stations of other provinces or other data sources, a map of the stations (M40).
+- Stations of other provinces or other data sources, a map of the stations in this milestone (specified for M40 as AM-13 to AM-17 in [map of the apiaries](apiary-map.md)).
 - Notifications at a threshold, and the sum on the apiary page.
 - Adjusting the sum for the elevation of an apiary against that of the station.
 

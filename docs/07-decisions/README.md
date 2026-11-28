@@ -111,6 +111,7 @@ Each file records one decision that shaped the project, with the alternatives th
 | [0102](0102-guide-values-for-blooms-from-an-unofficial-list.md) | Guide values for blooms from an unofficial list, marked as such | accepted |
 | [0103](0103-nearest-apiary-within-500-metres.md) | The nearest apiary within 500 m is chosen by one tap, wherever an apiary is chosen | accepted |
 | [0104](0104-map-with-openstreetmap-tiles-used-lightly.md) | A map with the tiles of the OpenStreetMap server, used lightly | accepted |
+| [0105](0105-weather-stations-on-a-map-in-the-station-choice.md) | Weather stations on a map in the station choice | accepted |
 
 ## Writing a New Record
 - File name: `NNNN-short-title.md`, numbered in order. Numbers are never reused.
