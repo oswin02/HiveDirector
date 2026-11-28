@@ -37,6 +37,8 @@ Both rows are optional since QR-55 ([ADR 0066](../docs/07-decisions/0066-ml-kit-
 
 Network: the app goes on the internet itself for one thing, only on the beekeeper's action: when a Google Maps short link (`maps.app.goo.gl`) is shared to it, it asks Google where the link leads (AL-05, [ADR 0052](../docs/07-decisions/0052-google-maps-short-links-are-looked-up-when-shared.md)). The request carries the link and the phone's IP address and no data of the app. The developer receives nothing; decide whether to add this under "Location" or "Device or other IDs" as shared with a third party (Google) when you fill in the form; it is not stored by the app.
 
+Network, second use: when the beekeeper opens the growing degree sum (M39, GD-10 to GD-13, [ADR 0100](../docs/07-decisions/0100-weather-data-from-the-open-data-hub-in-steps.md)), the app asks the Open Data Hub (`mobility.api.opendatahub.com`, NOI Techpark of South Tyrol) for the temperatures of the stations the beekeeper chose, in steps of 5 days. The request carries the station code, the dates, the phone's IP address and a plain `User-Agent` naming the app; no records, no apiary, no coordinates, no device ID (GD-19). The developer receives nothing and the Hub is not a service of the developer; decide whether to add this under "Device or other IDs" as shared with a third party when you fill in the form. Nothing is stored by the app beyond the downloaded daily values on the device, which are excluded from the backup.
+
 Not collected: location (the app reads it on the device only when the beekeeper taps "Use current position", keeps it only as the apiary's coordinates and never transmits it itself; the sync file with the coordinates goes to the user's own folder), personal info, financial info, health, messages, photos and videos (the scanner image stays on the device; photos taken in the app and receipts that the beekeeper adds stay on the device and in the user's own sync folder, and the app transmits them to nobody), audio, files and docs, calendar, contacts, app activity, web browsing.
 
 ## Permissions
@@ -45,7 +47,7 @@ Not collected: location (the app reads it on the device only when the beekeeper 
 |---|---|
 | `SCHEDULE_EXACT_ALARM` | The app is not an alarm clock or calendar, so Google Play may ask for a declaration. Use case: notifications on the due day of an inspection, the end of a withdrawal period or a user's reminder, at the time the user chose (RM-32). Without the permission, the due overview still lists everything. |
 | `CAMERA` | Scanning the QR labels on the hives (QR-21); no images are stored or transmitted. |
-| `INTERNET` | Declared by the app itself since 0.17 (ML Kit adds it as well): one request per shared Google Maps short link (AL-05). No tracking, no advertising. |
+| `INTERNET` | Declared by the app itself since 0.17 (ML Kit adds it as well): one request per shared Google Maps short link (AL-05) and the weather data of the growing degree sum from the Open Data Hub (GD-19). No tracking, no advertising. |
 | `ACCESS_FINE_LOCATION`, `ACCESS_COARSE_LOCATION` | Taking the position of an apiary with one tap on "Use current position" (AL-01); never in the background, not transmitted. The approximate location is enough (AL-02). Google Play may ask why the app needs the location: use case "the beekeeper records where an apiary stands", core function of the apiary form. |
 
 ## Store Settings

@@ -12,6 +12,7 @@ Under **More** → **About HiveDirector** you find the version of the app, the l
 - The app reads the location only when you tap **Use current position** at an apiary, never in the background. It stays as the coordinates of the apiary.
 - Names, addresses and phone numbers of customers and contacts stay on your phone and in your folders. Make sure that you have the right to store them.
 - If you share a Google Maps short link with HiveDirector, the app asks Google where it leads. Google sees the internet address of the phone and the link.
+- When you open the growing degree sum, the app fetches temperatures of the stations you chose from the Open Data Hub of South Tyrol. The Hub sees the internet address of the phone and the station codes, nothing else. The values stay on the phone only.
 - Google's scanning library is only used after your consent (see "Settings").
 - If you open the link of a QR label on a device without HiveDirector, the browser loads the website hivedirector.app.
 

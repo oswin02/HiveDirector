@@ -98,6 +98,17 @@ class AboutContentTest {
     }
 
     @Test
+    fun `GD-19 the privacy note and the privacy policy tell about the weather data from the Open Data Hub`() {
+        val english = localized(Locale.ENGLISH).getString(AboutR.string.about_privacy)
+        val german = localized(Locale.GERMAN).getString(AboutR.string.about_privacy)
+        val policy = File("../PRIVACY.md").readText()
+
+        listOf("Open Data Hub", "weather stations", "internet address", "codes of the stations").forEach { assertTrue(it, english.contains(it)) }
+        listOf("Open Data Hub", "Wetterstationen", "Internetadresse", "Kennungen der Stationen").forEach { assertTrue(it, german.contains(it)) }
+        listOf("### Wetterdaten", "### Weather data", "Open Data Hub", "mobility.api.opendatahub.com").forEach { assertTrue(it, policy.contains(it)) }
+    }
+
+    @Test
     fun `AC-15 the privacy note and the privacy policy tell where names and numbers of third persons are kept and who is responsible`() {
         val english = localized(Locale.ENGLISH).getString(AboutR.string.about_privacy)
         val german = localized(Locale.GERMAN).getString(AboutR.string.about_privacy)

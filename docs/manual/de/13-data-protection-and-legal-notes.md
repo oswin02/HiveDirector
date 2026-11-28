@@ -12,6 +12,7 @@ Unter **Mehr** → **Über HiveDirector** findest du die Version der App, die Li
 - Den Standort liest die App nur, wenn du bei einem Bienenstand **Aktuelle Position verwenden** tippst, nie im Hintergrund. Er bleibt als Koordinaten des Bienenstands.
 - Namen, Adressen und Telefonnummern von Kunden und Kontakten bleiben auf deinem Telefon und in deinen Ordnern. Achte darauf, dass du das Recht hast, sie zu speichern.
 - Teilst du einen Google-Maps-Kurzlink an HiveDirector, fragt die App bei Google nach, wohin er führt. Google sieht dabei die Internetadresse des Telefons und den Link.
+- Öffnest du die Grünland-Temperatursumme, holt die App die Temperaturen der gewählten Stationen beim Open Data Hub Südtirols. Der Hub sieht die Internetadresse des Telefons und die Kennungen der Stationen, sonst nichts. Die Werte bleiben nur auf dem Telefon.
 - Die Scan-Bibliothek von Google wird erst nach deiner Zustimmung benutzt (siehe „Einstellungen“).
 - Öffnest du den Link eines QR-Etiketts auf einem Gerät ohne HiveDirector, lädt der Browser die Webseite hivedirector.app.
 
