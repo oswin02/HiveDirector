@@ -58,7 +58,10 @@ class ApiaryMapViewModelTest {
         advanceUntilIdle()
 
         val state = vm.state.value
-        assertEquals(MapView.Bounds(BoundingBox(46.2, 11.0, 46.7002, 11.6002)), state.view)
+        val view = state.view as MapView.Bounds
+        assertEquals(BoundingBox(46.2, 11.0, 46.7002, 11.6002), view.box)
+        // Every marker brings its name, so the view leaves room for it.
+        assertEquals(state.groups.sumOf { if (it is MarkerGroup.Cluster) it.markers.size else 1 }, view.labels.size)
         assertEquals(listOf("Ohne"), state.unplaced)
     }
 

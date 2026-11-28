@@ -74,7 +74,7 @@ internal fun ApiaryMapScreen(
 
 @Composable
 private fun MarkerGroup.pin(): MapPin = when (this) {
-    is MarkerGroup.Single -> MapPin(center, "${marker.name} · ${marker.activeColonies}", flagged)
+    is MarkerGroup.Single -> MapPin(center, marker.label(), flagged)
     is MarkerGroup.Cluster -> MapPin(center, markers.size.toString(), flagged, cluster = true)
 }
 

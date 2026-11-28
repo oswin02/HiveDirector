@@ -8,7 +8,8 @@ import de.oswaldpitscheider.hivedirector.core.model.map.MapCamera
 sealed interface MapView {
     data class Camera(val camera: MapCamera) : MapView
 
-    data class Bounds(val box: BoundingBox) : MapView
+    /** [labels] are the names drawn at the pins, which need room at the edges. */
+    data class Bounds(val box: BoundingBox, val labels: List<String> = emptyList()) : MapView
 }
 
 /** One drawing on the map: a marker with its [label], or merged markers with their number ([cluster]). */

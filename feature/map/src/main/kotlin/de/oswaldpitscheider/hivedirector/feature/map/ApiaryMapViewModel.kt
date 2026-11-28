@@ -40,6 +40,9 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
+/** AM-05: the text below a marker. */
+internal fun ApiaryMarker.label() = "$name · $activeColonies"
+
 /** A move of the map to a new camera; [id] makes each move a new one. */
 data class CameraMove(val camera: MapCamera, val id: Int)
 
@@ -96,7 +99,7 @@ class ApiaryMapViewModel @Inject constructor(
         .stateIn(viewModelScope, SharingStarted.Eagerly, ApiaryMapState(session.styleJson))
 
     private fun state(content: MapContent, ui: Interaction, frame: MapFrame): ApiaryMapState {
-        val view = MapBounds.fit(content.markers.map { it.position })?.let(MapView::Bounds) ?: MapView.Camera(MapStart.of(null, null))
+        val view = MapBounds.fit(content.markers.map { it.position })?.let { box -> MapView.Bounds(box, content.markers.map { it.label() }) } ?: MapView.Camera(MapStart.of(null, null))
         val selected = content.markers.firstOrNull { it.id == ui.selected }
         return ApiaryMapState(
             styleJson = session.styleJson,

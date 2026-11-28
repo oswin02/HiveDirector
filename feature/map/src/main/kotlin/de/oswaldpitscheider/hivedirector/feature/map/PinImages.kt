@@ -9,6 +9,7 @@ import android.graphics.RectF
 import android.graphics.Typeface
 import androidx.core.graphics.createBitmap
 import kotlin.math.max
+import kotlin.math.min
 
 /**
  * The pictures of the pins (AM-05). The kinds differ by shape and sign, not only by colour: a marker is a dot, one with
@@ -19,14 +20,28 @@ internal object PinImages {
     private val HONEY = Color.rgb(0x8A, 0x5A, 0x00)
     private val ALERT = Color.rgb(0xB3, 0x26, 0x1E)
 
+    /** The room in pixels between the outer positions of a fitted view and its edges. */
+    data class FitPadding(val horizontal: Int, val vertical: Int)
+
+    /** AM-04: room for half of the widest label at the sides, but never more than a quarter of the view. */
+    fun fitPadding(labels: List<String>, density: Float, viewWidth: Int): FitPadding {
+        val text = labelPaint(density)
+        val widest = labels.maxOfOrNull(text::measureText) ?: 0f
+        val base = 48 * density
+        val side = max(base, widest / 2 + 12 * density)
+        return FitPadding(min(side.toInt(), viewWidth / 4), base.toInt())
+    }
+
+    private fun labelPaint(density: Float) = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        color = Color.BLACK
+        textSize = 13 * density
+        textAlign = Paint.Align.CENTER
+    }
+
     fun draw(pin: MapPin, density: Float): Bitmap {
         val radius = 12 * density
-        val text = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = Color.BLACK
-            textSize = 13 * density
-            textAlign = Paint.Align.CENTER
-        }
-        val label = if (pin.cluster) null else pin.label
+        val text = labelPaint(density)
+        val label = pin.label.takeUnless { pin.cluster || it.isEmpty() }
         val labelHeight = 18 * density
         val half = radius + 2 * density
         val width = max(2 * half, (label?.let(text::measureText) ?: 0f) + 8 * density)

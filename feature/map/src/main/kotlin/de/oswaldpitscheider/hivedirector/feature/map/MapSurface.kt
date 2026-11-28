@@ -36,7 +36,6 @@ import org.maplibre.android.maps.MapView as LibreView
 private const val PINS = "pins"
 private const val ICON = "icon"
 private const val INDEX = "index"
-private const val BOUNDS_PADDING_DP = 48
 
 /**
  * The MapLibre view (AM-01 to AM-06). It needs the native library, so it runs on a device only; MapEngine has started
@@ -109,15 +108,21 @@ internal fun MapLibreSurface(args: MapSurfaceArgs, modifier: Modifier = Modifier
                         .target(start.camera.center.toLatLng())
                         .zoom(start.camera.zoom)
                         .build()
-                    is MapView.Bounds -> libre.moveCamera(
-                        CameraUpdateFactory.newLatLngBounds(
-                            LatLngBounds.Builder()
-                                .include(LatLng(start.box.south, start.box.west))
-                                .include(LatLng(start.box.north, start.box.east))
-                                .build(),
-                            (BOUNDS_PADDING_DP * density).toInt(),
-                        ),
-                    )
+                    is MapView.Bounds -> {
+                        val padding = PinImages.fitPadding(start.labels, density, view.width)
+                        libre.moveCamera(
+                            CameraUpdateFactory.newLatLngBounds(
+                                LatLngBounds.Builder()
+                                    .include(LatLng(start.box.south, start.box.west))
+                                    .include(LatLng(start.box.north, start.box.east))
+                                    .build(),
+                                padding.horizontal,
+                                padding.vertical,
+                                padding.horizontal,
+                                padding.vertical,
+                            ),
+                        )
+                    }
                 }
                 map = libre
             }
