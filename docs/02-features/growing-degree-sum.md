@@ -1,0 +1,69 @@
+# Feature – Growing Degree Sum (Grünland-Temperatursumme)
+
+As of: 2026-11-28. Status: binding, confirmed by the owner on 2026-11-28 ([ADR 0100](../07-decisions/0100-weather-data-from-the-open-data-hub-in-steps.md), [ADR 0101](../07-decisions/0101-daily-means-on-the-device-and-a-cache-of-three-years.md)). Taken up from the backlog (EXT-05) for milestone M39. Decisions of the owner on 2026-11-28: the assumed calculation holds (January × 0.5, February × 0.75, from March × 1, threshold 200 °C); the data come from the open data of the Autonomous Province of Bolzano – South Tyrol; the app calculates the daily mean itself and fetches in steps; the current year loads at once, earlier years only on demand.
+
+The sum of the positive daily mean temperatures since 1 January, weighted in winter, is the beekeeper's guide to the start of the vegetation period and with it of the first flows. The app shows it for weather stations of South Tyrol that the beekeeper chooses. It is the second feature that goes on the internet ([ADR 0052](../07-decisions/0052-google-maps-short-links-are-looked-up-when-shared.md)) and the first that does so on its own account; every other feature works without a connection, and so does this one with what it has already fetched. Everything here belongs to the beekeeping and stays free ([ADR 0036](../07-decisions/0036-business-area-is-premium.md)).
+
+## User Stories
+- As a beekeeper, I see how far the Grünland-Temperatursumme is at a station near my apiary, and when it reached 200.
+- As a beekeeper, I compare this spring with last year's at the same station.
+- As a beekeeper, I use the app in the valley without a connection and still see the sum as of the last time it was loaded.
+
+## Acceptance Criteria
+
+### The Calculation
+A pure function in `:core:model`, tested on the JVM.
+
+| ID | Criterion |
+|---|---|
+| GD-01 | The weighted value of a day is its daily mean temperature, when it is above 0 °C, times the weight of its month: January 0.5, February 0.75, March to December 1. A daily mean of 0 °C or less gives 0. |
+| GD-02 | The sum of a year is the sum of the weighted values of its days from 1 January up to the last complete day. Days without a daily mean (GD-04) add nothing and are counted as "days without data". |
+| GD-03 | The threshold is 200. The date the threshold is reached is the first day on whose weighted value the sum is 200 or more; there is none until then. The sum is shown with one decimal. |
+| GD-04 | The daily mean of a day is the mean of all measurements of the station on that day, the day taken in the time zone Europe/Rome. A day counts only when it holds at least 108 of the 144 measurements of 10 minutes (75 %); with fewer, it has no daily mean. When the station reports a measurement every hour or every day, the day counts when it holds at least 75 % of the expected measurements. |
+| GD-05 | Today is never part of the sum, because it is not complete: the last day is yesterday. |
+
+### The Stations
+| ID | Criterion |
+|---|---|
+| GD-06 | "Growing degree sum" is an entry of "More". It opens the screen with the chosen stations; before the first choice it asks to "Choose a station". |
+| GD-07 | Choosing a station lists the stations of the Open Data Hub that measure the air temperature, with their name in the app's language, searchable by name. When apiaries have coordinates, the list starts with "Near your apiaries": for each apiary the three nearest stations, with the distance in kilometres, rounded. The apiary's coordinates stay on the phone and are not sent anywhere (GD-19). |
+| GD-08 | The beekeeper chooses up to 5 stations and removes one by swiping or with its menu. The choice is a setting of the device, not part of the sync (data model, device-local data). |
+| GD-09 | The list of stations is fetched when the choice opens and at most once in 30 days, and kept on the device. Without a connection and without a list it says so; with an old list it shows that. |
+
+### Fetching and Cache
+| ID | Criterion |
+|---|---|
+| GD-10 | A station with no data of the current year loads all days from 1 January to yesterday at once. The Open Data Hub answers at most 5 days per request, so the app asks in steps of 5 days, one request after the other, with a pause of one second between them. The screen shows "Loading … of …" and the days loaded so far (GD-02). |
+| GD-11 | Every step is kept on the device as soon as it has arrived. When the beekeeper leaves the screen or the app is closed, the fetching stops; the next opening continues with the days that are missing. A day is fetched again only while it is not complete (today, GD-05). |
+| GD-12 | When the Open Data Hub refuses a request (HTTP 429 or the answer that the limit is exceeded) or does not answer, the fetching stops, what has arrived stays, and the screen says "Loading paused, try again later" with a button "Try again". The app never repeats a refused request on its own. |
+| GD-13 | Opening the screen fetches only the days after the last one held, at most once an hour; "Pull down" fetches them at once. Without a connection the screen shows what is held with "As of <last day>". |
+| GD-14 | Earlier years load only when the beekeeper taps "Compare with last year", for that station and that year, as in GD-10, with a visible progress; they are never loaded in the background. A year that is complete is never fetched again. |
+| GD-15 | The device keeps the days of the current year and of the two years before. On the first opening of a new year, older years are deleted. Per station and year that is at most 366 numbers. |
+| GD-16 | "Delete downloaded weather data" (in the settings) deletes the cache and the list of stations after a confirmation; the chosen stations stay. The cache is not synced and not in Android's backup, so a new phone fetches again. |
+
+### The Screen
+| ID | Criterion |
+|---|---|
+| GD-17 | Per chosen station the screen shows a card with the name, the sum of this year with its threshold bar to 200, the day it is as of and either "Reached on <date>" or "<n> to go". The days without data are noted below when there are any ("3 days without data, sum may be higher"). |
+| GD-18 | Tapping a card opens its course over the year: the weighted sum per day as a line, the threshold line at 200, and the lines of earlier years, thin, when they are loaded (GD-14). Tapping a day shows its date, its daily mean and the sum on it. |
+
+### Data and Privacy
+| ID | Criterion |
+|---|---|
+| GD-19 | A request holds only the station code and the dates and a plain `User-Agent` that names the app. No data of the records, no apiary, no coordinates, no device ID. The privacy note (AB-05), the privacy policy and the Play Console answers say that the app fetches weather data from the Open Data Hub when the beekeeper opens the screen, and that the Hub sees the phone's internet address and the station codes. |
+| GD-20 | Every failure of a request or of reading an answer is written to the error log in the area `WEATHER` with its reason, e.g. "answered HTTP 429 at step 12" or "no connection", never with the name of an apiary (ER-01, ER-02). Opening the screen and fetching are steps of the trail. |
+| GD-21 | No other feature depends on the weather data, and the app works unchanged when they are never fetched. |
+
+## Out of Scope
+- A forecast or a date predicted for the threshold.
+- Stations of other provinces or other data sources, a map of the stations (M40).
+- Notifications at a threshold, and the sum on the apiary page.
+- Adjusting the sum for the elevation of an apiary against that of the station.
+
+## Affects
+- [Requirements](../01-product/requirements.md): the line "Offline first" names this feature as an exception.
+- [Data model](../03-domain/data-model.md): setting "Chosen weather stations" and the cache as a file (device-local data); calculated value "Growing degree sum".
+- About (AB-05): the privacy note adds the weather data (GD-19).
+- User manual: a chapter or section "Growing degree sum" in every language (UM-*).
+- A new module `:feature:weather`; the data source and the cache in `:core:data`, the calculation in `:core:model`.
+- String names start with `weather_`.

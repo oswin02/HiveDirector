@@ -92,9 +92,11 @@ Decided on 2026-11-27 for M37 ([calendar](../02-features/calendar.md), [ADR 0098
 - Is an export to the system calendar (iCal file) or repeating events wanted later, e.g. for the meetings of the association?
 
 ### EXT-05 Growing Degree Sum
-- Is the assumed calculation (January × 0.5, February × 0.75, from March × 1, threshold 200 °C) the one you want?
-- Data source: open weather data of the Autonomous Province of Bolzano – South Tyrol? Which stations?
-- How often should data be fetched, and is a comparison with previous years needed?
+Decided on 2026-11-28 for M39 ([growing degree sum](../02-features/growing-degree-sum.md), [ADR 0100](../07-decisions/0100-weather-data-from-the-open-data-hub-in-steps.md), [ADR 0101](../07-decisions/0101-daily-means-on-the-device-and-a-cache-of-three-years.md)). Still open:
+- Licence and naming of the data of the province in the Open Data Hub: which licence applies to the air temperature of the stations (the datasets differ), and how the source must be named. To be settled before the release of the feature.
+- The rate limit of the Hub: the time window behind `x-rate-limit-limit: 10` is not stated. Ask the Open Data Hub (NOI Techpark) whether 70 requests in a row for a first fetch are acceptable, or whether a key is advised.
+- Which definition of the daily mean does the Landeswetterdienst use for the Grünland-Temperatursumme (mean of all measurements, or minimum and maximum)? The app takes the mean of all measurements (GD-04).
+- Should the sum say anything about the elevation of the station against the apiary? The app shows only the station's sum.
 
 ### Honey Quality Mark (HQ-01 to HQ-19, [spec](../02-features/honey-quality.md))
 - The Pflichtenheft gives the conductivity in µS/cm with the limit 0.8; the usual unit of the honey directive is mS/cm. The app takes mS/cm. Confirm with the Landesabteilung or the Südtiroler Imkerbund.
