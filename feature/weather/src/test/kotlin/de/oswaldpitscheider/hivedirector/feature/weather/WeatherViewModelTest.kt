@@ -348,6 +348,40 @@ class WeatherViewModelTest {
     }
 
     @Test
+    fun `GD-08 a removed station comes back at its place with undo`() = runTest {
+        settings.chosenWeatherStations.value = listOf(bozen, lana)
+        val vm = viewModel()
+        vm.open()
+        advanceUntilIdle()
+
+        vm.remove(bozen.code)
+        advanceUntilIdle()
+        vm.undoRemove()
+        advanceUntilIdle()
+
+        assertEquals(listOf(bozen, lana), settings.chosenWeatherStations.value)
+    }
+
+    @Test
+    fun `GD-08 undo restores only the last removed station and only once`() = runTest {
+        settings.chosenWeatherStations.value = listOf(bozen, lana)
+        val vm = viewModel()
+        vm.open()
+        advanceUntilIdle()
+
+        vm.remove(bozen.code)
+        advanceUntilIdle()
+        vm.remove(lana.code)
+        advanceUntilIdle()
+        vm.undoRemove()
+        advanceUntilIdle()
+        vm.undoRemove()
+        advanceUntilIdle()
+
+        assertEquals(listOf(lana), settings.chosenWeatherStations.value)
+    }
+
+    @Test
     fun `GD-20 a failure is in the error log with its reason and without the name of a station`() = runTest {
         source.failures[3] = WeatherResult.Refused("answered HTTP 429")
         settings.chosenWeatherStations.value = listOf(bozen)

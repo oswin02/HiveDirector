@@ -99,6 +99,7 @@ class WeatherViewModel @Inject constructor(
     val state: StateFlow<WeatherState> = _state.asStateFlow()
 
     private var chosen: List<ChosenStation> = emptyList()
+    private var lastRemoved: Pair<Int, ChosenStation>? = null
     private var cache: WeatherCache = WeatherCache.EMPTY
     private var opened = false
     private var selectedCode: String? = null
@@ -154,7 +155,19 @@ class WeatherViewModel @Inject constructor(
 
     /** GD-08: removes a station from the choice. */
     fun remove(code: String) {
+        val index = chosen.indexOfFirst { it.code == code }
+        if (index < 0) return
+        lastRemoved = index to chosen[index]
         viewModelScope.launch { settings.setChosenWeatherStations(chosen.filterNot { it.code == code }) }
+    }
+
+    /** GD-08: "Undo" puts the station removed last back at its place; a second call does nothing. */
+    fun undoRemove() {
+        val (index, station) = lastRemoved ?: return
+        lastRemoved = null
+        if (chosen.any { it.code == station.code } || chosen.size >= ChosenStation.MAX) return
+        val restored = chosen.toMutableList().apply { add(index.coerceAtMost(size), station) }
+        viewModelScope.launch { settings.setChosenWeatherStations(restored) }
     }
 
     /** GD-18: opens the course of a station, or closes it with null. */

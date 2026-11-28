@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="weather_title">Growing degree sum</string>
+    <string name="weather_title">Degree sum</string>
     <string name="weather_choose_station">Choose a station</string>
     <string name="weather_empty">No station chosen yet.</string>
     <string name="weather_no_data">No days loaded yet.</string>
@@ -39,4 +39,6 @@
         <item quantity="one">%d day without data, sum may be higher</item>
         <item quantity="other">%d days without data, sum may be higher</item>
     </plurals>
+    <string name="weather_station_removed">Station removed</string>
+    <string name="weather_undo">Undo</string>
 </resources>

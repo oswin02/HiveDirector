@@ -112,13 +112,13 @@ The growing degree sum (in German: Grünland-Temperatursumme) adds up the warmth
 
 Each station gets a card with the sum of this year, a bar up to 200, **As of** the last day counted and either **Reached on** a date or how much is **to go**. When days are missing, the card says how many (for example **3 days without data, sum may be higher**). Today is never counted, because it is not over yet.
 
-<!-- screen: Growing degree sum -->
+<!-- screen: Degree sum -->
 
 - **First opening:** The app loads the days from 1 January in steps of 5 days with a pause of one second between them; that takes about a minute and a half in the second half of the year. The card shows **Loading 12 of 32** and the sum of the days loaded so far. What has arrived stays on the phone. When you leave the screen, loading stops; the next time it continues with the days that are missing.
 - **Later openings:** The app loads only the days since the last time, and at most once an hour. **Pull down** loads at once. Without a connection the card shows what is held with **As of** the last day.
 - **Loading paused:** When the Open Data Hub refuses a request or does not answer, the card says **Loading paused, try again later**. What has arrived stays. Tap **Try again** when you want to continue; the app never repeats a request on its own.
 - **Compare with last year:** Tap it to load last year of the station, with the same progress. The app loads earlier years only when you ask, and keeps the current year and the two before.
-- **Remove a station:** Swipe the card to the left, or tap **⋮** on the card and choose **Remove station**.
+- **Remove a station:** Swipe the card to the left, or tap **⋮** on the card and choose **Remove station**. A message at the bottom offers **Undo** for a few seconds and puts the station back at its place.
 - **Course over the year:** Tap a card. The line shows the sum for every day, the dashed line is the threshold of 200 and thin lines show earlier years that are loaded. Tap or drag over a day to see its date, its daily mean and the sum on it.
 
 The chosen stations are a setting of this phone; they are not synchronised. Under **More** → **Settings** → **Weather data**, **Delete downloaded weather data** deletes the loaded temperatures and the list of stations after a confirmation. The chosen stations stay, and the app loads the data again when you open the screen.

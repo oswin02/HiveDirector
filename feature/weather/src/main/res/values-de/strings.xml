@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="weather_title">Grünland-Temperatursumme</string>
+    <string name="weather_title">Temperatursumme</string>
     <string name="weather_choose_station">Station wählen</string>
     <string name="weather_empty">Noch keine Station gewählt.</string>
     <string name="weather_no_data">Noch keine Tage geladen.</string>
@@ -39,4 +39,6 @@
         <item quantity="one">%d Tag ohne Daten, die Summe kann höher sein</item>
         <item quantity="other">%d Tage ohne Daten, die Summe kann höher sein</item>
     </plurals>
+    <string name="weather_station_removed">Station entfernt</string>
+    <string name="weather_undo">Rückgängig</string>
 </resources>

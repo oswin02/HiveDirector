@@ -25,9 +25,9 @@ A pure function in `:core:model`, tested on the JVM.
 ### The Stations
 | ID | Criterion |
 |---|---|
-| GD-06 | "Growing degree sum" is an entry of "More". It opens the screen with the chosen stations; before the first choice it asks to "Choose a station". |
+| GD-06 | "Growing degree sum" is an entry of "More". It opens the screen "Degree sum" (in German "Temperatursumme", two words as ui-patterns asks) with the chosen stations; before the first choice it asks to "Choose a station". |
 | GD-07 | Choosing a station lists the stations of the Open Data Hub that measure the air temperature, with their name in the app's language, searchable by name. When apiaries have coordinates, the list starts with "Near your apiaries": for each apiary the three nearest stations, with the distance in kilometres, rounded. The apiary's coordinates stay on the phone and are not sent anywhere (GD-19). |
-| GD-08 | The beekeeper chooses up to 5 stations and removes one by swiping or with its menu. The choice is a setting of the device, not part of the sync (data model, device-local data). |
+| GD-08 | The beekeeper chooses up to 5 stations and removes one by swiping or with its menu; a message offers "Undo", which puts the station back at its place. The choice is a setting of the device, not part of the sync (data model, device-local data). |
 | GD-09 | The list of stations is fetched when the choice opens and at most once in 30 days, and kept on the device. Without a connection and without a list it says so; with an old list it shows that. |
 
 ### Fetching and Cache

@@ -17,6 +17,11 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.SnackbarDuration
+import androidx.compose.material3.SnackbarResult
+import androidx.compose.runtime.rememberCoroutineScope
+import de.oswaldpitscheider.hivedirector.core.ui.layout.LocalSnackbarHostState
+import kotlinx.coroutines.launch
 import androidx.compose.material3.SwipeToDismissBox
 import androidx.compose.material3.SwipeToDismissBoxValue
 import androidx.compose.material3.Text
@@ -76,6 +81,18 @@ internal fun WeatherScreen(onChooseStation: () -> Unit, onBack: () -> Unit, view
             )
         },
     ) { padding ->
+        val snackbar = LocalSnackbarHostState.current
+        val scope = rememberCoroutineScope()
+        val removedText = stringResource(R.string.weather_station_removed)
+        val undoText = stringResource(R.string.weather_undo)
+        // GD-08: a removed station can be put back from the message.
+        fun removeWithUndo(code: String) {
+            viewModel.remove(code)
+            scope.launch {
+                val result = snackbar?.showSnackbar(removedText, actionLabel = undoText, duration = SnackbarDuration.Long)
+                if (result == SnackbarResult.ActionPerformed) viewModel.undoRemove()
+            }
+        }
         Box(Modifier.padding(padding).fillMaxSize()) {
             when {
                 !state.loaded -> LoadingIndicator()
@@ -99,11 +116,11 @@ internal fun WeatherScreen(onChooseStation: () -> Unit, onBack: () -> Unit, view
                         verticalArrangement = Arrangement.spacedBy(12.dp),
                     ) {
                         items(state.cards, key = { it.code }) { card ->
-                            SwipeToRemove(onRemove = { viewModel.remove(card.code) }) {
+                            SwipeToRemove(onRemove = { removeWithUndo(card.code) }) {
                                 StationCardView(
                                     card,
                                     onOpen = { viewModel.select(card.code) },
-                                    onRemove = { viewModel.remove(card.code) },
+                                    onRemove = { removeWithUndo(card.code) },
                                     onRetry = { viewModel.retry(card.code) },
                                     onCompare = { viewModel.compareWithLastYear(card.code) },
                                 )
