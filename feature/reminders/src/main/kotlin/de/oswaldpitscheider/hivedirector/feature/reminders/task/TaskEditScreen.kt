@@ -20,6 +20,7 @@ import de.oswaldpitscheider.hivedirector.core.ui.component.DropdownField
 import de.oswaldpitscheider.hivedirector.core.ui.component.FormActions
 import de.oswaldpitscheider.hivedirector.core.ui.component.FormTextField
 import de.oswaldpitscheider.hivedirector.core.ui.component.PersonField
+import de.oswaldpitscheider.hivedirector.core.ui.component.ApiaryPickerField
 import de.oswaldpitscheider.hivedirector.core.ui.component.PickerField
 import de.oswaldpitscheider.hivedirector.core.ui.component.colonyLabel
 import de.oswaldpitscheider.hivedirector.core.ui.layout.ReadableScaffold
@@ -93,7 +94,7 @@ internal fun TaskEditScreen(
                     error = messages[TaskField.SUBJECT],
                 )
                 // WA-03
-                TaskAbout.APIARY -> PickerField(
+                TaskAbout.APIARY -> ApiaryPickerField(
                     label = stringResource(R.string.reminders_task_apiary),
                     options = state.apiaries.mapNotNull { (apiaryId, name) -> apiaryId?.let { it to name } },
                     selected = form.apiaryId,

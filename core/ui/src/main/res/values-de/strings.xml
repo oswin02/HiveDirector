@@ -86,4 +86,14 @@
     <string name="core_ui_attachment_hint_title">Anhänge ohne Sync</string>
     <string name="core_ui_attachment_hint_text">Ohne Sync-Ordner gehen deine Anhänge mit diesem Handy verloren. Richte den Sync ein, um sie zu behalten und auf deinen anderen Geräten zu sehen.</string>
     <string name="core_ui_attachment_hint_setup">Sync einrichten</string>
+    <string name="core_ui_nearby_apiary">Bienenstand in der Nähe</string>
+    <string name="core_ui_nearby_searching">Position wird gesucht</string>
+    <string name="core_ui_nearby_none">Kein Bienenstand im Umkreis von 500 m um deine Position. Die Auswahl bleibt, wie sie war.</string>
+    <string name="core_ui_nearby_denied">Der Standort ist nicht erlaubt. Erlaube ihn für HiveDirector in den App-Einstellungen, oder wähle den Bienenstand aus der Liste.</string>
+    <string name="core_ui_nearby_off">Der Standort des Handys ist ausgeschaltet. Schalte ihn ein, oder wähle den Bienenstand aus der Liste.</string>
+    <string name="core_ui_nearby_timed_out">Innerhalb von 30 Sekunden wurde keine Position gefunden. Die Auswahl bleibt, wie sie war.</string>
+    <string name="core_ui_nearby_settings">App-Einstellungen öffnen</string>
+    <string name="core_ui_nearby_why_title">Bienenstand in der Nähe suchen?</string>
+    <string name="core_ui_nearby_why">Um den Bienenstand zu finden, an dem du stehst, fragt HiveDirector nach dem Standort deines Handys. Er wird nur verwendet, wenn du auf „Bienenstand in der Nähe“ tippst, nie im Hintergrund, und nicht gespeichert.</string>
+    <string name="core_ui_nearby_continue">Weiter</string>
 </resources>

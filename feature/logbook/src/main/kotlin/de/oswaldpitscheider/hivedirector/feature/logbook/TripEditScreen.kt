@@ -26,6 +26,7 @@ import de.oswaldpitscheider.hivedirector.core.ui.R as UiR
 import de.oswaldpitscheider.hivedirector.core.ui.component.DropdownField
 import de.oswaldpitscheider.hivedirector.core.ui.component.FormActions
 import de.oswaldpitscheider.hivedirector.core.ui.component.FormTextField
+import de.oswaldpitscheider.hivedirector.core.ui.component.ApiaryPickerField
 import de.oswaldpitscheider.hivedirector.core.ui.component.PickerField
 import de.oswaldpitscheider.hivedirector.core.ui.layout.ReadableScaffold
 import de.oswaldpitscheider.hivedirector.core.ui.state.LoadingIndicator
@@ -152,7 +153,7 @@ internal fun TripEditScreen(
 @Composable
 private fun Place(label: String, apiaries: List<Pair<UUID, String>>, apiary: UUID?, text: String, onApiary: (UUID?) -> Unit, onText: (String) -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        PickerField(
+        ApiaryPickerField(
             label = label + " · " + stringResource(R.string.trip_place_apiary),
             options = listOf<Pair<UUID?, String>>(null to stringResource(R.string.trip_place_none)) + apiaries,
             selected = apiary,

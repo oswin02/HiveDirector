@@ -86,4 +86,14 @@
     <string name="core_ui_attachment_hint_title">Attachments without sync</string>
     <string name="core_ui_attachment_hint_text">Without a sync folder, your attachments are lost with this phone. Set up sync to keep them and to see them on your other devices.</string>
     <string name="core_ui_attachment_hint_setup">Set up sync</string>
+    <string name="core_ui_nearby_apiary">Apiary nearby</string>
+    <string name="core_ui_nearby_searching">Looking for your position</string>
+    <string name="core_ui_nearby_none">No apiary within 500 m of your position. The choice stays as it was.</string>
+    <string name="core_ui_nearby_denied">The location is not allowed. Allow it for HiveDirector in the app settings, or choose the apiary from the list.</string>
+    <string name="core_ui_nearby_off">The phone\'s location is switched off. Switch it on, or choose the apiary from the list.</string>
+    <string name="core_ui_nearby_timed_out">No position found within 30 seconds. The choice stays as it was.</string>
+    <string name="core_ui_nearby_settings">Open app settings</string>
+    <string name="core_ui_nearby_why_title">Find the apiary nearby?</string>
+    <string name="core_ui_nearby_why">To find the apiary you are standing at, HiveDirector asks for your phone\'s location. It is used only when you tap \"Apiary nearby\", never in the background, and it is not stored.</string>
+    <string name="core_ui_nearby_continue">Continue</string>
 </resources>

@@ -88,6 +88,7 @@ import de.oswaldpitscheider.hivedirector.core.model.DeviceIdProvider
 import de.oswaldpitscheider.hivedirector.core.model.IdGenerator
 import de.oswaldpitscheider.hivedirector.core.model.PickedContainer
 import de.oswaldpitscheider.hivedirector.core.model.PickedHive
+import de.oswaldpitscheider.hivedirector.core.model.NearbyApiaryFinder
 import de.oswaldpitscheider.hivedirector.core.model.PositionProvider
 import de.oswaldpitscheider.hivedirector.core.model.TimeZoneProvider
 import de.oswaldpitscheider.hivedirector.core.model.calculation.RedirectSource
@@ -168,6 +169,10 @@ object DataModule {
 
     @Provides
     fun ids(): IdGenerator = RandomIdGenerator
+
+    /** AL-15: the apiary nearest to the phone's position. */
+    @Provides
+    fun nearbyApiaryFinder(apiaries: ApiaryRepository, position: PositionProvider): NearbyApiaryFinder = NearbyApiaryFinder(apiaries, position)
 
     /** AL-05: the position a shared Google Maps short link leads to. */
     @Provides

@@ -21,6 +21,8 @@ import de.oswaldpitscheider.hivedirector.feature.reminders.notification.Notifica
 import de.oswaldpitscheider.hivedirector.navigation.AppNavigationViewModel
 import de.oswaldpitscheider.hivedirector.navigation.HiveDirectorApp
 import de.oswaldpitscheider.hivedirector.theme.AppThemeViewModel
+import de.oswaldpitscheider.hivedirector.core.model.NearbyApiaryFinder
+import de.oswaldpitscheider.hivedirector.core.ui.component.LocalNearbyApiaryFinder
 import javax.inject.Inject
 
 @AndroidEntryPoint
@@ -30,6 +32,9 @@ class MainActivity : ComponentActivity() {
 
     @Inject
     lateinit var errorLog: ErrorLog
+
+    @Inject
+    lateinit var nearbyApiary: NearbyApiaryFinder
 
     override fun onCreate(savedInstanceState: Bundle?) {
         // Content draws behind the system bars; the scaffold pads for them.
@@ -48,7 +53,7 @@ class MainActivity : ComponentActivity() {
             }
             HiveDirectorTheme(darkTheme = dark, dynamicColor = wallpaperColours) {
                 // ER-01: what a screen catches itself reaches the error log.
-                CompositionLocalProvider(LocalErrorLog provides errorLog) {
+                CompositionLocalProvider(LocalErrorLog provides errorLog, LocalNearbyApiaryFinder provides nearbyApiary) {
                     val noPositionShared by navigation.noPositionShared.collectAsStateWithLifecycle()
                     val resolvingShared by navigation.resolvingShared.collectAsStateWithLifecycle()
                     val extendedView by navigation.extended.collectAsStateWithLifecycle()

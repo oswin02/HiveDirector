@@ -34,6 +34,7 @@ import de.oswaldpitscheider.hivedirector.core.ui.component.AppTopBar
 import de.oswaldpitscheider.hivedirector.core.model.validation.ValidationError
 import de.oswaldpitscheider.hivedirector.core.ui.component.FormTextField
 import de.oswaldpitscheider.hivedirector.core.ui.component.NoticeDialog
+import de.oswaldpitscheider.hivedirector.core.ui.component.ApiaryPickerField
 import de.oswaldpitscheider.hivedirector.core.ui.component.PickerField
 import de.oswaldpitscheider.hivedirector.core.ui.component.RadioRow
 import de.oswaldpitscheider.hivedirector.core.ui.component.colonyLabel
@@ -136,7 +137,7 @@ internal fun NewHiveDialog(
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text(stringResource(R.string.scanner_new_hive_text))
                 FormTextField(stringResource(R.string.scanner_new_hive_name), form.name, { onChange(form.copy(name = it)) }, maxLength = Hive.NAME_ENTERED_MAX_LENGTH)
-                PickerField(
+                ApiaryPickerField(
                     label = stringResource(R.string.scanner_new_hive_apiary),
                     options = apiaries.map { (id, name) -> id to (if (id == null) none else name) },
                     selected = form.apiaryId,

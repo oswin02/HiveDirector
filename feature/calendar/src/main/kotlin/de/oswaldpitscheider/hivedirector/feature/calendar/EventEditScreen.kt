@@ -22,6 +22,7 @@ import de.oswaldpitscheider.hivedirector.core.ui.component.DateField
 import de.oswaldpitscheider.hivedirector.core.ui.component.DropdownField
 import de.oswaldpitscheider.hivedirector.core.ui.component.FormActions
 import de.oswaldpitscheider.hivedirector.core.ui.component.FormTextField
+import de.oswaldpitscheider.hivedirector.core.ui.component.ApiaryPickerField
 import de.oswaldpitscheider.hivedirector.core.ui.component.PickerField
 import de.oswaldpitscheider.hivedirector.core.ui.component.TimeField
 import de.oswaldpitscheider.hivedirector.core.ui.component.colonyLabel
@@ -106,7 +107,7 @@ internal fun EventEditScreen(
             )
             when (about) {
                 About.NOTHING -> Unit
-                About.APIARY -> PickerField(
+                About.APIARY -> ApiaryPickerField(
                     label = stringResource(R.string.calendar_event_apiary),
                     options = state.apiaries,
                     selected = form.apiaryId,

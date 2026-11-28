@@ -25,6 +25,12 @@ Hat ein Stand Koordinaten, startet **Navigieren** die Karten-App.
 
 Öffnest du einen Bienenstand aus der Übersicht, wischst du nach links zum nächsten Stand und nach rechts zum vorigen, in der Reihenfolge der Übersicht. Nach dem letzten Stand kommt keiner mehr. Jeder Stand zeigt seine eigenen Völker, Aufgaben und seinen Kontakt. Solange Völker ausgewählt sind, wischt die Seite nicht, und ein Stand, den du über einen Kontakt geöffnet hast, auch nicht.
 
+### Den Bienenstand in der Nähe wählen
+
+Überall, wo du einen Bienenstand wählst, steht neben der Auswahl das Symbol **Bienenstand in der Nähe**, zum Beispiel beim Anlegen eines Volks, bei Terminen, Aufgaben und Fahrten und in den Filtern der Listen. Ein Tipp nimmt die Position des Telefons und wählt den nächsten Stand, der höchstens 500 m entfernt ist. In der Übersicht der Stände öffnet das Symbol in der Leiste direkt die Völker dieses Standes.
+
+Beim ersten Mal erklärt die App, wofür sie den Standort braucht. Die Position wird nur beim Tippen genommen und nicht gespeichert. Ist kein Stand in der Nähe, sagt dir eine Meldung das, und die Auswahl bleibt, wie sie war. Stände ohne Koordinaten werden nicht gefunden; ihre Position trägst du beim Bearbeiten ein.
+
 ### Der Besitzer des Grunds
 
 Zu jedem Bienenstand kannst du einen **Kontakt** hinterlegen, zum Beispiel den Besitzer des Grunds. Beim Bearbeiten wählst du **Kontakt wählen**, legst einen neuen an oder wählst **Kontakt entfernen**. Aus der Liste der Stände zeigt das Menü die **Kontakte**.

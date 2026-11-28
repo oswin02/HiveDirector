@@ -25,6 +25,12 @@ When an apiary has coordinates, **Navigate** starts the map app.
 
 When you open an apiary from the overview, swipe to the left for the next apiary and to the right for the previous one, in the order of the overview. After the last apiary there is no further one. Each apiary shows its own colonies, tasks and contact. While you have colonies selected the page does not swipe, and neither does an apiary you opened from a contact.
 
+### Choosing the apiary nearby
+
+Wherever you choose an apiary, the **Apiary nearby** symbol sits next to the choice, for example when you create a colony, and in events, tasks, trips and the filters of the lists. One tap takes the phone's position and chooses the nearest apiary that is at most 500 m away. In the list of apiaries, the symbol in the title bar opens the colonies of that apiary directly.
+
+The first time, the app explains why it needs the location. The position is taken only when you tap and is not stored. When no apiary is nearby, a message says so and the choice stays as it was. Apiaries without coordinates are not found; enter their position when you edit them.
+
 ### The owner of the land
 
 For each apiary you can store a **Contact**, for example the owner of the land. When editing, choose **Choose contact**, create a new one or choose **Remove contact**. From the list of apiaries, the menu shows the **Contacts**.

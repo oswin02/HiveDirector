@@ -109,6 +109,7 @@ Each file records one decision that shaped the project, with the alternatives th
 | [0100](0100-weather-data-from-the-open-data-hub-in-steps.md) | Weather data from the Open Data Hub, fetched in steps | accepted |
 | [0101](0101-daily-means-on-the-device-and-a-cache-of-three-years.md) | Daily means calculated on the device, a cache of three years | accepted |
 | [0102](0102-guide-values-for-blooms-from-an-unofficial-list.md) | Guide values for blooms from an unofficial list, marked as such | accepted |
+| [0103](0103-nearest-apiary-within-500-metres.md) | The nearest apiary within 500 m is chosen by one tap, wherever an apiary is chosen | accepted |
 
 ## Writing a New Record
 - File name: `NNNN-short-title.md`, numbered in order. Numbers are never reused.

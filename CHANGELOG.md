@@ -16,6 +16,16 @@ How to write entries (docs/04-architecture/tech-stack-and-build.md#release-notes
 
 ## [Unreleased]
 
+### Deutsch
+
+#### Neu
+- Bienenstand in der Nähe: Überall, wo du einen Bienenstand wählst, wählt ein Tipp auf das Standort-Symbol den nächsten Stand im Umkreis von 500 m. In der Übersicht der Stände öffnet das Symbol direkt die Völker dieses Standes.
+
+### English
+
+#### New
+- Apiary nearby: wherever you choose an apiary, one tap on the location symbol chooses the nearest apiary within 500 m. In the list of apiaries the symbol opens the colonies of that apiary directly.
+
 ## [0.36.0] – 2026-11-28
 
 ### Deutsch

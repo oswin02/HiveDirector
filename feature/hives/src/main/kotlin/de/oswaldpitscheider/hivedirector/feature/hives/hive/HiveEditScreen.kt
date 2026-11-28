@@ -33,6 +33,7 @@ import de.oswaldpitscheider.hivedirector.core.ui.component.ConfirmDeleteDialog
 import de.oswaldpitscheider.hivedirector.core.ui.component.FormActions
 import de.oswaldpitscheider.hivedirector.core.ui.component.NoticeDialog
 import de.oswaldpitscheider.hivedirector.core.ui.component.FormTextField
+import de.oswaldpitscheider.hivedirector.core.ui.component.ApiaryPickerField
 import de.oswaldpitscheider.hivedirector.core.ui.component.PickerField
 import de.oswaldpitscheider.hivedirector.core.ui.layout.ReadableScaffold
 import de.oswaldpitscheider.hivedirector.core.ui.state.LoadingIndicator
@@ -116,7 +117,7 @@ internal fun HiveEditScreen(
 
 @Composable
 private fun ApiaryPicker(apiaries: List<ApiaryOption>, selected: UUID?, onSelect: (UUID?) -> Unit) {
-    PickerField(
+    ApiaryPickerField(
         label = stringResource(R.string.hives_hive_apiary),
         options = listOf<Pair<UUID?, String>>(null to stringResource(R.string.hives_hive_no_apiary)) +
             apiaries.map { it.id to it.name },

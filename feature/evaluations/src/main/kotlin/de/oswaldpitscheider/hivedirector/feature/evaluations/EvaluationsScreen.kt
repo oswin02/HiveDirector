@@ -42,6 +42,7 @@ import de.oswaldpitscheider.hivedirector.core.model.ActivityType
 import de.oswaldpitscheider.hivedirector.core.model.BookingCategory
 import de.oswaldpitscheider.hivedirector.core.ui.component.AppTopBar
 import de.oswaldpitscheider.hivedirector.core.ui.component.DropdownField
+import de.oswaldpitscheider.hivedirector.core.ui.component.ApiaryPickerField
 import de.oswaldpitscheider.hivedirector.core.ui.component.PickerField
 import de.oswaldpitscheider.hivedirector.core.ui.format.formatEuro
 import de.oswaldpitscheider.hivedirector.core.ui.format.formatMilli
@@ -90,7 +91,7 @@ private fun Content(state: EvaluationsState, viewModel: EvaluationsViewModel, on
             )
             if (state.apiaries.isNotEmpty()) {
                 // EV-01: a searchable list from 16 apiaries on (LO-12).
-                PickerField(
+                ApiaryPickerField(
                     label = stringResource(R.string.evaluations_apiary),
                     options = listOf<Pair<UUID?, String>>(null to stringResource(R.string.evaluations_all_apiaries)) + state.apiaries,
                     selected = state.apiaryId,

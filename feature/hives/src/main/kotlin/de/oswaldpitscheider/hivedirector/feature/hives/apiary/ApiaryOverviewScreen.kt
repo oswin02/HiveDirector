@@ -20,6 +20,7 @@ import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import de.oswaldpitscheider.hivedirector.core.ui.component.NearbyApiaryButton
 import de.oswaldpitscheider.hivedirector.core.ui.component.PickerField
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
@@ -32,6 +33,7 @@ import de.oswaldpitscheider.hivedirector.core.ui.component.AppTopBar
 import de.oswaldpitscheider.hivedirector.core.ui.component.NoteChip
 import de.oswaldpitscheider.hivedirector.core.ui.component.NoteTone
 import de.oswaldpitscheider.hivedirector.core.ui.state.EmptyMessage
+import de.oswaldpitscheider.hivedirector.core.ui.state.ScreenState
 import de.oswaldpitscheider.hivedirector.core.ui.state.StateContent
 import de.oswaldpitscheider.hivedirector.feature.hives.R
 import java.util.UUID
@@ -58,6 +60,11 @@ internal fun ApiaryOverviewScreen(
     ReadableScaffold(
         topBar = {
             AppTopBar(stringResource(R.string.hives_apiaries), onBack) {
+                // AL-18: opens the colonies of the apiary at the phone's position.
+                NearbyApiaryButton(onFound = { id ->
+                    val shown = (state as? ScreenState.Content)?.value?.map { it.id }.orEmpty()
+                    onOpen(id, if (id in shown) shown else listOf(id))
+                })
                 IconButton(onClick = onAdd) {
                     Icon(painterResource(UiR.drawable.ic_add), stringResource(R.string.hives_apiary_add))
                 }

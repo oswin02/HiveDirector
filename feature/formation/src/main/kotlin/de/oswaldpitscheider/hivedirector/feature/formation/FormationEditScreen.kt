@@ -22,6 +22,7 @@ import de.oswaldpitscheider.hivedirector.core.model.QueenGiven
 import de.oswaldpitscheider.hivedirector.core.model.repository.MergeQueen
 import de.oswaldpitscheider.hivedirector.core.ui.component.AppTopBar
 import de.oswaldpitscheider.hivedirector.core.ui.component.DateField
+import de.oswaldpitscheider.hivedirector.core.ui.component.ApiaryPickerField
 import de.oswaldpitscheider.hivedirector.core.ui.component.DropdownField
 import de.oswaldpitscheider.hivedirector.core.ui.component.FormActions
 import de.oswaldpitscheider.hivedirector.core.ui.component.FormTextField
@@ -136,7 +137,7 @@ internal fun FormationEditScreen(
                             selected = form.newHiveType,
                             onSelect = { viewModel.update(form.copy(newHiveType = it)) },
                         )
-                        DropdownField(
+                        ApiaryPickerField(
                             label = stringResource(R.string.formation_hive_apiary),
                             options = listOf<Pair<UUID?, String>>(null to "") + state.apiaries.map { it.id to it.name },
                             selected = form.newHiveApiaryId,
