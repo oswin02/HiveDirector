@@ -25,6 +25,7 @@ import org.maplibre.android.geometry.LatLngBounds
 import org.maplibre.android.maps.MapLibreMap
 import org.maplibre.android.maps.Style
 import org.maplibre.android.style.expressions.Expression
+import org.maplibre.android.style.layers.Property
 import org.maplibre.android.style.layers.PropertyFactory
 import org.maplibre.android.style.layers.SymbolLayer
 import org.maplibre.android.style.sources.GeoJsonSource
@@ -98,6 +99,9 @@ internal fun MapLibreSurface(args: MapSurfaceArgs, modifier: Modifier = Modifier
                         PropertyFactory.iconImage(Expression.get(ICON)),
                         PropertyFactory.iconAllowOverlap(true),
                         PropertyFactory.iconIgnorePlacement(true),
+                        // AM-14: drawn in the order of the pins, so the stations lie above the apiaries; by default the
+                        // library orders them from north to south.
+                        PropertyFactory.symbolZOrder(Property.SYMBOL_Z_ORDER_SOURCE),
                     ),
                 )
                 style = loaded
