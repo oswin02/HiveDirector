@@ -15,6 +15,9 @@ object Steps {
 
     const val POSITION_TAKEN = "Position taken"
 
+    /** AM-10: without the area shown. */
+    const val MAP_OPENED = "Map opened"
+
     const val LABELS_SHARED = "Labels shared"
     const val LABELS_SAVED = "Labels saved"
 

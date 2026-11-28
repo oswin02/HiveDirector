@@ -6,6 +6,9 @@ import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
 import dagger.hilt.android.lifecycle.HiltViewModel
+import de.oswaldpitscheider.hivedirector.core.model.calculation.GeoPoint
+import de.oswaldpitscheider.hivedirector.core.model.map.PickedPosition
+import de.oswaldpitscheider.hivedirector.core.model.map.Coordinates
 import de.oswaldpitscheider.hivedirector.core.model.Apiary
 import de.oswaldpitscheider.hivedirector.core.model.Contact
 import de.oswaldpitscheider.hivedirector.core.model.PositionProvider
@@ -31,10 +34,10 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import java.util.Locale
 import java.util.UUID
 
 /** The form fields as typed. */
@@ -97,6 +100,7 @@ class ApiaryEditViewModel @AssistedInject constructor(
     private val position: PositionProvider,
     private val log: ErrorLog,
     private val contacts: ContactRepository,
+    private val picked: PickedPosition,
 ) : ViewModel() {
 
     @AssistedFactory
@@ -127,6 +131,15 @@ class ApiaryEditViewModel @AssistedInject constructor(
                         it.copy(loading = false, form = apiary.toForm().withShared(shared), contact = apiary.contactId?.let(ApiaryContact::Existing))
                     }
                 }
+            }
+        }
+        viewModelScope.launch {
+            // AM-02: the position chosen on the map; saved only with "Save".
+            picked.position.filterNotNull().collect { point ->
+                _state.update {
+                    it.copy(form = it.form.copy(latitude = Coordinates.format(point.latitude), longitude = Coordinates.format(point.longitude)), positionMessage = null)
+                }
+                picked.clear()
             }
         }
         viewModelScope.launch {
@@ -175,9 +188,18 @@ class ApiaryEditViewModel @AssistedInject constructor(
             if (point == null) {
                 it.copy(positionMessage = PositionMessage.COORDINATES_NOT_FOUND)
             } else {
-                it.copy(form = it.form.copy(latitude = point.latitude.asCoordinate(), longitude = point.longitude.asCoordinate()), positionMessage = null)
+                it.copy(form = it.form.copy(latitude = point.latitude.let(Coordinates::format), longitude = point.longitude.let(Coordinates::format)), positionMessage = null)
             }
         }
+    }
+
+    /** AM-01: where the map opens: at the coordinates of the form, when they are a position. */
+    fun chooseOnMap(): GeoPoint? {
+        val form = _state.value.form
+        val latitude = form.latitude.trim().replace(',', '.').toDoubleOrNull() ?: return null
+        val longitude = form.longitude.trim().replace(',', '.').toDoubleOrNull() ?: return null
+        picked.clear()
+        return GeoPoint(latitude, longitude).takeIf { latitude in -90.0..90.0 && longitude in -180.0..180.0 }
     }
 
     private var search: Job? = null
@@ -193,7 +215,7 @@ class ApiaryEditViewModel @AssistedInject constructor(
                 when (result) {
                     is PositionResult.Found -> it.copy(
                         searching = false,
-                        form = it.form.copy(latitude = result.latitude.asCoordinate(), longitude = result.longitude.asCoordinate()),
+                        form = it.form.copy(latitude = result.latitude.let(Coordinates::format), longitude = result.longitude.let(Coordinates::format)),
                         positionMessage = if (result.precise) null else PositionMessage.APPROXIMATE,
                     )
                     PositionResult.NoPermission -> it.copy(searching = false, positionMessage = PositionMessage.NO_PERMISSION)
@@ -276,10 +298,9 @@ class ApiaryEditViewModel @AssistedInject constructor(
 }
 
 /** Six decimals are about 10 cm; trailing zeros are left out. */
-private fun Double.asCoordinate(): String = String.format(Locale.ROOT, "%.6f", this).trimEnd('0').trimEnd('.')
 
 private fun ApiaryForm.withShared(position: Pair<Double, Double>?) =
-    if (position == null) this else copy(latitude = position.first.asCoordinate(), longitude = position.second.asCoordinate())
+    if (position == null) this else copy(latitude = position.first.let(Coordinates::format), longitude = position.second.let(Coordinates::format))
 
 private fun Apiary.toForm() = ApiaryForm(
     name = name,

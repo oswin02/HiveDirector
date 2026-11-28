@@ -21,7 +21,7 @@ internal fun Context.hasMapApp(link: String): Boolean =
  * for geo links, a message says so.
  */
 @Composable
-internal fun rememberNavigate(): (String) -> Unit {
+fun rememberNavigate(): (String) -> Unit {
     val context = LocalContext.current
     val resources = LocalResources.current
     val snackbar: SnackbarHostState? = LocalSnackbarHostState.current

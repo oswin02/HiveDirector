@@ -20,6 +20,9 @@ interface PositionProvider {
     /** Searches until a position is found or [TIMEOUT_MILLIS] have passed; cancelling the coroutine stops the search (AL-03). */
     suspend fun current(): PositionResult
 
+    /** AM-01: the last position the phone knows, only with the permission already granted; never searches or asks. */
+    fun lastKnown(): PositionResult.Found? = null
+
     companion object {
         const val TIMEOUT_MILLIS = 30_000L
     }

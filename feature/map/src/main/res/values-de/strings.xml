@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="map_title">Karte</string>
+    <string name="map_pick_title">Position</string>
+    <string name="map_pick_hint">Tippe auf die Karte, um die Position zu setzen.</string>
+    <string name="map_use_position">Diese Position verwenden</string>
+    <string name="map_zoom_in">Vergrößern</string>
+    <string name="map_zoom_out">Verkleinern</string>
+    <string name="map_unavailable">Die Karte ist nicht verfügbar. Prüfe die Verbindung.</string>
+    <string name="map_note_title">Kartendaten</string>
+    <string name="map_note_text">Die Karte lädt ihre Bilder vom Server von OpenStreetMap. Der Server sieht den gezeigten Ausschnitt und die Internetadresse deines Handys. Die Position deines Handys wird nicht gesendet.</string>
+    <string name="map_note_ok">Karte zeigen</string>
+    <string name="map_unplaced">Ohne Position:</string>
+    <string name="map_open_colonies">Völker öffnen</string>
+    <string name="map_navigate">Navigieren</string>
+    <plurals name="map_colonies">
+        <item quantity="one">%1$d aktives Volk</item>
+        <item quantity="other">%1$d aktive Völker</item>
+    </plurals>
+    <plurals name="map_overdue">
+        <item quantity="one">%1$d Inspektion überfällig</item>
+        <item quantity="other">%1$d Inspektionen überfällig</item>
+    </plurals>
+    <plurals name="map_tasks">
+        <item quantity="one">%1$d offene Aufgabe</item>
+        <item quantity="other">%1$d offene Aufgaben</item>
+    </plurals>
+</resources>

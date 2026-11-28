@@ -21,6 +21,30 @@ Under **Bees** → **Apiaries** you see all apiaries with their location, the nu
 
 <!-- screen: Choose apiary for a shared position -->
 
+### Choosing the position on the map
+
+<!-- screen: Position on the map -->
+
+1. Edit the apiary and tap the map symbol in the title bar (**Choose on map**). The map starts at the apiary, else at the phone's last known position if you already allowed the location, else on South Tyrol.
+2. Tap the map. A dot marks the spot, and the coordinates stand below. Another tap moves it.
+3. Tap **Use this position** and then **Save** in the form. **Cancel** leaves the coordinates as they were.
+
+Zoom with two fingers or with **+** and **−**. When you turn the map, the north arrow turns it back.
+
+### All apiaries on one map
+
+<!-- screen: Map of the apiaries -->
+
+1. Open **Bees** → **Apiaries** and tap the map symbol in the title bar (**Map**).
+2. Every apiary with coordinates shows its name and the number of active colonies. When an inspection is overdue or a task of the apiary or of one of its colonies is open, the marker is a diamond with **!**. Apiaries close together merge into a ring with their number; a tap on it zooms in.
+3. A tap on an apiary shows a short card with **Open colonies** and **Navigate**.
+
+Apiaries without coordinates are listed below the map under **No position**.
+
+### Map data and connection
+
+Before the first map the app explains that the map images come from the server of OpenStreetMap; **Show the map** continues. The server sees the area shown and the internet address of the phone, not the position of the phone. Images are loaded only while the map is open. Without a connection a note says that the map is unavailable; the markers stay, and **Use this position** still works. You can delete the cache in the settings.
+
 When an apiary has coordinates, **Navigate** starts the map app.
 
 When you open an apiary from the overview, swipe to the left for the next apiary and to the right for the previous one, in the order of the overview. After the last apiary there is no further one. Each apiary shows its own colonies, tasks and contact. While you have colonies selected the page does not swipe, and neither does an apiary you opened from a contact.

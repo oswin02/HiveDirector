@@ -103,4 +103,9 @@
     <string name="settings_weather_delete_confirm">Die heruntergeladenen Temperaturen und die Liste der Wetterstationen werden gelöscht. Die Stationen, die du gewählt hast, bleiben. Die App lädt die Daten neu, wenn du die Grünland-Temperatursumme öffnest.</string>
     <string name="settings_weather_deleted">Wetterdaten gelöscht</string>
     <string name="settings_weather_hint">Betrifft nur dieses Telefon. Sie werden nicht gesichert und nicht synchronisiert.</string>
+    <string name="settings_map">Karte</string>
+    <string name="settings_map_cache_delete">Karten-Zwischenspeicher löschen</string>
+    <string name="settings_map_cache_hint">Die Karte behält geladene Bilder auf diesem Handy, höchstens 100 MB.</string>
+    <string name="settings_map_cache_deleted">Zwischenspeicher gelöscht: %1$s frei geworden</string>
+    <string name="settings_map_cache_failed">Der Zwischenspeicher konnte nicht gelöscht werden</string>
 </resources>

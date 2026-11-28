@@ -72,6 +72,13 @@ class LegalNoticeSectionTest {
     }
 
     @Test
+    fun `AM-12 AB-05 the privacy note names the map, its server and that the phone's position is not sent`() {
+        val note = text(R.string.about_privacy)
+        assertTrue(note.contains("OpenStreetMap"))
+        assertTrue(note.contains("the position of your phone is not sent"))
+    }
+
+    @Test
     fun `AT-11 AB-05 the privacy note says that photos and receipts stay on the phone and in the sync folder`() {
         assertTrue(text(R.string.about_privacy).contains("Photos and receipts"))
         assertTrue(text(R.string.about_privacy).contains("sync folder"))

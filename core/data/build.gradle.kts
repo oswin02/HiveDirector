@@ -26,6 +26,9 @@ dependencies {
     implementation(libs.androidx.documentfile)
     // The answers of the Open Data Hub (ADR 0100).
     implementation(libs.kotlinx.serialization.json)
+    // The map: start-up, tile requests and the tile cache (ADR 0104).
+    implementation(libs.maplibre.android)
+    implementation(libs.okhttp)
     ksp(libs.androidx.room.compiler)
     testImplementation(libs.androidx.room.testing)
     testImplementation(projects.core.testing)

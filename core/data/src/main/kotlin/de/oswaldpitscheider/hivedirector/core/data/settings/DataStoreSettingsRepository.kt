@@ -303,6 +303,12 @@ class DataStoreSettingsRepository(
         dataStore.edit { it[SettingsKeys.CHOSEN_WEATHER_STATIONS] = text }
     }
 
+    override val mapNoteServer: Flow<String?> = dataStore.read { it[SettingsKeys.MAP_NOTE_SERVER] }
+
+    override suspend fun setMapNoteServer(value: String) {
+        dataStore.edit { it[SettingsKeys.MAP_NOTE_SERVER] = value }
+    }
+
     private fun String.clean() = replace(Regex("[\\t\\r\\n]+"), " ").trim()
 
     /** One station per line, code and name separated by a tab; a line without a code and a name is left out. */

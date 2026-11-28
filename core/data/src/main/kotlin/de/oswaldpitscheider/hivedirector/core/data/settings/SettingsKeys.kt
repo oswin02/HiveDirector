@@ -26,6 +26,9 @@ internal object SettingsKeys {
 
     /** GD-08: code and name per line, separated by a tab. */
     val CHOSEN_WEATHER_STATIONS = stringPreferencesKey("chosenWeatherStations")
+
+    /** AM-11. */
+    val MAP_NOTE_SERVER = stringPreferencesKey("mapNoteServer")
 }
 
 /** Keys in the device state, which Android's backup leaves out (SY-21). Renaming one loses the stored value. */

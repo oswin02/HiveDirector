@@ -3,15 +3,20 @@
     SY-21, ADR 0026: Android's backup and the transfer to a new phone carry the database and the settings,
     but not the device state (device ID, sync folder, last sync, notices). SY-29, ADR 0091: nor the attachment
     files, which come back from the sync folder. The paths follow DataModule.DEVICE_STATE_NAME and
-    DataModule.ATTACHMENTS_DIR; BackupRulesTest checks that they match.
+    DataModule.ATTACHMENTS_DIR; BackupRulesTest checks that they match. AM-09: nor the map
+    tile cache (MapLibreMapCache.FILE_NAME).
 -->
 <data-extraction-rules>
     <cloud-backup>
         <exclude domain="file" path="datastore/device.preferences_pb" />
         <exclude domain="file" path="attachments" />
+        <exclude domain="file" path="mbgl-offline.db" />
+        <exclude domain="file" path="mbgl-offline.db-journal" />
     </cloud-backup>
     <device-transfer>
         <exclude domain="file" path="datastore/device.preferences_pb" />
         <exclude domain="file" path="attachments" />
+        <exclude domain="file" path="mbgl-offline.db" />
+        <exclude domain="file" path="mbgl-offline.db-journal" />
     </device-transfer>
 </data-extraction-rules>

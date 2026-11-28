@@ -8,5 +8,7 @@
 
     <!-- AL-05: one request per shared Google Maps short link, to look up where it leads (ADR 0052). -->
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- AM-10: whether the phone is connected when a map opens. -->
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
 
 </manifest>

@@ -14,23 +14,23 @@ The beekeeper places an apiary by a tap on a map and sees all apiaries on one ma
 ### Placing an Apiary
 | ID | Criterion |
 |---|---|
-| AM-01 | The apiary edit offers "Choose on map" next to "Use current position" and "Paste coordinates". The map opens at the apiary's position, or at the phone's last known position when the apiary has none, or on South Tyrol when neither is known. The position is never taken without a tap (AL-01). |
-| AM-02 | A tap on the map places a marker; it can be moved by tapping again. "Use this position" sets latitude and longitude of the apiary (HM-02, HM-04) and closes the map; "Cancel" and the back gesture leave the coordinates as they were. The map shows the coordinates of the marker with the precision of AL-04. |
+| AM-01 | The apiary edit offers "Choose on map" next to "Use current position" and "Paste coordinates". The map opens at the apiary's position, or at the phone's last known position when the apiary has none, or on South Tyrol when neither is known. The phone's last known position is read only when the location permission is already granted; the map never asks for it and never takes a new position by itself (AL-01). |
+| AM-02 | A tap on the map places a marker; it can be moved by tapping again. "Use this position" sets latitude and longitude of the apiary (HM-02, HM-04) and closes the map; "Cancel" and the back gesture leave the coordinates as they were. The map shows the coordinates of the marker with 6 decimal places. |
 | AM-03 | The map is zoomed in with two fingers and with the buttons "+" and "−". It rotates only on request; the north arrow turns it back. Zoom and the visible area are not stored. |
 
 ### All Apiaries on One Map
 | ID | Criterion |
 |---|---|
 | AM-04 | The apiary overview offers "Map" in its title bar. The map shows a marker for every apiary with coordinates and fits them into the first view; apiaries without coordinates are listed below the map with the note that they have no position. |
-| AM-05 | A marker shows the apiary's name and the number of its active colonies; a marker with an overdue inspection or an open task of the apiary is marked as such, in a way that does not depend on colour alone. Markers close together merge into one that shows their number and opens when zoomed. |
-| AM-06 | A tap on a marker opens a short card with the name, the active colonies and the overdue items, and the actions "Open colonies" (as the tap on the apiary in the overview) and "Navigate" (AL-10). |
+| AM-05 | A marker shows the apiary's name and the number of its active colonies; a marker with an overdue inspection, or an open task of the apiary or of one of its colonies, is marked as such, in a way that does not depend on colour alone. Markers close together merge into one that shows their number and opens when zoomed. |
+| AM-06 | A tap on a marker opens a short card with the name, the active colonies, the number of overdue inspections and the number of open tasks (counted as in AM-05), and the actions "Open colonies" (as the tap on the apiary in the overview) and "Navigate" (AL-10). |
 
 ### Map Data and Connection
 | ID | Criterion |
 |---|---|
 | AM-07 | The map shows OpenStreetMap data from one tile server whose address is a single value in the code; "© OpenStreetMap contributors" is visible on every map and opens openstreetmap.org/copyright on a tap. |
 | AM-08 | Tiles load only while a map is open, never in advance and never for whole areas. Every request carries `User-Agent` with the app name and version and `Referer: https://hivedirector.app`. No account and no key are used. |
-| AM-09 | Tiles are cached on the device according to the cache headers of the server, up to 100 MB; the oldest go first. The cache is never synced and never backed up (SY-21), and "Delete map cache" in the settings empties it and says how much space it freed. |
+| AM-09 | Tiles are cached on the device according to the cache headers of the server, up to 100 MB; the least recently used go first. The cache is never synced and never backed up (SY-21), and "Delete map cache" in the settings empties it and says how much space it freed. |
 | AM-10 | Without a connection, with a refusal or an error of the server, the map shows the markers on a plain background and a message that the map is unavailable; "Use this position" and every other function keep working. The failure is reported in the error log ([error report](error-report.md)) without the area shown or any coordinates. |
 | AM-11 | The first time a map opens, one note says that the map loads tiles from the OpenStreetMap server, that the server sees the area shown and the address of the phone, and that the position of the phone is not sent. The note is shown again only when the tile server changes. |
 | AM-12 | The about screen's privacy note (AB-05) names the map and the server; the third-party notices list MapLibre (AB-04). |

@@ -21,6 +21,30 @@ Unter **Bienen** → **Stände** siehst du alle Bienenstände mit ihrem Ort, der
 
 <!-- screen: Choose apiary for a shared position -->
 
+### Die Position auf der Karte wählen
+
+<!-- screen: Position on the map -->
+
+1. Öffne den Bienenstand zum Bearbeiten und tippe in der Leiste auf das Karten-Symbol (**Auf Karte wählen**). Die Karte beginnt beim Bienenstand, sonst bei der letzten bekannten Position des Telefons, wenn du den Standort schon erlaubt hast, sonst bei Südtirol.
+2. Tippe auf die Karte. Ein Punkt markiert die Stelle, darunter stehen die Koordinaten. Ein weiterer Tipp verschiebt ihn.
+3. Tippe auf **Diese Position verwenden** und danach im Formular auf **Speichern**. **Abbrechen** lässt die Koordinaten, wie sie waren.
+
+Mit zwei Fingern oder mit **+** und **−** vergrößerst du die Karte. Drehst du sie, richtet der Nordpfeil sie wieder aus.
+
+### Alle Bienenstände auf einer Karte
+
+<!-- screen: Map of the apiaries -->
+
+1. Öffne **Bienen** → **Stände** und tippe in der Leiste auf das Karten-Symbol (**Karte**).
+2. Jeder Stand mit Koordinaten zeigt seinen Namen und die Zahl der aktiven Völker. Ist eine Durchsicht überfällig oder eine Aufgabe des Standes oder eines seiner Völker offen, ist die Markierung eine Raute mit **!**. Stände nah beieinander sind zu einem Ring mit ihrer Zahl zusammengefasst; ein Tipp darauf vergrößert die Karte.
+3. Ein Tipp auf einen Stand zeigt eine kurze Karte mit **Völker öffnen** und **Navigieren**.
+
+Stände ohne Koordinaten stehen unter der Karte bei **Ohne Position**.
+
+### Kartendaten und Verbindung
+
+Vor der ersten Karte erklärt die App, dass die Kartenbilder vom Server von OpenStreetMap kommen; mit **Karte zeigen** geht es weiter. Der Server sieht den gezeigten Ausschnitt und die Internetadresse des Telefons, nicht die Position des Telefons. Die Bilder werden nur geladen, solange die Karte offen ist. Ohne Verbindung sagt ein Hinweis, dass die Karte nicht verfügbar ist; die Markierungen bleiben, und **Diese Position verwenden** funktioniert weiter. Den Zwischenspeicher löschst du in den Einstellungen.
+
 Hat ein Stand Koordinaten, startet **Navigieren** die Karten-App.
 
 Öffnest du einen Bienenstand aus der Übersicht, wischst du nach links zum nächsten Stand und nach rechts zum vorigen, in der Reihenfolge der Übersicht. Nach dem letzten Stand kommt keiner mehr. Jeder Stand zeigt seine eigenen Völker, Aufgaben und seinen Kontakt. Solange Völker ausgewählt sind, wischt die Seite nicht, und ein Stand, den du über einen Kontakt geöffnet hast, auch nicht.

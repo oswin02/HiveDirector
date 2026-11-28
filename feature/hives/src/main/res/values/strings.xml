@@ -262,4 +262,6 @@
     <string name="hives_form_colony">Form colony</string>
     <string name="hives_colony_recent">Recent</string>
     <string name="hives_colony_recent_empty">Nothing has been recorded for this colony yet.</string>
+    <string name="hives_apiary_choose_on_map">Choose on map</string>
+    <string name="hives_apiary_map">Map</string>
 </resources>

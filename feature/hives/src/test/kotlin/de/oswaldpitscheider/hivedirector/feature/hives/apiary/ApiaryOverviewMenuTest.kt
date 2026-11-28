@@ -48,4 +48,19 @@ class ApiaryOverviewMenuTest {
 
         assertEquals(1, opened)
     }
+
+    @Test
+    fun `AM-04 the title bar of the apiary overview opens the map`() {
+        val apiaries = FakeApiaryRepository().apply { apiaries.value = emptyList() }
+        val viewModel = ApiaryOverviewViewModel(
+            apiaries, FakeContactRepository(apiaries.apiaries), FakeHiveRepository().apply { hives.value = emptyList() }, FakeColonyRepository(),
+            FakeInspectionRepository(), FakeTreatmentRepository(), FakeSettingsRepository(), TEST_CLOCK, TEST_ZONE, Dispatchers.Unconfined,
+        )
+        var opened = 0
+        composeRule.setContent { ApiaryOverviewScreen(onAdd = {}, onOpen = { _, _ -> }, onContacts = {}, onMap = { opened++ }, viewModel = viewModel) }
+
+        composeRule.onNodeWithContentDescription(text(R.string.hives_apiary_map)).performClick()
+
+        assertEquals(1, opened)
+    }
 }

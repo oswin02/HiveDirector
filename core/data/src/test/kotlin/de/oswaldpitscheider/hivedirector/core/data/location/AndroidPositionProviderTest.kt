@@ -91,4 +91,13 @@ class AndroidPositionProviderTest {
 
         assertEquals(PositionResult.TimedOut, provider.current())
     }
+
+    @Test
+    fun `AM-01 the last known position is read only with the permission already granted`() {
+        fix(LocationManager.GPS_PROVIDER, 46.7152, 11.6562)
+
+        assertEquals(null, provider.lastKnown())
+        shadowOf(app).grantPermissions(Manifest.permission.ACCESS_FINE_LOCATION)
+        assertEquals(PositionResult.Found(46.7152, 11.6562, precise = true), provider.lastKnown())
+    }
 }

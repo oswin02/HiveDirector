@@ -34,6 +34,16 @@ class AndroidPositionProvider(private val context: Context, private val timeoutM
         return PositionResult.Found(location.latitude, location.longitude, precise)
     }
 
+    @SuppressLint("MissingPermission") // Both permissions are checked first.
+    override fun lastKnown(): PositionResult.Found? {
+        val precise = granted(Manifest.permission.ACCESS_FINE_LOCATION)
+        if (!precise && !granted(Manifest.permission.ACCESS_COARSE_LOCATION)) return null
+        val manager = context.getSystemService(LocationManager::class.java)
+        val candidates = if (precise) listOf(LocationManager.GPS_PROVIDER, LocationManager.NETWORK_PROVIDER) else listOf(LocationManager.NETWORK_PROVIDER)
+        val newest = candidates.mapNotNull(manager::getLastKnownLocation).maxByOrNull { it.elapsedRealtimeNanos } ?: return null
+        return PositionResult.Found(newest.latitude, newest.longitude, precise)
+    }
+
     private fun granted(permission: String) = context.checkSelfPermission(permission) == PackageManager.PERMISSION_GRANTED
 
     /** A cancelled coroutine cancels the request; no position gives null. */

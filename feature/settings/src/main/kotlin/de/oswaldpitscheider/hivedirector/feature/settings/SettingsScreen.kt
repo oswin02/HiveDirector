@@ -1,6 +1,7 @@
 package de.oswaldpitscheider.hivedirector.feature.settings
 
 import android.content.res.Configuration
+import android.text.format.Formatter
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -33,6 +34,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -140,6 +143,9 @@ internal fun SettingsScreen(
             HorizontalDivider()
 
             WeatherDataSection()
+            HorizontalDivider()
+
+            MapCacheSection()
         }
     }
 
@@ -335,6 +341,29 @@ private fun SavedMessage(saved: Boolean) {
         if (saved && wasChanged) snackbar?.showSnackbar(message)
         wasChanged = !saved
     }
+}
+
+/** AM-09: empties the map tile cache and says how much space that freed. */
+@Composable
+private fun MapCacheSection(viewModel: MapCacheViewModel = hiltViewModel()) {
+    val message by viewModel.message.collectAsStateWithLifecycle()
+    val snackbar = LocalSnackbarHostState.current
+    val context = LocalContext.current
+    val resources = LocalResources.current
+    LaunchedEffect(message) {
+        val said = when (val current = message) {
+            is MapCacheMessage.Freed -> resources.getString(R.string.settings_map_cache_deleted, Formatter.formatShortFileSize(context, current.bytes))
+            MapCacheMessage.Failed -> resources.getString(R.string.settings_map_cache_failed)
+            null -> return@LaunchedEffect
+        }
+        snackbar?.showSnackbar(said)
+        viewModel.messageShown()
+    }
+    SectionTitle(R.string.settings_map)
+    OutlinedButton(onClick = viewModel::delete, modifier = Modifier.fillMaxWidth()) {
+        Text(stringResource(R.string.settings_map_cache_delete))
+    }
+    Hint(stringResource(R.string.settings_map_cache_hint))
 }
 
 /** GD-16: deletes the downloaded weather data after a confirmation; the chosen stations stay. */

@@ -45,3 +45,7 @@ Unter **Beutentypen** bearbeitest du die Typen: Name, Etikettenfarbe, ob Honig e
 ## Wetterdaten
 
 Die Grünland-Temperatursumme (siehe „Aufgaben und Fälliges“) lädt Temperaturen aus dem Internet. **Heruntergeladene Wetterdaten löschen** am Ende der Einstellungen löscht sie und die Liste der Wetterstationen nach einer Rückfrage. Die Stationen, die du gewählt hast, bleiben; die App lädt die Daten neu, wenn du die Grünland-Temperatursumme öffnest.
+
+## Karte
+
+**Karten-Zwischenspeicher löschen** am Ende der Einstellungen entfernt die geladenen Kartenbilder und sagt, wie viel Platz frei geworden ist.

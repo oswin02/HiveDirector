@@ -62,6 +62,11 @@ import de.oswaldpitscheider.hivedirector.feature.hives.HiveListRoute
 import de.oswaldpitscheider.hivedirector.feature.hives.MigrateRoute
 import de.oswaldpitscheider.hivedirector.feature.hives.colony.ColonyHistoryRows
 import de.oswaldpitscheider.hivedirector.feature.hives.colony.SelectingActions
+import de.oswaldpitscheider.hivedirector.feature.map.ApiaryMapRoute
+import de.oswaldpitscheider.hivedirector.feature.map.PickPositionRoute
+import de.oswaldpitscheider.hivedirector.feature.map.mapEntries
+import de.oswaldpitscheider.hivedirector.feature.hives.apiary.rememberNavigate
+import de.oswaldpitscheider.hivedirector.feature.hives.ApiaryColoniesRoute
 import de.oswaldpitscheider.hivedirector.feature.hives.hivesEntries
 import de.oswaldpitscheider.hivedirector.feature.hives.migrate.MigrateSource
 import de.oswaldpitscheider.hivedirector.feature.inspections.CombChangeEditRoute
@@ -265,7 +270,14 @@ fun HiveDirectorApp(
                         }
                     },
                 )
+                mapEntries(
+                    back = { backStack.back() },
+                    openColonies = { backStack.navigate(ApiaryColoniesRoute(it, listOf(it))) },
+                    rememberNavigate = { rememberNavigate() },
+                )
                 hivesEntries(
+                    openMap = { backStack.navigate(ApiaryMapRoute) },
+                    chooseOnMap = { backStack.navigate(PickPositionRoute(it?.latitude, it?.longitude)) },
                     navigate = backStack::navigate,
                     back = { backStack.back() },
                     printLabels = { backStack.navigate(LabelExportRoute(it)) },

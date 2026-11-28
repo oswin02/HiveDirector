@@ -50,6 +50,8 @@ internal fun ApiaryOverviewScreen(
     onOpen: (apiaryId: UUID, shown: List<UUID>) -> Unit,
     /** AC-17: the contacts, from the menu. */
     onContacts: () -> Unit,
+    /** AM-04: all apiaries on one map. */
+    onMap: () -> Unit = {},
     onBack: (() -> Unit)? = null,
     /** LO-05: the switch "Colonies | Apiaries" of the area Bees, from `:app`. */
     beesSwitch: @Composable () -> Unit = {},
@@ -65,6 +67,9 @@ internal fun ApiaryOverviewScreen(
                     val shown = (state as? ScreenState.Content)?.value?.map { it.id }.orEmpty()
                     onOpen(id, apiariesToSwipe(id, shown))
                 })
+                IconButton(onClick = onMap) {
+                    Icon(painterResource(UiR.drawable.ic_map), stringResource(R.string.hives_apiary_map))
+                }
                 IconButton(onClick = onAdd) {
                     Icon(painterResource(UiR.drawable.ic_add), stringResource(R.string.hives_apiary_add))
                 }

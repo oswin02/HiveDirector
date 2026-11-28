@@ -7,6 +7,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.ui.res.stringResource
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
+import de.oswaldpitscheider.hivedirector.core.model.calculation.GeoPoint
 import de.oswaldpitscheider.hivedirector.feature.hives.apiary.ApiaryContactRow
 import de.oswaldpitscheider.hivedirector.feature.hives.apiary.ApiaryEditScreen
 import de.oswaldpitscheider.hivedirector.feature.hives.apiary.ApiaryPagerViewModel
@@ -116,8 +117,11 @@ fun EntryProviderScope<NavKey>.hivesEntries(
     formColony: (UUID) -> Unit,
     /** LO-18: the apiary shown on the page of an apiary after swiping, for the scan button in `:app`. */
     onApiaryShown: (UUID) -> Unit = {},
+    /** AM-01, AM-04: the maps, from `:app`. */
+    openMap: () -> Unit = {},
+    chooseOnMap: (GeoPoint?) -> Unit = {},
 ) {
-    entry<ApiariesRoute> { ApiaryOverview(navigate, onBack = null, beesSwitch = beesSwitch) }
+    entry<ApiariesRoute> { ApiaryOverview(navigate, openMap, onBack = null, beesSwitch = beesSwitch) }
     entry<ColonyListRoute> {
         ColonyListScreen(
             onAdd = { navigate(ColonyEditRoute(null)) },
@@ -250,15 +254,16 @@ fun EntryProviderScope<NavKey>.hivesEntries(
             onClose = back,
         )
     }
-    entry<ApiaryEditRoute> { route -> ApiaryEditScreen(id = route.id, latitude = route.latitude, longitude = route.longitude, onClose = back) }
+    entry<ApiaryEditRoute> { route -> ApiaryEditScreen(id = route.id, latitude = route.latitude, longitude = route.longitude, onClose = back, onChooseOnMap = chooseOnMap) }
 }
 
 @Composable
-private fun ApiaryOverview(navigate: (NavKey) -> Unit, onBack: (() -> Unit)?, beesSwitch: @Composable () -> Unit) {
+private fun ApiaryOverview(navigate: (NavKey) -> Unit, openMap: () -> Unit, onBack: (() -> Unit)?, beesSwitch: @Composable () -> Unit) {
     ApiaryOverviewScreen(
         onAdd = { navigate(ApiaryEditRoute(null)) },
         onOpen = { id, shown -> navigate(ApiaryColoniesRoute(id, shown)) },
         onContacts = { navigate(ContactsRoute) },
+        onMap = openMap,
         onBack = onBack,
         beesSwitch = beesSwitch,
     )

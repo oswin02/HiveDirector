@@ -183,4 +183,9 @@ interface SettingsRepository {
     val chosenWeatherStations: Flow<List<ChosenStation>>
 
     suspend fun setChosenWeatherStations(value: List<ChosenStation>)
+
+    /** AM-11: the tile server for which the map note was shown; null until shown. Not part of the sync. */
+    val mapNoteServer: Flow<String?>
+
+    suspend fun setMapNoteServer(value: String)
 }

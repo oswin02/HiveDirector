@@ -862,6 +862,7 @@ These live on each device, never in the sync file. They are kept in two stores:
 | Label codes | Settings | Whether new labels can be read with any camera (default) or with HiveDirector only (QR-49). |
 | This device's person | Device state | The person new inspections, treatments and tasks get, and whose tasks "Only mine" shows (WA-02, WA-04). Not in the backup, since a restored phone may belong to someone else. |
 | Chosen weather stations | Settings | Up to 5 stations of the Open Data Hub, each with its code and name (GD-08). The downloaded daily means and the list of stations are a file in the app's no-backup folder, rebuilt from the internet (GD-09, GD-15, GD-16, [ADR 0101](../07-decisions/0101-daily-means-on-the-device-and-a-cache-of-three-years.md)). |
+| Map note | Settings | The tile server for which the first-open note of the map was shown; empty until shown (AM-11). The map tile cache is MapLibre's database file, left out of Android's backup (AM-09). |
 | Only mine | Settings | The "Only mine" filter of the due overview and the notification. Default off (WA-04). |
 | Theme mode | Settings | Like the system, light or dark. Default like the system (LF-09). |
 | Wallpaper colours | Settings | Use Android's dynamic colours instead of the honey colours. Default off (LF-01). |

@@ -9,7 +9,8 @@ Under **More** → **About HiveDirector** you find the version of the app, the l
 - The app has no account, no advertising and sends nothing to the developer.
 - Your entries stay on the phone, in the sync folder that you choose yourself, and in the Android backup in your Google account, which you can switch off in Android's settings.
 - The camera is used for scanning and for photos. The image of the scanner never leaves the phone.
-- The app reads the location only when you tap **Use current position** at an apiary, never in the background. It stays as the coordinates of the apiary.
+- The app takes the location only when you tap for it (**Use current position**, **Apiary nearby**), never in the background. For the map it reads the last known position, only with the permission already granted.
+- When you open the map, the app loads the map images from the server of OpenStreetMap. It sees the area shown and the internet address of the phone, not the position of the phone.
 - Names, addresses and phone numbers of customers and contacts stay on your phone and in your folders. Make sure that you have the right to store them.
 - If you share a Google Maps short link with HiveDirector, the app asks Google where it leads. Google sees the internet address of the phone and the link.
 - When you open the growing degree sum, the app fetches temperatures of the stations you chose from the Open Data Hub of South Tyrol. The Hub sees the internet address of the phone and the station codes, nothing else. The values stay on the phone only.

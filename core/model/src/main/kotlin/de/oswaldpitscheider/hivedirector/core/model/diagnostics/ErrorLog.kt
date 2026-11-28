@@ -23,6 +23,7 @@ enum class ErrorArea(val label: String) {
     WEATHER("Weather data"),
     MANUAL("User manual"),
     CRASH("Crash"),
+    MAP("Map"),
 }
 
 /** One logged error (ER-01), with addresses already replaced (ER-02). */

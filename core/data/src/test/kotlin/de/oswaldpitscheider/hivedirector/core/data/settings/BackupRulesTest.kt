@@ -6,12 +6,13 @@ import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import de.oswaldpitscheider.hivedirector.core.data.R
 import de.oswaldpitscheider.hivedirector.core.data.di.DataModule
+import de.oswaldpitscheider.hivedirector.core.data.map.MapLibreMapCache
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.xmlpull.v1.XmlPullParser
 
-// SY-21, SY-29: Android's data extraction rules leave out the device store and the attachment files, in the cloud backup and in
+// SY-21, SY-29, AM-09: Android's data extraction rules leave out the device store, the attachment files and the map cache, in the cloud backup and in
 // the transfer to a new phone.
 @RunWith(AndroidJUnit4::class)
 class BackupRulesTest {
@@ -19,9 +20,10 @@ class BackupRulesTest {
     private val context = ApplicationProvider.getApplicationContext<Context>()
 
     @Test
-    fun `SY-21 SY-29 the backup and the device transfer exclude the device store and the attachments and nothing else`() {
+    fun `SY-21 SY-29 AM-09 the backup and the device transfer exclude the device store, the attachments and the map cache`() {
         val device = context.preferencesDataStoreFile(DataModule.DEVICE_STATE_NAME).relativeTo(context.filesDir).path
-        val both = listOf("file" to device, "file" to DataModule.ATTACHMENTS_DIR)
+        val cache = MapLibreMapCache.FILE_NAME
+        val both = listOf("file" to device, "file" to DataModule.ATTACHMENTS_DIR, "file" to cache, "file" to "$cache-journal")
 
         val excluded = excludedFiles()
 

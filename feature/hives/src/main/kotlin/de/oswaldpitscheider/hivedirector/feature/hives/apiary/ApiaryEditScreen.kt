@@ -47,6 +47,7 @@ import de.oswaldpitscheider.hivedirector.core.ui.component.ConfirmDeleteDialog
 import de.oswaldpitscheider.hivedirector.core.ui.component.FormActions
 import de.oswaldpitscheider.hivedirector.core.ui.component.FormTextField
 import de.oswaldpitscheider.hivedirector.core.ui.layout.ReadableScaffold
+import de.oswaldpitscheider.hivedirector.core.model.calculation.GeoPoint
 import de.oswaldpitscheider.hivedirector.core.ui.state.LoadingIndicator
 import de.oswaldpitscheider.hivedirector.feature.hives.R
 import de.oswaldpitscheider.hivedirector.feature.hives.message
@@ -58,6 +59,8 @@ internal fun ApiaryEditScreen(
     latitude: Double?,
     longitude: Double?,
     onClose: () -> Unit,
+    /** AM-01: opens the map at these coordinates, or without a position. */
+    onChooseOnMap: (GeoPoint?) -> Unit = {},
     viewModel: ApiaryEditViewModel = hiltViewModel<ApiaryEditViewModel, ApiaryEditViewModel.Factory>(
         key = "$id/$latitude/$longitude",
         creationCallback = { it.create(id, latitude, longitude) },
@@ -74,6 +77,9 @@ internal fun ApiaryEditScreen(
             AppTopBar(stringResource(title), onClose) {
                 position.TakeSymbol()
                 position.PasteSymbol()
+                IconButton(onClick = { onChooseOnMap(viewModel.chooseOnMap()) }) {
+                    Icon(painterResource(UiR.drawable.ic_map), stringResource(R.string.hives_apiary_choose_on_map))
+                }
             }
         },
     ) { padding ->

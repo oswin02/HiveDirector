@@ -502,4 +502,13 @@ class DataStoreSettingsRepositoryTest {
         dataStore.edit { it[stringPreferencesKey("chosenWeatherStations")] = "\u0000\u0001 garbage" }
         assertEquals(emptyList<ChosenStation>(), settings.chosenWeatherStations.first())
     }
+
+    @Test
+    fun `AM-11 the tile server of the map note is empty until it was shown and then remembered`() = runTest {
+        val settings = DataStoreSettingsRepository(store(), device())
+
+        assertEquals(null, settings.mapNoteServer.first())
+        settings.setMapNoteServer("tile.openstreetmap.org")
+        assertEquals("tile.openstreetmap.org", settings.mapNoteServer.first())
+    }
 }

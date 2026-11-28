@@ -210,4 +210,10 @@ class FakeSettingsRepository : SettingsRepository {
     override suspend fun setChosenWeatherStations(value: List<ChosenStation>) {
         chosenWeatherStations.value = value.take(ChosenStation.MAX)
     }
+
+    override val mapNoteServer = MutableStateFlow<String?>(null)
+
+    override suspend fun setMapNoteServer(value: String) {
+        mapNoteServer.value = value
+    }
 }

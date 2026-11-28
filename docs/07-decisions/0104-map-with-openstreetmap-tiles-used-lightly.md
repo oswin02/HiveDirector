@@ -23,4 +23,5 @@ ADR 0051 dropped the map because every tile server had a drawback and the app lo
 - A third host receives requests from the app (after ML Kit and the Open Data Hub). The privacy note (AB-05), the privacy policy and the Play Console Data safety answers add the map.
 - The app depends on a server it does not run. If the policy or the load rules change, only the tile URL and the cache rules change; the open point is recorded in the [open questions](../08-delivery/open-questions.md).
 - MapLibre and its licence appear in the third-party notices (AB-04, [ADR 0027](0027-third-party-notices-from-build.md)); the dependency is added with Gradle dependency verification ([#145](https://github.com/oswin02/HiveDirector/issues/145)).
-- The size of the app grows by the native library of MapLibre.
+- The size of the app grows by the native library of MapLibre (13.8.0): about 4.6 MB more to download for a 64-bit phone (13 MB installed); the universal release APK with all four processor types grew from 77 MB to 129 MB, which only matters outside the app bundle (measured 2026-11-28).
+- MapLibre declares `ACCESS_NETWORK_STATE` and `ACCESS_WIFI_STATE` in its manifest.

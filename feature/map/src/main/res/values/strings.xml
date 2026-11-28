@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="map_title">Map</string>
+    <string name="map_pick_title">Position</string>
+    <string name="map_pick_hint">Tap the map to set the position.</string>
+    <string name="map_use_position">Use this position</string>
+    <string name="map_zoom_in">Zoom in</string>
+    <string name="map_zoom_out">Zoom out</string>
+    <string name="map_attribution" translatable="false">© OpenStreetMap contributors</string>
+    <string name="map_unavailable">The map is unavailable. Check the connection.</string>
+    <string name="map_note_title">Map data</string>
+    <string name="map_note_text">The map loads its images from the server of OpenStreetMap. The server sees the area shown and the internet address of your phone. The position of your phone is not sent.</string>
+    <string name="map_note_ok">Show the map</string>
+    <string name="map_unplaced">No position:</string>
+    <string name="map_open_colonies">Open colonies</string>
+    <string name="map_navigate">Navigate</string>
+    <plurals name="map_colonies">
+        <item quantity="one">%1$d active colony</item>
+        <item quantity="other">%1$d active colonies</item>
+    </plurals>
+    <plurals name="map_overdue">
+        <item quantity="one">%1$d inspection overdue</item>
+        <item quantity="other">%1$d inspections overdue</item>
+    </plurals>
+    <plurals name="map_tasks">
+        <item quantity="one">%1$d open task</item>
+        <item quantity="other">%1$d open tasks</item>
+    </plurals>
+</resources>
