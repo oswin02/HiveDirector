@@ -63,7 +63,7 @@ internal fun ApiaryOverviewScreen(
                 // AL-18: opens the colonies of the apiary at the phone's position.
                 NearbyApiaryButton(onFound = { id ->
                     val shown = (state as? ScreenState.Content)?.value?.map { it.id }.orEmpty()
-                    onOpen(id, if (id in shown) shown else listOf(id))
+                    onOpen(id, apiariesToSwipe(id, shown))
                 })
                 IconButton(onClick = onAdd) {
                     Icon(painterResource(UiR.drawable.ic_add), stringResource(R.string.hives_apiary_add))
@@ -142,3 +142,6 @@ private fun ApiaryRow(apiary: ApiaryOverviewItem, onNavigate: (String) -> Unit, 
     )
     HorizontalDivider()
 }
+
+/** AL-18: the apiaries to swipe through when opening [id]: the ones shown, or [id] alone when it is not among them. */
+internal fun apiariesToSwipe(id: UUID, shown: List<UUID>): List<UUID> = if (id in shown) shown else listOf(id)
