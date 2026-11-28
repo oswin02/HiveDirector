@@ -20,6 +20,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarResult
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import de.oswaldpitscheider.hivedirector.core.ui.layout.LocalSnackbarHostState
 import kotlinx.coroutines.launch
@@ -141,11 +142,10 @@ private const val MAX_STATIONS = 5
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun SwipeToRemove(onRemove: () -> Unit, content: @Composable () -> Unit) {
-    val state = rememberSwipeToDismissBoxState(confirmValueChange = {
-        if (it == SwipeToDismissBoxValue.EndToStart) onRemove()
-        it == SwipeToDismissBoxValue.EndToStart
-    })
-    SwipeToDismissBox(state = state, backgroundContent = {}, enableDismissFromStartToEnd = false) { content() }
+    val state = rememberSwipeToDismissBoxState()
+    // Only the swipe to the left is enabled, so any dismissed direction removes the station.
+    val dismissed = remember(onRemove) { { _: SwipeToDismissBoxValue -> onRemove() } }
+    SwipeToDismissBox(state = state, backgroundContent = {}, enableDismissFromStartToEnd = false, onDismiss = dismissed) { content() }
 }
 
 @Composable
