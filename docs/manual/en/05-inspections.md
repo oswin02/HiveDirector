@@ -67,7 +67,7 @@ A **template** is an entry that you need often: a treatment, a task or an inspec
 
 ## The treatment register
 
-All treatments and medicine purchases of a year are under **More** → **Treatment register**. You change the year, export the register with **Export PDF** and record a medicine purchase with **Add purchase**: product, active ingredient, batch number, supplier, quantity and up to five receipts (camera, image or PDF).
+All treatments and medicine purchases of a year are under **More** → **Treatment register**. You change the year with **‹ Previous** and **Next ›**. With the share symbol at the top (**Share as PDF**) you pass on the register of the shown year as a PDF. With the **+** at the top (**Add purchase**) you record a medicine purchase: product, active ingredient, batch number, supplier, quantity and up to five receipts (camera, image or PDF).
 
 <!-- screen: Treatment register -->
 <!-- screen: Purchase edit -->

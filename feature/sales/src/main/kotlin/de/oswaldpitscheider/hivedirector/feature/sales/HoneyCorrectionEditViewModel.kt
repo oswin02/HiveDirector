@@ -15,7 +15,9 @@ import de.oswaldpitscheider.hivedirector.core.model.calculation.HoneyStock
 import de.oswaldpitscheider.hivedirector.core.model.repository.HoneyStockRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.WriteResult
 import de.oswaldpitscheider.hivedirector.core.model.validation.HoneyCorrectionInput
+import de.oswaldpitscheider.hivedirector.core.model.validation.Validated
 import de.oswaldpitscheider.hivedirector.core.model.validation.ValidationError
+import de.oswaldpitscheider.hivedirector.core.model.validation.parseMilli
 import de.oswaldpitscheider.hivedirector.core.ui.format.formatMilli
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -23,7 +25,6 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import java.math.BigDecimal
 import java.time.LocalDate
 import java.util.UUID
 
@@ -103,7 +104,8 @@ class HoneyCorrectionEditViewModel @AssistedInject constructor(
         val errors = linkedMapOf<CorrectionField, ValidationError>()
         val size = if (form.loose) null else form.jarGrams.trim().toIntOrNull()
         if (!form.loose && (size == null || size <= 0)) errors[CorrectionField.JAR_SIZE] = ValidationError.JAR_SIZE_INVALID
-        val typed = if (form.loose) parseSignedGrams(form.amount) else form.amount.trim().toIntOrNull()
+        // Loose honey is typed in kilograms, so thousandths are grams.
+        val typed = if (form.loose) (parseMilli(form.amount, signed = true) as? Validated.Valid)?.value else form.amount.trim().toIntOrNull()
         if (typed == null) errors[CorrectionField.AMOUNT] = ValidationError.CORRECTION_AMOUNT_INVALID
         if (errors.isNotEmpty()) {
             _state.update { it.copy(errors = errors) }
@@ -146,13 +148,6 @@ class HoneyCorrectionEditViewModel @AssistedInject constructor(
             _state.update { it.copy(confirmingDelete = false, closed = true) }
         }
     }
-}
-
-/** Kilograms with up to three decimals, a minus sign allowed, as grams; null when the text is not such a number. */
-private fun parseSignedGrams(text: String): Int? {
-    val clean = text.trim().replace(',', '.')
-    if (!Regex("-?\\d+(\\.\\d{1,3})?").matches(clean)) return null
-    return runCatching { BigDecimal(clean).movePointRight(3).intValueExact() }.getOrNull()
 }
 
 private fun ValidationError.field(): CorrectionField? = when (this) {

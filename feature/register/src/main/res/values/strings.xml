@@ -3,7 +3,6 @@
     <string name="register_title">Treatment register</string>
     <string name="register_own_record">This is your own record of the measures against varroa, not the official register of an authority.</string>
     <string name="register_add_purchase">Add purchase</string>
-    <string name="register_export">Export PDF</string>
     <string name="register_treatments">Treatments</string>
     <string name="register_purchases">Purchases of medicines</string>
     <string name="register_empty">Nothing recorded in this year yet.</string>

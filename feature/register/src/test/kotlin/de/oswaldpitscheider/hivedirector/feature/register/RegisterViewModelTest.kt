@@ -65,7 +65,7 @@ class RegisterViewModelTest {
         assertEquals(2026, state.year)
         assertEquals(listOf(now), state.data.treatments.map { it.treatment })
         assertEquals(listOf("Neu"), state.data.purchases.map { it.purchase.product })
-        assertEquals(listOf(2026, 2025), state.years)
+        assertFalse(state.canGoNext)
     }
 
     @Test
@@ -74,11 +74,15 @@ class RegisterViewModelTest {
         treatments.treatments.value = listOf(old)
         val register = registerOf()
 
-        register.selectYear(2025)
+        register.previous()
 
         assertEquals(2025, register.state.value.year)
         assertEquals(listOf(old), register.state.value.data.treatments.map { it.treatment })
         assertEquals("Linde", register.state.value.data.treatments.single().colonyName)
+        assertTrue(register.state.value.canGoNext)
+        register.next()
+        register.next()
+        assertEquals(2026, register.state.value.year)
     }
 
     @Test
@@ -102,7 +106,7 @@ class RegisterViewModelTest {
     fun `TR-05 the export makes the PDF of the chosen year and hands its address over once`() {
         treatments.treatments.value = listOf(treatment(linde, "2025-08-01", 0))
         val register = registerOf()
-        register.selectYear(2025)
+        register.previous()
 
         register.export()
 

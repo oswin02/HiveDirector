@@ -14,7 +14,6 @@ class TreatmentRegisterTest {
 
     private val colonyId = UUID(0, 1)
     private val personId = UUID(0, 2)
-    private val today = LocalDate.of(2026, 11, 12)
 
     private fun purchase(product: String, date: String, batch: String? = null, supplier: String? = null) =
         MedicinePurchase(testMeta(), product, batchNumber = batch, purchasedOn = LocalDate.parse(date), supplier = supplier)
@@ -67,26 +66,5 @@ class TreatmentRegisterTest {
 
         assertEquals(listOf("Linde", "Hans"), listOf(year.treatments.single().colonyName, year.treatments.single().personName))
         assertEquals(2, year.purchases.single().receipts)
-    }
-
-    @Test
-    fun `TR-04 the years to choose from are those with entries and the current one, newest first`() {
-        val years = TreatmentRegister.years(
-            treatments = listOf(treatment("2024-06-01"), treatment("2026-06-01")),
-            purchases = listOf(purchase("X", "2025-01-01")),
-            today = today,
-        )
-
-        assertEquals(listOf(2026, 2025, 2024), years)
-    }
-
-    @Test
-    fun `TR-04 without entries the current year is the only one`() {
-        assertEquals(listOf(2026), TreatmentRegister.years(emptyList(), emptyList(), today))
-    }
-
-    @Test
-    fun `TR-04 the current year is offered even when only older years have entries`() {
-        assertEquals(listOf(2026, 2024), TreatmentRegister.years(listOf(treatment("2024-06-01")), emptyList(), today))
     }
 }

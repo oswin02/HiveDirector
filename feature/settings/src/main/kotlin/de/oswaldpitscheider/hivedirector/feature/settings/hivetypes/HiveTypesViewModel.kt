@@ -18,6 +18,7 @@ import de.oswaldpitscheider.hivedirector.core.model.repository.WriteResult
 import de.oswaldpitscheider.hivedirector.core.model.validation.HiveTypeSettingInput
 import de.oswaldpitscheider.hivedirector.core.model.validation.OwnHiveTypeInput
 import de.oswaldpitscheider.hivedirector.core.model.validation.ValidationError
+import de.oswaldpitscheider.hivedirector.core.ui.format.formatMilli
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -230,7 +231,7 @@ private fun predefinedRow(type: HiveType, setting: HiveTypeSetting?) = Predefine
 )
 
 /** A weight as it is typed again: kg with a point, up to two decimals, no trailing zeros. */
-private fun Grams.toInput(): String = java.math.BigDecimal(value).movePointLeft(3).stripTrailingZeros().toPlainString()
+private fun Grams.toInput(): String = formatMilli(value)
 
 /** The weight, size and prefix errors belong to their fields, every other one to the name. */
 private fun OwnTypeForm.withErrors(errors: Set<ValidationError>): OwnTypeForm = copy(

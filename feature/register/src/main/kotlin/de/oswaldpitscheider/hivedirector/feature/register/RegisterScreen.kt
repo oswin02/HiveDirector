@@ -2,19 +2,13 @@ package de.oswaldpitscheider.hivedirector.feature.register
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import android.content.Context
@@ -33,7 +27,11 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import de.oswaldpitscheider.hivedirector.core.model.Treatment
 import de.oswaldpitscheider.hivedirector.core.model.calculation.RegisterPurchaseRow
 import de.oswaldpitscheider.hivedirector.core.model.calculation.RegisterTreatmentRow
+import de.oswaldpitscheider.hivedirector.core.ui.component.AddAction
 import de.oswaldpitscheider.hivedirector.core.ui.component.AppTopBar
+import de.oswaldpitscheider.hivedirector.core.ui.component.PeriodRow
+import de.oswaldpitscheider.hivedirector.core.ui.component.ShareAction
+import de.oswaldpitscheider.hivedirector.core.ui.component.ShareFormat
 import de.oswaldpitscheider.hivedirector.core.ui.component.rememberDateFormatter
 import de.oswaldpitscheider.hivedirector.core.ui.layout.ReadableScaffold
 import de.oswaldpitscheider.hivedirector.core.ui.state.LoadingIndicator
@@ -63,17 +61,22 @@ internal fun RegisterScreen(
             viewModel.exportShown()
         }
     }
-    ReadableScaffold(topBar = { AppTopBar(stringResource(R.string.register_title), onBack = onBack) }) { padding ->
+    ReadableScaffold(
+        topBar = {
+            AppTopBar(stringResource(R.string.register_title), onBack = onBack) {
+                // TR-05, LF-22: the PDF of the shown year; TR-01, LF-12: a new purchase.
+                ShareAction(ShareFormat.PDF, onClick = viewModel::export, enabled = !state.loading && !state.exporting)
+                AddAction(stringResource(R.string.register_add_purchase), onClick = onAddPurchase)
+            }
+        },
+    ) { padding ->
         if (state.loading) {
             LoadingIndicator(Modifier.padding(padding))
         } else {
-            Box(Modifier.padding(padding)) {
-                RegisterContent(
-                    state = state, exporting = state.exporting,
-                    onYear = viewModel::selectYear, onAddPurchase = onAddPurchase, onOpenPurchase = onOpenPurchase,
-                    onOpenTreatment = onOpenTreatment, onExport = viewModel::export,
-                )
-            }
+            RegisterContent(
+                state = state, onPrevious = viewModel::previous, onNext = viewModel::next,
+                onOpenPurchase = onOpenPurchase, onOpenTreatment = onOpenTreatment, modifier = Modifier.padding(padding),
+            )
         }
     }
 }
@@ -81,24 +84,18 @@ internal fun RegisterScreen(
 @Composable
 internal fun RegisterContent(
     state: RegisterState,
-    exporting: Boolean,
-    onYear: (Int) -> Unit,
-    onAddPurchase: () -> Unit,
+    onPrevious: () -> Unit,
+    onNext: () -> Unit,
     onOpenPurchase: (UUID) -> Unit,
     onOpenTreatment: (Treatment) -> Unit,
-    onExport: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     val dates = rememberDateFormatter()
-    Column(Modifier.verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    Column(modifier.verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         // TR-06: the register is the beekeeper's own record.
         Text(stringResource(R.string.register_own_record), style = MaterialTheme.typography.bodyMedium)
-        Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            state.years.forEach { year -> FilterChip(selected = year == state.year, onClick = { onYear(year) }, label = { Text("$year") }) }
-        }
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Button(onClick = onAddPurchase) { Text(stringResource(R.string.register_add_purchase)) }
-            OutlinedButton(onClick = onExport, enabled = !exporting) { Text(stringResource(R.string.register_export)) }
-        }
+        // LF-26: the year, with the one before and after.
+        PeriodRow(state.year.toString(), onPrevious = onPrevious, onNext = onNext, canGoNext = state.canGoNext)
         if (state.data.treatments.isEmpty() && state.data.purchases.isEmpty()) {
             Text(stringResource(R.string.register_empty), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }

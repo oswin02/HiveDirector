@@ -29,6 +29,7 @@ import de.oswaldpitscheider.hivedirector.core.model.validation.HarvestExtraction
 import de.oswaldpitscheider.hivedirector.core.model.validation.Validated
 import de.oswaldpitscheider.hivedirector.core.model.validation.parseWater
 import de.oswaldpitscheider.hivedirector.core.model.validation.ValidationError
+import de.oswaldpitscheider.hivedirector.core.ui.format.formatMilli
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -36,7 +37,6 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import java.math.BigDecimal
 import java.time.LocalDate
 import java.util.UUID
 
@@ -156,7 +156,7 @@ class ExtractionEditViewModel @AssistedInject constructor(
                             loading = false,
                             form = ExtractionForm(
                                 extraction.date, extraction.personId, chosen, extraction.amount.toKilograms(), amountTyped = true,
-                                water = extraction.waterMilli?.let(::formatWater).orEmpty(),
+                                water = extraction.waterMilli?.let { formatMilli(it) }.orEmpty(),
                             ),
                         )
                     }
@@ -232,11 +232,8 @@ class ExtractionEditViewModel @AssistedInject constructor(
 
 private fun HarvestBatch.toInput(honeyType: String) = toInput().copy(honeyType = honeyType)
 
-/** HQ-17: a water content in % × 1000 as it is typed again: a point, no trailing zeros. */
-internal fun formatWater(milli: Int): String = BigDecimal(milli).movePointLeft(3).stripTrailingZeros().toPlainString()
-
-/** An amount as it is typed again: kg with a point, no trailing zeros. */
-private fun Grams.toKilograms(): String = BigDecimal(value).movePointLeft(3).stripTrailingZeros().toPlainString()
+/** An amount in kg as it is typed again. */
+private fun Grams.toKilograms(): String = formatMilli(value)
 
 private fun Set<ValidationError>.toFieldErrors(): Map<ExtractionField, ValidationError> = mapNotNull { error ->
     when (error) {

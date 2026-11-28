@@ -137,6 +137,20 @@ class ScanRemovalViewModelTest {
     }
 
     @Test
+    fun `HV-14 the weighed amount of a hive scanned again is shown as the language writes it`() {
+        val vm = scan().started()
+        vm.onCode(QrCode.encode(dadant1))
+        vm.setEntry(vm.state.value.entry.copy(amountKg = "11,5"))
+        vm.save()
+
+        vm.again(QrCode.encode(dadant1))
+        assertEquals("11,5", vm.state.value.entry.amountKg)
+        vm.save()
+
+        assertEquals(Grams(11_500), removals.removals.value.single().amount)
+    }
+
+    @Test
     fun `HV-14 a bad entry stays at the hive with its message and saves nothing, skipping drops the hive`() {
         val vm = scan().started()
         vm.onCode(QrCode.encode(dadant1))

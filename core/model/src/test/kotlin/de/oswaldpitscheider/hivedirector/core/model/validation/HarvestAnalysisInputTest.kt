@@ -86,6 +86,18 @@ class HarvestAnalysisInputTest {
         input(mapOf(HoneyValue.HMF to text)).toEntity(testMeta(), TODAY).assertRejectedWithExactly(NUMBER_INVALID_FORMAT)
     }
 
+    @ParameterizedTest
+    @CsvSource("'-0,5', -500", "'-1.25', -1250", "' -3 ', -3000", "'2', 2000", "'-0', 0")
+    fun `SA-10 a signed value may carry a minus sign`(text: String, milli: Int) {
+        assertEquals(milli, parseMilli(text, signed = true).valid())
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = ["-", "--1", "- 1", "+1", "1-"])
+    fun `SA-10 a signed value allows nothing but one leading minus sign`(text: String) {
+        parseMilli(text, signed = true).assertRejectedWithExactly(NUMBER_INVALID_FORMAT)
+    }
+
     @Test
     fun `HQ-03 more than three decimals are rejected`() {
         parseMilli("0,0001").assertRejectedWithExactly(NUMBER_TOO_MANY_DECIMALS)

@@ -67,7 +67,7 @@ Eine **Vorlage** ist ein Eintrag, den du oft brauchst: eine Behandlung, eine Auf
 
 ## Das Behandlungsregister
 
-Alle Behandlungen und Arzneimittelkäufe eines Jahres stehen unter **Mehr** → **Behandlungsregister**. Du wechselst das Jahr, exportierst das Register mit **PDF exportieren** und erfasst mit **Kauf hinzufügen** einen Arzneimittelkauf mit Produkt, Wirkstoff, Chargennummer, Lieferant, Menge und bis zu fünf Belegen (Kamera, Bild oder PDF).
+Alle Behandlungen und Arzneimittelkäufe eines Jahres stehen unter **Mehr** → **Behandlungsregister**. Mit **‹ Zurück** und **Weiter ›** wechselst du das Jahr. Mit dem Teilen-Symbol oben (**Als PDF teilen**) gibst du das Register des gezeigten Jahres als PDF weiter. Mit dem **+** oben (**Kauf hinzufügen**) erfasst du einen Arzneimittelkauf mit Produkt, Wirkstoff, Chargennummer, Lieferant, Menge und bis zu fünf Belegen (Kamera, Bild oder PDF).
 
 <!-- screen: Treatment register -->
 <!-- screen: Purchase edit -->

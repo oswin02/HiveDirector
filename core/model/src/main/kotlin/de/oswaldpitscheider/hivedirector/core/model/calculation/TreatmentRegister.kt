@@ -2,7 +2,6 @@ package de.oswaldpitscheider.hivedirector.core.model.calculation
 
 import de.oswaldpitscheider.hivedirector.core.model.MedicinePurchase
 import de.oswaldpitscheider.hivedirector.core.model.Treatment
-import java.time.LocalDate
 import java.util.UUID
 
 /** A treatment in the register with the purchase it names; [purchase] is null without one, or when it is gone (TR-07). */
@@ -40,8 +39,4 @@ object TreatmentRegister {
             },
         )
     }
-
-    /** The years to choose from: those with entries and the current one, newest first. */
-    fun years(treatments: List<Treatment>, purchases: List<MedicinePurchase>, today: LocalDate): List<Int> =
-        (treatments.map { it.date.year } + purchases.map { it.purchasedOn.year } + today.year).distinct().sortedDescending()
 }

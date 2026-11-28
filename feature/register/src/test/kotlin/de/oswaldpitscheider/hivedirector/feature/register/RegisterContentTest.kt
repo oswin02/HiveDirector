@@ -36,7 +36,7 @@ class RegisterContentTest {
     private val purchase = MedicinePurchase(testMeta(), "Oxalsäure 3,5 %", batchNumber = "B-17", purchasedOn = LocalDate.of(2026, 6, 1), supplier = "Huber", quantity = "2 × 1 l")
     private val treatment = Treatment(testMeta(), UUID(0, 1), LocalDate.of(2026, 7, 20), null, "Oxalsäure", "50 ml", 0, null, null, purchase.meta.id)
     private val state = RegisterState(
-        loading = false, years = listOf(2026, 2025), year = 2026,
+        loading = false, year = 2026,
         data = RegisterYear(
             2026,
             listOf(RegisterTreatmentRow(treatment, "Linde", "Hans", purchase)),
@@ -45,20 +45,16 @@ class RegisterContentTest {
     )
 
     private class Calls {
-        val years = mutableListOf<Int>()
-        var add = 0
         val purchases = mutableListOf<UUID>()
         val treatments = mutableListOf<Treatment>()
-        var export = 0
     }
 
     private fun show(state: RegisterState, calls: Calls = Calls()): Calls {
         composeRule.setContent {
             MaterialTheme {
                 RegisterContent(
-                    state = state, exporting = false,
-                    onYear = { calls.years += it }, onAddPurchase = { calls.add++ }, onOpenPurchase = { calls.purchases += it },
-                    onOpenTreatment = { calls.treatments += it }, onExport = { calls.export++ },
+                    state = state, onPrevious = {}, onNext = {},
+                    onOpenPurchase = { calls.purchases += it }, onOpenTreatment = { calls.treatments += it },
                 )
             }
         }
@@ -85,15 +81,6 @@ class RegisterContentTest {
     }
 
     @Test
-    fun `TR-04 the years can be chosen, and a tap on one reports it`() {
-        val calls = show(state)
-
-        composeRule.onNodeWithText("2025").performClick()
-
-        assertEquals(listOf(2025), calls.years)
-    }
-
-    @Test
     fun `TR-06 the register says it is the own record and not the official register`() {
         show(state)
 
@@ -101,15 +88,12 @@ class RegisterContentTest {
     }
 
     @Test
-    fun `TR-01 TR-05 the buttons add a purchase and export the PDF, rows open their record`() {
+    fun `TR-01 rows open their record`() {
         val calls = show(state)
 
-        composeRule.onNodeWithText(text(R.string.register_add_purchase)).performClick()
-        composeRule.onNodeWithText(text(R.string.register_export)).performClick()
         composeRule.onNodeWithText("Oxalsäure 3,5 %", substring = true).performClick()
         composeRule.onNodeWithText("Linde · Oxalsäure", substring = true).performClick()
 
-        assertEquals(listOf(1, 1), listOf(calls.add, calls.export))
         assertEquals(listOf(purchase.meta.id), calls.purchases)
         assertEquals(listOf(treatment), calls.treatments)
     }

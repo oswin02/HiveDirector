@@ -104,6 +104,19 @@ class RemovalEditViewModelTest {
     }
 
     @Test
+    fun `HV-13 a saved weighed amount is opened as the language writes it and saved unchanged`() {
+        val first = form()
+        first.update(first.state.value.form.copy(amountKg = "11,5"))
+        first.save()
+
+        val again = form(removals.removals.value.single().meta.id)
+        assertEquals("11,5", again.state.value.form.amountKg)
+        again.save()
+
+        assertEquals(Grams(11_500), removals.removals.value.single().amount)
+    }
+
+    @Test
     fun `HV-13 neither combs nor kg, too many combs and a date in the future are shown at their fields and save nothing`() {
         val form = form()
 

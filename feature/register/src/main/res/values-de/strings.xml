@@ -3,7 +3,6 @@
     <string name="register_title">Behandlungsregister</string>
     <string name="register_own_record">Das ist deine eigene Aufzeichnung der Maßnahmen gegen die Varroa, nicht das amtliche Register einer Behörde.</string>
     <string name="register_add_purchase">Kauf hinzufügen</string>
-    <string name="register_export">PDF exportieren</string>
     <string name="register_treatments">Behandlungen</string>
     <string name="register_purchases">Arzneimittelkäufe</string>
     <string name="register_empty">In diesem Jahr ist noch nichts erfasst.</string>

@@ -80,7 +80,7 @@ class ExtractionEditViewModelTest {
         vm.toggle(a.meta.id)
         assertEquals("10", vm.state.value.form.amountKg)
         vm.toggle(b.meta.id)
-        assertEquals("18.5", vm.state.value.form.amountKg)
+        assertEquals("18,5", vm.state.value.form.amountKg)
         assertEquals(Grams(18_500), vm.state.value.estimate)
 
         vm.update(vm.state.value.form.copy(amountKg = "17"))
@@ -207,7 +207,7 @@ class ExtractionEditViewModelTest {
         assertEquals(17_250, extractions.extractions.value.single().waterMilli)
         val saved = extractions.extractions.value.single()
         val again = form(saved.meta.id)
-        assertEquals("17.25", again.state.value.form.water)
+        assertEquals("17,25", again.state.value.form.water)
         again.update(again.state.value.form.copy(water = ""))
         again.save()
         assertNull(extractions.extractions.value.single().waterMilli)

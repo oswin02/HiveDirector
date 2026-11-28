@@ -25,6 +25,12 @@ How to write entries (docs/04-architecture/tech-stack-and-build.md#release-notes
 - Wetterstationen auf der Karte: Bei der Wahl einer Station zeigt das Karten-Symbol alle Stationen und dazu deine Bienenstände. Ein Tipp auf eine Station zeigt die Entfernung zum nächsten Bienenstand und, wenn schon geladen, die Temperatursumme des Jahres; dort wählst oder entfernst du sie.
 - Bienenstand in der Nähe: Überall, wo du einen Bienenstand wählst, wählt ein Tipp auf das Standort-Symbol den nächsten Stand im Umkreis von 500 m. In der Übersicht der Stände öffnet das Symbol direkt die Völker dieses Standes.
 
+#### Verbessert
+- Behandlungsregister: Einen Arzneimittelkauf erfasst du mit dem „+“ oben, das PDF gibst du mit dem Teilen-Symbol oben weiter, und das Jahr wechselst du mit „‹ Zurück“ und „Weiter ›“, wie in den anderen Listen.
+
+#### Behoben
+- In deutscher Sprache zeigen die Felder für Mengen in kg (Schleuderung, Honigentnahme auch beim Scannen, Wabengewicht des Beutentyps), für den Wassergehalt und für die Werte der Laboranalyse beim Öffnen ein Komma statt eines Punkts.
+
 ### English
 
 #### New
@@ -33,6 +39,12 @@ How to write entries (docs/04-architecture/tech-stack-and-build.md#release-notes
 - The map loads its images from OpenStreetMap, only while it is open; the app tells you before the first time. Without a connection the markers stay visible. In the settings you can delete the map cache.
 - Weather stations on a map: when you choose a station, the map symbol shows all stations along with your apiaries. Tap a station to see the distance to the nearest apiary and, if already loaded, this year's degree sum; choose or remove it right there.
 - Apiary nearby: wherever you choose an apiary, one tap on the location symbol chooses the nearest apiary within 500 m. In the list of apiaries the symbol opens the colonies of that apiary directly.
+
+#### Improved
+- Treatment register: you record a medicine purchase with the "+" at the top, pass on the PDF with the share symbol at the top, and change the year with "‹ Previous" and "Next ›", as in the other lists.
+
+#### Fixed
+- In German, the fields for amounts in kg (extraction, honey removal also while scanning, comb weight of the hive type), for the water content and for the values of the lab analysis now show a comma instead of a point when opened.
 
 ## [0.36.0] – 2026-11-28
 

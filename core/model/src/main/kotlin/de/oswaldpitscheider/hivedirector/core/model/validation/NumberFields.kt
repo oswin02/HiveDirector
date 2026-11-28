@@ -24,14 +24,16 @@ fun parseWholeNumber(text: String): Validated<Int?> {
 }
 
 /**
- * HQ-03: parses a value of at least 0 with up to [maxDecimals] decimals into thousandths, comma or point as separator.
- * A blank field is no value.
+ * HQ-03: parses a value with up to [maxDecimals] decimals into thousandths, comma or point as separator.
+ * A blank field is no value. The value is at least 0, unless [signed] allows a leading minus sign (SA-10).
  */
-fun parseMilli(text: String, maxDecimals: Int = 3): Validated<Int?> {
+fun parseMilli(text: String, maxDecimals: Int = 3, signed: Boolean = false): Validated<Int?> {
     val trimmed = text.trim()
     if (trimmed.isEmpty()) return Validated.Valid(null)
-    val match = MILLI.matchEntire(trimmed) ?: return Validated.Invalid(setOf(ValidationError.NUMBER_INVALID_FORMAT))
+    val negative = signed && trimmed.startsWith('-')
+    val match = MILLI.matchEntire(if (negative) trimmed.drop(1) else trimmed) ?: return Validated.Invalid(setOf(ValidationError.NUMBER_INVALID_FORMAT))
     val (whole, decimals) = match.destructured
     if (decimals.length > maxDecimals) return Validated.Invalid(setOf(ValidationError.NUMBER_TOO_MANY_DECIMALS))
-    return Validated.Valid(whole.toInt() * 1000 + decimals.padEnd(3, '0').toInt())
+    val milli = whole.toInt() * 1000 + decimals.padEnd(3, '0').toInt()
+    return Validated.Valid(if (negative) -milli else milli)
 }

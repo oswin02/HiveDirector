@@ -17,13 +17,15 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 data class RegisterState(
     val loading: Boolean = true,
-    val years: List<Int> = emptyList(),
     val year: Int = 0,
+    /** LF-26: false in the current year. */
+    val canGoNext: Boolean = false,
     val data: RegisterYear = RegisterYear(0, emptyList(), emptyList()),
     /** TR-05: the PDF is being made. */
     val exporting: Boolean = false,
@@ -59,8 +61,8 @@ class RegisterViewModel @Inject constructor(
     ) { year, allTreatments, allPurchases, receipts, (colonyNames, people, exportState) ->
         RegisterState(
             loading = false,
-            years = TreatmentRegister.years(allTreatments, allPurchases, today),
             year = year,
+            canGoNext = year < today.year,
             data = TreatmentRegister.ofYear(year, allTreatments, allPurchases, receipts, colonyNames, people.associate { it.meta.id to it.name }),
             exporting = exportState.exporting,
             exported = exportState.exported,
@@ -68,9 +70,9 @@ class RegisterViewModel @Inject constructor(
         )
     }.stateIn(viewModelScope, SharingStarted.Eagerly, RegisterState())
 
-    fun selectYear(year: Int) {
-        selected.value = year
-    }
+    fun previous() = selected.update { it - 1 }
+
+    fun next() = selected.update { if (it < today.year) it + 1 else it }
 
     /** TR-05: makes the PDF of the chosen year; the screen shares it when [RegisterState.exported] is set. */
     fun export() {

@@ -191,7 +191,7 @@ class HiveTypesViewModelTest {
         val saved = types.types.value.single()
         assertEquals(listOf(false, Grams(1_800)), listOf(saved.removalAllowed, saved.combWeight))
         viewModel.startEdit(saved.meta.id)
-        assertEquals(listOf(false, "1.8"), listOf(viewModel.state.value.form?.removalAllowed, viewModel.state.value.form?.combWeight))
+        assertEquals(listOf(false, "1,8"), listOf(viewModel.state.value.form?.removalAllowed, viewModel.state.value.form?.combWeight))
     }
 
     @Test

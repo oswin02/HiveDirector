@@ -98,7 +98,7 @@ class AnalysisEditViewModelTest {
     fun `HQ-03 an analysis is opened with its values, changed, and deleted after asking`() {
         val analysis = existing()
         val edit = editOf(analysis.meta.id)
-        assertEquals(listOf("Labor", "17.2", "4.5"), listOf(edit.state.value.form.lab, edit.state.value.form.values[HoneyValue.WATER], edit.state.value.form.values[HoneyValue.HMF]))
+        assertEquals(listOf("Labor", "17,2", "4,5"), listOf(edit.state.value.form.lab, edit.state.value.form.values[HoneyValue.WATER], edit.state.value.form.values[HoneyValue.HMF]))
 
         edit.value(HoneyValue.WATER, "16,8")
         edit.save()

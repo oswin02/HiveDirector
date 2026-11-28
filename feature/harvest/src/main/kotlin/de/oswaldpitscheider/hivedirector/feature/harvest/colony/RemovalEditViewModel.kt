@@ -25,6 +25,7 @@ import de.oswaldpitscheider.hivedirector.core.model.repository.SettingsRepositor
 import de.oswaldpitscheider.hivedirector.core.model.repository.WriteResult
 import de.oswaldpitscheider.hivedirector.core.model.validation.HarvestRemovalInput
 import de.oswaldpitscheider.hivedirector.core.model.validation.ValidationError
+import de.oswaldpitscheider.hivedirector.core.ui.format.formatMilli
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -173,7 +174,7 @@ private fun HarvestRemoval.toForm() = RemovalForm(
 )
 
 /** A weight as it is typed again: kg with a point, no trailing zeros. */
-private fun Grams.toKilogramsInput(): String = java.math.BigDecimal(value).movePointLeft(3).stripTrailingZeros().toPlainString()
+private fun Grams.toKilogramsInput(): String = formatMilli(value)
 
 private fun Set<ValidationError>.toFieldErrors(): Map<RemovalField, ValidationError> =
     mapNotNull { error -> error.field()?.let { it to error } }.toMap()

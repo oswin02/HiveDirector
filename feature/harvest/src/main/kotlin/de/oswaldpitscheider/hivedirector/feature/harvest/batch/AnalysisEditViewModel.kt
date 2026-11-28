@@ -28,13 +28,13 @@ import de.oswaldpitscheider.hivedirector.core.model.validation.Validated
 import de.oswaldpitscheider.hivedirector.core.model.validation.ValidationError
 import de.oswaldpitscheider.hivedirector.core.ui.attachment.AttachmentBlockController
 import de.oswaldpitscheider.hivedirector.core.model.validation.parseMilli
+import de.oswaldpitscheider.hivedirector.core.ui.format.formatMilli
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import java.math.BigDecimal
 import java.time.LocalDate
 import java.util.UUID
 
@@ -165,7 +165,7 @@ class AnalysisEditViewModel @AssistedInject constructor(
 private fun HarvestAnalysis.toForm() = AnalysisForm(
     date = date,
     lab = lab.orEmpty(),
-    values = values().mapValues { (_, milli) -> BigDecimal(milli).movePointLeft(3).stripTrailingZeros().toPlainString() },
+    values = values().mapValues { (_, milli) -> formatMilli(milli) },
     notes = notes.orEmpty(),
 )
 
