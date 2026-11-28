@@ -14,6 +14,16 @@
     <string name="map_unplaced">No position:</string>
     <string name="map_open_colonies">Open colonies</string>
     <string name="map_navigate">Navigate</string>
+    <string name="map_stations_title">Weather stations</string>
+    <string name="map_station_distance">%1$d km to the nearest apiary</string>
+    <string name="map_station_sum">Degree sum %1$d: %2$s</string>
+    <string name="map_station_as_of">As of %1$s</string>
+    <string name="map_station_choose">Choose</string>
+    <string name="map_station_remove">Remove</string>
+    <string name="map_station_chosen">Chosen</string>
+    <string name="map_station_limit">You have chosen 5 stations. Remove one to choose another.</string>
+    <string name="map_station_removed">Station removed</string>
+    <string name="map_station_undo">Undo</string>
     <plurals name="map_colonies">
         <item quantity="one">%1$d active colony</item>
         <item quantity="other">%1$d active colonies</item>

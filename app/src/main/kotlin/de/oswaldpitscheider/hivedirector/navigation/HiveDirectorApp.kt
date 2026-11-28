@@ -64,6 +64,7 @@ import de.oswaldpitscheider.hivedirector.feature.hives.colony.ColonyHistoryRows
 import de.oswaldpitscheider.hivedirector.feature.hives.colony.SelectingActions
 import de.oswaldpitscheider.hivedirector.feature.map.ApiaryMapRoute
 import de.oswaldpitscheider.hivedirector.feature.map.PickPositionRoute
+import de.oswaldpitscheider.hivedirector.feature.map.StationMapRoute
 import de.oswaldpitscheider.hivedirector.feature.map.mapEntries
 import de.oswaldpitscheider.hivedirector.feature.hives.apiary.rememberNavigate
 import de.oswaldpitscheider.hivedirector.feature.hives.ApiaryColoniesRoute
@@ -388,7 +389,11 @@ fun HiveDirectorApp(
                 )
                 syncEntries(back = { backStack.back() })
                 aboutEntries(back = { backStack.back() })
-                weatherEntries(navigate = backStack::navigate, back = { backStack.back() })
+                weatherEntries(
+                    navigate = backStack::navigate,
+                    back = { backStack.back() },
+                    openStationMap = { backStack.navigate(StationMapRoute) },
+                )
             },
         )
     }

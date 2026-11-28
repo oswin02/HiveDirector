@@ -123,6 +123,19 @@ Each station gets a card with the sum of this year, **As of** the last day count
 
 The chosen stations are a setting of this phone; they are not synchronised. Under **More** → **Settings** → **Weather data**, **Delete downloaded weather data** deletes the loaded temperatures and the list of stations after a confirmation. The chosen stations stay, and the app loads the data again when you open the screen.
 
+### The weather stations on a map
+
+<!-- screen: Map of the weather stations -->
+
+Which station suits an apiary is easier to see on a map than in the list.
+
+1. In **Choose a station**, tap the map symbol (**Map**) in the bar at the top. The symbol appears once the list of stations is loaded.
+2. A station is a small hollow square, a chosen one a filled square with a check mark. Stations close together are merged into a square with their number, with a check mark when a chosen one is among them; a tap on it zooms in. Your apiaries with coordinates are shown as hexagons with their names. At first the map shows your apiaries with the nearest station of each, without such apiaries all stations.
+3. Tap a station to see its name, the distance to the nearest apiary and, if the phone has already loaded it, the **Degree sum** of this year with its **As of** day.
+4. Tap **Choose** or **Remove**. Here too you can choose up to 5 stations. After removing, **Undo** brings the station back for a few seconds.
+
+The map fetches no weather data, it only loads the map images. The note before the first map, zooming, what happens without a connection and the cache are the same as for the map of the apiaries (see “Apiaries and hives”, **Map data and connection**).
+
 ## People
 
 Under **More** → **People** are all who work in the operation. New inspections, treatments and tasks get the person of this phone as their person.

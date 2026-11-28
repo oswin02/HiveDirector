@@ -54,7 +54,7 @@ data class ApiaryMapState(
     val loading: Boolean = true,
     /** AM-04: the first view, which holds all markers. */
     val view: MapView = MapView.Camera(MapStart.of(null, null)),
-    val groups: List<MarkerGroup> = emptyList(),
+    val groups: List<MarkerGroup<ApiaryMarker>> = emptyList(),
     /** AM-04: the names of the apiaries without a position. */
     val unplaced: List<String> = emptyList(),
     val selected: SelectedApiary? = null,

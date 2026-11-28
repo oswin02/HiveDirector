@@ -1,7 +1,10 @@
 package de.oswaldpitscheider.hivedirector.feature.map
 
+import android.graphics.Color
 import de.oswaldpitscheider.hivedirector.core.model.calculation.GeoPoint
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -29,6 +32,52 @@ class PinImagesTest {
 
         assertTrue(padding.horizontal >= picture.width / 2)
         assertTrue(padding.vertical >= picture.height / 2)
+    }
+
+    /** Where the picture is drawn at all, without its colours. */
+    private fun shape(pin: MapPin): List<Boolean> {
+        val picture = PinImages.draw(pin, density = 2f)
+        return List(picture.width * picture.height) { Color.alpha(picture.getPixel(it % picture.width, it / picture.width)) > 127 }
+    }
+
+    /** The white pixels well inside the picture, which make the sign. */
+    private fun sign(pin: MapPin): List<Boolean> {
+        val picture = PinImages.draw(pin, density = 2f)
+        val width = picture.width / 2
+        val height = picture.height / 2
+        return List(width * height) { picture.getPixel(width / 2 + it % width, height / 2 + it / width) == Color.WHITE }
+    }
+
+    @Test
+    fun `AM-14 a chosen station differs from another by shape, not only by colour`() {
+        val station = MapPin(position, "", kind = PinKind.STATION)
+
+        assertNotEquals(shape(station), shape(station.copy(flagged = true)))
+        assertNotEquals(sign(station), sign(station.copy(flagged = true)))
+    }
+
+    @Test
+    fun `AM-14 an apiary shown for orientation cannot be mistaken for a station`() {
+        val apiary = shape(MapPin(position, "", kind = PinKind.APIARY_PLACE))
+
+        assertNotEquals(apiary, shape(MapPin(position, "", kind = PinKind.STATION)))
+        assertNotEquals(apiary, shape(MapPin(position, "", flagged = true, kind = PinKind.STATION)))
+    }
+
+    @Test
+    fun `AM-14 merged stations differ from merged apiaries and show whether a chosen one is among them`() {
+        val merged = MapPin(position, "3", cluster = true, kind = PinKind.STATION)
+
+        assertNotEquals(shape(merged.copy(kind = PinKind.APIARY)), shape(merged))
+        assertNotEquals(sign(merged), sign(merged.copy(flagged = true)))
+    }
+
+    @Test
+    fun `AM-14 a tap reaches the station under an apiary shown for orientation`() {
+        val pins = listOf(MapPin(position, "A", kind = PinKind.APIARY_PLACE), MapPin(position, "", kind = PinKind.STATION))
+
+        assertEquals(1, tappedPin(listOf(0, 1), pins))
+        assertNull(tappedPin(listOf(0), pins))
     }
 
     @Test

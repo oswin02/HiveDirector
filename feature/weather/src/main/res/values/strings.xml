@@ -16,6 +16,7 @@
     <string name="weather_compare_loading">Loading last year …</string>
     <string name="weather_remove_station">Remove station</string>
     <string name="weather_stations_title">Choose a station</string>
+    <string name="weather_map">Map</string>
     <string name="weather_near">Near your apiaries</string>
     <string name="weather_all_stations">All stations</string>
     <string name="weather_distance">%1$d km</string>

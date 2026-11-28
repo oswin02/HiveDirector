@@ -22,6 +22,8 @@ import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarResult
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import de.oswaldpitscheider.hivedirector.core.model.weather.ChosenStation
+import de.oswaldpitscheider.hivedirector.core.ui.component.oneDecimal
 import de.oswaldpitscheider.hivedirector.core.ui.layout.LocalSnackbarHostState
 import kotlinx.coroutines.launch
 import androidx.compose.material3.SwipeToDismissBox
@@ -55,7 +57,6 @@ import de.oswaldpitscheider.hivedirector.core.ui.component.rememberDateFormatter
 import de.oswaldpitscheider.hivedirector.core.ui.layout.ReadableScaffold
 import de.oswaldpitscheider.hivedirector.core.ui.state.LoadingIndicator
 import de.oswaldpitscheider.hivedirector.core.ui.state.ProgressNote
-import java.text.NumberFormat
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 
@@ -77,7 +78,7 @@ internal fun WeatherScreen(onChooseStation: () -> Unit, onBack: () -> Unit, view
                 title = course?.name ?: stringResource(R.string.weather_title),
                 onBack = if (course != null) ({ viewModel.select(null) }) else onBack,
                 actions = {
-                    if (course == null && state.cards.size < MAX_STATIONS) {
+                    if (course == null && state.cards.size < ChosenStation.MAX) {
                         AddAction(stringResource(R.string.weather_choose_station), onChooseStation)
                     }
                 },
@@ -135,8 +136,6 @@ internal fun WeatherScreen(onChooseStation: () -> Unit, onBack: () -> Unit, view
         }
     }
 }
-
-private const val MAX_STATIONS = 5
 
 /** GD-08: a station is removed by swiping the card to the left. */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -281,8 +280,3 @@ private fun DayDetailView(detail: DayDetail, dates: DateTimeFormatter) {
         }
     }
 }
-
-/** One decimal in the notation of the app's language (GD-03). */
-internal fun oneDecimal(value: Double): String =
-    NumberFormat.getNumberInstance().apply { minimumFractionDigits = 1; maximumFractionDigits = 1 }.format(value)
-

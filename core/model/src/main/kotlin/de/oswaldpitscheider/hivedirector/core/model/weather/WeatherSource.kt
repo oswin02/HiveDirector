@@ -2,6 +2,7 @@ package de.oswaldpitscheider.hivedirector.core.model.weather
 
 import de.oswaldpitscheider.hivedirector.core.model.Measurement
 import java.time.LocalDate
+import java.time.ZoneId
 
 /** A weather station of the Open Data Hub (GD-07). The names are in the three languages of the app. */
 data class WeatherStation(
@@ -46,5 +47,8 @@ interface WeatherSource {
     companion object {
         /** The Open Data Hub answers at most 100 days per request that names the app's website (GD-10, GD-19). */
         const val MAX_DAYS = 100
+
+        /** The zone of the days of the source, which also tells the current year. */
+        val ZONE: ZoneId = ZoneId.of("Europe/Rome")
     }
 }

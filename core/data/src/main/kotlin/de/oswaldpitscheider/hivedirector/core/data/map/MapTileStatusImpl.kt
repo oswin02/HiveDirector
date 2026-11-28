@@ -21,7 +21,8 @@ class MapTileStatusImpl(private val errorLog: ErrorLog, private val isOnline: ()
 
     override fun mapOpened() {
         logged.set(false)
-        _state.value = if (isOnline()) TileState.UNKNOWN else TileState.UNAVAILABLE
+        _state.value = TileState.UNKNOWN
+        if (!isOnline()) unavailable("no connection")
     }
 
     override fun loaded() {

@@ -8,7 +8,6 @@ import de.oswaldpitscheider.hivedirector.core.model.diagnostics.Steps
 import java.time.Duration
 import java.time.Instant
 import java.time.LocalDate
-import java.time.ZoneId
 
 /** How far a fetch is (GD-10): the steps done of the steps in all. */
 data class FetchProgress(val stepsDone: Int, val stepsTotal: Int)
@@ -82,7 +81,7 @@ class WeatherDownloader(
         onProgress: (FetchProgress) -> Unit = {},
     ): FetchOutcome {
         val now = clock.now()
-        val today = now.atZone(ROME).toLocalDate()
+        val today = now.atZone(WeatherSource.ZONE).toLocalDate()
         if (year > today.year || year < today.year - WeatherCache.KEPT_YEARS + 1) return FetchOutcome.OutOfRange
 
         var cache = cache()
@@ -128,7 +127,7 @@ class WeatherDownloader(
     /** What is held now, with older years already dropped (GD-15). */
     suspend fun cache(): WeatherCache {
         val loaded = store.load()
-        val pruned = loaded.pruned(clock.now().atZone(ROME).year)
+        val pruned = loaded.pruned(clock.now().atZone(WeatherSource.ZONE).year)
         if (pruned != loaded) store.save(pruned)
         return pruned
     }
@@ -137,7 +136,6 @@ class WeatherDownloader(
     suspend fun deleteAll() = store.clear()
 
     private companion object {
-        val ROME: ZoneId = ZoneId.of("Europe/Rome")
         val STATIONS_MAX_AGE: Duration = Duration.ofDays(30)
         val MIN_INTERVAL: Duration = Duration.ofHours(1)
         const val PAUSE_MILLIS = 1_000L

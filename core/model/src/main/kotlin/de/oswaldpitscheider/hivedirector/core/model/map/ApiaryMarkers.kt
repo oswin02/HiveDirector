@@ -10,24 +10,31 @@ import java.util.UUID
 data class ApiaryMarker(
     val id: UUID,
     val name: String,
-    val position: GeoPoint,
+    override val position: GeoPoint,
     val activeColonies: Int,
     val overdueInspections: Int,
     val openTasks: Int,
-) {
+) : MapMarker {
     /** AM-05: something needs doing here. */
-    val flagged: Boolean get() = overdueInspections + openTasks > 0
+    override val flagged: Boolean get() = overdueInspections + openTasks > 0
 }
 
 /** AM-04: the markers of the apiaries with a position, and those without one. */
 data class MapContent(val markers: List<ApiaryMarker>, val unplaced: List<Apiary>)
 
+/** The position of an apiary, null unless both coordinates are set. */
+val Apiary.position: GeoPoint?
+    get() {
+        val latitude = latitude ?: return null
+        val longitude = longitude ?: return null
+        return GeoPoint(latitude, longitude)
+    }
+
 object MapMarkers {
     fun of(summaries: List<ApiarySummary>): MapContent {
         val markers = summaries.mapNotNull { summary ->
-            val latitude = summary.apiary.latitude ?: return@mapNotNull null
-            val longitude = summary.apiary.longitude ?: return@mapNotNull null
-            ApiaryMarker(summary.apiary.meta.id, summary.apiary.name, GeoPoint(latitude, longitude), summary.activeColonies, summary.overdueInspections, summary.openTasks)
+            val position = summary.apiary.position ?: return@mapNotNull null
+            ApiaryMarker(summary.apiary.meta.id, summary.apiary.name, position, summary.activeColonies, summary.overdueInspections, summary.openTasks)
         }
         val placed = markers.mapTo(mutableSetOf()) { it.id }
         return MapContent(

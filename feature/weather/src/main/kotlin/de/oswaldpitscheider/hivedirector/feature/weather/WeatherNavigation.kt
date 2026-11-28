@@ -10,7 +10,7 @@ data object WeatherRoute : NavKey
 data object WeatherStationsRoute : NavKey
 
 /** Screens of this feature, wired into the app's navigation by `:app` (ADR 0018). */
-fun EntryProviderScope<NavKey>.weatherEntries(navigate: (NavKey) -> Unit, back: () -> Unit) {
+fun EntryProviderScope<NavKey>.weatherEntries(navigate: (NavKey) -> Unit, back: () -> Unit, openStationMap: () -> Unit) {
     entry<WeatherRoute> { WeatherScreen(onChooseStation = { navigate(WeatherStationsRoute) }, onBack = back) }
-    entry<WeatherStationsRoute> { StationChoiceScreen(onBack = back) }
+    entry<WeatherStationsRoute> { StationChoiceScreen(onBack = back, onOpenMap = openStationMap) }
 }

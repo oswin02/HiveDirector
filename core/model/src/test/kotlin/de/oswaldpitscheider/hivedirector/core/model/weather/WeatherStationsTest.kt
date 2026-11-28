@@ -1,5 +1,6 @@
 package de.oswaldpitscheider.hivedirector.core.model.weather
 
+import de.oswaldpitscheider.hivedirector.core.model.calculation.GeoPoint
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 
@@ -43,6 +44,27 @@ class WeatherStationsTest {
         val near = WeatherStations.nearest(stations, 46.5, 11.35)
         assertEquals(listOf("N1", "N2", "N3"), near.map { it.station.code })
         assertEquals(listOf(0, 6, 11), near.map { it.kilometres })
+    }
+
+    @Test
+    fun `AM-15 the distance of a station is the one to the nearest apiary, rounded`() {
+        val station = station("A", 46.50, 11.35)
+
+        val kilometres = WeatherStations.kilometresToNearest(station, listOf(GeoPoint(46.70, 11.35), GeoPoint(46.55, 11.35)))
+
+        assertEquals(6, kilometres)
+        assertEquals(null, WeatherStations.kilometresToNearest(station, emptyList()))
+    }
+
+    @Test
+    fun `AM-15 the sum of a year is held only once a day of it is on the device`() {
+        val day = java.time.LocalDate.of(2026, 3, 1)
+        val cache = WeatherCache.EMPTY.withYear("A", 2026, StationYear(means = mapOf(day to 10.0), fetchedThrough = day))
+
+        assertEquals(10.0, cache.heldSum("A", 2026)?.sum)
+        assertEquals(day, cache.heldSum("A", 2026)?.lastDay)
+        assertEquals(null, cache.heldSum("A", 2025))
+        assertEquals(null, cache.heldSum("B", 2026))
     }
 
     @Test

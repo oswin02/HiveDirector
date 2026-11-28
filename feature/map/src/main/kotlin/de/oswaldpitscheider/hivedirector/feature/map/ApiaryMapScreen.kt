@@ -21,6 +21,7 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import de.oswaldpitscheider.hivedirector.core.model.map.ApiaryMarker
 import de.oswaldpitscheider.hivedirector.core.model.map.MarkerGroup
 import de.oswaldpitscheider.hivedirector.core.ui.component.AppTopBar
 import de.oswaldpitscheider.hivedirector.core.ui.layout.ReadableScaffold
@@ -73,7 +74,7 @@ internal fun ApiaryMapScreen(
 }
 
 @Composable
-private fun MarkerGroup.pin(): MapPin = when (this) {
+private fun MarkerGroup<ApiaryMarker>.pin(): MapPin = when (this) {
     is MarkerGroup.Single -> MapPin(center, marker.label(), flagged)
     is MarkerGroup.Cluster -> MapPin(center, markers.size.toString(), flagged, cluster = true)
 }

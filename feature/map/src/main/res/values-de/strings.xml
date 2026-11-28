@@ -13,6 +13,16 @@
     <string name="map_unplaced">Ohne Position:</string>
     <string name="map_open_colonies">Völker öffnen</string>
     <string name="map_navigate">Navigieren</string>
+    <string name="map_stations_title">Wetterstationen</string>
+    <string name="map_station_distance">%1$d km zum nächsten Bienenstand</string>
+    <string name="map_station_sum">Temperatursumme %1$d: %2$s</string>
+    <string name="map_station_as_of">Stand %1$s</string>
+    <string name="map_station_choose">Wählen</string>
+    <string name="map_station_remove">Entfernen</string>
+    <string name="map_station_chosen">Gewählt</string>
+    <string name="map_station_limit">Du hast 5 Stationen gewählt. Entferne eine, um eine andere zu wählen.</string>
+    <string name="map_station_removed">Station entfernt</string>
+    <string name="map_station_undo">Rückgängig</string>
     <plurals name="map_colonies">
         <item quantity="one">%1$d aktives Volk</item>
         <item quantity="other">%1$d aktive Völker</item>

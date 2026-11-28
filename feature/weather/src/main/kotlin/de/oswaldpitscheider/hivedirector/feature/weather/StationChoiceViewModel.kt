@@ -7,6 +7,7 @@ import de.oswaldpitscheider.hivedirector.core.model.Apiary
 import de.oswaldpitscheider.hivedirector.core.model.repository.ApiaryRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.SettingsRepository
 import de.oswaldpitscheider.hivedirector.core.model.weather.ChosenStation
+import de.oswaldpitscheider.hivedirector.core.model.weather.ChosenStations
 import de.oswaldpitscheider.hivedirector.core.model.weather.StationList
 import de.oswaldpitscheider.hivedirector.core.model.weather.WeatherDownloader
 import de.oswaldpitscheider.hivedirector.core.model.weather.WeatherResult
@@ -93,9 +94,8 @@ class StationChoiceViewModel @Inject constructor(
         val station = list.value?.stations?.firstOrNull { it.code == code } ?: return
         viewModelScope.launch {
             val chosen = settings.chosenWeatherStations.first()
-            if (chosen.size < ChosenStation.MAX && chosen.none { it.code == code }) {
-                settings.setChosenWeatherStations(chosen + ChosenStation(code, station.name(language.code())))
-            }
+            ChosenStations.add(chosen, ChosenStation(code, station.name(language.code())))
+                ?.let { settings.setChosenWeatherStations(it) }
         }
     }
 

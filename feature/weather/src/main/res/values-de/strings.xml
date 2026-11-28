@@ -16,6 +16,7 @@
     <string name="weather_compare_loading">Lade das Vorjahr …</string>
     <string name="weather_remove_station">Station entfernen</string>
     <string name="weather_stations_title">Station wählen</string>
+    <string name="weather_map">Karte</string>
     <string name="weather_near">In der Nähe deiner Bienenstände</string>
     <string name="weather_all_stations">Alle Stationen</string>
     <string name="weather_distance">%1$d km</string>

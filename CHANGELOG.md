@@ -22,6 +22,7 @@ How to write entries (docs/04-architecture/tech-stack-and-build.md#release-notes
 - Karte: In der Übersicht der Stände zeigt das Karten-Symbol alle Bienenstände mit Koordinaten auf einer Karte, mit der Zahl der aktiven Völker. Stände, an denen eine Durchsicht überfällig oder eine Aufgabe offen ist, haben eine andere Form mit Ausrufezeichen. Ein Tipp auf einen Stand öffnet seine Völker oder die Navigation.
 - Beim Bearbeiten eines Bienenstands setzt du mit „Auf Karte wählen“ die Position durch Tippen auf die Karte.
 - Die Karte lädt ihre Bilder von OpenStreetMap, nur solange sie offen ist; vor dem ersten Mal sagt dir die App das. Ohne Verbindung bleiben die Markierungen sichtbar. Unter Einstellungen löschst du den Karten-Zwischenspeicher.
+- Wetterstationen auf der Karte: Bei der Wahl einer Station zeigt das Karten-Symbol alle Stationen und dazu deine Bienenstände. Ein Tipp auf eine Station zeigt die Entfernung zum nächsten Bienenstand und, wenn schon geladen, die Temperatursumme des Jahres; dort wählst oder entfernst du sie.
 - Bienenstand in der Nähe: Überall, wo du einen Bienenstand wählst, wählt ein Tipp auf das Standort-Symbol den nächsten Stand im Umkreis von 500 m. In der Übersicht der Stände öffnet das Symbol direkt die Völker dieses Standes.
 
 ### English
@@ -30,6 +31,7 @@ How to write entries (docs/04-architecture/tech-stack-and-build.md#release-notes
 - Map: in the list of apiaries the map symbol shows all apiaries with coordinates on one map, with the number of active colonies. Apiaries with an overdue inspection or an open task have a different shape with an exclamation mark. Tap an apiary to open its colonies or to navigate there.
 - When you edit an apiary, "Choose on map" sets its position by a tap on the map.
 - The map loads its images from OpenStreetMap, only while it is open; the app tells you before the first time. Without a connection the markers stay visible. In the settings you can delete the map cache.
+- Weather stations on a map: when you choose a station, the map symbol shows all stations along with your apiaries. Tap a station to see the distance to the nearest apiary and, if already loaded, this year's degree sum; choose or remove it right there.
 - Apiary nearby: wherever you choose an apiary, one tap on the location symbol chooses the nearest apiary within 500 m. In the list of apiaries the symbol opens the colonies of that apiary directly.
 
 ## [0.36.0] – 2026-11-28

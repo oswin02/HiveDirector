@@ -85,7 +85,8 @@ internal fun MapLibreSurface(args: MapSurfaceArgs, modifier: Modifier = Modifier
             libre.setPrefetchZoomDelta(0)
             libre.addOnMapClickListener { tapped ->
                 val screen: PointF = libre.projection.toScreenLocation(tapped)
-                val pin = libre.queryRenderedFeatures(screen, PINS).firstOrNull()?.getNumberProperty(INDEX)?.toInt()
+                val hits = libre.queryRenderedFeatures(screen, PINS).mapNotNull { it.getNumberProperty(INDEX)?.toInt() }
+                val pin = tappedPin(hits, current.pins)
                 if (pin != null) current.onPinTap(pin) else current.onTap(GeoPoint(tapped.latitude, tapped.longitude))
                 true
             }

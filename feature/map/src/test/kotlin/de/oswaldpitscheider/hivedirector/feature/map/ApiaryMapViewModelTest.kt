@@ -1,6 +1,7 @@
 package de.oswaldpitscheider.hivedirector.feature.map
 
 import de.oswaldpitscheider.hivedirector.core.model.calculation.GeoPoint
+import de.oswaldpitscheider.hivedirector.core.model.map.ApiaryMarker
 import de.oswaldpitscheider.hivedirector.core.model.map.BoundingBox
 import de.oswaldpitscheider.hivedirector.core.model.map.MarkerGroup
 import de.oswaldpitscheider.hivedirector.core.testing.FakeApiaryRepository
@@ -84,7 +85,7 @@ class ApiaryMapViewModelTest {
         vm.zoomed(9.0)
         advanceUntilIdle()
         val index = vm.state.value.groups.indexOfFirst { it is MarkerGroup.Cluster }
-        val cluster = vm.state.value.groups[index] as MarkerGroup.Cluster
+        val cluster = vm.state.value.groups[index] as MarkerGroup.Cluster<ApiaryMarker>
 
         vm.tapGroup(index)
         advanceUntilIdle()
@@ -99,7 +100,7 @@ class ApiaryMapViewModelTest {
         val vm = viewModel()
         vm.zoomed(18.0)
         advanceUntilIdle()
-        val index = vm.state.value.groups.indexOfFirst { (it as MarkerGroup.Single).marker.name == "Tal" }
+        val index = vm.state.value.groups.indexOfFirst { (it as MarkerGroup.Single<ApiaryMarker>).marker.name == "Tal" }
 
         vm.tapGroup(index)
         advanceUntilIdle()

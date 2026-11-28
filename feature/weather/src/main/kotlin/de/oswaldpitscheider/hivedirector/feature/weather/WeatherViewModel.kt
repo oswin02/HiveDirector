@@ -10,11 +10,14 @@ import de.oswaldpitscheider.hivedirector.core.model.CoursePoint
 import de.oswaldpitscheider.hivedirector.core.model.GrowingDegreeSum
 import de.oswaldpitscheider.hivedirector.core.model.repository.SettingsRepository
 import de.oswaldpitscheider.hivedirector.core.model.weather.ChosenStation
+import de.oswaldpitscheider.hivedirector.core.model.weather.ChosenStations
 import de.oswaldpitscheider.hivedirector.core.model.weather.FetchOutcome
 import de.oswaldpitscheider.hivedirector.core.model.weather.FetchProgress
+import de.oswaldpitscheider.hivedirector.core.model.weather.RemovedStation
 import de.oswaldpitscheider.hivedirector.core.model.weather.WeatherCache
 import de.oswaldpitscheider.hivedirector.core.model.weather.WeatherDownloader
 import de.oswaldpitscheider.hivedirector.core.model.weather.WeatherResult
+import de.oswaldpitscheider.hivedirector.core.model.weather.WeatherSource
 import de.oswaldpitscheider.hivedirector.core.model.weather.YearSlots
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Job
@@ -28,7 +31,6 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import java.time.LocalDate
-import java.time.ZoneId
 import javax.inject.Inject
 
 /** Why the fetching stopped (GD-12): without a connection, or refused or not answered. */
@@ -107,7 +109,7 @@ class WeatherViewModel @Inject constructor(
     val state: StateFlow<WeatherState> = _state.asStateFlow()
 
     private var chosen: List<ChosenStation> = emptyList()
-    private var lastRemoved: Pair<Int, ChosenStation>? = null
+    private var lastRemoved: RemovedStation? = null
     private var cache: WeatherCache = WeatherCache.EMPTY
     private var opened = false
     private var selectedCode: String? = null
@@ -163,18 +165,16 @@ class WeatherViewModel @Inject constructor(
 
     /** GD-08: removes a station from the choice. */
     fun remove(code: String) {
-        val index = chosen.indexOfFirst { it.code == code }
-        if (index < 0) return
-        lastRemoved = index to chosen[index]
-        viewModelScope.launch { settings.setChosenWeatherStations(chosen.filterNot { it.code == code }) }
+        val removal = ChosenStations.remove(chosen, code) ?: return
+        lastRemoved = removal.removed
+        viewModelScope.launch { settings.setChosenWeatherStations(removal.chosen) }
     }
 
     /** GD-08: "Undo" puts the station removed last back at its place; a second call does nothing. */
     fun undoRemove() {
-        val (index, station) = lastRemoved ?: return
+        val removed = lastRemoved ?: return
         lastRemoved = null
-        if (chosen.any { it.code == station.code } || chosen.size >= ChosenStation.MAX) return
-        val restored = chosen.toMutableList().apply { add(index.coerceAtMost(size), station) }
+        val restored = ChosenStations.restore(chosen, removed) ?: return
         viewModelScope.launch { settings.setChosenWeatherStations(restored) }
     }
 
@@ -190,7 +190,7 @@ class WeatherViewModel @Inject constructor(
         publish()
     }
 
-    private fun today(): LocalDate = clock.now().atZone(ROME).toLocalDate()
+    private fun today(): LocalDate = clock.now().atZone(WeatherSource.ZONE).toLocalDate()
 
     private fun startFetch(force: Boolean) {
         if (fetchJob?.isActive == true) return
@@ -256,7 +256,7 @@ class WeatherViewModel @Inject constructor(
     private fun card(station: ChosenStation, year: Int, today: LocalDate): StationCard {
         val held = cache.year(station.code, year)
         val through = held.fetchedThrough
-        val result = through?.let { GrowingDegreeSum.of(year, held.means, it.plusDays(1)) }
+        val result = cache.heldSum(station.code, year)
         val lastYear = cache.year(station.code, year - 1).fetchedThrough
         val compare = comparing[station.code]
             ?: if (lastYear != null && !lastYear.isBefore(LocalDate.of(year - 1, 12, 31))) Compare.Loaded else Compare.Available
@@ -312,9 +312,5 @@ class WeatherViewModel @Inject constructor(
             val day = reachedOn[guide.plant]
             BloomStatus(guide.plant, guide.value, day, toGo = if (day == null) guide.value - sumNow else null)
         }
-    }
-
-    private companion object {
-        val ROME: ZoneId = ZoneId.of("Europe/Rome")
     }
 }

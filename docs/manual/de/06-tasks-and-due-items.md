@@ -123,6 +123,19 @@ Jede Station bekommt eine Karte mit der Summe dieses Jahres, **Stand** des letzt
 
 Die gewählten Stationen sind eine Einstellung dieses Telefons; sie werden nicht synchronisiert. Unter **Mehr** → **Einstellungen** → **Wetterdaten** löscht **Heruntergeladene Wetterdaten löschen** nach einer Rückfrage die geladenen Temperaturen und die Liste der Stationen. Die gewählten Stationen bleiben, und die App lädt die Daten neu, wenn du die Seite öffnest.
 
+### Die Wetterstationen auf der Karte
+
+<!-- screen: Map of the weather stations -->
+
+Welche Station zu einem Bienenstand passt, siehst du auf der Karte leichter als in der Liste.
+
+1. Tippe bei **Station wählen** oben in der Leiste auf das Karten-Symbol (**Karte**). Das Symbol erscheint, sobald die Liste der Stationen geladen ist.
+2. Eine Station ist ein kleines hohles Quadrat, eine gewählte ein gefülltes Quadrat mit Haken. Stationen nah beieinander sind zu einem Quadrat mit ihrer Zahl zusammengefasst, mit Haken, wenn eine gewählte dabei ist; ein Tipp darauf vergrößert die Karte. Deine Bienenstände mit Koordinaten stehen als Sechsecke mit ihrem Namen dabei. Am Anfang zeigt die Karte deine Bienenstände mit der jeweils nächsten Station, ohne solche Stände alle Stationen.
+3. Ein Tipp auf eine Station zeigt ihren Namen, die Entfernung zum nächsten Bienenstand und, wenn das Telefon sie schon geladen hat, die **Temperatursumme** dieses Jahres mit dem **Stand**.
+4. Tippe auf **Wählen** oder **Entfernen**. Auch hier kannst du bis zu 5 Stationen wählen. Nach dem Entfernen holt **Rückgängig** die Station ein paar Sekunden lang zurück.
+
+Die Karte holt keine Wetterdaten, sie lädt nur die Kartenbilder. Hinweis vor der ersten Karte, Vergrößern, Verhalten ohne Verbindung und Zwischenspeicher sind wie bei der Karte der Bienenstände (siehe „Stände und Beuten“, **Kartendaten und Verbindung**).
+
 ## Personen
 
 Unter **Mehr** → **Personen** stehen alle, die im Betrieb arbeiten. Neue Durchsichten, Behandlungen und Aufgaben bekommen die Person dieses Telefons als Bearbeiter.

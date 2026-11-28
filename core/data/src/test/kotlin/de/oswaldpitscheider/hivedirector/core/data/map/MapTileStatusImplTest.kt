@@ -64,4 +64,18 @@ class MapTileStatusImplTest {
 
         assertEquals(TileState.UNAVAILABLE, status.state.value)
     }
+
+    @Test
+    fun `AM-10 a map opened without a connection is logged once, without the area`() {
+        online = false
+
+        status.mapOpened()
+        status.failed(IOException("Failed to connect to https://tile.openstreetmap.org/15/17439/11590.png"))
+
+        assertEquals(listOf(ErrorArea.MAP to "tiles unavailable: no connection"), log.problems.toList())
+
+        status.mapOpened()
+
+        assertEquals(2, log.problems.size)
+    }
 }

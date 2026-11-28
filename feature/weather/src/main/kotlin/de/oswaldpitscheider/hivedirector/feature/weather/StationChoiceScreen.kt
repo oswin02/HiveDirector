@@ -9,6 +9,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -32,12 +33,33 @@ import de.oswaldpitscheider.hivedirector.core.ui.layout.ReadableScaffold
 import de.oswaldpitscheider.hivedirector.core.ui.state.LoadingIndicator
 import java.time.ZoneId
 
-/** GD-07 to GD-09: the stations to choose from, searchable, the nearest ones to the apiaries first. */
+/**
+ * GD-07 to GD-09: the stations to choose from, searchable, the nearest ones to the apiaries first. "Map" opens them on a
+ * map (AM-13), once there is a list.
+ */
 @Composable
-internal fun StationChoiceScreen(onBack: () -> Unit, viewModel: StationChoiceViewModel = hiltViewModel()) {
+internal fun StationChoiceScreen(
+    onBack: () -> Unit,
+    onOpenMap: () -> Unit,
+    viewModel: StationChoiceViewModel = hiltViewModel(),
+) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val dates = rememberDateFormatter()
-    ReadableScaffold(topBar = { AppTopBar(stringResource(R.string.weather_stations_title), onBack = onBack) }) { padding ->
+    ReadableScaffold(
+        topBar = {
+            AppTopBar(
+                title = stringResource(R.string.weather_stations_title),
+                onBack = onBack,
+                actions = {
+                    if (state.stations.isNotEmpty() || state.query.isNotEmpty()) {
+                        IconButton(onClick = onOpenMap) {
+                            Icon(painterResource(UiR.drawable.ic_map), contentDescription = stringResource(R.string.weather_map))
+                        }
+                    }
+                },
+            )
+        },
+    ) { padding ->
         Column(Modifier.padding(padding).fillMaxSize()) {
             if (state.loading) {
                 LoadingIndicator()

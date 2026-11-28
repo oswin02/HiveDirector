@@ -1,5 +1,6 @@
 package de.oswaldpitscheider.hivedirector.core.model.weather
 
+import de.oswaldpitscheider.hivedirector.core.model.calculation.GeoPoint
 import kotlin.math.asin
 import kotlin.math.cos
 import kotlin.math.roundToInt
@@ -16,6 +17,8 @@ data class ChosenStation(val code: String, val name: String) {
 
 /** A station with its distance from a place in kilometres, rounded (GD-07). */
 data class NearStation(val station: WeatherStation, val kilometres: Int)
+
+val WeatherStation.position: GeoPoint get() = GeoPoint(latitude, longitude)
 
 /** The name of a station in the app's [language] ("de", "it", "en"); German, then any name, then the code. */
 fun WeatherStation.name(language: String): String {
@@ -48,6 +51,10 @@ object WeatherStations {
             .sortedBy { it.second }
             .take(NEAR_COUNT)
             .map { NearStation(it.first, it.second.roundToInt()) }
+
+    /** AM-15: the distance to the nearest of the [places] in kilometres, rounded; null without a place. */
+    fun kilometresToNearest(station: WeatherStation, places: List<GeoPoint>): Int? =
+        places.minOfOrNull { distanceKm(it.latitude, it.longitude, station.latitude, station.longitude) }?.roundToInt()
 }
 
 /**

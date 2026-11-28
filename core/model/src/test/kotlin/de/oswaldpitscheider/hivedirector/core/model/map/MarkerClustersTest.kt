@@ -17,11 +17,11 @@ class MarkerClustersTest {
     fun `AM-05 markers close together merge into one that shows their number`() {
         val groups = MarkerClusters.cluster(near + far, zoom = 9.0)
 
-        val cluster = groups.filterIsInstance<MarkerGroup.Cluster>().single()
+        val cluster = groups.filterIsInstance<MarkerGroup.Cluster<ApiaryMarker>>().single()
         assertEquals(2, cluster.markers.size)
         assertTrue(cluster.flagged)
         assertEquals(46.7005, cluster.center.latitude, 1e-6)
-        assertEquals(1, groups.filterIsInstance<MarkerGroup.Single>().size)
+        assertEquals(1, groups.filterIsInstance<MarkerGroup.Single<ApiaryMarker>>().size)
     }
 
     @Test

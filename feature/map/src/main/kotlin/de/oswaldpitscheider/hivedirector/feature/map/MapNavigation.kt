@@ -1,6 +1,7 @@
 package de.oswaldpitscheider.hivedirector.feature.map
 
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
@@ -12,6 +13,9 @@ data class PickPositionRoute(val latitude: Double?, val longitude: Double?) : Na
 
 /** All apiaries on one map (AM-04). */
 data object ApiaryMapRoute : NavKey
+
+/** The weather stations on a map (AM-13). Its name is the step "Screen StationMap" of the trail. */
+data object StationMapRoute : NavKey
 
 /** Screens of this feature, wired into the app's navigation by `:app` (ADR 0018). */
 fun EntryProviderScope<NavKey>.mapEntries(
@@ -26,6 +30,14 @@ fun EntryProviderScope<NavKey>.mapEntries(
         PickPositionScreen(
             onClose = back,
             viewModel = hiltViewModel<PickPositionViewModel, PickPositionViewModel.Factory> { it.create(start) },
+        )
+    }
+    entry<StationMapRoute> {
+        // The same language as the list of stations (GD-07).
+        val language = LocalConfiguration.current.locales[0].language
+        StationMapScreen(
+            onBack = back,
+            viewModel = hiltViewModel<StationMapViewModel, StationMapViewModel.Factory> { it.create(language) },
         )
     }
     entry<ApiaryMapRoute> {

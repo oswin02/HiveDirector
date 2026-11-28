@@ -1,5 +1,7 @@
 package de.oswaldpitscheider.hivedirector.core.model.weather
 
+import de.oswaldpitscheider.hivedirector.core.model.GrowingDegreeSum
+import de.oswaldpitscheider.hivedirector.core.model.GrowingDegreeSumResult
 import java.time.Instant
 import java.time.LocalDate
 
@@ -23,6 +25,13 @@ data class WeatherCache(
     val years: Map<String, Map<Int, StationYear>> = emptyMap(),
 ) {
     fun year(code: String, year: Int): StationYear = years[code]?.get(year) ?: StationYear()
+
+    /** The sum of [year] of the days held of station [code] (GD-17); null while no day is held. */
+    fun heldSum(code: String, year: Int): GrowingDegreeSumResult? {
+        val held = year(code, year)
+        val through = held.fetchedThrough ?: return null
+        return GrowingDegreeSum.of(year, held.means, through.plusDays(1))
+    }
 
     fun withYear(code: String, year: Int, value: StationYear): WeatherCache =
         copy(years = years + (code to ((years[code] ?: emptyMap()) + (year to value))))
