@@ -129,7 +129,7 @@ Decided on 2026-11-28 for M39 ([growing degree sum](../02-features/growing-degre
 - Should foundation given at an inspection be booked out of the stock (ST-02, kind frames and foundation)?
 
 ### EXT-10 Apiary Position and Navigation
-Taken up in M18 ([apiary position and navigation](../02-features/apiary-location.md)); the other questions were answered there. The tile server question is closed: M18 has no map ([ADR 0051](../07-decisions/0051-no-map-position-from-gps-and-other-apps.md)); it returns with EXT-18 in the [backlog](backlog.md).
+Taken up in M18 ([apiary position and navigation](../02-features/apiary-location.md)); the other questions were answered there. The tile server question is closed: M18 has no map ([ADR 0051](../07-decisions/0051-no-map-position-from-gps-and-other-apps.md)); it returns with EXT-18 in M40: the tile server is decided (OpenStreetMap server, used lightly, [ADR 0104](../07-decisions/0104-map-with-openstreetmap-tiles-used-lightly.md)). Open: the server's policy allows only light use; if the load grows, a hosted provider is reconsidered.
 
 ### EXT-19 AI-assisted Varroa Detection
 - Where does the trained model come from: who trains it, on which labelled diaper images, and under which licence? YOLO models from Ultralytics are AGPL, which has to be checked against the licence of the app.

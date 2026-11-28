@@ -36,9 +36,9 @@ The beekeeper records where an apiary is without typing coordinates and gets the
 | ID | Criterion |
 |---|---|
 | AL-10 | An apiary with coordinates offers "Navigate" on its colony list and in the apiary overview. It hands a standard geo link with the coordinates and the apiary's name to Android, which opens the map app the beekeeper chose or lets them choose. Without any app for geo links, a message says so. |
-| AL-11 | *Removed 2026-11-05:* a map of all apiaries from the apiary overview; EXT-18 ([ADR 0051](../07-decisions/0051-no-map-position-from-gps-and-other-apps.md)). |
-| AL-12 | *Removed 2026-11-05:* the attribution of the OpenStreetMap data; EXT-18. |
-| AL-13 | *Removed 2026-11-05:* loading and caching map tiles; EXT-18. |
+| AL-11 | *Removed 2026-11-05, continues as AM-04 to AM-06:* a map of all apiaries from the apiary overview; EXT-18 ([ADR 0051](../07-decisions/0051-no-map-position-from-gps-and-other-apps.md)). |
+| AL-12 | *Removed 2026-11-05, continues as AM-07:* the attribution of the OpenStreetMap data; EXT-18. |
+| AL-13 | *Removed 2026-11-05, continues as AM-08 and AM-09:* loading and caching map tiles; EXT-18. |
 
 ### Privacy
 | ID | Criterion |
@@ -46,7 +46,7 @@ The beekeeper records where an apiary is without typing coordinates and gets the
 | AL-14 | The privacy note (AB-05) and the privacy policy say that the phone's position is taken only when the beekeeper taps for it, is kept only as the apiary's coordinates, and leaves the phone only as part of the apiary in the user's own sync folder; and that sharing a Google Maps short link makes the app ask Google where the link leads, which sees the phone's internet address and that link (AL-05). |
 
 ## Changed Criteria
-- AL-04: up to 2026-11-05, while this spec was a draft and nothing was built, AL-04 placed an apiary on a map; it now pastes coordinates. This is the one ID given a new meaning; the map placement continues in EXT-18.
+- AL-04: up to 2026-11-05, while this spec was a draft and nothing was built, AL-04 placed an apiary on a map; it now pastes coordinates. This is the one ID given a new meaning; the map placement continues in AM-01 and AM-02 ([map of the apiaries](apiary-map.md)).
 - AB-05: the privacy note adds the position (AL-14).
 
 ## Out of Scope
