@@ -114,7 +114,7 @@ Jede Station bekommt eine Karte mit der Summe dieses Jahres, **Stand** des letzt
 
 <!-- screen: Degree sum -->
 
-- **Erstes Öffnen:** Die App lädt die Tage ab 1. Januar in Schritten von 5 Tagen mit einer Sekunde Pause dazwischen; in der zweiten Jahreshälfte dauert das etwa anderthalb Minuten. Die Karte zeigt **Lade 12 von 32** und die Summe der bisher geladenen Tage. Was angekommen ist, bleibt auf dem Telefon. Verlässt du die Seite, hört das Laden auf; beim nächsten Mal geht es mit den fehlenden Tagen weiter.
+- **Erstes Öffnen:** Die App lädt die Tage ab 1. Januar in Schritten von 100 Tagen mit einer Sekunde Pause dazwischen; das dauert einige Sekunden. Die Karte zeigt **Lade 2 von 4** und die Summe der bisher geladenen Tage. Was angekommen ist, bleibt auf dem Telefon. Verlässt du die Seite, hört das Laden auf; beim nächsten Mal geht es mit den fehlenden Tagen weiter.
 - **Späteres Öffnen:** Die App lädt nur die Tage seit dem letzten Mal, und höchstens einmal in der Stunde. **Nach unten ziehen** lädt sofort. Ohne Verbindung zeigt die Karte, was vorhanden ist, mit **Stand** des letzten Tages.
 - **Laden angehalten:** Weist der Open Data Hub eine Anfrage ab oder antwortet nicht, steht auf der Karte **Laden angehalten, versuche es später wieder**. Was angekommen ist, bleibt. Tippe auf **Erneut versuchen**, wenn du weitermachen willst; die App wiederholt nie von selbst eine Anfrage.
 - **Mit dem Vorjahr vergleichen:** Tippe darauf, um das Vorjahr der Station zu laden, mit demselben Fortschritt. Frühere Jahre lädt die App nur, wenn du es willst, und behält das laufende Jahr und die zwei davor.

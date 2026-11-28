@@ -46,6 +46,8 @@ class WeatherDownloader(
     private val store: WeatherCacheStore,
     private val clock: Clock,
     private val errorLog: ErrorLog,
+    /** Days asked for per request (GD-10); a test passes a small number to test the steps with little data. */
+    private val stepDays: Int = WeatherSource.MAX_DAYS,
     /** Waits the given milliseconds between two requests (GD-10); a test passes a fake. */
     private val pause: suspend (Long) -> Unit,
 ) {
@@ -70,7 +72,7 @@ class WeatherDownloader(
 
     /**
      * Loads the days of [year] of station [code] that are missing, from 1 January up to yesterday, in steps of at most
-     * 5 days (GD-10). The current year is fetched at most once an hour unless [force] (GD-13); an earlier year only
+     * [stepDays] days, 100 by default (GD-10). The current year is fetched at most once an hour unless [force] (GD-13); an earlier year only
      * when the caller asks for it (GD-14), and a complete year never again.
      */
     suspend fun fetch(
@@ -94,12 +96,12 @@ class WeatherDownloader(
         }
 
         val days = (last.toEpochDay() - first.toEpochDay() + 1).toInt()
-        val total = (days + WeatherSource.MAX_DAYS - 1) / WeatherSource.MAX_DAYS
+        val total = (days + stepDays - 1) / stepDays
         errorLog.step(Steps.weatherFetchStarted(year))
         var from = first
         for (step in 1..total) {
             if (step > 1) pause(PAUSE_MILLIS)
-            val to = minOf(from.plusDays(WeatherSource.MAX_DAYS - 1L), last)
+            val to = minOf(from.plusDays(stepDays - 1L), last)
             when (val answer = source.measurements(code, from, to)) {
                 is WeatherResult.Failure -> {
                     errorLog.problem(ErrorArea.WEATHER, "${answer.reason} at step $step of $total")

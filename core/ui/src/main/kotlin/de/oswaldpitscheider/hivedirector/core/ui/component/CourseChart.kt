@@ -114,7 +114,8 @@ private fun DrawScope.drawLine(line: CourseLine, color: Color, xOf: (Int) -> Flo
     }
     // A single day on its own is a point.
     line.values.forEachIndexed { slot, value ->
-        val alone = value != null && line.values.getOrNull(slot - 1) == null && line.values.getOrNull(slot + 1) == null
-        if (alone) drawCircle(color, width, Offset(xOf(slot), yOf(value!!)))
+        if (value != null && line.values.getOrNull(slot - 1) == null && line.values.getOrNull(slot + 1) == null) {
+            drawCircle(color, width, Offset(xOf(slot), yOf(value)))
+        }
     }
 }

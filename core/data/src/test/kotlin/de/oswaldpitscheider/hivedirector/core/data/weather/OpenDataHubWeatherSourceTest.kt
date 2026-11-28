@@ -66,7 +66,7 @@ class OpenDataHubWeatherSourceTest {
     }
 
     @Test
-    fun `GD-19 a request holds only a plain user agent, the station code and the dates`() = runBlocking {
+    fun `GD-19 a request holds only a plain user agent, the website as referer, the station code and the dates`() = runBlocking {
         body = """{"offset":0,"limit":-1,"data":[]}"""
 
         source.measurements("00390SF", LocalDate.parse("2026-11-20"), LocalDate.parse("2026-11-24"))
@@ -83,6 +83,7 @@ class OpenDataHubWeatherSourceTest {
             parts.map { it.replace("%2C", ",") }.toSet(),
         )
         assertEquals(listOf("HiveDirector"), headers.entries.first { it.key.equals("User-Agent", true) }.value)
+        assertEquals(listOf("https://hivedirector.app"), headers.entries.first { it.key.equals("Referer", true) }.value)
         assertTrue(headers.keys.none { it.equals("Cookie", true) || it.equals("Authorization", true) })
     }
 
@@ -163,8 +164,8 @@ class OpenDataHubWeatherSourceTest {
     }
 
     @Test
-    fun `GD-10 a range of more than 5 days is not asked for`() = runBlocking {
-        val result = source.measurements("A", LocalDate.parse("2026-11-01"), LocalDate.parse("2026-11-06"))
+    fun `GD-10 a range of more than 100 days is not asked for`() = runBlocking {
+        val result = source.measurements("A", LocalDate.parse("2026-01-01"), LocalDate.parse("2026-04-11"))
 
         assertTrue(result is WeatherResult.Failed)
         assertTrue(seen.isEmpty())

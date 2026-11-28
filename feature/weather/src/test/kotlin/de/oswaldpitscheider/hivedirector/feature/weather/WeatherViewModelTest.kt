@@ -43,7 +43,7 @@ class WeatherViewModelTest {
     private val lana = ChosenStation("86200MS", "Lana")
 
     private fun viewModel(): WeatherViewModel {
-        val downloader = WeatherDownloader(source, store, clock, log) { pause(it) }
+        val downloader = WeatherDownloader(source, store, clock, log, stepDays = 5) { pause(it) }
         return WeatherViewModel(downloader, settings, clock)
     }
 

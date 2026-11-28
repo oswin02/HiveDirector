@@ -33,7 +33,7 @@ A pure function in `:core:model`, tested on the JVM.
 ### Fetching and Cache
 | ID | Criterion |
 |---|---|
-| GD-10 | A station with no data of the current year loads all days from 1 January to yesterday at once. The Open Data Hub answers at most 5 days per request, so the app asks in steps of 5 days, one request after the other, with a pause of one second between them. The screen shows "Loading … of …" and the days loaded so far (GD-02). |
+| GD-10 | A station with no data of the current year loads all days from 1 January to yesterday at once. The Open Data Hub answers at most 100 days per request when the request names the app's website (GD-19), so the app asks in steps of 100 days (changed on 2026-11-28 from 5 days, which the Hub allows without that name), one request after the other, with a pause of one second between them. The screen shows "Loading … of …" and the days loaded so far (GD-02). |
 | GD-11 | Every step is kept on the device as soon as it has arrived. When the beekeeper leaves the screen or the app is closed, the fetching stops; the next opening continues with the days that are missing. A day is fetched again only while it is not complete (today, GD-05). |
 | GD-12 | When the Open Data Hub refuses a request (HTTP 429 or the answer that the limit is exceeded) or does not answer, the fetching stops, what has arrived stays, and the screen says "Loading paused, try again later" with a button "Try again". The app never repeats a refused request on its own. |
 | GD-13 | Opening the screen fetches only the days after the last one held, at most once an hour; "Pull down" fetches them at once. Without a connection the screen shows what is held with "As of <last day>". |
@@ -58,7 +58,7 @@ Added on 2026-11-28 at the owner's request ([ADR 0102](../07-decisions/0102-guid
 ### Data and Privacy
 | ID | Criterion |
 |---|---|
-| GD-19 | A request holds only the station code and the dates and a plain `User-Agent` that names the app. No data of the records, no apiary, no coordinates, no device ID. The privacy note (AB-05), the privacy policy and the Play Console answers say that the app fetches weather data from the Open Data Hub when the beekeeper opens the screen, and that the Hub sees the phone's internet address and the station codes. |
+| GD-19 | A request holds only the station code and the dates, a plain `User-Agent` that names the app and a `Referer` with the app's website `https://hivedirector.app` (the Hub asks for it and then allows 100 days per request, GD-10). No data of the records, no apiary, no coordinates, no device ID. The privacy note (AB-05), the privacy policy and the Play Console answers say that the app fetches weather data from the Open Data Hub when the beekeeper opens the screen, and that the Hub sees the phone's internet address and the station codes. |
 | GD-20 | Every failure of a request or of reading an answer is written to the error log in the area `WEATHER` with its reason, e.g. "answered HTTP 429 at step 12" or "no connection", never with the name of an apiary (ER-01, ER-02). Opening the screen and fetching are steps of the trail. |
 | GD-21 | No other feature depends on the weather data, and the app works unchanged when they are never fetched. |
 

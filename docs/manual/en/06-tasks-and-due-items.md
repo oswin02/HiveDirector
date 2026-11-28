@@ -114,7 +114,7 @@ Each station gets a card with the sum of this year, **As of** the last day count
 
 <!-- screen: Degree sum -->
 
-- **First opening:** The app loads the days from 1 January in steps of 5 days with a pause of one second between them; that takes about a minute and a half in the second half of the year. The card shows **Loading 12 of 32** and the sum of the days loaded so far. What has arrived stays on the phone. When you leave the screen, loading stops; the next time it continues with the days that are missing.
+- **First opening:** The app loads the days from 1 January in steps of 100 days with a pause of one second between them; that takes a few seconds. The card shows **Loading 2 of 4** and the sum of the days loaded so far. What has arrived stays on the phone. When you leave the screen, loading stops; the next time it continues with the days that are missing.
 - **Later openings:** The app loads only the days since the last time, and at most once an hour. **Pull down** loads at once. Without a connection the card shows what is held with **As of** the last day.
 - **Loading paused:** When the Open Data Hub refuses a request or does not answer, the card says **Loading paused, try again later**. What has arrived stays. Tap **Try again** when you want to continue; the app never repeats a request on its own.
 - **Compare with last year:** Tap it to load last year of the station, with the same progress. The app loads earlier years only when you ask, and keeps the current year and the two before.

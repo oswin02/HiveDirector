@@ -19,32 +19,33 @@ class WeatherDownloaderTest {
     private val log = RecordingErrorLog()
     private val pauses = mutableListOf<Long>()
     private var now: Instant = romeInstant("2026-04-12", "10:00")
-    private val downloader = WeatherDownloader(source, store, Clock { now }, log) { pauses += it }
+    // The steps of 5 days keep the tests of pausing, stopping and continuing small; GD-10 itself uses the default.
+    private val downloader = WeatherDownloader(source, store, Clock { now }, log, stepDays = 5) { pauses += it }
+    private val hundredDays = WeatherDownloader(source, store, Clock { now }, log) { pauses += it }
 
     private fun d(text: String) = LocalDate.parse(text)
 
-    // 12 April 2026: yesterday is 11 April, the 101st day of the year, so 21 steps of at most 5 days.
+    // 12 April 2026: yesterday is 11 April, the 101st day of the year, so 2 steps of at most 100 days.
 
     @Test
-    fun `GD-10 a year in progress loads in steps of 5 days from 1 January to yesterday`() = runTest {
+    fun `GD-10 a year in progress loads in steps of 100 days from 1 January to yesterday`() = runTest {
         val progress = mutableListOf<FetchProgress>()
 
-        val outcome = downloader.fetch("S1", 2026) { progress += it }
+        val outcome = hundredDays.fetch("S1", 2026) { progress += it }
 
-        assertEquals(FetchOutcome.Completed(21), outcome)
-        assertEquals(21, source.calls.size)
-        assertEquals(FakeWeatherSource.Call("S1", d("2026-01-01"), d("2026-01-05")), source.calls.first())
-        assertEquals(FakeWeatherSource.Call("S1", d("2026-01-06"), d("2026-01-10")), source.calls[1])
+        assertEquals(FetchOutcome.Completed(2), outcome)
+        assertEquals(2, source.calls.size)
+        assertEquals(FakeWeatherSource.Call("S1", d("2026-01-01"), d("2026-04-10")), source.calls.first())
         assertEquals(FakeWeatherSource.Call("S1", d("2026-04-11"), d("2026-04-11")), source.calls.last())
         assertTrue(source.calls.all { it.to.toEpochDay() - it.from.toEpochDay() < WeatherSource.MAX_DAYS })
-        assertEquals((1..21).map { FetchProgress(it, 21) }, progress)
+        assertEquals((1..2).map { FetchProgress(it, 2) }, progress)
     }
 
     @Test
     fun `GD-10 a pause of one second lies between two requests and none before the first`() = runTest {
         val order = mutableListOf<String>()
         source.onCall = { order += "request" }
-        val timed = WeatherDownloader(source, store, Clock { now }, log) { order += "pause $it" }
+        val timed = WeatherDownloader(source, store, Clock { now }, log, stepDays = 5) { order += "pause $it" }
 
         timed.fetch("S1", 2026)
 

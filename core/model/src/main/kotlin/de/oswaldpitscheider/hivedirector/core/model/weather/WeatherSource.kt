@@ -44,7 +44,7 @@ interface WeatherSource {
     suspend fun measurements(code: String, from: LocalDate, to: LocalDate): WeatherResult<StationMeasurements>
 
     companion object {
-        /** The Open Data Hub answers at most 5 days per request (GD-10). */
-        const val MAX_DAYS = 5
+        /** The Open Data Hub answers at most 100 days per request that names the app's website (GD-10, GD-19). */
+        const val MAX_DAYS = 100
     }
 }

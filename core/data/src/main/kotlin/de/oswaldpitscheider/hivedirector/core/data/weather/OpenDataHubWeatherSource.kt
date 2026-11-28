@@ -17,8 +17,8 @@ import java.time.format.DateTimeFormatter
 import javax.inject.Inject
 
 /**
- * The temperatures of the Open Data Hub (ADR 0100). A request holds only the station code, the dates and a plain
- * `User-Agent` that names the app: no cookie, no key, no data of the beekeeper (GD-19). What went wrong is returned,
+ * The temperatures of the Open Data Hub (ADR 0100). A request holds only the station code, the dates, a plain
+ * `User-Agent` that names the app and the app's website as `Referer`: no cookie, no key, no data of the beekeeper (GD-19). What went wrong is returned,
  * so the caller writes it to the error log once, with the step that failed (GD-20).
  */
 class OpenDataHubWeatherSource(private val baseUrl: String, private val timeoutMillis: Int) : WeatherSource {
@@ -33,8 +33,8 @@ class OpenDataHubWeatherSource(private val baseUrl: String, private val timeoutM
             return WeatherResult.Failed("more than ${WeatherSource.MAX_DAYS} days asked for")
         }
         // The Hub counts in UTC; the days of the beekeeper are days in Rome, so the range runs from the start of the
-        // first Rome day to the start of the day after the last one. A request spans at most 121 hours, which the
-        // Hub accepts as 5 days (checked 2026-11-28 for the autumn day of 25 hours).
+        // first Rome day to the start of the day after the last one. A request of 100 days spans at most 2,401 hours, which
+        // the Hub accepts as 100 days (checked 2026-11-28 for the autumn day of 25 hours).
         val start = from.atStartOfDay(ROME).toInstant().atOffset(ZoneOffset.UTC).format(INSTANT)
         val end = to.plusDays(1).atStartOfDay(ROME).toInstant().atOffset(ZoneOffset.UTC).format(INSTANT)
         val where = URLEncoder.encode("scode.eq.\"$code\"", "UTF-8")
@@ -50,6 +50,7 @@ class OpenDataHubWeatherSource(private val baseUrl: String, private val timeoutM
                 connection.connectTimeout = timeoutMillis
                 connection.readTimeout = timeoutMillis
                 connection.setRequestProperty("User-Agent", USER_AGENT)
+                connection.setRequestProperty("Referer", REFERER)
                 val status = connection.responseCode
                 val body = (if (status < 400) connection.inputStream else connection.errorStream)
                     ?.use { it.readBytes().toString(Charsets.UTF_8) }.orEmpty()
@@ -79,6 +80,9 @@ class OpenDataHubWeatherSource(private val baseUrl: String, private val timeoutM
         const val BASE_URL = "https://mobility.api.opendatahub.com"
         const val TIMEOUT_MILLIS = 20_000
         const val USER_AGENT = "HiveDirector"
+
+        /** The app's website: the Hub asks for it and then allows 100 days per request (GD-19, ADR 0100). */
+        const val REFERER = "https://hivedirector.app"
         private val ROME: ZoneId = ZoneId.of("Europe/Rome")
         private val INSTANT = DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss.SSS'+0000'")
         private val LIMIT_MESSAGE = Regex("date range limit", RegexOption.IGNORE_CASE)
