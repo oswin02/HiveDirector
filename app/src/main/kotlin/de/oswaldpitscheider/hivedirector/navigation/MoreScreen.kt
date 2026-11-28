@@ -26,6 +26,7 @@ internal fun MoreScreen(
     onSync: () -> Unit,
     onPeople: () -> Unit,
     onSettings: () -> Unit,
+    onWeather: () -> Unit,
     onManual: () -> Unit,
     onAbout: () -> Unit,
     unreadSyncNotices: Boolean,
@@ -37,6 +38,8 @@ internal fun MoreScreen(
             Entry(R.string.more_harvest, onHarvest)
             Entry(R.string.more_register, onRegister)
             Entry(R.string.more_templates, onTemplates)
+            // GD-06: the growing degree sum of the weather stations.
+            Entry(R.string.more_weather, onWeather)
             // SY-20: a dot while the last sync left notices the user has not seen.
             Entry(R.string.more_sync, onSync, dot = unreadSyncNotices)
             Entry(R.string.more_people, onPeople)

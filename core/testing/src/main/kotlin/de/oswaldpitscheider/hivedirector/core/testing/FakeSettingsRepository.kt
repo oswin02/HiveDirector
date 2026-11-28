@@ -1,6 +1,7 @@
 package de.oswaldpitscheider.hivedirector.core.testing
 
 import de.oswaldpitscheider.hivedirector.core.model.CalendarView
+import de.oswaldpitscheider.hivedirector.core.model.weather.ChosenStation
 import de.oswaldpitscheider.hivedirector.core.model.DueSwitch
 import de.oswaldpitscheider.hivedirector.core.model.LabelCodes
 import de.oswaldpitscheider.hivedirector.core.model.RunningTimer
@@ -202,5 +203,11 @@ class FakeSettingsRepository : SettingsRepository {
 
     override suspend fun setCalendarView(value: CalendarView) {
         calendarView.value = value
+    }
+
+    override val chosenWeatherStations = MutableStateFlow<List<ChosenStation>>(emptyList())
+
+    override suspend fun setChosenWeatherStations(value: List<ChosenStation>) {
+        chosenWeatherStations.value = value.take(ChosenStation.MAX)
     }
 }

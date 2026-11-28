@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="weather_title">Growing degree sum</string>
+    <string name="weather_choose_station">Choose a station</string>
+    <string name="weather_empty">No station chosen yet.</string>
+    <string name="weather_no_data">No days loaded yet.</string>
+    <string name="weather_sum_of_threshold">%1$s of %2$s</string>
+    <string name="weather_as_of">As of %1$s</string>
+    <string name="weather_reached">Reached on %1$s</string>
+    <string name="weather_to_go">%1$s to go</string>
+    <string name="weather_loading_of">Loading %1$d of %2$d</string>
+    <string name="weather_loading">Loading …</string>
+    <string name="weather_paused">Loading paused, try again later.</string>
+    <string name="weather_no_connection">No connection. Showing what was loaded before.</string>
+    <string name="weather_try_again">Try again</string>
+    <string name="weather_compare">Compare with last year</string>
+    <string name="weather_compare_loading_of">Loading last year: %1$d of %2$d</string>
+    <string name="weather_compare_loading">Loading last year …</string>
+    <string name="weather_remove_station">Remove station</string>
+    <string name="weather_stations_title">Choose a station</string>
+    <string name="weather_near">Near your apiaries</string>
+    <string name="weather_all_stations">All stations</string>
+    <string name="weather_distance">%1$d km</string>
+    <string name="weather_chosen">Chosen</string>
+    <string name="weather_limit">You have chosen 5 stations. Remove one to choose another.</string>
+    <string name="weather_list_no_connection">No connection and no list of stations yet.</string>
+    <string name="weather_list_failed">The list of stations could not be loaded.</string>
+    <string name="weather_list_old">The list of stations is from %1$s and could not be renewed.</string>
+    <string name="weather_list_old_unknown">The list of stations could not be renewed.</string>
+    <string name="weather_course_description">Course of the growing degree sum %1$d at %2$s, with the threshold of 200</string>
+    <string name="weather_course_legend">Dashed line: threshold %1$s.</string>
+    <string name="weather_course_earlier_legend">Thin lines: %1$s.</string>
+    <string name="weather_course_hint">Tap a day to see its values.</string>
+    <string name="weather_course_mean">Daily mean: %1$s °C</string>
+    <string name="weather_course_no_mean">No daily mean for this day</string>
+    <string name="weather_course_sum">Sum: %1$s</string>
+    <string name="weather_course_earlier_sum">%1$d: %2$s</string>
+    <plurals name="weather_days_without_data">
+        <item quantity="one">%d day without data, sum may be higher</item>
+        <item quantity="other">%d days without data, sum may be higher</item>
+    </plurals>
+</resources>

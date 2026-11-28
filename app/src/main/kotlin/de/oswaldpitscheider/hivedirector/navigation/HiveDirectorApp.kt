@@ -108,6 +108,8 @@ import de.oswaldpitscheider.hivedirector.feature.settings.settingsEntries
 import de.oswaldpitscheider.hivedirector.feature.sync.SyncRoute
 import de.oswaldpitscheider.hivedirector.feature.sync.syncEntries
 import de.oswaldpitscheider.hivedirector.feature.sync.unreadSyncNotices
+import de.oswaldpitscheider.hivedirector.feature.weather.WeatherRoute
+import de.oswaldpitscheider.hivedirector.feature.weather.weatherEntries
 import de.oswaldpitscheider.hivedirector.feature.harvest.FillingEditRoute
 import de.oswaldpitscheider.hivedirector.feature.logbook.logbookEntries
 import de.oswaldpitscheider.hivedirector.feature.stock.FillingItemChoice
@@ -241,6 +243,7 @@ fun HiveDirectorApp(
                         onSync = { backStack.navigate(SyncRoute) },
                         onPeople = { backStack.navigate(PeopleRoute) },
                         onSettings = { backStack.navigate(SettingsRoute) },
+                        onWeather = { backStack.navigate(WeatherRoute) },
                         onManual = openManual,
                         onAbout = { backStack.navigate(AboutRoute) },
                         unreadSyncNotices = unreadSyncNotices,
@@ -373,6 +376,7 @@ fun HiveDirectorApp(
                 )
                 syncEntries(back = { backStack.back() })
                 aboutEntries(back = { backStack.back() })
+                weatherEntries(navigate = backStack::navigate, back = { backStack.back() })
             },
         )
     }

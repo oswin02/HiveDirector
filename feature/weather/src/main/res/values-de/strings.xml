@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="weather_title">Grünland-Temperatursumme</string>
+    <string name="weather_choose_station">Station wählen</string>
+    <string name="weather_empty">Noch keine Station gewählt.</string>
+    <string name="weather_no_data">Noch keine Tage geladen.</string>
+    <string name="weather_sum_of_threshold">%1$s von %2$s</string>
+    <string name="weather_as_of">Stand: %1$s</string>
+    <string name="weather_reached">Erreicht am %1$s</string>
+    <string name="weather_to_go">Noch %1$s bis 200</string>
+    <string name="weather_loading_of">Lade %1$d von %2$d</string>
+    <string name="weather_loading">Lade …</string>
+    <string name="weather_paused">Laden angehalten, versuche es später wieder.</string>
+    <string name="weather_no_connection">Keine Verbindung. Gezeigt wird, was vorher geladen wurde.</string>
+    <string name="weather_try_again">Erneut versuchen</string>
+    <string name="weather_compare">Mit dem Vorjahr vergleichen</string>
+    <string name="weather_compare_loading_of">Lade das Vorjahr: %1$d von %2$d</string>
+    <string name="weather_compare_loading">Lade das Vorjahr …</string>
+    <string name="weather_remove_station">Station entfernen</string>
+    <string name="weather_stations_title">Station wählen</string>
+    <string name="weather_near">In der Nähe deiner Bienenstände</string>
+    <string name="weather_all_stations">Alle Stationen</string>
+    <string name="weather_distance">%1$d km</string>
+    <string name="weather_chosen">Gewählt</string>
+    <string name="weather_limit">Du hast 5 Stationen gewählt. Entferne eine, um eine andere zu wählen.</string>
+    <string name="weather_list_no_connection">Keine Verbindung und noch keine Liste der Stationen.</string>
+    <string name="weather_list_failed">Die Liste der Stationen konnte nicht geladen werden.</string>
+    <string name="weather_list_old">Die Liste der Stationen ist vom %1$s und konnte nicht erneuert werden.</string>
+    <string name="weather_list_old_unknown">Die Liste der Stationen konnte nicht erneuert werden.</string>
+    <string name="weather_course_description">Verlauf der Grünland-Temperatursumme %1$d bei %2$s, mit der Schwelle von 200</string>
+    <string name="weather_course_legend">Gestrichelte Linie: Schwelle %1$s.</string>
+    <string name="weather_course_earlier_legend">Dünne Linien: %1$s.</string>
+    <string name="weather_course_hint">Tippe auf einen Tag, um seine Werte zu sehen.</string>
+    <string name="weather_course_mean">Tagesmittel: %1$s °C</string>
+    <string name="weather_course_no_mean">Für diesen Tag gibt es kein Tagesmittel</string>
+    <string name="weather_course_sum">Summe: %1$s</string>
+    <string name="weather_course_earlier_sum">%1$d: %2$s</string>
+    <plurals name="weather_days_without_data">
+        <item quantity="one">%d Tag ohne Daten, die Summe kann höher sein</item>
+        <item quantity="other">%d Tage ohne Daten, die Summe kann höher sein</item>
+    </plurals>
+</resources>

@@ -9,6 +9,7 @@ import de.oswaldpitscheider.hivedirector.core.model.calculation.LabelPage
 import de.oswaldpitscheider.hivedirector.core.model.calculation.SeasonIntervals
 import de.oswaldpitscheider.hivedirector.core.model.sync.SyncNotices
 import de.oswaldpitscheider.hivedirector.core.model.sync.SyncedFile
+import de.oswaldpitscheider.hivedirector.core.model.weather.ChosenStation
 import kotlinx.coroutines.flow.Flow
 import java.time.Instant
 import java.time.LocalTime
@@ -177,4 +178,9 @@ interface SettingsRepository {
     val calendarView: Flow<CalendarView>
 
     suspend fun setCalendarView(value: CalendarView)
+
+    /** GD-08: the weather stations chosen on this device, up to 5, in the order of choosing. Not part of the sync. */
+    val chosenWeatherStations: Flow<List<ChosenStation>>
+
+    suspend fun setChosenWeatherStations(value: List<ChosenStation>)
 }

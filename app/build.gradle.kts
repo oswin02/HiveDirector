@@ -89,6 +89,7 @@ dependencies {
     implementation(projects.feature.evaluations)
     implementation(projects.feature.sync)
     implementation(projects.feature.about)
+    implementation(projects.feature.weather)
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.compose.material3.adaptive.navigation.suite)
     implementation(libs.androidx.navigation3.runtime)

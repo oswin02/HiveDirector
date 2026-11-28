@@ -42,6 +42,7 @@ import de.oswaldpitscheider.hivedirector.core.model.LabelCodes
 import de.oswaldpitscheider.hivedirector.core.model.ThemeMode
 import de.oswaldpitscheider.hivedirector.core.model.validation.ValidationError
 import de.oswaldpitscheider.hivedirector.core.ui.component.AppTopBar
+import de.oswaldpitscheider.hivedirector.core.ui.component.ConfirmDeleteDialog
 import de.oswaldpitscheider.hivedirector.core.ui.component.DropdownField
 import de.oswaldpitscheider.hivedirector.core.ui.component.FactItem
 import de.oswaldpitscheider.hivedirector.core.ui.component.FormTextField
@@ -136,6 +137,9 @@ internal fun SettingsScreen(
             HorizontalDivider()
 
             LabelPageSection(state, viewModel)
+            HorizontalDivider()
+
+            WeatherDataSection()
         }
     }
 
@@ -330,5 +334,33 @@ private fun SavedMessage(saved: Boolean) {
     LaunchedEffect(saved) {
         if (saved && wasChanged) snackbar?.showSnackbar(message)
         wasChanged = !saved
+    }
+}
+
+/** GD-16: deletes the downloaded weather data after a confirmation; the chosen stations stay. */
+@Composable
+private fun WeatherDataSection(viewModel: WeatherDataViewModel = hiltViewModel()) {
+    val confirming by viewModel.confirming.collectAsStateWithLifecycle()
+    val deleted by viewModel.deleted.collectAsStateWithLifecycle()
+    val snackbar = LocalSnackbarHostState.current
+    val message = stringResource(R.string.settings_weather_deleted)
+    LaunchedEffect(deleted) {
+        if (deleted) {
+            snackbar?.showSnackbar(message)
+            viewModel.deletedShown()
+        }
+    }
+    SectionTitle(R.string.settings_weather)
+    OutlinedButton(onClick = viewModel::ask, modifier = Modifier.fillMaxWidth()) {
+        Text(stringResource(R.string.settings_weather_delete))
+    }
+    Hint(stringResource(R.string.settings_weather_hint))
+    if (confirming) {
+        ConfirmDeleteDialog(
+            text = stringResource(R.string.settings_weather_delete_confirm),
+            onConfirm = viewModel::confirm,
+            onDismiss = viewModel::cancel,
+            title = stringResource(R.string.settings_weather_delete),
+        )
     }
 }

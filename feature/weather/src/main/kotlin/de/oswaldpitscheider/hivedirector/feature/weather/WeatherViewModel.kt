@@ -1,0 +1,289 @@
+package de.oswaldpitscheider.hivedirector.feature.weather
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import dagger.hilt.android.lifecycle.HiltViewModel
+import de.oswaldpitscheider.hivedirector.core.model.Clock
+import de.oswaldpitscheider.hivedirector.core.model.GrowingDegreeSum
+import de.oswaldpitscheider.hivedirector.core.model.repository.SettingsRepository
+import de.oswaldpitscheider.hivedirector.core.model.weather.ChosenStation
+import de.oswaldpitscheider.hivedirector.core.model.weather.FetchOutcome
+import de.oswaldpitscheider.hivedirector.core.model.weather.FetchProgress
+import de.oswaldpitscheider.hivedirector.core.model.weather.WeatherCache
+import de.oswaldpitscheider.hivedirector.core.model.weather.WeatherDownloader
+import de.oswaldpitscheider.hivedirector.core.model.weather.WeatherResult
+import de.oswaldpitscheider.hivedirector.core.model.weather.YearSlots
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
+import java.time.LocalDate
+import java.time.ZoneId
+import javax.inject.Inject
+
+/** Why the fetching stopped (GD-12): without a connection, or refused or not answered. */
+enum class PauseReason { NO_CONNECTION, LATER }
+
+data class Pause(val reason: PauseReason, val year: Int)
+
+/** The current year of a station is being fetched (GD-10); [progress] is null until the first step has arrived. */
+data class Loading(val progress: FetchProgress?)
+
+/** The comparison with last year (GD-14). */
+sealed interface Compare {
+    /** Last year is not complete on the device; the button "Compare with last year" is shown. */
+    data object Available : Compare
+
+    data class Loading(val progress: FetchProgress?) : Compare
+
+    data object Loaded : Compare
+}
+
+/** The card of a chosen station (GD-17). The sum is null until a first day has arrived. */
+data class StationCard(
+    val code: String,
+    val name: String,
+    val sum: Double?,
+    /** The last day the sum counts. */
+    val asOf: LocalDate?,
+    val reachedOn: LocalDate?,
+    /** Degrees missing to the threshold, null once it is reached. */
+    val toGo: Double?,
+    val daysWithoutData: Int,
+    val loading: Loading?,
+    val pause: Pause?,
+    val compare: Compare,
+)
+
+/** One line of the course (GD-18): the sums by slot of the year ([YearSlots]); null where there is no day. */
+data class YearSeries(val year: Int, val values: List<Double?>, val current: Boolean)
+
+/** The tapped day (GD-18); [earlier] holds the sums of earlier years on the same day. */
+data class DayDetail(val date: LocalDate, val dailyMean: Double?, val sum: Double, val earlier: List<Pair<Int, Double>>)
+
+data class Course(
+    val code: String,
+    val name: String,
+    val year: Int,
+    val series: List<YearSeries>,
+    val selectedSlot: Int?,
+    val detail: DayDetail?,
+)
+
+data class WeatherState(
+    /** False until the chosen stations are read. */
+    val loaded: Boolean = false,
+    val cards: List<StationCard> = emptyList(),
+    val course: Course? = null,
+)
+
+/**
+ * GD-06, GD-10 to GD-14, GD-17, GD-18: the chosen stations with their sum, the fetching in steps and the course over the
+ * year. Fetching starts when the screen opens ([open]) and stops when it is left ([stop], GD-11); the requests of all
+ * stations and years go one after the other.
+ */
+@HiltViewModel
+class WeatherViewModel @Inject constructor(
+    private val downloader: WeatherDownloader,
+    private val settings: SettingsRepository,
+    private val clock: Clock,
+) : ViewModel() {
+    private val _state = MutableStateFlow(WeatherState())
+    val state: StateFlow<WeatherState> = _state.asStateFlow()
+
+    private var chosen: List<ChosenStation> = emptyList()
+    private var cache: WeatherCache = WeatherCache.EMPTY
+    private var opened = false
+    private var selectedCode: String? = null
+    private var selectedSlot: Int? = null
+
+    private val loading = mutableMapOf<String, Loading>()
+    private val comparing = mutableMapOf<String, Compare.Loading>()
+    private val pauses = mutableMapOf<String, Pause>()
+
+    private var fetchJob: Job? = null
+    private val singleJobs = mutableListOf<Job>()
+
+    /** One request after the other across all stations and years (GD-10). */
+    private val fetchLock = Mutex()
+    private val cacheLock = Mutex()
+
+    init {
+        viewModelScope.launch {
+            settings.chosenWeatherStations.collect { list ->
+                chosen = list
+                if (selectedCode != null && list.none { it.code == selectedCode }) selectedCode = null
+                reload(loaded = true)
+                if (opened) startFetch(force = false)
+            }
+        }
+    }
+
+    /** GD-13: the screen is shown; fetches what is missing, at most once an hour. */
+    fun open() {
+        opened = true
+        startFetch(force = false)
+    }
+
+    /** GD-11: the screen is left; the fetching stops and what has arrived stays. */
+    fun stop() {
+        opened = false
+        fetchJob?.cancel()
+        singleJobs.forEach { it.cancel() }
+        singleJobs.clear()
+    }
+
+    /** GD-13: pulling down fetches the days after the last one held at once. */
+    fun refresh() = startFetch(force = true)
+
+    /** GD-12: "Try again" continues what stopped, the year that was paused. */
+    fun retry(code: String) {
+        val year = pauses[code]?.year ?: today().year
+        launchSingle(code, year, force = true)
+    }
+
+    /** GD-14: loads last year of the station on request. */
+    fun compareWithLastYear(code: String) = launchSingle(code, today().year - 1, force = false)
+
+    /** GD-08: removes a station from the choice. */
+    fun remove(code: String) {
+        viewModelScope.launch { settings.setChosenWeatherStations(chosen.filterNot { it.code == code }) }
+    }
+
+    /** GD-18: opens the course of a station, or closes it with null. */
+    fun select(code: String?) {
+        selectedCode = code
+        selectedSlot = null
+        publish()
+    }
+
+    fun selectSlot(slot: Int?) {
+        selectedSlot = slot
+        publish()
+    }
+
+    private fun today(): LocalDate = clock.now().atZone(ROME).toLocalDate()
+
+    private fun startFetch(force: Boolean) {
+        if (fetchJob?.isActive == true) return
+        // Lazy, so the job is known before its first line runs and [stop] can always cancel it.
+        val job = viewModelScope.launch(start = CoroutineStart.LAZY) {
+            val done = mutableSetOf<String>()
+            while (true) {
+                val next = chosen.firstOrNull { it.code !in done } ?: break
+                done += next.code
+                fetch(next.code, today().year, force)
+            }
+        }
+        fetchJob = job
+        job.start()
+    }
+
+    private fun launchSingle(code: String, year: Int, force: Boolean) {
+        singleJobs.removeAll { !it.isActive }
+        val job = viewModelScope.launch(start = CoroutineStart.LAZY) { fetch(code, year, force) }
+        singleJobs += job
+        job.start()
+    }
+
+    private suspend fun fetch(code: String, year: Int, force: Boolean) {
+        fetchLock.withLock {
+            val current = year == today().year
+            if (current) loading[code] = Loading(null) else comparing[code] = Compare.Loading(null)
+            publish()
+            try {
+                val outcome = downloader.fetch(code, year, force) { progress ->
+                    if (current) loading[code] = Loading(progress) else comparing[code] = Compare.Loading(progress)
+                    viewModelScope.launch { reload() }
+                }
+                if (outcome is FetchOutcome.Paused) {
+                    pauses[code] = Pause(outcome.failure.toReason(), year)
+                } else {
+                    pauses.remove(code)
+                }
+            } finally {
+                loading.remove(code)
+                comparing.remove(code)
+                withContext(NonCancellable) { reload() }
+            }
+        }
+    }
+
+    private fun WeatherResult.Failure.toReason() =
+        if (this is WeatherResult.NoConnection) PauseReason.NO_CONNECTION else PauseReason.LATER
+
+    private suspend fun reload(loaded: Boolean = false) {
+        cacheLock.withLock { cache = downloader.cache() }
+        publish(loaded)
+    }
+
+    private fun publish(loaded: Boolean = false) {
+        val today = today()
+        val year = today.year
+        val cards = chosen.map { card(it, year, today) }
+        val course = selectedCode?.let { code -> chosen.firstOrNull { it.code == code }?.let { course(it, year) } }
+        _state.update { it.copy(loaded = it.loaded || loaded, cards = cards, course = course) }
+    }
+
+    private fun card(station: ChosenStation, year: Int, today: LocalDate): StationCard {
+        val held = cache.year(station.code, year)
+        val through = held.fetchedThrough
+        val result = through?.let { GrowingDegreeSum.of(year, held.means, it.plusDays(1)) }
+        val lastYear = cache.year(station.code, year - 1).fetchedThrough
+        val compare = comparing[station.code]
+            ?: if (lastYear != null && !lastYear.isBefore(LocalDate.of(year - 1, 12, 31))) Compare.Loaded else Compare.Available
+        val reached = result?.thresholdReachedOn
+        return StationCard(
+            code = station.code,
+            name = station.name,
+            sum = result?.sum,
+            asOf = result?.lastDay,
+            reachedOn = reached,
+            toGo = result?.takeIf { reached == null }?.let { (GrowingDegreeSum.THRESHOLD - it.sum).coerceAtLeast(0.0) },
+            daysWithoutData = result?.daysWithoutData ?: 0,
+            loading = loading[station.code],
+            pause = pauses[station.code],
+            compare = compare,
+        )
+    }
+
+    private fun course(station: ChosenStation, year: Int): Course {
+        val years = (year downTo year - WeatherCache.KEPT_YEARS + 1).mapNotNull { y ->
+            val held = cache.year(station.code, y)
+            val points = GrowingDegreeSum.course(y, held.means, held.fetchedThrough)
+            if (points.isEmpty()) {
+                null
+            } else {
+                val values = MutableList<Double?>(YearSlots.COUNT) { null }
+                points.forEach { values[YearSlots.slotOf(it.date)] = it.sum }
+                YearSeries(y, values, current = y == year) to points
+            }
+        }
+        val slot = selectedSlot
+        val currentPoints = years.firstOrNull { it.first.current }?.second.orEmpty()
+        val detail = slot?.let { s ->
+            YearSlots.dateOf(year, s)?.let { date ->
+                currentPoints.firstOrNull { it.date == date }?.let { point ->
+                    DayDetail(
+                        date = date,
+                        dailyMean = point.dailyMean,
+                        sum = point.sum,
+                        earlier = years.map { it.first }.filterNot { it.current }.mapNotNull { e -> e.values[s]?.let { e.year to it } },
+                    )
+                }
+            }
+        }
+        return Course(station.code, station.name, year, years.map { it.first }, slot, detail)
+    }
+
+    private companion object {
+        val ROME: ZoneId = ZoneId.of("Europe/Rome")
+    }
+}

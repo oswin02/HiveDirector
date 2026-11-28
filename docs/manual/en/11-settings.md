@@ -41,3 +41,7 @@ Under **Hive types** you edit the types: name, label colour, whether honey is re
 
 - **Light or dark:** **Like the system**, **Light** or **Dark**.
 - **Colours of the wallpaper:** When off, the app shows in honey colours. When on, it takes the colours of your Android wallpaper.
+
+## Weather data
+
+The growing degree sum (see "Tasks and Due Items") loads temperatures from the internet. **Delete downloaded weather data** at the end of the settings deletes them and the list of weather stations after a confirmation. The stations you chose stay; the app loads the data again when you open the growing degree sum.

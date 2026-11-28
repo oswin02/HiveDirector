@@ -100,6 +100,29 @@ A **template** records a treatment, a task, an inspection or a feeding that you 
 
 How you apply a template is described in the chapter "Inspections".
 
+## Growing degree sum
+
+The growing degree sum (in German: Grünland-Temperatursumme) adds up the warmth of the year at a weather station of South Tyrol. A day counts with its mean temperature when it is above 0 °C; January counts half and February three quarters. When the sum reaches 200, the vegetation period begins and with it the first flows. You open it under **More** → **Growing degree sum**. It is the only function of the app that fetches data from the internet on its own: it asks the Open Data Hub of South Tyrol for the temperatures of the stations you chose. Everything else works without a connection, and so does this screen with what it has already loaded.
+
+1. Tap **Choose a station**, or **+** at the top once you have a station.
+2. Under **Near your apiaries** you find, for every apiary that has coordinates, the three nearest stations with their distance in kilometres. The coordinates stay on your phone. Below, **All stations** lists every station; type in the search field to find one by its name.
+3. Tap a station to choose it. You can choose up to 5 stations.
+
+<!-- screen: Choose a station -->
+
+Each station gets a card with the sum of this year, a bar up to 200, **As of** the last day counted and either **Reached on** a date or how much is **to go**. When days are missing, the card says how many (for example **3 days without data, sum may be higher**). Today is never counted, because it is not over yet.
+
+<!-- screen: Growing degree sum -->
+
+- **First opening:** The app loads the days from 1 January in steps of 5 days with a pause of one second between them; that takes about a minute and a half in the second half of the year. The card shows **Loading 12 of 32** and the sum of the days loaded so far. What has arrived stays on the phone. When you leave the screen, loading stops; the next time it continues with the days that are missing.
+- **Later openings:** The app loads only the days since the last time, and at most once an hour. **Pull down** loads at once. Without a connection the card shows what is held with **As of** the last day.
+- **Loading paused:** When the Open Data Hub refuses a request or does not answer, the card says **Loading paused, try again later**. What has arrived stays. Tap **Try again** when you want to continue; the app never repeats a request on its own.
+- **Compare with last year:** Tap it to load last year of the station, with the same progress. The app loads earlier years only when you ask, and keeps the current year and the two before.
+- **Remove a station:** Swipe the card to the left, or tap **⋮** on the card and choose **Remove station**.
+- **Course over the year:** Tap a card. The line shows the sum for every day, the dashed line is the threshold of 200 and thin lines show earlier years that are loaded. Tap or drag over a day to see its date, its daily mean and the sum on it.
+
+The chosen stations are a setting of this phone; they are not synchronised. Under **More** → **Settings** → **Weather data**, **Delete downloaded weather data** deletes the loaded temperatures and the list of stations after a confirmation. The chosen stations stay, and the app loads the data again when you open the screen.
+
 ## People
 
 Under **More** → **People** are all who work in the operation. New inspections, treatments and tasks get the person of this phone as their person.

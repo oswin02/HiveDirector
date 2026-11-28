@@ -11,6 +11,7 @@ import de.oswaldpitscheider.hivedirector.core.model.ThemeMode
 import de.oswaldpitscheider.hivedirector.core.model.calculation.LabelPage
 import de.oswaldpitscheider.hivedirector.core.model.calculation.SeasonIntervals
 import de.oswaldpitscheider.hivedirector.core.model.calculation.SeasonPeriod
+import de.oswaldpitscheider.hivedirector.core.model.weather.ChosenStation
 import de.oswaldpitscheider.hivedirector.core.model.sync.SyncNotice
 import de.oswaldpitscheider.hivedirector.core.model.sync.SyncNotices
 import de.oswaldpitscheider.hivedirector.core.model.sync.SyncedFile
@@ -475,5 +476,30 @@ class DataStoreSettingsRepositoryTest {
         assertTrue(settings.timeNoticeSeen.first())
         assertEquals(true, device.data.first()[booleanPreferencesKey("timeNoticeSeen")])
         assertNull(dataStore.data.first()[booleanPreferencesKey("timeNoticeSeen")])
+    }
+
+    @Test
+    fun `GD-08 the chosen weather stations start empty, keep their order and stop at five`() = runTest {
+        val settings = DataStoreSettingsRepository(store(), device())
+
+        assertEquals(emptyList<ChosenStation>(), settings.chosenWeatherStations.first())
+
+        val six = (1..6).map { ChosenStation("S$it", "Station\t$it; with \"odd\" ,characters\n") }
+        settings.setChosenWeatherStations(six)
+
+        val read = settings.chosenWeatherStations.first()
+        assertEquals(listOf("S1", "S2", "S3", "S4", "S5"), read.map { it.code })
+        assertEquals("Station 1; with \"odd\" ,characters", read.first().name)
+    }
+
+    @Test
+    fun `GD-08 the chosen weather stations are a setting of the device and an unreadable value gives none`() = runTest {
+        val dataStore = store()
+        val settings = DataStoreSettingsRepository(dataStore, device())
+        settings.setChosenWeatherStations(listOf(ChosenStation("89190MS", "Bozen")))
+        assertEquals(listOf(ChosenStation("89190MS", "Bozen")), settings.chosenWeatherStations.first())
+
+        dataStore.edit { it[stringPreferencesKey("chosenWeatherStations")] = "\u0000\u0001 garbage" }
+        assertEquals(emptyList<ChosenStation>(), settings.chosenWeatherStations.first())
     }
 }

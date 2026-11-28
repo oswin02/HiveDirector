@@ -12,6 +12,9 @@ data class GrowingDegreeSumResult(
     val thresholdReachedOn: LocalDate?,
 )
 
+/** One day of the course of a year (GD-18): the daily mean, null without data, and the sum up to and including the day. */
+data class CoursePoint(val date: LocalDate, val dailyMean: Double?, val sum: Double)
+
 /** Grünland-Temperatursumme, see docs/02-features/growing-degree-sum.md. */
 object GrowingDegreeSum {
     const val THRESHOLD = 200.0
@@ -48,5 +51,21 @@ object GrowingDegreeSum {
             date = date.plusDays(1)
         }
         return GrowingDegreeSumResult(sum, last, without, reached)
+    }
+
+    /** GD-18: the sum on every day of [year] from 1 January to [through]; empty without a last day. */
+    fun course(year: Int, dailyMeans: Map<LocalDate, Double>, through: LocalDate?): List<CoursePoint> {
+        if (through == null) return emptyList()
+        val last = minOf(through, LocalDate.of(year, 12, 31))
+        val points = mutableListOf<CoursePoint>()
+        var sum = 0.0
+        var date = LocalDate.of(year, 1, 1)
+        while (!date.isAfter(last)) {
+            val mean = dailyMeans[date]
+            if (mean != null) sum += weightedValue(date, mean)
+            points += CoursePoint(date, mean, sum)
+            date = date.plusDays(1)
+        }
+        return points
     }
 }

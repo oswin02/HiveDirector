@@ -23,6 +23,9 @@ internal object SettingsKeys {
     val LABEL_APP_LINE = booleanPreferencesKey("labelAppLine")
     val LABEL_TYPE_LINE = booleanPreferencesKey("labelTypeLine")
     val LABEL_CODES = stringPreferencesKey("labelCodes")
+
+    /** GD-08: code and name per line, separated by a tab. */
+    val CHOSEN_WEATHER_STATIONS = stringPreferencesKey("chosenWeatherStations")
 }
 
 /** Keys in the device state, which Android's backup leaves out (SY-21). Renaming one loses the stored value. */

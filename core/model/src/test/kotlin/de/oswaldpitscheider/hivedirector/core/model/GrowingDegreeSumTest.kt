@@ -129,3 +129,29 @@ class GrowingDegreeSumTest {
         assertEquals(4.0, DailyMeans.of(daily, 86400).getValue(day(4, 11)), 1e-9)
     }
 }
+
+// GD-18: the course of the sum over the year.
+class GrowingDegreeSumCourseTest {
+    private fun day(month: Int, dayOfMonth: Int) = LocalDate.of(2026, month, dayOfMonth)
+
+    @Test
+    fun `GD-18 the course has the sum on every day up to the last one, with its daily mean`() {
+        val means = mapOf(day(3, 1) to 10.0, day(3, 2) to 5.0, day(3, 4) to 2.0)
+        val course = GrowingDegreeSum.course(2026, means, through = day(3, 4))
+        // 1 January to 4 March: 63 days.
+        assertEquals(63, course.size)
+        val first = course.first { it.date == day(3, 1) }
+        assertEquals(10.0, first.sum, 1e-9)
+        assertEquals(10.0, first.dailyMean!!, 1e-9)
+        val gap = course.first { it.date == day(3, 3) }
+        assertEquals(15.0, gap.sum, 1e-9)
+        assertNull(gap.dailyMean)
+        assertEquals(17.0, course.last().sum, 1e-9)
+        assertEquals(day(3, 4), course.last().date)
+    }
+
+    @Test
+    fun `GD-18 a year without a last day has an empty course`() {
+        assertEquals(0, GrowingDegreeSum.course(2026, emptyMap(), through = null).size)
+    }
+}

@@ -98,4 +98,9 @@
     <string name="settings_season_rest">Winterruhe</string>
     <string name="settings_season_rest_hint">In der Winterruhe ist keine Durchsicht fällig. Die erste danach ist am letzten Tag der Winterruhe fällig.</string>
     <string name="settings_error_season_needs_days">Mindestens ein Abschnitt braucht Tage.</string>
+    <string name="settings_weather">Wetterdaten</string>
+    <string name="settings_weather_delete">Heruntergeladene Wetterdaten löschen</string>
+    <string name="settings_weather_delete_confirm">Die heruntergeladenen Temperaturen und die Liste der Wetterstationen werden gelöscht. Die Stationen, die du gewählt hast, bleiben. Die App lädt die Daten neu, wenn du die Grünland-Temperatursumme öffnest.</string>
+    <string name="settings_weather_deleted">Wetterdaten gelöscht</string>
+    <string name="settings_weather_hint">Betrifft nur dieses Telefon. Sie werden nicht gesichert und nicht synchronisiert.</string>
 </resources>

@@ -1,0 +1,364 @@
+package de.oswaldpitscheider.hivedirector.feature.weather
+
+import de.oswaldpitscheider.hivedirector.core.model.diagnostics.ErrorArea
+import de.oswaldpitscheider.hivedirector.core.model.weather.ChosenStation
+import de.oswaldpitscheider.hivedirector.core.model.weather.FetchProgress
+import de.oswaldpitscheider.hivedirector.core.model.weather.WeatherDownloader
+import de.oswaldpitscheider.hivedirector.core.model.weather.WeatherResult
+import de.oswaldpitscheider.hivedirector.core.model.weather.YearSlots
+import de.oswaldpitscheider.hivedirector.core.testing.FakeErrorLog
+import de.oswaldpitscheider.hivedirector.core.testing.FakeSettingsRepository
+import de.oswaldpitscheider.hivedirector.core.testing.MainDispatcherExtension
+import kotlinx.coroutines.test.advanceUntilIdle
+import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.yield
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertNotNull
+import org.junit.jupiter.api.Assertions.assertNull
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.extension.RegisterExtension
+import java.time.Instant
+import java.time.LocalDate
+
+// Criteria GD-06, GD-08, GD-10 to GD-14, GD-17, GD-18 and GD-20 of docs/02-features/growing-degree-sum.md.
+class WeatherViewModelTest {
+
+    @JvmField
+    @RegisterExtension
+    val main = MainDispatcherExtension()
+
+    // 10 June 2026, 12:00 in Rome: the last complete day is 9 June, 160 days from 1 January, 32 steps of 5 days.
+    private val clock = MutableClock(Instant.parse("2026-06-10T10:00:00Z"))
+    private val source = FakeWeatherSource()
+    private val store = FakeCacheStore()
+    private val log = FakeErrorLog()
+    private val settings = FakeSettingsRepository()
+    private var pause: suspend (Long) -> Unit = {}
+
+    private val bozen = ChosenStation("89190MS", "Bozen")
+    private val lana = ChosenStation("86200MS", "Lana")
+
+    private fun viewModel(): WeatherViewModel {
+        val downloader = WeatherDownloader(source, store, clock, log) { pause(it) }
+        return WeatherViewModel(downloader, settings, clock)
+    }
+
+    private fun WeatherViewModel.card(code: String = bozen.code) = state.value.cards.first { it.code == code }
+
+    @Test
+    fun `GD-21 nothing is fetched until the screen is opened`() = runTest {
+        settings.chosenWeatherStations.value = listOf(bozen)
+        val vm = viewModel()
+        advanceUntilIdle()
+
+        assertEquals(0, source.calls.size)
+        assertEquals(0, source.stationCalls)
+        // The cards show the stations without any data and without a failure.
+        assertNull(vm.card().sum)
+        assertNull(vm.card().pause)
+    }
+
+    @Test
+    fun `GD-06 without a chosen station the screen asks to choose one and fetches nothing`() = runTest {
+        val vm = viewModel()
+        vm.open()
+        advanceUntilIdle()
+
+        assertTrue(vm.state.value.loaded)
+        assertTrue(vm.state.value.cards.isEmpty())
+        assertTrue(source.calls.isEmpty())
+    }
+
+    @Test
+    fun `GD-17 a card shows the sum, the day it is as of and what is to go to 200`() = runTest {
+        source.celsius = 1.0 // January 15.5, February 21, 1 March to 9 June 101: 137.5
+        settings.chosenWeatherStations.value = listOf(bozen)
+        val vm = viewModel()
+        vm.open()
+        advanceUntilIdle()
+
+        val card = vm.card()
+        assertEquals("Bozen", card.name)
+        assertEquals(137.5, card.sum!!, 1e-9)
+        assertEquals(LocalDate.of(2026, 6, 9), card.asOf)
+        assertNull(card.reachedOn)
+        assertEquals(62.5, card.toGo!!, 1e-9)
+        assertEquals(0, card.daysWithoutData)
+    }
+
+    @Test
+    fun `GD-17 a card shows the day the threshold was reached instead of what is to go`() = runTest {
+        source.celsius = 2.0
+        settings.chosenWeatherStations.value = listOf(bozen)
+        val vm = viewModel()
+        vm.open()
+        advanceUntilIdle()
+
+        val card = vm.card()
+        assertNotNull(card.reachedOn)
+        assertNull(card.toGo)
+        assertTrue(card.sum!! >= 200.0)
+    }
+
+    @Test
+    fun `GD-17 days without data are counted on the card`() = runTest {
+        source.thinDays += LocalDate.of(2026, 3, 3)
+        source.thinDays += LocalDate.of(2026, 3, 4)
+        settings.chosenWeatherStations.value = listOf(bozen)
+        val vm = viewModel()
+        vm.open()
+        advanceUntilIdle()
+
+        assertEquals(2, vm.card().daysWithoutData)
+    }
+
+    @Test
+    fun `GD-10 while fetching the card shows the steps done of all and the days loaded so far`() = runTest {
+        pause = { yield() }
+        settings.chosenWeatherStations.value = listOf(bozen)
+        val vm = viewModel()
+        var seen: StationCard? = null
+        source.onCall = { call -> if (call == 3) seen = vm.card() }
+        vm.open()
+        advanceUntilIdle()
+
+        // At the third request two steps (10 days) have arrived.
+        assertEquals(FetchProgress(2, 32), seen!!.loading!!.progress)
+        assertEquals(LocalDate.of(2026, 1, 10), seen!!.asOf)
+        assertNull(vm.card().loading)
+    }
+
+    @Test
+    fun `GD-12 a refused request pauses the fetching, keeps what arrived and does not retry by itself`() = runTest {
+        source.failures[4] = WeatherResult.Refused("answered HTTP 429")
+        settings.chosenWeatherStations.value = listOf(bozen)
+        val vm = viewModel()
+        vm.open()
+        advanceUntilIdle()
+
+        assertEquals(4, source.calls.size)
+        val card = vm.card()
+        assertEquals(PauseReason.LATER, card.pause!!.reason)
+        assertEquals(LocalDate.of(2026, 1, 15), card.asOf)
+        assertNull(card.loading)
+
+        // "Try again" continues with the missing days and finishes.
+        vm.retry(bozen.code)
+        advanceUntilIdle()
+        assertEquals(LocalDate.of(2026, 1, 16), source.calls[4].from)
+        assertNull(vm.card().pause)
+        assertEquals(LocalDate.of(2026, 6, 9), vm.card().asOf)
+    }
+
+    @Test
+    fun `GD-12 a missing connection is told apart from a refusal`() = runTest {
+        source.failures[2] = WeatherResult.NoConnection("no connection")
+        settings.chosenWeatherStations.value = listOf(bozen)
+        val vm = viewModel()
+        vm.open()
+        advanceUntilIdle()
+
+        assertEquals(PauseReason.NO_CONNECTION, vm.card().pause!!.reason)
+        assertEquals(LocalDate.of(2026, 1, 5), vm.card().asOf)
+    }
+
+    @Test
+    fun `GD-13 opening again within the hour fetches nothing and pulling down fetches at once`() = runTest {
+        // 23:50 in Rome; ten minutes later it is the next day and one day is missing, but the last check is recent.
+        clock.now = Instant.parse("2026-06-10T21:50:00Z")
+        settings.chosenWeatherStations.value = listOf(bozen)
+        val vm = viewModel()
+        vm.open()
+        advanceUntilIdle()
+        val first = source.calls.size
+
+        clock.now = Instant.parse("2026-06-10T22:10:00Z")
+        vm.stop()
+        vm.open()
+        advanceUntilIdle()
+        assertEquals(first, source.calls.size)
+
+        vm.refresh()
+        advanceUntilIdle()
+        assertEquals(first + 1, source.calls.size)
+        assertEquals(LocalDate.of(2026, 6, 10), vm.card().asOf)
+    }
+
+    @Test
+    fun `GD-13 without a connection the card keeps what is held`() = runTest {
+        settings.chosenWeatherStations.value = listOf(bozen)
+        val vm = viewModel()
+        vm.open()
+        advanceUntilIdle()
+
+        clock.now = Instant.parse("2026-06-12T10:00:00Z")
+        source.failures[source.calls.size + 1] = WeatherResult.NoConnection("no connection")
+        vm.stop()
+        vm.open()
+        advanceUntilIdle()
+
+        assertEquals(LocalDate.of(2026, 6, 9), vm.card().asOf)
+        assertNotNull(vm.card().sum)
+        assertEquals(PauseReason.NO_CONNECTION, vm.card().pause!!.reason)
+    }
+
+    @Test
+    fun `GD-11 leaving the screen stops the fetching and the next opening continues with the missing days`() = runTest {
+        pause = { yield() }
+        settings.chosenWeatherStations.value = listOf(bozen)
+        val vm = viewModel()
+        source.onCall = { call -> if (call == 4) vm.stop() }
+        vm.open()
+        advanceUntilIdle()
+
+        // The fourth step had been asked when the screen was left; it is kept, the fifth is never asked.
+        assertEquals(4, source.calls.size)
+        assertNull(vm.card().loading)
+        assertEquals(LocalDate.of(2026, 1, 20), vm.card().asOf)
+
+        source.onCall = {}
+        vm.open()
+        advanceUntilIdle()
+        assertEquals(LocalDate.of(2026, 1, 21), source.calls[4].from)
+        assertEquals(LocalDate.of(2026, 6, 9), vm.card().asOf)
+    }
+
+    @Test
+    fun `GD-10 several stations are fetched one after the other`() = runTest {
+        settings.chosenWeatherStations.value = listOf(bozen, lana)
+        val vm = viewModel()
+        vm.open()
+        advanceUntilIdle()
+
+        assertEquals(64, source.calls.size)
+        assertEquals(listOf(bozen.code, lana.code), source.calls.map { it.code }.distinct())
+        assertEquals(LocalDate.of(2026, 6, 9), vm.card(lana.code).asOf)
+    }
+
+    @Test
+    fun `GD-14 last year loads only on request, with progress, and a complete year is not fetched again`() = runTest {
+        settings.chosenWeatherStations.value = listOf(bozen)
+        val vm = viewModel()
+        vm.open()
+        advanceUntilIdle()
+        assertTrue(source.calls.none { it.from.year == 2025 })
+        assertEquals(Compare.Available, vm.card().compare)
+
+        val before = source.calls.size
+        pause = { yield() }
+        var seen: StationCard? = null
+        source.onCall = { call -> if (call == before + 3) seen = vm.card() }
+        vm.compareWithLastYear(bozen.code)
+        advanceUntilIdle()
+
+        // 365 days in steps of 5.
+        assertEquals(73, source.calls.size - before)
+        assertTrue(source.calls.drop(before).all { it.from.year == 2025 })
+        assertEquals(FetchProgress(2, 73), seen!!.compare.let { (it as Compare.Loading).progress })
+        assertEquals(Compare.Loaded, vm.card().compare)
+
+        vm.compareWithLastYear(bozen.code)
+        advanceUntilIdle()
+        assertEquals(73, source.calls.size - before)
+    }
+
+    @Test
+    fun `GD-14 a pause while loading last year is shown on the card and Try again continues it`() = runTest {
+        settings.chosenWeatherStations.value = listOf(bozen)
+        val vm = viewModel()
+        vm.open()
+        advanceUntilIdle()
+        val before = source.calls.size
+        source.failures[before + 2] = WeatherResult.Refused("answered HTTP 429")
+
+        vm.compareWithLastYear(bozen.code)
+        advanceUntilIdle()
+        assertEquals(PauseReason.LATER, vm.card().pause!!.reason)
+        assertEquals(Compare.Available, vm.card().compare)
+
+        vm.retry(bozen.code)
+        advanceUntilIdle()
+        assertEquals(Compare.Loaded, vm.card().compare)
+        assertNull(vm.card().pause)
+    }
+
+    @Test
+    fun `GD-18 the course has the sum per day and the thin lines of loaded earlier years`() = runTest {
+        source.celsius = 1.0
+        settings.chosenWeatherStations.value = listOf(bozen)
+        val vm = viewModel()
+        vm.open()
+        advanceUntilIdle()
+        vm.compareWithLastYear(bozen.code)
+        advanceUntilIdle()
+
+        vm.select(bozen.code)
+        val course = vm.state.value.course!!
+        assertEquals("Bozen", course.name)
+        assertEquals(listOf(2026, 2025), course.series.map { it.year })
+        assertTrue(course.series.first().current)
+        assertFalse(course.series.last().current)
+        val current = course.series.first().values
+        assertEquals(366, current.size)
+        assertEquals(137.5, current[YearSlots.slotOf(LocalDate.of(2026, 6, 9))]!!, 1e-9)
+        assertNull(current[YearSlots.slotOf(LocalDate.of(2026, 6, 10))])
+        // A full year of 1 degree: 15.5 + 21 + 306 = 342.5 on 31 December 2025.
+        assertEquals(342.5, course.series.last().values[YearSlots.slotOf(LocalDate.of(2025, 12, 31))]!!, 1e-9)
+        // 29 February does not exist in 2025.
+        assertNull(course.series.last().values[YearSlots.slotOf(LocalDate.of(2024, 2, 29))])
+
+        vm.select(null)
+        assertNull(vm.state.value.course)
+    }
+
+    @Test
+    fun `GD-18 tapping a day shows its date, its daily mean and the sum on it`() = runTest {
+        source.celsius = 1.0
+        settings.chosenWeatherStations.value = listOf(bozen)
+        val vm = viewModel()
+        vm.open()
+        advanceUntilIdle()
+        vm.select(bozen.code)
+
+        vm.selectSlot(YearSlots.slotOf(LocalDate.of(2026, 3, 1)))
+        val detail = vm.state.value.course!!.detail!!
+        assertEquals(LocalDate.of(2026, 3, 1), detail.date)
+        assertEquals(1.0, detail.dailyMean!!, 1e-9)
+        assertEquals(15.5 + 21.0 + 1.0, detail.sum, 1e-9)
+
+        // A day after the last one has no detail.
+        vm.selectSlot(YearSlots.slotOf(LocalDate.of(2026, 6, 20)))
+        assertNull(vm.state.value.course!!.detail)
+    }
+
+    @Test
+    fun `GD-08 a station is removed from the choice`() = runTest {
+        settings.chosenWeatherStations.value = listOf(bozen, lana)
+        val vm = viewModel()
+        vm.open()
+        advanceUntilIdle()
+
+        vm.remove(bozen.code)
+        advanceUntilIdle()
+
+        assertEquals(listOf(lana), settings.chosenWeatherStations.value)
+        assertEquals(listOf(lana.code), vm.state.value.cards.map { it.code })
+    }
+
+    @Test
+    fun `GD-20 a failure is in the error log with its reason and without the name of a station`() = runTest {
+        source.failures[3] = WeatherResult.Refused("answered HTTP 429")
+        settings.chosenWeatherStations.value = listOf(bozen)
+        val vm = viewModel()
+        vm.open()
+        advanceUntilIdle()
+
+        val problems = log.problems.filter { it.first == ErrorArea.WEATHER }
+        assertEquals(1, problems.size)
+        assertTrue(problems.single().second.contains("answered HTTP 429 at step 3"))
+        assertTrue(problems.none { it.second.contains("Bozen") })
+        assertTrue(log.steps.any { it.startsWith("Weather data fetch started") })
+    }
+}

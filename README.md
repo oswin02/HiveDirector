@@ -179,6 +179,7 @@ export ANDROID_HOME=$HOME/Android/Sdk
 | `feature/money/` | Business: income and expenses with categories, VAT and the stock of purchases |
 | `feature/stock/` | Business: material and stock, items with bookings, counting, the choice of items in the filling |
 | `feature/evaluations/` | Business: the key figures of a year as tables and charts, with CSV per table |
+| `feature/weather/` | The growing degree sum of weather stations of South Tyrol: cards, course over the year, choice of stations |
 | `build-logic/` | Gradle convention plugins shared by all modules |
 | `gradle/libs.versions.toml` | All dependency and plugin versions |
 | `tools/` | Helper scripts: issue check, release notes, store text check, app icon generator, checks of the web pages and the security files |

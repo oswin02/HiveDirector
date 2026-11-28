@@ -15,6 +15,7 @@ import de.oswaldpitscheider.hivedirector.core.model.repository.SettingsRepositor
 import de.oswaldpitscheider.hivedirector.core.model.sync.SyncNoticeCodec
 import de.oswaldpitscheider.hivedirector.core.model.sync.SyncNotices
 import de.oswaldpitscheider.hivedirector.core.model.sync.SyncedFile
+import de.oswaldpitscheider.hivedirector.core.model.weather.ChosenStation
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
@@ -292,6 +293,23 @@ class DataStoreSettingsRepository(
     override suspend fun setCalendarView(value: CalendarView) {
         dataStore.edit { it[SettingsKeys.CALENDAR_VIEW] = value.name }
     }
+
+    override val chosenWeatherStations: Flow<List<ChosenStation>> = dataStore.read { prefs ->
+        prefs[SettingsKeys.CHOSEN_WEATHER_STATIONS]?.let(::parseStations).orEmpty()
+    }
+
+    override suspend fun setChosenWeatherStations(value: List<ChosenStation>) {
+        val text = value.take(ChosenStation.MAX).joinToString("\n") { "${it.code.clean()}\t${it.name.clean()}" }
+        dataStore.edit { it[SettingsKeys.CHOSEN_WEATHER_STATIONS] = text }
+    }
+
+    private fun String.clean() = replace(Regex("[\\t\\r\\n]+"), " ").trim()
+
+    /** One station per line, code and name separated by a tab; a line without a code and a name is left out. */
+    private fun parseStations(text: String): List<ChosenStation> = text.lines().mapNotNull { line ->
+        val parts = line.split('\t')
+        if (parts.size == 2 && parts[0].isNotBlank() && parts[1].isNotBlank()) ChosenStation(parts[0], parts[1]) else null
+    }.take(ChosenStation.MAX)
 
     private fun <T> DataStore<Preferences>.read(value: (Preferences) -> T): Flow<T> = data.map(value).distinctUntilChanged()
 

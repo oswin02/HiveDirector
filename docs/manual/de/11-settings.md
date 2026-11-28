@@ -41,3 +41,7 @@ Unter **Beutentypen** bearbeitest du die Typen: Name, Etikettenfarbe, ob Honig e
 
 - **Hell oder dunkel:** **Wie das System**, **Hell** oder **Dunkel**.
 - **Farben des Hintergrundbilds:** Aus, zeigt sich die App in Honigfarben. An, nimmt sie die Farben deines Android-Hintergrunds.
+
+## Wetterdaten
+
+Die Grünland-Temperatursumme (siehe „Aufgaben und Fälliges“) lädt Temperaturen aus dem Internet. **Heruntergeladene Wetterdaten löschen** am Ende der Einstellungen löscht sie und die Liste der Wetterstationen nach einer Rückfrage. Die Stationen, die du gewählt hast, bleiben; die App lädt die Daten neu, wenn du die Grünland-Temperatursumme öffnest.

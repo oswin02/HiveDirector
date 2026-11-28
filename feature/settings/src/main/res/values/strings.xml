@@ -98,4 +98,9 @@
     <string name="settings_season_rest">Winter rest</string>
     <string name="settings_season_rest_hint">No inspection is due during the winter rest. The first one after it is due on its last day.</string>
     <string name="settings_error_season_needs_days">At least one period needs days.</string>
+    <string name="settings_weather">Weather data</string>
+    <string name="settings_weather_delete">Delete downloaded weather data</string>
+    <string name="settings_weather_delete_confirm">The downloaded temperatures and the list of weather stations are deleted. The stations you chose stay. The app loads the data again when you open the growing degree sum.</string>
+    <string name="settings_weather_deleted">Weather data deleted</string>
+    <string name="settings_weather_hint">This concerns this phone only. The data are neither backed up nor synced.</string>
 </resources>
