@@ -4,6 +4,7 @@ import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.SharingStarted
+import de.oswaldpitscheider.hivedirector.core.model.CalendarFocus
 import de.oswaldpitscheider.hivedirector.core.model.DueSwitch
 import de.oswaldpitscheider.hivedirector.core.model.ViewMode
 import androidx.lifecycle.ViewModel
@@ -40,6 +41,7 @@ class AppNavigationViewModel @Inject constructor(
     private val settings: SettingsRepository,
     private val apiaries: ApiaryRepository,
     private val shortLinks: ShortLinkPosition,
+    private val calendarFocus: CalendarFocus,
     view: ViewMode,
 ) : ViewModel() {
     /** BU-02: whether the bar shows the area Business; null until the stored view is read, so the bar shows no area it may not have. */
@@ -77,8 +79,11 @@ class AppNavigationViewModel @Inject constructor(
     /** LO-11, RM-36, CA-05: the daily notification opens the due overview, or the calendar on a day with only events. */
     fun open(target: NotificationTarget) = when (target) {
         NotificationTarget.Due -> backStack.select(TopLevelDestination.DUE)
-        // CA-05: a day with only events opens the calendar, which starts on today.
-        NotificationTarget.Calendar -> backStack.select(TopLevelDestination.CALENDAR)
+        // CA-05: a day with only events opens the calendar, which shows today.
+        NotificationTarget.Calendar -> {
+            backStack.select(TopLevelDestination.CALENDAR)
+            calendarFocus.showToday()
+        }
     }
 
     /** AL-05: a shared place without a position shows a message once; closing it clears it. */

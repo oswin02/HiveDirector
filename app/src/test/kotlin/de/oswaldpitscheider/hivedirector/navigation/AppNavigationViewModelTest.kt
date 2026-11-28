@@ -1,5 +1,6 @@
 package de.oswaldpitscheider.hivedirector.navigation
 
+import de.oswaldpitscheider.hivedirector.core.model.CalendarFocus
 import de.oswaldpitscheider.hivedirector.core.model.DueSwitch
 import de.oswaldpitscheider.hivedirector.feature.reminders.notification.NotificationTarget
 import de.oswaldpitscheider.hivedirector.core.testing.FakeViewMode
@@ -16,6 +17,7 @@ import de.oswaldpitscheider.hivedirector.feature.hives.ColonyListRoute
 import de.oswaldpitscheider.hivedirector.feature.reminders.DueOverviewRoute
 import de.oswaldpitscheider.hivedirector.feature.hives.SharedPositionRoute
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.launch
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertNull
@@ -42,6 +44,7 @@ class AppNavigationViewModelTest {
     private val settings = FakeSettingsRepository()
     private val apiaries = FakeApiaryRepository()
     private val view = FakeViewMode(extended = true)
+    private val focus = CalendarFocus()
 
     private val navigation by lazy {
         AppNavigationViewModel(
@@ -56,6 +59,7 @@ class AppNavigationViewModelTest {
                 },
                 retryDelayMillis = 0,
             ),
+            focus,
             view,
         )
     }
@@ -213,7 +217,7 @@ class AppNavigationViewModelTest {
     @Test
     fun `BU-02 until the stored view is read the bar does not know it, so it shows no area business`() {
         val late = MutableSharedFlow<Boolean>()
-        val vm = AppNavigationViewModel(log, settings, apiaries, ShortLinkPosition(RedirectSource { Redirect.None(404) }, retryDelayMillis = 0), object : ViewMode {
+        val vm = AppNavigationViewModel(log, settings, apiaries, ShortLinkPosition(RedirectSource { Redirect.None(404) }, retryDelayMillis = 0), focus, object : ViewMode {
             override val extended: Flow<Boolean> = late
             override suspend fun setExtended(on: Boolean) = Unit
         })
@@ -226,6 +230,28 @@ class AppNavigationViewModelTest {
         navigation.open(NotificationTarget.Calendar)
 
         assertEquals(TopLevelDestination.CALENDAR, navigation.backStack.state.value.selected)
+    }
+
+    @Test
+    fun `CA-05 the notification of a day with only events asks the calendar to show today`() = kotlinx.coroutines.test.runTest(main.dispatcher) {
+        val asked = mutableListOf<Unit>()
+        val job = launch(main.dispatcher) { focus.today.collect { asked += it } }
+
+        navigation.open(NotificationTarget.Calendar)
+
+        assertEquals(1, asked.size)
+        job.cancel()
+    }
+
+    @Test
+    fun `CA-05 the notification with due items opens the overview and does not ask the calendar`() = kotlinx.coroutines.test.runTest(main.dispatcher) {
+        val asked = mutableListOf<Unit>()
+        val job = launch(main.dispatcher) { focus.today.collect { asked += it } }
+
+        navigation.open(NotificationTarget.Due)
+
+        assertTrue(asked.isEmpty())
+        job.cancel()
     }
 
     @Test

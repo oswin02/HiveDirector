@@ -4,6 +4,7 @@ import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
+import de.oswaldpitscheider.hivedirector.core.model.CalendarFocus
 import de.oswaldpitscheider.hivedirector.core.model.DueFilter
 import de.oswaldpitscheider.hivedirector.core.model.DueItemsSource
 import de.oswaldpitscheider.hivedirector.core.model.ViewMode
@@ -38,4 +39,9 @@ object DueItemsModule {
     @Provides
     @Singleton
     fun dueFilter(): DueFilter = DueFilter()
+
+    /** CA-05: the daily notification asks the calendar to show today. */
+    @Provides
+    @Singleton
+    fun calendarFocus(): CalendarFocus = CalendarFocus()
 }

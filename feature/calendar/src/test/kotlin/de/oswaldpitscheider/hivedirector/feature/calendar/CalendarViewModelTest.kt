@@ -1,6 +1,7 @@
 package de.oswaldpitscheider.hivedirector.feature.calendar
 
 import de.oswaldpitscheider.hivedirector.core.model.CalendarView
+import de.oswaldpitscheider.hivedirector.core.model.CalendarFocus
 import de.oswaldpitscheider.hivedirector.core.model.DueFilter
 import de.oswaldpitscheider.hivedirector.core.model.DueItemsSource
 import de.oswaldpitscheider.hivedirector.core.model.calculation.CalendarKind
@@ -59,6 +60,7 @@ class CalendarViewModelTest {
     private val persons = FakePersonRepository()
     private val settings = FakeSettingsRepository()
     private val filter = DueFilter()
+    private val focus = CalendarFocus()
     private val computation = RecordingDispatcher()
     private val linde = colony("Linde").copy(inspectionIntervalDays = 7)
     private val akazie = colony("Akazie").copy(inspectionIntervalDays = 7)
@@ -69,7 +71,7 @@ class CalendarViewModelTest {
 
     private fun calendar() = CalendarViewModel(
         DueItemsSource(colonies, inspections, treatments, tasks, settings, hives, assessments, FakeViewMode(), computation),
-        events, apiaries, persons, settings, filter, TEST_CLOCK, TEST_ZONE, computation,
+        events, apiaries, persons, settings, filter, focus, TEST_CLOCK, TEST_ZONE, computation,
     )
 
     @Test
@@ -131,6 +133,32 @@ class CalendarViewModelTest {
         calendar.goToToday()
 
         assertEquals(YearMonth.of(2026, 10), calendar.state.value.month)
+        assertEquals(today, calendar.state.value.selectedDay)
+    }
+
+    @Test
+    fun `CA-05 a request from the notification shows the month of today with today selected`() {
+        val calendar = calendar()
+        calendar.nextMonth()
+        calendar.selectDay(LocalDate.parse("2026-11-12"))
+
+        focus.showToday()
+
+        assertEquals(YearMonth.of(2026, 10), calendar.state.value.month)
+        assertEquals(today, calendar.state.value.selectedDay)
+    }
+
+    @Test
+    fun `CA-05 the request does not change the view and shows today again on each request`() = runTest {
+        settings.calendarView.value = CalendarView.AGENDA
+        val calendar = calendar()
+        calendar.selectDay(LocalDate.parse("2026-12-03"))
+        focus.showToday()
+        calendar.selectDay(LocalDate.parse("2026-12-03"))
+
+        focus.showToday()
+
+        assertEquals(CalendarView.AGENDA, calendar.state.value.view)
         assertEquals(today, calendar.state.value.selectedDay)
     }
 

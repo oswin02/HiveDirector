@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import de.oswaldpitscheider.hivedirector.core.data.di.ComputationDispatcher
 import de.oswaldpitscheider.hivedirector.core.model.CalendarEvent
+import de.oswaldpitscheider.hivedirector.core.model.CalendarFocus
 import de.oswaldpitscheider.hivedirector.core.model.CalendarView
 import de.oswaldpitscheider.hivedirector.core.model.Clock
 import de.oswaldpitscheider.hivedirector.core.model.DueFilter
@@ -70,6 +71,7 @@ class CalendarViewModel @Inject constructor(
     persons: PersonRepository,
     private val settings: SettingsRepository,
     private val filter: DueFilter,
+    private val focus: CalendarFocus,
     clock: Clock,
     zones: TimeZoneProvider,
     @ComputationDispatcher computation: CoroutineDispatcher,
@@ -129,6 +131,11 @@ class CalendarViewModel @Inject constructor(
             canLimitToMine = choices.hasPeople,
             inspectionReminders = choices.inspectionReminders,
         )
+    }
+
+    init {
+        // CA-05: the daily notification opens the calendar on today, also when it was left on another day.
+        viewModelScope.launch { focus.today.collect { goToToday() } }
     }
 
     /** CA-07: kept on this device. */
