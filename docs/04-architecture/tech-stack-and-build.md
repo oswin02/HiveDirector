@@ -1,6 +1,6 @@
 # HiveDirector – Tech Stack and Build
 
-As of: 2026-11-20. Status: binding.
+As of: 2026-11-28. Status: binding.
 
 The exact versions live in [`gradle/libs.versions.toml`](../../gradle/libs.versions.toml). This document says what is used and why, not which patch version. When rebuilding, take the newest stable versions and update this list if a major version changes.
 
@@ -33,7 +33,10 @@ The exact versions live in [`gradle/libs.versions.toml`](../../gradle/libs.versi
 | QR generation | ZXing core, used in `:core:ui` ([ADR 0006](../07-decisions/0006-library-choices.md)) | in place |
 | QR scanning | CameraX + Google ML Kit Barcode Scanning, model built into the app ([ADR 0023](../07-decisions/0023-google-play.md)) | in place |
 | PDF | `android.graphics.pdf.PdfDocument` (platform API, no extra library) | in place |
-| Sharing files | AndroidX Core `FileProvider`, through `CacheFileSharing` in `:core:ui` (label PDF, error report) | in place |
+| Sharing files | AndroidX Core `FileProvider` in `:core:ui`: `CacheFileSharing` for the files the app makes (PDF, CSV, ZIP, e.g. labels, register, logbook, bookings and the error report), `AttachmentSharing` for stored photos, receipts and reports | in place |
+| Map | MapLibre Native for Android in `:feature:map` (the map view) and `:core:data` (start-up, cache), with the tiles of the OpenStreetMap server ([ADR 0104](../07-decisions/0104-map-with-openstreetmap-tiles-used-lightly.md)) | in place |
+| Map tile requests | OkHttp, handed to MapLibre in `:core:data` so that every request names the app ([ADR 0104](../07-decisions/0104-map-with-openstreetmap-tiles-used-lightly.md)) | in place |
+| Other internet access | `HttpURLConnection` (platform API, no extra library) in `:core:data`: weather data from the Open Data Hub ([ADR 0100](../07-decisions/0100-weather-data-from-the-open-data-hub-in-steps.md)) and the look-up of a shared Google Maps short link ([ADR 0052](../07-decisions/0052-google-maps-short-links-are-looked-up-when-shared.md)) | in place |
 | Third-party notices | AboutLibraries Gradle plugin in `:app` and AboutLibraries core in `:feature:about` ([ADR 0027](../07-decisions/0027-third-party-notices-from-build.md)) | in place |
 | Software bill of materials | CycloneDX Gradle plugin in `:app` (`cyclonedxDirectBom`, release runtime classpath); the release workflow attaches it to every GitHub release ([ADR 0068](../07-decisions/0068-security-tooling.md)) | in place |
 | Dependency checks | Dependabot, weekly, for Gradle and GitHub Actions; every action pinned by commit SHA ([ADR 0068](../07-decisions/0068-security-tooling.md)) | in place |

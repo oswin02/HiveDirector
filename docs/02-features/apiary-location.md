@@ -1,6 +1,6 @@
 # Feature – Apiary Position and Navigation
 
-As of: 2026-11-06. Status: binding. Taken up from the backlog (EXT-10) for milestone M18 on 2026-11-04. On 2026-11-05 the map was dropped from it: the owner chose a position from the phone, navigation through the map app and coordinates handed over by map apps, without a map in HiveDirector ([ADR 0051](../07-decisions/0051-no-map-position-from-gps-and-other-apps.md), replacing [ADR 0044](../07-decisions/0044-map-with-openstreetmap.md)); a shared Google Maps short link is looked up with one request ([ADR 0052](../07-decisions/0052-google-maps-short-links-are-looked-up-when-shared.md)). The map continues as EXT-18 in the [backlog](../08-delivery/backlog.md).
+As of: 2026-11-06. Status: binding. Taken up from the backlog (EXT-10) for milestone M18 on 2026-11-04. On 2026-11-05 the map was dropped from it: the owner chose a position from the phone, navigation through the map app and coordinates handed over by map apps, without a map in HiveDirector ([ADR 0051](../07-decisions/0051-no-map-position-from-gps-and-other-apps.md), replacing [ADR 0044](../07-decisions/0044-map-with-openstreetmap.md)); a shared Google Maps short link is looked up with one request ([ADR 0052](../07-decisions/0052-google-maps-short-links-are-looked-up-when-shared.md)). The map was taken up again as EXT-18 for milestone M40 and is specified in [map of the apiaries](apiary-map.md) ([ADR 0104](../07-decisions/0104-map-with-openstreetmap-tiles-used-lightly.md)); this spec covers what works without it.
 
 The beekeeper records where an apiary is without typing coordinates and gets there with one tap. Apiaries already have optional coordinates (HM-01, HM-02, HM-04); this spec fills them and uses them. Apart from looking up a shared Google Maps short link (AL-05), nothing here loads data from the internet. Everything belongs to the beekeeping and stays free ([ADR 0036](../07-decisions/0036-business-area-is-premium.md)).
 
@@ -50,7 +50,7 @@ The beekeeper records where an apiary is without typing coordinates and gets the
 - AB-05: the privacy note adds the position (AL-14).
 
 ## Out of Scope
-- A map in the app: placing an apiary on it, one map of all apiaries, map tiles and their cache (EXT-18)
+- A map in the app: placing an apiary on it, one map of all apiaries, map tiles and their cache; see [map of the apiaries](apiary-map.md)
 - Resolving other links over the internet, and short links of other map apps
 - Downloading map areas in advance
 - Routes, distances and travel times inside the app

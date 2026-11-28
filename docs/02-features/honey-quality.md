@@ -80,7 +80,7 @@ Fields: [data model](../03-domain/data-model.md#harvestanalysis).
 - That the control body accepts a printout of the app instead of the paper forms, which ask for entries by the next day without blanks and deletions, a signature and a keeping of three years after the last entry ([open questions](../08-delivery/open-questions.md#honey-quality-mark)). The app deletes no live record by itself.
 - The quality mark itself: the contract with the Landesabteilung, the labels and their numbers (they come from the EOS), the contribution, the control body, the sample taking and the lab analysis. The app does not state that a batch may carry the mark; it shows the limits, hints and records.
 - Jars as stock, sales and the traceability to customers (EXT-13, M27).
-- The proof that the yield was not raised by feeding (waits for feeding as a record, EXT-20).
+- The proof that the yield was not raised by feeding: feedings are records since M35 ([feeding](feeding.md)), the honey quality does not check them ([open questions](../08-delivery/open-questions.md#honey-quality-mark)).
 - A check of the place of an apiary against the region of the mark (the Pflichtenheft allows Südtirol honey only; the app does not check positions).
 - Honey of several containers mixed into one filling, and transferring honey from one container into another: a filling belongs to one batch ([open questions](../08-delivery/open-questions.md#honey-quality-mark)).
 - The uniform container ("Einheitsbehältnis"), its labels and the other marks "Bio" and "Roter Hahn" used together with the mark.

@@ -105,11 +105,11 @@ Decided on 2026-11-28 for M39 ([growing degree sum](../02-features/growing-degre
 - Sucrose: the law allows up to 10 g/100 g for some honeys; the app uses 5 g/100 g for all.
 - Format of the label numbers of the EOS: whole numbers in ranges, or a prefix and a year as well? The app takes whole numbers (HQ-07).
 - The uniform container ("Einheitsbehältnis") and the use of "Bio" or "Roter Hahn" together with the mark are not covered.
-- Proof that the yield was not raised by feeding waits for feeding as a record (EXT-20).
+- Proof that the yield was not raised by feeding: feedings are records since M35 ([feeding](../02-features/feeding.md)), but the honey quality does not use them. Which proof does the control body ask for (see also [Feeding](#feeding-m35))?
 - Cleaning and register: the forms HACCP-Betriebsheft and Herstellerregister ask for entries by the day after the work, no blanks, no deleted entries (errors struck through with date and signature), a signature, showing them to the control body INEQ on request and keeping them until 31 December of the third year after the last entry. Does INEQ accept a PDF of the app, signed on paper, in place of the printed forms? The app deletes no live record itself, but a record can be edited and deleted; is an audit trail wanted?
 - A batch has one class. Heather honey mixed with other kinds is not named by the Pflichtenheft; the beekeeper picks the class and with it the water limit (HQ-01). Is the stricter limit of the mixture wanted?
 - Honey from two containers mixed into one filling, or honey transferred from one container into another: a filling belongs to one batch and there is no transfer yet (see also the transfer question under Honey Removal). Does the Pflichtenheft ask for a new lot for a mixture?
-- Herstellerregister: it names spring and main flow locations; the app lists the apiary of each extraction and cannot tell the flows apart. The number of colonies is taken on the date of the first extraction. Is that what the form means? Feeding stays "Not recorded" until EXT-20.
+- Herstellerregister: it names spring and main flow locations; the app lists the apiary of each extraction and cannot tell the flows apart. The number of colonies is taken on the date of the first extraction. Is that what the form means? The operation book shows nothing about feeding; does the form ask for the feedings recorded since M35?
 - Should the operation book show the origin per apiary with the number of colonies, or by name only, as now? Ask the control body what it expects to see.
 
 ### Honey Removal (HV-12 to HV-27)

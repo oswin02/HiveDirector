@@ -1,8 +1,8 @@
 # HiveDirector – Sync Format
 
-As of: 2026-11-24. Status: binding; format 24 is in place.
+As of: 2026-11-28. Status: binding; format 27 is in place.
 
-This document describes the JSON file that devices share through the user's cloud storage, and how a sync run works. It describes format 2, which replaced format 1 (up to 0.10) in M12, and format 3, which adds the record kinds of M13 (see [format 3](#format-3)). Formats 4 to 8 add the hive types of M16, the templates of M17, the honey removal of M19, the label sizes and container types of M20 and the tasks of containers of M22 (see [format 4](#format-4) to [format 8](#format-8)). Formats 9 and 10 add the attachments and medicine purchases of M24 and, in M25, the vehicles and a file of its own for the hours and trips of each person (see [format 9](#format-9) and [format 10](#format-10)). Format 11 adds the honey quality of M26 (see [format 11](#format-11)), format 12 the contacts of the apiaries of M29 (see [format 12](#format-12)), format 13 the stock and the business file of M27 (see [format 13](#format-13)), format 14 the queens of M28 (see [format 14](#format-14)), format 15 the Varroa tests of M28 (see [format 15](#format-15)), format 16 the breeding traits of the inspection (see [format 16](#format-16)), format 17 the yearly breeding assessment (see [format 17](#format-17)), format 18 the Körung results of the queens (see [format 18](#format-18)), format 19 the reports of the Körung results (see [format 19](#format-19)). The records inside the file are described in the [data model](../03-domain/data-model.md). The binding rules are in the [requirements](../01-product/requirements.md).
+This document describes the JSON file that devices share through the user's cloud storage, and how a sync run works. It describes format 2, which replaced format 1 (up to 0.10) in M12, and format 3, which adds the record kinds of M13 (see [format 3](#format-3)). Formats 4 to 8 add the hive types of M16, the templates of M17, the honey removal of M19, the label sizes and container types of M20 and the tasks of containers of M22 (see [format 4](#format-4) to [format 8](#format-8)). Formats 9 and 10 add the attachments and medicine purchases of M24 and, in M25, the vehicles and a file of its own for the hours and trips of each person (see [format 9](#format-9) and [format 10](#format-10)). Format 11 adds the honey quality of M26 (see [format 11](#format-11)), format 12 the contacts of the apiaries of M29 (see [format 12](#format-12)), format 13 the stock and the business file of M27 (see [format 13](#format-13)), format 14 the queens of M28 (see [format 14](#format-14)), format 15 the Varroa tests of M28 (see [format 15](#format-15)), format 16 the breeding traits of the inspection (see [format 16](#format-16)), format 17 the yearly breeding assessment (see [format 17](#format-17)), format 18 the Körung results of the queens (see [format 18](#format-18)), format 19 the reports of the Körung results (see [format 19](#format-19)), format 20 the colony formations of M30 (see [format 20](#format-20)), formats 21 and 22 the combs and boxes (see [format 21](#format-21) and [format 22](#format-22)), format 23 the skipped inspection (see [format 23](#format-23)), format 24 the year files and conflict copies of M34 (see [format 24](#format-24)), format 25 the creating device of time entries and trips (see [format 25](#format-25)), format 26 the feedings of M35 (see [format 26](#format-26)) and format 27 the calendar events of M37 (see [format 27](#format-27)). The records inside the file are described in the [data model](../03-domain/data-model.md). The binding rules are in the [requirements](../01-product/requirements.md).
 
 ## The File
 - Name: `hivedirector-bees.json.gz`, in the folder the user selected through the system dialog (the beekeeping area, LO-03).
@@ -21,25 +21,31 @@ This document describes the JSON file that devices share through the user's clou
 | Grams, scales, days | Integer | `12500` |
 
 ## Structure
+The beekeeping file; person files and the business file hold fewer arrays (see [format 10](#format-10) and [format 13](#format-13)).
+
 ```json
 {
   "format": "hivedirector-sync",
-  "formatVersion": 9,
+  "formatVersion": 27,
+  "area": "bees",
   "writtenAt": "2026-10-20T07:15:30.123Z",
   "writtenBy": "0b6e1f2a-5c1d-4d8e-9a77-2f3c4b5d6e7f",
   "devices": {
     "0b6e1f2a-5c1d-4d8e-9a77-2f3c4b5d6e7f": { "lastSyncAt": "2026-10-20T07:15:30.123Z" }
   },
+  "yearFiles": {},
   "apiaries": [],
   "hives": [],
   "colonies": [],
   "colonyPlacements": [],
+  "hiveStays": [],
   "inspections": [],
   "treatments": [],
   "harvestBatches": [],
   "harvestEntries": [],
   "persons": [],
   "tasks": [],
+  "calendarEvents": [],
   "ownHiveTypes": [],
   "templates": [],
   "hiveTypeSettings": [],
@@ -48,7 +54,24 @@ This document describes the JSON file that devices share through the user's clou
   "harvestContainers": [],
   "containerTypes": [],
   "attachments": [],
-  "medicinePurchases": []
+  "medicinePurchases": [],
+  "vehicles": [],
+  "harvestAnalyses": [],
+  "harvestFillings": [],
+  "harvestLiquefactions": [],
+  "harvestCleanings": [],
+  "contacts": [],
+  "stockItems": [],
+  "stockBookings": [],
+  "queens": [],
+  "queenAssignments": [],
+  "needleTests": [],
+  "sugarTests": [],
+  "breedingAssessments": [],
+  "koerungResults": [],
+  "colonyFormations": [],
+  "combChanges": [],
+  "feedings": []
 }
 ```
 
@@ -56,8 +79,10 @@ This document describes the JSON file that devices share through the user's clou
 |---|---|
 | `format` | Always `hivedirector-sync`. A file without it is not a HiveDirector file. |
 | `formatVersion` | Integer, increased with every change to this format |
+| `area` | `bees`, `person` or `business` (from format 10); a person file has `personId` after it |
 | `writtenAt`, `writtenBy` | Last writer, for display and debugging only. Not used by the merge. |
 | `devices` | Last successful sync per device. Used for the 180-day notice. |
+| `yearFiles` | Beekeeping file only: the year files that exist, with a fingerprint each ([format 24](#format-24)) |
 
 ### A Live Record
 ```json
@@ -259,6 +284,7 @@ SAF gives no file locking. Two devices can write at nearly the same time:
 | 24 | M34: year files and conflict copies of the beekeeping area, see [format 24](#format-24); files of format 23 are upgraded |
 | 25 | `createdBy` on time entries and trips (TT-06, VL-07), see [format 25](#format-25); files of format 24 are upgraded |
 | 26 | M35: feedings and feeding templates (FD-15), see [format 26](#format-26); files of format 25 are upgraded |
+| 27 | M37: calendar events (CA-17), see [format 27](#format-27); files of format 26 are upgraded |
 
 ## Format 2
 Decided in [ADR 0032](../07-decisions/0032-sync-format-2.md); the app had not been released, so there is no upgrade step from format 1: a file `hivedirector-sync.json` is not looked at, and content of format 1 is reported as damaged (LO-03).
@@ -410,6 +436,33 @@ Combs and boxes become records of their own (CB-01 to CB-08, [ADR 0084](../07-de
 - **Upgrade from format 21.** Every live inspection with a comb field other than empty gives a record of `combChanges` with its `colonyId`, `hiveId`, `date`, `personId` and comb fields, `droneBroodCut` false, no notes, the id derived from the inspection's id (data model, [CombChange](../03-domain/data-model.md#combchange)), version 1 and the inspection's `updatedAt` and `updatedBy`. The comb fields are removed from all inspections and templates. The database migration to version 23 makes the same records, so a device that migrated and a file that was upgraded agree.
 - **Checks.** A record is a child of its colony (cascade; SY-15 for one that arrives later); the hive and the person are soft references.
 
+## Format 23
+- **Colony.** Every colony gets `inspectionSkippedOn` (a date or `null`) after `breedingExclusion`. The upgrade from format 22 sets `null` in every live colony of the beekeeping file ([ADR 0087](../07-decisions/0087-skip-an-inspection-and-switch-inspection-reminders-off.md)).
+
+## Format 24
+Decided in [ADR 0090](../07-decisions/0090-sync-file-per-year-and-conflict-copies.md) (SY-22 to SY-27). The year files and the merge of conflict copies are in place (SY-22 to SY-26); deleting merged copies is in place too (SY-27).
+- **Main file.** A new object `yearFiles` after `devices` lists the year files that exist: the year as key (ascending) and the SHA-256 of the file's text in lower-case hex as value. The upgrade from format 23 writes `{}` and then moves the records at the first sync that runs on the new version. Whenever a year file is written, the main file is written too, so it always carries the current fingerprints and the shortcut of [ADR 0039](../07-decisions/0039-skip-unchanged-sync.md) stays valid.
+- **Year files.** `hivedirector-bees-<year>.json.gz`, in the folder of the main file, the same structure with `"area": "bees"` and the current `formatVersion`, `writtenAt` and `writtenBy` `null` (so the same records always give the same text and an unchanged file is not written again), no `devices` and no `yearFiles`, and the arrays of the dated kinds `inspections`, `treatments`, `needleTests`, `sugarTests`, `combChanges` and, from format 26, `feedings` only. A record belongs to the file of the year of its `date`; records dated in the current or the previous calendar year (by the device's date) stay in the main file. Tombstones always stay in the main file; they are removed after 180 days as before.
+- **Merge.** All files are read; the records of all of them are merged by ID with the rules of format 1 as one set. After the merge each record is placed by its date. A file is written when the records placed in it differ from what was read; a year file is read again only when its fingerprint in the main file differs from the one this device saw at its last sync (the device keeps those locally, never in the file). A year file whose text does not match its listed fingerprint is merged all the same, and the next write lists the fingerprint it has.
+- **Conflict copies.** Files in the folder whose name starts with the base name of a sync file (`hivedirector-bees`) and ends in `.json.gz`, but is not the name of a main or year file, are read as further input of the merge; a copy that is damaged or too new is skipped and noted in the sync notices (SY-26). A copy is read once: the device keeps locally, never in the file, the name and the stamp (size and time of the last change) of every copy it merged, and reads a copy again only when its stamp differs. A copy that is new or changed ends the shortcut of [ADR 0039](../07-decisions/0039-skip-unchanged-sync.md), so every run lists the folder first. The sync notice says how many copies were merged in that run. The app does not delete them; the sync screen deletes the merged ones on request (SY-27): the ones still in the folder whose stamp is the remembered one, after a confirmation that names the number. A deleted copy is forgotten; a copy that cannot be deleted stays and is offered again.
+- **Tests.** The upgrade from format 23; a record that moves from the main file to a year file when the year turns; a record whose date changes into another year; a missing year file; a year file that did not change is not written; a conflict copy with a change and a deletion merges like a second device; the sizes of SY-25 with the reference data.
+
+## Format 25
+- **Time entries and trips.** Every time entry and trip gets `createdBy` (a device ID or `null`) after its last field. The upgrade from format 24 sets `null` ([ADR 0092](../07-decisions/0092-the-creating-device-may-change-an-entry-for-another-person.md)). The merge is unchanged: the field is part of the record that wins.
+
+## Format 26
+Decided in [ADR 0097](../07-decisions/0097-feeding-as-a-record-with-a-fixed-feed-list.md) (FD-15).
+- **Beekeeping file.** A new array `feedings` after `combChanges`, with the fields `colonyId`, `hiveId`, `date`, `feed` (`SYRUP_1_1`, `SYRUP_3_2`, `INVERT_SYRUP`, `FONDANT`, `HONEY`, `POLLEN_SUBSTITUTE`, `OTHER`), `unit` (`LITRE`, `KILOGRAM`), `product`, `amountMilli` (thousandths of the unit or `null`), `personId` and `notes`. The upgrade from format 25 writes `[]`.
+- **Templates.** Every live template gets `feed`, `unit` and `amountMilli` after `swarmTendency`; a template of the new kind `FEEDING` holds the feed there and its product in `product`. The upgrade from format 25 sets `null`.
+- **Year files.** Feedings are the sixth dated kind of the year files (SY-22); a year file of format 25 without `feedings` is read as having none.
+- **Tests.** The example file of format 26; the upgrade from format 25 for the main file, the year files and the templates; a file of format 25 is read without feedings.
+
+## Format 27
+Decided in [ADR 0098](../07-decisions/0098-calendar-shows-events-and-due-items-beside-the-tasks.md) (CA-17).
+- **Beekeeping file.** A new array `calendarEvents` after `tasks`, with the fields `title`, `startDate`, `endDate` (a date or `null`), `startTime` (`"HH:mm"` or `null`), `apiaryId`, `colonyId` and `notes`. The upgrade from format 26 writes `[]`.
+- **Year files.** Events are no dated kind of the year files (SY-22); they always stay in the main file.
+- **Tests.** The example file of format 27; the upgrade from format 26; a file of format 26 is read without events; an event of a colony deleted on another device is deleted with it.
+
 ## Tests
 Run against a fake file, never against real cloud storage.
 
@@ -440,30 +493,3 @@ Sync run (Robolectric with in-memory database and fake file):
 - Tombstones older than 180 days are removed on both sides
 - 180-day notice for a device that has not synced for too long
 - Lost folder permission leaves local data unchanged
-
-### Format 23
-- **Colony.** Every colony gets `inspectionSkippedOn` (a date or `null`) after `breedingExclusion`. The upgrade from format 22 sets `null` in every live colony of the beekeeping file ([ADR 0087](../07-decisions/0087-skip-an-inspection-and-switch-inspection-reminders-off.md)).
-
-### Format 24
-Decided in [ADR 0090](../07-decisions/0090-sync-file-per-year-and-conflict-copies.md) (SY-22 to SY-27). The year files and the merge of conflict copies are in place (SY-22 to SY-26); deleting merged copies is in place too (SY-27).
-- **Main file.** A new object `yearFiles` after `devices` lists the year files that exist: the year as key (ascending) and the SHA-256 of the file's text in lower-case hex as value. The upgrade from format 23 writes `{}` and then moves the records at the first sync that runs on the new version. Whenever a year file is written, the main file is written too, so it always carries the current fingerprints and the shortcut of [ADR 0039](../07-decisions/0039-skip-unchanged-sync.md) stays valid.
-- **Year files.** `hivedirector-bees-<year>.json.gz`, in the folder of the main file, the same structure with `"area": "bees"` and `formatVersion` 24, `writtenAt` and `writtenBy` `null` (so the same records always give the same text and an unchanged file is not written again), no `devices` and the arrays of the five kinds `inspections`, `treatments`, `needleTests`, `sugarTests` and `combChanges` only. A record belongs to the file of the year of its `date`; records dated in the current or the previous calendar year (by the device's date) stay in the main file. Tombstones always stay in the main file; they are removed after 180 days as before.
-- **Merge.** All files are read; the records of all of them are merged by ID with the rules of format 1 as one set. After the merge each record is placed by its date. A file is written when the records placed in it differ from what was read; a year file is read again only when its fingerprint in the main file differs from the one this device saw at its last sync (the device keeps those locally, never in the file). A year file whose text does not match its listed fingerprint is merged all the same, and the next write lists the fingerprint it has.
-- **Conflict copies.** Files in the folder whose name starts with the base name of a sync file (`hivedirector-bees`) and ends in `.json.gz`, but is not the name of a main or year file, are read as further input of the merge; a copy that is damaged or too new is skipped and noted in the sync notices (SY-26). A copy is read once: the device keeps locally, never in the file, the name and the stamp (size and time of the last change) of every copy it merged, and reads a copy again only when its stamp differs. A copy that is new or changed ends the shortcut of [ADR 0039](../07-decisions/0039-skip-unchanged-sync.md), so every run lists the folder first. The sync notice says how many copies were merged in that run. The app does not delete them; the sync screen deletes the merged ones on request (SY-27): the ones still in the folder whose stamp is the remembered one, after a confirmation that names the number. A deleted copy is forgotten; a copy that cannot be deleted stays and is offered again.
-- **Tests.** The upgrade from format 23; a record that moves from the main file to a year file when the year turns; a record whose date changes into another year; a missing year file; a year file that did not change is not written; a conflict copy with a change and a deletion merges like a second device; the sizes of SY-25 with the reference data.
-
-### Format 25
-- **Time entries and trips.** Every time entry and trip gets `createdBy` (a device ID or `null`) after its last field. The upgrade from format 24 sets `null` ([ADR 0092](../07-decisions/0092-the-creating-device-may-change-an-entry-for-another-person.md)). The merge is unchanged: the field is part of the record that wins.
-
-### Format 26
-Decided in [ADR 0097](../07-decisions/0097-feeding-as-a-record-with-a-fixed-feed-list.md) (FD-15).
-- **Beekeeping file.** A new array `feedings` after `combChanges`, with the fields `colonyId`, `hiveId`, `date`, `feed` (`SYRUP_1_1`, `SYRUP_3_2`, `INVERT_SYRUP`, `FONDANT`, `HONEY`, `POLLEN_SUBSTITUTE`, `OTHER`), `unit` (`LITRE`, `KILOGRAM`), `product`, `amountMilli` (thousandths of the unit or `null`), `personId` and `notes`. The upgrade from format 25 writes `[]`.
-- **Templates.** Every live template gets `feed`, `unit` and `amountMilli` after `swarmTendency`; a template of the new kind `FEEDING` holds the feed there and its product in `product`. The upgrade from format 25 sets `null`.
-- **Year files.** Feedings are the sixth dated kind of the year files (SY-22); a year file of format 25 without `feedings` is read as having none.
-- **Tests.** The example file of format 26; the upgrade from format 25 for the main file, the year files and the templates; a file of format 25 is read without feedings.
-
-### Format 27
-Decided in [ADR 0098](../07-decisions/0098-calendar-shows-events-and-due-items-beside-the-tasks.md) (CA-17).
-- **Beekeeping file.** A new array `calendarEvents` after `tasks`, with the fields `title`, `startDate`, `endDate` (a date or `null`), `startTime` (`"HH:mm"` or `null`), `apiaryId`, `colonyId` and `notes`. The upgrade from format 26 writes `[]`.
-- **Year files.** Events are no dated kind of the year files (SY-22); they always stay in the main file.
-- **Tests.** The example file of format 27; the upgrade from format 26; a file of format 26 is read without events; an event of a colony deleted on another device is deleted with it.

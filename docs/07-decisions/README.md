@@ -57,7 +57,7 @@ Each file records one decision that shaped the project, with the alternatives th
 | [0048](0048-type-in-the-code-of-labels-printed-in-advance.md) | Labels printed in advance carry their hive type in the code | accepted |
 | [0049](0049-coloured-label-with-notches-and-readable-text.md) | Coloured labels with thumbtack notches and text that stays readable | accepted |
 | [0050](0050-release-waits-for-ci-instead-of-testing-again.md) | The release waits for the CI instead of testing again | accepted |
-| [0051](0051-no-map-position-from-gps-and-other-apps.md) | No map in the app: position from the phone, navigation and coordinates through other apps | accepted |
+| [0051](0051-no-map-position-from-gps-and-other-apps.md) | No map in the app: position from the phone, navigation and coordinates through other apps | accepted, partly replaced by 0104 |
 | [0052](0052-google-maps-short-links-are-looked-up-when-shared.md) | A shared Google Maps short link is looked up with one request | accepted |
 | [0053](0053-inspections-in-the-beekeepers-order-instead-of-a-round.md) | Inspections in the beekeeper's order instead of a round | accepted |
 | [0054](0054-colonies-and-apiaries-as-separate-areas.md) | Colonies and Apiaries as separate areas | accepted |

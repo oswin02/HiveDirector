@@ -1,6 +1,6 @@
 # 0051 – No Map in the App: Position From the Phone, Navigation and Coordinates Through Other Apps
 
-Date: 2026-11-05. Status: accepted. Replaces [ADR 0044](0044-map-with-openstreetmap.md). Amended by [ADR 0052](0052-google-maps-short-links-are-looked-up-when-shared.md): a shared Google Maps short link is looked up.
+Date: 2026-11-05. Status: accepted, partly replaced by [0104](0104-map-with-openstreetmap-tiles-used-lightly.md) (the app has a map; the position from the phone, navigation and coordinates through other apps stay). Replaces [ADR 0044](0044-map-with-openstreetmap.md). Amended by [ADR 0052](0052-google-maps-short-links-are-looked-up-when-shared.md): a shared Google Maps short link is looked up.
 
 ## Context
 [ADR 0044](0044-map-with-openstreetmap.md) planned a map with OpenStreetMap data for M18. Before it was built, the open question about the tile server turned into a bigger one: the free OpenStreetMap server forbids offline use and gives no guarantee, a commercial provider or Google Maps needs an account, an API key and more privacy statements, and every choice makes HiveDirector load data from the internet for the first time. What the beekeeper needs at the apiary is smaller: take the position with one tap, and open it in the navigation app they already use.
