@@ -6,16 +6,23 @@ import de.oswaldpitscheider.hivedirector.feature.scanner.ScannerRoute
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import java.util.UUID
 
 /** The selected tab and the screens of its history; the last entry is shown. */
-data class NavigationState(val selected: TopLevelDestination, val entries: List<NavKey>) {
+data class NavigationState(
+    val selected: TopLevelDestination,
+    val entries: List<NavKey>,
+    /** LO-18: the apiary shown on the apiary page in front after swiping; null while it shows the one it was opened with. */
+    val shownApiaryId: UUID? = null,
+) {
     val area: NavArea get() = selected.area
 
     /** The scanner is reachable in one tap from every tab's start screen and from the colony list of an apiary (LS-02). */
     val showsScanButton: Boolean get() = entries.size == 1 || entries.last() is ApiaryColoniesRoute
 
-    /** QR-57: the scanner the scan button opens; on the colony list of an apiary it knows that apiary. */
-    val scanRoute: ScannerRoute get() = ScannerRoute((entries.last() as? ApiaryColoniesRoute)?.apiaryId)
+    /** QR-57: the scanner the scan button opens; on the colony list of an apiary it knows the apiary shown (LO-18). */
+    val scanRoute: ScannerRoute
+        get() = ScannerRoute((entries.last() as? ApiaryColoniesRoute)?.let { shownApiaryId ?: it.apiaryId })
 }
 
 /**
@@ -95,15 +102,21 @@ class AppBackStack(private val onShow: (NavKey) -> Unit = {}) {
         return false
     }
 
-    private fun stateOf(tab: TopLevelDestination) = NavigationState(tab, histories.getValue(tab))
+    private fun stateOf(tab: TopLevelDestination, shownApiaryId: UUID? = null) =
+        NavigationState(tab, histories.getValue(tab), shownApiaryId)
+
+    /** LO-18: the apiary page in front now shows [apiaryId], after a swipe. Forgotten when another screen comes to the front. */
+    fun showApiary(apiaryId: UUID) {
+        if (_state.value.entries.last() is ApiaryColoniesRoute) _state.value = _state.value.copy(shownApiaryId = apiaryId)
+    }
 
     /** Shows [tab] and reports the screen in front when it changed (ER-08). */
     private fun show(tab: TopLevelDestination) {
         val before = _state.value.entries.last()
         if (tab.area == NavArea.BEES) lastBees = tab
         if (tab.area == NavArea.DUE) lastDue = tab
-        _state.value = stateOf(tab)
-        val front = _state.value.entries.last()
+        val front = histories.getValue(tab).last()
+        _state.value = stateOf(tab, _state.value.shownApiaryId.takeIf { front == before && tab == _state.value.selected })
         if (front != before) onShow(front)
     }
 }

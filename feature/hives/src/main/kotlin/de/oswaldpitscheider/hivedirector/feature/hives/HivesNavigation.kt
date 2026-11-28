@@ -114,6 +114,8 @@ fun EntryProviderScope<NavKey>.hivesEntries(
     beesSwitch: @Composable () -> Unit,
     /** CF-02: the same form with this colony as the mother colony. */
     formColony: (UUID) -> Unit,
+    /** LO-18: the apiary shown on the page of an apiary after swiping, for the scan button in `:app`. */
+    onApiaryShown: (UUID) -> Unit = {},
 ) {
     entry<ApiariesRoute> { ApiaryOverview(navigate, onBack = null, beesSwitch = beesSwitch) }
     entry<ColonyListRoute> {
@@ -142,7 +144,7 @@ fun EntryProviderScope<NavKey>.hivesEntries(
         if (route.apiaryIds.size < 2) page(route.apiaryId) else {
             // LO-18: no swiping while colonies are selected (WA-08).
             val swipes by hiltViewModel<ApiaryPagerViewModel>().swipes.collectAsStateWithLifecycle()
-            SwipePager(SwipeOrder(route.apiaryIds, route.apiaryId), swipeEnabled = swipes, page = page)
+            SwipePager(SwipeOrder(route.apiaryIds, route.apiaryId), swipeEnabled = swipes, onShown = onApiaryShown, page = page)
         }
     }
     entry<ContactsRoute> {

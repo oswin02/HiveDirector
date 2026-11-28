@@ -295,6 +295,7 @@ fun HiveDirectorApp(
                     ),
                     beesSwitch = { BeesSwitch(state.selected, onSelect = backStack::select) },
                     formColony = { backStack.navigate(ColonyFormationRoute(it)) },
+                    onApiaryShown = backStack::showApiary,
                 )
                 formationEntries(
                     navigate = backStack::navigate,

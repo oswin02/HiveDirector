@@ -163,6 +163,35 @@ class AppBackStackTest {
     }
 
     @Test
+    fun `LO-18 the scan button opens the scanner for the apiary shown after swiping, not the one the page was opened with`() {
+        val opened = UUID.randomUUID()
+        val swipedTo = UUID.randomUUID()
+        backStack.select(TopLevelDestination.APIARIES)
+        backStack.navigate(ApiaryColoniesRoute(opened, listOf(opened, swipedTo)))
+
+        backStack.showApiary(swipedTo)
+        assertEquals(ScannerRoute(swipedTo), backStack.state.value.scanRoute)
+
+        backStack.navigate(Detail("colony"))
+        backStack.back()
+        backStack.showApiary(opened)
+        assertEquals(ScannerRoute(opened), backStack.state.value.scanRoute)
+    }
+
+    @Test
+    fun `LO-18 an apiary shown on a page does not leak to the next apiary page`() {
+        val first = UUID.randomUUID()
+        val second = UUID.randomUUID()
+        backStack.select(TopLevelDestination.APIARIES)
+        backStack.navigate(ApiaryColoniesRoute(first))
+        backStack.showApiary(UUID.randomUUID())
+        backStack.back()
+        backStack.navigate(ApiaryColoniesRoute(second))
+
+        assertEquals(ScannerRoute(second), backStack.state.value.scanRoute)
+    }
+
+    @Test
     fun `RM-36 a notification opens its screen above the start screen of its tab`() {
         backStack.select(TopLevelDestination.DUE)
         backStack.navigate(Detail("hive"))
