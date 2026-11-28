@@ -29,4 +29,8 @@ object Steps {
     const val BATCH_SALES_EXPORTED = "Batch sales exported"
 
     const val QUALITY_BOOK_EXPORTED = "Operation book exported"
+
+    fun weatherFetchStarted(year: Int) = "Weather data fetch started for $year"
+
+    fun weatherFetchEnded(result: String) = "Weather data fetch ended: $result"
 }

@@ -24,6 +24,8 @@ dependencies {
     implementation(libs.androidx.datastore.preferences)
     // The sync file in the folder the user chose (ADR 0002).
     implementation(libs.androidx.documentfile)
+    // The answers of the Open Data Hub (ADR 0100).
+    implementation(libs.kotlinx.serialization.json)
     ksp(libs.androidx.room.compiler)
     testImplementation(libs.androidx.room.testing)
     testImplementation(projects.core.testing)

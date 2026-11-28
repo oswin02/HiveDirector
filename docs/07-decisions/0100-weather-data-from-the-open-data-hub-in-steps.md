@@ -8,6 +8,7 @@ The growing degree sum ([growing degree sum](../02-features/growing-degree-sum.m
 ## Decision
 - The app fetches the temperatures from the Open Data Hub's public interface, without a key and without an account.
 - It asks in steps of at most 5 days, one request after the other with a pause of one second, keeps every step at once and continues where it stopped (GD-10, GD-11). It stops at the first refusal and never repeats a refused request on its own (GD-12).
+- A step asks for a range of datetimes from the start of the first day in Rome time to the start of the day after the last, as UTC, e.g. `2026-11-19T23:00:00.000+0000` to `2026-11-24T23:00:00.000+0000` for five days: with date-only parameters the end is exclusive and a Rome day (which starts at 22:00 or 23:00 UTC) is cut in two (checked on 2026-11-28: 720 values for five days, 726 for the 25-hour autumn day). Requests ask for `limit=-1`, since the default page size is 200 values or stations; the station list is not cut at 200 that way.
 - It fetches only when the beekeeper opens the screen, never in the background. A request holds the station code and dates and a plain `User-Agent` naming the app (GD-19).
 - The internet permission is already declared (ADR 0052). The privacy note, the privacy policy and the Play Console answers add the weather data (GD-19).
 - The licence of the data of the province is checked before the first release of this feature; the result and the way to name the source go into the about screen. Until then the feature is not released (open question).
