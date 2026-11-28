@@ -48,7 +48,7 @@ class OpenDataHubWeatherSourceTest {
     """.trimIndent()
 
     @Test
-    fun `GD-07 the list holds the active stations of the province with their names and position`() = runBlocking {
+    fun `GD-07 the list holds the active stations of the province that measure the air temperature, with names and position`() = runBlocking {
         body = stationsBody
 
         val result = source.stations()
@@ -61,7 +61,7 @@ class OpenDataHubWeatherSourceTest {
             ),
             stations,
         )
-        assertTrue(seen.single().first.endsWith("/v2/tree/MeteoStation"))
+        assertTrue(seen.single().first.endsWith("/v2/tree/MeteoStation/air-temperature/latest"))
         assertTrue(seen.single().second!!.contains("limit=-1"))
     }
 

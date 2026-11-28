@@ -26,7 +26,7 @@ class OpenDataHubWeatherSource(private val baseUrl: String, private val timeoutM
     constructor() : this(BASE_URL, TIMEOUT_MILLIS)
 
     override suspend fun stations(): WeatherResult<List<WeatherStation>> =
-        get("$baseUrl/v2/tree/MeteoStation?limit=-1", OpenDataHubJson::stations)
+        get("$baseUrl/v2/tree/MeteoStation/air-temperature/latest?limit=-1", OpenDataHubJson::stations)
 
     override suspend fun measurements(code: String, from: LocalDate, to: LocalDate): WeatherResult<StationMeasurements> {
         if (to.toEpochDay() - from.toEpochDay() >= WeatherSource.MAX_DAYS) {
