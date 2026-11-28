@@ -102,7 +102,7 @@ How you apply a template is described in the chapter "Inspections".
 
 ## Growing degree sum
 
-The growing degree sum (in German: Grünland-Temperatursumme) adds up the warmth of the year at a weather station of South Tyrol. A day counts with its mean temperature when it is above 0 °C; January counts half and February three quarters. When the sum reaches 200, the vegetation period begins and with it the first flows. You open it under **More** → **Growing degree sum**. It is the only function of the app that fetches data from the internet on its own: it asks the Open Data Hub of South Tyrol for the temperatures of the stations you chose. Everything else works without a connection, and so does this screen with what it has already loaded.
+The growing degree sum (in German: Grünland-Temperatursumme) adds up the warmth of the year at a weather station of South Tyrol. A day counts with its mean temperature when it is above 0 °C; January counts half and February three quarters. The vegetation period begins when the sum reaches 200, and with it the first flows. You open it under **More** → **Growing degree sum**. It is the only function of the app that fetches data from the internet on its own: it asks the Open Data Hub of South Tyrol for the temperatures of the stations you chose. Everything else works without a connection, and so does this screen with what it has already loaded.
 
 1. Tap **Choose a station**, or **+** at the top once you have a station.
 2. Under **Near your apiaries** you find, for every apiary that has coordinates, the three nearest stations with their distance in kilometres. The coordinates stay on your phone. Below, **All stations** lists every station; type in the search field to find one by its name.
@@ -110,7 +110,7 @@ The growing degree sum (in German: Grünland-Temperatursumme) adds up the warmth
 
 <!-- screen: Choose a station -->
 
-Each station gets a card with the sum of this year, a bar up to 200, **As of** the last day counted and either **Reached on** a date or how much is **to go**. When days are missing, the card says how many (for example **3 days without data, sum may be higher**). Today is never counted, because it is not over yet.
+Each station gets a card with the sum of this year, **As of** the last day counted and the current bloom: the last guide value reached with its day (for example **Apple and dandelion since Apr 15, 2026**), or, before the first one, the next with how much is to go (**Next: Forsythia, 62.5 to go**). The guide values are explained under **Course over the year** below. When days are missing, the card says how many (for example **3 days without data, sum may be higher**). Today is never counted, because it is not over yet.
 
 <!-- screen: Degree sum -->
 

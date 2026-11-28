@@ -4,10 +4,8 @@
     <string name="weather_choose_station">Station wählen</string>
     <string name="weather_empty">Noch keine Station gewählt.</string>
     <string name="weather_no_data">Noch keine Tage geladen.</string>
-    <string name="weather_sum_of_threshold">%1$s von %2$s</string>
     <string name="weather_as_of">Stand: %1$s</string>
     <string name="weather_reached">Erreicht am %1$s</string>
-    <string name="weather_to_go">Noch %1$s bis 200</string>
     <string name="weather_loading_of">Lade %1$d von %2$d</string>
     <string name="weather_loading">Lade …</string>
     <string name="weather_paused">Laden angehalten, versuche es später wieder.</string>
@@ -46,6 +44,8 @@
     <string name="weather_bloom_cherry">Kirsche</string>
     <string name="weather_bloom_apple_dandelion">Apfel und Löwenzahn</string>
     <string name="weather_bloom_to_go">Noch %1$s</string>
+    <string name="weather_bloom_since">%1$s seit %2$s</string>
+    <string name="weather_bloom_next">Als Nächstes: %1$s, noch %2$s</string>
     <string name="weather_bloom_note">Richtwerte aus einer inoffiziellen Liste. Südtirol, die Höhenlage und das Jahr können abweichen.</string>
     <string name="weather_station_removed">Station entfernt</string>
     <string name="weather_undo">Rückgängig</string>

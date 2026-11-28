@@ -6,6 +6,7 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import de.oswaldpitscheider.hivedirector.core.model.BloomGuide
 import de.oswaldpitscheider.hivedirector.core.model.BloomPlant
 import de.oswaldpitscheider.hivedirector.core.model.Clock
+import de.oswaldpitscheider.hivedirector.core.model.CoursePoint
 import de.oswaldpitscheider.hivedirector.core.model.GrowingDegreeSum
 import de.oswaldpitscheider.hivedirector.core.model.repository.SettingsRepository
 import de.oswaldpitscheider.hivedirector.core.model.weather.ChosenStation
@@ -55,9 +56,10 @@ data class StationCard(
     val sum: Double?,
     /** The last day the sum counts. */
     val asOf: LocalDate?,
-    val reachedOn: LocalDate?,
-    /** Degrees missing to the threshold, null once it is reached. */
-    val toGo: Double?,
+    /** The last guide value reached (GD-17, GD-22), null before the first. */
+    val currentBloom: BloomStatus?,
+    /** The next guide value with what is to go, null once all are reached. */
+    val nextBloom: BloomStatus?,
     val daysWithoutData: Int,
     val loading: Loading?,
     val pause: Pause?,
@@ -258,14 +260,14 @@ class WeatherViewModel @Inject constructor(
         val lastYear = cache.year(station.code, year - 1).fetchedThrough
         val compare = comparing[station.code]
             ?: if (lastYear != null && !lastYear.isBefore(LocalDate.of(year - 1, 12, 31))) Compare.Loaded else Compare.Available
-        val reached = result?.thresholdReachedOn
+        val bloom = bloomOf(GrowingDegreeSum.course(year, held.means, through))
         return StationCard(
             code = station.code,
             name = station.name,
             sum = result?.sum,
             asOf = result?.lastDay,
-            reachedOn = reached,
-            toGo = result?.takeIf { reached == null }?.let { (GrowingDegreeSum.THRESHOLD - it.sum).coerceAtLeast(0.0) },
+            currentBloom = bloom.lastOrNull { it.reachedOn != null },
+            nextBloom = bloom.firstOrNull { it.reachedOn == null },
             daysWithoutData = result?.daysWithoutData ?: 0,
             loading = loading[station.code],
             pause = pauses[station.code],
@@ -299,13 +301,17 @@ class WeatherViewModel @Inject constructor(
                 }
             }
         }
-        val reachedOn = BloomGuide.reachedOn(currentPoints)
-        val sumNow = currentPoints.lastOrNull()?.sum ?: 0.0
-        val bloom = BloomGuide.VALUES.map { guide ->
+        return Course(station.code, station.name, year, years.map { it.first }, slot, detail, bloomOf(currentPoints))
+    }
+
+    /** The guide values with the day [points] (this year's course) reached them or how much is to go (GD-22, GD-23). */
+    private fun bloomOf(points: List<CoursePoint>): List<BloomStatus> {
+        val reachedOn = BloomGuide.reachedOn(points)
+        val sumNow = points.lastOrNull()?.sum ?: 0.0
+        return BloomGuide.VALUES.map { guide ->
             val day = reachedOn[guide.plant]
             BloomStatus(guide.plant, guide.value, day, toGo = if (day == null) guide.value - sumNow else null)
         }
-        return Course(station.code, station.name, year, years.map { it.first }, slot, detail, bloom)
     }
 
     private companion object {

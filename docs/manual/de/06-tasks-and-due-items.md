@@ -102,7 +102,7 @@ Wie du eine Vorlage anwendest, steht im Kapitel „Durchsichten“.
 
 ## Grünland-Temperatursumme
 
-Die Grünland-Temperatursumme zählt die Wärme des Jahres an einer Wetterstation in Südtirol zusammen. Ein Tag zählt mit seiner mittleren Temperatur, wenn sie über 0 °C liegt; der Januar zählt halb und der Februar zu drei Vierteln. Erreicht die Summe 200, beginnt die Vegetationsperiode und mit ihr die ersten Trachten. Du öffnest sie unter **Mehr** → **Grünland-Temperatursumme**. Sie ist die einzige Funktion der App, die von selbst Daten aus dem Internet holt: Sie fragt den Open Data Hub Südtirols nach den Temperaturen der Stationen, die du gewählt hast. Alles andere geht ohne Verbindung, und diese Seite auch, mit dem, was sie schon geladen hat.
+Die Grünland-Temperatursumme zählt die Wärme des Jahres an einer Wetterstation in Südtirol zusammen. Ein Tag zählt mit seiner mittleren Temperatur, wenn sie über 0 °C liegt; der Januar zählt halb und der Februar zu drei Vierteln. Mit der Summe 200 beginnt die Vegetationsperiode und mit ihr die ersten Trachten. Du öffnest sie unter **Mehr** → **Grünland-Temperatursumme**. Sie ist die einzige Funktion der App, die von selbst Daten aus dem Internet holt: Sie fragt den Open Data Hub Südtirols nach den Temperaturen der Stationen, die du gewählt hast. Alles andere geht ohne Verbindung, und diese Seite auch, mit dem, was sie schon geladen hat.
 
 1. Tippe auf **Station wählen**, oder oben auf **+**, sobald du eine Station hast.
 2. Unter **In der Nähe deiner Bienenstände** stehen für jeden Bienenstand mit Koordinaten die drei nächsten Stationen mit ihrer Entfernung in Kilometern. Die Koordinaten bleiben auf deinem Telefon. Darunter listet **Alle Stationen** jede Station auf; im Suchfeld findest du eine nach ihrem Namen.
@@ -110,7 +110,7 @@ Die Grünland-Temperatursumme zählt die Wärme des Jahres an einer Wetterstatio
 
 <!-- screen: Choose a station -->
 
-Jede Station bekommt eine Karte mit der Summe dieses Jahres, einem Balken bis 200, **Stand** des letzten gezählten Tages und entweder **Erreicht am** mit einem Datum oder wie viel **noch** fehlt. Fehlen Tage, sagt die Karte, wie viele (zum Beispiel **3 Tage ohne Daten, die Summe kann höher sein**). Heute zählt nie, weil der Tag noch nicht vorbei ist.
+Jede Station bekommt eine Karte mit der Summe dieses Jahres, **Stand** des letzten gezählten Tages und der aktuellen Blüte: dem zuletzt erreichten Richtwert mit seinem Tag (zum Beispiel **Apfel und Löwenzahn seit 15.04.2026**) oder, vor dem ersten, dem nächsten mit dem, was noch fehlt (**Als Nächstes: Forsythie, noch 62,5**). Die Richtwerte sind unten unter **Verlauf über das Jahr** erklärt. Fehlen Tage, sagt die Karte, wie viele (zum Beispiel **3 Tage ohne Daten, die Summe kann höher sein**). Heute zählt nie, weil der Tag noch nicht vorbei ist.
 
 <!-- screen: Degree sum -->
 

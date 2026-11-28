@@ -16,7 +16,6 @@ import androidx.compose.foundation.clickable
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.SnackbarDuration
@@ -168,17 +167,15 @@ private fun StationCardView(
             if (sum == null) {
                 if (card.loading == null && card.pause == null) Text(stringResource(R.string.weather_no_data), style = MaterialTheme.typography.bodyMedium)
             } else {
-                Text(
-                    stringResource(R.string.weather_sum_of_threshold, oneDecimal(sum), oneDecimal(GrowingDegreeSum.THRESHOLD)),
-                    style = MaterialTheme.typography.headlineSmall,
-                )
-                LinearProgressIndicator(progress = { (sum / GrowingDegreeSum.THRESHOLD).toFloat().coerceIn(0f, 1f) }, modifier = Modifier.fillMaxWidth())
-                val result = when {
-                    card.reachedOn != null -> stringResource(R.string.weather_reached, dates.format(card.reachedOn))
-                    card.toGo != null -> stringResource(R.string.weather_to_go, oneDecimal(card.toGo))
+                Text(oneDecimal(sum), style = MaterialTheme.typography.headlineSmall)
+                val bloom = when {
+                    card.currentBloom?.reachedOn != null ->
+                        stringResource(R.string.weather_bloom_since, stringResource(bloomName(card.currentBloom.plant)), dates.format(card.currentBloom.reachedOn))
+                    card.nextBloom?.toGo != null ->
+                        stringResource(R.string.weather_bloom_next, stringResource(bloomName(card.nextBloom.plant)), oneDecimal(card.nextBloom.toGo))
                     else -> null
                 }
-                if (result != null) Text(result, style = MaterialTheme.typography.bodyLarge)
+                if (bloom != null) Text(bloom, style = MaterialTheme.typography.bodyLarge)
                 card.asOf?.let { Text(stringResource(R.string.weather_as_of, dates.format(it)), style = MaterialTheme.typography.bodyMedium) }
                 if (card.daysWithoutData > 0) {
                     Text(

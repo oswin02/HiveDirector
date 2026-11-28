@@ -74,7 +74,7 @@ class WeatherViewModelTest {
     }
 
     @Test
-    fun `GD-17 a card shows the sum, the day it is as of and what is to go to 200`() = runTest {
+    fun `GD-17 a card shows the sum, the day it is as of and the next bloom with what is to go`() = runTest {
         source.celsius = 1.0 // January 15.5, February 21, 1 March to 9 June 101: 137.5
         settings.chosenWeatherStations.value = listOf(bozen)
         val vm = viewModel()
@@ -85,23 +85,39 @@ class WeatherViewModelTest {
         assertEquals("Bozen", card.name)
         assertEquals(137.5, card.sum!!, 1e-9)
         assertEquals(LocalDate.of(2026, 6, 9), card.asOf)
-        assertNull(card.reachedOn)
-        assertEquals(62.5, card.toGo!!, 1e-9)
+        assertNull(card.currentBloom)
+        assertEquals(BloomPlant.FORSYTHIA, card.nextBloom!!.plant)
+        assertEquals(62.5, card.nextBloom!!.toGo!!, 1e-9)
         assertEquals(0, card.daysWithoutData)
     }
 
     @Test
-    fun `GD-17 a card shows the day the threshold was reached instead of what is to go`() = runTest {
-        source.celsius = 2.0
+    fun `GD-17 a card shows the last guide value reached as the current bloom and the next one`() = runTest {
+        source.celsius = 5.0 // 182.5 on 28 February, then 5 a day: 687.5 on 9 June
         settings.chosenWeatherStations.value = listOf(bozen)
         val vm = viewModel()
         vm.open()
         advanceUntilIdle()
 
         val card = vm.card()
-        assertNotNull(card.reachedOn)
-        assertNull(card.toGo)
-        assertTrue(card.sum!! >= 200.0)
+        assertEquals(BloomPlant.CHERRY, card.currentBloom!!.plant)
+        assertEquals(LocalDate.of(2026, 5, 3), card.currentBloom!!.reachedOn)
+        assertEquals(BloomPlant.APPLE_DANDELION, card.nextBloom!!.plant)
+        assertEquals(12.5, card.nextBloom!!.toGo!!, 1e-9)
+    }
+
+    @Test
+    fun `GD-17 a card with every guide value reached has a current bloom and no next one`() = runTest {
+        source.celsius = 10.0
+        settings.chosenWeatherStations.value = listOf(bozen)
+        val vm = viewModel()
+        vm.open()
+        advanceUntilIdle()
+
+        val card = vm.card()
+        assertEquals(BloomPlant.APPLE_DANDELION, card.currentBloom!!.plant)
+        assertEquals(LocalDate.of(2026, 4, 3), card.currentBloom!!.reachedOn)
+        assertNull(card.nextBloom)
     }
 
     @Test

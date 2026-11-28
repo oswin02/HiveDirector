@@ -44,7 +44,7 @@ A pure function in `:core:model`, tested on the JVM.
 ### The Screen
 | ID | Criterion |
 |---|---|
-| GD-17 | Per chosen station the screen shows a card with the name, the sum of this year with its threshold bar to 200, the day it is as of and either "Reached on <date>" or "<n> to go". The days without data are noted below when there are any ("3 days without data, sum may be higher"). |
+| GD-17 | Per chosen station the screen shows a card with the name, the sum of this year as a plain value, the day it is as of and the current bloom: the last guide value reached (GD-22) with its day, e.g. "Apple and dandelion since <date>"; before the first one, the next with "<n> to go". Changed on 2026-11-28 at the owner's request: no bar and no "of 200". The days without data are noted below when there are any ("3 days without data, sum may be higher"). |
 | GD-18 | Tapping a card opens its course over the year: the weighted sum per day as a line, the threshold line at 200, and the lines of earlier years, thin, when they are loaded (GD-14). Tapping a day shows its date, its daily mean and the sum on it. |
 
 ### Guide Values for Blooms
