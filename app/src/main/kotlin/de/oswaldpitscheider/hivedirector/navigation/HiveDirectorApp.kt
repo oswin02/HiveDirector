@@ -189,7 +189,7 @@ fun HiveDirectorApp(
                 )
             }
         },
-        // LS-02: the scan button on the start screens and the colony list of an apiary, floating above the bar or at the top of the rail.
+        // LS-02: the scan button on the start screens, the colony list of an apiary and the colony and hive detail, floating above the bar or at the top of the rail.
         primaryActionContent = {
             if (state.showsScanButton) {
                 FloatingActionButton(onClick = { backStack.navigate(state.scanRoute) }) {

@@ -32,7 +32,7 @@ Nummern, die schon eine Beute hat, lässt die App aus und sagt dir, welche. Die 
 
 ## Scannen
 
-Der runde Knopf mit dem QR-Symbol auf den Startseiten öffnet den **Scanner**. Halte das Etikett in den Rahmen. Mit dem Taschenlampen-Symbol schaltest du das Licht ein und aus.
+Der runde Knopf mit dem QR-Symbol auf den Startseiten, in der Völkerliste eines Bienenstands und auf der Seite eines Volks oder einer Beute öffnet den **Scanner**. Halte das Etikett in den Rahmen. Mit dem Taschenlampen-Symbol schaltest du das Licht ein und aus.
 
 <!-- screen: Scanner -->
 

@@ -24,6 +24,7 @@ How to write entries (docs/04-architecture/tech-stack-and-build.md#release-notes
 - Die tägliche Benachrichtigung zählt Termine mit, die an dem Tag beginnen, und kommt auch an einem Tag nur mit Terminen. Ein Tipp darauf öffnet dann den Kalender.
 
 #### Verbessert
+- Der Scan-Knopf steht jetzt auch auf der Seite eines Volks und einer Beute. Du scannst das nächste Etikett, ohne erst zur Liste zurückzugehen.
 - Fällig: Offene Auswinterungen und ablaufende Wartezeiten stehen wie die Durchsichten je Bienenstand in einer Zeile, mit der Zahl der Völker. Ein Tipp zeigt die einzelnen Völker. Nach dem Einwintern vieler Völker bleibt die Liste so übersichtlich.
 
 ### English
@@ -34,6 +35,7 @@ How to write entries (docs/04-architecture/tech-stack-and-build.md#release-notes
 - The daily notification counts the events that start that day, and also comes on a day with only events. Tapping it then opens the calendar.
 
 #### Improved
+- The scan button is now also on the page of a colony and of a hive, so you can scan the next label without going back to the list.
 - Due: Open out-winterings and ends of withdrawal periods now appear in one row per apiary, like inspections, with the number of colonies. Tap it to see the single colonies. After in-wintering many colonies the list stays easy to read.
 
 ## [0.35.0] – 2026-11-27

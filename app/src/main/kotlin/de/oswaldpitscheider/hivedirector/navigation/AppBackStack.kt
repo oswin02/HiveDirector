@@ -2,6 +2,8 @@ package de.oswaldpitscheider.hivedirector.navigation
 
 import androidx.navigation3.runtime.NavKey
 import de.oswaldpitscheider.hivedirector.feature.hives.ApiaryColoniesRoute
+import de.oswaldpitscheider.hivedirector.feature.hives.ColonyDetailRoute
+import de.oswaldpitscheider.hivedirector.feature.hives.HiveDetailRoute
 import de.oswaldpitscheider.hivedirector.feature.scanner.ScannerRoute
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -17,10 +19,11 @@ data class NavigationState(
 ) {
     val area: NavArea get() = selected.area
 
-    /** The scanner is reachable in one tap from every tab's start screen and from the colony list of an apiary (LS-02). */
-    val showsScanButton: Boolean get() = entries.size == 1 || entries.last() is ApiaryColoniesRoute
+    /** The scanner is reachable in one tap from every tab's start screen, the colony list of an apiary, and the colony and hive detail (LS-02). */
+    val showsScanButton: Boolean
+        get() = entries.size == 1 || entries.last().let { it is ApiaryColoniesRoute || it is ColonyDetailRoute || it is HiveDetailRoute }
 
-    /** QR-57: the scanner the scan button opens; on the colony list of an apiary it knows the apiary shown (LO-18). */
+    /** QR-57: the scanner the scan button opens; on the colony list of an apiary it knows the apiary shown (LO-18), on the colony and hive detail it knows none. */
     val scanRoute: ScannerRoute
         get() = ScannerRoute((entries.last() as? ApiaryColoniesRoute)?.let { shownApiaryId ?: it.apiaryId })
 }

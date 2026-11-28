@@ -4,7 +4,9 @@ import de.oswaldpitscheider.hivedirector.feature.calendar.CalendarRoute
 import androidx.navigation3.runtime.NavKey
 import de.oswaldpitscheider.hivedirector.feature.hives.ApiariesRoute
 import de.oswaldpitscheider.hivedirector.feature.hives.ApiaryColoniesRoute
+import de.oswaldpitscheider.hivedirector.feature.hives.ColonyDetailRoute
 import de.oswaldpitscheider.hivedirector.feature.hives.ColonyListRoute
+import de.oswaldpitscheider.hivedirector.feature.hives.HiveDetailRoute
 import de.oswaldpitscheider.hivedirector.feature.reminders.DueOverviewRoute
 import de.oswaldpitscheider.hivedirector.feature.scanner.ScannerRoute
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -149,6 +151,19 @@ class AppBackStackTest {
 
         backStack.navigate(Detail("colony"))
         assertFalse(backStack.state.value.showsScanButton)
+    }
+
+    @Test
+    fun `LS-02 QR-57 the scan button is also shown on the colony detail and the hive detail and opens the scanner without an apiary`() {
+        backStack.select(TopLevelDestination.APIARIES)
+        backStack.navigate(ApiaryColoniesRoute(UUID.randomUUID()))
+        backStack.navigate(ColonyDetailRoute(UUID.randomUUID()))
+        assertTrue(backStack.state.value.showsScanButton)
+        assertEquals(ScannerRoute(null), backStack.state.value.scanRoute)
+
+        backStack.navigate(HiveDetailRoute(UUID.randomUUID(), fromScan = true))
+        assertTrue(backStack.state.value.showsScanButton)
+        assertEquals(ScannerRoute(null), backStack.state.value.scanRoute)
     }
 
     @Test

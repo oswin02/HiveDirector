@@ -32,7 +32,7 @@ Numbers that a hive already has are left out by the app, and it tells you which.
 
 ## Scanning
 
-The round button with the QR symbol on the start pages opens the **Scanner**. Hold the label in the frame. With the torch symbol you switch the light on and off.
+The round button with the QR symbol on the start pages, on the colony list of an apiary and on the page of a colony or a hive opens the **Scanner**. Hold the label in the frame. With the torch symbol you switch the light on and off.
 
 <!-- screen: Scanner -->
 
