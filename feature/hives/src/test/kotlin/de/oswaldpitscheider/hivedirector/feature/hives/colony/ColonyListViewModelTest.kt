@@ -506,9 +506,8 @@ class ColonyListViewModelTest {
 
             viewModel.dismissDelete()
 
-            // The list may be worked out again in between; wait for the closed question.
-            var state = awaitItem()
-            while (state.confirmingDelete) state = awaitItem()
+            // The question and the selection may arrive in separate states; wait for the one that is meant.
+            val state = awaitState { !it.confirmingDelete && it.selected.isNotEmpty() }
             assertEquals(listOf(linde.meta.id), state.selected)
             assertTrue(colonies.deleted.isEmpty())
             cancelAndIgnoreRemainingEvents()
