@@ -5,8 +5,6 @@ import de.oswaldpitscheider.hivedirector.core.model.HiveNumber
 import de.oswaldpitscheider.hivedirector.core.ui.component.hiveTypeText
 import de.oswaldpitscheider.hivedirector.core.ui.component.PickerField
 import de.oswaldpitscheider.hivedirector.core.ui.layout.ReadableScaffold
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.StringRes
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -30,7 +28,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
@@ -48,9 +45,6 @@ import de.oswaldpitscheider.hivedirector.core.ui.component.AppTopBar
 import de.oswaldpitscheider.hivedirector.core.ui.component.FormTextField
 import de.oswaldpitscheider.hivedirector.core.ui.state.LoadingIndicator
 import de.oswaldpitscheider.hivedirector.core.ui.state.ProgressNote
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 import java.util.UUID
 import de.oswaldpitscheider.hivedirector.core.ui.R as UiR
 
@@ -68,25 +62,8 @@ internal fun LabelExportScreen(
     ),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    val context = LocalContext.current
-    val scope = rememberCoroutineScope()
     val snackbar = remember { SnackbarHostState() }
-    val failed = stringResource(R.string.labels_error_failed)
-    val fileName = stringResource(R.string.labels_file_name)
-    val save = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument(LabelFiles.PDF)) { uri ->
-        if (uri == null) return@rememberLauncherForActivityResult
-        scope.launch {
-            viewModel.export(saved = true) { withContext(Dispatchers.IO) { LabelFiles.save(context, uri, viewModel::writePdf) } }
-                ?.onFailure { snackbar.showSnackbar(failed) }
-        }
-    }
-    val share = {
-        scope.launch {
-            viewModel.export(saved = false) { withContext(Dispatchers.IO) { LabelFiles.shareIntent(context, fileName, viewModel::writePdf) } }
-                ?.onSuccess { context.startActivity(it) }
-                ?.onFailure { snackbar.showSnackbar(failed) }
-        }
-    }
+    val output = rememberLabelOutput(viewModel, snackbar)
 
     val title = if (hiveIds == null) R.string.labels_in_advance_title else R.string.labels_title
     ReadableScaffold(
@@ -106,7 +83,7 @@ internal fun LabelExportScreen(
         ) {
             state.advance?.let { form -> item(key = "advance") { AdvanceFields(form, state, viewModel::updateAdvance) } }
             if (state.labels.isNotEmpty()) {
-                item(key = "actions") { Actions(state, onShare = { share() }, onSave = { save.launch(fileName) }) }
+                item(key = "actions") { Actions(state, onShare = output.share, onSave = output.save) }
                 previewPages(state)
             }
         }

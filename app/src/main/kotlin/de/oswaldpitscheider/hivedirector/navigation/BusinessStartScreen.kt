@@ -37,13 +37,13 @@ internal fun BusinessStartRoute(onOpen: (NavKey) -> Unit, viewModel: BusinessSta
 
 @Composable
 internal fun BusinessStartScreen(state: BusinessStartState, onOpen: (NavKey) -> Unit) {
-    ReadableScaffold(topBar = { AppTopBar(stringResource(R.string.nav_business)) }) { padding ->
+    ReadableScaffold(topBar = { AppTopBar(stringResource(R.string.app_nav_business)) }) { padding ->
         Column(Modifier.padding(padding).verticalScroll(rememberScrollState())) {
             // BU-13, LF-25: the business records stay on this phone until the folder is connected.
             if (state.folderMissing) {
                 HintRow(
-                    stringResource(R.string.business_folder_missing),
-                    action = stringResource(R.string.business_folder_connect),
+                    stringResource(R.string.app_business_folder_missing),
+                    action = stringResource(R.string.app_business_folder_connect),
                     onAction = { onOpen(SyncRoute) },
                     modifier = Modifier.padding(horizontal = 16.dp),
                 )
@@ -66,8 +66,8 @@ internal fun BusinessStartScreen(state: BusinessStartState, onOpen: (NavKey) -> 
 private fun FolderHint(hint: BusinessFolderHint, onOpenSync: () -> Unit) {
     val date = rememberDateFormatter().format(hint.lastSync.atZone(ZoneId.systemDefault()).toLocalDate())
     HintRow(
-        stringResource(R.string.business_folder_stale, date),
-        action = stringResource(R.string.business_folder_stale_action),
+        stringResource(R.string.app_business_folder_stale, date),
+        action = stringResource(R.string.app_business_folder_stale_action),
         onAction = onOpenSync,
         modifier = Modifier.padding(horizontal = 16.dp),
     )
@@ -77,8 +77,8 @@ private fun FolderHint(hint: BusinessFolderHint, onOpenSync: () -> Unit) {
 @Composable
 private fun LowStockHint(count: Int, onOpen: () -> Unit) {
     HintRow(
-        pluralStringResource(R.plurals.business_low_stock, count, count),
-        action = stringResource(R.string.business_low_stock_action),
+        pluralStringResource(R.plurals.app_business_low_stock, count, count),
+        action = stringResource(R.string.app_business_low_stock_action),
         onAction = onOpen,
         modifier = Modifier.padding(horizontal = 16.dp),
     )

@@ -3,7 +3,6 @@ package de.oswaldpitscheider.hivedirector.feature.about
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
-import androidx.core.content.FileProvider
 import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn
@@ -11,6 +10,7 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import de.oswaldpitscheider.hivedirector.core.model.diagnostics.ErrorArea
 import de.oswaldpitscheider.hivedirector.core.model.diagnostics.ErrorLog
+import de.oswaldpitscheider.hivedirector.core.ui.share.CacheFileSharing
 import java.io.File
 import java.io.InputStream
 import javax.inject.Inject
@@ -63,7 +63,7 @@ class ManualOpener @Inject constructor(
     fun prepare(from: Context): Intent? {
         val phone = from.resources.configuration.locales[0].language
         val language = ManualLanguages.choose(phone, source.languages()) ?: return null
-        val uri = FileProvider.getUriForFile(context, "${context.packageName}.manual", copyOf(language))
+        val uri = CacheFileSharing.uriOf(context, copyOf(language))
         return Intent(Intent.ACTION_VIEW).setDataAndType(uri, "application/pdf").addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
     }
 
@@ -78,9 +78,6 @@ class ManualOpener @Inject constructor(
 
     fun open(from: Context, launch: (Intent) -> Unit): ManualResult = prepare(from)?.let { show(it, launch) } ?: ManualResult.NoManual
 }
-
-/** UM-02: serves the read-only copy of the manual in the cache; its own class so it never clashes with another provider. */
-class ManualFileProvider : FileProvider()
 
 @Module
 @InstallIn(SingletonComponent::class)

@@ -225,5 +225,5 @@ private fun EntryRow(row: TimeRow, showPerson: Boolean, onClick: () -> Unit) {
 }
 
 private fun shareCsv(context: Context, file: File) {
-    context.startActivity(CacheFileSharing.shareFile(context, "time", file, "text/csv"))
+    context.startActivity(CacheFileSharing.shareFile(context, file, "text/csv"))
 }

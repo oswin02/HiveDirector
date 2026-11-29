@@ -132,6 +132,22 @@ class KoerungEditViewModelTest {
         assertTrue(second.state.value.closed)
     }
 
+    // The tests run in German (build-logic), so the decimal separator is the comma.
+    @Test
+    fun `KO-01 the means of a saved result are filled in with the decimal separator of the language and read back`() {
+        val saved = koerungResult(q, "2026-06-01").copy(cubitalIndexHundredths = 235, hantelIndexHundredths = 410, discoidalShiftHundredths = -35)
+        results.results.value = listOf(saved)
+        val viewModel = viewModel(saved.meta.id, null)
+
+        val form = viewModel.state.value.form
+        assertEquals(listOf("2,35", "4,1", "-0,35"), listOf(form.cubital, form.hantel, form.discoidal))
+
+        viewModel.save()
+
+        val kept = results.results.value.single()
+        assertEquals(listOf(235, 410, -35), listOf(kept.cubitalIndexHundredths, kept.hantelIndexHundredths, kept.discoidalShiftHundredths))
+    }
+
     @Test
     fun `KO-07 each trait shows how many individuals are counted against the sample`() {
         val viewModel = newForm()

@@ -27,6 +27,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import de.oswaldpitscheider.hivedirector.core.model.HoneyCorrectionReason
+import de.oswaldpitscheider.hivedirector.core.model.calculation.Csv
 import de.oswaldpitscheider.hivedirector.core.ui.component.AppTopBar
 import de.oswaldpitscheider.hivedirector.core.ui.component.ShareAction
 import de.oswaldpitscheider.hivedirector.core.ui.component.ShareFormat
@@ -68,7 +69,7 @@ internal fun BatchSalesScreen(
     LaunchedEffect(state.export) {
         state.export?.let { export ->
             try {
-                context.startActivity(CacheFileSharing.shareIntent(context, "sales", "sales", export.fileName, "text/csv") { out -> out.write(("\uFEFF" + export.csv).toByteArray(Charsets.UTF_8)) })
+                context.startActivity(CacheFileSharing.shareIntent(context, "sales", export.fileName, "text/csv") { out -> out.write(Csv.fileBytes(export.csv)) })
                 viewModel.shared()
             } catch (e: IOException) {
                 viewModel.exportFailed(e)

@@ -7,6 +7,7 @@ import dagger.hilt.InstallIn
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import de.oswaldpitscheider.hivedirector.core.model.TimeEntry
+import de.oswaldpitscheider.hivedirector.core.model.calculation.Csv
 import de.oswaldpitscheider.hivedirector.core.model.calculation.TimeCsv
 import de.oswaldpitscheider.hivedirector.core.model.diagnostics.ErrorArea
 import de.oswaldpitscheider.hivedirector.core.model.diagnostics.ErrorLog
@@ -46,7 +47,7 @@ internal class CsvTimeExporter @Inject constructor(
             val dir = File(context.cacheDir, "time").apply { mkdirs() }
             val file = File(dir, "$name.csv")
             // A byte order mark lets a spreadsheet read the umlauts of the names right.
-            file.writeText("\uFEFF$text", Charsets.UTF_8)
+            file.writeBytes(Csv.fileBytes(text))
             log.step(Steps.HOURS_EXPORTED)
             file.absolutePath
         } catch (e: IOException) {

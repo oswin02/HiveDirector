@@ -28,7 +28,7 @@ class StringCheckTest(unittest.TestCase):
             "feature/stock/src/main/res/values/strings.xml": ['<string name="stock_title">Stock</string>\n'],
         })
 
-        self.assertEqual(["stock_title is in feature/sales, feature/stock"], string_check.problems(root))
+        self.assertEqual(["stock_title is in feature/sales, feature/stock"], string_check.duplicates(root))
 
     def test_plurals_count_as_names_too(self):
         root = self.repo({
@@ -36,7 +36,7 @@ class StringCheckTest(unittest.TestCase):
             "app/src/main/res/values/strings.xml": ['<string name="jars">Jars</string>\n'],
         })
 
-        self.assertEqual(["jars is in app, feature/sales"], string_check.problems(root))
+        self.assertEqual(["jars is in app, feature/sales"], string_check.duplicates(root))
 
     def test_the_same_name_in_the_languages_of_one_module_is_fine(self):
         root = self.repo({
@@ -44,9 +44,33 @@ class StringCheckTest(unittest.TestCase):
             "feature/sales/src/main/res/values-de/strings.xml": ['<string name="sales_title">Verkauf</string>\n'],
         })
 
-        self.assertEqual([], string_check.problems(root))
+        self.assertEqual([], string_check.duplicates(root))
 
-    def test_the_repository_has_no_string_name_twice(self):
+    def test_a_name_without_the_module_name_in_front_is_listed(self):
+        root = self.repo({
+            "feature/logbook/src/main/res/values/strings.xml": ['<string name="trip_date">Date</string>\n'],
+            "app/src/main/res/values/strings.xml": ['<string name="nav_more">More</string>\n', '<string name="app_name">HiveDirector</string>\n'],
+        })
+
+        self.assertEqual(
+            ["nav_more in app does not start with app_", "trip_date in feature/logbook does not start with logbook_"],
+            string_check.problems(root))
+
+    def test_the_core_modules_share_the_prefix_core(self):
+        root = self.repo({
+            "core/ui/src/main/res/values/strings.xml": ['<string name="core_save">Save</string>\n', '<string name="ui_delete">Delete</string>\n'],
+        })
+
+        self.assertEqual(["ui_delete in core/ui does not start with core_"], string_check.problems(root))
+
+    def test_the_documented_names_of_the_sales_module_are_accepted(self):
+        root = self.repo({
+            "feature/sales/src/main/res/values/strings.xml": ['<string name="sale_date">Date</string>\n', '<string name="jars">Jars</string>\n'],
+        })
+
+        self.assertEqual(["jars in feature/sales does not start with sales_"], string_check.problems(root))
+
+    def test_the_repository_has_no_string_name_twice_or_without_its_module_prefix(self):
         self.assertEqual([], string_check.problems())
 
 

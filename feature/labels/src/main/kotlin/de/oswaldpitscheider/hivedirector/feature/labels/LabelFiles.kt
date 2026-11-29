@@ -10,7 +10,7 @@ import java.io.OutputStream
 internal object LabelFiles {
     /** The PDF in the app's cache, as a content URI other apps may read, wrapped in the share sheet. */
     fun shareIntent(context: Context, fileName: String, write: (OutputStream) -> Unit): Intent =
-        CacheFileSharing.shareIntent(context, authoritySuffix = "labels", folder = "labels", fileName = fileName, mimeType = PDF, write = write)
+        CacheFileSharing.shareIntent(context, folder = "labels", fileName = fileName, mimeType = PDF, write = write)
 
     /** Into a file chosen in the system file dialog. */
     fun save(context: Context, uri: Uri, write: (OutputStream) -> Unit) {

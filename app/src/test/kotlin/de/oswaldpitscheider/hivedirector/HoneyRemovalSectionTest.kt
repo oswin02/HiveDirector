@@ -123,8 +123,8 @@ class HoneyRemovalSectionTest {
 
     @Test
     fun `HV-14 the honey harvest overview has the symbol to scan removals`() {
-        composeRule.waitFor(hasText(text(R.string.nav_more)) and SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Tab)).performClick()
-        composeRule.waitFor(hasText(text(R.string.more_harvest))).performClick()
+        composeRule.waitFor(hasText(text(R.string.app_nav_more)) and SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Tab)).performClick()
+        composeRule.waitFor(hasText(text(R.string.app_more_harvest))).performClick()
 
         composeRule.waitFor(hasContentDescription(text(HarvestR.string.harvest_scan_removals)))
     }

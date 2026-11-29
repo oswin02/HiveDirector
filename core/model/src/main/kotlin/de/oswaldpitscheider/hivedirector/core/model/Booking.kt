@@ -26,7 +26,6 @@ data class Booking(
         const val MAX_AMOUNT_CENTS = 99_999_999
         const val DESCRIPTION_MAX_LENGTH = 60
         const val MAX_VAT_PERMILLE = 1000
-        const val MAX_RECEIPTS = 5
     }
 }
 

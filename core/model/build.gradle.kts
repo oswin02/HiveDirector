@@ -1,5 +1,7 @@
 plugins {
     alias(libs.plugins.hivedirector.jvm.library)
+    // Fakes that the tests of this module and, through :core:testing, of other modules share.
+    `java-test-fixtures`
 }
 
 dependencies {

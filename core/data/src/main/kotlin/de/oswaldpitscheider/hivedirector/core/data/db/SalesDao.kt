@@ -76,9 +76,6 @@ interface SalesDao {
     @Query("SELECT * FROM sale_line WHERE saleId = :saleId AND " + VISIBLE_SALE_LINE + " ORDER BY rowid")
     fun observeVisibleLinesOfSale(saleId: UUID): Flow<List<SaleLineEntity>>
 
-    @Query("SELECT * FROM sale_line WHERE saleId = :saleId AND " + VISIBLE_SALE_LINE + " ORDER BY rowid")
-    suspend fun linesOfSale(saleId: UUID): List<SaleLineEntity>
-
     @Insert
     suspend fun insertLine(row: SaleLineEntity)
 

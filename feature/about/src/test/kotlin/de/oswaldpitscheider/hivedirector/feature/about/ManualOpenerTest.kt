@@ -54,7 +54,7 @@ class ManualOpenerTest {
         val view = launched.single()
         assertEquals(Intent.ACTION_VIEW, view.action)
         assertEquals("application/pdf", view.type)
-        assertEquals("${context.packageName}.manual", view.data!!.authority)
+        assertEquals("${context.packageName}.files", view.data!!.authority)
         assertEquals("PDF-de", view.text())
     }
 

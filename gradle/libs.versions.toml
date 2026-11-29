@@ -10,7 +10,6 @@ composeBom = "2026.09.00"
 activityCompose = "1.13.0"
 androidxCore = "1.19.1"
 junit = "6.1.3"
-mockk = "1.14.12"
 turbine = "1.2.1"
 coroutines = "1.11.0"
 serialization = "1.13.0"
@@ -76,7 +75,6 @@ junit-bom = { module = "org.junit:junit-bom", version.ref = "junit" }
 junit-jupiter = { module = "org.junit.jupiter:junit-jupiter" }
 junit-vintage-engine = { module = "org.junit.vintage:junit-vintage-engine" }
 junit-platform-launcher = { module = "org.junit.platform:junit-platform-launcher" }
-mockk = { module = "io.mockk:mockk", version.ref = "mockk" }
 turbine = { module = "app.cash.turbine:turbine", version.ref = "turbine" }
 kotlinx-coroutines-test = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-test", version.ref = "coroutines" }
 robolectric = { module = "org.robolectric:robolectric", version.ref = "robolectric" }
@@ -115,5 +113,6 @@ cyclonedx = { id = "org.cyclonedx.bom", version.ref = "cyclonedx" }
 hivedirector-android-application = { id = "hivedirector.android.application" }
 hivedirector-android-library = { id = "hivedirector.android.library" }
 hivedirector-android-compose = { id = "hivedirector.android.compose" }
+hivedirector-android-feature = { id = "hivedirector.android.feature" }
 hivedirector-jvm-library = { id = "hivedirector.jvm.library" }
 hivedirector-hilt = { id = "hivedirector.hilt" }

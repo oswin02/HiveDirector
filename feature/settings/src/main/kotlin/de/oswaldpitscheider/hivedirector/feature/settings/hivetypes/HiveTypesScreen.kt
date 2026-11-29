@@ -16,8 +16,6 @@ import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -28,7 +26,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
@@ -43,6 +40,7 @@ import de.oswaldpitscheider.hivedirector.core.model.OwnHiveType
 import de.oswaldpitscheider.hivedirector.core.model.calculation.HiveTypeChoice
 import de.oswaldpitscheider.hivedirector.core.model.calculation.HiveTypePrefixes
 import de.oswaldpitscheider.hivedirector.core.model.validation.ValidationError
+import de.oswaldpitscheider.hivedirector.core.ui.component.AddAction
 import de.oswaldpitscheider.hivedirector.core.ui.component.AppTopBar
 import de.oswaldpitscheider.hivedirector.core.ui.component.ConfirmDeleteDialog
 import de.oswaldpitscheider.hivedirector.core.ui.component.FormTextField
@@ -64,9 +62,7 @@ internal fun HiveTypesScreen(onBack: () -> Unit, viewModel: HiveTypesViewModel =
     ReadableScaffold(
         topBar = {
             AppTopBar(stringResource(R.string.settings_hive_types), onBack = onBack) {
-                IconButton(onClick = viewModel::startAdd) {
-                    Icon(painterResource(UiR.drawable.ic_add), stringResource(R.string.settings_own_hive_types_add))
-                }
+                AddAction(stringResource(R.string.settings_own_hive_types_add), viewModel::startAdd)
             }
         },
     ) { padding ->

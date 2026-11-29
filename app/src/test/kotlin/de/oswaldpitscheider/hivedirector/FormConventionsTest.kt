@@ -44,13 +44,13 @@ class FormConventionsTest {
     private fun text(resId: Int) = composeRule.activity.getString(resId)
 
     private fun openMore() {
-        composeRule.waitFor(hasText(text(R.string.nav_more)) and SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Tab)).performClick()
+        composeRule.waitFor(hasText(text(R.string.app_nav_more)) and SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Tab)).performClick()
     }
 
     @Test
     fun `LF-16 saving the label page in the settings is confirmed with a message`() {
         openMore()
-        composeRule.waitFor(hasText(text(R.string.more_settings))).performClick()
+        composeRule.waitFor(hasText(text(R.string.app_more_settings))).performClick()
         composeRule.waitFor(hasSetTextAction() and hasText(text(SettingsR.string.settings_labels_margin))).performScrollTo()
             .performTextReplacement("12")
 

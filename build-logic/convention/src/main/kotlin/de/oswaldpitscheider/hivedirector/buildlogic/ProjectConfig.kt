@@ -39,7 +39,6 @@ internal fun Project.configureUnitTesting() {
     dependencies {
         add("testImplementation", platform(libs.findLibrary("junit-bom").get()))
         add("testImplementation", libs.findLibrary("junit-jupiter").get())
-        add("testImplementation", libs.findLibrary("mockk").get())
         add("testImplementation", libs.findLibrary("turbine").get())
         add("testImplementation", libs.findLibrary("kotlinx-coroutines-test").get())
         add("testRuntimeOnly", libs.findLibrary("junit-platform-launcher").get())

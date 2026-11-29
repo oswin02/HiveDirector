@@ -63,12 +63,12 @@ class BusinessStartViewModel @Inject constructor(
 /** The modules of the business area, in order; Time (TT), Logbook (VL), Income and expenses (MO), Sales (SA) and Stock (ST). */
 object BusinessEntries {
     val all: List<BusinessEntry> = listOf(
-        BusinessEntry(R.string.business_time, TimeRoute),
-        BusinessEntry(R.string.business_logbook, LogbookRoute),
-        BusinessEntry(R.string.business_money, MoneyRoute),
-        BusinessEntry(R.string.business_sales, SalesRoute),
-        BusinessEntry(R.string.business_stock, StockRoute()),
-        BusinessEntry(R.string.business_evaluations, EvaluationsRoute),
+        BusinessEntry(R.string.app_business_time, TimeRoute),
+        BusinessEntry(R.string.app_business_logbook, LogbookRoute),
+        BusinessEntry(R.string.app_business_money, MoneyRoute),
+        BusinessEntry(R.string.app_business_sales, SalesRoute),
+        BusinessEntry(R.string.app_business_stock, StockRoute()),
+        BusinessEntry(R.string.app_business_evaluations, EvaluationsRoute),
     )
 }
 

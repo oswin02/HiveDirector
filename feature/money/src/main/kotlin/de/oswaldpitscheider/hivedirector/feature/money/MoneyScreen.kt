@@ -67,7 +67,7 @@ internal fun MoneyScreen(
     // MO-09: the finished file goes to the share sheet, once; a failure says so.
     LaunchedEffect(state.shareAddress) {
         state.shareAddress?.let { path ->
-            context.startActivity(CacheFileSharing.shareFile(context, "money", File(path), "application/zip"))
+            context.startActivity(CacheFileSharing.shareFile(context, File(path), "application/zip"))
             viewModel.shared()
         }
     }

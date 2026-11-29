@@ -7,6 +7,7 @@ import dagger.hilt.InstallIn
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import de.oswaldpitscheider.hivedirector.core.model.Trip
+import de.oswaldpitscheider.hivedirector.core.model.calculation.Csv
 import de.oswaldpitscheider.hivedirector.core.model.calculation.TripCsv
 import de.oswaldpitscheider.hivedirector.core.model.calculation.TripTotals
 import de.oswaldpitscheider.hivedirector.core.model.diagnostics.ErrorArea
@@ -50,7 +51,7 @@ internal class FileTripExporter @Inject constructor(
                         R.string.logbook_csv_purpose, R.string.logbook_csv_start, R.string.logbook_csv_end, R.string.logbook_csv_km,
                     ).map(context::getString)
                     // A byte order mark lets a spreadsheet read the umlauts of the names right.
-                    file.writeText("\uFEFF" + TripCsv.of(header, trips, person, vehicle, apiary), Charsets.UTF_8)
+                    file.writeBytes(Csv.fileBytes(TripCsv.of(header, trips, person, vehicle, apiary)))
                 }
                 TripFormat.PDF -> {
                     val rows = trips.sortedBy { it.date }.map { trip ->

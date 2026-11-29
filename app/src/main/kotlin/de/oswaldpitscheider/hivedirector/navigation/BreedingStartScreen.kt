@@ -28,7 +28,7 @@ internal fun BreedingStartRoute(onOpen: (NavKey) -> Unit, viewModel: BreedingSta
 
 @Composable
 internal fun BreedingStartScreen(modules: List<BreedingModule>, onOpen: (NavKey) -> Unit) {
-    ReadableScaffold(topBar = { AppTopBar(stringResource(R.string.nav_breeding)) }) { padding ->
+    ReadableScaffold(topBar = { AppTopBar(stringResource(R.string.app_nav_breeding)) }) { padding ->
         Column(Modifier.padding(padding).verticalScroll(rememberScrollState())) {
             modules.forEach { module ->
                 ListItem(

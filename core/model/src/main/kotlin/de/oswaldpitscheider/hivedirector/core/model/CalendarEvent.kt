@@ -26,9 +26,6 @@ data class CalendarEvent(
     /** The last day of the event. */
     val lastDate: LocalDate get() = endDate ?: startDate
 
-    /** Whether the event takes place on [day] (CA-10). */
-    fun isOn(day: LocalDate): Boolean = !day.isBefore(startDate) && !day.isAfter(lastDate)
-
     companion object {
         const val TITLE_MAX_LENGTH = 60
         const val MAX_SPAN_DAYS = 366L

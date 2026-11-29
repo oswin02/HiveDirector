@@ -152,5 +152,5 @@ private fun purchaseDetails(row: RegisterPurchaseRow): String = listOfNotNull(
 
 /** TR-05: hands the PDF from the cache to the share sheet through the provider of this module. */
 private fun sharePdf(context: Context, file: File) {
-    context.startActivity(CacheFileSharing.shareFile(context, "register", file, "application/pdf"))
+    context.startActivity(CacheFileSharing.shareFile(context, file, "application/pdf"))
 }

@@ -112,6 +112,8 @@ Each file records one decision that shaped the project, with the alternatives th
 | [0103](0103-nearest-apiary-within-500-metres.md) | The nearest apiary within 500 m is chosen by one tap, wherever an apiary is chosen | accepted |
 | [0104](0104-map-with-openstreetmap-tiles-used-lightly.md) | A map with the tiles of the OpenStreetMap server, used lightly | accepted |
 | [0105](0105-weather-stations-on-a-map-in-the-station-choice.md) | Weather stations on a map in the station choice | accepted |
+| [0106](0106-convention-plugin-for-feature-modules.md) | A convention plugin for feature modules | accepted |
+| [0107](0107-one-file-provider-for-the-cache.md) | One FileProvider for the files in the cache | accepted |
 
 ## Writing a New Record
 - File name: `NNNN-short-title.md`, numbered in order. Numbers are never reused.

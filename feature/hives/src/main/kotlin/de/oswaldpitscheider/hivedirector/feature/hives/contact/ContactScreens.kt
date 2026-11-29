@@ -24,6 +24,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import de.oswaldpitscheider.hivedirector.core.ui.component.AddAction
 import de.oswaldpitscheider.hivedirector.core.ui.component.AppTopBar
 import de.oswaldpitscheider.hivedirector.core.ui.component.ConfirmDeleteDialog
 import de.oswaldpitscheider.hivedirector.core.ui.component.FormActions
@@ -47,7 +48,7 @@ internal fun ContactsScreen(
     ReadableScaffold(
         topBar = {
             AppTopBar(stringResource(R.string.hives_contacts), onBack) {
-                IconButton(onClick = onAdd) { Icon(painterResource(UiR.drawable.ic_add), stringResource(R.string.hives_contact_add)) }
+                AddAction(stringResource(R.string.hives_contact_add), onAdd)
             }
         },
     ) { padding ->

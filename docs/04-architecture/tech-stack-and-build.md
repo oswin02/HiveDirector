@@ -33,7 +33,7 @@ The exact versions live in [`gradle/libs.versions.toml`](../../gradle/libs.versi
 | QR generation | ZXing core, used in `:core:ui` ([ADR 0006](../07-decisions/0006-library-choices.md)) | in place |
 | QR scanning | CameraX + Google ML Kit Barcode Scanning, model built into the app ([ADR 0023](../07-decisions/0023-google-play.md)) | in place |
 | PDF | `android.graphics.pdf.PdfDocument` (platform API, no extra library) | in place |
-| Sharing files | AndroidX Core `FileProvider` in `:core:ui`: `CacheFileSharing` for the files the app makes (PDF, CSV, ZIP, e.g. labels, register, logbook, bookings and the error report), `AttachmentSharing` for stored photos, receipts and reports | in place |
+| Sharing files | AndroidX Core `FileProvider` in `:core:ui`, two providers ([ADR 0107](../07-decisions/0107-one-file-provider-for-the-cache.md)): `CacheFileSharing` for the files the app makes in its cache (PDF, CSV, ZIP, e.g. labels, register, logbook, bookings, the manual and the error report), `AttachmentSharing` for stored photos, receipts and reports | in place |
 | Map | MapLibre Native for Android in `:feature:map` (the map view) and `:core:data` (start-up, cache), with the tiles of the OpenStreetMap server ([ADR 0104](../07-decisions/0104-map-with-openstreetmap-tiles-used-lightly.md)) | in place |
 | Map tile requests | OkHttp, handed to MapLibre in `:core:data` so that every request names the app ([ADR 0104](../07-decisions/0104-map-with-openstreetmap-tiles-used-lightly.md)) | in place |
 | Other internet access | `HttpURLConnection` (platform API, no extra library) in `:core:data`: weather data from the Open Data Hub ([ADR 0100](../07-decisions/0100-weather-data-from-the-open-data-hub-in-steps.md)) and the look-up of a shared Google Maps short link ([ADR 0052](../07-decisions/0052-google-maps-short-links-are-looked-up-when-shared.md)) | in place |
@@ -46,7 +46,7 @@ The exact versions live in [`gradle/libs.versions.toml`](../../gradle/libs.versi
 | Purpose | Library |
 |---|---|
 | Test framework | JUnit 6 (Jupiter); JUnit 4 vintage engine for Robolectric |
-| Mocking | MockK |
+| Test doubles | Hand-written fakes; no mocking library |
 | Flow testing | Turbine |
 | Coroutines | kotlinx-coroutines-test |
 | Android on the JVM | Robolectric, AndroidX Test core and ext-junit |
@@ -68,6 +68,7 @@ The exact versions live in [`gradle/libs.versions.toml`](../../gradle/libs.versi
 | `hivedirector.android.compose` | Compose compiler plugin, Compose BOM, UI, Material 3, tooling. Apply after one of the two above. |
 | `hivedirector.jvm.library` | Kotlin/JVM plugin, Java 17, JUnit 6 test setup |
 | `hivedirector.hilt` | KSP, Hilt, Hilt testing |
+| `hivedirector.android.feature` | For `feature/*`: the library, Compose and Hilt plugins above, the namespace from the module name, Navigation 3 (`api`), the Compose lifecycle runtime and the Hilt ViewModel for Compose. Dependencies on other modules stay in the module's build file ([ADR 0106](../07-decisions/0106-convention-plugin-for-feature-modules.md)). |
 
 - SDK and JVM levels are defined once in `ProjectConfig` in `build-logic`.
 - All Android test tasks run on the JUnit Platform; Robolectric gets `--add-exports`/`--add-opens` for `java.base/jdk.internal.access`.

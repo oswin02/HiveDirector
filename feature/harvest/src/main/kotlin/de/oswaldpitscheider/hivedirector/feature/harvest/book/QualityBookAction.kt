@@ -68,5 +68,5 @@ internal fun QualityBookAction(open: Boolean, onOpened: () -> Unit, viewModel: Q
 
 /** The share sheet is a chooser, which Android always shows, as for the register and the logbook. */
 private fun share(context: Context, file: File) {
-    context.startActivity(CacheFileSharing.shareFile(context, "qualitybook", file, "application/pdf"))
+    context.startActivity(CacheFileSharing.shareFile(context, file, "application/pdf"))
 }

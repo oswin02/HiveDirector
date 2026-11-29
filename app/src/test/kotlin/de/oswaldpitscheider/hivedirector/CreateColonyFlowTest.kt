@@ -98,7 +98,7 @@ class CreateColonyFlowTest {
     @Test
     fun `QR-25 and QR-27 scanning a new label sets up the hive with a new colony, which opens`() {
         code = QrCode.encode(HiveNumber("V-007"), UUID.randomUUID())
-        composeRule.onNode(hasContentDescription(text(R.string.scan_hive))).performClick()
+        composeRule.onNode(hasContentDescription(text(R.string.app_scan_hive))).performClick()
 
         composeRule.waitForText(composeRule.activity.getString(ScannerR.string.scanner_new_hive_title, "V-007"))
         composeRule.onNode(hasText(text(ScannerR.string.scanner_new_hive_new_colony))).assertIsSelected()

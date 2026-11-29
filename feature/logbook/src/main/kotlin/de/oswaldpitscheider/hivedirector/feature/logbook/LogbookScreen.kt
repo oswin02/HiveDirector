@@ -176,5 +176,5 @@ private fun TripItem(row: TripRow, showPerson: Boolean, onClick: () -> Unit) {
 
 private fun shareFile(context: Context, file: File) {
     val type = if (file.extension == "pdf") "application/pdf" else "text/csv"
-    context.startActivity(CacheFileSharing.shareFile(context, "logbook", file, type))
+    context.startActivity(CacheFileSharing.shareFile(context, file, type))
 }

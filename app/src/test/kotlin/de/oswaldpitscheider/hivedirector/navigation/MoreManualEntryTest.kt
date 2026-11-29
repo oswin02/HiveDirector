@@ -35,7 +35,7 @@ class MoreManualEntryTest {
         show()
 
         composeRule.onNodeWithText("User manual").performScrollTo().assertIsDisplayed()
-        composeRule.onNodeWithText(text(R.string.more_manual)).performClick()
+        composeRule.onNodeWithText(text(R.string.app_more_manual)).performClick()
         assertEquals(1, opened)
     }
 

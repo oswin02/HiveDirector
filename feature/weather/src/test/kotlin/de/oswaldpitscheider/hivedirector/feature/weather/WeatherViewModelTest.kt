@@ -8,8 +8,10 @@ import de.oswaldpitscheider.hivedirector.core.model.weather.FetchProgress
 import de.oswaldpitscheider.hivedirector.core.model.weather.WeatherDownloader
 import de.oswaldpitscheider.hivedirector.core.model.weather.WeatherResult
 import de.oswaldpitscheider.hivedirector.core.model.weather.YearSlots
+import de.oswaldpitscheider.hivedirector.core.testing.FakeCacheStore
 import de.oswaldpitscheider.hivedirector.core.testing.FakeErrorLog
 import de.oswaldpitscheider.hivedirector.core.testing.FakeSettingsRepository
+import de.oswaldpitscheider.hivedirector.core.testing.FakeWeatherSource
 import de.oswaldpitscheider.hivedirector.core.testing.MainDispatcherExtension
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest

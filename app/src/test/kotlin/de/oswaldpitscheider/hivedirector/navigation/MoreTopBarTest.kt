@@ -29,9 +29,9 @@ class MoreTopBarTest {
 
     @Test
     fun `LF-02 the More tab has its own tinted top bar like the other tabs`() {
-        val more = composeRule.activity.getString(R.string.nav_more)
+        val more = composeRule.activity.getString(R.string.app_nav_more)
         composeRule.onNode(hasText(more)).performClick()
-        composeRule.waitForText(composeRule.activity.getString(R.string.more_settings))
+        composeRule.waitForText(composeRule.activity.getString(R.string.app_more_settings))
 
         // Once in the bottom bar, once as the title of the top bar.
         assertEquals(2, composeRule.onAllNodes(hasText(more)).fetchSemanticsNodes().size)

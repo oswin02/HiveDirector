@@ -36,10 +36,10 @@ import de.oswaldpitscheider.hivedirector.core.ui.layout.ReadableScaffold
 internal fun VehiclesScreen(onBack: () -> Unit, viewModel: VehiclesViewModel = hiltViewModel()) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     ReadableScaffold(
-        topBar = { AppTopBar(stringResource(R.string.vehicles_title), onBack = onBack) { AddAction(stringResource(R.string.vehicles_add), onClick = viewModel::startAdding) } },
+        topBar = { AppTopBar(stringResource(R.string.logbook_vehicles_title), onBack = onBack) { AddAction(stringResource(R.string.logbook_vehicles_add), onClick = viewModel::startAdding) } },
     ) { padding ->
         LazyColumn(Modifier.padding(padding), contentPadding = PaddingValues(vertical = 8.dp)) {
-            if (state.vehicles.isEmpty()) item { Text(stringResource(R.string.vehicles_empty), Modifier.padding(16.dp)) }
+            if (state.vehicles.isEmpty()) item { Text(stringResource(R.string.logbook_vehicles_empty), Modifier.padding(16.dp)) }
             items(state.vehicles, key = { it.meta.id }) { vehicle -> VehicleItem(vehicle, viewModel) }
         }
     }
@@ -52,7 +52,7 @@ private fun VehicleItem(vehicle: Vehicle, viewModel: VehiclesViewModel) {
         ListItem(
             headlineContent = { Text(vehicle.name) },
             supportingContent = {
-                val parts = listOfNotNull(vehicle.plate, stringResource(R.string.vehicles_inactive).takeIf { !vehicle.active })
+                val parts = listOfNotNull(vehicle.plate, stringResource(R.string.logbook_vehicles_inactive).takeIf { !vehicle.active })
                 if (parts.isNotEmpty()) Text(parts.joinToString(" · "))
             },
         )
@@ -67,17 +67,17 @@ private fun VehicleDialog(edit: VehicleEdit, error: ValidationError?, viewModel:
     var active by remember(edit) { mutableStateOf(edit.active) }
     AlertDialog(
         onDismissRequest = viewModel::cancelEditing,
-        title = { Text(stringResource(if (edit.id == null) R.string.vehicles_add else UiR.string.core_ui_edit)) },
+        title = { Text(stringResource(if (edit.id == null) R.string.logbook_vehicles_add else UiR.string.core_ui_edit)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 FormTextField(
-                    label = stringResource(R.string.vehicles_name),
+                    label = stringResource(R.string.logbook_vehicles_name),
                     value = name,
                     onValueChange = { name = it },
-                    error = error?.let { stringResource(if (it == ValidationError.NAME_TOO_LONG) R.string.vehicles_error_name_too_long else R.string.vehicles_error_name_missing) },
+                    error = error?.let { stringResource(if (it == ValidationError.NAME_TOO_LONG) R.string.logbook_vehicles_error_name_too_long else R.string.logbook_vehicles_error_name_missing) },
                 )
-                FormTextField(stringResource(R.string.vehicles_plate), plate, { plate = it })
-                if (edit.id != null) SwitchRow(stringResource(R.string.vehicles_active), active, { active = it })
+                FormTextField(stringResource(R.string.logbook_vehicles_plate), plate, { plate = it })
+                if (edit.id != null) SwitchRow(stringResource(R.string.logbook_vehicles_active), active, { active = it })
             }
         },
         confirmButton = { TextButton(onClick = { viewModel.save(edit.id, name, plate, active.takeIf { edit.id != null }) }) { Text(stringResource(UiR.string.core_ui_save)) } },

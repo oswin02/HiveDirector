@@ -1,11 +1,5 @@
 plugins {
-    alias(libs.plugins.hivedirector.android.library)
-    alias(libs.plugins.hivedirector.android.compose)
-    alias(libs.plugins.hivedirector.hilt)
-}
-
-android {
-    namespace = "de.oswaldpitscheider.hivedirector.feature.map"
+    alias(libs.plugins.hivedirector.android.feature)
 }
 
 dependencies {
@@ -16,10 +10,7 @@ dependencies {
     // Only the map view; start-up, tile requests and the cache are in :core:data (ADR 0104).
     implementation(libs.maplibre.android)
     implementation(libs.androidx.core)
-    api(libs.androidx.navigation3.runtime)
     implementation(libs.androidx.activity.compose)
-    implementation(libs.androidx.lifecycle.runtime.compose)
-    implementation(libs.androidx.hilt.lifecycle.viewmodel.compose)
 
     testImplementation(projects.core.testing)
     testImplementation(libs.androidx.compose.ui.test.junit4)

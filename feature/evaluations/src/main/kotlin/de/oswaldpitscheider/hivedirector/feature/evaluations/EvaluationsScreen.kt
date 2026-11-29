@@ -1,5 +1,6 @@
 package de.oswaldpitscheider.hivedirector.feature.evaluations
 
+import de.oswaldpitscheider.hivedirector.core.model.calculation.Csv
 import de.oswaldpitscheider.hivedirector.core.ui.component.LineChart
 import de.oswaldpitscheider.hivedirector.core.ui.component.BarGroup
 import de.oswaldpitscheider.hivedirector.core.ui.component.BarChart
@@ -67,7 +68,7 @@ internal fun EvaluationsScreen(onBack: () -> Unit, onOpenSync: () -> Unit, viewM
             try {
                 val csv = EvaluationCsv.of(rows)
                 context.startActivity(
-                    CacheFileSharing.shareIntent(context, "evaluations", "evaluations", "$name.csv", "text/csv") { out -> out.write(("\uFEFF" + csv).toByteArray(Charsets.UTF_8)) },
+                    CacheFileSharing.shareIntent(context, "evaluations", "$name.csv", "text/csv") { out -> out.write(Csv.fileBytes(csv)) },
                 )
                 viewModel.csvShared()
             } catch (e: IOException) {

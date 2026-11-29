@@ -34,17 +34,17 @@ class BreedingStartViewModel @Inject constructor(
     val state: StateFlow<List<BreedingModule>> = combine(queens.observeAll(), formations.observeAll()) { queenList, formationList ->
         val year = clock.now().atZone(zones.zone()).year
         listOf(
-            BreedingModule(R.string.breeding_queens, QueensRoute, queenList.count { it.status == QueenStatus.ACTIVE }),
-            BreedingModule(R.string.breeding_formation, ColonyFormationRoute(), null),
-            BreedingModule(R.string.breeding_formed, FormedColoniesRoute, formationList.count { it.date.year == year }),
+            BreedingModule(R.string.app_breeding_queens, QueensRoute, queenList.count { it.status == QueenStatus.ACTIVE }),
+            BreedingModule(R.string.app_breeding_formation, ColonyFormationRoute(), null),
+            BreedingModule(R.string.app_breeding_formed, FormedColoniesRoute, formationList.count { it.date.year == year }),
         )
     }.stateIn(
         viewModelScope,
         SharingStarted.WhileSubscribed(5_000),
         listOf(
-            BreedingModule(R.string.breeding_queens, QueensRoute, 0),
-            BreedingModule(R.string.breeding_formation, ColonyFormationRoute(), null),
-            BreedingModule(R.string.breeding_formed, FormedColoniesRoute, 0),
+            BreedingModule(R.string.app_breeding_queens, QueensRoute, 0),
+            BreedingModule(R.string.app_breeding_formation, ColonyFormationRoute(), null),
+            BreedingModule(R.string.app_breeding_formed, FormedColoniesRoute, 0),
         ),
     )
 }

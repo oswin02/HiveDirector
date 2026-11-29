@@ -22,6 +22,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import de.oswaldpitscheider.hivedirector.core.model.Template
+import de.oswaldpitscheider.hivedirector.core.ui.component.AddAction
 import de.oswaldpitscheider.hivedirector.core.ui.component.AppTopBar
 import de.oswaldpitscheider.hivedirector.core.ui.layout.ReadableScaffold
 import de.oswaldpitscheider.hivedirector.core.ui.state.EmptyMessage
@@ -42,9 +43,7 @@ internal fun TemplateListScreen(onOpen: (UUID?) -> Unit, onScan: () -> Unit, onB
                 IconButton(onClick = onScan) {
                     Icon(painterResource(UiR.drawable.ic_qr_code_scanner), stringResource(R.string.templates_scan_with_template))
                 }
-                IconButton(onClick = { onOpen(null) }) {
-                    Icon(painterResource(UiR.drawable.ic_add), stringResource(R.string.templates_add))
-                }
+                AddAction(stringResource(R.string.templates_add), { onOpen(null) })
             }
         },
     ) { padding ->

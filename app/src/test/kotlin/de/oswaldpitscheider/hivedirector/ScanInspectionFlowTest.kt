@@ -97,7 +97,7 @@ class ScanInspectionFlowTest {
 
     @Test
     fun `QR-55 the first scan asks for the consent, then the scan works`() {
-        composeRule.onNode(hasContentDescription(text(R.string.scan_hive))).performClick()
+        composeRule.onNode(hasContentDescription(text(R.string.app_scan_hive))).performClick()
 
         composeRule.waitForText(text(ScannerR.string.scanner_consent_why))
         composeRule.onNode(hasText(text(ScannerR.string.scanner_consent_agree))).performClick()
@@ -109,7 +109,7 @@ class ScanInspectionFlowTest {
     fun `IN-08 and QR-22 a scanned hive leads to a new inspection of its colony in one tap`() {
         // The beekeeper has agreed to the data of the scanning library before (QR-55).
         composeRule.seed { settings.setScannerConsent(true) }
-        composeRule.onNode(hasContentDescription(text(R.string.scan_hive))).performClick()
+        composeRule.onNode(hasContentDescription(text(R.string.app_scan_hive))).performClick()
 
         // One tap after the scan: the inspection of the colony living in the hive.
         composeRule.waitForText(text(InspectionsR.string.inspections_add))

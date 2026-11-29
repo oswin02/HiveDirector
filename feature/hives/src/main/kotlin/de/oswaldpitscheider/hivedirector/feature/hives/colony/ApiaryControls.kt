@@ -4,26 +4,18 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.Button
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import de.oswaldpitscheider.hivedirector.core.ui.component.MenuEntry
+import de.oswaldpitscheider.hivedirector.core.ui.component.MoreMenu
 import de.oswaldpitscheider.hivedirector.feature.hives.R
 import de.oswaldpitscheider.hivedirector.feature.hives.migrate.MigrateSource
 import java.util.UUID
-import de.oswaldpitscheider.hivedirector.core.ui.R as UiR
 
 /** What a colony list does with selected colonies (WA-08 to WA-10, WA-19) and at an apiary; the screens belong to other features. */
 class SelectingActions(
@@ -54,28 +46,27 @@ internal fun ColonyListMenu(
     onMigrate: (MigrateSource) -> Unit,
     onSelectAll: () -> Unit,
 ) {
-    var open by remember { mutableStateOf(false) }
-    IconButton(onClick = { open = true }) {
-        Icon(painterResource(UiR.drawable.ic_more_vert), stringResource(UiR.string.core_ui_more_actions))
-    }
-    DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
-        @Composable
-        fun item(text: Int, action: () -> Unit) =
-            DropdownMenuItem(text = { Text(stringResource(text)) }, onClick = { open = false; action() })
+    @Composable
+    fun item(text: Int, action: () -> Unit) = MenuEntry(stringResource(text), onClick = action)
+    MoreMenu(
         if (apiaryId != null) {
-            onEditApiary?.let { item(R.string.hives_apiary_edit, it) }
-            item(R.string.hives_apiary_add_task) { selecting.addTask(apiaryId) }
-            item(R.string.hives_migrate) { onMigrate(MigrateSource.Apiary(apiaryId)) }
-            item(R.string.hives_selection_all, onSelectAll)
-            item(R.string.hives_selection_scan) { selecting.scan(apiaryId) }
-            item(R.string.hives_move_by_scan) { selecting.moveByScan(apiaryId) }
-            item(R.string.hives_scan_with_template, selecting.scanWithTemplate)
-            item(R.string.hives_scan_removals, selecting.scanRemovals)
+            listOfNotNull(
+                onEditApiary?.let { item(R.string.hives_apiary_edit, it) },
+                item(R.string.hives_apiary_add_task) { selecting.addTask(apiaryId) },
+                item(R.string.hives_migrate) { onMigrate(MigrateSource.Apiary(apiaryId)) },
+                item(R.string.hives_selection_all, onSelectAll),
+                item(R.string.hives_selection_scan) { selecting.scan(apiaryId) },
+                item(R.string.hives_move_by_scan) { selecting.moveByScan(apiaryId) },
+                item(R.string.hives_scan_with_template, selecting.scanWithTemplate),
+                item(R.string.hives_scan_removals, selecting.scanRemovals),
+            )
         } else {
-            item(R.string.hives_selection_all_shown, onSelectAll)
-            item(R.string.hives_scan_removals, selecting.scanRemovals)
-        }
-    }
+            listOf(
+                item(R.string.hives_selection_all_shown, onSelectAll),
+                item(R.string.hives_scan_removals, selecting.scanRemovals),
+            )
+        },
+    )
 }
 
 /** WA-06: what is done today at this apiary. */

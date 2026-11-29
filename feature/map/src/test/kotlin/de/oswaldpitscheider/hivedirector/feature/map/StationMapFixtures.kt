@@ -4,12 +4,12 @@ import de.oswaldpitscheider.hivedirector.core.model.Clock
 import de.oswaldpitscheider.hivedirector.core.model.weather.StationMeasurements
 import de.oswaldpitscheider.hivedirector.core.model.weather.StationYear
 import de.oswaldpitscheider.hivedirector.core.model.weather.WeatherCache
-import de.oswaldpitscheider.hivedirector.core.model.weather.WeatherCacheStore
 import de.oswaldpitscheider.hivedirector.core.model.weather.WeatherDownloader
 import de.oswaldpitscheider.hivedirector.core.model.weather.WeatherResult
 import de.oswaldpitscheider.hivedirector.core.model.weather.WeatherSource
 import de.oswaldpitscheider.hivedirector.core.model.weather.WeatherStation
 import de.oswaldpitscheider.hivedirector.core.testing.FakeApiaryRepository
+import de.oswaldpitscheider.hivedirector.core.testing.FakeCacheStore
 import de.oswaldpitscheider.hivedirector.core.testing.apiary
 import java.time.Instant
 import java.time.LocalDate
@@ -29,18 +29,6 @@ class CountingWeatherSource : WeatherSource {
     }
 }
 
-class HeldCache(var cache: WeatherCache) : WeatherCacheStore {
-    override suspend fun load() = cache
-
-    override suspend fun save(cache: WeatherCache) {
-        this.cache = cache
-    }
-
-    override suspend fun clear() {
-        cache = WeatherCache.EMPTY
-    }
-}
-
 /** Bozen, with days held and an apiary next to it; Lana; Brixen; far Sterzing, Schlanders and Meran. */
 class StationMapFakes {
     private fun station(code: String, de: String, italian: String, latitude: Double, longitude: Double) =
@@ -56,7 +44,7 @@ class StationMapFakes {
     )
     private val day = LocalDate.of(2026, 6, 9)
     val source = CountingWeatherSource()
-    val store = HeldCache(
+    val store = FakeCacheStore(
         // An old list: the choice would renew it, the map must not (AM-16).
         WeatherCache(stations = stations, stationsFetchedAt = Instant.parse("2025-01-01T00:00:00Z"))
             .withYear("S1", 2026, StationYear(means = mapOf(day to 12.5), fetchedThrough = day)),

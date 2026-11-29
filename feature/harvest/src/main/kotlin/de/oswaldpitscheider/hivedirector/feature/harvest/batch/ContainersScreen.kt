@@ -27,6 +27,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import de.oswaldpitscheider.hivedirector.core.model.validation.ValidationError
+import de.oswaldpitscheider.hivedirector.core.ui.component.AddAction
 import de.oswaldpitscheider.hivedirector.core.ui.component.AppTopBar
 import de.oswaldpitscheider.hivedirector.core.ui.component.ConfirmDeleteDialog
 import de.oswaldpitscheider.hivedirector.core.ui.component.DropdownField
@@ -68,9 +69,7 @@ internal fun ContainersScreen(
                     IconButton(onClick = { onPrintLabels(null) }) {
                         Icon(painterResource(UiR.drawable.ic_print), stringResource(R.string.harvest_container_labels_in_advance))
                     }
-                    IconButton(onClick = viewModel::startAdd) {
-                        Icon(painterResource(UiR.drawable.ic_add), stringResource(R.string.harvest_container_add))
-                    }
+                    AddAction(stringResource(R.string.harvest_container_add), viewModel::startAdd)
                 }
             }
         },

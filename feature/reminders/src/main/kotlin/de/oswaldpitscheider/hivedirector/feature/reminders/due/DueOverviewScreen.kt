@@ -1,5 +1,6 @@
 package de.oswaldpitscheider.hivedirector.feature.reminders.due
 
+import de.oswaldpitscheider.hivedirector.core.ui.component.AddAction
 import de.oswaldpitscheider.hivedirector.core.ui.layout.ReadableScaffold
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -78,9 +79,7 @@ internal fun DueOverviewScreen(
     ReadableScaffold(
         topBar = {
             AppTopBar(stringResource(R.string.reminders_due_title)) {
-                IconButton(onClick = onAdd) {
-                    Icon(painterResource(UiR.drawable.ic_add), stringResource(R.string.reminders_task_add))
-                }
+                AddAction(stringResource(R.string.reminders_task_add), onAdd)
                 // RM-44, RM-46: rarely used, so in the menu; when the reminders are off, the card below offers switching on.
                 val entries = listOfNotNull(
                     MenuEntry(stringResource(R.string.reminders_display_period)) { periodOpen = true },

@@ -1,12 +1,9 @@
 package de.oswaldpitscheider.hivedirector.feature.scanner
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
@@ -15,12 +12,10 @@ import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
@@ -36,7 +31,6 @@ import de.oswaldpitscheider.hivedirector.core.model.calculation.HoneyRemovals
 import de.oswaldpitscheider.hivedirector.core.model.validation.ValidationError
 import de.oswaldpitscheider.hivedirector.core.ui.component.CountField
 import de.oswaldpitscheider.hivedirector.core.ui.format.formatKilograms
-import de.oswaldpitscheider.hivedirector.core.ui.component.AppTopBar
 import de.oswaldpitscheider.hivedirector.core.ui.component.BatchSummaryDialog
 import de.oswaldpitscheider.hivedirector.core.ui.component.DateField
 import de.oswaldpitscheider.hivedirector.core.ui.component.FormTextField
@@ -55,10 +49,8 @@ internal fun ScanRemovalScreen(onClose: () -> Unit, viewModel: ScanRemovalViewMo
     val haptics = LocalHapticFeedback.current
     LaunchedEffect(state.confirmations) { if (state.confirmations > 0) haptics.performHapticFeedback(HapticFeedbackType.Confirm) }
 
-    Scaffold(topBar = { AppTopBar(stringResource(R.string.scanner_removal_title), onBack = onClose) }) { padding ->
-        Box(Modifier.padding(padding).fillMaxSize()) {
-            if (state.scanning) Scanning(state, viewModel) else Setup(state, viewModel)
-        }
+    ScanFrame(R.string.scanner_removal_title, onClose) {
+        if (state.scanning) Scanning(state, viewModel) else Setup(state, viewModel)
     }
     state.pending?.let { pending -> EntryPanel(state, pending, viewModel) }
     state.notice?.let { notice -> NoticeDialog(noticeText(notice), onDismiss = viewModel::dismiss) }
@@ -100,19 +92,13 @@ private fun Setup(state: ScanRemovalState, viewModel: ScanRemovalViewModel) {
 
 @Composable
 private fun Scanning(state: ScanRemovalState, viewModel: ScanRemovalViewModel) {
-    CameraPermissionGate {
-        Box(Modifier.fillMaxSize()) {
-            ScanCamera(onCode = viewModel::onCode)
-            Column(
-                Modifier.align(Alignment.BottomCenter).fillMaxWidth().background(Color.Black.copy(alpha = 0.5f)).padding(16.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                Text(stringResource(R.string.scanner_removal_hint), color = Color.White, style = MaterialTheme.typography.bodyMedium)
-                state.lastSaved?.let {
-                    Text(stringResource(R.string.scanner_removal_last, colonyLabel(it.name)), color = Color.White, style = MaterialTheme.typography.titleMedium)
-                }
-                Button(onClick = viewModel::finish, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.scanner_select_done)) }
+    ScanView(viewModel::onCode) {
+        ScanPanel {
+            Text(stringResource(R.string.scanner_removal_hint), color = Color.White, style = MaterialTheme.typography.bodyMedium)
+            state.lastSaved?.let {
+                Text(stringResource(R.string.scanner_removal_last, colonyLabel(it.name)), color = Color.White, style = MaterialTheme.typography.titleMedium)
             }
+            Button(onClick = viewModel::finish, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.scanner_select_done)) }
         }
     }
 }

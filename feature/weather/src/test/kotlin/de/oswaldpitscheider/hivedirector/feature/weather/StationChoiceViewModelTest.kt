@@ -4,8 +4,10 @@ import de.oswaldpitscheider.hivedirector.core.model.weather.ChosenStation
 import de.oswaldpitscheider.hivedirector.core.model.weather.WeatherDownloader
 import de.oswaldpitscheider.hivedirector.core.model.weather.WeatherResult
 import de.oswaldpitscheider.hivedirector.core.testing.FakeApiaryRepository
+import de.oswaldpitscheider.hivedirector.core.testing.FakeCacheStore
 import de.oswaldpitscheider.hivedirector.core.testing.FakeErrorLog
 import de.oswaldpitscheider.hivedirector.core.testing.FakeSettingsRepository
+import de.oswaldpitscheider.hivedirector.core.testing.FakeWeatherSource
 import de.oswaldpitscheider.hivedirector.core.testing.MainDispatcherExtension
 import de.oswaldpitscheider.hivedirector.core.testing.apiary
 import kotlinx.coroutines.test.advanceUntilIdle

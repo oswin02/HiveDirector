@@ -50,8 +50,8 @@ class HiveListBarTest {
 
     @Test
     fun `LF-20 labels in advance is a symbol in the top bar of the hive list`() {
-        composeRule.waitFor(hasText(text(R.string.nav_more)) and SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Tab)).performClick()
-        composeRule.waitFor(hasText(text(R.string.more_hives))).performClick()
+        composeRule.waitFor(hasText(text(R.string.app_nav_more)) and SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Tab)).performClick()
+        composeRule.waitFor(hasText(text(R.string.app_more_hives))).performClick()
         composeRule.waitForText("Big blue")
 
         val symbol = composeRule.onNode(hasContentDescription(text(HivesR.string.hives_labels_in_advance)))

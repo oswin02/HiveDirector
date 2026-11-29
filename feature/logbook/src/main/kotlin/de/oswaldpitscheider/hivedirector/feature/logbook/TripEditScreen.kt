@@ -44,7 +44,7 @@ internal fun TripEditScreen(
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     LaunchedEffect(state.closed) { if (state.closed) onClose() }
-    val title = if (state.isNew) R.string.trip_new else R.string.trip_edit
+    val title = if (state.isNew) R.string.logbook_trip_new else R.string.logbook_trip_edit
     ReadableScaffold(topBar = { AppTopBar(stringResource(title), onBack = onClose) }) { padding ->
         if (state.loading) {
             LoadingIndicator(Modifier.padding(padding))
@@ -65,36 +65,36 @@ internal fun TripEditScreen(
                 )
             }
             DateField(
-                label = stringResource(R.string.trip_date),
+                label = stringResource(R.string.logbook_trip_date),
                 date = form.date,
                 latest = state.today,
-                error = state.errors[TripField.DATE]?.let { stringResource(R.string.trip_error_date_future) },
+                error = state.errors[TripField.DATE]?.let { stringResource(R.string.logbook_trip_error_date_future) },
                 onPick = { viewModel.update(form.copy(date = it)) },
             )
             DropdownField(
-                label = stringResource(R.string.trip_vehicle),
-                options = listOf<Pair<UUID?, String>>(null to stringResource(R.string.trip_vehicle_choose)) + state.vehicles,
+                label = stringResource(R.string.logbook_trip_vehicle),
+                options = listOf<Pair<UUID?, String>>(null to stringResource(R.string.logbook_trip_vehicle_choose)) + state.vehicles,
                 selected = form.vehicleId,
                 onSelect = viewModel::chooseVehicle,
-                error = state.errors[TripField.VEHICLE]?.let { stringResource(R.string.trip_error_vehicle) },
+                error = state.errors[TripField.VEHICLE]?.let { stringResource(R.string.logbook_trip_error_vehicle) },
             )
             FormTextField(
-                label = stringResource(R.string.trip_distance),
+                label = stringResource(R.string.logbook_trip_distance),
                 value = form.distance,
                 onValueChange = { viewModel.update(form.copy(distance = it.filter(Char::isDigit).take(6))) },
                 wholeNumber = true,
-                error = state.errors[TripField.DISTANCE]?.let { stringResource(R.string.trip_error_distance) },
+                error = state.errors[TripField.DISTANCE]?.let { stringResource(R.string.logbook_trip_error_distance) },
             )
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 FormTextField(
-                    label = stringResource(R.string.trip_start_reading),
+                    label = stringResource(R.string.logbook_trip_start_reading),
                     value = form.startKm,
                     onValueChange = { viewModel.update(form.copy(startKm = it.filter(Char::isDigit).take(7))) },
                     modifier = Modifier.weight(1f),
                     wholeNumber = true,
                 )
                 FormTextField(
-                    label = stringResource(R.string.trip_end_reading),
+                    label = stringResource(R.string.logbook_trip_end_reading),
                     value = form.endKm,
                     onValueChange = { viewModel.update(form.copy(endKm = it.filter(Char::isDigit).take(7))) },
                     modifier = Modifier.weight(1f),
@@ -103,13 +103,13 @@ internal fun TripEditScreen(
             }
             val readingsError = state.errors[TripField.READINGS]
             if (readingsError != null) {
-                val message = if (readingsError == ValidationError.END_BEFORE_START) R.string.trip_error_end_before_start else R.string.trip_error_readings_incomplete
+                val message = if (readingsError == ValidationError.END_BEFORE_START) R.string.logbook_trip_error_end_before_start else R.string.logbook_trip_error_readings_incomplete
                 Text(stringResource(message), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
             } else {
-                Text(stringResource(R.string.trip_readings_hint), style = MaterialTheme.typography.bodySmall)
+                Text(stringResource(R.string.logbook_trip_readings_hint), style = MaterialTheme.typography.bodySmall)
             }
             Place(
-                label = stringResource(R.string.trip_from),
+                label = stringResource(R.string.logbook_trip_from),
                 apiaries = state.apiaries,
                 apiary = form.fromApiaryId,
                 text = form.fromText,
@@ -117,14 +117,14 @@ internal fun TripEditScreen(
                 onText = { viewModel.update(form.copy(fromText = it)) },
             )
             Place(
-                label = stringResource(R.string.trip_to),
+                label = stringResource(R.string.logbook_trip_to),
                 apiaries = state.apiaries,
                 apiary = form.toApiaryId,
                 text = form.toText,
                 onApiary = { viewModel.update(form.copy(toApiaryId = it)) },
                 onText = { viewModel.update(form.copy(toText = it)) },
             )
-            FormTextField(stringResource(R.string.trip_purpose), form.purpose, { viewModel.update(form.copy(purpose = it)) })
+            FormTextField(stringResource(R.string.logbook_trip_purpose), form.purpose, { viewModel.update(form.copy(purpose = it)) })
             // VL-05: the last purposes for a quick choice.
             if (state.purposes.isNotEmpty()) {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.horizontalScroll(rememberScrollState())) {
@@ -132,7 +132,7 @@ internal fun TripEditScreen(
                 }
             }
             if (state.readOnly) {
-                Text(stringResource(R.string.trip_read_only), style = MaterialTheme.typography.bodyMedium)
+                Text(stringResource(R.string.logbook_trip_read_only), style = MaterialTheme.typography.bodyMedium)
             } else {
                 FormActions(viewModel::save, onDelete = if (state.isNew) null else viewModel::requestDelete)
             }
@@ -141,8 +141,8 @@ internal fun TripEditScreen(
 
     if (state.confirmingDelete) {
         ConfirmDeleteDialog(
-            title = stringResource(R.string.trip_delete_title),
-            text = stringResource(R.string.trip_delete_text),
+            title = stringResource(R.string.logbook_trip_delete_title),
+            text = stringResource(R.string.logbook_trip_delete_text),
             onConfirm = viewModel::confirmDelete,
             onDismiss = viewModel::dismissDelete,
         )
@@ -154,12 +154,12 @@ internal fun TripEditScreen(
 private fun Place(label: String, apiaries: List<Pair<UUID, String>>, apiary: UUID?, text: String, onApiary: (UUID?) -> Unit, onText: (String) -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         ApiaryPickerField(
-            label = label + " · " + stringResource(R.string.trip_place_apiary),
-            options = listOf<Pair<UUID?, String>>(null to stringResource(R.string.trip_place_none)) + apiaries,
+            label = label + " · " + stringResource(R.string.logbook_trip_place_apiary),
+            options = listOf<Pair<UUID?, String>>(null to stringResource(R.string.logbook_trip_place_none)) + apiaries,
             selected = apiary,
             onSelect = onApiary,
         )
-        if (apiary == null) FormTextField(stringResource(R.string.trip_place_text), text, onText)
+        if (apiary == null) FormTextField(stringResource(R.string.logbook_trip_place_text), text, onText)
     }
 }
 

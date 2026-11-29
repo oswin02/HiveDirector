@@ -16,10 +16,10 @@ import de.oswaldpitscheider.hivedirector.core.model.repository.AttachmentReposit
 import de.oswaldpitscheider.hivedirector.core.model.sync.AttachmentFiles
 import de.oswaldpitscheider.hivedirector.core.model.sync.SyncService
 import de.oswaldpitscheider.hivedirector.core.ui.attachment.AttachmentBlockController
+import de.oswaldpitscheider.hivedirector.core.ui.format.formatMilli
 import de.oswaldpitscheider.hivedirector.core.model.KoerungCount
 import de.oswaldpitscheider.hivedirector.core.model.KoerungKind
 import de.oswaldpitscheider.hivedirector.core.model.KoerungResult
-import de.oswaldpitscheider.hivedirector.core.model.KoerungSample
 import de.oswaldpitscheider.hivedirector.core.model.KoerungTrait
 import de.oswaldpitscheider.hivedirector.core.model.TimeZoneProvider
 import de.oswaldpitscheider.hivedirector.core.model.calculation.Koerung
@@ -194,10 +194,7 @@ class KoerungEditViewModel @AssistedInject constructor(
         val shares = KoerungTrait.entries.mapNotNull { trait -> Koerung.shares(counts, trait)?.let { trait to it } }.toMap()
         val checks = Koerung.checks(counts)
         val counted = shares.mapValues { (trait, list) ->
-            val typed = when (trait.sample) {
-                KoerungSample.WORKERS -> state.form.workers
-                KoerungSample.DRONES -> state.form.drones
-            }
+            val typed = KoerungResult.sampleOf(trait, state.form.workers, state.form.drones)
             KoerungCounted(list.first().counted, (parseWholeNumber(typed) as? Validated.Valid)?.value)
         }
         return state.copy(
@@ -212,9 +209,9 @@ private fun KoerungResult.toForm() = KoerungForm(
     kind = kind,
     workers = workers?.toString().orEmpty(),
     drones = drones?.toString().orEmpty(),
-    cubital = cubitalIndexHundredths?.let(::hundredthsText).orEmpty(),
-    hantel = hantelIndexHundredths?.let(::hundredthsText).orEmpty(),
-    discoidal = discoidalShiftHundredths?.let(::hundredthsText).orEmpty(),
+    cubital = cubitalIndexHundredths?.let(::meanText).orEmpty(),
+    hantel = hantelIndexHundredths?.let(::meanText).orEmpty(),
+    discoidal = discoidalShiftHundredths?.let(::meanText).orEmpty(),
     counts = counts.mapValues { it.value.toString() },
 )
 
@@ -228,13 +225,8 @@ private fun hundredths(text: String): Validated<Int?> {
     }
 }
 
-/** 235 is "2.35"; trailing zeros stay out ("4.1"). */
-internal fun hundredthsText(value: Int): String {
-    val sign = if (value < 0) "-" else ""
-    val abs = kotlin.math.abs(value)
-    val decimals = (abs % 100).toString().padStart(2, '0').trimEnd('0')
-    return sign + (abs / 100) + if (decimals.isEmpty()) "" else ".$decimals"
-}
+/** A stored mean (hundredths) as the language writes it, to be edited again: 235 is "2,35" in German. */
+private fun meanText(hundredths: Int): String = formatMilli(hundredths * 10)
 
 private fun Set<ValidationError>.toFieldErrors(): Map<KoerungField, ValidationError> = mapNotNull { error ->
     when (error) {

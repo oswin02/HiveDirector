@@ -55,7 +55,7 @@ class BusinessStartTest {
 
         composeRule.setContent { BusinessStartScreen(BusinessStartState(BusinessEntries.all), onOpen = {}) }
 
-        composeRule.onNode(hasText(text(R.string.business_time))).assertExists()
+        composeRule.onNode(hasText(text(R.string.app_business_time))).assertExists()
     }
 
     @Test
@@ -64,7 +64,7 @@ class BusinessStartTest {
 
         composeRule.setContent { BusinessStartScreen(BusinessStartState(BusinessEntries.all), onOpen = {}) }
 
-        composeRule.onNode(hasText(text(R.string.business_logbook))).assertExists()
+        composeRule.onNode(hasText(text(R.string.app_business_logbook))).assertExists()
     }
 
     @Test
@@ -88,7 +88,7 @@ class BusinessStartTest {
         val hint = BusinessFolderHint(java.time.Instant.parse("2026-10-01T08:00:00Z"))
         composeRule.setContent { BusinessStartScreen(BusinessStartState(emptyList(), hint), onOpen = { opened = it }) }
 
-        composeRule.onNode(hasText(text(R.string.business_folder_stale_action))).performClick()
+        composeRule.onNode(hasText(text(R.string.app_business_folder_stale_action))).performClick()
 
         assertEquals(SyncRoute, opened)
     }
@@ -109,8 +109,8 @@ class BusinessStartTest {
         var opened: Any? = null
         composeRule.setContent { BusinessStartScreen(BusinessStartState(emptyList(), folderMissing = true), onOpen = { opened = it }) }
 
-        composeRule.onNode(hasText(text(R.string.business_folder_missing))).assertExists()
-        composeRule.onNode(hasText(text(R.string.business_folder_connect))).performClick()
+        composeRule.onNode(hasText(text(R.string.app_business_folder_missing))).assertExists()
+        composeRule.onNode(hasText(text(R.string.app_business_folder_connect))).performClick()
 
         assertEquals(SyncRoute, opened)
     }
@@ -121,7 +121,7 @@ class BusinessStartTest {
 
         composeRule.setContent { BusinessStartScreen(BusinessStartState(BusinessEntries.all), onOpen = {}) }
 
-        composeRule.onNode(hasText(text(R.string.business_stock))).assertExists()
+        composeRule.onNode(hasText(text(R.string.app_business_stock))).assertExists()
     }
 
     @Test
@@ -130,7 +130,7 @@ class BusinessStartTest {
 
         composeRule.setContent { BusinessStartScreen(BusinessStartState(BusinessEntries.all), onOpen = {}) }
 
-        composeRule.onNode(hasText(text(R.string.business_money))).assertExists()
+        composeRule.onNode(hasText(text(R.string.app_business_money))).assertExists()
     }
 
     @Test
@@ -139,7 +139,7 @@ class BusinessStartTest {
 
         composeRule.setContent { BusinessStartScreen(BusinessStartState(BusinessEntries.all), onOpen = {}) }
 
-        composeRule.onNode(hasText(text(R.string.business_sales))).assertExists()
+        composeRule.onNode(hasText(text(R.string.app_business_sales))).assertExists()
     }
 
     @Test
@@ -156,7 +156,7 @@ class BusinessStartTest {
     fun `ST-10 without items at or below their minimum the start page has no hint`() {
         composeRule.setContent { BusinessStartScreen(BusinessStartState(emptyList(), lowStock = 0), onOpen = {}) }
 
-        composeRule.onAllNodes(hasText(text(R.string.business_low_stock_action))).assertCountEquals(0)
+        composeRule.onAllNodes(hasText(text(R.string.app_business_low_stock_action))).assertCountEquals(0)
     }
 
     @Test
@@ -164,7 +164,7 @@ class BusinessStartTest {
         var opened: Any? = null
         composeRule.setContent { BusinessStartScreen(BusinessStartState(emptyList(), lowStock = 2), onOpen = { opened = it }) }
 
-        composeRule.onNode(hasText(text(R.string.business_low_stock_action))).performClick()
+        composeRule.onNode(hasText(text(R.string.app_business_low_stock_action))).performClick()
 
         assertEquals(StockRoute(onlyLow = true), opened)
     }

@@ -533,11 +533,11 @@ class ScreenshotTest {
         }
         val first = sample.first().name!!
 
-        clickTab(R.string.nav_more)
+        clickTab(R.string.app_nav_more)
         capture(locale, "1-more")
 
         // LO-04, LO-15: the area Apiaries shows the apiary overview.
-        clickView(R.string.nav_apiaries)
+        clickView(R.string.app_nav_apiaries)
         composeRule.waitForText(first)
         capture(locale, "2-apiaries")
 
@@ -550,9 +550,9 @@ class ScreenshotTest {
 
         // LO-17: the hives are listed under More.
         val firstHive = hiveSample.first()
-        clickTab(R.string.nav_more)
-        clickTab(R.string.nav_more)
-        clickText(R.string.more_hives)
+        clickTab(R.string.app_nav_more)
+        clickTab(R.string.app_nav_more)
+        clickText(R.string.app_more_hives)
         composeRule.waitForText(firstHive.number)
         capture(locale, "4-hives")
 
@@ -562,8 +562,8 @@ class ScreenshotTest {
 
         // LO-14: the area Colonies lists all colonies.
         val firstColony = colonySample.first().name!!
-        clickView(R.string.nav_colonies)
-        clickView(R.string.nav_colonies)
+        clickView(R.string.app_nav_colonies)
+        clickView(R.string.app_nav_colonies)
         composeRule.waitForText(firstColony)
         capture(locale, "6-colonies")
 
@@ -590,14 +590,14 @@ class ScreenshotTest {
         composeRule.waitForText(inspectionNotes)
         capture(locale, "8-inspection-edit")
 
-        clickTab(R.string.nav_due)
+        clickTab(R.string.app_nav_due)
         // Many items are due; the list starts with the overdue ones.
         composeRule.waitForText(composeRule.activity.getString(RemindersR.string.reminders_due_overdue, "").trim())
         capture(locale, "9-due")
 
         // Tapping the active area again returns to its start screen.
-        clickView(R.string.nav_colonies)
-        clickView(R.string.nav_colonies)
+        clickView(R.string.app_nav_colonies)
+        clickView(R.string.app_nav_colonies)
         composeRule.waitForText(firstColony)
         composeRule.onNode(hasText(firstColony)).performClick()
         composeRule.waitForText(care.product)
@@ -606,54 +606,54 @@ class ScreenshotTest {
         capture(locale, "10-treatment-edit")
 
         // The More tab still shows the apiary from above; tapping it again returns to its menu.
-        clickTab(R.string.nav_more)
-        clickTab(R.string.nav_more)
-        clickText(R.string.more_harvest)
+        clickTab(R.string.app_nav_more)
+        clickTab(R.string.app_nav_more)
+        clickText(R.string.app_more_harvest)
         composeRule.waitForText(BATCH_CODE)
         composeRule.onNode(hasText(BATCH_CODE)).performClick()
         composeRule.waitForText(care.honeyType)
         capture(locale, "11-harvest-batch")
 
         // The More tab still shows the batch from above; tapping it again returns to its menu, which leads to the hives.
-        clickTab(R.string.nav_more)
-        clickTab(R.string.nav_more)
-        clickText(R.string.more_hives)
+        clickTab(R.string.app_nav_more)
+        clickTab(R.string.app_nav_more)
+        clickText(R.string.app_more_hives)
         composeRule.waitFor(hasContentDescription(composeRule.activity.getString(HivesR.string.hives_labels_in_advance))).performClick()
         // The preview is prepared in the background (QR-35).
         composeRule.waitFor(hasContentDescription(composeRule.activity.getString(LabelsR.string.labels_page_preview, 1)))
         capture(locale, "12-labels-in-advance")
 
         // The More tab still shows the batch from above; tapping it again returns to its menu.
-        clickTab(R.string.nav_more)
-        clickTab(R.string.nav_more)
-        clickText(R.string.more_sync)
+        clickTab(R.string.app_nav_more)
+        clickTab(R.string.app_nav_more)
+        clickText(R.string.app_more_sync)
         composeRule.waitForText(composeRule.activity.getString(SyncR.string.sync_choose_folder))
         capture(locale, "13-sync")
 
         // AB-02: "About" is reached from the More menu.
-        clickTab(R.string.nav_more)
-        clickText(R.string.more_about)
+        clickTab(R.string.app_nav_more)
+        clickText(R.string.app_more_about)
         composeRule.waitForText(composeRule.activity.getString(AboutR.string.about_privacy_title))
         capture(locale, "14-about")
 
         // WA-01: the people of the operation, reached from the More menu.
-        clickTab(R.string.nav_more)
-        clickTab(R.string.nav_more)
-        clickText(R.string.more_people)
+        clickTab(R.string.app_nav_more)
+        clickTab(R.string.app_nav_more)
+        clickText(R.string.app_more_people)
         composeRule.waitForText("Maria")
         capture(locale, "15-people")
 
         // WA-06, WA-07: the colonies of an apiary with what was inspected today and the filter for the open ones.
-        clickView(R.string.nav_apiaries)
-        clickView(R.string.nav_apiaries)
+        clickView(R.string.app_nav_apiaries)
+        clickView(R.string.app_nav_apiaries)
         composeRule.waitForText(first)
         composeRule.onNode(hasText(first)).performClick()
         composeRule.waitForText(composeRule.activity.getString(HivesR.string.hives_filter_open_today))
         capture(locale, "16-today")
 
         // WA-12: migrating the hives of an apiary, started from its colony list.
-        clickView(R.string.nav_apiaries)
-        clickView(R.string.nav_apiaries)
+        clickView(R.string.app_nav_apiaries)
+        clickView(R.string.app_nav_apiaries)
         composeRule.waitForText(first)
         composeRule.onNode(hasText(first)).performClick()
         clickInMenu(HivesR.string.hives_migrate)
@@ -661,16 +661,16 @@ class ScreenshotTest {
         capture(locale, "17-migrate")
 
         // TP-01: the templates, reached from the More menu.
-        clickTab(R.string.nav_more)
-        clickTab(R.string.nav_more)
-        clickText(R.string.more_templates)
+        clickTab(R.string.app_nav_more)
+        clickTab(R.string.app_nav_more)
+        clickText(R.string.app_more_templates)
         composeRule.waitForText(care.treatmentTemplate)
         capture(locale, "19-templates")
 
         // HV-15, HV-21: the honey harvest with the removals waiting for their extraction, and the list of them.
-        clickTab(R.string.nav_more)
-        clickTab(R.string.nav_more)
-        clickText(R.string.more_harvest)
+        clickTab(R.string.app_nav_more)
+        clickTab(R.string.app_nav_more)
+        clickText(R.string.app_more_harvest)
         composeRule.waitForText(composeRule.activity.getString(HarvestR.string.harvest_not_extracted))
         capture(locale, "20-honey-harvest")
         composeRule.onNode(hasText(composeRule.activity.getString(HarvestR.string.harvest_not_extracted))).performClick()
@@ -678,44 +678,44 @@ class ScreenshotTest {
         capture(locale, "21-not-extracted")
 
         // HT-11: every hive type can be edited in the settings.
-        clickTab(R.string.nav_more)
-        clickTab(R.string.nav_more)
-        clickText(R.string.more_settings)
+        clickTab(R.string.app_nav_more)
+        clickTab(R.string.app_nav_more)
+        clickText(R.string.app_more_settings)
         composeRule.waitFor(hasText(composeRule.activity.getString(SettingsR.string.settings_hive_types)) and hasClickAction()).performScrollTo().performClick()
         composeRule.waitForText("Dadant")
         capture(locale, "22-hive-types")
 
         // BU-01, TT-04, VL-06: the business area with its two modules, the hours of the month and the trips of the year.
-        clickTab(R.string.nav_business)
-        composeRule.waitForText(composeRule.activity.getString(R.string.business_time))
+        clickTab(R.string.app_nav_business)
+        composeRule.waitForText(composeRule.activity.getString(R.string.app_business_time))
         capture(locale, "23-business")
         // The start page of Business fills asynchronously; a tap before its modules are shown finds nothing on a slow runner.
-        clickShown(R.string.business_time)
+        clickShown(R.string.app_business_time)
         composeRule.waitForText(composeRule.activity.getString(TimeR.string.time_by_activity))
         capture(locale, "24-time")
-        clickTab(R.string.nav_business)
-        clickTab(R.string.nav_business)
+        clickTab(R.string.app_nav_business)
+        clickTab(R.string.app_nav_business)
         // The start page of Business fills asynchronously; a tap before its modules are shown finds nothing on a slow runner.
-        clickShown(R.string.business_logbook)
+        clickShown(R.string.app_business_logbook)
         composeRule.waitForText(composeRule.activity.getString(LogbookR.string.logbook_disclaimer))
         capture(locale, "25-logbook")
 
         // EV-01, EV-02: the evaluations of the year with the yield of the tour's harvest.
-        clickTab(R.string.nav_business)
-        clickTab(R.string.nav_business)
+        clickTab(R.string.app_nav_business)
+        clickTab(R.string.app_nav_business)
         // The start page of Business fills asynchronously; a tap before its modules are shown finds nothing on a slow runner.
-        clickShown(R.string.business_evaluations)
+        clickShown(R.string.app_business_evaluations)
         composeRule.waitForText(composeRule.activity.getString(EvaluationsR.string.evaluations_yield))
         capture(locale, "27-evaluations")
 
         // QN-08, BT-06, KO-06: the page of the first queen with her Körung result, the assessment and the traits of her colony.
-        clickView(R.string.nav_colonies)
-        clickView(R.string.nav_colonies)
+        clickView(R.string.app_nav_colonies)
+        clickView(R.string.app_nav_colonies)
         // CF-01: the queens are a module of the area Breeding.
-        clickTab(R.string.nav_breeding)
-        composeRule.waitForText(composeRule.activity.getString(R.string.breeding_formation))
+        clickTab(R.string.app_nav_breeding)
+        composeRule.waitForText(composeRule.activity.getString(R.string.app_breeding_formation))
         capture(locale, "29-breeding")
-        clickShown(R.string.breeding_queens)
+        clickShown(R.string.app_breeding_queens)
         // 100 queens: scroll to the one with the Körung result.
         composeRule.waitFor(hasScrollAction()).performScrollToNode(hasText(HERO_QUEEN_NUMBER, substring = true))
         composeRule.onAllNodes(hasText(HERO_QUEEN_NUMBER, substring = true), useUnmergedTree = true)[0].performClick()
@@ -726,8 +726,8 @@ class ScreenshotTest {
         capture(locale, "28-queen-koerung")
 
         // AC-03, AC-07: the contact of an apiary opens from its page, with call, copy and its apiaries.
-        clickView(R.string.nav_apiaries)
-        clickView(R.string.nav_apiaries)
+        clickView(R.string.app_nav_apiaries)
+        clickView(R.string.app_nav_apiaries)
         composeRule.waitForText(first)
         composeRule.onNode(hasText(first)).performClick()
         composeRule.waitForText(CONTACT_NAME)
@@ -753,8 +753,8 @@ class ScreenshotTest {
 
     /** LO-05: a view of the switch of Bees, reached from the start screen of Bees whatever was open before. */
     private fun clickView(resId: Int) {
-        clickTab(R.string.nav_bees)
-        clickTab(R.string.nav_bees)
+        clickTab(R.string.app_nav_bees)
+        clickTab(R.string.app_nav_bees)
         composeRule.onNode(hasText(composeRule.activity.getString(resId)) and SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.RadioButton)).performClick()
         composeRule.waitForIdle()
     }

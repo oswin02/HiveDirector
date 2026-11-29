@@ -34,7 +34,7 @@ fun ColonyFormationSection(
     val state by viewModel.state.collectAsStateWithLifecycle()
     if (state.loading || (state.origins.isEmpty() && state.formedFrom.isEmpty())) return
     val dates = rememberDateFormatter()
-    val deleted = stringResource(R.string.formed_deleted_colony)
+    val deleted = stringResource(R.string.formation_formed_deleted_colony)
     Column {
         if (state.origins.isNotEmpty()) {
             SectionTitle(stringResource(R.string.formation_section_title))

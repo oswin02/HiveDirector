@@ -15,7 +15,7 @@ import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 
-// The FileProviders of the feature modules, as merged into the app, with the AndroidX Core in use (#93).
+// The FileProviders of :core:ui, as merged into the app, with the AndroidX Core in use (#93, ADR 0107).
 @RunWith(AndroidJUnit4::class)
 class FileSharingTest {
 
@@ -31,8 +31,8 @@ class FileSharingTest {
         FileProvider::class.java.getDeclaredField("sCache").apply { isAccessible = true }.let { (it.get(null) as MutableMap<*, *>).clear() }
     }
 
-    private fun shared(authoritySuffix: String, folder: String, fileName: String): Uri {
-        val chooser = CacheFileSharing.shareIntent(context, authoritySuffix, folder, fileName, "text/plain") {
+    private fun shared(folder: String, fileName: String): Uri {
+        val chooser = CacheFileSharing.shareIntent(context, folder, fileName, "text/plain") {
             it.write("HiveDirector".encodeToByteArray())
         }
         val send = IntentCompat.getParcelableExtra(chooser, Intent.EXTRA_INTENT, Intent::class.java)!!
@@ -43,19 +43,19 @@ class FileSharingTest {
 
     @Test
     fun `QR-16 the label PDF is shared as a content link that other apps can read`() {
-        val uri = shared("labels", "labels", "labels.pdf")
+        val uri = shared("labels", "labels.pdf")
 
         assertEquals("content", uri.scheme)
-        assertEquals("${context.packageName}.labels", uri.authority)
+        assertEquals("${context.packageName}.files", uri.authority)
         assertEquals("HiveDirector", uri.text())
     }
 
     @Test
     fun `ER-05 the error report is shared as a content link that other apps can read`() {
-        val uri = shared("errorreport", "error-report", "report.txt")
+        val uri = shared("error-report", "report.txt")
 
         assertEquals("content", uri.scheme)
-        assertEquals("${context.packageName}.errorreport", uri.authority)
+        assertEquals("${context.packageName}.files", uri.authority)
         assertEquals("HiveDirector", uri.text())
     }
 
@@ -65,13 +65,25 @@ class FileSharingTest {
             val dir = java.io.File(context.cacheDir, name).apply { mkdirs() }
             val cached = java.io.File(dir, file).apply { writeText("HiveDirector") }
 
-            val chooser = CacheFileSharing.shareFile(context, name, cached, "text/plain")
+            val chooser = CacheFileSharing.shareFile(context, cached, "text/plain")
             val send = IntentCompat.getParcelableExtra(chooser, Intent.EXTRA_INTENT, Intent::class.java)!!
             val uri = IntentCompat.getParcelableExtra(send, Intent.EXTRA_STREAM, Uri::class.java)!!
 
             assertEquals(name, "content", uri.scheme)
-            assertEquals("${context.packageName}.$name", uri.authority)
+            assertEquals("${context.packageName}.files", uri.authority)
             assertEquals(name, "HiveDirector", uri.text())
+        }
+    }
+
+    @Test
+    fun `every shared folder of the cache is served by the one cache provider`() {
+        listOf("error-report", "manual", "evaluations", "qualitybook", "labels", "logbook", "money", "register", "sales", "time").forEach { folder ->
+            val dir = java.io.File(context.cacheDir, folder).apply { mkdirs() }
+            val cached = java.io.File(dir, "file.txt").apply { writeText("HiveDirector") }
+
+            val uri = CacheFileSharing.uriOf(context, cached)
+
+            assertEquals(folder, "HiveDirector", uri.text())
         }
     }
 

@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ADR 0107: only these folders of the cache can be shared; a new shared folder is one line here. -->
+<paths>
+    <!-- ER-05: the error report. -->
+    <cache-path name="error_report" path="error-report/" />
+    <!-- UM-02: the read-only copy of the manual. -->
+    <cache-path name="manual" path="manual/" />
+    <!-- EV-10: the CSV of an evaluation table. -->
+    <cache-path name="evaluations" path="evaluations/" />
+    <!-- HQ-11: the operation book of the honey quality mark. -->
+    <cache-path name="qualitybook" path="qualitybook/" />
+    <!-- QR-16: the label PDF. -->
+    <cache-path name="labels" path="labels/" />
+    <!-- VL-08: the CSV and the PDF of the trips. -->
+    <cache-path name="logbook" path="logbook/" />
+    <!-- MO-09: the ZIP of the bookings. -->
+    <cache-path name="money" path="money/" />
+    <!-- TR-05: the register PDF. -->
+    <cache-path name="register" path="register/" />
+    <!-- SA-12: the CSV of the sales of a batch. -->
+    <cache-path name="sales" path="sales/" />
+    <!-- TT-07: the CSV of the working time. -->
+    <cache-path name="time" path="time/" />
+</paths>

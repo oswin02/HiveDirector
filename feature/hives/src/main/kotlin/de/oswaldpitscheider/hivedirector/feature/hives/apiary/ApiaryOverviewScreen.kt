@@ -1,5 +1,8 @@
 package de.oswaldpitscheider.hivedirector.feature.hives.apiary
 
+import de.oswaldpitscheider.hivedirector.core.ui.component.AddAction
+import de.oswaldpitscheider.hivedirector.core.ui.component.MenuEntry
+import de.oswaldpitscheider.hivedirector.core.ui.component.MoreMenu
 import de.oswaldpitscheider.hivedirector.core.ui.layout.ReadableScaffold
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -15,10 +18,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import de.oswaldpitscheider.hivedirector.core.ui.component.NearbyApiaryButton
 import de.oswaldpitscheider.hivedirector.core.ui.component.PickerField
@@ -70,10 +69,8 @@ internal fun ApiaryOverviewScreen(
                 IconButton(onClick = onMap) {
                     Icon(painterResource(UiR.drawable.ic_map), stringResource(R.string.hives_apiary_map))
                 }
-                IconButton(onClick = onAdd) {
-                    Icon(painterResource(UiR.drawable.ic_add), stringResource(R.string.hives_apiary_add))
-                }
-                OverviewMenu(onContacts)
+                AddAction(stringResource(R.string.hives_apiary_add), onAdd)
+                MoreMenu(listOf(MenuEntry(stringResource(R.string.hives_contacts), onClick = onContacts)))
             }
         },
     ) { padding ->
@@ -102,15 +99,6 @@ internal fun ApiaryOverviewScreen(
                 }
             }
         }
-    }
-}
-
-@Composable
-private fun OverviewMenu(onContacts: () -> Unit) {
-    var open by remember { mutableStateOf(false) }
-    IconButton(onClick = { open = true }) { Icon(painterResource(UiR.drawable.ic_more_vert), stringResource(UiR.string.core_ui_more_actions)) }
-    DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
-        DropdownMenuItem(text = { Text(stringResource(R.string.hives_contacts)) }, onClick = { open = false; onContacts() })
     }
 }
 

@@ -1,0 +1,33 @@
+package de.oswaldpitscheider.hivedirector.navigation
+
+import androidx.navigation3.runtime.EntryProviderScope
+import androidx.navigation3.runtime.NavKey
+import de.oswaldpitscheider.hivedirector.feature.calendar.calendarEntries
+import de.oswaldpitscheider.hivedirector.feature.hives.ColonyDetailRoute
+import de.oswaldpitscheider.hivedirector.feature.queens.AssessmentEditRoute
+import de.oswaldpitscheider.hivedirector.feature.queens.AssessmentStep
+import de.oswaldpitscheider.hivedirector.feature.reminders.TaskEditRoute
+import de.oswaldpitscheider.hivedirector.feature.reminders.TreatmentEditRoute
+import de.oswaldpitscheider.hivedirector.feature.reminders.remindersEntries
+
+/** The routes of the due overview and the calendar. */
+internal fun EntryProviderScope<NavKey>.dueAreaEntries(backStack: AppBackStack, selected: () -> TopLevelDestination) {
+    remindersEntries(
+        navigate = backStack::navigate,
+        back = { backStack.back() },
+        openColony = { backStack.navigate(ColonyDetailRoute(it)) },
+        // RM-40: an open out-wintering opens the breeding assessment of its colony and year.
+        openAssessment = { colonyId, assessmentId -> backStack.navigate(AssessmentEditRoute(assessmentId, colonyId, AssessmentStep.OUT)) },
+        dueSwitch = { DueViewSwitch(selected(), onSelect = backStack::select) },
+    )
+    calendarEntries(
+        navigate = backStack::navigate,
+        back = { backStack.back() },
+        dueSwitch = { DueViewSwitch(selected(), onSelect = backStack::select) },
+        openColony = { backStack.navigate(ColonyDetailRoute(it)) },
+        // CA-13: a withdrawal end opens its treatment.
+        openTreatment = { colonyId, treatmentId -> backStack.navigate(TreatmentEditRoute(colonyId, treatmentId)) },
+        openAssessment = { colonyId, assessmentId -> backStack.navigate(AssessmentEditRoute(assessmentId, colonyId, AssessmentStep.OUT)) },
+        openTask = { backStack.navigate(TaskEditRoute(it)) },
+    )
+}

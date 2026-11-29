@@ -1,5 +1,6 @@
 package de.oswaldpitscheider.hivedirector.feature.harvest.batch
 
+import de.oswaldpitscheider.hivedirector.core.ui.component.AddAction
 import de.oswaldpitscheider.hivedirector.core.ui.layout.ReadableScaffold
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.padding
@@ -54,7 +55,7 @@ internal fun BatchListScreen(
                 IconButton(onClick = onScanRemovals) {
                     Icon(painterResource(UiR.drawable.ic_qr_code_scanner), stringResource(R.string.harvest_scan_removals))
                 }
-                IconButton(onClick = onAdd) { Icon(painterResource(UiR.drawable.ic_add), stringResource(R.string.harvest_batch_add)) }
+                AddAction(stringResource(R.string.harvest_batch_add), onAdd)
             }
         },
     ) { padding ->

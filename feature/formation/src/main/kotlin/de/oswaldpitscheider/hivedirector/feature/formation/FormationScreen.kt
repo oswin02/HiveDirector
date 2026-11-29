@@ -50,7 +50,7 @@ internal fun FormationScreen(
             LoadingIndicator(Modifier.padding(padding))
             return@ReadableScaffold
         }
-        val deleted = stringResource(R.string.formed_deleted_colony)
+        val deleted = stringResource(R.string.formation_formed_deleted_colony)
         Column(Modifier.padding(padding).verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Fact(stringResource(R.string.formation_page_kind), stringResource(formation.kind.label()))
             formation.motherColonyId?.let { mother ->

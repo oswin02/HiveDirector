@@ -1,5 +1,6 @@
 package de.oswaldpitscheider.hivedirector.feature.hives.colony
 
+import de.oswaldpitscheider.hivedirector.core.ui.component.AddAction
 import de.oswaldpitscheider.hivedirector.core.ui.layout.ReadableScaffold
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.draw.clip
@@ -108,9 +109,7 @@ internal fun ColonyListScreen(
                 state.navigateLink?.let { link ->
                     IconButton(onClick = { navigate(link) }) { Icon(painterResource(UiR.drawable.ic_directions), stringResource(R.string.hives_navigate)) }
                 }
-                IconButton(onClick = onAdd) {
-                    Icon(painterResource(UiR.drawable.ic_add), stringResource(R.string.hives_colony_add))
-                }
+                AddAction(stringResource(R.string.hives_colony_add), onAdd)
                 ColonyListMenu(apiaryId, selecting, onEditApiary, onMigrate, onSelectAll = viewModel::selectAll)
             }
         },

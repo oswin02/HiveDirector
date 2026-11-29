@@ -42,7 +42,7 @@ class SetTaskFlowTest {
 
     @Test
     fun `RM-20 and RM-37 a new task is listed in the due overview`() {
-        composeRule.onNode(hasText(text(R.string.nav_due))).performClick()
+        composeRule.onNode(hasText(text(R.string.app_nav_due))).performClick()
         composeRule.waitForText(text(RemindersR.string.reminders_due_empty))
         composeRule.onNode(hasContentDescription(text(RemindersR.string.reminders_task_add))).performClick()
 

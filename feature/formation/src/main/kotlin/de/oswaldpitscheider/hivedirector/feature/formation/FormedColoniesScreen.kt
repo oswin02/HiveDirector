@@ -33,33 +33,33 @@ internal fun FormedColoniesScreen(
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val dates = rememberDateFormatter()
-    val deleted = stringResource(R.string.formed_deleted_colony)
-    ReadableScaffold(topBar = { AppTopBar(stringResource(R.string.formed_title), onBack = onBack) }) { padding ->
+    val deleted = stringResource(R.string.formation_formed_deleted_colony)
+    ReadableScaffold(topBar = { AppTopBar(stringResource(R.string.formation_formed_title), onBack = onBack) }) { padding ->
         Column(Modifier.padding(padding)) {
             Column(Modifier.padding(horizontal = 16.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 DropdownField(
-                    label = stringResource(R.string.formed_filter_year),
-                    options = listOf<Pair<Int?, String>>(null to stringResource(R.string.formed_all_years)) + state.years.map { it to it.toString() },
+                    label = stringResource(R.string.formation_formed_filter_year),
+                    options = listOf<Pair<Int?, String>>(null to stringResource(R.string.formation_formed_all_years)) + state.years.map { it to it.toString() },
                     selected = state.year,
                     onSelect = viewModel::setYear,
                 )
                 DropdownField(
-                    label = stringResource(R.string.formed_filter_kind),
-                    options = listOf<Pair<FormationKind?, String>>(null to stringResource(R.string.formed_all_kinds)) + FormKinds.map { it to stringResource(it.label()) },
+                    label = stringResource(R.string.formation_formed_filter_kind),
+                    options = listOf<Pair<FormationKind?, String>>(null to stringResource(R.string.formation_formed_all_kinds)) + FormKinds.map { it to stringResource(it.label()) },
                     selected = state.kind,
                     onSelect = viewModel::setKind,
                 )
             }
             if (!state.loading && state.rows.isEmpty()) {
-                Text(stringResource(R.string.formed_none), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(16.dp))
+                Text(stringResource(R.string.formation_formed_none), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(16.dp))
             }
             LazyColumn {
                 items(state.rows, key = { it.id }) { row ->
                     val colony = row.colonyName ?: deleted
                     ListItem(
-                        headlineContent = { Text(stringResource(R.string.formed_row_headline, dates.format(row.date), stringResource(row.kind.label()))) },
+                        headlineContent = { Text(stringResource(R.string.formation_formed_row_headline, dates.format(row.date), stringResource(row.kind.label()))) },
                         supportingContent = {
-                            Text(if (row.motherId == null) colony else stringResource(R.string.formed_row_from, colony, row.motherName ?: deleted))
+                            Text(if (row.motherId == null) colony else stringResource(R.string.formation_formed_row_from, colony, row.motherName ?: deleted))
                         },
                         modifier = Modifier.clickable { onOpen(row.id) },
                     )

@@ -2,6 +2,10 @@ package de.oswaldpitscheider.hivedirector.core.model.weather
 
 import de.oswaldpitscheider.hivedirector.core.model.Clock
 import de.oswaldpitscheider.hivedirector.core.model.diagnostics.ErrorArea
+import de.oswaldpitscheider.hivedirector.core.testing.FakeCacheStore
+import de.oswaldpitscheider.hivedirector.core.testing.FakeErrorLog
+import de.oswaldpitscheider.hivedirector.core.testing.FakeWeatherSource
+import de.oswaldpitscheider.hivedirector.core.testing.romeInstant
 import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
@@ -16,7 +20,7 @@ import java.time.LocalDate
 class WeatherDownloaderTest {
     private val source = FakeWeatherSource()
     private val store = FakeCacheStore()
-    private val log = RecordingErrorLog()
+    private val log = FakeErrorLog()
     private val pauses = mutableListOf<Long>()
     private var now: Instant = romeInstant("2026-04-12", "10:00")
     // The steps of 5 days keep the tests of pausing, stopping and continuing small; GD-10 itself uses the default.

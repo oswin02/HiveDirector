@@ -50,22 +50,22 @@ class AdaptiveNavigationTest {
 
     /** The scan button shown; the navigation suite also composes it for the bar's position without placing it. */
     private fun scanButton(): SemanticsNodeInteraction {
-        val all = composeRule.onAllNodesWithContentDescription(text(R.string.scan_hive))
+        val all = composeRule.onAllNodesWithContentDescription(text(R.string.app_scan_hive))
         return List(all.fetchSemanticsNodes().size) { all[it] }.single { runCatching { it.assertIsDisplayed() }.isSuccess }
     }
 
     /** Opens the settings, a screen below the start screen of "More". */
     private fun openSettings() {
-        tab(R.string.nav_more).performClick()
-        composeRule.onNode(hasText(text(R.string.more_settings))).performClick()
+        tab(R.string.app_nav_more).performClick()
+        composeRule.onNode(hasText(text(R.string.app_more_settings))).performClick()
         composeRule.waitForText(text(SettingsR.string.settings_reminder_time))
     }
 
     @Test
     @Config(qualifiers = "w360dp-h720dp")
     fun `LS-01 in a compact window the areas are in the bottom bar, as before`() {
-        val bees = tab(R.string.nav_bees).getUnclippedBoundsInRoot()
-        val due = tab(R.string.nav_due).getUnclippedBoundsInRoot()
+        val bees = tab(R.string.app_nav_bees).getUnclippedBoundsInRoot()
+        val due = tab(R.string.app_nav_due).getUnclippedBoundsInRoot()
 
         assertTrue("$due", due.top > 600.dp)
         assertEquals(bees.top, due.top)
@@ -76,7 +76,7 @@ class AdaptiveNavigationTest {
     @Config(qualifiers = "w360dp-h720dp")
     fun `LF-10 in a compact window the bottom bar makes way while the keyboard is open`() {
         openSettings()
-        tab(R.string.nav_due).assertIsDisplayed()
+        tab(R.string.app_nav_due).assertIsDisplayed()
 
         composeRule.runOnIdle {
             val content = composeRule.activity.findViewById<ViewGroup>(android.R.id.content).getChildAt(0)
@@ -87,15 +87,15 @@ class AdaptiveNavigationTest {
             ViewCompat.dispatchApplyWindowInsets(content, keyboard)
         }
 
-        tab(R.string.nav_due).assertDoesNotExist()
+        tab(R.string.app_nav_due).assertDoesNotExist()
     }
 
     @Test
     @Config(qualifiers = "w800dp-h1280dp")
     fun `LS-01 from medium width the areas are in a navigation rail at the left edge, in the same order`() {
-        val bees = tab(R.string.nav_bees).getUnclippedBoundsInRoot()
-        val due = tab(R.string.nav_due).getUnclippedBoundsInRoot()
-        val more = tab(R.string.nav_more).getUnclippedBoundsInRoot()
+        val bees = tab(R.string.app_nav_bees).getUnclippedBoundsInRoot()
+        val due = tab(R.string.app_nav_due).getUnclippedBoundsInRoot()
+        val more = tab(R.string.app_nav_more).getUnclippedBoundsInRoot()
 
         assertTrue("$due", due.right < 120.dp)
         assertEquals(bees.left, due.left)
@@ -107,16 +107,16 @@ class AdaptiveNavigationTest {
     fun `LS-01 in the rail, tapping the active area returns to its start screen`() {
         openSettings()
 
-        tab(R.string.nav_more).performClick()
+        tab(R.string.app_nav_more).performClick()
 
-        composeRule.waitForText(text(R.string.more_about))
+        composeRule.waitForText(text(R.string.app_more_about))
         composeRule.onNode(hasText(text(SettingsR.string.settings_reminder_time))).assertDoesNotExist()
     }
 
     @Test
     @Config(qualifiers = "w1000dp-h800dp")
     fun `LS-03 next to the rail a screen uses at most 640 dp, centred in the space beside it`() {
-        val rail = tab(R.string.nav_more).getUnclippedBoundsInRoot()
+        val rail = tab(R.string.app_nav_more).getUnclippedBoundsInRoot()
         openSettings()
 
         val row = composeRule.onNode(hasText(text(SettingsR.string.settings_reminder_time)), useUnmergedTree = true)
@@ -130,13 +130,13 @@ class AdaptiveNavigationTest {
     @Config(qualifiers = "w800dp-h1280dp")
     fun `LS-02 with the rail the scan button sits at the top of the rail, on the start screens only`() {
         val scan = scanButton().getUnclippedBoundsInRoot()
-        val bees = tab(R.string.nav_bees).getUnclippedBoundsInRoot()
+        val bees = tab(R.string.app_nav_bees).getUnclippedBoundsInRoot()
 
         assertTrue("$scan", scan.right < 120.dp)
         assertTrue(scan.bottom <= bees.top)
 
         openSettings()
 
-        composeRule.onAllNodesWithContentDescription(text(R.string.scan_hive)).assertCountEquals(0)
+        composeRule.onAllNodesWithContentDescription(text(R.string.app_scan_hive)).assertCountEquals(0)
     }
 }

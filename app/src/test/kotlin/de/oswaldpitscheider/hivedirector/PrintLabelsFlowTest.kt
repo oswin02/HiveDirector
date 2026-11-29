@@ -76,8 +76,8 @@ class PrintLabelsFlowTest {
     @Test
     fun `QR-10 QR-13 and QR-16 selected hives are shared as a label PDF`() {
         // LO-17: the hives are listed under More.
-        composeRule.waitFor(hasText(text(R.string.nav_more)) and SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Tab)).performClick()
-        composeRule.waitFor(hasText(text(R.string.more_hives))).performClick()
+        composeRule.waitFor(hasText(text(R.string.app_nav_more)) and SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Tab)).performClick()
+        composeRule.waitFor(hasText(text(R.string.app_more_hives))).performClick()
         composeRule.waitForText("Big blue")
         composeRule.onNode(hasText("Big blue", substring = true)).performTouchInput { longClick() }
         composeRule.onAllNodes(hasText(text(HivesR.string.hives_print_labels))).onFirst().performClick()

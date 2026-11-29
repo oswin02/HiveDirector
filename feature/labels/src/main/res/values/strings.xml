@@ -29,9 +29,9 @@
     <string name="labels_error_failed">The PDF could not be written.</string>
     <string name="labels_app_name">Managed with HiveDirector</string>
     <string name="labels_app_site" translatable="false">hivedirector.app</string>
-    <string name="container_labels_title">Container labels</string>
-    <string name="container_labels_in_advance_title">Container labels in advance</string>
-    <string name="container_labels_in_advance_hint">Print labels with new codes; a container is created when its label is scanned first.</string>
-    <string name="container_labels_type">Container type</string>
-    <string name="container_labels_no_type">No type</string>
+    <string name="labels_container_title">Container labels</string>
+    <string name="labels_container_in_advance_title">Container labels in advance</string>
+    <string name="labels_container_in_advance_hint">Print labels with new codes; a container is created when its label is scanned first.</string>
+    <string name="labels_container_type">Container type</string>
+    <string name="labels_container_no_type">No type</string>
 </resources>

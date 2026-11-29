@@ -45,7 +45,7 @@ class ContainerLabelsViewModel @AssistedInject constructor(
     writer: LabelPdfWriter,
     log: ErrorLog,
     @ComputationDispatcher computation: CoroutineDispatcher,
-) : ViewModel() {
+) : ViewModel(), LabelPdfSource {
 
     @AssistedFactory
     interface Factory {
@@ -90,10 +90,9 @@ class ContainerLabelsViewModel @AssistedInject constructor(
         }
     }
 
-    suspend fun <T> export(saved: Boolean, write: suspend () -> T): Result<T>? = sheet.export(saved, write)
+    override suspend fun <T> export(saved: Boolean, write: suspend () -> T): Result<T>? = sheet.export(saved, write)
 
-    /** QR-10, QR-16: writes exactly the labels of the preview. */
-    fun writePdf(out: OutputStream) = sheet.writePdf(out)
+    override fun writePdf(out: OutputStream) = sheet.writePdf(out)
 
     /** QR-44: new names and new UUIDs for every change of prefix or range; the preview follows the pause (QR-35). */
     fun updateAdvance(form: AdvanceForm) {

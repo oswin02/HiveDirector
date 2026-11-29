@@ -31,22 +31,22 @@ internal fun MoreScreen(
     onAbout: () -> Unit,
     unreadSyncNotices: Boolean,
 ) {
-    ReadableScaffold(topBar = { AppTopBar(stringResource(R.string.nav_more)) }) { padding ->
+    ReadableScaffold(topBar = { AppTopBar(stringResource(R.string.app_nav_more)) }) { padding ->
         // Scrolls, so every entry stays reachable in landscape.
         Column(Modifier.padding(padding).verticalScroll(rememberScrollState())) {
-            Entry(R.string.more_hives, onHives)
-            Entry(R.string.more_harvest, onHarvest)
-            Entry(R.string.more_register, onRegister)
-            Entry(R.string.more_templates, onTemplates)
+            Entry(R.string.app_more_hives, onHives)
+            Entry(R.string.app_more_harvest, onHarvest)
+            Entry(R.string.app_more_register, onRegister)
+            Entry(R.string.app_more_templates, onTemplates)
             // GD-06: the growing degree sum of the weather stations.
-            Entry(R.string.more_weather, onWeather)
+            Entry(R.string.app_more_weather, onWeather)
             // SY-20: a dot while the last sync left notices the user has not seen.
-            Entry(R.string.more_sync, onSync, dot = unreadSyncNotices)
-            Entry(R.string.more_people, onPeople)
-            Entry(R.string.more_settings, onSettings)
+            Entry(R.string.app_more_sync, onSync, dot = unreadSyncNotices)
+            Entry(R.string.app_more_people, onPeople)
+            Entry(R.string.app_more_settings, onSettings)
             // UM-01, UM-04: the manual is part of both views, so nothing here asks the view.
-            Entry(R.string.more_manual, onManual)
-            Entry(R.string.more_about, onAbout)
+            Entry(R.string.app_more_manual, onManual)
+            Entry(R.string.app_more_about, onAbout)
         }
     }
 }

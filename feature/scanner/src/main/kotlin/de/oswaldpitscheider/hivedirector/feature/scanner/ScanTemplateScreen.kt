@@ -1,11 +1,8 @@
 package de.oswaldpitscheider.hivedirector.feature.scanner
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
@@ -14,12 +11,10 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
@@ -30,7 +25,6 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import de.oswaldpitscheider.hivedirector.core.model.TemplateKind
-import de.oswaldpitscheider.hivedirector.core.ui.component.AppTopBar
 import de.oswaldpitscheider.hivedirector.core.ui.component.BatchSummaryDialog
 import de.oswaldpitscheider.hivedirector.core.ui.component.FormTextField
 import de.oswaldpitscheider.hivedirector.core.ui.component.NoticeDialog
@@ -57,13 +51,11 @@ internal fun ScanTemplateScreen(
     val haptics = LocalHapticFeedback.current
     LaunchedEffect(state.confirmations) { if (state.confirmations > 0) haptics.performHapticFeedback(HapticFeedbackType.Confirm) }
 
-    Scaffold(topBar = { AppTopBar(stringResource(R.string.scanner_template_title), onBack = onClose) }) { padding ->
-        Box(Modifier.padding(padding).fillMaxSize()) {
-            when {
-                state.template == null -> Choose(state, viewModel::choose)
-                !state.scanning -> Days(state, viewModel)
-                else -> Scanning(state, viewModel)
-            }
+    ScanFrame(R.string.scanner_template_title, onClose) {
+        when {
+            state.template == null -> Choose(state, viewModel::choose)
+            !state.scanning -> Days(state, viewModel)
+            else -> Scanning(state, viewModel)
         }
     }
     state.notice?.let { notice -> NoticeDialog(noticeText(notice), onDismiss = viewModel::dismiss) }
@@ -111,19 +103,13 @@ private fun Days(state: ScanTemplateState, viewModel: ScanTemplateViewModel) {
 
 @Composable
 private fun Scanning(state: ScanTemplateState, viewModel: ScanTemplateViewModel) {
-    CameraPermissionGate {
-        Box(Modifier.fillMaxSize()) {
-            ScanCamera(onCode = viewModel::onCode)
-            Column(
-                Modifier.align(Alignment.BottomCenter).fillMaxWidth().background(Color.Black.copy(alpha = 0.5f)).padding(16.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                Text(stringResource(R.string.scanner_template_hint, state.template?.name.orEmpty()), color = Color.White, style = MaterialTheme.typography.bodyMedium)
-                state.lastSaved?.let {
-                    Text(stringResource(R.string.scanner_template_last, colonyLabel(it.name)), color = Color.White, style = MaterialTheme.typography.titleMedium)
-                }
-                Button(onClick = viewModel::finish, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.scanner_select_done)) }
+    ScanView(viewModel::onCode) {
+        ScanPanel {
+            Text(stringResource(R.string.scanner_template_hint, state.template?.name.orEmpty()), color = Color.White, style = MaterialTheme.typography.bodyMedium)
+            state.lastSaved?.let {
+                Text(stringResource(R.string.scanner_template_last, colonyLabel(it.name)), color = Color.White, style = MaterialTheme.typography.titleMedium)
             }
+            Button(onClick = viewModel::finish, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.scanner_select_done)) }
         }
     }
 }

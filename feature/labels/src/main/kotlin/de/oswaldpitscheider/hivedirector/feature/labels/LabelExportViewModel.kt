@@ -107,7 +107,7 @@ class LabelExportViewModel @AssistedInject constructor(
     private val writer: LabelPdfWriter,
     private val log: ErrorLog,
     @param:ComputationDispatcher private val computation: CoroutineDispatcher,
-) : ViewModel() {
+) : ViewModel(), LabelPdfSource {
 
     @AssistedFactory
     interface Factory {
@@ -159,10 +159,9 @@ class LabelExportViewModel @AssistedInject constructor(
         }
     }
 
-    suspend fun <T> export(saved: Boolean, write: suspend () -> T): Result<T>? = sheet.export(saved, write)
+    override suspend fun <T> export(saved: Boolean, write: suspend () -> T): Result<T>? = sheet.export(saved, write)
 
-    /** QR-10, QR-16: writes exactly the labels of the preview. */
-    fun writePdf(out: OutputStream) = sheet.writePdf(out)
+    override fun writePdf(out: OutputStream) = sheet.writePdf(out)
 
     /** QR-19: new numbers and new UUIDs for every change of prefix or range; the preview follows the pause (QR-35). */
     fun updateAdvance(form: AdvanceForm) {

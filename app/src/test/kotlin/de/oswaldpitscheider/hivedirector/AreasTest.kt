@@ -60,7 +60,7 @@ class AreasTest {
 
     @Test
     fun `LO-15 the area apiaries shows the apiary overview also with one apiary`() {
-        view(R.string.nav_apiaries).performClick()
+        view(R.string.app_nav_apiaries).performClick()
 
         composeRule.waitFor(hasContentDescription(text(HivesR.string.hives_apiary_add)))
         composeRule.waitForText("Hiebler")
@@ -68,44 +68,44 @@ class AreasTest {
 
     @Test
     fun `LO-05 BU-02 the bar has Bees, Due, Breeding and More, Business in the extended view, and the switch of Bees is at the top`() {
-        view(R.string.nav_colonies).assertExists()
-        view(R.string.nav_apiaries).assertExists()
-        listOf(R.string.nav_bees, R.string.nav_due, R.string.nav_breeding, R.string.nav_more).forEach { tab(it).assertExists() }
+        view(R.string.app_nav_colonies).assertExists()
+        view(R.string.app_nav_apiaries).assertExists()
+        listOf(R.string.app_nav_bees, R.string.app_nav_due, R.string.app_nav_breeding, R.string.app_nav_more).forEach { tab(it).assertExists() }
         // BU-17: a new installation starts in the simplified view.
         // The bar starts with the extended view until the stored view is read (Room and DataStore are not tracked by the
         // Compose idling), so the test waits for the business tab to go instead of checking at once.
-        val businessTab = hasText(text(R.string.nav_business)) and SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Tab)
+        val businessTab = hasText(text(R.string.app_nav_business)) and SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Tab)
         composeRule.waitUntil(timeoutMillis = 30_000) { composeRule.onAllNodes(businessTab).fetchSemanticsNodes().isEmpty() }
         composeRule.onAllNodes(businessTab).assertCountEquals(0)
         kotlinx.coroutines.runBlocking { viewMode.setExtended(true) }
-        tab(R.string.nav_business).assertExists()
-        composeRule.onAllNodes(hasText(text(R.string.nav_colonies)) and SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Tab)).assertCountEquals(0)
-        composeRule.onAllNodes(hasText(text(R.string.nav_apiaries)) and SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Tab)).assertCountEquals(0)
+        tab(R.string.app_nav_business).assertExists()
+        composeRule.onAllNodes(hasText(text(R.string.app_nav_colonies)) and SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Tab)).assertCountEquals(0)
+        composeRule.onAllNodes(hasText(text(R.string.app_nav_apiaries)) and SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Tab)).assertCountEquals(0)
     }
 
     @Test
     fun `LO-15 the switch is only on the start screens, not on the colonies of an apiary`() {
-        view(R.string.nav_apiaries).performClick()
+        view(R.string.app_nav_apiaries).performClick()
         composeRule.waitForText("Hiebler")
         composeRule.onNode(hasText("Hiebler")).performClick()
 
         composeRule.waitFor(hasContentDescription(text(HivesR.string.hives_colony_add)))
-        composeRule.onAllNodes(hasText(text(R.string.nav_colonies)) and SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.RadioButton)).assertCountEquals(0)
+        composeRule.onAllNodes(hasText(text(R.string.app_nav_colonies)) and SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.RadioButton)).assertCountEquals(0)
     }
 
     @Test
     fun `CF-01 CF-15 the area Breeding lists queens, colony formation and formed colonies`() {
-        tab(R.string.nav_breeding).performClick()
+        tab(R.string.app_nav_breeding).performClick()
 
-        composeRule.waitForText(text(R.string.breeding_queens))
-        composeRule.waitForText(text(R.string.breeding_formation))
-        composeRule.waitForText(text(R.string.breeding_formed))
+        composeRule.waitForText(text(R.string.app_breeding_queens))
+        composeRule.waitForText(text(R.string.app_breeding_formation))
+        composeRule.waitForText(text(R.string.app_breeding_formed))
     }
 
     @Test
     fun `LO-17 the hives are listed under More`() {
-        tab(R.string.nav_more).performClick()
-        composeRule.waitFor(hasText(text(R.string.more_hives))).performClick()
+        tab(R.string.app_nav_more).performClick()
+        composeRule.waitFor(hasText(text(R.string.app_more_hives))).performClick()
 
         composeRule.waitFor(hasContentDescription(text(HivesR.string.hives_hive_add)))
     }

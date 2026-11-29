@@ -46,7 +46,7 @@ class WindowSizeChangeTest {
 
     @Test
     fun `LS-05 a new window size keeps the open area, the open screen, its history and what was typed`() {
-        tab(R.string.nav_due).performClick()
+        tab(R.string.app_nav_due).performClick()
         composeRule.waitForText(text(RemindersR.string.reminders_due_empty))
         composeRule.onNode(hasContentDescription(text(RemindersR.string.reminders_task_add))).performClick()
         composeRule.onNode(hasSetTextAction() and hasText(text(RemindersR.string.reminders_task_title))).performTextInput("Gläser bestellen")
@@ -57,7 +57,7 @@ class WindowSizeChangeTest {
         // The rail is shown now, with the editor still open and the title kept.
         composeRule.waitForText("Gläser bestellen")
         composeRule.onNode(hasText(text(RemindersR.string.reminders_task_new))).assertExists()
-        assertTrue(tab(R.string.nav_due).getUnclippedBoundsInRoot().right < 120.dp)
+        assertTrue(tab(R.string.app_nav_due).getUnclippedBoundsInRoot().right < 120.dp)
         // Back returns to the due overview of the same area.
         Espresso.pressBack()
         composeRule.waitForText(text(RemindersR.string.reminders_due_empty))

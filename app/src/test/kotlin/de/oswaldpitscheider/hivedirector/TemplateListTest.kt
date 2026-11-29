@@ -50,8 +50,8 @@ class TemplateListTest {
     private fun text(resId: Int) = composeRule.activity.getString(resId)
 
     private fun openList() {
-        composeRule.waitFor(hasText(text(R.string.nav_more)) and SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Tab)).performClick()
-        composeRule.waitFor(hasText(text(R.string.more_templates))).performClick()
+        composeRule.waitFor(hasText(text(R.string.app_nav_more)) and SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Tab)).performClick()
+        composeRule.waitFor(hasText(text(R.string.app_more_templates))).performClick()
         composeRule.waitForText("Weekly")
     }
 

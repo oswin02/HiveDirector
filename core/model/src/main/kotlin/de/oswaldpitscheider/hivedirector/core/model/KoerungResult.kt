@@ -76,13 +76,13 @@ data class KoerungResult(
 ) : SyncedRecord {
     override val parentId: UUID? get() = queenId
 
-    /** The individuals of the sample [trait] is counted in, or null when the result does not give it. */
-    fun sampleOf(trait: KoerungTrait): Int? = when (trait.sample) {
-        KoerungSample.WORKERS -> workers
-        KoerungSample.DRONES -> drones
-    }
-
     companion object {
         const val DISCOIDAL_SHIFT_LIMIT = 100
+
+        /** Of [workers] and [drones] the one [trait] is counted in: a number of a result, or what a form holds for it. */
+        fun <T> sampleOf(trait: KoerungTrait, workers: T, drones: T): T = when (trait.sample) {
+            KoerungSample.WORKERS -> workers
+            KoerungSample.DRONES -> drones
+        }
     }
 }

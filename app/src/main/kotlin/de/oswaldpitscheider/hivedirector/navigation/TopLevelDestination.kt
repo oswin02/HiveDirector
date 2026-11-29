@@ -12,11 +12,11 @@ import de.oswaldpitscheider.hivedirector.core.ui.R as UiR
 
 /** The areas of the bottom bar and the navigation rail, in display order (LO-05, ADR 0078). "Bees" has two views. */
 enum class NavArea(@param:StringRes val label: Int, @param:DrawableRes val icon: Int) {
-    BEES(R.string.nav_bees, UiR.drawable.ic_emoji_nature),
-    DUE(R.string.nav_due, UiR.drawable.ic_event_upcoming),
-    BREEDING(R.string.nav_breeding, UiR.drawable.ic_hive),
-    BUSINESS(R.string.nav_business, UiR.drawable.ic_work),
-    MORE(R.string.nav_more, UiR.drawable.ic_menu),
+    BEES(R.string.app_nav_bees, UiR.drawable.ic_emoji_nature),
+    DUE(R.string.app_nav_due, UiR.drawable.ic_event_upcoming),
+    BREEDING(R.string.app_nav_breeding, UiR.drawable.ic_hive),
+    BUSINESS(R.string.app_nav_business, UiR.drawable.ic_work),
+    MORE(R.string.app_nav_more, UiR.drawable.ic_menu),
     ;
 
     /** The views of the area, in display order; each keeps its own history (LO-15). */

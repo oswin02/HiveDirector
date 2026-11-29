@@ -7,6 +7,7 @@ import de.oswaldpitscheider.hivedirector.core.testing.FakeApiaryRepository
 import de.oswaldpitscheider.hivedirector.core.testing.FakeColonyRepository
 import de.oswaldpitscheider.hivedirector.core.testing.FakeHarvestAnalysisRepository
 import de.oswaldpitscheider.hivedirector.core.testing.FakeHarvestCleaningRepository
+import de.oswaldpitscheider.hivedirector.core.testing.FakeHarvestExtractionRepository
 import de.oswaldpitscheider.hivedirector.core.testing.FakeHarvestFillingRepository
 import de.oswaldpitscheider.hivedirector.core.testing.FakeHarvestLiquefactionRepository
 import de.oswaldpitscheider.hivedirector.core.testing.FakeHarvestRemovalRepository
@@ -18,7 +19,6 @@ import de.oswaldpitscheider.hivedirector.core.testing.TEST_CLOCK
 import de.oswaldpitscheider.hivedirector.core.testing.TEST_ZONE
 import de.oswaldpitscheider.hivedirector.core.testing.batch
 import de.oswaldpitscheider.hivedirector.core.testing.testMeta
-import de.oswaldpitscheider.hivedirector.feature.harvest.FakeHarvestExtractionRepository
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertNull

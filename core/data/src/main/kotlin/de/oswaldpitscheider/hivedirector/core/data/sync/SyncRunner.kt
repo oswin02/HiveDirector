@@ -100,6 +100,19 @@ class SyncRunner @Inject constructor(
     /** What one folder's run ended in; [notices] is null when the run left the notices of the last sync alone. */
     private data class Outcome(val status: SyncStatus, val notices: List<SyncNotice>? = null)
 
+    /** Why [result] of reading a file cannot be merged; the log gets a problem that starts with [file]. */
+    private fun refusal(file: String, result: SyncDecodeResult): SyncError = when (result) {
+        is SyncDecodeResult.Damaged -> {
+            log.problem(ErrorArea.SYNC, "$file damaged: ${result.reason}")
+            SyncError.FILE_DAMAGED
+        }
+        is SyncDecodeResult.TooNew -> {
+            log.problem(ErrorArea.SYNC, "$file needs a newer app: format version ${result.formatVersion}")
+            SyncError.UPDATE_NEEDED
+        }
+        is SyncDecodeResult.Ok -> error("A readable file is not refused")
+    }
+
     private suspend fun run(area: SyncArea, uri: String): Outcome {
         // 1.-2. Read and check the file. Local data stays untouched until it is known to be usable.
         val read = folder.read(uri, area)
@@ -123,14 +136,7 @@ class SyncRunner @Inject constructor(
             FolderRead.Missing -> SyncFile.EMPTY.copy(area = area)
             is FolderRead.Content -> when (val decoded = SyncFileCodec.decode(read.text, area)) {
                 is SyncDecodeResult.Ok -> decoded.file
-                is SyncDecodeResult.Damaged -> {
-                    log.problem(ErrorArea.SYNC, "Sync file damaged: ${decoded.reason}")
-                    return Outcome(SyncStatus.Failed(SyncError.FILE_DAMAGED))
-                }
-                is SyncDecodeResult.TooNew -> {
-                    log.problem(ErrorArea.SYNC, "Sync file needs a newer app: format version ${decoded.formatVersion}")
-                    return Outcome(SyncStatus.Failed(SyncError.UPDATE_NEEDED))
-                }
+                else -> return Outcome(SyncStatus.Failed(refusal("Sync file", decoded)))
             }
         }
         val device = devices.deviceId()
@@ -156,14 +162,7 @@ class SyncRunner @Inject constructor(
                     FolderRead.Missing -> missingYears += year
                     is FolderRead.Content -> when (val decoded = SyncFileCodec.decode(yearRead.text, yearArea)) {
                         is SyncDecodeResult.Ok -> yearItems += decoded.file.items
-                        is SyncDecodeResult.Damaged -> {
-                            log.problem(ErrorArea.SYNC, "Sync file damaged: ${decoded.reason}")
-                            return Outcome(SyncStatus.Failed(SyncError.FILE_DAMAGED))
-                        }
-                        is SyncDecodeResult.TooNew -> {
-                            log.problem(ErrorArea.SYNC, "Sync file needs a newer app: format version ${decoded.formatVersion}")
-                            return Outcome(SyncStatus.Failed(SyncError.UPDATE_NEEDED))
-                        }
+                        else -> return Outcome(SyncStatus.Failed(refusal("Sync file", decoded)))
                     }
                 }
             }
@@ -182,8 +181,11 @@ class SyncRunner @Inject constructor(
             }
             when (decoded) {
                 is SyncDecodeResult.Ok -> { copyItems += decoded.file.items; mergedCopies[copy.name] = copy.stamp }
-                is SyncDecodeResult.Damaged -> { skippedCopies++; skippedStamps[copy.name] = SyncedFile.skipKey(copy.stamp); log.problem(ErrorArea.SYNC, "Conflict copy damaged: ${decoded.reason}") }
-                is SyncDecodeResult.TooNew -> { skippedCopies++; skippedStamps[copy.name] = SyncedFile.skipKey(copy.stamp); log.problem(ErrorArea.SYNC, "Conflict copy needs a newer app: format version ${decoded.formatVersion}") }
+                else -> {
+                    skippedCopies++
+                    skippedStamps[copy.name] = SyncedFile.skipKey(copy.stamp)
+                    refusal("Conflict copy", decoded)
+                }
             }
         }
         // What this device knows to be merged: the copies still in the folder that were merged before or just now.

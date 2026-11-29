@@ -8,6 +8,7 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import de.oswaldpitscheider.hivedirector.core.model.calculation.BookingExport
 import de.oswaldpitscheider.hivedirector.core.model.calculation.BookingZip
+import de.oswaldpitscheider.hivedirector.core.model.calculation.Csv
 import de.oswaldpitscheider.hivedirector.core.model.calculation.SaleExportLine
 import de.oswaldpitscheider.hivedirector.core.model.calculation.ExportPeriod
 import de.oswaldpitscheider.hivedirector.core.model.diagnostics.ErrorArea
@@ -86,7 +87,7 @@ internal class ZipBookingExporter(
             writePdf(pdf, reportPages(period, plan))
             val entries = buildList {
                 // A byte order mark lets a spreadsheet read the umlauts right.
-                add("bookings.csv" to ("\uFEFF" + plan.csv).toByteArray(Charsets.UTF_8))
+                add("bookings.csv" to Csv.fileBytes(plan.csv))
                 add("report.pdf" to pdf.readBytes())
                 plan.receipts.forEach { receipt -> files.read(receipt.fileKey)?.let { add("receipts/${receipt.name}" to it) } }
             }

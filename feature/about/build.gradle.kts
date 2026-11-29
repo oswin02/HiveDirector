@@ -1,11 +1,5 @@
 plugins {
-    alias(libs.plugins.hivedirector.android.library)
-    alias(libs.plugins.hivedirector.android.compose)
-    alias(libs.plugins.hivedirector.hilt)
-}
-
-android {
-    namespace = "de.oswaldpitscheider.hivedirector.feature.about"
+    alias(libs.plugins.hivedirector.android.feature)
 }
 
 /** AB-03: the repository's LICENSE as the raw resource `license`, so the app always shows the current text. */
@@ -38,9 +32,6 @@ dependencies {
     implementation(projects.core.ui)
     implementation(projects.core.data)
     implementation(libs.androidx.core)
-    api(libs.androidx.navigation3.runtime)
-    implementation(libs.androidx.lifecycle.runtime.compose)
-    implementation(libs.androidx.hilt.lifecycle.viewmodel.compose)
     implementation(libs.aboutlibraries.core)
     testImplementation(projects.core.testing)
     testImplementation(libs.androidx.compose.ui.test.junit4)

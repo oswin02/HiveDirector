@@ -10,6 +10,7 @@ The same thing looks the same and sits in the same place on every screen. A new 
 | Frame | Every screen uses the scaffold with the readable width (LS-01 to LS-05) and the tinted top bar (LF-02). | `ReadableScaffold`, `AppTopBar` |
 | Title | The title names what the screen shows, in one or two words. No two screens have the same title: "Stock" is the material, "Honey stock" the honey. | `AppTopBar` |
 | States | Loading, content and empty are three separate states. Empty says what is missing in one sentence, without an instruction in the imperative of another screen. | `LoadingIndicator`, `EmptyMessage` |
+| Scanning screens | A screen that scans labels has the same top bar, the camera behind the permission request, and at the bottom of the picture either one sentence or a darkened panel with the count and the button that ends the scanning. | `ScanFrame`, `ScanView`, `ScanHint`, `ScanPanel` (all in `:feature:scanner`) |
 | Long pages | A page with more than three sections starts with its most used section; sections have a title in `titleMedium` and are separated by a divider. | – |
 
 ## Actions
@@ -77,9 +78,9 @@ The same thing looks the same and sits in the same place on every screen. A new 
 
 ## Words
 - Buttons name the action and the thing: "Record filling", "Add correction". Shared words (Save, Delete, Cancel, Edit, Search, Show all) come from `:core:ui`.
-- String names start with the name of their module (`sales_`, `stock_`, `evaluations_`), because the resources of all modules are merged and a name used twice silently shows the wrong text; `python3 tools/string-check.py` lists a name used by two modules and runs with the tool tests of the CI.
+- String names start with the name of their module (`sales_`, `stock_`, `evaluations_`, `app_`; the modules under `core/` share `core_`), because the resources of all modules are merged and a name used twice silently shows the wrong text; `python3 tools/string-check.py` lists a name used by two modules and a name without the prefix of its module, and runs with the tool tests of the CI.
 - Dates, amounts and quantities are written by the shared formatters, never by hand in a screen.
 
 ## Known Deviations (2026-11-18)
 The deviations found in the review of 2026-11-17 are brought in line ([#194](https://github.com/oswin02/HiveDirector/issues/194)). Still open:
-- String names of the sales module without the module prefix (`batch_`, `sale_`, `csv_`, `correction_`, `products_`, `customers_`); they are used by no other module, which `tools/string-check.py` checks.
+- String names of the sales module without the module prefix (`batch_`, `correction_`, `csv_`, `customer_`, `customers_`, `honey_`, `products_`, `sale_`); they are used by no other module, which `tools/string-check.py` checks. The check accepts exactly these prefixes for that module and no other deviation.

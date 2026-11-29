@@ -30,6 +30,7 @@ How to write entries (docs/04-architecture/tech-stack-and-build.md#release-notes
 
 #### Behoben
 - In deutscher Sprache zeigen die Felder für Mengen in kg (Schleuderung, Honigentnahme auch beim Scannen, Wabengewicht des Beutentyps), für den Wassergehalt und für die Werte der Laboranalyse beim Öffnen ein Komma statt eines Punkts.
+- Beim Bearbeiten eines Körung-Ergebnisses zeigen die Felder für Cubitalindex, Hantelindex und Diskoidalverschiebung in deutscher Sprache ein Komma statt eines Punkts.
 
 ### English
 
@@ -45,6 +46,7 @@ How to write entries (docs/04-architecture/tech-stack-and-build.md#release-notes
 
 #### Fixed
 - In German, the fields for amounts in kg (extraction, honey removal also while scanning, comb weight of the hive type), for the water content and for the values of the lab analysis now show a comma instead of a point when opened.
+- When you edit a Körung result, the fields for the cubital index, the Hantel index and the discoidal shift show a comma instead of a point in German.
 
 ## [0.36.0] – 2026-11-28
 

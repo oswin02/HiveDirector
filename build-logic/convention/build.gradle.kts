@@ -22,6 +22,10 @@ gradlePlugin {
             id = "hivedirector.android.library"
             implementationClass = "AndroidLibraryConventionPlugin"
         }
+        register("androidFeature") {
+            id = "hivedirector.android.feature"
+            implementationClass = "AndroidFeatureConventionPlugin"
+        }
         register("androidCompose") {
             id = "hivedirector.android.compose"
             implementationClass = "AndroidComposeConventionPlugin"

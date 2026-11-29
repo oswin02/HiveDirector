@@ -1,6 +1,9 @@
 package de.oswaldpitscheider.hivedirector.feature.hives.hive
 
 import androidx.compose.ui.res.pluralStringResource
+import de.oswaldpitscheider.hivedirector.core.ui.component.AddAction
+import de.oswaldpitscheider.hivedirector.core.ui.component.MenuEntry
+import de.oswaldpitscheider.hivedirector.core.ui.component.MoreMenu
 import de.oswaldpitscheider.hivedirector.core.ui.component.PickerField
 import de.oswaldpitscheider.hivedirector.core.ui.component.hiveTypeText
 import de.oswaldpitscheider.hivedirector.core.model.calculation.HiveTypeChoice
@@ -14,8 +17,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Button
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -24,8 +25,6 @@ import androidx.compose.material3.ListItem
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
@@ -82,10 +81,9 @@ internal fun HiveListScreen(
                     IconButton(onClick = onLabelsInAdvance) {
                         Icon(painterResource(UiR.drawable.ic_print), stringResource(R.string.hives_labels_in_advance))
                     }
-                    IconButton(onClick = onAdd) {
-                        Icon(painterResource(UiR.drawable.ic_add), stringResource(R.string.hives_hive_add))
-                    }
-                    HiveListMenu(onSelectAll = viewModel::selectAllShown)
+                    AddAction(stringResource(R.string.hives_hive_add), onAdd)
+                    // LF-19: "Select all shown" selects without a long press.
+                    MoreMenu(listOf(MenuEntry(stringResource(R.string.hives_selection_all_shown), onClick = viewModel::selectAllShown)))
                 }
             }
         },
@@ -175,16 +173,4 @@ private fun HiveListItem.subtitle(): String {
         stringResource(R.string.hives_status_retired).takeIf { retired },
         stringResource(R.string.hives_number_shared_short).takeIf { sharedNumber },
     ).joinToString(" · ")
-}
-
-/** LF-19: the menu of the top bar; "Select all shown" selects without a long press. */
-@Composable
-private fun HiveListMenu(onSelectAll: () -> Unit) {
-    var open by remember { mutableStateOf(false) }
-    IconButton(onClick = { open = true }) {
-        Icon(painterResource(UiR.drawable.ic_more_vert), stringResource(UiR.string.core_ui_more_actions))
-    }
-    DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
-        DropdownMenuItem(text = { Text(stringResource(R.string.hives_selection_all_shown)) }, onClick = { open = false; onSelectAll() })
-    }
 }

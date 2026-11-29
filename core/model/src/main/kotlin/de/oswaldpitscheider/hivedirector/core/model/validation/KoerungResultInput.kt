@@ -3,7 +3,6 @@ package de.oswaldpitscheider.hivedirector.core.model.validation
 import de.oswaldpitscheider.hivedirector.core.model.KoerungCount
 import de.oswaldpitscheider.hivedirector.core.model.KoerungKind
 import de.oswaldpitscheider.hivedirector.core.model.KoerungResult
-import de.oswaldpitscheider.hivedirector.core.model.KoerungSample
 import de.oswaldpitscheider.hivedirector.core.model.KoerungTrait
 import de.oswaldpitscheider.hivedirector.core.model.RecordMeta
 import java.time.LocalDate
@@ -32,10 +31,7 @@ data class KoerungResultInput(
         check(counts.values.all { it >= 0 }, ValidationError.KOERUNG_COUNT_NEGATIVE)
         check(
             KoerungTrait.entries.all { trait ->
-                val sample = when (trait.sample) {
-                    KoerungSample.WORKERS -> workers
-                    KoerungSample.DRONES -> drones
-                }
+                val sample = KoerungResult.sampleOf(trait, workers, drones)
                 sample == null || sample < 1 || KoerungCount.of(trait).sumOf { counts[it]?.coerceAtLeast(0) ?: 0 } <= sample
             },
             ValidationError.KOERUNG_COUNTS_EXCEED_SAMPLE,
