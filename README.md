@@ -16,6 +16,7 @@ The first version (MVP) covers:
 - **Working at the apiary:** people and who is in charge, what is inspected today at an apiary, treatments and tasks for many colonies at once, and migrating hives with a history of where they stood.
 - **QR codes:** every hive gets a QR code that the phone's camera opens as a link. Print the labels as a PDF on plain A4 paper, also in advance for new hives, and scan a hive's code to open its colony straight away.
 - **Tablets and Chromebooks:** a navigation rail at the side and content at a readable width.
+- **Maps:** place an apiary by a tap, see all apiaries on one map and choose weather stations there.
 - **Large operations:** an overview by apiary, search and filters, natural sorting, one daily notification and a compressed sync file keep a hundred apiaries and a thousand colonies manageable.
 
 ### Screenshots
@@ -131,6 +132,7 @@ The [changelog](CHANGELOG.md) lists the changes of every version, in German and 
 - Room for local storage, DataStore for device settings
 - Navigation 3
 - CameraX and ML Kit for the QR scanner
+- MapLibre with OpenStreetMap tiles for the maps
 - kotlinx-serialization for the sync file, Storage Access Framework for the sync folder
 - Multi-module Gradle build with convention plugins
 
@@ -180,6 +182,10 @@ export ANDROID_HOME=$HOME/Android/Sdk
 | `feature/stock/` | Business: material and stock, items with bookings, counting, the choice of items in the filling |
 | `feature/evaluations/` | Business: the key figures of a year as tables and charts, with CSV per table |
 | `feature/weather/` | The growing degree sum of weather stations of South Tyrol: cards, course over the year, choice of stations |
+| `feature/queens/` | Queens, breeding records and the pedigree |
+| `feature/formation/` | Colony formation: splits and artificial swarms |
+| `feature/calendar/` | Events and the month and agenda view beside the due items |
+| `feature/map/` | The maps: placing an apiary, all apiaries, the weather stations |
 | `build-logic/` | Gradle convention plugins shared by all modules |
 | `gradle/libs.versions.toml` | All dependency and plugin versions |
 | `tools/` | Helper scripts: issue check, release notes, store text check, app icon generator, checks of the web pages and the security files |

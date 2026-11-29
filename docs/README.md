@@ -1,6 +1,6 @@
 # HiveDirector – Documentation
 
-As of: 2026-11-19. Status: binding.
+As of: 2026-11-29. Status: binding.
 
 This folder defines the whole project. Code is an implementation of these documents. Someone with no access to the existing code, a person or an AI system, should be able to rebuild HiveDirector from this folder alone and end up with an equivalent app.
 
