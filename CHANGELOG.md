@@ -16,6 +16,18 @@ How to write entries (docs/04-architecture/tech-stack-and-build.md#release-notes
 
 ## [Unreleased]
 
+## [0.37.1] – 2026-11-29
+
+### Deutsch
+
+#### Behoben
+- Diese Version bringt die Neuerungen von 0.37.0, die nicht ausgeliefert wurde: die Karte der Bienenstände mit „Auf Karte wählen“, die Wetterstationen auf der Karte, „Bienenstand in der Nähe“, das Behandlungsregister mit den üblichen Symbolen oben und die Kommas in Zahlenfeldern.
+
+### English
+
+#### Fixed
+- This version brings what is new in 0.37.0, which was never delivered: the map of the apiaries with "Choose on map", the weather stations on a map, "Apiary nearby", the treatment register with the usual symbols at the top, and commas in German number fields.
+
 ## [0.37.0] – 2026-11-29
 
 ### Deutsch

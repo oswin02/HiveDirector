@@ -1,6 +1,6 @@
 # Google Play Console – Prepared Answers
 
-As of: 2026-11-05. For the owner, who enters these answers in the Play Console by hand ([ADR 0028](../docs/07-decisions/0028-play-upload-by-hand.md)). Check them again when a library or permission is added. The texts and images of the listing are in `metadata/android/`; the privacy policy is [`PRIVACY.md`](../PRIVACY.md), published at https://hivedirector.app/privacy/ (generated with `tools/privacy-html.py` into the website repository `oswin02/HiveDirector_website`; publish it again after every change).
+As of: 2026-11-29. For the owner, who enters these answers in the Play Console by hand; the release workflow uploads the App Bundle to the internal test track ([ADR 0088](../docs/07-decisions/0088-play-upload-from-the-release-workflow.md)). Compared with the entries in the Play Console on 2026-11-29. Check them again when a library or permission is added. The texts and images of the listing are in `metadata/android/`; the privacy policy is [`PRIVACY.md`](../PRIVACY.md), published at https://hivedirector.app/privacy/ (generated with `tools/privacy-html.py` into the website repository `oswin02/HiveDirector_website`; publish it again after every change).
 
 ## App Content
 
@@ -31,7 +31,7 @@ Sources: the merged release manifest (permissions: camera, internet and network 
 | Data type | Collected | Shared | Processed ephemerally | Required or optional | Purposes |
 |---|---|---|---|---|---|
 | App info and performance → Diagnostics | Yes (ML Kit: API, latency, image format, input and output size) | No | No | Optional | Analytics |
-| Device or other IDs | Yes (ML Kit: per-installation identifier, not intended to identify a user or device) | No | No | Optional | Analytics |
+| Device or other IDs | Yes (ML Kit: per-installation identifier, not intended to identify a user or device) | Yes (as entered in the Play Console: app functionality) | No | Optional (collected) | Analytics (collected), app functionality (shared) |
 
 Both rows are optional since QR-55 ([ADR 0066](../docs/07-decisions/0066-ml-kit-consent-before-the-first-scan.md)): the app uses ML Kit only after the beekeeper agreed before the first scan, can be used without scanning, and the beekeeper can withdraw the agreement in the settings (QR-56). Check on a device that nothing goes to Google before the agreement, before you fill in the form.
 
@@ -63,4 +63,4 @@ Not collected: location (the app reads it on the device only when the beekeeper 
 | Category | Productivity |
 | Free or paid | Free, without in-app purchases or ads; the app is open source ([ADR 0082](../docs/07-decisions/0082-open-source-under-apache-2.md)) |
 | Contact email | hivedirector@proton.me (also in `PRIVACY.md`) |
-| Upload | `HiveDirector-X.Y.Z.aab` from the GitHub release |
+| Upload | By the release workflow to the internal test track (ADR 0088); `HiveDirector-X.Y.Z.aab` is also attached to the GitHub release |
