@@ -114,6 +114,7 @@ Each file records one decision that shaped the project, with the alternatives th
 | [0105](0105-weather-stations-on-a-map-in-the-station-choice.md) | Weather stations on a map in the station choice | accepted |
 | [0106](0106-convention-plugin-for-feature-modules.md) | A convention plugin for feature modules | accepted |
 | [0107](0107-one-file-provider-for-the-cache.md) | One FileProvider for the files in the cache | accepted |
+| [0108](0108-swipe-changes-the-month-of-the-calendar.md) | A swipe changes the month of the calendar | accepted |
 
 ## Writing a New Record
 - File name: `NNNN-short-title.md`, numbered in order. Numbers are never reused.

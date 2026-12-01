@@ -16,6 +16,14 @@ How to write entries (docs/04-architecture/tech-stack-and-build.md#release-notes
 
 ## [Unreleased]
 
+### Deutsch
+#### Verbessert
+- Im Kalender wechselst du den Monat jetzt auch durch Wischen: nach links zum nächsten, nach rechts zum vorigen Monat.
+
+### English
+#### Improved
+- In the calendar you can now also change the month by swiping: to the left for the next month, to the right for the previous one.
+
 ## [0.37.1] – 2026-11-29
 
 ### Deutsch

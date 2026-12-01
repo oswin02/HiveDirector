@@ -34,7 +34,7 @@ The same thing looks the same and sits in the same place on every screen. A new 
 ## Lists and Navigation in Time
 | Element | Rule | Part |
 |---|---|---|
-| Month or year | Lists by period show "‹ Previous", the period, "Next ›" in one row; "Next" is disabled in the current period (LF-26); only the calendar looks ahead and never disables it (CA-08). | `PeriodRow` |
+| Month or year | Lists by period show "‹ Previous", the period, "Next ›" in one row; "Next" is disabled in the current period (LF-26); only the calendar looks ahead and never disables it (CA-08). In the month of the calendar a swipe sideways does the same as these two (CA-19). | `PeriodRow`, `Modifier.horizontalSwipe` |
 | Month grid | The calendar shows the weeks of a month, Monday first, with today marked, the selected day highlighted and up to three dots in the colour of the kinds of entries (CA-08). | `MonthGrid`, `colour` |
 | Sums | The sum of the period stands directly under the period row, the label left and the amount right (LF-26). | – |
 | Search and filter | Search comes first, then the filters, then the list. A filter over records that can grow (apiaries, customers, colonies) is the searchable picker. | `SearchField`, `ListFilters`, `PickerField` |

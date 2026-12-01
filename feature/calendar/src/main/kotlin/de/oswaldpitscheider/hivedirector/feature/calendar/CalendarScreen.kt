@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -43,6 +44,7 @@ import de.oswaldpitscheider.hivedirector.core.ui.component.NoteTone
 import de.oswaldpitscheider.hivedirector.core.ui.component.PeriodRow
 import de.oswaldpitscheider.hivedirector.core.ui.component.colonyLabel
 import de.oswaldpitscheider.hivedirector.core.ui.component.colour
+import de.oswaldpitscheider.hivedirector.core.ui.component.horizontalSwipe
 import de.oswaldpitscheider.hivedirector.core.ui.component.rememberDateFormatter
 import de.oswaldpitscheider.hivedirector.core.ui.layout.ReadableScaffold
 import de.oswaldpitscheider.hivedirector.core.ui.state.EmptyMessage
@@ -94,7 +96,9 @@ internal fun CalendarScreen(
         }
         val locale = LocalConfiguration.current.locales[0]
         // The bottom padding keeps the last row clear of the scan button.
-        LazyColumn(Modifier.padding(padding), contentPadding = PaddingValues(bottom = 88.dp)) {
+        // CA-19: in the month a swipe sideways does what "Previous" and "Next" do.
+        val swipe = Modifier.horizontalSwipe(viewModel::previousMonth, viewModel::nextMonth, enabled = !agenda)
+        LazyColumn(Modifier.padding(padding).fillMaxSize().then(swipe), contentPadding = PaddingValues(bottom = 88.dp)) {
             item { dueSwitch() }
             // CA-14: the choices of the due overview.
             item { Box(Modifier.padding(horizontal = 16.dp)) { ApiaryFilterField(state.apiaries, state.apiaryId, viewModel::setApiary) } }

@@ -56,7 +56,7 @@ The calendar shows the dates of your operation and everything that is due in a m
 
 <!-- screen: Calendar -->
 
-- **Month:** At the top you see the month with **‹ Previous** and **Next ›**; you can go as far ahead as you like. Below are the weeks, Monday first. Today has a frame, the day you tapped is highlighted. Small dots show what is on a day, one colour for events, inspections, ends of withdrawal periods, out-winterings and tasks; with more than three kinds a **+** follows. The entries of the selected day are listed below the grid.
+- **Month:** At the top you see the month with **‹ Previous** and **Next ›**; you can go as far ahead as you like. Instead of tapping you can also swipe: to the left for the next month, to the right for the previous one. Below are the weeks, Monday first. Today has a frame, the day you tapped is highlighted. Small dots show what is on a day, one colour for events, inspections, ends of withdrawal periods, out-winterings and tasks; with more than three kinds a **+** follows. The entries of the selected day are listed below the grid.
 - **Agenda:** Tap the list symbol at the top. The agenda lists the days from today on that have entries, up to a year ahead. The symbol then changes to the calendar; tap it to return to the month. The app remembers the view you used last.
 - **Today:** The symbol at the top goes to the month of today and selects today.
 - **Order:** In a day the events with a time come first, by time, then the events without a time, then what is due. Inspections, out-winterings and ends of withdrawal periods of one apiary stand in one row, and so do the same tasks for several colonies; tap the row to see the single entries.
