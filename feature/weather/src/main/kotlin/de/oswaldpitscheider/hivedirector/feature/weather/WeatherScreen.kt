@@ -19,8 +19,11 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.SnackbarDuration
+import androidx.compose.material3.SwipeToDismissBoxDefaults
+import androidx.compose.material3.SwipeToDismissBoxState
 import androidx.compose.material3.SnackbarResult
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.rememberCoroutineScope
 import de.oswaldpitscheider.hivedirector.core.model.weather.ChosenStation
 import de.oswaldpitscheider.hivedirector.core.ui.component.oneDecimal
@@ -141,9 +144,13 @@ internal fun WeatherScreen(onChooseStation: () -> Unit, onBack: () -> Unit, view
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun SwipeToRemove(onRemove: () -> Unit, content: @Composable () -> Unit) {
-    val state = rememberSwipeToDismissBoxState()
+    // Not saved: a card that comes back with "Undo" must not start out swiped away again.
+    val threshold = SwipeToDismissBoxDefaults.positionalThreshold
+    val state = remember { SwipeToDismissBoxState(SwipeToDismissBoxValue.Settled, threshold) }
+    // A stable callback: SwipeToDismissBox calls it again whenever it changes, which would remove the station again.
+    val current by rememberUpdatedState(onRemove)
+    val dismissed = remember { { _: SwipeToDismissBoxValue -> current() } }
     // Only the swipe to the left is enabled, so any dismissed direction removes the station.
-    val dismissed = remember(onRemove) { { _: SwipeToDismissBoxValue -> onRemove() } }
     SwipeToDismissBox(state = state, backgroundContent = {}, enableDismissFromStartToEnd = false, onDismiss = dismissed) { content() }
 }
 

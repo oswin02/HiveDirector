@@ -17,10 +17,16 @@ How to write entries (docs/04-architecture/tech-stack-and-build.md#release-notes
 ## [Unreleased]
 
 ### Deutsch
+#### Behoben
+- Eine Station der Grünlandtemperatursumme, die du durch Wischen entfernt hast, kommt mit **Rückgängig** wieder zurück.
+
 #### Verbessert
 - Im Kalender wechselst du den Monat jetzt auch durch Wischen: nach links zum nächsten, nach rechts zum vorigen Monat.
 
 ### English
+#### Fixed
+- A station of the growing degree sum that you removed by swiping now comes back with **Undo**.
+
 #### Improved
 - In the calendar you can now also change the month by swiping: to the left for the next month, to the right for the previous one.
 

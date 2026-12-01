@@ -1,0 +1,75 @@
+package de.oswaldpitscheider.hivedirector.feature.weather
+
+import android.app.Application
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipeLeft
+import androidx.test.core.app.ApplicationProvider
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import de.oswaldpitscheider.hivedirector.core.model.weather.ChosenStation
+import de.oswaldpitscheider.hivedirector.core.model.weather.WeatherDownloader
+import de.oswaldpitscheider.hivedirector.core.testing.FakeCacheStore
+import de.oswaldpitscheider.hivedirector.core.testing.FakeErrorLog
+import de.oswaldpitscheider.hivedirector.core.testing.FakeSettingsRepository
+import de.oswaldpitscheider.hivedirector.core.testing.FakeWeatherSource
+import de.oswaldpitscheider.hivedirector.core.model.repository.SettingsRepository
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import org.junit.Assert.assertEquals
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import java.time.Instant
+
+// GD-08: a station removed by swiping comes back with "Undo".
+@RunWith(AndroidJUnit4::class)
+class WeatherScreenTest {
+
+    @get:Rule
+    val composeRule = createComposeRule()
+
+    private val fake = FakeSettingsRepository()
+
+    /** The real store writes after a while, so the card stays a moment after the swipe. */
+    private val settings = object : SettingsRepository by fake {
+        override suspend fun setChosenWeatherStations(value: List<ChosenStation>) {
+            withContext(Dispatchers.IO) { Thread.sleep(400) }
+            fake.setChosenWeatherStations(value)
+        }
+    }
+    private val bozen = ChosenStation("89190MS", "Bozen")
+    private val lana = ChosenStation("86200MS", "Lana")
+
+    private fun text(resId: Int): String = ApplicationProvider.getApplicationContext<Application>().getString(resId)
+
+    /** The write of the store runs on another thread, so the screen is given time to follow it. */
+    private fun settle() = repeat(6) {
+        Thread.sleep(300)
+        composeRule.waitForIdle()
+    }
+
+    @Test
+    fun `GD-08 a station removed by swiping comes back with undo`() {
+        fake.chosenWeatherStations.value = listOf(bozen, lana)
+        val downloader = WeatherDownloader(FakeWeatherSource(), FakeCacheStore(), MutableClock(Instant.parse("2026-06-10T10:00:00Z")), FakeErrorLog()) {}
+        val viewModel = WeatherViewModel(downloader, settings, MutableClock(Instant.parse("2026-06-10T10:00:00Z")))
+        composeRule.setContent { WeatherScreen(onChooseStation = {}, onBack = {}, viewModel = viewModel) }
+        composeRule.waitForIdle()
+        Thread.sleep(1000)
+        composeRule.waitForIdle()
+
+        composeRule.onNodeWithText("Bozen").assertIsDisplayed().performTouchInput { swipeLeft() }
+        composeRule.waitForIdle()
+        composeRule.waitUntil(5000) { composeRule.onAllNodesWithText(text(R.string.weather_undo)).fetchSemanticsNodes().isNotEmpty() }
+        settle()
+        composeRule.onNodeWithText(text(R.string.weather_undo)).performClick()
+        settle()
+
+        composeRule.onNodeWithText("Bozen").assertIsDisplayed()
+        assertEquals(listOf(bozen, lana), fake.chosenWeatherStations.value)
+    }
+}
