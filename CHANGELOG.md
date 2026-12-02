@@ -16,6 +16,14 @@ How to write entries (docs/04-architecture/tech-stack-and-build.md#release-notes
 
 ## [Unreleased]
 
+### Deutsch
+#### Verbessert
+- Die App ist deutlich kleiner.
+
+### English
+#### Improved
+- The app is considerably smaller.
+
 ## [0.38.0] – 2026-12-02
 
 ### Deutsch

@@ -163,7 +163,7 @@ class ScanViewModel @AssistedInject constructor(
             if (container != null) return@launch handleContainer(text, container.containerId)
             val outcome = ScanResolver.resolve(text, hives.observeAll().first(), hives.deletedHiveOf(text), colonies.observeOpenPlacements().first())
             // ER-08: what the scan led to, never the code, which holds the hive number.
-            log.step(Steps.scanned(outcome::class.simpleName ?: "unknown"))
+            log.step(Steps.scanned(stepName(outcome)))
             when (outcome) {
                 is ScanOutcome.OpenColony -> navigate(ScanNavigation.Colony(outcome.colonyId, outcome.printedNumber))
                 is ScanOutcome.OpenHive -> navigate(ScanNavigation.Hive(outcome.hiveId, outcome.printedNumber))
@@ -179,7 +179,7 @@ class ScanViewModel @AssistedInject constructor(
     private suspend fun handleContainer(text: String, containerId: UUID) {
         val deleted = if (containers.isDeleted(containerId)) setOf(containerId) else emptySet()
         val outcome = ContainerScans.resolve(text, containers.observeAll().first(), harvest.observeBatches().first(), deleted)
-        log.step(Steps.scanned(outcome::class.simpleName ?: "unknown"))
+        log.step(Steps.scanned(stepName(outcome)))
         when (outcome) {
             is ContainerScan.Holds -> navigate(ScanNavigation.Batch(outcome.batchId))
             is ContainerScan.Free -> navigate(ScanNavigation.NewBatch(outcome.container.meta.id))
@@ -267,4 +267,23 @@ class ScanViewModel @AssistedInject constructor(
             )
         }
     }
+}
+
+/** ER-08: the names of the scan results in the trail, written out because R8 renames the classes (ADR 0111). */
+
+private fun stepName(outcome: ScanOutcome): String = when (outcome) {
+    is ScanOutcome.OpenColony -> "OpenColony"
+    is ScanOutcome.OpenHive -> "OpenHive"
+    is ScanOutcome.CreateHive -> "CreateHive"
+    is ScanOutcome.NumberTaken -> "NumberTaken"
+    ScanOutcome.DeletedHive -> "DeletedHive"
+    ScanOutcome.NotHiveDirectorCode -> "NotHiveDirectorCode"
+}
+
+private fun stepName(outcome: ContainerScan): String = when (outcome) {
+    is ContainerScan.Holds -> "Holds"
+    is ContainerScan.Free -> "Free"
+    is ContainerScan.Unknown -> "Unknown"
+    ContainerScan.Deleted -> "Deleted"
+    ContainerScan.NotContainer -> "NotContainer"
 }

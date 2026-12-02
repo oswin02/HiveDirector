@@ -21,6 +21,8 @@ tasks.named<org.cyclonedx.gradle.CyclonedxDirectTask>("cyclonedxDirectBom") {
 // Release signing is read from ~/.gradle/gradle.properties and never stored in the repo.
 // Without these properties, release builds are left unsigned.
 val keystoreFile: String? = providers.gradleProperty("HIVEDIRECTOR_KEYSTORE_FILE").orNull
+// ADR 0111: signs a release build with the debug key, to try the shrunk app on a test device.
+val signWithDebugKey = providers.gradleProperty("HIVEDIRECTOR_SIGN_WITH_DEBUG_KEY").orNull.toBoolean()
 
 android {
     namespace = "de.oswaldpitscheider.hivedirector"
@@ -56,8 +58,11 @@ android {
             applicationIdSuffix = ".debug"
         }
         release {
-            isMinifyEnabled = false
-            signingConfig = signingConfigs.findByName("release")
+            // ADR 0111: Google Play asks for shrinking, optimisation and obfuscation.
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+            signingConfig = signingConfigs.findByName(if (signWithDebugKey) "debug" else "release")
             // Native debug symbols go into the App Bundle so Google Play can read crashes in native code (ADR 0088).
             ndk.debugSymbolLevel = "SYMBOL_TABLE"
         }

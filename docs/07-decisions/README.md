@@ -117,6 +117,7 @@ Each file records one decision that shaped the project, with the alternatives th
 | [0108](0108-swipe-changes-the-month-of-the-calendar.md) | A swipe changes the month of the calendar | accepted |
 | [0109](0109-bloom-estimate-from-earlier-years.md) | Estimate when a guide value is reached from earlier years | accepted |
 | [0110](0110-play-upload-to-internal-and-closed-test.md) | Every release goes to the internal and the closed test track of Google Play | accepted |
+| [0111](0111-r8-for-the-release-build.md) | Shrink and obfuscate the release build with R8 | accepted |
 
 ## Writing a New Record
 - File name: `NNNN-short-title.md`, numbered in order. Numbers are never reused.

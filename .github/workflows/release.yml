@@ -1,6 +1,6 @@
-# Builds a signed release APK and App Bundle and the SBOM for a tag vX.Y.Z and attaches them to a GitHub release.
+# Builds a signed release APK and App Bundle, the R8 mapping file and the SBOM for a tag vX.Y.Z and attaches them to a GitHub release.
 # See docs/07-decisions/0013-release-apk-from-ci.md, 0014-release-notes-from-changelog.md, 0028-play-upload-by-hand.md, 0088-play-upload-from-the-release-workflow.md,
-# 0050-release-waits-for-ci-instead-of-testing-again.md, 0068-security-tooling.md, 0095-ci-nightly-on-release-and-manually.md
+# 0050-release-waits-for-ci-instead-of-testing-again.md, 0068-security-tooling.md, 0095-ci-nightly-on-release-and-manually.md, 0111-r8-for-the-release-build.md
 # and docs/04-architecture/tech-stack-and-build.md.
 name: Release
 
@@ -24,7 +24,7 @@ jobs:
 
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
     steps:
       - name: Derive version from tag
         id: version
@@ -91,9 +91,13 @@ jobs:
           # An unsigned bundle has no signature files; jarsigner then reports "jar is unsigned".
           LC_ALL=C jarsigner -verify "$aab" | tee "$RUNNER_TEMP/aab-verify.txt"
           grep -q "jar verified" "$RUNNER_TEMP/aab-verify.txt"
+          # R8 reached the values Google Play asks for and kept the protected names (ADR 0111).
+          python3 tools/dex-check.py "$aab"
           mkdir -p dist
           cp "$apk" "dist/HiveDirector-$VERSION.apk"
           cp "$aab" "dist/HiveDirector-$VERSION.aab"
+          # Turns the stack traces of this version back into class and method names (ADR 0111).
+          cp app/build/outputs/mapping/release/mapping.txt "dist/HiveDirector-$VERSION.mapping.txt"
           # The SBOM of the release build (ADR 0068, docs/06-quality/cyber-resilience.md).
           cp app/build/reports/cyclonedx-direct/bom.json "dist/HiveDirector-$VERSION.cdx.json"
           (cd dist && sha256sum "HiveDirector-$VERSION.apk" > "HiveDirector-$VERSION.apk.sha256" \
@@ -142,7 +146,7 @@ jobs:
           gh release create "$TAG" --title "HiveDirector $VERSION" --notes-file dist/release-notes.md --verify-tag \
             "dist/HiveDirector-$VERSION.apk" "dist/HiveDirector-$VERSION.apk.sha256" \
             "dist/HiveDirector-$VERSION.aab" "dist/HiveDirector-$VERSION.aab.sha256" \
-            "dist/HiveDirector-$VERSION.cdx.json"
+            "dist/HiveDirector-$VERSION.mapping.txt" "dist/HiveDirector-$VERSION.cdx.json"
 
       # Uploads the App Bundle to the internal and closed test tracks of Google Play (ADR 0110). Runs after the GitHub release,
       # so a failing upload does not hide the release. Needs the secret PLAY_SERVICE_ACCOUNT_JSON.

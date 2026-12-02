@@ -45,6 +45,8 @@ Steps before (last 50)
 
 Times are in the phone's time zone. Errors and steps are listed oldest first.
 
+The release build is obfuscated ([ADR 0111](../07-decisions/0111-r8-for-the-release-build.md)): screen names and the results of a scan stay readable, class and method names in stack traces and kinds of errors are shortened. The developer reads them with the mapping file of the app version named in the entry.
+
 ## Out of Scope
 - Sending the report automatically, or to a server of the developer
 - A crash reporting service of a third party (e.g. Firebase Crashlytics)
