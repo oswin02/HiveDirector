@@ -1,6 +1,6 @@
 # Google Play Console – Prepared Answers
 
-As of: 2026-11-29. For the owner, who enters these answers in the Play Console by hand; the release workflow uploads the App Bundle to the internal test track ([ADR 0088](../docs/07-decisions/0088-play-upload-from-the-release-workflow.md)). Compared with the entries in the Play Console on 2026-11-29. Check them again when a library or permission is added. The texts and images of the listing are in `metadata/android/`; the privacy policy is [`PRIVACY.md`](../PRIVACY.md), published at https://hivedirector.app/privacy/ (generated with `tools/privacy-html.py` into the website repository `oswin02/HiveDirector_website`; publish it again after every change).
+As of: 2026-11-29. For the owner, who enters these answers in the Play Console by hand; the release workflow uploads the App Bundle to the internal and closed test tracks ([ADR 0110](../docs/07-decisions/0110-play-upload-to-internal-and-closed-test.md)). Compared with the entries in the Play Console on 2026-11-29. Check them again when a library or permission is added. The texts and images of the listing are in `metadata/android/`; the privacy policy is [`PRIVACY.md`](../PRIVACY.md), published at https://hivedirector.app/privacy/ (generated with `tools/privacy-html.py` into the website repository `oswin02/HiveDirector_website`; publish it again after every change).
 
 ## App Content
 
@@ -63,4 +63,4 @@ Not collected: location (the app reads it on the device only when the beekeeper 
 | Category | Productivity |
 | Free or paid | Free, without in-app purchases or ads; the app is open source ([ADR 0082](../docs/07-decisions/0082-open-source-under-apache-2.md)) |
 | Contact email | hivedirector@proton.me (also in `PRIVACY.md`) |
-| Upload | By the release workflow to the internal test track (ADR 0088); `HiveDirector-X.Y.Z.aab` is also attached to the GitHub release |
+| Upload | By the release workflow to the internal and closed test tracks (ADR 0110); `HiveDirector-X.Y.Z.aab` is also attached to the GitHub release |

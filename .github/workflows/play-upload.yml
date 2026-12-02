@@ -1,6 +1,6 @@
-# Uploads the App Bundle of an existing GitHub release to the internal test track of Google Play.
+# Uploads the App Bundle of an existing GitHub release to the internal and closed test tracks of Google Play.
 # Started by hand: Actions, "Play upload", Run workflow, with the tag (vX.Y.Z). For a failed upload of a release
-# and for checking the access of the service account. See docs/07-decisions/0088-play-upload-from-the-release-workflow.md.
+# and for checking the access of the service account. See docs/07-decisions/0110-play-upload-to-internal-and-closed-test.md.
 name: Play upload
 
 on:
@@ -48,12 +48,12 @@ jobs:
           gh release download "$TAG" --pattern "HiveDirector-$VERSION.aab" --dir dist
           python3 tools/play-notes.py "$VERSION" "$RUNNER_TEMP/play-notes"
 
-      - name: Upload to Google Play (internal test track)
-        uses: r0adkll/upload-google-play@935ef9c68bb393a8e6116b1575626a7f5be3a7fb # v1.1.3
+      - name: Upload to Google Play (internal and closed test tracks)
+        uses: r0adkll/upload-google-play@e738b9dd8f2476ea806d921b64aacd24f34515a5 # v1.1.5
         with:
           serviceAccountJsonPlainText: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
           packageName: de.oswaldpitscheider.hivedirector
           releaseFiles: dist/HiveDirector-${{ steps.version.outputs.name }}.aab
-          track: internal
+          tracks: internal,alpha
           status: completed
           whatsNewDirectory: ${{ runner.temp }}/play-notes

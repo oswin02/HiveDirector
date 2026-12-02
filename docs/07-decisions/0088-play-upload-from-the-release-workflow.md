@@ -1,6 +1,6 @@
 # 0088 – Upload to the Google Play Internal Test Track From the Release Workflow
 
-Date: 2026-11-23. Status: accepted. Supersedes [0028](0028-play-upload-by-hand.md).
+Date: 2026-11-23. Status: superseded by [0110](0110-play-upload-to-internal-and-closed-test.md). Supersedes [0028](0028-play-upload-by-hand.md).
 
 ## Context
 The first version is in the Play Console (uploaded by hand, as Google requires for a new app) and internal testing starts. Uploading every following App Bundle by hand costs a step per release and can be forgotten. The release workflow already builds the signed bundle and the notes from the changelog.

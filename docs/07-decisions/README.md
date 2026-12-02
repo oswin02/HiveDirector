@@ -94,7 +94,7 @@ Each file records one decision that shaped the project, with the alternatives th
 | [0085](0085-winter-rest-as-a-season-without-inspections.md) | A season period can be a winter rest: due inspections that fall into it move to its last day | accepted, extends 0016 and RM-03 |
 | [0086](0086-screenshots-only-at-milestone-end.md) | Screenshots are recorded at the end of a milestone, not for every tag; releases in between keep them | accepted, changes 0020 |
 | [0087](0087-skip-an-inspection-and-switch-inspection-reminders-off.md) | A due inspection can be skipped per colony, and the inspection reminders are switched off per device |
-| [0088](0088-play-upload-from-the-release-workflow.md) | The release workflow uploads the App Bundle to the Google Play internal test track |
+| [0088](0088-play-upload-from-the-release-workflow.md) | The release workflow uploads the App Bundle to the Google Play internal test track | superseded by 0110 |
 | [0089](0089-reference-data-of-ten-years.md) | The reference data covers ten years; the speed limits hold, the sync file limit is 4 MB for two years and 12 MB for ten |
 | [0090](0090-sync-file-per-year-and-conflict-copies.md) | The beekeeping sync file is split per year for older dated records, and conflict copies of the cloud are merged | accepted |
 | [0091](0091-attachments-not-in-the-android-backup.md) | Attachments stay out of the Android backup, the sync screen warns before the backup limit | accepted |
@@ -116,6 +116,7 @@ Each file records one decision that shaped the project, with the alternatives th
 | [0107](0107-one-file-provider-for-the-cache.md) | One FileProvider for the files in the cache | accepted |
 | [0108](0108-swipe-changes-the-month-of-the-calendar.md) | A swipe changes the month of the calendar | accepted |
 | [0109](0109-bloom-estimate-from-earlier-years.md) | Estimate when a guide value is reached from earlier years | accepted |
+| [0110](0110-play-upload-to-internal-and-closed-test.md) | Every release goes to the internal and the closed test track of Google Play | accepted |
 
 ## Writing a New Record
 - File name: `NNNN-short-title.md`, numbered in order. Numbers are never reused.

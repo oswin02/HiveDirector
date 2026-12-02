@@ -3,7 +3,7 @@
 
 One file per language, `whatsnew-de-DE` and `whatsnew-en-US`, at most 500 characters each (Play's limit).
 The release workflow passes the folder to the Play upload as `whatsNewDirectory`.
-See docs/07-decisions/0088-play-upload-from-the-release-workflow.md.
+See docs/07-decisions/0110-play-upload-to-internal-and-closed-test.md.
 
 Run from the repository root:  python3 tools/play-notes.py X.Y.Z OUTPUT_DIR [CHANGELOG.md]
 Exit code 1 if the section is missing, lacks a language or has no entry.
