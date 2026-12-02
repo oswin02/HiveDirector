@@ -42,7 +42,7 @@
     <string name="scanner_notice_occupied">In dieser Beute lebt schon ein Volk. Scanne eine freie Beute.</string>
     <string name="scanner_notice_retired">Diese Beute ist ausgemustert. Scanne eine freie Beute.</string>
     <string name="scanner_select_title">Per Scan auswählen</string>
-    <string name="scanner_select_hint">Scanne Beute für Beute. Jedes Volk wird mit einer kurzen Vibration hinzugefügt.</string>
+    <string name="scanner_select_hint">Scanne Beute für Beute. Jedes Volk wird mit einer kurzen Vibration und einem Ton hinzugefügt.</string>
     <plurals name="scanner_select_count">
         <item quantity="one">%1$d Volk ausgewählt</item>
         <item quantity="other">%1$d Völker ausgewählt</item>
@@ -62,7 +62,7 @@
     <string name="scanner_template_withdrawal_days_hint">Vom Beipackzettel des Mittels. Sie gelten für jedes Volk, das du scannst.</string>
     <string name="scanner_template_error_days_missing">Gib die Wartezeit ein.</string>
     <string name="scanner_template_start">Scannen starten</string>
-    <string name="scanner_template_hint">%1$s: Scanne Beute für Beute. Jedes Volk bekommt sofort seinen Eintrag, mit kurzem Vibrieren.</string>
+    <string name="scanner_template_hint">%1$s: Scanne Beute für Beute. Jedes Volk bekommt sofort seinen Eintrag, mit kurzem Vibrieren und Ton.</string>
     <string name="scanner_template_last">%1$s: Eintrag gespeichert</string>
     <plurals name="scanner_template_saved">
         <item quantity="one">%d Eintrag gespeichert</item>

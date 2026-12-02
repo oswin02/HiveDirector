@@ -53,7 +53,7 @@ Mit dem Handy-Kamera-Programm kannst du das Etikett auch von außerhalb der App 
 
 Die Kamera hilft dir auch an anderen Stellen. Überall hat sie das Taschenlampen-Symbol.
 
-- **Per Scan wählen:** In der Völkerliste eines Bienenstands wählst du Völker durch Scannen und behandelst sie, gibst ihnen eine Aufgabe oder wendest eine Vorlage an. Jedes Volk wird mit einer kurzen Vibration hinzugefügt.
+- **Per Scan wählen:** In der Völkerliste eines Bienenstands wählst du Völker durch Scannen und behandelst sie, gibst ihnen eine Aufgabe oder wendest eine Vorlage an. Jedes Volk wird mit einer kurzen Vibration und einem Ton hinzugefügt.
 - **Beute scannen:** Beim Anlegen eines Volks oder beim Umsetzen scannst du das Etikett einer freien Beute, statt sie in der Liste zu suchen. Ein unbekanntes Etikett legt die Beute an.
 - **Entnahmen scannen und Mit Vorlage scannen:** siehe die Kapitel „Honigernte“ und „Durchsichten“.
 

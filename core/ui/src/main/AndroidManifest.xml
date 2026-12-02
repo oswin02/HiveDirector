@@ -1,6 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
+    <!-- WA-08: a scan is confirmed with a vibration. Not a permission the user is asked for. -->
+    <uses-permission android:name="android.permission.VIBRATE" />
+
     <application>
         <!-- PH-03, AT-05: a photo or a receipt is shared or opened as a file from the attachment storage through this provider. -->
         <provider

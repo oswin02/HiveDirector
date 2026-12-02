@@ -16,6 +16,16 @@ How to write entries (docs/04-architecture/tech-stack-and-build.md#release-notes
 
 ## [Unreleased]
 
+### Deutsch
+
+#### Verbessert
+- Beim Scannen mehrerer Etiketten hintereinander bestätigt das Handy jeden Scan jetzt mit einer längeren, besser spürbaren Vibration und zusätzlich mit einem kurzen Ton. Ist das Handy auf lautlos oder Vibration gestellt, bleibt der Ton aus.
+
+### English
+
+#### Improved
+- When you scan several labels in a row, the phone now confirms each scan with a longer, easier to feel vibration and a short tone. The tone stays off when the phone is silent or set to vibrate.
+
 ## [0.38.0] – 2026-12-02
 
 ### Deutsch

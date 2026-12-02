@@ -14,12 +14,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
-import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -29,6 +26,7 @@ import androidx.compose.ui.platform.LocalConfiguration
 import de.oswaldpitscheider.hivedirector.core.model.HarvestRemoval
 import de.oswaldpitscheider.hivedirector.core.model.calculation.HoneyRemovals
 import de.oswaldpitscheider.hivedirector.core.model.validation.ValidationError
+import de.oswaldpitscheider.hivedirector.core.ui.feedback.ScanConfirmationEffect
 import de.oswaldpitscheider.hivedirector.core.ui.component.CountField
 import de.oswaldpitscheider.hivedirector.core.ui.format.formatKilograms
 import de.oswaldpitscheider.hivedirector.core.ui.component.BatchSummaryDialog
@@ -46,8 +44,7 @@ import de.oswaldpitscheider.hivedirector.core.ui.R as UiR
 @Composable
 internal fun ScanRemovalScreen(onClose: () -> Unit, viewModel: ScanRemovalViewModel = hiltViewModel()) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    val haptics = LocalHapticFeedback.current
-    LaunchedEffect(state.confirmations) { if (state.confirmations > 0) haptics.performHapticFeedback(HapticFeedbackType.Confirm) }
+    ScanConfirmationEffect(state.confirmations)
 
     ScanFrame(R.string.scanner_removal_title, onClose) {
         if (state.scanning) Scanning(state, viewModel) else Setup(state, viewModel)

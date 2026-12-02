@@ -42,7 +42,7 @@
     <string name="scanner_notice_occupied">A colony lives in this hive already. Scan a free hive.</string>
     <string name="scanner_notice_retired">This hive is retired. Scan a free hive.</string>
     <string name="scanner_select_title">Select by scanning</string>
-    <string name="scanner_select_hint">Scan hive after hive. Each colony is added with a short vibration.</string>
+    <string name="scanner_select_hint">Scan hive after hive. Each colony is added with a short vibration and tone.</string>
     <plurals name="scanner_select_count">
         <item quantity="one">%1$d colony selected</item>
         <item quantity="other">%1$d colonies selected</item>
@@ -62,7 +62,7 @@
     <string name="scanner_template_withdrawal_days_hint">Take them from the product label. They apply to every colony you scan.</string>
     <string name="scanner_template_error_days_missing">Enter the withdrawal days.</string>
     <string name="scanner_template_start">Start scanning</string>
-    <string name="scanner_template_hint">%1$s: scan hive after hive. Each colony gets its record at once, with a short vibration.</string>
+    <string name="scanner_template_hint">%1$s: scan hive after hive. Each colony gets its record at once, with a short vibration and tone.</string>
     <string name="scanner_template_last">%1$s: record saved</string>
     <plurals name="scanner_template_saved">
         <item quantity="one">%d record saved</item>

@@ -59,7 +59,7 @@ The withdrawal period counts from the end of the treatment, without an end from 
 A **template** is an entry that you need often: a treatment, a task or an inspection. You create templates under **More** → **Templates** (see "Tasks and due items"). Here you use them:
 
 - **Apply template:** In the colony list of an apiary select several colonies, tap **Template** and choose it. If it is a treatment without a withdrawal period, the app asks for the days once. At the end it shows which colonies got an entry and which did not, and offers **Undo all**.
-- **Scan with template:** Choose the template and scan hive by hive. Each colony gets the entry with a short vibration. At the end again the overview with **Undo all**.
+- **Scan with template:** Choose the template and scan hive by hive. Each colony gets the entry with a short vibration and tone. At the end again the overview with **Undo all**.
 - **Quick action:** If you mark a template as **Show as quick action**, it appears as a button on the page of the colony.
 
 <!-- screen: Apply template -->

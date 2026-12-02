@@ -53,7 +53,7 @@ With your phone's camera app you can also read the label from outside the app. T
 
 The camera also helps you in other places. Everywhere it has the torch symbol.
 
-- **Select by scan:** In the colony list of an apiary you choose colonies by scanning and treat them, give them a task or apply a template. Each colony is added with a short vibration.
+- **Select by scan:** In the colony list of an apiary you choose colonies by scanning and treat them, give them a task or apply a template. Each colony is added with a short vibration and tone.
 - **Scan hive:** When adding a colony or moving it, you scan the label of a free hive instead of looking for it in the list. An unknown label creates the hive.
 - **Scan removals** and **Scan with template**: see the chapters "Honey harvest" and "Inspections".
 
