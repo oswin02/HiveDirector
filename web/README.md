@@ -8,19 +8,16 @@
 
 The QR codes on the labels link to `https://hivedirector.app/h/<hive UUID>?n=<hive number>` ([ADR 0038](../docs/07-decisions/0038-qr-code-is-a-link.md)). For Android to open these links directly in HiveDirector (QR-26), the domain must serve [`.well-known/assetlinks.json`](.well-known/assetlinks.json) at exactly `https://hivedirector.app/.well-known/assetlinks.json`, with the content type `application/json` and without a redirect.
 
-## Before publishing
-Replace the two placeholders with the SHA-256 fingerprints of the certificates, written as `AB:CD:…` (32 pairs):
+## Certificate fingerprints
+`.well-known/assetlinks.json` lists the SHA-256 fingerprints of the Play App Signing keys (the current and the previous one), written as `AB:CD:…` (32 pairs). Fingerprints are public; the keystores and their passwords never go into any repository. The debug build is not listed on purpose: its links open the app only after allowing it under "Open by default" in Android's app settings.
 
-- `RELEASE_OR_PLAY_APP_SIGNING_SHA256`: for an app installed from Google Play, the fingerprint of the **app signing key** in the Play Console under *Test and release → App integrity → App signing*. For a release APK installed directly, the fingerprint of the upload key: `keytool -list -v -keystore <release keystore> -alias <alias>`. Both may be listed, separated by commas.
-- `DEBUG_SHA256`: the debug build, `keytool -list -v -keystore ~/.android/debug.keystore -alias androiddebugkey -storepass android`, or `./gradlew :app:signingReport`.
-
-Fingerprints are public; the keystores and their passwords never go into this repository.
+A new key (Play Console under *Test and release → App integrity → App signing*) is added here and in the website repository. The live file is the one in the website repository `oswin02/HiveDirector_website`; the website repository also holds files that differ from this folder (`privacy/`, `CNAME`), so copy single files there, never the whole folder.
 
 ## Check
-After publishing, Google's checker should list both apps:
+After publishing, Google's checker should list the app:
 `https://digitalassetlinks.googleapis.com/v1/statements:list?source.web.site=https://hivedirector.app&relation=delegate_permission/common.handle_all_urls`
 
-On the phone, after installing the app: `adb shell pm get-app-links de.oswaldpitscheider.hivedirector.debug` shows `hivedirector.app: verified`.
+On the phone, after installing the app from Google Play: `adb shell pm get-app-links de.oswaldpitscheider.hivedirector` shows `hivedirector.app: verified`.
 
 ## GitHub Pages
 A public repository with the content of this folder works, with `hivedirector.app` set as the custom domain. GitHub Pages leaves out folders starting with a dot unless the repository contains an empty `.nojekyll` file at its root; this folder has one.

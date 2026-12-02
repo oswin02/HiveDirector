@@ -1,21 +1,14 @@
 [
   {
-    "relation": ["delegate_permission/common.handle_all_urls"],
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
     "target": {
       "namespace": "android_app",
       "package_name": "de.oswaldpitscheider.hivedirector",
       "sha256_cert_fingerprints": [
-        "RELEASE_OR_PLAY_APP_SIGNING_SHA256"
-      ]
-    }
-  },
-  {
-    "relation": ["delegate_permission/common.handle_all_urls"],
-    "target": {
-      "namespace": "android_app",
-      "package_name": "de.oswaldpitscheider.hivedirector.debug",
-      "sha256_cert_fingerprints": [
-        "DEBUG_SHA256"
+        "34:C9:16:EA:83:B8:A4:91:BB:36:F6:DE:B0:B7:C5:3B:35:A1:01:4A:D8:C4:CE:23:A7:E7:24:33:8D:EE:30:D7",
+        "B5:82:8E:B8:82:D4:CD:E1:FD:41:38:61:33:7E:57:0C:A0:D0:C1:8A:C3:51:52:38:D8:20:81:E3:D7:2A:97:EA"
       ]
     }
   }
