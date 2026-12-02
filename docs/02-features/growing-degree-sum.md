@@ -1,6 +1,6 @@
 # Feature – Growing Degree Sum (Grünland-Temperatursumme)
 
-As of: 2026-11-28. Status: binding, confirmed by the owner on 2026-11-28 ([ADR 0100](../07-decisions/0100-weather-data-from-the-open-data-hub-in-steps.md), [ADR 0101](../07-decisions/0101-daily-means-on-the-device-and-a-cache-of-three-years.md)). Taken up from the backlog (EXT-05) for milestone M39. Decisions of the owner on 2026-11-28: the assumed calculation holds (January × 0.5, February × 0.75, from March × 1, threshold 200 °C); the data come from the open data of the Autonomous Province of Bolzano – South Tyrol; the app calculates the daily mean itself and fetches in steps; the current year loads at once, earlier years only on demand.
+As of: 2026-12-01. Status: binding, confirmed by the owner on 2026-11-28 ([ADR 0100](../07-decisions/0100-weather-data-from-the-open-data-hub-in-steps.md), [ADR 0101](../07-decisions/0101-daily-means-on-the-device-and-a-cache-of-three-years.md)). Taken up from the backlog (EXT-05) for milestone M39. Decisions of the owner on 2026-11-28: the assumed calculation holds (January × 0.5, February × 0.75, from March × 1, threshold 200 °C); the data come from the open data of the Autonomous Province of Bolzano – South Tyrol; the app calculates the daily mean itself and fetches in steps; the current year loads at once, earlier years only on demand.
 
 The sum of the positive daily mean temperatures since 1 January, weighted in winter, is the beekeeper's guide to the start of the vegetation period and with it of the first flows. The app shows it for weather stations of South Tyrol that the beekeeper chooses. It is the second feature that goes on the internet ([ADR 0052](../07-decisions/0052-google-maps-short-links-are-looked-up-when-shared.md)) and the first that does so on its own account; every other feature works without a connection, and so does this one with what it has already fetched. Everything here belongs to the beekeeping and stays free ([ADR 0036](../07-decisions/0036-business-area-is-premium.md)).
 
@@ -44,7 +44,7 @@ A pure function in `:core:model`, tested on the JVM.
 ### The Screen
 | ID | Criterion |
 |---|---|
-| GD-17 | Per chosen station the screen shows a card with the name, the sum of this year as a plain value, the day it is as of and the current bloom: the last guide value reached (GD-22) with its day, e.g. "Apple and dandelion since <date>"; before the first one, the next with "<n> to go". Changed on 2026-11-28 at the owner's request: no bar and no "of 200". The days without data are noted below when there are any ("3 days without data, sum may be higher"). |
+| GD-17 | Per chosen station the screen shows a card with the name, the sum of this year as a plain value, the day it is as of and the current bloom: the last guide value reached (GD-22) with its day, e.g. "Apple and dandelion since <date>"; before the first one, the next: with "approx. <date>" when an estimate exists (GD-24 to GD-27), otherwise with "<n> to go". Changed on 2026-11-28 at the owner's request: no bar and no "of 200". The days without data are noted below when there are any ("3 days without data, sum may be higher"). |
 | GD-18 | Tapping a card opens its course over the year: the weighted sum per day as a line, the threshold line at 200, and the lines of earlier years, thin, when they are loaded (GD-14). Tapping a day shows its date, its daily mean and the sum on it. |
 
 ### Guide Values for Blooms
@@ -53,7 +53,18 @@ Added on 2026-11-28 at the owner's request ([ADR 0102](../07-decisions/0102-guid
 | ID | Criterion |
 |---|---|
 | GD-22 | A pure function in `:core:model` names the guide values: forsythia at 200, birch (early bloom) at 400, cherry at 500, apple and dandelion at 700. For the course of a year it gives for each value the first day on which the sum is that value or more, or none until then. |
-| GD-23 | The course screen (GD-18) lists the guide values under the chart: the name, the value and either "Reached on <date>" or "<n> to go" for this year. A note says that they are guide values from an unofficial list and that South Tyrol, the elevation and the year can differ. Nothing is predicted: a value not yet reached shows only how much is to go. |
+| GD-23 | The course screen (GD-18) lists the guide values under the chart: the name, the value and either "Reached on <date>" or "<n> to go" for this year. A note says that they are guide values from an unofficial list and that South Tyrol, the elevation and the year can differ. A value not yet reached shows how much is to go and, when an estimate exists, the estimated date with its range (GD-28). |
+
+### Estimate of the Next Blooms
+Added on 2026-12-01 at the owner's request ([ADR 0109](../07-decisions/0109-bloom-estimate-from-earlier-years.md)).
+
+| ID | Criterion |
+|---|---|
+| GD-24 | A pure function in `:core:model` estimates, for each guide value this year's sum has not reached, the day it is reached. For each earlier year held it looks for the first day on which that year's sum was as high as this year's sum on its last complete day (tie), and counts the days from there to the day that year reached the guide value (GD-22): n days. The estimate is the last complete day plus the mean of the n values, rounded to whole days, but at the earliest the day after the last complete day. |
+| GD-25 | A year counts only when it reached the guide value and the tie occurs in it (its days are held far enough, GD-14). Only the years on the device count (GD-15); nothing is fetched for the estimate, and earlier years are there only after "Compare with last year" (GD-14). Without a year that counts there is no estimate for that guide value. |
+| GD-26 | The estimate also gives the earliest and the latest date of the years that count and how many years that are. The range is shown only when the two dates differ. |
+| GD-27 | On the card of a station (GD-17) the next bloom shows "approx. <date>" instead of "<n> to go" when there is an estimate for it; the date is always marked as approximate. Without an estimate the card shows "<n> to go" as before. Values already reached keep "Reached on <date>". |
+| GD-28 | The course screen (GD-23) adds the estimate to each guide value not yet reached: "approx. <date>" and, when the years lie apart, "between <earliest> and <latest>". The note says that the estimate is the mean of the earlier years on the device. Without an estimate only "<n> to go" is shown. |
 
 ### Data and Privacy
 | ID | Criterion |
@@ -63,7 +74,7 @@ Added on 2026-11-28 at the owner's request ([ADR 0102](../07-decisions/0102-guid
 | GD-21 | No other feature depends on the weather data, and the app works unchanged when they are never fetched. |
 
 ## Out of Scope
-- A forecast or a date predicted for the threshold or for a bloom.
+- A weather forecast, and an estimate that fetches more data than the device holds (ADR 0109).
 - Guide values per plant checked against South Tyrolean observations, and the bloom of other plants (open question, see EXT-05).
 - Stations of other provinces or other data sources, a map of the stations in this milestone (specified for M40 as AM-13 to AM-17 in [map of the apiaries](apiary-map.md)).
 - Notifications at a threshold, and the sum on the apiary page.

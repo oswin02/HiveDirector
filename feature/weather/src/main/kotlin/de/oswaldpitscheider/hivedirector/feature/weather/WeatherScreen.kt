@@ -177,6 +177,8 @@ private fun StationCardView(
                 val bloom = when {
                     card.currentBloom?.reachedOn != null ->
                         stringResource(R.string.weather_bloom_since, stringResource(bloomName(card.currentBloom.plant)), dates.format(card.currentBloom.reachedOn))
+                    card.nextBloom?.estimate != null ->
+                        stringResource(R.string.weather_bloom_next_estimate, stringResource(bloomName(card.nextBloom.plant)), dates.format(card.nextBloom.estimate.date))
                     card.nextBloom?.toGo != null ->
                         stringResource(R.string.weather_bloom_next, stringResource(bloomName(card.nextBloom.plant)), oneDecimal(card.nextBloom.toGo))
                     else -> null
@@ -251,8 +253,17 @@ private fun BloomGuideView(bloom: List<BloomStatus>, dates: DateTimeFormatter) {
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Text(stringResource(R.string.weather_bloom_title), style = MaterialTheme.typography.titleMedium)
         bloom.forEach { status ->
+            val toGo = oneDecimal(status.toGo ?: 0.0)
+            val estimate = status.estimate
             val statusText = status.reachedOn?.let { stringResource(R.string.weather_reached, dates.format(it)) }
-                ?: stringResource(R.string.weather_bloom_to_go, oneDecimal(status.toGo ?: 0.0))
+                ?: when {
+                    estimate == null -> stringResource(R.string.weather_bloom_to_go, toGo)
+                    estimate.hasRange -> stringResource(
+                        R.string.weather_bloom_to_go_range, toGo, dates.format(estimate.date),
+                        dates.format(estimate.earliest), dates.format(estimate.latest),
+                    )
+                    else -> stringResource(R.string.weather_bloom_to_go_estimate, toGo, dates.format(estimate.date))
+                }
             Text(
                 stringResource(R.string.weather_bloom_row, stringResource(bloomName(status.plant)), status.value.toInt().toString(), statusText),
                 style = MaterialTheme.typography.bodyLarge,

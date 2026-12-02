@@ -11,6 +11,8 @@ import androidx.compose.ui.test.swipeLeft
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import de.oswaldpitscheider.hivedirector.core.model.weather.ChosenStation
+import de.oswaldpitscheider.hivedirector.core.model.weather.StationYear
+import de.oswaldpitscheider.hivedirector.core.model.weather.WeatherCache
 import de.oswaldpitscheider.hivedirector.core.model.weather.WeatherDownloader
 import de.oswaldpitscheider.hivedirector.core.testing.FakeCacheStore
 import de.oswaldpitscheider.hivedirector.core.testing.FakeErrorLog
@@ -24,8 +26,9 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import java.time.Instant
+import java.time.LocalDate
 
-// GD-08: a station removed by swiping comes back with "Undo".
+// GD-08: a station removed by swiping comes back with "Undo". GD-27: the next bloom shows an estimated date.
 @RunWith(AndroidJUnit4::class)
 class WeatherScreenTest {
 
@@ -71,5 +74,25 @@ class WeatherScreenTest {
 
         composeRule.onNodeWithText("Bozen").assertIsDisplayed()
         assertEquals(listOf(bozen, lana), fake.chosenWeatherStations.value)
+    }
+
+    private fun yearOf(year: Int, celsius: Double, through: LocalDate) = StationYear(
+        generateSequence(LocalDate.of(year, 1, 1)) { it.plusDays(1) }.takeWhile { !it.isAfter(through) }.associateWith { celsius },
+        through,
+        Instant.parse("2026-06-10T09:30:00Z"),
+    )
+
+    @Test
+    fun `GD-27 the card shows the next bloom with an estimated date when last year is held`() {
+        fake.chosenWeatherStations.value = listOf(bozen)
+        val cache = WeatherCache(
+            years = mapOf(bozen.code to mapOf(2025 to yearOf(2025, 2.0, LocalDate.of(2025, 12, 31)), 2026 to yearOf(2026, 1.0, LocalDate.of(2026, 6, 9)))),
+        )
+        val clock = MutableClock(Instant.parse("2026-06-10T10:00:00Z"))
+        val viewModel = WeatherViewModel(WeatherDownloader(FakeWeatherSource(), FakeCacheStore(cache), clock, FakeErrorLog()) {}, fake, clock)
+        composeRule.setContent { WeatherScreen(onChooseStation = {}, onBack = {}, viewModel = viewModel) }
+        composeRule.waitUntil(5000) { composeRule.onAllNodesWithText("approx.", substring = true).fetchSemanticsNodes().isNotEmpty() }
+
+        composeRule.onNodeWithText("Next: Forsythia, approx.", substring = true).assertIsDisplayed()
     }
 }

@@ -115,6 +115,7 @@ Each file records one decision that shaped the project, with the alternatives th
 | [0106](0106-convention-plugin-for-feature-modules.md) | A convention plugin for feature modules | accepted |
 | [0107](0107-one-file-provider-for-the-cache.md) | One FileProvider for the files in the cache | accepted |
 | [0108](0108-swipe-changes-the-month-of-the-calendar.md) | A swipe changes the month of the calendar | accepted |
+| [0109](0109-bloom-estimate-from-earlier-years.md) | Estimate when a guide value is reached from earlier years | accepted |
 
 ## Writing a New Record
 - File name: `NNNN-short-title.md`, numbered in order. Numbers are never reused.

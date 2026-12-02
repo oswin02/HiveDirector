@@ -5,6 +5,8 @@ import de.oswaldpitscheider.hivedirector.core.model.BloomPlant
 import de.oswaldpitscheider.hivedirector.core.model.diagnostics.ErrorArea
 import de.oswaldpitscheider.hivedirector.core.model.weather.ChosenStation
 import de.oswaldpitscheider.hivedirector.core.model.weather.FetchProgress
+import de.oswaldpitscheider.hivedirector.core.model.weather.StationYear
+import de.oswaldpitscheider.hivedirector.core.model.weather.WeatherCache
 import de.oswaldpitscheider.hivedirector.core.model.weather.WeatherDownloader
 import de.oswaldpitscheider.hivedirector.core.model.weather.WeatherResult
 import de.oswaldpitscheider.hivedirector.core.model.weather.YearSlots
@@ -120,6 +122,56 @@ class WeatherViewModelTest {
         assertEquals(BloomPlant.APPLE_DANDELION, card.currentBloom!!.plant)
         assertEquals(LocalDate.of(2026, 4, 3), card.currentBloom!!.reachedOn)
         assertNull(card.nextBloom)
+    }
+
+    private fun heldLastYear(celsius: Double) {
+        val means = generateSequence(LocalDate.of(2025, 1, 1)) { it.plusDays(1) }
+            .takeWhile { it.year == 2025 }.associateWith { celsius }
+        store.cache = WeatherCache(years = mapOf(bozen.code to mapOf(2025 to StationYear(means, LocalDate.of(2025, 12, 31)))))
+    }
+
+    @Test
+    fun `GD-27 a card with last year held shows the estimated date of the next bloom`() = runTest {
+        heldLastYear(2.0) // 139 on 2 April, 200 on 3 May: 31 days
+        source.celsius = 1.0 // 137.5 on 9 June
+        settings.chosenWeatherStations.value = listOf(bozen)
+        val vm = viewModel()
+        vm.open()
+        advanceUntilIdle()
+
+        val estimate = vm.card().nextBloom!!.estimate!!
+        assertEquals(LocalDate.of(2026, 7, 10), estimate.date)
+        assertEquals(1, estimate.years)
+        assertEquals(62.5, vm.card().nextBloom!!.toGo!!, 1e-9)
+    }
+
+    @Test
+    fun `GD-27 a card without a year to compare has no estimate and keeps what is to go`() = runTest {
+        source.celsius = 1.0
+        settings.chosenWeatherStations.value = listOf(bozen)
+        val vm = viewModel()
+        vm.open()
+        advanceUntilIdle()
+
+        assertNull(vm.card().nextBloom!!.estimate)
+        assertEquals(62.5, vm.card().nextBloom!!.toGo!!, 1e-9)
+    }
+
+    @Test
+    fun `GD-28 the course lists the estimate of the guide values not yet reached`() = runTest {
+        heldLastYear(2.0)
+        source.celsius = 1.0
+        settings.chosenWeatherStations.value = listOf(bozen)
+        val vm = viewModel()
+        vm.open()
+        advanceUntilIdle()
+
+        vm.select(bozen.code)
+        val bloom = vm.state.value.course!!.bloom
+
+        assertEquals(LocalDate.of(2026, 7, 10), bloom.first { it.plant == BloomPlant.FORSYTHIA }.estimate!!.date)
+        // 2025 at 2 a day reaches 500 but never 700 (GD-25): no estimate for apple and dandelion.
+        assertEquals(listOf(true, true, true, false), bloom.map { it.estimate != null })
     }
 
     @Test

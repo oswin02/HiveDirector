@@ -17,6 +17,9 @@ How to write entries (docs/04-architecture/tech-stack-and-build.md#release-notes
 ## [Unreleased]
 
 ### Deutsch
+#### Neu
+- Die Grünlandtemperatursumme schätzt, wann der nächste Richtwert für eine Blüte erreicht wird: Auf der Karte der Station steht statt „noch 62,5“ ein Datum mit „ca.“, in der Kursansicht dazu die Spanne zwischen dem frühesten und dem spätesten Datum. Grundlage sind die früheren Jahre, die auf dem Handy liegen (nach **Mit dem Vorjahr vergleichen**).
+
 #### Behoben
 - Eine Station der Grünlandtemperatursumme, die du durch Wischen entfernt hast, kommt mit **Rückgängig** wieder zurück.
 
@@ -24,6 +27,9 @@ How to write entries (docs/04-architecture/tech-stack-and-build.md#release-notes
 - Im Kalender wechselst du den Monat jetzt auch durch Wischen: nach links zum nächsten, nach rechts zum vorigen Monat.
 
 ### English
+#### New
+- The growing degree sum estimates when the next guide value for a bloom will be reached: the card of a station shows a date with "approx." instead of "62.5 to go", and the course view adds the range between the earliest and the latest date. It is based on the earlier years held on the phone (after **Compare with last year**).
+
 #### Fixed
 - A station of the growing degree sum that you removed by swiping now comes back with **Undo**.
 
