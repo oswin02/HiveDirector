@@ -46,7 +46,7 @@ jobs:
     needs: changes
     if: needs.changes.outputs.run == 'true'
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
@@ -73,6 +73,12 @@ jobs:
 
       - name: Run tool tests
         run: python3 -m unittest discover -s tools
+
+      # R8 runs only in the release build; this finds a broken one before a tag (ADR 0111). Unsigned, no secrets.
+      - name: Build the release bundle and check R8
+        run: |
+          ./gradlew :app:bundleRelease
+          python3 tools/dex-check.py app/build/outputs/bundle/release/app-release.aab
 
       - name: Upload test reports
         if: failure()

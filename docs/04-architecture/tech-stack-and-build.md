@@ -93,6 +93,7 @@ Command-line builds need `JAVA_HOME` (JDK 17 or newer, e.g. Android Studio's bun
 - Gradle cache and wrapper validation through `gradle/actions/setup-gradle`.
 - Android lint with `./gradlew lintDebug --continue`: an error fails the build, warnings do not. It catches calls to APIs missing on the minimum Android version, which the tests on newer API levels do not.
 - Tests of the helper scripts in `tools/` with `python3 -m unittest discover -s tools`.
+- Builds the release App Bundle with R8, unsigned, and checks it with `tools/dex-check.py` ([ADR 0111](../07-decisions/0111-r8-for-the-release-build.md)).
 - Test and lint reports uploaded as an artifact when the build fails.
 
 ## Release Signing
@@ -105,7 +106,10 @@ HIVEDIRECTOR_KEY_ALIAS=<key-alias>
 HIVEDIRECTOR_KEY_PASSWORD=<key-password>
 ```
 
-Without them, the release build is unsigned. Minification is off for now.
+Without them, the release build is unsigned. For trying the release build on a test device, `-PHIVEDIRECTOR_SIGN_WITH_DEBUG_KEY=true` signs it with the debug key instead.
+
+### Shrinking
+The release build runs R8 with code shrinking, optimisation, obfuscation and resource shrinking ([ADR 0111](../07-decisions/0111-r8-for-the-release-build.md)). The app's own keep rules are in [`app/proguard-rules.pro`](../../app/proguard-rules.pro). `python3 tools/dex-check.py <app.aab>` fails when one of the three values is below 25 % or a protected name was renamed. To read a stack trace of a release, run `retrace` of the Android command-line tools with the mapping file of that version.
 
 ### Version
 `versionName` and `versionCode` default to the values in `app/build.gradle.kts`. The optional properties `HIVEDIRECTOR_VERSION_NAME` and `HIVEDIRECTOR_VERSION_CODE` override them; the release workflow sets them from the tag.
@@ -119,9 +123,9 @@ Debug builds use the application ID `de.oswaldpitscheider.hivedirector.debug` an
 1. Checks the tag format and derives `versionName = X.Y.Z` and `versionCode = X * 10000 + Y * 100 + Z`.
 2. Takes the release notes for `X.Y.Z` from `CHANGELOG.md` with `tools/release-notes.py` and the Play release notes (`tools/play-notes.py`, at most 500 characters per language); fails if they are missing (see below).
 3. Builds `assembleRelease`, `bundleRelease` and `cyclonedxDirectBom` with the signing values from the repository secrets below, passed as `ORG_GRADLE_PROJECT_*` environment variables. It does not run the tests: they run in the CI ([ADR 0050](../07-decisions/0050-release-waits-for-ci-instead-of-testing-again.md)).
-4. Fails unless `apksigner verify` accepts the APK and `jarsigner -verify` accepts the App Bundle.
+4. Fails unless `apksigner verify` accepts the APK, `jarsigner -verify` accepts the App Bundle and `tools/dex-check.py` accepts the R8 result.
 5. Runs the CI for the tagged commit as part of the workflow (in parallel with the build) and publishes only when it passed ([ADR 0095](../07-decisions/0095-ci-nightly-on-release-and-manually.md)).
-6. Creates a GitHub release with these notes, `HiveDirector-X.Y.Z.apk`, `HiveDirector-X.Y.Z.aab`, a `.sha256` file for each, and the SBOM `HiveDirector-X.Y.Z.cdx.json`.
+6. Creates a GitHub release with these notes, `HiveDirector-X.Y.Z.apk`, `HiveDirector-X.Y.Z.aab`, a `.sha256` file for each, the mapping file `HiveDirector-X.Y.Z.mapping.txt` and the SBOM `HiveDirector-X.Y.Z.cdx.json`.
 
 7. Uploads the App Bundle to the internal test track and the closed test track (`alpha`) of Google Play ([ADR 0110](../07-decisions/0110-play-upload-to-internal-and-closed-test.md)), with the Play release notes. It is skipped with a warning when the secret `PLAY_SERVICE_ACCOUNT_JSON` is not set. Promotion to open testing and production is done in the Play Console. If the upload fails, start [`play-upload.yml`](../../.github/workflows/play-upload.yml) in GitHub (Actions, Run workflow) with the tag; it uploads the App Bundle of that release again.
 

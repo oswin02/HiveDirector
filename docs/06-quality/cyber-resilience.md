@@ -73,11 +73,6 @@ What the Regulation requires, checked 2026-11-26:
 - **CE marking** (Art. 29, 30): for software on the declaration itself or on an easily accessible page of the website that accompanies it; affixed before the product is placed on the market.
 - **Information for users** (Annex II): manufacturer's name and contact, the single point of contact for vulnerabilities and the disclosure policy, identification and intended purpose, known risks, where the declaration can be read, the type of support and the **end date of the support period**, instructions for secure use, updates and decommissioning, and optionally where the SBOM is. The about screen and the website carry most of this already (AB-06, AB-07, AB-09, `SECURITY.md`); the end date of the support period is the one item to add when the declaration is issued, together with a new decision on the support period.
 
-## Not Part of This Step
-- Shrinking the release build with R8, [#146](https://github.com/oswin02/HiveDirector/issues/146).
-
-Both are possible later.
-
 ## Upkeep
 - Renew the `Expires` date of `security.txt` at every release; it must never be more than a year ahead.
 - Check the points marked *to check* before the app goes public (left: whether the ENISA platform is live).

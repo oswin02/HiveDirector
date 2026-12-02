@@ -37,7 +37,7 @@ object SyncNoticeCodec {
     }
 
     private fun encode(notice: SyncNotice): JsonObject {
-        val fields = linkedMapOf<String, JsonElement>("type" to JsonPrimitive(notice::class.simpleName))
+        val fields = linkedMapOf<String, JsonElement>("type" to JsonPrimitive(typeOf(notice)))
         when (notice) {
             is SyncNotice.DeletionCancelled -> {
                 fields["subject"] = encode(notice.subject)
@@ -61,6 +61,25 @@ object SyncNoticeCodec {
             SyncNotice.LongTimeNoSync, SyncNotice.VerifyFailed -> Unit
         }
         return JsonObject(fields)
+    }
+
+    /** The stored name of a notice, written out because R8 renames the classes (ADR 0111). */
+    private fun typeOf(notice: SyncNotice): String = when (notice) {
+        is SyncNotice.DeletionCancelled -> "DeletionCancelled"
+        is SyncNotice.ChangeLostToDeletion -> "ChangeLostToDeletion"
+        is SyncNotice.ChangeOverwritten -> "ChangeOverwritten"
+        is SyncNotice.DuplicateHiveNumber -> "DuplicateHiveNumber"
+        is SyncNotice.TwoOpenPlacements -> "TwoOpenPlacements"
+        is SyncNotice.PlacementsOverlap -> "PlacementsOverlap"
+        is SyncNotice.TwoOpenStays -> "TwoOpenStays"
+        is SyncNotice.StaysOverlap -> "StaysOverlap"
+        is SyncNotice.HiveWithTwoTypes -> "HiveWithTwoTypes"
+        is SyncNotice.OpenPlacementInDeletedHive -> "OpenPlacementInDeletedHive"
+        is SyncNotice.HiddenRecord -> "HiddenRecord"
+        is SyncNotice.ConflictCopiesMerged -> "ConflictCopiesMerged"
+        is SyncNotice.ConflictCopiesSkipped -> "ConflictCopiesSkipped"
+        SyncNotice.LongTimeNoSync -> "LongTimeNoSync"
+        SyncNotice.VerifyFailed -> "VerifyFailed"
     }
 
     private fun decode(o: JsonObject): SyncNotice {
