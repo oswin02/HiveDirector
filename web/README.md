@@ -11,7 +11,7 @@ The QR codes on the labels link to `https://hivedirector.app/h/<hive UUID>?n=<hi
 ## Certificate fingerprints
 `.well-known/assetlinks.json` lists the SHA-256 fingerprints of the Play App Signing keys (the current and the previous one), written as `AB:CD:…` (32 pairs). Fingerprints are public; the keystores and their passwords never go into any repository. The debug build is not listed on purpose: its links open the app only after allowing it under "Open by default" in Android's app settings.
 
-A new key (Play Console under *Test and release → App integrity → App signing*) is added here and in the website repository. The live file is the one in the website repository `oswin02/HiveDirector_website`; the website repository also holds files that differ from this folder (`privacy/`, `CNAME`), so copy single files there, never the whole folder.
+A new key (Play Console under *Test and release → App integrity → App signing*) is added here and in the website repository. The live file is the one in the website repository `oswin02/HiveDirector_website`; the website repository also holds files that differ from this folder (`privacy/`, `CNAME`), so copy single files there, never the whole folder. `python3 tools/web-check.py` compares both and names every file that differs.
 
 ## Check
 After publishing, Google's checker should list the app:
