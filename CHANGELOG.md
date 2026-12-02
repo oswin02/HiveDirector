@@ -16,6 +16,8 @@ How to write entries (docs/04-architecture/tech-stack-and-build.md#release-notes
 
 ## [Unreleased]
 
+## [0.38.0] – 2026-12-02
+
 ### Deutsch
 #### Neu
 - Die Grünlandtemperatursumme schätzt, wann der nächste Richtwert für eine Blüte erreicht wird: Auf der Karte der Station steht statt „noch 62,5“ ein Datum mit „ca.“, in der Kursansicht dazu die Spanne zwischen dem frühesten und dem spätesten Datum. Grundlage sind die früheren Jahre, die auf dem Handy liegen (nach **Mit dem Vorjahr vergleichen**).
