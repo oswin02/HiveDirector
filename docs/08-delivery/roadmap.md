@@ -1,6 +1,6 @@
 # HiveDirector – Roadmap
 
-As of: 2026-11-26. Status: draft.
+As of: 2026-12-03. Status: draft.
 
 The order in which the app is built, from an empty repository to the MVP. Each milestone ends with `./gradlew test` passing, with a passing test for every acceptance criterion assigned to it, and with the milestone check from `CLAUDE.md` before its release. Later milestones build on earlier ones; do not skip ahead.
 
@@ -48,7 +48,7 @@ The order in which the app is built, from an empty repository to the MVP. Each m
 | M39 | Growing degree sum | The first feature that goes on the internet on its own account: Grünland-Temperatursumme for weather stations in South Tyrol from the Open Data Hub, fetched in steps and cached for three years (EXT-05, [#44](https://github.com/oswin02/HiveDirector/issues/44), [growing degree sum](../02-features/growing-degree-sum.md), [ADR 0100](../07-decisions/0100-weather-data-from-the-open-data-hub-in-steps.md), [ADR 0101](../07-decisions/0101-daily-means-on-the-device-and-a-cache-of-three-years.md)); the data are CC0 and the Hub asks for the app's website as `Referer` ([ADR 0100](../07-decisions/0100-weather-data-from-the-open-data-hub-in-steps.md)) | GD-01 to GD-23 | done |
 | M40 | Map of the apiaries | Placing an apiary on a map and one map of all apiaries with markers, a tile cache and the attribution (EXT-18, [#125](https://github.com/oswin02/HiveDirector/issues/125), [map of the apiaries](../02-features/apiary-map.md), [ADR 0104](../07-decisions/0104-map-with-openstreetmap-tiles-used-lightly.md)); builds on the internet access of M39; tiles from the OpenStreetMap server, used lightly; a map of the weather stations in their choice ([ADR 0105](../07-decisions/0105-weather-stations-on-a-map-in-the-station-choice.md)) | AM-01 to AM-17 | done |
 | M41 | Swipe between colonies and apiaries | Swiping the colony detail between the colonies of its list and the apiary page between the apiaries ([#251](https://github.com/oswin02/HiveDirector/issues/251), [hive management](../02-features/hive-management.md), [large operations](../02-features/large-operations.md), [ADR 0099](../07-decisions/0099-swipe-between-colonies-and-apiaries.md)) | HM-46, HM-47, LO-18 | done |
-| M42 | R8 for the release build | Shrinking, optimising and obfuscating the release build before Google Play asks for it in February 2027, with a check of the values in CI and the mapping file in every release ([#146](https://github.com/oswin02/HiveDirector/issues/146), [tech stack and build](../04-architecture/tech-stack-and-build.md#shrinking), [ADR 0111](../07-decisions/0111-r8-for-the-release-build.md)) | – | open |
+| M42 | R8 for the release build | Shrinking, optimising and obfuscating the release build before Google Play asks for it in February 2027, with a check of the values in CI and the mapping file in every release ([#146](https://github.com/oswin02/HiveDirector/issues/146), [tech stack and build](../04-architecture/tech-stack-and-build.md#shrinking), [ADR 0111](../07-decisions/0111-r8-for-the-release-build.md)) | – | done |
 
 The launch video for the store listing and the website ([#138](https://github.com/oswin02/HiveDirector/issues/138)) needs no specification; it belongs to M33 and is made before the public release.
 
