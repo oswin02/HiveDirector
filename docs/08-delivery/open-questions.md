@@ -1,10 +1,11 @@
 # HiveDirector – Open Questions
 
-As of: 2026-11-19. Status: draft.
+As of: 2026-12-03. Status: draft.
 
 All open points in one place. When a question is answered, move the answer into the right document (and a decision record if there were real alternatives), then delete the question here.
 
 ## MVP
+No open points.
 
 ## Security and Compliance
 - **Postal address in the legal notice (AB-06):** the full postal address of the provider is public on the website, in the app and, once the repository is public, in its history. Is it required, or are an e-mail address and a contact point enough? Points to check with a lawyer: D.Lgs. 70/2003 art. 7 (applies to services normally offered for remuneration, so likely once the premium subscription is sold, M25); CRA Art. 13(15) (postal address, e-mail or other digital contact; applies to products made available in the course of a commercial activity); Google Play (public address for developers who are traders under the Digital Services Act). Alternatives if the address should not be public: a P.O. box or c/o address, or a service for legal notice addresses. Until then the address stays as AB-06 says. Raised on 2026-11-28.

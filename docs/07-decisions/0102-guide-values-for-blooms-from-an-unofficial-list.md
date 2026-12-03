@@ -7,7 +7,7 @@ The beekeeper wants to know when forage plants bloom; the threshold of 200 only 
 
 ## Decision
 - The course screen lists four guide values (GD-22, GD-23) with the day the sum reached them this year or how much is to go.
-- They are marked as guide values from an unofficial list that can differ in South Tyrol, with the elevation and from year to year. No bloom date is predicted.
+- They are marked as guide values from an unofficial list that can differ in South Tyrol, with the elevation and from year to year. No bloom date is predicted. (Changed on 2026-12-01 by [ADR 0109](0109-bloom-estimate-from-earlier-years.md): the app estimates the date from earlier years.)
 - The values are constants in `:core:model`, so that official values replace them in one place; the open question asks for them.
 
 ## Alternatives
