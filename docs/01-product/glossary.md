@@ -49,6 +49,8 @@ English terms are used in code, documents and the English UI. German terms are u
 | Starter colony | Starter (Anbrüter) | Queenless colony that accepts the grafted larvae |
 | Finisher colony | Finisher (Pflegevolk) | Colony that rears the accepted cells to the end |
 | Mating nuc | Begattungskästchen | Small box in which a young queen mates |
+| Mating station | Belegstelle | Remote place with chosen drone colonies where young queens mate |
+| Station warden | Belegstellenwart | Person who runs a mating station |
 | Label page | Etikettenseite | Plain A4 page with a grid of QR labels, cut apart and laminated |
 | Hive type | Beutentyp | The kind of box, e.g. Dadant or mating nuc; predefined or an own type of the operation |
 | Template | Vorlage | A prepared treatment, task or inspection that creates ordinary records |

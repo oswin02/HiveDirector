@@ -62,18 +62,19 @@ Questions about the extensions in the [backlog](backlog.md). They need answers o
 - Which export format does the association take (paper form, spreadsheet, a database)?
 - Queen sale: what must be recorded for traceability (buyer, date, queen number, health certificate)? Is the sale of queens a sale of goods like honey (EXT-11/EXT-13), and what does the law of the sale ask (#99)?
 - Artificial insemination: which data (semen source, date, instrument operator) belong to the record?
-- Mating stations: only a name and a place, or a record with its registration and its drone colonies?
+- Mating stations: only a name and a place, or a record with its registration and its drone colonies? *Answered 2026-12-03:* a record with drone colony and opening times, entered by hand ([queen rearing](../02-features/queen-rearing.md), RS-23).
 - Pedigree: warning for inbreeding, and how far back (generations)?
 
 ### Queen Rearing (M43)
 Needed to confirm the draft of [queen rearing](../02-features/queen-rearing.md). Until answered the interim values of the draft apply.
 - Which method: a queenless starter and a queenright finisher (assumed), one colony for both, or another? Is the step "Prepare the finisher" on day −9 right?
-- Are the days and texts of the steps right (drone colonies −25, finisher −9, starter −1, acceptance +1, capping +5, move the cells +10, hatching +12, eggs +28)? Which steps are missing, e.g. feeding the starter and finisher?
+- Are the days and texts of the steps right (drone colonies −25, optional as decided on 2026-12-03, finisher −9, starter −1, acceptance +1, capping +5, move the cells +10, hatching +12, eggs +28)? Which steps are missing, e.g. feeding the starter and finisher?
 - Is grafting always the way, or are other methods used that need days of their own?
 - Where do the queens hatch: incubator, cages in the finisher, or mating nucs? Does a mating nuc need more than a number or a hive and the outcome, e.g. the date the cell was given, the mating station it is taken to, or a second round in the same nuc?
 - Should a mating nuc hive be blocked for colonies while its series runs?
 - Should a colony formed with a queen cell (CF-06) name the series, so the queen that hatches gets the breeder queen as mother?
 - Which numbers matter for the comparison: are the rates of RS-12 enough?
+- Mating stations (2026-12-03: entered by hand, ADR 0113): are bringing on day +15 (queens 3 to 5 days old) and fetching 14 days later right? Is an opening time on a single date needed, such as a first day that differs from the weekly times? Should the app later import a file kept by the Südtiroler Königinnenzuchtverein?
 
 ### EXT-21 Contacts of the Apiaries
 - Besides name, phone number and notes: e-mail, address, lease terms, the thanks given (e.g. honey)? Until decided only the three fields exist.

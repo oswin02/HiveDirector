@@ -313,6 +313,8 @@ How a colony was formed (CF-09): a split, a swarm caught, a purchase or a merge.
 | `finisherColonyId` | UUID | no | Soft reference; may equal the starter |
 | `grafted`, `accepted`, `capped`, `hatched`, `laying` | Int | no | 0 or more, none above the nearest earlier one entered (RS-12); `grafted` 1 to 500 when entered in the form; `laying` is not stored while the series has mating nucs (RS-16) |
 | `steps` | list | yes | Per step of RS-05: the step code, the day (−60 to +60) and whether it is on |
+| `matingStationId` | UUID | no | Soft reference (RS-27) |
+| `droneColony` | String | no | Copied from the station, up to 30 characters |
 | `cancelledDate` | LocalDate | no | Not in the future (RS-08) |
 | `notes` | String | no | |
 
@@ -328,6 +330,22 @@ How a colony was formed (CF-09): a split, a swarm caught, a purchase or a merge.
 | `queenId` | UUID | no | Soft reference: the queen made from this nuc (RS-18) |
 
 With M43, `Task` gets `rearingSeriesId` (soft reference) and `rearingStep` (the step code of RS-05), both empty for other tasks, and `Queen` gets `rearingSeriesId` (soft reference, RS-17).
+
+### MatingStation
+*Draft (M43).* A mating station as typed by the beekeeper (RS-23). Lives in the beekeeping file.
+
+| Field | Type | Required | Notes |
+|---|---|---|---|
+| `name` | String | yes | 1 to 60 characters |
+| `number` | String | no | Up to 10 characters |
+| `droneColony` | String | no | Stud-book number, up to 30 characters |
+| `droneLine` | String | no | Up to 60 characters |
+| `seasonStart`, `seasonEnd` | LocalDate | no | End not before start |
+| `openings` | list | yes | 0 to 4 of weekday, from, to; `to` after `from` |
+| `meetingPoint` | String | no | Up to 120 characters |
+| `feeCents` | Int | no | Per mating nuc, 0 or more |
+| `wardenName`, `wardenPhone` | String | no | Personal data of a third person (AC-15) |
+| `notes` | String | no | Rules and notes |
 
 ### SugarTest
 A powdered sugar test of a colony (BT-10). The colony is the parent.
@@ -858,7 +876,7 @@ Every reference between records is either hard or soft. This decides what happen
 | `Attachment.bookingId` | hard | Deleted with it (cascade, MO-05) |
 | `Attachment.koerungId` | hard | Deleted with it (cascade, KO-05) |
 | `RearingCell.seriesId` | hard | Deleted with it (cascade, RS-08); draft (M43) |
-| `RearingSeries` references, `RearingCell.hiveId`, `RearingCell.queenId`, `Task.rearingSeriesId`, `Queen.rearingSeriesId` | soft | Kept; shown as deleted or not shown; draft (M43) |
+| `RearingSeries` references (including `matingStationId`), `RearingCell.hiveId`, `RearingCell.queenId`, `Task.rearingSeriesId`, `Queen.rearingSeriesId` | soft | Kept; shown as deleted or not shown; draft (M43) |
 | `ColonyFormation.colonyId` | hard | Deleted with it (cascade, CF-11) |
 | `ColonyFormation.motherColonyId`, `ColonyFormation.queenId` | soft | Kept; shown as "deleted colony" or "deleted queen" (CF-11) |
 | `SaleLine.saleId` | hard | Deleted with it (cascade, SA-13) |

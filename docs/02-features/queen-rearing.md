@@ -1,6 +1,6 @@
 # Feature – Queen Rearing
 
-As of: 2026-12-03. Status: draft, not yet confirmed by the owner. Part of breeding part 2 (EXT-15), split off as milestone M43 because it does not wait for the answers of the Obmann; sale of queens, export and breeding value stay in M38. Decision: [ADR 0112](../07-decisions/0112-rearing-series-with-ordinary-tasks.md). The days and task texts are interim values ([open questions](../08-delivery/open-questions.md#queen-rearing-m43)).
+As of: 2026-12-03. Status: draft, not yet confirmed by the owner. Part of breeding part 2 (EXT-15), split off as milestone M43 because it does not wait for the answers of the Obmann; sale of queens, export and breeding value stay in M38. Decisions: [ADR 0112](../07-decisions/0112-rearing-series-with-ordinary-tasks.md), [ADR 0113](../07-decisions/0113-mating-stations-entered-by-hand.md). *Added 2026-12-03:* mating stations (RS-23 to RS-31); supporting drone colonies of one's own is optional. The days and task texts are interim values ([open questions](../08-delivery/open-questions.md#queen-rearing-m43)).
 
 A **rearing series** is one round of grafting: larvae of a breeder queen are given to a starter colony, the cells are finished in a finisher colony, and the cells or queens go to mating nucs. The app plans the dates from the day of grafting, reminds of each step, and counts what became of the larvae.
 
@@ -11,6 +11,7 @@ A **rearing series** is one round of grafting: larvae of a breeder queen are giv
 - As a breeder, I count the larvae grafted, accepted, capped, hatched and laying, and compare my series.
 - As a breeder, I note which cell went into which mating nuc.
 - As a breeder, I make the new queens from the series, with their mother already filled in.
+- As a breeder who uses a mating station, I see its drone colony and opening times and get the days to bring and fetch the mating nucs.
 
 ## Acceptance Criteria
 
@@ -25,7 +26,7 @@ A **rearing series** is one round of grafting: larvae of a breeder queen are giv
 ### The Steps
 | ID | Criterion |
 |---|---|
-| RS-05 | The form of a new series shows the steps of the table below with their calculated dates. Each step can be switched off and its day changed (−60 to +60). The series keeps for each step its day and whether it is on; a new series starts with those of the series saved last, the table otherwise. |
+| RS-05 | The form of a new series shows the steps of the table below with their calculated dates. Each step can be switched off and its day changed (−60 to +60). The series keeps for each step its day and whether it is on; a new series starts with those of the series saved last, the table otherwise. `DRONES` is off in the table: drone colonies of one's own are optional. |
 | RS-06 | Saving creates the series and, for each step switched on, an ordinary task ([reminders](reminders.md), WA-03) due on grafting + day, with the title of the step and the name of the series, the notes of the step, the person of this device, and the colony of the step when it is set. A step whose date is before today gets no task. Series and tasks are saved in one transaction. |
 | RS-07 | Changing the day of grafting moves every open task of the series by the same number of days; done tasks keep their date. Changing the starter or finisher colony moves the open tasks of its steps to the new colony. The app says how many tasks it changed. A single task is changed or deleted like any other task. |
 | RS-08 | A series is cancelled with a date, after a confirmation; its open tasks are deleted, the series and its counts stay. Deleting a series, after a confirmation, deletes its open tasks and its mating nucs; done tasks and queens stay. |
@@ -33,7 +34,7 @@ A **rearing series** is one round of grafting: larvae of a breeder queen are giv
 
 | Step | Day | Colony | Title | Notes put into the task |
 |---|---|---|---|---|
-| `DRONES` | −25 | – | Support the drone colonies | Give drone comb to the drone colonies and feed if needed. |
+| `DRONES` | −25 | – | Support the drone colonies | Give drone comb to the drone colonies and feed if needed. Off unless switched on. |
 | `FINISHER_PREPARE` | −9 | finisher | Prepare the finisher | Queen below the excluder, open brood above it. |
 | `STARTER_PREPARE` | −1 | starter | Prepare the starter | No queen, many young bees, pollen comb, food; leave a gap for the cell frame. |
 | `GRAFT` | 0 | starter | Graft | Larvae at most one day old. Check the starter for queen cells and break them. |
@@ -41,7 +42,9 @@ A **rearing series** is one round of grafting: larvae of a breeder queen are giv
 | `CAPPING` | +5 | finisher | Check capping | Count the capped cells. Do not shake or tip the cells afterwards. |
 | `CELLS_OUT` | +10 | finisher | Move the cells | Into cages, the incubator or the mating nucs. |
 | `EMERGENCE` | +12 | – | Check the hatching | Count the hatched queens; feed the mating nucs. |
-| `LAYING` | +28 | – | Look for eggs | Mark the laying queens. |
+| `TO_STATION` | +15 | – | Bring the mating nucs to the station | Only with a mating station (RS-27). |
+| `FROM_STATION` | 14 after `TO_STATION` | – | Fetch the mating nucs | Only with a mating station (RS-27). |
+| `LAYING` | +28 | – | Look for eggs | Mark the laying queens. Off with a mating station unless switched on. |
 
 Titles and notes are in the language of the app when the task is made and are ordinary text afterwards.
 
@@ -64,6 +67,21 @@ Titles and notes are in the language of the app when the task is made and are or
 | RS-15 | The page of a hive that is in a running series as a mating nuc names the series and opens it, so the QR label of the nuc leads there. |
 | RS-16 | When a series has mating nucs, the number of laying queens is the number of nucs with the outcome laying and is not typed. |
 
+### Mating Stations
+| ID | Criterion |
+|---|---|
+| RS-23 | A mating station is a record typed by the beekeeper, listed in the module "Mating stations" of the area "Breeding": name (1 to 60 characters, required); optional number (up to 10), drone colony as its stud-book number (up to 30) and line (up to 60), first and last day of the season, up to 4 weekly opening times (weekday, from, to), meeting point (up to 120), fee per mating nuc (0 or more), station warden with name and phone number, and rules and notes. The privacy note of AC-15 covers the warden. |
+| RS-24 | The last day of the season is not before the first; each opening time ends after it begins. A rejected input names the field. |
+| RS-25 | The page of a station shows all its data; a tap on the phone number opens the dialer. A station whose last day is past says that the season's data are to be updated. |
+| RS-26 | A station is changed for a new season in the same record, and deleted after a confirmation. Series and queens keep what they copied from it (RS-27, RS-30). |
+| RS-27 | A series can name a mating station. It copies the drone colony of the station, shows the station's opening times and rules, and switches on the steps `TO_STATION` and `FROM_STATION` and off `LAYING`; each can be changed before saving. |
+| RS-28 | `TO_STATION` is due on the first day on or after grafting + its day that has an opening time and lies in the season; `FROM_STATION` on the first such day on or after 14 days after `TO_STATION`, or else the last such day after `TO_STATION`. The notes of both tasks hold the opening times of that weekday, the meeting point and the rules. A station without season or opening times gives the calculated day unchanged. |
+| RS-29 | The form and the page show a hint when no opening day in the season is left for bringing, when the nucs can only be fetched earlier than 14 days after bringing, or when none is left for fetching. A step without a day gets no task. |
+| RS-30 | Queens made from a series with a station (RS-17, RS-18) get the mating `MATING_STATION`, the name of the station as mating place, and the father `DRONE_COLONY` with the copied drone colony as text (QN-06, QN-07). |
+| RS-31 | A series with a station and mating nucs shows the fee of the station times the number of nucs. It makes no booking. |
+
+Changing the day of grafting, the station of a series or the season or opening times of its station does not shift the open station tasks by days: they are placed again by RS-28.
+
 ### New Queens
 | ID | Criterion |
 |---|---|
@@ -74,11 +92,13 @@ Titles and notes are in the language of the app when the task is made and are or
 ### Views and Sync
 | ID | Criterion |
 |---|---|
-| RS-20 | Rearing series belong to the breeding functions of QN-17: they show only in the extended view. Their tasks show in both views. |
-| RS-21 | Series and mating nucs sync like the other records of the beekeeping file ([sync](sync.md)). A mating nuc of a series that arrives deleted is deleted with it (SY-15). |
-| RS-22 | Reading and writing series and mating nucs adds their changes to the error trail without content; the new tables are in `RecordChangeTrail.TABLES`; a name, number or note is never part of a message. |
+| RS-20 | Rearing series and mating stations belong to the breeding functions of QN-17: they show only in the extended view. Their tasks show in both views. |
+| RS-21 | Series, mating nucs and mating stations sync like the other records of the beekeeping file ([sync](sync.md)). A mating nuc of a series that arrives deleted is deleted with it (SY-15). |
+| RS-22 | Reading and writing series, mating nucs and mating stations adds their changes to the error trail without content; the new tables are in `RecordChangeTrail.TABLES`; a name, number, phone number or note is never part of a message. |
 
 ## Out of Scope
+- Importing or fetching the data of mating stations, a list delivered with the app, the data of a drone colony from a breeding database (ADR 0113)
+- Choosing a station on the page of a queen: its mating place stays a text (QN-07)
 - Sale of queens, export for the association, breeding value ([queens and breeding](queens-and-breeding.md), M38)
 - Other methods with days of their own (cell punching, comb-box methods); the days of a series can be changed instead
 - Records per grafted larva before the cells are given out

@@ -466,7 +466,7 @@ Decided in [ADR 0098](../07-decisions/0098-calendar-shows-events-and-due-items-b
 ## Format 28
 *Draft (M43, [queen rearing](../02-features/queen-rearing.md)); the app writes format 27 until it is built.*
 
-- **Beekeeping file.** New arrays `rearingSeries` (`name`, `graftDate`, `breederQueenId`, `breederText`, `starterColonyId`, `finisherColonyId`, `grafted`, `accepted`, `capped`, `hatched`, `laying`, `steps` (objects with `step`, `day`, `on`), `cancelledDate`, `notes`) and `rearingCells` (`seriesId`, `hiveId`, `label`, `outcome`, `queenId`) after `calendarEvents`. Every task gets `rearingSeriesId` and `rearingStep`, every queen `rearingSeriesId`, each after its last field. The upgrade from format 27 writes `[]` and `null`.
+- **Beekeeping file.** New arrays `matingStations` (`name`, `number`, `droneColony`, `droneLine`, `seasonStart`, `seasonEnd`, `openings` with `weekday`, `from`, `to`, `meetingPoint`, `feeCents`, `wardenName`, `wardenPhone`, `notes`), `rearingSeries` (`name`, `graftDate`, `breederQueenId`, `breederText`, `starterColonyId`, `finisherColonyId`, `grafted`, `accepted`, `capped`, `hatched`, `laying`, `steps` (objects with `step`, `day`, `on`), `matingStationId`, `droneColony`, `cancelledDate`, `notes`) and `rearingCells` (`seriesId`, `hiveId`, `label`, `outcome`, `queenId`) after `calendarEvents`. Every task gets `rearingSeriesId` and `rearingStep`, every queen `rearingSeriesId`, each after its last field. The upgrade from format 27 writes `[]` and `null`.
 - **Year files.** Series and mating nucs are no dated kind (SY-22); they stay in the main file.
 - **Tests.** The example file of format 28; the upgrade from format 27; a mating nuc of a series deleted on another device is deleted with it.
 

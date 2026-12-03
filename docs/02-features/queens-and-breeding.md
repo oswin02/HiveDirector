@@ -85,7 +85,7 @@ The app does not measure wings or judge the Körung. A Körstelle or the beekeep
 ## Out of Scope (part 1)
 - Measuring wings from photos or the Pexa evaluation
 - Queen rearing with development days ([queen rearing](queen-rearing.md), M43); sale of queens, export, breeding value (part 2)
-- Mating stations as records of their own (open question)
+- Mating stations as records of their own: drafted with [queen rearing](queen-rearing.md) (M43, RS-23)
 - Data from the association's database (open question: interface of Beebreed.de)
 
 ## Open Points
