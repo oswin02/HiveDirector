@@ -118,7 +118,7 @@ Each file records one decision that shaped the project, with the alternatives th
 | [0109](0109-bloom-estimate-from-earlier-years.md) | Estimate when a guide value is reached from earlier years | accepted |
 | [0110](0110-play-upload-to-internal-and-closed-test.md) | Every release goes to the internal and the closed test track of Google Play | accepted |
 | [0111](0111-r8-for-the-release-build.md) | Shrink and obfuscate the release build with R8 | accepted |
-| [0112](0112-rearing-series-with-ordinary-tasks.md) | A rearing series plans with ordinary tasks; a mating nuc is no colony | proposed |
+| [0112](0112-rearing-series-with-ordinary-tasks.md) | A rearing series plans with ordinary tasks; a mating nuc is no colony | accepted |
 | [0113](0113-mating-stations-entered-by-hand.md) | Mating stations are records entered by hand | accepted |
 
 ## Writing a New Record

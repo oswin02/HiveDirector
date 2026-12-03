@@ -294,6 +294,7 @@ How a colony was formed (CF-09): a split, a swarm caught, a purchase or a merge.
 | `foodFrames` | Int | no | Food combs taken, 0 to 30; only for a split |
 | `queenGiven` | enum | yes | `CELL`, `QUEEN`, `NONE` (CF-06) |
 | `queenId` | UUID | no | Soft reference: the queen given, only with `QUEEN` |
+| `rearingSeriesId` | UUID | no | Planned (M43): soft reference to the series of the queen cell, only with `CELL` (RS-32) |
 | `source` | String | no | Up to 60 characters: from whom or where, for `PURCHASED` and `PACKAGE` |
 | `notes` | String | no | |
 
@@ -301,7 +302,7 @@ How a colony was formed (CF-09): a split, a swarm caught, a purchase or a merge.
 - The origin of the formed colony (`Colony.origin`) is set from the kind when the colony is made (CF-03); the record does not replace it.
 
 ### RearingSeries
-*Draft (M43).* One round of grafting ([queen rearing](../02-features/queen-rearing.md), RS-01). Lives in the beekeeping file.
+*Planned (M43).* One round of grafting ([queen rearing](../02-features/queen-rearing.md), RS-01). Lives in the beekeeping file.
 
 | Field | Type | Required | Notes |
 |---|---|---|---|
@@ -319,20 +320,21 @@ How a colony was formed (CF-09): a split, a swarm caught, a purchase or a merge.
 | `notes` | String | no | |
 
 ### RearingCell
-*Draft (M43).* A mating nuc of a series (RS-14). The series is the parent.
+*Planned (M43).* A mating nuc of a series (RS-14). The series is the parent.
 
 | Field | Type | Required | Notes |
 |---|---|---|---|
 | `seriesId` | UUID | yes | Hard reference: the parent |
 | `hiveId` | UUID | no | Soft reference: a hive of the type mating nuc |
 | `label` | String | no | Up to 20 characters; exactly one of `hiveId` and `label` |
+| `givenDate` | LocalDate | no | The day the cell or queen was given; not in the future |
 | `outcome` | enum | yes | `OPEN`, `LAYING`, `FAILED` |
 | `queenId` | UUID | no | Soft reference: the queen made from this nuc (RS-18) |
 
 With M43, `Task` gets `rearingSeriesId` (soft reference) and `rearingStep` (the step code of RS-05), both empty for other tasks, and `Queen` gets `rearingSeriesId` (soft reference, RS-17).
 
 ### MatingStation
-*Draft (M43).* A mating station as typed by the beekeeper (RS-23). Lives in the beekeeping file.
+*Planned (M43).* A mating station as typed by the beekeeper (RS-23). Lives in the beekeeping file.
 
 | Field | Type | Required | Notes |
 |---|---|---|---|
@@ -342,6 +344,7 @@ With M43, `Task` gets `rearingSeriesId` (soft reference) and `rearingStep` (the 
 | `droneLine` | String | no | Up to 60 characters |
 | `seasonStart`, `seasonEnd` | LocalDate | no | End not before start |
 | `openings` | list | yes | 0 to 4 of weekday, from, to; `to` after `from` |
+| `openingDates` | list | yes | 0 to 20 of date, from, to; `to` after `from` |
 | `meetingPoint` | String | no | Up to 120 characters |
 | `feeCents` | Int | no | Per mating nuc, 0 or more |
 | `wardenName`, `wardenPhone` | String | no | Personal data of a third person (AC-15) |
@@ -875,8 +878,8 @@ Every reference between records is either hard or soft. This decides what happen
 | `Booking.stockBookingId` | soft | Deleting the expense deletes the stock booking by the app, not by cascade (MO-08) |
 | `Attachment.bookingId` | hard | Deleted with it (cascade, MO-05) |
 | `Attachment.koerungId` | hard | Deleted with it (cascade, KO-05) |
-| `RearingCell.seriesId` | hard | Deleted with it (cascade, RS-08); draft (M43) |
-| `RearingSeries` references (including `matingStationId`), `RearingCell.hiveId`, `RearingCell.queenId`, `Task.rearingSeriesId`, `Queen.rearingSeriesId` | soft | Kept; shown as deleted or not shown; draft (M43) |
+| `RearingCell.seriesId` | hard | Deleted with it (cascade, RS-08); planned (M43) |
+| `RearingSeries` references (including `matingStationId`), `RearingCell.hiveId`, `RearingCell.queenId`, `Task.rearingSeriesId`, `Queen.rearingSeriesId`, `ColonyFormation.rearingSeriesId` | soft | Kept; shown as deleted or not shown; planned (M43) |
 | `ColonyFormation.colonyId` | hard | Deleted with it (cascade, CF-11) |
 | `ColonyFormation.motherColonyId`, `ColonyFormation.queenId` | soft | Kept; shown as "deleted colony" or "deleted queen" (CF-11) |
 | `SaleLine.saleId` | hard | Deleted with it (cascade, SA-13) |

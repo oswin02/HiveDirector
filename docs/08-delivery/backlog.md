@@ -157,7 +157,7 @@ Taken up on 2026-11-04 in milestone M18: see [apiary position and navigation](..
 - Sale of queens: buyer, date, traceability from the sale back to the pedigree, invoice through EXT-11
 - All calculated on the device; no data leaves it (contrast EXT-16)
 
-**Taken up in M28** (decided 2026-11-12: the breeding is a block of its own, apart from M27). The owner breeds for the own need and for sale, with the Südtiroler Imkerbund. Queen rearing is drafted for M43 since 2026-12-03 ([queen rearing](../02-features/queen-rearing.md)); sale, export and breeding value stay in M38.
+**Taken up in M28** (decided 2026-11-12: the breeding is a block of its own, apart from M27). The owner breeds for the own need and for sale, with the Südtiroler Imkerbund. Queen rearing is specified for M43 since 2026-12-03 ([queen rearing](../02-features/queen-rearing.md)); sale, export and breeding value stay in M38.
 
 **Affects:** data model and sync format (Queen; Colony references its queen; queen changes as history), inspections (traits such as gentleness), new feature module `:feature:queens`. Premium as part of the business area ([ADR 0036](../07-decisions/0036-business-area-is-premium.md)).
 

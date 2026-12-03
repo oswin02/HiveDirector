@@ -1,6 +1,6 @@
 # 0112 – A Rearing Series Plans With Ordinary Tasks; a Mating Nuc Is No Colony
 
-Date: 2026-12-03. Status: proposed. Applies to milestone M43 ([queen rearing](../02-features/queen-rearing.md)).
+Date: 2026-12-03. Status: accepted (confirmed by the owner on 2026-12-03). Applies to milestone M43 ([queen rearing](../02-features/queen-rearing.md)).
 
 ## Context
 Rearing queens is a chain of dates counted from the day of grafting, with preparations before it. The beekeeper moves the day, changes single steps and works with many mating nucs at once. The app already has tasks with the due overview, the calendar and the daily notification, and the hive type mating nuc with its labels.
@@ -21,4 +21,5 @@ Rearing queens is a chain of dates counted from the day of grafting, with prepar
 ## Consequences
 - Rearing reminders work with what exists; a task changed on two devices merges like any task.
 - Moving the day of grafting changes several records at once.
-- A hive used as a mating nuc still counts as empty for placements; the app does not stop a colony from being put into it.
+- A hive used as a mating nuc still counts as empty for placements; the app says so where an empty hive is chosen but does not block it (RS-33, decided by the owner).
+- A colony formed with a queen cell can name the series, so its queen gets the mother (RS-32).

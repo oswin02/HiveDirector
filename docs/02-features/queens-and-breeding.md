@@ -2,7 +2,7 @@
 
 As of: 2026-12-03. Status: binding for part 1, confirmed by the owner on 2026-11-18; the criteria marked as depending on the open questions keep their interim values. Taken up from the backlog (EXT-15) for milestone M28 on 2026-11-12. The owner breeds queens for the own need and for sale, with the Königinnenzüchter Südtirol / Südtiroler Imkerbund, and wants the Körung (testing for breeding suitability) in the app. Traits and scales follow the guide *Die Körung der Bienenrasse Carnica* of the Verband Bayerischer Carnicazüchter (VBC, 06.2016, © Gerhard Rischbeck); the guide is not copied into the repository. That Südtirol applies the same rules is an assumption ([open questions](../08-delivery/open-questions.md#ext-15-queens-breeding-and-pedigree)). Decision: [ADR 0072](../07-decisions/0072-queen-as-a-record-of-its-own.md). Premium as part of the business area ([ADR 0036](../07-decisions/0036-business-area-is-premium.md)).
 
-**Colony formation** (splits, swarms, purchases, merging) has its own specification: [colony formation](colony-formation.md). **[Queen rearing](queen-rearing.md)** with the development days has a draft of its own (M43). **Part 2** (after the answers of the Obmann): sale of queens, export for the association, breeding value and selection.
+**Colony formation** (splits, swarms, purchases, merging) has its own specification: [colony formation](colony-formation.md). **[Queen rearing](queen-rearing.md)** with the development days has a specification of its own (M43). **Part 2** (after the answers of the Obmann): sale of queens, export for the association, breeding value and selection.
 
 The app does not measure wings or judge the Körung. A Körstelle or the beekeeper does that; in South Tyrol many beekeepers do the Körung themselves. The app records what the beekeeper observes (guide chapter 2) and the results of the Körung (chapter 3), written in a Körung report, calculates the values of the guide on the device and shows whether they lie within the limits of the guide. The result of the association counts, not the app's.
 
@@ -85,7 +85,7 @@ The app does not measure wings or judge the Körung. A Körstelle or the beekeep
 ## Out of Scope (part 1)
 - Measuring wings from photos or the Pexa evaluation
 - Queen rearing with development days ([queen rearing](queen-rearing.md), M43); sale of queens, export, breeding value (part 2)
-- Mating stations as records of their own: drafted with [queen rearing](queen-rearing.md) (M43, RS-23)
+- Mating stations as records of their own: specified with [queen rearing](queen-rearing.md) (M43, RS-23)
 - Data from the association's database (open question: interface of Beebreed.de)
 
 ## Open Points

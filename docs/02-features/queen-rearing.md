@@ -1,6 +1,6 @@
 # Feature – Queen Rearing
 
-As of: 2026-12-03. Status: draft, not yet confirmed by the owner. Part of breeding part 2 (EXT-15), split off as milestone M43 because it does not wait for the answers of the Obmann; sale of queens, export and breeding value stay in M38. Decisions: [ADR 0112](../07-decisions/0112-rearing-series-with-ordinary-tasks.md), [ADR 0113](../07-decisions/0113-mating-stations-entered-by-hand.md). *Added 2026-12-03:* mating stations (RS-23 to RS-31); supporting drone colonies of one's own is optional. The days and task texts are interim values ([open questions](../08-delivery/open-questions.md#queen-rearing-m43)).
+As of: 2026-12-03. Status: binding, confirmed by the owner on 2026-12-03; the days and task texts are interim values. Part of breeding part 2 (EXT-15), split off as milestone M43 because it does not wait for the answers of the Obmann; sale of queens, export and breeding value stay in M38. Decisions: [ADR 0112](../07-decisions/0112-rearing-series-with-ordinary-tasks.md), [ADR 0113](../07-decisions/0113-mating-stations-entered-by-hand.md). *Added 2026-12-03:* mating stations (RS-23 to RS-31); supporting drone colonies of one's own is optional. Decided the same day: the day a nuc is given, single opening dates, a series on a colony formation (RS-32) and a hint on a hive used as a mating nuc (RS-33). The days and task texts are interim values ([open questions](../08-delivery/open-questions.md#queen-rearing-m43)).
 
 A **rearing series** is one round of grafting: larvae of a breeder queen are given to a starter colony, the cells are finished in a finisher colony, and the cells or queens go to mating nucs. The app plans the dates from the day of grafting, reminds of each step, and counts what became of the larvae.
 
@@ -63,24 +63,25 @@ Titles and notes are in the language of the app when the task is made and are or
 ### Mating Nucs
 | ID | Criterion |
 |---|---|
-| RS-14 | A series lists mating nucs: each with either a hive of the type mating nuc (HT-02) or a free number of up to 20 characters, and the outcome open, laying or failed. A hive or a number is used once per series. Several empty mating nucs can be added at once. A mating nuc is no colony and gets no inspection due date. |
+| RS-14 | A series lists mating nucs: each with either a hive of the type mating nuc (HT-02) or a free number of up to 20 characters, optionally the day the cell or queen was given (not in the future, today proposed), and the outcome open, laying or failed. A hive or a number is used once per series. Several mating nucs can be added at once with the same day. A mating nuc is no colony and gets no inspection due date. Another round in the same nuc is an entry of another series. |
 | RS-15 | The page of a hive that is in a running series as a mating nuc names the series and opens it, so the QR label of the nuc leads there. |
 | RS-16 | When a series has mating nucs, the number of laying queens is the number of nucs with the outcome laying and is not typed. |
+| RS-33 | Where an empty hive is chosen for a colony (CF-05, HM-21), a hive that is a mating nuc of a running series says so with the name of the series. It can still be chosen. |
 
 ### Mating Stations
 | ID | Criterion |
 |---|---|
-| RS-23 | A mating station is a record typed by the beekeeper, listed in the module "Mating stations" of the area "Breeding": name (1 to 60 characters, required); optional number (up to 10), drone colony as its stud-book number (up to 30) and line (up to 60), first and last day of the season, up to 4 weekly opening times (weekday, from, to), meeting point (up to 120), fee per mating nuc (0 or more), station warden with name and phone number, and rules and notes. The privacy note of AC-15 covers the warden. |
-| RS-24 | The last day of the season is not before the first; each opening time ends after it begins. A rejected input names the field. |
+| RS-23 | A mating station is a record typed by the beekeeper, listed in the module "Mating stations" of the area "Breeding": name (1 to 60 characters, required); optional number (up to 10), drone colony as its stud-book number (up to 30) and line (up to 60), first and last day of the season, up to 4 weekly opening times (weekday, from, to), up to 20 single opening dates (date, from, to), meeting point (up to 120), fee per mating nuc (0 or more), station warden with name and phone number, and rules and notes. The privacy note of AC-15 covers the warden. |
+| RS-24 | The last day of the season is not before the first; each weekly or single opening time ends after it begins. A rejected input names the field. |
 | RS-25 | The page of a station shows all its data; a tap on the phone number opens the dialer. A station whose last day is past says that the season's data are to be updated. |
 | RS-26 | A station is changed for a new season in the same record, and deleted after a confirmation. Series and queens keep what they copied from it (RS-27, RS-30). |
 | RS-27 | A series can name a mating station. It copies the drone colony of the station, shows the station's opening times and rules, and switches on the steps `TO_STATION` and `FROM_STATION` and off `LAYING`; each can be changed before saving. |
-| RS-28 | `TO_STATION` is due on the first day on or after grafting + its day that has an opening time and lies in the season; `FROM_STATION` on the first such day on or after 14 days after `TO_STATION`, or else the last such day after `TO_STATION`. The notes of both tasks hold the opening times of that weekday, the meeting point and the rules. A station without season or opening times gives the calculated day unchanged. |
-| RS-29 | The form and the page show a hint when no opening day in the season is left for bringing, when the nucs can only be fetched earlier than 14 days after bringing, or when none is left for fetching. A step without a day gets no task. |
+| RS-28 | An opening day is a day of a weekly opening time inside the season, or a single opening date, which counts also outside the season and adds to the weekly times without removing any. `TO_STATION` is due on the first opening day on or after grafting + its day; `FROM_STATION` on the first opening day on or after 14 days after `TO_STATION`, or else the last one after `TO_STATION`. The notes of both tasks hold the opening times of that day, the meeting point and the rules. A station without season, weekly times and single dates gives the calculated day unchanged. |
+| RS-29 | The form and the page show a hint when no opening day is left for bringing, when the nucs can only be fetched earlier than 14 days after bringing, or when none is left for fetching. A step without a day gets no task. |
 | RS-30 | Queens made from a series with a station (RS-17, RS-18) get the mating `MATING_STATION`, the name of the station as mating place, and the father `DRONE_COLONY` with the copied drone colony as text (QN-06, QN-07). |
 | RS-31 | A series with a station and mating nucs shows the fee of the station times the number of nucs. It makes no booking. |
 
-Changing the day of grafting, the station of a series or the season or opening times of its station does not shift the open station tasks by days: they are placed again by RS-28.
+Changing the day of grafting, the station of a series or the season, opening times or single dates of its station does not shift the open station tasks by days: they are placed again by RS-28.
 
 ### New Queens
 | ID | Criterion |
@@ -88,6 +89,7 @@ Changing the day of grafting, the station of a series or the season or opening t
 | RS-17 | "Create queens" makes 1 to 100 queens from a series, at most the number hatched minus the queens it already made, when that number is entered. Each has the breeder queen as mother (QN-05), as year the year of the day 12 after grafting, the origin `OWN_REARING`, the status `ACTIVE`, a reference to the series and no assignment. |
 | RS-18 | A mating nuc with the outcome laying offers "Create queen" for one queen of RS-17, linked to the nuc; the queen's notes name the nuc. |
 | RS-19 | The page of a queen made from a series names it and opens it. |
+| RS-32 | A colony formation with a queen cell (CF-06) can name a rearing series. The page of the new colony names it and, while the colony has no queen, offers "Create queen": a queen as of RS-17, assigned to the colony from the later of the day of the formation and day 12 after grafting, or from today if that is still ahead. |
 
 ### Views and Sync
 | ID | Criterion |
