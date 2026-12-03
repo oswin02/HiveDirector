@@ -1,6 +1,6 @@
 # Feature – Colony Formation and the Breeding Area
 
-As of: 2026-11-20. Status: binding for the scope, confirmed by the owner on 2026-11-19. Taken up for milestone M30 with the new bottom bar ([ADR 0078](../07-decisions/0078-bees-and-breeding-areas-in-the-bottom-bar.md)). Decisions of the owner on 2026-11-19: colony formation is more than splits (splits, swarm caught, shaken swarm, purchase, merging); the mother colony, the frames, the queen and follow-up tasks are recorded; it starts from the mother colony and from the new area "Breeding", through the same screen; the new colony goes into an existing empty hive or a new hive made in the same step.
+As of: 2026-12-03. Status: binding for the scope, confirmed by the owner on 2026-11-19. Taken up for milestone M30 with the new bottom bar ([ADR 0078](../07-decisions/0078-bees-and-breeding-areas-in-the-bottom-bar.md)). Decisions of the owner on 2026-11-19: colony formation is more than splits (splits, swarm caught, shaken swarm, purchase, merging); the mother colony, the frames, the queen and follow-up tasks are recorded; it starts from the mother colony and from the new area "Breeding", through the same screen; the new colony goes into an existing empty hive or a new hive made in the same step.
 
 Colonies are formed by splitting one, catching a swarm, buying one or merging two. Until now the colony only carried a label for its origin (`origin`, `originNotes`) that the beekeeper typed after the fact. Colony formation records the event as it happens, in one step: the new colony, its hive, the queen it gets, the link to its mother colony and the tasks that follow, so the line of the colonies (which colony came from which) is known like the pedigree of the queens.
 
@@ -64,7 +64,7 @@ Colonies are formed by splitting one, catching a swarm, buying one or merging tw
 | CF-17 | Reading and writing formations adds their changes to the error trail without content (error log); the new table is in `RecordChangeTrail.TABLES`; a note, a text of the source or a name is never part of a message. |
 
 ## Out of Scope
-- Queen rearing with grafting, starter and finisher colonies and the development days (part 2 of [queens and breeding](queens-and-breeding.md))
+- Queen rearing with grafting, starter and finisher colonies and the development days ([queen rearing](queen-rearing.md), M43)
 - The queen of the mother colony as the mother of the queen cell: a queen made in CF-06 has no mother (the pedigree is entered in her page)
 - Following the combs: the app does not count the combs of the mother colony
 - Labels for the new hive: printed from the hive as before (HM-14, QR-10)

@@ -1,6 +1,6 @@
 # HiveDirector – Data Model
 
-As of: 2026-11-28. Status: binding; the honey removal of M19 is in place. The label size and prefix per type and the container types of M20 are in place (database version 8). The tasks of containers of M22 are in place (database version 9). The attachments of M24, the vehicles, hours and trips of M25 and the honey quality of M26 are in place (database version 12). The contacts of the apiaries of M29 are in place (database version 13). The stock, money and sales records of M27 are in place (database version 14). The queens of M28 replace the queen fields of the colony (database version 15). The skipped inspection of the colony (RM-42) is in place (database version 24). The feedings of M35 are in place (database version 26). The calendar events of M37 are in place (database version 27).
+As of: 2026-12-03. Status: binding; the honey removal of M19 is in place. The label size and prefix per type and the container types of M20 are in place (database version 8). The tasks of containers of M22 are in place (database version 9). The attachments of M24, the vehicles, hours and trips of M25 and the honey quality of M26 are in place (database version 12). The contacts of the apiaries of M29 are in place (database version 13). The stock, money and sales records of M27 are in place (database version 14). The queens of M28 replace the queen fields of the colony (database version 15). The skipped inspection of the colony (RM-42) is in place (database version 24). The feedings of M35 are in place (database version 26). The calendar events of M37 are in place (database version 27).
 
 This document describes the domain model behind the MVP features in the [requirements](../01-product/requirements.md). If the two disagree, the requirements apply. The JSON representation used for sync is described in the [sync format](../04-architecture/sync-format.md).
 
@@ -299,6 +299,35 @@ How a colony was formed (CF-09): a split, a swarm caught, a purchase or a merge.
 
 - The kind, the mother colony and the queen do not change after saving (CF-13).
 - The origin of the formed colony (`Colony.origin`) is set from the kind when the colony is made (CF-03); the record does not replace it.
+
+### RearingSeries
+*Draft (M43).* One round of grafting ([queen rearing](../02-features/queen-rearing.md), RS-01). Lives in the beekeeping file.
+
+| Field | Type | Required | Notes |
+|---|---|---|---|
+| `name` | String | yes | 1 to 40 characters |
+| `graftDate` | LocalDate | yes | May be in the future |
+| `breederQueenId` | UUID | no | Soft reference: an own queen |
+| `breederText` | String | no | Up to 60 characters; not together with `breederQueenId` |
+| `starterColonyId` | UUID | no | Soft reference |
+| `finisherColonyId` | UUID | no | Soft reference; may equal the starter |
+| `grafted`, `accepted`, `capped`, `hatched`, `laying` | Int | no | 0 or more, none above the nearest earlier one entered (RS-12); `grafted` 1 to 500 when entered in the form; `laying` is not stored while the series has mating nucs (RS-16) |
+| `steps` | list | yes | Per step of RS-05: the step code, the day (−60 to +60) and whether it is on |
+| `cancelledDate` | LocalDate | no | Not in the future (RS-08) |
+| `notes` | String | no | |
+
+### RearingCell
+*Draft (M43).* A mating nuc of a series (RS-14). The series is the parent.
+
+| Field | Type | Required | Notes |
+|---|---|---|---|
+| `seriesId` | UUID | yes | Hard reference: the parent |
+| `hiveId` | UUID | no | Soft reference: a hive of the type mating nuc |
+| `label` | String | no | Up to 20 characters; exactly one of `hiveId` and `label` |
+| `outcome` | enum | yes | `OPEN`, `LAYING`, `FAILED` |
+| `queenId` | UUID | no | Soft reference: the queen made from this nuc (RS-18) |
+
+With M43, `Task` gets `rearingSeriesId` (soft reference) and `rearingStep` (the step code of RS-05), both empty for other tasks, and `Queen` gets `rearingSeriesId` (soft reference, RS-17).
 
 ### SugarTest
 A powdered sugar test of a colony (BT-10). The colony is the parent.
@@ -828,6 +857,8 @@ Every reference between records is either hard or soft. This decides what happen
 | `Booking.stockBookingId` | soft | Deleting the expense deletes the stock booking by the app, not by cascade (MO-08) |
 | `Attachment.bookingId` | hard | Deleted with it (cascade, MO-05) |
 | `Attachment.koerungId` | hard | Deleted with it (cascade, KO-05) |
+| `RearingCell.seriesId` | hard | Deleted with it (cascade, RS-08); draft (M43) |
+| `RearingSeries` references, `RearingCell.hiveId`, `RearingCell.queenId`, `Task.rearingSeriesId`, `Queen.rearingSeriesId` | soft | Kept; shown as deleted or not shown; draft (M43) |
 | `ColonyFormation.colonyId` | hard | Deleted with it (cascade, CF-11) |
 | `ColonyFormation.motherColonyId`, `ColonyFormation.queenId` | soft | Kept; shown as "deleted colony" or "deleted queen" (CF-11) |
 | `SaleLine.saleId` | hard | Deleted with it (cascade, SA-13) |

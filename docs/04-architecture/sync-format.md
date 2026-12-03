@@ -1,6 +1,6 @@
 # HiveDirector – Sync Format
 
-As of: 2026-11-28. Status: binding; format 27 is in place.
+As of: 2026-12-03. Status: binding; format 27 is in place.
 
 This document describes the JSON file that devices share through the user's cloud storage, and how a sync run works. It describes format 2, which replaced format 1 (up to 0.10) in M12, and format 3, which adds the record kinds of M13 (see [format 3](#format-3)). Formats 4 to 8 add the hive types of M16, the templates of M17, the honey removal of M19, the label sizes and container types of M20 and the tasks of containers of M22 (see [format 4](#format-4) to [format 8](#format-8)). Formats 9 and 10 add the attachments and medicine purchases of M24 and, in M25, the vehicles and a file of its own for the hours and trips of each person (see [format 9](#format-9) and [format 10](#format-10)). Format 11 adds the honey quality of M26 (see [format 11](#format-11)), format 12 the contacts of the apiaries of M29 (see [format 12](#format-12)), format 13 the stock and the business file of M27 (see [format 13](#format-13)), format 14 the queens of M28 (see [format 14](#format-14)), format 15 the Varroa tests of M28 (see [format 15](#format-15)), format 16 the breeding traits of the inspection (see [format 16](#format-16)), format 17 the yearly breeding assessment (see [format 17](#format-17)), format 18 the Körung results of the queens (see [format 18](#format-18)), format 19 the reports of the Körung results (see [format 19](#format-19)), format 20 the colony formations of M30 (see [format 20](#format-20)), formats 21 and 22 the combs and boxes (see [format 21](#format-21) and [format 22](#format-22)), format 23 the skipped inspection (see [format 23](#format-23)), format 24 the year files and conflict copies of M34 (see [format 24](#format-24)), format 25 the creating device of time entries and trips (see [format 25](#format-25)), format 26 the feedings of M35 (see [format 26](#format-26)) and format 27 the calendar events of M37 (see [format 27](#format-27)). The records inside the file are described in the [data model](../03-domain/data-model.md). The binding rules are in the [requirements](../01-product/requirements.md).
 
@@ -462,6 +462,13 @@ Decided in [ADR 0098](../07-decisions/0098-calendar-shows-events-and-due-items-b
 - **Beekeeping file.** A new array `calendarEvents` after `tasks`, with the fields `title`, `startDate`, `endDate` (a date or `null`), `startTime` (`"HH:mm"` or `null`), `apiaryId`, `colonyId` and `notes`. The upgrade from format 26 writes `[]`.
 - **Year files.** Events are no dated kind of the year files (SY-22); they always stay in the main file.
 - **Tests.** The example file of format 27; the upgrade from format 26; a file of format 26 is read without events; an event of a colony deleted on another device is deleted with it.
+
+## Format 28
+*Draft (M43, [queen rearing](../02-features/queen-rearing.md)); the app writes format 27 until it is built.*
+
+- **Beekeeping file.** New arrays `rearingSeries` (`name`, `graftDate`, `breederQueenId`, `breederText`, `starterColonyId`, `finisherColonyId`, `grafted`, `accepted`, `capped`, `hatched`, `laying`, `steps` (objects with `step`, `day`, `on`), `cancelledDate`, `notes`) and `rearingCells` (`seriesId`, `hiveId`, `label`, `outcome`, `queenId`) after `calendarEvents`. Every task gets `rearingSeriesId` and `rearingStep`, every queen `rearingSeriesId`, each after its last field. The upgrade from format 27 writes `[]` and `null`.
+- **Year files.** Series and mating nucs are no dated kind (SY-22); they stay in the main file.
+- **Tests.** The example file of format 28; the upgrade from format 27; a mating nuc of a series deleted on another device is deleted with it.
 
 ## Tests
 Run against a fake file, never against real cloud storage.

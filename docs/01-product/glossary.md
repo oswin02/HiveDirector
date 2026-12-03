@@ -1,6 +1,6 @@
 # HiveDirector – Glossary
 
-As of: 2026-11-20. Status: binding.
+As of: 2026-12-03. Status: binding.
 
 English terms are used in code, documents and the English UI. German terms are used in the German UI.
 
@@ -44,6 +44,11 @@ English terms are used in code, documents and the English UI. German terms are u
 | Shaken swarm | Kehrschwarm | A colony formed by shaking the bees from the combs into a new box |
 | Queen marking colour | Zeichenfarbe | Colour dot on the queen, derived from the year she hatched |
 | Queen cells | Weiselzellen | Cells in which new queens are raised (play cups, swarm, supersedure, emergency cells) |
+| Rearing series | Zuchtserie | One round of grafting with its dates, colonies and counts |
+| Grafting | Umlarven | Moving young larvae into queen cups |
+| Starter colony | Starter (Anbrüter) | Queenless colony that accepts the grafted larvae |
+| Finisher colony | Finisher (Pflegevolk) | Colony that rears the accepted cells to the end |
+| Mating nuc | Begattungskästchen | Small box in which a young queen mates |
 | Label page | Etikettenseite | Plain A4 page with a grid of QR labels, cut apart and laminated |
 | Hive type | Beutentyp | The kind of box, e.g. Dadant or mating nuc; predefined or an own type of the operation |
 | Template | Vorlage | A prepared treatment, task or inspection that creates ordinary records |

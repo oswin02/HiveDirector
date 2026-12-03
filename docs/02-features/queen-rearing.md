@@ -1,0 +1,89 @@
+# Feature – Queen Rearing
+
+As of: 2026-12-03. Status: draft, not yet confirmed by the owner. Part of breeding part 2 (EXT-15), split off as milestone M43 because it does not wait for the answers of the Obmann; sale of queens, export and breeding value stay in M38. Decision: [ADR 0112](../07-decisions/0112-rearing-series-with-ordinary-tasks.md). The days and task texts are interim values ([open questions](../08-delivery/open-questions.md#queen-rearing-m43)).
+
+A **rearing series** is one round of grafting: larvae of a breeder queen are given to a starter colony, the cells are finished in a finisher colony, and the cells or queens go to mating nucs. The app plans the dates from the day of grafting, reminds of each step, and counts what became of the larvae.
+
+## User Stories
+- As a breeder, I enter the day of grafting and see every date of the series, also the preparations before it.
+- As a breeder, I am reminded to prepare the starter and the finisher colony and told what to look at.
+- As a breeder, I move the day of grafting when the weather is bad, and the dates move with it.
+- As a breeder, I count the larvae grafted, accepted, capped, hatched and laying, and compare my series.
+- As a breeder, I note which cell went into which mating nuc.
+- As a breeder, I make the new queens from the series, with their mother already filled in.
+
+## Acceptance Criteria
+
+### The Series
+| ID | Criterion |
+|---|---|
+| RS-01 | A rearing series has a name (1 to 40 characters after trimming; proposed as "<year>-<n>", n one above the series of that year) and the day of grafting, which may be in the future. Optional: the breeder queen (an own queen, or a text of up to 60 characters for a queen from outside, not both), the starter colony, the finisher colony (each an active colony, LO-12; both may be the same), the number of larvae grafted (1 to 500) and notes. |
+| RS-02 | The area "Breeding" (CF-01) gets the module "Rearing series" with the number of running series. A series is running while it is not cancelled and either the day 28 after grafting is today or later or one of its tasks is open. |
+| RS-03 | The list shows the series newest day of grafting first, with name, day of grafting, breeder queen, starter, finisher and the counts of RS-12, and filters by year. |
+| RS-04 | The page of a series shows its data, the day since grafting ("day +5"; "in 9 days" before it), its tasks by date with done and open, its counts and its mating nucs. |
+
+### The Steps
+| ID | Criterion |
+|---|---|
+| RS-05 | The form of a new series shows the steps of the table below with their calculated dates. Each step can be switched off and its day changed (−60 to +60). The series keeps for each step its day and whether it is on; a new series starts with those of the series saved last, the table otherwise. |
+| RS-06 | Saving creates the series and, for each step switched on, an ordinary task ([reminders](reminders.md), WA-03) due on grafting + day, with the title of the step and the name of the series, the notes of the step, the person of this device, and the colony of the step when it is set. A step whose date is before today gets no task. Series and tasks are saved in one transaction. |
+| RS-07 | Changing the day of grafting moves every open task of the series by the same number of days; done tasks keep their date. Changing the starter or finisher colony moves the open tasks of its steps to the new colony. The app says how many tasks it changed. A single task is changed or deleted like any other task. |
+| RS-08 | A series is cancelled with a date, after a confirmation; its open tasks are deleted, the series and its counts stay. Deleting a series, after a confirmation, deletes its open tasks and its mating nucs; done tasks and queens stay. |
+| RS-09 | A task of a series shows the name of the series and opens it with a tap. It appears in the due overview, the calendar and the daily notification like any task. |
+
+| Step | Day | Colony | Title | Notes put into the task |
+|---|---|---|---|---|
+| `DRONES` | −25 | – | Support the drone colonies | Give drone comb to the drone colonies and feed if needed. |
+| `FINISHER_PREPARE` | −9 | finisher | Prepare the finisher | Queen below the excluder, open brood above it. |
+| `STARTER_PREPARE` | −1 | starter | Prepare the starter | No queen, many young bees, pollen comb, food; leave a gap for the cell frame. |
+| `GRAFT` | 0 | starter | Graft | Larvae at most one day old. Check the starter for queen cells and break them. |
+| `ACCEPTANCE` | +1 | starter | Count accepted cells | Count, move the cells to the finisher, check the finisher for emergency cells. |
+| `CAPPING` | +5 | finisher | Check capping | Count the capped cells. Do not shake or tip the cells afterwards. |
+| `CELLS_OUT` | +10 | finisher | Move the cells | Into cages, the incubator or the mating nucs. |
+| `EMERGENCE` | +12 | – | Check the hatching | Count the hatched queens; feed the mating nucs. |
+| `LAYING` | +28 | – | Look for eggs | Mark the laying queens. |
+
+Titles and notes are in the language of the app when the task is made and are ordinary text afterwards.
+
+### Hints
+| ID | Criterion |
+|---|---|
+| RS-10 | The form and the page show a hint, without blocking, when the starter or finisher colony has a treatment whose dates or withdrawal period overlap the days from its preparation step to `CELLS_OUT`, or when it is not active. |
+| RS-11 | The form shows a hint when the colony of the breeder queen is excluded from breeding (BT-12), with the reason. |
+
+### Counts
+| ID | Criterion |
+|---|---|
+| RS-12 | A series records the numbers grafted, accepted, capped, hatched and laying, each optional and 0 or more. A number is not larger than the nearest earlier number that is entered. The acceptance rate (accepted / grafted) and the success rate (laying / grafted) are shown in percent, rounded to a whole number; without both values, or with 0 grafted, no rate. |
+| RS-13 | The list shows below the filter of a year the totals of its series that are not cancelled, with both rates. A series counts in a rate only when it has both values. |
+
+### Mating Nucs
+| ID | Criterion |
+|---|---|
+| RS-14 | A series lists mating nucs: each with either a hive of the type mating nuc (HT-02) or a free number of up to 20 characters, and the outcome open, laying or failed. A hive or a number is used once per series. Several empty mating nucs can be added at once. A mating nuc is no colony and gets no inspection due date. |
+| RS-15 | The page of a hive that is in a running series as a mating nuc names the series and opens it, so the QR label of the nuc leads there. |
+| RS-16 | When a series has mating nucs, the number of laying queens is the number of nucs with the outcome laying and is not typed. |
+
+### New Queens
+| ID | Criterion |
+|---|---|
+| RS-17 | "Create queens" makes 1 to 100 queens from a series, at most the number hatched minus the queens it already made, when that number is entered. Each has the breeder queen as mother (QN-05), as year the year of the day 12 after grafting, the origin `OWN_REARING`, the status `ACTIVE`, a reference to the series and no assignment. |
+| RS-18 | A mating nuc with the outcome laying offers "Create queen" for one queen of RS-17, linked to the nuc; the queen's notes name the nuc. |
+| RS-19 | The page of a queen made from a series names it and opens it. |
+
+### Views and Sync
+| ID | Criterion |
+|---|---|
+| RS-20 | Rearing series belong to the breeding functions of QN-17: they show only in the extended view. Their tasks show in both views. |
+| RS-21 | Series and mating nucs sync like the other records of the beekeeping file ([sync](sync.md)). A mating nuc of a series that arrives deleted is deleted with it (SY-15). |
+| RS-22 | Reading and writing series and mating nucs adds their changes to the error trail without content; the new tables are in `RecordChangeTrail.TABLES`; a name, number or note is never part of a message. |
+
+## Out of Scope
+- Sale of queens, export for the association, breeding value ([queens and breeding](queens-and-breeding.md), M38)
+- Other methods with days of their own (cell punching, comb-box methods); the days of a series can be changed instead
+- Records per grafted larva before the cells are given out
+- Incubator temperature and humidity, weather for mating flights
+- Labels for single cells or cages
+
+## Open Points
+See [open questions – queen rearing](../08-delivery/open-questions.md#queen-rearing-m43).

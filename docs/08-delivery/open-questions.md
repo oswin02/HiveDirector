@@ -65,6 +65,16 @@ Questions about the extensions in the [backlog](backlog.md). They need answers o
 - Mating stations: only a name and a place, or a record with its registration and its drone colonies?
 - Pedigree: warning for inbreeding, and how far back (generations)?
 
+### Queen Rearing (M43)
+Needed to confirm the draft of [queen rearing](../02-features/queen-rearing.md). Until answered the interim values of the draft apply.
+- Which method: a queenless starter and a queenright finisher (assumed), one colony for both, or another? Is the step "Prepare the finisher" on day −9 right?
+- Are the days and texts of the steps right (drone colonies −25, finisher −9, starter −1, acceptance +1, capping +5, move the cells +10, hatching +12, eggs +28)? Which steps are missing, e.g. feeding the starter and finisher?
+- Is grafting always the way, or are other methods used that need days of their own?
+- Where do the queens hatch: incubator, cages in the finisher, or mating nucs? Does a mating nuc need more than a number or a hive and the outcome, e.g. the date the cell was given, the mating station it is taken to, or a second round in the same nuc?
+- Should a mating nuc hive be blocked for colonies while its series runs?
+- Should a colony formed with a queen cell (CF-06) name the series, so the queen that hatches gets the breeder queen as mother?
+- Which numbers matter for the comparison: are the rates of RS-12 enough?
+
 ### EXT-21 Contacts of the Apiaries
 - Besides name, phone number and notes: e-mail, address, lease terms, the thanks given (e.g. honey)? Until decided only the three fields exist.
 - Should the contact of an apiary appear on the apiary's label or in the due overview (e.g. "call before the visit")? Not planned.
@@ -72,7 +82,7 @@ Questions about the extensions in the [backlog](backlog.md). They need answers o
 
 ### Colony Formation (M30)
 - Which task texts should be used? Interim: short sentences that name the colony; the owner may prefer his own words.
-- A queen cell comes from the queen of a breeder colony: should the app record that queen as the mother of the queen that hatches (pedigree), once queen rearing exists (part 2 of EXT-15)? Not in M30.
+- A queen cell comes from the queen of a breeder colony: should the app record that queen as the mother of the queen that hatches (pedigree), once queen rearing exists (part 2 of EXT-15)? Not in M30; asked again under [queen rearing](#queen-rearing-m43).
 - Should a merge keep the history of the merged colony in the surviving one (its inspections, its harvest)? Until decided the merged colony keeps its records and ends with the status `MERGED` (HM-24).
 - Should the gate stay for the breeding functions once the whole app is offered for free? The owner decided on 2026-11-19 to keep it for now; it is not part of M30.
 
