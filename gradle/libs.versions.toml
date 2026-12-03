@@ -22,7 +22,7 @@ mlkitBarcode = "17.3.0"
 # The map of the apiaries (ADR 0104); pinned, since Maven Central's "latest" is a pre-release.
 maplibre = "13.8.0"
 # The version MapLibre brings.
-okhttp = "4.12.0"
+okhttp = "5.5.1"
 navigation3 = "1.2.1"
 lifecycle = "2.11.0"
 documentfile = "1.1.0"
