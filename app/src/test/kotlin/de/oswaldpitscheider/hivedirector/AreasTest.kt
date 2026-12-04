@@ -77,7 +77,8 @@ class AreasTest {
         val businessTab = hasText(text(R.string.app_nav_business)) and SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Tab)
         composeRule.waitUntil(timeoutMillis = 30_000) { composeRule.onAllNodes(businessTab).fetchSemanticsNodes().isEmpty() }
         composeRule.onAllNodes(businessTab).assertCountEquals(0)
-        kotlinx.coroutines.runBlocking { viewMode.setExtended(true) }
+        // Not runBlocking: another reader of the view may still be storing its first value, which needs the main thread (#272).
+        composeRule.seed { viewMode.setExtended(true) }
         tab(R.string.app_nav_business).assertExists()
         composeRule.onAllNodes(hasText(text(R.string.app_nav_colonies)) and SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Tab)).assertCountEquals(0)
         composeRule.onAllNodes(hasText(text(R.string.app_nav_apiaries)) and SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Tab)).assertCountEquals(0)
