@@ -93,6 +93,8 @@ data class QueenPage(
     val extended: Boolean = true,
     /** QN-09: the queens that have her as their mother, oldest first. */
     val daughters: List<QueenOption> = emptyList(),
+    /** RS-19: the rearing series she was made from; null in the simplified view (RS-20). */
+    val rearingSeriesId: UUID? = null,
 ) {
     val status: QueenStatus get() = queen.status
 }
@@ -187,6 +189,7 @@ class QueenViewModel @AssistedInject constructor(
             koerung = koerungResults.filter { it.queenId == id }.sortedByDescending { it.date }.map { QueenKoerungRow(it, Koerung.withinLimits(it.counts), paperCounts[it.meta.id] ?: 0) },
             traits = traitsOf(id, assignments, inspected, names, today().year),
             extended = extended,
+            rearingSeriesId = queen.rearingSeriesId.takeIf { extended },
             exclusion = Queens.currentOfQueen(id, assignments)?.let { current -> colonyList.firstOrNull { it.meta.id == current.colonyId }?.breedingExclusion },
         )
         QueenState(loading = false, page = page, ending = ending)

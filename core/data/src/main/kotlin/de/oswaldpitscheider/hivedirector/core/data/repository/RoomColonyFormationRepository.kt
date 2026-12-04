@@ -78,6 +78,9 @@ class RoomColonyFormationRepository @Inject constructor(
         // The rules of the formation itself first, with a placeholder colony, so a plain input error costs no write.
         (input.toEntity(stamp.newMeta(ids), UUID(0, 0), today) as? Validated.Invalid)?.let { throw Rollback(it.errors) }
         input.motherColonyId?.let { if (db.colonyDao().findLive(it) == null) throw Rollback(setOf(ValidationError.COLONY_NOT_FOUND)) }
+        // RS-32: the rearing series of a queen cell exists.
+        val series = input.rearingSeriesId.takeIf { input.queenGiven == QueenGiven.CELL }
+        series?.let { if (db.rearingDao().findSeriesLive(it) == null) throw Rollback(setOf(ValidationError.REARING_SERIES_MISSING)) }
         val hiveId = when (val hive = request.hive) {
             null -> null
             is FormationHive.Existing -> hive.hiveId
@@ -163,9 +166,12 @@ class RoomColonyFormationRepository @Inject constructor(
         return db.withTransaction {
             val row = formations.findLive(id) ?: return@withTransaction WriteResult.NotFound
             val saved = row.toDomain()
-            // CF-13: kind, mother colony and queen stay as they were saved.
-            val kept = input.copy(kind = saved.kind, motherColonyId = saved.motherColonyId, queenGiven = saved.queenGiven, queenId = saved.queenId)
-            kept.toEntity(stamp.touch(saved.meta), saved.colonyId, today).keeping { it.copy(rearingSeriesId = saved.rearingSeriesId) }
+            // CF-13, RS-32: kind, mother colony, queen and rearing series stay as they were saved.
+            val kept = input.copy(
+                kind = saved.kind, motherColonyId = saved.motherColonyId, queenGiven = saved.queenGiven, queenId = saved.queenId,
+                rearingSeriesId = saved.rearingSeriesId,
+            )
+            kept.toEntity(stamp.touch(saved.meta), saved.colonyId, today)
                 .saveWith { formations.update(it.toEntity(row.meta.syncedVersion)) }
         }
     }

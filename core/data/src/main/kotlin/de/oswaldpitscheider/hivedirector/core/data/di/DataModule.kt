@@ -32,6 +32,7 @@ import de.oswaldpitscheider.hivedirector.core.data.repository.RoomColonyFormatio
 import de.oswaldpitscheider.hivedirector.core.data.repository.RoomCombChangeRepository
 import de.oswaldpitscheider.hivedirector.core.data.repository.RoomCalendarEventRepository
 import de.oswaldpitscheider.hivedirector.core.data.repository.RoomMatingStationRepository
+import de.oswaldpitscheider.hivedirector.core.data.repository.RoomRearingQueenRepository
 import de.oswaldpitscheider.hivedirector.core.data.repository.RoomRearingRepository
 import de.oswaldpitscheider.hivedirector.core.data.repository.RoomFeedingRepository
 import de.oswaldpitscheider.hivedirector.core.data.repository.RoomKoerungRepository
@@ -52,6 +53,7 @@ import de.oswaldpitscheider.hivedirector.core.model.repository.ColonyFormationRe
 import de.oswaldpitscheider.hivedirector.core.model.repository.CombChangeRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.CalendarEventRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.MatingStationRepository
+import de.oswaldpitscheider.hivedirector.core.model.repository.RearingQueenRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.RearingRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.FeedingRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.KoerungRepository
@@ -303,6 +305,10 @@ abstract class RepositoryModule {
     @Binds
     @Singleton
     abstract fun rearing(impl: RoomRearingRepository): RearingRepository
+
+    @Binds
+    @Singleton
+    abstract fun rearingQueens(impl: RoomRearingQueenRepository): RearingQueenRepository
 
     @Binds
     @Singleton

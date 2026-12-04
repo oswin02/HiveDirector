@@ -16,6 +16,8 @@ import de.oswaldpitscheider.hivedirector.core.model.HiveType
 import de.oswaldpitscheider.hivedirector.core.model.QueenGiven
 import de.oswaldpitscheider.hivedirector.core.model.QueenStatus
 import de.oswaldpitscheider.hivedirector.core.model.TimeZoneProvider
+import de.oswaldpitscheider.hivedirector.core.model.ViewMode
+import de.oswaldpitscheider.hivedirector.core.model.repository.RearingRepository
 import de.oswaldpitscheider.hivedirector.core.model.calculation.ColonyApiaries
 import de.oswaldpitscheider.hivedirector.core.model.calculation.HiveTypeChoice
 import de.oswaldpitscheider.hivedirector.core.model.calculation.HiveTypes
@@ -55,7 +57,7 @@ import java.util.UUID
 /** CF-05: the new colony goes into a hive that exists or into a new one. */
 enum class HiveMode { EXISTING, NEW }
 
-enum class FormationField { DATE, STAYING, MOTHER, FRAMES, SOURCE, HIVE, HIVE_NUMBER, QUEEN, NEW_QUEEN }
+enum class FormationField { DATE, STAYING, MOTHER, FRAMES, SOURCE, HIVE, HIVE_NUMBER, QUEEN, NEW_QUEEN, SERIES }
 
 /** The form fields of a colony formation as typed (CF-04 to CF-06). */
 data class FormationForm(
@@ -82,6 +84,8 @@ data class FormationForm(
     val newQueen: Boolean = false,
     val newQueenYear: String = "",
     val newQueenNumber: String = "",
+    /** RS-32: the rearing series of the queen cell. */
+    val rearingSeriesId: UUID? = null,
     val notes: String = "",
     /** CF-14: tasks that follow the formation. */
     val followUps: Boolean = true,
@@ -92,6 +96,7 @@ data class ColonyChoice(val id: UUID, val name: String)
 data class HiveChoice(val id: UUID, val name: String, val matingNucOf: String? = null)
 data class ApiaryChoice(val id: UUID, val name: String)
 data class QueenChoice(val id: UUID, val year: Int?, val number: String?)
+data class SeriesChoice(val id: UUID, val name: String, val graftDate: LocalDate)
 
 data class FormationState(
     val today: LocalDate,
@@ -108,6 +113,8 @@ data class FormationState(
     val colonyQueens: Map<UUID, QueenChoice> = emptyMap(),
     val errors: Map<FormationField, ValidationError> = emptyMap(),
     val closed: Boolean = false,
+    /** RS-32: the rearing series, newest day of grafting first; none in the simplified view (RS-20). */
+    val series: List<SeriesChoice> = emptyList(),
 ) {
     private val kind: FormationKind get() = form.kind
 
@@ -126,6 +133,9 @@ data class FormationState(
     val asksHive: Boolean get() = !isMerge
 
     val asksQueen: Boolean get() = !isMerge
+
+    /** RS-32: a queen cell can name a rearing series. */
+    val asksSeries: Boolean get() = asksQueen && form.queenGiven == QueenGiven.CELL && series.isNotEmpty()
 
     val asksName: Boolean get() = !isMerge
 
@@ -154,6 +164,8 @@ class FormationEditViewModel @AssistedInject constructor(
     settings: SettingsRepository,
     private val titles: FollowUpTitles,
     inRearing: HivesInRearing,
+    rearing: RearingRepository,
+    view: ViewMode,
     clock: Clock,
     zones: TimeZoneProvider,
 ) : ViewModel() {
@@ -208,6 +220,14 @@ class FormationEditViewModel @AssistedInject constructor(
         }
     }
 
+    init {
+        viewModelScope.launch {
+            combine(rearing.observeSeries(), view.extended) { all, extended ->
+                if (extended) all.map { SeriesChoice(it.meta.id, it.name, it.graftDate) } else emptyList()
+            }.collect { choices -> _state.update { it.copy(series = choices) } }
+        }
+    }
+
     fun update(new: FormationForm) = _state.update { s ->
         val old = s.form
         if (new.newHiveType != old.newHiveType) typeChosen = true
@@ -258,6 +278,7 @@ class FormationEditViewModel @AssistedInject constructor(
                 queenId = form.queenId.takeIf { form.queenGiven == QueenGiven.QUEEN && !form.newQueen },
                 source = form.source.takeIf { s.asksSource },
                 notes = form.notes,
+                rearingSeriesId = form.rearingSeriesId.takeIf { s.asksSeries },
             ),
             colonyName = form.colonyName,
             hive = when (form.hiveMode) {
@@ -366,6 +387,7 @@ private fun Set<ValidationError>.toFieldErrors(): Map<FormationField, Validation
         run {
         when (error) {
             ValidationError.DATE_IN_FUTURE -> put(FormationField.DATE, error)
+            ValidationError.REARING_SERIES_MISSING -> put(FormationField.SERIES, error)
             ValidationError.FORMATION_MOTHER_MISSING, ValidationError.COLONY_NOT_FOUND, ValidationError.FORMATION_MERGE_SAME_COLONY, ValidationError.COLONY_NOT_ACTIVE ->
                 put(FormationField.MOTHER, error)
             ValidationError.FORMATION_FRAMES_OUT_OF_RANGE -> put(FormationField.FRAMES, error)

@@ -26,7 +26,7 @@ Every queen is an entry of her own: with year and marking colour, stud-book numb
 
 ### The page of a queen
 
-The page shows all details and below it the **Pedigree** up to five generations, the colonies she headed, their **Yield** in the years of her leadership, the **Varroa tests** on the days she headed the colony, and the **Körung**.
+The page shows all details and below it the **Pedigree** up to five generations, the colonies she headed, their **Yield** in the years of her leadership, the **Varroa tests** on the days she headed the colony, and the **Körung**. For a queen made from a rearing series it also names the **Rearing series**; a tap opens it (extended view).
 
 <!-- screen: Queen page -->
 
@@ -52,7 +52,7 @@ With **Colony formation** you make a new colony and record how it came about. Yo
 2. Choose the **Date** and, for splits, the **Mother colony** and the **Brood combs taken** and **Food combs taken**. The number is optional (0 to 30).
 3. Give the new colony an optional **Name**.
 4. Choose the **Hive of the new colony**: an **Existing empty hive** or a **New hive** with number, type and apiary. A split starts in a nucleus box. An empty hive that is a mating nuc of a running rearing series says so with the name of the series (extended view); you can still choose it, also when you add or move a colony.
-5. Choose what the new colony **got**: **A queen cell**, **A queen** (from the list or newly created) or **No queen yet**.
+5. Choose what the new colony **got**: **A queen cell**, **A queen** (from the list or newly created) or **No queen yet**. With a queen cell you can choose the **Rearing series of the queen cell** in the extended view (see "New queens from a series").
 6. Leave **Create follow-up tasks** switched on if the app should set dates for you. They name the colony and are due 3 to 35 days later depending on the kind, for example "Check that the queen was accepted" or "Look for eggs".
 7. **Save**. The new colony, the hive, the queen, the entry and the tasks are made in one step. The mother colony stays as it was.
 
@@ -107,7 +107,7 @@ Under **Breeding** → **Rearing series** are all series, newest day of grafting
 
 ### The page of a series
 
-The page shows the data of the series, the day since grafting ("day +5", or "in 9 days" before it), its **Tasks** by date, each done or open, its **Counts** and its **Mating nucs**. Tap a task to change it, tick it off in **Due** or delete it. A task of a series names the series; a tap leads back to it.
+The page shows the data of the series, the day since grafting ("day +5", or "in 9 days" before it), its **Tasks** by date, each done or open, its **Counts**, its **Queens** (see "New queens from a series") and its **Mating nucs**. Tap a task to change it, tick it off in **Due** or delete it. A task of a series names the series; a tap leads back to it.
 
 To change the series, tap the pencil at the top. If you move the **Day of grafting**, the open tasks move by the same number of days; done tasks keep their date. A new starter or finisher takes over the open tasks of its steps. The app tells you how many tasks it changed.
 
@@ -153,6 +153,17 @@ The tasks for bringing and fetching hold the opening times of the day, the meeti
 If you move the day of grafting, choose another station or change its season or opening times, the app places the open tasks for bringing, fetching and looking for eggs again. Done tasks keep their date; once bringing is done, fetching counts from that day. A change of a station leaves out series that are called off and those whose dates have passed. If you remove the station from a series, its open tasks for bringing and fetching are deleted.
 
 When the series has mating nucs and the station has a fee, the page of the series shows the **Fee of the mating station**: the fee times the number of nucs. Nothing is booked.
+
+### New queens from a series
+
+You make the new queens from a series. Each gets the **Breeder queen** of the series as her mother, as year the year of day 12 after grafting, the origin **Own rearing**, the status **Active** and a reference to the series. When the series names a mating station, the app also enters the mating **Mating station** with its name and as father the **Drone colony**, as the series copied both.
+
+1. Open the series. Under **Queens** you see how many you have made already.
+2. Tap **Create queens**, enter the **Number of queens** (1 to 100) and tap **Create**. If you entered **Queens hatched**, the number not made yet is proposed, and you cannot make more. The new queens head no colony yet; you find them under **Queens**.
+
+**From a mating nuc:** open the nuc, choose the **Outcome** **Laying** and tap **Create queen**. The app saves the nuc, makes one queen and names the nuc in her notes. The nuc then shows the **Queen of this nuc**; a tap opens her.
+
+**From a queen cell:** if you gave a queen cell in a **Colony formation** and chose the rearing series, the page of the new colony shows the **Queen cell of the rearing series**. While the colony has no queen, tap **Create queen** there. She heads the colony from the day of the formation or day 12 after grafting, whichever is later; if that day is still ahead, from today.
 
 ### Hints
 

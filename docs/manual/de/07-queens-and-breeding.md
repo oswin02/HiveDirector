@@ -26,7 +26,7 @@ Jede Königin ist ein eigener Eintrag: mit Jahrgang und Zeichenfarbe, Zuchtbuchn
 
 ### Die Seite einer Königin
 
-Die Seite zeigt alle Angaben und darunter den **Stammbaum** bis zu fünf Generationen, die Völker, die sie geführt hat, deren **Ertrag** in den Jahren ihrer Führung, die **Varroa-Tests** an den Tagen, an denen sie das Volk führte, und die **Körung**.
+Die Seite zeigt alle Angaben und darunter den **Stammbaum** bis zu fünf Generationen, die Völker, die sie geführt hat, deren **Ertrag** in den Jahren ihrer Führung, die **Varroa-Tests** an den Tagen, an denen sie das Volk führte, und die **Körung**. Stammt die Königin aus einer Zuchtserie, steht dort auch die **Zuchtserie**; ein Tipp öffnet sie (erweiterte Ansicht).
 
 <!-- screen: Queen page -->
 
@@ -52,7 +52,7 @@ Mit der **Völkerbildung** bildest du ein neues Volk und hältst fest, wie es en
 2. Wähle das **Datum** und, bei Ablegern, das **Muttervolk** und die **Entnommenen Brutwaben** und **Entnommenen Futterwaben**. Die Zahl ist freiwillig (0 bis 30).
 3. Gib dem neuen Volk freiwillig einen **Namen**.
 4. Wähle die **Beute des neuen Volks**: eine **Vorhandene leere Beute** oder eine **Neue Beute** mit Nummer, Typ und Bienenstand. Ein Ableger beginnt im Ablegerkasten. Eine leere Beute, die ein Begattungskästchen einer laufenden Zuchtserie ist, sagt das mit dem Namen der Serie (erweiterte Ansicht); wählen kannst du sie trotzdem, auch beim Anlegen oder Umziehen eines Volks.
-5. Wähle, was das neue Volk **bekam**: **Eine Weiselzelle**, **Eine Königin** (aus der Liste oder neu angelegt) oder **Noch keine Königin**.
+5. Wähle, was das neue Volk **bekam**: **Eine Weiselzelle**, **Eine Königin** (aus der Liste oder neu angelegt) oder **Noch keine Königin**. Bei einer Weiselzelle kannst du in der erweiterten Ansicht die **Zuchtserie der Weiselzelle** wählen (siehe „Neue Königinnen aus einer Serie“).
 6. Lass **Folgeaufgaben anlegen** eingeschaltet, wenn die App dir Termine setzen soll. Sie nennen das Volk und sind je nach Art nach 3 bis 35 Tagen fällig, zum Beispiel „Prüfen, ob die Königin angenommen wurde“ oder „Nach Eiern schauen“.
 7. **Speichern**. Das neue Volk, die Beute, die Königin, der Eintrag und die Aufgaben entstehen in einem Schritt. Das Muttervolk bleibt unverändert.
 
@@ -107,7 +107,7 @@ Unter **Zucht** → **Zuchtserien** stehen alle Serien, der neueste Umlarvtag zu
 
 ### Die Seite einer Serie
 
-Die Seite zeigt die Angaben der Serie, den Tag seit dem Umlarven („Tag +5“, davor „in 9 Tagen“), ihre **Aufgaben** nach Datum, jede erledigt oder offen, ihre **Zählungen** und ihre **Begattungskästchen**. Ein Tipp auf eine Aufgabe öffnet sie zum Ändern oder Löschen; abgehakt wird sie unter **Fällig**. Eine Aufgabe einer Serie nennt die Serie, ein Tipp führt zu ihr.
+Die Seite zeigt die Angaben der Serie, den Tag seit dem Umlarven („Tag +5“, davor „in 9 Tagen“), ihre **Aufgaben** nach Datum, jede erledigt oder offen, ihre **Zählungen**, ihre **Königinnen** (siehe „Neue Königinnen aus einer Serie“) und ihre **Begattungskästchen**. Ein Tipp auf eine Aufgabe öffnet sie zum Ändern oder Löschen; abgehakt wird sie unter **Fällig**. Eine Aufgabe einer Serie nennt die Serie, ein Tipp führt zu ihr.
 
 Zum Ändern der Serie tippst du oben auf den Stift. Verschiebst du den **Umlarvtag**, wandern die offenen Aufgaben um gleich viele Tage mit; erledigte behalten ihr Datum. Ein neuer Anbrüter oder ein neues Pflegevolk übernimmt die offenen Aufgaben seiner Schritte. Die App sagt dir, wie viele Aufgaben sie geändert hat.
 
@@ -153,6 +153,17 @@ Die Aufgaben zum Bringen und Holen enthalten die Öffnungszeiten des Tages, den 
 Verschiebst du den Umlarvtag, wählst du eine andere Belegstelle oder änderst du ihre Saison oder Öffnungszeiten, setzt die App die offenen Aufgaben zum Bringen, Holen und Eierprüfen neu. Erledigte behalten ihr Datum; ist das Bringen erledigt, zählt das Holen von diesem Tag. Eine Änderung an der Belegstelle betrifft keine aufgegebenen Serien und keine, deren Termine schon vorbei sind. Entfernst du die Belegstelle aus einer Serie, werden die offenen Aufgaben zum Bringen und Holen gelöscht.
 
 Hat die Serie Begattungskästchen und die Belegstelle eine Gebühr, zeigt die Seite der Serie die **Gebühr der Belegstelle**: Gebühr mal Zahl der Kästchen. Eine Buchung entsteht dabei nicht.
+
+### Neue Königinnen aus einer Serie
+
+Aus einer Serie legst du die neuen Königinnen an. Jede bekommt die **Zuchtmutter** der Serie als Mutter, als Jahrgang das Jahr des 12. Tags nach dem Umlarven, die Herkunft **Eigene Nachzucht**, den Status **Aktiv** und den Verweis auf die Serie. Nennt die Serie eine Belegstelle, trägt die App auch die Begattung **Belegstelle** mit ihrem Namen und als Vater das **Drohnenvolk** ein, so wie die Serie beides kopiert hat.
+
+1. Öffne die Serie. Unter **Königinnen** steht, wie viele du schon angelegt hast.
+2. Tippe auf **Königinnen anlegen**, gib die **Anzahl der Königinnen** ein (1 bis 100) und tippe auf **Anlegen**. Hast du **Geschlüpfte Königinnen** eingetragen, ist die Zahl der noch nicht angelegten vorgeschlagen, und mehr gehen nicht. Die neuen Königinnen führen noch kein Volk; du findest sie unter **Königinnen**.
+
+**Aus einem Begattungskästchen:** Öffne das Kästchen, wähle als **Ergebnis** **Legend** und tippe auf **Königin anlegen**. Die App speichert das Kästchen, legt eine Königin an und nennt das Kästchen in ihren Notizen. Danach steht am Kästchen die **Königin dieses Kästchens**; ein Tipp öffnet sie.
+
+**Aus einer Weiselzelle:** Hast du bei der **Völkerbildung** eine Weiselzelle gegeben und die Zuchtserie gewählt, steht auf der Seite des neuen Volks die **Weiselzelle der Zuchtserie**. Solange das Volk keine Königin hat, tippst du dort auf **Königin anlegen**. Sie führt das Volk ab dem Tag der Völkerbildung oder dem 12. Tag nach dem Umlarven, je nachdem, was später ist; liegt dieser Tag noch vor dir, ab heute.
 
 ### Hinweise
 

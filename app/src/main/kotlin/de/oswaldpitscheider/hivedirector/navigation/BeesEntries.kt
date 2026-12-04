@@ -1,5 +1,6 @@
 package de.oswaldpitscheider.hivedirector.navigation
 
+import de.oswaldpitscheider.hivedirector.feature.rearing.RearingSeriesLink
 import de.oswaldpitscheider.hivedirector.feature.rearing.RearingSeriesRoute
 import de.oswaldpitscheider.hivedirector.feature.rearing.HiveRearingSeries
 import androidx.navigation3.runtime.EntryProviderScope
@@ -138,6 +139,8 @@ internal fun EntryProviderScope<NavKey>.beesAreaEntries(backStack: AppBackStack,
         // KO-05: the Körung reports are taken with the camera of the app.
         takePhoto = { backStack.navigate(PhotoCaptureRoute(it)) },
         openSync = { backStack.navigate(SyncRoute) },
+        // RS-19: the series a queen was made from.
+        rearingSeries = { seriesId -> RearingSeriesLink(seriesId, onOpen = { backStack.navigate(RearingSeriesRoute(it)) }) },
     )
     inspectionsEntries(
         back = { backStack.back() },

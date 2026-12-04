@@ -49,7 +49,7 @@ Die Seite ist nach dem geordnet, was du am häufigsten brauchst:
 3. **Offene Aufgaben** des Volks.
 4. **Zuletzt:** die letzten fünf Einträge am Volk in einer Liste, die neuesten zuerst: Durchsichten, Waben und Zargen, Fütterungen, Behandlungen, Entnahmen, Ernte und Beutenwechsel; Durchsichten und Behandlungen mit Stand und Person. Ein Tipp öffnet den Eintrag.
 5. **Die Angaben** zum Volk: Beute, Herkunft, Intervall und Notizen.
-6. **Weiter unten** das Seltenere: die Honigernte, die Königin, Varroa-Tests, Beurteilung, Ertrag, die Merkmale des Jahres, die Völkerbildung und die letzten Beuten.
+6. **Weiter unten** das Seltenere: die Honigernte, die Königin, Varroa-Tests, Beurteilung, Ertrag, die Merkmale des Jahres, die Völkerbildung (mit der Zuchtserie der Weiselzelle, erweiterte Ansicht) und die letzten Beuten.
 7. **Ganz unten** **Umsetzen**, **Volk bilden** und **Bearbeiten**.
 
 <!-- screen: Colony detail -->

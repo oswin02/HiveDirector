@@ -70,7 +70,7 @@ class FakeColonyFormationRepository : ColonyFormationRepository {
 
     override suspend fun update(id: UUID, input: ColonyFormationInput): WriteResult<ColonyFormation> {
         val saved = formations.value.find { it.meta.id == id } ?: return WriteResult.NotFound
-        val kept = input.copy(kind = saved.kind, motherColonyId = saved.motherColonyId, queenGiven = saved.queenGiven, queenId = saved.queenId)
+        val kept = input.copy(kind = saved.kind, motherColonyId = saved.motherColonyId, queenGiven = saved.queenGiven, queenId = saved.queenId, rearingSeriesId = saved.rearingSeriesId)
         return when (val result = kept.toEntity(saved.meta, saved.colonyId, TODAY)) {
             is Validated.Invalid -> WriteResult.Rejected(result.errors)
             is Validated.Valid -> {

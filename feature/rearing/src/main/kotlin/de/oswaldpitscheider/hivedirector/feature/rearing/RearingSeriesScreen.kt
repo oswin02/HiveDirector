@@ -30,6 +30,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import de.oswaldpitscheider.hivedirector.core.ui.component.AppTopBar
 import de.oswaldpitscheider.hivedirector.core.ui.component.DateField
 import de.oswaldpitscheider.hivedirector.core.ui.component.FactItem
+import de.oswaldpitscheider.hivedirector.core.ui.component.FormTextField
 import de.oswaldpitscheider.hivedirector.core.ui.component.rememberDateFormatter
 import de.oswaldpitscheider.hivedirector.core.ui.format.formatEuro
 import de.oswaldpitscheider.hivedirector.core.ui.layout.ReadableScaffold
@@ -78,6 +79,7 @@ internal fun RearingSeriesScreen(
             page.station?.let { StationSection(it, onOpenStation) }
             TaskSection(page.tasks, onOpenTask)
             CountSection(page.series)
+            QueenSection(page.queens, onCreate = viewModel::requestQueens)
             NucSection(page, onAddNucs, onOpenNuc, onOpenHive, onShowAll = viewModel::showAllNucs)
             page.fee?.let { StationFeeFact(it) }
             if (page.series.cancelled == null) {
@@ -87,6 +89,7 @@ internal fun RearingSeriesScreen(
             }
         }
     }
+    state.creating?.let { QueenDialog(it, onChange = viewModel::updateQueenCount, onConfirm = viewModel::confirmQueens, onDismiss = viewModel::dismissQueens) }
     state.cancelling?.let { date ->
         CancelDialog(date, state.today, onPick = viewModel::pickCancelDate, onConfirm = viewModel::confirmCancel, onDismiss = viewModel::dismissCancel)
     }
@@ -183,6 +186,41 @@ private fun CountSection(series: SeriesSummary) {
     series.counts.forEach { (kind, count) -> FactItem(stringResource(kind.label()), count.toString()) }
     series.acceptanceRate?.let { FactItem(stringResource(R.string.rearing_rate_acceptance), stringResource(R.string.rearing_percent, it)) }
     series.successRate?.let { FactItem(stringResource(R.string.rearing_rate_success), stringResource(R.string.rearing_percent, it)) }
+}
+
+/** RS-17: the queens made from the series and "Create queens", while some of those hatched are left. */
+@Composable
+private fun QueenSection(queens: SeriesQueens, onCreate: () -> Unit) {
+    Section(stringResource(R.string.rearing_queens))
+    FactItem(stringResource(R.string.rearing_queens_made), queens.made.toString())
+    if (queens.left == 0) {
+        Text(stringResource(R.string.rearing_queens_none_left), style = MaterialTheme.typography.bodyMedium)
+    } else {
+        OutlinedButton(onClick = onCreate, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.rearing_queens_create)) }
+    }
+}
+
+/** RS-17: asks for the number of queens. */
+@Composable
+private fun QueenDialog(typed: QueenCount, onChange: (String) -> Unit, onConfirm: () -> Unit, onDismiss: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.rearing_queens_create)) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Text(stringResource(R.string.rearing_queens_create_text))
+                FormTextField(
+                    label = stringResource(R.string.rearing_queens_count),
+                    value = typed.count,
+                    onValueChange = onChange,
+                    error = typed.error?.let { stringResource(it.message()) },
+                    wholeNumber = true,
+                )
+            }
+        },
+        confirmButton = { TextButton(onClick = onConfirm) { Text(stringResource(R.string.rearing_queens_create_confirm)) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(UiR.string.core_ui_cancel)) } },
+    )
 }
 
 /** RS-04, RS-14: the mating nucs; a tap changes one, the symbol opens its hive. */

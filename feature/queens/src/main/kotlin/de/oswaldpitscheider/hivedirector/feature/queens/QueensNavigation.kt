@@ -1,5 +1,6 @@
 package de.oswaldpitscheider.hivedirector.feature.queens
 
+import androidx.compose.runtime.Composable
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
 import java.util.UUID
@@ -42,6 +43,8 @@ fun EntryProviderScope<NavKey>.queensEntries(
     /** KO-05: opens the camera of the app for [remaining] more papers (the scanner feature). */
     takePhoto: (remaining: Int) -> Unit,
     openSync: () -> Unit,
+    /** RS-19: names the rearing series a queen was made from and opens it (the rearing feature). */
+    rearingSeries: @Composable (UUID) -> Unit,
 ) {
     entry<QueensRoute> { QueensScreen(onBack = back, onAdd = { navigate(QueenEditRoute(null)) }, onOpen = { navigate(QueenRoute(it)) }) }
     entry<QueenRoute> { route ->
@@ -54,6 +57,7 @@ fun EntryProviderScope<NavKey>.queensEntries(
             onOpenColony = openColony,
             onAddKoerung = { navigate(KoerungEditRoute(null, route.id)) },
             onOpenKoerung = { navigate(KoerungEditRoute(it)) },
+            rearingSeries = rearingSeries,
         )
     }
     entry<QueenEditRoute> { route -> QueenEditScreen(id = route.id, colonyId = route.colonyId, onClose = back) }

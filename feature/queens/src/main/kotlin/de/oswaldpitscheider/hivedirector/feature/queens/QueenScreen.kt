@@ -51,6 +51,7 @@ internal fun QueenScreen(
     onOpenColony: (UUID) -> Unit,
     onAddKoerung: () -> Unit,
     onOpenKoerung: (UUID) -> Unit,
+    rearingSeries: @Composable (UUID) -> Unit,
     viewModel: QueenViewModel = hiltViewModel<QueenViewModel, QueenViewModel.Factory>(key = "queen/$id", creationCallback = { it.create(id) }),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -97,6 +98,8 @@ internal fun QueenScreen(
                 FactItem(stringResource(R.string.queens_mating), details.joinToString(" · "))
             }
             queen.notes?.let { FactItem(stringResource(R.string.queens_notes), it) }
+            // RS-19: the series she was made from, shown by the rearing feature.
+            page.rearingSeriesId?.let { rearingSeries(it) }
             // BT-12: the colony she heads is excluded from breeding.
             page.exclusion?.let { FactItem(stringResource(R.string.queens_exclusion), stringResource(it.nameRes())) }
 

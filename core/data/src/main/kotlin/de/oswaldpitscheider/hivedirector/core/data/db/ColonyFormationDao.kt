@@ -20,6 +20,10 @@ interface ColonyFormationDao {
     @Query("SELECT * FROM colony_formation WHERE colonyId = :colonyId AND " + VISIBLE_COLONY_FORMATION + " ORDER BY date DESC, updatedAt DESC")
     fun observeOfColony(colonyId: UUID): Flow<List<ColonyFormationEntity>>
 
+    /** RS-32: the same rows once, for the rules of a write. */
+    @Query("SELECT * FROM colony_formation WHERE colonyId = :colonyId AND " + VISIBLE_COLONY_FORMATION + " ORDER BY date DESC, updatedAt DESC")
+    suspend fun findOfColony(colonyId: UUID): List<ColonyFormationEntity>
+
     @Query("SELECT * FROM colony_formation WHERE id = :id AND " + VISIBLE_COLONY_FORMATION)
     suspend fun findLive(id: UUID): ColonyFormationEntity?
 

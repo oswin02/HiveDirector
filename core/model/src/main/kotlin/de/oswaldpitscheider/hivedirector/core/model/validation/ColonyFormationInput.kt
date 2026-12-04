@@ -10,7 +10,8 @@ import java.util.UUID
 /**
  * Raw form values of a [ColonyFormation] (CF-04, CF-06). What a kind does not ask for is dropped, so a form that was filled
  * in for another kind first keeps nothing of it: the mother colony of a purchase, the combs and the source outside their kinds,
- * a queen without the choice QUEEN.
+ * a queen without the choice QUEEN, a
+ * rearing series without a queen cell (RS-32).
  */
 data class ColonyFormationInput(
     val kind: FormationKind,
@@ -22,6 +23,8 @@ data class ColonyFormationInput(
     val queenId: UUID? = null,
     val source: String? = null,
     val notes: String? = null,
+    /** RS-32: the rearing series of the queen cell. */
+    val rearingSeriesId: UUID? = null,
 ) {
     fun toEntity(meta: RecordMeta, colonyId: UUID, today: LocalDate): Validated<ColonyFormation> = validate {
         check(!date.isAfter(today), ValidationError.DATE_IN_FUTURE)
@@ -41,6 +44,7 @@ data class ColonyFormationInput(
                 queenId = queenId.takeIf { queenGiven == QueenGiven.QUEEN },
                 source = source,
                 notes = normalizeText(notes),
+                rearingSeriesId = rearingSeriesId.takeIf { queenGiven == QueenGiven.CELL },
             )
         }
     }

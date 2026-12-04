@@ -36,6 +36,8 @@ import de.oswaldpitscheider.hivedirector.feature.formation.FormationRoute
 import de.oswaldpitscheider.hivedirector.feature.queens.AssessmentEditRoute
 import de.oswaldpitscheider.hivedirector.feature.queens.ColonyAssessment
 import de.oswaldpitscheider.hivedirector.feature.queens.ColonyQueen
+import de.oswaldpitscheider.hivedirector.feature.rearing.ColonyRearingSeries
+import de.oswaldpitscheider.hivedirector.feature.rearing.RearingSeriesRoute
 import de.oswaldpitscheider.hivedirector.feature.queens.ColonyVarroa
 import de.oswaldpitscheider.hivedirector.feature.queens.ColonyYield
 import de.oswaldpitscheider.hivedirector.feature.queens.NeedleTestEditRoute
@@ -93,7 +95,7 @@ internal fun ColonyActions(colonyId: UUID, navigate: (NavKey) -> Unit) {
 /**
  * The rarer parts of the colony detail that belong to other features (architecture: slots filled by `:app`), below
  * its facts in the order of HM-41 (ADR 0081): harvest, queen, Varroa tests, assessment, yield, traits of the year and
- * colony formation. "Show all" opens the colony history.
+ * colony formation with the rearing series of its queen cell. "Show all" opens the colony history.
  */
 @Composable
 internal fun ColonySections(colonyId: UUID, navigate: (NavKey) -> Unit) {
@@ -135,5 +137,7 @@ internal fun ColonySections(colonyId: UUID, navigate: (NavKey) -> Unit) {
             onOpenColony = { navigate(ColonyDetailRoute(it)) },
             onOpenFormation = { navigate(FormationRoute(it)) },
         )
+        // RS-32, RS-20: the rearing series of the queen cell, with "Create queen".
+        ExtendedOnly { ColonyRearingSeries(colonyId, onOpen = { navigate(RearingSeriesRoute(it)) }) }
     }
 }

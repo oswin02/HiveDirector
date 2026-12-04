@@ -148,5 +148,12 @@ internal fun ValidationError.message(): Int = when (this) {
     ValidationError.STATION_OPENING_END_NOT_AFTER, ValidationError.STATION_OPENING_DATE_END_NOT_AFTER -> R.string.rearing_error_station_time_order
     ValidationError.STATION_OPENING_DATE_INCOMPLETE -> R.string.rearing_error_station_date_incomplete
     ValidationError.PHONE_INVALID -> R.string.rearing_error_station_phone
+    ValidationError.REARING_QUEENS_COUNT_OUT_OF_RANGE -> R.string.rearing_error_queens_count
+    ValidationError.REARING_QUEENS_MORE_THAN_HATCHED -> R.string.rearing_error_queens_hatched
+    ValidationError.QUEEN_YEAR_OUT_OF_RANGE -> R.string.rearing_error_queens_year
+    ValidationError.REARING_NUC_NOT_LAYING -> R.string.rearing_error_queen_not_laying
+    ValidationError.REARING_NUC_HAS_QUEEN -> R.string.rearing_error_queen_nuc_taken
+    ValidationError.REARING_COLONY_HAS_QUEEN -> R.string.rearing_error_queen_colony_taken
+    ValidationError.COLONY_NOT_ACTIVE -> R.string.rearing_error_queen_colony_inactive
     else -> UiR.string.core_ui_error_generic
 }

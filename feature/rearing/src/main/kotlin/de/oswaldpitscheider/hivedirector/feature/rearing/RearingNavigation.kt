@@ -63,6 +63,6 @@ fun EntryProviderScope<NavKey>.rearingEntries(
     entry<MatingStationRoute> { route -> MatingStationScreen(route.id, onClose = back, onEdit = { navigate(MatingStationEditRoute(route.id)) }) }
     entry<MatingStationEditRoute> { route -> MatingStationEditScreen(route.id, onClose = back) }
     entry<RearingNucsAddRoute> { route -> RearingNucsAddScreen(route.seriesId, onClose = back) }
-    entry<RearingNucRoute> { route -> RearingNucEditScreen(route.seriesId, route.cellId, onClose = back) }
+    entry<RearingNucRoute> { route -> RearingNucEditScreen(route.seriesId, route.cellId, onClose = back, onOpenQueen = openQueen) }
     entry<RearingEditRoute> { route -> RearingEditScreen(id = route.id, onClose = back) }
 }

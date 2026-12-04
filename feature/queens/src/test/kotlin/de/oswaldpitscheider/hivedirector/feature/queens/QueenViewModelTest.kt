@@ -271,4 +271,17 @@ class QueenViewModelTest {
 
         assertEquals(listOf(second.meta.id to 2, first.meta.id to 0), rows.map { it.result.meta.id to it.papers })
     }
+
+    @Test
+    fun `RS-19 the page of a queen made from a series names it, in the extended view`() {
+        val series = UUID.randomUUID()
+        val made = queen(year = 2026).copy(rearingSeriesId = series)
+        queens.queens.value = listOf(made)
+        val viewModel = viewModel(made.meta.id)
+        assertEquals(series, viewModel.page.rearingSeriesId)
+
+        view.extended.value = false
+
+        assertNull(viewModel.page.rearingSeriesId)
+    }
 }

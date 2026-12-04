@@ -49,7 +49,7 @@ The page is ordered by what you need most often:
 3. **Open tasks** of the colony.
 4. **Recent:** the latest five entries at the colony in one list, newest first: inspections, combs and boxes, feedings, treatments, removals, harvest and hive changes; inspections and treatments with apiary and person. Tapping one opens it.
 5. **The facts** of the colony: hive, origin, interval and notes.
-6. **Further down** the rarer parts: the honey harvest, the queen, Varroa tests, assessment, yield, the traits of the year, colony formation and the latest hives.
+6. **Further down** the rarer parts: the honey harvest, the queen, Varroa tests, assessment, yield, the traits of the year, colony formation (with the rearing series of the queen cell, extended view) and the latest hives.
 7. **At the very bottom** **Move**, **Form colony** and **Edit**.
 
 <!-- screen: Colony detail -->

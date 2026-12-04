@@ -93,4 +93,12 @@ class ColonyFormationInputTest {
         // QUEEN without a queen is fine here: the repository makes a new queen for it (CF-06).
         assertNull(formation(input(queenGiven = QueenGiven.QUEEN)).queenId)
     }
+
+    @Test
+    fun `RS-32 a rearing series is named only with a queen cell`() {
+        val series = UUID.randomUUID()
+
+        assertEquals(series, formation(input(queenGiven = QueenGiven.CELL).copy(rearingSeriesId = series)).rearingSeriesId)
+        assertNull(formation(input(queenGiven = QueenGiven.NONE).copy(rearingSeriesId = series)).rearingSeriesId)
+    }
 }

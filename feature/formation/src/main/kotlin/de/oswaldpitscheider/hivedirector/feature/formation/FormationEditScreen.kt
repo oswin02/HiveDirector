@@ -30,6 +30,7 @@ import de.oswaldpitscheider.hivedirector.core.ui.component.FormTextField
 import de.oswaldpitscheider.hivedirector.core.ui.component.SwitchRow
 import de.oswaldpitscheider.hivedirector.core.ui.component.PickerField
 import de.oswaldpitscheider.hivedirector.core.ui.component.hiveTypeText
+import de.oswaldpitscheider.hivedirector.core.ui.component.rememberDateFormatter
 import de.oswaldpitscheider.hivedirector.core.ui.layout.ReadableScaffold
 import java.util.UUID
 
@@ -160,6 +161,17 @@ internal fun FormationEditScreen(
                     selected = form.queenGiven,
                     onSelect = { viewModel.update(form.copy(queenGiven = it)) },
                 )
+                if (state.asksSeries) {
+                    val dates = rememberDateFormatter()
+                    PickerField(
+                        label = stringResource(R.string.formation_rearing_series),
+                        options = listOf<Pair<UUID?, String>>(null to stringResource(R.string.formation_rearing_series_none)) +
+                            state.series.map { it.id to stringResource(R.string.formation_rearing_series_choice, it.name, dates.format(it.graftDate)) },
+                        selected = form.rearingSeriesId,
+                        onSelect = { viewModel.update(form.copy(rearingSeriesId = it)) },
+                        error = error(FormationField.SERIES),
+                    )
+                }
                 if (form.queenGiven == QueenGiven.QUEEN) {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                         Switch(checked = form.newQueen, onCheckedChange = { viewModel.update(form.copy(newQueen = it)) })

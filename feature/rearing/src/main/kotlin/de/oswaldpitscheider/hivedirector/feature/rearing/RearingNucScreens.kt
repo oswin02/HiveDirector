@@ -2,6 +2,10 @@ package de.oswaldpitscheider.hivedirector.feature.rearing
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.material3.OutlinedButton
+import de.oswaldpitscheider.hivedirector.core.ui.component.FactItem
+import de.oswaldpitscheider.hivedirector.core.ui.component.queenName
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -81,6 +85,7 @@ internal fun RearingNucEditScreen(
     seriesId: UUID,
     cellId: UUID,
     onClose: () -> Unit,
+    onOpenQueen: (UUID) -> Unit,
     viewModel: RearingNucEditViewModel = hiltViewModel<RearingNucEditViewModel, RearingNucEditViewModel.Factory>(
         key = "rearing-nuc/$cellId",
         creationCallback = { it.create(seriesId, cellId) },
@@ -121,6 +126,7 @@ internal fun RearingNucEditScreen(
                 selected = form.outcome,
                 onSelect = { viewModel.update(form.copy(outcome = it)) },
             )
+            NucQueenPart(state, onCreate = viewModel::createQueen, onOpen = onOpenQueen)
             FormActions(viewModel::save, onDelete = viewModel::requestDelete)
         }
     }
@@ -132,6 +138,17 @@ internal fun RearingNucEditScreen(
             onDismiss = viewModel::dismissDelete,
         )
     }
+}
+
+/** RS-18: the queen of the nuc, or "Create queen" for a laying one. */
+@Composable
+private fun NucQueenPart(state: RearingNucEditState, onCreate: () -> Unit, onOpen: (UUID) -> Unit) {
+    state.queen?.let { queen ->
+        FactItem(stringResource(R.string.rearing_nuc_queen), queenName(queen.year, queen.number), onClick = { onOpen(queen.id) })
+    }
+    if (!state.offersQueen) return
+    OutlinedButton(onClick = onCreate, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.rearing_queen_create)) }
+    state.queenError?.let { Text(stringResource(it.message()), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium) }
 }
 
 /** RS-14: the optional day the cell or queen was given; not in the future. */

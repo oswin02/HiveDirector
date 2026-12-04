@@ -9,6 +9,8 @@ import java.time.LocalDate
 import de.oswaldpitscheider.hivedirector.core.testing.CHANGED_AT
 import de.oswaldpitscheider.hivedirector.core.testing.FakeColonyRepository
 import de.oswaldpitscheider.hivedirector.core.testing.FakeQueenRepository
+import de.oswaldpitscheider.hivedirector.core.testing.FakeRearingQueenRepository
+import de.oswaldpitscheider.hivedirector.core.model.validation.ValidationError
 import de.oswaldpitscheider.hivedirector.core.testing.FakeRearingRepository
 import de.oswaldpitscheider.hivedirector.core.testing.FakeTreatmentRepository
 import de.oswaldpitscheider.hivedirector.core.testing.MainDispatcherExtension
@@ -56,7 +58,8 @@ class RearingSeriesViewModelTest {
         )
     }
 
-    private fun viewModel(id: UUID = series.meta.id) = RearingSeriesViewModel(id, rearing, queens, colonies, hives, treatments, stations, TEST_CLOCK, TEST_ZONE)
+    private fun viewModel(id: UUID = series.meta.id) =
+        RearingSeriesViewModel(id, rearing, queens, colonies, hives, treatments, stations, FakeRearingQueenRepository(rearing, queens), TEST_CLOCK, TEST_ZONE)
 
     @Test
     fun `RS-04 the page shows the data, the day since grafting, the tasks by date with done and open, and the counts`() {
@@ -242,5 +245,49 @@ class RearingSeriesViewModelTest {
 
         atStation(stations.stations.value.last())
         assertNull(viewModel().state.value.page?.fee)
+    }
+
+    @Test
+    fun `RS-17 create queens proposes those hatched and not yet made, and the page counts them`() {
+        rearing.series.value = listOf(series.copy(hatched = 3))
+        val viewModel = viewModel()
+        assertEquals(SeriesQueens(made = 0, left = 3), viewModel.state.value.page?.queens)
+
+        viewModel.requestQueens()
+        assertEquals("3", viewModel.state.value.creating?.count)
+        viewModel.updateQueenCount("2")
+        viewModel.confirmQueens()
+
+        assertNull(viewModel.state.value.creating)
+        assertEquals(2, queens.queens.value.count { it.rearingSeriesId == series.meta.id })
+        assertEquals(SeriesQueens(made = 2, left = 1), viewModel.state.value.page?.queens)
+    }
+
+    @Test
+    fun `RS-17 more queens than are left or no number are rejected in the dialog`() {
+        rearing.series.value = listOf(series.copy(hatched = 3))
+        val viewModel = viewModel()
+
+        viewModel.requestQueens()
+        viewModel.updateQueenCount("4")
+        viewModel.confirmQueens()
+        assertEquals(ValidationError.REARING_QUEENS_MORE_THAN_HATCHED, viewModel.state.value.creating?.error)
+        viewModel.updateQueenCount("")
+        viewModel.confirmQueens()
+        assertEquals(ValidationError.REARING_QUEENS_COUNT_OUT_OF_RANGE, viewModel.state.value.creating?.error)
+
+        viewModel.dismissQueens()
+        assertNull(viewModel.state.value.creating)
+        assertTrue(queens.queens.value.isEmpty())
+    }
+
+    @Test
+    fun `RS-17 without a number hatched the dialog proposes none`() {
+        val viewModel = viewModel()
+
+        viewModel.requestQueens()
+
+        assertEquals("", viewModel.state.value.creating?.count)
+        assertNull(viewModel.state.value.page?.queens?.left)
     }
 }

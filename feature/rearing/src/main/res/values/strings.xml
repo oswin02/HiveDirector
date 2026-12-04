@@ -200,4 +200,22 @@
         <item quantity="one">%1$d task changed.</item>
         <item quantity="other">%1$d tasks changed.</item>
     </plurals>
+    <string name="rearing_queens">Queens</string>
+    <string name="rearing_queens_made">Queens made from this series</string>
+    <string name="rearing_queens_none_left">A queen has been made for every hatched one.</string>
+    <string name="rearing_queens_create">Create queens</string>
+    <string name="rearing_queens_create_text">Each new queen has the breeder queen as her mother and heads no colony yet.</string>
+    <string name="rearing_queens_count">Number of queens</string>
+    <string name="rearing_queens_create_confirm">Create</string>
+    <string name="rearing_queen_create">Create queen</string>
+    <string name="rearing_nuc_queen">Queen of this nuc</string>
+    <string name="rearing_queen_notes">Mating nuc: %1$s</string>
+    <string name="rearing_colony_cell">Queen cell of the rearing series</string>
+    <string name="rearing_error_queens_count">Enter a number from 1 to 100.</string>
+    <string name="rearing_error_queens_hatched">More than the queens hatched that are not made yet.</string>
+    <string name="rearing_error_queens_year">The queens have not hatched yet: their year is still ahead.</string>
+    <string name="rearing_error_queen_not_laying">Only a laying mating nuc gets a queen.</string>
+    <string name="rearing_error_queen_nuc_taken">This nuc has its queen already.</string>
+    <string name="rearing_error_queen_colony_taken">The colony has a queen already.</string>
+    <string name="rearing_error_queen_colony_inactive">The colony is not active.</string>
 </resources>

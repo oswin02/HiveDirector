@@ -85,6 +85,13 @@ Open since the confirmation of [queen rearing](../02-features/queen-rearing.md) 
   - The tasks of a series whose station is deleted move with the day of grafting like the other tasks.
   - Choosing a station on a saved series switches bringing and fetching on and makes their tasks; removing it deletes the open ones and the eggs are due on day +28 again. The copied name and drone colony cannot be typed over in the series.
   - The phone number of the warden follows the rule of the contacts (AC-01); the name of the warden and the rules have no length limit.
+- New queens, interim readings of RS-17 to RS-19 and RS-32 (2026-12-04), are they right?
+  - The limit of RS-17 counts the live queens of the series; a deleted one can be made again. It holds for "Create queen" of a mating nuc (RS-18) and of a colony (RS-32) too.
+  - A series that is called off still makes queens. Queens can be made before day 12 after grafting; only a year after the current one is rejected (HM-26).
+  - A series with a station gives the father `DRONE_COLONY` also when the station named no drone colony.
+  - "Create queen" on a mating nuc shows as soon as the outcome laying is chosen and saves the nuc as shown first. A nuc whose queen was deleted offers one again. The notes read "Mating nuc: " and the hive or number.
+  - The form of a colony formation offers every rearing series, called-off ones too, in the extended view only. It cannot be named or changed later (CF-13).
+  - The colony page offers "Create queen" for an active colony whenever it has no queen, also after a later queen of it is gone.
 - RS-33 and RS-20: the note on an empty hive names a series, so the app shows it in the extended view only. It also stands where a colony is moved into a hive (HM-31). Is that right?
 
 ### EXT-21 Contacts of the Apiaries

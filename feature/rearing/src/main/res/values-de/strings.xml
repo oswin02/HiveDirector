@@ -200,4 +200,22 @@
         <item quantity="one">%1$d Aufgabe geändert.</item>
         <item quantity="other">%1$d Aufgaben geändert.</item>
     </plurals>
+    <string name="rearing_queens">Königinnen</string>
+    <string name="rearing_queens_made">Aus dieser Serie angelegte Königinnen</string>
+    <string name="rearing_queens_none_left">Für jede geschlüpfte Königin ist eine angelegt.</string>
+    <string name="rearing_queens_create">Königinnen anlegen</string>
+    <string name="rearing_queens_create_text">Jede neue Königin hat die Zuchtmutter als Mutter und führt noch kein Volk.</string>
+    <string name="rearing_queens_count">Anzahl der Königinnen</string>
+    <string name="rearing_queens_create_confirm">Anlegen</string>
+    <string name="rearing_queen_create">Königin anlegen</string>
+    <string name="rearing_nuc_queen">Königin dieses Kästchens</string>
+    <string name="rearing_queen_notes">Begattungskästchen: %1$s</string>
+    <string name="rearing_colony_cell">Weiselzelle der Zuchtserie</string>
+    <string name="rearing_error_queens_count">Gib eine Zahl von 1 bis 100 ein.</string>
+    <string name="rearing_error_queens_hatched">Mehr als geschlüpfte Königinnen, die noch nicht angelegt sind.</string>
+    <string name="rearing_error_queens_year">Die Königinnen sind noch nicht geschlüpft: Ihr Jahrgang liegt in der Zukunft.</string>
+    <string name="rearing_error_queen_not_laying">Nur ein legendes Begattungskästchen bekommt eine Königin.</string>
+    <string name="rearing_error_queen_nuc_taken">Dieses Kästchen hat seine Königin schon.</string>
+    <string name="rearing_error_queen_colony_taken">Das Volk hat schon eine Königin.</string>
+    <string name="rearing_error_queen_colony_inactive">Das Volk ist nicht aktiv.</string>
 </resources>

@@ -104,4 +104,8 @@
     <string name="formation_task_combs_and_feeding">%1$s: Wabenbau und Fütterung prüfen</string>
     <string name="formation_task_queen_brood_stores">%1$s: Königin, Brut und Vorrat prüfen</string>
     <string name="formation_task_merged_colony">%1$s: Vereinigtes Volk prüfen</string>
+    <string name="formation_rearing_series">Zuchtserie der Weiselzelle</string>
+    <string name="formation_rearing_series_none">Keine Zuchtserie</string>
+    <string name="formation_rearing_series_choice">%1$s · umgelarvt %2$s</string>
+    <string name="formation_error_rearing_series">Diese Zuchtserie gibt es nicht mehr.</string>
 </resources>

@@ -33,9 +33,23 @@ internal class ResourceRearingTaskTexts @Inject constructor(@ApplicationContext 
     }
 }
 
+/** RS-18: the notes of a queen made from a mating nuc name it. */
+fun interface RearingQueenNotes {
+    /** [nuc] is the hive or the free number of the nuc; null for a hive that is deleted. */
+    fun of(nuc: String?): String
+}
+
+internal class ResourceRearingQueenNotes @Inject constructor(@ApplicationContext private val context: Context) : RearingQueenNotes {
+    override fun of(nuc: String?): String =
+        context.getString(R.string.rearing_queen_notes, nuc ?: context.getString(R.string.rearing_nuc_hive_deleted))
+}
+
 @Module
 @InstallIn(SingletonComponent::class)
 internal abstract class RearingTextsModule {
     @Binds
     abstract fun texts(impl: ResourceRearingTaskTexts): RearingTaskTexts
+
+    @Binds
+    abstract fun queenNotes(impl: ResourceRearingQueenNotes): RearingQueenNotes
 }

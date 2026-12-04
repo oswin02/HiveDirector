@@ -2,6 +2,9 @@ package de.oswaldpitscheider.hivedirector.feature.rearing
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import de.oswaldpitscheider.hivedirector.core.model.repository.QueenRepository
+import de.oswaldpitscheider.hivedirector.core.model.repository.RearingQueenRepository
+import kotlinx.coroutines.flow.combine
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
@@ -32,6 +35,9 @@ data class NucForm(
     val outcome: RearingOutcome = RearingOutcome.OPEN,
 )
 
+/** RS-18: the queen made from a mating nuc. */
+data class NucQueen(val id: UUID, val year: Int?, val number: String?)
+
 data class RearingNucEditState(
     val today: LocalDate,
     val form: NucForm = NucForm(),
@@ -41,15 +47,25 @@ data class RearingNucEditState(
     val errors: Map<NucField, ValidationError> = emptyMap(),
     val confirmingDelete: Boolean = false,
     val closed: Boolean = false,
-)
+    /** RS-18: the queen made from the nuc, or null. */
+    val queen: NucQueen? = null,
+    /** RS-18: why no queen was made. */
+    val queenError: ValidationError? = null,
+) {
+    /** RS-18: a laying nuc without a queen offers one. */
+    val offersQueen: Boolean get() = !loading && queen == null && form.outcome == RearingOutcome.LAYING
+}
 
-/** RS-14: changes or removes the mating nuc [cellId] of the series [seriesId]. */
+/** RS-14, RS-18: changes or removes the mating nuc [cellId] of the series [seriesId], or makes its queen. */
 @HiltViewModel(assistedFactory = RearingNucEditViewModel.Factory::class)
 class RearingNucEditViewModel @AssistedInject constructor(
     @Assisted("series") private val seriesId: UUID,
     @Assisted("cell") private val cellId: UUID,
     private val rearing: RearingRepository,
     hives: HiveRepository,
+    queens: QueenRepository,
+    private val rearingQueens: RearingQueenRepository,
+    private val queenNotes: RearingQueenNotes,
     clock: Clock,
     zones: TimeZoneProvider,
 ) : ViewModel() {
@@ -63,6 +79,13 @@ class RearingNucEditViewModel @AssistedInject constructor(
     val state: StateFlow<RearingNucEditState> = _state.asStateFlow()
 
     init {
+        viewModelScope.launch {
+            // RS-18: the live queen of the nuc; one that was deleted counts as none.
+            combine(rearing.observeCells(seriesId), queens.observeAll()) { cells, all ->
+                val queenId = cells.find { it.meta.id == cellId }?.queenId
+                all.find { it.meta.id == queenId }?.let { NucQueen(it.meta.id, it.year, it.studbookNumber) }
+            }.collect { queen -> _state.update { it.copy(queen = queen) } }
+        }
         viewModelScope.launch {
             val cells = rearing.observeCells(seriesId).first()
             val cell = cells.find { it.meta.id == cellId }
@@ -85,12 +108,31 @@ class RearingNucEditViewModel @AssistedInject constructor(
         // RS-14: a hive or a number: the one chosen last stays.
         if (new.hiveId != state.form.hiveId && new.hiveId != null) form = form.copy(number = "")
         if (new.number != state.form.number && new.number.isNotBlank()) form = form.copy(hiveId = null)
-        state.copy(form = form, errors = emptyMap())
+        state.copy(form = form, errors = emptyMap(), queenError = null)
+    }
+
+    private fun input(): RearingNucInput = _state.value.form.let { RearingNucInput(it.hiveId, it.number, it.givenDate, it.outcome) }
+
+    /** RS-18: saves the nuc as shown and makes its queen, whose notes name the nuc; the form stays open. */
+    fun createQueen() {
+        val state = _state.value
+        val input = input()
+        viewModelScope.launch {
+            when (val saved = rearing.updateCell(cellId, input)) {
+                is WriteResult.Rejected -> _state.update { it.copy(errors = saved.errors.toNucErrors()) }
+                WriteResult.NotFound -> _state.update { it.copy(closed = true) }
+                is WriteResult.Saved -> {
+                    val cell = saved.value
+                    val name = cell.label ?: state.hives.find { it.id == cell.hiveId }?.name
+                    val result = rearingQueens.createForNuc(cellId, queenNotes.of(name))
+                    _state.update { it.copy(errors = emptyMap(), queenError = (result as? WriteResult.Rejected)?.errors?.first()) }
+                }
+            }
+        }
     }
 
     fun save() {
-        val form = _state.value.form
-        val input = RearingNucInput(form.hiveId, form.number, form.givenDate, form.outcome)
+        val input = input()
         viewModelScope.launch {
             val result = rearing.updateCell(cellId, input)
             _state.update {

@@ -402,6 +402,18 @@ enum class ValidationError {
     REARING_NUC_NUMBER_USED,
     /** RS-27: a newly chosen mating station exists. */
     REARING_STATION_MISSING,
+    /** RS-17: 1 to 100 queens are made at once. */
+    REARING_QUEENS_COUNT_OUT_OF_RANGE,
+    /** RS-17: more queens than the number hatched minus those made. */
+    REARING_QUEENS_MORE_THAN_HATCHED,
+    /** RS-18: only a laying mating nuc gets a queen. */
+    REARING_NUC_NOT_LAYING,
+    /** RS-18: the mating nuc has its queen already. */
+    REARING_NUC_HAS_QUEEN,
+    /** RS-32: the colony has a queen already. */
+    REARING_COLONY_HAS_QUEEN,
+    /** RS-32: the rearing series of a queen cell no longer exists. */
+    REARING_SERIES_MISSING,
     /** RS-23: a mating station has a name. */
     STATION_NAME_MISSING,
     /** RS-23: the name of a mating station has at most 60 characters. */

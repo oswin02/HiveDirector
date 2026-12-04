@@ -40,6 +40,7 @@ internal val FormKinds: List<FormationKind> = FormationKind.entries
 @StringRes
 internal fun ValidationError.message(): Int = when (this) {
     ValidationError.DATE_IN_FUTURE -> R.string.formation_error_future
+    ValidationError.REARING_SERIES_MISSING -> R.string.formation_error_rearing_series
     ValidationError.FORMATION_MOTHER_MISSING -> R.string.formation_error_mother
     ValidationError.COLONY_NOT_FOUND -> R.string.formation_error_mother_gone
     ValidationError.FORMATION_MERGE_SAME_COLONY -> R.string.formation_error_merge_same

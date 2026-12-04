@@ -103,4 +103,8 @@
     <string name="formation_task_combs_and_feeding">%1$s: Check combs built and feeding</string>
     <string name="formation_task_queen_brood_stores">%1$s: Check queen, brood and stores</string>
     <string name="formation_task_merged_colony">%1$s: Check the merged colony</string>
+    <string name="formation_rearing_series">Rearing series of the queen cell</string>
+    <string name="formation_rearing_series_none">No rearing series</string>
+    <string name="formation_rearing_series_choice">%1$s · grafted %2$s</string>
+    <string name="formation_error_rearing_series">This rearing series no longer exists.</string>
 </resources>

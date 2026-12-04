@@ -6,6 +6,11 @@ import de.oswaldpitscheider.hivedirector.core.model.RearingOutcome
 import de.oswaldpitscheider.hivedirector.core.model.RearingCell
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import de.oswaldpitscheider.hivedirector.core.model.Queen
+import de.oswaldpitscheider.hivedirector.core.model.calculation.RearingQueens
+import de.oswaldpitscheider.hivedirector.core.model.repository.RearingQueenRepository
+import de.oswaldpitscheider.hivedirector.core.model.repository.WriteResult
+import de.oswaldpitscheider.hivedirector.core.model.validation.ValidationError
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
@@ -47,6 +52,12 @@ sealed interface NucName {
 /** RS-14: a mating nuc as the page of its series shows it. */
 data class SeriesNuc(val id: UUID, val name: NucName, val givenDate: LocalDate?, val outcome: RearingOutcome)
 
+/** RS-17: the queens made from the series, and how many more of those hatched can be made; null without that number. */
+data class SeriesQueens(val made: Int, val left: Int?)
+
+/** RS-17: the number of queens to make, while the dialog shows. */
+data class QueenCount(val count: String, val error: ValidationError? = null)
+
 data class SeriesPage(
     val series: SeriesSummary,
     /** RS-04: days since grafting, negative before it. */
@@ -64,6 +75,8 @@ data class SeriesPage(
     val stationNotice: StationNotice? = null,
     /** RS-31: only with a station that has a fee and with mating nucs. */
     val fee: StationFee? = null,
+    /** RS-17. */
+    val queens: SeriesQueens,
 )
 
 data class RearingSeriesState(
@@ -72,11 +85,13 @@ data class RearingSeriesState(
     val today: LocalDate,
     /** RS-08: the date of the confirmation that is shown, or null. */
     val cancelling: LocalDate? = null,
+    /** RS-17: the dialog of "Create queens" that is shown, or null. */
+    val creating: QueenCount? = null,
     /** The series no longer exists. */
     val closed: Boolean = false,
 )
 
-/** RS-04, RS-08: the page of a rearing series. */
+/** RS-04, RS-08, RS-17: the page of a rearing series. */
 @HiltViewModel(assistedFactory = RearingSeriesViewModel.Factory::class)
 class RearingSeriesViewModel @AssistedInject constructor(
     @Assisted private val id: UUID,
@@ -86,6 +101,7 @@ class RearingSeriesViewModel @AssistedInject constructor(
     hives: HiveRepository,
     treatments: TreatmentRepository,
     stations: MatingStationRepository,
+    private val rearingQueens: RearingQueenRepository,
     clock: Clock,
     zones: TimeZoneProvider,
 ) : ViewModel() {
@@ -98,16 +114,26 @@ class RearingSeriesViewModel @AssistedInject constructor(
     private val today = clock.now().atZone(zones.zone()).toLocalDate()
     private val cancelling = MutableStateFlow<LocalDate?>(null)
     private val allNucs = MutableStateFlow(false)
+    private val creating = MutableStateFlow<QueenCount?>(null)
 
-    /** The mating nucs with their hives, and the mating stations. */
-    private data class Surroundings(val cells: List<RearingCell>, val hives: List<Hive>, val allNucs: Boolean, val stations: List<MatingStation>)
+    /** The mating nucs with their hives, the mating stations and the queens. */
+    private data class Surroundings(
+        val cells: List<RearingCell>,
+        val hives: List<Hive>,
+        val allNucs: Boolean,
+        val stations: List<MatingStation>,
+        val queens: List<Queen>,
+    )
 
-    private val surroundings = combine(rearing.observeCells(id), hives.observeAll(), allNucs, stations.observeAll(), ::Surroundings)
+    private val surroundings = combine(rearing.observeCells(id), hives.observeAll(), allNucs, stations.observeAll(), queens.observeAll(), ::Surroundings)
+
+    /** The dialogs of the page. */
+    private val dialogs = combine(cancelling, creating, ::Pair)
 
     val state: StateFlow<RearingSeriesState> = combine(
-        combine(rearing.observeSeries(id), surroundings, ::Pair), rearing.observeTasks(id), references(queens, colonies), treatments.observeAll(), cancelling,
-    ) { (series, surroundings), tasks, references, treatments, cancelling ->
-        val (cells, hiveList, all, stationList) = surroundings
+        combine(rearing.observeSeries(id), surroundings, ::Pair), rearing.observeTasks(id), references(queens, colonies), treatments.observeAll(), dialogs,
+    ) { (series, surroundings), tasks, references, treatments, (cancelling, creating) ->
+        val (cells, hiveList, all, stationList, queenList) = surroundings
         val page = series?.let {
             val hiveNames = hiveList.associate { hive -> hive.meta.id to hive.displayName }
             val shown = if (all) cells else cells.take(NUCS_SHOWN)
@@ -125,9 +151,10 @@ class RearingSeriesViewModel @AssistedInject constructor(
                 stationNotice = stationNotice(it.steps, station?.let { one -> StationSchedule.days(one, it.graftDate, it.steps, broughtOn) }),
                 // RS-31: counted from all mating nucs, not those shown. It makes no booking.
                 fee = station?.feeCents?.takeIf { cells.isNotEmpty() }?.let { cents -> StationFee(cells.size, cents) },
+                queens = SeriesQueens(RearingQueens.made(it.meta.id, queenList), RearingQueens.left(it, queenList)),
             )
         }
-        RearingSeriesState(loading = false, page = page, today = today, cancelling = cancelling, closed = series == null)
+        RearingSeriesState(loading = false, page = page, today = today, cancelling = cancelling, creating = creating, closed = series == null)
     }.stateIn(viewModelScope, SharingStarted.Eagerly, RearingSeriesState(today = today))
 
     fun showAllNucs() {
@@ -137,6 +164,32 @@ class RearingSeriesViewModel @AssistedInject constructor(
     private fun nucName(cell: RearingCell, hiveNames: Map<UUID, String>): NucName {
         val hiveId = cell.hiveId ?: return NucName.Number(cell.label.orEmpty())
         return hiveNames[hiveId]?.let { NucName.InHive(hiveId, it) } ?: NucName.DeletedHive
+    }
+
+    /** RS-17: proposes the queens of those hatched that are not made yet. */
+    fun requestQueens() {
+        val left = state.value.page?.queens?.left
+        creating.value = QueenCount(left?.coerceAtMost(RearingQueens.AT_ONCE.last)?.toString().orEmpty())
+    }
+
+    fun updateQueenCount(text: String) {
+        creating.value = QueenCount(text)
+    }
+
+    fun dismissQueens() {
+        creating.value = null
+    }
+
+    fun confirmQueens() {
+        val typed = creating.value ?: return
+        // No number, or no whole one, is outside the range like 0.
+        val count = typed.count.trim().toIntOrNull() ?: 0
+        // The dialog closes at once, so a second tap cannot make them again; a rejection brings it back.
+        creating.value = null
+        viewModelScope.launch {
+            val result = rearingQueens.create(id, count)
+            if (result is WriteResult.Rejected) creating.value = typed.copy(error = result.errors.first())
+        }
     }
 
     fun requestCancel() {

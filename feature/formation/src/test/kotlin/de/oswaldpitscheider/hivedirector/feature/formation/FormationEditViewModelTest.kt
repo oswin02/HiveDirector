@@ -77,7 +77,7 @@ class FormationEditViewModelTest {
     }
 
     private fun viewModel(motherId: UUID? = null) =
-        FormationEditViewModel(motherId, formations, colonies, hives, apiaries, ownTypes, typeSettings, queens, settings, titles, inRearing, TEST_CLOCK, TEST_ZONE)
+        FormationEditViewModel(motherId, formations, colonies, hives, apiaries, ownTypes, typeSettings, queens, settings, titles, inRearing, rearing, view, TEST_CLOCK, TEST_ZONE)
 
     private fun FormationEditViewModel.change(block: FormationForm.() -> FormationForm) = update(state.value.form.block())
 
@@ -384,5 +384,38 @@ class FormationEditViewModelTest {
         assertEquals(listOf("2026-1"), viewModel.state.value.freeHives.map { it.matingNucOf })
         viewModel.save()
         assertTrue(viewModel.state.value.closed)
+    }
+
+    @Test
+    fun `RS-32 a formation with a queen cell can name a rearing series, newest first`() {
+        val older = RearingSeries(testMeta(), "2026-1", LocalDate.of(2026, 5, 1))
+        val newer = RearingSeries(testMeta(), "2026-2", LocalDate.of(2026, 6, 1))
+        rearing.series.value = listOf(older, newer)
+        val viewModel = viewModel()
+        assertFalse(viewModel.state.value.asksSeries)
+
+        viewModel.update(viewModel.state.value.form.copy(kind = FormationKind.PURCHASED, queenGiven = QueenGiven.CELL, newHiveNumber = "7"))
+        assertTrue(viewModel.state.value.asksSeries)
+        assertEquals(listOf("2026-2", "2026-1"), viewModel.state.value.series.map { it.name })
+        viewModel.update(viewModel.state.value.form.copy(rearingSeriesId = older.meta.id))
+        viewModel.save()
+
+        assertEquals(older.meta.id, formations.requests.single().formation.rearingSeriesId)
+    }
+
+    @Test
+    fun `RS-32 RS-20 without a queen cell no series is kept, and the simple view asks for none`() {
+        val series = RearingSeries(testMeta(), "2026-1", LocalDate.of(2026, 5, 1))
+        rearing.series.value = listOf(series)
+        view.extended.value = false
+        val viewModel = viewModel()
+        viewModel.update(viewModel.state.value.form.copy(kind = FormationKind.PURCHASED, queenGiven = QueenGiven.CELL, newHiveNumber = "7"))
+        assertFalse(viewModel.state.value.asksSeries)
+
+        view.extended.value = true
+        viewModel.update(viewModel.state.value.form.copy(queenGiven = QueenGiven.NONE, rearingSeriesId = series.meta.id))
+        viewModel.save()
+
+        assertNull(formations.requests.single().formation.rearingSeriesId)
     }
 }
