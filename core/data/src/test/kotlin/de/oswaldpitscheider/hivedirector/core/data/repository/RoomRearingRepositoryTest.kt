@@ -21,6 +21,11 @@ import de.oswaldpitscheider.hivedirector.core.model.validation.ColonyInput
 import de.oswaldpitscheider.hivedirector.core.model.validation.RearingCountsInput
 import de.oswaldpitscheider.hivedirector.core.model.validation.RearingSeriesInput
 import de.oswaldpitscheider.hivedirector.core.model.validation.ValidationError
+import de.oswaldpitscheider.hivedirector.core.model.HiveType
+import de.oswaldpitscheider.hivedirector.core.model.RearingOutcome
+import de.oswaldpitscheider.hivedirector.core.model.validation.HiveInput
+import de.oswaldpitscheider.hivedirector.core.model.validation.RearingNucInput
+import de.oswaldpitscheider.hivedirector.core.model.validation.RearingNucsInput
 import org.junit.Assert.assertTrue
 import java.time.ZoneOffset
 import java.util.UUID
@@ -253,5 +258,77 @@ class RoomRearingRepositoryTest : DatabaseTest() {
         assertEquals(setOf(ValidationError.REARING_ACCEPTED_OUT_OF_RANGE), (lowered as WriteResult.Rejected).errors)
         val saved = checkNotNull(rearing.observeSeries(series.meta.id).first())
         assertEquals(listOf(20, 15, 12, 10, 8), listOf(saved.grafted, saved.accepted, saved.capped, saved.hatched, saved.laying))
+    }
+
+    private val hives by lazy { RoomHiveRepository(db, clock, ids, devices) { ZoneOffset.UTC } }
+
+    private suspend fun hive(number: String, type: HiveType?): UUID =
+        (hives.create(HiveInput(number = number, type = type)) as WriteResult.Saved).value.meta.id
+
+    private suspend fun nucs(series: RearingSeries) = rearing.observeCells(series.meta.id).first()
+
+    private fun errorsOf(result: WriteResult<*>) = (result as WriteResult.Rejected).errors
+
+    @Test
+    fun `RS-14 mating nucs are saved at once with the same day, in mating nuc hives or with free numbers, and are no colonies`() = runTest {
+        val series = made(RearingSeriesInput("2026-1", graft))
+        val box = hive("BK-1", HiveType.MATING_NUC)
+
+        rearing.addCells(series.meta.id, RearingNucsInput(listOf(box), listOf("7", "8"), today))
+
+        assertEquals(listOf(box to null, null to "7", null to "8"), nucs(series).map { it.hiveId to it.label })
+        assertEquals(listOf<LocalDate?>(today, today, today), nucs(series).map { it.givenDate })
+        assertEquals(emptyList<Any>(), colonies.observeAll().first())
+        assertEquals(emptyList<Any>(), colonies.observeOpenPlacements().first())
+    }
+
+    @Test
+    fun `RS-14 only a hive of the type mating nuc, each hive and number once per series, all or none`() = runTest {
+        val series = made(RearingSeriesInput("2026-1", graft))
+        val other = made(RearingSeriesInput("2026-2", graft))
+        val box = hive("BK-1", HiveType.MATING_NUC)
+        val dadant = hive("D-1", HiveType.DADANT)
+        val plain = hive("V-1", null)
+
+        assertEquals(setOf(ValidationError.REARING_NUC_HIVE_INVALID), errorsOf(rearing.addCells(series.meta.id, RearingNucsInput(listOf(box, dadant)))))
+        assertEquals(setOf(ValidationError.REARING_NUC_HIVE_INVALID), errorsOf(rearing.addCells(series.meta.id, RearingNucsInput(listOf(plain)))))
+        assertEquals(setOf(ValidationError.DATE_IN_FUTURE), errorsOf(rearing.addCells(series.meta.id, RearingNucsInput(labels = listOf("1"), givenDate = today.plusDays(1)))))
+        assertEquals(emptyList<RearingCell>(), nucs(series))
+
+        rearing.addCells(series.meta.id, RearingNucsInput(listOf(box), listOf("7")))
+        assertEquals(setOf(ValidationError.REARING_NUC_HIVE_USED), errorsOf(rearing.addCells(series.meta.id, RearingNucsInput(listOf(box)))))
+        assertEquals(setOf(ValidationError.REARING_NUC_NUMBER_USED), errorsOf(rearing.addCells(series.meta.id, RearingNucsInput(labels = listOf("7")))))
+        // Another round in the same nuc is an entry of another series.
+        rearing.addCells(other.meta.id, RearingNucsInput(listOf(box), listOf("7")))
+        assertEquals(2, nucs(other).size)
+    }
+
+    @Test
+    fun `RS-14 a mating nuc gets its outcome and is removed again`() = runTest {
+        val series = made(RearingSeriesInput("2026-1", graft))
+        rearing.addCells(series.meta.id, RearingNucsInput(labels = listOf("7", "8")))
+        val (first, second) = nucs(series)
+
+        rearing.updateCell(first.meta.id, RearingNucInput(label = "7", givenDate = today, outcome = RearingOutcome.LAYING))
+        assertEquals(setOf(ValidationError.REARING_NUC_NUMBER_USED), errorsOf(rearing.updateCell(first.meta.id, RearingNucInput(label = "8"))))
+        rearing.deleteCell(second.meta.id)
+
+        val kept = nucs(series).single()
+        assertEquals(listOf("7", today, RearingOutcome.LAYING, 2), listOf(kept.label, kept.givenDate, kept.outcome, kept.meta.version))
+        assertEquals(WriteResult.NotFound, rearing.deleteCell(second.meta.id))
+    }
+
+    @Test
+    fun `RS-16 a series with mating nucs keeps no typed laying number`() = runTest {
+        val series = made(RearingSeriesInput("2026-1", graft, grafted = 10))
+        rearing.update(series.meta.id, RearingSeriesInput("2026-1", graft, grafted = 10, counts = RearingCountsInput(hatched = 2, laying = 2)))
+
+        rearing.addCells(series.meta.id, RearingNucsInput(labels = listOf("7")))
+        assertNull(rearing.observeSeries(series.meta.id).first()?.laying)
+
+        // A typed number is ignored, also one above the hatched queens.
+        rearing.update(series.meta.id, RearingSeriesInput("2026-1", graft, grafted = 10, counts = RearingCountsInput(hatched = 2, laying = 5)))
+        val saved = rearing.observeSeries(series.meta.id).first()
+        assertEquals(listOf(2, null), listOf(saved?.hatched, saved?.laying))
     }
 }

@@ -52,6 +52,8 @@ internal fun HiveDetailScreen(
     onNewColony: () -> Unit,
     onPutInExisting: () -> Unit,
     onClose: () -> Unit,
+    /** RS-15: facts of other features about the hive, from `:app`. */
+    facts: @Composable () -> Unit = {},
     viewModel: HiveDetailViewModel = hiltViewModel<HiveDetailViewModel, HiveDetailViewModel.Factory>(
         key = id.toString(),
         creationCallback = { it.create(id) },
@@ -75,6 +77,7 @@ internal fun HiveDetailScreen(
                 onMigrate = onMigrate,
                 onShowAllPlacements = viewModel::showAllPlacements,
                 onShowAllStays = viewModel::showAllStays,
+                facts = facts,
             )
         }
     }
@@ -106,6 +109,7 @@ private fun HiveDetailContent(
     onMigrate: () -> Unit,
     onShowAllPlacements: () -> Unit,
     onShowAllStays: () -> Unit,
+    facts: @Composable () -> Unit,
 ) {
     Column(
         modifier = Modifier
@@ -132,6 +136,7 @@ private fun HiveDetailContent(
             onClick = hive.currentColonyId?.let { id -> { onOpenColony(id) } },
             icon = UiR.drawable.ic_emoji_nature,
         )
+        facts()
         if (hive.canPutInColony) {
             Button(onClick = onPutInColony, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.hives_put_in_colony)) }
         }

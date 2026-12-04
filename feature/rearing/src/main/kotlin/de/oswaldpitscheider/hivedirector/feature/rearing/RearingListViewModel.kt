@@ -37,7 +37,13 @@ class RearingListViewModel @Inject constructor(
 ) : ViewModel() {
     private val year = MutableStateFlow<Int?>(null)
 
-    val state: StateFlow<RearingListState> = combine(rearing.observeSeries(), references(queens, colonies), year) { all, references, year ->
+    /** RS-16: the series with their laying queens counted from their mating nucs. */
+    private val series = combine(rearing.observeSeries(), rearing.observeAllCells()) { series, cells ->
+        val nucs = cells.groupBy { it.seriesId }
+        series.map { RearingFigures.withNucs(it, nucs[it.meta.id].orEmpty()) }
+    }
+
+    val state: StateFlow<RearingListState> = combine(series, references(queens, colonies), year) { all, references, year ->
         val shown = all.filter { year == null || it.graftDate.year == year }
         RearingListState(
             loading = false,

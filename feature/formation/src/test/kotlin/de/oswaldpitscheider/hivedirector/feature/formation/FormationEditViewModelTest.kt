@@ -26,6 +26,13 @@ import de.oswaldpitscheider.hivedirector.core.testing.hive
 import de.oswaldpitscheider.hivedirector.core.testing.placement
 import de.oswaldpitscheider.hivedirector.core.testing.queen
 import de.oswaldpitscheider.hivedirector.core.testing.queenAssignment
+import de.oswaldpitscheider.hivedirector.core.model.HivesInRearing
+import de.oswaldpitscheider.hivedirector.core.model.RearingCell
+import de.oswaldpitscheider.hivedirector.core.model.RearingSeries
+import de.oswaldpitscheider.hivedirector.core.testing.FakeRearingRepository
+import de.oswaldpitscheider.hivedirector.core.testing.FakeTaskRepository
+import de.oswaldpitscheider.hivedirector.core.testing.FakeViewMode
+import de.oswaldpitscheider.hivedirector.core.testing.testMeta
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertNull
@@ -50,6 +57,9 @@ class FormationEditViewModelTest {
     private val typeSettings = FakeHiveTypeSettingRepository()
     private val queens = FakeQueenRepository()
     private val settings = FakeSettingsRepository()
+    private val rearing = FakeRearingRepository()
+    private val view = FakeViewMode()
+    private val inRearing = HivesInRearing(rearing, FakeTaskRepository(), view, TEST_CLOCK, TEST_ZONE)
     private val titles = FollowUpTitles { task, colony -> "${task.name} $colony" }
 
     private val stand = apiary("Hang")
@@ -67,7 +77,7 @@ class FormationEditViewModelTest {
     }
 
     private fun viewModel(motherId: UUID? = null) =
-        FormationEditViewModel(motherId, formations, colonies, hives, apiaries, ownTypes, typeSettings, queens, settings, titles, TEST_CLOCK, TEST_ZONE)
+        FormationEditViewModel(motherId, formations, colonies, hives, apiaries, ownTypes, typeSettings, queens, settings, titles, inRearing, TEST_CLOCK, TEST_ZONE)
 
     private fun FormationEditViewModel.change(block: FormationForm.() -> FormationForm) = update(state.value.form.block())
 
@@ -358,5 +368,21 @@ class FormationEditViewModelTest {
         assertEquals("MERGED_COLONY Linde", task.title)
         assertEquals(TODAY.plusDays(7), task.dueDate)
         assertEquals(FollowUpTask.MERGED_COLONY.name + " Linde", task.title)
+    }
+
+    @Test
+    fun `RS-33 an empty hive that is a mating nuc of a running series says so and can still be chosen`() {
+        val box = hive("BK-1", type = HiveType.MATING_NUC)
+        hives.hives.value = listOf(lindeHive, box)
+        val series = RearingSeries(testMeta(), "2026-1", TODAY)
+        rearing.series.value = listOf(series)
+        rearing.cells.value = listOf(RearingCell(testMeta(), series.meta.id, hiveId = box.meta.id))
+
+        val viewModel = viewModel(linde.meta.id)
+        viewModel.change { copy(hiveMode = HiveMode.EXISTING, hiveId = box.meta.id) }
+
+        assertEquals(listOf("2026-1"), viewModel.state.value.freeHives.map { it.matingNucOf })
+        viewModel.save()
+        assertTrue(viewModel.state.value.closed)
     }
 }

@@ -118,6 +118,8 @@ fun EntryProviderScope<NavKey>.hivesEntries(
     /** LO-18: the apiary shown on the page of an apiary after swiping, for the scan button in `:app`. */
     onApiaryShown: (UUID) -> Unit = {},
     /** AM-01, AM-04: the maps, from `:app`. */
+    /** RS-15: what other features say about a hive, from `:app`. */
+    hiveFacts: @Composable (hiveId: UUID) -> Unit = {},
     openMap: () -> Unit = {},
     chooseOnMap: (GeoPoint?) -> Unit = {},
 ) {
@@ -229,6 +231,7 @@ fun EntryProviderScope<NavKey>.hivesEntries(
             onNewColony = { navigate(ColonyEditRoute(null, hiveId = route.id)) },
             onPutInExisting = { navigate(PutInColonyRoute(route.id)) },
             onClose = back,
+            facts = { hiveFacts(route.id) },
         )
     }
     entry<PutInColonyRoute> { route -> PutInColonyScreen(route.hiveId, onClose = back) }

@@ -90,6 +90,8 @@ The page shows where the hive stands, which colony lives in it and which colonie
 
 <!-- screen: Hive detail -->
 
+If the hive is a mating nuc of a running rearing series, its page also names the series, and a tap opens it (extended view).
+
 If the hive is empty, **Put in colony** puts a new colony in it, or an existing colony that has no hive yet.
 
 <!-- screen: Put in colony -->

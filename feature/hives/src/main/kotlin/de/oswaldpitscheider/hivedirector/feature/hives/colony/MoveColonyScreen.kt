@@ -1,5 +1,6 @@
 package de.oswaldpitscheider.hivedirector.feature.hives.colony
 
+import de.oswaldpitscheider.hivedirector.core.ui.component.hiveChoiceName
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
@@ -57,7 +58,7 @@ internal fun MoveColonyScreen(
             if (state.freeHives.isEmpty() && state.hiveId == null) EmptyMessage(stringResource(R.string.hives_move_no_free))
             HivePicker(
                 label = stringResource(if (state.currentHiveName == null) R.string.hives_colony_hive else R.string.hives_move_target),
-                options = state.freeHives.map { it.id to it.name },
+                options = state.freeHives.map { it.id to hiveChoiceName(it.name, it.matingNucOf) },
                 selected = state.hiveId,
                 onSelect = { it?.let(viewModel::selectHive) },
                 onScan = onScanHive,

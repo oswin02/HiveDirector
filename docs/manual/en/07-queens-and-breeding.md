@@ -51,7 +51,7 @@ With **Colony formation** you make a new colony and record how it came about. Yo
    - **Merge colonies**: two colonies become one (see below)
 2. Choose the **Date** and, for splits, the **Mother colony** and the **Brood combs taken** and **Food combs taken**. The number is optional (0 to 30).
 3. Give the new colony an optional **Name**.
-4. Choose the **Hive of the new colony**: an **Existing empty hive** or a **New hive** with number, type and apiary. A split starts in a nucleus box.
+4. Choose the **Hive of the new colony**: an **Existing empty hive** or a **New hive** with number, type and apiary. A split starts in a nucleus box. An empty hive that is a mating nuc of a running rearing series says so with the name of the series (extended view); you can still choose it, also when you add or move a colony.
 5. Choose what the new colony **got**: **A queen cell**, **A queen** (from the list or newly created) or **No queen yet**.
 6. Leave **Create follow-up tasks** switched on if the app should set dates for you. They name the colony and are due 3 to 35 days later depending on the kind, for example "Check that the queen was accepted" or "Look for eggs".
 7. **Save**. The new colony, the hive, the queen, the entry and the tasks are made in one step. The mother colony stays as it was.
@@ -104,7 +104,7 @@ Under **Breeding** → **Rearing series** are all series, newest day of grafting
 
 ### The page of a series
 
-The page shows the data of the series, the day since grafting ("day +5", or "in 9 days" before it), its **Tasks** by date, each done or open, and its **Counts**. Tap a task to change it, tick it off in **Due** or delete it. A task of a series names the series; a tap leads back to it.
+The page shows the data of the series, the day since grafting ("day +5", or "in 9 days" before it), its **Tasks** by date, each done or open, its **Counts** and its **Mating nucs**. Tap a task to change it, tick it off in **Due** or delete it. A task of a series names the series; a tap leads back to it.
 
 To change the series, tap the pencil at the top. If you move the **Day of grafting**, the open tasks move by the same number of days; done tasks keep their date. A new starter or finisher takes over the open tasks of its steps. The app tells you how many tasks it changed.
 
@@ -112,10 +112,27 @@ If a series fails or you stop it, tap **Call off series**, choose the date and c
 
 <!-- screen: Rearing series page -->
 
+### Mating nucs
+
+On the page of a series you note which cell or queen went into which mating nuc. A nuc is either one of your hives of the type **Mating nuc** or just a free number of up to 20 characters. It is no colony and gets no inspection due date.
+
+1. Open the series and tap **Add mating nucs**.
+2. Check **Cell or queen given on** (today is proposed, a future day cannot be chosen; the date may be cleared).
+3. Type **Free numbers**, several separated by commas, or tick the hives under **Hives of the type mating nuc**, or both.
+4. **Save**. All nucs get the same day and the outcome **Open**.
+
+<!-- screen: Add mating nucs -->
+
+Tap a nuc to change its **Hive** or **Free number**, the day and its **Outcome**: **Open**, **Laying** or **Failed**. **Delete** takes it out of the series; its hive stays. Each hive and each number can be used once per series; for another round in the same nuc, add it to the next series. The hive symbol next to a nuc opens its hive. The page of that hive names the series while it is running, so scanning the label of the nuc leads you there.
+
+<!-- screen: Mating nuc -->
+
 ### Counting and comparing
 
 1. Open the series, tap the pencil at the top and enter what you have counted: **Larvae grafted**, **Cells accepted**, **Cells capped**, **Queens hatched** and **Queens laying**. Every number may stay empty. None may be larger than the nearest number entered before it.
 2. **Save**.
+
+As soon as a series has mating nucs, you no longer type **Queens laying**: the app counts the nucs with the outcome **Laying**.
 
 With the larvae grafted and the cells accepted, the series shows the **Acceptance rate**; with the larvae grafted and the queens laying, the **Success rate**, both in whole percent. Both stand on the page of the series and in the list. When you filter the list by a **Year**, the totals of that year stand below the filter, with both rates. Series that are called off are not counted there, and a rate counts only the series that have both numbers.
 

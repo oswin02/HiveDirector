@@ -76,6 +76,8 @@ Open since the confirmation of [queen rearing](../02-features/queen-rearing.md) 
 - RS-30 gives queens the name of the station as mating place, but a series copied only the drone colony (RS-27): should it copy the name too? *Answered 2026-12-04:* yes, a series copies name and drone colony, so queens made after the station was deleted still get the mating place.
 - RS-01 gives the larvae grafted as 1 to 500, RS-12 says each number is 0 or more. The app takes 1 to 500 for the larvae grafted and 0 or more for the later numbers.
 - RS-13: the app shows the totals while a year is chosen. Should "All years" show totals too?
+- RS-12 and RS-16: more mating nucs can be laying than queens hatched are entered. The app counts them without rejecting or pointing it out. Is a hint wanted?
+- RS-33 and RS-20: the note on an empty hive names a series, so the app shows it in the extended view only. It also stands where a colony is moved into a hive (HM-31). Is that right?
 
 ### EXT-21 Contacts of the Apiaries
 - Besides name, phone number and notes: e-mail, address, lease terms, the thanks given (e.g. honey)? Until decided only the three fields exist.

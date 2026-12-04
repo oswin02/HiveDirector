@@ -1,5 +1,7 @@
 package de.oswaldpitscheider.hivedirector.feature.formation
 
+import de.oswaldpitscheider.hivedirector.core.model.calculation.seriesNames
+import de.oswaldpitscheider.hivedirector.core.model.HivesInRearing
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.assisted.Assisted
@@ -86,7 +88,8 @@ data class FormationForm(
 )
 
 data class ColonyChoice(val id: UUID, val name: String)
-data class HiveChoice(val id: UUID, val name: String)
+/** [matingNucOf] names the running series the hive is a mating nuc of; it can still be chosen (RS-33). */
+data class HiveChoice(val id: UUID, val name: String, val matingNucOf: String? = null)
 data class ApiaryChoice(val id: UUID, val name: String)
 data class QueenChoice(val id: UUID, val year: Int?, val number: String?)
 
@@ -150,6 +153,7 @@ class FormationEditViewModel @AssistedInject constructor(
     queens: QueenRepository,
     settings: SettingsRepository,
     private val titles: FollowUpTitles,
+    inRearing: HivesInRearing,
     clock: Clock,
     zones: TimeZoneProvider,
 ) : ViewModel() {
@@ -172,14 +176,15 @@ class FormationEditViewModel @AssistedInject constructor(
 
     init {
         viewModelScope.launch {
-            combine(colonies.observeAll(), colonies.observeDisplayNames(), colonies.observeOpenPlacements(), hives.observeAll(), apiaries.observeAll()) { colonyList, names, open, hiveList, apiaryList ->
+            val hivesAndNucs = combine(hives.observeAll(), inRearing.observe(), ::Pair)
+            combine(colonies.observeAll(), colonies.observeDisplayNames(), colonies.observeOpenPlacements(), hivesAndNucs, apiaries.observeAll()) { colonyList, names, open, (hiveList, nucs), apiaryList ->
                 apiaryOfColony = ColonyApiaries.of(open, hiveList)
                 _state.update { s ->
                     val form = if (!apiaryChosen && s.form.newHiveApiaryId == null) s.form.copy(newHiveApiaryId = s.form.motherId?.let(apiaryOfColony::get)) else s.form
                     s.copy(
                         form = form,
                         mothers = colonyList.filter { it.status == ColonyStatus.ACTIVE }.map { ColonyChoice(it.meta.id, names[it.meta.id] ?: it.name.orEmpty()) },
-                        freeHives = hiveList.filter { it.status == HiveStatus.ACTIVE && Placements.currentColony(it.meta.id, open) == null }.map { HiveChoice(it.meta.id, it.displayName) },
+                        freeHives = hiveList.filter { it.status == HiveStatus.ACTIVE && Placements.currentColony(it.meta.id, open) == null }.map { HiveChoice(it.meta.id, it.displayName, nucs[it.meta.id].seriesNames()) },
                         apiaries = apiaryList.map { ApiaryChoice(it.meta.id, it.name) },
                     )
                 }

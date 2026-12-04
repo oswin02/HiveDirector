@@ -1,5 +1,7 @@
 package de.oswaldpitscheider.hivedirector.core.data.di
 
+import de.oswaldpitscheider.hivedirector.core.model.ViewMode
+import de.oswaldpitscheider.hivedirector.core.model.HivesInRearing
 import android.content.Context
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
@@ -141,6 +143,11 @@ annotation class DeviceStateStore
 @Module
 @InstallIn(SingletonComponent::class)
 object DataModule {
+    /** RS-15, RS-33: a rule over several repositories without a table of its own. */
+    @Provides
+    fun hivesInRearing(rearing: RearingRepository, tasks: TaskRepository, view: ViewMode, clock: Clock, zones: TimeZoneProvider) =
+        HivesInRearing(rearing, tasks, view, clock, zones)
+
     const val DATABASE_NAME = "hivedirector.db"
     private const val SETTINGS_NAME = "settings"
     const val DEVICE_STATE_NAME = "device"

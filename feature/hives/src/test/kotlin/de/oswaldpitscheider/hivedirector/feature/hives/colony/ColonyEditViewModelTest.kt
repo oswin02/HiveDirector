@@ -12,6 +12,16 @@ import de.oswaldpitscheider.hivedirector.core.testing.hive
 import de.oswaldpitscheider.hivedirector.core.testing.FakeColonyRepository
 import de.oswaldpitscheider.hivedirector.core.testing.FakeHiveRepository
 import de.oswaldpitscheider.hivedirector.core.testing.placement
+import de.oswaldpitscheider.hivedirector.core.model.HiveType
+import de.oswaldpitscheider.hivedirector.core.model.HivesInRearing
+import de.oswaldpitscheider.hivedirector.core.model.RearingCell
+import de.oswaldpitscheider.hivedirector.core.model.RearingSeries
+import de.oswaldpitscheider.hivedirector.core.testing.FakeRearingRepository
+import de.oswaldpitscheider.hivedirector.core.testing.FakeTaskRepository
+import de.oswaldpitscheider.hivedirector.core.testing.FakeViewMode
+import de.oswaldpitscheider.hivedirector.core.testing.TEST_CLOCK
+import de.oswaldpitscheider.hivedirector.core.testing.TEST_ZONE
+import de.oswaldpitscheider.hivedirector.core.testing.testMeta
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertNull
@@ -30,12 +40,15 @@ class ColonyEditViewModelTest {
     private val hives = FakeHiveRepository().apply { hives.value = emptyList() }
 
     private val picked = PickedHive()
+    private val rearing = FakeRearingRepository()
+    private val view = FakeViewMode()
+    private val inRearing = HivesInRearing(rearing, FakeTaskRepository(), view, TEST_CLOCK, TEST_ZONE)
 
     private fun newColony(inHive: UUID? = null) =
-        ColonyEditViewModel(id = null, hiveId = inHive, colonies = colonies, hives = hives, picked = picked)
+        ColonyEditViewModel(id = null, hiveId = inHive, colonies = colonies, hives = hives, picked = picked, inRearing = inRearing)
 
     private fun edit(id: UUID) =
-        ColonyEditViewModel(id = id, hiveId = null, colonies = colonies, hives = hives, picked = picked)
+        ColonyEditViewModel(id = id, hiveId = null, colonies = colonies, hives = hives, picked = picked, inRearing = inRearing)
 
     @Test
     fun `HM-39 a new colony from an empty hive has this hive already chosen`() {
@@ -216,5 +229,21 @@ class ColonyEditViewModelTest {
         assertFalse(viewModel.state.value.confirmingDelete)
         assertTrue(colonies.deleted.isEmpty())
         assertFalse(viewModel.state.value.closed)
+    }
+
+    @Test
+    fun `RS-33 an empty hive that is a mating nuc of a running series says so and can still be chosen`() {
+        val box = hive("BK-1", type = HiveType.MATING_NUC)
+        hives.hives.value = listOf(box)
+        val series = RearingSeries(testMeta(), "2026-1", TODAY)
+        rearing.series.value = listOf(series)
+        rearing.cells.value = listOf(RearingCell(testMeta(), series.meta.id, hiveId = box.meta.id))
+
+        val viewModel = newColony()
+
+        assertEquals(listOf("2026-1"), viewModel.state.value.freeHives.map { it.matingNucOf })
+        view.extended.value = false
+        assertEquals(listOf<String?>(null), viewModel.state.value.freeHives.map { it.matingNucOf })
+        assertEquals(box.meta.id, viewModel.state.value.freeHives.single().id)
     }
 }

@@ -1,5 +1,6 @@
 package de.oswaldpitscheider.hivedirector.feature.rearing
 
+import de.oswaldpitscheider.hivedirector.core.ui.component.ShowAllButton
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -37,7 +38,7 @@ import java.util.UUID
 import kotlin.math.abs
 import de.oswaldpitscheider.hivedirector.core.ui.R as UiR
 
-/** RS-04, RS-08: a series with its data, its tasks and its counts; editing is the pencil in the top bar (LF-13). */
+/** RS-04, RS-08: a series with its data, its tasks, its counts and its mating nucs; editing is the pencil in the top bar (LF-13). */
 @Composable
 internal fun RearingSeriesScreen(
     id: UUID,
@@ -46,6 +47,9 @@ internal fun RearingSeriesScreen(
     onOpenColony: (UUID) -> Unit,
     onOpenQueen: (UUID) -> Unit,
     onOpenTask: (UUID) -> Unit,
+    onAddNucs: () -> Unit,
+    onOpenNuc: (UUID) -> Unit,
+    onOpenHive: (UUID) -> Unit,
     viewModel: RearingSeriesViewModel = hiltViewModel<RearingSeriesViewModel, RearingSeriesViewModel.Factory>(
         key = "rearing/$id",
         creationCallback = { it.create(id) },
@@ -70,6 +74,7 @@ internal fun RearingSeriesScreen(
             SeriesHints(page.hints, onForm = false)
             TaskSection(page.tasks, onOpenTask)
             CountSection(page.series)
+            NucSection(page, onAddNucs, onOpenNuc, onOpenHive, onShowAll = viewModel::showAllNucs)
             if (page.series.cancelled == null) {
                 OutlinedButton(onClick = viewModel::requestCancel, modifier = Modifier.fillMaxWidth().padding(top = 16.dp)) {
                     Text(stringResource(R.string.rearing_call_off))
@@ -148,6 +153,36 @@ private fun CountSection(series: SeriesSummary) {
     series.counts.forEach { (kind, count) -> FactItem(stringResource(kind.label()), count.toString()) }
     series.acceptanceRate?.let { FactItem(stringResource(R.string.rearing_rate_acceptance), stringResource(R.string.rearing_percent, it)) }
     series.successRate?.let { FactItem(stringResource(R.string.rearing_rate_success), stringResource(R.string.rearing_percent, it)) }
+}
+
+/** RS-04, RS-14: the mating nucs; a tap changes one, the symbol opens its hive. */
+@Composable
+private fun NucSection(page: SeriesPage, onAdd: () -> Unit, onOpen: (UUID) -> Unit, onOpenHive: (UUID) -> Unit, onShowAll: () -> Unit) {
+    val dates = rememberDateFormatter()
+    Section(stringResource(R.string.rearing_nucs))
+    if (page.nucs.isEmpty()) Text(stringResource(R.string.rearing_nucs_none), style = MaterialTheme.typography.bodyMedium)
+    page.nucs.forEach { nuc ->
+        val parts = listOfNotNull(
+            stringResource(nuc.outcome.label()),
+            nuc.givenDate?.let { stringResource(R.string.rearing_nuc_given_on, dates.format(it)) },
+        )
+        val hive = nuc.name as? NucName.InHive
+        ListItem(
+            headlineContent = { Text(nucText(nuc.name)) },
+            supportingContent = { Text(parts.joinToString(" · ")) },
+            trailingContent = hive?.let {
+                {
+                    IconButton(onClick = { onOpenHive(it.hiveId) }) {
+                        Icon(painterResource(UiR.drawable.ic_hive), contentDescription = stringResource(R.string.rearing_nuc_open_hive, it.name))
+                    }
+                }
+            },
+            modifier = Modifier.clickable { onOpen(nuc.id) },
+        )
+        HorizontalDivider()
+    }
+    if (page.moreNucs) ShowAllButton(onShowAll)
+    OutlinedButton(onClick = onAdd, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.rearing_nucs_add)) }
 }
 
 /** The title of a section of a page in `titleMedium` (docs/05-ui/ui-patterns.md, "Long pages"). */

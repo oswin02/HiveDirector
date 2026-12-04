@@ -1,11 +1,14 @@
 package de.oswaldpitscheider.hivedirector.core.model.calculation
 
+import de.oswaldpitscheider.hivedirector.core.model.RearingCell
+import de.oswaldpitscheider.hivedirector.core.model.RearingOutcome
 import de.oswaldpitscheider.hivedirector.core.model.RearingSeries
 import de.oswaldpitscheider.hivedirector.core.model.testMeta
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Test
 import java.time.LocalDate
+import java.util.UUID
 
 // RS-12, RS-13: rates and totals of rearing series.
 class RearingFiguresTest {
@@ -52,5 +55,18 @@ class RearingFiguresTest {
     @Test
     fun `RS-13 without any series with numbers the totals are empty`() {
         assertEquals(RearingTotals(), RearingFigures.totals(listOf(series(), series(grafted = 5).copy(cancelledDate = day))))
+    }
+
+    @Test
+    fun `RS-16 with mating nucs the laying queens are the nucs with that outcome, the typed number does not count`() {
+        val series = series(grafted = 10, laying = 9)
+        fun nuc(outcome: RearingOutcome) = RearingCell(testMeta(), series.meta.id, label = outcome.code, outcome = outcome)
+        val nucs = listOf(nuc(RearingOutcome.LAYING), nuc(RearingOutcome.LAYING), nuc(RearingOutcome.OPEN), nuc(RearingOutcome.FAILED))
+        val foreign = RearingCell(testMeta(), UUID(0, 9), label = "x", outcome = RearingOutcome.LAYING)
+
+        assertEquals(2, RearingFigures.withNucs(series, nucs + foreign).laying)
+        assertEquals(20, RearingFigures.successRate(RearingFigures.withNucs(series, nucs)))
+        assertEquals(0, RearingFigures.withNucs(series, listOf(nuc(RearingOutcome.OPEN))).laying)
+        assertEquals(9, RearingFigures.withNucs(series, listOf(foreign)).laying)
     }
 }

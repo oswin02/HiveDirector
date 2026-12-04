@@ -1,5 +1,6 @@
 package de.oswaldpitscheider.hivedirector.feature.rearing
 
+import de.oswaldpitscheider.hivedirector.core.model.calculation.RearingFigures
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.assisted.Assisted
@@ -78,6 +79,8 @@ data class RearingEditState(
     val hints: List<SeriesHint> = emptyList(),
     /** RS-11: why the colony of the chosen breeder queen is excluded from breeding. */
     val exclusion: BreedingExclusion? = null,
+    /** RS-16: the laying mating nucs of a series that has nucs; the number is not typed then. */
+    val layingNucs: Int? = null,
     val errors: Map<RearingField, ValidationError> = emptyMap(),
     val confirmingDelete: Boolean = false,
     /** RS-07: how many tasks the change moved, shown before the form closes. */
@@ -128,6 +131,10 @@ class RearingEditViewModel @AssistedInject constructor(
             others = rearing.observeSeries().first()
             val series = id?.let { rearing.observeSeries(it).first() }
             saved = series
+            val layingNucs = series?.let { one ->
+                val cells = rearing.observeCells(one.meta.id).first()
+                cells.takeIf { it.isNotEmpty() }?.let { RearingFigures.withNucs(one, it).laying }
+            }
             val form = when {
                 series != null -> series.toForm()
                 else -> RearingForm(name = RearingSchedule.proposedName(others, today.year), graftDate = today, steps = RearingSchedule.stepsForNew(others))
@@ -151,6 +158,7 @@ class RearingEditViewModel @AssistedInject constructor(
                 it.copy(
                     loading = false,
                     form = form,
+                    layingNucs = layingNucs,
                     colonies = offered + gone,
                     queens = queenOptions + listOfNotNull(goneQueen),
                     closed = id != null && series == null,
@@ -199,7 +207,7 @@ class RearingEditViewModel @AssistedInject constructor(
             accepted = number(RearingField.ACCEPTED, form.accepted),
             capped = number(RearingField.CAPPED, form.capped),
             hatched = number(RearingField.HATCHED, form.hatched),
-            laying = number(RearingField.LAYING, form.laying),
+            laying = if (_state.value.layingNucs == null) number(RearingField.LAYING, form.laying) else null,
         )
         if (errors.isNotEmpty()) return _state.update { it.copy(errors = errors) }
         val input = RearingSeriesInput(

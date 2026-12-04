@@ -29,6 +29,10 @@ interface RearingDao {
     @Query("SELECT * FROM rearing_cell WHERE seriesId = :seriesId AND " + VISIBLE_REARING_CELL + " ORDER BY rowid")
     fun observeCells(seriesId: UUID): Flow<List<RearingCellEntity>>
 
+    /** RS-14: the same rows once, for the rules of a write. */
+    @Query("SELECT * FROM rearing_cell WHERE seriesId = :seriesId AND " + VISIBLE_REARING_CELL + " ORDER BY rowid")
+    suspend fun findCells(seriesId: UUID): List<RearingCellEntity>
+
     @Query("SELECT * FROM rearing_cell WHERE " + VISIBLE_REARING_CELL + " ORDER BY rowid")
     fun observeAllCells(): Flow<List<RearingCellEntity>>
 

@@ -51,7 +51,7 @@ Mit der **Völkerbildung** bildest du ein neues Volk und hältst fest, wie es en
    - **Völker vereinigen**: zwei Völker werden eins (siehe unten)
 2. Wähle das **Datum** und, bei Ablegern, das **Muttervolk** und die **Entnommenen Brutwaben** und **Entnommenen Futterwaben**. Die Zahl ist freiwillig (0 bis 30).
 3. Gib dem neuen Volk freiwillig einen **Namen**.
-4. Wähle die **Beute des neuen Volks**: eine **Vorhandene leere Beute** oder eine **Neue Beute** mit Nummer, Typ und Bienenstand. Ein Ableger beginnt im Ablegerkasten.
+4. Wähle die **Beute des neuen Volks**: eine **Vorhandene leere Beute** oder eine **Neue Beute** mit Nummer, Typ und Bienenstand. Ein Ableger beginnt im Ablegerkasten. Eine leere Beute, die ein Begattungskästchen einer laufenden Zuchtserie ist, sagt das mit dem Namen der Serie (erweiterte Ansicht); wählen kannst du sie trotzdem, auch beim Anlegen oder Umziehen eines Volks.
 5. Wähle, was das neue Volk **bekam**: **Eine Weiselzelle**, **Eine Königin** (aus der Liste oder neu angelegt) oder **Noch keine Königin**.
 6. Lass **Folgeaufgaben anlegen** eingeschaltet, wenn die App dir Termine setzen soll. Sie nennen das Volk und sind je nach Art nach 3 bis 35 Tagen fällig, zum Beispiel „Prüfen, ob die Königin angenommen wurde“ oder „Nach Eiern schauen“.
 7. **Speichern**. Das neue Volk, die Beute, die Königin, der Eintrag und die Aufgaben entstehen in einem Schritt. Das Muttervolk bleibt unverändert.
@@ -104,7 +104,7 @@ Unter **Zucht** → **Zuchtserien** stehen alle Serien, der neueste Umlarvtag zu
 
 ### Die Seite einer Serie
 
-Die Seite zeigt die Angaben der Serie, den Tag seit dem Umlarven („Tag +5“, davor „in 9 Tagen“), ihre **Aufgaben** nach Datum, jede erledigt oder offen, und ihre **Zählungen**. Ein Tipp auf eine Aufgabe öffnet sie zum Ändern oder Löschen; abgehakt wird sie unter **Fällig**. Eine Aufgabe einer Serie nennt die Serie, ein Tipp führt zu ihr.
+Die Seite zeigt die Angaben der Serie, den Tag seit dem Umlarven („Tag +5“, davor „in 9 Tagen“), ihre **Aufgaben** nach Datum, jede erledigt oder offen, ihre **Zählungen** und ihre **Begattungskästchen**. Ein Tipp auf eine Aufgabe öffnet sie zum Ändern oder Löschen; abgehakt wird sie unter **Fällig**. Eine Aufgabe einer Serie nennt die Serie, ein Tipp führt zu ihr.
 
 Zum Ändern der Serie tippst du oben auf den Stift. Verschiebst du den **Umlarvtag**, wandern die offenen Aufgaben um gleich viele Tage mit; erledigte behalten ihr Datum. Ein neuer Anbrüter oder ein neues Pflegevolk übernimmt die offenen Aufgaben seiner Schritte. Die App sagt dir, wie viele Aufgaben sie geändert hat.
 
@@ -112,10 +112,27 @@ Misslingt eine Serie oder brichst du sie ab, tippe auf **Serie aufgeben**, wähl
 
 <!-- screen: Rearing series page -->
 
+### Begattungskästchen
+
+Auf der Seite einer Serie hältst du fest, welche Zelle oder Königin in welches Begattungskästchen gekommen ist. Ein Kästchen ist entweder eine deiner Beuten vom Typ **Begattungskästchen** oder nur eine freie Nummer mit höchstens 20 Zeichen. Es ist kein Volk und bekommt keine fällige Durchsicht.
+
+1. Öffne die Serie und tippe auf **Begattungskästchen hinzufügen**.
+2. Prüfe **Zelle oder Königin zugesetzt am** (vorgeschlagen ist heute, ein künftiger Tag lässt sich nicht wählen; das Datum kann geleert werden).
+3. Tippe **Freie Nummern** ein, mehrere mit Komma getrennt, oder hake die Beuten unter **Beuten vom Typ Begattungskästchen** an, oder beides.
+4. **Speichern**. Alle Kästchen bekommen denselben Tag und das Ergebnis **Offen**.
+
+<!-- screen: Add mating nucs -->
+
+Ein Tipp auf ein Kästchen ändert seine **Beute** oder **Freie Nummer**, den Tag und das **Ergebnis**: **Offen**, **Legend** oder **Ausgefallen**. **Löschen** nimmt es aus der Serie; seine Beute bleibt. Jede Beute und jede Nummer kommt in einer Serie nur einmal vor; für einen weiteren Durchgang im selben Kästchen trägst du es in die nächste Serie ein. Das Beutensymbol neben einem Kästchen öffnet seine Beute. Die Seite dieser Beute nennt die Serie, solange sie läuft, so führt dich der Scan des Etiketts dorthin.
+
+<!-- screen: Mating nuc -->
+
 ### Zählen und vergleichen
 
 1. Öffne die Serie, tippe oben auf den Stift und trage ein, was du gezählt hast: **Umgelarvte Larven**, **Angenommene Zellen**, **Verdeckelte Zellen**, **Geschlüpfte Königinnen** und **Königinnen in Eilage**. Jede Zahl darf leer bleiben. Keine darf größer sein als die zuletzt davor eingetragene.
 2. **Speichern**.
+
+Sobald eine Serie Begattungskästchen hat, tippst du **Königinnen in Eilage** nicht mehr ein: Die App zählt die Kästchen mit dem Ergebnis **Legend**.
 
 Mit den umgelarvten Larven und den angenommenen Zellen zeigt die Serie die **Annahmequote**, mit den umgelarvten Larven und den Königinnen in Eilage die **Erfolgsquote**, beide in ganzen Prozent. Beide stehen auf der Seite der Serie und in der Liste. Filterst du die Liste nach einem **Jahr**, stehen unter dem Filter die Summen dieses Jahres mit beiden Quoten. Aufgegebene Serien zählen dort nicht mit, und in eine Quote gehen nur die Serien ein, die beide Zahlen haben.
 

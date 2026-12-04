@@ -19,6 +19,9 @@ import de.oswaldpitscheider.hivedirector.core.testing.colony
 import de.oswaldpitscheider.hivedirector.core.testing.queen
 import de.oswaldpitscheider.hivedirector.core.testing.queenAssignment
 import de.oswaldpitscheider.hivedirector.core.testing.treatment
+import de.oswaldpitscheider.hivedirector.core.model.RearingCell
+import de.oswaldpitscheider.hivedirector.core.model.RearingOutcome
+import de.oswaldpitscheider.hivedirector.core.testing.testMeta
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertNull
@@ -260,5 +263,28 @@ class RearingEditViewModelTest {
         val series = rearing.series.value.single()
         assertEquals(listOf(20, 15, 12, 10, 0), listOf(series.grafted, series.accepted, series.capped, series.hatched, series.laying))
         assertEquals("15", viewModel(id).state.value.form.accepted)
+    }
+
+    @Test
+    fun `RS-16 with mating nucs the laying number is counted and not typed`() {
+        val id = saved()
+        rearing.cells.value = listOf(
+            RearingCell(testMeta(), id, label = "1", outcome = RearingOutcome.LAYING),
+            RearingCell(testMeta(), id, label = "2", outcome = RearingOutcome.LAYING),
+        )
+        val viewModel = viewModel(id)
+        assertEquals(2, viewModel.state.value.layingNucs)
+
+        // More laying nucs than hatched queens, and something typed before: neither stops saving.
+        viewModel.change { copy(grafted = "20", hatched = "1", laying = "x") }
+        viewModel.save()
+
+        assertTrue(viewModel.state.value.closed)
+        assertNull(rearing.series.value.single().laying)
+    }
+
+    @Test
+    fun `RS-16 without mating nucs the laying number is typed`() {
+        assertNull(viewModel(saved()).state.value.layingNucs)
     }
 }

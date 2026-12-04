@@ -11,6 +11,8 @@ import de.oswaldpitscheider.hivedirector.core.model.repository.RearingSeriesRequ
 import de.oswaldpitscheider.hivedirector.core.model.repository.RearingUpdate
 import de.oswaldpitscheider.hivedirector.core.model.repository.WriteResult
 import de.oswaldpitscheider.hivedirector.core.model.validation.RearingCountsInput
+import de.oswaldpitscheider.hivedirector.core.model.validation.RearingNucInput
+import de.oswaldpitscheider.hivedirector.core.model.validation.RearingNucsInput
 import de.oswaldpitscheider.hivedirector.core.model.validation.RearingSeriesInput
 import de.oswaldpitscheider.hivedirector.core.model.validation.Validated
 import de.oswaldpitscheider.hivedirector.core.model.validation.ValidationError
@@ -63,8 +65,11 @@ class FakeRearingRepository : RearingRepository {
 
     override suspend fun update(id: UUID, input: RearingSeriesInput): WriteResult<RearingUpdate> {
         val saved = series.value.find { it.meta.id == id } ?: return WriteResult.NotFound
-        val counts = RearingCountsInput(saved.accepted, saved.capped, saved.hatched, saved.laying)
-        return when (val result = input.toEntity(saved.meta.touch(CHANGED_AT, TEST_DEVICE), counts)) {
+        val nucs = cells.value.any { it.seriesId == id }
+        // RS-16: a series with mating nucs keeps no laying number.
+        val counts = RearingCountsInput(saved.accepted, saved.capped, saved.hatched, saved.laying.takeUnless { nucs })
+        val checked = if (nucs) input.copy(counts = input.counts?.copy(laying = null)) else input
+        return when (val result = checked.toEntity(saved.meta.touch(CHANGED_AT, TEST_DEVICE), counts)) {
             is Validated.Invalid -> WriteResult.Rejected(result.errors)
             is Validated.Valid -> {
                 val changed = result.value.copy(
@@ -97,6 +102,37 @@ class FakeRearingRepository : RearingRepository {
         series.value = series.value.filterNot { it.meta.id == id }
         cells.value = cells.value.filterNot { it.seriesId == id }
         deleteOpenTasks(id)
+        return WriteResult.Saved(Unit)
+    }
+
+    override suspend fun addCells(seriesId: UUID, input: RearingNucsInput): WriteResult<List<RearingCell>> {
+        val saved = series.value.find { it.meta.id == seriesId } ?: return WriteResult.NotFound
+        val others = cells.value.filter { it.seriesId == seriesId }
+        return when (val result = input.toEntities({ testMeta() }, seriesId, TODAY, others)) {
+            is Validated.Invalid -> WriteResult.Rejected(result.errors)
+            is Validated.Valid -> {
+                cells.value = cells.value + result.value
+                if (saved.laying != null) replace(saved.copy(meta = saved.meta.touch(CHANGED_AT, TEST_DEVICE), laying = null))
+                WriteResult.Saved(result.value)
+            }
+        }
+    }
+
+    override suspend fun updateCell(id: UUID, input: RearingNucInput): WriteResult<RearingCell> {
+        val saved = cells.value.find { it.meta.id == id } ?: return WriteResult.NotFound
+        val others = cells.value.filter { it.seriesId == saved.seriesId }
+        return when (val result = input.toEntity(saved.meta.touch(CHANGED_AT, TEST_DEVICE), saved.seriesId, TODAY, others, saved)) {
+            is Validated.Invalid -> WriteResult.Rejected(result.errors)
+            is Validated.Valid -> {
+                cells.value = cells.value.map { if (it.meta.id == id) result.value else it }
+                WriteResult.Saved(result.value)
+            }
+        }
+    }
+
+    override suspend fun deleteCell(id: UUID): WriteResult<Unit> {
+        if (cells.value.none { it.meta.id == id }) return WriteResult.NotFound
+        cells.value = cells.value.filterNot { it.meta.id == id }
         return WriteResult.Saved(Unit)
     }
 

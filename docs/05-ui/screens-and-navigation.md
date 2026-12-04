@@ -63,6 +63,10 @@ flowchart LR
     series --> spage["Rearing series page"]
     series -- add --> sedit["Rearing series edit"]
     spage --> sedit
+    spage -- add --> nadd["Add mating nucs"]
+    spage --> nuc["Mating nuc"]
+    spage -- hive --> hdetail
+    hdetail -- mating nuc --> spage
     spage -- task --> redit
     redit -- series --> spage
     cdetail --> move["Move colony"]
@@ -140,7 +144,7 @@ flowchart LR
 | Feedings | Colony detail (the line "Fed in <year>") | The feedings of the colony, newest first, grouped by year with the sum per feed and unit in the heading | FD-11 |
 | Treatment edit | Colony detail (treat, an entry of the treatments, or a quick action without withdrawal days) | Start date, end date, product, dose, withdrawal days (empty, number pad, filled only from a template that holds them), person (this device's person for a new one), notes; delete for an existing treatment | RM-10–RM-12, RM-14, RM-15, WA-02, TP-11 |
 | Hive list | More | List with status and current colony, add hive, "Labels in advance" as a symbol in the top bar (LF-20), multi-select for labels (long press, or "Select all shown" with the apiary filter), labels in advance; the type of each hive; search, apiary filter and type filter; trash symbol while selecting | HM-10, HM-15, HM-34, LO-06, LO-07, LO-13, HT-07, HT-08, LF-21 |
-| Hive detail | Hive list, scan (empty hive) | Current apiary, current colony, placement history, history of apiaries, status; migrate; for an empty hive "Put in colony": a new colony (colony edit) or an existing colony without a hive (put in colony); after a scan a notice when no colony lives in it (IN-09) or the label shows an old number (QR-23); placement history and history of apiaries show the latest three entries, "Show all" the rest (HM-43) | HM-14–16, HM-18, HM-34, HM-39, IN-09, QR-23, WA-11, WA-13, HM-43, HT-07 |
+| Hive detail | Hive list, scan (empty hive) | Current apiary, current colony, placement history, history of apiaries, status; for a mating nuc of a running series its name, which opens the series (extended view); migrate; for an empty hive "Put in colony": a new colony (colony edit) or an existing colony without a hive (put in colony); after a scan a notice when no colony lives in it (IN-09) or the label shows an old number (QR-23); placement history and history of apiaries show the latest three entries, "Show all" the rest (HM-43) | HM-14–16, HM-18, HM-34, HM-39, IN-09, QR-23, WA-11, WA-13, HM-43, HT-07, RS-15 |
 | Put in colony | Hive detail (put in colony, an existing colony) | The hive, an active colony without a hive picked from a list, the date (today, not in the future) | HM-39, HM-36 |
 | Hive edit | Hive list/detail | Number, name, type (predefined, own, none), status, notes; the apiary only for a new hive, an existing one migrates (WA-13) | HM-10–12, HM-17, WA-13, HT-01–03, HT-06 |
 | Label export | Hive list (selection, or "labels in advance") | For labels in advance: prefix, number range and hive type; preview of the label pages in the label design, built in the background with a progress indicator; share or save the PDF, with a progress indicator while it is written | QR-10, QR-13, QR-15–17, QR-19, LS-04, QR-28, QR-31–33, QR-35–38, QR-48, QR-52, QR-53 |
@@ -164,6 +168,8 @@ flowchart LR
 | Rearing series | Breeding (module "Rearing series") | M43: the series newest first with day of grafting, breeder queen, starter, finisher and counts; filter by year with totals; "+" adds a series with its steps | RS-02, RS-03, RS-05, RS-13 |
 | Rearing series edit | Rearing series ("+"), the pencil of the rearing series page | M43: name, day of grafting, breeder queen (own or typed), starter, finisher, larvae grafted, notes; a new series also its steps with their dates, each switched off or moved by days; a saved one without the steps, with delete; after moving the day of grafting or changing starter or finisher the number of changed tasks | RS-01, RS-05, RS-06, RS-07, RS-08 |
 | Rearing series page | Rearing series, a task of a series, the hive of a mating nuc, a queen made from it | M43: data, day since grafting, tasks by date, counts and rates, mating nucs, "Create queens"; "Call off series" with a date after a confirmation | RS-04, RS-08, RS-12, RS-14, RS-17 |
+| Add mating nucs | Rearing series page | M43: the day the cell or queen was given (today proposed), free numbers separated by commas and the free hives of the type mating nuc, several at once | RS-14 |
+| Mating nuc | Rearing series page (a nuc) | M43: hive or free number, day given, outcome open, laying or failed; remove after a confirmation | RS-14, RS-16 |
 | Mating stations | Breeding (module "Mating stations"), a series with a station | M43: the stations with number, drone colony and season; the page with opening times, meeting point, fee, warden and rules; "+" adds one | RS-23, RS-25, RS-26 |
 | Formation | Formed colonies, colony detail | Date, notes, combs and source can be changed; kind, mother colony and queen are shown; Delete after a confirmation | CF-09, CF-13 |
 | Queen page | Queens, queen section of the colony detail | Year with marking colour, number, breed, line, origin, marked, clipped, status with its date, mother and father, mating, notes; the pedigree up to 5 generations (QN-08); the colonies she headed with their dates; the yield of those colonies in the years she headed them (BT-08), the Varroa tests of those colonies on the days she headed them and the breeding exclusion of her colony (BT-11, BT-12); pencil in the top bar for the form; "Assign to colony" (moving her if she heads one, QN-12) and "End assignment" with the status that follows (QN-13) | QN-02, QN-03, QN-08, QN-11, QN-12, QN-13 |

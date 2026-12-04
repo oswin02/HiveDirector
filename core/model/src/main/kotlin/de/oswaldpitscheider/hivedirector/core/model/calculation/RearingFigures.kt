@@ -1,5 +1,7 @@
 package de.oswaldpitscheider.hivedirector.core.model.calculation
 
+import de.oswaldpitscheider.hivedirector.core.model.RearingCell
+import de.oswaldpitscheider.hivedirector.core.model.RearingOutcome
 import de.oswaldpitscheider.hivedirector.core.model.RearingSeries
 
 /** RS-13: the numbers of several series added up, each null when no series has it, and the rates over them. */
@@ -15,6 +17,15 @@ data class RearingTotals(
 
 /** Rates and totals of rearing series (RS-12, RS-13). */
 object RearingFigures {
+    /**
+     * RS-16: [series] with the laying queens as they count: the mating nucs among [cells] with that outcome when it has
+     * nucs, the typed number otherwise. Rates and totals are taken from the result.
+     */
+    fun withNucs(series: RearingSeries, cells: List<RearingCell>): RearingSeries {
+        val own = cells.filter { it.seriesId == series.meta.id }
+        return if (own.isEmpty()) series else series.copy(laying = own.count { it.outcome == RearingOutcome.LAYING })
+    }
+
     /** RS-12: accepted of grafted in percent, or null. */
     fun acceptanceRate(series: RearingSeries): Int? = percent(series.accepted, series.grafted)
 

@@ -6,6 +6,9 @@ import de.oswaldpitscheider.hivedirector.core.testing.FakeRearingRepository
 import de.oswaldpitscheider.hivedirector.core.testing.MainDispatcherExtension
 import de.oswaldpitscheider.hivedirector.core.testing.colony
 import de.oswaldpitscheider.hivedirector.core.testing.queen
+import de.oswaldpitscheider.hivedirector.core.model.RearingCell
+import de.oswaldpitscheider.hivedirector.core.model.RearingOutcome
+import de.oswaldpitscheider.hivedirector.core.testing.testMeta
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Test
@@ -89,5 +92,21 @@ class RearingListViewModelTest {
         viewModel.setYear(2025)
 
         assertNull(viewModel.state.value.totals)
+    }
+
+    @Test
+    fun `RS-16 the list, its totals and rates count the laying mating nucs of a series that has nucs`() {
+        val first = series("2026-3", "2026-07-01").copy(grafted = 10, laying = 9)
+        rearing.series.value = listOf(first)
+        rearing.cells.value = listOf(
+            RearingCell(testMeta(), first.meta.id, label = "1", outcome = RearingOutcome.LAYING),
+            RearingCell(testMeta(), first.meta.id, label = "2"),
+        )
+        val viewModel = viewModel()
+        viewModel.setYear(2026)
+
+        assertEquals(10, viewModel.state.value.rows.single().successRate)
+        assertEquals(listOf(CountKind.GRAFTED to 10, CountKind.LAYING to 1), viewModel.state.value.totals?.counts)
+        assertEquals(10, viewModel.state.value.totals?.successRate)
     }
 }

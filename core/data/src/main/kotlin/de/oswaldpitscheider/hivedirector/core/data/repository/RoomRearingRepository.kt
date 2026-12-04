@@ -7,6 +7,7 @@ import de.oswaldpitscheider.hivedirector.core.data.db.toEntity
 import de.oswaldpitscheider.hivedirector.core.model.Clock
 import de.oswaldpitscheider.hivedirector.core.model.ColonyStatus
 import de.oswaldpitscheider.hivedirector.core.model.DeviceIdProvider
+import de.oswaldpitscheider.hivedirector.core.model.HiveType
 import de.oswaldpitscheider.hivedirector.core.model.IdGenerator
 import de.oswaldpitscheider.hivedirector.core.model.RearingCell
 import de.oswaldpitscheider.hivedirector.core.model.RearingSeries
@@ -18,15 +19,17 @@ import de.oswaldpitscheider.hivedirector.core.model.repository.RearingSeriesRequ
 import de.oswaldpitscheider.hivedirector.core.model.repository.RearingUpdate
 import de.oswaldpitscheider.hivedirector.core.model.repository.WriteResult
 import de.oswaldpitscheider.hivedirector.core.model.validation.RearingCountsInput
+import de.oswaldpitscheider.hivedirector.core.model.validation.RearingNucInput
+import de.oswaldpitscheider.hivedirector.core.model.validation.RearingNucsInput
 import de.oswaldpitscheider.hivedirector.core.model.validation.RearingSeriesInput
 import de.oswaldpitscheider.hivedirector.core.model.validation.TaskInput
 import de.oswaldpitscheider.hivedirector.core.model.validation.Validated
 import de.oswaldpitscheider.hivedirector.core.model.validation.ValidationError
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.map
 import java.time.LocalDate
 import java.util.UUID
 import javax.inject.Inject
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
 
 /** RS-01 to RS-09: the rearing series, their mating nucs and their tasks (ADR 0112). */
 class RoomRearingRepository @Inject constructor(
@@ -85,8 +88,11 @@ class RoomRearingRepository @Inject constructor(
         return db.withTransaction {
             val row = rearing.findSeriesLive(id) ?: return@withTransaction WriteResult.NotFound
             val saved = row.toDomain()
-            val counts = RearingCountsInput(saved.accepted, saved.capped, saved.hatched, saved.laying)
-            val checked = validate(input, input.toEntity(stamp.touch(saved.meta), counts), saved).keeping {
+            // RS-16: with mating nucs their outcomes count, so no laying number is kept or checked.
+            val nucs = rearing.findCells(id).isNotEmpty()
+            val counts = RearingCountsInput(saved.accepted, saved.capped, saved.hatched, saved.laying.takeUnless { nucs })
+            val typed = if (nucs) input.copy(counts = input.counts?.copy(laying = null)) else input
+            val checked = validate(input, typed.toEntity(stamp.touch(saved.meta), counts), saved).keeping {
                 it.copy(
                     steps = saved.steps,
                     matingStationId = saved.matingStationId, matingStationName = saved.matingStationName, droneColony = saved.droneColony,
@@ -140,6 +146,50 @@ class RoomRearingRepository @Inject constructor(
             deleteOpenTasks(id, stamp)
             WriteResult.Saved(Unit)
         }
+    }
+
+    override suspend fun addCells(seriesId: UUID, input: RearingNucsInput): WriteResult<List<RearingCell>> {
+        val stamp = stamp(clock, devices)
+        return db.withTransaction {
+            val row = rearing.findSeriesLive(seriesId) ?: return@withTransaction WriteResult.NotFound
+            val others = rearing.findCells(seriesId).map { it.toDomain() }
+            val checked = input.toEntities({ stamp.newMeta(ids) }, seriesId, stamp.today(zones.zone()), others)
+                .withHiveRules(input.hiveIds)
+            checked.saveWith { cells ->
+                for (cell in cells) rearing.insertCell(cell.toEntity(syncedVersion = null))
+                // RS-16: the outcomes of the nucs count from now on.
+                val saved = row.toDomain()
+                if (saved.laying != null) rearing.updateSeries(saved.copy(meta = stamp.touch(saved.meta), laying = null).toEntity(row.meta.syncedVersion))
+            }
+        }
+    }
+
+    override suspend fun updateCell(id: UUID, input: RearingNucInput): WriteResult<RearingCell> {
+        val stamp = stamp(clock, devices)
+        return db.withTransaction {
+            val row = rearing.findCellLive(id) ?: return@withTransaction WriteResult.NotFound
+            val saved = row.toDomain()
+            val others = rearing.findCells(saved.seriesId).map { it.toDomain() }
+            input.toEntity(stamp.touch(saved.meta), saved.seriesId, stamp.today(zones.zone()), others, saved)
+                .withHiveRules(listOfNotNull(input.hiveId?.takeIf { it != saved.hiveId }))
+                .saveWith { rearing.updateCell(it.toEntity(row.meta.syncedVersion)) }
+        }
+    }
+
+    override suspend fun deleteCell(id: UUID): WriteResult<Unit> {
+        val stamp = stamp(clock, devices)
+        return db.withTransaction {
+            val row = rearing.findCellLive(id) ?: return@withTransaction WriteResult.NotFound
+            val saved = row.toDomain()
+            rearing.updateCell(saved.copy(meta = stamp.delete(saved.meta)).toEntity(row.meta.syncedVersion))
+            WriteResult.Saved(Unit)
+        }
+    }
+
+    /** RS-14, HT-02: the [chosen] hives are hives of the type mating nuc. */
+    private suspend fun <T> Validated<T>.withHiveRules(chosen: List<UUID>): Validated<T> {
+        val invalid = chosen.any { db.hiveDao().findLive(it)?.toDomain()?.type != HiveType.MATING_NUC }
+        return withRules { if (invalid) add(ValidationError.REARING_NUC_HIVE_INVALID) }
     }
 
     private suspend fun deleteOpenTasks(seriesId: UUID, stamp: RecordStamp) {

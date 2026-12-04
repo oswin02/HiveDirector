@@ -20,12 +20,14 @@ How to write entries (docs/04-architecture/tech-stack-and-build.md#release-notes
 
 #### Neu
 - **Zuchtserien** im Bereich **Zucht** (erweiterte Ansicht): Du trägst den Umlarvtag ein, siehst alle Termine der Serie und bekommst für jeden Schritt eine Aufgabe, vom Vorbereiten des Pflegevolks bis zum Prüfen auf Eier. Schritte lassen sich abschalten und um Tage verschieben. Verschiebst du den Umlarvtag, wandern die offenen Aufgaben mit. Eine Serie kannst du aufgeben oder löschen.
+- **Begattungskästchen** in der Zuchtserie: Du fügst mehrere auf einmal hinzu, als Beuten vom Typ Begattungskästchen oder mit freien Nummern, mit dem Tag des Zusetzens, und hältst fest, ob sie offen, legend oder ausgefallen sind; die legenden Königinnen werden daraus gezählt. Die Seite der Beute eines Kästchens führt zu ihrer Serie, und wo du eine leere Beute für ein Volk wählst, steht dabei, wenn sie gerade als Begattungskästchen dient.
 - **Zählen in der Zuchtserie**: Du trägst angenommene, verdeckelte, geschlüpfte und legende Königinnen ein und siehst Annahme- und Erfolgsquote, bei der Wahl eines Jahres auch die Summen. Die App weist dich darauf hin, wenn Anbrüter oder Pflegevolk nicht aktiv sind, eine Behandlung oder Wartezeit in die Zuchttage fällt oder das Volk der Zuchtmutter von der Zucht ausgeschlossen ist.
 
 ### English
 
 #### New
 - **Rearing series** in the area **Breeding** (extended view): enter the day of grafting, see every date of the series and get a task for each step, from preparing the finisher to looking for eggs. Steps can be switched off and moved by days. If you move the day of grafting, the open tasks move with it. A series can be called off or deleted.
+- **Mating nucs** in a rearing series: add several at once, as hives of the type mating nuc or with free numbers, with the day the cell or queen was given, and note whether each is open, laying or failed; the laying queens are counted from them. The page of a nuc's hive leads to its series, and where you choose an empty hive for a colony it says when the hive is serving as a mating nuc.
 - **Counting in a rearing series**: enter the cells accepted and capped and the queens hatched and laying, and see the acceptance and success rate, and the totals when you choose a year. The app points out when the starter or finisher is not active, a treatment or withdrawal period falls into the rearing days, or the colony of the breeder queen is excluded from breeding.
 
 ## [0.39.0] – 2026-12-03

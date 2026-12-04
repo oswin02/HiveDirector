@@ -90,6 +90,8 @@ Die Seite zeigt, wo die Beute steht, welches Volk darin wohnt und welche Völker
 
 <!-- screen: Hive detail -->
 
+Ist die Beute ein Begattungskästchen einer laufenden Zuchtserie, nennt ihre Seite auch die Serie, und ein Tipp öffnet sie (erweiterte Ansicht).
+
 Ist die Beute leer, setzt **Volk einsetzen** ein neues Volk hinein oder ein vorhandenes Volk, das noch keine Beute hat.
 
 <!-- screen: Put in colony -->

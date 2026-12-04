@@ -86,7 +86,7 @@ internal fun RearingEditScreen(
                 error = messages[RearingField.GRAFTED],
                 wholeNumber = true,
             )
-            if (!state.isNew) LaterCounts(form, update, messages)
+            if (!state.isNew) LaterCounts(form, state.layingNucs, update, messages)
             FormTextField(stringResource(R.string.rearing_notes), form.notes, { update(form.copy(notes = it)) }, singleLine = false)
             if (state.isNew) Steps(state.steps, viewModel, messages[RearingField.STEPS])
             FormActions(viewModel::save, onDelete = if (state.isNew) null else viewModel::requestDelete)
@@ -111,14 +111,19 @@ internal fun RearingEditScreen(
 
 /** RS-12: what became of the larvae of a saved series. */
 @Composable
-private fun LaterCounts(form: RearingForm, update: (RearingForm) -> Unit, messages: Map<RearingField, String>) {
+private fun LaterCounts(form: RearingForm, layingNucs: Int?, update: (RearingForm) -> Unit, messages: Map<RearingField, String>) {
     @Composable
     fun field(label: Int, value: String, field: RearingField, change: (String) -> RearingForm) =
         FormTextField(stringResource(label), value, { update(change(it)) }, error = messages[field], wholeNumber = true)
     field(R.string.rearing_accepted, form.accepted, RearingField.ACCEPTED) { form.copy(accepted = it) }
     field(R.string.rearing_capped, form.capped, RearingField.CAPPED) { form.copy(capped = it) }
     field(R.string.rearing_hatched, form.hatched, RearingField.HATCHED) { form.copy(hatched = it) }
-    field(R.string.rearing_laying, form.laying, RearingField.LAYING) { form.copy(laying = it) }
+    // RS-16: with mating nucs their outcomes count.
+    if (layingNucs == null) {
+        field(R.string.rearing_laying, form.laying, RearingField.LAYING) { form.copy(laying = it) }
+    } else {
+        Text(stringResource(R.string.rearing_laying_nucs, layingNucs), style = MaterialTheme.typography.bodyMedium)
+    }
 }
 
 /** RS-11: the colony of the breeder queen is excluded from breeding, with the reason (BT-12). */

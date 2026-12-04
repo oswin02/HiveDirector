@@ -4,6 +4,8 @@ import de.oswaldpitscheider.hivedirector.core.model.RearingCell
 import de.oswaldpitscheider.hivedirector.core.model.RearingSeries
 import de.oswaldpitscheider.hivedirector.core.model.RearingStep
 import de.oswaldpitscheider.hivedirector.core.model.Task
+import de.oswaldpitscheider.hivedirector.core.model.validation.RearingNucInput
+import de.oswaldpitscheider.hivedirector.core.model.validation.RearingNucsInput
 import de.oswaldpitscheider.hivedirector.core.model.validation.RearingSeriesInput
 import kotlinx.coroutines.flow.Flow
 import java.time.LocalDate
@@ -45,7 +47,10 @@ interface RearingRepository {
     /** RS-06: saves the series and the tasks of its steps in one transaction. */
     suspend fun create(request: RearingSeriesRequest): WriteResult<RearingSeries>
 
-    /** RS-07: saves the series and moves its open tasks. The steps, the station and the cancel date stay, as do counts the input does not name. */
+    /**
+     * RS-07: saves the series and moves its open tasks. The steps, the station and the cancel date stay, as do counts the
+     * input does not name. A series with mating nucs keeps no laying number (RS-16).
+     */
     suspend fun update(id: UUID, input: RearingSeriesInput): WriteResult<RearingUpdate>
 
     /** RS-08: cancels the series on [date], which is not in the future, and deletes its open tasks. */
@@ -53,4 +58,13 @@ interface RearingRepository {
 
     /** RS-08: deletes the series with its open tasks and mating nucs; done tasks and queens stay. */
     suspend fun delete(id: UUID): WriteResult<Unit>
+
+    /** RS-14: adds mating nucs to a series, all or none. The typed laying number of the series goes (RS-16). */
+    suspend fun addCells(seriesId: UUID, input: RearingNucsInput): WriteResult<List<RearingCell>>
+
+    /** RS-14: changes a mating nuc; it stays in its series and keeps its queen. */
+    suspend fun updateCell(id: UUID, input: RearingNucInput): WriteResult<RearingCell>
+
+    /** RS-14: removes a mating nuc from its series. */
+    suspend fun deleteCell(id: UUID): WriteResult<Unit>
 }

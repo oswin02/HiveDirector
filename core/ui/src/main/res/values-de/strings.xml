@@ -100,4 +100,5 @@
     <string name="core_ui_nearby_why_title">Bienenstand in der Nähe suchen?</string>
     <string name="core_ui_nearby_why">Um den Bienenstand zu finden, an dem du stehst, fragt HiveDirector nach dem Standort deines Handys. Er wird nur verwendet, wenn du auf „Bienenstand in der Nähe“ tippst, nie im Hintergrund, und nicht gespeichert.</string>
     <string name="core_ui_nearby_continue">Weiter</string>
+    <string name="core_ui_hive_mating_nuc_of">%1$s · Begattungskästchen von %2$s</string>
 </resources>

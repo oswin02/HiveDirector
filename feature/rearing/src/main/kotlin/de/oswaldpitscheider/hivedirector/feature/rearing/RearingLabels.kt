@@ -1,5 +1,6 @@
 package de.oswaldpitscheider.hivedirector.feature.rearing
 
+import de.oswaldpitscheider.hivedirector.core.model.RearingOutcome
 import androidx.annotation.StringRes
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
@@ -63,6 +64,22 @@ internal fun breederText(breeder: Breeder): String = when (breeder) {
 internal fun seriesColonyText(colony: SeriesColony): String =
     if (colony.deleted) stringResource(R.string.rearing_colony_deleted) else colonyLabel(colony.name)
 
+/** RS-14. */
+@StringRes
+internal fun RearingOutcome.label(): Int = when (this) {
+    RearingOutcome.OPEN -> R.string.rearing_outcome_open
+    RearingOutcome.LAYING -> R.string.rearing_outcome_laying
+    RearingOutcome.FAILED -> R.string.rearing_outcome_failed
+}
+
+/** RS-14, SA-13: a nuc by its hive or its free number. */
+@Composable
+internal fun nucText(name: NucName): String = when (name) {
+    is NucName.InHive -> name.name
+    is NucName.Number -> stringResource(R.string.rearing_nuc_number_value, name.label)
+    NucName.DeletedHive -> stringResource(R.string.rearing_nuc_hive_deleted)
+}
+
 /** RS-12: the entered numbers in one line. */
 @Composable
 internal fun countsText(counts: List<Pair<CountKind, Int>>): String =
@@ -109,5 +126,12 @@ internal fun ValidationError.message(): Int = when (this) {
     ValidationError.REARING_HATCHED_OUT_OF_RANGE, ValidationError.REARING_LAYING_OUT_OF_RANGE,
     -> R.string.rearing_error_count
     ValidationError.NUMBER_INVALID_FORMAT -> R.string.rearing_error_number
+    ValidationError.REARING_NUC_MISSING -> R.string.rearing_error_nuc_missing
+    ValidationError.REARING_NUC_HIVE_AND_NUMBER -> R.string.rearing_error_nuc_both
+    ValidationError.REARING_NUC_NUMBER_TOO_LONG -> R.string.rearing_error_nuc_long
+    ValidationError.REARING_NUC_HIVE_INVALID -> R.string.rearing_error_nuc_hive_invalid
+    ValidationError.REARING_NUC_HIVE_USED -> R.string.rearing_error_nuc_hive_used
+    ValidationError.REARING_NUC_NUMBER_USED -> R.string.rearing_error_nuc_number_used
+    ValidationError.DATE_IN_FUTURE -> R.string.rearing_error_future
     else -> UiR.string.core_ui_error_generic
 }

@@ -100,4 +100,5 @@
     <string name="core_ui_nearby_why_title">Find the apiary nearby?</string>
     <string name="core_ui_nearby_why">To find the apiary you are standing at, HiveDirector asks for your phone\'s location. It is used only when you tap \"Apiary nearby\", never in the background, and it is not stored.</string>
     <string name="core_ui_nearby_continue">Continue</string>
+    <string name="core_ui_hive_mating_nuc_of">%1$s · mating nuc of %2$s</string>
 </resources>

@@ -14,6 +14,11 @@ import de.oswaldpitscheider.hivedirector.core.testing.TODAY
 import de.oswaldpitscheider.hivedirector.core.testing.colony
 import de.oswaldpitscheider.hivedirector.core.testing.testMeta
 import de.oswaldpitscheider.hivedirector.core.testing.treatment
+import de.oswaldpitscheider.hivedirector.core.model.HiveType
+import de.oswaldpitscheider.hivedirector.core.model.RearingCell
+import de.oswaldpitscheider.hivedirector.core.model.RearingOutcome
+import de.oswaldpitscheider.hivedirector.core.testing.FakeHiveRepository
+import de.oswaldpitscheider.hivedirector.core.testing.hive
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
@@ -32,10 +37,12 @@ class RearingSeriesViewModelTest {
     private val queens = FakeQueenRepository()
     private val colonies = FakeColonyRepository()
     private val treatments = FakeTreatmentRepository()
+    private val hives = FakeHiveRepository()
     private val linde = colony("Linde")
     private val series = series("2026-1", "2026-10-26").copy(starterColonyId = linde.meta.id, grafted = 12, notes = "Regen")
 
     init {
+        hives.hives.value = emptyList()
         colonies.colonies.value = listOf(linde)
         rearing.series.value = listOf(series)
         rearing.tasks.value = listOf(
@@ -44,7 +51,7 @@ class RearingSeriesViewModelTest {
         )
     }
 
-    private fun viewModel(id: UUID = series.meta.id) = RearingSeriesViewModel(id, rearing, queens, colonies, treatments, TEST_CLOCK, TEST_ZONE)
+    private fun viewModel(id: UUID = series.meta.id) = RearingSeriesViewModel(id, rearing, queens, colonies, hives, treatments, TEST_CLOCK, TEST_ZONE)
 
     @Test
     fun `RS-04 the page shows the data, the day since grafting, the tasks by date with done and open, and the counts`() {
@@ -116,5 +123,51 @@ class RearingSeriesViewModelTest {
 
         assertEquals(75, shown.acceptanceRate)
         assertNull(shown.successRate)
+    }
+
+    @Test
+    fun `RS-04 RS-14 the page lists the mating nucs with their hive or number, day and outcome`() {
+        val box = hive("BK-1", type = HiveType.MATING_NUC)
+        hives.hives.value = listOf(box)
+        val inHive = RearingCell(testMeta(), series.meta.id, hiveId = box.meta.id, givenDate = TODAY, outcome = RearingOutcome.LAYING)
+        val numbered = RearingCell(testMeta(), series.meta.id, label = "7")
+        val goneHive = RearingCell(testMeta(), series.meta.id, hiveId = UUID(0, 99))
+        rearing.cells.value = listOf(inHive, numbered, goneHive)
+
+        val nucs = checkNotNull(viewModel().state.value.page).nucs
+
+        assertEquals(
+            listOf(NucName.InHive(box.meta.id, "BK-1"), NucName.Number("7"), NucName.DeletedHive),
+            nucs.map { it.name },
+        )
+        assertEquals(listOf(TODAY, null, null), nucs.map { it.givenDate })
+        assertEquals(listOf(RearingOutcome.LAYING, RearingOutcome.OPEN, RearingOutcome.OPEN), nucs.map { it.outcome })
+    }
+
+    @Test
+    fun `RS-14 a long list of mating nucs shows 20 until all are asked for`() {
+        rearing.cells.value = (1..25).map { RearingCell(testMeta(), series.meta.id, label = "$it") }
+        val viewModel = viewModel()
+        assertEquals(20, viewModel.state.value.page?.nucs?.size)
+        assertEquals(true, viewModel.state.value.page?.moreNucs)
+
+        viewModel.showAllNucs()
+
+        assertEquals(25, viewModel.state.value.page?.nucs?.size)
+        assertEquals(false, viewModel.state.value.page?.moreNucs)
+    }
+
+    @Test
+    fun `RS-16 with mating nucs the page counts the laying ones, also for the rate`() {
+        rearing.series.value = listOf(series.copy(laying = 11))
+        rearing.cells.value = listOf(
+            RearingCell(testMeta(), series.meta.id, label = "1", outcome = RearingOutcome.LAYING),
+            RearingCell(testMeta(), series.meta.id, label = "2", outcome = RearingOutcome.FAILED),
+        )
+
+        val shown = checkNotNull(viewModel().state.value.page).series
+
+        assertEquals(listOf(CountKind.GRAFTED to 12, CountKind.LAYING to 1), shown.counts)
+        assertEquals(8, shown.successRate)
     }
 }

@@ -1,5 +1,6 @@
 package de.oswaldpitscheider.hivedirector.feature.hives.colony
 
+import de.oswaldpitscheider.hivedirector.core.ui.component.hiveChoiceName
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
@@ -76,7 +77,7 @@ internal fun ColonyEditScreen(
                 HivePicker(
                     label = stringResource(R.string.hives_colony_hive_optional),
                     options = listOf<Pair<UUID?, String>>(null to stringResource(R.string.hives_colony_no_hive)) +
-                        state.freeHives.map { it.id to it.name },
+                        state.freeHives.map { it.id to hiveChoiceName(it.name, it.matingNucOf) },
                     selected = form.hiveId,
                     onSelect = { update(form.copy(hiveId = it)) },
                     onScan = onScanHive,

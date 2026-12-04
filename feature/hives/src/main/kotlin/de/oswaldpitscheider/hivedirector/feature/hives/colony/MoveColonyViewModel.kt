@@ -1,5 +1,7 @@
 package de.oswaldpitscheider.hivedirector.feature.hives.colony
 
+import de.oswaldpitscheider.hivedirector.core.model.calculation.seriesNames
+import de.oswaldpitscheider.hivedirector.core.model.HivesInRearing
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.assisted.Assisted
@@ -58,6 +60,7 @@ class MoveColonyViewModel @AssistedInject constructor(
     private val colonies: ColonyRepository,
     hives: HiveRepository,
     private val picked: PickedHive,
+    inRearing: HivesInRearing,
     clock: Clock,
     zones: TimeZoneProvider,
 ) : ViewModel() {
@@ -91,10 +94,10 @@ class MoveColonyViewModel @AssistedInject constructor(
             val current = Placements.currentHive(id, colonies.observePlacements(id).first())
             placed = current != null
             _state.update { it.copy(colonyName = colonies.observeDisplayNames().first()[id]) }
-            combine(hives.observeAll(), colonies.observeOpenPlacements()) { hiveList, open ->
+            combine(hives.observeAll(), colonies.observeOpenPlacements(), inRearing.observe()) { hiveList, open, nucs ->
                 val free = hiveList
                     .filter { it.status == HiveStatus.ACTIVE && Placements.currentColony(it.meta.id, open) == null }
-                    .map { HiveOption(it.meta.id, it.displayName) }
+                    .map { HiveOption(it.meta.id, it.displayName, nucs[it.meta.id].seriesNames()) }
                 free to hiveList.find { it.meta.id == current }?.displayName
             }.collect { (free, currentName) ->
                 _state.update { it.copy(loading = false, freeHives = free, currentHiveName = currentName) }

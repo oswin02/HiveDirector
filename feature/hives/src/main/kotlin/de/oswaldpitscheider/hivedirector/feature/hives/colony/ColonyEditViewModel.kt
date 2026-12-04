@@ -1,5 +1,7 @@
 package de.oswaldpitscheider.hivedirector.feature.hives.colony
 
+import de.oswaldpitscheider.hivedirector.core.model.calculation.seriesNames
+import de.oswaldpitscheider.hivedirector.core.model.HivesInRearing
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.assisted.Assisted
@@ -45,7 +47,8 @@ data class ColonyForm(
 /** Fields that can show an error message. */
 enum class ColonyField { NAME, INTERVAL, HIVE }
 
-data class HiveOption(val id: UUID, val name: String)
+/** [matingNucOf] names the running series the hive is a mating nuc of; it can still be chosen (RS-33). */
+data class HiveOption(val id: UUID, val name: String, val matingNucOf: String? = null)
 
 
 data class ColonyEditState(
@@ -76,6 +79,7 @@ class ColonyEditViewModel @AssistedInject constructor(
     private val colonies: ColonyRepository,
     hives: HiveRepository,
     private val picked: PickedHive,
+    inRearing: HivesInRearing,
 ) : ViewModel() {
 
     @AssistedFactory
@@ -106,10 +110,10 @@ class ColonyEditViewModel @AssistedInject constructor(
             }
         }
         viewModelScope.launch {
-            combine(hives.observeAll(), colonies.observeOpenPlacements()) { hiveList, open ->
+            combine(hives.observeAll(), colonies.observeOpenPlacements(), inRearing.observe()) { hiveList, open, nucs ->
                 hiveList
                     .filter { it.status == HiveStatus.ACTIVE && Placements.currentColony(it.meta.id, open) == null }
-                    .map { HiveOption(it.meta.id, it.displayName) }
+                    .map { HiveOption(it.meta.id, it.displayName, nucs[it.meta.id].seriesNames()) }
             }.collect { free -> _state.update { it.copy(freeHives = free) } }
         }
         if (id != null) {

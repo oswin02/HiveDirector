@@ -1,5 +1,6 @@
 package de.oswaldpitscheider.hivedirector.feature.formation
 
+import de.oswaldpitscheider.hivedirector.core.ui.component.hiveChoiceName
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -123,7 +124,7 @@ internal fun FormationEditScreen(
                     } else {
                         PickerField(
                             label = stringResource(R.string.formation_hive_choose),
-                            options = listOf<Pair<UUID?, String>>(null to "") + state.freeHives.map { it.id to it.name },
+                            options = listOf<Pair<UUID?, String>>(null to "") + state.freeHives.map { it.id to hiveChoiceName(it.name, it.matingNucOf) },
                             selected = form.hiveId,
                             onSelect = { viewModel.update(form.copy(hiveId = it)) },
                             error = error(FormationField.HIVE),

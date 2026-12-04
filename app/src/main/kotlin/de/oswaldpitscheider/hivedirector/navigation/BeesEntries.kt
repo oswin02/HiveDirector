@@ -1,5 +1,7 @@
 package de.oswaldpitscheider.hivedirector.navigation
 
+import de.oswaldpitscheider.hivedirector.feature.rearing.RearingSeriesRoute
+import de.oswaldpitscheider.hivedirector.feature.rearing.HiveRearingSeries
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
 import de.oswaldpitscheider.hivedirector.core.model.TaskSubject
@@ -111,6 +113,8 @@ internal fun EntryProviderScope<NavKey>.beesAreaEntries(backStack: AppBackStack,
         ),
         beesSwitch = { BeesSwitch(selected(), onSelect = backStack::select) },
         formColony = { backStack.navigate(ColonyFormationRoute(it)) },
+        // RS-15: the hive of a mating nuc names its running series, so its QR label leads there.
+        hiveFacts = { hiveId -> HiveRearingSeries(hiveId, onOpen = { backStack.navigate(RearingSeriesRoute(it)) }) },
         onApiaryShown = backStack::showApiary,
     )
     formationEntries(
@@ -124,6 +128,7 @@ internal fun EntryProviderScope<NavKey>.beesAreaEntries(backStack: AppBackStack,
         openColony = { backStack.navigate(ColonyDetailRoute(it)) },
         openQueen = { backStack.navigate(QueenRoute(it)) },
         openTask = { backStack.navigate(TaskEditRoute(it)) },
+        openHive = { backStack.navigate(HiveDetailRoute(it)) },
     )
     queensEntries(
         navigate = backStack::navigate,

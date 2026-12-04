@@ -388,4 +388,16 @@ enum class ValidationError {
     REARING_STARTER_NOT_ACTIVE,
     /** RS-01: a newly chosen finisher is an active colony. */
     REARING_FINISHER_NOT_ACTIVE,
+    /** RS-14: a mating nuc has a hive or a free number; at least one nuc is added. */
+    REARING_NUC_MISSING,
+    /** RS-14: a mating nuc has not both. */
+    REARING_NUC_HIVE_AND_NUMBER,
+    /** RS-14: a free number has up to 20 characters. */
+    REARING_NUC_NUMBER_TOO_LONG,
+    /** RS-14: a newly chosen hive is a hive of the type mating nuc. */
+    REARING_NUC_HIVE_INVALID,
+    /** RS-14: a hive is used once per series. */
+    REARING_NUC_HIVE_USED,
+    /** RS-14: a free number is used once per series. */
+    REARING_NUC_NUMBER_USED,
 }
