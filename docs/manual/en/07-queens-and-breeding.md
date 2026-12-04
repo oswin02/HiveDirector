@@ -112,6 +112,21 @@ If a series fails or you stop it, tap **Call off series**, choose the date and c
 
 <!-- screen: Rearing series page -->
 
+### Counting and comparing
+
+1. Open the series, tap the pencil at the top and enter what you have counted: **Larvae grafted**, **Cells accepted**, **Cells capped**, **Queens hatched** and **Queens laying**. Every number may stay empty. None may be larger than the nearest number entered before it.
+2. **Save**.
+
+With the larvae grafted and the cells accepted, the series shows the **Acceptance rate**; with the larvae grafted and the queens laying, the **Success rate**, both in whole percent. Both stand on the page of the series and in the list. When you filter the list by a **Year**, the totals of that year stand below the filter, with both rates. Series that are called off are not counted there, and a rate counts only the series that have both numbers.
+
+### Hints
+
+The app points out when something speaks against your choice. You can save all the same.
+
+- The **Starter** or **Finisher** is not active.
+- At one of the two, a treatment or its withdrawal period falls into the days from its preparation to **Move the cells**. This shows in the form and on the page of the series.
+- The colony headed by your **Breeder queen** is excluded from breeding. The form names the reason.
+
 ## Varroa tests
 
 At the colony, in the section of the queen, are the **Varroa tests**. With **Record needle test** you enter the date, **Cells tested** (100 are proposed) and the **Cells cleared after 24 hours**. The app shows the percentage while you type. With **Record powdered sugar test** you enter **Weight with bees**, **Empty weight** and the **Mites counted**. The app shows the number of bees and the infestation in percent.

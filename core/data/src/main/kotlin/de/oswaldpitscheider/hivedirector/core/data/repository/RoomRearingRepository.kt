@@ -17,6 +17,7 @@ import de.oswaldpitscheider.hivedirector.core.model.repository.RearingRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.RearingSeriesRequest
 import de.oswaldpitscheider.hivedirector.core.model.repository.RearingUpdate
 import de.oswaldpitscheider.hivedirector.core.model.repository.WriteResult
+import de.oswaldpitscheider.hivedirector.core.model.validation.RearingCountsInput
 import de.oswaldpitscheider.hivedirector.core.model.validation.RearingSeriesInput
 import de.oswaldpitscheider.hivedirector.core.model.validation.TaskInput
 import de.oswaldpitscheider.hivedirector.core.model.validation.Validated
@@ -84,9 +85,10 @@ class RoomRearingRepository @Inject constructor(
         return db.withTransaction {
             val row = rearing.findSeriesLive(id) ?: return@withTransaction WriteResult.NotFound
             val saved = row.toDomain()
-            val checked = validate(input, input.toEntity(stamp.touch(saved.meta)), saved).keeping {
+            val counts = RearingCountsInput(saved.accepted, saved.capped, saved.hatched, saved.laying)
+            val checked = validate(input, input.toEntity(stamp.touch(saved.meta), counts), saved).keeping {
                 it.copy(
-                    accepted = saved.accepted, capped = saved.capped, hatched = saved.hatched, laying = saved.laying, steps = saved.steps,
+                    steps = saved.steps,
                     matingStationId = saved.matingStationId, matingStationName = saved.matingStationName, droneColony = saved.droneColony,
                     cancelledDate = saved.cancelledDate,
                 )

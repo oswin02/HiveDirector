@@ -45,7 +45,7 @@ interface RearingRepository {
     /** RS-06: saves the series and the tasks of its steps in one transaction. */
     suspend fun create(request: RearingSeriesRequest): WriteResult<RearingSeries>
 
-    /** RS-07: saves the series and moves its open tasks. The steps, the later counts, the station and the cancel date stay. */
+    /** RS-07: saves the series and moves its open tasks. The steps, the station and the cancel date stay, as do counts the input does not name. */
     suspend fun update(id: UUID, input: RearingSeriesInput): WriteResult<RearingUpdate>
 
     /** RS-08: cancels the series on [date], which is not in the future, and deletes its open tasks. */

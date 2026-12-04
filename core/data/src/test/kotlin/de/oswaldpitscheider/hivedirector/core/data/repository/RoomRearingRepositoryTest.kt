@@ -18,6 +18,7 @@ import de.oswaldpitscheider.hivedirector.core.model.repository.RearingTaskText
 import de.oswaldpitscheider.hivedirector.core.model.repository.RearingTaskTexts
 import de.oswaldpitscheider.hivedirector.core.model.repository.WriteResult
 import de.oswaldpitscheider.hivedirector.core.model.validation.ColonyInput
+import de.oswaldpitscheider.hivedirector.core.model.validation.RearingCountsInput
 import de.oswaldpitscheider.hivedirector.core.model.validation.RearingSeriesInput
 import de.oswaldpitscheider.hivedirector.core.model.validation.ValidationError
 import org.junit.Assert.assertTrue
@@ -238,5 +239,19 @@ class RoomRearingRepositoryTest : DatabaseTest() {
         assertEquals(emptyList<Task>(), tasks.observeOpen().first())
         assertEquals(now.toEpochMilli().toString(), column("rearing_cell", nuc.meta.id, "deletedAt"))
         assertEquals(WriteResult.NotFound, rearing.delete(series.meta.id))
+    }
+
+    @Test
+    fun `RS-12 an edit saves the counts, and lowering the grafted larvae below them is rejected`() = runTest {
+        val series = made(RearingSeriesInput("2026-1", graft, grafted = 20))
+        later()
+        val counts = RearingCountsInput(accepted = 15, capped = 12, hatched = 10, laying = 8)
+
+        rearing.update(series.meta.id, RearingSeriesInput("2026-1", graft, grafted = 20, counts = counts))
+        val lowered = rearing.update(series.meta.id, RearingSeriesInput("2026-1", graft, grafted = 14))
+
+        assertEquals(setOf(ValidationError.REARING_ACCEPTED_OUT_OF_RANGE), (lowered as WriteResult.Rejected).errors)
+        val saved = checkNotNull(rearing.observeSeries(series.meta.id).first())
+        assertEquals(listOf(20, 15, 12, 10, 8), listOf(saved.grafted, saved.accepted, saved.capped, saved.hatched, saved.laying))
     }
 }

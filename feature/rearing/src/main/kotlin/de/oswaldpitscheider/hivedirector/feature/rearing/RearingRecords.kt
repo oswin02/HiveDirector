@@ -1,6 +1,15 @@
 package de.oswaldpitscheider.hivedirector.feature.rearing
 
 import de.oswaldpitscheider.hivedirector.core.model.Colony
+import de.oswaldpitscheider.hivedirector.core.model.calculation.RearingHints
+import de.oswaldpitscheider.hivedirector.core.model.calculation.RearingHint
+import de.oswaldpitscheider.hivedirector.core.model.calculation.RearingFigures
+import de.oswaldpitscheider.hivedirector.core.model.calculation.Queens
+import de.oswaldpitscheider.hivedirector.core.model.Treatment
+import de.oswaldpitscheider.hivedirector.core.model.StepColony
+import de.oswaldpitscheider.hivedirector.core.model.RearingStepPlan
+import de.oswaldpitscheider.hivedirector.core.model.QueenAssignment
+import de.oswaldpitscheider.hivedirector.core.model.BreedingExclusion
 import de.oswaldpitscheider.hivedirector.core.model.Queen
 import de.oswaldpitscheider.hivedirector.core.model.RearingSeries
 import de.oswaldpitscheider.hivedirector.core.model.repository.ColonyRepository
@@ -38,7 +47,23 @@ data class SeriesSummary(
     val counts: List<Pair<CountKind, Int>>,
     /** RS-08. */
     val cancelled: LocalDate?,
+    /** RS-12: in percent, null without both values. */
+    val acceptanceRate: Int?,
+    val successRate: Int?,
 )
+
+/** RS-10: a treatment that falls into the days of a series. */
+data class TreatedOn(val product: String, val date: LocalDate)
+
+/** RS-10: what speaks against the starter or finisher; it blocks nothing. */
+sealed interface SeriesHint {
+    val role: StepColony
+    val colony: SeriesColony
+
+    data class NotActive(override val role: StepColony, override val colony: SeriesColony) : SeriesHint
+
+    data class Treated(override val role: StepColony, override val colony: SeriesColony, val treatments: List<TreatedOn>) : SeriesHint
+}
 
 /** The queens and colonies a series may refer to. */
 internal class RearingReferences(queens: List<Queen>, colonies: List<Colony>, private val names: Map<UUID, String>) {
@@ -46,6 +71,19 @@ internal class RearingReferences(queens: List<Queen>, colonies: List<Colony>, pr
     private val colonies = colonies.associateBy { it.meta.id }
 
     fun colony(id: UUID) = SeriesColony(id, names[id], deleted = id !in colonies)
+
+    /** RS-10. */
+    fun hints(graftDate: LocalDate, steps: List<RearingStepPlan>, starterId: UUID?, finisherId: UUID?, treatments: List<Treatment>): List<SeriesHint> =
+        RearingHints.of(graftDate, steps, starterId, finisherId, colonies.values.toList(), treatments).map { hint ->
+            when (hint) {
+                is RearingHint.NotActive -> SeriesHint.NotActive(hint.role, colony(hint.colonyId))
+                is RearingHint.Treated -> SeriesHint.Treated(hint.role, colony(hint.colonyId), hint.treatments.map { TreatedOn(it.product, it.date) })
+            }
+        }
+
+    /** RS-11: why the colony [queenId] heads now is excluded from breeding (BT-12). */
+    fun exclusionOfQueen(queenId: UUID, assignments: List<QueenAssignment>): BreedingExclusion? =
+        Queens.currentOfQueen(queenId, assignments)?.let { colonies[it.colonyId]?.breedingExclusion }
 
     fun summary(series: RearingSeries) = SeriesSummary(
         id = series.meta.id,
@@ -55,16 +93,16 @@ internal class RearingReferences(queens: List<Queen>, colonies: List<Colony>, pr
             ?: series.breederText?.let(Breeder::Outside),
         starter = series.starterColonyId?.let(::colony),
         finisher = series.finisherColonyId?.let(::colony),
-        counts = listOf(
-            CountKind.GRAFTED to series.grafted,
-            CountKind.ACCEPTED to series.accepted,
-            CountKind.CAPPED to series.capped,
-            CountKind.HATCHED to series.hatched,
-            CountKind.LAYING to series.laying,
-        ).mapNotNull { (kind, count) -> count?.let { kind to it } },
+        counts = entered(series.grafted, series.accepted, series.capped, series.hatched, series.laying),
         cancelled = series.cancelledDate,
+        acceptanceRate = RearingFigures.acceptanceRate(series),
+        successRate = RearingFigures.successRate(series),
     )
 }
+
+/** The numbers that are entered, in the order of [CountKind]. */
+internal fun entered(grafted: Int?, accepted: Int?, capped: Int?, hatched: Int?, laying: Int?): List<Pair<CountKind, Int>> =
+    CountKind.entries.zip(listOf(grafted, accepted, capped, hatched, laying)).mapNotNull { (kind, count) -> count?.let { kind to it } }
 
 internal fun references(queens: QueenRepository, colonies: ColonyRepository): Flow<RearingReferences> =
     combine(queens.observeAll(), colonies.observeAll(), colonies.observeDisplayNames(), ::RearingReferences)

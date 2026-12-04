@@ -76,6 +76,9 @@
     <string name="core_ui_previous">Zurück</string>
     <string name="core_ui_next">Weiter</string>
     <string name="core_ui_warning_saving_possible">Speichern bleibt möglich.</string>
+    <string name="core_ui_exclusion_chalkbrood">Kalkbrut</string>
+    <string name="core_ui_exclusion_stonebrood">Steinbrut</string>
+    <string name="core_ui_exclusion_other">Anderer Grund</string>
     <string name="core_ui_share">Teilen</string>
     <string name="core_ui_attachment_take">Foto aufnehmen</string>
     <string name="core_ui_attachment_file">Datei wählen</string>

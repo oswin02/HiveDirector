@@ -112,6 +112,21 @@ Misslingt eine Serie oder brichst du sie ab, tippe auf **Serie aufgeben**, wähl
 
 <!-- screen: Rearing series page -->
 
+### Zählen und vergleichen
+
+1. Öffne die Serie, tippe oben auf den Stift und trage ein, was du gezählt hast: **Umgelarvte Larven**, **Angenommene Zellen**, **Verdeckelte Zellen**, **Geschlüpfte Königinnen** und **Königinnen in Eilage**. Jede Zahl darf leer bleiben. Keine darf größer sein als die zuletzt davor eingetragene.
+2. **Speichern**.
+
+Mit den umgelarvten Larven und den angenommenen Zellen zeigt die Serie die **Annahmequote**, mit den umgelarvten Larven und den Königinnen in Eilage die **Erfolgsquote**, beide in ganzen Prozent. Beide stehen auf der Seite der Serie und in der Liste. Filterst du die Liste nach einem **Jahr**, stehen unter dem Filter die Summen dieses Jahres mit beiden Quoten. Aufgegebene Serien zählen dort nicht mit, und in eine Quote gehen nur die Serien ein, die beide Zahlen haben.
+
+### Hinweise
+
+Die App weist dich darauf hin, wenn etwas gegen deine Wahl spricht. Speichern kannst du trotzdem.
+
+- **Anbrüter** oder **Pflegevolk** ist nicht aktiv.
+- Bei einem der beiden fällt eine Behandlung oder ihre Wartezeit in die Tage von seiner Vorbereitung bis **Zellen verschulen**. Das steht im Formular und auf der Seite der Serie.
+- Das Volk, das deine **Zuchtmutter** führt, ist von der Zucht ausgeschlossen. Das Formular nennt den Grund.
+
 ## Varroa-Tests
 
 Am Volk, im Abschnitt der Königin, stehen die **Varroa-Tests**. Mit **Nadeltest erfassen** trägst du Datum, **Geprüfte Zellen** (100 sind vorgeschlagen) und die **Nach 24 Stunden ausgeräumten Zellen** ein. Die App zeigt das Prozent beim Tippen. Mit **Puderzuckertest erfassen** trägst du **Gewicht mit Bienen**, **Leergewicht** und die **Gezählten Milben** ein. Die App zeigt Bienenzahl und Befall in Prozent.

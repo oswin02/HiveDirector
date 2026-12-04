@@ -12,6 +12,7 @@ import de.oswaldpitscheider.hivedirector.core.model.calculation.RearingSchedule
 import de.oswaldpitscheider.hivedirector.core.model.repository.ColonyRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.QueenRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.RearingRepository
+import de.oswaldpitscheider.hivedirector.core.model.repository.TreatmentRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -30,6 +31,8 @@ data class SeriesPage(
     val day: Long,
     val notes: String?,
     val tasks: List<SeriesTask>,
+    /** RS-10. */
+    val hints: List<SeriesHint>,
 )
 
 data class RearingSeriesState(
@@ -49,6 +52,7 @@ class RearingSeriesViewModel @AssistedInject constructor(
     private val rearing: RearingRepository,
     queens: QueenRepository,
     colonies: ColonyRepository,
+    treatments: TreatmentRepository,
     clock: Clock,
     zones: TimeZoneProvider,
 ) : ViewModel() {
@@ -61,18 +65,20 @@ class RearingSeriesViewModel @AssistedInject constructor(
     private val today = clock.now().atZone(zones.zone()).toLocalDate()
     private val cancelling = MutableStateFlow<LocalDate?>(null)
 
-    val state: StateFlow<RearingSeriesState> =
-        combine(rearing.observeSeries(id), rearing.observeTasks(id), references(queens, colonies), cancelling) { series, tasks, references, cancelling ->
-            val page = series?.let {
-                SeriesPage(
-                    series = references.summary(it),
-                    day = RearingSchedule.daysSinceGrafting(it.graftDate, today),
-                    notes = it.notes,
-                    tasks = tasks.map { task -> SeriesTask(task.meta.id, task.title, task.dueDate, task.doneAt != null, task.colonyId?.let(references::colony)) },
-                )
-            }
-            RearingSeriesState(loading = false, page = page, today = today, cancelling = cancelling, closed = series == null)
-        }.stateIn(viewModelScope, SharingStarted.Eagerly, RearingSeriesState(today = today))
+    val state: StateFlow<RearingSeriesState> = combine(
+        rearing.observeSeries(id), rearing.observeTasks(id), references(queens, colonies), treatments.observeAll(), cancelling,
+    ) { series, tasks, references, treatments, cancelling ->
+        val page = series?.let {
+            SeriesPage(
+                series = references.summary(it),
+                day = RearingSchedule.daysSinceGrafting(it.graftDate, today),
+                notes = it.notes,
+                tasks = tasks.map { task -> SeriesTask(task.meta.id, task.title, task.dueDate, task.doneAt != null, task.colonyId?.let(references::colony)) },
+                hints = references.hints(it.graftDate, it.steps, it.starterColonyId, it.finisherColonyId, treatments),
+            )
+        }
+        RearingSeriesState(loading = false, page = page, today = today, cancelling = cancelling, closed = series == null)
+    }.stateIn(viewModelScope, SharingStarted.Eagerly, RearingSeriesState(today = today))
 
     fun requestCancel() {
         cancelling.value = today

@@ -74,6 +74,8 @@ Open since the confirmation of [queen rearing](../02-features/queen-rearing.md) 
 - Which numbers matter for the comparison: are the rates of RS-12 enough?
 - Mating stations (2026-12-03: entered by hand, ADR 0113): are bringing on day +15 (queens 3 to 5 days old) and fetching 14 days later right? (Decided 2026-12-03: single opening dates add to the weekly times.) Should the app later import a file kept by the Südtiroler Königinnenzuchtverein?
 - RS-30 gives queens the name of the station as mating place, but a series copied only the drone colony (RS-27): should it copy the name too? *Answered 2026-12-04:* yes, a series copies name and drone colony, so queens made after the station was deleted still get the mating place.
+- RS-01 gives the larvae grafted as 1 to 500, RS-12 says each number is 0 or more. The app takes 1 to 500 for the larvae grafted and 0 or more for the later numbers.
+- RS-13: the app shows the totals while a year is chosen. Should "All years" show totals too?
 
 ### EXT-21 Contacts of the Apiaries
 - Besides name, phone number and notes: e-mail, address, lease terms, the thanks given (e.g. honey)? Until decided only the three fields exist.

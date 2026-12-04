@@ -18,6 +18,9 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import de.oswaldpitscheider.hivedirector.core.model.RearingSeries
+import de.oswaldpitscheider.hivedirector.core.ui.component.nameRes
+import de.oswaldpitscheider.hivedirector.core.ui.component.WarningText
+import de.oswaldpitscheider.hivedirector.core.model.BreedingExclusion
 import de.oswaldpitscheider.hivedirector.core.ui.component.AppTopBar
 import de.oswaldpitscheider.hivedirector.core.ui.component.ConfirmDeleteDialog
 import de.oswaldpitscheider.hivedirector.core.ui.component.DateField
@@ -68,12 +71,14 @@ internal fun RearingEditScreen(
             // RS-01: the day of grafting may be in the future.
             DateField(label = stringResource(R.string.rearing_graft_date), date = form.graftDate, error = null, onPick = { update(form.copy(graftDate = it)) })
             BreederFields(state, update, messages[RearingField.BREEDER])
+            ExclusionHint(state.exclusion)
             ColonyField(stringResource(R.string.rearing_starter), state.colonies, form.starterId, messages[RearingField.STARTER]) {
                 update(form.copy(starterId = it))
             }
             ColonyField(stringResource(R.string.rearing_finisher), state.colonies, form.finisherId, messages[RearingField.FINISHER]) {
                 update(form.copy(finisherId = it))
             }
+            SeriesHints(state.hints, onForm = true)
             FormTextField(
                 label = stringResource(R.string.rearing_grafted),
                 value = form.grafted,
@@ -81,6 +86,7 @@ internal fun RearingEditScreen(
                 error = messages[RearingField.GRAFTED],
                 wholeNumber = true,
             )
+            if (!state.isNew) LaterCounts(form, update, messages)
             FormTextField(stringResource(R.string.rearing_notes), form.notes, { update(form.copy(notes = it)) }, singleLine = false)
             if (state.isNew) Steps(state.steps, viewModel, messages[RearingField.STEPS])
             FormActions(viewModel::save, onDelete = if (state.isNew) null else viewModel::requestDelete)
@@ -101,6 +107,25 @@ internal fun RearingEditScreen(
             onDismiss = viewModel::acknowledgeChanges,
         )
     }
+}
+
+/** RS-12: what became of the larvae of a saved series. */
+@Composable
+private fun LaterCounts(form: RearingForm, update: (RearingForm) -> Unit, messages: Map<RearingField, String>) {
+    @Composable
+    fun field(label: Int, value: String, field: RearingField, change: (String) -> RearingForm) =
+        FormTextField(stringResource(label), value, { update(change(it)) }, error = messages[field], wholeNumber = true)
+    field(R.string.rearing_accepted, form.accepted, RearingField.ACCEPTED) { form.copy(accepted = it) }
+    field(R.string.rearing_capped, form.capped, RearingField.CAPPED) { form.copy(capped = it) }
+    field(R.string.rearing_hatched, form.hatched, RearingField.HATCHED) { form.copy(hatched = it) }
+    field(R.string.rearing_laying, form.laying, RearingField.LAYING) { form.copy(laying = it) }
+}
+
+/** RS-11: the colony of the breeder queen is excluded from breeding, with the reason (BT-12). */
+@Composable
+private fun ExclusionHint(exclusion: BreedingExclusion?) {
+    if (exclusion == null) return
+    WarningText(stringResource(R.string.rearing_hint_excluded, stringResource(exclusion.nameRes())))
 }
 
 /** RS-01: an own queen or a text for one from outside. */

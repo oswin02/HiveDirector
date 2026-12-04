@@ -10,6 +10,7 @@ import de.oswaldpitscheider.hivedirector.core.model.repository.RearingRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.RearingSeriesRequest
 import de.oswaldpitscheider.hivedirector.core.model.repository.RearingUpdate
 import de.oswaldpitscheider.hivedirector.core.model.repository.WriteResult
+import de.oswaldpitscheider.hivedirector.core.model.validation.RearingCountsInput
 import de.oswaldpitscheider.hivedirector.core.model.validation.RearingSeriesInput
 import de.oswaldpitscheider.hivedirector.core.model.validation.Validated
 import de.oswaldpitscheider.hivedirector.core.model.validation.ValidationError
@@ -62,11 +63,12 @@ class FakeRearingRepository : RearingRepository {
 
     override suspend fun update(id: UUID, input: RearingSeriesInput): WriteResult<RearingUpdate> {
         val saved = series.value.find { it.meta.id == id } ?: return WriteResult.NotFound
-        return when (val result = input.toEntity(saved.meta.touch(CHANGED_AT, TEST_DEVICE))) {
+        val counts = RearingCountsInput(saved.accepted, saved.capped, saved.hatched, saved.laying)
+        return when (val result = input.toEntity(saved.meta.touch(CHANGED_AT, TEST_DEVICE), counts)) {
             is Validated.Invalid -> WriteResult.Rejected(result.errors)
             is Validated.Valid -> {
                 val changed = result.value.copy(
-                    accepted = saved.accepted, capped = saved.capped, hatched = saved.hatched, laying = saved.laying, steps = saved.steps,
+                    steps = saved.steps,
                     matingStationId = saved.matingStationId, matingStationName = saved.matingStationName, droneColony = saved.droneColony,
                     cancelledDate = saved.cancelledDate,
                 )

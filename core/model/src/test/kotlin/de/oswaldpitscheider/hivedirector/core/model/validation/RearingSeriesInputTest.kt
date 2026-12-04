@@ -65,4 +65,37 @@ class RearingSeriesInputTest {
         assertEquals(RearingStep.entries.toList(), steps.map { it.step })
         assertEquals(RearingStepPlan(RearingStep.LAYING, 30, false), steps.last())
     }
+
+    private fun counted(grafted: Int?, accepted: Int? = null, capped: Int? = null, hatched: Int? = null, laying: Int? = null) =
+        input().copy(grafted = grafted, counts = RearingCountsInput(accepted, capped, hatched, laying)).check()
+
+    @Test
+    fun `RS-12 each count is optional and 0 or more`() {
+        val series = counted(20, 0, null, 0).valid()
+
+        assertEquals(0, series.accepted)
+        assertNull(series.capped)
+        assertEquals(0, series.hatched)
+        assertNull(series.laying)
+        counted(null, 700, 700, 700, 700).valid()
+        counted(null, -1).assertRejectedWithExactly(ValidationError.REARING_ACCEPTED_OUT_OF_RANGE)
+    }
+
+    @Test
+    fun `RS-12 a count is not larger than the nearest earlier one that is entered`() {
+        counted(20, 20, 20, 20, 20).valid()
+        counted(20, 21).assertRejectedWithExactly(ValidationError.REARING_ACCEPTED_OUT_OF_RANGE)
+        counted(20, 15, 16).assertRejectedWithExactly(ValidationError.REARING_CAPPED_OUT_OF_RANGE)
+        counted(20, 15, null, 16).assertRejectedWithExactly(ValidationError.REARING_HATCHED_OUT_OF_RANGE)
+        counted(20, null, null, null, 21).assertRejectedWithExactly(ValidationError.REARING_LAYING_OUT_OF_RANGE)
+        counted(null, 10, 8, 8, 9).assertRejectedWithExactly(ValidationError.REARING_LAYING_OUT_OF_RANGE)
+    }
+
+    @Test
+    fun `RS-12 without counts in the input the saved ones are kept and still checked`() {
+        val saved = RearingCountsInput(accepted = 15, laying = 4)
+
+        assertEquals(15, input().copy(grafted = 20).toEntity(testMeta(), saved).valid().accepted)
+        input().copy(grafted = 10).toEntity(testMeta(), saved).assertRejectedWithExactly(ValidationError.REARING_ACCEPTED_OUT_OF_RANGE)
+    }
 }

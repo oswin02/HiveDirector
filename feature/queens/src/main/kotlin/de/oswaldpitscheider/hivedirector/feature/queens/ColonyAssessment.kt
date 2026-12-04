@@ -24,6 +24,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import de.oswaldpitscheider.hivedirector.core.ui.format.scoreText
 import de.oswaldpitscheider.hivedirector.core.model.BreedingExclusion
 import de.oswaldpitscheider.hivedirector.core.ui.R as UiR
+import de.oswaldpitscheider.hivedirector.core.ui.component.nameRes
 import de.oswaldpitscheider.hivedirector.core.ui.component.RadioRow
 import java.util.UUID
 
@@ -49,7 +50,7 @@ fun ColonyAssessment(
         state.exclusion?.let { reason ->
             ListItem(
                 headlineContent = { Text(stringResource(R.string.queens_exclusion)) },
-                supportingContent = { Text(stringResource(reason.label())) },
+                supportingContent = { Text(stringResource(reason.nameRes())) },
                 modifier = Modifier.clickable { excluding = true },
             )
         }
@@ -121,7 +122,7 @@ private fun ExclusionDialog(current: BreedingExclusion?, onDismiss: () -> Unit, 
             Column {
                 RadioRow(stringResource(R.string.queens_exclusion_none), selected = current == null, onClick = { onPick(null) })
                 BreedingExclusion.entries.forEach { reason ->
-                    RadioRow(stringResource(reason.label()), selected = current == reason, onClick = { onPick(reason) })
+                    RadioRow(stringResource(reason.nameRes()), selected = current == reason, onClick = { onPick(reason) })
                 }
             }
         },

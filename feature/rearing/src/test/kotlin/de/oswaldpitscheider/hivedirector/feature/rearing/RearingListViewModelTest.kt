@@ -65,4 +65,29 @@ class RearingListViewModelTest {
         assertEquals(listOf("2025-1"), viewModel.state.value.rows.map { it.name })
         assertEquals(listOf(2026, 2025), viewModel.state.value.years)
     }
+
+    @Test
+    fun `RS-13 below the filter of a year stand the totals of its series that are not cancelled, with both rates`() {
+        rearing.series.value = rearing.series.value + series("2026-3", "2026-07-01").copy(grafted = 10, laying = 6)
+        val viewModel = viewModel()
+        assertNull(viewModel.state.value.totals)
+
+        viewModel.setYear(2026)
+
+        val totals = checkNotNull(viewModel.state.value.totals)
+        assertEquals(listOf(CountKind.GRAFTED to 30, CountKind.ACCEPTED to 14, CountKind.LAYING to 6), totals.counts)
+        assertEquals(70, totals.acceptanceRate)
+        assertEquals(60, totals.successRate)
+        val first = viewModel.state.value.rows.single { it.name == "2026-2" }
+        assertEquals(70, first.acceptanceRate)
+    }
+
+    @Test
+    fun `RS-13 a year without numbers has no totals`() {
+        val viewModel = viewModel()
+
+        viewModel.setYear(2025)
+
+        assertNull(viewModel.state.value.totals)
+    }
 }

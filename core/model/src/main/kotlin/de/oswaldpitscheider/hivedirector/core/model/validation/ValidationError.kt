@@ -374,6 +374,14 @@ enum class ValidationError {
     REARING_BREEDER_TOO_LONG,
     /** RS-01: the number of larvae grafted is 1 to 500. */
     REARING_GRAFTED_OUT_OF_RANGE,
+    /** RS-12: accepted cells are 0 or more and not more than the larvae grafted. */
+    REARING_ACCEPTED_OUT_OF_RANGE,
+    /** RS-12: capped cells are 0 or more and not more than the nearest earlier number entered. */
+    REARING_CAPPED_OUT_OF_RANGE,
+    /** RS-12: hatched queens are 0 or more and not more than the nearest earlier number entered. */
+    REARING_HATCHED_OUT_OF_RANGE,
+    /** RS-12: laying queens are 0 or more and not more than the nearest earlier number entered. */
+    REARING_LAYING_OUT_OF_RANGE,
     /** RS-05: the day of a step is -60 to +60. */
     REARING_DAY_OUT_OF_RANGE,
     /** RS-01: a newly chosen starter is an active colony. */

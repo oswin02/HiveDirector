@@ -121,9 +121,6 @@
     <string name="queens_sugar_infestation">%1$.1f %% infestation</string>
     <string name="queens_exclusion">Excluded from breeding</string>
     <string name="queens_exclusion_none">Not excluded</string>
-    <string name="queens_exclusion_chalkbrood">Chalkbrood</string>
-    <string name="queens_exclusion_stonebrood">Stonebrood</string>
-    <string name="queens_exclusion_other">Other reason</string>
     <string name="queens_delete_needle">Delete this needle test?</string>
     <string name="queens_delete_sugar">Delete this powdered sugar test?</string>
     <string name="queens_error_cells_tested">At least one cell.</string>

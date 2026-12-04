@@ -1,16 +1,19 @@
 package de.oswaldpitscheider.hivedirector.feature.rearing
 
+import de.oswaldpitscheider.hivedirector.core.model.StepColony
 import de.oswaldpitscheider.hivedirector.core.model.Task
 import de.oswaldpitscheider.hivedirector.core.testing.CHANGED_AT
 import de.oswaldpitscheider.hivedirector.core.testing.FakeColonyRepository
 import de.oswaldpitscheider.hivedirector.core.testing.FakeQueenRepository
 import de.oswaldpitscheider.hivedirector.core.testing.FakeRearingRepository
+import de.oswaldpitscheider.hivedirector.core.testing.FakeTreatmentRepository
 import de.oswaldpitscheider.hivedirector.core.testing.MainDispatcherExtension
 import de.oswaldpitscheider.hivedirector.core.testing.TEST_CLOCK
 import de.oswaldpitscheider.hivedirector.core.testing.TEST_ZONE
 import de.oswaldpitscheider.hivedirector.core.testing.TODAY
 import de.oswaldpitscheider.hivedirector.core.testing.colony
 import de.oswaldpitscheider.hivedirector.core.testing.testMeta
+import de.oswaldpitscheider.hivedirector.core.testing.treatment
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
@@ -28,6 +31,7 @@ class RearingSeriesViewModelTest {
     private val rearing = FakeRearingRepository()
     private val queens = FakeQueenRepository()
     private val colonies = FakeColonyRepository()
+    private val treatments = FakeTreatmentRepository()
     private val linde = colony("Linde")
     private val series = series("2026-1", "2026-10-26").copy(starterColonyId = linde.meta.id, grafted = 12, notes = "Regen")
 
@@ -40,7 +44,7 @@ class RearingSeriesViewModelTest {
         )
     }
 
-    private fun viewModel(id: UUID = series.meta.id) = RearingSeriesViewModel(id, rearing, queens, colonies, TEST_CLOCK, TEST_ZONE)
+    private fun viewModel(id: UUID = series.meta.id) = RearingSeriesViewModel(id, rearing, queens, colonies, treatments, TEST_CLOCK, TEST_ZONE)
 
     @Test
     fun `RS-04 the page shows the data, the day since grafting, the tasks by date with done and open, and the counts`() {
@@ -92,5 +96,25 @@ class RearingSeriesViewModelTest {
     fun `RS-09 a task of a series shows the name of the series, a deleted series is said so`() {
         assertEquals(SeriesLinkState(loading = false, name = "2026-1"), RearingSeriesLinkViewModel(series.meta.id, rearing).state.value)
         assertEquals(SeriesLinkState(loading = false, name = null), RearingSeriesLinkViewModel(UUID(0, 5), rearing).state.value)
+    }
+
+    @Test
+    fun `RS-10 the page hints at a treatment in the days of the series`() {
+        val oxal = treatment(linde, "2026-10-30", withdrawalDays = 0)
+        treatments.treatments.value = listOf(oxal)
+
+        val hints = checkNotNull(viewModel().state.value.page).hints
+
+        assertEquals(listOf(SeriesHint.Treated(StepColony.STARTER, SeriesColony(linde.meta.id, "Linde", deleted = false), listOf(TreatedOn("Oxalsäure", oxal.date)))), hints)
+    }
+
+    @Test
+    fun `RS-12 the page shows the acceptance and success rate`() {
+        rearing.series.value = listOf(series.copy(accepted = 9))
+
+        val shown = checkNotNull(viewModel().state.value.page).series
+
+        assertEquals(75, shown.acceptanceRate)
+        assertNull(shown.successRate)
     }
 }

@@ -14,7 +14,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import de.oswaldpitscheider.hivedirector.core.model.BreedingExclusion
 import de.oswaldpitscheider.hivedirector.core.model.KoerungTrait
 import de.oswaldpitscheider.hivedirector.core.model.KoerungKind
 import de.oswaldpitscheider.hivedirector.core.model.KoerungCount
@@ -70,13 +69,6 @@ internal fun QueenMating.label(): Int = when (this) {
     QueenMating.MATING_STATION -> R.string.queens_mating_kind_station
     QueenMating.OWN_STAND -> R.string.queens_mating_kind_own_stand
     QueenMating.INSEMINATION -> R.string.queens_mating_kind_insemination
-}
-
-@StringRes
-internal fun BreedingExclusion.label(): Int = when (this) {
-    BreedingExclusion.CHALKBROOD -> R.string.queens_exclusion_chalkbrood
-    BreedingExclusion.STONEBROOD -> R.string.queens_exclusion_stonebrood
-    BreedingExclusion.OTHER -> R.string.queens_exclusion_other
 }
 
 @StringRes

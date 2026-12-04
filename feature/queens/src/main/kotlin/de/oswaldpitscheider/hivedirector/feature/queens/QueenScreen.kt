@@ -1,5 +1,6 @@
 package de.oswaldpitscheider.hivedirector.feature.queens
 
+import de.oswaldpitscheider.hivedirector.core.ui.component.nameRes
 import de.oswaldpitscheider.hivedirector.core.ui.component.queenName
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -97,7 +98,7 @@ internal fun QueenScreen(
             }
             queen.notes?.let { FactItem(stringResource(R.string.queens_notes), it) }
             // BT-12: the colony she heads is excluded from breeding.
-            page.exclusion?.let { FactItem(stringResource(R.string.queens_exclusion), stringResource(it.label())) }
+            page.exclusion?.let { FactItem(stringResource(R.string.queens_exclusion), stringResource(it.nameRes())) }
 
             Actions(page, onAssign, viewModel::requestEnd)
 

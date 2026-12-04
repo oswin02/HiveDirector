@@ -76,6 +76,9 @@
     <string name="core_ui_previous">Previous</string>
     <string name="core_ui_next">Next</string>
     <string name="core_ui_warning_saving_possible">Saving stays possible.</string>
+    <string name="core_ui_exclusion_chalkbrood">Chalkbrood</string>
+    <string name="core_ui_exclusion_stonebrood">Stonebrood</string>
+    <string name="core_ui_exclusion_other">Other reason</string>
     <string name="core_ui_share">Share</string>
     <string name="core_ui_attachment_take">Take photo</string>
     <string name="core_ui_attachment_file">Choose file</string>

@@ -4,9 +4,12 @@ import androidx.annotation.StringRes
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import de.oswaldpitscheider.hivedirector.core.model.RearingStep
+import de.oswaldpitscheider.hivedirector.core.model.StepColony
 import de.oswaldpitscheider.hivedirector.core.model.validation.ValidationError
+import de.oswaldpitscheider.hivedirector.core.ui.component.WarningText
 import de.oswaldpitscheider.hivedirector.core.ui.component.colonyLabel
 import de.oswaldpitscheider.hivedirector.core.ui.component.queenName
+import de.oswaldpitscheider.hivedirector.core.ui.component.rememberDateFormatter
 import de.oswaldpitscheider.hivedirector.core.ui.R as UiR
 
 @StringRes
@@ -60,6 +63,38 @@ internal fun breederText(breeder: Breeder): String = when (breeder) {
 internal fun seriesColonyText(colony: SeriesColony): String =
     if (colony.deleted) stringResource(R.string.rearing_colony_deleted) else colonyLabel(colony.name)
 
+/** RS-12: the entered numbers in one line. */
+@Composable
+internal fun countsText(counts: List<Pair<CountKind, Int>>): String =
+    counts.map { (kind, count) -> stringResource(R.string.rearing_count_value, stringResource(kind.label()), count) }.joinToString(" · ")
+
+/** RS-12: the rates there are, in one line, or null. */
+@Composable
+internal fun ratesText(acceptance: Int?, success: Int?): String? =
+    listOfNotNull(
+        acceptance?.let { R.string.rearing_rate_acceptance to it },
+        success?.let { R.string.rearing_rate_success to it },
+    ).map { (label, rate) -> stringResource(R.string.rearing_row_value, stringResource(label), stringResource(R.string.rearing_percent, rate)) }
+        .takeIf { it.isNotEmpty() }?.joinToString(" · ")
+
+/** RS-10: the hints about the starter and finisher; on the form they say that saving stays possible (LF-24). */
+@Composable
+internal fun SeriesHints(hints: List<SeriesHint>, onForm: Boolean) {
+    val dates = rememberDateFormatter()
+    hints.forEach { hint ->
+        val role = stringResource(if (hint.role == StepColony.STARTER) R.string.rearing_starter else R.string.rearing_finisher)
+        val colony = seriesColonyText(hint.colony)
+        val text = when (hint) {
+            is SeriesHint.NotActive -> stringResource(R.string.rearing_hint_not_active, role, colony)
+            is SeriesHint.Treated -> {
+                val treatments = hint.treatments.map { stringResource(R.string.rearing_hint_treatment, it.product, dates.format(it.date)) }
+                stringResource(R.string.rearing_hint_treated, role, colony, treatments.joinToString(", "))
+            }
+        }
+        WarningText(text, savingNote = onForm)
+    }
+}
+
 @StringRes
 internal fun ValidationError.message(): Int = when (this) {
     ValidationError.REARING_NAME_MISSING -> R.string.rearing_error_name_missing
@@ -70,6 +105,9 @@ internal fun ValidationError.message(): Int = when (this) {
     ValidationError.REARING_STARTER_NOT_ACTIVE, ValidationError.REARING_FINISHER_NOT_ACTIVE -> R.string.rearing_error_not_active
     ValidationError.REARING_GRAFTED_OUT_OF_RANGE -> R.string.rearing_error_grafted
     ValidationError.REARING_DAY_OUT_OF_RANGE -> R.string.rearing_error_day
+    ValidationError.REARING_ACCEPTED_OUT_OF_RANGE, ValidationError.REARING_CAPPED_OUT_OF_RANGE,
+    ValidationError.REARING_HATCHED_OUT_OF_RANGE, ValidationError.REARING_LAYING_OUT_OF_RANGE,
+    -> R.string.rearing_error_count
     ValidationError.NUMBER_INVALID_FORMAT -> R.string.rearing_error_number
     else -> UiR.string.core_ui_error_generic
 }

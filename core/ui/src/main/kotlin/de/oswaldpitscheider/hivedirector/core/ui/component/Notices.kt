@@ -22,14 +22,16 @@ const val WARNING_ICON_TAG = "warning_icon"
 
 /**
  * LF-24: a warning that does not stop saving, such as more sold than on stock. Tertiary colour with a symbol, never the error
- * colour, and the shared sentence that saving stays possible.
+ * colour, and the shared sentence that saving stays possible. A page, where nothing is saved, switches the sentence off with
+ * [savingNote].
  */
 @Composable
-fun WarningText(text: String, modifier: Modifier = Modifier) {
+fun WarningText(text: String, modifier: Modifier = Modifier, savingNote: Boolean = true) {
     val colour = MaterialTheme.colorScheme.tertiary
     Row(modifier, horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.Top) {
         Icon(painterResource(R.drawable.ic_warning), contentDescription = null, tint = colour, modifier = Modifier.size(20.dp).testTag(WARNING_ICON_TAG))
-        Text("$text " + stringResource(R.string.core_ui_warning_saving_possible), color = colour, style = MaterialTheme.typography.bodyMedium)
+        val shown = if (savingNote) "$text " + stringResource(R.string.core_ui_warning_saving_possible) else text
+        Text(shown, color = colour, style = MaterialTheme.typography.bodyMedium)
     }
 }
 

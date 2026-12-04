@@ -67,8 +67,9 @@ internal fun RearingSeriesScreen(
         }
         Column(Modifier.padding(padding).verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Facts(page, onOpenColony, onOpenQueen)
+            SeriesHints(page.hints, onForm = false)
             TaskSection(page.tasks, onOpenTask)
-            CountSection(page.series.counts)
+            CountSection(page.series)
             if (page.series.cancelled == null) {
                 OutlinedButton(onClick = viewModel::requestCancel, modifier = Modifier.fillMaxWidth().padding(top = 16.dp)) {
                     Text(stringResource(R.string.rearing_call_off))
@@ -141,10 +142,12 @@ private fun TaskSection(tasks: List<SeriesTask>, onOpen: (UUID) -> Unit) {
 }
 
 @Composable
-private fun CountSection(counts: List<Pair<CountKind, Int>>) {
+private fun CountSection(series: SeriesSummary) {
     Section(stringResource(R.string.rearing_counts))
-    if (counts.isEmpty()) Text(stringResource(R.string.rearing_counts_none), style = MaterialTheme.typography.bodyMedium)
-    counts.forEach { (kind, count) -> FactItem(stringResource(kind.label()), count.toString()) }
+    if (series.counts.isEmpty()) Text(stringResource(R.string.rearing_counts_none), style = MaterialTheme.typography.bodyMedium)
+    series.counts.forEach { (kind, count) -> FactItem(stringResource(kind.label()), count.toString()) }
+    series.acceptanceRate?.let { FactItem(stringResource(R.string.rearing_rate_acceptance), stringResource(R.string.rearing_percent, it)) }
+    series.successRate?.let { FactItem(stringResource(R.string.rearing_rate_success), stringResource(R.string.rearing_percent, it)) }
 }
 
 /** The title of a section of a page in `titleMedium` (docs/05-ui/ui-patterns.md, "Long pages"). */

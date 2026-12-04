@@ -7,6 +7,9 @@ import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
 import dagger.hilt.android.lifecycle.HiltViewModel
 import de.oswaldpitscheider.hivedirector.core.model.Clock
+import de.oswaldpitscheider.hivedirector.core.model.Treatment
+import de.oswaldpitscheider.hivedirector.core.model.QueenAssignment
+import de.oswaldpitscheider.hivedirector.core.model.BreedingExclusion
 import de.oswaldpitscheider.hivedirector.core.model.ColonyStatus
 import de.oswaldpitscheider.hivedirector.core.model.QueenStatus
 import de.oswaldpitscheider.hivedirector.core.model.RearingSeries
@@ -21,7 +24,9 @@ import de.oswaldpitscheider.hivedirector.core.model.repository.RearingRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.RearingSeriesRequest
 import de.oswaldpitscheider.hivedirector.core.model.repository.RearingTaskTexts
 import de.oswaldpitscheider.hivedirector.core.model.repository.SettingsRepository
+import de.oswaldpitscheider.hivedirector.core.model.repository.TreatmentRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.WriteResult
+import de.oswaldpitscheider.hivedirector.core.model.validation.RearingCountsInput
 import de.oswaldpitscheider.hivedirector.core.model.validation.RearingSeriesInput
 import de.oswaldpitscheider.hivedirector.core.model.validation.Validated
 import de.oswaldpitscheider.hivedirector.core.model.validation.ValidationError
@@ -44,11 +49,16 @@ data class RearingForm(
     val starterId: UUID? = null,
     val finisherId: UUID? = null,
     val grafted: String = "",
+    /** RS-12: the later counts, which a saved series takes. */
+    val accepted: String = "",
+    val capped: String = "",
+    val hatched: String = "",
+    val laying: String = "",
     val notes: String = "",
     val steps: List<RearingStepPlan> = RearingStep.table(),
 )
 
-enum class RearingField { NAME, BREEDER, STARTER, FINISHER, GRAFTED, STEPS }
+enum class RearingField { NAME, BREEDER, STARTER, FINISHER, GRAFTED, ACCEPTED, CAPPED, HATCHED, LAYING, STEPS }
 
 /** RS-05: a step as the form shows it, with its calculated date. */
 data class StepRow(val step: RearingStep, val day: Int, val on: Boolean, val date: LocalDate)
@@ -64,6 +74,10 @@ data class RearingEditState(
     val queens: List<QueenOption> = emptyList(),
     /** RS-01: the active colonies, and those a saved series names that are no longer active or deleted. */
     val colonies: List<SeriesColony> = emptyList(),
+    /** RS-10: about the starter and finisher chosen in the form. */
+    val hints: List<SeriesHint> = emptyList(),
+    /** RS-11: why the colony of the chosen breeder queen is excluded from breeding. */
+    val exclusion: BreedingExclusion? = null,
     val errors: Map<RearingField, ValidationError> = emptyMap(),
     val confirmingDelete: Boolean = false,
     /** RS-07: how many tasks the change moved, shown before the form closes. */
@@ -83,6 +97,7 @@ class RearingEditViewModel @AssistedInject constructor(
     private val rearing: RearingRepository,
     queens: QueenRepository,
     colonies: ColonyRepository,
+    treatments: TreatmentRepository,
     private val settings: SettingsRepository,
     private val texts: RearingTaskTexts,
     clock: Clock,
@@ -102,6 +117,11 @@ class RearingEditViewModel @AssistedInject constructor(
     private var others: List<RearingSeries> = emptyList()
     private var nameTyped = false
     private var saved: RearingSeries? = null
+
+    /** What the hints are found in (RS-10, RS-11). */
+    private var records: RearingReferences? = null
+    private var allTreatments: List<Treatment> = emptyList()
+    private var assignments: List<QueenAssignment> = emptyList()
 
     init {
         viewModelScope.launch {
@@ -124,6 +144,9 @@ class RearingEditViewModel @AssistedInject constructor(
             val queenOptions = queenList.sortedBy { it.status != QueenStatus.ACTIVE }.map { QueenOption(it.meta.id, it.year, it.studbookNumber) }
             val goneQueen = series?.breederQueenId?.takeIf { id -> queenList.none { it.meta.id == id } }
                 ?.let { QueenOption(it, null, null, deleted = true) }
+            records = RearingReferences(queenList, all, names)
+            allTreatments = treatments.observeAll().first()
+            assignments = queens.observeAssignments().first()
             _state.update {
                 it.copy(
                     loading = false,
@@ -131,7 +154,7 @@ class RearingEditViewModel @AssistedInject constructor(
                     colonies = offered + gone,
                     queens = queenOptions + listOfNotNull(goneQueen),
                     closed = id != null && series == null,
-                )
+                ).withHints()
             }
         }
     }
@@ -147,24 +170,43 @@ class RearingEditViewModel @AssistedInject constructor(
         // RS-01: an own queen or a text, not both: the one chosen last stays.
         if (new.breederQueenId != old.breederQueenId && new.breederQueenId != null) form = form.copy(breederText = "")
         if (new.breederText != old.breederText && new.breederText.isNotBlank()) form = form.copy(breederQueenId = null)
-        state.copy(form = form, errors = emptyMap())
+        state.copy(form = form, errors = emptyMap()).withHints()
     }
 
     /** RS-05: switches a step on or off and changes its day. */
     fun setStep(step: RearingStep, day: Int, on: Boolean) = _state.update { state ->
         val steps = state.form.steps.map { if (it.step == step) RearingStepPlan(step, day, on) else it }
-        state.copy(form = state.form.copy(steps = steps), errors = emptyMap())
+        state.copy(form = state.form.copy(steps = steps), errors = emptyMap()).withHints()
+    }
+
+    private fun RearingEditState.withHints(): RearingEditState {
+        val records = records ?: return this
+        return copy(
+            hints = records.hints(form.graftDate, form.steps, form.starterId, form.finisherId, allTreatments),
+            exclusion = form.breederQueenId?.let { records.exclusionOfQueen(it, assignments) },
+        )
     }
 
     fun save() {
         val form = _state.value.form
-        val grafted = when (val parsed = parseWholeNumber(form.grafted)) {
+        val errors = mutableMapOf<RearingField, ValidationError>()
+        fun number(field: RearingField, text: String): Int? = when (val parsed = parseWholeNumber(text)) {
             is Validated.Valid -> parsed.value
-            is Validated.Invalid -> return _state.update { it.copy(errors = mapOf(RearingField.GRAFTED to parsed.errors.first())) }
+            is Validated.Invalid -> null.also { errors[field] = parsed.errors.first() }
         }
+        val grafted = number(RearingField.GRAFTED, form.grafted)
+        val counts = RearingCountsInput(
+            accepted = number(RearingField.ACCEPTED, form.accepted),
+            capped = number(RearingField.CAPPED, form.capped),
+            hatched = number(RearingField.HATCHED, form.hatched),
+            laying = number(RearingField.LAYING, form.laying),
+        )
+        if (errors.isNotEmpty()) return _state.update { it.copy(errors = errors) }
         val input = RearingSeriesInput(
             name = form.name, graftDate = form.graftDate, breederQueenId = form.breederQueenId, breederText = form.breederText,
             starterColonyId = form.starterId, finisherColonyId = form.finisherId, grafted = grafted, notes = form.notes, steps = form.steps,
+            // RS-12: a new series has no later counts yet.
+            counts = counts.takeIf { id != null },
         )
         viewModelScope.launch {
             if (id == null) create(input) else change(id, input)
@@ -217,7 +259,8 @@ class RearingEditViewModel @AssistedInject constructor(
 
 private fun RearingSeries.toForm() = RearingForm(
     name = name, graftDate = graftDate, breederQueenId = breederQueenId, breederText = breederText.orEmpty(), starterId = starterColonyId,
-    finisherId = finisherColonyId, grafted = grafted?.toString().orEmpty(), notes = notes.orEmpty(), steps = steps,
+    finisherId = finisherColonyId, grafted = grafted?.toString().orEmpty(), accepted = accepted?.toString().orEmpty(),
+    capped = capped?.toString().orEmpty(), hatched = hatched?.toString().orEmpty(), laying = laying?.toString().orEmpty(), notes = notes.orEmpty(), steps = steps,
 )
 
 private fun Set<ValidationError>.toFieldErrors(): Map<RearingField, ValidationError> = buildMap {
@@ -228,6 +271,10 @@ private fun Set<ValidationError>.toFieldErrors(): Map<RearingField, ValidationEr
             ValidationError.REARING_STARTER_NOT_ACTIVE -> put(RearingField.STARTER, error)
             ValidationError.REARING_FINISHER_NOT_ACTIVE -> put(RearingField.FINISHER, error)
             ValidationError.REARING_GRAFTED_OUT_OF_RANGE -> put(RearingField.GRAFTED, error)
+            ValidationError.REARING_ACCEPTED_OUT_OF_RANGE -> put(RearingField.ACCEPTED, error)
+            ValidationError.REARING_CAPPED_OUT_OF_RANGE -> put(RearingField.CAPPED, error)
+            ValidationError.REARING_HATCHED_OUT_OF_RANGE -> put(RearingField.HATCHED, error)
+            ValidationError.REARING_LAYING_OUT_OF_RANGE -> put(RearingField.LAYING, error)
             ValidationError.REARING_DAY_OUT_OF_RANGE -> put(RearingField.STEPS, error)
             else -> Unit
         }

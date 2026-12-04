@@ -1,19 +1,24 @@
 package de.oswaldpitscheider.hivedirector.feature.rearing
 
+import de.oswaldpitscheider.hivedirector.core.model.BreedingExclusion
 import de.oswaldpitscheider.hivedirector.core.model.ColonyStatus
 import de.oswaldpitscheider.hivedirector.core.model.RearingStep
 import de.oswaldpitscheider.hivedirector.core.model.RearingStepPlan
+import de.oswaldpitscheider.hivedirector.core.model.StepColony
 import de.oswaldpitscheider.hivedirector.core.model.validation.ValidationError
 import de.oswaldpitscheider.hivedirector.core.testing.FakeColonyRepository
 import de.oswaldpitscheider.hivedirector.core.testing.FakeQueenRepository
 import de.oswaldpitscheider.hivedirector.core.testing.FakeRearingRepository
 import de.oswaldpitscheider.hivedirector.core.testing.FakeSettingsRepository
+import de.oswaldpitscheider.hivedirector.core.testing.FakeTreatmentRepository
 import de.oswaldpitscheider.hivedirector.core.testing.MainDispatcherExtension
 import de.oswaldpitscheider.hivedirector.core.testing.TEST_CLOCK
 import de.oswaldpitscheider.hivedirector.core.testing.TEST_ZONE
 import de.oswaldpitscheider.hivedirector.core.testing.TODAY
 import de.oswaldpitscheider.hivedirector.core.testing.colony
 import de.oswaldpitscheider.hivedirector.core.testing.queen
+import de.oswaldpitscheider.hivedirector.core.testing.queenAssignment
+import de.oswaldpitscheider.hivedirector.core.testing.treatment
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertNull
@@ -34,6 +39,7 @@ class RearingEditViewModelTest {
     private val queens = FakeQueenRepository()
     private val colonies = FakeColonyRepository()
     private val settings = FakeSettingsRepository()
+    private val treatments = FakeTreatmentRepository()
     private val linde = colony("Linde")
     private val gone = colony("Alt", ColonyStatus.DEAD)
     private val me = UUID(0, 42)
@@ -44,7 +50,7 @@ class RearingEditViewModelTest {
         settings.myPerson.value = me
     }
 
-    private fun viewModel(id: UUID? = null) = RearingEditViewModel(id, rearing, queens, colonies, settings, TEXTS, TEST_CLOCK, TEST_ZONE)
+    private fun viewModel(id: UUID? = null) = RearingEditViewModel(id, rearing, queens, colonies, treatments, settings, TEXTS, TEST_CLOCK, TEST_ZONE)
 
     private fun RearingEditViewModel.change(change: RearingForm.() -> RearingForm) = update(state.value.form.change())
 
@@ -189,5 +195,70 @@ class RearingEditViewModelTest {
         assertTrue(viewModel.state.value.closed)
         assertTrue(rearing.series.value.isEmpty())
         assertTrue(rearing.tasks.value.isEmpty())
+    }
+
+    @Test
+    fun `RS-10 the form hints at a treatment in the days of the series and at a colony that is not active, and still saves`() {
+        val oxal = treatment(linde, "2026-11-12", withdrawalDays = 0)
+        treatments.treatments.value = listOf(oxal)
+        val viewModel = viewModel()
+        assertEquals(emptyList<SeriesHint>(), viewModel.state.value.hints)
+
+        viewModel.change { copy(graftDate = LocalDate.parse("2026-11-10"), starterId = linde.meta.id) }
+        assertEquals(listOf(SeriesHint.Treated(StepColony.STARTER, SeriesColony(linde.meta.id, "Linde", deleted = false), listOf(TreatedOn("Oxalsäure", oxal.date)))), viewModel.state.value.hints)
+
+        viewModel.save()
+        assertTrue(viewModel.state.value.closed)
+
+        colonies.colonies.value = listOf(linde.copy(status = ColonyStatus.DEAD), gone)
+        val saved = viewModel(rearing.series.value.single().meta.id).state.value
+        assertEquals(StepColony.STARTER, (saved.hints.first() as SeriesHint.NotActive).role)
+    }
+
+    @Test
+    fun `RS-11 the form hints that the colony of the breeder queen is excluded from breeding, with the reason`() {
+        val mother = queens.queens.value.single()
+        colonies.colonies.value = listOf(linde.copy(breedingExclusion = BreedingExclusion.CHALKBROOD), gone)
+        queens.assignments.value = listOf(queenAssignment(mother, linde, "2025-06-01"))
+        val viewModel = viewModel()
+        assertNull(viewModel.state.value.exclusion)
+
+        viewModel.change { copy(breederQueenId = mother.meta.id) }
+
+        assertEquals(BreedingExclusion.CHALKBROOD, viewModel.state.value.exclusion)
+    }
+
+    @Test
+    fun `RS-11 no hint for a queen whose assignment has ended`() {
+        val mother = queens.queens.value.single()
+        colonies.colonies.value = listOf(linde.copy(breedingExclusion = BreedingExclusion.OTHER), gone)
+        queens.assignments.value = listOf(queenAssignment(mother, linde, "2025-06-01", "2026-06-01"))
+        val viewModel = viewModel()
+
+        viewModel.change { copy(breederQueenId = mother.meta.id) }
+
+        assertNull(viewModel.state.value.exclusion)
+    }
+
+    @Test
+    fun `RS-12 a saved series takes the counts, each at its field when it is above the one before`() {
+        val id = saved()
+        val viewModel = viewModel(id)
+
+        viewModel.change { copy(grafted = "20", accepted = "21", capped = "x") }
+        viewModel.save()
+        assertEquals(ValidationError.NUMBER_INVALID_FORMAT, viewModel.state.value.errors[RearingField.CAPPED])
+
+        viewModel.change { copy(capped = "") }
+        viewModel.save()
+        assertEquals(ValidationError.REARING_ACCEPTED_OUT_OF_RANGE, viewModel.state.value.errors[RearingField.ACCEPTED])
+
+        viewModel.change { copy(accepted = "15", capped = "12", hatched = "10", laying = "0") }
+        viewModel.save()
+
+        assertTrue(viewModel.state.value.closed)
+        val series = rearing.series.value.single()
+        assertEquals(listOf(20, 15, 12, 10, 0), listOf(series.grafted, series.accepted, series.capped, series.hatched, series.laying))
+        assertEquals("15", viewModel(id).state.value.form.accepted)
     }
 }

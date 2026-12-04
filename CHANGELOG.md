@@ -20,11 +20,13 @@ How to write entries (docs/04-architecture/tech-stack-and-build.md#release-notes
 
 #### Neu
 - **Zuchtserien** im Bereich **Zucht** (erweiterte Ansicht): Du trägst den Umlarvtag ein, siehst alle Termine der Serie und bekommst für jeden Schritt eine Aufgabe, vom Vorbereiten des Pflegevolks bis zum Prüfen auf Eier. Schritte lassen sich abschalten und um Tage verschieben. Verschiebst du den Umlarvtag, wandern die offenen Aufgaben mit. Eine Serie kannst du aufgeben oder löschen.
+- **Zählen in der Zuchtserie**: Du trägst angenommene, verdeckelte, geschlüpfte und legende Königinnen ein und siehst Annahme- und Erfolgsquote, bei der Wahl eines Jahres auch die Summen. Die App weist dich darauf hin, wenn Anbrüter oder Pflegevolk nicht aktiv sind, eine Behandlung oder Wartezeit in die Zuchttage fällt oder das Volk der Zuchtmutter von der Zucht ausgeschlossen ist.
 
 ### English
 
 #### New
 - **Rearing series** in the area **Breeding** (extended view): enter the day of grafting, see every date of the series and get a task for each step, from preparing the finisher to looking for eggs. Steps can be switched off and moved by days. If you move the day of grafting, the open tasks move with it. A series can be called off or deleted.
+- **Counting in a rearing series**: enter the cells accepted and capped and the queens hatched and laying, and see the acceptance and success rate, and the totals when you choose a year. The app points out when the starter or finisher is not active, a treatment or withdrawal period falls into the rearing days, or the colony of the breeder queen is excluded from breeding.
 
 ## [0.39.0] – 2026-12-03
 

@@ -58,7 +58,7 @@ The same thing looks the same and sits in the same place on every screen. A new 
 | Element | Rule | Part |
 |---|---|---|
 | Error | The error colour means: this cannot be saved, or something is wrong and needs the beekeeper. It stands at the field it concerns. | field error |
-| Warning | A warning that does not stop saving (more sold than on stock, label numbers differ) is not shown in the error colour; it uses the tertiary colour and says that saving stays possible (LF-24). | `WarningText` |
+| Warning | A warning that does not stop saving (more sold than on stock, label numbers differ) is not shown in the error colour; it uses the tertiary colour and says that saving stays possible (LF-24). A page that shows such a warning, where nothing is saved, leaves that sentence out (RS-10). | `WarningText` |
 | Hint | A lasting hint (the business folder is not connected) is one line with one action, in the normal text colour, at the top of the screen. It is shown on the start page of the area, not on every screen of it (LF-25). | `HintRow` |
 | Negative values | A value that cannot be negative in the real world (a stock) stays visible when it is negative and gets a sentence that says what it means (SA-08). | – |
 | Repeating | The same message appears once on a screen. | – |

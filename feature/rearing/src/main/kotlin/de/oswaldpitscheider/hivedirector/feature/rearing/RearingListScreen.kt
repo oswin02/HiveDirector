@@ -7,6 +7,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.ListItem
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -51,6 +52,8 @@ internal fun RearingListScreen(
                     onSelect = viewModel::setYear,
                 )
             }
+            val year = state.year
+            state.totals?.let { if (year != null) Totals(year, it) }
             if (state.rows.isEmpty()) EmptyMessage(stringResource(R.string.rearing_none))
             LazyColumn {
                 items(state.rows, key = { it.id }) { row ->
@@ -66,6 +69,17 @@ internal fun RearingListScreen(
     }
 }
 
+/** RS-13: the totals of the chosen year, below the filter. */
+@Composable
+private fun Totals(year: Int, totals: SeriesTotals) {
+    Column(Modifier.padding(horizontal = 16.dp, vertical = 4.dp)) {
+        Text(stringResource(R.string.rearing_totals, year), style = MaterialTheme.typography.titleMedium)
+        Text(countsText(totals.counts), style = MaterialTheme.typography.bodyMedium)
+        ratesText(totals.acceptanceRate, totals.successRate)?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
+    }
+    HorizontalDivider()
+}
+
 @Composable
 private fun RowDetails(row: SeriesSummary) {
     val dates = rememberDateFormatter()
@@ -75,9 +89,8 @@ private fun RowDetails(row: SeriesSummary) {
         row.breeder?.let { Text(stringResource(value, stringResource(R.string.rearing_breeder), breederText(it))) }
         row.starter?.let { Text(stringResource(value, stringResource(R.string.rearing_starter), seriesColonyText(it))) }
         row.finisher?.let { Text(stringResource(value, stringResource(R.string.rearing_finisher), seriesColonyText(it))) }
-        if (row.counts.isNotEmpty()) {
-            Text(row.counts.map { (kind, count) -> stringResource(R.string.rearing_count_value, stringResource(kind.label()), count) }.joinToString(" · "))
-        }
+        if (row.counts.isNotEmpty()) Text(countsText(row.counts))
+        ratesText(row.acceptanceRate, row.successRate)?.let { Text(it) }
         row.cancelled?.let { Text(stringResource(R.string.rearing_called_off, dates.format(it))) }
     }
 }
