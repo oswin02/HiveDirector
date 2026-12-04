@@ -729,6 +729,7 @@ class MigrationTest {
                 assertEquals(table, 0, it.getInt(0))
             }
         }
+        db.query("SELECT matingStationId, matingStationName, droneColony FROM rearing_series").use { assertEquals(0, it.count) }
         db.query("SELECT title, version, rearingSeriesId, rearingStep FROM task").use {
             it.moveToFirst()
             assertEquals(listOf("Anbrüter", "2", null, null), (0 until it.columnCount).map(it::getString))

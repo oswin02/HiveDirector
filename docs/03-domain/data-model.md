@@ -325,6 +325,7 @@ One round of grafting ([queen rearing](../02-features/queen-rearing.md), RS-01).
 | `grafted`, `accepted`, `capped`, `hatched`, `laying` | Int | no | 0 or more, none above the nearest earlier one entered (RS-12); `grafted` 1 to 500 when entered in the form; `laying` is not stored while the series has mating nucs (RS-16) |
 | `steps` | list | yes | Per step of RS-05, in the order of the table: the step code (`RearingStep`), the day (−60 to +60) and whether it is on. The day counts from `graftDate`; for `FROM_STATION` it counts from `TO_STATION` (RS-28). Stored as text `CODE:day:1;CODE:day:0` in the database and as an array of objects in the sync file. |
 | `matingStationId` | UUID | no | Soft reference (RS-27) |
+| `matingStationName` | String | no | Copied from the station, up to 60 characters; the mating place of its queens (RS-27, RS-30) |
 | `droneColony` | String | no | Copied from the station, up to 30 characters |
 | `cancelledDate` | LocalDate | no | Not in the future (RS-08) |
 | `notes` | String | no | |

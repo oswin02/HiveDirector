@@ -1128,7 +1128,7 @@ class SyncFileCodecTest {
         assertEquals(
             listOf(
                 "name", "graftDate", "breederQueenId", "breederText", "starterColonyId", "finisherColonyId", "grafted", "accepted", "capped", "hatched",
-                "laying", "steps", "matingStationId", "droneColony", "cancelledDate", "notes",
+                "laying", "steps", "matingStationId", "matingStationName", "droneColony", "cancelledDate", "notes",
             ),
             series.keys.toList().drop(5),
         )

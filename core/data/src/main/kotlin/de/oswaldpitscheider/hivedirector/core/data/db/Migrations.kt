@@ -584,7 +584,7 @@ private val MIGRATION_27_28 = object : Migration(27, 28) {
         db.execSQL(
             "CREATE TABLE IF NOT EXISTS `rearing_series` (`name` TEXT NOT NULL, `graftDate` TEXT NOT NULL, `breederQueenId` TEXT, " +
                 "`breederText` TEXT, `starterColonyId` TEXT, `finisherColonyId` TEXT, `grafted` INTEGER, `accepted` INTEGER, `capped` INTEGER, " +
-                "`hatched` INTEGER, `laying` INTEGER, `steps` TEXT NOT NULL, `matingStationId` TEXT, `droneColony` TEXT, `cancelledDate` TEXT, " +
+                "`hatched` INTEGER, `laying` INTEGER, `steps` TEXT NOT NULL, `matingStationId` TEXT, `matingStationName` TEXT, `droneColony` TEXT, `cancelledDate` TEXT, " +
                 "`notes` TEXT, $meta)",
         )
         listOf("breederQueenId", "starterColonyId", "finisherColonyId", "matingStationId", "graftDate").forEach {

@@ -403,7 +403,7 @@ fun MatingStationEntity.toDomain() = MatingStation(
 fun RearingSeries.toEntity(syncedVersion: Int?) = RearingSeriesEntity(
     meta.toColumns(syncedVersion), name, graftDate, breederQueenId, breederText, starterColonyId, finisherColonyId,
     grafted, accepted, capped, hatched, laying, steps.joinToString(";") { "${it.step.code}:${it.day}:${if (it.on) 1 else 0}" },
-    matingStationId, droneColony, cancelledDate, notes,
+    matingStationId, matingStationName, droneColony, cancelledDate, notes,
 )
 
 fun RearingSeriesEntity.toDomain() = RearingSeries(
@@ -412,7 +412,7 @@ fun RearingSeriesEntity.toDomain() = RearingSeries(
         val (code, day, on) = part.split(':')
         RearingStepPlan(decode(code, "rearing step", RearingStep::fromCode), day.toInt(), on == "1")
     },
-    matingStationId, droneColony, cancelledDate, notes,
+    matingStationId, matingStationName, droneColony, cancelledDate, notes,
 )
 
 fun RearingCell.toEntity(syncedVersion: Int?) =

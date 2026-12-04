@@ -75,6 +75,7 @@ internal fun fieldsOf(record: RearingSeries): List<Pair<String, JsonElement>> = 
         record.steps.map { JsonObject(linkedMapOf("step" to it.step.json(), "day" to JsonPrimitive(it.day), "on" to JsonPrimitive(it.on))) },
     ),
     "matingStationId" to record.matingStationId.json(),
+    "matingStationName" to record.matingStationName.json(),
     "droneColony" to record.droneColony.json(),
     "cancelledDate" to record.cancelledDate.json(),
     "notes" to record.notes.json(),
@@ -88,7 +89,8 @@ internal fun decodeRearingSeries(meta: RecordMeta, o: JsonObject) = RearingSerie
         val step = it.jsonObject
         RearingStepPlan(step.code("step", RearingStep::fromCode), step.int("day"), step.boolean("on"))
     },
-    o.uuidOrNull("matingStationId"), o.stringOrNull("droneColony"), o.dateOrNull("cancelledDate"), o.stringOrNull("notes"),
+    o.uuidOrNull("matingStationId"), o.stringOrNull("matingStationName"), o.stringOrNull("droneColony"), o.dateOrNull("cancelledDate"),
+    o.stringOrNull("notes"),
 )
 
 internal fun fieldsOf(record: RearingCell): List<Pair<String, JsonElement>> = listOf(

@@ -465,7 +465,7 @@ class RoomSyncStoreTest : DatabaseTest() {
             meta(), "2027-1", LocalDate.of(2027, 5, 20), breederQueenId = ids.newId(), starterColonyId = colony.meta.id, finisherColonyId = colony.meta.id,
             grafted = 30, accepted = 24, capped = 20, hatched = 18, laying = 12,
             steps = de.oswaldpitscheider.hivedirector.core.model.RearingStep.table().map { if (it.step.atStation) it.copy(day = it.day + 1, on = true) else it },
-            matingStationId = station.meta.id, droneColony = "BZ 3-2026", cancelledDate = LocalDate.of(2027, 6, 1), notes = "erste",
+            matingStationId = station.meta.id, matingStationName = "Kaltenbrunn", droneColony = "BZ 3-2026", cancelledDate = LocalDate.of(2027, 6, 1), notes = "erste",
         )
         val cell = de.oswaldpitscheider.hivedirector.core.model.RearingCell(
             meta(), series.meta.id, label = "K-17", givenDate = LocalDate.of(2027, 5, 30),

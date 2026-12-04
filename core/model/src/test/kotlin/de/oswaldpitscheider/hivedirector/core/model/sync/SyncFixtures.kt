@@ -285,7 +285,7 @@ object SyncFixtures {
         meta(56), "2027-1", LocalDate.of(2027, 5, 20), breederQueenId = queen.meta.id, breederText = null,
         starterColonyId = colony.meta.id, finisherColonyId = colony.meta.id, grafted = 30, accepted = 24, capped = 20, hatched = 18, laying = null,
         steps = RearingStep.table().map { if (it.step == RearingStep.TO_STATION) it.copy(day = 16, on = true) else it },
-        matingStationId = matingStation.meta.id, droneColony = "BZ 3-2026", cancelledDate = LocalDate.of(2027, 6, 1), notes = "erste Serie",
+        matingStationId = matingStation.meta.id, matingStationName = "Kaltenbrunn", droneColony = "BZ 3-2026", cancelledDate = LocalDate.of(2027, 6, 1), notes = "erste Serie",
     )
 
     /** Format 28 (RS-14): a mating nuc of the series in a hive, laying, with its queen. */

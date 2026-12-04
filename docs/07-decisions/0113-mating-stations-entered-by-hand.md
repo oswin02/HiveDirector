@@ -6,7 +6,7 @@ Date: 2026-12-03. Status: accepted (chosen by the owner on 2026-12-03). Applies 
 A beekeeper who uses a mating station needs its drone colony, season, opening times and rules when planning a series. The Südtiroler Königinnenzuchtverein announces them every year in a circular to its members (PDF) and on its website, where the schedule is a picture. No interface or export was found there or at BeeBreed; the terms of reuse were not checked.
 
 ## Decision
-`MatingStation` is a synced record the beekeeper types and updates each season. The app fetches nothing and delivers no list. A series copies the drone colony, and queens copy name and drone colony, so a new season does not change the past.
+`MatingStation` is a synced record the beekeeper types and updates each season. The app fetches nothing and delivers no list. A series copies the name and the drone colony (the name added on 2026-12-04), and queens take both from the series, so a new season does not change the past.
 
 ## Alternatives
 - **Import of a file kept by the association:** comfortable for many beekeepers, but someone has to maintain it each year and agree on a format. Not now.

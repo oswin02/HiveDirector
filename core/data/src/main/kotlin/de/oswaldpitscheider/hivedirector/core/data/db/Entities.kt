@@ -230,6 +230,7 @@ data class RearingSeriesEntity(
     val laying: Int?,
     val steps: String,
     val matingStationId: UUID?,
+    val matingStationName: String?,
     val droneColony: String?,
     val cancelledDate: LocalDate?,
     val notes: String?,

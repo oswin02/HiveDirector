@@ -67,6 +67,8 @@ data class RearingSeries(
     val steps: List<RearingStepPlan> = RearingStep.table(),
     /** Soft reference (RS-27). */
     val matingStationId: UUID? = null,
+    /** RS-27, RS-30: the name copied from the station, the mating place of its queens even after the station is gone. */
+    val matingStationName: String? = null,
     /** RS-27: the drone colony copied from the station, kept when the station changes or is deleted (RS-26). */
     val droneColony: String? = null,
     /** RS-08: not in the future. */
@@ -82,6 +84,7 @@ data class RearingSeries(
         const val NAME_MAX_LENGTH = 40
         const val BREEDER_TEXT_MAX_LENGTH = 60
         const val DRONE_COLONY_MAX_LENGTH = 30
+        const val MATING_STATION_NAME_MAX_LENGTH = MatingStation.NAME_MAX_LENGTH
         val GRAFTED = 1..500
         val DAYS = -60..60
     }

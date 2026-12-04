@@ -2,7 +2,7 @@
   "formatVersion": 1,
   "database": {
     "version": 28,
-    "identityHash": "7263ef71fdf4ac8818d5bee03ed72fa6",
+    "identityHash": "21e785267839568fdcc32ccaa6f6f9cd",
     "entities": [
       {
         "tableName": "apiary",
@@ -4907,7 +4907,7 @@
       },
       {
         "tableName": "rearing_series",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`name` TEXT NOT NULL, `graftDate` TEXT NOT NULL, `breederQueenId` TEXT, `breederText` TEXT, `starterColonyId` TEXT, `finisherColonyId` TEXT, `grafted` INTEGER, `accepted` INTEGER, `capped` INTEGER, `hatched` INTEGER, `laying` INTEGER, `steps` TEXT NOT NULL, `matingStationId` TEXT, `droneColony` TEXT, `cancelledDate` TEXT, `notes` TEXT, `id` TEXT NOT NULL, `version` INTEGER NOT NULL, `updatedAt` INTEGER NOT NULL, `updatedBy` TEXT NOT NULL, `deletedAt` INTEGER, `syncedVersion` INTEGER, PRIMARY KEY(`id`))",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`name` TEXT NOT NULL, `graftDate` TEXT NOT NULL, `breederQueenId` TEXT, `breederText` TEXT, `starterColonyId` TEXT, `finisherColonyId` TEXT, `grafted` INTEGER, `accepted` INTEGER, `capped` INTEGER, `hatched` INTEGER, `laying` INTEGER, `steps` TEXT NOT NULL, `matingStationId` TEXT, `matingStationName` TEXT, `droneColony` TEXT, `cancelledDate` TEXT, `notes` TEXT, `id` TEXT NOT NULL, `version` INTEGER NOT NULL, `updatedAt` INTEGER NOT NULL, `updatedBy` TEXT NOT NULL, `deletedAt` INTEGER, `syncedVersion` INTEGER, PRIMARY KEY(`id`))",
         "fields": [
           {
             "fieldPath": "name",
@@ -4975,6 +4975,11 @@
           {
             "fieldPath": "matingStationId",
             "columnName": "matingStationId",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "matingStationName",
+            "columnName": "matingStationName",
             "affinity": "TEXT"
           },
           {
@@ -5191,7 +5196,7 @@
     ],
     "setupQueries": [
       "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
-      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '7263ef71fdf4ac8818d5bee03ed72fa6')"
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '21e785267839568fdcc32ccaa6f6f9cd')"
     ]
   }
 }
