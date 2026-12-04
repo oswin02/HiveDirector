@@ -8,6 +8,11 @@ import de.oswaldpitscheider.hivedirector.core.model.calculation.Queens
 import de.oswaldpitscheider.hivedirector.core.model.Treatment
 import de.oswaldpitscheider.hivedirector.core.model.StepColony
 import de.oswaldpitscheider.hivedirector.core.model.RearingStepPlan
+import de.oswaldpitscheider.hivedirector.core.model.RearingStep
+import de.oswaldpitscheider.hivedirector.core.model.MatingStation
+import de.oswaldpitscheider.hivedirector.core.model.calculation.RearingSchedule
+import de.oswaldpitscheider.hivedirector.core.model.calculation.StationDays
+import de.oswaldpitscheider.hivedirector.core.model.calculation.StationHint
 import de.oswaldpitscheider.hivedirector.core.model.QueenAssignment
 import de.oswaldpitscheider.hivedirector.core.model.BreedingExclusion
 import de.oswaldpitscheider.hivedirector.core.model.Queen
@@ -51,6 +56,21 @@ data class SeriesSummary(
     val acceptanceRate: Int?,
     val successRate: Int?,
 )
+
+/** RS-29: what speaks against the days at the mating station; [wait] is the days after bringing the nucs should stay. */
+data class StationNotice(val hint: StationHint, val wait: Int)
+
+internal fun stationNotice(steps: List<RearingStepPlan>, days: StationDays?): StationNotice? = RearingSchedule.stationHint(steps, days)?.let { hint ->
+    StationNotice(hint, steps.firstOrNull { it.step == RearingStep.FROM_STATION }?.day ?: RearingStep.FROM_STATION.day)
+}
+
+/** RS-31: the fee of the mating station for the mating nucs of a series. */
+data class StationFee(val nucs: Int, val feeCents: Int) {
+    val totalCents: Long get() = nucs.toLong() * feeCents
+}
+
+/** RS-27: the mating station of a series: its copies and, while it is not deleted (RS-26), the [record]. */
+data class SeriesStation(val id: UUID, val name: String, val droneColony: String?, val record: MatingStation?)
 
 /** RS-10: a treatment that falls into the days of a series. */
 data class TreatedOn(val product: String, val date: LocalDate)

@@ -2,6 +2,9 @@ package de.oswaldpitscheider.hivedirector.feature.rearing
 
 import de.oswaldpitscheider.hivedirector.core.model.BreedingExclusion
 import de.oswaldpitscheider.hivedirector.core.model.ColonyStatus
+import de.oswaldpitscheider.hivedirector.core.model.MatingStation
+import de.oswaldpitscheider.hivedirector.core.model.calculation.StationHint
+import de.oswaldpitscheider.hivedirector.core.testing.FakeMatingStationRepository
 import de.oswaldpitscheider.hivedirector.core.model.RearingStep
 import de.oswaldpitscheider.hivedirector.core.model.RearingStepPlan
 import de.oswaldpitscheider.hivedirector.core.model.StepColony
@@ -38,7 +41,8 @@ class RearingEditViewModelTest {
     @RegisterExtension
     val main = MainDispatcherExtension()
 
-    private val rearing = FakeRearingRepository()
+    private val stations = FakeMatingStationRepository()
+    private val rearing = FakeRearingRepository(stations)
     private val queens = FakeQueenRepository()
     private val colonies = FakeColonyRepository()
     private val settings = FakeSettingsRepository()
@@ -53,7 +57,7 @@ class RearingEditViewModelTest {
         settings.myPerson.value = me
     }
 
-    private fun viewModel(id: UUID? = null) = RearingEditViewModel(id, rearing, queens, colonies, treatments, settings, TEXTS, TEST_CLOCK, TEST_ZONE)
+    private fun viewModel(id: UUID? = null) = RearingEditViewModel(id, rearing, queens, colonies, treatments, stations, settings, TEXTS, TEST_CLOCK, TEST_ZONE)
 
     private fun RearingEditViewModel.change(change: RearingForm.() -> RearingForm) = update(state.value.form.change())
 
@@ -286,5 +290,96 @@ class RearingEditViewModelTest {
     @Test
     fun `RS-16 without mating nucs the laying number is typed`() {
         assertNull(viewModel(saved()).state.value.layingNucs)
+    }
+
+    // Tuesday 2026-11-10: calculated bringing Wednesday 11-25, on Saturdays 11-28 and fetching 12-12.
+    private fun withStation(station: MatingStation = saturdayStation()): RearingEditViewModel {
+        stations.stations.value = listOf(station)
+        return viewModel().apply {
+            change { copy(graftDate = LocalDate.parse("2026-11-10")) }
+            change { copy(stationId = station.meta.id) }
+        }
+    }
+
+    private fun RearingEditViewModel.row(step: RearingStep) = state.value.steps.single { it.step == step }
+
+    @Test
+    fun `RS-27 choosing a station switches the station steps on, leaves the eggs on and shows the station`() {
+        val station = saturdayStation()
+        val viewModel = withStation(station)
+
+        val state = viewModel.state.value
+        assertEquals(listOf("Hochtal"), state.stations.map { it.name })
+        assertEquals(station, state.station)
+        assertEquals(listOf(true, true, true), listOf(RearingStep.TO_STATION, RearingStep.FROM_STATION, RearingStep.LAYING).map { viewModel.row(it).on })
+
+        viewModel.change { copy(stationId = null) }
+        assertNull(viewModel.state.value.station)
+        assertTrue(viewModel.state.value.steps.none { it.step.atStation })
+        assertEquals(LocalDate.parse("2026-12-08"), viewModel.row(RearingStep.LAYING).date)
+    }
+
+    @Test
+    fun `RS-27 RS-28 the steps show the opening days, the eggs on the day of fetching, and are saved with the station`() {
+        val viewModel = withStation()
+
+        assertEquals(LocalDate.parse("2026-11-28"), viewModel.row(RearingStep.TO_STATION).date)
+        assertEquals(LocalDate.parse("2026-12-12"), viewModel.row(RearingStep.FROM_STATION).date)
+        assertEquals(LocalDate.parse("2026-12-12"), viewModel.row(RearingStep.LAYING).date)
+
+        // Each step can be changed before saving.
+        viewModel.setStep(RearingStep.FROM_STATION, 14, false)
+        viewModel.save()
+
+        val saved = rearing.series.value.single()
+        assertEquals(listOf("Hochtal", "B12"), listOf(saved.matingStationName, saved.droneColony))
+        assertEquals(false, saved.plan(RearingStep.FROM_STATION)?.on)
+        val made = rearing.tasks.value.associateBy { it.rearingStep }
+        assertEquals(LocalDate.parse("2026-11-28"), made[RearingStep.TO_STATION]?.dueDate)
+        assertNull(made[RearingStep.FROM_STATION])
+        assertEquals(LocalDate.parse("2026-12-12"), made[RearingStep.LAYING]?.dueDate)
+    }
+
+    @Test
+    fun `RS-29 the form says when no opening day is left or the nucs have to be fetched early`() {
+        val viewModel = withStation(saturdayStation(seasonEnd = LocalDate.parse("2026-12-05")))
+
+        assertEquals(StationNotice(StationHint.FETCHING_EARLY, 14), viewModel.state.value.stationNotice)
+
+        viewModel.change { copy(graftDate = LocalDate.parse("2026-11-21")) }
+        assertEquals(StationHint.NO_BRINGING_DAY, viewModel.state.value.stationNotice?.hint)
+        assertEquals(listOf(null, null, null), listOf(RearingStep.TO_STATION, RearingStep.FROM_STATION, RearingStep.LAYING).map { viewModel.row(it).date })
+
+        viewModel.change { copy(graftDate = LocalDate.parse("2026-11-15")) }
+        assertEquals(StationHint.NO_FETCHING_DAY, viewModel.state.value.stationNotice?.hint)
+    }
+
+    @Test
+    fun `RS-07 RS-28 naming a station on a saved series makes its tasks, and the app says how many changed`() {
+        val station = saturdayStation()
+        stations.stations.value = listOf(station)
+        val saved = series("2026-1", "2026-11-10")
+        rearing.series.value = listOf(saved)
+        val viewModel = viewModel(saved.meta.id)
+
+        viewModel.change { copy(stationId = station.meta.id) }
+        viewModel.save()
+
+        assertEquals(2, viewModel.state.value.changedTasks)
+        assertEquals(me, rearing.tasks.value.first().personId)
+        assertEquals("Hochtal", rearing.series.value.single().matingStationName)
+    }
+
+    @Test
+    fun `RS-26 a saved series keeps naming a deleted station by the copied name`() {
+        val saved = series("2026-1", "2026-11-10").copy(matingStationId = UUID(7, 7), matingStationName = "Alt", droneColony = "B1")
+        rearing.series.value = listOf(saved)
+        val viewModel = viewModel(saved.meta.id)
+
+        assertEquals(listOf(StationOption(UUID(7, 7), "Alt", deleted = true)), viewModel.state.value.stations)
+        viewModel.save()
+
+        assertEquals("Alt", rearing.series.value.single().matingStationName)
+        assertTrue(viewModel.state.value.closed)
     }
 }

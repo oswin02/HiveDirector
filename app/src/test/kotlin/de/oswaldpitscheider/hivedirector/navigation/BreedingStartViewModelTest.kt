@@ -9,6 +9,7 @@ import de.oswaldpitscheider.hivedirector.core.testing.FakeTaskRepository
 import de.oswaldpitscheider.hivedirector.core.testing.FakeViewMode
 import de.oswaldpitscheider.hivedirector.core.testing.TODAY
 import de.oswaldpitscheider.hivedirector.core.testing.testMeta
+import de.oswaldpitscheider.hivedirector.feature.rearing.MatingStationListRoute
 import de.oswaldpitscheider.hivedirector.feature.rearing.RearingListRoute
 import java.time.LocalDate
 import de.oswaldpitscheider.hivedirector.core.testing.FakeColonyFormationRepository
@@ -72,12 +73,12 @@ class BreedingStartViewModelTest {
     }
 
     @Test
-    fun `RS-20 the rearing series show only in the extended view`() = runTest {
+    fun `RS-20 RS-23 the rearing series and mating stations show only in the extended view`() = runTest {
         view.extended.value = true
 
-        val modules = viewModel.state.first { it.size == 4 }
+        val modules = viewModel.state.first { it.size == 5 }
 
-        assertEquals(RearingListRoute, modules.last().route)
+        assertEquals(listOf(RearingListRoute, MatingStationListRoute), modules.takeLast(2).map { it.route })
 
         view.extended.value = false
         assertEquals(3, viewModel.state.first { it.size == 3 }.size)
@@ -94,6 +95,7 @@ class BreedingStartViewModelTest {
         rearing.series.value = listOf(recent, over, openTask, cancelled)
         tasks.tasks.value = listOf(Task(testMeta(), null, TODAY, "x", rearingSeriesId = openTask.meta.id))
 
-        assertEquals(2, viewModel.state.first { it.size == 4 && it.last().count != 0 }.last().count)
+        fun List<BreedingModule>.running() = singleOrNull { it.route == RearingListRoute }?.count
+        assertEquals(2, viewModel.state.first { (it.running() ?: 0) != 0 }.running())
     }
 }

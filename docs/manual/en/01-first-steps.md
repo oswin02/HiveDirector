@@ -12,7 +12,7 @@ At the bottom you find five areas. Tapping the area you are already in takes you
 |---|---|
 | Bees | Your colonies and apiaries. At the top, **Colonies** and **Apiaries** switch between the two views. |
 | Due | Inspections, tasks and withdrawal periods that are coming up. |
-| Breeding | Queens, colony formation and formed colonies; in the extended view also rearing series. |
+| Breeding | Queens, colony formation and formed colonies; in the extended view also rearing series and mating stations. |
 | Business | Time, logbook, income and expenses, stock, sales and evaluations; only in the extended view (see "Settings"). |
 | More | Hives, honey harvest, treatment register, templates, sync, people, settings, this manual and the information about the app. |
 

@@ -133,5 +133,20 @@ internal fun ValidationError.message(): Int = when (this) {
     ValidationError.REARING_NUC_HIVE_USED -> R.string.rearing_error_nuc_hive_used
     ValidationError.REARING_NUC_NUMBER_USED -> R.string.rearing_error_nuc_number_used
     ValidationError.DATE_IN_FUTURE -> R.string.rearing_error_future
+    ValidationError.REARING_STATION_MISSING -> R.string.rearing_error_station_missing
+    ValidationError.STATION_NAME_MISSING -> R.string.rearing_error_station_name_missing
+    ValidationError.STATION_NAME_TOO_LONG -> R.string.rearing_error_station_name_long
+    ValidationError.STATION_NUMBER_TOO_LONG -> R.string.rearing_error_station_number_long
+    ValidationError.STATION_DRONE_COLONY_TOO_LONG -> R.string.rearing_error_station_drone_long
+    ValidationError.STATION_DRONE_LINE_TOO_LONG -> R.string.rearing_error_station_line_long
+    ValidationError.STATION_MEETING_POINT_TOO_LONG -> R.string.rearing_error_station_meeting_long
+    ValidationError.STATION_FEE_INVALID -> R.string.rearing_error_station_fee
+    ValidationError.STATION_SEASON_END_BEFORE_START -> R.string.rearing_error_station_season
+    ValidationError.STATION_TOO_MANY_OPENINGS -> R.string.rearing_error_station_openings
+    ValidationError.STATION_TOO_MANY_DATES -> R.string.rearing_error_station_dates
+    ValidationError.STATION_OPENING_INCOMPLETE -> R.string.rearing_error_station_time_incomplete
+    ValidationError.STATION_OPENING_END_NOT_AFTER, ValidationError.STATION_OPENING_DATE_END_NOT_AFTER -> R.string.rearing_error_station_time_order
+    ValidationError.STATION_OPENING_DATE_INCOMPLETE -> R.string.rearing_error_station_date_incomplete
+    ValidationError.PHONE_INVALID -> R.string.rearing_error_station_phone
     else -> UiR.string.core_ui_error_generic
 }

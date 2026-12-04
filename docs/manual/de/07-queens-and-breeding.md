@@ -1,8 +1,8 @@
 # Königinnen und Zucht
 
-Der Bereich **Zucht** ist für alle, die ihre Königinnen im Blick behalten und neue Völker bilden. Er hat die Module **Königinnen**, **Völkerbildung** und **Gebildete Völker**, in der erweiterten Ansicht auch **Zuchtserien**. Rechts steht die Zahl der aktiven Königinnen, der Völker, die du dieses Jahr gebildet hast, und der laufenden Zuchtserien.
+Der Bereich **Zucht** ist für alle, die ihre Königinnen im Blick behalten und neue Völker bilden. Er hat die Module **Königinnen**, **Völkerbildung** und **Gebildete Völker**, in der erweiterten Ansicht auch **Zuchtserien** und **Belegstellen**. Rechts steht die Zahl der aktiven Königinnen, der Völker, die du dieses Jahr gebildet hast, und der laufenden Zuchtserien.
 
-> **Hinweis:** Die Zuchtfunktionen (Zuchtserien, Varroa-Tests, Beurteilung, Körung, Merkmale, Ertrag und Stammbaum) siehst du nur in der **erweiterten Ansicht** (siehe „Einstellungen“). Königinnen erfassen und Völker bilden geht in beiden Ansichten.
+> **Hinweis:** Die Zuchtfunktionen (Zuchtserien, Belegstellen, Varroa-Tests, Beurteilung, Körung, Merkmale, Ertrag und Stammbaum) siehst du nur in der **erweiterten Ansicht** (siehe „Einstellungen“). Königinnen erfassen und Völker bilden geht in beiden Ansichten.
 
 <!-- screen: Queens -->
 
@@ -85,8 +85,9 @@ Unter **Zucht** → **Zuchtserien** stehen alle Serien, der neueste Umlarvtag zu
 2. Prüfe den **Namen** (vorgeschlagen sind das Jahr und eine Nummer) und wähle den **Umlarvtag**. Er darf in der Zukunft liegen.
 3. Wähle, wenn du willst, die **Zuchtmutter** aus deinen Königinnen oder tippe eine **Zuchtmutter von außerhalb** ein.
 4. Wähle, wenn du willst, **Anbrüter** und **Pflegevolk** unter deinen aktiven Völkern (beide dürfen dasselbe sein), trage **Umgelarvte Larven** (1 bis 500) und **Notizen** ein.
-5. Unter **Schritte** siehst du jeden Schritt mit seinem Datum. Schalte ab, was du nicht brauchst, oder verschiebe einen Schritt mit **−** und **+** (Tage ab dem Umlarven). **Drohnenvölker pflegen** ist aus, bis du es einschaltest. Eine neue Serie beginnt mit den Schritten, wie du sie zuletzt gespeichert hast.
-6. **Speichern**. Jeder eingeschaltete Schritt wird zu einer Aufgabe für dich, mit dem Volk, um das es geht. Schritte, deren Datum vorbei ist, bekommen keine Aufgabe.
+5. Wenn du eine Belegstelle nutzt, wähle sie unter **Belegstelle** (siehe „Belegstellen“). Du siehst ihr Drohnenvolk, ihre Öffnungszeiten und Regeln, und die Schritte zum Bringen und Holen sind eingeschaltet.
+6. Unter **Schritte** siehst du jeden Schritt mit seinem Datum. Schalte ab, was du nicht brauchst, oder verschiebe einen Schritt mit **−** und **+** (Tage ab dem Umlarven). **Drohnenvölker pflegen** ist aus, bis du es einschaltest. Eine neue Serie beginnt mit den Schritten, wie du sie zuletzt gespeichert hast.
+7. **Speichern**. Jeder eingeschaltete Schritt wird zu einer Aufgabe für dich, mit dem Volk, um das es geht. Schritte, deren Datum vorbei ist, bekommen keine Aufgabe.
 
 | Schritt | Tag |
 |---|---|
@@ -98,7 +99,9 @@ Unter **Zucht** → **Zuchtserien** stehen alle Serien, der neueste Umlarvtag zu
 | Verdeckelung prüfen | +5 |
 | Zellen verschulen | +10 |
 | Schlupf prüfen | +12 |
-| Auf Eier prüfen | +28 |
+| Begattungskästchen zur Belegstelle bringen | +15, nur mit Belegstelle |
+| Begattungskästchen von der Belegstelle holen | 14 Tage nach dem Bringen, nur mit Belegstelle |
+| Auf Eier prüfen | +28, mit Belegstelle am Tag des Holens |
 
 <!-- screen: Rearing series edit -->
 
@@ -136,6 +139,21 @@ Sobald eine Serie Begattungskästchen hat, tippst du **Königinnen in Eilage** n
 
 Mit den umgelarvten Larven und den angenommenen Zellen zeigt die Serie die **Annahmequote**, mit den umgelarvten Larven und den Königinnen in Eilage die **Erfolgsquote**, beide in ganzen Prozent. Beide stehen auf der Seite der Serie und in der Liste. Filterst du die Liste nach einem **Jahr**, stehen unter dem Filter die Summen dieses Jahres mit beiden Quoten. Aufgegebene Serien zählen dort nicht mit, und in eine Quote gehen nur die Serien ein, die beide Zahlen haben.
 
+### Mit Belegstelle züchten
+
+Nennt eine Serie eine Belegstelle, übernimmt sie deren Namen und Drohnenvolk. Beides bleibt, auch wenn du die Belegstelle später änderst oder löschst. Die Termine richten sich nach den Öffnungstagen:
+
+- **Bringen** ist am ersten Öffnungstag ab dem Umlarvtag plus 15 Tage.
+- **Holen** ist am ersten Öffnungstag ab 14 Tage nach dem Bringen, sonst am letzten Öffnungstag nach dem Bringen.
+- **Auf Eier prüfen** fällt auf den Tag des Holens.
+- Ohne Saison, Öffnungszeiten und einzelne Tage bei der Belegstelle gelten die errechneten Tage.
+
+Die Aufgaben zum Bringen und Holen enthalten die Öffnungszeiten des Tages, den Treffpunkt und die Regeln. Formular und Seite der Serie weisen dich darauf hin, wenn zum Bringen oder zum Holen kein Öffnungstag mehr übrig ist oder wenn du früher als 14 Tage nach dem Bringen holen musst. Ein Schritt ohne Tag bekommt keine Aufgabe.
+
+Verschiebst du den Umlarvtag, wählst du eine andere Belegstelle oder änderst du ihre Saison oder Öffnungszeiten, setzt die App die offenen Aufgaben zum Bringen, Holen und Eierprüfen neu. Erledigte behalten ihr Datum; ist das Bringen erledigt, zählt das Holen von diesem Tag. Eine Änderung an der Belegstelle betrifft keine aufgegebenen Serien und keine, deren Termine schon vorbei sind. Entfernst du die Belegstelle aus einer Serie, werden die offenen Aufgaben zum Bringen und Holen gelöscht.
+
+Hat die Serie Begattungskästchen und die Belegstelle eine Gebühr, zeigt die Seite der Serie die **Gebühr der Belegstelle**: Gebühr mal Zahl der Kästchen. Eine Buchung entsteht dabei nicht.
+
 ### Hinweise
 
 Die App weist dich darauf hin, wenn etwas gegen deine Wahl spricht. Speichern kannst du trotzdem.
@@ -143,6 +161,30 @@ Die App weist dich darauf hin, wenn etwas gegen deine Wahl spricht. Speichern ka
 - **Anbrüter** oder **Pflegevolk** ist nicht aktiv.
 - Bei einem der beiden fällt eine Behandlung oder ihre Wartezeit in die Tage von seiner Vorbereitung bis **Zellen verschulen**. Das steht im Formular und auf der Seite der Serie.
 - Das Volk, das deine **Zuchtmutter** führt, ist von der Zucht ausgeschlossen. Das Formular nennt den Grund.
+
+## Belegstellen
+
+Unter **Zucht** → **Belegstellen** (erweiterte Ansicht) stehen die Belegstellen, die du selbst einträgst, mit Nummer, Drohnenvolk und Saison. Die App bringt keine Liste mit und holt keine Daten aus dem Internet.
+
+<!-- screen: Mating stations -->
+
+### Eine Belegstelle anlegen
+
+1. Öffne **Zucht** → **Belegstellen** und tippe auf **Belegstelle anlegen**.
+2. Gib den **Namen** ein. Alles andere ist freiwillig: **Nummer**, **Drohnenvolk (Zuchtbuchnummer)** und **Drohnenlinie**, **Erster Tag der Saison** und **Letzter Tag der Saison**.
+3. Mit **Wöchentliche Zeit hinzufügen** trägst du bis zu 4 Zeiten ein (**Wochentag**, **Von**, **Bis**). Mit **Einzelnen Tag hinzufügen** bis zu 20 einzelne Öffnungstage; sie zählen auch außerhalb der Saison.
+4. Trage, wenn du willst, **Treffpunkt**, **Gebühr je Begattungskästchen in Euro**, **Name der Belegstellenleitung** und **Telefonnummer der Belegstellenleitung** sowie **Regeln und Notizen** ein. Name und Nummer bleiben auf deinem Gerät und in deinem Sync-Ordner; achte darauf, dass du das Recht hast, sie aufzubewahren.
+5. **Speichern**.
+
+<!-- screen: Mating station edit -->
+
+### Die Seite einer Belegstelle
+
+Die Seite zeigt alle Angaben. Ein Tipp auf die Telefonnummer öffnet die Telefon-App mit der Nummer. Ist der letzte Tag der Saison vorbei, steht dort, dass die Angaben zur Saison zu aktualisieren sind.
+
+Für eine neue Saison änderst du dieselbe Belegstelle: Tippe oben auf den Stift. Ändern sich dadurch Aufgaben deiner Zuchtserien, sagt dir die App, wie viele. **Löschen** im Formular entfernt die Belegstelle nach einer Rückfrage; Zuchtserien behalten Namen, Drohnenvolk und Aufgaben.
+
+<!-- screen: Mating station -->
 
 ## Varroa-Tests
 

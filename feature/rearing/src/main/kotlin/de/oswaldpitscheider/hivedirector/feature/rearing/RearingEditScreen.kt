@@ -18,6 +18,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import de.oswaldpitscheider.hivedirector.core.model.RearingSeries
+import de.oswaldpitscheider.hivedirector.core.model.RearingStep
 import de.oswaldpitscheider.hivedirector.core.ui.component.nameRes
 import de.oswaldpitscheider.hivedirector.core.ui.component.WarningText
 import de.oswaldpitscheider.hivedirector.core.model.BreedingExclusion
@@ -79,6 +80,7 @@ internal fun RearingEditScreen(
                 update(form.copy(finisherId = it))
             }
             SeriesHints(state.hints, onForm = true)
+            StationFields(state, update, messages[RearingField.STATION])
             FormTextField(
                 label = stringResource(R.string.rearing_grafted),
                 value = form.grafted,
@@ -88,7 +90,7 @@ internal fun RearingEditScreen(
             )
             if (!state.isNew) LaterCounts(form, state.layingNucs, update, messages)
             FormTextField(stringResource(R.string.rearing_notes), form.notes, { update(form.copy(notes = it)) }, singleLine = false)
-            if (state.isNew) Steps(state.steps, viewModel, messages[RearingField.STEPS])
+            if (state.isNew) Steps(state.steps, form.stationId != null, viewModel, messages[RearingField.STEPS])
             FormActions(viewModel::save, onDelete = if (state.isNew) null else viewModel::requestDelete)
         }
     }
@@ -166,9 +168,30 @@ private fun ColonyField(label: String, colonies: List<SeriesColony>, selected: U
     )
 }
 
+/** RS-27, RS-29: names a mating station, shows its drone colony, opening times and rules, and the hint about its days. */
+@Composable
+private fun StationFields(state: RearingEditState, update: (RearingForm) -> Unit, error: String?) {
+    val form = state.form
+    val options = state.stations.map { it.id to if (it.deleted) stringResource(R.string.rearing_station_deleted, it.name) else it.name }
+    PickerField(
+        label = stringResource(R.string.rearing_station),
+        options = listOf<Pair<UUID?, String>>(null to stringResource(R.string.rearing_station_none)) + options,
+        selected = form.stationId,
+        onSelect = { update(form.copy(stationId = it)) },
+        error = error,
+    )
+    state.station?.let { station ->
+        station.droneColony?.let { Text(stringResource(R.string.rearing_row_value, stringResource(R.string.rearing_station_drone_colony), it)) }
+        Text(stringResource(R.string.rearing_station_openings), style = MaterialTheme.typography.titleSmall)
+        OpeningTimes(station)
+        station.notes?.let { Text(stringResource(R.string.rearing_row_value, stringResource(R.string.rearing_station_rules), it)) }
+    }
+    StationNoticeText(state.stationNotice, onForm = true)
+}
+
 /** RS-05: each step with its calculated date, switched off and moved by days. */
 @Composable
-private fun Steps(steps: List<StepRow>, viewModel: RearingEditViewModel, error: String?) {
+private fun Steps(steps: List<StepRow>, atStation: Boolean, viewModel: RearingEditViewModel, error: String?) {
     val dates = rememberDateFormatter()
     HorizontalDivider()
     Text(stringResource(R.string.rearing_steps), style = MaterialTheme.typography.titleMedium)
@@ -178,13 +201,16 @@ private fun Steps(steps: List<StepRow>, viewModel: RearingEditViewModel, error: 
         val title = stringResource(row.step.title())
         Column {
             SwitchRow(
-                label = stringResource(R.string.rearing_step_label, title, dates.format(row.date)),
+                label = row.date?.let { stringResource(R.string.rearing_step_label, title, dates.format(it)) }
+                    ?: stringResource(R.string.rearing_step_no_day, title),
                 checked = row.on,
                 onCheckedChange = { viewModel.setStep(row.step, row.day, it) },
             )
-            if (row.on) {
+            // RS-28: with a mating station the eggs are due on the day of fetching, whatever their day.
+            if (row.on && !(atStation && row.step == RearingStep.LAYING)) {
+                val label = if (row.step == RearingStep.FROM_STATION) R.string.rearing_step_days_after_bringing else R.string.rearing_step_day
                 SignedCountRow(
-                    label = stringResource(R.string.rearing_step_day, title),
+                    label = stringResource(label, title),
                     value = row.day,
                     range = RearingSeries.DAYS,
                     onChange = { viewModel.setStep(row.step, it, row.on) },

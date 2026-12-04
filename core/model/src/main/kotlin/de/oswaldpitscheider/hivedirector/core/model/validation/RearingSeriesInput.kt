@@ -11,8 +11,8 @@ import java.util.UUID
 data class RearingCountsInput(val accepted: Int? = null, val capped: Int? = null, val hatched: Int? = null, val laying: Int? = null)
 
 /**
- * Raw form values of a [RearingSeries] (RS-01, RS-05, RS-12). The mating station and the cancel date are not part of it;
- * an edit keeps them. [steps] count only for a new series. Without [counts] an edit keeps the saved ones.
+ * Raw form values of a [RearingSeries] (RS-01, RS-05, RS-12, RS-27). The cancel date is not part of it; an edit keeps it.
+ * The copies of the mating station are added when it is saved. [steps] count only for a new series. Without [counts] an edit keeps the saved ones.
  */
 data class RearingSeriesInput(
     val name: String? = null,
@@ -25,6 +25,7 @@ data class RearingSeriesInput(
     val notes: String? = null,
     val steps: List<RearingStepPlan> = RearingStep.table(),
     val counts: RearingCountsInput? = null,
+    val matingStationId: UUID? = null,
 ) {
     /** [saved] are the counts of the series as stored, which stay without [counts]. */
     fun toEntity(meta: RecordMeta, saved: RearingCountsInput = RearingCountsInput()): Validated<RearingSeries> = validate {
@@ -43,7 +44,7 @@ data class RearingSeriesInput(
                 starterColonyId = starterColonyId, finisherColonyId = finisherColonyId, grafted = grafted,
                 accepted = counts.accepted, capped = counts.capped, hatched = counts.hatched, laying = counts.laying,
                 steps = RearingStep.table().map { plan -> steps.firstOrNull { it.step == plan.step } ?: plan },
-                notes = normalizeText(notes),
+                notes = normalizeText(notes), matingStationId = matingStationId,
             )
         }
     }

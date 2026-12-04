@@ -77,6 +77,14 @@ Open since the confirmation of [queen rearing](../02-features/queen-rearing.md) 
 - RS-01 gives the larvae grafted as 1 to 500, RS-12 says each number is 0 or more. The app takes 1 to 500 for the larvae grafted and 0 or more for the later numbers.
 - RS-13: the app shows the totals while a year is chosen. Should "All years" show totals too?
 - RS-12 and RS-16: more mating nucs can be laying than queens hatched are entered. The app counts them without rejecting or pointing it out. Is a hint wanted?
+- Mating stations, interim readings of RS-27 to RS-29 (2026-12-04), are they right?
+  - A season with only a first or only a last day is open on the other side; weekly times without a season count the whole year. A station with a season but neither weekly times nor single dates has no opening day, so the station tasks get none.
+  - Once the task of bringing is done, fetching counts from its date. The day of fetching is also used for the eggs while the step of fetching is switched off.
+  - A changed station places the tasks again only for series that are not cancelled and whose day 28 after grafting is today or later or that have an open station task due today or later, so a new season does not move last year's series. A change of the meeting point or the rules alone leaves the notes of existing tasks; placing a task again writes its notes anew.
+  - A step that has a day only after a change gets its task then; a task the beekeeper deleted is not made again. Sync does not place tasks again.
+  - The tasks of a series whose station is deleted move with the day of grafting like the other tasks.
+  - Choosing a station on a saved series switches bringing and fetching on and makes their tasks; removing it deletes the open ones and the eggs are due on day +28 again. The copied name and drone colony cannot be typed over in the series.
+  - The phone number of the warden follows the rule of the contacts (AC-01); the name of the warden and the rules have no length limit.
 - RS-33 and RS-20: the note on an empty hive names a series, so the app shows it in the extended view only. It also stands where a colony is moved into a hive (HM-31). Is that right?
 
 ### EXT-21 Contacts of the Apiaries

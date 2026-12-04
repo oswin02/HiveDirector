@@ -45,7 +45,9 @@ class RoomRearingRepositoryTest : DatabaseTest() {
     private val rearing by lazy { RoomRearingRepository(db, clock, ids, devices) { ZoneOffset.UTC } }
     private val tasks by lazy { RoomTaskRepository(db, clock, ids, devices) }
     private val colonies by lazy { RoomColonyRepository(db, clock, ids, devices) { ZoneOffset.UTC } }
-    private val texts = RearingTaskTexts { step, series -> RearingTaskText("${step.code} $series", "notes ${step.code}") }
+    private val texts = RearingTaskTexts { step, series, visit ->
+        RearingTaskText("${step.code} $series", visit?.let { "visit ${it.hours.size} ${it.meetingPoint}" } ?: "notes ${step.code}")
+    }
     private val today = LocalDate.of(2026, 6, 15)
     private val graft = LocalDate.of(2026, 6, 20)
     private val person = UUID.fromString("00000000-0000-0000-0000-0000000000aa")
@@ -55,8 +57,10 @@ class RoomRearingRepositoryTest : DatabaseTest() {
     private suspend fun made(input: RearingSeriesInput): RearingSeries =
         (rearing.create(RearingSeriesRequest(input, texts, person)) as WriteResult.Saved).value
 
+    private suspend fun change(id: UUID, input: RearingSeriesInput) = rearing.update(id, RearingSeriesRequest(input, texts, person))
+
     private suspend fun tasksOf(series: RearingSeries) = rearing.observeTasks(series.meta.id).first()
-    private val stations by lazy { RoomMatingStationRepository(db) }
+    private val stations by lazy { RoomMatingStationRepository(db, clock, ids, devices) { ZoneOffset.UTC } }
 
     private fun meta(deletedAt: Instant? = null) = RecordMeta(ids.newId(), 1, now, device, deletedAt)
 
@@ -142,7 +146,7 @@ class RoomRearingRepositoryTest : DatabaseTest() {
 
     @Test
     fun `RS-06 the series and its tasks are saved in one transaction`() = runTest {
-        val failing = RearingTaskTexts { step, _ -> RearingTaskText(if (step == RearingStep.LAYING) " " else step.code, "") }
+        val failing = RearingTaskTexts { step, _, _ -> RearingTaskText(if (step == RearingStep.LAYING) " " else step.code, "") }
 
         val result = rearing.create(RearingSeriesRequest(RearingSeriesInput("2026-1", graft), failing, null))
 
@@ -173,7 +177,7 @@ class RoomRearingRepositoryTest : DatabaseTest() {
         tasks.setDone(done.meta.id, true)
         later()
 
-        val result = rearing.update(series.meta.id, RearingSeriesInput("2026-1", graft.plusDays(3)))
+        val result = change(series.meta.id, RearingSeriesInput("2026-1", graft.plusDays(3)))
 
         val update = (result as WriteResult.Saved).value
         assertEquals(6, update.changedTasks)
@@ -190,7 +194,7 @@ class RoomRearingRepositoryTest : DatabaseTest() {
         val series = made(RearingSeriesInput("2026-1", graft, starterColonyId = old, finisherColonyId = old))
         later()
 
-        val update = (rearing.update(series.meta.id, RearingSeriesInput("2026-1", graft, starterColonyId = new, finisherColonyId = old)) as WriteResult.Saved).value
+        val update = (change(series.meta.id, RearingSeriesInput("2026-1", graft, starterColonyId = new, finisherColonyId = old)) as WriteResult.Saved).value
 
         assertEquals(3, update.changedTasks)
         val after = tasksOf(series).filter { it.colonyId == new }.map { it.rearingStep }
@@ -209,7 +213,9 @@ class RoomRearingRepositoryTest : DatabaseTest() {
         stored(saved)
         colonies.update(starter, ColonyInput("Anbrueter", status = ColonyStatus.DEAD))
 
-        val update = (rearing.update(saved.meta.id, RearingSeriesInput("Neu", graft, starterColonyId = starter, grafted = 22)) as WriteResult.Saved).value
+        // RS-27: the form sends the station the series names.
+        val input = RearingSeriesInput("Neu", graft, starterColonyId = starter, grafted = 22, matingStationId = station)
+        val update = (change(saved.meta.id, input) as WriteResult.Saved).value
 
         assertEquals(0, update.changedTasks)
         assertEquals(saved.copy(meta = update.series.meta, name = "Neu", grafted = 22), update.series)
@@ -252,8 +258,8 @@ class RoomRearingRepositoryTest : DatabaseTest() {
         later()
         val counts = RearingCountsInput(accepted = 15, capped = 12, hatched = 10, laying = 8)
 
-        rearing.update(series.meta.id, RearingSeriesInput("2026-1", graft, grafted = 20, counts = counts))
-        val lowered = rearing.update(series.meta.id, RearingSeriesInput("2026-1", graft, grafted = 14))
+        change(series.meta.id, RearingSeriesInput("2026-1", graft, grafted = 20, counts = counts))
+        val lowered = change(series.meta.id, RearingSeriesInput("2026-1", graft, grafted = 14))
 
         assertEquals(setOf(ValidationError.REARING_ACCEPTED_OUT_OF_RANGE), (lowered as WriteResult.Rejected).errors)
         val saved = checkNotNull(rearing.observeSeries(series.meta.id).first())
@@ -321,13 +327,13 @@ class RoomRearingRepositoryTest : DatabaseTest() {
     @Test
     fun `RS-16 a series with mating nucs keeps no typed laying number`() = runTest {
         val series = made(RearingSeriesInput("2026-1", graft, grafted = 10))
-        rearing.update(series.meta.id, RearingSeriesInput("2026-1", graft, grafted = 10, counts = RearingCountsInput(hatched = 2, laying = 2)))
+        change(series.meta.id, RearingSeriesInput("2026-1", graft, grafted = 10, counts = RearingCountsInput(hatched = 2, laying = 2)))
 
         rearing.addCells(series.meta.id, RearingNucsInput(labels = listOf("7")))
         assertNull(rearing.observeSeries(series.meta.id).first()?.laying)
 
         // A typed number is ignored, also one above the hatched queens.
-        rearing.update(series.meta.id, RearingSeriesInput("2026-1", graft, grafted = 10, counts = RearingCountsInput(hatched = 2, laying = 5)))
+        change(series.meta.id, RearingSeriesInput("2026-1", graft, grafted = 10, counts = RearingCountsInput(hatched = 2, laying = 5)))
         val saved = rearing.observeSeries(series.meta.id).first()
         assertEquals(listOf(2, null), listOf(saved?.hatched, saved?.laying))
     }

@@ -1,6 +1,6 @@
 # HiveDirector – Datenschutzerklärung / Privacy Policy
 
-Stand / Effective: 2026-11-16
+Stand / Effective: 2026-12-04
 
 [Deutsch](#deutsch) · [English](#english)
 
@@ -39,6 +39,8 @@ Im Bereich Business erfasst du Buchungen mit Belegen, den Lagerbestand von Mater
 
 ### Kontakte der Bienenstände
 Trägst du zu einem Bienenstand den Namen und die Telefonnummer einer anderen Person ein, etwa des Besitzers des Grunds, bleiben sie auf deinem Gerät und, wenn du die Synchronisation nutzt, in der Sync-Datei im gewählten Ordner, und nirgends sonst; die App sendet sie an niemanden. Übernimmst du einen Kontakt aus dem Telefonbuch, liest die App nur den einen Eintrag, den du in der Auswahl von Android wählst, ohne Berechtigung für die übrigen Kontakte. Ein Tipp auf die Nummer öffnet die Telefon-App mit der Nummer; die App ruft nicht selbst an. Du bist dafür verantwortlich, dass du diese Angaben aufbewahren darfst, und informierst die Person darüber.
+
+Dasselbe gilt für den Namen und die Telefonnummer der Leitung einer Belegstelle, die du im Bereich Zucht einträgst: Sie bleiben auf deinem Gerät und, wenn du die Synchronisation nutzt, in der Sync-Datei im gewählten Ordner, und nirgends sonst.
 
 ### Standort
 Den Standort deines Handys nimmt die App nur auf, wenn du dafür tippst („Aktuelle Position verwenden“ oder „Bienenstand in der Nähe“), nie im Hintergrund. Öffnest du die Karte für einen Bienenstand ohne Position und hast du die Standortberechtigung schon erteilt, liest die App die letzte bekannte Position, nur um den Kartenausschnitt zu wählen. Er wird nur als Koordinaten des Bienenstands gespeichert und verlässt das Handy nur als Teil des Bienenstands im Sync-Ordner (siehe Synchronisation) und in der Android-Sicherung. Die App sendet den Standort an niemanden. Koordinaten, die du aus einer Karten-App einfügst oder an die App teilst, liest die App aus dem Text; dafür ruft sie nichts aus dem Internet ab. Teilst du einen Kurzlink von Google Maps (`maps.app.goo.gl`) an die App und stehen im Text keine Koordinaten, fragt die App bei diesem Link nach, wohin er führt (höchstens fünf Weiterleitungen, nur zu Adressen von Google), und liest daraus die Koordinaten. Google sieht dabei die IP-Adresse deines Handys und den Link; es gelten die Bedingungen von Google. Die App sendet dabei keine Einträge und keine Angaben über dich. Mit „Navigieren“ übergibt die App die Koordinaten und den Namen des Bienenstands an die Karten-App deiner Wahl; dort gelten deren Bedingungen.
@@ -105,6 +107,8 @@ In the business area you record bookings with receipts, the stock of material, a
 
 ### Contacts of the apiaries
 If you enter the name and phone number of another person for an apiary, such as the owner of the land, they stay on your device and, if you use the sync, in the sync file in the folder you chose, and nowhere else; the app sends them to nobody. If you take a contact from the phone's contacts, the app reads only the one entry you choose in Android's picker, without a permission for your other contacts. Tapping the number opens the phone app with the number; the app does not call by itself. You are responsible for having the right to keep these details, and you inform the person about it.
+
+The same applies to the name and phone number of the warden of a mating station that you enter in the area Breeding: they stay on your device and, if you use the sync, in the sync file in the folder you chose, and nowhere else.
 
 ### Location
 The app takes your phone's location only when you tap for it ("Use current position" or "Apiary nearby"), never in the background. When you open the map for an apiary without a position and have already granted the location permission, the app reads the last known position, only to choose the area shown. It is stored only as the apiary's coordinates and leaves the phone only as part of the apiary in the sync folder (see Sync) and in the Android backup. The app sends the location to nobody. Coordinates you paste from a map app or share to the app are read from the text; nothing is fetched from the internet for this. If you share a Google Maps short link (`maps.app.goo.gl`) to the app and the text holds no coordinates, the app asks that link where it leads (at most five redirects, only to Google addresses) and reads the coordinates from the answer. Google sees your phone's IP address and the link; Google's terms apply. The app sends no records and nothing about you. With "Navigate" the app hands the coordinates and the name of the apiary to the map app of your choice; its terms apply there.

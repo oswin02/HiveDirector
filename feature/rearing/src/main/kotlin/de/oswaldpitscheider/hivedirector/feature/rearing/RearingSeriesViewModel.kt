@@ -11,6 +11,11 @@ import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
 import dagger.hilt.android.lifecycle.HiltViewModel
 import de.oswaldpitscheider.hivedirector.core.model.Clock
+import de.oswaldpitscheider.hivedirector.core.model.Hive
+import de.oswaldpitscheider.hivedirector.core.model.MatingStation
+import de.oswaldpitscheider.hivedirector.core.model.RearingStep
+import de.oswaldpitscheider.hivedirector.core.model.calculation.StationSchedule
+import de.oswaldpitscheider.hivedirector.core.model.repository.MatingStationRepository
 import de.oswaldpitscheider.hivedirector.core.model.TimeZoneProvider
 import de.oswaldpitscheider.hivedirector.core.model.calculation.RearingSchedule
 import de.oswaldpitscheider.hivedirector.core.model.repository.ColonyRepository
@@ -53,6 +58,12 @@ data class SeriesPage(
     /** RS-04, RS-14: in the order they were added; only the first ones until all are asked for. */
     val nucs: List<SeriesNuc>,
     val moreNucs: Boolean,
+    /** RS-27. */
+    val station: SeriesStation? = null,
+    /** RS-29. */
+    val stationNotice: StationNotice? = null,
+    /** RS-31: only with a station that has a fee and with mating nucs. */
+    val fee: StationFee? = null,
 )
 
 data class RearingSeriesState(
@@ -74,6 +85,7 @@ class RearingSeriesViewModel @AssistedInject constructor(
     colonies: ColonyRepository,
     hives: HiveRepository,
     treatments: TreatmentRepository,
+    stations: MatingStationRepository,
     clock: Clock,
     zones: TimeZoneProvider,
 ) : ViewModel() {
@@ -87,15 +99,20 @@ class RearingSeriesViewModel @AssistedInject constructor(
     private val cancelling = MutableStateFlow<LocalDate?>(null)
     private val allNucs = MutableStateFlow(false)
 
-    private val nucs = combine(rearing.observeCells(id), hives.observeAll(), allNucs, ::Triple)
+    /** The mating nucs with their hives, and the mating stations. */
+    private data class Surroundings(val cells: List<RearingCell>, val hives: List<Hive>, val allNucs: Boolean, val stations: List<MatingStation>)
+
+    private val surroundings = combine(rearing.observeCells(id), hives.observeAll(), allNucs, stations.observeAll(), ::Surroundings)
 
     val state: StateFlow<RearingSeriesState> = combine(
-        combine(rearing.observeSeries(id), nucs, ::Pair), rearing.observeTasks(id), references(queens, colonies), treatments.observeAll(), cancelling,
-    ) { (series, nucs), tasks, references, treatments, cancelling ->
-        val (cells, hiveList, all) = nucs
+        combine(rearing.observeSeries(id), surroundings, ::Pair), rearing.observeTasks(id), references(queens, colonies), treatments.observeAll(), cancelling,
+    ) { (series, surroundings), tasks, references, treatments, cancelling ->
+        val (cells, hiveList, all, stationList) = surroundings
         val page = series?.let {
             val hiveNames = hiveList.associate { hive -> hive.meta.id to hive.displayName }
             val shown = if (all) cells else cells.take(NUCS_SHOWN)
+            val station = stationList.find { station -> station.meta.id == it.matingStationId }
+            val broughtOn = tasks.firstOrNull { task -> task.rearingStep == RearingStep.TO_STATION && task.doneAt != null }?.dueDate
             SeriesPage(
                 series = references.summary(RearingFigures.withNucs(it, cells)),
                 day = RearingSchedule.daysSinceGrafting(it.graftDate, today),
@@ -104,6 +121,10 @@ class RearingSeriesViewModel @AssistedInject constructor(
                 hints = references.hints(it.graftDate, it.steps, it.starterColonyId, it.finisherColonyId, treatments),
                 nucs = shown.map { cell -> SeriesNuc(cell.meta.id, nucName(cell, hiveNames), cell.givenDate, cell.outcome) },
                 moreNucs = shown.size < cells.size,
+                station = it.matingStationId?.let { id -> SeriesStation(id, it.matingStationName.orEmpty(), it.droneColony, station) },
+                stationNotice = stationNotice(it.steps, station?.let { one -> StationSchedule.days(one, it.graftDate, it.steps, broughtOn) }),
+                // RS-31: counted from all mating nucs, not those shown. It makes no booking.
+                fee = station?.feeCents?.takeIf { cells.isNotEmpty() }?.let { cents -> StationFee(cells.size, cents) },
             )
         }
         RearingSeriesState(loading = false, page = page, today = today, cancelling = cancelling, closed = series == null)

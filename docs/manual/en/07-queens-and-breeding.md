@@ -1,8 +1,8 @@
 # Queens and Breeding
 
-The area **Breeding** is for those who keep track of their queens and make new colonies. It has the modules **Queens**, **Colony formation** and **Formed colonies**, in the extended view also **Rearing series**. On the right are the number of active queens, of the colonies you formed this year and of the running rearing series.
+The area **Breeding** is for those who keep track of their queens and make new colonies. It has the modules **Queens**, **Colony formation** and **Formed colonies**, in the extended view also **Rearing series** and **Mating stations**. On the right are the number of active queens, of the colonies you formed this year and of the running rearing series.
 
-> **Note:** The breeding functions (rearing series, Varroa tests, assessments, Körung, traits, yield and pedigree) show only in the **extended view** (see "Settings"). Recording queens and forming colonies work in both views.
+> **Note:** The breeding functions (rearing series, mating stations, Varroa tests, assessments, Körung, traits, yield and pedigree) show only in the **extended view** (see "Settings"). Recording queens and forming colonies work in both views.
 
 <!-- screen: Queens -->
 
@@ -85,8 +85,9 @@ Under **Breeding** → **Rearing series** are all series, newest day of grafting
 2. Check the **Name** (the year and a number are proposed) and choose the **Day of grafting**. It may be in the future.
 3. If you like, choose the **Breeder queen** from your queens, or type a **Breeder queen from outside**.
 4. If you like, choose the **Starter** and the **Finisher** among your active colonies (both may be the same), enter **Larvae grafted** (1 to 500) and **Notes**.
-5. Under **Steps** you see every step with its date. Switch off what you do not need, or move a step with **−** and **+** (days from grafting). **Support the drone colonies** is off until you switch it on. A new series starts with the steps as you saved them last.
-6. **Save**. Each step that is on becomes a task for you, with the colony it is about. Steps whose date has passed get no task.
+5. If you use a mating station, choose it under **Mating station** (see "Mating stations"). You see its drone colony, opening times and rules, and the steps for bringing and fetching are switched on.
+6. Under **Steps** you see every step with its date. Switch off what you do not need, or move a step with **−** and **+** (days from grafting). **Support the drone colonies** is off until you switch it on. A new series starts with the steps as you saved them last.
+7. **Save**. Each step that is on becomes a task for you, with the colony it is about. Steps whose date has passed get no task.
 
 | Step | Day |
 |---|---|
@@ -98,7 +99,9 @@ Under **Breeding** → **Rearing series** are all series, newest day of grafting
 | Check capping | +5 |
 | Move the cells | +10 |
 | Check the hatching | +12 |
-| Look for eggs | +28 |
+| Bring the mating nucs to the station | +15, only with a mating station |
+| Fetch the mating nucs | 14 days after bringing, only with a mating station |
+| Look for eggs | +28, with a mating station on the day of fetching |
 
 <!-- screen: Rearing series edit -->
 
@@ -136,6 +139,21 @@ As soon as a series has mating nucs, you no longer type **Queens laying**: the a
 
 With the larvae grafted and the cells accepted, the series shows the **Acceptance rate**; with the larvae grafted and the queens laying, the **Success rate**, both in whole percent. Both stand on the page of the series and in the list. When you filter the list by a **Year**, the totals of that year stand below the filter, with both rates. Series that are called off are not counted there, and a rate counts only the series that have both numbers.
 
+### Rearing with a mating station
+
+A series that names a mating station copies its name and drone colony. Both stay, also when you change or delete the station later. The dates follow the opening days:
+
+- **Bringing** is on the first opening day from the day of grafting plus 15 days.
+- **Fetching** is on the first opening day from 14 days after bringing, otherwise on the last opening day after bringing.
+- **Look for eggs** falls on the day of fetching.
+- Without a season, opening times and single dates at the station, the calculated days apply.
+
+The tasks for bringing and fetching hold the opening times of the day, the meeting point and the rules. The form and the page of the series tell you when no opening day is left for bringing or fetching, or when you have to fetch earlier than 14 days after bringing. A step without a day gets no task.
+
+If you move the day of grafting, choose another station or change its season or opening times, the app places the open tasks for bringing, fetching and looking for eggs again. Done tasks keep their date; once bringing is done, fetching counts from that day. A change of a station leaves out series that are called off and those whose dates have passed. If you remove the station from a series, its open tasks for bringing and fetching are deleted.
+
+When the series has mating nucs and the station has a fee, the page of the series shows the **Fee of the mating station**: the fee times the number of nucs. Nothing is booked.
+
 ### Hints
 
 The app points out when something speaks against your choice. You can save all the same.
@@ -143,6 +161,30 @@ The app points out when something speaks against your choice. You can save all t
 - The **Starter** or **Finisher** is not active.
 - At one of the two, a treatment or its withdrawal period falls into the days from its preparation to **Move the cells**. This shows in the form and on the page of the series.
 - The colony headed by your **Breeder queen** is excluded from breeding. The form names the reason.
+
+## Mating stations
+
+Under **Breeding** → **Mating stations** (extended view) are the mating stations you enter yourself, with number, drone colony and season. The app brings no list with it and fetches no data from the internet.
+
+<!-- screen: Mating stations -->
+
+### Adding a mating station
+
+1. Open **Breeding** → **Mating stations** and tap **Add mating station**.
+2. Enter the **Name**. Everything else is optional: **Number**, **Drone colony (stud-book number)** and **Drone line**, **First day of the season** and **Last day of the season**.
+3. With **Add weekly time** you enter up to 4 times (**Weekday**, **From**, **To**). With **Add single date** up to 20 single opening dates; they count also outside the season.
+4. Enter, if you like, **Meeting point**, **Fee per mating nuc in euro**, **Name of the warden** and **Phone number of the warden**, and **Rules and notes**. Name and number stay on your device and in your sync folder; make sure that you have the right to keep them.
+5. **Save**.
+
+<!-- screen: Mating station edit -->
+
+### The page of a mating station
+
+The page shows all data. A tap on the phone number opens the phone app with the number. When the last day of the season has passed, it says that the data of the season are to be updated.
+
+For a new season you change the same station: tap the pencil at the top. When this changes tasks of your rearing series, the app says how many. **Delete** in the form removes the station after asking; rearing series keep name, drone colony and tasks.
+
+<!-- screen: Mating station -->
 
 ## Varroa tests
 

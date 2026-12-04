@@ -4,6 +4,7 @@ import de.oswaldpitscheider.hivedirector.core.model.RearingCell
 import de.oswaldpitscheider.hivedirector.core.model.RearingSeries
 import de.oswaldpitscheider.hivedirector.core.model.RearingStep
 import de.oswaldpitscheider.hivedirector.core.model.Task
+import de.oswaldpitscheider.hivedirector.core.model.calculation.StationVisit
 import de.oswaldpitscheider.hivedirector.core.model.validation.RearingNucInput
 import de.oswaldpitscheider.hivedirector.core.model.validation.RearingNucsInput
 import de.oswaldpitscheider.hivedirector.core.model.validation.RearingSeriesInput
@@ -14,9 +15,9 @@ import java.util.UUID
 /** RS-06: the title and notes of the task of a step, in the language of the app when it is made. */
 data class RearingTaskText(val title: String, val notes: String)
 
-/** RS-06: the texts of the tasks of the series named [seriesName]. */
+/** RS-06: the texts of the tasks of the series named [seriesName]; a task at a mating station has the notes of its [visit] (RS-28). */
 fun interface RearingTaskTexts {
-    fun of(step: RearingStep, seriesName: String): RearingTaskText
+    fun of(step: RearingStep, seriesName: String, visit: StationVisit?): RearingTaskText
 }
 
 /** RS-06: a new series with what its tasks need: their texts and the person of this device. */
@@ -44,14 +45,15 @@ interface RearingRepository {
     /** RS-04: the live tasks of a series, by due date; those of a deleted colony are hidden like any task. */
     fun observeTasks(seriesId: UUID): Flow<List<Task>>
 
-    /** RS-06: saves the series and the tasks of its steps in one transaction. */
+    /** RS-06, RS-27: saves the series with the copies of its station and the tasks of its steps in one transaction. */
     suspend fun create(request: RearingSeriesRequest): WriteResult<RearingSeries>
 
     /**
-     * RS-07: saves the series and moves its open tasks. The steps, the station and the cancel date stay, as do counts the
-     * input does not name. A series with mating nucs keeps no laying number (RS-16).
+     * RS-07: saves the series and moves its open tasks, those at a mating station by its days (RS-28). The cancel date stays,
+     * as do counts the input does not name, and the steps unless a station is named or removed (RS-27). A series with mating
+     * nucs keeps no laying number (RS-16).
      */
-    suspend fun update(id: UUID, input: RearingSeriesInput): WriteResult<RearingUpdate>
+    suspend fun update(id: UUID, request: RearingSeriesRequest): WriteResult<RearingUpdate>
 
     /** RS-08: cancels the series on [date], which is not in the future, and deletes its open tasks. */
     suspend fun cancel(id: UUID, date: LocalDate): WriteResult<RearingSeries>

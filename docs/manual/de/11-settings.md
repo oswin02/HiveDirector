@@ -9,7 +9,7 @@ Die **Einstellungen** erreichst du unter **Mehr** → **Einstellungen**. Sie gel
 Ganz oben wählst du die **Ansicht** dieses Telefons:
 
 1. **Vereinfacht** (voreingestellt) zeigt alles rund um deine Bienen: Völker, Beuten, Durchsichten, Behandlungen, Honigernte, Aufgaben, Königinnen und Völkerbildung.
-2. **Erweitert** zeigt zusätzlich den Bereich **Business** in der Leiste unten (Zeit, Fahrtenbuch, Einnahmen und Ausgaben, Lager, Verkauf, Auswertungen) und die Zuchtfunktionen: Zuchtserien im Bereich Zucht, Varroa-Tests und Beurteilung auf der Seite eines Volks, Körung, Merkmale, Ertrag und Stammbaum auf der Seite einer Königin.
+2. **Erweitert** zeigt zusätzlich den Bereich **Business** in der Leiste unten (Zeit, Fahrtenbuch, Einnahmen und Ausgaben, Lager, Verkauf, Auswertungen) und die Zuchtfunktionen: Zuchtserien und Belegstellen im Bereich Zucht, Varroa-Tests und Beurteilung auf der Seite eines Volks, Körung, Merkmale, Ertrag und Stammbaum auf der Seite einer Königin.
 
 Beim Umschalten geht nichts verloren: Einträge bleiben gespeichert, werden weiter synchronisiert und sind in der erweiterten Ansicht sofort wieder da. Jedes Telefon hat seine eigene Ansicht.
 

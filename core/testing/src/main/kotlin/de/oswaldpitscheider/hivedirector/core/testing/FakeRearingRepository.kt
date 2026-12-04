@@ -4,7 +4,12 @@ import de.oswaldpitscheider.hivedirector.core.model.MatingStation
 import de.oswaldpitscheider.hivedirector.core.model.RearingCell
 import de.oswaldpitscheider.hivedirector.core.model.RearingSeries
 import de.oswaldpitscheider.hivedirector.core.model.Task
+import de.oswaldpitscheider.hivedirector.core.model.calculation.PlannedStep
 import de.oswaldpitscheider.hivedirector.core.model.calculation.RearingSchedule
+import de.oswaldpitscheider.hivedirector.core.model.calculation.SeriesAtStation
+import de.oswaldpitscheider.hivedirector.core.model.repository.MatingStationRequest
+import de.oswaldpitscheider.hivedirector.core.model.repository.MatingStationUpdate
+import de.oswaldpitscheider.hivedirector.core.model.validation.MatingStationInput
 import de.oswaldpitscheider.hivedirector.core.model.repository.MatingStationRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.RearingRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.RearingSeriesRequest
@@ -27,7 +32,7 @@ import java.util.UUID
  * In-memory series, mating nucs and tasks of series, ordered like the database; "today" is [TODAY]. Writes follow the input
  * rules and [RearingSchedule]; the rules about colonies and queens belong to the real repository.
  */
-class FakeRearingRepository : RearingRepository {
+class FakeRearingRepository(private val stations: FakeMatingStationRepository = FakeMatingStationRepository()) : RearingRepository {
     val series = MutableStateFlow<List<RearingSeries>>(emptyList())
     val cells = MutableStateFlow<List<RearingCell>>(emptyList())
     val tasks = MutableStateFlow<List<Task>>(emptyList())
@@ -53,18 +58,17 @@ class FakeRearingRepository : RearingRepository {
             is Validated.Invalid -> WriteResult.Rejected(result.errors)
             is Validated.Valid -> {
                 requests += request
-                val made = result.value
+                val station = station(result.value.matingStationId)
+                val made = RearingSchedule.naming(result.value, null, station)
                 series.value = series.value + made
-                tasks.value = tasks.value + RearingSchedule.planned(made, TODAY).map {
-                    val text = request.texts.of(it.step, made.name)
-                    Task(testMeta(), it.colonyId, it.date, text.title, text.notes, personId = request.personId, rearingSeriesId = made.meta.id, rearingStep = it.step)
-                }
+                tasks.value = tasks.value + RearingSchedule.planned(made, TODAY, station).map { task(made, it, request) }
                 WriteResult.Saved(made)
             }
         }
 
-    override suspend fun update(id: UUID, input: RearingSeriesInput): WriteResult<RearingUpdate> {
+    override suspend fun update(id: UUID, request: RearingSeriesRequest): WriteResult<RearingUpdate> {
         val saved = series.value.find { it.meta.id == id } ?: return WriteResult.NotFound
+        val input = request.series
         val nucs = cells.value.any { it.seriesId == id }
         // RS-16: a series with mating nucs keeps no laying number.
         val counts = RearingCountsInput(saved.accepted, saved.capped, saved.hatched, saved.laying.takeUnless { nucs })
@@ -72,20 +76,30 @@ class FakeRearingRepository : RearingRepository {
         return when (val result = checked.toEntity(saved.meta.touch(CHANGED_AT, TEST_DEVICE), counts)) {
             is Validated.Invalid -> WriteResult.Rejected(result.errors)
             is Validated.Valid -> {
-                val changed = result.value.copy(
-                    steps = saved.steps,
-                    matingStationId = saved.matingStationId, matingStationName = saved.matingStationName, droneColony = saved.droneColony,
-                    cancelledDate = saved.cancelledDate,
-                )
+                val station = station(input.matingStationId)
+                val changed = RearingSchedule.naming(result.value.copy(cancelledDate = saved.cancelledDate), saved, station)
                 replace(changed)
-                var count = 0
-                tasks.value = tasks.value.map { task ->
-                    if (task.rearingSeriesId != id || task.doneAt != null) return@map task
-                    RearingSchedule.moved(task, saved, changed).also { if (it != task) count++ }
-                }
-                WriteResult.Saved(RearingUpdate(changed, count))
+                val own = tasks.value.filter { it.rearingSeriesId == id }
+                val changes = RearingSchedule.changes(
+                    SeriesAtStation(saved, station(saved.matingStationId)), SeriesAtStation(changed, station), own, TODAY, request.texts,
+                )
+                val updated = changes.updated.associateBy { it.meta.id }
+                val deleted = changes.deleted.map { it.meta.id }.toSet()
+                tasks.value = tasks.value.filterNot { it.meta.id in deleted }.map { updated[it.meta.id] ?: it } +
+                    changes.created.map { task(changed, it, request) }
+                WriteResult.Saved(RearingUpdate(changed, changes.count))
             }
         }
+    }
+
+    private fun station(id: UUID?): MatingStation? = stations.stations.value.find { it.meta.id == id }
+
+    private fun task(series: RearingSeries, planned: PlannedStep, request: RearingSeriesRequest): Task {
+        val text = request.texts.of(planned.step, series.name, planned.visit)
+        return Task(
+            testMeta(), planned.colonyId, planned.date, text.title, text.notes, personId = request.personId,
+            rearingSeriesId = series.meta.id, rearingStep = planned.step,
+        )
     }
 
     override suspend fun cancel(id: UUID, date: LocalDate): WriteResult<RearingSeries> {
@@ -145,11 +159,42 @@ class FakeRearingRepository : RearingRepository {
     }
 }
 
-/** In-memory mating stations, by name. */
+/** In-memory mating stations, by name. Writes follow the input rules; placing the tasks of series belongs to the real repository. */
 class FakeMatingStationRepository : MatingStationRepository {
     val stations = MutableStateFlow<List<MatingStation>>(emptyList())
+
+    /** The requests that changed a station, in order, and the number of tasks the next change reports. */
+    val requests = mutableListOf<MatingStationRequest>()
+    var changedTasks = 0
 
     override fun observeAll(): Flow<List<MatingStation>> = stations.map { list -> list.sortedWith(compareBy(String.CASE_INSENSITIVE_ORDER) { it.name }) }
 
     override fun observe(id: UUID): Flow<MatingStation?> = stations.map { list -> list.find { it.meta.id == id } }
+
+    override suspend fun create(input: MatingStationInput): WriteResult<MatingStation> =
+        when (val result = input.toEntity(testMeta())) {
+            is Validated.Invalid -> WriteResult.Rejected(result.errors)
+            is Validated.Valid -> {
+                stations.value = stations.value + result.value
+                WriteResult.Saved(result.value)
+            }
+        }
+
+    override suspend fun update(id: UUID, request: MatingStationRequest): WriteResult<MatingStationUpdate> {
+        val saved = stations.value.find { it.meta.id == id } ?: return WriteResult.NotFound
+        return when (val result = request.station.toEntity(saved.meta.touch(CHANGED_AT, TEST_DEVICE))) {
+            is Validated.Invalid -> WriteResult.Rejected(result.errors)
+            is Validated.Valid -> {
+                requests += request
+                stations.value = stations.value.map { if (it.meta.id == id) result.value else it }
+                WriteResult.Saved(MatingStationUpdate(result.value, changedTasks))
+            }
+        }
+    }
+
+    override suspend fun delete(id: UUID): WriteResult<Unit> {
+        if (stations.value.none { it.meta.id == id }) return WriteResult.NotFound
+        stations.value = stations.value.filterNot { it.meta.id == id }
+        return WriteResult.Saved(Unit)
+    }
 }

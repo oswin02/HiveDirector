@@ -9,7 +9,7 @@ You reach the **Settings** under **More** → **Settings**. They apply to this p
 At the very top you choose the **View** of this phone:
 
 1. **Simplified** (the default) shows everything about your bees: colonies, hives, inspections, treatments, honey harvest, tasks, queens and colony formation.
-2. **Extended** also shows the area **Business** in the bar at the bottom (time, logbook, income and expenses, stock, sales, evaluations) and the breeding functions: rearing series in the area Breeding, Varroa tests and assessments on the page of a colony, Körung, traits, yield and pedigree on the page of a queen.
+2. **Extended** also shows the area **Business** in the bar at the bottom (time, logbook, income and expenses, stock, sales, evaluations) and the breeding functions: rearing series and mating stations in the area Breeding, Varroa tests and assessments on the page of a colony, Körung, traits, yield and pedigree on the page of a queen.
 
 Nothing is lost when you switch: records stay saved, keep syncing and are back at once in the extended view. Each phone has its own view.
 

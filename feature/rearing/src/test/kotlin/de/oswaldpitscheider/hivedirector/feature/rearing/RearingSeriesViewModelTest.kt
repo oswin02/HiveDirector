@@ -2,6 +2,10 @@ package de.oswaldpitscheider.hivedirector.feature.rearing
 
 import de.oswaldpitscheider.hivedirector.core.model.StepColony
 import de.oswaldpitscheider.hivedirector.core.model.Task
+import de.oswaldpitscheider.hivedirector.core.model.MatingStation
+import de.oswaldpitscheider.hivedirector.core.model.calculation.StationHint
+import de.oswaldpitscheider.hivedirector.core.testing.FakeMatingStationRepository
+import java.time.LocalDate
 import de.oswaldpitscheider.hivedirector.core.testing.CHANGED_AT
 import de.oswaldpitscheider.hivedirector.core.testing.FakeColonyRepository
 import de.oswaldpitscheider.hivedirector.core.testing.FakeQueenRepository
@@ -33,7 +37,8 @@ class RearingSeriesViewModelTest {
     @RegisterExtension
     val main = MainDispatcherExtension()
 
-    private val rearing = FakeRearingRepository()
+    private val stations = FakeMatingStationRepository()
+    private val rearing = FakeRearingRepository(stations)
     private val queens = FakeQueenRepository()
     private val colonies = FakeColonyRepository()
     private val treatments = FakeTreatmentRepository()
@@ -51,7 +56,7 @@ class RearingSeriesViewModelTest {
         )
     }
 
-    private fun viewModel(id: UUID = series.meta.id) = RearingSeriesViewModel(id, rearing, queens, colonies, hives, treatments, TEST_CLOCK, TEST_ZONE)
+    private fun viewModel(id: UUID = series.meta.id) = RearingSeriesViewModel(id, rearing, queens, colonies, hives, treatments, stations, TEST_CLOCK, TEST_ZONE)
 
     @Test
     fun `RS-04 the page shows the data, the day since grafting, the tasks by date with done and open, and the counts`() {
@@ -169,5 +174,73 @@ class RearingSeriesViewModelTest {
 
         assertEquals(listOf(CountKind.GRAFTED to 12, CountKind.LAYING to 1), shown.counts)
         assertEquals(8, shown.successRate)
+    }
+
+    private fun atStation(station: MatingStation) {
+        rearing.series.value = listOf(series.copy(matingStationId = station.meta.id, matingStationName = "Hochtal", droneColony = "B12"))
+    }
+
+    private fun nucs(count: Int) = (1..count).map { RearingCell(testMeta(), series.meta.id, label = "$it") }
+
+    @Test
+    fun `RS-27 the page shows the station with its drone colony, opening times and rules`() {
+        val station = saturdayStation("Neuer Name")
+        stations.stations.value = listOf(station)
+        atStation(station)
+
+        val shown = viewModel().state.value.page?.station
+
+        assertEquals(SeriesStation(station.meta.id, "Hochtal", "B12", station), shown)
+    }
+
+    @Test
+    fun `RS-26 a deleted station leaves the copied name and drone colony, without opening times and fee`() {
+        atStation(saturdayStation())
+        rearing.cells.value = nucs(2)
+
+        val page = checkNotNull(viewModel().state.value.page)
+
+        assertEquals("Hochtal", page.station?.name)
+        assertNull(page.station?.record)
+        assertNull(page.fee)
+        assertNull(page.stationNotice)
+    }
+
+    @Test
+    fun `RS-29 the page says when no opening day is left for bringing`() {
+        // Grafted 2026-10-26: bringing from 11-10.
+        val station = saturdayStation(seasonEnd = LocalDate.parse("2026-11-08"))
+        stations.stations.value = listOf(station)
+        atStation(station)
+
+        assertEquals(StationHint.NO_BRINGING_DAY, viewModel().state.value.page?.stationNotice?.hint)
+    }
+
+    @Test
+    fun `RS-31 the fee of the station times all mating nucs, also those not shown`() {
+        val station = saturdayStation()
+        stations.stations.value = listOf(station)
+        atStation(station)
+        rearing.cells.value = nucs(23)
+
+        val fee = viewModel().state.value.page?.fee
+
+        assertEquals(StationFee(nucs = 23, feeCents = 800), fee)
+        assertEquals(18_400L, fee?.totalCents)
+    }
+
+    @Test
+    fun `RS-31 no fee without mating nucs, a fee or a station`() {
+        val station = saturdayStation()
+        stations.stations.value = listOf(station, saturdayStation("Frei").copy(feeCents = null))
+        atStation(station)
+        assertNull(viewModel().state.value.page?.fee)
+
+        rearing.series.value = listOf(series)
+        rearing.cells.value = nucs(1)
+        assertNull(viewModel().state.value.page?.fee)
+
+        atStation(stations.stations.value.last())
+        assertNull(viewModel().state.value.page?.fee)
     }
 }

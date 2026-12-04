@@ -98,4 +98,14 @@ class RearingSeriesInputTest {
         assertEquals(15, input().copy(grafted = 20).toEntity(testMeta(), saved).valid().accepted)
         input().copy(grafted = 10).toEntity(testMeta(), saved).assertRejectedWithExactly(ValidationError.REARING_ACCEPTED_OUT_OF_RANGE)
     }
+
+    @Test
+    fun `RS-27 the mating station chosen is part of the input`() {
+        val station = java.util.UUID(0, 77)
+        val input = RearingSeriesInput(name = "2027-1", graftDate = java.time.LocalDate.of(2027, 5, 20), matingStationId = station)
+
+        val series = (input.toEntity(de.oswaldpitscheider.hivedirector.core.model.RecordMeta(java.util.UUID(0, 1), 1, java.time.Instant.EPOCH, java.util.UUID(0, 2), null)) as Validated.Valid).value
+
+        assertEquals(station, series.matingStationId)
+    }
 }

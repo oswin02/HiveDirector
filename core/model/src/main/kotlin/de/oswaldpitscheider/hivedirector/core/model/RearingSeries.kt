@@ -28,6 +28,9 @@ enum class RearingStep(override val code: String, val day: Int, val colony: Step
     /** RS-27, RS-28: the step is placed on an opening day of the mating station. */
     val atStation: Boolean get() = this == TO_STATION || this == FROM_STATION
 
+    /** RS-28: the day of the step comes from the mating station of a series: the station steps and the eggs. */
+    val placedByStation: Boolean get() = atStation || this == LAYING
+
     companion object {
         fun fromCode(code: String): RearingStep? = stableCodeOf<RearingStep>(code)
 

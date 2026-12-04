@@ -9,11 +9,13 @@ import de.oswaldpitscheider.hivedirector.core.model.ColonyStatus
 import de.oswaldpitscheider.hivedirector.core.model.DeviceIdProvider
 import de.oswaldpitscheider.hivedirector.core.model.HiveType
 import de.oswaldpitscheider.hivedirector.core.model.IdGenerator
+import de.oswaldpitscheider.hivedirector.core.model.MatingStation
 import de.oswaldpitscheider.hivedirector.core.model.RearingCell
 import de.oswaldpitscheider.hivedirector.core.model.RearingSeries
 import de.oswaldpitscheider.hivedirector.core.model.Task
 import de.oswaldpitscheider.hivedirector.core.model.TimeZoneProvider
 import de.oswaldpitscheider.hivedirector.core.model.calculation.RearingSchedule
+import de.oswaldpitscheider.hivedirector.core.model.calculation.SeriesAtStation
 import de.oswaldpitscheider.hivedirector.core.model.repository.RearingRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.RearingSeriesRequest
 import de.oswaldpitscheider.hivedirector.core.model.repository.RearingUpdate
@@ -22,7 +24,6 @@ import de.oswaldpitscheider.hivedirector.core.model.validation.RearingCountsInpu
 import de.oswaldpitscheider.hivedirector.core.model.validation.RearingNucInput
 import de.oswaldpitscheider.hivedirector.core.model.validation.RearingNucsInput
 import de.oswaldpitscheider.hivedirector.core.model.validation.RearingSeriesInput
-import de.oswaldpitscheider.hivedirector.core.model.validation.TaskInput
 import de.oswaldpitscheider.hivedirector.core.model.validation.Validated
 import de.oswaldpitscheider.hivedirector.core.model.validation.ValidationError
 import java.time.LocalDate
@@ -41,9 +42,7 @@ class RoomRearingRepository @Inject constructor(
 ) : RearingRepository {
     private val rearing = db.rearingDao()
     private val tasks = db.taskDao()
-
-    /** A task of a new series is invalid; ends the transaction so that nothing of the series stays (RS-06). */
-    private class Rollback(val errors: Set<ValidationError>) : RuntimeException()
+    private val writer = RearingTaskWriter(db, ids)
 
     override fun observeSeries(): Flow<List<RearingSeries>> = rearing.observeSeries().map { rows -> rows.map { it.toDomain() } }
 
@@ -57,70 +56,48 @@ class RoomRearingRepository @Inject constructor(
 
     override suspend fun create(request: RearingSeriesRequest): WriteResult<RearingSeries> {
         val stamp = stamp(clock, devices)
-        val today = stamp.today(zones.zone())
-        return try {
-            db.withTransaction {
-                validate(request.series, request.series.toEntity(stamp.newMeta(ids)), previous = null).saveWith { series ->
-                    rearing.insertSeries(series.toEntity(syncedVersion = null))
-                    createTasks(series, request, stamp, today)
-                }
-            }
-        } catch (rollback: Rollback) {
-            // An invalid task text is reported like any invalid input, not as an error of the app.
-            WriteResult.Rejected(rollback.errors)
-        }
-    }
-
-    /** RS-06: an ordinary task (WA-03) for each planned step. */
-    private suspend fun createTasks(series: RearingSeries, request: RearingSeriesRequest, stamp: RecordStamp, today: LocalDate) {
-        for (planned in RearingSchedule.planned(series, today)) {
-            val text = request.texts.of(planned.step, series.name)
-            val input = TaskInput(colonyId = planned.colonyId, dueDate = planned.date, title = text.title, notes = text.notes, personId = request.personId)
-            when (val task = input.toEntity(stamp.newMeta(ids)).keeping { it.copy(rearingSeriesId = series.meta.id, rearingStep = planned.step) }) {
-                is Validated.Invalid -> throw Rollback(task.errors)
-                is Validated.Valid -> tasks.insert(task.value.toEntity(syncedVersion = null))
+        val write = TaskWrite(request.texts, request.personId, stamp, stamp.today(zones.zone()))
+        return inTransaction {
+            val station = writer.station(request.series.matingStationId)
+            val checked = validate(request.series, request.series.toEntity(stamp.newMeta(ids)), previous = null, station)
+                .keeping { RearingSchedule.naming(it, saved = null, station) }
+            checked.saveWith { series ->
+                rearing.insertSeries(series.toEntity(syncedVersion = null))
+                writer.create(series, RearingSchedule.planned(series, write.today, station), write)
             }
         }
     }
 
-    override suspend fun update(id: UUID, input: RearingSeriesInput): WriteResult<RearingUpdate> {
+    /** An invalid task text is reported like any invalid input, not as an error of the app. */
+    private suspend fun <T> inTransaction(block: suspend () -> WriteResult<T>): WriteResult<T> = try {
+        db.withTransaction { block() }
+    } catch (invalid: InvalidSeriesTask) {
+        WriteResult.Rejected(invalid.errors)
+    }
+
+    override suspend fun update(id: UUID, request: RearingSeriesRequest): WriteResult<RearingUpdate> {
         val stamp = stamp(clock, devices)
-        return db.withTransaction {
-            val row = rearing.findSeriesLive(id) ?: return@withTransaction WriteResult.NotFound
+        val write = TaskWrite(request.texts, request.personId, stamp, stamp.today(zones.zone()))
+        val input = request.series
+        return inTransaction {
+            val row = rearing.findSeriesLive(id) ?: return@inTransaction WriteResult.NotFound
             val saved = row.toDomain()
             // RS-16: with mating nucs their outcomes count, so no laying number is kept or checked.
             val nucs = rearing.findCells(id).isNotEmpty()
             val counts = RearingCountsInput(saved.accepted, saved.capped, saved.hatched, saved.laying.takeUnless { nucs })
             val typed = if (nucs) input.copy(counts = input.counts?.copy(laying = null)) else input
-            val checked = validate(input, typed.toEntity(stamp.touch(saved.meta), counts), saved).keeping {
-                it.copy(
-                    steps = saved.steps,
-                    matingStationId = saved.matingStationId, matingStationName = saved.matingStationName, droneColony = saved.droneColony,
-                    cancelledDate = saved.cancelledDate,
-                )
-            }
+            val station = writer.station(input.matingStationId)
+            val checked = validate(input, typed.toEntity(stamp.touch(saved.meta), counts), saved, station)
+                .keeping { RearingSchedule.naming(it.copy(cancelledDate = saved.cancelledDate), saved, station) }
             when (checked) {
                 is Validated.Invalid -> WriteResult.Rejected(checked.errors)
                 is Validated.Valid -> {
                     rearing.updateSeries(checked.value.toEntity(row.meta.syncedVersion))
-                    WriteResult.Saved(RearingUpdate(checked.value, moveTasks(saved, checked.value, stamp)))
+                    val before = SeriesAtStation(saved, writer.station(saved.matingStationId))
+                    WriteResult.Saved(RearingUpdate(checked.value, writer.change(before, SeriesAtStation(checked.value, station), write)))
                 }
             }
         }
-    }
-
-    /** RS-07: moves the open tasks of the series and returns how many changed. */
-    private suspend fun moveTasks(before: RearingSeries, after: RearingSeries, stamp: RecordStamp): Int {
-        var changed = 0
-        for (row in rearing.findOpenTasks(before.meta.id)) {
-            val task = row.toDomain()
-            val moved = RearingSchedule.moved(task, before, after)
-            if (moved != task) {
-                tasks.update(moved.copy(meta = stamp.touch(task.meta)).toEntity(row.meta.syncedVersion))
-                changed++
-            }
-        }
-        return changed
     }
 
     override suspend fun cancel(id: UUID, date: LocalDate): WriteResult<RearingSeries> {
@@ -199,13 +176,20 @@ class RoomRearingRepository @Inject constructor(
         }
     }
 
-    /** RS-01: a newly chosen starter or finisher is active, a newly chosen breeder queen exists; kept ones stay. */
-    private suspend fun validate(input: RearingSeriesInput, checked: Validated<RearingSeries>, previous: RearingSeries?): Validated<RearingSeries> {
+    /** RS-01, RS-27: a newly chosen starter or finisher is active, a newly chosen breeder queen and [station] exist; kept ones stay. */
+    private suspend fun validate(
+        input: RearingSeriesInput,
+        checked: Validated<RearingSeries>,
+        previous: RearingSeries?,
+        station: MatingStation?,
+    ): Validated<RearingSeries> {
         suspend fun active(id: UUID) = db.colonyDao().findLive(id)?.toDomain()?.status == ColonyStatus.ACTIVE
         val starterBad = input.starterColonyId?.let { it != previous?.starterColonyId && !active(it) } == true
         val finisherBad = input.finisherColonyId?.let { it != previous?.finisherColonyId && !active(it) } == true
         val queenBad = input.breederQueenId?.let { it != previous?.breederQueenId && db.queenDao().findLive(it) == null } == true
+        val stationBad = input.matingStationId?.let { it != previous?.matingStationId && station == null } == true
         return checked.withRules {
+            if (stationBad) add(ValidationError.REARING_STATION_MISSING)
             if (starterBad) add(ValidationError.REARING_STARTER_NOT_ACTIVE)
             if (finisherBad) add(ValidationError.REARING_FINISHER_NOT_ACTIVE)
             if (queenBad) add(ValidationError.QUEEN_NOT_FOUND)

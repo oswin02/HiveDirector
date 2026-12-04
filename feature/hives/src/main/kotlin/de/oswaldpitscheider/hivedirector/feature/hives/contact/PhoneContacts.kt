@@ -1,12 +1,12 @@
 package de.oswaldpitscheider.hivedirector.feature.hives.contact
 
-import android.content.ActivityNotFoundException
 import android.content.ContentResolver
 import de.oswaldpitscheider.hivedirector.core.model.diagnostics.ErrorArea
 import de.oswaldpitscheider.hivedirector.core.model.diagnostics.ErrorLog
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import de.oswaldpitscheider.hivedirector.core.ui.component.Dialer
 import android.provider.ContactsContract.CommonDataKinds.Phone
 
 /**
@@ -34,14 +34,8 @@ internal object PhoneContacts {
         null
     }
 
-    fun dialIntent(phone: String): Intent = Intent(Intent.ACTION_DIAL, Uri.fromParts("tel", phone, null))
+    fun dialIntent(phone: String): Intent = Dialer.intent(phone)
 
     /** AC-07: opens the dialer; without one, the log gets a problem without the number. */
-    fun dial(context: Context, phone: String, log: ErrorLog?): Boolean = try {
-        context.startActivity(dialIntent(phone).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-        true
-    } catch (_: ActivityNotFoundException) {
-        log?.problem(ErrorArea.CONTACTS, "No app to dial a number")
-        false
-    }
+    fun dial(context: Context, phone: String, log: ErrorLog?): Boolean = Dialer.dial(context, phone, log)
 }

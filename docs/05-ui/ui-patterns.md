@@ -68,6 +68,7 @@ The same thing looks the same and sits in the same place on every screen. A new 
 |---|---|---|
 | Tappable fact | A label with a value that opens another record stands on a card with an icon and an arrow (LF-11). | link card |
 | Both ways | When two pages show the same record from two sides (a batch in the honey harvest and in the sales), each opens the other. | – |
+| Phone numbers | A tap on the phone number of a person opens the dialer filled in; the app never calls by itself. Without an app for it, a short message says so. | `Dialer` |
 | Business parts in bees screens | A part of the business area inside a screen of the bees area is put there by `:app` and shown only while the business area is open (BU-02, BU-03). | `BusinessGated` |
 
 ## Tables and Charts

@@ -8,6 +8,10 @@ import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
 import dagger.hilt.android.lifecycle.HiltViewModel
 import de.oswaldpitscheider.hivedirector.core.model.Clock
+import de.oswaldpitscheider.hivedirector.core.model.MatingStation
+import de.oswaldpitscheider.hivedirector.core.model.calculation.StationDays
+import de.oswaldpitscheider.hivedirector.core.model.calculation.StationSchedule
+import de.oswaldpitscheider.hivedirector.core.model.repository.MatingStationRepository
 import de.oswaldpitscheider.hivedirector.core.model.Treatment
 import de.oswaldpitscheider.hivedirector.core.model.QueenAssignment
 import de.oswaldpitscheider.hivedirector.core.model.BreedingExclusion
@@ -56,13 +60,18 @@ data class RearingForm(
     val hatched: String = "",
     val laying: String = "",
     val notes: String = "",
+    /** RS-27. */
+    val stationId: UUID? = null,
     val steps: List<RearingStepPlan> = RearingStep.table(),
 )
 
-enum class RearingField { NAME, BREEDER, STARTER, FINISHER, GRAFTED, ACCEPTED, CAPPED, HATCHED, LAYING, STEPS }
+enum class RearingField { NAME, BREEDER, STARTER, FINISHER, GRAFTED, ACCEPTED, CAPPED, HATCHED, LAYING, STEPS, STATION }
 
-/** RS-05: a step as the form shows it, with its calculated date. */
-data class StepRow(val step: RearingStep, val day: Int, val on: Boolean, val date: LocalDate)
+/** RS-05: a step as the form shows it, with its calculated date; null without a day at the mating station (RS-29). */
+data class StepRow(val step: RearingStep, val day: Int, val on: Boolean, val date: LocalDate?)
+
+/** RS-27: a mating station that can be named; a [deleted] one only by the series that already names it. */
+data class StationOption(val id: UUID, val name: String, val deleted: Boolean = false)
 
 data class QueenOption(val id: UUID, val year: Int?, val number: String?, val deleted: Boolean = false)
 
@@ -75,6 +84,12 @@ data class RearingEditState(
     val queens: List<QueenOption> = emptyList(),
     /** RS-01: the active colonies, and those a saved series names that are no longer active or deleted. */
     val colonies: List<SeriesColony> = emptyList(),
+    /** RS-27: the mating stations by name, and the deleted one a saved series names. */
+    val stations: List<StationOption> = emptyList(),
+    /** RS-27: the live mating station chosen in the form. */
+    val station: MatingStation? = null,
+    /** RS-28: the day the nucs of a saved series were brought, once that task is done. */
+    val broughtOn: LocalDate? = null,
     /** RS-10: about the starter and finisher chosen in the form. */
     val hints: List<SeriesHint> = emptyList(),
     /** RS-11: why the colony of the chosen breeder queen is excluded from breeding. */
@@ -87,10 +102,19 @@ data class RearingEditState(
     val changedTasks: Int? = null,
     val closed: Boolean = false,
 ) {
-    /** RS-05: the steps of a new series; the station steps only come with a mating station (RS-27). */
+    private val stationDays: StationDays?
+        get() = station?.let { StationSchedule.days(it, form.graftDate, form.steps, broughtOn) }
+
+    /** RS-05: the steps of a new series; the station steps only come with a mating station (RS-27), placed on its days (RS-28). */
     val steps: List<StepRow>
-        get() = form.steps.filter { !it.step.atStation }
-            .map { StepRow(it.step, it.day, it.on, RearingSchedule.date(form.graftDate, form.steps, it.step)) }
+        get() {
+            val days = stationDays
+            return form.steps.filter { form.stationId != null || !it.step.atStation }
+                .map { StepRow(it.step, it.day, it.on, RearingSchedule.dateOf(form.graftDate, form.steps, it.step, days)) }
+        }
+
+    /** RS-29. */
+    val stationNotice: StationNotice? get() = stationNotice(form.steps, stationDays)
 }
 
 /** RS-01, RS-05 to RS-08: creates a series when [id] is null, otherwise edits or deletes it. */
@@ -101,6 +125,7 @@ class RearingEditViewModel @AssistedInject constructor(
     queens: QueenRepository,
     colonies: ColonyRepository,
     treatments: TreatmentRepository,
+    stations: MatingStationRepository,
     private val settings: SettingsRepository,
     private val texts: RearingTaskTexts,
     clock: Clock,
@@ -125,6 +150,7 @@ class RearingEditViewModel @AssistedInject constructor(
     private var records: RearingReferences? = null
     private var allTreatments: List<Treatment> = emptyList()
     private var assignments: List<QueenAssignment> = emptyList()
+    private var allStations: List<MatingStation> = emptyList()
 
     init {
         viewModelScope.launch {
@@ -151,6 +177,11 @@ class RearingEditViewModel @AssistedInject constructor(
             val queenOptions = queenList.sortedBy { it.status != QueenStatus.ACTIVE }.map { QueenOption(it.meta.id, it.year, it.studbookNumber) }
             val goneQueen = series?.breederQueenId?.takeIf { id -> queenList.none { it.meta.id == id } }
                 ?.let { QueenOption(it, null, null, deleted = true) }
+            allStations = stations.observeAll().first()
+            val goneStation = series?.matingStationId?.takeIf { id -> allStations.none { it.meta.id == id } }
+                ?.let { StationOption(it, series.matingStationName.orEmpty(), deleted = true) }
+            val broughtOn = series?.let { one -> rearing.observeTasks(one.meta.id).first() }
+                ?.firstOrNull { it.rearingStep == RearingStep.TO_STATION && it.doneAt != null }?.dueDate
             records = RearingReferences(queenList, all, names)
             allTreatments = treatments.observeAll().first()
             assignments = queens.observeAssignments().first()
@@ -161,6 +192,8 @@ class RearingEditViewModel @AssistedInject constructor(
                     layingNucs = layingNucs,
                     colonies = offered + gone,
                     queens = queenOptions + listOfNotNull(goneQueen),
+                    stations = allStations.map { station -> StationOption(station.meta.id, station.name) } + listOfNotNull(goneStation),
+                    broughtOn = broughtOn,
                     closed = id != null && series == null,
                 ).withHints()
             }
@@ -178,6 +211,10 @@ class RearingEditViewModel @AssistedInject constructor(
         // RS-01: an own queen or a text, not both: the one chosen last stays.
         if (new.breederQueenId != old.breederQueenId && new.breederQueenId != null) form = form.copy(breederText = "")
         if (new.breederText != old.breederText && new.breederText.isNotBlank()) form = form.copy(breederQueenId = null)
+        // RS-27: naming a station switches its steps on, naming none switches them off; the eggs stay as they are.
+        if ((new.stationId == null) != (old.stationId == null)) {
+            form = form.copy(steps = RearingSchedule.stationSteps(form.steps, named = new.stationId != null))
+        }
         state.copy(form = form, errors = emptyMap()).withHints()
     }
 
@@ -190,6 +227,7 @@ class RearingEditViewModel @AssistedInject constructor(
     private fun RearingEditState.withHints(): RearingEditState {
         val records = records ?: return this
         return copy(
+            station = allStations.find { it.meta.id == form.stationId },
             hints = records.hints(form.graftDate, form.steps, form.starterId, form.finisherId, allTreatments),
             exclusion = form.breederQueenId?.let { records.exclusionOfQueen(it, assignments) },
         )
@@ -215,6 +253,7 @@ class RearingEditViewModel @AssistedInject constructor(
             starterColonyId = form.starterId, finisherColonyId = form.finisherId, grafted = grafted, notes = form.notes, steps = form.steps,
             // RS-12: a new series has no later counts yet.
             counts = counts.takeIf { id != null },
+            matingStationId = form.stationId,
         )
         viewModelScope.launch {
             if (id == null) create(input) else change(id, input)
@@ -233,7 +272,7 @@ class RearingEditViewModel @AssistedInject constructor(
 
     private suspend fun change(id: UUID, input: RearingSeriesInput) {
         val before = saved
-        val result = rearing.update(id, input)
+        val result = rearing.update(id, RearingSeriesRequest(input, texts, settings.myPerson.first()))
         _state.update {
             when (result) {
                 is WriteResult.Rejected -> it.copy(errors = result.errors.toFieldErrors())
@@ -242,7 +281,8 @@ class RearingEditViewModel @AssistedInject constructor(
                     val count = result.value.changedTasks
                     val after = result.value.series
                     val moves = before != null &&
-                        (before.graftDate != after.graftDate || before.starterColonyId != after.starterColonyId || before.finisherColonyId != after.finisherColonyId)
+                        (before.graftDate != after.graftDate || before.starterColonyId != after.starterColonyId ||
+                            before.finisherColonyId != after.finisherColonyId || before.matingStationId != after.matingStationId)
                     if (moves) it.copy(errors = emptyMap(), changedTasks = count) else it.copy(errors = emptyMap(), closed = true)
                 }
                 WriteResult.NotFound -> it.copy(closed = true)
@@ -268,7 +308,8 @@ class RearingEditViewModel @AssistedInject constructor(
 private fun RearingSeries.toForm() = RearingForm(
     name = name, graftDate = graftDate, breederQueenId = breederQueenId, breederText = breederText.orEmpty(), starterId = starterColonyId,
     finisherId = finisherColonyId, grafted = grafted?.toString().orEmpty(), accepted = accepted?.toString().orEmpty(),
-    capped = capped?.toString().orEmpty(), hatched = hatched?.toString().orEmpty(), laying = laying?.toString().orEmpty(), notes = notes.orEmpty(), steps = steps,
+    capped = capped?.toString().orEmpty(), hatched = hatched?.toString().orEmpty(), laying = laying?.toString().orEmpty(), notes = notes.orEmpty(),
+    stationId = matingStationId, steps = steps,
 )
 
 private fun Set<ValidationError>.toFieldErrors(): Map<RearingField, ValidationError> = buildMap {
@@ -284,6 +325,7 @@ private fun Set<ValidationError>.toFieldErrors(): Map<RearingField, ValidationEr
             ValidationError.REARING_HATCHED_OUT_OF_RANGE -> put(RearingField.HATCHED, error)
             ValidationError.REARING_LAYING_OUT_OF_RANGE -> put(RearingField.LAYING, error)
             ValidationError.REARING_DAY_OUT_OF_RANGE -> put(RearingField.STEPS, error)
+            ValidationError.REARING_STATION_MISSING -> put(RearingField.STATION, error)
             else -> Unit
         }
     }

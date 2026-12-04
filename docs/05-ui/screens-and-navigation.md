@@ -24,7 +24,7 @@ Bottom navigation with the areas **Bees**, **Due**, **Breeding** (from M30), **B
 |---|---|---|
 | Bees | Colony list or apiary overview, by the switch "Colonies \| Apiaries" at the top | "Colonies": all colonies grouped by apiary with search and filters; opens a colony (LO-14). "Apiaries": every apiary with what it needs; opens the colonies of an apiary and the work there (LO-15). The switch is kept (LO-16) |
 | Due | Due overview or calendar, by the switch "Overview \| Calendar" at the top | "Overview": inspections due (skippable, switchable off per device: RM-42 to RM-45), treatment withdrawal ends, open out-winterings, tasks (RM-37, RM-40, WA-03). "Calendar": events and the same due items by month or as an agenda (CA-06 to CA-14) |
-| Breeding | Breeding start page | The modules Queens, Colony formation and Formed colonies, each a line with a count (CF-01); in the extended view also Rearing series with the number of running ones (RS-02, RS-20) |
+| Breeding | Breeding start page | The modules Queens, Colony formation and Formed colonies, each a line with a count (CF-01); in the extended view also Rearing series with the number of running ones, and Mating stations (RS-02, RS-20, RS-23) |
 | Business | Business start page | The modules Time, Logbook and, from M27, Income and expenses, Stock, Sales and Evaluations; only in the extended view (BU-01, BU-02); the hints about a business folder that is not connected (BU-13) or unreachable (BU-15) and about the items below their minimum (ST-10), each a line with one action (LF-25) |
 | More | Menu | Top bar (LF-02); hives, harvest, register, templates, growing degree sum (GD-06), sync, people, settings, user manual, about, scrollable; a dot on the area and on the sync entry while there are unread sync notices (SY-20) |
 
@@ -65,6 +65,11 @@ flowchart LR
     spage --> sedit
     spage -- add --> nadd["Add mating nucs"]
     spage --> nuc["Mating nuc"]
+    breeding -- extended view --> stations["Mating stations"]
+    stations --> station["Mating station"]
+    stations -- add --> stedit["Mating station edit"]
+    station --> stedit
+    spage -- station --> station
     spage -- hive --> hdetail
     hdetail -- mating nuc --> spage
     spage -- task --> redit
@@ -166,11 +171,13 @@ flowchart LR
 | Colony formation | Breeding (module "Colony formation"), colony detail (action "Form colony") | One form for all kinds: kind, date, the mother colony, the combs taken (splits), the new colony with its hive (existing empty or new with number, type and apiary) or the colonies to merge with the queen that stays, the queen (cell, queen of the list or new, none), notes and the switch "Create follow-up tasks" | CF-02 to CF-08, CF-14 |
 | Formed colonies | Breeding (module "Formed colonies") | The formations newest first with date, kind, mother colony and new colony; filter by year and kind; a tap opens the formation | CF-12 |
 | Rearing series | Breeding (module "Rearing series") | M43: the series newest first with day of grafting, breeder queen, starter, finisher and counts; filter by year with totals; "+" adds a series with its steps | RS-02, RS-03, RS-05, RS-13 |
-| Rearing series edit | Rearing series ("+"), the pencil of the rearing series page | M43: name, day of grafting, breeder queen (own or typed), starter, finisher, larvae grafted, notes; a new series also its steps with their dates, each switched off or moved by days; a saved one without the steps, with delete; after moving the day of grafting or changing starter or finisher the number of changed tasks | RS-01, RS-05, RS-06, RS-07, RS-08 |
-| Rearing series page | Rearing series, a task of a series, the hive of a mating nuc, a queen made from it | M43: data, day since grafting, tasks by date, counts and rates, mating nucs, "Create queens"; "Call off series" with a date after a confirmation | RS-04, RS-08, RS-12, RS-14, RS-17 |
+| Rearing series edit | Rearing series ("+"), the pencil of the rearing series page | M43: name, day of grafting, breeder queen (own or typed), starter, finisher, larvae grafted, mating station with its drone colony, opening times, rules and hints, notes; a new series also its steps with their dates, each switched off or moved by days; a saved one without the steps, with delete; after moving the day of grafting or changing starter, finisher or mating station the number of changed tasks | RS-01, RS-05, RS-06, RS-07, RS-08 |
+| Rearing series page | Rearing series, a task of a series, the hive of a mating nuc, a queen made from it | M43: data, day since grafting, the mating station with drone colony, opening times, rules and hints, tasks by date, counts and rates, mating nucs with the fee of the station, "Create queens"; "Call off series" with a date after a confirmation | RS-04, RS-08, RS-12, RS-14, RS-17 |
 | Add mating nucs | Rearing series page | M43: the day the cell or queen was given (today proposed), free numbers separated by commas and the free hives of the type mating nuc, several at once | RS-14 |
 | Mating nuc | Rearing series page (a nuc) | M43: hive or free number, day given, outcome open, laying or failed; remove after a confirmation | RS-14, RS-16 |
-| Mating stations | Breeding (module "Mating stations"), a series with a station | M43: the stations with number, drone colony and season; the page with opening times, meeting point, fee, warden and rules; "+" adds one | RS-23, RS-25, RS-26 |
+| Mating stations | Breeding (module "Mating stations") | M43: the stations by name with number, drone colony and season; "+" adds one | RS-23 |
+| Mating station | Mating stations, a series with a station | M43: number, drone colony and line, season, meeting point, fee, opening times, warden (a tap on the phone number opens the dialer) and rules; a hint when the last day of the season is past; pencil in the top bar | RS-25 |
+| Mating station edit | Mating stations ("+"), the pencil of the mating station page | M43: all fields of the station, weekly opening times and single dates added and removed in the form; delete after a confirmation; after a change of the opening data the number of changed tasks | RS-23, RS-24, RS-26, RS-28 |
 | Formation | Formed colonies, colony detail | Date, notes, combs and source can be changed; kind, mother colony and queen are shown; Delete after a confirmation | CF-09, CF-13 |
 | Queen page | Queens, queen section of the colony detail | Year with marking colour, number, breed, line, origin, marked, clipped, status with its date, mother and father, mating, notes; the pedigree up to 5 generations (QN-08); the colonies she headed with their dates; the yield of those colonies in the years she headed them (BT-08), the Varroa tests of those colonies on the days she headed them and the breeding exclusion of her colony (BT-11, BT-12); pencil in the top bar for the form; "Assign to colony" (moving her if she heads one, QN-12) and "End assignment" with the status that follows (QN-13) | QN-02, QN-03, QN-08, QN-11, QN-12, QN-13 |
 | Queen edit | Queens, queen page, queen section (add queen) | Year picked from a list with its marking colour (current year back to six years ago, plus an older stored year), stud-book number, marked, clipped, breed, line, origin, status and its date, mother (own queen or text), father (kind with own queen or text), mating (kind, station, date), notes; from a colony also the start date, and saving assigns her; Delete for a saved one, which deletes her assignments | QN-01, QN-03–07, QN-10, HM-26 |

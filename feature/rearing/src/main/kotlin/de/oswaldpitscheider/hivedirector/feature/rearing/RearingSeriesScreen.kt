@@ -31,6 +31,7 @@ import de.oswaldpitscheider.hivedirector.core.ui.component.AppTopBar
 import de.oswaldpitscheider.hivedirector.core.ui.component.DateField
 import de.oswaldpitscheider.hivedirector.core.ui.component.FactItem
 import de.oswaldpitscheider.hivedirector.core.ui.component.rememberDateFormatter
+import de.oswaldpitscheider.hivedirector.core.ui.format.formatEuro
 import de.oswaldpitscheider.hivedirector.core.ui.layout.ReadableScaffold
 import de.oswaldpitscheider.hivedirector.core.ui.state.LoadingIndicator
 import java.time.LocalDate
@@ -50,6 +51,7 @@ internal fun RearingSeriesScreen(
     onAddNucs: () -> Unit,
     onOpenNuc: (UUID) -> Unit,
     onOpenHive: (UUID) -> Unit,
+    onOpenStation: (UUID) -> Unit,
     viewModel: RearingSeriesViewModel = hiltViewModel<RearingSeriesViewModel, RearingSeriesViewModel.Factory>(
         key = "rearing/$id",
         creationCallback = { it.create(id) },
@@ -72,9 +74,12 @@ internal fun RearingSeriesScreen(
         Column(Modifier.padding(padding).verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Facts(page, onOpenColony, onOpenQueen)
             SeriesHints(page.hints, onForm = false)
+            StationNoticeText(page.stationNotice, onForm = false)
+            page.station?.let { StationSection(it, onOpenStation) }
             TaskSection(page.tasks, onOpenTask)
             CountSection(page.series)
             NucSection(page, onAddNucs, onOpenNuc, onOpenHive, onShowAll = viewModel::showAllNucs)
+            page.fee?.let { StationFeeFact(it) }
             if (page.series.cancelled == null) {
                 OutlinedButton(onClick = viewModel::requestCancel, modifier = Modifier.fillMaxWidth().padding(top = 16.dp)) {
                     Text(stringResource(R.string.rearing_call_off))
@@ -104,6 +109,31 @@ private fun Facts(page: SeriesPage, onOpenColony: (UUID) -> Unit, onOpenQueen: (
     ColonyFact(stringResource(R.string.rearing_finisher), series.finisher, onOpenColony)
     series.cancelled?.let { Text(stringResource(R.string.rearing_called_off, dates.format(it)), style = MaterialTheme.typography.bodyLarge) }
     page.notes?.let { FactItem(stringResource(R.string.rearing_notes), it) }
+}
+
+/** RS-27: the mating station with the copied drone colony, its opening times and rules; a deleted one keeps the copies (RS-26). */
+@Composable
+private fun StationSection(station: SeriesStation, onOpen: (UUID) -> Unit) {
+    val record = station.record
+    Section(stringResource(R.string.rearing_station))
+    FactItem(
+        stringResource(R.string.rearing_station),
+        if (record == null) stringResource(R.string.rearing_station_deleted, station.name) else station.name,
+        onClick = record?.let { { onOpen(station.id) } },
+    )
+    station.droneColony?.let { FactItem(stringResource(R.string.rearing_station_drone_colony), it) }
+    if (record == null) return
+    OpeningTimes(record)
+    record.notes?.let { FactItem(stringResource(R.string.rearing_station_rules), it) }
+}
+
+/** RS-31: the fee of the station times the number of mating nucs; nothing is booked. */
+@Composable
+private fun StationFeeFact(fee: StationFee) {
+    FactItem(
+        stringResource(R.string.rearing_station_total_fee),
+        stringResource(R.string.rearing_station_total_fee_value, fee.nucs, formatEuro(fee.feeCents.toLong()), formatEuro(fee.totalCents)),
+    )
 }
 
 /** RS-04: "day +5"; "in 9 days" before the day of grafting. */
@@ -183,13 +213,6 @@ private fun NucSection(page: SeriesPage, onAdd: () -> Unit, onOpen: (UUID) -> Un
     }
     if (page.moreNucs) ShowAllButton(onShowAll)
     OutlinedButton(onClick = onAdd, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.rearing_nucs_add)) }
-}
-
-/** The title of a section of a page in `titleMedium` (docs/05-ui/ui-patterns.md, "Long pages"). */
-@Composable
-private fun Section(title: String) {
-    HorizontalDivider(Modifier.padding(top = 16.dp))
-    Text(title, style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(top = 8.dp))
 }
 
 /** RS-08: the confirmation with the date the series is called off on. */

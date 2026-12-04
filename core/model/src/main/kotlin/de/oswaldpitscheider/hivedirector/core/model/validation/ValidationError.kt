@@ -400,4 +400,34 @@ enum class ValidationError {
     REARING_NUC_HIVE_USED,
     /** RS-14: a free number is used once per series. */
     REARING_NUC_NUMBER_USED,
+    /** RS-27: a newly chosen mating station exists. */
+    REARING_STATION_MISSING,
+    /** RS-23: a mating station has a name. */
+    STATION_NAME_MISSING,
+    /** RS-23: the name of a mating station has at most 60 characters. */
+    STATION_NAME_TOO_LONG,
+    /** RS-23: its number has at most 10 characters. */
+    STATION_NUMBER_TOO_LONG,
+    /** RS-23: its drone colony has at most 30 characters. */
+    STATION_DRONE_COLONY_TOO_LONG,
+    /** RS-23: the line has at most 60 characters. */
+    STATION_DRONE_LINE_TOO_LONG,
+    /** RS-23: the meeting point has at most 120 characters. */
+    STATION_MEETING_POINT_TOO_LONG,
+    /** RS-23: the fee per mating nuc is an amount of 0 or more. */
+    STATION_FEE_INVALID,
+    /** RS-24: the last day of the season is not before the first. */
+    STATION_SEASON_END_BEFORE_START,
+    /** RS-23: at most 4 weekly opening times. */
+    STATION_TOO_MANY_OPENINGS,
+    /** RS-23: at most 20 single opening dates. */
+    STATION_TOO_MANY_DATES,
+    /** RS-23: a weekly opening time has a begin and an end. */
+    STATION_OPENING_INCOMPLETE,
+    /** RS-24: a weekly opening time ends after it begins. */
+    STATION_OPENING_END_NOT_AFTER,
+    /** RS-23: a single opening date has a date, a begin and an end. */
+    STATION_OPENING_DATE_INCOMPLETE,
+    /** RS-24: a single opening date ends after it begins. */
+    STATION_OPENING_DATE_END_NOT_AFTER,
 }

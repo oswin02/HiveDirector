@@ -18,6 +18,7 @@ import de.oswaldpitscheider.hivedirector.core.model.repository.QueenRepository
 import de.oswaldpitscheider.hivedirector.feature.formation.ColonyFormationRoute
 import de.oswaldpitscheider.hivedirector.feature.formation.FormedColoniesRoute
 import de.oswaldpitscheider.hivedirector.feature.queens.QueensRoute
+import de.oswaldpitscheider.hivedirector.feature.rearing.MatingStationListRoute
 import de.oswaldpitscheider.hivedirector.feature.rearing.RearingListRoute
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
@@ -30,8 +31,8 @@ import javax.inject.Inject
 data class BreedingModule(@param:StringRes val title: Int, val route: NavKey, val count: Int?)
 
 /**
- * CF-01, CF-15, RS-02, RS-20: the modules of the area Breeding. Queens and colony formation are part of both views, the
- * rearing series show only in the extended view (QN-17).
+ * CF-01, CF-15, RS-02, RS-20, RS-23: the modules of the area Breeding. Queens and colony formation are part of both views,
+ * the rearing series and mating stations show only in the extended view (QN-17).
  */
 @HiltViewModel
 class BreedingStartViewModel @Inject constructor(
@@ -59,10 +60,12 @@ class BreedingStartViewModel @Inject constructor(
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), modules(activeQueens = 0, formedThisYear = 0, runningSeries = null))
 
+    /** [runningSeries] is null while the view shows neither rearing series nor mating stations (RS-20). */
     private fun modules(activeQueens: Int, formedThisYear: Int, runningSeries: Int?) = listOfNotNull(
         BreedingModule(R.string.app_breeding_queens, QueensRoute, activeQueens),
         BreedingModule(R.string.app_breeding_formation, ColonyFormationRoute(), null),
         BreedingModule(R.string.app_breeding_formed, FormedColoniesRoute, formedThisYear),
         runningSeries?.let { BreedingModule(R.string.app_breeding_rearing, RearingListRoute, it) },
+        runningSeries?.let { BreedingModule(R.string.app_breeding_stations, MatingStationListRoute, null) },
     )
 }

@@ -119,6 +119,17 @@ class AboutContentTest {
         listOf("### Kontakte der Bienenstände", "### Contacts of the apiaries", "nirgends sonst", "nowhere else").forEach { assertTrue(it, policy.contains(it)) }
     }
 
+    @Test
+    fun `RS-23 AC-15 the privacy note and the privacy policy cover the warden of a mating station`() {
+        val english = localized(Locale.ENGLISH).getString(AboutR.string.about_privacy)
+        val german = localized(Locale.GERMAN).getString(AboutR.string.about_privacy)
+        val policy = File("../PRIVACY.md").readText()
+
+        assertTrue(english, english.contains("warden of a mating station"))
+        assertTrue(german, german.contains("Leitung einer Belegstelle"))
+        listOf("warden of a mating station", "Leitung einer Belegstelle").forEach { assertTrue(it, policy.contains(it)) }
+    }
+
     private fun localized(locale: Locale): Context =
         context.createConfigurationContext(Configuration(context.resources.configuration).apply { setLocale(locale) })
 }

@@ -11,7 +11,7 @@ Unter **Mehr** → **Über HiveDirector** findest du die Version der App, die Li
 - Die Kamera dient zum Scannen und für Fotos. Das Bild des Scanners verlässt das Telefon nie.
 - Den Standort nimmt die App nur auf, wenn du dafür tippst (**Aktuelle Position verwenden**, **Bienenstand in der Nähe**), nie im Hintergrund. Für die Karte liest sie die letzte bekannte Position, nur bei schon erteilter Berechtigung.
 - Öffnest du die Karte, lädt die App die Kartenbilder vom Server von OpenStreetMap. Er sieht den gezeigten Ausschnitt und die Internetadresse des Telefons, nicht die Position des Telefons.
-- Namen, Adressen und Telefonnummern von Kunden und Kontakten bleiben auf deinem Telefon und in deinen Ordnern. Achte darauf, dass du das Recht hast, sie zu speichern.
+- Namen, Adressen und Telefonnummern von Kunden, Kontakten und der Leitung einer Belegstelle bleiben auf deinem Telefon und in deinen Ordnern. Achte darauf, dass du das Recht hast, sie zu speichern.
 - Teilst du einen Google-Maps-Kurzlink an HiveDirector, fragt die App bei Google nach, wohin er führt. Google sieht dabei die Internetadresse des Telefons und den Link.
 - Öffnest du die Grünland-Temperatursumme, holt die App die Temperaturen der gewählten Stationen beim Open Data Hub Südtirols. Der Hub sieht die Internetadresse des Telefons und die Kennungen der Stationen, sonst nichts. Die Werte bleiben nur auf dem Telefon.
 - Die Scan-Bibliothek von Google wird erst nach deiner Zustimmung benutzt (siehe „Einstellungen“).

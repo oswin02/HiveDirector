@@ -56,6 +56,14 @@ interface RearingDao {
     @Query("SELECT * FROM task WHERE rearingSeriesId = :seriesId AND deletedAt IS NULL AND doneAt IS NULL")
     suspend fun findOpenTasks(seriesId: UUID): List<TaskEntity>
 
+    /** RS-28: every live task of a series, done ones too. */
+    @Query("SELECT * FROM task WHERE rearingSeriesId = :seriesId AND deletedAt IS NULL")
+    suspend fun findTasks(seriesId: UUID): List<TaskEntity>
+
+    /** RS-28: the live series that name a mating station. */
+    @Query("SELECT * FROM rearing_series WHERE matingStationId = :stationId AND deletedAt IS NULL")
+    suspend fun findSeriesOfStation(stationId: UUID): List<RearingSeriesEntity>
+
     /** RS-04: the visible tasks of a series by due date. */
     @Query("SELECT * FROM task WHERE rearingSeriesId = :seriesId AND " + VISIBLE_TASK + " ORDER BY dueDate, title COLLATE NOCASE")
     fun observeTasks(seriesId: UUID): Flow<List<TaskEntity>>
