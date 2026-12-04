@@ -59,6 +59,8 @@ data class ColonyFormation(
     /** From whom or where, for a purchase and a package. */
     val source: String? = null,
     val notes: String? = null,
+    /** Soft reference: the rearing series of the queen cell, only with [QueenGiven.CELL] (RS-32). */
+    val rearingSeriesId: UUID? = null,
 ) : SyncedRecord {
     override val parentId: UUID? get() = colonyId
 

@@ -46,7 +46,9 @@ class RoomTaskRepository @Inject constructor(
         return db.withTransaction {
             val row = tasks.findLive(id) ?: return@withTransaction WriteResult.NotFound
             // The done state is kept; it changes only through setDone (RM-21).
+            // RS-09: a task of a series stays one when it is changed.
             validate(input, stamp.touch(row.meta.toDomain()), previousColonyId = row.colonyId, doneAt = row.doneAt)
+                .keeping { it.copy(rearingSeriesId = row.rearingSeriesId, rearingStep = row.toDomain().rearingStep) }
                 .saveWith { tasks.update(it.toEntity(row.meta.syncedVersion)) }
         }
     }

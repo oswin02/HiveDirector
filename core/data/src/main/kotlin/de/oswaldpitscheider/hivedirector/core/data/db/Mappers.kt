@@ -24,6 +24,16 @@ import de.oswaldpitscheider.hivedirector.core.model.StockReason
 import de.oswaldpitscheider.hivedirector.core.model.StockUnit
 
 import java.time.LocalTime
+import java.time.DayOfWeek
+import java.time.LocalDate
+import de.oswaldpitscheider.hivedirector.core.model.MatingStation
+import de.oswaldpitscheider.hivedirector.core.model.OpeningDate
+import de.oswaldpitscheider.hivedirector.core.model.RearingCell
+import de.oswaldpitscheider.hivedirector.core.model.RearingOutcome
+import de.oswaldpitscheider.hivedirector.core.model.RearingSeries
+import de.oswaldpitscheider.hivedirector.core.model.RearingStep
+import de.oswaldpitscheider.hivedirector.core.model.RearingStepPlan
+import de.oswaldpitscheider.hivedirector.core.model.WeeklyOpening
 import java.util.UUID
 import de.oswaldpitscheider.hivedirector.core.model.Apiary
 import de.oswaldpitscheider.hivedirector.core.model.Contact
@@ -217,14 +227,14 @@ fun ColonyEntity.toDomain() = Colony(
 
 fun Queen.toEntity(syncedVersion: Int?) = QueenEntity(
     meta.toColumns(syncedVersion), studbookNumber, year, marked, clipped, breed?.code, line, origin?.code, status.code, statusDate,
-    motherId, motherText, father?.code, fatherQueenId, fatherText, mating?.code, matingPlace, matingDate, notes,
+    motherId, motherText, father?.code, fatherQueenId, fatherText, mating?.code, matingPlace, matingDate, notes, rearingSeriesId,
 )
 
 fun QueenEntity.toDomain() = Queen(
     meta.toDomain(), studbookNumber, year, marked, clipped, breed?.let { decode(it, "queen breed", QueenBreed::fromCode) }, line,
     origin?.let { decode(it, "queen origin", QueenOrigin::fromCode) }, decode(status, "queen status", QueenStatus::fromCode), statusDate,
     motherId, motherText, father?.let { decode(it, "queen father", QueenFather::fromCode) }, fatherQueenId, fatherText,
-    mating?.let { decode(it, "queen mating", QueenMating::fromCode) }, matingPlace, matingDate, notes,
+    mating?.let { decode(it, "queen mating", QueenMating::fromCode) }, matingPlace, matingDate, notes, rearingSeriesId,
 )
 
 fun QueenAssignment.toEntity(syncedVersion: Int?) = QueenAssignmentEntity(meta.toColumns(syncedVersion), colonyId, queenId, from, to)
@@ -274,11 +284,12 @@ fun CombChangeEntity.toDomain() = CombChange(
 
 fun ColonyFormation.toEntity(syncedVersion: Int?) = ColonyFormationEntity(
     meta.toColumns(syncedVersion), colonyId, kind.code, date, motherColonyId, broodFrames, foodFrames, queenGiven.code, queenId, source, notes,
+    rearingSeriesId,
 )
 
 fun ColonyFormationEntity.toDomain() = ColonyFormation(
     meta.toDomain(), colonyId, requireNotNull(FormationKind.fromCode(kind)) { "Unknown formation kind $kind" }, date, motherColonyId, broodFrames, foodFrames,
-    requireNotNull(QueenGiven.fromCode(queenGiven)) { "Unknown queen choice $queenGiven" }, queenId, source, notes,
+    requireNotNull(QueenGiven.fromCode(queenGiven)) { "Unknown queen choice $queenGiven" }, queenId, source, notes, rearingSeriesId,
 )
 
 fun ColonyPlacement.toEntity(syncedVersion: Int?) =
@@ -366,9 +377,58 @@ fun HarvestEntry.toEntity(syncedVersion: Int?) =
 fun HarvestEntryEntity.toDomain() = HarvestEntry(meta.toDomain(), batchId, colonyId, Grams(amountGrams))
 
 fun Task.toEntity(syncedVersion: Int?) =
-    TaskEntity(meta.toColumns(syncedVersion), colonyId, dueDate, title, notes, doneAt, apiaryId, personId, containerId)
+    TaskEntity(meta.toColumns(syncedVersion), colonyId, dueDate, title, notes, doneAt, apiaryId, personId, containerId, rearingSeriesId, rearingStep?.code)
 
-fun TaskEntity.toDomain() = Task(meta.toDomain(), colonyId, dueDate, title, notes, doneAt, apiaryId, personId, containerId)
+fun TaskEntity.toDomain() = Task(
+    meta.toDomain(), colonyId, dueDate, title, notes, doneAt, apiaryId, personId, containerId, rearingSeriesId,
+    rearingStep?.let { decode(it, "rearing step", RearingStep::fromCode) },
+)
+
+// RS-01, RS-14, RS-23: queen rearing (database version 28).
+
+fun MatingStation.toEntity(syncedVersion: Int?) = MatingStationEntity(
+    meta.toColumns(syncedVersion), name, number, droneColony, droneLine, seasonStart, seasonEnd,
+    openings.joinToString(";") { "${it.weekday.value}@${it.from}-${it.to}" },
+    openingDates.joinToString(";") { "${it.date}@${it.from}-${it.to}" },
+    meetingPoint, feeCents, wardenName, wardenPhone, notes,
+)
+
+fun MatingStationEntity.toDomain() = MatingStation(
+    meta.toDomain(), name, number, droneColony, droneLine, seasonStart, seasonEnd,
+    parts(openings).map(::timed).map { (weekday, from, to) -> WeeklyOpening(DayOfWeek.of(weekday.toInt()), from, to) },
+    parts(openingDates).map(::timed).map { (date, from, to) -> OpeningDate(LocalDate.parse(date), from, to) },
+    meetingPoint, feeCents, wardenName, wardenPhone, notes,
+)
+
+fun RearingSeries.toEntity(syncedVersion: Int?) = RearingSeriesEntity(
+    meta.toColumns(syncedVersion), name, graftDate, breederQueenId, breederText, starterColonyId, finisherColonyId,
+    grafted, accepted, capped, hatched, laying, steps.joinToString(";") { "${it.step.code}:${it.day}:${if (it.on) 1 else 0}" },
+    matingStationId, droneColony, cancelledDate, notes,
+)
+
+fun RearingSeriesEntity.toDomain() = RearingSeries(
+    meta.toDomain(), name, graftDate, breederQueenId, breederText, starterColonyId, finisherColonyId, grafted, accepted, capped, hatched, laying,
+    parts(steps).map { part ->
+        val (code, day, on) = part.split(':')
+        RearingStepPlan(decode(code, "rearing step", RearingStep::fromCode), day.toInt(), on == "1")
+    },
+    matingStationId, droneColony, cancelledDate, notes,
+)
+
+fun RearingCell.toEntity(syncedVersion: Int?) =
+    RearingCellEntity(meta.toColumns(syncedVersion), seriesId, hiveId, label, givenDate, outcome.code, queenId)
+
+fun RearingCellEntity.toDomain() =
+    RearingCell(meta.toDomain(), seriesId, hiveId, label, givenDate, decode(outcome, "rearing outcome", RearingOutcome::fromCode), queenId)
+
+private fun parts(text: String): List<String> = text.split(';').filter { it.isNotEmpty() }
+
+/** `head@HH:mm-HH:mm` as the head and the two times. */
+private fun timed(part: String): Triple<String, LocalTime, LocalTime> {
+    val (head, times) = part.split('@', limit = 2)
+    val (from, to) = times.split('-', limit = 2)
+    return Triple(head, LocalTime.parse(from), LocalTime.parse(to))
+}
 
 fun Person.toEntity(syncedVersion: Int?) = PersonEntity(meta.toColumns(syncedVersion), name, active)
 

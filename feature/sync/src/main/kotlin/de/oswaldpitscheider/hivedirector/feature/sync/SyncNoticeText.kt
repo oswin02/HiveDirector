@@ -90,6 +90,9 @@ private fun kindLabel(kind: RecordKind): Int = when (kind) {
     RecordKind.COMB_CHANGE -> R.string.sync_kind_comb_change
     RecordKind.FEEDING -> R.string.sync_kind_feeding
     RecordKind.CALENDAR_EVENT -> R.string.sync_kind_calendar_event
+    RecordKind.MATING_STATION -> R.string.sync_kind_mating_station
+    RecordKind.REARING_SERIES -> R.string.sync_kind_rearing_series
+    RecordKind.REARING_CELL -> R.string.sync_kind_rearing_cell
     RecordKind.BOOKING_SUBCATEGORY -> R.string.sync_kind_booking_subcategory
     RecordKind.BOOKING -> R.string.sync_kind_booking
     RecordKind.PRODUCT -> R.string.sync_kind_product

@@ -29,6 +29,8 @@ import de.oswaldpitscheider.hivedirector.core.data.repository.RoomBreedingAssess
 import de.oswaldpitscheider.hivedirector.core.data.repository.RoomColonyFormationRepository
 import de.oswaldpitscheider.hivedirector.core.data.repository.RoomCombChangeRepository
 import de.oswaldpitscheider.hivedirector.core.data.repository.RoomCalendarEventRepository
+import de.oswaldpitscheider.hivedirector.core.data.repository.RoomMatingStationRepository
+import de.oswaldpitscheider.hivedirector.core.data.repository.RoomRearingRepository
 import de.oswaldpitscheider.hivedirector.core.data.repository.RoomFeedingRepository
 import de.oswaldpitscheider.hivedirector.core.data.repository.RoomKoerungRepository
 import de.oswaldpitscheider.hivedirector.core.data.repository.RoomQueenRepository
@@ -47,6 +49,8 @@ import de.oswaldpitscheider.hivedirector.core.model.repository.BreedingAssessmen
 import de.oswaldpitscheider.hivedirector.core.model.repository.ColonyFormationRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.CombChangeRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.CalendarEventRepository
+import de.oswaldpitscheider.hivedirector.core.model.repository.MatingStationRepository
+import de.oswaldpitscheider.hivedirector.core.model.repository.RearingRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.FeedingRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.KoerungRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.QueenRepository
@@ -288,6 +292,14 @@ abstract class RepositoryModule {
     @Binds
     @Singleton
     abstract fun calendarEvents(impl: RoomCalendarEventRepository): CalendarEventRepository
+
+    @Binds
+    @Singleton
+    abstract fun rearing(impl: RoomRearingRepository): RearingRepository
+
+    @Binds
+    @Singleton
+    abstract fun matingStations(impl: RoomMatingStationRepository): MatingStationRepository
 
     @Binds @Singleton
     abstract fun stock(impl: RoomStockRepository): StockRepository

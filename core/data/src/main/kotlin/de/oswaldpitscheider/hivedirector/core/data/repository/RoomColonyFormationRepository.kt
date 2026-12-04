@@ -165,7 +165,8 @@ class RoomColonyFormationRepository @Inject constructor(
             val saved = row.toDomain()
             // CF-13: kind, mother colony and queen stay as they were saved.
             val kept = input.copy(kind = saved.kind, motherColonyId = saved.motherColonyId, queenGiven = saved.queenGiven, queenId = saved.queenId)
-            kept.toEntity(stamp.touch(saved.meta), saved.colonyId, today).saveWith { formations.update(it.toEntity(row.meta.syncedVersion)) }
+            kept.toEntity(stamp.touch(saved.meta), saved.colonyId, today).keeping { it.copy(rearingSeriesId = saved.rearingSeriesId) }
+                .saveWith { formations.update(it.toEntity(row.meta.syncedVersion)) }
         }
     }
 

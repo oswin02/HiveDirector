@@ -1,6 +1,6 @@
 # HiveDirector – Data Model
 
-As of: 2026-12-03. Status: binding; the honey removal of M19 is in place. The label size and prefix per type and the container types of M20 are in place (database version 8). The tasks of containers of M22 are in place (database version 9). The attachments of M24, the vehicles, hours and trips of M25 and the honey quality of M26 are in place (database version 12). The contacts of the apiaries of M29 are in place (database version 13). The stock, money and sales records of M27 are in place (database version 14). The queens of M28 replace the queen fields of the colony (database version 15). The skipped inspection of the colony (RM-42) is in place (database version 24). The feedings of M35 are in place (database version 26). The calendar events of M37 are in place (database version 27).
+As of: 2026-12-03. Status: binding; the honey removal of M19 is in place. The label size and prefix per type and the container types of M20 are in place (database version 8). The tasks of containers of M22 are in place (database version 9). The attachments of M24, the vehicles, hours and trips of M25 and the honey quality of M26 are in place (database version 12). The contacts of the apiaries of M29 are in place (database version 13). The stock, money and sales records of M27 are in place (database version 14). The queens of M28 replace the queen fields of the colony (database version 15). The skipped inspection of the colony (RM-42) is in place (database version 24). The feedings of M35 are in place (database version 26). The calendar events of M37 are in place (database version 27). The records of queen rearing of M43 are in place (database version 28).
 
 This document describes the domain model behind the MVP features in the [requirements](../01-product/requirements.md). If the two disagree, the requirements apply. The JSON representation used for sync is described in the [sync format](../04-architecture/sync-format.md).
 
@@ -69,6 +69,15 @@ erDiagram
     Person |o..o{ Task : "personId"
     Colony |o--o{ CalendarEvent : "colonyId"
     Apiary |o..o{ CalendarEvent : "apiaryId"
+    RearingSeries ||--o{ RearingCell : "seriesId"
+    RearingSeries |o..o{ Task : "rearingSeriesId"
+    RearingSeries |o..o{ Queen : "rearingSeriesId"
+    RearingSeries |o..o{ ColonyFormation : "rearingSeriesId"
+    MatingStation |o..o{ RearingSeries : "matingStationId"
+    Queen |o..o{ RearingSeries : "breederQueenId"
+    Colony |o..o{ RearingSeries : "starterColonyId, finisherColonyId"
+    Hive |o..o{ RearingCell : "hiveId"
+    Queen |o..o{ RearingCell : "queenId"
     Person |o..o{ Inspection : "personId"
     Person |o..o{ Treatment : "personId"
     HarvestBatch ||--o{ HarvestEntry : "batchId"
@@ -216,6 +225,7 @@ A queen with her pedigree (M28, [queens and breeding](../02-features/queens-and-
 | `matingPlace` | String | no | Name of the mating station, up to 60 characters; only with `MATING_STATION` |
 | `matingDate` | LocalDate | no | Not in the future; only with a `mating` |
 | `notes` | String | no | |
+| `rearingSeriesId` | UUID | no | Soft reference: the rearing series the queen was made from (RS-17, RS-19); kept when the queen is changed |
 
 - A new or changed queen needs a `year` or a `studbookNumber` (QN-01). A queen taken over from the colony fields may have neither until she is next saved.
 - The pedigree is the chain of `motherId`, up to 5 generations; a `motherText` or a mother that is not there ends it (QN-08).
@@ -294,7 +304,7 @@ How a colony was formed (CF-09): a split, a swarm caught, a purchase or a merge.
 | `foodFrames` | Int | no | Food combs taken, 0 to 30; only for a split |
 | `queenGiven` | enum | yes | `CELL`, `QUEEN`, `NONE` (CF-06) |
 | `queenId` | UUID | no | Soft reference: the queen given, only with `QUEEN` |
-| `rearingSeriesId` | UUID | no | Planned (M43): soft reference to the series of the queen cell, only with `CELL` (RS-32) |
+| `rearingSeriesId` | UUID | no | Soft reference to the series of the queen cell, only with `CELL` (RS-32); kept when the formation is changed |
 | `source` | String | no | Up to 60 characters: from whom or where, for `PURCHASED` and `PACKAGE` |
 | `notes` | String | no | |
 
@@ -302,7 +312,7 @@ How a colony was formed (CF-09): a split, a swarm caught, a purchase or a merge.
 - The origin of the formed colony (`Colony.origin`) is set from the kind when the colony is made (CF-03); the record does not replace it.
 
 ### RearingSeries
-*Planned (M43).* One round of grafting ([queen rearing](../02-features/queen-rearing.md), RS-01). Lives in the beekeeping file.
+One round of grafting ([queen rearing](../02-features/queen-rearing.md), RS-01). Lives in the beekeeping file.
 
 | Field | Type | Required | Notes |
 |---|---|---|---|
@@ -313,14 +323,14 @@ How a colony was formed (CF-09): a split, a swarm caught, a purchase or a merge.
 | `starterColonyId` | UUID | no | Soft reference |
 | `finisherColonyId` | UUID | no | Soft reference; may equal the starter |
 | `grafted`, `accepted`, `capped`, `hatched`, `laying` | Int | no | 0 or more, none above the nearest earlier one entered (RS-12); `grafted` 1 to 500 when entered in the form; `laying` is not stored while the series has mating nucs (RS-16) |
-| `steps` | list | yes | Per step of RS-05: the step code, the day (−60 to +60) and whether it is on |
+| `steps` | list | yes | Per step of RS-05, in the order of the table: the step code (`RearingStep`), the day (−60 to +60) and whether it is on. The day counts from `graftDate`; for `FROM_STATION` it counts from `TO_STATION` (RS-28). Stored as text `CODE:day:1;CODE:day:0` in the database and as an array of objects in the sync file. |
 | `matingStationId` | UUID | no | Soft reference (RS-27) |
 | `droneColony` | String | no | Copied from the station, up to 30 characters |
 | `cancelledDate` | LocalDate | no | Not in the future (RS-08) |
 | `notes` | String | no | |
 
 ### RearingCell
-*Planned (M43).* A mating nuc of a series (RS-14). The series is the parent.
+A mating nuc of a series (RS-14). The series is the parent.
 
 | Field | Type | Required | Notes |
 |---|---|---|---|
@@ -331,10 +341,10 @@ How a colony was formed (CF-09): a split, a swarm caught, a purchase or a merge.
 | `outcome` | enum | yes | `OPEN`, `LAYING`, `FAILED` |
 | `queenId` | UUID | no | Soft reference: the queen made from this nuc (RS-18) |
 
-With M43, `Task` gets `rearingSeriesId` (soft reference) and `rearingStep` (the step code of RS-05), both empty for other tasks, and `Queen` gets `rearingSeriesId` (soft reference, RS-17).
+`RearingStep` (RS-05): `DRONES`, `FINISHER_PREPARE`, `STARTER_PREPARE`, `GRAFT`, `ACCEPTANCE`, `CAPPING`, `CELLS_OUT`, `EMERGENCE`, `TO_STATION`, `FROM_STATION`, `LAYING`. `Task`, `Queen` and `ColonyFormation` refer to a series with `rearingSeriesId` (see there).
 
 ### MatingStation
-*Planned (M43).* A mating station as typed by the beekeeper (RS-23). Lives in the beekeeping file.
+A mating station as typed by the beekeeper (RS-23). Lives in the beekeeping file.
 
 | Field | Type | Required | Notes |
 |---|---|---|---|
@@ -343,8 +353,8 @@ With M43, `Task` gets `rearingSeriesId` (soft reference) and `rearingStep` (the 
 | `droneColony` | String | no | Stud-book number, up to 30 characters |
 | `droneLine` | String | no | Up to 60 characters |
 | `seasonStart`, `seasonEnd` | LocalDate | no | End not before start |
-| `openings` | list | yes | 0 to 4 of weekday, from, to; `to` after `from` |
-| `openingDates` | list | yes | 0 to 20 of date, from, to; `to` after `from` |
+| `openings` | list | yes | 0 to 4 of weekday (ISO, 1 = Monday to 7 = Sunday), from, to (`HH:mm`); `to` after `from`. Stored as text `6@07:00-09:00;3@18:00-19:30` in the database. |
+| `openingDates` | list | yes | 0 to 20 of date, from, to; `to` after `from`. Stored as text `2027-06-03@17:00-18:30` in the database. |
 | `meetingPoint` | String | no | Up to 120 characters |
 | `feeCents` | Int | no | Per mating nuc, 0 or more |
 | `wardenName`, `wardenPhone` | String | no | Personal data of a third person (AC-15) |
@@ -503,6 +513,8 @@ Created by the user; up to 0.11 called Reminder ([ADR 0035](../07-decisions/0035
 | `personId` | UUID | no | The person in charge; empty for anyone (WA-03) |
 | `notes` | String | no | |
 | `doneAt` | Instant | no | Set when the user marks it as done |
+| `rearingSeriesId` | UUID | no | Soft reference: the rearing series the task is a step of (RS-06, ADR 0112); kept when the task is changed |
+| `rearingStep` | RearingStep | no | The step of the series the task was made for (RS-05); only with `rearingSeriesId` |
 
 ### CalendarEvent
 A date of the operation that is no task, e.g. a meeting or a migration (CA-01, [calendar](../02-features/calendar.md)). Inspection due dates, withdrawal ends, out-winterings and tasks are shown beside it but not stored as events (CA-10).
@@ -878,8 +890,8 @@ Every reference between records is either hard or soft. This decides what happen
 | `Booking.stockBookingId` | soft | Deleting the expense deletes the stock booking by the app, not by cascade (MO-08) |
 | `Attachment.bookingId` | hard | Deleted with it (cascade, MO-05) |
 | `Attachment.koerungId` | hard | Deleted with it (cascade, KO-05) |
-| `RearingCell.seriesId` | hard | Deleted with it (cascade, RS-08); planned (M43) |
-| `RearingSeries` references (including `matingStationId`), `RearingCell.hiveId`, `RearingCell.queenId`, `Task.rearingSeriesId`, `Queen.rearingSeriesId`, `ColonyFormation.rearingSeriesId` | soft | Kept; shown as deleted or not shown; planned (M43) |
+| `RearingCell.seriesId` | hard | Deleted with it (cascade, RS-08) |
+| `RearingSeries` references (including `matingStationId`), `RearingCell.hiveId`, `RearingCell.queenId`, `Task.rearingSeriesId`, `Queen.rearingSeriesId`, `ColonyFormation.rearingSeriesId` | soft | Kept; shown as deleted or not shown |
 | `ColonyFormation.colonyId` | hard | Deleted with it (cascade, CF-11) |
 | `ColonyFormation.motherColonyId`, `ColonyFormation.queenId` | soft | Kept; shown as "deleted colony" or "deleted queen" (CF-11) |
 | `SaleLine.saleId` | hard | Deleted with it (cascade, SA-13) |
@@ -958,6 +970,7 @@ Apps updated from a version before 0.8.0 kept everything in the settings store. 
 | TT-06, VL-07 | `TimeEntry.createdBy`, `Trip.createdBy`; database version 25 adds the columns empty; sync format 25 |
 | M35 | `Feeding`; `Template.feed`, `unit` and `amountMilli` and the kind `FEEDING` ([feeding](../02-features/feeding.md), [ADR 0097](../07-decisions/0097-feeding-as-a-record-with-a-fixed-feed-list.md)); database version 26 adds the table and the columns empty; sync format 26 |
 | M37 | `CalendarEvent` ([calendar](../02-features/calendar.md), [ADR 0098](../07-decisions/0098-calendar-shows-events-and-due-items-beside-the-tasks.md)); database version 27 adds the table empty; sync format 27 |
+| M43 | `MatingStation`, `RearingSeries`, `RearingCell`; `Task.rearingSeriesId` and `rearingStep`, `Queen.rearingSeriesId`, `ColonyFormation.rearingSeriesId` ([queen rearing](../02-features/queen-rearing.md), [ADR 0112](../07-decisions/0112-rearing-series-with-ordinary-tasks.md), [ADR 0113](../07-decisions/0113-mating-stations-entered-by-hand.md)); database version 28 adds the tables and the columns empty; sync format 28 |
 
 ## Open Questions
 Open points about the data model are collected in [open questions](../08-delivery/open-questions.md).

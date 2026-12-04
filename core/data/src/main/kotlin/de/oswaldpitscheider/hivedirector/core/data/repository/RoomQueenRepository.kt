@@ -72,7 +72,9 @@ class RoomQueenRepository @Inject constructor(
         val today = stamp.today(zones.zone())
         return db.withTransaction {
             val row = queens.findLive(id) ?: return@withTransaction WriteResult.NotFound
-            check(input, stamp.touch(row.meta.toDomain()), today).saveWith { queens.update(it.toEntity(row.meta.syncedVersion)) }
+            // RS-19: a queen made from a series keeps it.
+            check(input, stamp.touch(row.meta.toDomain()), today).keeping { it.copy(rearingSeriesId = row.rearingSeriesId) }
+                .saveWith { queens.update(it.toEntity(row.meta.syncedVersion)) }
         }
     }
 

@@ -29,7 +29,10 @@ import de.oswaldpitscheider.hivedirector.core.model.HiveTypeSetting
 import de.oswaldpitscheider.hivedirector.core.model.HoneyCorrection
 import de.oswaldpitscheider.hivedirector.core.model.Inspection
 import de.oswaldpitscheider.hivedirector.core.model.KoerungResult
+import de.oswaldpitscheider.hivedirector.core.model.MatingStation
 import de.oswaldpitscheider.hivedirector.core.model.MedicinePurchase
+import de.oswaldpitscheider.hivedirector.core.model.RearingCell
+import de.oswaldpitscheider.hivedirector.core.model.RearingSeries
 import de.oswaldpitscheider.hivedirector.core.model.NeedleTest
 import de.oswaldpitscheider.hivedirector.core.model.OwnHiveType
 import de.oswaldpitscheider.hivedirector.core.model.Person
@@ -94,6 +97,9 @@ private fun content(record: SyncedRecord): List<Pair<String, JsonElement>> = whe
     is KoerungResult -> fieldsOf(record)
     is CombChange -> fieldsOf(record)
     is CalendarEvent -> fieldsOf(record)
+    is MatingStation -> fieldsOf(record)
+    is RearingSeries -> fieldsOf(record)
+    is RearingCell -> fieldsOf(record)
     is Feeding -> fieldsOf(record)
     is ColonyFormation -> fieldsOf(record)
     is StockBooking -> fieldsOf(record)
@@ -152,6 +158,9 @@ internal fun decodeItem(kind: RecordKind, o: JsonObject): SyncItem {
         RecordKind.BREEDING_ASSESSMENT -> decodeBreedingAssessment(meta, o)
         RecordKind.KOERUNG_RESULT -> decodeKoerungResult(meta, o)
         RecordKind.CALENDAR_EVENT -> decodeCalendarEvent(meta, o)
+        RecordKind.MATING_STATION -> decodeMatingStation(meta, o)
+        RecordKind.REARING_SERIES -> decodeRearingSeries(meta, o)
+        RecordKind.REARING_CELL -> decodeRearingCell(meta, o)
         RecordKind.FEEDING -> decodeFeeding(meta, o)
         RecordKind.COMB_CHANGE -> decodeCombChange(meta, o)
         RecordKind.COLONY_FORMATION -> decodeColonyFormation(meta, o)

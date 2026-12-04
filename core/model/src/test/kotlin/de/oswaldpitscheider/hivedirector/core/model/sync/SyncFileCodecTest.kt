@@ -24,6 +24,10 @@ import java.time.LocalDate
 import de.oswaldpitscheider.hivedirector.core.model.Person
 import de.oswaldpitscheider.hivedirector.core.model.Task
 import de.oswaldpitscheider.hivedirector.core.model.CalendarEvent
+import de.oswaldpitscheider.hivedirector.core.model.MatingStation
+import de.oswaldpitscheider.hivedirector.core.model.RearingCell
+import de.oswaldpitscheider.hivedirector.core.model.RearingSeries
+import de.oswaldpitscheider.hivedirector.core.model.RearingStep
 import de.oswaldpitscheider.hivedirector.core.model.Feeding
 import de.oswaldpitscheider.hivedirector.core.model.Template
 import de.oswaldpitscheider.hivedirector.core.model.Treatment
@@ -83,7 +87,7 @@ class SyncFileCodecTest {
         val text = SyncFileCodec.encode(file)
         val apiary = json(text)["apiaries"]!!.jsonArray.single().jsonObject
 
-        assertTrue(text.startsWith("{\"format\":\"hivedirector-sync\",\"formatVersion\":27,\"area\":\"bees\",\"writtenAt\":"), text.take(80))
+        assertTrue(text.startsWith("{\"format\":\"hivedirector-sync\",\"formatVersion\":28,\"area\":\"bees\",\"writtenAt\":"), text.take(80))
         assertFalse(text.trimEnd().contains('\n'))
         assertEquals("null", apiary["notes"].toString())
         assertEquals(
@@ -147,6 +151,7 @@ class SyncFileCodecTest {
             listOf(
                 "format", "formatVersion", "area", "writtenAt", "writtenBy", "devices", "yearFiles", "apiaries", "hives", "colonies",
                 "colonyPlacements", "hiveStays", "inspections", "treatments", "harvestBatches", "harvestEntries", "persons", "tasks", "calendarEvents",
+                "matingStations", "rearingSeries", "rearingCells",
                 "ownHiveTypes", "templates", "hiveTypeSettings", "harvestRemovals", "harvestExtractions", "harvestContainers", "containerTypes", "attachments", "medicinePurchases", "vehicles", "harvestAnalyses", "harvestFillings", "harvestLiquefactions", "harvestCleanings", "contacts", "stockItems", "stockBookings", "queens", "queenAssignments", "needleTests", "sugarTests", "breedingAssessments", "koerungResults", "colonyFormations", "combChanges", "feedings",
             ),
             json(SyncFileCodec.encode(file)).keys.toList(),
@@ -177,7 +182,7 @@ class SyncFileCodecTest {
         val tasks = root["tasks"]!!.jsonArray.map { it.jsonObject }
         assertEquals(
             listOf("id", "version", "updatedAt", "updatedBy", "deletedAt", "colonyId", "apiaryId", "dueDate", "title", "personId", "notes", "doneAt"),
-            tasks.first().keys.toList().dropLast(1),
+            tasks.first().keys.toList().dropLast(3),
         )
         assertEquals("\"${SyncFixtures.apiary.meta.id}\"", tasks.single { it["title"].toString() == "\"Durchsicht\"" }["apiaryId"].toString())
     }
@@ -377,7 +382,8 @@ class SyncFileCodecTest {
     fun `HV-30 format 8 gives every task its container after its other fields`() {
         val tasks = json(SyncFileCodec.encode(file))["tasks"]!!.jsonArray.map { it.jsonObject }
 
-        tasks.forEach { assertEquals("containerId", it.keys.last()) }
+        // RS-21: the series and step of format 28 follow the container.
+        tasks.forEach { assertEquals("containerId", it.keys.toList().dropLast(2).last()) }
         assertEquals("\"${SyncFixtures.id(21)}\"", tasks.single { it["title"].toString() == "\"Rühren\"" }["containerId"].toString())
     }
 
@@ -435,7 +441,7 @@ class SyncFileCodecTest {
         val text = SyncFileCodec.encode(SyncFixtures.personFile)
         val root = json(text)
 
-        assertTrue(text.startsWith("{\"format\":\"hivedirector-sync\",\"formatVersion\":27,\"area\":\"person\",\"personId\":\"${SyncFixtures.person.meta.id}\",\"writtenAt\":"), text.take(150))
+        assertTrue(text.startsWith("{\"format\":\"hivedirector-sync\",\"formatVersion\":28,\"area\":\"person\",\"personId\":\"${SyncFixtures.person.meta.id}\",\"writtenAt\":"), text.take(150))
         assertEquals(listOf("devices", "timeEntries", "trips"), root.keys.toList().drop(6))
         val entry = root["timeEntries"]!!.jsonArray.single().jsonObject
         assertEquals(
@@ -507,7 +513,8 @@ class SyncFileCodecTest {
             when (val record = (item as? SyncItem.Live)?.record) {
                 is HarvestBatch -> SyncItem.Live(record.copy(containerId = null, emptiedOn = null, qualityClass = null, qualityMark = false))
                 is HarvestAnalysis, is HarvestFilling, is HarvestLiquefaction, is HarvestCleaning -> null
-                is Task -> item.takeIf { record.containerId == null }
+                // RS-21: series and their tasks came with format 28.
+                is Task -> item.takeIf { record.containerId == null && record.rearingSeriesId == null }
                 is Attachment, is MedicinePurchase -> null
                 is Treatment -> SyncItem.Live(record.copy(purchaseId = null))
                 is Contact, is StockItem, is StockBooking, is NeedleTest, is SugarTest, is BreedingAssessment, is KoerungResult, is ColonyFormation -> null
@@ -527,9 +534,11 @@ class SyncFileCodecTest {
                 is Feeding -> null
                 // CA-17: the events came with format 27.
                 is CalendarEvent -> null
+                // RS-21: stations, series and mating nucs came with format 28.
+                is MatingStation, is RearingSeries, is RearingCell -> null
                 is Apiary -> SyncItem.Live(record.copy(contactId = null))
                 // QN-15: before format 14 the colony carried its queen, which the upgrade turns into a queen of her own.
-                is Queen -> SyncItem.Live(takenOverQueen.first)
+                is Queen -> if (record.rearingSeriesId != null) null else SyncItem.Live(takenOverQueen.first)
                 is QueenAssignment -> SyncItem.Live(takenOverQueen.second)
                 else -> item
             }
@@ -682,11 +691,11 @@ class SyncFileCodecTest {
     fun `QN-18 format 14 holds the queens and their assignments last in the beekeeping file with every field, colonies without queen fields`() {
         val root = json(SyncFileCodec.encode(file))
 
-        val queen = root["queens"]!!.jsonArray.single().jsonObject
+        val queen = root["queens"]!!.jsonArray.map { it.jsonObject }.single { it["id"].toString() == "\"${SyncFixtures.queen.meta.id}\"" }
         assertEquals(
             listOf(
                 "studbookNumber", "year", "marked", "clipped", "breed", "line", "origin", "status", "statusDate", "motherId", "motherText",
-                "father", "fatherQueenId", "fatherText", "mating", "matingPlace", "matingDate", "notes",
+                "father", "fatherQueenId", "fatherText", "mating", "matingPlace", "matingDate", "notes", "rearingSeriesId",
             ),
             queen.keys.toList().drop(5),
         )
@@ -759,9 +768,9 @@ class SyncFileCodecTest {
     fun `CF-09 CF-16 format 20 holds the colony formations last in the beekeeping file with every field`() {
         val root = json(SyncFileCodec.encode(file))
 
-        val formation = root["colonyFormations"]!!.jsonArray.single().jsonObject
+        val formation = root["colonyFormations"]!!.jsonArray.map { it.jsonObject }.single { it["id"].toString() == "\"${SyncFixtures.colonyFormation.meta.id}\"" }
         assertEquals(
-            listOf("colonyId", "kind", "date", "motherColonyId", "broodFrames", "foodFrames", "queenGiven", "queenId", "source", "notes"),
+            listOf("colonyId", "kind", "date", "motherColonyId", "broodFrames", "foodFrames", "queenGiven", "queenId", "source", "notes", "rearingSeriesId"),
             formation.keys.toList().drop(5),
         )
         assertEquals("\"BROOD_SPLIT\"", formation["kind"].toString())
@@ -858,7 +867,7 @@ class SyncFileCodecTest {
         val text = SyncFileCodec.encode(SyncFixtures.personFile)
         val current = records(text)
         val old = records(
-            text.replace("\"formatVersion\":27", "\"formatVersion\":24").replace(Regex(",\"createdBy\":(null|\"[0-9a-f-]+\")"), ""),
+            text.replace("\"formatVersion\":28", "\"formatVersion\":24").replace(Regex(",\"createdBy\":(null|\"[0-9a-f-]+\")"), ""),
         )
 
         assertEquals(SyncFixtures.DEVICE_B, current.filterIsInstance<TimeEntry>().single().createdBy)
@@ -918,7 +927,7 @@ class SyncFileCodecTest {
         val text = SyncFileCodec.encode(SyncFixtures.businessFile)
         val root = json(text)
 
-        assertTrue(text.startsWith("{\"format\":\"hivedirector-sync\",\"formatVersion\":27,\"area\":\"business\",\"writtenAt\":"), text.take(120))
+        assertTrue(text.startsWith("{\"format\":\"hivedirector-sync\",\"formatVersion\":28,\"area\":\"business\",\"writtenAt\":"), text.take(120))
         assertEquals(
             listOf("devices", "bookingSubcategories", "bookings", "products", "customers", "sales", "saleLines", "honeyCorrections", "attachments"),
             root.keys.toList().drop(5),
@@ -1043,7 +1052,7 @@ class SyncFileCodecTest {
         val old = LocalDate.of(2020, 5, 5)
         val items = listOf(SyncItem.Live(SyncFixtures.inspection.copy(date = old)))
         val text = SyncFileCodec.encode(SyncFile(file.writtenAt, file.writtenBy, emptyMap(), items, area))
-        val format25 = text.replace("\"formatVersion\":27", "\"formatVersion\":25").replace(",\"feedings\":[]", "")
+        val format25 = text.replace("\"formatVersion\":28", "\"formatVersion\":25").replace(",\"feedings\":[]", "")
 
         assertEquals(items, (SyncFileCodec.decode(format25, area) as SyncDecodeResult.Ok).file.items)
     }
@@ -1052,7 +1061,7 @@ class SyncFileCodecTest {
     fun `CA-17 format 27 holds the events after the tasks, with every field of the data model`() {
         val root = json(SyncFileCodec.encode(file))
 
-        assertEquals(listOf("tasks", "calendarEvents", "ownHiveTypes"), root.keys.toList().dropWhile { it != "tasks" }.take(3))
+        assertEquals(listOf("tasks", "calendarEvents"), root.keys.toList().dropWhile { it != "tasks" }.take(2))
         val events = root["calendarEvents"]!!.jsonArray.map { it.jsonObject }
         assertEquals(
             listOf("title", "startDate", "endDate", "startTime", "apiaryId", "colonyId", "notes"),
@@ -1082,7 +1091,7 @@ class SyncFileCodecTest {
         val text = SyncFileCodec.encode(SyncFile(file.writtenAt, file.writtenBy, emptyMap(), items, area))
 
         assertTrue("calendarEvents" !in json(text))
-        assertEquals(items, (SyncFileCodec.decode(text.replace("\"formatVersion\":27", "\"formatVersion\":27"), area) as SyncDecodeResult.Ok).file.items)
+        assertEquals(items, (SyncFileCodec.decode(text.replace("\"formatVersion\":28", "\"formatVersion\":26"), area) as SyncDecodeResult.Ok).file.items)
     }
 
     @Test
@@ -1092,5 +1101,88 @@ class SyncFileCodecTest {
         val business = SyncFileCodec.encode(SyncFixtures.businessFile)
 
         assertFalse("calendarEvents" in business)
+    }
+
+    @Test
+    fun `RS-21 format 28 holds stations, series and mating nucs after the events, with every field of the data model`() {
+        val root = json(SyncFileCodec.encode(file))
+
+        assertEquals(
+            listOf("calendarEvents", "matingStations", "rearingSeries", "rearingCells", "ownHiveTypes"),
+            root.keys.toList().dropWhile { it != "calendarEvents" }.take(5),
+        )
+        val station = root["matingStations"]!!.jsonArray.single().jsonObject
+        assertEquals(
+            listOf(
+                "name", "number", "droneColony", "droneLine", "seasonStart", "seasonEnd", "openings", "openingDates", "meetingPoint", "feeCents",
+                "wardenName", "wardenPhone", "notes",
+            ),
+            station.keys.toList().drop(5),
+        )
+        assertEquals(
+            "[{\"weekday\":6,\"from\":\"07:00\",\"to\":\"09:00\"},{\"weekday\":3,\"from\":\"18:00\",\"to\":\"19:30\"}]",
+            station["openings"].toString(),
+        )
+        assertEquals("[{\"date\":\"2027-06-03\",\"from\":\"17:00\",\"to\":\"18:30\"}]", station["openingDates"].toString())
+        val series = root["rearingSeries"]!!.jsonArray.single().jsonObject
+        assertEquals(
+            listOf(
+                "name", "graftDate", "breederQueenId", "breederText", "starterColonyId", "finisherColonyId", "grafted", "accepted", "capped", "hatched",
+                "laying", "steps", "matingStationId", "droneColony", "cancelledDate", "notes",
+            ),
+            series.keys.toList().drop(5),
+        )
+        val steps = series["steps"]!!.jsonArray.map { it.jsonObject }
+        assertEquals(RearingStep.entries.map { "\"${it.code}\"" }, steps.map { it["step"].toString() })
+        assertEquals("{\"step\":\"TO_STATION\",\"day\":16,\"on\":true}", steps.single { it["step"].toString() == "\"TO_STATION\"" }.toString())
+        assertEquals(
+            listOf("seriesId", "hiveId", "label", "givenDate", "outcome", "queenId"),
+            root["rearingCells"]!!.jsonArray.single().jsonObject.keys.toList().drop(5),
+        )
+        assertEquals(file, (SyncFileCodec.decode(SyncFileCodec.encode(file)) as SyncDecodeResult.Ok).file)
+    }
+
+    @Test
+    fun `RS-21 format 28 gives tasks their series and step, and queens and colony formations their series, after their last field`() {
+        val root = json(SyncFileCodec.encode(file))
+        fun record(array: String, id: java.util.UUID) = root[array]!!.jsonArray.map { it.jsonObject }.single { it["id"].toString() == "\"$id\"" }
+
+        val task = record("tasks", SyncFixtures.rearingTask.meta.id)
+        assertEquals(listOf("containerId", "rearingSeriesId", "rearingStep"), task.keys.toList().takeLast(3))
+        assertEquals("\"STARTER_PREPARE\"", task["rearingStep"].toString())
+        assertEquals(listOf("notes", "rearingSeriesId"), record("queens", SyncFixtures.rearedQueen.meta.id).keys.toList().takeLast(2))
+        assertEquals(listOf("notes", "rearingSeriesId"), record("colonyFormations", SyncFixtures.cellFormation.meta.id).keys.toList().takeLast(2))
+        assertEquals("null", record("tasks", SyncFixtures.task.meta.id)["rearingStep"].toString())
+    }
+
+    @Test
+    fun `RS-21 a file of format 27 is read without stations, series and mating nucs, and nothing names a series`() {
+        val read = (SyncFileCodec.decode(example(27)) as SyncDecodeResult.Ok).file
+        val records = read.items.filterIsInstance<SyncItem.Live>().map { it.record }
+
+        assertTrue(records.none { it is MatingStation || it is RearingSeries || it is RearingCell })
+        assertTrue(records.filterIsInstance<Task>().all { it.rearingSeriesId == null && it.rearingStep == null })
+        assertTrue(records.filterIsInstance<Queen>().all { it.rearingSeriesId == null })
+        assertEquals(SyncFixtures.colonyFormation, records.filterIsInstance<ColonyFormation>().single())
+        assertEquals(SyncFixtures.calendarEvent, records.filterIsInstance<CalendarEvent>().first { it.meta.id == SyncFixtures.calendarEvent.meta.id })
+    }
+
+    @Test
+    fun `RS-21 SY-22 series, mating nucs and stations belong to the beekeeping file, not to a year, person or business file`() {
+        listOf(RecordKind.MATING_STATION, RecordKind.REARING_SERIES, RecordKind.REARING_CELL).forEach {
+            assertFalse(it.business)
+            assertFalse(it.personal)
+            assertFalse(it in YearSplit.KINDS)
+        }
+        val business = SyncFileCodec.encode(SyncFixtures.businessFile)
+
+        assertFalse("rearingSeries" in business || "matingStations" in business || "rearingCells" in business)
+    }
+
+    @Test
+    fun `RS-21 a mating nuc is deleted with its series`() {
+        assertEquals(SyncFixtures.rearingSeries.meta.id, SyncFixtures.rearingCell.parentId)
+        assertNull(SyncFixtures.rearingSeries.parentId)
+        assertNull(SyncFixtures.matingStation.parentId)
     }
 }

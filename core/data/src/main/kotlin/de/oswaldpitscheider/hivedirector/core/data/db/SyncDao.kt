@@ -35,7 +35,9 @@ interface SyncDao {
             "UNION ALL SELECT id, version FROM colony_formation " +
             "UNION ALL SELECT id, version FROM comb_change " +
             "UNION ALL SELECT id, version FROM feeding " +
-            "UNION ALL SELECT id, version FROM calendar_event",
+            "UNION ALL SELECT id, version FROM calendar_event " +
+            "UNION ALL SELECT id, version FROM mating_station UNION ALL SELECT id, version FROM rearing_series " +
+            "UNION ALL SELECT id, version FROM rearing_cell",
     )
     suspend fun versions(): List<RecordVersion>
 
@@ -354,6 +356,33 @@ interface SyncDao {
     @Query("DELETE FROM calendar_event WHERE deletedAt IS NOT NULL AND deletedAt < :before")
     suspend fun purgeCalendarEvents(before: Instant)
 
+    @Query("SELECT * FROM mating_station")
+    suspend fun allMatingStations(): List<MatingStationEntity>
+
+    @Upsert
+    suspend fun upsertMatingStations(rows: List<MatingStationEntity>)
+
+    @Query("DELETE FROM mating_station WHERE deletedAt IS NOT NULL AND deletedAt < :before")
+    suspend fun purgeMatingStations(before: Instant)
+
+    @Query("SELECT * FROM rearing_series")
+    suspend fun allRearingSeries(): List<RearingSeriesEntity>
+
+    @Upsert
+    suspend fun upsertRearingSeries(rows: List<RearingSeriesEntity>)
+
+    @Query("DELETE FROM rearing_series WHERE deletedAt IS NOT NULL AND deletedAt < :before")
+    suspend fun purgeRearingSeries(before: Instant)
+
+    @Query("SELECT * FROM rearing_cell")
+    suspend fun allRearingCells(): List<RearingCellEntity>
+
+    @Upsert
+    suspend fun upsertRearingCells(rows: List<RearingCellEntity>)
+
+    @Query("DELETE FROM rearing_cell WHERE deletedAt IS NOT NULL AND deletedAt < :before")
+    suspend fun purgeRearingCells(before: Instant)
+
     @Query("SELECT * FROM stock_item")
     suspend fun allStockItems(): List<StockItemEntity>
 
@@ -560,7 +589,10 @@ private const val UNSYNCED_BEES = "SELECT " +
     "(SELECT COUNT(*) FROM colony_formation WHERE " + UNSYNCED + ") + " +
     "(SELECT COUNT(*) FROM comb_change WHERE " + UNSYNCED + ") + " +
     "(SELECT COUNT(*) FROM feeding WHERE " + UNSYNCED + ") + " +
-    "(SELECT COUNT(*) FROM calendar_event WHERE " + UNSYNCED + ")"
+    "(SELECT COUNT(*) FROM calendar_event WHERE " + UNSYNCED + ") + " +
+    "(SELECT COUNT(*) FROM mating_station WHERE " + UNSYNCED + ") + " +
+    "(SELECT COUNT(*) FROM rearing_series WHERE " + UNSYNCED + ") + " +
+    "(SELECT COUNT(*) FROM rearing_cell WHERE " + UNSYNCED + ")"
 
 /** BU-10: the records of the business file, receipts of bookings included. */
 private const val BUSINESS_COUNTS =

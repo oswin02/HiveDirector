@@ -173,4 +173,17 @@ class RoomQueenRepositoryTest : DatabaseTest() {
         assertEquals(emptyList<QueenAssignment>(), assignments())
         assertEquals(q, queens.observe(q.meta.id).first())
     }
+
+    @Test
+    fun `RS-19 editing a queen made from a series keeps the series`() = runTest {
+        val saved = queen()
+        val series = UUID(7, 7)
+        db.openHelper.writableDatabase.execSQL("UPDATE queen SET rearingSeriesId = '$series' WHERE id = '${saved.meta.id}'")
+        later()
+
+        val changed = (queens.update(saved.meta.id, QueenInput(year = 2024, marked = true)) as WriteResult.Saved).value
+
+        assertEquals(series, changed.rearingSeriesId)
+        assertEquals(changed, queens.observe(saved.meta.id).first())
+    }
 }

@@ -8,6 +8,7 @@ import androidx.test.platform.app.InstrumentationRegistry
 import de.oswaldpitscheider.hivedirector.core.model.calculation.HiveStays
 import de.oswaldpitscheider.hivedirector.core.model.calculation.Queens
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -699,6 +700,42 @@ class MigrationTest {
         db.query("SELECT feed, version FROM feeding").use {
             it.moveToFirst()
             assertEquals(listOf("FONDANT", "3"), (0 until it.columnCount).map(it::getString))
+        }
+        db.close()
+    }
+
+    @Test
+    fun `RS-21 migration 27 to 28 adds stations, series and mating nucs empty, and no task, queen or formation names a series`() {
+        helper.createDatabase(DB_NAME, 27).apply {
+            execSQL(
+                "INSERT INTO task (colonyId, dueDate, title, id, version, updatedAt, updatedBy, syncedVersion) " +
+                    "VALUES ('c1', '2027-05-19', 'Anbrüter', 't1', 2, 1760000000000, 'd1', 2)",
+            )
+            execSQL(
+                "INSERT INTO queen (status, id, version, updatedAt, updatedBy, syncedVersion) VALUES ('ACTIVE', 'q1', 1, 1760000000000, 'd1', 1)",
+            )
+            execSQL(
+                "INSERT INTO colony_formation (colonyId, kind, date, queenGiven, id, version, updatedAt, updatedBy, syncedVersion) " +
+                    "VALUES ('c1', 'FLYING_SPLIT', '2027-05-31', 'CELL', 'f1', 1, 1760000000000, 'd1', 1)",
+            )
+            close()
+        }
+
+        val db = helper.runMigrationsAndValidate(DB_NAME, 28, true, *HiveDirectorDatabase.MIGRATIONS)
+
+        listOf("mating_station", "rearing_series", "rearing_cell").forEach { table ->
+            db.query("SELECT COUNT(*) FROM $table").use {
+                it.moveToFirst()
+                assertEquals(table, 0, it.getInt(0))
+            }
+        }
+        db.query("SELECT title, version, rearingSeriesId, rearingStep FROM task").use {
+            it.moveToFirst()
+            assertEquals(listOf("Anbrüter", "2", null, null), (0 until it.columnCount).map(it::getString))
+        }
+        db.query("SELECT rearingSeriesId FROM queen UNION ALL SELECT rearingSeriesId FROM colony_formation").use {
+            assertEquals(2, it.count)
+            while (it.moveToNext()) assertNull(it.getString(0))
         }
         db.close()
     }

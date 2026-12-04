@@ -49,6 +49,19 @@ class YearSplitTest {
     }
 
     @Test
+    fun `RS-21 SY-22 series, mating nucs and stations stay in the main file whatever their age`() {
+        val old = LocalDate.of(2018, 5, 20)
+        val records = live(
+            SyncFixtures.rearingSeries.copy(graftDate = old), SyncFixtures.rearingCell.copy(givenDate = old), SyncFixtures.matingStation.copy(seasonEnd = old),
+        )
+
+        val split = YearSplit.split(records, today)
+
+        assertEquals(records, split.main)
+        assertEquals(emptyMap<Int, List<SyncItem>>(), split.years)
+    }
+
+    @Test
     fun `CA-17 SY-22 an event stays in the main file whatever its age`() {
         val oldEvent = SyncFixtures.calendarEvent.copy(startDate = LocalDate.of(2018, 3, 12))
 

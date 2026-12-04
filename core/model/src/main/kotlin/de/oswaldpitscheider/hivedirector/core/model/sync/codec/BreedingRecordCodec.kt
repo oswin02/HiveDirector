@@ -45,6 +45,8 @@ internal fun fieldsOf(record: Queen): List<Pair<String, JsonElement>> = listOf(
     "matingPlace" to record.matingPlace.json(),
     "matingDate" to record.matingDate.json(),
     "notes" to record.notes.json(),
+    // Format 28 (RS-17).
+    "rearingSeriesId" to record.rearingSeriesId.json(),
 )
 
 internal fun decodeQueen(meta: RecordMeta, o: JsonObject) = Queen(
@@ -53,6 +55,7 @@ internal fun decodeQueen(meta: RecordMeta, o: JsonObject) = Queen(
     o.code("status", QueenStatus::fromCode), o.dateOrNull("statusDate"), o.uuidOrNull("motherId"), o.stringOrNull("motherText"),
     o.codeOrNull("father", QueenFather::fromCode), o.uuidOrNull("fatherQueenId"), o.stringOrNull("fatherText"),
     o.codeOrNull("mating", QueenMating::fromCode), o.stringOrNull("matingPlace"), o.dateOrNull("matingDate"), o.stringOrNull("notes"),
+    o.uuidOrNull("rearingSeriesId"),
 )
 
 internal fun fieldsOf(record: QueenAssignment): List<Pair<String, JsonElement>> = listOf(
@@ -132,10 +135,12 @@ internal fun fieldsOf(record: ColonyFormation): List<Pair<String, JsonElement>> 
     "queenId" to record.queenId.json(),
     "source" to record.source.json(),
     "notes" to record.notes.json(),
+    // Format 28 (RS-32).
+    "rearingSeriesId" to record.rearingSeriesId.json(),
 )
 
 internal fun decodeColonyFormation(meta: RecordMeta, o: JsonObject) = ColonyFormation(
     meta, o.uuid("colonyId"), o.code("kind", FormationKind::fromCode), o.date("date"), o.uuidOrNull("motherColonyId"),
     o.intOrNull("broodFrames"), o.intOrNull("foodFrames"), o.code("queenGiven", QueenGiven::fromCode), o.uuidOrNull("queenId"),
-    o.stringOrNull("source"), o.stringOrNull("notes"),
+    o.stringOrNull("source"), o.stringOrNull("notes"), o.uuidOrNull("rearingSeriesId"),
 )

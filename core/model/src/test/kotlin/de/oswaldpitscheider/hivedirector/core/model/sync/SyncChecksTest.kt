@@ -114,6 +114,17 @@ class SyncChecksTest {
     }
 
     @Test
+    fun `RS-21 SY-15 a mating nuc of a series deleted on another device is hidden with it, a series of a deleted station is not`() {
+        val notices = SyncChecks.check(live(SyncFixtures.rearingCell) + deleted(SyncFixtures.rearingSeries))
+
+        assertEquals(
+            listOf(SyncNotice.HiddenRecord(subject(SyncFixtures.rearingCell, null, SyncFixtures.rearingCell.givenDate))),
+            notices,
+        )
+        assertEquals(emptyList<SyncNotice>(), SyncChecks.check(live(SyncFixtures.rearingSeries) + deleted(SyncFixtures.matingStation)))
+    }
+
+    @Test
     fun `SY-15 a parent deleted locally with its content gives the child a name`() {
         val deletedColony = SyncItem.Live(colony.copy(meta = colony.meta.delete(SyncFixtures.AT, DEVICE_A)))
 

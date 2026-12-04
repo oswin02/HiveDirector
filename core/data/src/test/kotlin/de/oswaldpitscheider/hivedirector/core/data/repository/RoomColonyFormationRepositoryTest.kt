@@ -364,4 +364,18 @@ class RoomColonyFormationRepositoryTest : DatabaseTest() {
 
         assertTrue(tasks.observeOpen().first().isEmpty())
     }
+
+    @Test
+    fun `RS-32 editing a formation with a queen cell keeps its series`() = runTest {
+        val m = mother()
+        val made = formed(formations.form(ColonyFormationRequest(split(m, QueenGiven.CELL))))
+        val series = UUID(7, 7)
+        db.openHelper.writableDatabase.execSQL("UPDATE colony_formation SET rearingSeriesId = '$series' WHERE id = '${made.formation.meta.id}'")
+        later()
+
+        val changed = (formations.update(made.formation.meta.id, ColonyFormationInput(FormationKind.BROOD_SPLIT, day, m.meta.id, notes = "x")) as WriteResult.Saved).value
+
+        assertEquals(series, changed.rearingSeriesId)
+        assertEquals(changed, formations.observe(made.formation.meta.id).first())
+    }
 }

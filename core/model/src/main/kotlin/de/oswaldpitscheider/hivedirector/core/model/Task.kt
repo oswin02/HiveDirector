@@ -22,6 +22,10 @@ data class Task(
     val personId: UUID? = null,
     /** Soft reference: the honey container the task is about (HV-30). */
     val containerId: UUID? = null,
+    /** Soft reference: the rearing series the task is a step of (RS-06, ADR 0112). */
+    val rearingSeriesId: UUID? = null,
+    /** RS-06: the step of [rearingSeriesId] the task was made for. */
+    val rearingStep: RearingStep? = null,
 ) : SyncedRecord {
     override val parentId: UUID? get() = colonyId
 }

@@ -18,6 +18,9 @@ import de.oswaldpitscheider.hivedirector.core.model.BreedingAssessment
 import de.oswaldpitscheider.hivedirector.core.model.ColonyFormation
 import de.oswaldpitscheider.hivedirector.core.model.CombChange
 import de.oswaldpitscheider.hivedirector.core.model.CalendarEvent
+import de.oswaldpitscheider.hivedirector.core.model.MatingStation
+import de.oswaldpitscheider.hivedirector.core.model.RearingCell
+import de.oswaldpitscheider.hivedirector.core.model.RearingSeries
 import de.oswaldpitscheider.hivedirector.core.model.Feeding
 import de.oswaldpitscheider.hivedirector.core.model.KoerungResult
 import de.oswaldpitscheider.hivedirector.core.model.NeedleTest
@@ -142,6 +145,9 @@ class RoomSyncStore @Inject constructor(private val db: HiveDirectorDatabase) {
             dao.upsertCombChanges(records.filterIsInstance<CombChange>().map { it.toEntity(it.meta.version) })
             dao.upsertFeedings(records.filterIsInstance<Feeding>().map { it.toEntity(it.meta.version) })
             dao.upsertCalendarEvents(records.filterIsInstance<CalendarEvent>().map { it.toEntity(it.meta.version) })
+            dao.upsertMatingStations(records.filterIsInstance<MatingStation>().map { it.toEntity(it.meta.version) })
+            dao.upsertRearingSeries(records.filterIsInstance<RearingSeries>().map { it.toEntity(it.meta.version) })
+            dao.upsertRearingCells(records.filterIsInstance<RearingCell>().map { it.toEntity(it.meta.version) })
             dao.upsertBookings(records.filterIsInstance<Booking>().map { it.toEntity(it.meta.version) })
             dao.upsertBookingSubcategories(records.filterIsInstance<BookingSubcategory>().map { it.toEntity(it.meta.version) })
             dao.upsertProducts(records.filterIsInstance<Product>().map { it.toEntity(it.meta.version) })
@@ -190,6 +196,9 @@ class RoomSyncStore @Inject constructor(private val db: HiveDirectorDatabase) {
             dao.purgeCombChanges(purgeBefore)
             dao.purgeFeedings(purgeBefore)
             dao.purgeCalendarEvents(purgeBefore)
+            dao.purgeMatingStations(purgeBefore)
+            dao.purgeRearingSeries(purgeBefore)
+            dao.purgeRearingCells(purgeBefore)
             dao.purgeBookings(purgeBefore)
             dao.purgeBookingSubcategories(purgeBefore)
             dao.purgeProducts(purgeBefore)
@@ -291,6 +300,9 @@ class RoomSyncStore @Inject constructor(private val db: HiveDirectorDatabase) {
             dao.allCombChanges().map { it.toDomain() to it.meta } +
             dao.allFeedings().map { it.toDomain() to it.meta } +
             dao.allCalendarEvents().map { it.toDomain() to it.meta } +
+            dao.allMatingStations().map { it.toDomain() to it.meta } +
+            dao.allRearingSeries().map { it.toDomain() to it.meta } +
+            dao.allRearingCells().map { it.toDomain() to it.meta } +
             dao.allBookings().map { it.toDomain() to it.meta } +
             dao.allBookingSubcategories().map { it.toDomain() to it.meta } +
             dao.allProducts().map { it.toDomain() to it.meta } +

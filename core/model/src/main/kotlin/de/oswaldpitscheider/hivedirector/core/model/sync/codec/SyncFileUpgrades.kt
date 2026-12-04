@@ -45,6 +45,7 @@ internal object SyncFileUpgrades {
         24 to ::upgradeFrom24,
         25 to ::upgradeFrom25,
         26 to ::upgradeFrom26,
+        27 to ::upgradeFrom27,
     )
 
     /** WA-01 to WA-03: reminders become tasks, nothing has a person yet. WA-11: the apiary of a hive becomes a stay. */
@@ -385,6 +386,31 @@ internal object SyncFileUpgrades {
         if (area == AREA_PERSON || area == AREA_BUSINESS) return root
         val upgraded = LinkedHashMap(root)
         upgraded["calendarEvents"] = JsonArray(emptyList())
+        return JsonObject(upgraded)
+    }
+
+    /**
+     * Format 28 (RS-21): no mating stations, series or mating nucs yet, and no task, queen or colony formation names a
+     * series. Only the beekeeping file has them; its year files hold none of these kinds (SY-22).
+     */
+    private fun upgradeFrom27(root: JsonObject): JsonObject {
+        val area = root.stringOrNull("area")
+        if (area == AREA_PERSON || area == AREA_BUSINESS) return root
+        val upgraded = LinkedHashMap(root)
+        fun withNulls(name: String, vararg keys: String) {
+            val records = root[name] as? JsonArray ?: return
+            upgraded[name] = JsonArray(
+                records.map { record ->
+                    if (record.jsonObject["deletedAt"] is JsonNull) JsonObject(record.jsonObject + keys.associateWith { JsonNull }) else record
+                },
+            )
+        }
+        withNulls("tasks", "rearingSeriesId", "rearingStep")
+        withNulls("queens", "rearingSeriesId")
+        withNulls("colonyFormations", "rearingSeriesId")
+        upgraded["matingStations"] = JsonArray(emptyList())
+        upgraded["rearingSeries"] = JsonArray(emptyList())
+        upgraded["rearingCells"] = JsonArray(emptyList())
         return JsonObject(upgraded)
     }
 }

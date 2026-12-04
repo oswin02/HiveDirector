@@ -116,4 +116,19 @@ class RoomTaskRepositoryTest : DatabaseTest() {
         assertEquals(WriteResult.NotFound, tasks.setDone(task.meta.id, true))
         assertEquals(WriteResult.NotFound, tasks.delete(task.meta.id))
     }
+
+    @Test
+    fun `RS-09 editing or ticking off a task of a series keeps its series and step`() = runTest {
+        val task = create("Anbrüter vorbereiten")
+        val series = UUID(7, 7)
+        db.openHelper.writableDatabase.execSQL("UPDATE task SET rearingSeriesId = '$series', rearingStep = 'STARTER_PREPARE' WHERE id = '${task.meta.id}'")
+        later()
+
+        val edited = (tasks.update(task.meta.id, TaskInput(dueDate = today.plusDays(1), title = "Anbrüter")) as WriteResult.Saved).value
+        val done = (tasks.setDone(task.meta.id, true) as WriteResult.Saved).value
+
+        assertEquals(series to de.oswaldpitscheider.hivedirector.core.model.RearingStep.STARTER_PREPARE, edited.rearingSeriesId to edited.rearingStep)
+        assertEquals(series to de.oswaldpitscheider.hivedirector.core.model.RearingStep.STARTER_PREPARE, done.rearingSeriesId to done.rearingStep)
+        assertEquals(edited.copy(meta = done.meta, doneAt = done.doneAt), done)
+    }
 }

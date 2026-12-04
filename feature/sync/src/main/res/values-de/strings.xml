@@ -134,6 +134,9 @@
     <string name="sync_kind_comb_change">Waben und Zargen</string>
     <string name="sync_kind_feeding">Fütterung</string>
     <string name="sync_kind_calendar_event">Termin</string>
+    <string name="sync_kind_mating_station">Belegstelle</string>
+    <string name="sync_kind_rearing_series">Zuchtserie</string>
+    <string name="sync_kind_rearing_cell">Begattungskästchen</string>
     <string name="sync_kind_booking_subcategory">Unterkategorie</string>
     <string name="sync_kind_booking">Buchung</string>
     <string name="sync_kind_product">Produkt</string>

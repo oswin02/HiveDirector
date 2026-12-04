@@ -29,6 +29,8 @@ data class Queen(
     val matingPlace: String? = null,
     val matingDate: LocalDate? = null,
     val notes: String? = null,
+    /** Soft reference: the rearing series the queen was made from (RS-17, RS-19). */
+    val rearingSeriesId: UUID? = null,
 ) : SyncedRecord {
     override val parentId: UUID? get() = null
 

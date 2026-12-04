@@ -13,6 +13,7 @@ import de.oswaldpitscheider.hivedirector.core.model.Inspection
 import de.oswaldpitscheider.hivedirector.core.model.MedicinePurchase
 import de.oswaldpitscheider.hivedirector.core.model.Person
 import de.oswaldpitscheider.hivedirector.core.model.QueenCells
+import de.oswaldpitscheider.hivedirector.core.model.RearingStep
 import de.oswaldpitscheider.hivedirector.core.model.RecordMeta
 import de.oswaldpitscheider.hivedirector.core.model.Scale1to5
 import de.oswaldpitscheider.hivedirector.core.model.Task
@@ -149,11 +150,15 @@ internal fun fieldsOf(record: Task): List<Pair<String, JsonElement>> = listOf(
     "notes" to record.notes.json(),
     "doneAt" to record.doneAt.json(),
     "containerId" to record.containerId.json(),
+    // Format 28 (RS-06).
+    "rearingSeriesId" to record.rearingSeriesId.json(),
+    "rearingStep" to record.rearingStep.json(),
 )
 
 internal fun decodeTask(meta: RecordMeta, o: JsonObject) = Task(
     meta, o.uuidOrNull("colonyId"), o.date("dueDate"), o.string("title"), o.stringOrNull("notes"),
     o.instantOrNull("doneAt"), o.uuidOrNull("apiaryId"), o.uuidOrNull("personId"), o.uuidOrNull("containerId"),
+    o.uuidOrNull("rearingSeriesId"), o.codeOrNull("rearingStep", RearingStep::fromCode),
 )
 
 // Format 27 (CA-01): an event of the operation, in the beekeeping file.

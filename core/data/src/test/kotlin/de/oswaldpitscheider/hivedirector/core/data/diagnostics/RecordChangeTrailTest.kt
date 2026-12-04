@@ -148,6 +148,32 @@ class RecordChangeTrailTest : DatabaseTest() {
     }
 
     @Test
+    fun `RS-22 series, mating nucs and stations leave only their kinds in the trail, without names, numbers, phone numbers or notes`() = runBlocking {
+        RecordChangeTrail(db, log).start(scope)
+        delay(200)
+        val meta = { de.oswaldpitscheider.hivedirector.core.model.RecordMeta(ids.newId(), 1, now, device, null) }
+        val station = de.oswaldpitscheider.hivedirector.core.model.MatingStation(
+            meta(), "Kaltenbrunn", number = "B-07", droneColony = "BZ 3-2026", wardenName = "Max Muster", wardenPhone = "0471 999888", notes = "Anmeldung",
+        )
+        val series = de.oswaldpitscheider.hivedirector.core.model.RearingSeries(
+            meta(), "Serie Lärche", LocalDate.parse("2027-05-20"), breederText = "Zucht Huber", matingStationId = station.meta.id, notes = "warm",
+        )
+        val cell = de.oswaldpitscheider.hivedirector.core.model.RearingCell(meta(), series.meta.id, label = "K-17")
+        val store = de.oswaldpitscheider.hivedirector.core.data.sync.RoomSyncStore(db)
+
+        store.save(
+            listOf(station, series, cell).map { de.oswaldpitscheider.hivedirector.core.model.sync.SyncItem.Live(it) },
+            de.oswaldpitscheider.hivedirector.core.data.sync.LocalRecords.NONE,
+            purgeBefore = now.minusSeconds(1),
+        )
+        awaitSteps(1)
+
+        assertEquals(listOf("Changed mating_station, rearing_cell, rearing_series"), log.steps.toList())
+        val words = listOf("Kaltenbrunn", "B-07", "BZ", "Max", "0471", "Anmeldung", "Lärche", "Huber", "warm", "K-17", "2027")
+        assertFalse(log.steps.any { step -> words.any { step.contains(it) } })
+    }
+
+    @Test
     fun `ST-13 MO-12 SA-14 every table of records is watched by the trail`() {
         val tables = db.openHelper.readableDatabase.query(
             "SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT IN ('room_master_table', 'android_metadata', 'sqlite_sequence')",

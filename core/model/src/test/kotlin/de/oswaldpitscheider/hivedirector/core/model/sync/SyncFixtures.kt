@@ -6,6 +6,14 @@ import de.oswaldpitscheider.hivedirector.core.model.FeedUnit
 import de.oswaldpitscheider.hivedirector.core.model.CalendarEvent
 import de.oswaldpitscheider.hivedirector.core.model.Feeding
 import java.time.LocalTime
+import java.time.DayOfWeek
+import de.oswaldpitscheider.hivedirector.core.model.MatingStation
+import de.oswaldpitscheider.hivedirector.core.model.OpeningDate
+import de.oswaldpitscheider.hivedirector.core.model.RearingCell
+import de.oswaldpitscheider.hivedirector.core.model.RearingOutcome
+import de.oswaldpitscheider.hivedirector.core.model.RearingSeries
+import de.oswaldpitscheider.hivedirector.core.model.RearingStep
+import de.oswaldpitscheider.hivedirector.core.model.WeeklyOpening
 import de.oswaldpitscheider.hivedirector.core.model.CombChanges
 import de.oswaldpitscheider.hivedirector.core.model.Apiary
 import de.oswaldpitscheider.hivedirector.core.model.Colony
@@ -264,10 +272,49 @@ object SyncFixtures {
     )
     val colonyEvent = CalendarEvent(meta(54), "Wanderung", LocalDate.of(2027, 6, 10), LocalDate.of(2027, 6, 30), null, null, colony.meta.id, null)
 
+    /** Format 28 (RS-23): a mating station with every field. */
+    val matingStation = MatingStation(
+        meta(55), "Kaltenbrunn", "B-07", "BZ 3-2026", "Troiseck", LocalDate.of(2027, 5, 15), LocalDate.of(2027, 7, 31),
+        listOf(WeeklyOpening(DayOfWeek.SATURDAY, LocalTime.of(7, 0), LocalTime.of(9, 0)), WeeklyOpening(DayOfWeek.WEDNESDAY, LocalTime.of(18, 0), LocalTime.of(19, 30))),
+        listOf(OpeningDate(LocalDate.of(2027, 6, 3), LocalTime.of(17, 0), LocalTime.of(18, 30))),
+        "Parkplatz bei der Kirche", 800, "Max Muster", "0471 000000", "Nur angemeldete Kästchen",
+    )
+
+    /** Format 28 (RS-01, RS-05, RS-27): a series with every field, with the station and one step changed. */
+    val rearingSeries = RearingSeries(
+        meta(56), "2027-1", LocalDate.of(2027, 5, 20), breederQueenId = queen.meta.id, breederText = null,
+        starterColonyId = colony.meta.id, finisherColonyId = colony.meta.id, grafted = 30, accepted = 24, capped = 20, hatched = 18, laying = null,
+        steps = RearingStep.table().map { if (it.step == RearingStep.TO_STATION) it.copy(day = 16, on = true) else it },
+        matingStationId = matingStation.meta.id, droneColony = "BZ 3-2026", cancelledDate = LocalDate.of(2027, 6, 1), notes = "erste Serie",
+    )
+
+    /** Format 28 (RS-14): a mating nuc of the series in a hive, laying, with its queen. */
+    val rearingCell = RearingCell(
+        meta(57), rearingSeries.meta.id, hiveId = hive.meta.id, label = null, givenDate = LocalDate.of(2027, 5, 30), outcome = RearingOutcome.LAYING,
+        queenId = id(59),
+    )
+
+    /** Format 28 (RS-06): a task of a step of the series. */
+    val rearingTask = Task(
+        meta(58), colony.meta.id, LocalDate.of(2027, 5, 19), "Anbrüter vorbereiten", null, null,
+        rearingSeriesId = rearingSeries.meta.id, rearingStep = RearingStep.STARTER_PREPARE,
+    )
+
+    /** Format 28 (RS-17): a queen made from the series. */
+    val rearedQueen = Queen(meta(59), year = 2027, origin = QueenOrigin.OWN_REARING, motherId = queen.meta.id, rearingSeriesId = rearingSeries.meta.id)
+
+    /** Format 28 (RS-32): a colony formed with a queen cell of the series. */
+    val cellFormation = ColonyFormation(
+        meta(60), colony.meta.id, FormationKind.FLYING_SPLIT, LocalDate.of(2027, 5, 31), motherColonyId = id(99), queenGiven = QueenGiven.CELL,
+        rearingSeriesId = rearingSeries.meta.id,
+    )
+
     val allRecords = listOf(
-        apiary, hive, typedHive, colony, placement, stay, inspection, treatment, batch, entry, person, task, apiaryTask, containerTask, calendarEvent, colonyEvent, ownType,
+        apiary, hive, typedHive, colony, placement, stay, inspection, treatment, batch, entry, person, task, apiaryTask, containerTask, rearingTask, calendarEvent, colonyEvent,
+        matingStation, rearingSeries, rearingCell, ownType,
         treatmentTemplate, inspectionTemplate, taskTemplate, feedingTemplate, typeSetting, removal, extraction, container, containerType, photo, receipt, labReport, koerungPaper, purchase, vehicle, analysis, filling, liquefaction, cleaning, contact,
-        stockItem, stockBooking, queen, queenAssignment, needleTest, sugarTest, breedingAssessment, koerungResult, colonyFormation, combChange, feeding,
+        stockItem, stockBooking, queen, rearedQueen, queenAssignment, needleTest, sugarTest, breedingAssessment, koerungResult, colonyFormation, cellFormation,
+        combChange, feeding,
     )
 
     val file = SyncFile(

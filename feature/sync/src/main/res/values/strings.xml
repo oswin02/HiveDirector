@@ -134,6 +134,9 @@
     <string name="sync_kind_comb_change">Combs and boxes</string>
     <string name="sync_kind_feeding">Feeding</string>
     <string name="sync_kind_calendar_event">Event</string>
+    <string name="sync_kind_mating_station">Mating station</string>
+    <string name="sync_kind_rearing_series">Rearing series</string>
+    <string name="sync_kind_rearing_cell">Mating nuc</string>
     <string name="sync_kind_booking_subcategory">Subcategory</string>
     <string name="sync_kind_booking">Booking</string>
     <string name="sync_kind_product">Product</string>

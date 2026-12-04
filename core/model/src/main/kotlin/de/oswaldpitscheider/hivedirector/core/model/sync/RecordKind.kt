@@ -2,7 +2,10 @@ package de.oswaldpitscheider.hivedirector.core.model.sync
 
 import de.oswaldpitscheider.hivedirector.core.model.Apiary
 import de.oswaldpitscheider.hivedirector.core.model.Attachment
+import de.oswaldpitscheider.hivedirector.core.model.MatingStation
 import de.oswaldpitscheider.hivedirector.core.model.MedicinePurchase
+import de.oswaldpitscheider.hivedirector.core.model.RearingCell
+import de.oswaldpitscheider.hivedirector.core.model.RearingSeries
 import de.oswaldpitscheider.hivedirector.core.model.CalendarEvent
 import de.oswaldpitscheider.hivedirector.core.model.Colony
 import de.oswaldpitscheider.hivedirector.core.model.ColonyFormation
@@ -64,6 +67,12 @@ enum class RecordKind(val arrayName: String, val personal: Boolean = false, val 
     TASK("tasks"),
     /** Format 27 (CA-17): written after the tasks, in the beekeeping file; no dated kind of the year files (SY-22). */
     CALENDAR_EVENT("calendarEvents"),
+    /** Format 28 (RS-21): written after the events, in the beekeeping file; no dated kind of the year files (SY-22). */
+    MATING_STATION("matingStations"),
+    /** Format 28 (RS-21): written after the mating stations. */
+    REARING_SERIES("rearingSeries"),
+    /** Format 28 (RS-21): written after the series, whose children they are. */
+    REARING_CELL("rearingCells"),
     /** Format 4 (HT-04): written after all other arrays. */
     OWN_HIVE_TYPE("ownHiveTypes"),
     /** Format 5 (TP-01): written after all other arrays. */
@@ -172,6 +181,9 @@ enum class RecordKind(val arrayName: String, val personal: Boolean = false, val 
             is CombChange -> COMB_CHANGE
             is Feeding -> FEEDING
             is CalendarEvent -> CALENDAR_EVENT
+            is MatingStation -> MATING_STATION
+            is RearingSeries -> REARING_SERIES
+            is RearingCell -> REARING_CELL
             is BookingSubcategory -> BOOKING_SUBCATEGORY
             is Booking -> BOOKING
             is Product -> PRODUCT

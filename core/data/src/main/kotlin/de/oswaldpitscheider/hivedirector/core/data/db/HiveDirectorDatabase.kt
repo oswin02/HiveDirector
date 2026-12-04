@@ -54,6 +54,9 @@ import androidx.room.migration.Migration
         CombChangeEntity::class,
         FeedingEntity::class,
         CalendarEventEntity::class,
+        MatingStationEntity::class,
+        RearingSeriesEntity::class,
+        RearingCellEntity::class,
     ],
     version = HiveDirectorDatabase.VERSION,
     exportSchema = true,
@@ -130,13 +133,15 @@ abstract class HiveDirectorDatabase : RoomDatabase() {
     abstract fun combChangeDao(): CombChangeDao
     abstract fun feedingDao(): FeedingDao
     abstract fun calendarEventDao(): CalendarEventDao
+    abstract fun rearingDao(): RearingDao
+    abstract fun matingStationDao(): MatingStationDao
 
     abstract fun syncDao(): SyncDao
 
     abstract fun viewDao(): ViewDao
 
     companion object {
-        const val VERSION = 27
+        const val VERSION = 28
 
         /** Every migration from version 1, in order, as the builder of the database needs them (Migrations.kt). */
         val MIGRATIONS: Array<Migration> = SCHEMA_MIGRATIONS

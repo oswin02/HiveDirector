@@ -571,6 +571,42 @@ private val MIGRATION_26_27 = object : Migration(26, 27) {
     }
 }
 
+/** RS-21: no mating stations, series or mating nucs yet, and no task, queen or colony formation names a series. */
+private val MIGRATION_27_28 = object : Migration(27, 28) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        val meta = "`id` TEXT NOT NULL, `version` INTEGER NOT NULL, `updatedAt` INTEGER NOT NULL, `updatedBy` TEXT NOT NULL, " +
+            "`deletedAt` INTEGER, `syncedVersion` INTEGER, PRIMARY KEY(`id`)"
+        db.execSQL(
+            "CREATE TABLE IF NOT EXISTS `mating_station` (`name` TEXT NOT NULL, `number` TEXT, `droneColony` TEXT, `droneLine` TEXT, " +
+                "`seasonStart` TEXT, `seasonEnd` TEXT, `openings` TEXT NOT NULL, `openingDates` TEXT NOT NULL, `meetingPoint` TEXT, " +
+                "`feeCents` INTEGER, `wardenName` TEXT, `wardenPhone` TEXT, `notes` TEXT, $meta)",
+        )
+        db.execSQL(
+            "CREATE TABLE IF NOT EXISTS `rearing_series` (`name` TEXT NOT NULL, `graftDate` TEXT NOT NULL, `breederQueenId` TEXT, " +
+                "`breederText` TEXT, `starterColonyId` TEXT, `finisherColonyId` TEXT, `grafted` INTEGER, `accepted` INTEGER, `capped` INTEGER, " +
+                "`hatched` INTEGER, `laying` INTEGER, `steps` TEXT NOT NULL, `matingStationId` TEXT, `droneColony` TEXT, `cancelledDate` TEXT, " +
+                "`notes` TEXT, $meta)",
+        )
+        listOf("breederQueenId", "starterColonyId", "finisherColonyId", "matingStationId", "graftDate").forEach {
+            db.execSQL("CREATE INDEX IF NOT EXISTS `index_rearing_series_$it` ON `rearing_series` (`$it`)")
+        }
+        db.execSQL(
+            "CREATE TABLE IF NOT EXISTS `rearing_cell` (`seriesId` TEXT NOT NULL, `hiveId` TEXT, `label` TEXT, `givenDate` TEXT, " +
+                "`outcome` TEXT NOT NULL, `queenId` TEXT, $meta)",
+        )
+        listOf("seriesId", "hiveId", "queenId").forEach {
+            db.execSQL("CREATE INDEX IF NOT EXISTS `index_rearing_cell_$it` ON `rearing_cell` (`$it`)")
+        }
+        db.execSQL("ALTER TABLE `task` ADD COLUMN `rearingSeriesId` TEXT")
+        db.execSQL("ALTER TABLE `task` ADD COLUMN `rearingStep` TEXT")
+        db.execSQL("CREATE INDEX IF NOT EXISTS `index_task_rearingSeriesId` ON `task` (`rearingSeriesId`)")
+        db.execSQL("ALTER TABLE `queen` ADD COLUMN `rearingSeriesId` TEXT")
+        db.execSQL("CREATE INDEX IF NOT EXISTS `index_queen_rearingSeriesId` ON `queen` (`rearingSeriesId`)")
+        db.execSQL("ALTER TABLE `colony_formation` ADD COLUMN `rearingSeriesId` TEXT")
+        db.execSQL("CREATE INDEX IF NOT EXISTS `index_colony_formation_rearingSeriesId` ON `colony_formation` (`rearingSeriesId`)")
+    }
+}
+
 /** Every schema change adds its migration here, with a test in MigrationTest. */
 internal val SCHEMA_MIGRATIONS: Array<Migration> = arrayOf(
     MIGRATION_1_2,
@@ -599,4 +635,5 @@ internal val SCHEMA_MIGRATIONS: Array<Migration> = arrayOf(
     MIGRATION_24_25,
     MIGRATION_25_26,
     MIGRATION_26_27,
+    MIGRATION_27_28,
 )

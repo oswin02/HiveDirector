@@ -20,3 +20,9 @@ internal inline fun <T> Validated<T>.saveWith(write: (T) -> Unit): WriteResult<T
         WriteResult.Saved(value)
     }
 }
+
+/** A valid record with fields the input does not carry taken over from the stored one, e.g. the series of a task (RS-09). */
+internal inline fun <T> Validated<T>.keeping(stored: (T) -> T): Validated<T> = when (this) {
+    is Validated.Invalid -> this
+    is Validated.Valid -> Validated.Valid(stored(value))
+}

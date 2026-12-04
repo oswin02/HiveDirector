@@ -85,7 +85,7 @@ data class ColonyEntity(
 )
 
 /** Since version 15 (QN-01): a queen with her pedigree; replaces the queen columns of the colony. */
-@Entity(tableName = "queen", primaryKeys = ["id"], indices = [Index("motherId"), Index("fatherQueenId")])
+@Entity(tableName = "queen", primaryKeys = ["id"], indices = [Index("motherId"), Index("fatherQueenId"), Index("rearingSeriesId")])
 data class QueenEntity(
     @Embedded val meta: MetaColumns,
     val studbookNumber: String?,
@@ -106,6 +106,8 @@ data class QueenEntity(
     val matingPlace: String?,
     val matingDate: LocalDate?,
     val notes: String?,
+    /** Since version 28 (RS-17). */
+    val rearingSeriesId: UUID? = null,
 )
 
 /** Since version 15 (QN-10): a queen heading a colony. */
@@ -185,8 +187,68 @@ data class CalendarEventEntity(
     val notes: String?,
 )
 
+/**
+ * Since version 28 (RS-23): a mating station. [openings] is text like `6@07:00-09:00;3@18:00-19:30` (ISO weekday),
+ * [openingDates] like `2027-06-03@17:00-18:30`; both empty for none.
+ */
+@Entity(tableName = "mating_station", primaryKeys = ["id"])
+data class MatingStationEntity(
+    @Embedded val meta: MetaColumns,
+    val name: String,
+    val number: String?,
+    val droneColony: String?,
+    val droneLine: String?,
+    val seasonStart: LocalDate?,
+    val seasonEnd: LocalDate?,
+    val openings: String,
+    val openingDates: String,
+    val meetingPoint: String?,
+    val feeCents: Int?,
+    val wardenName: String?,
+    val wardenPhone: String?,
+    val notes: String?,
+)
+
+/** Since version 28 (RS-01): a rearing series. [steps] is text like `DRONES:-25:0;FINISHER_PREPARE:-9:1` (code, day, on). */
+@Entity(
+    tableName = "rearing_series",
+    primaryKeys = ["id"],
+    indices = [Index("breederQueenId"), Index("starterColonyId"), Index("finisherColonyId"), Index("matingStationId"), Index("graftDate")],
+)
+data class RearingSeriesEntity(
+    @Embedded val meta: MetaColumns,
+    val name: String,
+    val graftDate: LocalDate,
+    val breederQueenId: UUID?,
+    val breederText: String?,
+    val starterColonyId: UUID?,
+    val finisherColonyId: UUID?,
+    val grafted: Int?,
+    val accepted: Int?,
+    val capped: Int?,
+    val hatched: Int?,
+    val laying: Int?,
+    val steps: String,
+    val matingStationId: UUID?,
+    val droneColony: String?,
+    val cancelledDate: LocalDate?,
+    val notes: String?,
+)
+
+/** Since version 28 (RS-14): a mating nuc of a series. */
+@Entity(tableName = "rearing_cell", primaryKeys = ["id"], indices = [Index("seriesId"), Index("hiveId"), Index("queenId")])
+data class RearingCellEntity(
+    @Embedded val meta: MetaColumns,
+    val seriesId: UUID,
+    val hiveId: UUID?,
+    val label: String?,
+    val givenDate: LocalDate?,
+    val outcome: String,
+    val queenId: UUID?,
+)
+
 /** Since version 21 (CF-09): how a colony was formed. */
-@Entity(tableName = "colony_formation", primaryKeys = ["id"], indices = [Index("colonyId")])
+@Entity(tableName = "colony_formation", primaryKeys = ["id"], indices = [Index("colonyId"), Index("rearingSeriesId")])
 data class ColonyFormationEntity(
     @Embedded val meta: MetaColumns,
     val colonyId: UUID,
@@ -199,6 +261,8 @@ data class ColonyFormationEntity(
     val queenId: UUID?,
     val source: String?,
     val notes: String?,
+    /** Since version 28 (RS-32). */
+    val rearingSeriesId: UUID? = null,
 )
 
 /** Since version 19 (KO-01): a Körung result of a queen. [counts] is text like `HAIR_SHORT=35;HAIR_MEDIUM=15`. */
@@ -400,7 +464,11 @@ data class HarvestEntryEntity(
 )
 
 /** The table `reminder` until version 2 (WA-03). */
-@Entity(tableName = "task", primaryKeys = ["id"], indices = [Index("colonyId"), Index("apiaryId"), Index("personId"), Index("containerId")])
+@Entity(
+    tableName = "task",
+    primaryKeys = ["id"],
+    indices = [Index("colonyId"), Index("apiaryId"), Index("personId"), Index("containerId"), Index("rearingSeriesId")],
+)
 data class TaskEntity(
     @Embedded val meta: MetaColumns,
     val colonyId: UUID?,
@@ -412,6 +480,10 @@ data class TaskEntity(
     val personId: UUID?,
     /** Since version 9 (HV-30). */
     val containerId: UUID?,
+    /** Since version 28 (RS-06). */
+    val rearingSeriesId: UUID? = null,
+    /** Since version 28 (RS-06): the code of the step. */
+    val rearingStep: String? = null,
 )
 
 /** Since version 5 (HT-04). */

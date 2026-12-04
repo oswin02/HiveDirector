@@ -450,5 +450,58 @@ class RoomSyncStoreTest : DatabaseTest() {
         assertEquals(setOf(SyncItem.Live(item)), store.read(SyncArea.Bees).items.toSet())
         assertEquals(emptyList<SyncItem>(), store.read(SyncArea.Business).items)
     }
-}
 
+    @Test
+    fun `RS-21 stations, series, mating nucs and the series of tasks, queens and formations are saved from the file and read back`() = runTest {
+        fun meta() = RecordMeta(ids.newId(), 1, now, device, null)
+        val colony = Colony(meta(), "Linde")
+        val station = de.oswaldpitscheider.hivedirector.core.model.MatingStation(
+            meta(), "Kaltenbrunn", "B-07", "BZ 3-2026", "Troiseck", LocalDate.of(2027, 5, 15), LocalDate.of(2027, 7, 31),
+            listOf(de.oswaldpitscheider.hivedirector.core.model.WeeklyOpening(java.time.DayOfWeek.SATURDAY, java.time.LocalTime.of(7, 0), java.time.LocalTime.of(9, 0))),
+            listOf(de.oswaldpitscheider.hivedirector.core.model.OpeningDate(LocalDate.of(2027, 6, 3), java.time.LocalTime.of(17, 0), java.time.LocalTime.of(18, 30))),
+            "Kirche", 800, "Max Muster", "0471 000000", "Regeln",
+        )
+        val series = de.oswaldpitscheider.hivedirector.core.model.RearingSeries(
+            meta(), "2027-1", LocalDate.of(2027, 5, 20), breederQueenId = ids.newId(), starterColonyId = colony.meta.id, finisherColonyId = colony.meta.id,
+            grafted = 30, accepted = 24, capped = 20, hatched = 18, laying = 12,
+            steps = de.oswaldpitscheider.hivedirector.core.model.RearingStep.table().map { if (it.step.atStation) it.copy(day = it.day + 1, on = true) else it },
+            matingStationId = station.meta.id, droneColony = "BZ 3-2026", cancelledDate = LocalDate.of(2027, 6, 1), notes = "erste",
+        )
+        val cell = de.oswaldpitscheider.hivedirector.core.model.RearingCell(
+            meta(), series.meta.id, label = "K-17", givenDate = LocalDate.of(2027, 5, 30),
+            outcome = de.oswaldpitscheider.hivedirector.core.model.RearingOutcome.FAILED,
+        )
+        val task = Task(
+            meta(), colony.meta.id, LocalDate.of(2027, 5, 19), "Anbrüter", rearingSeriesId = series.meta.id,
+            rearingStep = de.oswaldpitscheider.hivedirector.core.model.RearingStep.STARTER_PREPARE,
+        )
+        val queen = de.oswaldpitscheider.hivedirector.core.model.Queen(meta(), year = 2027, rearingSeriesId = series.meta.id)
+        val formation = de.oswaldpitscheider.hivedirector.core.model.ColonyFormation(
+            meta(), colony.meta.id, de.oswaldpitscheider.hivedirector.core.model.FormationKind.FLYING_SPLIT, LocalDate.of(2027, 5, 31),
+            queenGiven = de.oswaldpitscheider.hivedirector.core.model.QueenGiven.CELL, rearingSeriesId = series.meta.id,
+        )
+        val items = listOf(colony, station, series, cell, task, queen, formation).map { SyncItem.Live(it) }
+
+        store.save(items, LocalRecords.NONE, purgeBefore = now.minusSeconds(1))
+
+        assertEquals(items.toSet(), store.read().items.toSet())
+        assertEquals(0, store.observeUnsynced().first())
+    }
+
+    @Test
+    fun `RS-21 a station or series changed here counts as unsynced, and old tombstones of mating nucs are purged`() = runTest {
+        fun meta(deletedAt: java.time.Instant? = null) = RecordMeta(ids.newId(), 1, now, device, deletedAt)
+        val series = de.oswaldpitscheider.hivedirector.core.model.RearingSeries(meta(), "2027-1", LocalDate.of(2027, 5, 20))
+        val oldCell = de.oswaldpitscheider.hivedirector.core.model.RearingCell(meta(now.minusSeconds(3600)), series.meta.id, label = "K-1")
+
+        store.save(listOf(SyncItem.Live(series), SyncItem.Live(oldCell)), LocalRecords.NONE, purgeBefore = now.minusSeconds(60))
+
+        assertEquals(listOf(series.meta.id), store.read().items.map { it.meta.id })
+        db.openHelper.writableDatabase.execSQL("UPDATE rearing_series SET version = version + 1")
+        assertEquals(1, store.observeUnsynced().first())
+        db.openHelper.writableDatabase.execSQL(
+            "INSERT INTO mating_station (name, openings, openingDates, id, version, updatedAt, updatedBy) VALUES ('X', '', '', 's1', 1, 0, 'd')",
+        )
+        assertEquals(2, store.observeUnsynced().first())
+    }
+}
