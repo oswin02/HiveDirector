@@ -11,6 +11,7 @@ The first version (MVP) covers:
 
 - **Hive management:** create colonies and hives with location, origin and status.
 - **Inspections:** record colony strength, brood, queen, food stores and notes for each inspection.
+- **Queens and breeding:** follow your queens and their pedigree, form new colonies, and plan rearing series from the day of grafting with mating nucs and mating stations.
 - **Honey harvest:** note the honey you take from each colony in full combs or kg, with an estimate from the weight of a comb per hive type; scan hive after hive; record the extractions of a batch, with its containers and their QR labels.
 - **Tasks and reminders:** local notifications for the next inspection, the end of a withdrawal period and your tasks, with intervals you set per colony.
 - **Working at the apiary:** people and who is in charge, what is inspected today at an apiary, treatments and tasks for many colonies at once, and migrating hives with a history of where they stood.
@@ -184,6 +185,7 @@ export ANDROID_HOME=$HOME/Android/Sdk
 | `feature/weather/` | The growing degree sum of weather stations of South Tyrol: cards, course over the year, choice of stations |
 | `feature/queens/` | Queens, breeding records and the pedigree |
 | `feature/formation/` | Colony formation: splits and artificial swarms |
+| `feature/rearing/` | Queen rearing: rearing series with their dates as tasks, mating nucs, mating stations and the new queens |
 | `feature/calendar/` | Events and the month and agenda view beside the due items |
 | `feature/map/` | The maps: placing an apiary, all apiaries, the weather stations |
 | `build-logic/` | Gradle convention plugins shared by all modules |

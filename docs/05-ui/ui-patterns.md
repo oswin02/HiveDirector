@@ -1,6 +1,6 @@
 # HiveDirector – Rules for Recurring UI Elements
 
-As of: 2026-11-20. Status: binding, confirmed by the owner on 2026-11-17; written after the review of the features since 0.15. The rules marked with an LF number are criteria of [look and feel](../02-features/look-and-feel.md); the others are binding as written here and get an LF number when a screen is brought in line with them.
+As of: 2026-12-04. Status: binding, confirmed by the owner on 2026-11-17; written after the review of the features since 0.15. The rules marked with an LF number are criteria of [look and feel](../02-features/look-and-feel.md); the others are binding as written here and get an LF number when a screen is brought in line with them.
 
 The same thing looks the same and sits in the same place on every screen. A new screen is built from the parts named here; a part that is missing is added to `:core:ui`, not rebuilt in a feature. Every rule names the part to use.
 

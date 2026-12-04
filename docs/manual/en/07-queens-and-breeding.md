@@ -75,7 +75,7 @@ Under **Breeding** → **Formed colonies** are all colony formations, newest fir
 
 A **rearing series** is one round of grafting. You enter the day of grafting, the app works out all dates and reminds you of each step with a task. Rearing series are part of the **extended view** (see "Settings"). Their tasks show in both views.
 
-Under **Breeding** → **Rearing series** are all series, newest day of grafting first, with breeder queen, starter, finisher and the numbers entered. You filter by **Year**. The number on the start page of Breeding counts the running series: not called off, and less than 28 days after grafting or with an open task.
+Under **Breeding** → **Rearing series** are all series, newest day of grafting first, with breeder queen, starter, finisher and the numbers entered. You filter by **Year**. The number on the start page of Breeding counts the running series: not called off, and no more than 28 days after grafting or with an open task.
 
 <!-- screen: Rearing series -->
 
@@ -87,7 +87,7 @@ Under **Breeding** → **Rearing series** are all series, newest day of grafting
 4. If you like, choose the **Starter** and the **Finisher** among your active colonies (both may be the same), enter **Larvae grafted** (1 to 500) and **Notes**.
 5. If you use a mating station, choose it under **Mating station** (see "Mating stations"). You see its drone colony, opening times and rules, and the steps for bringing and fetching are switched on.
 6. Under **Steps** you see every step with its date. Switch off what you do not need, or move a step with **−** and **+** (days from grafting). **Support the drone colonies** is off until you switch it on. A new series starts with the steps as you saved them last.
-7. **Save**. Each step that is on becomes a task for you, with the colony it is about. Steps whose date has passed get no task.
+7. **Save**. Each step that is on becomes a task for you, with the colony it is about. Steps whose date has passed get no task. The steps are set only when you add the series; later you change or delete the single tasks.
 
 | Step | Day |
 |---|---|
@@ -107,11 +107,11 @@ Under **Breeding** → **Rearing series** are all series, newest day of grafting
 
 ### The page of a series
 
-The page shows the data of the series, the day since grafting ("day +5", or "in 9 days" before it), its **Tasks** by date, each done or open, its **Counts**, its **Queens** (see "New queens from a series") and its **Mating nucs**. Tap a task to change it, tick it off in **Due** or delete it. A task of a series names the series; a tap leads back to it.
+The page shows the data of the series, the day since grafting ("day +5", or "in 9 days" before it), the **Mating station** with its drone colony, opening times and rules if the series names one (a tap opens it), its **Tasks** by date, each done or open, its **Counts**, its **Queens** (see "New queens from a series") and its **Mating nucs**. Tap a task to change or delete it; you tick it off in **Due**. A task of a series names the series; a tap leads back to it.
 
 To change the series, tap the pencil at the top. If you move the **Day of grafting**, the open tasks move by the same number of days; done tasks keep their date. A new starter or finisher takes over the open tasks of its steps. The app tells you how many tasks it changed.
 
-If a series fails or you stop it, tap **Call off series**, choose the date and confirm. Its open tasks are deleted, the series and its numbers stay. **Delete** in the form removes the series with its open tasks; done tasks and queens stay.
+If a series fails or you stop it, tap **Call off series**, choose the date and confirm. Its open tasks are deleted, the series and its numbers stay. **Delete** in the form removes the series with its open tasks and mating nucs; done tasks and queens stay.
 
 <!-- screen: Rearing series page -->
 
@@ -148,7 +148,7 @@ A series that names a mating station copies its name and drone colony. Both stay
 - **Look for eggs** falls on the day of fetching.
 - Without a season, opening times and single dates at the station, the calculated days apply.
 
-The tasks for bringing and fetching hold the opening times of the day, the meeting point and the rules. The form and the page of the series tell you when no opening day is left for bringing or fetching, or when you have to fetch earlier than 14 days after bringing. A step without a day gets no task.
+The tasks for bringing and fetching hold the opening times of the day, the meeting point and the rules. The form and the page of the series tell you when no opening day is left for bringing or fetching, or when you have to fetch earlier than 14 days after bringing. A step without a day gets no task; without a day for fetching there is none for **Look for eggs** either.
 
 If you move the day of grafting, choose another station or change its season or opening times, the app places the open tasks for bringing, fetching and looking for eggs again. Done tasks keep their date; once bringing is done, fetching counts from that day. A change of a station leaves out series that are called off and those whose dates have passed. If you remove the station from a series, its open tasks for bringing and fetching are deleted.
 

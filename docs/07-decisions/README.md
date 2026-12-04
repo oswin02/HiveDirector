@@ -1,6 +1,6 @@
 # Decision Records
 
-As of: 2026-11-14. Status: binding.
+As of: 2026-12-04. Status: binding.
 
 Each file records one decision that shaped the project, with the alternatives that were rejected. They keep a rebuild from silently choosing differently.
 

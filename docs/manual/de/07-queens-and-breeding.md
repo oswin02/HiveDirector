@@ -87,7 +87,7 @@ Unter **Zucht** → **Zuchtserien** stehen alle Serien, der neueste Umlarvtag zu
 4. Wähle, wenn du willst, **Anbrüter** und **Pflegevolk** unter deinen aktiven Völkern (beide dürfen dasselbe sein), trage **Umgelarvte Larven** (1 bis 500) und **Notizen** ein.
 5. Wenn du eine Belegstelle nutzt, wähle sie unter **Belegstelle** (siehe „Belegstellen“). Du siehst ihr Drohnenvolk, ihre Öffnungszeiten und Regeln, und die Schritte zum Bringen und Holen sind eingeschaltet.
 6. Unter **Schritte** siehst du jeden Schritt mit seinem Datum. Schalte ab, was du nicht brauchst, oder verschiebe einen Schritt mit **−** und **+** (Tage ab dem Umlarven). **Drohnenvölker pflegen** ist aus, bis du es einschaltest. Eine neue Serie beginnt mit den Schritten, wie du sie zuletzt gespeichert hast.
-7. **Speichern**. Jeder eingeschaltete Schritt wird zu einer Aufgabe für dich, mit dem Volk, um das es geht. Schritte, deren Datum vorbei ist, bekommen keine Aufgabe.
+7. **Speichern**. Jeder eingeschaltete Schritt wird zu einer Aufgabe für dich, mit dem Volk, um das es geht. Schritte, deren Datum vorbei ist, bekommen keine Aufgabe. Die Schritte stellst du nur beim Anlegen ein; danach änderst oder löschst du die einzelnen Aufgaben.
 
 | Schritt | Tag |
 |---|---|
@@ -107,11 +107,11 @@ Unter **Zucht** → **Zuchtserien** stehen alle Serien, der neueste Umlarvtag zu
 
 ### Die Seite einer Serie
 
-Die Seite zeigt die Angaben der Serie, den Tag seit dem Umlarven („Tag +5“, davor „in 9 Tagen“), ihre **Aufgaben** nach Datum, jede erledigt oder offen, ihre **Zählungen**, ihre **Königinnen** (siehe „Neue Königinnen aus einer Serie“) und ihre **Begattungskästchen**. Ein Tipp auf eine Aufgabe öffnet sie zum Ändern oder Löschen; abgehakt wird sie unter **Fällig**. Eine Aufgabe einer Serie nennt die Serie, ein Tipp führt zu ihr.
+Die Seite zeigt die Angaben der Serie, den Tag seit dem Umlarven („Tag +5“, davor „in 9 Tagen“), die **Belegstelle** mit Drohnenvolk, Öffnungszeiten und Regeln, wenn die Serie eine nennt (ein Tipp öffnet sie), ihre **Aufgaben** nach Datum, jede erledigt oder offen, ihre **Zählungen**, ihre **Königinnen** (siehe „Neue Königinnen aus einer Serie“) und ihre **Begattungskästchen**. Ein Tipp auf eine Aufgabe öffnet sie zum Ändern oder Löschen; abgehakt wird sie unter **Fällig**. Eine Aufgabe einer Serie nennt die Serie, ein Tipp führt zu ihr.
 
 Zum Ändern der Serie tippst du oben auf den Stift. Verschiebst du den **Umlarvtag**, wandern die offenen Aufgaben um gleich viele Tage mit; erledigte behalten ihr Datum. Ein neuer Anbrüter oder ein neues Pflegevolk übernimmt die offenen Aufgaben seiner Schritte. Die App sagt dir, wie viele Aufgaben sie geändert hat.
 
-Misslingt eine Serie oder brichst du sie ab, tippe auf **Serie aufgeben**, wähle das Datum und bestätige. Ihre offenen Aufgaben werden gelöscht, die Serie und ihre Zahlen bleiben. **Löschen** im Formular entfernt die Serie mit ihren offenen Aufgaben; erledigte Aufgaben und Königinnen bleiben.
+Misslingt eine Serie oder brichst du sie ab, tippe auf **Serie aufgeben**, wähle das Datum und bestätige. Ihre offenen Aufgaben werden gelöscht, die Serie und ihre Zahlen bleiben. **Löschen** im Formular entfernt die Serie mit ihren offenen Aufgaben und Begattungskästchen; erledigte Aufgaben und Königinnen bleiben.
 
 <!-- screen: Rearing series page -->
 
@@ -148,7 +148,7 @@ Nennt eine Serie eine Belegstelle, übernimmt sie deren Namen und Drohnenvolk. B
 - **Auf Eier prüfen** fällt auf den Tag des Holens.
 - Ohne Saison, Öffnungszeiten und einzelne Tage bei der Belegstelle gelten die errechneten Tage.
 
-Die Aufgaben zum Bringen und Holen enthalten die Öffnungszeiten des Tages, den Treffpunkt und die Regeln. Formular und Seite der Serie weisen dich darauf hin, wenn zum Bringen oder zum Holen kein Öffnungstag mehr übrig ist oder wenn du früher als 14 Tage nach dem Bringen holen musst. Ein Schritt ohne Tag bekommt keine Aufgabe.
+Die Aufgaben zum Bringen und Holen enthalten die Öffnungszeiten des Tages, den Treffpunkt und die Regeln. Formular und Seite der Serie weisen dich darauf hin, wenn zum Bringen oder zum Holen kein Öffnungstag mehr übrig ist oder wenn du früher als 14 Tage nach dem Bringen holen musst. Ein Schritt ohne Tag bekommt keine Aufgabe; ohne Tag zum Holen gibt es auch keine zum **Auf Eier prüfen**.
 
 Verschiebst du den Umlarvtag, wählst du eine andere Belegstelle oder änderst du ihre Saison oder Öffnungszeiten, setzt die App die offenen Aufgaben zum Bringen, Holen und Eierprüfen neu. Erledigte behalten ihr Datum; ist das Bringen erledigt, zählt das Holen von diesem Tag. Eine Änderung an der Belegstelle betrifft keine aufgegebenen Serien und keine, deren Termine schon vorbei sind. Entfernst du die Belegstelle aus einer Serie, werden die offenen Aufgaben zum Bringen und Holen gelöscht.
 

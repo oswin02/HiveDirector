@@ -1,6 +1,6 @@
 # HiveDirector – Backlog After the MVP
 
-As of: 2026-12-03. Status: draft. Ideas agreed for after the MVP; nothing here is specified in detail yet, except the extensions marked as taken up.
+As of: 2026-12-04. Status: draft. Ideas agreed for after the MVP; nothing here is specified in detail yet, except the extensions marked as taken up.
 
 Extensions are built only after the MVP ([roadmap](roadmap.md) M0–M9) is done. The business area follows milestone M18. When an extension is taken up:
 
@@ -28,7 +28,7 @@ IDs (`EXT-NN`) are stable and never reused.
 | EXT-12 | Material and stock | **Taken up in M27** ([material and stock](../02-features/material-and-stock.md)) |
 | EXT-13 | Honey stock and sales | **Taken up in M27** ([honey stock and sales](../02-features/honey-stock-and-sales.md)) |
 | EXT-14 | Evaluations | **Taken up in M27** ([evaluations](../02-features/evaluations.md)) |
-| EXT-15 | Queens, breeding and pedigree | New synced record Queen with mother, origin and line; queen rearing, mating, performance testing and selection (Körung) of the Südtiroler Imkerbund, sale of queens; calculated on the device; **business area, premium; milestone M28**; part 2 **planned in M38**, waits for the Obmann |
+| EXT-15 | Queens, breeding and pedigree | New synced record Queen with mother, origin and line; queen rearing, mating, performance testing and selection (Körung) of the Südtiroler Imkerbund, sale of queens; calculated on the device; **business area, premium; milestone M28**; queen rearing **taken up in M43** ([queen rearing](../02-features/queen-rearing.md)); the rest of part 2 **planned in M38**, waits for the Obmann |
 | EXT-16 | Opt-in data pool and comparisons | Beekeepers who opt in share data for comparisons across operations; needs a server of the developer, which changes [ADR 0001](../07-decisions/0001-no-backend-file-sync.md); **premium, opt-in** |
 | EXT-18 | Map of the apiaries | Placing an apiary on a map and one map of all apiaries; dropped from M18 ([ADR 0051](../07-decisions/0051-no-map-position-from-gps-and-other-apps.md)); needs a tile server decision first; **taken up in M40** after M39: [map of the apiaries](../02-features/apiary-map.md), [ADR 0104](../07-decisions/0104-map-with-openstreetmap-tiles-used-lightly.md) |
 | EXT-19 | AI-assisted varroa detection on diaper images | Camera capture, image stitching, an offline detection model on the device; feeds the varroa count; overlaps with EXT-06 (photos) |
