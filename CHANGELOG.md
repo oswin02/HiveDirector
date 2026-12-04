@@ -18,6 +18,12 @@ How to write entries (docs/04-architecture/tech-stack-and-build.md#release-notes
 
 ### Deutsch
 
+### English
+
+## [0.40.0] – 2026-12-04
+
+### Deutsch
+
 #### Neu
 - **Neue Königinnen aus der Zuchtserie** (erweiterte Ansicht): Mit **Königinnen anlegen** machst du aus den geschlüpften Königinnen neue Einträge, mit Zuchtmutter und Jahrgang und bei einer Belegstelle mit Begattung und Drohnenvolk. Ein legendes Begattungskästchen bietet **Königin anlegen**, die Seite der Königin nennt ihre Serie, und eine Völkerbildung mit Weiselzelle kann eine Zuchtserie nennen, sodass du am neuen Volk gleich seine Königin anlegst.
 - **Belegstellen** im Bereich **Zucht** (erweiterte Ansicht): Du trägst Belegstellen mit Drohnenvolk, Saison, Öffnungszeiten, Treffpunkt, Gebühr, Leitung und Regeln selbst ein. Eine Zuchtserie kann eine Belegstelle nennen: Die Aufgaben zum Bringen und Holen der Begattungskästchen fallen auf Öffnungstage und enthalten Zeiten, Treffpunkt und Regeln, das Eierprüfen fällt auf den Tag des Holens, und die Seite der Serie zeigt die Gebühr für ihre Kästchen.
