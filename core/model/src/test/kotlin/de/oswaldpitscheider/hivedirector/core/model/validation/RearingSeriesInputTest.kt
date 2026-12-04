@@ -1,0 +1,68 @@
+package de.oswaldpitscheider.hivedirector.core.model.validation
+
+import de.oswaldpitscheider.hivedirector.core.model.RearingStep
+import de.oswaldpitscheider.hivedirector.core.model.RearingStepPlan
+import de.oswaldpitscheider.hivedirector.core.model.testMeta
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertNull
+import org.junit.jupiter.api.Test
+import java.time.LocalDate
+import java.util.UUID
+
+// RS-01, RS-05: the form values of a rearing series.
+class RearingSeriesInputTest {
+
+    private val day = LocalDate.of(2027, 5, 20)
+
+    private fun input(name: String? = "2027-1") = RearingSeriesInput(name = name, graftDate = day)
+
+    private fun RearingSeriesInput.check() = toEntity(testMeta())
+
+    @Test
+    fun `RS-01 name and day of grafting are enough, the day may be in the future`() {
+        val series = RearingSeriesInput(name = " 2027-1 ", graftDate = LocalDate.of(2099, 1, 1), breederText = " ", notes = " ").check().valid()
+
+        assertEquals("2027-1", series.name)
+        assertEquals(LocalDate.of(2099, 1, 1), series.graftDate)
+        assertNull(series.breederText)
+        assertNull(series.notes)
+        assertNull(series.grafted)
+        assertEquals(RearingStep.table(), series.steps)
+    }
+
+    @Test
+    fun `RS-01 the name has 1 to 40 characters after trimming`() {
+        input("  ").check().assertRejectedWithExactly(ValidationError.REARING_NAME_MISSING)
+        input("x".repeat(41)).check().assertRejectedWithExactly(ValidationError.REARING_NAME_TOO_LONG)
+        input(" " + "x".repeat(40) + " ").check().valid()
+    }
+
+    @Test
+    fun `RS-01 the breeder queen is an own queen or a text of up to 60 characters, not both`() {
+        input().copy(breederQueenId = UUID(0, 5)).check().valid()
+        input().copy(breederText = "x".repeat(60)).check().valid()
+        input().copy(breederText = "x".repeat(61)).check().assertRejectedWithExactly(ValidationError.REARING_BREEDER_TOO_LONG)
+        input().copy(breederQueenId = UUID(0, 5), breederText = "Huber").check().assertRejectedWithExactly(ValidationError.REARING_BREEDER_BOTH)
+    }
+
+    @Test
+    fun `RS-01 the larvae grafted are 1 to 500 and the finisher may be the starter`() {
+        input().copy(grafted = 1).check().valid()
+        input().copy(grafted = 500).check().valid()
+        input().copy(grafted = 0).check().assertRejectedWithExactly(ValidationError.REARING_GRAFTED_OUT_OF_RANGE)
+        input().copy(grafted = 501).check().assertRejectedWithExactly(ValidationError.REARING_GRAFTED_OUT_OF_RANGE)
+        input().copy(starterColonyId = UUID(0, 7), finisherColonyId = UUID(0, 7)).check().valid()
+    }
+
+    @Test
+    fun `RS-05 the day of a step is -60 to +60, and every step is kept in the order of the table`() {
+        input().copy(steps = listOf(RearingStepPlan(RearingStep.GRAFT, -60, true), RearingStepPlan(RearingStep.LAYING, 60, true))).check().valid()
+        input().copy(steps = listOf(RearingStepPlan(RearingStep.GRAFT, 61, true))).check().assertRejectedWithExactly(ValidationError.REARING_DAY_OUT_OF_RANGE)
+        input().copy(steps = listOf(RearingStepPlan(RearingStep.GRAFT, -61, false))).check().assertRejectedWithExactly(ValidationError.REARING_DAY_OUT_OF_RANGE)
+
+        val steps = input().copy(steps = listOf(RearingStepPlan(RearingStep.LAYING, 30, false))).check().valid().steps
+
+        assertEquals(RearingStep.entries.toList(), steps.map { it.step })
+        assertEquals(RearingStepPlan(RearingStep.LAYING, 30, false), steps.last())
+    }
+}

@@ -2,9 +2,26 @@ package de.oswaldpitscheider.hivedirector.core.model.repository
 
 import de.oswaldpitscheider.hivedirector.core.model.RearingCell
 import de.oswaldpitscheider.hivedirector.core.model.RearingSeries
+import de.oswaldpitscheider.hivedirector.core.model.RearingStep
 import de.oswaldpitscheider.hivedirector.core.model.Task
+import de.oswaldpitscheider.hivedirector.core.model.validation.RearingSeriesInput
 import kotlinx.coroutines.flow.Flow
+import java.time.LocalDate
 import java.util.UUID
+
+/** RS-06: the title and notes of the task of a step, in the language of the app when it is made. */
+data class RearingTaskText(val title: String, val notes: String)
+
+/** RS-06: the texts of the tasks of the series named [seriesName]. */
+fun interface RearingTaskTexts {
+    fun of(step: RearingStep, seriesName: String): RearingTaskText
+}
+
+/** RS-06: a new series with what its tasks need: their texts and the person of this device. */
+data class RearingSeriesRequest(val series: RearingSeriesInput, val texts: RearingTaskTexts, val personId: UUID?)
+
+/** RS-07: a changed series and the number of its tasks that changed with it. */
+data class RearingUpdate(val series: RearingSeries, val changedTasks: Int)
 
 /**
  * Rearing series and their mating nucs (RS-01, RS-14, ADR 0112). Reads return live records; a mating nuc only while its
@@ -24,4 +41,16 @@ interface RearingRepository {
 
     /** RS-04: the live tasks of a series, by due date; those of a deleted colony are hidden like any task. */
     fun observeTasks(seriesId: UUID): Flow<List<Task>>
+
+    /** RS-06: saves the series and the tasks of its steps in one transaction. */
+    suspend fun create(request: RearingSeriesRequest): WriteResult<RearingSeries>
+
+    /** RS-07: saves the series and moves its open tasks. The steps, the later counts, the station and the cancel date stay. */
+    suspend fun update(id: UUID, input: RearingSeriesInput): WriteResult<RearingUpdate>
+
+    /** RS-08: cancels the series on [date], which is not in the future, and deletes its open tasks. */
+    suspend fun cancel(id: UUID, date: LocalDate): WriteResult<RearingSeries>
+
+    /** RS-08: deletes the series with its open tasks and mating nucs; done tasks and queens stay. */
+    suspend fun delete(id: UUID): WriteResult<Unit>
 }

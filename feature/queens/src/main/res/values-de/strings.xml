@@ -4,7 +4,6 @@
     <string name="queens_add">Königin hinzufügen</string>
     <string name="queens_empty">Noch keine Königinnen erfasst.</string>
     <string name="queens_show_all">Alle Königinnen zeigen</string>
-    <string name="queens_unnamed">Königin</string>
     <string name="queens_heads">Führt %1$s</string>
     <string name="queens_new">Neue Königin</string>
     <string name="queens_edit">Königin bearbeiten</string>

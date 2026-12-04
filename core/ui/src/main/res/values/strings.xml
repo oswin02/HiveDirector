@@ -17,6 +17,7 @@
     <string name="core_ui_edit">Edit</string>
     <string name="core_ui_ok">OK</string>
     <!-- LO-08: a colony without a name and without a hive -->
+    <string name="core_ui_queen_unnamed">Queen</string>
     <string name="core_ui_colony_without_name">Colony without name</string>
     <!-- LO-06, LO-10 -->
     <string name="core_ui_search">Search</string>

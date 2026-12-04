@@ -1,8 +1,8 @@
 # Queens and Breeding
 
-The area **Breeding** is for those who keep track of their queens and make new colonies. It has three modules: **Queens**, **Colony formation** and **Formed colonies**. On the right are the number of active queens and of the colonies you formed this year.
+The area **Breeding** is for those who keep track of their queens and make new colonies. It has the modules **Queens**, **Colony formation** and **Formed colonies**, in the extended view also **Rearing series**. On the right are the number of active queens, of the colonies you formed this year and of the running rearing series.
 
-> **Note:** The breeding functions (Varroa tests, assessments, Körung, traits, yield and pedigree) show only in the **extended view** (see "Settings"). Recording queens and forming colonies work in both views.
+> **Note:** The breeding functions (rearing series, Varroa tests, assessments, Körung, traits, yield and pedigree) show only in the **extended view** (see "Settings"). Recording queens and forming colonies work in both views.
 
 <!-- screen: Queens -->
 
@@ -70,6 +70,47 @@ Under **Breeding** → **Formed colonies** are all colony formations, newest fir
 
 <!-- screen: Formed colonies -->
 <!-- screen: Formation -->
+
+## Rearing series
+
+A **rearing series** is one round of grafting. You enter the day of grafting, the app works out all dates and reminds you of each step with a task. Rearing series are part of the **extended view** (see "Settings"). Their tasks show in both views.
+
+Under **Breeding** → **Rearing series** are all series, newest day of grafting first, with breeder queen, starter, finisher and the numbers entered. You filter by **Year**. The number on the start page of Breeding counts the running series: not called off, and less than 28 days after grafting or with an open task.
+
+<!-- screen: Rearing series -->
+
+### Adding a rearing series
+
+1. Open **Breeding** → **Rearing series** and tap **Add rearing series**.
+2. Check the **Name** (the year and a number are proposed) and choose the **Day of grafting**. It may be in the future.
+3. If you like, choose the **Breeder queen** from your queens, or type a **Breeder queen from outside**.
+4. If you like, choose the **Starter** and the **Finisher** among your active colonies (both may be the same), enter **Larvae grafted** (1 to 500) and **Notes**.
+5. Under **Steps** you see every step with its date. Switch off what you do not need, or move a step with **−** and **+** (days from grafting). **Support the drone colonies** is off until you switch it on. A new series starts with the steps as you saved them last.
+6. **Save**. Each step that is on becomes a task for you, with the colony it is about. Steps whose date has passed get no task.
+
+| Step | Day |
+|---|---|
+| Support the drone colonies | −25 |
+| Prepare the finisher | −9 |
+| Prepare the starter | −1 |
+| Graft | 0 |
+| Count accepted cells | +1 |
+| Check capping | +5 |
+| Move the cells | +10 |
+| Check the hatching | +12 |
+| Look for eggs | +28 |
+
+<!-- screen: Rearing series edit -->
+
+### The page of a series
+
+The page shows the data of the series, the day since grafting ("day +5", or "in 9 days" before it), its **Tasks** by date, each done or open, and its **Counts**. Tap a task to change it, tick it off in **Due** or delete it. A task of a series names the series; a tap leads back to it.
+
+To change the series, tap the pencil at the top. If you move the **Day of grafting**, the open tasks move by the same number of days; done tasks keep their date. A new starter or finisher takes over the open tasks of its steps. The app tells you how many tasks it changed.
+
+If a series fails or you stop it, tap **Call off series**, choose the date and confirm. Its open tasks are deleted, the series and its numbers stay. **Delete** in the form removes the series with its open tasks; done tasks and queens stay.
+
+<!-- screen: Rearing series page -->
 
 ## Varroa tests
 

@@ -12,6 +12,17 @@ import de.oswaldpitscheider.hivedirector.core.model.RecordMeta
 import de.oswaldpitscheider.hivedirector.core.model.SyncedRecord
 import de.oswaldpitscheider.hivedirector.core.model.Task
 import de.oswaldpitscheider.hivedirector.core.model.sync.SyncItem
+import de.oswaldpitscheider.hivedirector.core.model.ColonyStatus
+import de.oswaldpitscheider.hivedirector.core.model.repository.RearingSeriesRequest
+import de.oswaldpitscheider.hivedirector.core.model.repository.RearingTaskText
+import de.oswaldpitscheider.hivedirector.core.model.repository.RearingTaskTexts
+import de.oswaldpitscheider.hivedirector.core.model.repository.WriteResult
+import de.oswaldpitscheider.hivedirector.core.model.validation.ColonyInput
+import de.oswaldpitscheider.hivedirector.core.model.validation.RearingSeriesInput
+import de.oswaldpitscheider.hivedirector.core.model.validation.ValidationError
+import org.junit.Assert.assertTrue
+import java.time.ZoneOffset
+import java.util.UUID
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
@@ -25,7 +36,20 @@ import java.time.LocalDate
 @RunWith(AndroidJUnit4::class)
 class RoomRearingRepositoryTest : DatabaseTest() {
 
-    private val rearing by lazy { RoomRearingRepository(db) }
+    private val rearing by lazy { RoomRearingRepository(db, clock, ids, devices) { ZoneOffset.UTC } }
+    private val tasks by lazy { RoomTaskRepository(db, clock, ids, devices) }
+    private val colonies by lazy { RoomColonyRepository(db, clock, ids, devices) { ZoneOffset.UTC } }
+    private val texts = RearingTaskTexts { step, series -> RearingTaskText("${step.code} $series", "notes ${step.code}") }
+    private val today = LocalDate.of(2026, 6, 15)
+    private val graft = LocalDate.of(2026, 6, 20)
+    private val person = UUID.fromString("00000000-0000-0000-0000-0000000000aa")
+
+    private suspend fun colony(name: String): UUID = (colonies.create(ColonyInput(name)) as WriteResult.Saved).value.meta.id
+
+    private suspend fun made(input: RearingSeriesInput): RearingSeries =
+        (rearing.create(RearingSeriesRequest(input, texts, person)) as WriteResult.Saved).value
+
+    private suspend fun tasksOf(series: RearingSeries) = rearing.observeTasks(series.meta.id).first()
     private val stations by lazy { RoomMatingStationRepository(db) }
 
     private fun meta(deletedAt: Instant? = null) = RecordMeta(ids.newId(), 1, now, device, deletedAt)
@@ -81,5 +105,138 @@ class RoomRearingRepositoryTest : DatabaseTest() {
         assertEquals(listOf(a, b), stations.observeAll().first())
         assertEquals(b, stations.observe(b.meta.id).first())
         assertNull(stations.observe(deleted.meta.id).first())
+    }
+
+    @Test
+    fun `RS-06 saving makes the series and an ordinary task for each step switched on`() = runTest {
+        val starter = colony("Anbrueter")
+        val finisher = colony("Pflege")
+
+        val series = made(RearingSeriesInput(name = " 2026-1 ", graftDate = graft, starterColonyId = starter, finisherColonyId = finisher))
+
+        assertEquals(listOf(series), rearing.observeSeries().first())
+        val made = tasksOf(series)
+        assertEquals(
+            listOf("2026-06-19", "2026-06-20", "2026-06-21", "2026-06-25", "2026-06-30", "2026-07-02", "2026-07-18"),
+            made.map { it.dueDate.toString() }.filter { it >= "2026-06-19" },
+        )
+        // RS-06: the finisher is prepared on 11 June, before today: no task.
+        assertEquals(7, made.size)
+        val first = made.first()
+        assertEquals("STARTER_PREPARE 2026-1", first.title)
+        assertEquals("notes STARTER_PREPARE", first.notes)
+        assertEquals(person, first.personId)
+        assertEquals(starter, first.colonyId)
+        assertEquals(RearingStep.STARTER_PREPARE, first.rearingStep)
+        assertNull(first.doneAt)
+        assertNull(made.single { it.rearingStep == RearingStep.EMERGENCE }.colonyId)
+        // RS-09: they are tasks like any other.
+        assertEquals(made.map { it.meta.id }.toSet(), tasks.observeOpen().first().map { it.meta.id }.toSet())
+    }
+
+    @Test
+    fun `RS-06 the series and its tasks are saved in one transaction`() = runTest {
+        val failing = RearingTaskTexts { step, _ -> RearingTaskText(if (step == RearingStep.LAYING) " " else step.code, "") }
+
+        val result = rearing.create(RearingSeriesRequest(RearingSeriesInput("2026-1", graft), failing, null))
+
+        assertTrue(result is WriteResult.Rejected)
+        assertEquals(emptyList<RearingSeries>(), rearing.observeSeries().first())
+        assertEquals(emptyList<Task>(), tasks.observeOpen().first())
+    }
+
+    @Test
+    fun `RS-01 a newly chosen starter or finisher is an active colony, the breeder queen exists`() = runTest {
+        val dead = colony("Weg")
+        colonies.update(dead, ColonyInput("Weg", status = ColonyStatus.DEAD))
+
+        val result = rearing.create(
+            RearingSeriesRequest(RearingSeriesInput("2026-1", graft, breederQueenId = UUID(9, 9), starterColonyId = dead, finisherColonyId = UUID(9, 8)), texts, null),
+        )
+
+        assertEquals(
+            setOf(ValidationError.REARING_STARTER_NOT_ACTIVE, ValidationError.REARING_FINISHER_NOT_ACTIVE, ValidationError.QUEEN_NOT_FOUND),
+            (result as WriteResult.Rejected).errors,
+        )
+    }
+
+    @Test
+    fun `RS-07 moving the day of grafting moves the open tasks, done ones keep their date, and the number is said`() = runTest {
+        val series = made(RearingSeriesInput("2026-1", graft))
+        val done = tasksOf(series).single { it.rearingStep == RearingStep.GRAFT }
+        tasks.setDone(done.meta.id, true)
+        later()
+
+        val result = rearing.update(series.meta.id, RearingSeriesInput("2026-1", graft.plusDays(3)))
+
+        val update = (result as WriteResult.Saved).value
+        assertEquals(6, update.changedTasks)
+        assertEquals(graft.plusDays(3), update.series.graftDate)
+        val after = tasksOf(series)
+        assertEquals(graft, after.single { it.rearingStep == RearingStep.GRAFT }.dueDate)
+        assertEquals(graft.plusDays(8), after.single { it.rearingStep == RearingStep.CAPPING }.dueDate)
+    }
+
+    @Test
+    fun `RS-07 a new starter takes over the open tasks of its steps`() = runTest {
+        val old = colony("Alt")
+        val new = colony("Neu")
+        val series = made(RearingSeriesInput("2026-1", graft, starterColonyId = old, finisherColonyId = old))
+        later()
+
+        val update = (rearing.update(series.meta.id, RearingSeriesInput("2026-1", graft, starterColonyId = new, finisherColonyId = old)) as WriteResult.Saved).value
+
+        assertEquals(3, update.changedTasks)
+        val after = tasksOf(series).filter { it.colonyId == new }.map { it.rearingStep }
+        assertEquals(listOf(RearingStep.STARTER_PREPARE, RearingStep.GRAFT, RearingStep.ACCEPTANCE), after)
+    }
+
+    @Test
+    fun `RS-05 RS-07 an edit keeps the steps, the counts and the station, and an inactive colony kept from before`() = runTest {
+        val starter = colony("Anbrueter")
+        val station = UUID(5, 5)
+        val saved = RearingSeries(
+            meta(), "2026-1", graft, starterColonyId = starter, grafted = 20, accepted = 15, matingStationId = station,
+            matingStationName = "Albions", droneColony = "B 7",
+            steps = RearingStep.table().map { it.copy(on = true) },
+        )
+        stored(saved)
+        colonies.update(starter, ColonyInput("Anbrueter", status = ColonyStatus.DEAD))
+
+        val update = (rearing.update(saved.meta.id, RearingSeriesInput("Neu", graft, starterColonyId = starter, grafted = 22)) as WriteResult.Saved).value
+
+        assertEquals(0, update.changedTasks)
+        assertEquals(saved.copy(meta = update.series.meta, name = "Neu", grafted = 22), update.series)
+    }
+
+    @Test
+    fun `RS-08 cancelling deletes the open tasks, the series and done tasks stay`() = runTest {
+        val series = made(RearingSeriesInput("2026-1", graft, grafted = 20))
+        val done = tasksOf(series).first()
+        tasks.setDone(done.meta.id, true)
+
+        assertEquals(setOf(ValidationError.DATE_IN_FUTURE), (rearing.cancel(series.meta.id, today.plusDays(1)) as WriteResult.Rejected).errors)
+        val cancelled = (rearing.cancel(series.meta.id, today) as WriteResult.Saved).value
+
+        assertEquals(today, cancelled.cancelledDate)
+        assertEquals(20, cancelled.grafted)
+        assertEquals(listOf(done.meta.id), tasksOf(series).map { it.meta.id })
+    }
+
+    @Test
+    fun `RS-08 deleting deletes the open tasks and the mating nucs, done tasks stay`() = runTest {
+        val series = made(RearingSeriesInput("2026-1", graft))
+        val done = tasksOf(series).first()
+        tasks.setDone(done.meta.id, true)
+        val nuc = RearingCell(meta(), series.meta.id, label = "K-1")
+        stored(nuc)
+
+        rearing.delete(series.meta.id)
+
+        assertEquals(emptyList<RearingSeries>(), rearing.observeSeries().first())
+        assertEquals(listOf(done.meta.id), tasksOf(series).map { it.meta.id })
+        assertEquals(emptyList<Task>(), tasks.observeOpen().first())
+        assertEquals(now.toEpochMilli().toString(), column("rearing_cell", nuc.meta.id, "deletedAt"))
+        assertEquals(WriteResult.NotFound, rearing.delete(series.meta.id))
     }
 }

@@ -44,7 +44,6 @@
     <string name="formation_queen_new">Make a new queen</string>
     <string name="formation_queen_year">Year of the new queen</string>
     <string name="formation_queen_number">Stud-book number (optional)</string>
-    <string name="formation_queen_unnamed">Queen</string>
     <string name="formation_notes">Notes</string>
     <string name="formation_error_future">Not in the future.</string>
     <string name="formation_error_mother">Choose the mother colony.</string>

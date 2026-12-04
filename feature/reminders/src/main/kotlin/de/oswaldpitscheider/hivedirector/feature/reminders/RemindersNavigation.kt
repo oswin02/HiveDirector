@@ -42,6 +42,8 @@ fun EntryProviderScope<NavKey>.remindersEntries(
     openAssessment: (colonyId: UUID, assessmentId: UUID) -> Unit,
     /** The switch "Overview | Calendar" at the top of the due overview (CA-06). */
     dueSwitch: @Composable () -> Unit = {},
+    /** RS-09: the link of a task to its rearing series, which belongs to another feature. */
+    taskSeries: @Composable (seriesId: UUID) -> Unit = {},
 ) {
     entry<DueOverviewRoute> {
         DueOverviewScreen(
@@ -55,7 +57,7 @@ fun EntryProviderScope<NavKey>.remindersEntries(
     }
     entry<DoneTasksRoute> { DoneTasksScreen(onOpenTask = { navigate(TaskEditRoute(it)) }, onClose = back) }
     entry<TreatmentEditRoute> { route -> TreatmentEditScreen(colonyId = route.colonyId, id = route.id, templateId = route.templateId, onClose = back) }
-    entry<TaskEditRoute> { route -> TaskEditScreen(id = route.id, subject = route.subject, onClose = back) }
+    entry<TaskEditRoute> { route -> TaskEditScreen(id = route.id, subject = route.subject, onClose = back, series = taskSeries) }
     entry<BatchTreatmentRoute> { route -> BatchTreatmentScreen(route.colonyIds, onClose = back) }
     entry<BatchTaskRoute> { route -> BatchTaskScreen(route.colonyIds, onClose = back) }
 }

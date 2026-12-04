@@ -45,7 +45,6 @@
     <string name="formation_queen_new">Neue Königin anlegen</string>
     <string name="formation_queen_year">Jahrgang der neuen Königin</string>
     <string name="formation_queen_number">Zuchtbuchnummer (freiwillig)</string>
-    <string name="formation_queen_unnamed">Königin</string>
     <string name="formation_notes">Notizen</string>
     <string name="formation_error_future">Nicht in der Zukunft.</string>
     <string name="formation_error_mother">Wähle das Muttervolk.</string>

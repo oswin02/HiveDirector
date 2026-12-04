@@ -1,0 +1,235 @@
+package de.oswaldpitscheider.hivedirector.feature.rearing
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import dagger.assisted.Assisted
+import dagger.assisted.AssistedFactory
+import dagger.assisted.AssistedInject
+import dagger.hilt.android.lifecycle.HiltViewModel
+import de.oswaldpitscheider.hivedirector.core.model.Clock
+import de.oswaldpitscheider.hivedirector.core.model.ColonyStatus
+import de.oswaldpitscheider.hivedirector.core.model.QueenStatus
+import de.oswaldpitscheider.hivedirector.core.model.RearingSeries
+import de.oswaldpitscheider.hivedirector.core.model.RearingStep
+import de.oswaldpitscheider.hivedirector.core.model.RearingStepPlan
+import de.oswaldpitscheider.hivedirector.core.model.TimeZoneProvider
+import de.oswaldpitscheider.hivedirector.core.model.calculation.NaturalOrder
+import de.oswaldpitscheider.hivedirector.core.model.calculation.RearingSchedule
+import de.oswaldpitscheider.hivedirector.core.model.repository.ColonyRepository
+import de.oswaldpitscheider.hivedirector.core.model.repository.QueenRepository
+import de.oswaldpitscheider.hivedirector.core.model.repository.RearingRepository
+import de.oswaldpitscheider.hivedirector.core.model.repository.RearingSeriesRequest
+import de.oswaldpitscheider.hivedirector.core.model.repository.RearingTaskTexts
+import de.oswaldpitscheider.hivedirector.core.model.repository.SettingsRepository
+import de.oswaldpitscheider.hivedirector.core.model.repository.WriteResult
+import de.oswaldpitscheider.hivedirector.core.model.validation.RearingSeriesInput
+import de.oswaldpitscheider.hivedirector.core.model.validation.Validated
+import de.oswaldpitscheider.hivedirector.core.model.validation.ValidationError
+import de.oswaldpitscheider.hivedirector.core.model.validation.parseWholeNumber
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+import java.time.LocalDate
+import java.util.UUID
+
+/** The form fields of a rearing series as typed (RS-01, RS-05). */
+data class RearingForm(
+    val name: String = "",
+    val graftDate: LocalDate,
+    val breederQueenId: UUID? = null,
+    val breederText: String = "",
+    val starterId: UUID? = null,
+    val finisherId: UUID? = null,
+    val grafted: String = "",
+    val notes: String = "",
+    val steps: List<RearingStepPlan> = RearingStep.table(),
+)
+
+enum class RearingField { NAME, BREEDER, STARTER, FINISHER, GRAFTED, STEPS }
+
+/** RS-05: a step as the form shows it, with its calculated date. */
+data class StepRow(val step: RearingStep, val day: Int, val on: Boolean, val date: LocalDate)
+
+data class QueenOption(val id: UUID, val year: Int?, val number: String?, val deleted: Boolean = false)
+
+data class RearingEditState(
+    val isNew: Boolean,
+    val today: LocalDate,
+    val form: RearingForm,
+    val loading: Boolean = true,
+    /** The own queens, active first, and the deleted one a saved series names. */
+    val queens: List<QueenOption> = emptyList(),
+    /** RS-01: the active colonies, and those a saved series names that are no longer active or deleted. */
+    val colonies: List<SeriesColony> = emptyList(),
+    val errors: Map<RearingField, ValidationError> = emptyMap(),
+    val confirmingDelete: Boolean = false,
+    /** RS-07: how many tasks the change moved, shown before the form closes. */
+    val changedTasks: Int? = null,
+    val closed: Boolean = false,
+) {
+    /** RS-05: the steps of a new series; the station steps only come with a mating station (RS-27). */
+    val steps: List<StepRow>
+        get() = form.steps.filter { !it.step.atStation }
+            .map { StepRow(it.step, it.day, it.on, RearingSchedule.date(form.graftDate, form.steps, it.step)) }
+}
+
+/** RS-01, RS-05 to RS-08: creates a series when [id] is null, otherwise edits or deletes it. */
+@HiltViewModel(assistedFactory = RearingEditViewModel.Factory::class)
+class RearingEditViewModel @AssistedInject constructor(
+    @Assisted private val id: UUID?,
+    private val rearing: RearingRepository,
+    queens: QueenRepository,
+    colonies: ColonyRepository,
+    private val settings: SettingsRepository,
+    private val texts: RearingTaskTexts,
+    clock: Clock,
+    zones: TimeZoneProvider,
+) : ViewModel() {
+
+    @AssistedFactory
+    interface Factory {
+        fun create(id: UUID?): RearingEditViewModel
+    }
+
+    private val today = clock.now().atZone(zones.zone()).toLocalDate()
+    private val _state = MutableStateFlow(RearingEditState(isNew = id == null, today = today, form = RearingForm(graftDate = today)))
+    val state: StateFlow<RearingEditState> = _state.asStateFlow()
+
+    /** The series the proposed name counts. */
+    private var others: List<RearingSeries> = emptyList()
+    private var nameTyped = false
+    private var saved: RearingSeries? = null
+
+    init {
+        viewModelScope.launch {
+            others = rearing.observeSeries().first()
+            val series = id?.let { rearing.observeSeries(it).first() }
+            saved = series
+            val form = when {
+                series != null -> series.toForm()
+                else -> RearingForm(name = RearingSchedule.proposedName(others, today.year), graftDate = today, steps = RearingSchedule.stepsForNew(others))
+            }
+            val names = colonies.observeDisplayNames().first()
+            val all = colonies.observeAll().first()
+            val kept = listOfNotNull(series?.starterColonyId, series?.finisherColonyId).toSet()
+            // LO-07: by display name in natural order, colonies without one last.
+            val offered = all.filter { it.status == ColonyStatus.ACTIVE || it.meta.id in kept }
+                .map { SeriesColony(it.meta.id, names[it.meta.id], deleted = false) }
+                .sortedWith(compareBy(nullsLast(NaturalOrder)) { it.name })
+            val gone = kept.filter { id -> all.none { it.meta.id == id } }.map { SeriesColony(it, null, deleted = true) }
+            val queenList = queens.observeAll().first()
+            val queenOptions = queenList.sortedBy { it.status != QueenStatus.ACTIVE }.map { QueenOption(it.meta.id, it.year, it.studbookNumber) }
+            val goneQueen = series?.breederQueenId?.takeIf { id -> queenList.none { it.meta.id == id } }
+                ?.let { QueenOption(it, null, null, deleted = true) }
+            _state.update {
+                it.copy(
+                    loading = false,
+                    form = form,
+                    colonies = offered + gone,
+                    queens = queenOptions + listOfNotNull(goneQueen),
+                    closed = id != null && series == null,
+                )
+            }
+        }
+    }
+
+    fun update(new: RearingForm) = _state.update { state ->
+        val old = state.form
+        var form = new
+        if (new.name != old.name) nameTyped = true
+        // RS-01: the proposal counts the series of the year of grafting.
+        if (state.isNew && !nameTyped && new.graftDate.year != old.graftDate.year) {
+            form = form.copy(name = RearingSchedule.proposedName(others, new.graftDate.year))
+        }
+        // RS-01: an own queen or a text, not both: the one chosen last stays.
+        if (new.breederQueenId != old.breederQueenId && new.breederQueenId != null) form = form.copy(breederText = "")
+        if (new.breederText != old.breederText && new.breederText.isNotBlank()) form = form.copy(breederQueenId = null)
+        state.copy(form = form, errors = emptyMap())
+    }
+
+    /** RS-05: switches a step on or off and changes its day. */
+    fun setStep(step: RearingStep, day: Int, on: Boolean) = _state.update { state ->
+        val steps = state.form.steps.map { if (it.step == step) RearingStepPlan(step, day, on) else it }
+        state.copy(form = state.form.copy(steps = steps), errors = emptyMap())
+    }
+
+    fun save() {
+        val form = _state.value.form
+        val grafted = when (val parsed = parseWholeNumber(form.grafted)) {
+            is Validated.Valid -> parsed.value
+            is Validated.Invalid -> return _state.update { it.copy(errors = mapOf(RearingField.GRAFTED to parsed.errors.first())) }
+        }
+        val input = RearingSeriesInput(
+            name = form.name, graftDate = form.graftDate, breederQueenId = form.breederQueenId, breederText = form.breederText,
+            starterColonyId = form.starterId, finisherColonyId = form.finisherId, grafted = grafted, notes = form.notes, steps = form.steps,
+        )
+        viewModelScope.launch {
+            if (id == null) create(input) else change(id, input)
+        }
+    }
+
+    private suspend fun create(input: RearingSeriesInput) {
+        val result = rearing.create(RearingSeriesRequest(input, texts, settings.myPerson.first()))
+        _state.update {
+            when (result) {
+                is WriteResult.Rejected -> it.copy(errors = result.errors.toFieldErrors())
+                is WriteResult.Saved, WriteResult.NotFound -> it.copy(errors = emptyMap(), closed = true)
+            }
+        }
+    }
+
+    private suspend fun change(id: UUID, input: RearingSeriesInput) {
+        val before = saved
+        val result = rearing.update(id, input)
+        _state.update {
+            when (result) {
+                is WriteResult.Rejected -> it.copy(errors = result.errors.toFieldErrors())
+                is WriteResult.Saved -> {
+                    // RS-07: the app says how many tasks it changed.
+                    val count = result.value.changedTasks
+                    val after = result.value.series
+                    val moves = before != null &&
+                        (before.graftDate != after.graftDate || before.starterColonyId != after.starterColonyId || before.finisherColonyId != after.finisherColonyId)
+                    if (moves) it.copy(errors = emptyMap(), changedTasks = count) else it.copy(errors = emptyMap(), closed = true)
+                }
+                WriteResult.NotFound -> it.copy(closed = true)
+            }
+        }
+    }
+
+    fun acknowledgeChanges() = _state.update { it.copy(changedTasks = null, closed = true) }
+
+    fun requestDelete() = _state.update { it.copy(confirmingDelete = true) }
+
+    fun dismissDelete() = _state.update { it.copy(confirmingDelete = false) }
+
+    fun confirmDelete() {
+        val id = id ?: return
+        viewModelScope.launch {
+            rearing.delete(id)
+            _state.update { it.copy(confirmingDelete = false, closed = true) }
+        }
+    }
+}
+
+private fun RearingSeries.toForm() = RearingForm(
+    name = name, graftDate = graftDate, breederQueenId = breederQueenId, breederText = breederText.orEmpty(), starterId = starterColonyId,
+    finisherId = finisherColonyId, grafted = grafted?.toString().orEmpty(), notes = notes.orEmpty(), steps = steps,
+)
+
+private fun Set<ValidationError>.toFieldErrors(): Map<RearingField, ValidationError> = buildMap {
+    for (error in this@toFieldErrors) {
+        when (error) {
+            ValidationError.REARING_NAME_MISSING, ValidationError.REARING_NAME_TOO_LONG -> put(RearingField.NAME, error)
+            ValidationError.REARING_BREEDER_BOTH, ValidationError.REARING_BREEDER_TOO_LONG, ValidationError.QUEEN_NOT_FOUND -> put(RearingField.BREEDER, error)
+            ValidationError.REARING_STARTER_NOT_ACTIVE -> put(RearingField.STARTER, error)
+            ValidationError.REARING_FINISHER_NOT_ACTIVE -> put(RearingField.FINISHER, error)
+            ValidationError.REARING_GRAFTED_OUT_OF_RANGE -> put(RearingField.GRAFTED, error)
+            ValidationError.REARING_DAY_OUT_OF_RANGE -> put(RearingField.STEPS, error)
+            else -> Unit
+        }
+    }
+}

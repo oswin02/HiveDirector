@@ -1,5 +1,6 @@
 package de.oswaldpitscheider.hivedirector.feature.queens
 
+import de.oswaldpitscheider.hivedirector.core.ui.component.queenName
 import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -118,11 +119,6 @@ internal fun ValidationError.message(): Int = when (this) {
     ValidationError.NUMBER_TOO_MANY_DECIMALS -> R.string.queens_error_decimals
     else -> de.oswaldpitscheider.hivedirector.core.ui.R.string.core_ui_error_generic
 }
-
-/** QN-01: a queen by her stud-book number and her year, "BZ 7 · 2025", or "Queen" without both. */
-@Composable
-internal fun queenName(year: Int?, number: String?): String =
-    listOfNotNull(number, year?.toString()).joinToString(" · ").ifEmpty { stringResource(R.string.queens_unnamed) }
 
 @Composable
 internal fun queenName(option: QueenOption): String = queenName(option.year, option.number)

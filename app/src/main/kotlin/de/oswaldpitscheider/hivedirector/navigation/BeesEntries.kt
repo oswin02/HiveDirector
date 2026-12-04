@@ -30,7 +30,9 @@ import de.oswaldpitscheider.hivedirector.feature.labels.labelsEntries
 import de.oswaldpitscheider.hivedirector.feature.map.ApiaryMapRoute
 import de.oswaldpitscheider.hivedirector.feature.map.PickPositionRoute
 import de.oswaldpitscheider.hivedirector.feature.map.mapEntries
+import de.oswaldpitscheider.hivedirector.feature.queens.QueenRoute
 import de.oswaldpitscheider.hivedirector.feature.queens.queensEntries
+import de.oswaldpitscheider.hivedirector.feature.rearing.rearingEntries
 import de.oswaldpitscheider.hivedirector.feature.reminders.BatchTaskRoute
 import de.oswaldpitscheider.hivedirector.feature.reminders.BatchTreatmentRoute
 import de.oswaldpitscheider.hivedirector.feature.reminders.TaskEditRoute
@@ -115,6 +117,13 @@ internal fun EntryProviderScope<NavKey>.beesAreaEntries(backStack: AppBackStack,
         navigate = backStack::navigate,
         back = { backStack.back() },
         openColony = { backStack.navigate(ColonyDetailRoute(it)) },
+    )
+    rearingEntries(
+        navigate = backStack::navigate,
+        back = { backStack.back() },
+        openColony = { backStack.navigate(ColonyDetailRoute(it)) },
+        openQueen = { backStack.navigate(QueenRoute(it)) },
+        openTask = { backStack.navigate(TaskEditRoute(it)) },
     )
     queensEntries(
         navigate = backStack::navigate,

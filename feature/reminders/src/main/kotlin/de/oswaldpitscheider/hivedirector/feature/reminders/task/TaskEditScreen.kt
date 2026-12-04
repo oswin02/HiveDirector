@@ -35,6 +35,8 @@ internal fun TaskEditScreen(
     id: UUID?,
     subject: TaskSubject?,
     onClose: () -> Unit,
+    /** RS-09: the name of the series of a task, which opens it; filled in by `:app`. */
+    series: @Composable (UUID) -> Unit = {},
     viewModel: TaskEditViewModel = hiltViewModel<TaskEditViewModel, TaskEditViewModel.Factory>(
         key = "task/$id/$subject",
         creationCallback = { it.create(id, subject) },
@@ -59,6 +61,7 @@ internal fun TaskEditScreen(
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
+            state.rearingSeriesId?.let { series(it) }
             FormTextField(
                 label = stringResource(R.string.reminders_task_title),
                 value = form.title,

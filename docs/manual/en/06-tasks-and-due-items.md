@@ -48,6 +48,8 @@ To switch off all inspection reminders on this device, tap **⋮** at the top of
 
 <!-- screen: Task edit -->
 
+A task that belongs to a rearing series (see "Queens and breeding") shows the **Rearing series** at the top in the extended view; a tap opens it.
+
 Tasks that you need for several colonies you create in the colony list of an apiary: select the colonies and tap **Task**.
 
 ## The calendar

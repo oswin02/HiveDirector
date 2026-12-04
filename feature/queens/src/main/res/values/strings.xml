@@ -4,7 +4,6 @@
     <string name="queens_add">Add queen</string>
     <string name="queens_empty">No queens recorded yet.</string>
     <string name="queens_show_all">Show all queens</string>
-    <string name="queens_unnamed">Queen</string>
     <string name="queens_heads">Heads %1$s</string>
     <string name="queens_new">New queen</string>
     <string name="queens_edit">Edit queen</string>

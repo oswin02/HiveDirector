@@ -280,4 +280,15 @@ class TaskEditViewModelTest {
         assertNull(saved.apiaryId)
         assertNull(saved.containerId)
     }
+
+    @Test
+    fun `RS-09 the form of a task of a series knows the series, any other task none`() {
+        val series = UUID(0, 77)
+        val step = task("Graft", "2026-11-02").copy(rearingSeriesId = series)
+        val other = task("Jars", "2026-11-03")
+        tasks.tasks.value = listOf(step, other)
+
+        assertEquals(series, editOf(step.meta.id).state.value.rearingSeriesId)
+        assertNull(editOf(other.meta.id).state.value.rearingSeriesId)
+    }
 }

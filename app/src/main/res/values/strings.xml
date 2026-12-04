@@ -6,6 +6,7 @@
     <string name="app_breeding_queens">Queens</string>
     <string name="app_breeding_formation">Colony formation</string>
     <string name="app_breeding_formed">Formed colonies</string>
+    <string name="app_breeding_rearing">Rearing series</string>
     <string name="app_nav_colonies">Colonies</string>
     <string name="app_nav_apiaries">Apiaries</string>
     <string name="app_nav_overview">Overview</string>

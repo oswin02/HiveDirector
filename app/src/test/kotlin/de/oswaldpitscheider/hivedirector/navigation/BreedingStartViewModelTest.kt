@@ -2,6 +2,15 @@ package de.oswaldpitscheider.hivedirector.navigation
 
 import de.oswaldpitscheider.hivedirector.core.model.FormationKind
 import de.oswaldpitscheider.hivedirector.core.model.QueenStatus
+import de.oswaldpitscheider.hivedirector.core.model.RearingSeries
+import de.oswaldpitscheider.hivedirector.core.model.Task
+import de.oswaldpitscheider.hivedirector.core.testing.FakeRearingRepository
+import de.oswaldpitscheider.hivedirector.core.testing.FakeTaskRepository
+import de.oswaldpitscheider.hivedirector.core.testing.FakeViewMode
+import de.oswaldpitscheider.hivedirector.core.testing.TODAY
+import de.oswaldpitscheider.hivedirector.core.testing.testMeta
+import de.oswaldpitscheider.hivedirector.feature.rearing.RearingListRoute
+import java.time.LocalDate
 import de.oswaldpitscheider.hivedirector.core.testing.FakeColonyFormationRepository
 import de.oswaldpitscheider.hivedirector.core.testing.FakeQueenRepository
 import de.oswaldpitscheider.hivedirector.core.testing.MainDispatcherExtension
@@ -28,7 +37,10 @@ class BreedingStartViewModelTest {
 
     private val queens = FakeQueenRepository()
     private val formations = FakeColonyFormationRepository()
-    private val viewModel by lazy { BreedingStartViewModel(queens, formations, TEST_CLOCK, TEST_ZONE) }
+    private val rearing = FakeRearingRepository()
+    private val tasks = FakeTaskRepository()
+    private val view = FakeViewMode(extended = false)
+    private val viewModel by lazy { BreedingStartViewModel(queens, formations, rearing, tasks, view, TEST_CLOCK, TEST_ZONE) }
 
     @Test
     fun `CF-01 the page has the modules queens, colony formation and formed colonies, in this order`() = runTest {
@@ -53,10 +65,35 @@ class BreedingStartViewModelTest {
     }
 
     @Test
-    fun `CF-15 the modules are the same in both views`() = runTest {
-        // The page has no access to the view: nothing is hidden, nothing locked.
+    fun `CF-15 queens and colony formation are the same in both views`() = runTest {
         val modules = viewModel.state.first { it.isNotEmpty() }
 
         assertEquals(3, modules.size)
+    }
+
+    @Test
+    fun `RS-20 the rearing series show only in the extended view`() = runTest {
+        view.extended.value = true
+
+        val modules = viewModel.state.first { it.size == 4 }
+
+        assertEquals(RearingListRoute, modules.last().route)
+
+        view.extended.value = false
+        assertEquals(3, viewModel.state.first { it.size == 3 }.size)
+    }
+
+    @Test
+    fun `RS-02 the module counts the running series`() = runTest {
+        view.extended.value = true
+        fun series(name: String, graft: LocalDate) = RearingSeries(testMeta(), name, graft)
+        val recent = series("a", TODAY.minusDays(28))
+        val over = series("b", TODAY.minusDays(29))
+        val openTask = series("c", TODAY.minusDays(60))
+        val cancelled = series("d", TODAY).copy(cancelledDate = TODAY)
+        rearing.series.value = listOf(recent, over, openTask, cancelled)
+        tasks.tasks.value = listOf(Task(testMeta(), null, TODAY, "x", rearingSeriesId = openTask.meta.id))
+
+        assertEquals(2, viewModel.state.first { it.size == 4 && it.last().count != 0 }.last().count)
     }
 }

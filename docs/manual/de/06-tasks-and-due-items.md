@@ -48,6 +48,8 @@ Um alle Durchsichts-Erinnerungen auf diesem Gerät auszuschalten, tippst du oben
 
 <!-- screen: Task edit -->
 
+Eine Aufgabe, die zu einer Zuchtserie gehört (siehe „Königinnen und Zucht“), zeigt in der erweiterten Ansicht oben die **Zuchtserie**; ein Tipp öffnet sie.
+
 Aufgaben, die du für mehrere Völker brauchst, legst du in der Liste der Völker eines Stands an: wähle die Völker und tippe auf **Aufgabe**.
 
 ## Der Kalender

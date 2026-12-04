@@ -364,4 +364,20 @@ enum class ValidationError {
     QUEEN_ALREADY_ASSIGNED,
     /** QN-10, QN-13: the colony has no queen whose assignment could be ended. */
     QUEEN_NOT_ASSIGNED,
+    /** RS-01: a rearing series needs a name. */
+    REARING_NAME_MISSING,
+    /** RS-01: the name of a series has at most 40 characters. */
+    REARING_NAME_TOO_LONG,
+    /** RS-01: the breeder queen is an own queen or a text, not both. */
+    REARING_BREEDER_BOTH,
+    /** RS-01: the text of a breeder queen from outside has at most 60 characters. */
+    REARING_BREEDER_TOO_LONG,
+    /** RS-01: the number of larvae grafted is 1 to 500. */
+    REARING_GRAFTED_OUT_OF_RANGE,
+    /** RS-05: the day of a step is -60 to +60. */
+    REARING_DAY_OUT_OF_RANGE,
+    /** RS-01: a newly chosen starter is an active colony. */
+    REARING_STARTER_NOT_ACTIVE,
+    /** RS-01: a newly chosen finisher is an active colony. */
+    REARING_FINISHER_NOT_ACTIVE,
 }

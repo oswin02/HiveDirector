@@ -1,5 +1,6 @@
 package de.oswaldpitscheider.hivedirector.feature.formation
 
+import de.oswaldpitscheider.hivedirector.core.ui.component.queenName
 import androidx.annotation.StringRes
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
@@ -61,5 +62,4 @@ internal fun ValidationError.message(): Int = when (this) {
 
 /** A queen by her stud-book number and her year, "BZ 7 · 2025", or "Queen" without both. */
 @Composable
-internal fun queenText(year: Int?, number: String?): String =
-    listOfNotNull(number, year?.toString()).joinToString(" · ").ifEmpty { stringResource(R.string.formation_queen_unnamed) }
+internal fun queenText(year: Int?, number: String?): String = queenName(year, number)

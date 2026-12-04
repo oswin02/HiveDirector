@@ -16,6 +16,16 @@ How to write entries (docs/04-architecture/tech-stack-and-build.md#release-notes
 
 ## [Unreleased]
 
+### Deutsch
+
+#### Neu
+- **Zuchtserien** im Bereich **Zucht** (erweiterte Ansicht): Du trägst den Umlarvtag ein, siehst alle Termine der Serie und bekommst für jeden Schritt eine Aufgabe, vom Vorbereiten des Pflegevolks bis zum Prüfen auf Eier. Schritte lassen sich abschalten und um Tage verschieben. Verschiebst du den Umlarvtag, wandern die offenen Aufgaben mit. Eine Serie kannst du aufgeben oder löschen.
+
+### English
+
+#### New
+- **Rearing series** in the area **Breeding** (extended view): enter the day of grafting, see every date of the series and get a task for each step, from preparing the finisher to looking for eggs. Steps can be switched off and moved by days. If you move the day of grafting, the open tasks move with it. A series can be called off or deleted.
+
 ## [0.39.0] – 2026-12-03
 
 ### Deutsch

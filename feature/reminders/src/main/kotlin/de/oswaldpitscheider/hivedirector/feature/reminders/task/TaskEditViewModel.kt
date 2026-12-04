@@ -68,6 +68,8 @@ data class TaskEditState(
     val confirmingDelete: Boolean = false,
     /** The screen should close: saved, deleted, or the task no longer exists. */
     val closed: Boolean = false,
+    /** RS-09: the rearing series the task is a step of. */
+    val rearingSeriesId: UUID? = null,
 ) {
     /** WA-02: "Anyone" first, then the active people and the task's own person. */
     val persons: List<Pair<UUID?, String>>
@@ -142,7 +144,8 @@ class TaskEditViewModel @AssistedInject constructor(
             viewModelScope.launch {
                 val task = tasks.observe(id).first()
                 _state.update {
-                    if (task == null) it.copy(loading = false, closed = true) else it.copy(loading = false, form = task.toForm())
+                    if (task == null) it.copy(loading = false, closed = true)
+                    else it.copy(loading = false, form = task.toForm(), rearingSeriesId = task.rearingSeriesId)
                 }
                 offerContainers(task?.containerId)
             }

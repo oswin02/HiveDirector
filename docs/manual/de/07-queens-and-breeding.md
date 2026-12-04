@@ -1,8 +1,8 @@
 # Königinnen und Zucht
 
-Der Bereich **Zucht** ist für alle, die ihre Königinnen im Blick behalten und neue Völker bilden. Er hat drei Module: **Königinnen**, **Völkerbildung** und **Gebildete Völker**. Rechts steht die Zahl der aktiven Königinnen und der Völker, die du dieses Jahr gebildet hast.
+Der Bereich **Zucht** ist für alle, die ihre Königinnen im Blick behalten und neue Völker bilden. Er hat die Module **Königinnen**, **Völkerbildung** und **Gebildete Völker**, in der erweiterten Ansicht auch **Zuchtserien**. Rechts steht die Zahl der aktiven Königinnen, der Völker, die du dieses Jahr gebildet hast, und der laufenden Zuchtserien.
 
-> **Hinweis:** Die Zuchtfunktionen (Varroa-Tests, Beurteilung, Körung, Merkmale, Ertrag und Stammbaum) siehst du nur in der **erweiterten Ansicht** (siehe „Einstellungen“). Königinnen erfassen und Völker bilden geht in beiden Ansichten.
+> **Hinweis:** Die Zuchtfunktionen (Zuchtserien, Varroa-Tests, Beurteilung, Körung, Merkmale, Ertrag und Stammbaum) siehst du nur in der **erweiterten Ansicht** (siehe „Einstellungen“). Königinnen erfassen und Völker bilden geht in beiden Ansichten.
 
 <!-- screen: Queens -->
 
@@ -70,6 +70,47 @@ Unter **Zucht** → **Gebildete Völker** stehen alle Völkerbildungen, die neue
 
 <!-- screen: Formed colonies -->
 <!-- screen: Formation -->
+
+## Zuchtserien
+
+Eine **Zuchtserie** ist ein Durchgang des Umlarvens. Du trägst den Umlarvtag ein, die App rechnet alle Termine aus und erinnert dich mit einer Aufgabe an jeden Schritt. Zuchtserien gehören zur **erweiterten Ansicht** (siehe „Einstellungen“). Ihre Aufgaben siehst du in beiden Ansichten.
+
+Unter **Zucht** → **Zuchtserien** stehen alle Serien, der neueste Umlarvtag zuerst, mit Zuchtmutter, Anbrüter, Pflegevolk und den eingetragenen Zahlen. Du filterst nach **Jahr**. Die Zahl auf der Startseite der Zucht zählt die laufenden Serien: nicht aufgegeben, und höchstens 28 Tage nach dem Umlarven oder mit einer offenen Aufgabe.
+
+<!-- screen: Rearing series -->
+
+### Eine Zuchtserie anlegen
+
+1. Öffne **Zucht** → **Zuchtserien** und tippe auf **Zuchtserie anlegen**.
+2. Prüfe den **Namen** (vorgeschlagen sind das Jahr und eine Nummer) und wähle den **Umlarvtag**. Er darf in der Zukunft liegen.
+3. Wähle, wenn du willst, die **Zuchtmutter** aus deinen Königinnen oder tippe eine **Zuchtmutter von außerhalb** ein.
+4. Wähle, wenn du willst, **Anbrüter** und **Pflegevolk** unter deinen aktiven Völkern (beide dürfen dasselbe sein), trage **Umgelarvte Larven** (1 bis 500) und **Notizen** ein.
+5. Unter **Schritte** siehst du jeden Schritt mit seinem Datum. Schalte ab, was du nicht brauchst, oder verschiebe einen Schritt mit **−** und **+** (Tage ab dem Umlarven). **Drohnenvölker pflegen** ist aus, bis du es einschaltest. Eine neue Serie beginnt mit den Schritten, wie du sie zuletzt gespeichert hast.
+6. **Speichern**. Jeder eingeschaltete Schritt wird zu einer Aufgabe für dich, mit dem Volk, um das es geht. Schritte, deren Datum vorbei ist, bekommen keine Aufgabe.
+
+| Schritt | Tag |
+|---|---|
+| Drohnenvölker pflegen | −25 |
+| Pflegevolk vorbereiten | −9 |
+| Anbrüter vorbereiten | −1 |
+| Umlarven | 0 |
+| Angenommene Zellen zählen | +1 |
+| Verdeckelung prüfen | +5 |
+| Zellen verschulen | +10 |
+| Schlupf prüfen | +12 |
+| Auf Eier prüfen | +28 |
+
+<!-- screen: Rearing series edit -->
+
+### Die Seite einer Serie
+
+Die Seite zeigt die Angaben der Serie, den Tag seit dem Umlarven („Tag +5“, davor „in 9 Tagen“), ihre **Aufgaben** nach Datum, jede erledigt oder offen, und ihre **Zählungen**. Ein Tipp auf eine Aufgabe öffnet sie zum Ändern oder Löschen; abgehakt wird sie unter **Fällig**. Eine Aufgabe einer Serie nennt die Serie, ein Tipp führt zu ihr.
+
+Zum Ändern der Serie tippst du oben auf den Stift. Verschiebst du den **Umlarvtag**, wandern die offenen Aufgaben um gleich viele Tage mit; erledigte behalten ihr Datum. Ein neuer Anbrüter oder ein neues Pflegevolk übernimmt die offenen Aufgaben seiner Schritte. Die App sagt dir, wie viele Aufgaben sie geändert hat.
+
+Misslingt eine Serie oder brichst du sie ab, tippe auf **Serie aufgeben**, wähle das Datum und bestätige. Ihre offenen Aufgaben werden gelöscht, die Serie und ihre Zahlen bleiben. **Löschen** im Formular entfernt die Serie mit ihren offenen Aufgaben; erledigte Aufgaben und Königinnen bleiben.
+
+<!-- screen: Rearing series page -->
 
 ## Varroa-Tests
 

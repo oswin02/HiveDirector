@@ -17,7 +17,7 @@ Colonies are formed by splitting one, catching a swarm, buying one or merging tw
 ### The Area "Breeding"
 | ID | Criterion |
 |---|---|
-| CF-01 | The area "Breeding" ([ADR 0078](../07-decisions/0078-bees-and-breeding-areas-in-the-bottom-bar.md)) starts with a page of three modules, each a line with a count: "Queens" (the queen list of QN-01, the number of active queens), "Colony formation" (opens the form of CF-04) and "Formed colonies" (CF-12, the number of colonies formed this year). Nothing on the page depends on the gate (BU-03, QN-17). |
+| CF-01 | The area "Breeding" ([ADR 0078](../07-decisions/0078-bees-and-breeding-areas-in-the-bottom-bar.md)) starts with a page of three modules, each a line with a count: "Queens" (the queen list of QN-01, the number of active queens), "Colony formation" (opens the form of CF-04) and "Formed colonies" (CF-12, the number of colonies formed this year). These three modules do not depend on the view (BU-03); the extended view adds the modules of [queen rearing](queen-rearing.md) (RS-02, RS-20, QN-17). *Changed 2026-12-04 for M43:* before, nothing on the page depended on the view. |
 | CF-02 | The detail of an active colony has the action "Form colony", which opens the form with this colony as the mother colony. The module "Colony formation" of the area "Breeding" opens the same form without a mother colony. Both lead to one screen. |
 
 ### The Kinds
@@ -59,7 +59,7 @@ Colonies are formed by splitting one, catching a swarm, buying one or merging tw
 ### Views and Sync
 | ID | Criterion |
 |---|---|
-| CF-15 | Colony formation and the area "Breeding" are part of both views (BU-03). *Changed 2026-11-20:* "both views" instead of "whatever the gate says" (ADR 0083). |
+| CF-15 | Colony formation and the area "Breeding" are part of both views (BU-03); the further modules of the area follow their own criteria (RS-20). *Changed 2026-11-20:* "both views" instead of "whatever the gate says" (ADR 0083). |
 | CF-16 | Formations sync like the other records of the beekeeping file ([sync](sync.md)): two devices that form a colony from the same mother colony produce two colonies and two formations. A formation of a colony that arrives deleted is deleted with it (SY-15). |
 | CF-17 | Reading and writing formations adds their changes to the error trail without content (error log); the new table is in `RecordChangeTrail.TABLES`; a note, a text of the source or a name is never part of a message. |
 
