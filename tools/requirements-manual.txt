@@ -1,1 +1,14 @@
+# What builds the PDFs of the user manual (ADR 0079, 0114). The release runs it, so its packages are pinned too.
 weasyprint==70.0
+brotli==1.2.1
+cffi==2.1.1
+cssselect2==0.10.1
+fonttools==4.69.1
+pillow==13.0.0
+pycparser==3.12
+pydyf==0.13.0
+pyphen==0.19.0
+tinycss2==1.5.1
+tinyhtml5==2.1.0
+webencodings==0.6.1
+zopfli==0.4.3

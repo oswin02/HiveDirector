@@ -1,6 +1,6 @@
 # Feature – User Manual
 
-As of: 2026-11-20. Status: binding for the scope, approved by the project owner on 2026-11-19. Taken up for milestone M31. The way the PDF is made is [ADR 0079](../07-decisions/0079-user-manual-as-markdown-and-pdf-per-release.md).
+As of: 2026-12-05. Status: binding for the scope, approved by the project owner on 2026-11-19. Taken up for milestone M31. The way the PDF is made is [ADR 0079](../07-decisions/0079-user-manual-as-markdown-and-pdf-per-release.md), changed by [ADR 0114](../07-decisions/0114-less-repository-growth.md).
 
 A complete operating manual for the app, written for beekeepers, in every language the app has, opened as a PDF from inside the app and kept up to date with every change that users can notice. It explains what the app does and how to do each task, from the first start to the harvest, the queens and the sync.
 
@@ -16,7 +16,7 @@ A complete operating manual for the app, written for beekeepers, in every langua
 | ID | Criterion |
 |---|---|
 | UM-01 | "More" has the entry "User manual". It opens the PDF of the manual in the language of the app, or in English if the app has a language for which no manual exists yet, with the PDF viewer of the phone. It works offline. |
-| UM-02 | The manual is part of the app (an asset), so it matches the installed version. Its title page shows the app name, the version and the date of the version; the file is opened from a read-only copy that the app makes in its cache. |
+| UM-02 | The manual is part of the app (an asset), so it matches the installed version. Its title page shows the app name, the version and the date of the version; the file is opened from a read-only copy that the app makes in its cache. A build outside the release without the PDFs says that this version has no manual yet ([ADR 0114](../07-decisions/0114-less-repository-growth.md)). |
 | UM-03 | A phone without a PDF viewer shows a message that says so (not an error screen); the failed attempt reaches the error log (ER-01). |
 | UM-04 | The manual and its entry are part of both views (BU-03). *Changed 2026-11-20:* "both views" instead of "whatever the gate says" (ADR 0083). |
 
@@ -32,7 +32,7 @@ A complete operating manual for the app, written for beekeepers, in every langua
 |---|---|
 | UM-08 | There is one manual per language of the app, today German and English. Every language has the same chapters in the same order with the same chapter numbers; a new language is a new folder of translated chapters, without a change in code. |
 | UM-09 | The source of the manual is Markdown, one file per chapter, in `docs/manual/<language>/`. Every screen of the screens list is marked where a chapter describes it, with `<!-- screen: Colony detail -->` (the English name of the screens list). A check (`tools/manual-check.py`) fails when the app has a language without a manual or a manual folder is no language of the app, when a language lacks a chapter or has one more, when a chapter has no title or no number in its file name (`NN-name.md`), when a screen of the screens list is marked in no chapter of a language or a mark names no screen, or when a picture does not exist or is not in the language of its chapter (`<language>-...`). The CI runs it. |
-| UM-10 | Every change that users can notice changes the manual in every language in the same task, like the changelog ([ADR 0014](../07-decisions/0014-release-notes-from-changelog.md)); the milestone check includes the manual. At every release the PDFs are built again from the source (`tools/manual-build.py`), committed under `docs/manual/pdf/` and copied into the app by the build. |
+| UM-10 | Every change that users can notice changes the manual in every language in the same task, like the changelog ([ADR 0014](../07-decisions/0014-release-notes-from-changelog.md)); the milestone check includes the manual. *Changed 2026-12-05:* every release builds the PDFs again from the source (`tools/manual-build.py`) under `docs/manual/pdf/`, from where the build copies them into the app, and attaches them to the GitHub release; they are not committed ([ADR 0114](../07-decisions/0114-less-repository-growth.md)). |
 
 ## Out of Scope
 - A manual on a website or a help page inside the app that is not a PDF; the PDF is the manual.

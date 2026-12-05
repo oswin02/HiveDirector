@@ -18,6 +18,7 @@ Android app for beekeeping (Kotlin/Gradle).
 - Room queries and migrations are tested with Robolectric and an in-memory database, also without an emulator. Every migration needs a test against the old schema version.
 - Compose UI tests exist only for the MVP flows (record an inspection, create a colony, set a reminder, print labels). They are introduced together with the respective screen. Exceptions: the screenshot test, and small tests for criteria about what a screen or component shows that a ViewModel test cannot check (e.g. a colour or a title bar).
 - Sync is tested against a fake file, not against real cloud storage.
+- Code takes the time from the `Clock`, never from `now()` or `System.currentTimeMillis()`; `python3 tools/test_clock_rule.py` checks the main sources and the screenshot tour, whose data starts from a fixed day ([ADR 0114](docs/07-decisions/0114-less-repository-growth.md)).
 - The build must pass with `./gradlew test` before a task counts as done.
 
 ## Saving Tokens
@@ -58,7 +59,7 @@ Every feature feeds the error log ([ADR 0030](docs/07-decisions/0030-local-error
 
 ## User Manual
 - Every change users can notice also changes the manual in `docs/manual/<language>/`, in every language, in the same task ([ADR 0079](docs/07-decisions/0079-user-manual-as-markdown-and-pdf-per-release.md), [user manual](docs/02-features/user-manual.md)). Write for beekeepers, step by step, with the names of screens, buttons and fields as the app shows them. No entries for build, CI, refactoring, tests or documents.
-- `python3 tools/manual-check.py` must pass. The PDFs under `docs/manual/pdf/` are built only at a release (`tools/manual-build.py`, see the `milestone-release` skill), never by hand in between.
+- `python3 tools/manual-check.py` must pass. The PDFs under `docs/manual/pdf/` are built by the release (`tools/manual-build.py`, see the `milestone-release` skill) and never committed ([ADR 0114](docs/07-decisions/0114-less-repository-growth.md)).
 
 ## Git
 - Create a commit yourself once a task is done and verified; no need to ask first.

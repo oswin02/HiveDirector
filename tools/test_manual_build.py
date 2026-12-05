@@ -1,6 +1,7 @@
 """Tests for tools/manual-build.py. Run: python3 -m unittest discover -s tools"""
 import importlib.util
 import os
+import re
 import tempfile
 import unittest
 
@@ -168,6 +169,38 @@ class WiringTest(unittest.TestCase):
 
         self.assertIn("docs/manual/pdf", build)
         self.assertIn("assets", build)
+
+    def read(self, *path):
+        with open(os.path.join(HERE, "..", *path), encoding="utf-8") as f:
+            return f.read()
+
+    def jobs(self):
+        """The jobs of the release workflow by name."""
+        parts = re.split(r"(?m)^  ([a-z][a-z-]*):\n", self.read(".github", "workflows", "release.yml").split("\njobs:\n", 1)[1])
+        return dict(zip(parts[1::2], parts[2::2]))
+
+    def test_the_pdfs_are_not_committed(self):
+        self.assertRegex(self.read(".gitignore"), r"(?m)^docs/manual/pdf/$")
+
+    def test_the_release_builds_the_pdfs_in_a_job_without_secrets(self):
+        manual = self.jobs()["manual"]
+
+        self.assertIn("pip install -r tools/requirements-manual.txt", manual)
+        self.assertIn("tools/manual-build.py", manual)
+        self.assertNotIn("secrets.", manual)
+
+    def test_the_app_is_built_with_the_pdfs_and_the_release_fails_without_them(self):
+        build = self.jobs()["build"]
+
+        self.assertRegex(build, r"needs: \[?manual\]?")
+        self.assertLess(build.index("path: docs/manual/pdf"), build.index("./gradlew assembleRelease"))
+        self.assertIn("assets/manual-$language.pdf", build)
+
+    def test_the_github_release_has_the_pdfs(self):
+        jobs = self.jobs()
+
+        self.assertIn('dist/HiveDirector-manual-$language-$VERSION.pdf', jobs["build"])
+        self.assertIn("dist/HiveDirector-manual-*.pdf", jobs["publish"])
 
     def test_the_requirements_pin_weasyprint(self):
         with open(os.path.join(HERE, "requirements-manual.txt"), encoding="utf-8") as f:

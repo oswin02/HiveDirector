@@ -1,6 +1,6 @@
 # User Manual – Writing Rules
 
-The manual of the app, one folder per language (`de/`, `en/`), one file per chapter (`NN-name.md`, the same English file names in every language, for example `04-colonies.md`). Specification: [user manual](../02-features/user-manual.md), decision: [ADR 0079](../07-decisions/0079-user-manual-as-markdown-and-pdf-per-release.md). The PDFs in `pdf/` are made at every release by `python3 tools/manual-build.py`; `python3 tools/manual-check.py` keeps the languages complete.
+The manual of the app, one folder per language (`de/`, `en/`), one file per chapter (`NN-name.md`, the same English file names in every language, for example `04-colonies.md`). Specification: [user manual](../02-features/user-manual.md), decision: [ADR 0079](../07-decisions/0079-user-manual-as-markdown-and-pdf-per-release.md). The PDFs in `pdf/` are made by every release with `python3 tools/manual-build.py` and are not committed ([ADR 0114](../07-decisions/0114-less-repository-growth.md)); `python3 tools/manual-check.py` keeps the languages complete.
 
 ## Rules
 - Write for beekeepers, not for developers: what the screen is for, then the steps, one action per step. No module names, class names, criterion IDs or issue numbers.

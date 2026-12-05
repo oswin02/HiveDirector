@@ -1,6 +1,6 @@
 # Decision Records
 
-As of: 2026-12-04. Status: binding.
+As of: 2026-12-05. Status: binding.
 
 Each file records one decision that shaped the project, with the alternatives that were rejected. They keep a rebuild from silently choosing differently.
 
@@ -26,7 +26,7 @@ Each file records one decision that shaped the project, with the alternatives th
 | [0017](0017-no-sql-foreign-keys.md) | No SQL foreign keys in the local database; repositories enforce references | accepted |
 | [0018](0018-navigation-3.md) | Navigation 3 with an app-owned back stack | accepted |
 | [0019](0019-release-at-milestone-end.md) | A release with tag `v0.Y.0` at the end of every milestone with user-visible changes; other releases on request | accepted |
-| [0020](0020-screenshots-per-release.md) | Screenshots rendered with Roborazzi on Robolectric, committed under `docs/screenshots/` and shown in the README before every tag | accepted; only at milestone end since 0086 |
+| [0020](0020-screenshots-per-release.md) | Screenshots rendered with Roborazzi on Robolectric, committed under `docs/screenshots/` and shown in the README before every tag | accepted; only at milestone end since 0086, fixed day since 0114 |
 | [0021](0021-no-overlapping-placements.md) | Placements of a hive or a colony do not overlap; they share at most the move day | accepted |
 | [0022](0022-one-daily-alarm.md) | One exact alarm on the next day with something due; one notification per due item | accepted |
 | [0023](0023-google-play.md) | Published on Google Play; the ML Kit barcode model is built into the app | accepted |
@@ -85,7 +85,7 @@ Each file records one decision that shaped the project, with the alternatives th
 | [0076](0076-business-folder-and-stock-in-the-beekeeping-file.md) | The business folder, and stock in the beekeeping file | accepted |
 | [0077](0077-honey-and-material-stock-calculated-from-records.md) | Honey and material stock are calculated from the records | accepted |
 | [0078](0078-bees-and-breeding-areas-in-the-bottom-bar.md) | The bottom bar has "Bees" (switch Colonies / Apiaries) and "Breeding" instead of Colonies and Apiaries; amends ADR 0054 | accepted |
-| [0079](0079-user-manual-as-markdown-and-pdf-per-release.md) | The user manual is Markdown per language; its PDFs are built before every release, committed and shipped as assets; a check keeps the languages and the screens complete | accepted |
+| [0079](0079-user-manual-as-markdown-and-pdf-per-release.md) | The user manual is Markdown per language; its PDFs are built before every release, committed and shipped as assets; a check keeps the languages and the screens complete | accepted; PDFs not committed since 0114 |
 | [0080](0080-move-and-set-up-hives-at-once-when-scanned.md) | "Move hives here by scan" moves hives of other apiaries and sets up new labels with a colony at each scan; "Done" shows a summary | accepted, changes WA-20 |
 | [0081](0081-colony-detail-by-frequency.md) | The colony detail puts the frequent actions and the recent entries at the top, the rare sections further down | accepted, changes the order of HM-41 |
 | [0082](0082-open-source-under-apache-2.md) | HiveDirector is open source under the Apache License 2.0; the repository is published as it is | accepted, replaces 0025 |
@@ -120,6 +120,7 @@ Each file records one decision that shaped the project, with the alternatives th
 | [0111](0111-r8-for-the-release-build.md) | Shrink and obfuscate the release build with R8 | accepted |
 | [0112](0112-rearing-series-with-ordinary-tasks.md) | A rearing series plans with ordinary tasks; a mating nuc is no colony | accepted |
 | [0113](0113-mating-stations-entered-by-hand.md) | Mating stations are records entered by hand | accepted |
+| [0114](0114-less-repository-growth.md) | The manual PDFs are built in the release and not committed; the screenshot tour runs on a fixed day with fixed IDs; code takes the time from the `Clock` | accepted, changes 0079 and 0020 |
 
 ## Writing a New Record
 - File name: `NNNN-short-title.md`, numbered in order. Numbers are never reused.

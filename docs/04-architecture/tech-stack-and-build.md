@@ -53,7 +53,7 @@ The exact versions live in [`gradle/libs.versions.toml`](../../gradle/libs.versi
 | DI in tests | Hilt testing |
 | Room migrations | Room testing (`MigrationTestHelper`) on Robolectric |
 | UI | Compose UI test on Robolectric for the MVP flows; Espresso pinned to a version that runs on current Android in Robolectric |
-| Screenshots | Roborazzi on Robolectric, `:app` only ([ADR 0020](../07-decisions/0020-screenshots-per-release.md)) |
+| Screenshots | Roborazzi on Robolectric, `:app` only ([ADR 0020](../07-decisions/0020-screenshots-per-release.md)); fixed day and IDs ([ADR 0114](../07-decisions/0114-less-repository-growth.md)) |
 | Coverage | JaCoCo from Gradle and the Android Gradle plugin, only with `-Pcoverage` ([ADR 0065](../07-decisions/0065-coverage-with-jacoco-on-demand.md)) |
 
 ## Build Structure
@@ -122,10 +122,10 @@ Debug builds use the application ID `de.oswaldpitscheider.hivedirector.debug` an
 
 1. Checks the tag format and derives `versionName = X.Y.Z` and `versionCode = X * 10000 + Y * 100 + Z`.
 2. Takes the release notes for `X.Y.Z` from `CHANGELOG.md` with `tools/release-notes.py` and the Play release notes (`tools/play-notes.py`, at most 500 characters per language); fails if they are missing (see below).
-3. Builds `assembleRelease`, `bundleRelease` and `cyclonedxDirectBom` with the signing values from the repository secrets below, passed as `ORG_GRADLE_PROJECT_*` environment variables. It does not run the tests: they run in the CI ([ADR 0050](../07-decisions/0050-release-waits-for-ci-instead-of-testing-again.md)).
-4. Fails unless `apksigner verify` accepts the APK, `jarsigner -verify` accepts the App Bundle and `tools/dex-check.py` accepts the R8 result.
+3. Builds the manual PDFs with `tools/manual-build.py` in a job without the signing key ([ADR 0114](../07-decisions/0114-less-repository-growth.md)), then builds `assembleRelease`, `bundleRelease` and `cyclonedxDirectBom` with the signing values from the repository secrets below, passed as `ORG_GRADLE_PROJECT_*` environment variables. It does not run the tests: they run in the CI ([ADR 0050](../07-decisions/0050-release-waits-for-ci-instead-of-testing-again.md)).
+4. Fails unless `apksigner verify` accepts the APK, `jarsigner -verify` accepts the App Bundle and `tools/dex-check.py` accepts the R8 result, and unless the APK holds the manual of every language.
 5. Runs the CI for the tagged commit as part of the workflow (in parallel with the build) and publishes only when it passed ([ADR 0095](../07-decisions/0095-ci-nightly-on-release-and-manually.md)).
-6. Creates a GitHub release with these notes, `HiveDirector-X.Y.Z.apk`, `HiveDirector-X.Y.Z.aab`, a `.sha256` file for each, the mapping file `HiveDirector-X.Y.Z.mapping.txt` and the SBOM `HiveDirector-X.Y.Z.cdx.json`.
+6. Creates a GitHub release with these notes, `HiveDirector-X.Y.Z.apk`, `HiveDirector-X.Y.Z.aab`, a `.sha256` file for each, the mapping file `HiveDirector-X.Y.Z.mapping.txt` the SBOM `HiveDirector-X.Y.Z.cdx.json` and the manuals `HiveDirector-manual-<language>-X.Y.Z.pdf`.
 
 7. Uploads the App Bundle to the internal test track and the closed test track (`alpha`) of Google Play ([ADR 0110](../07-decisions/0110-play-upload-to-internal-and-closed-test.md)), with the Play release notes. It is skipped with a warning when the secret `PLAY_SERVICE_ACCOUNT_JSON` is not set. Promotion to open testing and production is done in the Play Console. If the upload fails, start [`play-upload.yml`](../../.github/workflows/play-upload.yml) in GitHub (Actions, Run workflow) with the tag; it uploads the App Bundle of that release again.
 

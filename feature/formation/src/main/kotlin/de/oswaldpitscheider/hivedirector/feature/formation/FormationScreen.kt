@@ -25,14 +25,12 @@ import de.oswaldpitscheider.hivedirector.core.ui.component.FormActions
 import de.oswaldpitscheider.hivedirector.core.ui.component.FormTextField
 import de.oswaldpitscheider.hivedirector.core.ui.layout.ReadableScaffold
 import de.oswaldpitscheider.hivedirector.core.ui.state.LoadingIndicator
-import java.time.LocalDate
 import java.util.UUID
 
 /** CF-13: a saved formation: kind, colonies and queen are shown, the date, the combs, the source and the notes can change. */
 @Composable
 internal fun FormationScreen(
     id: UUID,
-    today: LocalDate = LocalDate.now(),
     onClose: () -> Unit,
     onOpenColony: (UUID) -> Unit,
     viewModel: FormationViewModel = hiltViewModel<FormationViewModel, FormationViewModel.Factory>(
@@ -70,7 +68,7 @@ internal fun FormationScreen(
                 date = form.date,
                 error = error(FormationPageField.DATE),
                 onPick = { viewModel.update(form.copy(date = it)) },
-                latest = today,
+                latest = state.today,
             )
             if (formation.kind.isSplit) {
                 FormTextField(stringResource(R.string.formation_brood_frames), form.broodFrames, { viewModel.update(form.copy(broodFrames = it)) }, error = error(FormationPageField.FRAMES), wholeNumber = true, hint = stringResource(R.string.formation_page_frames_hint))

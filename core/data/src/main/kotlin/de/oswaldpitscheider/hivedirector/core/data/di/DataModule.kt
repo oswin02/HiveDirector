@@ -13,8 +13,6 @@ import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
-import de.oswaldpitscheider.hivedirector.core.data.RandomIdGenerator
-import de.oswaldpitscheider.hivedirector.core.data.SystemClock
 import de.oswaldpitscheider.hivedirector.core.data.db.HiveDirectorDatabase
 import de.oswaldpitscheider.hivedirector.core.data.location.AndroidPositionProvider
 import de.oswaldpitscheider.hivedirector.core.data.network.HttpRedirectSource
@@ -141,7 +139,7 @@ annotation class SettingsStore
 @Retention(AnnotationRetention.BINARY)
 annotation class DeviceStateStore
 
-/** Platform pieces: database, settings and device state stores, clock, ids and time zone. */
+/** Platform pieces: database, settings and device state stores and time zone; clock and ids are in [SystemSourcesModule]. */
 @Module
 @InstallIn(SingletonComponent::class)
 object DataModule {
@@ -176,12 +174,6 @@ object DataModule {
     @DeviceStateStore
     fun deviceStateStore(@ApplicationContext context: Context, @SettingsStore settings: DataStore<Preferences>): DataStore<Preferences> =
         deviceDataStore(settings) { context.preferencesDataStoreFile(DEVICE_STATE_NAME) }
-
-    @Provides
-    fun clock(): Clock = SystemClock
-
-    @Provides
-    fun ids(): IdGenerator = RandomIdGenerator
 
     /** AL-15: the apiary nearest to the phone's position. */
     @Provides

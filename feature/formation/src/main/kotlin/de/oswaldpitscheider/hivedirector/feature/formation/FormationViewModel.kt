@@ -6,7 +6,9 @@ import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
 import dagger.hilt.android.lifecycle.HiltViewModel
+import de.oswaldpitscheider.hivedirector.core.model.Clock
 import de.oswaldpitscheider.hivedirector.core.model.ColonyFormation
+import de.oswaldpitscheider.hivedirector.core.model.TimeZoneProvider
 import de.oswaldpitscheider.hivedirector.core.model.repository.ColonyFormationRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.ColonyRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.QueenRepository
@@ -36,6 +38,8 @@ data class FormationChangeForm(
 enum class FormationPageField { DATE, FRAMES, SOURCE }
 
 data class FormationPageState(
+    /** The latest date that can be picked. */
+    val today: LocalDate,
     val loading: Boolean = true,
     val formation: ColonyFormation? = null,
     val form: FormationChangeForm = FormationChangeForm(),
@@ -55,6 +59,8 @@ class FormationViewModel @AssistedInject constructor(
     private val formations: ColonyFormationRepository,
     colonies: ColonyRepository,
     queens: QueenRepository,
+    clock: Clock,
+    zones: TimeZoneProvider,
 ) : ViewModel() {
 
     @AssistedFactory
@@ -62,7 +68,7 @@ class FormationViewModel @AssistedInject constructor(
         fun create(id: UUID): FormationViewModel
     }
 
-    private val _state = MutableStateFlow(FormationPageState())
+    private val _state = MutableStateFlow(FormationPageState(today = clock.now().atZone(zones.zone()).toLocalDate()))
     val state: StateFlow<FormationPageState> = _state.asStateFlow()
 
     init {

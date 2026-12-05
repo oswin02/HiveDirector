@@ -1,6 +1,6 @@
 # 0079 – User Manual as Markdown, PDF Made Per Release
 
-Date: 2026-11-19. Status: accepted.
+Date: 2026-11-19. Status: accepted; since [0114](0114-less-repository-growth.md) the PDFs are made in the release and not committed.
 
 ## Context
 The owner wants a complete operating manual, openable as a PDF from the app, in every language of the app, and kept up to date. The app is offline first, has no account and no server of its own, and has German and English (more later, requirements). A manual that is written once goes stale within a few releases; the changelog and the screenshots already show how this project avoids that: a rule in CLAUDE.md, a check, and an automatic step at the release.

@@ -1,5 +1,8 @@
 package de.oswaldpitscheider.hivedirector.feature.formation
 
+import de.oswaldpitscheider.hivedirector.core.testing.TODAY
+import de.oswaldpitscheider.hivedirector.core.testing.TEST_ZONE
+import de.oswaldpitscheider.hivedirector.core.testing.TEST_CLOCK
 import de.oswaldpitscheider.hivedirector.core.model.FormationKind
 import de.oswaldpitscheider.hivedirector.core.model.validation.ValidationError
 import de.oswaldpitscheider.hivedirector.core.testing.FakeColonyFormationRepository
@@ -35,9 +38,14 @@ class FormationViewModelTest {
         formations.formations.value = listOf(saved)
     }
 
-    private fun viewModel(id: UUID = saved.meta.id) = FormationViewModel(id, formations, colonies, queens)
+    private fun viewModel(id: UUID = saved.meta.id) = FormationViewModel(id, formations, colonies, queens, TEST_CLOCK, TEST_ZONE)
 
     private fun FormationViewModel.change(block: FormationChangeForm.() -> FormationChangeForm) = update(state.value.form.block())
+
+    @Test
+    fun `CF-13 the latest date that can be picked is today by the clock of the app`() {
+        assertEquals(TODAY, viewModel().state.value.today)
+    }
 
     @Test
     fun `CF-13 the page shows the formation with the names of its mother colony and its colony`() {

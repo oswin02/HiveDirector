@@ -43,5 +43,8 @@ secrets.properties
 *.pem
 *.p12
 
+# The PDFs of the user manual are built by the release (ADR 0114)
+docs/manual/pdf/
+
 # Claude Code local settings
 .claude/settings.local.json

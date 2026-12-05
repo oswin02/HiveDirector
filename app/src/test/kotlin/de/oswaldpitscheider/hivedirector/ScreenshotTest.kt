@@ -1,59 +1,68 @@
 package de.oswaldpitscheider.hivedirector
 
+import dagger.hilt.android.testing.BindValue
+import dagger.hilt.android.testing.UninstallModules
+import de.oswaldpitscheider.hivedirector.core.data.di.SystemSourcesModule
+import de.oswaldpitscheider.hivedirector.core.model.Clock
+import de.oswaldpitscheider.hivedirector.core.model.IdGenerator
+import org.junit.Assert.assertEquals
 import android.Manifest
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
-import androidx.compose.ui.test.SemanticsMatcher
-import androidx.compose.ui.test.hasClickAction
-import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.ComposeTimeoutException
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.SemanticsNodeInteraction
+import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performScrollToNode
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.github.takahirom.roborazzi.captureRoboImage
 import dagger.hilt.android.testing.HiltAndroidRule
 import dagger.hilt.android.testing.HiltAndroidTest
 import dagger.hilt.android.testing.HiltTestApplication
+import de.oswaldpitscheider.hivedirector.core.data.db.HiveDirectorDatabase
+import de.oswaldpitscheider.hivedirector.core.model.ActivityType
 import de.oswaldpitscheider.hivedirector.core.model.ColonyOrigin
+import de.oswaldpitscheider.hivedirector.core.model.FormationKind
+import de.oswaldpitscheider.hivedirector.core.model.Grams
 import de.oswaldpitscheider.hivedirector.core.model.HiveStatus
-import de.oswaldpitscheider.hivedirector.core.model.QueenCells
-import de.oswaldpitscheider.hivedirector.core.model.repository.ApiaryRepository
-import de.oswaldpitscheider.hivedirector.core.model.repository.ColonyRepository
-import de.oswaldpitscheider.hivedirector.core.model.repository.ContactRepository
+import de.oswaldpitscheider.hivedirector.core.model.HiveType
 import de.oswaldpitscheider.hivedirector.core.model.KoerungCount
 import de.oswaldpitscheider.hivedirector.core.model.KoerungKind
+import de.oswaldpitscheider.hivedirector.core.model.QueenCells
+import de.oswaldpitscheider.hivedirector.core.model.repository.ApiaryRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.BreedingAssessmentRepository
-import de.oswaldpitscheider.hivedirector.core.model.repository.KoerungRepository
-import de.oswaldpitscheider.hivedirector.core.model.repository.QueenPlacing
-import de.oswaldpitscheider.hivedirector.core.model.repository.VarroaTestRepository
-import de.oswaldpitscheider.hivedirector.core.model.validation.BreedingAssessmentInput
-import de.oswaldpitscheider.hivedirector.core.model.validation.KoerungResultInput
-import de.oswaldpitscheider.hivedirector.core.model.validation.NeedleTestInput
-import de.oswaldpitscheider.hivedirector.core.model.repository.QueenRepository
-import de.oswaldpitscheider.hivedirector.core.model.Grams
+import de.oswaldpitscheider.hivedirector.core.model.repository.ColonyFormationRepository
+import de.oswaldpitscheider.hivedirector.core.model.repository.ColonyFormationRequest
+import de.oswaldpitscheider.hivedirector.core.model.repository.ColonyRepository
+import de.oswaldpitscheider.hivedirector.core.model.repository.ContactRepository
+import de.oswaldpitscheider.hivedirector.core.model.repository.FormationHive
 import de.oswaldpitscheider.hivedirector.core.model.repository.HarvestContainerRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.HarvestExtractionRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.HarvestRemovalRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.HarvestRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.HiveRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.InspectionRepository
+import de.oswaldpitscheider.hivedirector.core.model.repository.KoerungRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.Placing
+import de.oswaldpitscheider.hivedirector.core.model.repository.QueenPlacing
+import de.oswaldpitscheider.hivedirector.core.model.repository.QueenRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.TaskRepository
-import de.oswaldpitscheider.hivedirector.core.model.ActivityType
-import de.oswaldpitscheider.hivedirector.core.data.db.HiveDirectorDatabase
+import de.oswaldpitscheider.hivedirector.core.model.repository.VarroaTestRepository
+import de.oswaldpitscheider.hivedirector.core.model.validation.BreedingAssessmentInput
 import de.oswaldpitscheider.hivedirector.core.model.validation.ColonyFormationInput
-import de.oswaldpitscheider.hivedirector.core.model.repository.FormationHive
-import de.oswaldpitscheider.hivedirector.core.model.repository.ColonyFormationRequest
-import de.oswaldpitscheider.hivedirector.core.model.repository.ColonyFormationRepository
-import de.oswaldpitscheider.hivedirector.core.model.FormationKind
-import de.oswaldpitscheider.hivedirector.core.model.HiveType
-import androidx.compose.ui.test.hasScrollAction
-import androidx.compose.ui.test.performScrollToNode
+import de.oswaldpitscheider.hivedirector.core.model.validation.KoerungResultInput
+import de.oswaldpitscheider.hivedirector.core.model.validation.NeedleTestInput
 import kotlin.random.Random
 import de.oswaldpitscheider.hivedirector.core.model.repository.TimeEntryRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.TripRepository
@@ -94,6 +103,9 @@ import org.robolectric.annotation.GraphicsMode
 import org.robolectric.shadows.ShadowAlarmManager
 import java.io.File
 import java.time.LocalDate
+import java.time.ZoneId
+import java.util.UUID
+import java.util.concurrent.atomic.AtomicLong
 import javax.inject.Inject
 import de.oswaldpitscheider.hivedirector.feature.harvest.R as HarvestR
 import de.oswaldpitscheider.hivedirector.feature.hives.R as HivesR
@@ -116,6 +128,7 @@ import de.oswaldpitscheider.hivedirector.core.ui.R as UiR
  * Add a step here when a new screen is worth showing.
  */
 @HiltAndroidTest
+@UninstallModules(SystemSourcesModule::class)
 @RunWith(AndroidJUnit4::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 // 360 × 720 dp at xxhdpi gives 1080 × 2160 pixels: Google Play allows at most an aspect ratio of 2:1.
@@ -127,6 +140,19 @@ class ScreenshotTest {
 
     @get:Rule(order = 1)
     val composeRule = createAndroidComposeRule<MainActivity>()
+
+    /** Every recording runs on [SCREENSHOT_DAY] from ten o'clock on; each reading is a millisecond later, so records keep their order. */
+    @BindValue
+    @JvmField
+    val clock: Clock = AtomicLong().let { readings ->
+        val start = SCREENSHOT_DAY.atTime(10, 0).atZone(ZoneId.systemDefault()).toInstant()
+        Clock { start.plusMillis(readings.getAndIncrement()) }
+    }
+
+    /** The same IDs in every recording, because the QR codes show them. */
+    @BindValue
+    @JvmField
+    val ids: IdGenerator = AtomicLong().let { count -> IdGenerator { UUID(SCREENSHOT_ID_BITS, Long.MIN_VALUE + count.incrementAndGet()) } }
 
     @Inject
     lateinit var apiaries: ApiaryRepository
@@ -225,6 +251,12 @@ class ScreenshotTest {
         // The Due tab shows its list, as for users who allowed notifications.
         shadowOf(composeRule.activity.application).grantPermissions(Manifest.permission.POST_NOTIFICATIONS)
         ShadowAlarmManager.setCanScheduleExactAlarms(true)
+    }
+
+    @Test
+    fun `ADR 0114 the tour runs on a fixed day with the same ids in every recording`() {
+        assertEquals(SCREENSHOT_DAY, clock.now().atZone(ZoneId.systemDefault()).toLocalDate())
+        assertEquals(SCREENSHOT_ID_BITS, ids.newId().mostSignificantBits)
     }
 
     @Test
@@ -363,7 +395,7 @@ class ScreenshotTest {
             // AC-05: the first apiary has a contact.
             val owner = (contacts.create(ContactInput(CONTACT_NAME, "+39 0471 123456", care.contactNotes)) as WriteResult.Saved).value
             // A realistic operation: 8 apiaries and 100 colonies in hives of mixed types, so the lists look like a larger beekeeping.
-            val today = LocalDate.now()
+            val today = SCREENSHOT_DAY
             val rnd = Random(OPERATION_SEED)
             val perApiary = listOf(16, 14, 10, 14, 12, 12, 10, 12)
             val apiaryList = sample.mapIndexed { index, apiary -> apiaries.create(if (index == 0) apiary.copy(contactId = owner.meta.id) else apiary) as WriteResult.Saved }
@@ -612,6 +644,8 @@ class ScreenshotTest {
         composeRule.waitForText(BATCH_CODE)
         composeRule.onNode(hasText(BATCH_CODE)).performClick()
         composeRule.waitForText(care.honeyType)
+        // This section is inserted when its records have loaded.
+        composeRule.waitForText(composeRule.activity.getString(HarvestR.string.harvest_extractions))
         capture(locale, "11-harvest-batch")
 
         // The More tab still shows the batch from above; tapping it again returns to its menu, which leads to the hives.
@@ -713,7 +747,9 @@ class ScreenshotTest {
         clickView(R.string.app_nav_colonies)
         // CF-01: the queens are a module of the area Breeding.
         clickTab(R.string.app_nav_breeding)
-        composeRule.waitForText(composeRule.activity.getString(R.string.app_breeding_formation))
+        // The numbers of the entries load after the page: all queens of the operation and the entries below them.
+        composeRule.waitForText(OPERATION_COLONIES.toString())
+        composeRule.waitForText(composeRule.activity.getString(R.string.app_breeding_stations))
         capture(locale, "29-breeding")
         clickShown(R.string.app_breeding_queens)
         // 100 queens: scroll to the one with the Körung result.
@@ -755,13 +791,18 @@ class ScreenshotTest {
     private fun clickView(resId: Int) {
         clickTab(R.string.app_nav_bees)
         clickTab(R.string.app_nav_bees)
-        composeRule.onNode(hasText(composeRule.activity.getString(resId)) and SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.RadioButton)).performClick()
+        composeRule.onNode(hasText(composeRule.activity.getString(resId)) and SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.RadioButton)).tapWithoutRipple()
         composeRule.waitForIdle()
+    }
+
+    /** A click without the touch: the ripple of a tap stays on the bar and runs on the real time, so it differs between recordings. */
+    private fun SemanticsNodeInteraction.tapWithoutRipple() {
+        performSemanticsAction(SemanticsActions.OnClick)
     }
 
     /** A tap on an area of the bottom bar; its label may also be a screen's title. */
     private fun clickTab(resId: Int) {
-        composeRule.onNode(hasText(composeRule.activity.getString(resId)) and SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Tab)).performClick()
+        composeRule.onNode(hasText(composeRule.activity.getString(resId)) and SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Tab)).tapWithoutRipple()
         composeRule.waitForIdle()
     }
 
@@ -790,6 +831,9 @@ class ScreenshotTest {
             if (name !in only) return
             pending.add(name)
         }
+        // A ripple or a transition still running would look different in every recording (ADR 0114).
+        composeRule.mainClock.advanceTimeBy(SETTLE_MILLIS)
+        composeRule.waitForIdle()
         composeRule.onRoot().captureRoboImage(File(screenshotDir, "$locale-$shotPrefix$name.png").path)
         if (only != null && pending.containsAll(only)) throw TourDone()
     }
@@ -803,7 +847,16 @@ class ScreenshotTest {
         const val OPERATION_SEED = 20261119
         const val RELEASE_APP_NAME = "HiveDirector"
         const val BATCH_CODE = "2026-10-A"
+
+        /** The day of every recording (ADR 0114), some weeks after the newest batch of the sample. */
+        val SCREENSHOT_DAY: LocalDate = LocalDate.of(2026, 10, 28)
+
+        /** The first half of every ID of a recording: a version 4 UUID whose second half counts up. */
+        const val SCREENSHOT_ID_BITS = 0x4844000000004000L
         const val CONTACT_NAME = "Anna Huber"
+        /** The colonies of the sample operation, each with its queen. */
+        const val OPERATION_COLONIES = 100
+        const val SETTLE_MILLIS = 2_000L
         const val CLICK_ATTEMPTS = 4
         const val CLICK_WAIT_MILLIS = 8_000L
 
