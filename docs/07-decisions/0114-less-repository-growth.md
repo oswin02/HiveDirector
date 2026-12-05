@@ -10,12 +10,13 @@ PNG and PDF files made up about 292 of 297 MB of the Git history (repository che
 - A build outside the release contains the manual only if the PDFs were built on that machine before; without them the app says that this version has no manual yet. The milestone check still builds them locally to look at them.
 - The screenshot tour runs on a **fixed day** and with a **fixed sequence of IDs**: the app's `Clock` and `IdGenerator` are replaced in that test.
 - Code outside the clock itself never reads the system clock (`now()`, `System.currentTimeMillis()`); it takes the time from the `Clock`. `tools/test_clock_rule.py` checks the main sources and the screenshot tour.
-- The history stays as it is. Whether it is cleaned up before the repository becomes public ([#227](https://github.com/oswin02/HiveDirector/issues/227)) is decided by the owner; rewriting it cannot be undone.
+- The history is **not cleaned up**, also not before the repository becomes public ([#227](https://github.com/oswin02/HiveDirector/issues/227)); decided by the owner on 2026-12-05.
 
 ## Alternatives
 - **PDFs stay committed, only made smaller:** no change to the release, but the history still grows with every release.
 - **PDFs in Git LFS:** keeps the history small, but adds a tool to every checkout and a quota on GitHub.
 - **Release without a manual in the app, only as a download:** breaks the offline manual (UM-01, UM-02).
+- **Rewrite the history without the old PDFs and pictures:** a much smaller clone, but every commit hash changes, all tags have to be moved and force-pushed, old release tags no longer show what was built, and GitHub keeps the old objects through the pull requests.
 
 ## Consequences
 - The release needs WeasyPrint and Pango on the runner; a failure of the PDF step stops the release.
