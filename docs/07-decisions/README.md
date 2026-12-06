@@ -124,6 +124,7 @@ Each file records one decision that shaped the project, with the alternatives th
 | [0115](0115-ci-in-three-parallel-jobs.md) | The CI runs tests, lint and the release bundle with R8 as three parallel jobs with limits of their own | accepted, changes 0095 |
 | [0116](0116-time-limit-for-tests.md) | Tests have a time limit of 20 minutes per test task; Compose tests never use `runBlocking`, they use `composeRule.seed` | accepted |
 | [0117](0117-compiler-warnings-fail-the-build.md) | Kotlin compiler warnings fail the build; test compilations opt in to `ExperimentalCoroutinesApi` once in `build-logic` | accepted |
+| [0118](0118-release-check-before-the-push.md) | `tools/release-check.py` checks tree, changelog, `security.txt`, website and tag before a release is pushed | accepted |
 
 ## Writing a New Record
 - File name: `NNNN-short-title.md`, numbered in order. Numbers are never reused.
