@@ -44,6 +44,9 @@ class CriteriaCheckTest(unittest.TestCase):
 
         self.assertEqual([], criteria_check.problems(root))
 
+    def test_the_repository_has_a_test_for_every_criterion(self):
+        self.assertEqual([], criteria_check.problems())
+
     def test_a_test_naming_a_removed_or_unknown_criterion_is_listed(self):
         root = self.repo(self.SPEC, {"m/src/test/kotlin/ATest.kt": f"// {A1} {A2} {A3} {Z9}"})
 
