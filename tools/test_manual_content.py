@@ -62,12 +62,8 @@ class ManualContentTest(unittest.TestCase):
         for language in manual_check.app_languages(ROOT):
             self.assertRegex(read(language, "01-first-steps.md"), rf"\]\(\.\./\.\./screenshots/{language}-tablet10-[a-z0-9-]+\.png\)", language)
 
-    def test_um_10_the_pdf_of_every_language_is_built_and_the_rule_is_in_claude_md(self):
-        for language in manual_check.app_languages(ROOT):
-            path = os.path.join(ROOT, "docs", "manual", "pdf", f"manual-{language}.pdf")
-            self.assertTrue(os.path.isfile(path), path)
-            with open(path, "rb") as f:
-                self.assertEqual(b"%PDF", f.read(4))
+    def test_um_10_the_rule_is_in_claude_md_and_the_skill_builds_the_pdfs(self):
+        # The PDFs are not committed (ADR 0114); the release workflow builds them (test_manual_build.WiringTest).
         with open(os.path.join(ROOT, "CLAUDE.md"), encoding="utf-8") as f:
             self.assertIn("## User Manual", f.read())
         with open(os.path.join(ROOT, ".claude", "skills", "milestone-release", "SKILL.md"), encoding="utf-8") as f:
