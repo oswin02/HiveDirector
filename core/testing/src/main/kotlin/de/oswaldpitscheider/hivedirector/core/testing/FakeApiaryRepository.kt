@@ -2,6 +2,7 @@ package de.oswaldpitscheider.hivedirector.core.testing
 
 import de.oswaldpitscheider.hivedirector.core.model.Apiary
 import de.oswaldpitscheider.hivedirector.core.model.RecordMeta
+import de.oswaldpitscheider.hivedirector.core.model.calculation.NaturalOrder
 import de.oswaldpitscheider.hivedirector.core.model.repository.ApiaryRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.WriteResult
 import de.oswaldpitscheider.hivedirector.core.model.validation.ApiaryInput
@@ -12,12 +13,12 @@ import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.map
 import java.util.UUID
 
-/** In-memory apiaries. Stays "not loaded" until [apiaries] is set, so tests can see the loading state. */
+/** In-memory apiaries, in natural order like the repository (LO-07). Stays "not loaded" until [apiaries] is set, so tests can see the loading state. */
 class FakeApiaryRepository : ApiaryRepository {
     val apiaries = MutableStateFlow<List<Apiary>?>(null)
     val deleted = mutableListOf<UUID>()
 
-    override fun observeAll(): Flow<List<Apiary>> = apiaries.filterNotNull().map { list -> list.sortedBy { it.name } }
+    override fun observeAll(): Flow<List<Apiary>> = apiaries.filterNotNull().map { list -> list.sortedWith(compareBy(NaturalOrder) { it.name }) }
 
     override fun observe(id: UUID): Flow<Apiary?> = apiaries.filterNotNull().map { list -> list.find { it.meta.id == id } }
 

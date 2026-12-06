@@ -17,6 +17,7 @@ As of: 2026-11-13. Status: binding for the rules taken from the [requirements](.
 | Business logic: validation, due dates, intervals, queen colour, QR format, label layout, merge, sync file codec | `:core:model` `src/test` | JUnit 6 on the plain JVM. Time via a fixed `Clock`, IDs via a fake `IdGenerator`. |
 | Room queries, transactions, cascades | `:core:data` `src/test` | Robolectric with an in-memory Room database |
 | Room migrations | `:core:data` `src/test` | Robolectric with `MigrationTestHelper` against the exported schema of the old version. One test per migration. |
+| Fakes against Room | `:core:data` `src/test` (`…core.data.contract`) | One contract class per repository kind with the cases of the spec; one subclass runs it against the fake, one against the Room repository ([ADR 0120](../07-decisions/0120-contract-tests-for-fakes-and-room-repositories.md)) |
 | Sync run | `:core:data` `src/test` | Robolectric, in-memory database, fake sync file (in memory). Never real cloud storage. |
 | Speed with a large operation | `:feature:hives`, `:feature:reminders`, `:core:data` `src/test` | The reference data of [large operations](../02-features/large-operations.md) (`ReferenceData` in `:core:testing`): lists under 300 ms, a sync without changes under 2 s, the main sync file under 4 MB and a year file under 2 MB with ten years; the fastest of several runs counts (LO-01–LO-03) |
 | ViewModels | `:feature:*` `src/test` | JUnit 6, fakes for repositories, Turbine for `StateFlow`, `kotlinx-coroutines-test` |
@@ -27,6 +28,7 @@ As of: 2026-11-13. Status: binding for the rules taken from the [requirements](.
 
 ## Test Doubles
 - Test doubles are hand-written fakes, for repositories, `Clock`, `IdGenerator` and the sync file. There is no mocking library.
+- A fake with business rules has a contract test that runs the same cases against the fake and the Room repository ([ADR 0120](../07-decisions/0120-contract-tests-for-fakes-and-room-repositories.md)). Done: apiaries, colonies.
 - Fakes live next to the tests that use them. When two modules need the same fake, it moves to `:core:testing` (repository fakes, test data, `MainDispatcherExtension`). A fake that the tests of `:core:model` need too (weather source, weather cache, error log) lies in the test fixtures of `:core:model` (`src/testFixtures`, package `core.testing`), because `:core:model` depends on no other module; `:core:testing` passes them on.
 
 ## Mandatory Test Lists

@@ -151,3 +151,4 @@ What else was considered and why it was not chosen.
 What becomes easier, what becomes harder, what follows from it.
 ```
 | [0119](0119-database-files-split-by-subject-area.md) | Files in `core/data/src/main` stay under 400 lines; entities, mappers, sync queries and migrations are split by subject area | accepted |
+| [0120](0120-contract-tests-for-fakes-and-room-repositories.md) | Contract tests run the same cases against a fake and its Room repository | accepted |
