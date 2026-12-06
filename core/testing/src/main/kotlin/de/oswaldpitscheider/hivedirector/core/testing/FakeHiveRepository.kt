@@ -4,6 +4,7 @@ import de.oswaldpitscheider.hivedirector.core.model.Hive
 import de.oswaldpitscheider.hivedirector.core.model.HiveStatus
 import de.oswaldpitscheider.hivedirector.core.model.HiveStay
 import de.oswaldpitscheider.hivedirector.core.model.calculation.HiveStays
+import de.oswaldpitscheider.hivedirector.core.model.calculation.NaturalOrder
 import de.oswaldpitscheider.hivedirector.core.model.RecordMeta
 import de.oswaldpitscheider.hivedirector.core.model.repository.HiveRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.WriteResult
@@ -18,7 +19,7 @@ import java.time.LocalDate
 import java.util.UUID
 
 /**
- * In-memory hives with the repository rules HM-12 and HM-16. Not loaded until [hives] is set. A hive's apiary is
+ * In-memory hives in natural order of the number (LO-07) with the repository rules HM-12 and HM-16. Not loaded until [hives] is set. A hive's apiary is
  * the one given in [hives]; [migrate] changes it and records the stays like the real repository (WA-11, WA-12).
  */
 class FakeHiveRepository : HiveRepository {
@@ -31,7 +32,7 @@ class FakeHiveRepository : HiveRepository {
     var today: LocalDate = TODAY
 
     override fun observeAll(): Flow<List<Hive>> =
-        hives.filterNotNull().map { list -> list.sortedBy { it.number.value.lowercase() } }
+        hives.filterNotNull().map { list -> list.sortedWith(compareBy(NaturalOrder) { it.number.value }) }
 
     override fun observe(id: UUID): Flow<Hive?> = hives.filterNotNull().map { list -> list.find { it.meta.id == id } }
 
@@ -39,7 +40,12 @@ class FakeHiveRepository : HiveRepository {
         if (id != null && (id in deleted || hives.value.orEmpty().any { it.meta.id == id })) {
             return WriteResult.Rejected(setOf(ValidationError.HIVE_EXISTS))
         }
-        return save(input, testMeta(id ?: UUID.randomUUID()))
+        val result = save(input, testMeta(id ?: UUID.randomUUID()))
+        // WA-11: a new hive with an apiary stands there from today.
+        if (result is WriteResult.Saved && result.value.apiaryId != null) {
+            stays.value += HiveStay(testMeta(), result.value.meta.id, result.value.apiaryId!!, today)
+        }
+        return result
     }
 
     override suspend fun isDeleted(id: UUID): Boolean = id in deleted
@@ -52,7 +58,9 @@ class FakeHiveRepository : HiveRepository {
     }
 
     override fun observeStays(hiveId: UUID): Flow<List<HiveStay>> =
-        stays.map { list -> list.filter { it.hiveId == hiveId }.sortedByDescending { it.from } }
+        stays.map { list -> list.filter { it.hiveId == hiveId }
+            .sortedWith(compareByDescending<HiveStay> { it.from }.thenByDescending { it.to == null }.thenByDescending { it.to })
+    }
 
     override fun observeAllStays(): Flow<List<HiveStay>> = stays
 
@@ -78,6 +86,7 @@ class FakeHiveRepository : HiveRepository {
         if (ids.any { id -> hives.value.orEmpty().none { it.meta.id == id } }) return WriteResult.NotFound
         if (ids.any { it in occupied }) return WriteResult.Rejected(setOf(ValidationError.HIVE_OCCUPIED))
         deleted += ids
+        stays.value = stays.value.filterNot { it.hiveId in ids }
         hives.value = hives.value.orEmpty().filterNot { it.meta.id in ids }
         return WriteResult.Saved(Unit)
     }
