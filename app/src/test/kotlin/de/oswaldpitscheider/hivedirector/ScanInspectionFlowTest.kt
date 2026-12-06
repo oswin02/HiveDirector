@@ -116,7 +116,8 @@ class ScanInspectionFlowTest {
         composeRule.onAllNodes(hasText(text(InspectionsR.string.inspections_add)) and hasClickAction()).onFirst().performClick()
 
         composeRule.waitForText(text(InspectionsR.string.inspections_strength))
-        composeRule.onNode(hasText("Linde")).assertExists()
+        // The form shows its labels before Room has delivered the colony; wait for the name instead of asserting at once (#282).
+        composeRule.waitForText("Linde")
         composeRule.onAllNodes(hasText("3") and hasClickAction()).onFirst().performClick()
         composeRule.onNode(hasText(text(UiR.string.core_ui_save))).performScrollTo().performClick()
 
