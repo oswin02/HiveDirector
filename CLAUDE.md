@@ -19,6 +19,7 @@ Android app for beekeeping (Kotlin/Gradle).
 - Compose UI tests exist only for the MVP flows (record an inspection, create a colony, set a reminder, print labels). They are introduced together with the respective screen. Exceptions: the screenshot test, and small tests for criteria about what a screen or component shows that a ViewModel test cannot check (e.g. a colour or a title bar).
 - Sync is tested against a fake file, not against real cloud storage.
 - Code takes the time from the `Clock`, never from `now()` or `System.currentTimeMillis()`; `python3 tools/test_clock_rule.py` checks the main sources and the screenshot tour, whose data starts from a fixed day ([ADR 0114](docs/07-decisions/0114-less-repository-growth.md)).
+- In a test class with a Compose rule, no `runBlocking`: write test data with `composeRule.seed { … }` ([ADR 0116](docs/07-decisions/0116-time-limit-for-tests.md)); `python3 tools/compose-blocking-check.py` checks it.
 - The build must pass with `./gradlew test` before a task counts as done.
 
 ## Saving Tokens

@@ -8,6 +8,8 @@ As of: 2026-11-13. Status: binding for the rules taken from the [requirements](.
 - Every acceptance criterion in [`02-features/`](../02-features/) gets at least one test that names its ID, e.g. `` fun `HM-11 hive number with pipe is rejected`() `` or a comment `// HM-11`.
 - A work step is done only when `./gradlew test` passes.
 - No test needs an emulator or a device.
+- Every test task has a time limit of 20 minutes, set once in `build-logic` ([ADR 0116](../07-decisions/0116-time-limit-for-tests.md)).
+- A test class with a Compose rule never uses `runBlocking`: it blocks the main thread that the app needs. Test data goes in with `composeRule.seed { … }`. `python3 tools/compose-blocking-check.py` lists violations; the CI runs it in the `test` job.
 
 ## Test Types per Layer
 | What | Where | How |

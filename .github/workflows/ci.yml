@@ -70,6 +70,10 @@ jobs:
       - name: Check the acceptance criteria
         run: python3 tools/criteria-check.py
 
+      # Compose tests never block the main thread with runBlocking (ADR 0116).
+      - name: Check the Compose tests
+        run: python3 tools/compose-blocking-check.py
+
       - name: Run tool tests
         run: python3 -m unittest discover -s tools
 

@@ -9,6 +9,7 @@ import org.gradle.kotlin.dsl.getByType
 import org.gradle.kotlin.dsl.withType
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import org.jetbrains.kotlin.gradle.tasks.KotlinJvmCompile
+import java.time.Duration
 
 /** Shared SDK and JVM levels for all modules. */
 object ProjectConfig {
@@ -32,6 +33,8 @@ internal fun Project.configureKotlinJvmTarget() {
 internal fun Project.configureUnitTesting() {
     tasks.withType<Test>().configureEach {
         useJUnitPlatform()
+        // A hanging test must fail long before the job limit of the CI (ADR 0116).
+        timeout.set(Duration.ofMinutes(20))
         // Many tests expect German number formats ("1,5"); the language of the machine must not decide (the CI is English).
         systemProperty("user.language", "de")
         systemProperty("user.country", "DE")

@@ -25,7 +25,6 @@ import de.oswaldpitscheider.hivedirector.navigation.BusinessStartState
 import de.oswaldpitscheider.hivedirector.navigation.BusinessStartViewModel
 import de.oswaldpitscheider.hivedirector.navigation.NavArea
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -68,7 +67,7 @@ class BusinessStartTest {
     }
 
     @Test
-    fun `BU-15 a business folder without a sync for more than 14 days gives the start page a hint with the date of its last state`() = runBlocking {
+    fun `BU-15 a business folder without a sync for more than 14 days gives the start page a hint with the date of its last state`() = composeRule.seed {
         val last = TEST_CLOCK.now().minus(java.time.Duration.ofDays(15))
         val settings = FakeSettingsRepository().apply {
             businessFolder.value = "content://business"
@@ -94,7 +93,7 @@ class BusinessStartTest {
     }
 
     @Test
-    fun `BU-13 without a connected business folder the start page says so, with it it does not`() = runBlocking {
+    fun `BU-13 without a connected business folder the start page says so, with it it does not`() = composeRule.seed {
         val settings = FakeSettingsRepository().apply { businessFolder.value = null }
         val viewModel = BusinessStartViewModel(settings, TEST_CLOCK, FakeStockRepository())
 
@@ -143,7 +142,7 @@ class BusinessStartTest {
     }
 
     @Test
-    fun `ST-10 the start page counts the active items at or below their minimum`() = runBlocking {
+    fun `ST-10 the start page counts the active items at or below their minimum`() = composeRule.seed {
         val stock = FakeStockRepository()
         val viewModel = BusinessStartViewModel(FakeSettingsRepository(), TEST_CLOCK, stock)
         stock.items.value = listOf(stockItem("Glas", minimumMilli = 10_000), stockItem("Deckel", minimumMilli = 5_000), stockItem("Alt", minimumMilli = 1_000, active = false))
@@ -170,7 +169,7 @@ class BusinessStartTest {
     }
 
     @Test
-    fun `BU-02 ST-06 the stock choice of a filling follows the view`() = runBlocking {
+    fun `BU-02 ST-06 the stock choice of a filling follows the view`() = composeRule.seed {
         val view = FakeViewMode(extended = false)
         val extended = ExtendedViewViewModel(view)
 
