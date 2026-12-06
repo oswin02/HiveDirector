@@ -86,14 +86,14 @@ The exact versions live in [`gradle/libs.versions.toml`](../../gradle/libs.versi
 Command-line builds need `JAVA_HOME` (JDK 17 or newer, e.g. Android Studio's bundled JBR) and `ANDROID_HOME` (Android SDK with platform 37).
 
 ## Continuous Integration
-[`.github/workflows/ci.yml`](../../.github/workflows/ci.yml) runs `./gradlew test` and `./gradlew lintDebug` on GitHub Actions: nightly when `main` changed, in every release and when started by hand ([ADR 0012](../07-decisions/0012-github-actions-ci.md), [ADR 0095](../07-decisions/0095-ci-nightly-on-release-and-manually.md)):
+[`.github/workflows/ci.yml`](../../.github/workflows/ci.yml) runs `./gradlew test` and `./gradlew lintDebug` on GitHub Actions: nightly when `main` changed, in every release and when started by hand ([ADR 0012](../07-decisions/0012-github-actions-ci.md), [ADR 0095](../07-decisions/0095-ci-nightly-on-release-and-manually.md)). The work runs in three parallel jobs with limits of their own, `test`, `lint` and `bundle` ([ADR 0115](../07-decisions/0115-ci-in-three-parallel-jobs.md)):
 
 - Ubuntu runner with its preinstalled Android SDK; no `local.properties` and no secrets.
 - JDK 25 (Temurin) for the pinned Gradle daemon JVM; bytecode still targets 17.
 - Gradle cache and wrapper validation through `gradle/actions/setup-gradle`.
-- Android lint with `./gradlew lintDebug --continue`: an error fails the build, warnings do not. It catches calls to APIs missing on the minimum Android version, which the tests on newer API levels do not.
-- Tests of the helper scripts in `tools/` with `python3 -m unittest discover -s tools`.
-- Builds the release App Bundle with R8, unsigned, and checks it with `tools/dex-check.py` ([ADR 0111](../07-decisions/0111-r8-for-the-release-build.md)).
+- Job `lint`: Android lint with `./gradlew lintDebug --continue`: an error fails the build, warnings do not. It catches calls to APIs missing on the minimum Android version, which the tests on newer API levels do not.
+- Job `test` also runs the manual check and the tests of the helper scripts in `tools/` with `python3 -m unittest discover -s tools`.
+- Job `bundle` builds the release App Bundle with R8, unsigned, without the release lint (job `lint` covers it), and checks it with `tools/dex-check.py` ([ADR 0111](../07-decisions/0111-r8-for-the-release-build.md)).
 - Test and lint reports uploaded as an artifact when the build fails.
 
 ## Release Signing

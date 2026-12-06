@@ -121,6 +121,7 @@ Each file records one decision that shaped the project, with the alternatives th
 | [0112](0112-rearing-series-with-ordinary-tasks.md) | A rearing series plans with ordinary tasks; a mating nuc is no colony | accepted |
 | [0113](0113-mating-stations-entered-by-hand.md) | Mating stations are records entered by hand | accepted |
 | [0114](0114-less-repository-growth.md) | The manual PDFs are built in the release and not committed; the screenshot tour runs on a fixed day with fixed IDs; code takes the time from the `Clock` | accepted, changes 0079 and 0020 |
+| [0115](0115-ci-in-three-parallel-jobs.md) | The CI runs tests, lint and the release bundle with R8 as three parallel jobs with limits of their own | accepted, changes 0095 |
 
 ## Writing a New Record
 - File name: `NNNN-short-title.md`, numbered in order. Numbers are never reused.
