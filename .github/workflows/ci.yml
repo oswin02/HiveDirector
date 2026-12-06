@@ -74,6 +74,10 @@ jobs:
       - name: Check the Compose tests
         run: python3 tools/compose-blocking-check.py
 
+      # Files in core/data stay short (ADR 0119).
+      - name: Check the file sizes
+        run: python3 tools/file-size-check.py
+
       - name: Run tool tests
         run: python3 -m unittest discover -s tools
 

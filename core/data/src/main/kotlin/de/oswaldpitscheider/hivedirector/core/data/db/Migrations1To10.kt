@@ -1,0 +1,201 @@
+package de.oswaldpitscheider.hivedirector.core.data.db
+
+import androidx.room.migration.Migration
+import androidx.sqlite.db.SupportSQLiteDatabase
+import de.oswaldpitscheider.hivedirector.core.model.calculation.HiveStays
+import de.oswaldpitscheider.hivedirector.core.model.calculation.HiveTypePrefixes
+import java.time.Instant
+import java.time.ZoneOffset
+import java.util.UUID
+
+// The migrations of versions 1 to 10, unchanged (ADR 0119).
+
+/** LO-08: a colony's name becomes optional. SQLite cannot drop NOT NULL, so the table is rebuilt. */
+internal val MIGRATION_1_2 = object : Migration(1, 2) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL(
+            "CREATE TABLE `colony_new` (`name` TEXT, `origin` TEXT, `originNotes` TEXT, `queenYear` INTEGER, " +
+                "`queenMarked` INTEGER, `queenNotes` TEXT, `status` TEXT NOT NULL, `inspectionIntervalDays` INTEGER, " +
+                "`notes` TEXT, `id` TEXT NOT NULL, `version` INTEGER NOT NULL, `updatedAt` INTEGER NOT NULL, " +
+                "`updatedBy` TEXT NOT NULL, `deletedAt` INTEGER, `syncedVersion` INTEGER, PRIMARY KEY(`id`))",
+        )
+        db.execSQL("INSERT INTO `colony_new` SELECT * FROM `colony`")
+        db.execSQL("DROP TABLE `colony`")
+        db.execSQL("ALTER TABLE `colony_new` RENAME TO `colony`")
+    }
+}
+
+/** WA-01 to WA-03: reminders become tasks with an apiary and a person; persons; the person of inspections and treatments. */
+internal val MIGRATION_2_3 = object : Migration(2, 3) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("ALTER TABLE `reminder` RENAME TO `task`")
+        db.execSQL("DROP INDEX IF EXISTS `index_reminder_colonyId`")
+        db.execSQL("ALTER TABLE `task` ADD COLUMN `apiaryId` TEXT")
+        db.execSQL("ALTER TABLE `task` ADD COLUMN `personId` TEXT")
+        db.execSQL("CREATE INDEX IF NOT EXISTS `index_task_colonyId` ON `task` (`colonyId`)")
+        db.execSQL("CREATE INDEX IF NOT EXISTS `index_task_apiaryId` ON `task` (`apiaryId`)")
+        db.execSQL("CREATE INDEX IF NOT EXISTS `index_task_personId` ON `task` (`personId`)")
+        db.execSQL("ALTER TABLE `inspection` ADD COLUMN `personId` TEXT")
+        db.execSQL("ALTER TABLE `treatment` ADD COLUMN `personId` TEXT")
+        db.execSQL("CREATE INDEX IF NOT EXISTS `index_inspection_personId` ON `inspection` (`personId`)")
+        db.execSQL("CREATE INDEX IF NOT EXISTS `index_treatment_personId` ON `treatment` (`personId`)")
+        db.execSQL(
+            "CREATE TABLE IF NOT EXISTS `person` (`name` TEXT NOT NULL, `active` INTEGER NOT NULL, `id` TEXT NOT NULL, " +
+                "`version` INTEGER NOT NULL, `updatedAt` INTEGER NOT NULL, `updatedBy` TEXT NOT NULL, `deletedAt` INTEGER, " +
+                "`syncedVersion` INTEGER, PRIMARY KEY(`id`))",
+        )
+    }
+}
+
+/**
+ * WA-11: the apiary of each live hive becomes an open stay from the day of its last change, with the id the
+ * sync upgrade gives it too; the hive table loses `apiaryId` (rebuilt, as SQLite cannot drop a column).
+ */
+internal val MIGRATION_3_4 = object : Migration(3, 4) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL(
+            "CREATE TABLE IF NOT EXISTS `hive_stay` (`hiveId` TEXT NOT NULL, `apiaryId` TEXT NOT NULL, `fromDate` TEXT NOT NULL, " +
+                "`toDate` TEXT, `id` TEXT NOT NULL, `version` INTEGER NOT NULL, `updatedAt` INTEGER NOT NULL, " +
+                "`updatedBy` TEXT NOT NULL, `deletedAt` INTEGER, `syncedVersion` INTEGER, PRIMARY KEY(`id`))",
+        )
+        db.execSQL("CREATE INDEX IF NOT EXISTS `index_hive_stay_hiveId` ON `hive_stay` (`hiveId`)")
+        db.execSQL("CREATE INDEX IF NOT EXISTS `index_hive_stay_apiaryId` ON `hive_stay` (`apiaryId`)")
+        db.query("SELECT id, apiaryId, updatedAt, updatedBy FROM hive WHERE apiaryId IS NOT NULL AND deletedAt IS NULL").use { rows ->
+            while (rows.moveToNext()) {
+                val hiveId = rows.getString(0)
+                val from = Instant.ofEpochMilli(rows.getLong(2)).atZone(ZoneOffset.UTC).toLocalDate()
+                db.execSQL(
+                    "INSERT INTO hive_stay (hiveId, apiaryId, fromDate, toDate, id, version, updatedAt, updatedBy) " +
+                        "VALUES (?, ?, ?, NULL, ?, 1, ?, ?)",
+                    arrayOf<Any>(hiveId, rows.getString(1), from.toString(), HiveStays.convertedStayId(UUID.fromString(hiveId)).toString(), rows.getLong(2), rows.getString(3)),
+                )
+            }
+        }
+        db.execSQL(
+            "CREATE TABLE `hive_new` (`number` TEXT NOT NULL, `name` TEXT, `status` TEXT NOT NULL, `notes` TEXT, `id` TEXT NOT NULL, " +
+                "`version` INTEGER NOT NULL, `updatedAt` INTEGER NOT NULL, `updatedBy` TEXT NOT NULL, `deletedAt` INTEGER, " +
+                "`syncedVersion` INTEGER, PRIMARY KEY(`id`))",
+        )
+        db.execSQL(
+            "INSERT INTO `hive_new` SELECT number, name, status, notes, id, version, updatedAt, updatedBy, deletedAt, syncedVersion FROM `hive`",
+        )
+        db.execSQL("DROP TABLE `hive`")
+        db.execSQL("ALTER TABLE `hive_new` RENAME TO `hive`")
+    }
+}
+
+/** HT-01, HT-04: hives get a type, all of them empty; the own hive types of the operation. */
+internal val MIGRATION_4_5 = object : Migration(4, 5) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("ALTER TABLE `hive` ADD COLUMN `type` TEXT")
+        db.execSQL("ALTER TABLE `hive` ADD COLUMN `ownTypeId` TEXT")
+        db.execSQL(
+            "CREATE TABLE IF NOT EXISTS `own_hive_type` (`name` TEXT NOT NULL, `colour` TEXT NOT NULL, `id` TEXT NOT NULL, `version` INTEGER NOT NULL, " +
+                "`updatedAt` INTEGER NOT NULL, `updatedBy` TEXT NOT NULL, `deletedAt` INTEGER, `syncedVersion` INTEGER, PRIMARY KEY(`id`))",
+        )
+    }
+}
+
+/** TP-01: the templates. */
+internal val MIGRATION_5_6 = object : Migration(5, 6) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL(
+            "CREATE TABLE IF NOT EXISTS `template` (`kind` TEXT NOT NULL, `name` TEXT NOT NULL, `position` INTEGER NOT NULL, " +
+                "`quickAction` INTEGER NOT NULL, `product` TEXT, `dose` TEXT, `lengthDays` INTEGER, `withdrawalDays` INTEGER, " +
+                "`title` TEXT, `dueInDays` INTEGER, `personId` TEXT, `strength` INTEGER, `broodFrames` INTEGER, `eggsSeen` INTEGER, " +
+                "`openBroodSeen` INTEGER, `cappedBroodSeen` INTEGER, `queenSeen` INTEGER, `queenCells` TEXT, " +
+                "`queenlessSuspected` INTEGER, `foodStores` INTEGER, `notes` TEXT, `id` TEXT NOT NULL, `version` INTEGER NOT NULL, " +
+                "`updatedAt` INTEGER NOT NULL, `updatedBy` TEXT NOT NULL, `deletedAt` INTEGER, `syncedVersion` INTEGER, PRIMARY KEY(`id`))",
+        )
+    }
+}
+
+/** HT-11, HT-12, HV-20: the settings of the predefined hive types, and removal and comb weight of the own ones. */
+internal val MIGRATION_6_7 = object : Migration(6, 7) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("ALTER TABLE `own_hive_type` ADD COLUMN `removalAllowed` INTEGER NOT NULL DEFAULT 1")
+        db.execSQL("ALTER TABLE `own_hive_type` ADD COLUMN `combWeightGrams` INTEGER")
+        db.execSQL("ALTER TABLE `harvest_batch` ADD COLUMN `containerId` TEXT")
+        db.execSQL("ALTER TABLE `harvest_batch` ADD COLUMN `emptiedOn` TEXT")
+        db.execSQL(
+            "CREATE TABLE IF NOT EXISTS `harvest_container` (`name` TEXT NOT NULL, `id` TEXT NOT NULL, `version` INTEGER NOT NULL, " +
+                "`updatedAt` INTEGER NOT NULL, `updatedBy` TEXT NOT NULL, `deletedAt` INTEGER, `syncedVersion` INTEGER, PRIMARY KEY(`id`))",
+        )
+        db.execSQL(
+            "CREATE TABLE IF NOT EXISTS `hive_type_setting` (`code` TEXT NOT NULL, `name` TEXT, `colour` TEXT, `removalAllowed` INTEGER, " +
+                "`combWeightGrams` INTEGER, `id` TEXT NOT NULL, `version` INTEGER NOT NULL, `updatedAt` INTEGER NOT NULL, " +
+                "`updatedBy` TEXT NOT NULL, `deletedAt` INTEGER, `syncedVersion` INTEGER, PRIMARY KEY(`id`))",
+        )
+        db.execSQL(
+            "CREATE TABLE IF NOT EXISTS `harvest_removal` (`colonyId` TEXT NOT NULL, `date` TEXT NOT NULL, `combs` INTEGER, " +
+                "`amountGrams` INTEGER, `amountEntered` INTEGER NOT NULL, `honeyType` TEXT, `personId` TEXT, `extractionId` TEXT, " +
+                "`id` TEXT NOT NULL, `version` INTEGER NOT NULL, `updatedAt` INTEGER NOT NULL, `updatedBy` TEXT NOT NULL, " +
+                "`deletedAt` INTEGER, `syncedVersion` INTEGER, PRIMARY KEY(`id`))",
+        )
+        db.execSQL(
+            "CREATE TABLE IF NOT EXISTS `harvest_extraction` (`batchId` TEXT NOT NULL, `date` TEXT NOT NULL, `personId` TEXT, " +
+                "`amountGrams` INTEGER NOT NULL, `id` TEXT NOT NULL, `version` INTEGER NOT NULL, `updatedAt` INTEGER NOT NULL, " +
+                "`updatedBy` TEXT NOT NULL, `deletedAt` INTEGER, `syncedVersion` INTEGER, PRIMARY KEY(`id`))",
+        )
+    }
+}
+
+/**
+ * HT-13, HT-14, HV-28, HV-29: label size and prefix of the types, the container types; own types get a prefix
+ * from their name. ADR 0017: the reference columns since version 5 get the indices they missed.
+ */
+internal val MIGRATION_7_8 = object : Migration(7, 8) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("ALTER TABLE `own_hive_type` ADD COLUMN `prefix` TEXT NOT NULL DEFAULT ''")
+        db.execSQL("ALTER TABLE `own_hive_type` ADD COLUMN `labelWidthMm` INTEGER")
+        db.execSQL("ALTER TABLE `own_hive_type` ADD COLUMN `labelHeightMm` INTEGER")
+        // Kotlin capitals, because SQLite's UPPER changes ASCII letters only.
+        val names = db.query("SELECT id, name FROM own_hive_type").use { cursor ->
+            buildList { while (cursor.moveToNext()) add(cursor.getString(0) to cursor.getString(1)) }
+        }
+        names.forEach { (id, name) -> db.execSQL("UPDATE `own_hive_type` SET `prefix` = ? WHERE `id` = ?", arrayOf(HiveTypePrefixes.suggest(name), id)) }
+        db.execSQL("ALTER TABLE `hive_type_setting` ADD COLUMN `prefix` TEXT")
+        db.execSQL("ALTER TABLE `hive_type_setting` ADD COLUMN `labelWidthMm` INTEGER")
+        db.execSQL("ALTER TABLE `hive_type_setting` ADD COLUMN `labelHeightMm` INTEGER")
+        db.execSQL("ALTER TABLE `harvest_container` ADD COLUMN `typeId` TEXT")
+        db.execSQL(
+            "CREATE TABLE IF NOT EXISTS `container_type` (`name` TEXT NOT NULL, `prefix` TEXT NOT NULL, `labelWidthMm` INTEGER, " +
+                "`labelHeightMm` INTEGER, `id` TEXT NOT NULL, `version` INTEGER NOT NULL, `updatedAt` INTEGER NOT NULL, " +
+                "`updatedBy` TEXT NOT NULL, `deletedAt` INTEGER, `syncedVersion` INTEGER, PRIMARY KEY(`id`))",
+        )
+        listOf(
+            "hive" to "ownTypeId", "harvest_batch" to "containerId", "harvest_container" to "typeId",
+            "harvest_extraction" to "batchId", "harvest_extraction" to "personId", "harvest_removal" to "colonyId",
+            "harvest_removal" to "personId", "harvest_removal" to "extractionId", "template" to "personId",
+        ).forEach { (table, column) -> db.execSQL("CREATE INDEX IF NOT EXISTS `index_${table}_$column` ON `$table` (`$column`)") }
+    }
+}
+
+/** HV-30: a task can name a honey container. */
+internal val MIGRATION_8_9 = object : Migration(8, 9) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("ALTER TABLE `task` ADD COLUMN `containerId` TEXT")
+        db.execSQL("CREATE INDEX IF NOT EXISTS `index_task_containerId` ON `task` (`containerId`)")
+    }
+}
+
+/** AT-01, TR-01, TR-03: attachments and medicine purchases; a treatment can name a purchase. */
+internal val MIGRATION_9_10 = object : Migration(9, 10) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("ALTER TABLE `treatment` ADD COLUMN `purchaseId` TEXT")
+        db.execSQL("CREATE INDEX IF NOT EXISTS `index_treatment_purchaseId` ON `treatment` (`purchaseId`)")
+        db.execSQL(
+            "CREATE TABLE IF NOT EXISTS `attachment` (`inspectionId` TEXT, `purchaseId` TEXT, `kind` TEXT NOT NULL, `hash` TEXT NOT NULL, " +
+                "`mimeType` TEXT NOT NULL, `sizeBytes` INTEGER NOT NULL, `fileName` TEXT, `position` INTEGER NOT NULL, `id` TEXT NOT NULL, " +
+                "`version` INTEGER NOT NULL, `updatedAt` INTEGER NOT NULL, `updatedBy` TEXT NOT NULL, `deletedAt` INTEGER, " +
+                "`syncedVersion` INTEGER, PRIMARY KEY(`id`))",
+        )
+        db.execSQL("CREATE INDEX IF NOT EXISTS `index_attachment_inspectionId` ON `attachment` (`inspectionId`)")
+        db.execSQL("CREATE INDEX IF NOT EXISTS `index_attachment_purchaseId` ON `attachment` (`purchaseId`)")
+        db.execSQL(
+            "CREATE TABLE IF NOT EXISTS `medicine_purchase` (`product` TEXT NOT NULL, `activeIngredient` TEXT, `batchNumber` TEXT, " +
+                "`purchasedOn` TEXT NOT NULL, `supplier` TEXT, `quantity` TEXT, `notes` TEXT, `id` TEXT NOT NULL, `version` INTEGER NOT NULL, " +
+                "`updatedAt` INTEGER NOT NULL, `updatedBy` TEXT NOT NULL, `deletedAt` INTEGER, `syncedVersion` INTEGER, PRIMARY KEY(`id`))",
+        )
+    }
+}

@@ -46,6 +46,7 @@ Measured on demand, not in every build ([ADR 0065](../07-decisions/0065-coverage
 
 - `./gradlew coverageReport -Pcoverage` runs the JVM and Robolectric tests with JaCoCo and writes a report per module to `build/reports/coverage/`; `python3 tools/coverage-summary.py` prints line and branch coverage per module.
 - `python3 tools/module-check.py` fails when a dependency rule of the architecture is broken (BU-03, [ADR 0073](../07-decisions/0073-dependency-rules-are-checked-in-the-build.md)); its tests run with the others of `tools/`.
+- `python3 tools/file-size-check.py` fails when a file in `core/data/src/main` is longer than 400 lines ([ADR 0119](../07-decisions/0119-database-files-split-by-subject-area.md)); the CI runs it in the `test` job.
 - `python3 tools/criteria-check.py` lists the acceptance criteria without a test named with their ID, and IDs in tests that no document has. The CI runs it in the `test` job and fails when it lists a problem; the tool tests also run it against the repository.
 - No threshold fails the build. At the end of a milestone, uncovered business logic in `core/model`, `core/data` and the ViewModels gets a test or an issue; screens are covered by the flow tests and the screenshot test.
 

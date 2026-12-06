@@ -34,6 +34,9 @@ class CiWorkflowTest(unittest.TestCase):
     def test_the_test_job_fails_when_a_criterion_has_no_test(self):
         self.assertIn("python3 tools/criteria-check.py", self.jobs()["test"])
 
+    def test_the_test_job_checks_the_file_sizes(self):
+        self.assertIn("python3 tools/file-size-check.py", self.jobs()["test"])
+
     def test_the_bundle_does_not_run_lint_again(self):
         self.assertIn("-x lintVitalRelease", self.jobs()["bundle"])
 
