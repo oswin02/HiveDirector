@@ -104,6 +104,8 @@ class FakeStockRepository : StockRepository {
 
     override suspend fun updateBooking(id: UUID, input: StockBookingInput): WriteResult<StockBooking> {
         val existing = bookings.value.find { it.meta.id == id } ?: return WriteResult.NotFound
+        // ST-12: a booking an expense made changes with the expense.
+        if (id in fromExpense) return WriteResult.Rejected(setOf(ValidationError.STOCK_BOOKING_FROM_EXPENSE))
         val unit = items.value.find { it.meta.id == existing.itemId }?.unit ?: return WriteResult.NotFound
         return when (val result = input.copy(itemId = existing.itemId).toEntity(existing.meta.touch(CHANGED_AT, TEST_DEVICE), unit, TODAY)) {
             is Validated.Invalid -> WriteResult.Rejected(result.errors)
@@ -116,6 +118,7 @@ class FakeStockRepository : StockRepository {
 
     override suspend fun deleteBooking(id: UUID): WriteResult<Unit> {
         if (bookings.value.none { it.meta.id == id }) return WriteResult.NotFound
+        if (id in fromExpense) return WriteResult.Rejected(setOf(ValidationError.STOCK_BOOKING_FROM_EXPENSE))
         bookings.value = bookings.value.filterNot { it.meta.id == id }
         return WriteResult.Saved(Unit)
     }

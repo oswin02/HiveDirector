@@ -11,6 +11,7 @@ import de.oswaldpitscheider.hivedirector.core.model.repository.ExpenseStock
 import de.oswaldpitscheider.hivedirector.core.model.repository.WriteResult
 import de.oswaldpitscheider.hivedirector.core.model.validation.BookingInput
 import de.oswaldpitscheider.hivedirector.core.model.validation.BookingSubcategoryInput
+import de.oswaldpitscheider.hivedirector.core.model.validation.StockBookingInput
 import de.oswaldpitscheider.hivedirector.core.model.validation.Validated
 import de.oswaldpitscheider.hivedirector.core.model.validation.ValidationError
 import kotlinx.coroutines.flow.Flow
@@ -54,7 +55,10 @@ class FakeBookingRepository(private val stock: FakeStockRepository = FakeStockRe
                     WriteResult.Rejected(errors)
                 } else {
                     bookings.value = bookings.value + result.value
-                    if (expenseStock != null && stockMeta != null) stock.bookings.value += StockBooking(stockMeta, expenseStock.itemId, input.date, expenseStock.quantityMilli, StockReason.PURCHASE)
+                    if (expenseStock != null && stockMeta != null) {
+                        stock.bookings.value += StockBooking(stockMeta, expenseStock.itemId, input.date, expenseStock.quantityMilli, StockReason.PURCHASE)
+                        stock.fromExpense += stockMeta.id
+                    }
                     WriteResult.Saved(result.value)
                 }
         }
@@ -73,7 +77,11 @@ class FakeBookingRepository(private val stock: FakeStockRepository = FakeStockRe
                 } else {
                     bookings.value = bookings.value.map { if (it.meta.id == id) result.value else it }
                     stock.bookings.value = stock.bookings.value.filterNot { it.meta.id == oldStockId }
-                    if (expenseStock != null && stockMeta != null) stock.bookings.value += StockBooking(stockMeta, expenseStock.itemId, input.date, expenseStock.quantityMilli, StockReason.PURCHASE)
+                    oldStockId?.let { stock.fromExpense -= it }
+                    if (expenseStock != null && stockMeta != null) {
+                        stock.bookings.value += StockBooking(stockMeta, expenseStock.itemId, input.date, expenseStock.quantityMilli, StockReason.PURCHASE)
+                        stock.fromExpense += stockMeta.id
+                    }
                     WriteResult.Saved(result.value)
                 }
         }
@@ -83,6 +91,7 @@ class FakeBookingRepository(private val stock: FakeStockRepository = FakeStockRe
         val existing = bookings.value.find { it.meta.id == id } ?: return WriteResult.NotFound
         bookings.value = bookings.value.filterNot { it.meta.id == id }
         stock.bookings.value = stock.bookings.value.filterNot { it.meta.id == existing.stockBookingId }
+        existing.stockBookingId?.let { stock.fromExpense -= it }
         deleted += id
         return WriteResult.Saved(Unit)
     }
@@ -125,7 +134,14 @@ class FakeBookingRepository(private val stock: FakeStockRepository = FakeStockRe
             if (input.type != BookingType.EXPENSE || input.category !in setOf(BookingCategory.MATERIAL, BookingCategory.FEED, BookingCategory.TREATMENT)) {
                 add(ValidationError.EXPENSE_STOCK_NOT_ALLOWED)
             }
-            if (stock.items.value.none { it.meta.id == expenseStock.itemId }) add(ValidationError.STOCK_ITEM_NOT_FOUND)
+            val item = stock.items.value.find { it.meta.id == expenseStock.itemId }
+            if (item == null) {
+                add(ValidationError.STOCK_ITEM_NOT_FOUND)
+            } else {
+                // ST-05: the quantity follows the rules of a stock booking in the unit of the item.
+                val booking = StockBookingInput(item.meta.id, input.date, expenseStock.quantityMilli, StockReason.PURCHASE).toEntity(testMeta(), item.unit, TODAY)
+                if (booking is Validated.Invalid) addAll(booking.errors - ValidationError.DATE_IN_FUTURE)
+            }
         }
     }
 
