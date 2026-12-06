@@ -71,6 +71,7 @@ The exact versions live in [`gradle/libs.versions.toml`](../../gradle/libs.versi
 | `hivedirector.android.feature` | For `feature/*`: the library, Compose and Hilt plugins above, the namespace from the module name, Navigation 3 (`api`), the Compose lifecycle runtime and the Hilt ViewModel for Compose. Dependencies on other modules stay in the module's build file ([ADR 0106](../07-decisions/0106-convention-plugin-for-feature-modules.md)). |
 
 - SDK and JVM levels are defined once in `ProjectConfig` in `build-logic`.
+- Kotlin compiler warnings fail the build (`allWarningsAsErrors`), and test compilations opt in to `ExperimentalCoroutinesApi`, both set once in `build-logic` ([ADR 0117](../07-decisions/0117-compiler-warnings-fail-the-build.md)).
 - All Android test tasks run on the JUnit Platform; Robolectric gets `--add-exports`/`--add-opens` for `java.base/jdk.internal.access`.
 - `gradle.properties`: configuration cache and build cache on, non-transitive R classes, memory sized for an 8 GB machine. No secrets.
 

@@ -91,7 +91,7 @@ class WeatherViewModelTest {
         assertEquals(LocalDate.of(2026, 6, 9), card.asOf)
         assertNull(card.currentBloom)
         assertEquals(BloomPlant.FORSYTHIA, card.nextBloom!!.plant)
-        assertEquals(62.5, card.nextBloom!!.toGo!!, 1e-9)
+        assertEquals(62.5, card.nextBloom.toGo!!, 1e-9)
         assertEquals(0, card.daysWithoutData)
     }
 
@@ -105,9 +105,9 @@ class WeatherViewModelTest {
 
         val card = vm.card()
         assertEquals(BloomPlant.CHERRY, card.currentBloom!!.plant)
-        assertEquals(LocalDate.of(2026, 5, 3), card.currentBloom!!.reachedOn)
+        assertEquals(LocalDate.of(2026, 5, 3), card.currentBloom.reachedOn)
         assertEquals(BloomPlant.APPLE_DANDELION, card.nextBloom!!.plant)
-        assertEquals(12.5, card.nextBloom!!.toGo!!, 1e-9)
+        assertEquals(12.5, card.nextBloom.toGo!!, 1e-9)
     }
 
     @Test
@@ -120,7 +120,7 @@ class WeatherViewModelTest {
 
         val card = vm.card()
         assertEquals(BloomPlant.APPLE_DANDELION, card.currentBloom!!.plant)
-        assertEquals(LocalDate.of(2026, 4, 3), card.currentBloom!!.reachedOn)
+        assertEquals(LocalDate.of(2026, 4, 3), card.currentBloom.reachedOn)
         assertNull(card.nextBloom)
     }
 
@@ -198,7 +198,7 @@ class WeatherViewModelTest {
 
         // At the third request two steps (10 days) have arrived.
         assertEquals(FetchProgress(2, 32), seen!!.loading!!.progress)
-        assertEquals(LocalDate.of(2026, 1, 10), seen!!.asOf)
+        assertEquals(LocalDate.of(2026, 1, 10), seen.asOf)
         assertNull(vm.card().loading)
     }
 

@@ -26,6 +26,12 @@ internal val Project.libs: VersionCatalog
 internal fun Project.configureKotlinJvmTarget() {
     tasks.withType<KotlinJvmCompile>().configureEach {
         compilerOptions.jvmTarget.set(ProjectConfig.JVM_TARGET)
+        // A warning is fixed or suppressed narrowly, never left (ADR 0117).
+        compilerOptions.allWarningsAsErrors.set(true)
+        // The test scheduler of kotlinx-coroutines-test is experimental API; only tests opt in, once here.
+        if (name.contains("test", ignoreCase = true)) {
+            compilerOptions.optIn.add("kotlinx.coroutines.ExperimentalCoroutinesApi")
+        }
     }
 }
 

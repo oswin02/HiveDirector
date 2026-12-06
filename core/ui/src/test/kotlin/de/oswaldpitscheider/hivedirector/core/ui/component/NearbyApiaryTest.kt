@@ -32,7 +32,7 @@ class NearbyApiaryTest {
 
     private fun show(count: Int) = composeRule.setContent {
         CompositionLocalProvider(LocalNearbyApiaryFinder provides finder) {
-            ApiaryPickerField("Apiary", List(count) { UUID.randomUUID() as UUID? to "A$it" }, null, {})
+            ApiaryPickerField("Apiary", List(count) { UUID.randomUUID() to "A$it" }, null, {})
         }
     }
 

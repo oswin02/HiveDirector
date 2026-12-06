@@ -61,6 +61,15 @@ data class SyncScreenState(
     val backupNotice: Boolean = false,
 )
 
+/** What the screen state takes from the first five flows, typed instead of a list that needs casts. */
+private data class SyncMain(
+    val folder: Pair<String?, String?>,
+    val lastSync: Instant?,
+    val status: SyncStatus,
+    val notices: SyncNotices,
+    val attachments: Pair<AttachmentStatus, AttachmentLoadPeriod>,
+)
+
 private data class Quad<A, B, C, D>(val first: A, val second: B, val third: C, val fourth: D)
 
 /** The business folder and how its last sync went (BU-10). [folderName] is null when the folder cannot be reached. */
@@ -106,8 +115,8 @@ class SyncViewModel @Inject constructor(
 
     private val attachmentsAndPeriod = combine(attachments.status, settings.attachmentLoadPeriod) { status, period -> status to period }
 
-    private val sync = combine(chosenFolder, settings.lastSuccessfulSync, service.status, settings.syncNotices, attachmentsAndPeriod) { a, b, c, d, e ->
-        listOf(a, b, c, d, e)
+    private val sync = combine(chosenFolder, settings.lastSuccessfulSync, service.status, settings.syncNotices, attachmentsAndPeriod) { folder, lastSync, status, notices, attachments ->
+        SyncMain(folder, lastSync, status, notices, attachments)
     }
 
     // Eagerly, so a sync that ends while the screen is open shows at once.
@@ -123,12 +132,9 @@ class SyncViewModel @Inject constructor(
         persons.observeAll(),
         combine(settings.myPerson, businessFolderName, mergedCopies, backupNotice, ::Quad),
     ) { main, folderNames, folderStates, people, (me, business, copies, notice) ->
-        @Suppress("UNCHECKED_CAST")
-        val (uri, name) = main[0] as Pair<String?, String?>
-        val lastSync = main[1] as Instant?
-        val status = main[2] as SyncStatus
-        val notices = main[3] as SyncNotices
-        val (attachmentStatus, loadPeriod) = main[4] as Pair<AttachmentStatus, AttachmentLoadPeriod>
+        val (uri, name) = main.folder
+        val (attachmentStatus, loadPeriod) = main.attachments
+        val (lastSync, status, notices) = Triple(main.lastSync, main.status, main.notices)
         val named = people.associateBy { it.meta.id }
         SyncScreenState(
             loading = false,
