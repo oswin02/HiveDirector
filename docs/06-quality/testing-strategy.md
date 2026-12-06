@@ -28,7 +28,7 @@ As of: 2026-11-13. Status: binding for the rules taken from the [requirements](.
 
 ## Test Doubles
 - Test doubles are hand-written fakes, for repositories, `Clock`, `IdGenerator` and the sync file. There is no mocking library.
-- A fake with business rules has a contract test that runs the same cases against the fake and the Room repository ([ADR 0120](../07-decisions/0120-contract-tests-for-fakes-and-room-repositories.md)). Done: apiaries, colonies, hives, tasks, Körung results, inspections, queens, stock (items and bookings), honey stock (corrections), harvest (batches and entries). Open: the other fakes, one kind at a time (#281).
+- A fake with business rules has a contract test that runs the same cases against the fake and the Room repository ([ADR 0120](../07-decisions/0120-contract-tests-for-fakes-and-room-repositories.md)). Done: apiaries, colonies, hives, tasks, Körung results, inspections, queens, stock (items and bookings), honey stock (corrections), harvest (batches and entries), Varroa tests, colony formations (without hive, queen and tasks), rearing series, bookings with their stock booking, products, customers, sales. Not covered: fakes that only hold settings or files and the small list fakes without rules of their own.
 - Fakes live next to the tests that use them. When two modules need the same fake, it moves to `:core:testing` (repository fakes, test data, `MainDispatcherExtension`). A fake that the tests of `:core:model` need too (weather source, weather cache, error log) lies in the test fixtures of `:core:model` (`src/testFixtures`, package `core.testing`), because `:core:model` depends on no other module; `:core:testing` passes them on.
 
 ## Mandatory Test Lists
