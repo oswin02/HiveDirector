@@ -18,7 +18,11 @@ How to write entries (docs/04-architecture/tech-stack-and-build.md#release-notes
 
 ### Deutsch
 
+- Der Scan-Button verdeckt auf dem Telefon keine Meldungen mehr: „Rückgängig“ ist gut erreichbar.
+
 ### English
+
+- The scan button no longer covers messages on phones: "Undo" is easy to reach.
 
 ## [0.40.0] – 2026-12-04
 

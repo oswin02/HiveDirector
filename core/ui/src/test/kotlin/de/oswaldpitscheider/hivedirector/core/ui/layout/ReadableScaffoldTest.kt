@@ -21,6 +21,11 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import org.junit.Assert.assertEquals
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.remember
+import androidx.compose.ui.test.onRoot
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -109,5 +114,22 @@ class ReadableScaffoldTest {
 
         composeRule.onNodeWithText("Saved").assertIsDisplayed()
         composeRule.onNodeWithText("Undo").assertIsDisplayed()
+    }
+
+    @Test
+    @Config(qualifiers = "w360dp-h720dp")
+    fun `LS-02 a message with an action appears above the space a floating button takes`() {
+        composeRule.setContent {
+            val host = remember { SnackbarHostState() }
+            CompositionLocalProvider(LocalSnackbarBottomInset provides 72.dp) {
+                ReadableScaffold(snackbarHostState = host) {}
+            }
+            LaunchedEffect(host) { host.showSnackbar("Saved", actionLabel = "Undo") }
+        }
+
+        val screen = composeRule.onRoot().getUnclippedBoundsInRoot()
+        val action = composeRule.onNodeWithText("Undo").getUnclippedBoundsInRoot()
+
+        assertTrue("the action ends at ${action.bottom}", action.bottom <= screen.bottom - 72.dp)
     }
 }

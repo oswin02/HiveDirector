@@ -4,6 +4,8 @@ import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasScrollToNodeAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
@@ -26,6 +28,9 @@ import de.oswaldpitscheider.hivedirector.core.model.repository.HiveRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.InspectionRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.Placing
 import de.oswaldpitscheider.hivedirector.core.model.repository.TaskRepository
+import de.oswaldpitscheider.hivedirector.core.model.repository.TemplateRepository
+import de.oswaldpitscheider.hivedirector.core.model.validation.TaskTemplateInput
+import de.oswaldpitscheider.hivedirector.core.model.validation.TemplateInput
 import de.oswaldpitscheider.hivedirector.core.model.repository.WriteResult
 import de.oswaldpitscheider.hivedirector.core.model.validation.ColonyInput
 import de.oswaldpitscheider.hivedirector.core.model.validation.HiveInput
@@ -43,6 +48,7 @@ import de.oswaldpitscheider.hivedirector.core.ui.R as UiR
 import de.oswaldpitscheider.hivedirector.feature.hives.R as HivesR
 import de.oswaldpitscheider.hivedirector.feature.inspections.R as InspectionsR
 import de.oswaldpitscheider.hivedirector.feature.reminders.R as RemindersR
+import de.oswaldpitscheider.hivedirector.feature.templates.R as TemplatesR
 
 /** HM-41, HM-42, HM-44, HM-45: the order of the colony detail's parts, which come from several features, and "Show all". */
 @HiltAndroidTest
@@ -76,6 +82,9 @@ class ColonyDetailSectionsTest {
 
     @Inject
     lateinit var settings: SettingsRepository
+
+    @Inject
+    lateinit var templates: TemplateRepository
 
     private val today = LocalDate.now()
 
@@ -163,5 +172,26 @@ class ColonyDetailSectionsTest {
 
         composeRule.waitForText(text(InspectionsR.string.inspections_feeding_action))
         composeRule.onAllNodes(hasText(text(InspectionsR.string.inspections_feeding_action))).onFirst().assertExists()
+    }
+
+    @Test
+    @Config(qualifiers = "w360dp-h720dp")
+    fun `LS-02 TP-11 in a compact window the message with Undo appears above the floating scan button`() {
+        composeRule.seed {
+            templates.create(TemplateInput("Kontrolle", quickAction = true, content = TaskTemplateInput(title = "Kontrolle", dueInDays = 7)))
+        }
+        composeRule.waitForText("Linde")
+        composeRule.onNode(hasText("Linde")).performClick()
+        composeRule.waitForText("Kontrolle")
+        composeRule.onAllNodes(hasText("Kontrolle")).onFirst().performScrollTo().performClick()
+        composeRule.waitForText(text(TemplatesR.string.templates_undo))
+
+        val undo = composeRule.onNode(hasText(text(TemplatesR.string.templates_undo))).getUnclippedBoundsInRoot()
+        val scanButtons = composeRule.onAllNodesWithContentDescription(text(R.string.app_scan_hive))
+        // The navigation suite also composes the button for the bar's position without placing it.
+        val scan = List(scanButtons.fetchSemanticsNodes().size) { scanButtons[it] }
+            .single { runCatching { it.assertIsDisplayed() }.isSuccess }
+            .getUnclippedBoundsInRoot()
+        assertTrue("Undo $undo, scan button $scan", undo.bottom <= scan.top)
     }
 }

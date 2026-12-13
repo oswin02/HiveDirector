@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.ime
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.MaterialTheme
@@ -15,6 +16,7 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
@@ -28,6 +30,12 @@ import androidx.compose.ui.unit.dp
  * a message with an action, e.g. "Undo" (TP-11). Null outside such a screen.
  */
 val LocalSnackbarHostState = staticCompositionLocalOf<SnackbarHostState?> { null }
+
+/**
+ * How much room at the bottom of the screen something above it takes, e.g. the app's floating scan button. Messages
+ * appear above it (LS-02).
+ */
+val LocalSnackbarBottomInset = compositionLocalOf { 0.dp }
 
 /** LS-03, LS-04: the widest content of a screen, so lines and forms stay readable on tablets and Chromebooks. */
 object ContentWidth {
@@ -56,7 +64,7 @@ fun ReadableScaffold(
     content: @Composable (PaddingValues) -> Unit,
 ) = Scaffold(
     topBar = topBar,
-    snackbarHost = snackbarHost,
+    snackbarHost = { Box(Modifier.padding(bottom = LocalSnackbarBottomInset.current)) { snackbarHost() } },
     floatingActionButton = floatingActionButton,
     containerColor = containerColor,
     contentWindowInsets = ScaffoldDefaults.contentWindowInsets.union(WindowInsets.ime),

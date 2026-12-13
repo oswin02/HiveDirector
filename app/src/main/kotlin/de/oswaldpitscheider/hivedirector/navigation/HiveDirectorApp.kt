@@ -20,6 +20,7 @@ import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteItem
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffold
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteType
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -34,8 +35,9 @@ import androidx.navigation3.ui.NavDisplay
 import androidx.window.core.layout.WindowSizeClass
 import de.oswaldpitscheider.hivedirector.R
 import de.oswaldpitscheider.hivedirector.core.ui.component.NoticeDialog
-import de.oswaldpitscheider.hivedirector.feature.sync.unreadSyncNotices
+import de.oswaldpitscheider.hivedirector.core.ui.layout.LocalSnackbarBottomInset
 import de.oswaldpitscheider.hivedirector.feature.about.rememberOpenManual
+import de.oswaldpitscheider.hivedirector.feature.sync.unreadSyncNotices
 import de.oswaldpitscheider.hivedirector.core.ui.R as UiR
 
 /** Bottom bar or navigation rail (LS-01), scan button (LS-02) and the screen on top of the back stack. */
@@ -91,22 +93,25 @@ fun HiveDirectorApp(
             }
         },
     ) {
-        NavDisplay(
-            backStack = state.entries,
-            onBack = { backStack.back() },
-            // Each screen keeps its own saved state and ViewModels while it is on the back stack.
-            entryDecorators = listOf(
-                rememberSaveableStateHolderNavEntryDecorator(),
-                rememberViewModelStoreNavEntryDecorator(),
-            ),
-            entryProvider = entryProvider {
-                businessAreaEntries(backStack)
-                beesAreaEntries(backStack, selected = { state.selected })
-                dueAreaEntries(backStack, selected = { state.selected })
-                harvestAreaEntries(backStack)
-                moreAreaEntries(backStack, openManual, unreadSyncNotices)
-            },
-        )
+        // LS-02: in a compact window the scan button floats over the screen, so messages move above it.
+        CompositionLocalProvider(LocalSnackbarBottomInset provides if (!rail && state.showsScanButton) ScanButtonSpace else 0.dp) {
+            NavDisplay(
+                backStack = state.entries,
+                onBack = { backStack.back() },
+                // Each screen keeps its own saved state and ViewModels while it is on the back stack.
+                entryDecorators = listOf(
+                    rememberSaveableStateHolderNavEntryDecorator(),
+                    rememberViewModelStoreNavEntryDecorator(),
+                ),
+                entryProvider = entryProvider {
+                    businessAreaEntries(backStack)
+                    beesAreaEntries(backStack, selected = { state.selected })
+                    dueAreaEntries(backStack, selected = { state.selected })
+                    harvestAreaEntries(backStack)
+                    moreAreaEntries(backStack, openManual, unreadSyncNotices)
+                },
+            )
+        }
     }
     // AL-05: a shared Google Maps short link is being looked up.
     if (resolvingShared) {
@@ -131,3 +136,6 @@ fun HiveDirectorApp(
         )
     }
 }
+
+/** The floating scan button (56 dp) and its margin to the bottom bar (16 dp). */
+private val ScanButtonSpace = 72.dp
