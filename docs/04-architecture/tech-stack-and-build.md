@@ -87,7 +87,7 @@ The exact versions live in [`gradle/libs.versions.toml`](../../gradle/libs.versi
 Command-line builds need `JAVA_HOME` (JDK 17 or newer, e.g. Android Studio's bundled JBR) and `ANDROID_HOME` (Android SDK with platform 37).
 
 ## Continuous Integration
-[`.github/workflows/ci.yml`](../../.github/workflows/ci.yml) runs `./gradlew test` and `./gradlew lintDebug` on GitHub Actions: nightly when `main` changed, in every release and when started by hand ([ADR 0012](../07-decisions/0012-github-actions-ci.md), [ADR 0095](../07-decisions/0095-ci-nightly-on-release-and-manually.md)). The work runs in three parallel jobs with limits of their own, `test`, `lint` and `bundle` ([ADR 0115](../07-decisions/0115-ci-in-three-parallel-jobs.md)):
+[`.github/workflows/ci.yml`](../../.github/workflows/ci.yml) runs `./gradlew test` and `./gradlew lintDebug` on GitHub Actions: for every pull request to `main` ([ADR 0123](../07-decisions/0123-ci-for-pull-requests.md)), nightly when `main` changed, in every release and when started by hand ([ADR 0012](../07-decisions/0012-github-actions-ci.md), [ADR 0095](../07-decisions/0095-ci-nightly-on-release-and-manually.md)). The work runs in three parallel jobs with limits of their own, `test`, `lint` and `bundle` ([ADR 0115](../07-decisions/0115-ci-in-three-parallel-jobs.md)):
 
 - Ubuntu runner with its preinstalled Android SDK; no `local.properties` and no secrets.
 - JDK 25 (Temurin) for the pinned Gradle daemon JVM; bytecode still targets 17.

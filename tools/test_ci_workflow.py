@@ -44,6 +44,23 @@ class CiWorkflowTest(unittest.TestCase):
         for name in ("test", "lint", "bundle"):
             self.assertLessEqual(self.timeout(self.jobs()[name]), 30, name)
 
+    def text(self):
+        with open(os.path.join(HERE, "..", ".github", "workflows", "ci.yml"), encoding="utf-8") as f:
+            return f.read()
+
+    def test_pull_requests_to_main_are_checked_without_secrets_or_write_access(self):
+        """ADR 0123."""
+        triggers = self.text().split("\non:\n", 1)[1].split("\npermissions:", 1)[0]
+
+        self.assertRegex(triggers, r"(?m)^  pull_request:\n    branches: \[main\]$")
+        self.assertNotIn("pull_request_target", self.text())
+        self.assertNotRegex(self.text(), r"\$\{\{\s*secrets\b")
+        self.assertNotRegex(self.text(), r"(?m)^\s+[a-z-]+: write$")
+
+    def test_the_test_job_runs_the_checks_that_contributing_asks_for(self):
+        for tool in ("string-check.py", "module-check.py"):
+            self.assertIn("python3 tools/" + tool, self.jobs()["test"])
+
 
 if __name__ == "__main__":
     unittest.main()

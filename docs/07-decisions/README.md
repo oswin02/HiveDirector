@@ -154,3 +154,4 @@ What becomes easier, what becomes harder, what follows from it.
 | [0120](0120-contract-tests-for-fakes-and-room-repositories.md) | Contract tests run the same cases against a fake and its Room repository | accepted |
 | [0121](0121-scan-tone-on-the-media-volume.md) | The tone that confirms a scan plays on the media volume | accepted |
 | [0122](0122-home-as-a-field-of-the-trip.md) | Home as a place of a trip is a field of its own | accepted |
+| [0123](0123-ci-for-pull-requests.md) | The CI checks pull requests | accepted, changes 0095 |

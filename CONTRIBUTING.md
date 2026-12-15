@@ -24,6 +24,8 @@ python3 tools/module-check.py
 python3 tools/manual-check.py
 ```
 
+The CI runs these checks on every pull request, together with `tools/compose-blocking-check.py`, `tools/file-size-check.py`, the tests of the tools and a release build. Each run starts after a maintainer has approved it.
+
 ## Updating dependencies
 Gradle checks the checksum of every library against `gradle/verification-metadata.xml`. After changing a version, renew the file and review its diff (only the updated libraries may change):
 ```bash
