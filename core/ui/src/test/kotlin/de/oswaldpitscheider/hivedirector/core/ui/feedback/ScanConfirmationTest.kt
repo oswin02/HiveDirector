@@ -1,5 +1,6 @@
 package de.oswaldpitscheider.hivedirector.core.ui.feedback
 
+import android.media.AudioManager
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 
@@ -14,5 +15,10 @@ class ScanConfirmationTest {
     fun `WA-08 the tone stays off when the phone is silent or set to vibrate`() {
         assertEquals(ConfirmationCue(vibrate = true, tone = false), confirmationCue(RingerMode.Vibrate))
         assertEquals(ConfirmationCue(vibrate = true, tone = false), confirmationCue(RingerMode.Silent))
+    }
+
+    @Test
+    fun `WA-08 the tone follows the media volume`() {
+        assertEquals(AudioManager.STREAM_MUSIC, SCAN_TONE_STREAM)
     }
 }

@@ -18,6 +18,7 @@ fun confirmationCue(ringer: RingerMode): ConfirmationCue = ConfirmationCue(vibra
 
 private const val VIBRATION_MS = 150L
 private const val TONE_MS = 120
+internal const val SCAN_TONE_STREAM = AudioManager.STREAM_MUSIC
 
 /** Confirms a scan with a clearly noticeable vibration and a short tone at the same time. */
 fun confirmScan(context: Context) {
@@ -34,7 +35,7 @@ fun confirmScan(context: Context) {
     }
     if (cue.tone) {
         // Released after the tone has played; the generator is cheap and a scan comes at most a few times a second.
-        ToneGenerator(AudioManager.STREAM_NOTIFICATION, 80).apply {
+        ToneGenerator(SCAN_TONE_STREAM, 80).apply {
             startTone(ToneGenerator.TONE_PROP_ACK, TONE_MS)
             android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({ release() }, TONE_MS + 100L)
         }

@@ -19,10 +19,12 @@ How to write entries (docs/04-architecture/tech-stack-and-build.md#release-notes
 ### Deutsch
 
 - Der Scan-Button verdeckt auf dem Telefon keine Meldungen mehr: „Rückgängig“ ist gut erreichbar.
+- Der Ton beim Scannen richtet sich jetzt nach der Medien-Lautstärke, nicht mehr nach der Benachrichtigungs-Lautstärke. Bei Lautlos oder Vibration bleibt er aus.
 
 ### English
 
 - The scan button no longer covers messages on phones: "Undo" is easy to reach.
+- The scan tone now follows the media volume instead of the notification volume. It stays off when the phone is silent or set to vibrate.
 
 ## [0.40.0] – 2026-12-04
 

@@ -43,7 +43,7 @@ Replaces the rounds of 2026-11-02 ([ADR 0053](../07-decisions/0053-inspections-i
 ### Actions for Many Colonies
 | ID | Criterion |
 |---|---|
-| WA-08 | At an apiary, the beekeeper selects colonies: all active ones at once, by tapping, or by scanning hive after hive. Each scan adds the colony and confirms it with a short vibration and tone (the tone stays off when the phone is silent or set to vibrate); a hive without a colony or of another apiary shows a notice and scanning goes on. Hives of other apiaries are scanned to move them to this apiary with WA-20. |
+| WA-08 | At an apiary, the beekeeper selects colonies: all active ones at once, by tapping, or by scanning hive after hive. Each scan adds the colony and confirms it with a short vibration and tone (the tone follows the media volume and stays off when the phone is silent or set to vibrate; *changed 2026-12-15, [ADR 0121](../07-decisions/0121-scan-tone-on-the-media-volume.md)*); a hive without a colony or of another apiary shows a notice and scanning goes on. Hives of other apiaries are scanned to move them to this apiary with WA-20. |
 | WA-09 | For the selected colonies, one form records a treatment: one treatment per colony with the same product, dose, dates and withdrawal days. The withdrawal days are entered once and never pre-filled (RM-11). A summary says how many treatments were saved. |
 | WA-10 | For the selected colonies, one form creates a task per colony, with the same title, due date and person. |
 

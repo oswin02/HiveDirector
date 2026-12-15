@@ -10,6 +10,8 @@ Hier stehen die Fragen, die am häufigsten auftauchen, und was du tun kannst.
 
 **Die Nummer auf dem Etikett ist alt.** Die App öffnet die Beute trotzdem. Drucke ein neues Etikett, wenn du die Beute umnummeriert hast.
 
+**Beim Scannen ist kein Ton zu hören.** Der Ton richtet sich nach der Medien-Lautstärke. Stelle sie mit den Lautstärketasten höher. Steht das Telefon auf Lautlos oder Vibration, vibriert es nur.
+
 **Zu dunkel für den Scan.** Schalte mit dem Taschenlampen-Symbol das Licht ein.
 
 ## Völker und Beuten

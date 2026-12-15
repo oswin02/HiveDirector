@@ -10,6 +10,8 @@ Here are the questions that come up most often, and what you can do.
 
 **The number on the label is old.** The app opens the hive anyway. Print a new label if you renumbered the hive.
 
+**You hear no tone when scanning.** The tone follows the media volume. Raise it with the volume buttons. When the phone is silent or set to vibrate, it only vibrates.
+
 **Too dark to scan.** Switch the light on with the torch symbol.
 
 ## Colonies and hives
