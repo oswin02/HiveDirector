@@ -23,94 +23,11 @@ HiveDirector covers:
 - **Weather and calendar:** the growing degree sum of the weather stations of South Tyrol, and events in a month or agenda view beside the due items.
 
 ### Screenshots
-Updated with every release. More screens follow as they are built.
+A selection of the screens. The [full gallery](docs/screenshots/README.md) shows all of them, in English and German, on phones and tablets.
 
-| Colonies | Colony | Inspection |
-|---|---|---|
-| <img src="docs/screenshots/en-6-colonies.png" width="240" alt="Colonies grouped by apiary"> | <img src="docs/screenshots/en-7-colony-detail.png" width="240" alt="Colony with withdrawal notice, queen colour and next inspection"> | <img src="docs/screenshots/en-8-inspection-edit.png" width="240" alt="Recording an inspection"> |
-
-| Due | Treatment | Hive with QR code |
-|---|---|---|
-| <img src="docs/screenshots/en-9-due.png" width="240" alt="Everything due: tasks, inspections, end of a withdrawal period"> | <img src="docs/screenshots/en-10-treatment-edit.png" width="240" alt="Treatment with withdrawal period"> | <img src="docs/screenshots/en-5-hive-detail.png" width="240" alt="Hive with its QR code"> |
-
-| Honey harvest | Hives | Labels in advance |
-|---|---|---|
-| <img src="docs/screenshots/en-11-harvest-batch.png" width="240" alt="Harvest batch with total and entries per colony"> | <img src="docs/screenshots/en-4-hives.png" width="240" alt="List of hives"> | <img src="docs/screenshots/en-12-labels-in-advance.png" width="240" alt="Printing labels in advance for new hives"> |
-
-| Sync | About | People | Inspected today |
+| Colonies | Colony | Inspection | Honey harvest |
 |---|---|---|---|
-| <img src="docs/screenshots/en-13-sync.png" width="240" alt="Choosing a sync folder"> | <img src="docs/screenshots/en-14-about.png" width="240" alt="Version, privacy note, error report, license and libraries"> | <img src="docs/screenshots/en-15-people.png" width="240" alt="People of the operation, with this phone's person"> | <img src="docs/screenshots/en-16-today.png" width="240" alt="Colonies of an apiary with the ones inspected today ticked"> |
-
-| Migrate | Templates |
-|---|---|
-| <img src="docs/screenshots/en-17-migrate.png" width="240" alt="Migrating the hives of an apiary to another one"> | <img src="docs/screenshots/en-19-templates.png" width="240" alt="Templates for treatments, tasks and inspections, with quick actions"> |
-
-| Honey harvest | Not extracted yet | Hive types |
-|---|---|---|
-| <img src="docs/screenshots/en-20-honey-harvest.png" width="240" alt="Honey harvest with the removals waiting for their extraction"> | <img src="docs/screenshots/en-21-not-extracted.png" width="240" alt="Removals not extracted yet, with the estimated amounts"> | <img src="docs/screenshots/en-22-hive-types.png" width="240" alt="Every hive type with colour, removal and the weight of a honey comb"> |
-
-| Business | Time | Logbook |
-|---|---|---|
-| <img src="docs/screenshots/en-23-business.png" width="240" alt="The business area with its modules, in the extended view"> | <img src="docs/screenshots/en-24-time.png" width="240" alt="Working time with the timer and the totals of the month"> | <img src="docs/screenshots/en-25-logbook.png" width="240" alt="Trips of the year with the totals per vehicle"> |
-
-#### Tablets
-On a tablet or Chromebook the areas stand in a navigation rail at the left edge and the content keeps a readable width.
-
-| Colonies | Colony | Due |
-|---|---|---|
-| <img src="docs/screenshots/en-tablet10-6-colonies.png" width="240" alt="Colonies on a tablet, with the navigation rail"> | <img src="docs/screenshots/en-tablet10-7-colony-detail.png" width="240" alt="Colony on a tablet"> | <img src="docs/screenshots/en-tablet10-9-due.png" width="240" alt="Everything due on a tablet"> |
-
-| Inspection | Harvest batch | Sync |
-|---|---|---|
-| <img src="docs/screenshots/en-tablet10-8-inspection-edit.png" width="240" alt="Recording an inspection on a tablet"> | <img src="docs/screenshots/en-tablet10-11-harvest-batch.png" width="240" alt="Harvest batch on a tablet"> | <img src="docs/screenshots/en-tablet10-13-sync.png" width="240" alt="Choosing a sync folder on a tablet"> |
-
-<details>
-<summary>Deutsch</summary>
-
-| Völker | Volk | Durchsicht |
-|---|---|---|
-| <img src="docs/screenshots/de-6-colonies.png" width="240" alt="Völker nach Bienenstand"> | <img src="docs/screenshots/de-7-colony-detail.png" width="240" alt="Volk mit Hinweis auf die Wartezeit, Farbe der Königin und nächster Durchsicht"> | <img src="docs/screenshots/de-8-inspection-edit.png" width="240" alt="Durchsicht erfassen"> |
-
-| Fällig | Behandlung | Beute mit QR-Code |
-|---|---|---|
-| <img src="docs/screenshots/de-9-due.png" width="240" alt="Alles Fällige: Aufgaben, Durchsichten, Ende einer Wartezeit"> | <img src="docs/screenshots/de-10-treatment-edit.png" width="240" alt="Behandlung mit Wartezeit"> | <img src="docs/screenshots/de-5-hive-detail.png" width="240" alt="Beute mit QR-Code"> |
-
-| Honigernte | Beuten | Etiketten auf Vorrat |
-|---|---|---|
-| <img src="docs/screenshots/de-11-harvest-batch.png" width="240" alt="Charge mit Gesamtmenge und Einträgen je Volk"> | <img src="docs/screenshots/de-4-hives.png" width="240" alt="Liste der Beuten"> | <img src="docs/screenshots/de-12-labels-in-advance.png" width="240" alt="Etiketten auf Vorrat für neue Beuten drucken"> |
-
-| Synchronisation | Über die App | Personen | Heute durchgesehen |
-|---|---|---|---|
-| <img src="docs/screenshots/de-13-sync.png" width="240" alt="Sync-Ordner wählen"> | <img src="docs/screenshots/de-14-about.png" width="240" alt="Version, Datenschutzhinweis, Fehlerbericht, Lizenz und Bibliotheken"> | <img src="docs/screenshots/de-15-people.png" width="240" alt="Personen im Betrieb, mit der Person dieses Handys"> | <img src="docs/screenshots/de-16-today.png" width="240" alt="Völker eines Stands mit Häkchen bei den heute durchgesehenen"> |
-
-| Wandern |
-|---|
-| <img src="docs/screenshots/de-17-migrate.png" width="240" alt="Die Beuten eines Stands an einen anderen wandern"> |
-
-| Honigernte | Noch nicht geschleudert | Beutentypen |
-|---|---|---|
-| <img src="docs/screenshots/de-20-honey-harvest.png" width="240" alt="Honigernte mit den Entnahmen, die auf die Schleuderung warten"> | <img src="docs/screenshots/de-21-not-extracted.png" width="240" alt="Entnahmen, die noch nicht geschleudert sind, mit geschätzter Menge"> | <img src="docs/screenshots/de-22-hive-types.png" width="240" alt="Alle Beutentypen mit Farbe, Entnahme und Gewicht einer Honigwabe"> |
-
-| Business | Zeit | Fahrtenbuch |
-|---|---|---|
-| <img src="docs/screenshots/de-23-business.png" width="240" alt="Der Bereich Business mit seinen Modulen, in der erweiterten Ansicht"> | <img src="docs/screenshots/de-24-time.png" width="240" alt="Arbeitszeit mit Stoppuhr und den Summen des Monats"> | <img src="docs/screenshots/de-25-logbook.png" width="240" alt="Fahrten des Jahres mit den Summen pro Fahrzeug"> |
-
-| Königin |
-|---|
-| <img src="docs/screenshots/de-28-queen-koerung.png" width="240" alt="Königin mit Körergebnis, Zuchtbewertung und den Zuchteigenschaften ihres Volks"> |
-
-#### Tablets
-Auf einem Tablet oder Chromebook stehen die Bereiche in einer Leiste am linken Rand, und die Inhalte behalten eine lesbare Breite.
-
-| Völker | Volk | Fällig |
-|---|---|---|
-| <img src="docs/screenshots/de-tablet10-6-colonies.png" width="240" alt="Völker auf einem Tablet, mit der Leiste am Rand"> | <img src="docs/screenshots/de-tablet10-7-colony-detail.png" width="240" alt="Volk auf einem Tablet"> | <img src="docs/screenshots/de-tablet10-9-due.png" width="240" alt="Alles Fällige auf einem Tablet"> |
-
-| Durchsicht | Charge | Sync |
-|---|---|---|
-| <img src="docs/screenshots/de-tablet10-8-inspection-edit.png" width="240" alt="Durchsicht erfassen auf einem Tablet"> | <img src="docs/screenshots/de-tablet10-11-harvest-batch.png" width="240" alt="Charge auf einem Tablet"> | <img src="docs/screenshots/de-tablet10-13-sync.png" width="240" alt="Sync-Ordner wählen auf einem Tablet"> |
-
-</details>
+| <img src="docs/screenshots/en-6-colonies.png" width="240" alt="Colonies grouped by apiary"> | <img src="docs/screenshots/en-7-colony-detail.png" width="240" alt="Colony with withdrawal notice, queen colour and next inspection"> | <img src="docs/screenshots/en-8-inspection-edit.png" width="240" alt="Recording an inspection"> | <img src="docs/screenshots/en-11-harvest-batch.png" width="240" alt="Harvest batch with total and entries per colony"> |
 
 ### Your data stays yours
 - Everything is stored on your phone and works offline.
