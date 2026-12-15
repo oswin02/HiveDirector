@@ -2,12 +2,12 @@
 
 Universal beekeeping app for Android: keep track of your hives, colonies, inspections, honey harvests and treatments, right at the apiary. Free and open source under the Apache License 2.0.
 
-> **Status:** feature-complete MVP, preparing the Google Play release. Colonies, hives with their types, apiaries, inspections, treatments, tasks, people, migration, the honey harvest, coloured QR labels, templates with quick actions, the position of apiaries and navigation to them, the scanner and sync work.
+> **Status:** version 0.41.0 is out, and the Google Play closed test is running. Colonies, hives with their types, apiaries, inspections, treatments, tasks, people, migration, the honey harvest, coloured QR labels, templates with quick actions, the position of apiaries and navigation to them, the scanner, sync, queens and breeding, the business area, the weather and the calendar all work.
 
 ## For users
 
-### What HiveDirector will do
-The first version (MVP) covers:
+### What HiveDirector does
+HiveDirector covers:
 
 - **Hive management:** create colonies and hives with location, origin and status.
 - **Inspections:** record colony strength, brood, queen, food stores and notes for each inspection.
@@ -19,6 +19,8 @@ The first version (MVP) covers:
 - **Tablets and Chromebooks:** a navigation rail at the side and content at a readable width.
 - **Maps:** place an apiary by a tap, see all apiaries on one map and choose weather stations there.
 - **Large operations:** an overview by apiary, search and filters, natural sorting, one daily notification and a compressed sync file keep a hundred apiaries and a thousand colonies manageable.
+- **Business:** working hours with a timer, a logbook of trips (with home as start or destination), sales of honey, income and expenses, material and stock, and the key figures of a year as tables and charts.
+- **Weather and calendar:** the growing degree sum of the weather stations of South Tyrol, and events in a month or agenda view beside the due items.
 
 ### Screenshots
 Updated with every release. More screens follow as they are built.
@@ -130,7 +132,7 @@ Testers get the app through Google Play, so updates come automatically. Before y
 3. Open https://play.google.com/apps/testing/de.oswaldpitscheider.hivedirector and tap **Become a tester**.
 4. Uninstall the old version, install HiveDirector from Google Play and choose the same sync folder again. Your data comes back.
 
-Please keep the app installed for a few weeks, this is important for the test. Questions, bugs and wishes: GitHub issues or hivedirector@proton.me.
+Please keep the app installed during the test, this is important for it. Questions, bugs and wishes: GitHub issues or hivedirector@proton.me.
 
 ### What's new
 The [changelog](CHANGELOG.md) lists the changes of every version, in German and English.
