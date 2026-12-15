@@ -18,7 +18,7 @@ Die App synchronisiert, wenn du sie öffnest, fünf Sekunden nach der letzten Ä
 
 **Welche Fotos und Belege sich selbst laden:** Wähle auf dem Sync-Bildschirm unter **Fotos und Belege selbst laden** zwischen **Diese und letzte Saison** (Standard), **Letzte 3 Jahre** oder **Alle**. Ältere Fotos und Belege zeigen „Zum Laden antippen“; tippe darauf, um sie aus dem Ordner zu laden. Eine geladene Datei bleibt auf dem Telefon. Der Sync-Bildschirm zählt die, die auf ein Antippen warten. Die Auswahl gilt nur für dieses Telefon.
 
-> **Achtung:** Ohne Sync-Ordner gehen deine Daten mit dem Telefon verloren, wenn es kaputt geht, auch Fotos und Belege. Android sichert Einträge und Einstellungen zusätzlich in deinem Google-Konto, aber nicht den Sync-Ordner. Du wählst den Ordner nach einem Telefonwechsel neu aus.
+> **Achtung:** Ohne Sync-Ordner gehen deine Daten mit dem Telefon verloren, wenn es kaputt geht, auch Fotos und Belege, und ebenso, wenn du die App deinstallierst. Android sichert Einträge und Einstellungen zusätzlich in deinem Google-Konto, aber nicht den Sync-Ordner. Du wählst den Ordner nach einem Telefonwechsel neu aus.
 
 ## Wenn etwas zusammenpasst oder nicht
 

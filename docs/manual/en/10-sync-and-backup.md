@@ -18,7 +18,7 @@ The app syncs when you open it, five seconds after the last change and by hand o
 
 **Which photos and receipts load by themselves:** on the sync screen, under **Load photos and receipts by themselves**, choose **This and last season** (default), **Last 3 years** or **All**. Older photos and receipts show "Tap to load"; tap one to load it from the folder. A file you loaded stays on the phone. The sync screen counts the ones that wait for a tap. The choice applies to this phone only.
 
-> **Warning:** Without a sync folder your data is lost with the phone if it breaks, also photos and receipts. Android also backs up entries and settings in your Google account, but not the sync folder. After changing phones you choose the folder again.
+> **Warning:** Without a sync folder your data is lost with the phone if it breaks, also photos and receipts, and when you uninstall the app. Android also backs up entries and settings in your Google account, but not the sync folder. After changing phones you choose the folder again.
 
 ## When things fit together or not
 

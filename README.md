@@ -120,7 +120,17 @@ Auf einem Tablet oder Chromebook stehen die Bereiche in einer Leiste am linken R
 - Languages: German and English
 
 ### Installation
-The signed APK of every release is attached to its GitHub release. A Google Play listing is being prepared.
+The signed APK of every release is attached to its GitHub release. The app is also in a Google Play closed test, see [Testing](#testing).
+
+### Testing
+Testers get the app through Google Play, so updates come automatically. Before you switch:
+
+1. **Back up:** Open **More** → **Sync**, choose a sync folder (for example in Google Drive) and tap **Sync now**. Without a sync folder your data is deleted when you uninstall the app, including photos and receipts.
+2. Join the tester group: https://groups.google.com/g/hivedirector-tester
+3. Open https://play.google.com/apps/testing/de.oswaldpitscheider.hivedirector and tap **Become a tester**.
+4. Uninstall the old version, install HiveDirector from Google Play and choose the same sync folder again. Your data comes back.
+
+Please keep the app installed for a few weeks, this is important for the test. Questions, bugs and wishes: GitHub issues or hivedirector@proton.me.
 
 ### What's new
 The [changelog](CHANGELOG.md) lists the changes of every version, in German and English.
