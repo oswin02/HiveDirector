@@ -74,4 +74,15 @@ class TripInputTest {
     fun `VL-03 equal readings make a distance of 0, which is refused`() {
         input.copy(distanceKm = null, startKm = 100, endKm = 100).toEntity(testMeta(), person, today).assertRejectedWithExactly(DISTANCE_INVALID)
     }
+
+    @Test
+    fun `VL-10 home leaves no apiary and no text for that place`() {
+        val trip = input.copy(fromHome = true, fromApiaryId = java.util.UUID.randomUUID(), fromText = "Wiese", toHome = true, toText = "Markt")
+            .toEntity(testMeta(), person, today).valid()
+
+        assertEquals(listOf(true, true), listOf(trip.fromHome, trip.toHome))
+        assertNull(trip.fromApiaryId)
+        assertNull(trip.fromText)
+        assertNull(trip.toText)
+    }
 }

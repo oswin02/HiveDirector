@@ -46,6 +46,7 @@ internal object SyncFileUpgrades {
         25 to ::upgradeFrom25,
         26 to ::upgradeFrom26,
         27 to ::upgradeFrom27,
+        28 to ::upgradeFrom28,
     )
 
     /** WA-01 to WA-03: reminders become tasks, nothing has a person yet. WA-11: the apiary of a hive becomes a stay. */
@@ -412,5 +413,13 @@ internal object SyncFileUpgrades {
         upgraded["rearingSeries"] = JsonArray(emptyList())
         upgraded["rearingCells"] = JsonArray(emptyList())
         return JsonObject(upgraded)
+    }
+
+    /** Format 29 (VL-10): no trip starts or ends at home yet. Only the person files have trips. */
+    private fun upgradeFrom28(root: JsonObject): JsonObject {
+        if (root.stringOrNull("area") != AREA_PERSON) return root
+        val trips = root["trips"] as? JsonArray ?: return root
+        val atHome = mapOf("fromHome" to JsonPrimitive(false), "toHome" to JsonPrimitive(false))
+        return JsonObject(root + ("trips" to JsonArray(trips.map { if (it.jsonObject["deletedAt"] is JsonNull) JsonObject(it.jsonObject + atHome) else it })))
     }
 }

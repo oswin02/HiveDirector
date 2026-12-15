@@ -30,7 +30,7 @@ import kotlinx.coroutines.launch
 import java.time.LocalDate
 import java.util.UUID
 
-/** The form fields as typed or picked (VL-02). Start and destination are an apiary or free text. */
+/** The form fields as typed or picked (VL-02). Start and destination are an apiary, home or free text. */
 data class TripForm(
     val date: LocalDate,
     val vehicleId: UUID? = null,
@@ -44,7 +44,20 @@ data class TripForm(
     val purpose: String = "",
     /** VL-02: the person the trip is for. */
     val personId: UUID? = null,
-)
+    /** VL-10 */
+    val fromHome: Boolean = false,
+    val toHome: Boolean = false,
+) {
+    /** What the choice of the start shows: an apiary, [HOME_PLACE] or neither. */
+    val fromChoice: UUID? get() = if (fromHome) HOME_PLACE else fromApiaryId
+    val toChoice: UUID? get() = if (toHome) HOME_PLACE else toApiaryId
+
+    fun chooseFrom(choice: UUID?) = copy(fromHome = choice == HOME_PLACE, fromApiaryId = choice.takeUnless { it == HOME_PLACE })
+    fun chooseTo(choice: UUID?) = copy(toHome = choice == HOME_PLACE, toApiaryId = choice.takeUnless { it == HOME_PLACE })
+}
+
+/** VL-10: stands for "Home" among the apiaries of the choice; it is never stored. */
+val HOME_PLACE: UUID = UUID(0, 0)
 
 enum class TripField { DATE, VEHICLE, DISTANCE, READINGS }
 
@@ -153,6 +166,8 @@ class TripEditViewModel @AssistedInject constructor(
                 toApiaryId = form.toApiaryId,
                 toText = form.toText,
                 purpose = form.purpose,
+                fromHome = form.fromHome,
+                toHome = form.toHome,
             )
             val result = if (id == null) {
                 val person = form.personId
@@ -209,4 +224,6 @@ private fun Trip.toForm() = TripForm(
     toText = toText.orEmpty(),
     purpose = purpose.orEmpty(),
     personId = personId,
+    fromHome = fromHome,
+    toHome = toHome,
 )

@@ -158,14 +158,15 @@ private fun Totals(state: LogbookState) {
 }
 
 @Composable
-private fun TripItem(row: TripRow, showPerson: Boolean, onClick: () -> Unit) {
+internal fun TripItem(row: TripRow, showPerson: Boolean, onClick: () -> Unit) {
     val dates = rememberDateFormatter()
     val trip = row.trip
     ListItem(
         overlineContent = { Text(dates.format(trip.date)) },
         headlineContent = { Text(stringResource(R.string.logbook_km, trip.distanceKm) + " · " + (row.vehicleName ?: stringResource(R.string.logbook_unknown_vehicle))) },
         supportingContent = {
-            val way = listOfNotNull(row.from, row.to).joinToString(" → ")
+            val home = stringResource(R.string.logbook_place_home)
+            val way = listOfNotNull(if (trip.fromHome) home else row.from, if (trip.toHome) home else row.to).joinToString(" → ")
             val parts = listOfNotNull(way.takeIf { it.isNotEmpty() }, trip.purpose, row.personName.takeIf { showPerson })
             if (parts.isNotEmpty()) Text(parts.joinToString(" · "))
         },

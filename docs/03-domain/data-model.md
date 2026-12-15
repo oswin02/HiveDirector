@@ -1,6 +1,6 @@
 # HiveDirector – Data Model
 
-As of: 2026-12-04. Status: binding; the honey removal of M19 is in place. The label size and prefix per type and the container types of M20 are in place (database version 8). The tasks of containers of M22 are in place (database version 9). The attachments of M24, the vehicles, hours and trips of M25 and the honey quality of M26 are in place (database version 12). The contacts of the apiaries of M29 are in place (database version 13). The stock, money and sales records of M27 are in place (database version 14). The queens of M28 replace the queen fields of the colony (database version 15). The skipped inspection of the colony (RM-42) is in place (database version 24). The feedings of M35 are in place (database version 26). The calendar events of M37 are in place (database version 27). The records of queen rearing of M43 are in place (database version 28).
+As of: 2026-12-15. Status: binding; the honey removal of M19 is in place. The label size and prefix per type and the container types of M20 are in place (database version 8). The tasks of containers of M22 are in place (database version 9). The attachments of M24, the vehicles, hours and trips of M25 and the honey quality of M26 are in place (database version 12). The contacts of the apiaries of M29 are in place (database version 13). The stock, money and sales records of M27 are in place (database version 14). The queens of M28 replace the queen fields of the colony (database version 15). The skipped inspection of the colony (RM-42) is in place (database version 24). The feedings of M35 are in place (database version 26). The calendar events of M37 are in place (database version 27). The records of queen rearing of M43 are in place (database version 28). Home as start or destination of a trip (VL-10) is in place (database version 29).
 
 This document describes the domain model behind the MVP features in the [requirements](../01-product/requirements.md). If the two disagree, the requirements apply. The JSON representation used for sync is described in the [sync format](../04-architecture/sync-format.md).
 
@@ -725,7 +725,8 @@ A trip with a vehicle (VL-02). Lives in the person's file.
 | `distanceKm` | Int | yes | ≥ 1; the difference of the readings when both are given (VL-03) |
 | `startKm`, `endKm` | Int | no | Odometer readings, both or none; `endKm` ≥ `startKm` |
 | `fromApiaryId`, `toApiaryId` | UUID | no | Start and destination as an apiary |
-| `fromText`, `toText` | String | no | Start and destination as free text, when no apiary is chosen |
+| `fromHome`, `toHome` | Boolean | yes | Start and destination are home (VL-10, [ADR 0122](../07-decisions/0122-home-as-a-field-of-the-trip.md)); then no apiary and no text |
+| `fromText`, `toText` | String | no | Start and destination as free text, when neither an apiary nor home is chosen |
 | `purpose` | String | no | |
 | `createdBy` | UUID | no | As on the time entry (VL-07) |
 

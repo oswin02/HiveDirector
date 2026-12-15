@@ -24,6 +24,9 @@ data class Trip(
     val purpose: String? = null,
     /** VL-07: the device that made the trip, as [TimeEntry.createdBy]. */
     val createdBy: UUID? = null,
+    /** VL-10: the trip starts or ends at home; then no apiary and no text. No address is stored. */
+    val fromHome: Boolean = false,
+    val toHome: Boolean = false,
 ) : SyncedRecord {
     override val parentId: UUID? get() = null
 }

@@ -111,17 +111,17 @@ internal fun TripEditScreen(
             Place(
                 label = stringResource(R.string.logbook_trip_from),
                 apiaries = state.apiaries,
-                apiary = form.fromApiaryId,
+                choice = form.fromChoice,
                 text = form.fromText,
-                onApiary = { viewModel.update(form.copy(fromApiaryId = it)) },
+                onChoice = { viewModel.update(form.chooseFrom(it)) },
                 onText = { viewModel.update(form.copy(fromText = it)) },
             )
             Place(
                 label = stringResource(R.string.logbook_trip_to),
                 apiaries = state.apiaries,
-                apiary = form.toApiaryId,
+                choice = form.toChoice,
                 text = form.toText,
-                onApiary = { viewModel.update(form.copy(toApiaryId = it)) },
+                onChoice = { viewModel.update(form.chooseTo(it)) },
                 onText = { viewModel.update(form.copy(toText = it)) },
             )
             FormTextField(stringResource(R.string.logbook_trip_purpose), form.purpose, { viewModel.update(form.copy(purpose = it)) })
@@ -149,17 +149,20 @@ internal fun TripEditScreen(
     }
 }
 
-/** Start or destination: an apiary, or free text while no apiary is chosen (VL-02). */
+/** Start or destination: an apiary or home (VL-10), or free text while neither is chosen (VL-02). */
 @Composable
-private fun Place(label: String, apiaries: List<Pair<UUID, String>>, apiary: UUID?, text: String, onApiary: (UUID?) -> Unit, onText: (String) -> Unit) {
+private fun Place(label: String, apiaries: List<Pair<UUID, String>>, choice: UUID?, text: String, onChoice: (UUID?) -> Unit, onText: (String) -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         ApiaryPickerField(
-            label = label + " · " + stringResource(R.string.logbook_trip_place_apiary),
-            options = listOf<Pair<UUID?, String>>(null to stringResource(R.string.logbook_trip_place_none)) + apiaries,
-            selected = apiary,
-            onSelect = onApiary,
+            label = label + " · " + stringResource(R.string.logbook_trip_place_choice),
+            options = listOf<Pair<UUID?, String>>(
+                null to stringResource(R.string.logbook_trip_place_none),
+                HOME_PLACE to stringResource(R.string.logbook_place_home),
+            ) + apiaries,
+            selected = choice,
+            onSelect = onChoice,
+            notApiaries = setOf(HOME_PLACE),
         )
-        if (apiary == null) FormTextField(stringResource(R.string.logbook_trip_place_text), text, onText)
+        if (choice == null) FormTextField(stringResource(R.string.logbook_trip_place_text), text, onText)
     }
 }
-

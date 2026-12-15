@@ -15,7 +15,7 @@ class TripCsvTest {
     private val linde = UUID.fromString("00000000-0000-4000-8000-0000000000a1")
     private val header = listOf("Date", "Person", "Vehicle", "From", "To", "Purpose", "Start reading", "End reading", "Kilometres")
 
-    private fun csv(vararg trips: Trip) = TripCsv.of(header, trips.toList(), person = { "Hans" }, vehicle = { "Pickup" }, apiary = { "Linde" })
+    private fun csv(vararg trips: Trip) = TripCsv.of(header, trips.toList(), person = { "Hans" }, vehicle = { "Pickup" }, apiary = { "Linde" }, home = "Home")
 
     @Test
     fun `VL-08 the CSV has one line per trip, oldest first, with apiary names or free text`() {
@@ -28,6 +28,13 @@ class TripCsvTest {
                 "2026-08-02,Hans,Pickup,,\"Markt, Bozen\",Verkauf,,,12\n",
             csv(later, earlier),
         )
+    }
+
+    @Test
+    fun `VL-10 a start or destination at home is written as the word for home`() {
+        val trip = Trip(testMeta(), hans, pickup, LocalDate.of(2026, 8, 1), 3, fromHome = true, toHome = true)
+
+        assertEquals("2026-08-01,Hans,Pickup,Home,Home,,,,3", csv(trip).lines()[1])
     }
 
     @Test

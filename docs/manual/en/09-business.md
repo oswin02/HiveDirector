@@ -35,7 +35,7 @@ Under **Logbook** you record trips, for example to the apiary.
 
 1. Add a **Vehicle** in the menu (name, optionally licence plate).
 2. Tap **+** (**Add trip**). The **Person** is already the device's person and can be changed. You can still change and delete a trip you entered for another person on your device. Choose vehicle and date and enter the distance in kilometres, or the odometer reading at the start and at the end. The start reading is proposed from the last trip.
-3. Enter **From** and **To** (an apiary or text) and the **Purpose**. The last five purposes are offered.
+3. Enter **Start** and **Destination** and the **Purpose**. Under **Start · Place** and **Destination · Place** you choose **Home** or an apiary; with **None** you type the place as text. For a trip from home and back, choose **Home** for both. The app stores no address for this; the list and the export show only "Home". The last five purposes are offered.
 4. **Save**.
 
 The year shows the totals per vehicle. With the share symbol you export a year as CSV or as a PDF with the totals.

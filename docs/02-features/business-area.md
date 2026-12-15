@@ -46,7 +46,7 @@ An operation with staff wants to know how many hours go into which apiary and ho
 | ID | Criterion |
 |---|---|
 | VL-01 | Vehicles are added, renamed and marked inactive in the logbook: a name of 1 to 60 characters and optionally the licence plate. An inactive vehicle is no longer offered but stays on the trips. |
-| VL-02 | A trip has the person, the vehicle, a date that is not in the future, the distance, optionally the odometer reading at the start and at the end, a start and a destination, and a purpose. Start and destination are an apiary or free text. The person is chosen as in TT-01 (the device's person preselected). |
+| VL-02 | A trip has the person, the vehicle, a date that is not in the future, the distance, optionally the odometer reading at the start and at the end, a start and a destination, and a purpose. Start and destination are an apiary, home (VL-10) or free text. The person is chosen as in TT-01 (the device's person preselected). |
 | VL-03 | The distance is entered in whole kilometres, or it is the difference of the two odometer readings, which must then both be given with the end not below the start. A distance of 0 is refused. |
 | VL-04 | After choosing the vehicle the start reading is suggested from the end reading of the vehicle's latest trip. |
 | VL-05 | The purpose is free text; the last five purposes are offered for a quick choice. |
@@ -54,6 +54,7 @@ An operation with staff wants to know how many hours go into which apiary and ho
 | VL-07 | A trip can be changed and deleted by its owner's device and by the device that made it, as in TT-06; on any other device it opens read-only. |
 | VL-08 | The trips of a year are exported as CSV and as a PDF with the totals per vehicle, through the share dialog. |
 | VL-09 | The logbook is the operation's own record. The app does not claim that it meets the formal requirements of an official logbook of the tax authority; the logbook says so in one line. |
+| VL-10 | *Added 2026-12-15 ([ADR 0122](../07-decisions/0122-home-as-a-field-of-the-trip.md)):* "Home" (German "Wohnort") is a fixed choice for start and destination, next to the apiaries and free text, also for both of one trip. No address is stored, and there is no setting. A saved trip records only that it started or ended at home; the list, the CSV and the PDF show the word "Home". |
 
 ### Business Folder (M27)
 | ID | Criterion |

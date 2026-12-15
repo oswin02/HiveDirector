@@ -50,7 +50,8 @@
     <string name="logbook_trip_readings_hint">Mit beiden Kilometerständen ist die Strecke ihre Differenz.</string>
     <string name="logbook_trip_from">Start</string>
     <string name="logbook_trip_to">Ziel</string>
-    <string name="logbook_trip_place_apiary">Stand</string>
+    <string name="logbook_trip_place_choice">Ort</string>
+    <string name="logbook_place_home">Wohnort</string>
     <string name="logbook_trip_place_none">Keiner</string>
     <string name="logbook_trip_place_text">Oder ein anderer Ort</string>
     <string name="logbook_trip_purpose">Zweck</string>

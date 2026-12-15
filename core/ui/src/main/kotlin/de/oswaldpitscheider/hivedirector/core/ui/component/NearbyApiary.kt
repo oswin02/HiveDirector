@@ -122,11 +122,11 @@ private fun NearbyResult.text(): Int = when (this) {
 
 /**
  * AL-17: the picker of an apiary with the button for the apiary nearby. [options] may start with a "none" or "all" entry
- * (null); the button is left out while fewer than two apiaries are in it.
+ * (null); the button is left out while fewer than two apiaries are in it. [notApiaries] are further fixed choices.
  */
 @Composable
-fun ApiaryPickerField(label: String, options: List<Pair<UUID?, String>>, selected: UUID?, onSelect: (UUID?) -> Unit, error: String? = null) {
-    if (options.count { it.first != null } < 2) {
+fun ApiaryPickerField(label: String, options: List<Pair<UUID?, String>>, selected: UUID?, onSelect: (UUID?) -> Unit, error: String? = null, notApiaries: Set<UUID> = emptySet()) {
+    if (options.count { it.first != null && it.first !in notApiaries } < 2) {
         PickerField(label, options, selected, onSelect, error)
         return
     }

@@ -50,7 +50,8 @@
     <string name="logbook_trip_readings_hint">With both readings the distance is their difference.</string>
     <string name="logbook_trip_from">Start</string>
     <string name="logbook_trip_to">Destination</string>
-    <string name="logbook_trip_place_apiary">Apiary</string>
+    <string name="logbook_trip_place_choice">Place</string>
+    <string name="logbook_place_home">Home</string>
     <string name="logbook_trip_place_none">None</string>
     <string name="logbook_trip_place_text">Or another place</string>
     <string name="logbook_trip_purpose">Purpose</string>

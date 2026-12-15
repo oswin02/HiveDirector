@@ -51,13 +51,15 @@ internal class FileTripExporter @Inject constructor(
                         R.string.logbook_csv_purpose, R.string.logbook_csv_start, R.string.logbook_csv_end, R.string.logbook_csv_km,
                     ).map(context::getString)
                     // A byte order mark lets a spreadsheet read the umlauts of the names right.
-                    file.writeBytes(Csv.fileBytes(TripCsv.of(header, trips, person, vehicle, apiary)))
+                    file.writeBytes(Csv.fileBytes(TripCsv.of(header, trips, person, vehicle, apiary, context.getString(R.string.logbook_place_home))))
                 }
                 TripFormat.PDF -> {
+                    val home = context.getString(R.string.logbook_place_home)
                     val rows = trips.sortedBy { it.date }.map { trip ->
                         listOf(
                             trip.date.toString(), person(trip.personId), vehicle(trip.vehicleId),
-                            TripCsv.place(trip.fromApiaryId, trip.fromText, apiary), TripCsv.place(trip.toApiaryId, trip.toText, apiary),
+                            TripCsv.place(trip.fromHome, home, trip.fromApiaryId, trip.fromText, apiary),
+                            TripCsv.place(trip.toHome, home, trip.toApiaryId, trip.toText, apiary),
                             trip.purpose.orEmpty(), trip.distanceKm.toString(),
                         )
                     }

@@ -141,7 +141,7 @@ abstract class HiveDirectorDatabase : RoomDatabase() {
     abstract fun viewDao(): ViewDao
 
     companion object {
-        const val VERSION = 28
+        const val VERSION = 29
 
         /** Every migration from version 1, in order, as the builder of the database needs them (Migrations.kt). */
         val MIGRATIONS: Array<Migration> = SCHEMA_MIGRATIONS

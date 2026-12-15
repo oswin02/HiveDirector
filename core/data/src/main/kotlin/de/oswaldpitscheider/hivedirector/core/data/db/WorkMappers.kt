@@ -19,10 +19,10 @@ fun TimeEntryEntity.toDomain() =
     TimeEntry(meta.toDomain(), personId, date, durationMinutes, checkNotNull(ActivityType.fromCode(activity)), apiaryId, colonyId, notes, createdBy)
 
 fun Trip.toEntity(syncedVersion: Int?) =
-    TripEntity(meta.toColumns(syncedVersion), personId, vehicleId, date, distanceKm, startKm, endKm, fromApiaryId, fromText, toApiaryId, toText, purpose, createdBy)
+    TripEntity(meta.toColumns(syncedVersion), personId, vehicleId, date, distanceKm, startKm, endKm, fromApiaryId, fromText, toApiaryId, toText, purpose, createdBy, fromHome, toHome)
 
 fun TripEntity.toDomain() =
-    Trip(meta.toDomain(), personId, vehicleId, date, distanceKm, startKm, endKm, fromApiaryId, fromText, toApiaryId, toText, purpose, createdBy)
+    Trip(meta.toDomain(), personId, vehicleId, date, distanceKm, startKm, endKm, fromApiaryId, fromText, toApiaryId, toText, purpose, createdBy, fromHome, toHome)
 
 fun Person.toEntity(syncedVersion: Int?) = PersonEntity(meta.toColumns(syncedVersion), name, active)
 

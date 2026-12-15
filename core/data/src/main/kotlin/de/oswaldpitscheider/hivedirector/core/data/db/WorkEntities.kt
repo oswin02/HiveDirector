@@ -1,5 +1,6 @@
 package de.oswaldpitscheider.hivedirector.core.data.db
 
+import androidx.room.ColumnInfo
 import androidx.room.Embedded
 import androidx.room.Entity
 import androidx.room.Index
@@ -51,6 +52,11 @@ data class TripEntity(
     val purpose: String?,
     /** Since version 25 (VL-07). */
     val createdBy: UUID?,
+    /** Since version 29 (VL-10). */
+    @ColumnInfo(defaultValue = "0")
+    val fromHome: Boolean,
+    @ColumnInfo(defaultValue = "0")
+    val toHome: Boolean,
 )
 
 /** Since version 3 (WA-01). */

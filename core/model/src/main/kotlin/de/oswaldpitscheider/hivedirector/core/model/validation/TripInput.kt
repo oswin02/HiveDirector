@@ -18,6 +18,9 @@ data class TripInput(
     val toApiaryId: UUID? = null,
     val toText: String? = null,
     val purpose: String? = null,
+    /** VL-10 */
+    val fromHome: Boolean = false,
+    val toHome: Boolean = false,
 ) {
     fun toEntity(meta: RecordMeta, personId: UUID, today: LocalDate, createdBy: UUID? = null): Validated<Trip> = validate {
         val vehicle = required(vehicleId, ValidationError.VEHICLE_MISSING)
@@ -37,12 +40,14 @@ data class TripInput(
                 distanceKm = checkNotNull(distance),
                 startKm = startKm,
                 endKm = endKm,
-                fromApiaryId = fromApiaryId,
-                fromText = if (fromApiaryId == null) normalizeText(fromText) else null,
-                toApiaryId = toApiaryId,
-                toText = if (toApiaryId == null) normalizeText(toText) else null,
+                fromApiaryId = fromApiaryId.takeUnless { fromHome },
+                fromText = if (fromApiaryId == null && !fromHome) normalizeText(fromText) else null,
+                toApiaryId = toApiaryId.takeUnless { toHome },
+                toText = if (toApiaryId == null && !toHome) normalizeText(toText) else null,
                 purpose = normalizeText(purpose),
                 createdBy = createdBy,
+                fromHome = fromHome,
+                toHome = toHome,
             )
         }
     }

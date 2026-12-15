@@ -37,7 +37,7 @@ object SyncFileCodec {
      * record kinds of working at the apiary (format 3), the hive types (sync format, "Format 4", ADR 0042) and the
      * templates (format 5, TP-01).
      */
-    const val FORMAT_VERSION = 28
+    const val FORMAT_VERSION = 29
 
     /** The oldest version that is still read. */
     private const val OLDEST_READ = 2

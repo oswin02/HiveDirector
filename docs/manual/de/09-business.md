@@ -35,7 +35,7 @@ Unter **Fahrtenbuch** hältst du Fahrten fest, zum Beispiel zum Bienenstand.
 
 1. Lege im Menü ein **Fahrzeug** an (Name, optional Kennzeichen).
 2. Tippe auf **+** (**Fahrt erfassen**). Die **Person** ist schon die des Geräts und lässt sich ändern. Eine Fahrt für eine andere Person kannst du auf deinem Gerät weiter ändern und löschen. Wähle Fahrzeug und Datum und trage die Strecke in Kilometern ein, oder den Kilometerstand bei Beginn und Ende. Der Anfangsstand wird aus der letzten Fahrt vorgeschlagen.
-3. Trage **Start** und **Ziel** ein (ein Bienenstand oder Text) und den **Zweck**. Die letzten fünf Zwecke stehen zur Auswahl.
+3. Trage **Start** und **Ziel** ein und den **Zweck**. Unter **Start · Ort** und **Ziel · Ort** wählst du **Wohnort** oder einen Bienenstand; mit **Keiner** schreibst du den Ort als Text. Für eine Fahrt von zu Hause und zurück wählst du beide Male **Wohnort**. Eine Adresse speichert die App dazu nicht; in der Liste und im Export steht nur „Wohnort“. Die letzten fünf Zwecke stehen zur Auswahl.
 4. **Speichern**.
 
 Das Jahr zeigt die Summen je Fahrzeug. Mit dem Teilen-Symbol exportierst du ein Jahr als CSV oder als PDF mit den Summen.

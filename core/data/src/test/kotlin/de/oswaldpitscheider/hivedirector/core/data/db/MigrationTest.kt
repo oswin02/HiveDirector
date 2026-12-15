@@ -740,4 +740,23 @@ class MigrationTest {
         }
         db.close()
     }
+
+    @Test
+    fun `VL-10 migration 28 to 29 keeps the trips, none of them at home`() {
+        helper.createDatabase(DB_NAME, 28).apply {
+            execSQL(
+                "INSERT INTO trip (personId, vehicleId, date, distanceKm, fromText, id, version, updatedAt, updatedBy, syncedVersion) " +
+                    "VALUES ('p1', 'v1', '2026-12-01', 12, 'Zuhause', 'x1', 2, 1760000000000, 'd1', 2)",
+            )
+            close()
+        }
+
+        val db = helper.runMigrationsAndValidate(DB_NAME, 29, true, *HiveDirectorDatabase.MIGRATIONS)
+
+        db.query("SELECT fromText, fromHome, toHome, version FROM trip").use {
+            it.moveToFirst()
+            assertEquals(listOf("Zuhause", "0", "0", "2"), (0 until it.columnCount).map(it::getString))
+        }
+        db.close()
+    }
 }

@@ -51,9 +51,11 @@ internal fun fieldsOf(record: Trip): List<Pair<String, JsonElement>> = listOf(
     "toText" to record.toText.json(),
     "purpose" to record.purpose.json(),
     "createdBy" to record.createdBy.json(),
+    "fromHome" to JsonPrimitive(record.fromHome),
+    "toHome" to JsonPrimitive(record.toHome),
 )
 
 internal fun decodeTrip(meta: RecordMeta, o: JsonObject) = Trip(
     meta, o.uuid("personId"), o.uuid("vehicleId"), o.date("date"), o.int("distanceKm"), o.intOrNull("startKm"), o.intOrNull("endKm"),
-    o.uuidOrNull("fromApiaryId"), o.stringOrNull("fromText"), o.uuidOrNull("toApiaryId"), o.stringOrNull("toText"), o.stringOrNull("purpose"), o.uuidOrNull("createdBy"),
+    o.uuidOrNull("fromApiaryId"), o.stringOrNull("fromText"), o.uuidOrNull("toApiaryId"), o.stringOrNull("toText"), o.stringOrNull("purpose"), o.uuidOrNull("createdBy"), o.boolean("fromHome"), o.boolean("toHome"),
 )

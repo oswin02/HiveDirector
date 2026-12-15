@@ -57,6 +57,13 @@ class TripFileExporterTest {
     }
 
     @Test
+    fun `VL-10 the CSV file shows Home`() = runBlocking {
+        val text = File(exporter.export(listOf(trip("2026-08-02", 12).copy(fromHome = true)), 2026, TripFormat.CSV)!!).readText()
+
+        assertTrue(text.contains("Pickup,Home,"))
+    }
+
+    @Test
     fun `VL-08 trips of a vehicle or person that is not known get a placeholder name`() = runBlocking {
         val stranger = Trip(testMeta(), java.util.UUID.randomUUID(), java.util.UUID.randomUUID(), LocalDate.parse("2026-01-01"), 3)
 

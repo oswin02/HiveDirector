@@ -292,4 +292,30 @@ class TripEditViewModelTest {
         assertEquals(99, trips.trips.value.first { it.meta.id == made.meta.id }.distanceKm)
         assertTrue(existing(other).state.value.readOnly)
     }
+
+    @Test
+    fun `VL-10 home is chosen for start and destination and saved as such`() {
+        val viewModel = new()
+        viewModel.update(viewModel.state.value.form.copy(vehicleId = pickup.meta.id, distance = "5", fromText = "Wiese").chooseFrom(HOME_PLACE).chooseTo(HOME_PLACE))
+
+        assertEquals(HOME_PLACE, viewModel.state.value.form.fromChoice)
+        viewModel.save()
+
+        val saved = trips.trips.value.single()
+        assertEquals(listOf(true, true), listOf(saved.fromHome, saved.toHome))
+        assertNull(saved.fromApiaryId)
+        assertNull(saved.fromText)
+    }
+
+    @Test
+    fun `VL-10 a saved trip from home opens with home chosen, and an apiary replaces it`() {
+        val entry = trip().copy(fromHome = true)
+        trips.trips.value = listOf(entry)
+
+        val form = existing(entry).state.value.form
+
+        assertEquals(HOME_PLACE, form.fromChoice)
+        assertNull(form.toChoice)
+        assertEquals(listOf(false, linde.meta.id), form.chooseFrom(linde.meta.id).let { listOf(it.fromHome, it.fromApiaryId) })
+    }
 }

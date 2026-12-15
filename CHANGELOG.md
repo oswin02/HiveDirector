@@ -18,10 +18,22 @@ How to write entries (docs/04-architecture/tech-stack-and-build.md#release-notes
 
 ### Deutsch
 
+#### Neu
+
+- Im Fahrtenbuch kannst du „Wohnort“ als Start oder Ziel wählen. Eine Adresse wird nicht gespeichert. Aktualisiere alle Geräte, die zusammen synchronisieren.
+
+#### Behoben
+
 - Der Scan-Button verdeckt auf dem Telefon keine Meldungen mehr: „Rückgängig“ ist gut erreichbar.
 - Der Ton beim Scannen richtet sich jetzt nach der Medien-Lautstärke, nicht mehr nach der Benachrichtigungs-Lautstärke. Bei Lautlos oder Vibration bleibt er aus.
 
 ### English
+
+#### New
+
+- In the logbook you can choose "Home" as start or destination. No address is stored. Update all devices that sync together.
+
+#### Fixed
 
 - The scan button no longer covers messages on phones: "Undo" is easy to reach.
 - The scan tone now follows the media volume instead of the notification volume. It stays off when the phone is silent or set to vibrate.

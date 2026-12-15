@@ -87,7 +87,7 @@ class SyncFileCodecTest {
         val text = SyncFileCodec.encode(file)
         val apiary = json(text)["apiaries"]!!.jsonArray.single().jsonObject
 
-        assertTrue(text.startsWith("{\"format\":\"hivedirector-sync\",\"formatVersion\":28,\"area\":\"bees\",\"writtenAt\":"), text.take(80))
+        assertTrue(text.startsWith("{\"format\":\"hivedirector-sync\",\"formatVersion\":29,\"area\":\"bees\",\"writtenAt\":"), text.take(80))
         assertFalse(text.trimEnd().contains('\n'))
         assertEquals("null", apiary["notes"].toString())
         assertEquals(
@@ -441,7 +441,7 @@ class SyncFileCodecTest {
         val text = SyncFileCodec.encode(SyncFixtures.personFile)
         val root = json(text)
 
-        assertTrue(text.startsWith("{\"format\":\"hivedirector-sync\",\"formatVersion\":28,\"area\":\"person\",\"personId\":\"${SyncFixtures.person.meta.id}\",\"writtenAt\":"), text.take(150))
+        assertTrue(text.startsWith("{\"format\":\"hivedirector-sync\",\"formatVersion\":29,\"area\":\"person\",\"personId\":\"${SyncFixtures.person.meta.id}\",\"writtenAt\":"), text.take(150))
         assertEquals(listOf("devices", "timeEntries", "trips"), root.keys.toList().drop(6))
         val entry = root["timeEntries"]!!.jsonArray.single().jsonObject
         assertEquals(
@@ -450,7 +450,7 @@ class SyncFileCodecTest {
         )
         val trip = root["trips"]!!.jsonArray.single().jsonObject
         assertEquals(
-            listOf("personId", "vehicleId", "date", "distanceKm", "startKm", "endKm", "fromApiaryId", "fromText", "toApiaryId", "toText", "purpose", "createdBy"),
+            listOf("personId", "vehicleId", "date", "distanceKm", "startKm", "endKm", "fromApiaryId", "fromText", "toApiaryId", "toText", "purpose", "createdBy", "fromHome", "toHome"),
             trip.keys.toList().drop(5),
         )
     }
@@ -861,13 +861,25 @@ class SyncFileCodecTest {
     }
 
     @Test
+    fun `VL-10 a person file keeps home, and a file of format 28 without the fields is read with no trip at home`() {
+        val home = SyncFixtures.personFile.copy(items = listOf(SyncItem.Live(SyncFixtures.trip.copy(fromApiaryId = null, fromHome = true, toHome = true))))
+        val text = SyncFileCodec.encode(home)
+        fun trip(content: String) = (SyncFileCodec.decode(content, home.area) as SyncDecodeResult.Ok).file.items
+            .filterIsInstance<SyncItem.Live>().map { it.record }.filterIsInstance<Trip>().single()
+
+        assertEquals(listOf(true, true), trip(text).let { listOf(it.fromHome, it.toHome) })
+        val old = trip(text.replace("\"formatVersion\":29", "\"formatVersion\":28").replace(Regex(",\"(from|to)Home\":(true|false)"), ""))
+        assertEquals(listOf(false, false), listOf(old.fromHome, old.toHome))
+    }
+
+    @Test
     fun `TT-06 VL-07 a person file keeps the creating device, and a file of format 24 without it is read with none`() {
         fun records(text: String) = (SyncFileCodec.decode(text, SyncFixtures.personFile.area) as SyncDecodeResult.Ok).file.items
             .filterIsInstance<SyncItem.Live>().map { it.record }
         val text = SyncFileCodec.encode(SyncFixtures.personFile)
         val current = records(text)
         val old = records(
-            text.replace("\"formatVersion\":28", "\"formatVersion\":24").replace(Regex(",\"createdBy\":(null|\"[0-9a-f-]+\")"), ""),
+            text.replace("\"formatVersion\":29", "\"formatVersion\":24").replace(Regex(",\"createdBy\":(null|\"[0-9a-f-]+\")"), ""),
         )
 
         assertEquals(SyncFixtures.DEVICE_B, current.filterIsInstance<TimeEntry>().single().createdBy)
@@ -927,7 +939,7 @@ class SyncFileCodecTest {
         val text = SyncFileCodec.encode(SyncFixtures.businessFile)
         val root = json(text)
 
-        assertTrue(text.startsWith("{\"format\":\"hivedirector-sync\",\"formatVersion\":28,\"area\":\"business\",\"writtenAt\":"), text.take(120))
+        assertTrue(text.startsWith("{\"format\":\"hivedirector-sync\",\"formatVersion\":29,\"area\":\"business\",\"writtenAt\":"), text.take(120))
         assertEquals(
             listOf("devices", "bookingSubcategories", "bookings", "products", "customers", "sales", "saleLines", "honeyCorrections", "attachments"),
             root.keys.toList().drop(5),
@@ -1052,7 +1064,7 @@ class SyncFileCodecTest {
         val old = LocalDate.of(2020, 5, 5)
         val items = listOf(SyncItem.Live(SyncFixtures.inspection.copy(date = old)))
         val text = SyncFileCodec.encode(SyncFile(file.writtenAt, file.writtenBy, emptyMap(), items, area))
-        val format25 = text.replace("\"formatVersion\":28", "\"formatVersion\":25").replace(",\"feedings\":[]", "")
+        val format25 = text.replace("\"formatVersion\":29", "\"formatVersion\":25").replace(",\"feedings\":[]", "")
 
         assertEquals(items, (SyncFileCodec.decode(format25, area) as SyncDecodeResult.Ok).file.items)
     }
@@ -1091,7 +1103,7 @@ class SyncFileCodecTest {
         val text = SyncFileCodec.encode(SyncFile(file.writtenAt, file.writtenBy, emptyMap(), items, area))
 
         assertTrue("calendarEvents" !in json(text))
-        assertEquals(items, (SyncFileCodec.decode(text.replace("\"formatVersion\":28", "\"formatVersion\":26"), area) as SyncDecodeResult.Ok).file.items)
+        assertEquals(items, (SyncFileCodec.decode(text.replace("\"formatVersion\":29", "\"formatVersion\":26"), area) as SyncDecodeResult.Ok).file.items)
     }
 
     @Test

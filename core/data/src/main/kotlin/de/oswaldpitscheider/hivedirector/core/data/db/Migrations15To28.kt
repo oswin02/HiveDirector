@@ -234,3 +234,11 @@ internal val MIGRATION_27_28 = object : Migration(27, 28) {
         db.execSQL("CREATE INDEX IF NOT EXISTS `index_colony_formation_rearingSeriesId` ON `colony_formation` (`rearingSeriesId`)")
     }
 }
+
+internal val MIGRATION_28_29 = object : Migration(28, 29) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        // VL-10: no trip recorded so far starts or ends at home.
+        db.execSQL("ALTER TABLE trip ADD COLUMN fromHome INTEGER NOT NULL DEFAULT 0")
+        db.execSQL("ALTER TABLE trip ADD COLUMN toHome INTEGER NOT NULL DEFAULT 0")
+    }
+}
