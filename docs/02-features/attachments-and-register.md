@@ -1,6 +1,6 @@
 # Feature – Attachments, Photos and Treatment Register
 
-As of: 2026-11-12. Status: binding. Taken up from the backlog (EXT-06, EXT-03 and the shared foundation "attachments") for milestone M24 on 2026-11-12. Extended on 2026-11-12: the purchase can be named once in the batches of treatments (TR-09). Decisions of the owner: attachments are synced; photos are taken directly in the app (2026-11-12); at most 10 photos per inspection, shrunk to 1600 px; receipts are attached, not read (no OCR); the register is the beekeeper's own documentation, not an official format ([ADR 0069](../07-decisions/0069-attachments-as-files-next-to-the-sync-file.md)).
+As of: 2026-12-17. Status: binding. Taken up from the backlog (EXT-06, EXT-03 and the shared foundation "attachments") for milestone M24 on 2026-11-12. Extended on 2026-11-12: the purchase can be named once in the batches of treatments (TR-09). Decisions of the owner: attachments are synced; photos are taken directly in the app (2026-11-12); at most 10 photos per inspection, shrunk to 1600 px; receipts are attached, not read (no OCR); the register is the beekeeper's own documentation, not an official format ([ADR 0069](../07-decisions/0069-attachments-as-files-next-to-the-sync-file.md)).
 
 Photos and receipts are files, and files do not belong in the sync file. They lie in a folder `attachments` next to it and are referenced by a synced record. The beekeeper photographs what they see at a colony and keeps the proof of purchase for their medicines. The treatment register lists the measures against varroa that are recorded as treatments. Everything belongs to the beekeeping and stays free ([ADR 0036](../07-decisions/0036-business-area-is-premium.md)).
 
@@ -30,6 +30,7 @@ Photos and receipts are files, and files do not belong in the sync file. They li
 | AT-13 | The settings of the sync offer the period for loading attachments by themselves: "This and last season" (default), "Last 3 years" or "All" ([ADR 0096](../07-decisions/0096-attachments-loaded-by-age-and-on-request.md)). It counts from the time of the last change of the attachment and is kept on this phone only. |
 | AT-14 | An attachment outside the period is not loaded by a sync and shows "Tap to load". A tap loads that one file and checks its hash (AT-06); when it fails the attachment shows the placeholder again and the error goes to the error log. |
 | AT-15 | A file loaded on request stays on the phone, and choosing a shorter period removes no file. A longer period loads the files now inside it with the next sync. |
+| AT-16 | *Added 2026-12-17 ([#302](https://github.com/oswin02/HiveDirector/issues/302)):* A photo, receipt or paper added while a sync runs is never removed as a file no record refers to (AT-08): adding it and the cleanup of a sync wait for each other. |
 
 ### Photos per Inspection
 | ID | Criterion |
