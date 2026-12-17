@@ -3,6 +3,7 @@ package de.oswaldpitscheider.hivedirector.core.model.sync
 import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
 import java.io.IOException
+import java.io.InputStream
 import java.util.zip.GZIPInputStream
 import java.util.zip.GZIPOutputStream
 
@@ -15,8 +16,33 @@ object SyncFileCompression {
      * The text of a file in the folder: unpacked, or as it is when it is not gzip, so the codec can report it as damaged
      * (SY-07). Null when it is too large (SY-37).
      */
-    fun unpack(bytes: ByteArray, maxPacked: Int = MAX_PACKED_BYTES, maxText: Int = MAX_TEXT_BYTES): String? =
-        decompress(bytes) ?: bytes.decodeToString()
+    fun unpack(bytes: ByteArray, maxPacked: Int = MAX_PACKED_BYTES, maxText: Int = MAX_TEXT_BYTES): String? {
+        if (bytes.size > maxPacked) return null
+        if (!isGzip(bytes)) return bytes.decodeToString()
+        return try {
+            GZIPInputStream(ByteArrayInputStream(bytes)).use { input -> readAtMost(input, maxText) }?.decodeToString()
+        } catch (_: IOException) {
+            bytes.decodeToString()
+        }
+    }
+
+    /** At most [limit] bytes of [input]; null when it holds more. */
+    fun readAtMost(input: InputStream, limit: Int): ByteArray? {
+        val out = ByteArrayOutputStream()
+        val buffer = ByteArray(BUFFER)
+        var total = 0L
+        while (true) {
+            val read = input.read(buffer)
+            if (read < 0) return out.toByteArray()
+            total += read
+            if (total > limit) return null
+            out.write(buffer, 0, read)
+        }
+    }
+
+    private fun isGzip(bytes: ByteArray) = bytes.size >= 2 && bytes[0] == 0x1f.toByte() && bytes[1] == 0x8b.toByte()
+
+    private const val BUFFER = 64 * 1024
 
     /** SY-37: the largest file read from the folder, packed. */
     const val MAX_PACKED_BYTES = 32 * 1024 * 1024

@@ -17,7 +17,8 @@ object SyncMerge {
      * SY-31: the records of several files of the folder (main file, year files, conflict copies), one per id, chosen with
      * rules 1 and 2 as if each file were a device of its own.
      */
-    fun combine(sources: List<List<SyncItem>>): List<SyncItem> = sources.flatten()
+    fun combine(sources: List<List<SyncItem>>): List<SyncItem> =
+        sources.fold(emptyList()) { combined, next -> merge(combined, next, emptyMap()).items }
 
     /** [base] holds the `syncedVersion` per record id. */
     fun merge(local: List<SyncItem>, remote: List<SyncItem>, base: Map<UUID, Int>): MergeResult {
