@@ -84,10 +84,10 @@ class AttachmentSync @Inject constructor(
      * A file in the folder must also be a week old: the device that wrote it lists it in the sync file only afterwards.
      * A file without a known time of change stays.
      */
-    suspend fun clean(uri: String, referenced: Set<String>) = clean(uri) { referenced }
+    suspend fun clean(uri: String, referenced: Set<String>): Unit = clean(uri) { referenced }
 
     /** AT-16: [referenced] is read only once no attachment is being added, and none is added until the cleanup is done. */
-    suspend fun clean(uri: String, referenced: suspend () -> Set<String>) = lock.withLock { cleanKeys(uri, referenced()) }
+    suspend fun clean(uri: String, referenced: suspend () -> Set<String>): Unit = lock.withLock { cleanKeys(uri, referenced()) }
 
     private suspend fun cleanKeys(uri: String, referenced: Set<String>) {
         val limit = clock.now().minus(GRACE)
