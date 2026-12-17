@@ -10,7 +10,7 @@ The app works completely on your phone and needs no connection. With **Sync** yo
 
 <!-- screen: Sync -->
 
-![The sync](../../screenshots/en-13-sync.png)
+![The sync](../../screenshots/en/phone/13-sync.png)
 
 The page shows the **Folder**, the **Last sync** and the **Status**: **Ready**, **Syncing…** or **Error**. With **Sync now** you start it by hand, with **Choose another folder** you change, with **Disconnect folder** you end it.
 

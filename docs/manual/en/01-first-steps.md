@@ -18,7 +18,7 @@ At the bottom you find five areas. Tapping the area you are already in takes you
 
 The round button with the QR symbol opens the scanner on the start pages. On large screens the bar stands as a narrow column at the left edge, with the same areas.
 
-![The list of colonies with the bar at the bottom](../../screenshots/en-6-colonies.png)
+![The list of colonies with the bar at the bottom](../../screenshots/en/phone/6-colonies.png)
 
 <!-- screen: Scanner -->
 
@@ -28,7 +28,7 @@ At the first start the app opens on **Colonies** for up to three apiaries, on **
 
 On a tablet or Chromebook the bar stands as a narrow column at the left edge, with the same areas in the same order. Tapping the area you are already in takes you back to its start page here, too. The scanner button sits at the top of the column. The content appears at a readable width, in the middle of the space beside the bar. Everything in this manual applies unchanged.
 
-![The list of colonies on a tablet, with the bar at the left edge](../../screenshots/en-tablet10-6-colonies.png)
+![The list of colonies on a tablet, with the bar at the left edge](../../screenshots/en/tablet10/6-colonies.png)
 
 ## Your first working day
 

@@ -4,7 +4,7 @@ When something does not work, the **error report** helps you explain the problem
 
 <!-- screen: About -->
 
-![The About HiveDirector page](../../screenshots/en-14-about.png)
+![The About HiveDirector page](../../screenshots/en/phone/14-about.png)
 
 ## What the app logs
 

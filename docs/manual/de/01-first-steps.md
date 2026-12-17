@@ -18,7 +18,7 @@ Unten findest du fünf Bereiche. Ein Tipp auf den Bereich, in dem du schon bist,
 
 Der runde Knopf mit dem QR-Symbol öffnet auf den Startseiten den Scanner. Auf großen Bildschirmen steht die Leiste als schmale Spalte am linken Rand, mit denselben Bereichen.
 
-![Die Liste der Völker mit der Leiste unten](../../screenshots/de-6-colonies.png)
+![Die Liste der Völker mit der Leiste unten](../../screenshots/de/phone/6-colonies.png)
 
 <!-- screen: Scanner -->
 
@@ -28,7 +28,7 @@ Beim ersten Start öffnet die App bis zu drei Bienenstände direkt bei den **Vö
 
 Auf einem Tablet oder Chromebook steht die Leiste als schmale Spalte am linken Rand, mit denselben Bereichen in derselben Reihenfolge. Ein Tipp auf den Bereich, in dem du schon bist, bringt dich auch hier zu seiner Startseite zurück. Der Scanner-Knopf sitzt oben in der Spalte. Die Inhalte erscheinen in lesbarer Breite, in der Mitte des Platzes neben der Leiste. Alles, was in dieser Anleitung steht, gilt unverändert.
 
-![Die Liste der Völker auf einem Tablet, mit der Leiste am linken Rand](../../screenshots/de-tablet10-6-colonies.png)
+![Die Liste der Völker auf einem Tablet, mit der Leiste am linken Rand](../../screenshots/de/tablet10/6-colonies.png)
 
 ## Der erste Arbeitstag
 

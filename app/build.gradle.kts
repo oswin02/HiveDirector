@@ -113,8 +113,8 @@ dependencies {
     testImplementation(libs.androidx.room.runtime)
 }
 
-// README screenshots (docs/07-decisions/0020-screenshots-per-release.md): `test` only renders them,
-// `recordScreenshots` writes them to docs/screenshots/ before every tag.
+// Screenshots (docs/07-decisions/0020-screenshots-per-release.md): `test` only renders them,
+// `recordScreenshots` writes them to docs/screenshots/<language>/<device>/ (docs/07-decisions/0124-screenshot-folders.md).
 val screenshotDir = rootProject.layout.projectDirectory.dir("docs/screenshots").asFile
 // The store listing shows a selection of them, in this order (docs/07-decisions/0028-play-upload-by-hand.md).
 val storeScreenshots = listOf(
@@ -139,14 +139,14 @@ val copyStoreScreenshots = tasks.register("storeScreenshots") {
     val images = storeImageDir
     doLast {
         // LS-06: the tablets get the same selection, rendered with the navigation rail.
-        val devices = mapOf("phoneScreenshots" to "", "sevenInchScreenshots" to "tablet7-", "tenInchScreenshots" to "tablet10-")
+        val devices = mapOf("phoneScreenshots" to "phone", "sevenInchScreenshots" to "tablet7", "tenInchScreenshots" to "tablet10")
         for ((language, locale) in locales) {
-            for ((folder, prefix) in devices) {
+            for ((folder, device) in devices) {
                 val target = images.resolve("$locale/images/$folder")
                 target.deleteRecursively()
                 target.mkdirs()
                 names.forEachIndexed { index, name ->
-                    source.resolve("$language-$prefix$name.png").copyTo(target.resolve("${index + 1}.png"))
+                    source.resolve("$language/$device/$name.png").copyTo(target.resolve("${index + 1}.png"))
                 }
             }
         }
@@ -154,6 +154,6 @@ val copyStoreScreenshots = tasks.register("storeScreenshots") {
 }
 tasks.register("recordScreenshots") {
     group = "verification"
-    description = "Writes the README screenshots to docs/screenshots/ and the store selection to fastlane/."
+    description = "Writes the screenshots to docs/screenshots/ and the store selection to fastlane/."
     dependsOn("recordRoborazziDebug", copyStoreScreenshots)
 }

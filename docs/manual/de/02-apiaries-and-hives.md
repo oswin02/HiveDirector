@@ -8,7 +8,7 @@ Unter **Bienen** → **Stände** siehst du alle Bienenstände mit ihrem Ort, der
 
 <!-- screen: Apiary overview / edit -->
 
-![Die Bienenstände](../../screenshots/de-2-apiaries.png)
+![Die Bienenstände](../../screenshots/de/phone/2-apiaries.png)
 
 ### Einen Bienenstand anlegen
 
@@ -72,7 +72,7 @@ Alle Beuten findest du unter **Mehr** → **Beuten**. Die Liste zeigt Status und
 
 <!-- screen: Hive list -->
 
-![Die Seite einer Beute](../../screenshots/de-5-hive-detail.png)
+![Die Seite einer Beute](../../screenshots/de/phone/5-hive-detail.png)
 
 ### Eine Beute anlegen
 
@@ -106,7 +106,7 @@ Zieht ein Bienenstand um, oder bringst du Beuten an einen anderen Ort, nutzt du 
 
 <!-- screen: Migrate -->
 
-![Beuten wandern](../../screenshots/de-17-migrate.png)
+![Beuten wandern](../../screenshots/de/phone/17-migrate.png)
 
 ### Beuten hierher scannen
 

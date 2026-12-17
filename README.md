@@ -23,11 +23,11 @@ HiveDirector covers:
 - **Weather and calendar:** the growing degree sum of the weather stations of South Tyrol, and events in a month or agenda view beside the due items.
 
 ### Screenshots
-A selection of the screens. The [full gallery](docs/screenshots/README.md) shows all of them, in English and German, on phones and tablets.
+A selection of the screens. The [full gallery](docs/screenshots/README.md) shows all of them, on phones and tablets.
 
 | Colonies | Colony | Inspection | Honey harvest |
 |---|---|---|---|
-| <img src="docs/screenshots/en-6-colonies.png" width="240" alt="Colonies grouped by apiary"> | <img src="docs/screenshots/en-7-colony-detail.png" width="240" alt="Colony with withdrawal notice, queen colour and next inspection"> | <img src="docs/screenshots/en-8-inspection-edit.png" width="240" alt="Recording an inspection"> | <img src="docs/screenshots/en-11-harvest-batch.png" width="240" alt="Harvest batch with total and entries per colony"> |
+| <img src="docs/screenshots/en/phone/6-colonies.png" width="240" alt="Colonies grouped by apiary"> | <img src="docs/screenshots/en/phone/7-colony-detail.png" width="240" alt="Colony with withdrawal notice, queen colour and next inspection"> | <img src="docs/screenshots/en/phone/8-inspection-edit.png" width="240" alt="Recording an inspection"> | <img src="docs/screenshots/en/phone/11-harvest-batch.png" width="240" alt="Harvest batch with total and entries per colony"> |
 
 ### Your data stays yours
 - Everything is stored on your phone and works offline.
@@ -75,7 +75,7 @@ Open the project in Android Studio, or use the Gradle wrapper:
 
 ```bash
 ./gradlew test              # run all unit tests (JVM and Robolectric, no emulator needed)
-./gradlew recordScreenshots # update the README screenshots in docs/screenshots/ (before every release)
+./gradlew recordScreenshots # update the screenshots in docs/screenshots/ (before every release)
 ./gradlew assembleDebug     # build the debug APK: app/build/outputs/apk/debug/
 ```
 

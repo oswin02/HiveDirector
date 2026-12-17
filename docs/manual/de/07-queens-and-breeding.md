@@ -6,7 +6,7 @@ Der Bereich **Zucht** ist für alle, die ihre Königinnen im Blick behalten und 
 
 <!-- screen: Queens -->
 
-![Die Startseite der Zucht](../../screenshots/de-29-breeding.png)
+![Die Startseite der Zucht](../../screenshots/de/phone/29-breeding.png)
 
 ## Königinnen
 
@@ -224,6 +224,6 @@ Den Körbericht selbst kannst du als Foto oder Datei zum Ergebnis ablegen (bis z
 <!-- screen: Körung -->
 <!-- screen: Körung edit -->
 
-![Die Körung einer Königin](../../screenshots/de-28-queen-koerung.png)
+![Die Körung einer Königin](../../screenshots/de/phone/28-queen-koerung.png)
 
 > **Achtung:** Ein Ergebnis „innerhalb der Grenzen“ ist keine amtliche Körung. Es hilft dir bei der Auslese, ersetzt aber nicht den Körbericht.

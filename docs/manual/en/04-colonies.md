@@ -12,7 +12,7 @@ Under **Bees** → **Colonies** you see all colonies, grouped by apiary and sort
 
 <!-- screen: Colony list -->
 
-![The list of colonies](../../screenshots/en-6-colonies.png)
+![The list of colonies](../../screenshots/en/phone/6-colonies.png)
 
 If you open the colonies of an apiary, you also see "n of m inspected today" and the filter **Open today**. It shows you which colonies you have not visited yet today.
 
@@ -54,7 +54,7 @@ The page is ordered by what you need most often:
 
 <!-- screen: Colony detail -->
 
-![The page of a colony](../../screenshots/en-7-colony-detail.png)
+![The page of a colony](../../screenshots/en/phone/7-colony-detail.png)
 
 > **Tip:** When you scan a hive, the page of its colony opens and **Record inspection** is the first button. This takes you from the label to the entry in two steps.
 
@@ -68,7 +68,7 @@ With **Show all** below **Recent** you open the **History**: all inspections, co
 
 <!-- screen: Colony history -->
 
-![The history of a colony](../../screenshots/en-18-colony-history.png)
+![The history of a colony](../../screenshots/en/phone/18-colony-history.png)
 
 ### Combs and boxes
 
