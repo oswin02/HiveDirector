@@ -4,7 +4,7 @@ The **honey harvest** accompanies the honey from the honey chamber to the jar: y
 
 <!-- screen: Harvest batch list -->
 
-![The honey harvest](../../screenshots/en-20-honey-harvest.png)
+![The honey harvest](../../screenshots/en/phone/20-honey-harvest.png)
 
 ## Removing honey
 
@@ -27,7 +27,7 @@ Under **Not extracted yet** are all removals that are in no extraction yet, grou
 
 <!-- screen: Not extracted yet -->
 
-![Not extracted yet](../../screenshots/en-21-not-extracted.png)
+![Not extracted yet](../../screenshots/en/phone/21-not-extracted.png)
 
 ## Adding a batch and extracting
 
@@ -47,7 +47,7 @@ The page of the batch also shows the total, the container and the day it was emp
 
 <!-- screen: Harvest batch detail -->
 
-![The page of a batch](../../screenshots/en-11-harvest-batch.png)
+![The page of a batch](../../screenshots/en/phone/11-harvest-batch.png)
 
 ## Containers
 

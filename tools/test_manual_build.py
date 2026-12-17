@@ -60,9 +60,9 @@ class MarkdownTest(unittest.TestCase):
         self.assertIn("<p>Next paragraph.</p>", html)
 
     def test_a_picture_becomes_a_figure_with_its_caption(self):
-        html = manual_build.markdown_to_html("![The list](../../screenshots/de-6.png)\n", "/repo/docs/manual/de")
+        html = manual_build.markdown_to_html("![The list](../../screenshots/de/phone/6.png)\n", "/repo/docs/manual/de")
 
-        self.assertIn('<figure><img src="file:///repo/docs/screenshots/de-6.png" alt="The list"><figcaption>The list</figcaption></figure>', html)
+        self.assertIn('<figure><img src="file:///repo/docs/screenshots/de/phone/6.png" alt="The list"><figcaption>The list</figcaption></figure>', html)
 
     def test_text_is_escaped_and_the_screen_marks_are_dropped(self):
         html = self.html("<!-- screen: Colony list -->\n\nA < B & C\n")

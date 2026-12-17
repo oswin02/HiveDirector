@@ -115,22 +115,22 @@ class ManualCheckTest(unittest.TestCase):
 
     def test_a_picture_that_is_missing_is_listed(self):
         chapters = self.complete()
-        chapters["de"]["01-start.md"] = self.chapter("Start", extra="![Liste](../../screenshots/de-6-colonies.png)")
+        chapters["de"]["01-start.md"] = self.chapter("Start", extra="![Liste](../../screenshots/de/phone/6-colonies.png)")
 
-        self.assertEqual(["de/01-start.md: the picture ../../screenshots/de-6-colonies.png does not exist"], manual_check.problems(self.repo(chapters)))
+        self.assertEqual(["de/01-start.md: the picture ../../screenshots/de/phone/6-colonies.png does not exist"], manual_check.problems(self.repo(chapters)))
 
     def test_a_picture_of_another_language_is_listed(self):
         chapters = self.complete()
-        chapters["de"]["01-start.md"] = self.chapter("Start", extra="![List](../../screenshots/en-6-colonies.png)")
-        root = self.repo(chapters, pictures=["en-6-colonies.png"])
+        chapters["de"]["01-start.md"] = self.chapter("Start", extra="![List](../../screenshots/en/phone/6-colonies.png)")
+        root = self.repo(chapters, pictures=["en/phone/6-colonies.png"])
 
-        self.assertEqual(["de/01-start.md: the picture en-6-colonies.png is not in the language of the chapter (de-...)"], manual_check.problems(root))
+        self.assertEqual(["de/01-start.md: the picture ../../screenshots/en/phone/6-colonies.png is not in the language of the chapter (screenshots/de/)"], manual_check.problems(root))
 
     def test_a_picture_that_exists_in_the_right_language_is_fine(self):
         chapters = self.complete()
-        chapters["de"]["01-start.md"] = self.chapter("Start", extra="![Liste](../../screenshots/de-6-colonies.png)")
+        chapters["de"]["01-start.md"] = self.chapter("Start", extra="![Liste](../../screenshots/de/phone/6-colonies.png)")
 
-        self.assertEqual([], manual_check.problems(self.repo(chapters, pictures=["de-6-colonies.png"])))
+        self.assertEqual([], manual_check.problems(self.repo(chapters, pictures=["de/phone/6-colonies.png"])))
 
     def test_the_repository_passes(self):
         self.assertEqual([], manual_check.problems())

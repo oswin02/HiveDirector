@@ -123,7 +123,7 @@ import de.oswaldpitscheider.hivedirector.core.ui.R as UiR
 
 /**
  * Renders the README and store screenshots (ADR 0020). `./gradlew test` only renders the screens;
- * `./gradlew recordScreenshots` writes them to docs/screenshots/ before every tag and copies the store
+ * `./gradlew recordScreenshots` writes them to docs/screenshots/<locale>/<device>/ (ADR 0124) and copies the store
  * selection to fastlane/ (see app/build.gradle.kts).
  * Add a step here when a new screen is worth showing.
  */
@@ -284,9 +284,9 @@ class ScreenshotTest {
     @Config(qualifiers = "en-w800dp-h1280dp-xhdpi")
     fun `LS-06 English on a 10-inch tablet`() = tablet("tablet10", ::englishTour)
 
-    /** Runs [tour] up to the last picture of the store selection and keeps only these, named `<locale>-<size>-<screen>.png`. */
+    /** Runs [tour] up to the last picture of the store selection and keeps only these, named `<locale>/<size>/<screen>.png` (ADR 0124). */
     private fun tablet(size: String, tour: () -> Unit) {
-        shotPrefix = "$size-"
+        device = size
         onlyShots = STORE_SHOTS
         try {
             tour()
@@ -298,7 +298,7 @@ class ScreenshotTest {
     private class TourDone : RuntimeException()
     private val pending = mutableSetOf<String>()
 
-    private var shotPrefix = ""
+    private var device = "phone"
     private var onlyShots: Set<String>? = null
 
     private fun germanTour() = tour(
@@ -834,7 +834,8 @@ class ScreenshotTest {
         // A ripple or a transition still running would look different in every recording (ADR 0114).
         composeRule.mainClock.advanceTimeBy(SETTLE_MILLIS)
         composeRule.waitForIdle()
-        composeRule.onRoot().captureRoboImage(File(screenshotDir, "$locale-$shotPrefix$name.png").path)
+        val file = File(screenshotDir, "$locale/$device/$name.png").also { it.parentFile?.mkdirs() }
+        composeRule.onRoot().captureRoboImage(file.path)
         if (only != null && pending.containsAll(only)) throw TourDone()
     }
 

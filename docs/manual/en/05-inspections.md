@@ -17,7 +17,7 @@ An **inspection** records what you saw when you opened a hive. From the inspecti
 
 <!-- screen: Inspection edit -->
 
-![Recording an inspection](../../screenshots/en-8-inspection-edit.png)
+![Recording an inspection](../../screenshots/en/phone/8-inspection-edit.png)
 
 > **Note:** Combs, honey supers and drone frames given and taken are not entered here but with **Combs and boxes** on the page of the colony, and what you fed with **Feeding** (see "Colonies").
 
@@ -48,7 +48,7 @@ You record a **treatment** at the colony with **Record treatment**:
 
 <!-- screen: Treatment edit -->
 
-![Recording a treatment](../../screenshots/en-10-treatment-edit.png)
+![Recording a treatment](../../screenshots/en/phone/10-treatment-edit.png)
 
 The withdrawal period counts from the end of the treatment, without an end from the start. The colony shows it clearly until it has ended, and the app reminds you on the day it ends.
 

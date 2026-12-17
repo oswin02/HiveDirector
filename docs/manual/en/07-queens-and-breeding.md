@@ -6,7 +6,7 @@ The area **Breeding** is for those who keep track of their queens and make new c
 
 <!-- screen: Queens -->
 
-![The start page of Breeding](../../screenshots/en-29-breeding.png)
+![The start page of Breeding](../../screenshots/en/phone/29-breeding.png)
 
 ## Queens
 
@@ -224,6 +224,6 @@ You can attach the Körung report itself as a photo or file to the result (up to
 <!-- screen: Körung -->
 <!-- screen: Körung edit -->
 
-![The Körung of a queen](../../screenshots/en-28-queen-koerung.png)
+![The Körung of a queen](../../screenshots/en/phone/28-queen-koerung.png)
 
 > **Warning:** A result "within the limits" is no official Körung. It helps you select, but does not replace the Körung report.

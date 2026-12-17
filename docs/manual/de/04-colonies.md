@@ -12,7 +12,7 @@ Unter **Bienen** → **Völker** siehst du alle Völker, nach Bienenstand gruppi
 
 <!-- screen: Colony list -->
 
-![Die Liste der Völker](../../screenshots/de-6-colonies.png)
+![Die Liste der Völker](../../screenshots/de/phone/6-colonies.png)
 
 Öffnest du die Völker eines Bienenstands, siehst du zusätzlich „n von m heute durchgesehen“ und den Filter **Heute offen**. Er zeigt dir, bei welchen Völkern du heute noch nicht warst.
 
@@ -54,7 +54,7 @@ Die Seite ist nach dem geordnet, was du am häufigsten brauchst:
 
 <!-- screen: Colony detail -->
 
-![Die Seite eines Volks](../../screenshots/de-7-colony-detail.png)
+![Die Seite eines Volks](../../screenshots/de/phone/7-colony-detail.png)
 
 > **Tipp:** Scannst du eine Beute, öffnet sich die Seite ihres Volks, und **Durchsicht erfassen** ist der erste Knopf. So kommst du in zwei Schritten vom Etikett zum Eintrag.
 
@@ -68,7 +68,7 @@ Mit **Alle anzeigen** unter **Zuletzt** öffnest du den **Verlauf**: alle Durchs
 
 <!-- screen: Colony history -->
 
-![Der Verlauf eines Volks](../../screenshots/de-18-colony-history.png)
+![Der Verlauf eines Volks](../../screenshots/de/phone/18-colony-history.png)
 
 ### Waben und Zargen
 

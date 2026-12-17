@@ -8,7 +8,7 @@ Under **Bees** → **Apiaries** you see all apiaries with their location, the nu
 
 <!-- screen: Apiary overview / edit -->
 
-![The apiaries](../../screenshots/en-2-apiaries.png)
+![The apiaries](../../screenshots/en/phone/2-apiaries.png)
 
 ### Adding an apiary
 
@@ -72,7 +72,7 @@ You find all hives under **More** → **Hives**. The list shows the status and t
 
 <!-- screen: Hive list -->
 
-![The page of a hive](../../screenshots/en-5-hive-detail.png)
+![The page of a hive](../../screenshots/en/phone/5-hive-detail.png)
 
 ### Adding a hive
 
@@ -106,7 +106,7 @@ When an apiary moves, or you take hives to another place, you use **Migrate**. Y
 
 <!-- screen: Migrate -->
 
-![Migrating hives](../../screenshots/en-17-migrate.png)
+![Migrating hives](../../screenshots/en/phone/17-migrate.png)
 
 ### Move hives here by scan
 

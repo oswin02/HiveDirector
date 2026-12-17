@@ -97,8 +97,8 @@ def problems(root=ROOT):
                 path = os.path.normpath(os.path.join(root, "docs", "manual", language, target))
                 if not os.path.isfile(path):
                     result.append(f"{language}/{name}: the picture {target} does not exist")
-                elif not os.path.basename(path).startswith(language + "-"):
-                    result.append(f"{language}/{name}: the picture {os.path.basename(path)} is not in the language of the chapter ({language}-...)")
+                elif not path.startswith(os.path.join(root, "docs", "screenshots", language) + os.sep):
+                    result.append(f"{language}/{name}: the picture {target} is not in the language of the chapter (screenshots/{language}/)")
         for screen in known:
             if screen not in named:
                 result.append(f"{language}: no chapter names the screen '{screen}' (<!-- screen: {screen} -->)")

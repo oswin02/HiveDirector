@@ -17,7 +17,7 @@ Eine **Durchsicht** hält fest, was du beim Öffnen einer Beute gesehen hast. Au
 
 <!-- screen: Inspection edit -->
 
-![Eine Durchsicht erfassen](../../screenshots/de-8-inspection-edit.png)
+![Eine Durchsicht erfassen](../../screenshots/de/phone/8-inspection-edit.png)
 
 > **Hinweis:** Gegebene und genommene Waben, Honigräume und Baurahmen trägst du nicht hier, sondern mit **Waben und Zargen** auf der Seite des Volks ein, was du gefüttert hast, mit **Fütterung** (siehe „Völker“).
 
@@ -48,7 +48,7 @@ Eine **Behandlung** erfasst du am Volk mit **Behandlung erfassen**:
 
 <!-- screen: Treatment edit -->
 
-![Eine Behandlung erfassen](../../screenshots/de-10-treatment-edit.png)
+![Eine Behandlung erfassen](../../screenshots/de/phone/10-treatment-edit.png)
 
 Die Wartezeit zählt ab dem Ende der Behandlung, ohne Ende ab dem Beginn. Das Volk zeigt sie deutlich, bis sie abgelaufen ist, und die App erinnert dich an dem Tag, an dem sie endet.
 

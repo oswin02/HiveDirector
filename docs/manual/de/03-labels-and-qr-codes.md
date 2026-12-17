@@ -13,7 +13,7 @@ Jede Beute bekommt ein Etikett mit QR-Code. Scannst du es, öffnet die App sofor
 <!-- screen: Hive list -->
 <!-- screen: Label export -->
 
-![Etiketten auf Vorrat](../../screenshots/de-12-labels-in-advance.png)
+![Etiketten auf Vorrat](../../screenshots/de/phone/12-labels-in-advance.png)
 
 Jedes Etikett zeigt den QR-Code, die Nummer der Beute und, wenn vorhanden, ihren Namen. Der Rahmen hat die Farbe des Beutentyps (zum Beispiel Dadant blau, Zander grün, Ablegerkasten orange), Beuten ohne Typ und Etiketten auf Vorrat sind honigfarben. Den Namen des Typs kannst du in den Einstellungen als Streifen am Rand einschalten. Auf jedem Etikett ist ein dünner Schnittrahmen. Die Etiketten liegen Kante an Kante, ein Schnitt trennt also zwei Nachbarn. Schneide sie auseinander, lege sie mit etwas Abstand auf Laminierfolie, laminiere sie und schneide sie mit Folienrand aus. So halten sie Wind und Wetter aus.
 

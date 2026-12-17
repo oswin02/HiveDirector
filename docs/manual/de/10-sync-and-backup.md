@@ -10,7 +10,7 @@ Die App arbeitet vollständig auf deinem Telefon und braucht keine Verbindung. M
 
 <!-- screen: Sync -->
 
-![Die Synchronisation](../../screenshots/de-13-sync.png)
+![Die Synchronisation](../../screenshots/de/phone/13-sync.png)
 
 Die Seite zeigt den **Ordner**, die **Letzte Synchronisation** und den **Status**: **Bereit**, **Synchronisiert …** oder **Fehler**. Mit **Jetzt synchronisieren** startest du sie von Hand, mit **Anderen Ordner wählen** wechselst du, mit **Ordner trennen** beendest du sie.
 

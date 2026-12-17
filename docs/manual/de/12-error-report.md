@@ -4,7 +4,7 @@ Wenn etwas nicht funktioniert, hilft dir der **Fehlerbericht**, dem Entwickler d
 
 <!-- screen: About -->
 
-![Die Seite Über HiveDirector](../../screenshots/de-14-about.png)
+![Die Seite Über HiveDirector](../../screenshots/de/phone/14-about.png)
 
 ## Was die App protokolliert
 

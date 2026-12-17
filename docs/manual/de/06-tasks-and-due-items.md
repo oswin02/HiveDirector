@@ -8,7 +8,7 @@ Die Einträge sind nach **Überfällig**, **Diese Woche** und **Später** gruppi
 
 <!-- screen: Due overview -->
 
-![Die Übersicht Fällig](../../screenshots/de-9-due.png)
+![Die Übersicht Fällig](../../screenshots/de/phone/9-due.png)
 
 - Ein Tipp auf einen Eintrag öffnet das Volk oder die Aufgabe.
 - Bei einer Aufgabe hakst du sie ab oder machst sie wieder offen. Erledigte Aufgaben der letzten 14 Tage (einstellbar, siehe unten) stehen darunter, **Alle erledigten anzeigen** öffnet die ganze Liste.
@@ -98,7 +98,7 @@ Eine **Vorlage** hält eine Behandlung, eine Aufgabe, eine Durchsicht oder eine 
 <!-- screen: Templates -->
 <!-- screen: Template edit -->
 
-![Vorlagen](../../screenshots/de-19-templates.png)
+![Vorlagen](../../screenshots/de/phone/19-templates.png)
 
 Wie du eine Vorlage anwendest, steht im Kapitel „Durchsichten“.
 
@@ -148,4 +148,4 @@ Unter **Mehr** → **Personen** stehen alle, die im Betrieb arbeiten. Neue Durch
 
 <!-- screen: People -->
 
-![Personen](../../screenshots/de-15-people.png)
+![Personen](../../screenshots/de/phone/15-people.png)

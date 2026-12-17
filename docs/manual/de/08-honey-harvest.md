@@ -4,7 +4,7 @@ Die **Honigernte** begleitet den Honig vom Honigraum bis ins Glas: Du erfasst, w
 
 <!-- screen: Harvest batch list -->
 
-![Die Honigernte](../../screenshots/de-20-honey-harvest.png)
+![Die Honigernte](../../screenshots/de/phone/20-honey-harvest.png)
 
 ## Honig entnehmen
 
@@ -27,7 +27,7 @@ Unter **Noch nicht geschleudert** stehen alle Entnahmen, die noch in keiner Schl
 
 <!-- screen: Not extracted yet -->
 
-![Noch nicht geschleudert](../../screenshots/de-21-not-extracted.png)
+![Noch nicht geschleudert](../../screenshots/de/phone/21-not-extracted.png)
 
 ## Eine Charge anlegen und schleudern
 
@@ -47,7 +47,7 @@ Die Seite der Charge zeigt auch die Gesamtmenge, den Behälter und den Tag, an d
 
 <!-- screen: Harvest batch detail -->
 
-![Die Seite einer Charge](../../screenshots/de-11-harvest-batch.png)
+![Die Seite einer Charge](../../screenshots/de/phone/11-harvest-batch.png)
 
 ## Behälter
 
