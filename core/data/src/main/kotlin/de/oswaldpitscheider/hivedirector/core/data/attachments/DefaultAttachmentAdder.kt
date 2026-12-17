@@ -1,5 +1,6 @@
 package de.oswaldpitscheider.hivedirector.core.data.attachments
 
+import de.oswaldpitscheider.hivedirector.core.data.sync.AttachmentLock
 import de.oswaldpitscheider.hivedirector.core.model.Attachment
 import de.oswaldpitscheider.hivedirector.core.model.AttachmentKind
 import de.oswaldpitscheider.hivedirector.core.model.attachment.AddResult
@@ -22,7 +23,7 @@ class DefaultAttachmentAdder @Inject constructor(
     private val files: AttachmentFiles,
     private val attachments: AttachmentRepository,
     private val settings: SettingsRepository,
-    private val lock: de.oswaldpitscheider.hivedirector.core.data.sync.AttachmentLock = de.oswaldpitscheider.hivedirector.core.data.sync.AttachmentLock(),
+    private val lock: AttachmentLock = AttachmentLock(),
 ) : AttachmentAdder {
 
     override suspend fun add(kind: AttachmentKind, ownerId: UUID, uri: String): AddResult = store(kind, uri) { file ->
@@ -56,12 +57,20 @@ class DefaultAttachmentAdder @Inject constructor(
             is ImportResult.Failed -> return AddResult.NotImported(imported.error)
         }
         val key = Attachment.fileKey(file.hash, file.mimeType)
-        val alreadyThere = key in files.keys()
-        files.put(key, file.bytes)
-        return when (val written = attachments.add(inputOf(file))) {
-            is WriteResult.Saved -> AddResult.Added(written.value, noSyncHint = noSyncHint())
-            is WriteResult.Rejected -> AddResult.Rejected(written.errors).also { if (!alreadyThere) files.delete(key) }
-            WriteResult.NotFound -> AddResult.OwnerNotFound.also { if (!alreadyThere) files.delete(key) }
+        // AT-16: the file and its record are stored before a sync's cleanup can look at the files.
+        val result = lock.withLock {
+            val alreadyThere = key in files.keys()
+            files.put(key, file.bytes)
+            when (val written = attachments.add(inputOf(file))) {
+                is WriteResult.Saved -> written
+                is WriteResult.Rejected -> written.also { if (!alreadyThere) files.delete(key) }
+                WriteResult.NotFound -> written.also { if (!alreadyThere) files.delete(key) }
+            }
+        }
+        return when (result) {
+            is WriteResult.Saved -> AddResult.Added(result.value, noSyncHint = noSyncHint())
+            is WriteResult.Rejected -> AddResult.Rejected(result.errors)
+            WriteResult.NotFound -> AddResult.OwnerNotFound
         }
     }
 

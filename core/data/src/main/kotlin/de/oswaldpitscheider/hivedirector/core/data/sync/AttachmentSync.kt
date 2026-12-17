@@ -20,12 +20,18 @@ class AttachmentSync @Inject constructor(
     private val log: ErrorLog,
     private val lock: AttachmentLock = AttachmentLock(),
 ) {
-    /** AT-04: writes the files the folder lacks, before the sync file lists them. False when the folder is lost (SY-06). */
+    /**
+     * AT-04: writes the files the folder lacks, before the sync file lists them. False when the folder is lost (SY-06).
+     * SY-33: a file in the folder whose size is not the one of its record, e.g. cut off by an interrupted write, is written again.
+     */
     suspend fun push(uri: String, live: Collection<Attachment>): Boolean {
-        val inFolder = folder.list(uri)?.keys ?: return false
+        val inFolder = folder.sizes(uri) ?: return false
         val local = files.keys()
-        live.map { it.fileKey }.distinct().filter { it in local && it !in inFolder }.forEach { key ->
+        live.distinctBy { it.fileKey }.filter { it.fileKey in local && inFolder[it.fileKey] != it.sizeBytes.toLong() }.forEach { attachment ->
+            val key = attachment.fileKey
             val bytes = files.read(key) ?: return@forEach
+            // A record with a wrong size must not make the file go up on every sync.
+            if (inFolder[key] == bytes.size.toLong()) return@forEach
             if (!folder.write(uri, key, bytes)) return false
         }
         return true
@@ -80,11 +86,8 @@ class AttachmentSync @Inject constructor(
      */
     suspend fun clean(uri: String, referenced: Set<String>) = clean(uri) { referenced }
 
-    /** AT-16: [referenced] is read only once no attachment is being added. */
-    suspend fun clean(uri: String, referenced: suspend () -> Set<String>) {
-        val keys = referenced()
-        cleanKeys(uri, keys)
-    }
+    /** AT-16: [referenced] is read only once no attachment is being added, and none is added until the cleanup is done. */
+    suspend fun clean(uri: String, referenced: suspend () -> Set<String>) = lock.withLock { cleanKeys(uri, referenced()) }
 
     private suspend fun cleanKeys(uri: String, referenced: Set<String>) {
         val limit = clock.now().minus(GRACE)

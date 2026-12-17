@@ -31,9 +31,14 @@ Typical notices:
 - **Deleted and changed afterwards:** The item stays.
 - **Changed on two devices at the same time:** Only one change was taken over.
 - **Two open placements or overlapping placements:** Check them at the colony and end one.
-- **Not synced for more than 180 days:** Data may be missing.
+- **Not synced for more than 180 days:** Data may be missing. Items that were deleted on other devices meanwhile are removed from this phone too; what you changed on this phone in the meantime stays.
+- **The date of this phone seems wrong:** The phone's date lies before the last sync of another device. Check the date and time in the phone's settings.
 
 If the app shows **Connection lost**, Android withdrew access to the folder or the folder was moved. Choose the folder again. Your data on the phone stays unchanged. If the sync file is damaged or comes from a newer app, the app writes nothing into it and shows a message.
+
+A change counts as synced only once it is in the sync file. If a sync stops before, for example because the folder could not be written, your change stays on the phone and the next sync writes it. If the app shows **Sync interrupted**, an unexpected error stopped the sync; your changes stay on the phone, the next sync tries again, and the **Error report** names the cause.
+
+If the sync file is damaged, **Rebuild sync file** appears on the **Sync** screen. When you tap it, the app asks first; after **Rebuild sync file** it replaces the damaged file with a new one holding the data of this phone. The other phones add their data at their next sync. The app writes the sync file under a temporary name first and renames it when it is complete, so a write that is cut off does not damage the file.
 
 ## Further folders for Business
 
@@ -44,7 +49,9 @@ For the area Business there are folders of their own, so that only those who get
 
 <!-- screen: Sync folders -->
 
-By disconnecting the business folder you remove the business data from this phone, the folder keeps it. A phone that is never disconnected keeps the last state.
+By disconnecting the business folder you remove the business data from this phone, the folder keeps it. A phone that is never disconnected keeps the last state. As long as business entries on this phone are not in the folder yet, the app removes nothing and keeps the folder connected: tap **Sync now** and disconnect again.
+
+When you disconnect a person folder and remove the entries of the other persons, the entries that are not in a person folder yet stay on the phone; the app says how many.
 
 ## Android backup and a new phone
 

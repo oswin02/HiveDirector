@@ -34,6 +34,14 @@
     <string name="sync_business_connect">Connect business folder</string>
     <string name="sync_business_disconnect_title">Disconnect the business folder?</string>
     <string name="sync_business_disconnect_text">The business data is removed from this phone; the folder keeps it. A phone that is never disconnected keeps the last state of the data.</string>
+    <string name="sync_business_not_synced">The business folder is still connected: some business entries on this phone are not in the folder yet. Tap Sync now and disconnect again.</string>
+    <plurals name="sync_person_records_kept">
+        <item quantity="one">%d entry of other persons stays on this phone because it is not in a person folder yet.</item>
+        <item quantity="other">%d entries of other persons stay on this phone because they are not in a person folder yet.</item>
+    </plurals>
+    <string name="sync_rebuild">Rebuild sync file</string>
+    <string name="sync_rebuild_title">Rebuild the sync file?</string>
+    <string name="sync_rebuild_text">The damaged sync file in the folder is replaced by a new one with the data of this phone. The other devices add their data at their next sync.</string>
     <string name="sync_person_folders">Person folders</string>
     <string name="sync_person_explanation">The working hours and trips of a person lie in a folder of their own, so that only those who get the folder in the storage app can read them. Everyone who is to see a person\'s records connects that person\'s folder. If you record the hours of staff, you may have to inform them and agree on the use of such records with them.</string>
     <string name="sync_person_connect">Connect person folder</string>

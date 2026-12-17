@@ -11,6 +11,7 @@ import de.oswaldpitscheider.hivedirector.core.model.sync.FolderRead
 import de.oswaldpitscheider.hivedirector.core.model.sync.Sha256
 import de.oswaldpitscheider.hivedirector.core.model.sync.SyncChecks
 import de.oswaldpitscheider.hivedirector.core.model.sync.SyncDecodeResult
+import de.oswaldpitscheider.hivedirector.core.model.sync.SyncAbsence
 import de.oswaldpitscheider.hivedirector.core.model.sync.SyncArea
 import de.oswaldpitscheider.hivedirector.core.model.sync.SyncError
 import de.oswaldpitscheider.hivedirector.core.model.sync.SyncFile
@@ -26,6 +27,8 @@ import de.oswaldpitscheider.hivedirector.core.model.sync.SyncStatus
 import de.oswaldpitscheider.hivedirector.core.model.sync.SyncTrigger
 import de.oswaldpitscheider.hivedirector.core.model.sync.YearSplit
 import de.oswaldpitscheider.hivedirector.core.model.sync.asInFile
+import de.oswaldpitscheider.hivedirector.core.model.withMeta
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -33,6 +36,8 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import java.time.Duration
 import java.time.ZoneOffset
 import javax.inject.Inject
@@ -62,13 +67,35 @@ class SyncRunner @Inject constructor(
         requests.trySend(Unit)
     }
 
-    override fun rebuildDamagedFile() = requestSync()
+    // SY-34: set by the user's request, used by the next run of the beekeeping folder.
+    @Volatile
+    private var rebuild = false
 
-    override suspend fun <T> exclusive(block: suspend () -> T): T = block()
+    override fun rebuildDamagedFile() {
+        rebuild = true
+        requestSync()
+    }
+
+    // SY-05, BU-18: one run at a time, and no run while the records of a folder are removed.
+    private val lock = Mutex()
+
+    override suspend fun <T> exclusive(block: suspend () -> T): T = lock.withLock { block() }
 
     /** Runs requested syncs, and starts one after local changes (SY-04). Call once, from the application. */
     fun start(scope: CoroutineScope) {
-        scope.launch { for (request in requests) syncOnce() }
+        scope.launch {
+            for (request in requests) {
+                // SY-32: an error outside the run of a folder must not end the loop, or the app.
+                try {
+                    syncOnce()
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    log.error(ErrorArea.SYNC, e)
+                    _status.value = SyncStatus.Failed(SyncError.INTERRUPTED)
+                }
+            }
+        }
         scope.launch { SyncTrigger.afterLocalChanges(store.observeUnsynced()).collect { requestSync() } }
     }
 
@@ -77,7 +104,9 @@ class SyncRunner @Inject constructor(
      * its own file (BU-04). A folder that fails does not stop the others (BU-06). Returns the state it ends in: the first
      * failure, else idle.
      */
-    suspend fun syncOnce(): SyncStatus {
+    suspend fun syncOnce(): SyncStatus = lock.withLock { syncAll() }
+
+    private suspend fun syncAll(): SyncStatus {
         val targets = buildList {
             settings.syncFolder.first()?.let { add(SyncArea.Bees to it) }
             settings.businessFolder.first()?.let { add(SyncArea.Business to it) }
@@ -86,7 +115,7 @@ class SyncRunner @Inject constructor(
         if (targets.isEmpty()) return SyncStatus.Idle.also { _status.value = it; _folderStates.value = emptyMap() }
         _status.value = SyncStatus.Running
         log.step(Steps.SYNC_STARTED)
-        val outcomes = targets.map { (area, uri) -> area to run(area, uri) }
+        val outcomes = targets.map { (area, uri) -> area to guarded(area, uri) }
         // SY-20: the notices of all folders together; a run that stopped early or failed leaves the earlier notices.
         val fresh = outcomes.filter { it.second.notices != null }
         if (fresh.isNotEmpty()) {
@@ -117,6 +146,16 @@ class SyncRunner @Inject constructor(
         is SyncDecodeResult.Ok -> error("A readable file is not refused")
     }
 
+    /** SY-32: an unexpected error ends the run of this folder only; nothing it saved counts as synced (SY-30). */
+    private suspend fun guarded(area: SyncArea, uri: String): Outcome = try {
+        run(area, uri)
+    } catch (e: CancellationException) {
+        throw e
+    } catch (e: Exception) {
+        log.error(ErrorArea.SYNC, e)
+        Outcome(SyncStatus.Failed(SyncError.INTERRUPTED))
+    }
+
     private suspend fun run(area: SyncArea, uri: String): Outcome {
         // 1.-2. Read and check the file. Local data stays untouched until it is known to be usable.
         val read = folder.read(uri, area)
@@ -135,39 +174,45 @@ class SyncRunner @Inject constructor(
             settings.setLastSuccessfulSync(now)
             return Outcome(SyncStatus.Idle)
         }
+        // SY-34: on the user's request a damaged beekeeping file is replaced as if there were none; the request is used once.
+        val rebuilding = area == SyncArea.Bees && rebuild
+        if (area == SyncArea.Bees) rebuild = false
         val remote = when (read) {
             FolderRead.Lost -> return Outcome(folderLost())
-            FolderRead.TooLarge -> return Outcome(SyncStatus.Failed(tooLarge("Sync file")))
+            FolderRead.TooLarge -> if (rebuilding) SyncFile.EMPTY.copy(area = area) else return Outcome(SyncStatus.Failed(tooLarge("Sync file")))
             FolderRead.Missing -> SyncFile.EMPTY.copy(area = area)
             is FolderRead.Content -> when (val decoded = SyncFileCodec.decode(read.text, area)) {
                 is SyncDecodeResult.Ok -> decoded.file
-                else -> return Outcome(SyncStatus.Failed(refusal("Sync file", decoded)))
+                is SyncDecodeResult.Damaged -> if (rebuilding) SyncFile.EMPTY.copy(area = area) else return Outcome(SyncStatus.Failed(refusal("Sync file", decoded)))
+                is SyncDecodeResult.TooNew -> return Outcome(SyncStatus.Failed(refusal("Sync file", decoded)))
             }
         }
         val device = devices.deviceId()
         val cutoff = now.minus(TOMBSTONE_LIFETIME)
+        // SY-35: this device was away longer than the tombstones live, so every year file is read.
+        val longAway = remote.devices[device]?.isBefore(cutoff) == true
 
-        // SY-22 to SY-24: the year files whose fingerprint differs from the one merged at the last sync are read too.
-        val seen = last?.yearHashes.orEmpty()
-        val yearItems = mutableListOf<SyncItem>()
+        // SY-22 to SY-24, SY-39: the year files whose fingerprint or stamp differs from the one seen at the last sync are read too.
+        val seen = if (longAway) emptyMap() else last?.yearHashes.orEmpty()
+        val yearSources = mutableListOf<List<SyncItem>>()
         val missingYears = mutableSetOf<Int>()
+        val yearStamps = mutableMapOf<Int, String>()
         if (area == SyncArea.Bees) {
             for ((year, listed) in remote.yearFiles) {
                 val yearArea = SyncArea.BeesYear(year)
                 if (seen[year] == listed) {
-                    when (folder.exists(uri, yearArea)) {
-                        null -> return Outcome(folderLost())
-                        false -> missingYears += year
-                        true -> Unit
+                    val stamp = folder.stamp(uri, yearArea)
+                    if (stamp != null && stamp == last?.yearStamps?.get(year)) {
+                        yearStamps[year] = stamp
+                        continue
                     }
-                    continue
                 }
                 when (val yearRead = folder.read(uri, yearArea)) {
                     FolderRead.Lost -> return Outcome(folderLost())
                     FolderRead.TooLarge -> return Outcome(SyncStatus.Failed(tooLarge("Sync file")))
                     FolderRead.Missing -> missingYears += year
                     is FolderRead.Content -> when (val decoded = SyncFileCodec.decode(yearRead.text, yearArea)) {
-                        is SyncDecodeResult.Ok -> yearItems += decoded.file.items
+                        is SyncDecodeResult.Ok -> yearSources += decoded.file.items
                         else -> return Outcome(SyncStatus.Failed(refusal("Sync file", decoded)))
                     }
                 }
@@ -175,7 +220,7 @@ class SyncRunner @Inject constructor(
         }
 
         // SY-26: the conflict copies are further input of the merge. One that is damaged or too new is skipped and noted.
-        val copyItems = mutableListOf<SyncItem>()
+        val copySources = mutableListOf<List<SyncItem>>()
         val mergedCopies = mutableMapOf<String, String>()
         val skippedStamps = mutableMapOf<String, String>()
         var skippedCopies = 0
@@ -187,7 +232,7 @@ class SyncRunner @Inject constructor(
                 is FolderRead.Content -> SyncFileCodec.decode(copyRead.text, SyncArea.Bees)
             }
             when (decoded) {
-                is SyncDecodeResult.Ok -> { copyItems += decoded.file.items; mergedCopies[copy.name] = copy.stamp }
+                is SyncDecodeResult.Ok -> { copySources += decoded.file.items; mergedCopies[copy.name] = copy.stamp }
                 else -> {
                     skippedCopies++
                     skippedStamps[copy.name] = SyncedFile.skipKey(copy.stamp)
@@ -202,9 +247,20 @@ class SyncRunner @Inject constructor(
 
         // 3.-5. Merge, then save locally and drop old tombstones in one transaction.
         val local = store.read(area)
-        val merged = SyncMerge.merge(local.items, remote.items + yearItems + copyItems, local.base)
-        val kept = merged.items.filterNot { item -> item.meta.deletedAt?.isBefore(cutoff) == true }
-        store.save(kept, local, cutoff)
+        // SY-31: the files read are reduced to one record per id first, as if each were a device of its own.
+        val remoteItems = SyncMerge.combine(listOf(remote.items) + yearSources + copySources)
+        // SY-36: a deletion dated before the cutoff by a wrong clock gets the time of this run.
+        val localItems = SyncAbsence.redateOldDeletions(local.items, local.base, cutoff, now)
+        val merged = SyncMerge.merge(localItems, remoteItems, local.base)
+        // SY-35: what was deleted and cleaned up elsewhere while this device was away goes here too.
+        val gone = if (longAway && missingYears.isEmpty()) SyncAbsence.cleanedUpElsewhere(localItems, local.base, remoteItems.map { it.meta.id }.toSet()) else emptySet()
+        val result = merged.items.filterNot { it.meta.id in gone }
+        val kept = result.filterNot { item -> item.meta.deletedAt?.isBefore(cutoff) == true }
+        val removed = localItems.filter { it.meta.id in gone }.mapNotNull { it as? SyncItem.Live }
+            .map { SyncItem.Live(it.record.withMeta(it.meta.copy(version = it.meta.version + 1, deletedAt = cutoff.minusMillis(1)))) }
+        // SY-30, ADR 0125: only what the files read hold as merged counts as synced now; the rest once the file is written.
+        val inFiles = (remote.items + yearSources.flatten()).toSet()
+        val pending = store.save(kept + removed, local, cutoff) { it.asInFile() in inFiles }
 
         // Format 9: the files of the attachments go to the folder before the sync file lists them (AT-04); the receipts of
         // bookings go to the business folder (BU-11).
@@ -232,24 +288,32 @@ class SyncRunner @Inject constructor(
         val lastSyncInFile = remote.devices[device]
         val upToDate = lastSyncInFile != null && !lastSyncInFile.isBefore(now.minus(LAST_SYNC_REFRESH)) &&
             split.main.size == remote.items.size && split.main.toSet() == remote.items.toSet() && yearFiles == remote.yearFiles && !yearWritten
-        val written = if (upToDate) null else SyncFileCodec.encode(SyncFile(now, device, remote.devices + (device to now), split.main, area, yearFiles))
+        // SY-38: devices away for more than twice the tombstone lifetime leave the list.
+        val deviceList = SyncAbsence.keptDevices(remote.devices, now.minus(DEVICE_LIFETIME)) + (device to now)
+        val written = if (upToDate) null else SyncFileCodec.encode(SyncFile(now, device, deviceList, split.main, area, yearFiles))
         val verified = written == null || write(uri, written, area) ?: return Outcome(folderLost())
+        // 8. SY-30: the file holds them now.
+        store.markSynced(pending)
 
         val notices = buildList {
-            if (remote.devices[device]?.isBefore(cutoff) == true) add(SyncNotice.LongTimeNoSync)
+            if (longAway) add(SyncNotice.LongTimeNoSync)
+            if (SyncAbsence.clockBehind(remote.devices, now, CLOCK_TOLERANCE)) add(SyncNotice.ClockWrong)
             if (mergedCopies.isNotEmpty()) add(SyncNotice.ConflictCopiesMerged(mergedCopies.size))
             if (skippedCopies > 0) add(SyncNotice.ConflictCopiesSkipped(skippedCopies))
             addAll(merged.notices)
             addAll(SyncChecks.check(kept))
             if (!verified) add(SyncNotice.VerifyFailed)
         }
-        // 8. Remember the file now in the folder; one that read back differently is not trusted.
+        // 9. Remember the file now in the folder; one that read back differently is not trusted.
         if (area == SyncArea.Bees) {
+            // SY-39: the stamps of the year files read or written in this run are taken now.
+            for (year in yearFiles.keys - yearStamps.keys) folder.stamp(uri, SyncArea.BeesYear(year))?.let { yearStamps[year] = it }
+            val stamps = yearStamps.filterKeys { it in yearFiles }
             settings.setLastSyncedFile(
                 when {
                     !verified -> null
-                    written != null -> SyncedFile(SyncedFile.fingerprint(written), now, yearFiles, copyStamps, skipped)
-                    else -> fingerprint?.let { SyncedFile(it, lastSyncInFile!!, yearFiles, copyStamps, skipped) }
+                    written != null -> SyncedFile(SyncedFile.fingerprint(written), now, yearFiles, copyStamps, skipped, stamps)
+                    else -> fingerprint?.let { SyncedFile(it, lastSyncInFile!!, yearFiles, copyStamps, skipped, stamps) }
                 },
             )
         }
@@ -258,7 +322,7 @@ class SyncRunner @Inject constructor(
         // Format 9: load the files this device lacks, then remove the ones nobody refers to (AT-05, AT-08). Neither fails the sync.
         if (withFiles) {
             attachments.pull(uri, live, loadSince())
-            attachments.clean(uri, store.attachmentKeys())
+            attachments.clean(uri) { store.attachmentKeys() }
         }
         return Outcome(SyncStatus.Idle, notices)
     }
@@ -311,6 +375,12 @@ class SyncRunner @Inject constructor(
     companion object {
         /** Tombstones are removed this long after their deletion; a device this long away is warned (SY-11). */
         val TOMBSTONE_LIFETIME: Duration = Duration.ofDays(180)
+
+        /** SY-38: a device whose last sync is older leaves the device list. */
+        val DEVICE_LIFETIME: Duration = TOMBSTONE_LIFETIME.multipliedBy(2)
+
+        /** SY-36: a clock this far behind the latest sync in the file gives a notice. */
+        val CLOCK_TOLERANCE: Duration = Duration.ofDays(1)
 
         /** An unchanged file is written again when this device's last sync in it is older (LO-02, SY-11). */
         val LAST_SYNC_REFRESH: Duration = Duration.ofDays(1)

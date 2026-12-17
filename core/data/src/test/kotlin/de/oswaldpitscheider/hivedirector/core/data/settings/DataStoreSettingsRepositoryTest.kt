@@ -309,6 +309,17 @@ class DataStoreSettingsRepositoryTest {
     }
 
     @Test
+    fun `SY-39 the stamps of the year files are kept with the last synced file`() = runTest {
+        val dataStore = store()
+        val device = device()
+        val file = SyncedFile("3:abc", java.time.Instant.parse("2026-11-02T10:00:00Z"), yearHashes = mapOf(2019 to "h"), yearStamps = mapOf(2019 to "120:1700000000000", 2020 to "a=b,c"))
+
+        DataStoreSettingsRepository(dataStore, device).setLastSyncedFile(file)
+
+        assertEquals(file, DataStoreSettingsRepository(dataStore, device).lastSyncedFile.first())
+    }
+
+    @Test
     fun `SY-26 the stamps of the merged conflict copies are kept with the last synced file`() = runTest {
         val dataStore = store()
         val device = device()

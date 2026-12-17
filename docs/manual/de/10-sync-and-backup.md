@@ -31,9 +31,14 @@ Typische Hinweise:
 - **Gelöscht und danach geändert:** Das Element bleibt erhalten.
 - **Auf zwei Geräten gleichzeitig geändert:** Nur eine Änderung wurde übernommen.
 - **Zwei offene Belegungen oder überschneidende Belegungen:** Prüfe sie am Volk und beende eine.
-- **Länger als 180 Tage nicht synchronisiert:** Es können Daten fehlen.
+- **Länger als 180 Tage nicht synchronisiert:** Es können Daten fehlen. Was andere Geräte inzwischen gelöscht haben, verschwindet auch von diesem Telefon; was du hier inzwischen geändert hast, bleibt.
+- **Das Datum dieses Handys scheint falsch:** Das Datum des Telefons liegt vor der letzten Synchronisation eines anderen Geräts. Prüfe Datum und Uhrzeit in den Einstellungen des Telefons.
 
 Zeigt die App **Verbindung verloren**, hat Android den Zugriff auf den Ordner entzogen oder der Ordner wurde verschoben. Wähle den Ordner neu. Deine Daten auf dem Telefon bleiben unverändert. Ist die Sync-Datei beschädigt oder stammt von einer neueren App, schreibt die App nichts hinein und zeigt eine Meldung.
+
+Eine Änderung gilt erst als synchronisiert, wenn sie in der Sync-Datei steht. Bricht eine Synchronisation vorher ab, etwa weil der Ordner nicht beschrieben werden konnte, bleibt deine Änderung auf dem Telefon und die nächste Synchronisation schreibt sie. Zeigt die App **Synchronisation unterbrochen**, hat ein unerwarteter Fehler die Synchronisation gestoppt; deine Änderungen bleiben auf dem Telefon, die nächste Synchronisation versucht es erneut, und der **Fehlerbericht** nennt die Ursache.
+
+Ist die Sync-Datei beschädigt, erscheint auf dem Bildschirm **Synchronisation** **Sync-Datei neu aufbauen**. Tippst du darauf, fragt die App zuerst; nach **Sync-Datei neu aufbauen** ersetzt sie die beschädigte Datei durch eine neue mit den Daten dieses Telefons. Die anderen Telefone fügen ihre Daten bei ihrer nächsten Synchronisation hinzu. Die App schreibt die Sync-Datei zuerst unter einem vorläufigen Namen und benennt sie um, wenn sie vollständig ist; ein abgebrochenes Schreiben beschädigt die Datei deshalb nicht.
 
 ## Weitere Ordner für Business
 
@@ -44,7 +49,9 @@ Für den Bereich Business gibt es eigene Ordner, damit nur lesen kann, wer den O
 
 <!-- screen: Sync folders -->
 
-Mit „Business-Ordner trennen“ entfernst du die Geschäftsdaten von diesem Telefon, der Ordner behält sie. Ein Telefon, das nie getrennt wird, behält den letzten Stand.
+Mit „Business-Ordner trennen“ entfernst du die Geschäftsdaten von diesem Telefon, der Ordner behält sie. Ein Telefon, das nie getrennt wird, behält den letzten Stand. Solange Business-Einträge auf diesem Telefon noch nicht im Ordner sind, entfernt die App nichts und lässt den Ordner verbunden: Tippe auf **Jetzt synchronisieren** und trenne danach erneut.
+
+Trennst du einen Personenordner und entfernst die Einträge der anderen Personen, bleiben die Einträge, die noch in keinem Personenordner sind, auf dem Telefon; die App sagt, wie viele.
 
 ## Android-Sicherung und ein neues Telefon
 

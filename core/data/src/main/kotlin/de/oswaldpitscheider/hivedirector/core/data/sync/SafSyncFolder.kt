@@ -2,6 +2,7 @@ package de.oswaldpitscheider.hivedirector.core.data.sync
 
 import android.content.Context
 import androidx.core.net.toUri
+import android.provider.DocumentsContract
 import androidx.documentfile.provider.DocumentFile
 import dagger.hilt.android.qualifiers.ApplicationContext
 import de.oswaldpitscheider.hivedirector.core.model.diagnostics.ErrorArea
@@ -30,41 +31,86 @@ class SafSyncFolder @Inject constructor(
 
     override suspend fun read(uri: String, area: SyncArea): FolderRead = withContext(Dispatchers.IO) {
         val folder = folder(uri) ?: return@withContext FolderRead.Lost
-        val file = folder.findFile(area.fileName) ?: return@withContext FolderRead.Missing
-        try {
-            context.contentResolver.openInputStream(file.uri)?.use { input ->
-                val bytes = input.readBytes()
-                // A file that is not gzip goes on as text, so the codec reports it as damaged (SY-07).
-                FolderRead.Content(SyncFileCompression.decompress(bytes) ?: bytes.decodeToString())
-            } ?: FolderRead.Lost
-        } catch (e: IOException) {
-            lost(e, FolderRead.Lost)
-        } catch (e: SecurityException) {
-            lost(e, FolderRead.Lost)
-        }
+        val file = try {
+            folder.findFile(area.fileName)
+        } catch (e: Exception) {
+            return@withContext lost(e, FolderRead.Lost)
+        } ?: return@withContext FolderRead.Missing
+        readText(file)
+    }
+
+    /** A file is never read whole when it is larger than a sync file can be (SY-37). */
+    private fun readText(file: DocumentFile): FolderRead = try {
+        context.contentResolver.openInputStream(file.uri)?.use { input ->
+            val bytes = SyncFileCompression.readAtMost(input, SyncFileCompression.MAX_PACKED_BYTES) ?: return@use FolderRead.TooLarge
+            // A file that is not gzip goes on as text, so the codec reports it as damaged (SY-07).
+            SyncFileCompression.unpack(bytes)?.let { FolderRead.Content(it) } ?: FolderRead.TooLarge
+        } ?: FolderRead.Lost
+    } catch (e: Exception) {
+        // SY-32: whatever the provider throws ends here, as a folder that cannot be read.
+        lost(e, FolderRead.Lost)
     }
 
     override suspend fun write(uri: String, text: String, area: SyncArea): Boolean = withContext(Dispatchers.IO) {
         val folder = folder(uri) ?: return@withContext false
-        try {
-            val file = folder.findFile(area.fileName) ?: folder.createFile(MIME_TYPE, area.fileName) ?: return@withContext false
-            // "wt" truncates, so a shorter file leaves nothing of the old one behind.
-            context.contentResolver.openOutputStream(file.uri, "wt")?.use { it.write(SyncFileCompression.compress(text)) } ?: return@withContext false
+        replace(folder, area.fileName, MIME_TYPE, SyncFileCompression.compress(text))
+    }
+
+    /**
+     * SY-33, ADR 0126: writes [bytes] as `<name>.tmp` and renames it to [name] once complete, so an interrupted write never
+     * leaves a half file under the real name. A folder app that cannot rename gets the file written in place.
+     */
+    private fun replace(dir: DocumentFile, name: String, mime: String, bytes: ByteArray): Boolean {
+        val tempName = name + TEMP_SUFFIX
+        var temp: DocumentFile? = null
+        return try {
+            dir.findFile(tempName)?.delete()
+            temp = dir.createFile(TEMP_MIME, tempName)
+            if (temp == null || temp.name != tempName || !canRename(temp)) {
+                temp?.delete()
+                temp = null
+                return writeInPlace(dir, name, mime, bytes)
+            }
+            if (!writeTo(temp, bytes)) return false
+            dir.findFile(name)?.let { old -> if (!old.delete()) return false }
+            // The old file is gone now; a rename that fails all the same writes the file in place.
+            if (!temp.renameTo(name)) return writeInPlace(dir, name, mime, bytes)
+            temp = null
             true
-        } catch (e: IOException) {
+        } catch (e: Exception) {
             lost(e, false)
-        } catch (e: SecurityException) {
-            lost(e, false)
+        } finally {
+            // A temporary file that did not become the file is not left behind.
+            temp?.let { runCatching { it.delete() }.onFailure { e -> log.error(ErrorArea.SYNC_FOLDER, e) } }
         }
     }
+
+    private fun writeInPlace(dir: DocumentFile, name: String, mime: String, bytes: ByteArray): Boolean {
+        val file = dir.findFile(name) ?: dir.createFile(mime, name) ?: return false
+        // "wt" truncates, so a shorter file leaves nothing of the old one behind.
+        return writeTo(file, bytes)
+    }
+
+    private fun writeTo(file: DocumentFile, bytes: ByteArray): Boolean =
+        context.contentResolver.openOutputStream(file.uri, "wt")?.use { it.write(bytes); true } ?: false
+
+    /** Whether the folder's app renames [file] (FLAG_SUPPORTS_RENAME). */
+    private fun canRename(file: DocumentFile): Boolean =
+        context.contentResolver.query(file.uri, arrayOf(DocumentsContract.Document.COLUMN_FLAGS), null, null, null)?.use { cursor ->
+            cursor.moveToFirst() && cursor.getInt(0) and DocumentsContract.Document.FLAG_SUPPORTS_RENAME != 0
+        } ?: false
 
     override suspend fun exists(uri: String, area: SyncArea): Boolean? = withContext(Dispatchers.IO) {
         folder(uri)?.let { it.findFile(area.fileName) != null }
     }
 
     override suspend fun stamp(uri: String, area: SyncArea): String? = withContext(Dispatchers.IO) {
-        val file = folder(uri)?.findFile(area.fileName) ?: return@withContext null
-        "${file.length()}:${file.lastModified()}".takeIf { file.length() > 0 || file.lastModified() > 0 }
+        try {
+            val file = folder(uri)?.findFile(area.fileName) ?: return@withContext null
+            "${file.length()}:${file.lastModified()}".takeIf { file.length() > 0 || file.lastModified() > 0 }
+        } catch (e: Exception) {
+            lost(e, null)
+        }
     }
 
     override suspend fun conflictCopies(uri: String): List<ConflictCopy>? = withContext(Dispatchers.IO) {
@@ -73,7 +119,7 @@ class SafSyncFolder @Inject constructor(
             root.listFiles().filter { it.isFile }.mapNotNull { file ->
                 file.name?.takeIf(ConflictCopies::matches)?.let { ConflictCopy(it, "${file.length()}:${file.lastModified()}") }
             }.sortedBy { it.name }
-        } catch (e: SecurityException) {
+        } catch (e: Exception) {
             lost(e, null)
         }
     }
@@ -82,16 +128,7 @@ class SafSyncFolder @Inject constructor(
         val folder = folder(uri) ?: return@withContext FolderRead.Lost
         if (!ConflictCopies.matches(name)) return@withContext FolderRead.Missing
         val file = folder.findFile(name) ?: return@withContext FolderRead.Missing
-        try {
-            context.contentResolver.openInputStream(file.uri)?.use { input ->
-                val bytes = input.readBytes()
-                FolderRead.Content(SyncFileCompression.decompress(bytes) ?: bytes.decodeToString())
-            } ?: FolderRead.Lost
-        } catch (e: IOException) {
-            lost(e, FolderRead.Lost)
-        } catch (e: SecurityException) {
-            lost(e, FolderRead.Lost)
-        }
+        readText(file)
     }
 
     override suspend fun deleteCopy(uri: String, name: String): Boolean? = withContext(Dispatchers.IO) {
@@ -111,8 +148,9 @@ class SafSyncFolder @Inject constructor(
         val root = folder(uri) ?: return@withContext null
         val dir = root.findFile(ATTACHMENTS_DIR)?.takeIf { it.isDirectory } ?: return@withContext emptyMap()
         try {
-            dir.listFiles().filter { it.isFile }.mapNotNull { file -> file.name?.let { it to file.lastModified().takeIf { time -> time > 0 }?.let(Instant::ofEpochMilli) } }.toMap()
-        } catch (e: SecurityException) {
+            dir.listFiles().filter { it.isFile && it.name?.endsWith(TEMP_SUFFIX) == false }
+                .mapNotNull { file -> file.name?.let { it to file.lastModified().takeIf { time -> time > 0 }?.let(Instant::ofEpochMilli) } }.toMap()
+        } catch (e: Exception) {
             lost(e, null)
         }
     }
@@ -121,8 +159,8 @@ class SafSyncFolder @Inject constructor(
         val root = folder(uri) ?: return@withContext null
         val dir = root.findFile(ATTACHMENTS_DIR)?.takeIf { it.isDirectory } ?: return@withContext emptyMap()
         try {
-            dir.listFiles().filter { it.isFile }.mapNotNull { file -> file.name?.let { it to file.length() } }.toMap()
-        } catch (e: SecurityException) {
+            dir.listFiles().filter { it.isFile && it.name?.endsWith(TEMP_SUFFIX) == false }.mapNotNull { file -> file.name?.let { it to file.length() } }.toMap()
+        } catch (e: Exception) {
             lost(e, null)
         }
     }
@@ -139,16 +177,12 @@ class SafSyncFolder @Inject constructor(
     }
 
     override suspend fun write(uri: String, key: String, bytes: ByteArray): Boolean = withContext(Dispatchers.IO) {
-        val dir = attachmentsDir(uri, create = true) ?: return@withContext false
-        try {
-            val file = dir.findFile(key) ?: dir.createFile(mimeOf(key), key) ?: return@withContext false
-            context.contentResolver.openOutputStream(file.uri, "wt")?.use { it.write(bytes) } ?: return@withContext false
-            true
-        } catch (e: IOException) {
-            lost(e, false)
-        } catch (e: SecurityException) {
-            lost(e, false)
-        }
+        val dir = try {
+            attachmentsDir(uri, create = true)
+        } catch (e: Exception) {
+            return@withContext lost(e, false)
+        } ?: return@withContext false
+        replace(dir, key, mimeOf(key), bytes)
     }
 
     override suspend fun delete(uri: String, key: String): Boolean = withContext(Dispatchers.IO) {
@@ -178,7 +212,7 @@ class SafSyncFolder @Inject constructor(
     }
 
     /** ER-03: the cause goes to the error log; the sync shows "Connection lost" (SY-06). */
-    private fun <T> lost(error: Exception, result: T): T {
+    private fun <T> lost(error: Throwable, result: T): T {
         log.error(ErrorArea.SYNC_FOLDER, error)
         return result
     }
@@ -187,6 +221,10 @@ class SafSyncFolder @Inject constructor(
         /** The beekeeping area of sync format 2 (LO-03, ADR 0032); a file of format 1 is not looked at. */
         val FILE_NAME = SyncArea.Bees.fileName
         private const val MIME_TYPE = "application/gzip"
+
+        /** SY-33: a file is written under this suffix first, then renamed; never a conflict copy (no `.json.gz` at the end). */
+        const val TEMP_SUFFIX = ".tmp"
+        private const val TEMP_MIME = "application/octet-stream"
 
         /** AT-04: the files of the attachments, next to the sync file. */
         const val ATTACHMENTS_DIR = "attachments"

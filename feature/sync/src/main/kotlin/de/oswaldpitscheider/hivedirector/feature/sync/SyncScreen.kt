@@ -54,7 +54,10 @@ import java.time.format.FormatStyle
 @Composable
 internal fun SyncScreen(onClose: () -> Unit, viewModel: SyncViewModel = hiltViewModel()) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val canRebuild by viewModel.canRebuild.collectAsStateWithLifecycle()
+    val disconnectNotice by viewModel.disconnectNotice.collectAsStateWithLifecycle()
     var confirmingDisconnect by rememberSaveable { mutableStateOf(false) }
+    var confirmingRebuild by rememberSaveable { mutableStateOf(false) }
     var confirmingCopies by rememberSaveable { mutableStateOf(false) }
     // SY-02, SY-03: the system dialog offers every folder provider: Drive, Nextcloud, OneDrive, local storage.
     val chooseFolder = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
@@ -106,6 +109,12 @@ internal fun SyncScreen(onClose: () -> Unit, viewModel: SyncViewModel = hiltView
                     onDeleteCopies = { confirmingCopies = true },
                     onDisconnect = { confirmingDisconnect = true },
                 )
+                // SY-34: a damaged beekeeping file can be replaced with this phone's records, after a confirmation.
+                if (canRebuild) {
+                    OutlinedButton(onClick = { confirmingRebuild = true }, modifier = Modifier.fillMaxWidth()) {
+                        Text(stringResource(R.string.sync_rebuild))
+                    }
+                }
             }
             HorizontalDivider()
             PersonFolders(
@@ -113,6 +122,8 @@ internal fun SyncScreen(onClose: () -> Unit, viewModel: SyncViewModel = hiltView
                 onConnect = { choosingPerson = true },
                 onDisconnect = { disconnectingPerson = it },
             )
+            // BU-18, BU-19: what a disconnection left on this phone.
+            disconnectNotice?.let { Notice(disconnectText(it)) }
             HorizontalDivider()
             BusinessFolder(
                 state = state,
@@ -199,6 +210,19 @@ internal fun SyncScreen(onClose: () -> Unit, viewModel: SyncViewModel = hiltView
                 viewModel.deleteMergedCopies()
             },
             onDismiss = { confirmingCopies = false },
+        )
+    }
+
+    if (confirmingRebuild) {
+        ConfirmDialog(
+            title = stringResource(R.string.sync_rebuild_title),
+            text = stringResource(R.string.sync_rebuild_text),
+            confirmLabel = stringResource(R.string.sync_rebuild),
+            onConfirm = {
+                confirmingRebuild = false
+                viewModel.rebuildSyncFile()
+            },
+            onDismiss = { confirmingRebuild = false },
         )
     }
 
@@ -337,6 +361,13 @@ private fun statusLabel(status: SyncStatus): Int = when (status) {
     SyncStatus.Idle -> R.string.sync_state_idle
     SyncStatus.Running -> R.string.sync_state_running
     is SyncStatus.Failed -> R.string.sync_state_error
+}
+
+/** BU-18, BU-19. */
+@Composable
+private fun disconnectText(notice: DisconnectNotice): String = when (notice) {
+    DisconnectNotice.BusinessNotSynced -> stringResource(R.string.sync_business_not_synced)
+    is DisconnectNotice.PersonRecordsKept -> pluralStringResource(R.plurals.sync_person_records_kept, notice.count, notice.count)
 }
 
 /** SY-06, SY-07, SY-08, SY-32. */
