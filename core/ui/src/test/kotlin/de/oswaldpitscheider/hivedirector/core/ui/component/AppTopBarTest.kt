@@ -33,7 +33,7 @@ class AppTopBarTest {
             return pixels[pixels.width - 2, 2].toArgb()
         }
         val expected = HoneyLightColorScheme.primaryContainer.toArgb()
-        runCatching { composeRule.waitUntil(timeoutMillis = 10_000) { composeRule.waitForIdle(); tint() == expected } }
+        val _ = runCatching { composeRule.waitUntil(timeoutMillis = 10_000) { composeRule.waitForIdle(); tint() == expected } }
         assertEquals(expected, tint())
     }
 }
