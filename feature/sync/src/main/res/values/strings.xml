@@ -66,6 +66,7 @@
     <string name="sync_error_connection_lost">Connection lost. The folder cannot be reached any more. Choose it again. Your data on this phone is unchanged.</string>
     <string name="sync_error_damaged">Sync file damaged. The app does not write to it. Your data on this phone is unchanged.</string>
     <string name="sync_error_update">The sync file was written by a newer version of HiveDirector. Please update the app.</string>
+    <string name="sync_error_interrupted">Sync interrupted. Your changes stay on this phone and the next sync tries again. The error report has the cause.</string>
     <string name="sync_notices">Notices from the last sync</string>
     <string name="sync_notice_deletion_cancelled">%1$s was deleted, but changed again afterwards, so it stays.</string>
     <plurals name="sync_notice_restored">
@@ -92,6 +93,7 @@
     <string name="sync_notice_hidden">%1$s belongs to a deleted record and is hidden.</string>
     <string name="sync_notice_long_time">This phone has not synced for more than 180 days. Some data may be missing.</string>
     <string name="sync_notice_verify_failed">The sync file was not saved exactly as written. The next sync fixes this.</string>
+    <string name="sync_notice_clock_wrong">The date of this phone seems wrong: it lies before the last sync of another device. Check the date and time in the phone\'s settings.</string>
     <string name="sync_subject_named">%1$s \"%2$s\"</string>
     <string name="sync_subject_dated">%1$s of %2$s</string>
     <string name="sync_subject_dated_named">%1$s of %2$s (%3$s)</string>

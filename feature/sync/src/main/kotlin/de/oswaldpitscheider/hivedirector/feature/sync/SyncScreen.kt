@@ -339,9 +339,10 @@ private fun statusLabel(status: SyncStatus): Int = when (status) {
     is SyncStatus.Failed -> R.string.sync_state_error
 }
 
-/** SY-06, SY-07, SY-08. */
+/** SY-06, SY-07, SY-08, SY-32. */
 private fun errorText(error: SyncError): Int = when (error) {
     SyncError.CONNECTION_LOST -> R.string.sync_error_connection_lost
     SyncError.FILE_DAMAGED -> R.string.sync_error_damaged
     SyncError.UPDATE_NEEDED -> R.string.sync_error_update
+    SyncError.INTERRUPTED -> R.string.sync_error_interrupted
 }

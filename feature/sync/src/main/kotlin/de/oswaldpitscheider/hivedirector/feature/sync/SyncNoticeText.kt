@@ -33,6 +33,7 @@ internal fun noticeText(notice: SyncNotice): String = when (notice) {
     is SyncNotice.ConflictCopiesSkipped -> pluralStringResource(R.plurals.sync_notice_copies_skipped, notice.count, notice.count)
     SyncNotice.LongTimeNoSync -> stringResource(R.string.sync_notice_long_time)
     SyncNotice.VerifyFailed -> stringResource(R.string.sync_notice_verify_failed)
+    SyncNotice.ClockWrong -> stringResource(R.string.sync_notice_clock_wrong)
 }
 
 /** E.g. 'Colony "Linde"' or 'Inspection of 1 Jun 2026 (Linde)'. */

@@ -22,6 +22,7 @@ class DefaultAttachmentAdder @Inject constructor(
     private val files: AttachmentFiles,
     private val attachments: AttachmentRepository,
     private val settings: SettingsRepository,
+    private val lock: de.oswaldpitscheider.hivedirector.core.data.sync.AttachmentLock = de.oswaldpitscheider.hivedirector.core.data.sync.AttachmentLock(),
 ) : AttachmentAdder {
 
     override suspend fun add(kind: AttachmentKind, ownerId: UUID, uri: String): AddResult = store(kind, uri) { file ->

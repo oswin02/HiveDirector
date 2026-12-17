@@ -245,4 +245,23 @@ class SyncConflictCopiesTest : DatabaseTest() {
 
         assertEquals(listOf("2026-06-10", "2026-06-11"), a.dates())
     }
+
+    @Test
+    fun `SY-31 a conflict copy older than the main file does not replace the newer record`() = runTest {
+        a.colony()
+        a.runner.syncOnce()
+        folder.copies[copy] = folder.text!!
+        b.runner.syncOnce()
+        later()
+        val colony = b.colonies.observeAll().first().single()
+        b.colonies.update(colony.meta.id, ColonyInput("Akazie"))
+        b.runner.syncOnce()
+        later()
+
+        a.runner.syncOnce()
+
+        assertEquals(listOf("Akazie"), a.colonies.observeAll().first().mapNotNull { it.name })
+        assertTrue(folder.text!!.contains("\"Akazie\""))
+        assertFalse(folder.text!!.contains("\"Linde\""))
+    }
 }

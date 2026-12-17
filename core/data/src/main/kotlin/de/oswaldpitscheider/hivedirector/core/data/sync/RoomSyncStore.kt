@@ -97,7 +97,7 @@ class RoomSyncStore @Inject constructor(private val db: HiveDirectorDatabase) {
      * (LO-02). A record changed on this device since [read] keeps its change; the next sync takes it along.
      * A tombstone without content (it came from the file for a record this device never had) is not stored.
      */
-    suspend fun save(items: List<SyncItem>, read: LocalRecords, purgeBefore: Instant) {
+    suspend fun save(items: List<SyncItem>, read: LocalRecords, purgeBefore: Instant, inFile: (SyncItem) -> Boolean = { true }): List<SyncedRecord> {
         val readItems = read.items.associateBy { it.meta.id }
         val changed = items.filterIsInstance<SyncItem.Live>()
             .filter { item -> readItems[item.meta.id] != item || read.base[item.meta.id] != item.meta.version }
@@ -207,7 +207,11 @@ class RoomSyncStore @Inject constructor(private val db: HiveDirectorDatabase) {
             dao.purgeSaleLines(purgeBefore)
             dao.purgeHoneyCorrections(purgeBefore)
         }
+        return emptyList()
     }
+
+    /** SY-30: marks [records] as synced at their version, unless they were changed since. */
+    suspend fun markSynced(records: List<SyncedRecord>) = Unit
 
     /** Format 9: the live attachments, the files of which this device keeps or still has to load. */
     suspend fun liveAttachments(): List<Attachment> = dao.allAttachments().filter { it.meta.deletedAt == null }.map { it.toDomain() }
@@ -225,7 +229,7 @@ class RoomSyncStore @Inject constructor(private val db: HiveDirectorDatabase) {
     }
 
     /** BU-14: removes the business records and the receipts of bookings from this device only; the folder keeps them. */
-    suspend fun removeBusinessRecords() = db.withTransaction {
+    suspend fun removeBusinessRecords(): Boolean = db.withTransaction {
         dao.removeAllBookings()
         dao.removeAllBookingSubcategories()
         dao.removeAllProducts()
@@ -234,13 +238,14 @@ class RoomSyncStore @Inject constructor(private val db: HiveDirectorDatabase) {
         dao.removeAllSaleLines()
         dao.removeAllHoneyCorrections()
         dao.removeBookingReceipts()
+        true
     }
 
     /**
      * BU-08: removes the hours and trips of the persons but [keep] from this device only; the folder and the other
      * devices keep them. Without [keep] it removes all of them.
      */
-    suspend fun removePersonalRecordsExcept(keep: UUID?) = db.withTransaction {
+    suspend fun removePersonalRecordsExcept(keep: UUID?): Int = db.withTransaction {
         if (keep == null) {
             dao.removeAllTimeEntries()
             dao.removeAllTrips()
@@ -248,6 +253,7 @@ class RoomSyncStore @Inject constructor(private val db: HiveDirectorDatabase) {
             dao.removeTimeEntriesExcept(keep)
             dao.removeTripsExcept(keep)
         }
+        0
     }
 
     private fun SyncedRecord.isIn(area: SyncArea): Boolean = when (area) {

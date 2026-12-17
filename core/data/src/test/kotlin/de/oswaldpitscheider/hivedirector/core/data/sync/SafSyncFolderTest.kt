@@ -223,6 +223,12 @@ class SafSyncFolderTest {
         var failure: SecurityException? = null
         var openFailure: java.io.IOException? = null
 
+        /** SY-33: a write that is cut off: the file opened for writing is emptied, then the write fails. */
+        var interruptWrites = false
+
+        /** SY-33: whether the provider renames documents. */
+        var canRename = true
+
         override fun onCreate() = true
 
         override fun queryRoots(projection: Array<out String>?): Cursor = MatrixCursor(projection ?: arrayOf(DocumentsContract.Root.COLUMN_ROOT_ID))
@@ -247,7 +253,19 @@ class SafSyncFolderTest {
 
         override fun openDocument(documentId: String, mode: String, signal: CancellationSignal?): ParcelFileDescriptor {
             openFailure?.let { throw it }
+            if (interruptWrites && 'w' in mode) {
+                fileOf(documentId).writeBytes(ByteArray(0))
+                throw java.io.IOException("write interrupted")
+            }
             return ParcelFileDescriptor.open(fileOf(documentId), ParcelFileDescriptor.parseMode(mode))
+        }
+
+        override fun renameDocument(documentId: String, displayName: String): String? {
+            if (!canRename) throw UnsupportedOperationException("rename")
+            val from = fileOf(documentId)
+            from.renameTo(File(from.parentFile, displayName))
+            val parent = documentId.substringBeforeLast('/', "")
+            return if (parent.isEmpty()) displayName else "$parent/$displayName"
         }
 
         override fun createDocument(parentDocumentId: String, mimeType: String, displayName: String): String {
@@ -268,7 +286,7 @@ class SafSyncFolderTest {
                 .add(Document.COLUMN_DOCUMENT_ID, id)
                 .add(Document.COLUMN_DISPLAY_NAME, name)
                 .add(Document.COLUMN_MIME_TYPE, if (file.isDirectory) Document.MIME_TYPE_DIR else "application/octet-stream")
-                .add(Document.COLUMN_FLAGS, Document.FLAG_SUPPORTS_WRITE or Document.FLAG_SUPPORTS_DELETE or Document.FLAG_DIR_SUPPORTS_CREATE)
+                .add(Document.COLUMN_FLAGS, Document.FLAG_SUPPORTS_WRITE or Document.FLAG_SUPPORTS_DELETE or Document.FLAG_DIR_SUPPORTS_CREATE or (if (canRename) Document.FLAG_SUPPORTS_RENAME else 0))
                 .add(Document.COLUMN_SIZE, file.length())
                 .add(Document.COLUMN_LAST_MODIFIED, file.lastModified())
         }
@@ -284,5 +302,56 @@ class SafSyncFolderTest {
     private companion object {
         const val AUTHORITY = "de.oswaldpitscheider.hivedirector.test.documents"
         const val ROOT_ID = "root"
+    }
+
+    @Test
+    fun `SY-33 a write that is cut off leaves the old file, and no temporary file stays`() = runTest {
+        folder.write(folderUri, "old")
+        provider.interruptWrites = true
+
+        assertFalse(folder.write(folderUri, "new"))
+
+        provider.interruptWrites = false
+        assertEquals(FolderRead.Content("old"), folder.read(folderUri))
+        assertTrue(folder.write(folderUri, "new"))
+        assertEquals(FolderRead.Content("new"), folder.read(folderUri))
+        assertEquals(listOf(SafSyncFolder.FILE_NAME), root.list()!!.toList())
+    }
+
+    @Test
+    fun `SY-33 a folder app that cannot rename gets the file written in place`() = runTest {
+        provider.canRename = false
+        folder.write(folderUri, "old")
+
+        assertTrue(folder.write(folderUri, "new"))
+
+        assertEquals(FolderRead.Content("new"), folder.read(folderUri))
+        assertEquals(listOf(SafSyncFolder.FILE_NAME), root.list()!!.toList())
+    }
+
+    @Test
+    fun `SY-33 an attachment write that is cut off leaves no half file under its name`() = runTest {
+        provider.interruptWrites = true
+
+        assertFalse(folder.write(folderUri, "abc.jpg", byteArrayOf(1, 2, 3)))
+
+        provider.interruptWrites = false
+        assertEquals(emptySet<String>(), folder.list(folderUri)?.keys)
+    }
+
+    @Test
+    fun `SY-37 a file larger than 32 MB reads as too large`() = runTest {
+        file().writeBytes(ByteArray(SyncFileCompression.MAX_PACKED_BYTES + 1))
+
+        assertEquals(FolderRead.TooLarge, folder.read(folderUri))
+    }
+
+    @Test
+    fun `SY-39 the stamp of a file is its size and time of change, and null without the file`() = runTest {
+        assertNull(folder.stamp(folderUri, de.oswaldpitscheider.hivedirector.core.model.sync.SyncArea.Bees))
+        folder.write(folderUri, "text")
+        file().setLastModified(1_700_000_000_000)
+
+        assertEquals("${file().length()}:1700000000000", folder.stamp(folderUri, de.oswaldpitscheider.hivedirector.core.model.sync.SyncArea.Bees))
     }
 }

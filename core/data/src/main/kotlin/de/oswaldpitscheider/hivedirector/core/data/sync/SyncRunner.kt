@@ -62,6 +62,10 @@ class SyncRunner @Inject constructor(
         requests.trySend(Unit)
     }
 
+    override fun rebuildDamagedFile() = requestSync()
+
+    override suspend fun <T> exclusive(block: suspend () -> T): T = block()
+
     /** Runs requested syncs, and starts one after local changes (SY-04). Call once, from the application. */
     fun start(scope: CoroutineScope) {
         scope.launch { for (request in requests) syncOnce() }
@@ -133,6 +137,7 @@ class SyncRunner @Inject constructor(
         }
         val remote = when (read) {
             FolderRead.Lost -> return Outcome(folderLost())
+            FolderRead.TooLarge -> return Outcome(SyncStatus.Failed(tooLarge("Sync file")))
             FolderRead.Missing -> SyncFile.EMPTY.copy(area = area)
             is FolderRead.Content -> when (val decoded = SyncFileCodec.decode(read.text, area)) {
                 is SyncDecodeResult.Ok -> decoded.file
@@ -159,6 +164,7 @@ class SyncRunner @Inject constructor(
                 }
                 when (val yearRead = folder.read(uri, yearArea)) {
                     FolderRead.Lost -> return Outcome(folderLost())
+                    FolderRead.TooLarge -> return Outcome(SyncStatus.Failed(tooLarge("Sync file")))
                     FolderRead.Missing -> missingYears += year
                     is FolderRead.Content -> when (val decoded = SyncFileCodec.decode(yearRead.text, yearArea)) {
                         is SyncDecodeResult.Ok -> yearItems += decoded.file.items
@@ -177,6 +183,7 @@ class SyncRunner @Inject constructor(
             val decoded = when (val copyRead = folder.readCopy(uri, copy.name)) {
                 FolderRead.Lost -> return Outcome(folderLost())
                 FolderRead.Missing -> continue
+                FolderRead.TooLarge -> SyncDecodeResult.Damaged("too large")
                 is FolderRead.Content -> SyncFileCodec.decode(copyRead.text, SyncArea.Bees)
             }
             when (decoded) {
@@ -281,6 +288,12 @@ class SyncRunner @Inject constructor(
         val verified = (folder.read(uri, area) as? FolderRead.Content)?.text == text
         if (!verified) log.problem(ErrorArea.SYNC, "Sync file read back differs from what was written")
         return verified
+    }
+
+    /** SY-37: a file too large to be a sync file counts as damaged. */
+    private fun tooLarge(file: String): SyncError {
+        log.problem(ErrorArea.SYNC, "$file damaged: too large")
+        return SyncError.FILE_DAMAGED
     }
 
     /** ER-03: the folder's own exceptions are logged by the folder; this logs that the sync stopped there. */

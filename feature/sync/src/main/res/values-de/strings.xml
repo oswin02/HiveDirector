@@ -66,6 +66,7 @@
     <string name="sync_error_connection_lost">Verbindung verloren. Der Ordner ist nicht mehr erreichbar. Wähle ihn erneut aus. Deine Daten auf diesem Handy sind unverändert.</string>
     <string name="sync_error_damaged">Sync-Datei beschädigt. Die App schreibt nichts hinein. Deine Daten auf diesem Handy sind unverändert.</string>
     <string name="sync_error_update">Die Sync-Datei stammt von einer neueren Version von HiveDirector. Bitte aktualisiere die App.</string>
+    <string name="sync_error_interrupted">Synchronisation unterbrochen. Deine Änderungen bleiben auf diesem Handy, die nächste Synchronisation versucht es erneut. Der Fehlerbericht nennt die Ursache.</string>
     <string name="sync_notices">Hinweise der letzten Synchronisation</string>
     <string name="sync_notice_deletion_cancelled">%1$s wurde gelöscht, danach aber noch geändert und bleibt deshalb erhalten.</string>
     <plurals name="sync_notice_restored">
@@ -92,6 +93,7 @@
     <string name="sync_notice_hidden">%1$s gehört zu einem gelöschten Eintrag und wird ausgeblendet.</string>
     <string name="sync_notice_long_time">Dieses Handy hat über 180 Tage nicht synchronisiert. Es können Daten fehlen.</string>
     <string name="sync_notice_verify_failed">Die Sync-Datei wurde nicht genau so gespeichert wie geschrieben. Die nächste Synchronisation korrigiert das.</string>
+    <string name="sync_notice_clock_wrong">Das Datum dieses Handys scheint falsch: Es liegt vor der letzten Synchronisation eines anderen Geräts. Prüfe Datum und Uhrzeit in den Einstellungen des Handys.</string>
     <string name="sync_subject_named">%1$s „%2$s“</string>
     <string name="sync_subject_dated">%1$s vom %2$s</string>
     <string name="sync_subject_dated_named">%1$s vom %2$s (%3$s)</string>

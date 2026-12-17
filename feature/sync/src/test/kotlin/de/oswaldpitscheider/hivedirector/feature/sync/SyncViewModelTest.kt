@@ -337,4 +337,40 @@ class SyncViewModelTest {
         viewModel.choose(drive)
         assertTrue(state.backupNotice)
     }
+
+    @Test
+    fun `BU-18 the business folder stays connected and nothing is removed while business records are not synced`() {
+        viewModel.connectBusinessFolder(nextcloud)
+        businessRecords.unsynced = true
+
+        viewModel.disconnectBusinessFolder()
+
+        assertEquals(nextcloud, settings.businessFolder.value)
+        assertEquals(listOf(nextcloud), permissions.held)
+        assertEquals(0, businessRecords.removed)
+        assertEquals(DisconnectNotice.BusinessNotSynced, viewModel.disconnectNotice.value)
+        assertEquals(1, service.exclusiveRuns)
+    }
+
+    @Test
+    fun `BU-19 the screen says how many records of other persons stayed because they are not synced`() {
+        people.persons.value = listOf(hans, anna)
+        settings.myPerson.value = hans.meta.id
+        viewModel.connectPersonFolder(anna.meta.id, nextcloud)
+        personalRecords.unsynced = 2
+
+        viewModel.disconnectPersonFolder(anna.meta.id, removeOthers = true)
+
+        assertEquals(DisconnectNotice.PersonRecordsKept(2), viewModel.disconnectNotice.value)
+        assertEquals(1, service.exclusiveRuns)
+    }
+
+    @Test
+    fun `SY-34 rebuilding a damaged sync file asks the sync to write a new one`() {
+        settings.syncFolder.value = drive
+
+        viewModel.rebuildSyncFile()
+
+        assertEquals(1, service.rebuilds)
+    }
 }

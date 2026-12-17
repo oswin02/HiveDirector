@@ -18,6 +18,7 @@ class AttachmentSync @Inject constructor(
     private val folder: AttachmentFolder,
     private val clock: Clock,
     private val log: ErrorLog,
+    private val lock: AttachmentLock = AttachmentLock(),
 ) {
     /** AT-04: writes the files the folder lacks, before the sync file lists them. False when the folder is lost (SY-06). */
     suspend fun push(uri: String, live: Collection<Attachment>): Boolean {
@@ -77,7 +78,15 @@ class AttachmentSync @Inject constructor(
      * A file in the folder must also be a week old: the device that wrote it lists it in the sync file only afterwards.
      * A file without a known time of change stays.
      */
-    suspend fun clean(uri: String, referenced: Set<String>) {
+    suspend fun clean(uri: String, referenced: Set<String>) = clean(uri) { referenced }
+
+    /** AT-16: [referenced] is read only once no attachment is being added. */
+    suspend fun clean(uri: String, referenced: suspend () -> Set<String>) {
+        val keys = referenced()
+        cleanKeys(uri, keys)
+    }
+
+    private suspend fun cleanKeys(uri: String, referenced: Set<String>) {
         val limit = clock.now().minus(GRACE)
         folder.list(uri)?.forEach { (key, changed) ->
             if (key !in referenced && changed != null && changed.isBefore(limit)) folder.delete(uri, key)

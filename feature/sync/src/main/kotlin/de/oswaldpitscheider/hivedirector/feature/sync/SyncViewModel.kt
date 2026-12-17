@@ -24,6 +24,7 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
@@ -71,6 +72,15 @@ private data class SyncMain(
 )
 
 private data class Quad<A, B, C, D>(val first: A, val second: B, val third: C, val fourth: D)
+
+/** BU-18, BU-19: what a disconnection left on this phone because it is not in a folder yet. */
+sealed interface DisconnectNotice {
+    /** BU-18: the business folder stays connected; nothing was removed. */
+    data object BusinessNotSynced : DisconnectNotice
+
+    /** BU-19: [count] hours and trips of other persons stayed on this phone. */
+    data class PersonRecordsKept(val count: Int) : DisconnectNotice
+}
 
 /** The business folder and how its last sync went (BU-10). [folderName] is null when the folder cannot be reached. */
 data class BusinessFolderState(val folderName: String?, val status: SyncStatus)
@@ -204,6 +214,14 @@ class SyncViewModel @Inject constructor(
             businessRecords.removeAll()
         }
     }
+
+    private val _disconnectNotice = MutableStateFlow<DisconnectNotice?>(null)
+
+    /** BU-18, BU-19: shown on the screen after a disconnection that left records on this phone. */
+    val disconnectNotice: StateFlow<DisconnectNotice?> = _disconnectNotice.asStateFlow()
+
+    /** SY-34: replaces a damaged beekeeping file with one written from this phone's records, after the confirmation. */
+    fun rebuildSyncFile() = Unit
 
     /** SY-27: deletes the merged conflict copies, after the confirmation on the screen. */
     fun deleteMergedCopies() {

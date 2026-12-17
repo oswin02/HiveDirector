@@ -62,6 +62,11 @@ class SafSyncFolder @Inject constructor(
         folder(uri)?.let { it.findFile(area.fileName) != null }
     }
 
+    override suspend fun stamp(uri: String, area: SyncArea): String? = withContext(Dispatchers.IO) {
+        val file = folder(uri)?.findFile(area.fileName) ?: return@withContext null
+        "${file.length()}:${file.lastModified()}".takeIf { file.length() > 0 || file.lastModified() > 0 }
+    }
+
     override suspend fun conflictCopies(uri: String): List<ConflictCopy>? = withContext(Dispatchers.IO) {
         val root = folder(uri) ?: return@withContext null
         try {
@@ -107,6 +112,16 @@ class SafSyncFolder @Inject constructor(
         val dir = root.findFile(ATTACHMENTS_DIR)?.takeIf { it.isDirectory } ?: return@withContext emptyMap()
         try {
             dir.listFiles().filter { it.isFile }.mapNotNull { file -> file.name?.let { it to file.lastModified().takeIf { time -> time > 0 }?.let(Instant::ofEpochMilli) } }.toMap()
+        } catch (e: SecurityException) {
+            lost(e, null)
+        }
+    }
+
+    override suspend fun sizes(uri: String): Map<String, Long>? = withContext(Dispatchers.IO) {
+        val root = folder(uri) ?: return@withContext null
+        val dir = root.findFile(ATTACHMENTS_DIR)?.takeIf { it.isDirectory } ?: return@withContext emptyMap()
+        try {
+            dir.listFiles().filter { it.isFile }.mapNotNull { file -> file.name?.let { it to file.length() } }.toMap()
         } catch (e: SecurityException) {
             lost(e, null)
         }
