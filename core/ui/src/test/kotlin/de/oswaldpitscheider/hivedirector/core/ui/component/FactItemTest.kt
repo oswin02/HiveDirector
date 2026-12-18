@@ -51,7 +51,7 @@ class FactItemTest {
         show()
 
         // Under load the first capture can still show an undrawn frame, so capture again until the card is there.
-        runCatching {
+        val _ = runCatching {
             composeRule.waitUntil(timeoutMillis = 10_000) {
                 composeRule.waitForIdle()
                 background("link") == HoneyLightColorScheme.secondaryContainer.toArgb()
