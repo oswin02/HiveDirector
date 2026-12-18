@@ -1,12 +1,25 @@
 # Dependabot: reports known vulnerabilities and proposes updates (docs/07-decisions/0068-security-tooling.md).
+# Minor and patch updates come as one pull request per ecosystem and merge by themselves once the CI is green;
+# major updates stay single and wait for the owner (docs/07-decisions/0129-dependabot-merges-minor-and-patch-updates.md).
 version: 2
 updates:
   - package-ecosystem: "gradle"
     directory: "/"
     schedule:
       interval: "weekly"
+    # A release must be a week old before it is proposed; security updates are not delayed.
+    cooldown:
+      default-days: 7
     open-pull-requests-limit: 5
+    groups:
+      gradle-minor-and-patch:
+        update-types: ["minor", "patch"]
   - package-ecosystem: "github-actions"
     directory: "/"
     schedule:
       interval: "weekly"
+    cooldown:
+      default-days: 7
+    groups:
+      actions-minor-and-patch:
+        update-types: ["minor", "patch"]

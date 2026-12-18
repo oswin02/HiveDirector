@@ -160,3 +160,4 @@ What becomes easier, what becomes harder, what follows from it.
 | [0126](0126-sync-files-written-under-a-temporary-name.md) | Sync files are written under a temporary name, and a damaged file can be rebuilt | accepted |
 | [0127](0127-disconnect-keeps-unsynced-records.md) | Disconnecting a folder never removes unsynced records | accepted |
 | [0128](0128-long-absence-device-list-and-wrong-clock.md) | A device back after long absence, the device list and a wrong clock | accepted |
+| [0129](0129-dependabot-merges-minor-and-patch-updates.md) | Dependabot merges minor and patch updates by itself once the CI is green | accepted, changes 0068 and 0123 |
