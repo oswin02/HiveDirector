@@ -58,7 +58,7 @@ object SyncNoticeCodec {
             is SyncNotice.HiddenRecord -> fields["subject"] = encode(notice.subject)
             is SyncNotice.ConflictCopiesMerged -> fields["count"] = JsonPrimitive(notice.count)
             is SyncNotice.ConflictCopiesSkipped -> fields["count"] = JsonPrimitive(notice.count)
-            SyncNotice.LongTimeNoSync, SyncNotice.VerifyFailed -> Unit
+            SyncNotice.LongTimeNoSync, SyncNotice.VerifyFailed, SyncNotice.ClockWrong -> Unit
         }
         return JsonObject(fields)
     }
@@ -80,6 +80,7 @@ object SyncNoticeCodec {
         is SyncNotice.ConflictCopiesSkipped -> "ConflictCopiesSkipped"
         SyncNotice.LongTimeNoSync -> "LongTimeNoSync"
         SyncNotice.VerifyFailed -> "VerifyFailed"
+        SyncNotice.ClockWrong -> "ClockWrong"
     }
 
     private fun decode(o: JsonObject): SyncNotice {
@@ -103,6 +104,7 @@ object SyncNoticeCodec {
             "ConflictCopiesSkipped" -> SyncNotice.ConflictCopiesSkipped(o.getValue("count").jsonPrimitive.int)
             "LongTimeNoSync" -> SyncNotice.LongTimeNoSync
             "VerifyFailed" -> SyncNotice.VerifyFailed
+            "ClockWrong" -> SyncNotice.ClockWrong
             else -> throw IllegalArgumentException("Unknown notice type '$type'")
         }
     }

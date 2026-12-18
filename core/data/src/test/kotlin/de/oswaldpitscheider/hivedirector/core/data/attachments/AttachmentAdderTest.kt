@@ -1,5 +1,7 @@
 package de.oswaldpitscheider.hivedirector.core.data.attachments
 
+import kotlinx.coroutines.async
+import kotlinx.coroutines.launch
 import de.oswaldpitscheider.hivedirector.core.data.repository.RoomBookingRepository
 import de.oswaldpitscheider.hivedirector.core.model.validation.BookingInput
 import de.oswaldpitscheider.hivedirector.core.model.BookingType
@@ -184,5 +186,24 @@ class AttachmentAdderTest : DatabaseTest() {
     @Test
     fun `AT-08 removing an unknown photo changes nothing`() = runTest {
         assertFalse(adder.remove(UUID.randomUUID()))
+    }
+
+    @Test
+    fun `AT-16 adding a photo waits while the cleanup of a sync runs`() = runTest {
+        val inspection = inspection()
+        val lock = de.oswaldpitscheider.hivedirector.core.data.sync.AttachmentLock()
+        val guarded = DefaultAttachmentAdder(importer, files, repository, settings, lock)
+        val release = kotlinx.coroutines.CompletableDeferred<Unit>()
+        val cleanup = launch { lock.withLock { release.await() } }
+        kotlinx.coroutines.yield()
+
+        val adding = async { guarded.add(AttachmentKind.PHOTO, inspection.meta.id, "content://camera/1") }
+        kotlinx.coroutines.yield()
+
+        assertTrue(files.keys().isEmpty())
+        release.complete(Unit)
+        cleanup.join()
+        assertTrue(adding.await() is AddResult.Added)
+        assertEquals(1, files.keys().size)
     }
 }

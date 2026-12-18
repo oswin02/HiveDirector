@@ -256,5 +256,25 @@ class SyncMergeTest {
             assertEquals(record::class, copy::class)
         }
     }
-}
 
+    @Test
+    fun `SY-31 of several files the higher version wins, whichever file comes last`() {
+        val main = colony.at(5, t10, DEVICE_B)
+        val copy = colony.at(4, t11)
+
+        val combined = SyncMerge.combine(listOf(live(main), live(copy)))
+
+        assertEquals(live(main), combined)
+    }
+
+    @Test
+    fun `SY-31 of several files a later deletion wins over the live record, and a record of one file is taken as it is`() {
+        val main = colony.at(2, t9)
+        val copy = colony.deletedAt(3, t10, DEVICE_B)
+        val other = inspection.at(1, t9)
+
+        val combined = SyncMerge.combine(listOf(live(main), listOf(tombstone(copy)), live(other)))
+
+        assertEquals(setOf(tombstone(copy), SyncItem.Live(other)), combined.map { it.asInFile() }.toSet())
+    }
+}

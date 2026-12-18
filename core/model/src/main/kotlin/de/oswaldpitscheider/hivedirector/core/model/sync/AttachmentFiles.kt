@@ -29,6 +29,9 @@ interface AttachmentFolder {
     /** The keys of the files with their time of last change, or null when the folder cannot be reached (SY-06). */
     suspend fun list(uri: String): Map<String, java.time.Instant?>?
 
+    /** SY-33: the keys of the files with their size in bytes, or null when the folder cannot be reached (SY-06). */
+    suspend fun sizes(uri: String): Map<String, Long>?
+
     /** The file, or null when it is not there or cannot be read. */
     suspend fun read(uri: String, key: String): ByteArray?
 

@@ -197,4 +197,18 @@ class PersonFolderSyncTest : DatabaseTest() {
 
         assertEquals(emptyList<UUID>(), a.hoursOf(hans))
     }
+
+    @Test
+    fun `BU-19 removing the records of other persons keeps the ones not in a folder yet and counts them`() = runTest {
+        val a = Device(db, device, hans, anna)
+        a.hours(anna, 1)
+        a.runner.syncOnce()
+        a.hours(anna, 2)
+        a.trip(anna, 3)
+
+        assertEquals(2, a.store.removePersonalRecordsExcept(hans))
+
+        assertEquals(listOf(UUID(0, 2)), a.hoursOf(anna))
+        assertEquals(listOf(UUID(0, 3)), db.syncDao().allTrips().map { it.meta.id })
+    }
 }

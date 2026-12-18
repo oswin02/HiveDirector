@@ -34,6 +34,14 @@
     <string name="sync_business_connect">Connect business folder</string>
     <string name="sync_business_disconnect_title">Disconnect the business folder?</string>
     <string name="sync_business_disconnect_text">The business data is removed from this phone; the folder keeps it. A phone that is never disconnected keeps the last state of the data.</string>
+    <string name="sync_business_not_synced">The business folder is still connected: some business entries on this phone are not in the folder yet. Tap Sync now and disconnect again.</string>
+    <plurals name="sync_person_records_kept">
+        <item quantity="one">%d entry of other persons stays on this phone because it is not in a person folder yet.</item>
+        <item quantity="other">%d entries of other persons stay on this phone because they are not in a person folder yet.</item>
+    </plurals>
+    <string name="sync_rebuild">Rebuild sync file</string>
+    <string name="sync_rebuild_title">Rebuild the sync file?</string>
+    <string name="sync_rebuild_text">The damaged sync file in the folder is replaced by a new one with the data of this phone. The other devices add their data at their next sync.</string>
     <string name="sync_person_folders">Person folders</string>
     <string name="sync_person_explanation">The working hours and trips of a person lie in a folder of their own, so that only those who get the folder in the storage app can read them. Everyone who is to see a person\'s records connects that person\'s folder. If you record the hours of staff, you may have to inform them and agree on the use of such records with them.</string>
     <string name="sync_person_connect">Connect person folder</string>
@@ -66,6 +74,7 @@
     <string name="sync_error_connection_lost">Connection lost. The folder cannot be reached any more. Choose it again. Your data on this phone is unchanged.</string>
     <string name="sync_error_damaged">Sync file damaged. The app does not write to it. Your data on this phone is unchanged.</string>
     <string name="sync_error_update">The sync file was written by a newer version of HiveDirector. Please update the app.</string>
+    <string name="sync_error_interrupted">Sync interrupted. Your changes stay on this phone and the next sync tries again. The error report has the cause.</string>
     <string name="sync_notices">Notices from the last sync</string>
     <string name="sync_notice_deletion_cancelled">%1$s was deleted, but changed again afterwards, so it stays.</string>
     <plurals name="sync_notice_restored">
@@ -92,6 +101,7 @@
     <string name="sync_notice_hidden">%1$s belongs to a deleted record and is hidden.</string>
     <string name="sync_notice_long_time">This phone has not synced for more than 180 days. Some data may be missing.</string>
     <string name="sync_notice_verify_failed">The sync file was not saved exactly as written. The next sync fixes this.</string>
+    <string name="sync_notice_clock_wrong">The date of this phone seems wrong: it lies before the last sync of another device. Check the date and time in the phone\'s settings.</string>
     <string name="sync_subject_named">%1$s \"%2$s\"</string>
     <string name="sync_subject_dated">%1$s of %2$s</string>
     <string name="sync_subject_dated_named">%1$s of %2$s (%3$s)</string>

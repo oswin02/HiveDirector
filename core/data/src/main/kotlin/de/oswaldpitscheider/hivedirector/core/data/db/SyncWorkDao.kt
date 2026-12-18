@@ -42,16 +42,20 @@ interface SyncWorkDao {
     @Query("DELETE FROM trip WHERE deletedAt IS NOT NULL AND deletedAt < :before")
     suspend fun purgeTrips(before: Instant)
 
-    /** BU-04: removes the hours and trips of every person but [keep] from this device only, without tombstones. */
-    @Query("DELETE FROM time_entry WHERE personId != :keep")
-    suspend fun removeTimeEntriesExcept(keep: java.util.UUID)
+    /**
+     * BU-08, BU-19: removes the synced hours and trips of every person but [keep] (of all persons when null) from this
+     * device only, without tombstones. The unsynced ones stay: no folder holds them yet.
+     */
+    @Query("DELETE FROM time_entry WHERE (:keep IS NULL OR personId != :keep) AND syncedVersion = version")
+    suspend fun removeSyncedTimeEntriesExcept(keep: java.util.UUID?)
 
-    @Query("DELETE FROM trip WHERE personId != :keep")
-    suspend fun removeTripsExcept(keep: java.util.UUID)
+    @Query("DELETE FROM trip WHERE (:keep IS NULL OR personId != :keep) AND syncedVersion = version")
+    suspend fun removeSyncedTripsExcept(keep: java.util.UUID?)
 
-    @Query("DELETE FROM time_entry")
-    suspend fun removeAllTimeEntries()
-
-    @Query("DELETE FROM trip")
-    suspend fun removeAllTrips()
+    /** BU-19: the hours and trips of every person but [keep] that are not synced yet. */
+    @Query(
+        "SELECT (SELECT COUNT(*) FROM time_entry WHERE (:keep IS NULL OR personId != :keep) AND (syncedVersion IS NULL OR syncedVersion != version)) + " +
+            "(SELECT COUNT(*) FROM trip WHERE (:keep IS NULL OR personId != :keep) AND (syncedVersion IS NULL OR syncedVersion != version))",
+    )
+    suspend fun unsyncedPersonalExcept(keep: java.util.UUID?): Int
 }

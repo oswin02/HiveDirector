@@ -27,4 +27,21 @@ class FakeSyncService : SyncService {
     override fun requestSync() {
         requests++
     }
+
+    /** SY-34: how often the rebuild of a damaged file was asked for. */
+    var rebuilds = 0
+        private set
+
+    override fun rebuildDamagedFile() {
+        rebuilds++
+    }
+
+    /** BU-18: how often a block ran while no sync ran. */
+    var exclusiveRuns = 0
+        private set
+
+    override suspend fun <T> exclusive(block: suspend () -> T): T {
+        exclusiveRuns++
+        return block()
+    }
 }

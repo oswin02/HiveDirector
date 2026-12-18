@@ -16,6 +16,42 @@ How to write entries (docs/04-architecture/tech-stack-and-build.md#release-notes
 
 ## [Unreleased]
 
+### Deutsch
+
+#### Neu
+
+- Ist die Sync-Datei beschädigt, kannst du sie auf dem Bildschirm „Synchronisation“ mit „Sync-Datei neu aufbauen“ aus den Daten dieses Handys neu schreiben. Die anderen Geräte fügen ihre Daten bei ihrer nächsten Synchronisation hinzu.
+- Liegt das Datum des Handys vor der letzten Synchronisation eines anderen Geräts, weist ein Hinweis der Synchronisation darauf hin.
+
+#### Behoben
+
+- Eine Änderung gilt erst als synchronisiert, wenn sie in der Sync-Datei steht. Bricht eine Synchronisation vorher ab, schreibt die nächste die Änderung nach; sie geht nicht mehr verloren.
+- Eine ältere Konfliktkopie im Sync-Ordner überschreibt keine neuere Änderung mehr.
+- Ein unerwarteter Fehler während der Synchronisation schließt die App nicht mehr. Die App zeigt „Synchronisation unterbrochen“ und versucht es beim nächsten Mal erneut.
+- „Business-Ordner trennen“ entfernt keine Einträge mehr, die noch nicht im Ordner sind; der Ordner bleibt dann verbunden. Beim Trennen eines Personenordners bleiben Einträge anderer Personen, die noch in keinem Ordner sind, auf dem Handy.
+- Die Sync-Datei und Fotos werden erst unter einem vorläufigen Namen geschrieben, sodass ein abgebrochenes Schreiben sie nicht mehr beschädigt. Ein abgeschnittenes Foto im Ordner wird neu geschrieben.
+- Ein Gerät, das länger als 180 Tage nicht synchronisiert hat, bringt inzwischen gelöschte Einträge nicht mehr zurück.
+- Eine Löschung mit falsch gestellter Uhr des Handys wird nicht mehr rückgängig gemacht.
+- Ein Foto, das während einer Synchronisation hinzugefügt wird, wird nicht mehr als verwaist gelöscht.
+
+### English
+
+#### New
+
+- When the sync file is damaged, "Rebuild sync file" on the "Sync" screen writes it anew from this phone's data. The other devices add their data at their next sync.
+- When the phone's date lies before the last sync of another device, a sync notice says so.
+
+#### Fixed
+
+- A change counts as synced only once it is in the sync file. When a sync stops before, the next one writes the change; it is no longer lost.
+- An older conflict copy in the sync folder no longer overwrites a newer change.
+- An unexpected error during a sync no longer closes the app. The app shows "Sync interrupted" and tries again next time.
+- "Disconnect business folder" no longer removes entries that are not in the folder yet; the folder then stays connected. When a person folder is disconnected, entries of other persons that are not in a folder yet stay on the phone.
+- The sync file and photos are written under a temporary name first, so a write that is cut off no longer damages them. A cut-off photo in the folder is written again.
+- A device that has not synced for more than 180 days no longer brings back entries deleted meanwhile.
+- A deletion made while the phone's clock was wrong is no longer undone.
+- A photo added during a sync is no longer removed as an orphan.
+
 ## [0.41.0] – 2026-12-15
 
 ### Deutsch

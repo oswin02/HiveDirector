@@ -1,5 +1,6 @@
 package de.oswaldpitscheider.hivedirector.core.data.sync
 
+import kotlinx.coroutines.launch
 import de.oswaldpitscheider.hivedirector.core.model.Attachment
 import de.oswaldpitscheider.hivedirector.core.model.AttachmentKind
 import de.oswaldpitscheider.hivedirector.core.model.Clock
@@ -247,5 +248,41 @@ class AttachmentSyncTest {
 
         assertEquals(1, status.toLoad)
         assertEquals(1, status.onRequest)
+    }
+
+    @Test
+    fun `SY-33 a file in the folder whose size differs from its record is written again`() = runTest {
+        mine.put(photo.fileKey, bytes)
+        folder.files[photo.fileKey] = bytes.copyOf(3)
+
+        assertTrue(sync.push(uri, listOf(photo)))
+
+        assertArrayEquals(bytes, folder.files[photo.fileKey])
+    }
+
+    @Test
+    fun `AT-16 the cleanup waits while an attachment is being added, so its new file stays`() = runTest {
+        val lock = AttachmentLock()
+        val guarded = AttachmentSync(mine, folder, Clock { now }, log, lock)
+        val referenced = mutableSetOf<String>()
+        val adding = kotlinx.coroutines.CompletableDeferred<Unit>()
+        val added = kotlinx.coroutines.CompletableDeferred<Unit>()
+        val adder = launch {
+            lock.withLock {
+                mine.put(photo.fileKey, bytes)
+                adding.complete(Unit)
+                added.await()
+                referenced += photo.fileKey
+            }
+        }
+        adding.await()
+
+        val cleanup = launch { guarded.clean(uri) { referenced.toSet() } }
+        kotlinx.coroutines.yield()
+        added.complete(Unit)
+        adder.join()
+        cleanup.join()
+
+        assertEquals(setOf(photo.fileKey), mine.keys())
     }
 }
