@@ -29,11 +29,11 @@ How HiveDirector meets the CRA and what it does about security vulnerabilities. 
 - *Checked 2026-11-26:* Annex I Part II point 1 asks for a software bill of materials "in a commonly used and machine-readable format covering at the very least the top-level dependencies". CycloneDX JSON with all dependencies meets that. The Regulation fixes no format; later technical guidance may, so renew the check when it appears. The SBOM need not be handed to users (Annex II point 9: only if the manufacturer decides to), the release asset is a choice.
 
 ## Dependencies
-- Dependabot watches the Gradle dependencies and the GitHub Actions weekly and reports known vulnerabilities.
+- Dependabot watches the Gradle dependencies and the GitHub Actions weekly and reports known vulnerabilities. Minor and patch updates come grouped, once a release is 7 days old.
 - Security updates go into the next release; for an actively exploited vulnerability the release is made at once.
 - Every GitHub Action is pinned by its commit SHA, with the version as a comment, so a changed action cannot enter a release build unnoticed.
 - Gradle dependency verification ([#145](https://github.com/oswin02/HiveDirector/issues/145)): `gradle/verification-metadata.xml` holds the SHA-256 checksum of every library and build tool; a library whose checksum differs fails the build.
-- After a dependency or plugin update, renew the checksums with `./gradlew --write-verification-metadata sha256 test lintDebug assembleRelease bundleRelease cyclonedxDirectBom`, then read the diff of the file: only the updated libraries may change. A Dependabot pull request needs this step before it is merged (check out its branch, run the command, commit the file).
+- After a dependency or plugin update, renew the checksums with `./gradlew --write-verification-metadata sha256 test lintDebug assembleRelease bundleRelease cyclonedxDirectBom`, then read the diff of the file: only the updated libraries may change. In a Dependabot pull request the workflow `dependabot-checksums.yml` does this step and commits the file; minor and patch updates then merge by themselves once the CI is green, major updates wait for the owner ([ADR 0129](../07-decisions/0129-dependabot-merges-minor-and-patch-updates.md)).
 
 ## Support Period
 The app promises no support period ([ADR 0094](../07-decisions/0094-no-promise-about-the-length-of-security-updates.md), AB-08 removed). Vulnerabilities are still handled as described above, as far as the owner can. If the app becomes commercial, the Regulation asks for a support period of at least five years unless the product is expected to be in use for less (Art. 13(8)) and for its end date in the information to users (Annex II point 7); a new decision record sets it then.

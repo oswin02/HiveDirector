@@ -32,6 +32,8 @@ Gradle checks the checksum of every library against `gradle/verification-metadat
 ./gradlew --write-verification-metadata sha256 test lintDebug assembleRelease bundleRelease cyclonedxDirectBom
 ```
 
+For Dependabot pull requests the workflow `dependabot-checksums.yml` runs this command and commits the file; minor and patch updates then merge by themselves once the CI is green ([ADR 0129](docs/07-decisions/0129-dependabot-merges-minor-and-patch-updates.md)). It pushes with a fine-grained token of the owner, stored as the Dependabot secret `DEPENDABOT_CHECKSUM_TOKEN` (repository settings, Secrets and variables, Dependabot) with read and write access to the contents of this repository only.
+
 ## Pull requests
 - One topic per pull request, with commit messages in English that reference the issue (`Refs #n` or `Closes #n`).
 - Never add keystores, `google-services.json`, `local.properties`, `.env` files, API keys or passwords.

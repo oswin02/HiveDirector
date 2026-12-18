@@ -155,3 +155,4 @@ What becomes easier, what becomes harder, what follows from it.
 | [0121](0121-scan-tone-on-the-media-volume.md) | The tone that confirms a scan plays on the media volume | accepted |
 | [0122](0122-home-as-a-field-of-the-trip.md) | Home as a place of a trip is a field of its own | accepted |
 | [0123](0123-ci-for-pull-requests.md) | The CI checks pull requests | accepted, changes 0095 |
+| [0129](0129-dependabot-merges-minor-and-patch-updates.md) | Dependabot merges minor and patch updates by itself once the CI is green | accepted, changes 0068 and 0123 |

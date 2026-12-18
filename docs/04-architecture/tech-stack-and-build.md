@@ -39,7 +39,7 @@ The exact versions live in [`gradle/libs.versions.toml`](../../gradle/libs.versi
 | Other internet access | `HttpURLConnection` (platform API, no extra library) in `:core:data`: weather data from the Open Data Hub ([ADR 0100](../07-decisions/0100-weather-data-from-the-open-data-hub-in-steps.md)) and the look-up of a shared Google Maps short link ([ADR 0052](../07-decisions/0052-google-maps-short-links-are-looked-up-when-shared.md)) | in place |
 | Third-party notices | AboutLibraries Gradle plugin in `:app` and AboutLibraries core in `:feature:about` ([ADR 0027](../07-decisions/0027-third-party-notices-from-build.md)) | in place |
 | Software bill of materials | CycloneDX Gradle plugin in `:app` (`cyclonedxDirectBom`, release runtime classpath); the release workflow attaches it to every GitHub release ([ADR 0068](../07-decisions/0068-security-tooling.md)) | in place |
-| Dependency checks | Dependabot, weekly, for Gradle and GitHub Actions; every action pinned by commit SHA ([ADR 0068](../07-decisions/0068-security-tooling.md)) | in place |
+| Dependency checks | Dependabot, weekly, for Gradle and GitHub Actions; minor and patch updates grouped and merged by themselves once the CI is green ([ADR 0129](../07-decisions/0129-dependabot-merges-minor-and-patch-updates.md)); every action pinned by commit SHA ([ADR 0068](../07-decisions/0068-security-tooling.md)) | in place |
 | Notifications | `AlarmManager` exact alarms + `NotificationManager` (one alarm per due day, [ADR 0022](../07-decisions/0022-one-daily-alarm.md)) | in place |
 
 ### Testing
