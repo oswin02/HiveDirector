@@ -35,7 +35,7 @@ Unter **Beutentypen** bearbeitest du die Typen: Name, Etikettenfarbe, ob Honig e
 
 <!-- screen: Hive types -->
 
-![Die Beutentypen](../../screenshots/de-22-hive-types.png)
+![Die Beutentypen](../../screenshots/de/phone/22-hive-types.png)
 
 ## Darstellung
 

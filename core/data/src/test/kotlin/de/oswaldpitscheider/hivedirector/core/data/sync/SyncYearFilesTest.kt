@@ -141,4 +141,23 @@ class SyncYearFilesTest : DatabaseTest() {
         assertFalse(old in folder.readAreas)
         assertEquals(listOf("2019-06-01", "2026-06-10"), a.dates())
     }
+
+    @Test
+    fun `SY-39 a year file written by a sync that stopped before the main file is read by the other device`() = runTest {
+        val colony = a.colony()
+        a.inspection(colony, "2019-06-01")
+        a.runner.syncOnce()
+        b.runner.syncOnce()
+        later()
+        b.inspection(b.colonies.observeAll().first().single(), "2019-07-01")
+        folder.refusedWrites += SyncArea.Bees
+        b.runner.syncOnce()
+        folder.refusedWrites.clear()
+        later(2 * 24 * 3600)
+
+        a.runner.syncOnce()
+
+        assertEquals(listOf("2019-06-01", "2019-07-01"), a.dates())
+        assertEquals(colony.meta.id, a.colonies.observeAll().first().single().meta.id)
+    }
 }

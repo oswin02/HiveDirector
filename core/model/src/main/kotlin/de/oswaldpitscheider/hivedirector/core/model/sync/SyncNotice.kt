@@ -52,6 +52,9 @@ sealed interface SyncNotice {
 
     /** The file read back differs from what was written. The next sync repairs it. */
     data object VerifyFailed : SyncNotice
+
+    /** SY-36: the phone's clock is more than a day behind the latest sync in the file. */
+    data object ClockWrong : SyncNotice
 }
 
 /** The notices of the last sync, kept until the next sync replaces them (SY-20). */

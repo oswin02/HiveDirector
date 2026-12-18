@@ -7,7 +7,11 @@ import java.util.UUID
 class FakePersonalRecords : PersonalRecords {
     val removed = mutableListOf<UUID?>()
 
-    override suspend fun removeExcept(keep: UUID?) {
+    /** BU-19: how many records a removal keeps because they are not synced yet. */
+    var unsynced = 0
+
+    override suspend fun removeExcept(keep: UUID?): Int {
         removed += keep
+        return unsynced
     }
 }

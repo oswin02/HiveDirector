@@ -21,6 +21,8 @@ class FakeAttachmentFolder : AttachmentFolder {
 
     override suspend fun list(uri: String): Map<String, Instant?>? = if (lost) null else files.keys.associateWith { changed[it] }
 
+    override suspend fun sizes(uri: String): Map<String, Long>? = if (lost) null else files.mapValues { it.value.size.toLong() }
+
     override suspend fun read(uri: String, key: String): ByteArray? = if (lost || key in notDelivered) null else files[key]
 
     override suspend fun write(uri: String, key: String, bytes: ByteArray): Boolean {

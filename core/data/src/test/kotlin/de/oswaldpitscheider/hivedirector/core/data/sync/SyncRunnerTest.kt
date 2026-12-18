@@ -1,5 +1,8 @@
 package de.oswaldpitscheider.hivedirector.core.data.sync
 
+import kotlinx.coroutines.launch
+import de.oswaldpitscheider.hivedirector.core.model.sync.SyncDecodeResult
+import de.oswaldpitscheider.hivedirector.core.model.sync.SyncArea
 import de.oswaldpitscheider.hivedirector.core.data.repository.RoomAttachmentRepository
 import de.oswaldpitscheider.hivedirector.core.data.repository.RoomHarvestContainerRepository
 import de.oswaldpitscheider.hivedirector.core.data.repository.RoomMedicinePurchaseRepository
@@ -553,5 +556,122 @@ class SyncRunnerTest : DatabaseTest() {
         assertEquals(setOf(receipt.hash + ".pdf"), b.files.keys())
         val treatmentOnB = otherDb.treatmentDao().findLive(treatment.meta.id)
         assertEquals(purchase.meta.id, treatmentOnB?.purchaseId)
+    }
+
+    @Test
+    fun `SY-30 a change whose file could not be written stays unsynced, and the next sync writes it`() = runTest {
+        a.colony("Linde")
+        a.runner.syncOnce()
+        later()
+        a.colony("Akazie")
+        folder.refusedWrites += SyncArea.Bees
+
+        assertTrue(a.runner.syncOnce() is SyncStatus.Failed)
+
+        assertEquals(1, a.unsynced())
+        folder.refusedWrites.clear()
+        later()
+        a.runner.syncOnce()
+        assertTrue(folder.text!!.contains("\"Akazie\""))
+        assertEquals(0, a.unsynced())
+    }
+
+    @Test
+    fun `SY-32 an unexpected error ends the sync as interrupted, is logged, and leaves the change unsynced`() = runTest {
+        a.colony("Linde")
+        folder.failures[SyncArea.Bees] = IllegalStateException("provider failed")
+
+        assertEquals(SyncStatus.Failed(SyncError.INTERRUPTED), a.runner.syncOnce())
+
+        assertEquals(listOf(ErrorArea.SYNC), a.log.errors.map { it.first })
+        assertEquals(1, a.unsynced())
+        assertEquals("Sync ended: interrupted", a.log.steps.last())
+        folder.failures.clear()
+        assertEquals(SyncStatus.Idle, a.runner.syncOnce())
+    }
+
+    @Test
+    fun `SY-35 a device back after 200 days removes a record deleted and cleaned up meanwhile, and keeps one it changed`() = runTest {
+        a.colony("Linde")
+        val akazie = a.colony("Akazie")
+        a.runner.syncOnce()
+        b.runner.syncOnce()
+        later()
+        b.colonies.observeAll().first().forEach { b.colonies.delete(it.meta.id) }
+        b.runner.syncOnce()
+        now = now.plus(Duration.ofDays(100))
+        b.runner.syncOnce()
+        now = now.plus(Duration.ofDays(100))
+        b.runner.syncOnce()
+        a.colonies.update(akazie.meta.id, ColonyInput("Akazie neu"))
+
+        a.runner.syncOnce()
+
+        assertEquals(listOf("Akazie neu"), a.colonyNames())
+        assertFalse(folder.text!!.contains("\"Linde\""))
+        b.runner.syncOnce()
+        assertEquals(listOf("Akazie neu"), b.colonyNames())
+    }
+
+    @Test
+    fun `SY-36 a deletion dated before the cleanup by a wrong clock is not undone`() = runTest {
+        val linde = a.colony("Linde")
+        a.runner.syncOnce()
+        b.runner.syncOnce()
+        val right = now.plusSeconds(60)
+        now = right.minus(Duration.ofDays(365))
+        a.colonies.delete(linde.meta.id)
+        now = right
+
+        a.runner.syncOnce()
+        b.runner.syncOnce()
+        later()
+        a.runner.syncOnce()
+
+        assertEquals(emptyList<String>(), a.colonyNames())
+        assertEquals(emptyList<String>(), b.colonyNames())
+    }
+
+    @Test
+    fun `SY-36 a clock more than a day behind the last sync in the file gives a notice`() = runTest {
+        a.colony("Linde")
+        a.runner.syncOnce()
+        now = now.minus(Duration.ofDays(2))
+        a.colony("Akazie")
+
+        a.runner.syncOnce()
+
+        assertTrue(SyncNotice.ClockWrong in a.settings.syncNotices.value.notices)
+    }
+
+    @Test
+    fun `SY-38 a device whose last sync is more than 360 days old is left out of the device list`() = runTest {
+        a.colony("Linde")
+        a.runner.syncOnce()
+        now = now.plus(Duration.ofDays(400))
+
+        b.runner.syncOnce()
+
+        val file = (SyncFileCodec.decode(folder.text!!) as SyncDecodeResult.Ok).file
+        assertEquals(setOf(UUID.fromString("7c1d2e3f-4a5b-4c6d-8e9f-0a1b2c3d4e5f")), file.devices.keys)
+    }
+
+    @Test
+    fun `BU-18 a block that needs no sync waits for the running sync`() = runTest {
+        a.colony("Linde")
+        val gate = CompletableDeferred<Unit>()
+        folder.gate = gate
+        val sync = launch { a.runner.syncOnce() }
+        runCurrent()
+        var ran = false
+
+        val block = launch { a.runner.exclusive { ran = true } }
+        runCurrent()
+
+        assertFalse(ran)
+        gate.complete(Unit)
+        sync.join()
+        block.join()
+        assertTrue(ran)
     }
 }

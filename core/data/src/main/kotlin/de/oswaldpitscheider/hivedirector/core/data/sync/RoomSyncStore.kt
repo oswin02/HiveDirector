@@ -92,69 +92,24 @@ class RoomSyncStore @Inject constructor(private val db: HiveDirectorDatabase) {
     }
 
     /**
-     * Saves the merged [items] as synced and removes tombstones deleted before [purgeBefore], in one transaction.
-     * Only records that differ from what was [read], or are not marked as synced at their version yet, are written
-     * (LO-02). A record changed on this device since [read] keeps its change; the next sync takes it along.
-     * A tombstone without content (it came from the file for a record this device never had) is not stored.
+     * Saves the merged [items] and removes tombstones deleted before [purgeBefore], in one transaction. Only records that
+     * differ from what was [read], or whose `syncedVersion` changes, are written (LO-02). A record changed on this device
+     * since [read] keeps its change; the next sync takes it along. A tombstone without content (it came from the file for
+     * a record this device never had) is not stored.
+     *
+     * SY-30, ADR 0125: a record counts as synced at its version only when it is [inFile] as merged; every other record keeps
+     * the `syncedVersion` it had. Returns those others, for [markSynced] once the file is written.
      */
-    suspend fun save(items: List<SyncItem>, read: LocalRecords, purgeBefore: Instant) {
+    suspend fun save(items: List<SyncItem>, read: LocalRecords, purgeBefore: Instant, inFile: (SyncItem) -> Boolean = { true }): List<SyncedRecord> {
         val readItems = read.items.associateBy { it.meta.id }
-        val changed = items.filterIsInstance<SyncItem.Live>()
-            .filter { item -> readItems[item.meta.id] != item || read.base[item.meta.id] != item.meta.version }
+        val live = items.filterIsInstance<SyncItem.Live>()
+        val synced = live.associate { item -> item.meta.id to if (inFile(item)) item.meta.version else read.base[item.meta.id] }
+        val changed = live
+            .filter { item -> readItems[item.meta.id] != item || read.base[item.meta.id] != synced[item.meta.id] }
             .map { it.record }
         db.withTransaction {
             val current = dao.versions().associate { it.id to it.version }
-            val records = changed.filter { current[it.meta.id] == read.versions[it.meta.id] }
-            dao.upsertApiaries(records.filterIsInstance<Apiary>().map { it.toEntity(it.meta.version) })
-            dao.upsertHives(records.filterIsInstance<Hive>().map { it.toEntity(it.meta.version) })
-            dao.upsertColonies(records.filterIsInstance<Colony>().map { it.toEntity(it.meta.version) })
-            dao.upsertPlacements(records.filterIsInstance<ColonyPlacement>().map { it.toEntity(it.meta.version) })
-            dao.upsertInspections(records.filterIsInstance<Inspection>().map { it.toEntity(it.meta.version) })
-            dao.upsertTreatments(records.filterIsInstance<Treatment>().map { it.toEntity(it.meta.version) })
-            dao.upsertHarvestBatches(records.filterIsInstance<HarvestBatch>().map { it.toEntity(it.meta.version) })
-            dao.upsertHarvestEntries(records.filterIsInstance<HarvestEntry>().map { it.toEntity(it.meta.version) })
-            dao.upsertTasks(records.filterIsInstance<Task>().map { it.toEntity(it.meta.version) })
-            dao.upsertPersons(records.filterIsInstance<Person>().map { it.toEntity(it.meta.version) })
-            dao.upsertStays(records.filterIsInstance<HiveStay>().map { it.toEntity(it.meta.version) })
-            dao.upsertOwnHiveTypes(records.filterIsInstance<OwnHiveType>().map { it.toEntity(it.meta.version) })
-            dao.upsertTemplates(records.filterIsInstance<Template>().map { it.toEntity(it.meta.version) })
-            dao.upsertHiveTypeSettings(records.filterIsInstance<HiveTypeSetting>().map { it.toEntity(it.meta.version) })
-            dao.upsertHarvestContainers(records.filterIsInstance<HarvestContainer>().map { it.toEntity(it.meta.version) })
-            dao.upsertContainerTypes(records.filterIsInstance<ContainerType>().map { it.toEntity(it.meta.version) })
-            dao.upsertAttachments(records.filterIsInstance<Attachment>().map { it.toEntity(it.meta.version) })
-            dao.upsertMedicinePurchases(records.filterIsInstance<MedicinePurchase>().map { it.toEntity(it.meta.version) })
-            dao.upsertVehicles(records.filterIsInstance<Vehicle>().map { it.toEntity(it.meta.version) })
-            dao.upsertTimeEntries(records.filterIsInstance<TimeEntry>().map { it.toEntity(it.meta.version) })
-            dao.upsertTrips(records.filterIsInstance<Trip>().map { it.toEntity(it.meta.version) })
-            dao.upsertHarvestExtractions(records.filterIsInstance<HarvestExtraction>().map { it.toEntity(it.meta.version) })
-            dao.upsertHarvestRemovals(records.filterIsInstance<HarvestRemoval>().map { it.toEntity(it.meta.version) })
-            dao.upsertHarvestAnalyses(records.filterIsInstance<HarvestAnalysis>().map { it.toEntity(it.meta.version) })
-            dao.upsertHarvestFillings(records.filterIsInstance<HarvestFilling>().map { it.toEntity(it.meta.version) })
-            dao.upsertHarvestLiquefactions(records.filterIsInstance<HarvestLiquefaction>().map { it.toEntity(it.meta.version) })
-            dao.upsertHarvestCleanings(records.filterIsInstance<HarvestCleaning>().map { it.toEntity(it.meta.version) })
-            dao.upsertContacts(records.filterIsInstance<Contact>().map { it.toEntity(it.meta.version) })
-            dao.upsertStockItems(records.filterIsInstance<StockItem>().map { it.toEntity(it.meta.version) })
-            dao.upsertStockBookings(records.filterIsInstance<StockBooking>().map { it.toEntity(it.meta.version) })
-            dao.upsertQueens(records.filterIsInstance<Queen>().map { it.toEntity(it.meta.version) })
-            dao.upsertQueenAssignments(records.filterIsInstance<QueenAssignment>().map { it.toEntity(it.meta.version) })
-            dao.upsertNeedleTests(records.filterIsInstance<NeedleTest>().map { it.toEntity(it.meta.version) })
-            dao.upsertSugarTests(records.filterIsInstance<SugarTest>().map { it.toEntity(it.meta.version) })
-            dao.upsertBreedingAssessments(records.filterIsInstance<BreedingAssessment>().map { it.toEntity(it.meta.version) })
-            dao.upsertKoerungResults(records.filterIsInstance<KoerungResult>().map { it.toEntity(it.meta.version) })
-            dao.upsertColonyFormations(records.filterIsInstance<ColonyFormation>().map { it.toEntity(it.meta.version) })
-            dao.upsertCombChanges(records.filterIsInstance<CombChange>().map { it.toEntity(it.meta.version) })
-            dao.upsertFeedings(records.filterIsInstance<Feeding>().map { it.toEntity(it.meta.version) })
-            dao.upsertCalendarEvents(records.filterIsInstance<CalendarEvent>().map { it.toEntity(it.meta.version) })
-            dao.upsertMatingStations(records.filterIsInstance<MatingStation>().map { it.toEntity(it.meta.version) })
-            dao.upsertRearingSeries(records.filterIsInstance<RearingSeries>().map { it.toEntity(it.meta.version) })
-            dao.upsertRearingCells(records.filterIsInstance<RearingCell>().map { it.toEntity(it.meta.version) })
-            dao.upsertBookings(records.filterIsInstance<Booking>().map { it.toEntity(it.meta.version) })
-            dao.upsertBookingSubcategories(records.filterIsInstance<BookingSubcategory>().map { it.toEntity(it.meta.version) })
-            dao.upsertProducts(records.filterIsInstance<Product>().map { it.toEntity(it.meta.version) })
-            dao.upsertCustomers(records.filterIsInstance<Customer>().map { it.toEntity(it.meta.version) })
-            dao.upsertSales(records.filterIsInstance<Sale>().map { it.toEntity(it.meta.version) })
-            dao.upsertSaleLines(records.filterIsInstance<SaleLine>().map { it.toEntity(it.meta.version) })
-            dao.upsertHoneyCorrections(records.filterIsInstance<HoneyCorrection>().map { it.toEntity(it.meta.version) })
+            upsert(changed.filter { current[it.meta.id] == read.versions[it.meta.id] }) { synced[it.meta.id] }
 
             dao.purgeApiaries(purgeBefore)
             dao.purgeHives(purgeBefore)
@@ -207,6 +162,70 @@ class RoomSyncStore @Inject constructor(private val db: HiveDirectorDatabase) {
             dao.purgeSaleLines(purgeBefore)
             dao.purgeHoneyCorrections(purgeBefore)
         }
+        return live.filter { synced[it.meta.id] != it.meta.version }.map { it.record }
+    }
+
+    /** SY-30, step 8 of the sync run: marks [records] as synced at their version, unless they were changed since. */
+    suspend fun markSynced(records: List<SyncedRecord>) {
+        if (records.isEmpty()) return
+        db.withTransaction {
+            val current = dao.versions().associate { it.id to it.version }
+            upsert(records.filter { current[it.meta.id] == it.meta.version }) { it.meta.version }
+        }
+    }
+
+    /** Writes [records] with the `syncedVersion` [synced] gives each; call inside a transaction. */
+    private suspend fun upsert(records: List<SyncedRecord>, synced: (SyncedRecord) -> Int?) {
+        dao.upsertApiaries(records.filterIsInstance<Apiary>().map { it.toEntity(synced(it)) })
+        dao.upsertHives(records.filterIsInstance<Hive>().map { it.toEntity(synced(it)) })
+        dao.upsertColonies(records.filterIsInstance<Colony>().map { it.toEntity(synced(it)) })
+        dao.upsertPlacements(records.filterIsInstance<ColonyPlacement>().map { it.toEntity(synced(it)) })
+        dao.upsertInspections(records.filterIsInstance<Inspection>().map { it.toEntity(synced(it)) })
+        dao.upsertTreatments(records.filterIsInstance<Treatment>().map { it.toEntity(synced(it)) })
+        dao.upsertHarvestBatches(records.filterIsInstance<HarvestBatch>().map { it.toEntity(synced(it)) })
+        dao.upsertHarvestEntries(records.filterIsInstance<HarvestEntry>().map { it.toEntity(synced(it)) })
+        dao.upsertTasks(records.filterIsInstance<Task>().map { it.toEntity(synced(it)) })
+        dao.upsertPersons(records.filterIsInstance<Person>().map { it.toEntity(synced(it)) })
+        dao.upsertStays(records.filterIsInstance<HiveStay>().map { it.toEntity(synced(it)) })
+        dao.upsertOwnHiveTypes(records.filterIsInstance<OwnHiveType>().map { it.toEntity(synced(it)) })
+        dao.upsertTemplates(records.filterIsInstance<Template>().map { it.toEntity(synced(it)) })
+        dao.upsertHiveTypeSettings(records.filterIsInstance<HiveTypeSetting>().map { it.toEntity(synced(it)) })
+        dao.upsertHarvestContainers(records.filterIsInstance<HarvestContainer>().map { it.toEntity(synced(it)) })
+        dao.upsertContainerTypes(records.filterIsInstance<ContainerType>().map { it.toEntity(synced(it)) })
+        dao.upsertAttachments(records.filterIsInstance<Attachment>().map { it.toEntity(synced(it)) })
+        dao.upsertMedicinePurchases(records.filterIsInstance<MedicinePurchase>().map { it.toEntity(synced(it)) })
+        dao.upsertVehicles(records.filterIsInstance<Vehicle>().map { it.toEntity(synced(it)) })
+        dao.upsertTimeEntries(records.filterIsInstance<TimeEntry>().map { it.toEntity(synced(it)) })
+        dao.upsertTrips(records.filterIsInstance<Trip>().map { it.toEntity(synced(it)) })
+        dao.upsertHarvestExtractions(records.filterIsInstance<HarvestExtraction>().map { it.toEntity(synced(it)) })
+        dao.upsertHarvestRemovals(records.filterIsInstance<HarvestRemoval>().map { it.toEntity(synced(it)) })
+        dao.upsertHarvestAnalyses(records.filterIsInstance<HarvestAnalysis>().map { it.toEntity(synced(it)) })
+        dao.upsertHarvestFillings(records.filterIsInstance<HarvestFilling>().map { it.toEntity(synced(it)) })
+        dao.upsertHarvestLiquefactions(records.filterIsInstance<HarvestLiquefaction>().map { it.toEntity(synced(it)) })
+        dao.upsertHarvestCleanings(records.filterIsInstance<HarvestCleaning>().map { it.toEntity(synced(it)) })
+        dao.upsertContacts(records.filterIsInstance<Contact>().map { it.toEntity(synced(it)) })
+        dao.upsertStockItems(records.filterIsInstance<StockItem>().map { it.toEntity(synced(it)) })
+        dao.upsertStockBookings(records.filterIsInstance<StockBooking>().map { it.toEntity(synced(it)) })
+        dao.upsertQueens(records.filterIsInstance<Queen>().map { it.toEntity(synced(it)) })
+        dao.upsertQueenAssignments(records.filterIsInstance<QueenAssignment>().map { it.toEntity(synced(it)) })
+        dao.upsertNeedleTests(records.filterIsInstance<NeedleTest>().map { it.toEntity(synced(it)) })
+        dao.upsertSugarTests(records.filterIsInstance<SugarTest>().map { it.toEntity(synced(it)) })
+        dao.upsertBreedingAssessments(records.filterIsInstance<BreedingAssessment>().map { it.toEntity(synced(it)) })
+        dao.upsertKoerungResults(records.filterIsInstance<KoerungResult>().map { it.toEntity(synced(it)) })
+        dao.upsertColonyFormations(records.filterIsInstance<ColonyFormation>().map { it.toEntity(synced(it)) })
+        dao.upsertCombChanges(records.filterIsInstance<CombChange>().map { it.toEntity(synced(it)) })
+        dao.upsertFeedings(records.filterIsInstance<Feeding>().map { it.toEntity(synced(it)) })
+        dao.upsertCalendarEvents(records.filterIsInstance<CalendarEvent>().map { it.toEntity(synced(it)) })
+        dao.upsertMatingStations(records.filterIsInstance<MatingStation>().map { it.toEntity(synced(it)) })
+        dao.upsertRearingSeries(records.filterIsInstance<RearingSeries>().map { it.toEntity(synced(it)) })
+        dao.upsertRearingCells(records.filterIsInstance<RearingCell>().map { it.toEntity(synced(it)) })
+        dao.upsertBookings(records.filterIsInstance<Booking>().map { it.toEntity(synced(it)) })
+        dao.upsertBookingSubcategories(records.filterIsInstance<BookingSubcategory>().map { it.toEntity(synced(it)) })
+        dao.upsertProducts(records.filterIsInstance<Product>().map { it.toEntity(synced(it)) })
+        dao.upsertCustomers(records.filterIsInstance<Customer>().map { it.toEntity(synced(it)) })
+        dao.upsertSales(records.filterIsInstance<Sale>().map { it.toEntity(synced(it)) })
+        dao.upsertSaleLines(records.filterIsInstance<SaleLine>().map { it.toEntity(synced(it)) })
+        dao.upsertHoneyCorrections(records.filterIsInstance<HoneyCorrection>().map { it.toEntity(synced(it)) })
     }
 
     /** Format 9: the live attachments, the files of which this device keeps or still has to load. */
@@ -224,8 +243,13 @@ class RoomSyncStore @Inject constructor(private val db: HiveDirectorDatabase) {
         SyncArea.Business -> dao.unsyncedBusiness()
     }
 
-    /** BU-14: removes the business records and the receipts of bookings from this device only; the folder keeps them. */
-    suspend fun removeBusinessRecords() = db.withTransaction {
+    /**
+     * BU-14: removes the business records and the receipts of bookings from this device only; the folder keeps them.
+     * BU-18: false, and nothing removed, while a business record is not synced yet.
+     */
+    suspend fun removeBusinessRecords(): Boolean = db.withTransaction {
+        // BU-18: the folder does not hold an unsynced record yet; removing it would lose it.
+        if (dao.unsyncedBusiness() > 0) return@withTransaction false
         dao.removeAllBookings()
         dao.removeAllBookingSubcategories()
         dao.removeAllProducts()
@@ -234,20 +258,17 @@ class RoomSyncStore @Inject constructor(private val db: HiveDirectorDatabase) {
         dao.removeAllSaleLines()
         dao.removeAllHoneyCorrections()
         dao.removeBookingReceipts()
+        true
     }
 
     /**
      * BU-08: removes the hours and trips of the persons but [keep] from this device only; the folder and the other
-     * devices keep them. Without [keep] it removes all of them.
+     * devices keep them. Without [keep] it removes all of them. BU-19: the ones not synced yet stay; returns how many.
      */
-    suspend fun removePersonalRecordsExcept(keep: UUID?) = db.withTransaction {
-        if (keep == null) {
-            dao.removeAllTimeEntries()
-            dao.removeAllTrips()
-        } else {
-            dao.removeTimeEntriesExcept(keep)
-            dao.removeTripsExcept(keep)
-        }
+    suspend fun removePersonalRecordsExcept(keep: UUID?): Int = db.withTransaction {
+        dao.removeSyncedTimeEntriesExcept(keep)
+        dao.removeSyncedTripsExcept(keep)
+        dao.unsyncedPersonalExcept(keep)
     }
 
     private fun SyncedRecord.isIn(area: SyncArea): Boolean = when (area) {

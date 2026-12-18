@@ -1,6 +1,6 @@
 # HiveDirector – Sync Format
 
-As of: 2026-12-15. Status: binding; format 29 is in place.
+As of: 2026-12-17. Status: binding; format 29 is in place.
 
 This document describes the JSON file that devices share through the user's cloud storage, and how a sync run works. It describes format 2, which replaced format 1 (up to 0.10) in M12, and format 3, which adds the record kinds of M13 (see [format 3](#format-3)). Formats 4 to 8 add the hive types of M16, the templates of M17, the honey removal of M19, the label sizes and container types of M20 and the tasks of containers of M22 (see [format 4](#format-4) to [format 8](#format-8)). Formats 9 and 10 add the attachments and medicine purchases of M24 and, in M25, the vehicles and a file of its own for the hours and trips of each person (see [format 9](#format-9) and [format 10](#format-10)). Format 11 adds the honey quality of M26 (see [format 11](#format-11)), format 12 the contacts of the apiaries of M29 (see [format 12](#format-12)), format 13 the stock and the business file of M27 (see [format 13](#format-13)), format 14 the queens of M28 (see [format 14](#format-14)), format 15 the Varroa tests of M28 (see [format 15](#format-15)), format 16 the breeding traits of the inspection (see [format 16](#format-16)), format 17 the yearly breeding assessment (see [format 17](#format-17)), format 18 the Körung results of the queens (see [format 18](#format-18)), format 19 the reports of the Körung results (see [format 19](#format-19)), format 20 the colony formations of M30 (see [format 20](#format-20)), formats 21 and 22 the combs and boxes (see [format 21](#format-21) and [format 22](#format-22)), format 23 the skipped inspection (see [format 23](#format-23)), format 24 the year files and conflict copies of M34 (see [format 24](#format-24)), format 25 the creating device of time entries and trips (see [format 25](#format-25)), format 26 the feedings of M35 (see [format 26](#format-26)), format 27 the calendar events of M37 (see [format 27](#format-27)) format 28 the queen rearing of M43 (see [format 28](#format-28)) and format 29 home as start or destination of a trip (see [format 29](#format-29)). The records inside the file are described in the [data model](../03-domain/data-model.md). The binding rules are in the [requirements](../01-product/requirements.md).
 
@@ -202,6 +202,9 @@ These produce notices but do not change data automatically:
 - During each sync, tombstones whose `deletedAt` is more than 180 days old are removed from the local database and from the file.
 - If this device's own `lastSyncAt` in `devices` of the sync file is more than 180 days old, the app shows a notice that data may be missing. The sync still runs.
 - A device that is not listed in `devices` yet (first sync) gets no notice.
+- *Added 2026-12-17 ([ADR 0128](../07-decisions/0128-long-absence-device-list-and-wrong-clock.md)):* when this device's `lastSyncAt` in the file is older than 180 days, a local record that is missing from every file read and has `version` = `syncedVersion` is removed locally, because its tombstone was cleaned up meanwhile (SY-35). Such a run reads all year files, and skips this rule while a year file is missing.
+- Entries of `devices` whose `lastSyncAt` is more than 360 days old are left out when the file is written (SY-38).
+- A local deletion not synced yet with `deletedAt` older than 180 days gets the time of the run as `deletedAt` and `updatedAt` and its `version` one higher (SY-36). When the time of the run is more than a day before the latest `lastSyncAt` in `devices`, the notice "the date of this phone seems wrong" is given.
 
 ## A Sync Run
 1. **Read** the file through SAF. If it does not exist, start from an empty file.
@@ -210,12 +213,15 @@ These produce notices but do not change data automatically:
    - Not a HiveDirector file, or unreadable JSON: stop, show "Sync file damaged", do not write. Local data stays unchanged.
    - `formatVersion` newer than the app supports: stop, ask the user to update the app, do not write.
    - Older `formatVersion`: upgrade the content in memory, step by step (1→2→3…).
-3. **Merge** local records with the file's records.
-4. **Save locally** in one database transaction, including step 5.
+3. **Merge** local records with the file's records. The files read (main file, year files, conflict copies) are first reduced to one record per `id` with rules 1 and 2 of the merge, in that order, as if each were a device of its own; the result is then merged with the local records (SY-31). Before that, a local deletion that is not synced yet and dated before the cutoff of step 5 gets the time of the run (SY-36), and after a long absence the records deleted and cleaned up elsewhere are removed (SY-35, see [tombstone cleanup](#tombstone-cleanup)).
+4. **Save locally** in one database transaction, including step 5. `syncedVersion = version` is set only for the records that are in the files read exactly as merged; the others keep their `syncedVersion` ([ADR 0125](../07-decisions/0125-synced-only-after-the-file-is-written.md)).
 5. **Clean up** tombstones older than 180 days.
-6. **Write** the file with the merged state, the current `formatVersion`, and this device's `lastSyncAt`.
+6. **Write** the file with the merged state, the current `formatVersion`, and this device's `lastSyncAt`. Every file is written under a temporary name and then renamed (SY-33, [ADR 0126](../07-decisions/0126-sync-files-written-under-a-temporary-name.md)).
 7. **Verify** by reading the file back and comparing it with what was written. On a mismatch, show a notice. The next sync repairs it.
-8. **Remember** the fingerprint of the file now in the folder (SHA-256 of its text with the format version) and this device's `lastSyncAt` in it, for the shortcut in step 1. A mismatch in step 7 forgets it. A run that stops early leaves the folder unchanged, so what was remembered stays true.
+8. **Stamp** in a second transaction `syncedVersion = version` for the records left in step 4 whose `version` did not change meanwhile (SY-30). A run that stops before (folder lost, a write fails, an unexpected error) leaves them unsynced, so the next run writes them.
+9. **Remember** the fingerprint of the file now in the folder (SHA-256 of its text with the format version), this device's `lastSyncAt` in it and the fingerprints and stamps of the year files, for the shortcut in step 1. A mismatch in step 7 forgets it. A run that stops early leaves the folder unchanged, so what was remembered stays true.
+
+An unexpected error in any step ends the folder's run with "Sync interrupted" (SY-32): the error goes to the error log, the other folders still run, and nothing is stamped.
 
 If the folder permission is gone or the folder was moved, the run stops at step 1 and the app shows "Connection lost" (see requirements).
 
@@ -236,7 +242,7 @@ flowchart TD
     end
     clean --> write["6. Write file with lastSyncAt"]
     write --> verify{"7. Read back:<br/>same as written?"}
-    verify -- yes --> ok(["8. Remember the file, done"])
+    verify -- yes --> ok(["8. Stamp as synced, 9. remember the file, done"])
     verify -- no --> mismatch(["Notice, next sync repairs it"])
 ```
 
@@ -251,6 +257,8 @@ Only one sync runs at a time. A trigger during a running sync schedules one more
 SAF gives no file locking. Two devices can write at nearly the same time:
 - If one overwrites the other's file, nothing is lost: the overwritten device still has its changes locally and pushes them on its next sync.
 - Some cloud apps create conflict copies (e.g. `hivedirector-bees (1).json.gz`). From format 24 the app reads them as further input of the merge ([format 24](#format-24), SY-26).
+- A file is written as `<name>.tmp` and renamed when complete, so a write that is interrupted leaves the old file (SY-33). A file larger than 32 MB, or one that unpacks to more than 128 MB, is damaged (SY-37).
+- A year file is skipped (SY-24) only while its fingerprint in the main file and its stamp in the folder (size and time of the last change) are the ones remembered (SY-39), so a year file written by a run that stopped before the main file is read.
 
 ## Format Versions
 - Every change to this format increases `formatVersion` and adds one upgrade step with a unit test, like a Room migration.
@@ -508,3 +516,7 @@ Sync run (Robolectric with in-memory database and fake file):
 - Tombstones older than 180 days are removed on both sides
 - 180-day notice for a device that has not synced for too long
 - Lost folder permission leaves local data unchanged
+- A write that fails leaves the change unsynced, and the next run writes it (SY-30)
+- A conflict copy older than the main file does not replace the newer record (SY-31)
+- An unexpected error ends in "Sync interrupted" and does not stop the other folders (SY-32)
+- A device back after 200 days removes a record deleted and cleaned up meanwhile and keeps the one it changed (SY-35)

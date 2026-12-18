@@ -11,6 +11,7 @@ import de.oswaldpitscheider.hivedirector.core.model.sync.DatabaseSize
 import de.oswaldpitscheider.hivedirector.core.model.sync.PersonalRecords
 import de.oswaldpitscheider.hivedirector.core.model.sync.BusinessRecords
 import de.oswaldpitscheider.hivedirector.core.model.sync.SyncArea
+import de.oswaldpitscheider.hivedirector.core.model.sync.SyncError
 import de.oswaldpitscheider.hivedirector.core.model.sync.SyncNotices
 import de.oswaldpitscheider.hivedirector.core.model.sync.AttachmentOverview
 import de.oswaldpitscheider.hivedirector.core.model.sync.AttachmentStatus
@@ -24,6 +25,7 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
@@ -71,6 +73,15 @@ private data class SyncMain(
 )
 
 private data class Quad<A, B, C, D>(val first: A, val second: B, val third: C, val fourth: D)
+
+/** BU-18, BU-19: what a disconnection left on this phone because it is not in a folder yet. */
+sealed interface DisconnectNotice {
+    /** BU-18: the business folder stays connected; nothing was removed. */
+    data object BusinessNotSynced : DisconnectNotice
+
+    /** BU-19: [count] hours and trips of other persons stayed on this phone. */
+    data class PersonRecordsKept(val count: Int) : DisconnectNotice
+}
 
 /** The business folder and how its last sync went (BU-10). [folderName] is null when the folder cannot be reached. */
 data class BusinessFolderState(val folderName: String?, val status: SyncStatus)
@@ -177,12 +188,21 @@ class SyncViewModel @Inject constructor(
         }
     }
 
-    /** BU-08: gives up the folder of a person; the records stay, on request except the ones of this device's person. */
+    /**
+     * BU-08: gives up the folder of a person; the records stay, on request except the ones of this device's person.
+     * BU-19: the records not in a folder yet stay too, and the screen says how many.
+     */
     fun disconnectPersonFolder(person: UUID, removeOthers: Boolean) {
         viewModelScope.launch {
-            settings.personFolders.first()[person]?.let(permissions::release)
-            settings.disconnectPersonFolder(person)
-            if (removeOthers) personalRecords.removeExcept(settings.myPerson.first())
+            _disconnectNotice.value = null
+            service.exclusive {
+                settings.personFolders.first()[person]?.let(permissions::release)
+                settings.disconnectPersonFolder(person)
+                if (removeOthers) {
+                    val kept = personalRecords.removeExcept(settings.myPerson.first())
+                    if (kept > 0) _disconnectNotice.value = DisconnectNotice.PersonRecordsKept(kept)
+                }
+            }
         }
     }
 
@@ -196,14 +216,36 @@ class SyncViewModel @Inject constructor(
         }
     }
 
-    /** BU-14: gives up the business folder and removes the business data from this phone; the folder keeps it. */
+    /**
+     * BU-14: gives up the business folder and removes the business data from this phone; the folder keeps it. BU-18: while a
+     * business record is not in the folder yet, nothing is removed and the folder stays connected.
+     */
     fun disconnectBusinessFolder() {
         viewModelScope.launch {
-            settings.businessFolder.first()?.let(permissions::release)
-            settings.disconnectBusinessFolder()
-            businessRecords.removeAll()
+            _disconnectNotice.value = null
+            service.exclusive {
+                if (businessRecords.removeAll()) {
+                    settings.businessFolder.first()?.let(permissions::release)
+                    settings.disconnectBusinessFolder()
+                } else {
+                    _disconnectNotice.value = DisconnectNotice.BusinessNotSynced
+                }
+            }
         }
     }
+
+    private val _disconnectNotice = MutableStateFlow<DisconnectNotice?>(null)
+
+    /** BU-18, BU-19: shown on the screen after a disconnection that left records on this phone. */
+    val disconnectNotice: StateFlow<DisconnectNotice?> = _disconnectNotice.asStateFlow()
+
+    /** SY-34: the beekeeping file is damaged (SY-07), so the screen offers to rebuild it. */
+    val canRebuild: StateFlow<Boolean> = service.folderStates
+        .map { it[SyncArea.Bees] == SyncStatus.Failed(SyncError.FILE_DAMAGED) }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, false)
+
+    /** SY-34: replaces a damaged beekeeping file with one written from this phone's records, after the confirmation. */
+    fun rebuildSyncFile() = service.rebuildDamagedFile()
 
     /** SY-27: deletes the merged conflict copies, after the confirmation on the screen. */
     fun deleteMergedCopies() {

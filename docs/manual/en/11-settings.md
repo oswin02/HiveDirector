@@ -35,7 +35,7 @@ Under **Hive types** you edit the types: name, label colour, whether honey is re
 
 <!-- screen: Hive types -->
 
-![The hive types](../../screenshots/en-22-hive-types.png)
+![The hive types](../../screenshots/en/phone/22-hive-types.png)
 
 ## Appearance
 

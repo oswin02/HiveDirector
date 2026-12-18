@@ -55,12 +55,12 @@ class ManualContentTest(unittest.TestCase):
             self.assertGreaterEqual(len(pictures), 15, language)
             for caption, target in pictures:
                 self.assertTrue(caption.strip(), target)
-                self.assertTrue(os.path.basename(target).startswith(language + "-"), target)
+                self.assertTrue(target.startswith(f"../../screenshots/{language}/"), target)
                 self.assertTrue(os.path.isfile(os.path.join(ROOT, "docs", "manual", language, target)), target)
 
     def test_um_07_the_first_chapter_shows_the_tablet_view_in_its_own_language(self):
         for language in manual_check.app_languages(ROOT):
-            self.assertRegex(read(language, "01-first-steps.md"), rf"\]\(\.\./\.\./screenshots/{language}-tablet10-[a-z0-9-]+\.png\)", language)
+            self.assertRegex(read(language, "01-first-steps.md"), rf"\]\(\.\./\.\./screenshots/{language}/tablet10/[a-z0-9-]+\.png\)", language)
 
     def test_um_10_the_rule_is_in_claude_md_and_the_skill_builds_the_pdfs(self):
         # The PDFs are not committed (ADR 0114); the release workflow builds them (test_manual_build.WiringTest).

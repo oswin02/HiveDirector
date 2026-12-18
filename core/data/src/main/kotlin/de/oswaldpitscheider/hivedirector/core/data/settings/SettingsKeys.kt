@@ -57,6 +57,7 @@ internal object DeviceKeys {
     val SYNCED_YEAR_HASHES = stringPreferencesKey("syncedYearHashes")
     val SYNCED_COPY_STAMPS = stringPreferencesKey("syncedCopyStamps")
     val SYNCED_SKIPPED_COPIES = stringPreferencesKey("syncedSkippedCopies")
+    val SYNCED_YEAR_STAMPS = stringPreferencesKey("syncedYearStamps")
 
     /** Kept in the settings before 0.8.0 and moved into the device state by [deviceDataStore]. */
     val MOVED_FROM_SETTINGS = listOf(SYNC_FOLDER, LAST_SUCCESSFUL_SYNC, SYNC_NOTICES)

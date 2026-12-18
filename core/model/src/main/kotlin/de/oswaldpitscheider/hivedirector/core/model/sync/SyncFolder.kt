@@ -12,6 +12,12 @@ interface SyncFolder {
     suspend fun exists(uri: String, area: SyncArea): Boolean?
 
     /**
+     * SY-39: the stamp of the file of [area], its size and time of the last change, which changes whenever its content does;
+     * null when the file is missing, the folder cannot be reached or the folder's app tells neither.
+     */
+    suspend fun stamp(uri: String, area: SyncArea): String?
+
+    /**
      * SY-26: the conflict copies of the beekeeping file in the folder, sorted by name; null when the folder can no
      * longer be reached (SY-06).
      */
@@ -44,4 +50,7 @@ sealed interface FolderRead {
 
     /** The permission is gone or the folder was moved (SY-06). */
     data object Lost : FolderRead
+
+    /** SY-37: the file is too large to be a sync file, packed or unpacked; it counts as damaged (SY-07). */
+    data object TooLarge : FolderRead
 }

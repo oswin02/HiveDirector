@@ -45,6 +45,12 @@ class FakeSyncFolder : SyncFolder {
     val readAreas = mutableListOf<SyncArea>()
     val writtenAreas = mutableListOf<SyncArea>()
 
+    /** SY-30: areas whose file cannot be written although the folder can be read. */
+    val refusedWrites = mutableSetOf<SyncArea>()
+
+    /** SY-32: thrown by the reads of an area, like a provider that fails in an unexpected way. */
+    val failures = mutableMapOf<SyncArea, RuntimeException>()
+
     /** Changes what lands in the file, e.g. to simulate a cloud app that alters it. */
     var onWrite: (String) -> String = { it }
 
@@ -63,6 +69,7 @@ class FakeSyncFolder : SyncFolder {
         reads++
         readAreas += area
         gate?.await()
+        failures[area]?.let { throw it }
         return when {
             isLost(area) -> FolderRead.Lost
             files[area] == null -> FolderRead.Missing
@@ -71,7 +78,7 @@ class FakeSyncFolder : SyncFolder {
     }
 
     override suspend fun write(uri: String, text: String, area: SyncArea): Boolean {
-        if (isLost(area)) return false
+        if (isLost(area) || area in refusedWrites) return false
         writes++
         writtenAreas += area
         files[area] = onWrite(text)
@@ -79,6 +86,9 @@ class FakeSyncFolder : SyncFolder {
     }
 
     override suspend fun exists(uri: String, area: SyncArea): Boolean? = if (isLost(area)) null else files[area] != null
+
+    override suspend fun stamp(uri: String, area: SyncArea): String? =
+        files[area]?.takeIf { !isLost(area) }?.let { "${it.length}:${Sha256.hex(it.encodeToByteArray())}" }
 
     override suspend fun conflictCopies(uri: String): List<ConflictCopy>? =
         if (lost) null else copies.entries.filter { ConflictCopies.matches(it.key) }.map { (name, text) -> ConflictCopy(name, Sha256.hex(text.encodeToByteArray())) }.sortedBy { it.name }

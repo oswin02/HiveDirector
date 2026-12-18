@@ -12,7 +12,7 @@ Business data (bookings, customers, sales, prices) lies in a folder of its own, 
 
 > **Warning:** Every phone that connects the business folder sees the money, the customers and the prices of the whole operation. Whoever shares the folder in the storage app decides who sees it. More in the chapter "Sync and backup".
 
-![The Business area](../../screenshots/en-23-business.png)
+![The Business area](../../screenshots/en/phone/23-business.png)
 
 ## Time
 
@@ -25,7 +25,7 @@ Under **Business** → **Time** you record your working hours.
 <!-- screen: Time -->
 <!-- screen: Time entry edit -->
 
-![Time tracking](../../screenshots/en-24-time.png)
+![Time tracking](../../screenshots/en/phone/24-time.png)
 
 The app records only the hours you enter or start with the timer, and no places. Nobody sees your hours unless you connect your person folder.
 
@@ -43,7 +43,7 @@ The year shows the totals per vehicle. With the share symbol you export a year a
 <!-- screen: Vehicle logbook -->
 <!-- screen: Trip edit -->
 
-![The logbook](../../screenshots/en-25-logbook.png)
+![The logbook](../../screenshots/en/phone/25-logbook.png)
 
 > **Warning:** The logbook is the own record of your operation. The app does not claim to meet the formal requirements of an official logbook. This is also on the screen.
 
@@ -118,4 +118,4 @@ If the business folder is not connected, the evaluation tells you which figures 
 
 <!-- screen: Evaluations (M27) -->
 
-![The evaluations](../../screenshots/en-27-evaluations.png)
+![The evaluations](../../screenshots/en/phone/27-evaluations.png)

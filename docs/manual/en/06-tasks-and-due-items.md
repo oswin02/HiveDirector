@@ -8,7 +8,7 @@ The entries are grouped into **Overdue**, **This week** and **Later**. A symbol 
 
 <!-- screen: Due overview -->
 
-![The Due overview](../../screenshots/en-9-due.png)
+![The Due overview](../../screenshots/en/phone/9-due.png)
 
 - Tapping an entry opens the colony or the task.
 - For a task you tick it off or make it open again. Tasks done in the last 14 days (adjustable, see below) are below, **Show all done** opens the whole list.
@@ -98,7 +98,7 @@ A **template** records a treatment, a task, an inspection or a feeding that you 
 <!-- screen: Templates -->
 <!-- screen: Template edit -->
 
-![Templates](../../screenshots/en-19-templates.png)
+![Templates](../../screenshots/en/phone/19-templates.png)
 
 How you apply a template is described in the chapter "Inspections".
 
@@ -148,4 +148,4 @@ Under **More** → **People** are all who work in the operation. New inspections
 
 <!-- screen: People -->
 
-![People](../../screenshots/en-15-people.png)
+![People](../../screenshots/en/phone/15-people.png)

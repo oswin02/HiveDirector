@@ -1,5 +1,7 @@
 package de.oswaldpitscheider.hivedirector.core.data.sync
 
+import org.junit.Assert.assertTrue
+import org.junit.Assert.assertFalse
 import de.oswaldpitscheider.hivedirector.core.model.Attachment
 import de.oswaldpitscheider.hivedirector.core.model.AttachmentKind
 import de.oswaldpitscheider.hivedirector.core.model.Booking
@@ -445,7 +447,7 @@ class RoomSyncStoreTest : DatabaseTest() {
         val receipt = Attachment(meta(), null, null, AttachmentKind.RECEIPT, "b".repeat(64), Attachment.MIME_JPEG, 10, null, 0, bookingId = ids.newId())
         store.save(listOf(item, customer, receipt).map { SyncItem.Live(it) }, LocalRecords.NONE, purgeBefore = now.minusSeconds(1))
 
-        store.removeBusinessRecords()
+        assertTrue(store.removeBusinessRecords())
 
         assertEquals(setOf(SyncItem.Live(item)), store.read(SyncArea.Bees).items.toSet())
         assertEquals(emptyList<SyncItem>(), store.read(SyncArea.Business).items)
@@ -503,5 +505,30 @@ class RoomSyncStoreTest : DatabaseTest() {
             "INSERT INTO mating_station (name, openings, openingDates, id, version, updatedAt, updatedBy) VALUES ('X', '', '', 's1', 1, 0, 'd')",
         )
         assertEquals(2, store.observeUnsynced().first())
+    }
+
+    @Test
+    fun `BU-18 a business record not synced yet blocks the removal, and nothing is removed`() = runTest {
+        fun meta() = RecordMeta(ids.newId(), 1, now, device, null)
+        store.save(listOf(SyncItem.Live(Customer(meta(), "Hofladen"))), LocalRecords.NONE, purgeBefore = now.minusSeconds(1))
+        db.syncDao().upsertCustomers(listOf(Customer(meta(), "Markt").toEntity(null)))
+
+        assertFalse(store.removeBusinessRecords())
+
+        assertEquals(2, store.read(SyncArea.Business).items.size)
+    }
+
+    @Test
+    fun `SY-30 a record saved but not in the file stays unsynced until it is marked after the write`() = runTest {
+        fun meta() = RecordMeta(ids.newId(), 1, now, device, null)
+        val fromFile = Customer(meta(), "Hofladen")
+        val local = Customer(meta(), "Markt")
+
+        val pending = store.save(listOf(fromFile, local).map { SyncItem.Live(it) }, LocalRecords.NONE, purgeBefore = now.minusSeconds(1)) { it.meta.id == fromFile.meta.id }
+
+        assertEquals(1, store.unsyncedCount(SyncArea.Business))
+        assertEquals(listOf<de.oswaldpitscheider.hivedirector.core.model.SyncedRecord>(local), pending)
+        store.markSynced(pending)
+        assertEquals(0, store.unsyncedCount(SyncArea.Business))
     }
 }

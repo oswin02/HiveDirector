@@ -12,7 +12,7 @@ Geschäftsdaten (Buchungen, Kunden, Verkäufe, Preise) liegen in einem eigenen O
 
 > **Achtung:** Jedes Telefon, das den Business-Ordner verbindet, sieht das Geld, die Kunden und die Preise des ganzen Betriebs. Wer den Ordner in der Speicher-App freigibt, entscheidet, wer ihn sieht. Mehr dazu im Kapitel „Sync und Sicherung“.
 
-![Der Bereich Business](../../screenshots/de-23-business.png)
+![Der Bereich Business](../../screenshots/de/phone/23-business.png)
 
 ## Zeit
 
@@ -25,7 +25,7 @@ Unter **Business** → **Zeit** erfasst du deine Arbeitsstunden.
 <!-- screen: Time -->
 <!-- screen: Time entry edit -->
 
-![Die Zeiterfassung](../../screenshots/de-24-time.png)
+![Die Zeiterfassung](../../screenshots/de/phone/24-time.png)
 
 Die App erfasst nur die Stunden, die du einträgst oder mit der Stoppuhr startest, und keine Orte. Niemand sieht deine Stunden, es sei denn, du verbindest deinen Personenordner.
 
@@ -43,7 +43,7 @@ Das Jahr zeigt die Summen je Fahrzeug. Mit dem Teilen-Symbol exportierst du ein 
 <!-- screen: Vehicle logbook -->
 <!-- screen: Trip edit -->
 
-![Das Fahrtenbuch](../../screenshots/de-25-logbook.png)
+![Das Fahrtenbuch](../../screenshots/de/phone/25-logbook.png)
 
 > **Achtung:** Das Fahrtenbuch ist die eigene Aufzeichnung deines Betriebs. Die App behauptet nicht, die formalen Anforderungen an ein amtliches Fahrtenbuch zu erfüllen. Das steht auch auf dem Bildschirm.
 
@@ -118,4 +118,4 @@ Ist der Business-Ordner nicht verbunden, sagt dir die Auswertung, welche Zahlen 
 
 <!-- screen: Evaluations (M27) -->
 
-![Die Auswertungen](../../screenshots/de-27-evaluations.png)
+![Die Auswertungen](../../screenshots/de/phone/27-evaluations.png)
