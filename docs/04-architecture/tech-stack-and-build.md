@@ -10,7 +10,7 @@ The exact versions live in [`gradle/libs.versions.toml`](../../gradle/libs.versi
 | App name | HiveDirector |
 | Application ID / namespace | `de.oswaldpitscheider.hivedirector` |
 | Min SDK | 31 (Android 12) |
-| Target and compile SDK | 37 |
+| Target and compile SDK | Target 37, compile 37.1 (Compose 1.13 needs the minor API level) |
 | Java/Kotlin bytecode target | 17 |
 | Gradle daemon JVM | 25 (toolchain pinned in `gradle/gradle-daemon-jvm.properties`) |
 | License | Apache License 2.0, see `LICENSE` and `NOTICE` ([ADR 0082](../07-decisions/0082-open-source-under-apache-2.md)) |
@@ -84,7 +84,7 @@ The exact versions live in [`gradle/libs.versions.toml`](../../gradle/libs.versi
 ./gradlew coverageReport -Pcoverage  # tests with JaCoCo, a coverage report per module (ADR 0065)
 ```
 
-Command-line builds need `JAVA_HOME` (JDK 17 or newer, e.g. Android Studio's bundled JBR) and `ANDROID_HOME` (Android SDK with platform 37).
+Command-line builds need `JAVA_HOME` (JDK 17 or newer, e.g. Android Studio's bundled JBR) and `ANDROID_HOME` (Android SDK with platform 37.1).
 
 ## Continuous Integration
 [`.github/workflows/ci.yml`](../../.github/workflows/ci.yml) runs `./gradlew test` and `./gradlew lintDebug` on GitHub Actions: for every pull request to `main` ([ADR 0123](../07-decisions/0123-ci-for-pull-requests.md)), nightly when `main` changed, in every release and when started by hand ([ADR 0012](../07-decisions/0012-github-actions-ci.md), [ADR 0095](../07-decisions/0095-ci-nightly-on-release-and-manually.md)). The work runs in three parallel jobs with limits of their own, `test`, `lint` and `bundle` ([ADR 0115](../07-decisions/0115-ci-in-three-parallel-jobs.md)):

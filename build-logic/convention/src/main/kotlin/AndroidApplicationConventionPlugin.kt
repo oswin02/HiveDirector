@@ -15,7 +15,11 @@ class AndroidApplicationConventionPlugin : Plugin<Project> {
         extensions.configure<ApplicationExtension> {
             // ADR 0065: the JaCoCo agent for the debug unit tests, only with -Pcoverage.
             buildTypes.getByName("debug").enableUnitTestCoverage = coverageOn
-            compileSdk = ProjectConfig.COMPILE_SDK
+            compileSdk {
+                version = release(ProjectConfig.COMPILE_SDK) {
+                    minorApiLevel = ProjectConfig.COMPILE_SDK_MINOR
+                }
+            }
             defaultConfig {
                 minSdk = ProjectConfig.MIN_SDK
                 targetSdk = ProjectConfig.TARGET_SDK

@@ -68,7 +68,7 @@ The [changelog](CHANGELOG.md) lists the changes of every version, in German and 
 
 ### Prerequisites
 - [Android Studio](https://developer.android.com/studio) (its bundled JDK is enough), or JDK 17 or newer
-- Android SDK platform 37
+- Android SDK platform 37.1
 
 ### Building and testing
 Open the project in Android Studio, or use the Gradle wrapper:
