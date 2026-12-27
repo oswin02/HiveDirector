@@ -2,7 +2,7 @@
 
 As of: 2026-12-04. Status: binding. Agreed with the project owner on 2026-11-01 for milestone M9.
 
-What the app tells about itself: its icon, its version, its license, the libraries it is built from and how it handles data. The license decision is [ADR 0025](../07-decisions/0025-proprietary-license.md), the list of libraries [ADR 0027](../07-decisions/0027-third-party-notices-from-build.md). The error report on the same screen is specified in [error report](error-report.md).
+What the app tells about itself: its icon, its version, its license, the libraries it is built from and how it handles data. The license decision is [ADR 0082](../07-decisions/0082-open-source-under-apache-2.md), the list of libraries [ADR 0027](../07-decisions/0027-third-party-notices-from-build.md). The error report on the same screen is specified in [error report](error-report.md).
 
 ## User Stories
 - As a beekeeper, I recognise the app on my home screen, also with themed icons.
@@ -10,6 +10,7 @@ What the app tells about itself: its icon, its version, its license, the librari
 - As a beekeeper, I can read under which terms I use the app and which libraries it contains.
 - As a beekeeper, I can read in the app what happens with my data.
 - As a beekeeper, I can see who provides the app, and how to reach them.
+- As a beekeeper, I can find out how to support the project, if I want to, without being asked.
 
 ## Acceptance Criteria
 | ID | Criterion |
@@ -25,5 +26,6 @@ What the app tells about itself: its icon, its version, its license, the librari
 | AB-09 | *Added 2026-11-11:* The legal notice says that the treatment records of the app support the beekeeper's own bookkeeping and are not the official record of veterinary medicines. Neither the app nor the store listing presents them as the official register. |
 
 ## Out of Scope
-- Links to a website, a store page or a feedback form; the error report is shared through Android's share sheet (ER-05)
+- Links to a store page or a feedback form; the error report is shared through Android's share sheet (ER-05). The support link to the website is decided in ADR 0130 and not yet specified as a criterion.
+- Payments of any kind in the app, including Google Play Billing for donations
 - A changelog inside the app; the release notes are on GitHub and in the store

@@ -161,3 +161,4 @@ What becomes easier, what becomes harder, what follows from it.
 | [0127](0127-disconnect-keeps-unsynced-records.md) | Disconnecting a folder never removes unsynced records | accepted |
 | [0128](0128-long-absence-device-list-and-wrong-clock.md) | A device back after long absence, the device list and a wrong clock | accepted |
 | [0129](0129-dependabot-merges-minor-and-patch-updates.md) | Dependabot merges minor and patch updates by itself once the CI is green | accepted, changes 0068 and 0123 |
+| [0130](0130-support-link-to-the-website.md) | Support through one link to the website; no payments in the app | accepted |
