@@ -168,6 +168,7 @@ Taken up in M18 ([apiary position and navigation](../02-features/apiary-location
 - Are the photos kept (overlap with EXT-06 and attachments in sync) or only the count?
 - How does the count connect to the existing varroa count, and how is the time span of the mite fall entered?
 - Which note makes clear that the result is an aid and not an official treatment decision?
+- Should the app ever send images for training? Asked 2026-12-27. Not planned: the about screen says no data goes to the developer (AB-05), ADR 0001 rules out a server, photos can carry location data, and a donation would need its own consent, licence and Play Console changes. For now training images reach the developer only by manual sharing from the phone (share sheet, Tailscale), outside the app. Decide before any upload feature is specified.
 
 ### Large Operations over Many Years (review of 2026-11-17)
 A review for an operation with 1000 colonies, ten people and ten years of records. The reference data now covers ten years ([ADR 0089](../07-decisions/0089-reference-data-of-ten-years.md)); measured on 2026-11-24: lists under 300 ms, a sync without changes under 2 s and the figures of a year under 500 ms hold; the compressed sync file is 9.8 MB (beekeeping records and harvest only, without the business data).
