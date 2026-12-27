@@ -68,28 +68,26 @@ internal fun BatchListScreen(
             // HV-15, HV-21: the removals waiting for an extraction come first.
             item {
                 ListItem(
-                    headlineContent = { Text(stringResource(R.string.harvest_not_extracted)) },
                     supportingContent = { Text(pluralStringResource(R.plurals.harvest_not_extracted_count, state.notExtracted, state.notExtracted)) },
                     modifier = Modifier.clickable(onClick = onNotExtracted),
-                )
+                ) { Text(stringResource(R.string.harvest_not_extracted)) }
                 HorizontalDivider()
             }
             item {
-                ListItem(headlineContent = { Text(stringResource(R.string.harvest_containers)) }, modifier = Modifier.clickable(onClick = onContainers))
+                ListItem(modifier = Modifier.clickable(onClick = onContainers)) { Text(stringResource(R.string.harvest_containers)) }
                 HorizontalDivider()
             }
             item {
-                ListItem(headlineContent = { Text(stringResource(R.string.harvest_cleanings)) }, modifier = Modifier.clickable(onClick = onCleanings))
+                ListItem(modifier = Modifier.clickable(onClick = onCleanings)) { Text(stringResource(R.string.harvest_cleanings)) }
                 HorizontalDivider()
             }
             item {
-                ListItem(headlineContent = { Text(stringResource(R.string.harvest_book_menu)) }, modifier = Modifier.clickable { bookOpen = true })
+                ListItem(modifier = Modifier.clickable { bookOpen = true }) { Text(stringResource(R.string.harvest_book_menu)) }
                 HorizontalDivider()
             }
             if (state.rows.isEmpty()) item { EmptyMessage(stringResource(R.string.harvest_batches_empty)) }
             items(state.rows, key = { it.id }) { row ->
                 ListItem(
-                    headlineContent = { Text(row.code) },
                     supportingContent = {
                         Text(
                             listOfNotNull(
@@ -102,7 +100,7 @@ internal fun BatchListScreen(
                     },
                     trailingContent = { Text(kilograms(row.total)) },
                     modifier = Modifier.clickable { onOpen(row.id) },
-                )
+                ) { Text(row.code) }
                 HorizontalDivider()
             }
         }

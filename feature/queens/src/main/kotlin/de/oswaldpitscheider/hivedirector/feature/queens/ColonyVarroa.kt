@@ -60,7 +60,6 @@ fun ColonyVarroa(
 internal fun VarroaRowItem(row: VarroaRow, colonyName: String?, onClick: (() -> Unit)?) {
     val dates = rememberDateFormatter()
     ListItem(
-        headlineContent = { Text(dates.format(row.date)) },
         supportingContent = {
             val result = when (val value = row.result) {
                 is VarroaResult.Needle -> stringResource(R.string.queens_needle_result, value.percent, value.cleared, value.tested)
@@ -72,6 +71,6 @@ internal fun VarroaRowItem(row: VarroaRow, colonyName: String?, onClick: (() -> 
             Text(listOfNotNull(result, queen, colonyName?.let { stringResource(R.string.queens_test_colony, it) }).joinToString("\n"))
         },
         modifier = if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier,
-    )
+    ) { Text(dates.format(row.date)) }
     HorizontalDivider()
 }

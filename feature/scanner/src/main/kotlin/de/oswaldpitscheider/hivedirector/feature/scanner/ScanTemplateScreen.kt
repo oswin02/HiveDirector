@@ -69,10 +69,9 @@ private fun Choose(state: ScanTemplateState, onChoose: (UUID) -> Unit) {
         Text(stringResource(R.string.scanner_template_choose), style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(16.dp))
         state.templates.forEach { template ->
             ListItem(
-                headlineContent = { Text(template.name) },
                 supportingContent = { Text(stringResource(template.kind.label())) },
                 modifier = Modifier.clickable { onChoose(template.meta.id) },
-            )
+            ) { Text(template.name) }
             HorizontalDivider()
         }
     }

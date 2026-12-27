@@ -50,12 +50,11 @@ internal fun VehiclesScreen(onBack: () -> Unit, viewModel: VehiclesViewModel = h
 private fun VehicleItem(vehicle: Vehicle, viewModel: VehiclesViewModel) {
     Column(Modifier.clickable { viewModel.startEditing(vehicle.meta.id) }) {
         ListItem(
-            headlineContent = { Text(vehicle.name) },
             supportingContent = {
                 val parts = listOfNotNull(vehicle.plate, stringResource(R.string.logbook_vehicles_inactive).takeIf { !vehicle.active })
                 if (parts.isNotEmpty()) Text(parts.joinToString(" · "))
             },
-        )
+        ) { Text(vehicle.name) }
         HorizontalDivider()
     }
 }

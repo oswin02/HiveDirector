@@ -70,13 +70,12 @@ fun ColonyTasks(
 internal fun OpenTaskItem(row: OpenTaskRow, onOpen: (UUID) -> Unit) {
     val date = rememberDateFormatter().format(row.dueDate)
     ListItem(
-        headlineContent = { Text(row.title) },
         supportingContent = {
             val due = if (row.overdue) stringResource(R.string.reminders_due_overdue, date) else date
             Text(listOfNotNull(due, row.personName).joinToString(" · "))
         },
         modifier = Modifier.clickable { onOpen(row.id) },
-    )
+    ) { Text(row.title) }
     HorizontalDivider()
 }
 
@@ -92,12 +91,11 @@ fun TreatmentHistoryRow(treatment: Treatment, onOpen: (UUID) -> Unit) {
     val period = listOfNotNull(treatmentPeriod(treatment.date, treatment.endDate), row?.apiaryName, row?.personName).joinToString(" · ")
     ListItem(
         overlineContent = { Text(stringResource(R.string.reminders_treatment_kind)) },
-        headlineContent = { Text(treatment.product) },
         supportingContent = {
             Text("$period · ${stringResource(R.string.reminders_treatment_withdrawal_end, withdrawalEnd)}")
         },
         modifier = Modifier.clickable { onOpen(treatment.meta.id) },
-    )
+    ) { Text(treatment.product) }
 }
 
 @Composable

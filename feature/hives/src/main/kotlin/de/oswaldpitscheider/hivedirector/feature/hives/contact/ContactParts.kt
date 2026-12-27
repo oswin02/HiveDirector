@@ -105,7 +105,6 @@ internal fun ContactCallRow(name: String, phone: String, label: String? = null, 
     ListItem(
         overlineContent = label?.let { { Text(it) } },
         leadingContent = { Icon(painterResource(UiR.drawable.ic_person), null, tint = MaterialTheme.colorScheme.primary) },
-        headlineContent = { Text(name) },
         supportingContent = { Text(phone) },
         trailingContent = {
             Row {
@@ -126,5 +125,5 @@ internal fun ContactCallRow(name: String, phone: String, label: String? = null, 
             }
         },
         modifier = if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier,
-    )
+    ) { Text(name) }
 }

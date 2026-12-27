@@ -95,9 +95,8 @@ internal fun ColonyHistoryEntryRow(entry: ColonyHistoryEntry, rows: ColonyHistor
         is ColonyHistoryEntry.OfFeeding -> rows.feeding(entry.feeding)
         is ColonyHistoryEntry.OfPlacement -> ListItem(
             overlineContent = { Text(stringResource(R.string.hives_placement_kind)) },
-            headlineContent = { Text(entry.hiveName ?: stringResource(R.string.hives_deleted_hive)) },
             supportingContent = { Text(placementPeriod(entry.from, entry.to)) },
-        )
+        ) { Text(entry.hiveName ?: stringResource(R.string.hives_deleted_hive)) }
     }
 }
 

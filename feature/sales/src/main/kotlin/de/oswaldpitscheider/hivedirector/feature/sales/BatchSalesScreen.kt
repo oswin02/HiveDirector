@@ -99,7 +99,7 @@ internal fun BatchSalesScreen(
                 item { Text(stringResource(R.string.batch_unsized_fillings), style = MaterialTheme.typography.titleSmall) }
                 items(state.unsizedFillings, key = { it.meta.id }) { filling ->
                     Column(Modifier.clickable { onOpenFilling(filling.meta.id) }) {
-                        ListItem(headlineContent = { Text(dates.format(filling.date) + " · " + pluralStringResource(R.plurals.sales_jars_count, filling.jars, filling.jars)) })
+                        ListItem { Text(dates.format(filling.date) + " · " + pluralStringResource(R.plurals.sales_jars_count, filling.jars, filling.jars)) }
                         HorizontalDivider()
                     }
                 }
@@ -112,13 +112,12 @@ internal fun BatchSalesScreen(
             items(state.sales, key = { it.saleId.toString() + it.date + it.jars + it.grams }) { row ->
                 Column(Modifier.clickable { onOpenSale(row.saleId) }) {
                     ListItem(
-                        headlineContent = {
-                            Text(row.customerName ?: stringResource(if (row.customerDeleted) R.string.sales_customer_deleted else R.string.sales_no_customer))
-                        },
                         supportingContent = {
                             Text(dates.format(row.date) + " · " + (row.productName ?: stringResource(R.string.sale_product_deleted)) + " · " + quantityText(row.jars, row.grams))
                         },
-                    )
+                    ) {
+                            Text(row.customerName ?: stringResource(if (row.customerDeleted) R.string.sales_customer_deleted else R.string.sales_no_customer))
+                        }
                     HorizontalDivider()
                 }
             }
@@ -127,13 +126,12 @@ internal fun BatchSalesScreen(
             items(state.corrections, key = { it.meta.id }) { correction ->
                 Column(Modifier.clickable { onCorrection(correction.meta.id) }) {
                     ListItem(
-                        headlineContent = { Text(stringResource(correction.reason.labelRes())) },
                         supportingContent = {
                             val amount = correction.jars?.let { n -> stringResource(R.string.correction_jars_of_size, n, correction.jarGrams ?: 0) }
                                 ?: stringResource(R.string.sales_kilograms_value, correctionKilos(correction.grams ?: 0))
                             Text(dates.format(correction.date) + " · " + amount)
                         },
-                    )
+                    ) { Text(stringResource(correction.reason.labelRes())) }
                     HorizontalDivider()
                 }
             }

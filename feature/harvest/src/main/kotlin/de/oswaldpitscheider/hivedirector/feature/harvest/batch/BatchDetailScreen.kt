@@ -154,7 +154,6 @@ internal fun BatchDetailScreen(
             }
             content.extractions.forEach { row ->
                 ListItem(
-                    headlineContent = { Text(dates.format(row.date)) },
                     supportingContent = {
                         Text(
                             listOfNotNull(
@@ -166,7 +165,7 @@ internal fun BatchDetailScreen(
                     },
                     trailingContent = { Text(kilograms(row.amount)) },
                     modifier = Modifier.clickable { onOpenExtraction(row.id) },
-                )
+                ) { Text(dates.format(row.date)) }
                 CleaningsOfDay(row.date, row.cleanings, row.cleaningMissing, onAddCleaning, onOpenCleaning)
                 HorizontalDivider()
             }
@@ -182,7 +181,6 @@ internal fun BatchDetailScreen(
             }
             content.analyses.forEach { row ->
                 ListItem(
-                    headlineContent = { Text(dates.format(row.date)) },
                     supportingContent = {
                         Text(
                             listOfNotNull(
@@ -193,7 +191,7 @@ internal fun BatchDetailScreen(
                         )
                     },
                     modifier = Modifier.clickable { onOpenAnalysis(row.id) },
-                )
+                ) { Text(dates.format(row.date)) }
                 HorizontalDivider()
             }
 
@@ -207,7 +205,6 @@ internal fun BatchDetailScreen(
             }
             content.fillings.forEach { row ->
                 ListItem(
-                    headlineContent = { Text(dates.format(row.date)) },
                     supportingContent = {
                         Text(
                             listOfNotNull(
@@ -218,7 +215,7 @@ internal fun BatchDetailScreen(
                     },
                     trailingContent = { Text(pluralStringResource(R.plurals.harvest_filling_row_jars, row.jars, row.jars)) },
                     modifier = Modifier.clickable { onOpenFilling(row.id) },
-                )
+                ) { Text(dates.format(row.date)) }
                 CleaningsOfDay(row.date, row.cleanings, row.cleaningMissing, onAddCleaning, onOpenCleaning)
                 HorizontalDivider()
             }
@@ -233,11 +230,10 @@ internal fun BatchDetailScreen(
             }
             content.liquefactions.forEach { row ->
                 ListItem(
-                    headlineContent = { Text(dates.format(row.date)) },
                     supportingContent = { Text(listOfNotNull(row.device, stringResource(R.string.harvest_quality_heated).takeIf { row.aboveLimit }).joinToString(" · ")) },
                     trailingContent = { Text(stringResource(R.string.harvest_liquefaction_row, row.honeyCelsius)) },
                     modifier = Modifier.clickable { onOpenLiquefaction(row.id) },
-                )
+                ) { Text(dates.format(row.date)) }
                 HorizontalDivider()
             }
 
@@ -254,10 +250,9 @@ internal fun BatchDetailScreen(
             }
             content.entries.forEach { row ->
                 ListItem(
-                    headlineContent = { Text(sourceLabel(row.source)) },
                     trailingContent = { Text(kilograms(row.amount)) },
                     modifier = Modifier.clickable { viewModel.openEntry(row.id) },
-                )
+                ) { Text(sourceLabel(row.source)) }
                 HorizontalDivider()
             }
             OutlinedButton(onClick = onEdit, modifier = Modifier.fillMaxWidth().padding(top = 16.dp)) {

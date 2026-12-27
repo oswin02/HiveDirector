@@ -130,7 +130,6 @@ internal fun StationChoiceScreen(
 @Composable
 private fun StationRowView(row: StationRow, atLimit: Boolean, onChoose: () -> Unit) {
     ListItem(
-        headlineContent = { Text(row.name) },
         supportingContent = row.kilometres?.let { { Text(stringResource(R.string.weather_distance, it)) } },
         trailingContent = if (row.chosen) {
             { Icon(painterResource(UiR.drawable.ic_check), contentDescription = stringResource(R.string.weather_chosen)) }
@@ -138,6 +137,6 @@ private fun StationRowView(row: StationRow, atLimit: Boolean, onChoose: () -> Un
             null
         },
         modifier = Modifier.clickable(enabled = !row.chosen && !atLimit, onClick = onChoose),
-    )
+    ) { Text(row.name) }
     HorizontalDivider()
 }

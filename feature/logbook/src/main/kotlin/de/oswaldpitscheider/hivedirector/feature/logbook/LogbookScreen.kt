@@ -163,7 +163,6 @@ internal fun TripItem(row: TripRow, showPerson: Boolean, onClick: () -> Unit) {
     val trip = row.trip
     ListItem(
         overlineContent = { Text(dates.format(trip.date)) },
-        headlineContent = { Text(stringResource(R.string.logbook_km, trip.distanceKm) + " · " + (row.vehicleName ?: stringResource(R.string.logbook_unknown_vehicle))) },
         supportingContent = {
             val home = stringResource(R.string.logbook_place_home)
             val way = listOfNotNull(if (trip.fromHome) home else row.from, if (trip.toHome) home else row.to).joinToString(" → ")
@@ -171,7 +170,7 @@ internal fun TripItem(row: TripRow, showPerson: Boolean, onClick: () -> Unit) {
             if (parts.isNotEmpty()) Text(parts.joinToString(" · "))
         },
         modifier = Modifier.clickable(onClick = onClick),
-    )
+    ) { Text(stringResource(R.string.logbook_km, trip.distanceKm) + " · " + (row.vehicleName ?: stringResource(R.string.logbook_unknown_vehicle))) }
     HorizontalDivider()
 }
 

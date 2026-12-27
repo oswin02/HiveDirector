@@ -197,13 +197,12 @@ private fun CategoryChip(category: BookingCategory, state: MoneyListState, viewM
 private fun BookingItem(row: BookingRow, dates: DateTimeFormatter, onOpen: () -> Unit) {
     Column(Modifier.clickable(onClick = onOpen)) {
         ListItem(
-            headlineContent = { Text(listOfNotNull(stringResource(row.category.labelRes()), row.subcategory, stringResource(R.string.money_sale_marker).takeIf { row.isSale }).joinToString(" · ")) },
             supportingContent = { Text(listOfNotNull(dates.format(row.date), row.description).joinToString(" · ")) },
             trailingContent = {
                 val sign = if (row.type == BookingType.INCOME) "+" else "−"
                 Text(sign + formatEuro(row.amountCents), style = MaterialTheme.typography.titleSmall)
             },
-        )
+        ) { Text(listOfNotNull(stringResource(row.category.labelRes()), row.subcategory, stringResource(R.string.money_sale_marker).takeIf { row.isSale }).joinToString(" · ")) }
         HorizontalDivider()
     }
 }

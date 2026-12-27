@@ -83,10 +83,9 @@ internal fun HiveTypesScreen(onBack: () -> Unit, viewModel: HiveTypesViewModel =
             items(state.predefined, key = { it.type.code }) { row ->
                 ListItem(
                     leadingContent = { ColourDot(row.colour) },
-                    headlineContent = { Text(row.name ?: hiveTypeText(HiveTypeChoice.Predefined(row.type))) },
                     supportingContent = { Text(listOf(honeySummary(row.removalAllowed, row.combWeight), labelSummary(row.prefix, row.labelSize)).joinToString(" · ")) },
                     modifier = Modifier.clickable { viewModel.startEditPredefined(row.type) },
-                )
+                ) { Text(row.name ?: hiveTypeText(HiveTypeChoice.Predefined(row.type))) }
                 HorizontalDivider()
             }
             item {
@@ -101,12 +100,11 @@ internal fun HiveTypesScreen(onBack: () -> Unit, viewModel: HiveTypesViewModel =
             items(state.types, key = { it.id }) { row ->
                 ListItem(
                     leadingContent = { ColourDot(row.colour) },
-                    headlineContent = { Text(row.name) },
                     supportingContent = {
                         Text(listOf(pluralStringResource(R.plurals.settings_own_hive_types_hives, row.hives, row.hives), labelSummary(row.prefix, row.labelSize)).joinToString(" · "))
                     },
                     modifier = Modifier.clickable { viewModel.startEdit(row.id) },
-                )
+                ) { Text(row.name) }
                 HorizontalDivider()
             }
         }

@@ -106,7 +106,6 @@ internal fun ApiaryOverviewScreen(
 private fun ApiaryRow(apiary: ApiaryOverviewItem, onNavigate: (String) -> Unit, onClick: () -> Unit) {
     ListItem(
         leadingContent = { Icon(painterResource(UiR.drawable.ic_location_on), null, tint = MaterialTheme.colorScheme.primary) },
-        headlineContent = { Text(apiary.name) },
         supportingContent = {
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(
@@ -132,7 +131,7 @@ private fun ApiaryRow(apiary: ApiaryOverviewItem, onNavigate: (String) -> Unit, 
             }
         },
         modifier = Modifier.clickable(onClick = onClick),
-    )
+    ) { Text(apiary.name) }
     HorizontalDivider()
 }
 

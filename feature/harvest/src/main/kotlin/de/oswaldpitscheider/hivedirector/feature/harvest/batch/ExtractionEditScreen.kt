@@ -88,7 +88,6 @@ internal fun ExtractionEditScreen(
             state.available.forEach { removal ->
                 ListItem(
                     leadingContent = { Checkbox(checked = removal.id in form.selected, onCheckedChange = { viewModel.toggle(removal.id) }) },
-                    headlineContent = { Text(colonyLabel(removal.colonyName)) },
                     supportingContent = {
                         Text(
                             listOfNotNull(
@@ -100,7 +99,7 @@ internal fun ExtractionEditScreen(
                     },
                     trailingContent = { removal.amount?.let { Text(kilograms(it)) } },
                     modifier = Modifier.clickable { viewModel.toggle(removal.id) },
-                )
+                ) { Text(colonyLabel(removal.colonyName)) }
             }
             state.estimate?.let {
                 Text(stringResource(R.string.harvest_extraction_estimate, kilograms(it)), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.primary)

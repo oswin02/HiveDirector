@@ -40,13 +40,12 @@ internal fun LazyListScope.doneItems(
                 item(key = entry.key) {
                     val dates = rememberDateFormatter()
                     ListItem(
-                        headlineContent = { Text(entry.title) },
                         supportingContent = {
                             val colonies = pluralStringResource(R.plurals.reminders_task_group_colonies, entry.rows.size, entry.rows.size)
                             Text(listOfNotNull(entry.apiaryName, colonies, dates.format(entry.doneOn)).joinToString(" · "))
                         },
                         modifier = Modifier.clickable { onToggle(entry.key) },
-                    )
+                    ) { Text(entry.title) }
                     HorizontalDivider()
                 }
                 if (entry.expanded) {
@@ -74,11 +73,10 @@ private fun DoneTaskRow(row: DoneRow, showColony: Boolean, onOpenTask: (UUID) ->
                 modifier = Modifier.semantics { contentDescription = reopen },
             )
         },
-        headlineContent = { Text(if (showColony) colonyLabel(row.colonyName) else row.title) },
         // HV-30: a task of a container names it.
         supportingContent = { Text(listOfNotNull(row.container?.let { containerText(it) }, dates.format(row.dueDate)).joinToString(" · ")) },
         modifier = Modifier.padding(start = if (indent) 24.dp else 0.dp).clickable { onOpenTask(row.id) },
-    )
+    ) { Text(if (showColony) colonyLabel(row.colonyName) else row.title) }
     HorizontalDivider()
 }
 

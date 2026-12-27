@@ -104,10 +104,9 @@ internal fun RegisterContent(
             state.data.treatments.forEach { row ->
                 ListItem(
                     overlineContent = { Text(dates.format(row.treatment.date)) },
-                    headlineContent = { Text(treatmentTitle(row)) },
                     supportingContent = treatmentDetails(row).takeIf { it.isNotEmpty() }?.let { { Text(it) } },
                     modifier = Modifier.clickable { onOpenTreatment(row.treatment) },
-                )
+                ) { Text(treatmentTitle(row)) }
                 HorizontalDivider()
             }
         }
@@ -116,10 +115,9 @@ internal fun RegisterContent(
             state.data.purchases.forEach { row ->
                 ListItem(
                     overlineContent = { Text(dates.format(row.purchase.purchasedOn)) },
-                    headlineContent = { Text(row.purchase.product) },
                     supportingContent = purchaseDetails(row).takeIf { it.isNotEmpty() }?.let { { Text(it) } },
                     modifier = Modifier.clickable { onOpenPurchase(row.purchase.meta.id) },
-                )
+                ) { Text(row.purchase.product) }
                 HorizontalDivider()
             }
         }

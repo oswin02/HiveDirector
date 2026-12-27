@@ -153,9 +153,8 @@ private fun HiveDetailContent(
         hive.history.forEach { row ->
             val period = placementPeriod(row.from, row.to)
             ListItem(
-                headlineContent = { Text(if (row.deleted) stringResource(R.string.hives_deleted_colony) else colonyLabel(row.colonyName)) },
                 supportingContent = { Text(period) },
-            )
+            ) { Text(if (row.deleted) stringResource(R.string.hives_deleted_colony) else colonyLabel(row.colonyName)) }
             HorizontalDivider()
         }
         // HM-43: the rest in place.
@@ -173,9 +172,8 @@ private fun HiveDetailContent(
         hive.stays.forEach { row ->
             val period = placementPeriod(row.from, row.to)
             ListItem(
-                headlineContent = { Text(row.apiaryName ?: stringResource(R.string.hives_deleted_apiary)) },
                 supportingContent = { Text(period) },
-            )
+            ) { Text(row.apiaryName ?: stringResource(R.string.hives_deleted_apiary)) }
             HorizontalDivider()
         }
         if (hive.moreStays) ShowAllButton(onShowAllStays)
@@ -198,8 +196,8 @@ private fun PutInColonyDialog(onNew: () -> Unit, onExisting: () -> Unit, onDismi
         title = { Text(stringResource(R.string.hives_put_in_colony)) },
         text = {
             Column {
-                ListItem(headlineContent = { Text(stringResource(R.string.hives_put_in_new)) }, modifier = Modifier.clickable(onClick = onNew))
-                ListItem(headlineContent = { Text(stringResource(R.string.hives_put_in_existing)) }, modifier = Modifier.clickable(onClick = onExisting))
+                ListItem(modifier = Modifier.clickable(onClick = onNew)) { Text(stringResource(R.string.hives_put_in_new)) }
+                ListItem(modifier = Modifier.clickable(onClick = onExisting)) { Text(stringResource(R.string.hives_put_in_existing)) }
             }
         },
         confirmButton = {},

@@ -68,8 +68,7 @@ fun CombChangeHistoryRow(change: CombChange, onOpen: (UUID) -> Unit) {
     val summary = combSummary(change)
     ListItem(
         overlineContent = { Text(stringResource(R.string.inspections_combs_kind)) },
-        headlineContent = { Text(rememberDateFormatter().format(change.date)) },
         supportingContent = summary.takeIf { it.isNotEmpty() }?.let { { Text(it) } },
         modifier = Modifier.clickable { onOpen(change.meta.id) },
-    )
+    ) { Text(rememberDateFormatter().format(change.date)) }
 }

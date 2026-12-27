@@ -96,7 +96,6 @@ internal fun FormationScreen(
 private fun Fact(label: String, value: String, onClick: (() -> Unit)? = null) {
     ListItem(
         overlineContent = { Text(label, style = MaterialTheme.typography.labelMedium) },
-        headlineContent = { Text(value) },
         modifier = if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier,
-    )
+    ) { Text(value) }
 }

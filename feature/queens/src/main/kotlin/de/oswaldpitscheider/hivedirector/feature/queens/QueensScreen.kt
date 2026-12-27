@@ -45,7 +45,6 @@ internal fun QueensScreen(onBack: () -> Unit, onAdd: () -> Unit, onOpen: (UUID) 
                 Column(Modifier.clickable { onOpen(row.id) }) {
                     ListItem(
                         leadingContent = { QueenBadge(row.year) },
-                        headlineContent = { Text(queenName(row.year, row.number)) },
                         supportingContent = {
                             val parts = listOfNotNull(
                                 row.line,
@@ -54,7 +53,7 @@ internal fun QueensScreen(onBack: () -> Unit, onAdd: () -> Unit, onOpen: (UUID) 
                             )
                             if (parts.isNotEmpty()) Text(parts.joinToString(" · "))
                         },
-                    )
+                    ) { Text(queenName(row.year, row.number)) }
                     HorizontalDivider()
                 }
             }

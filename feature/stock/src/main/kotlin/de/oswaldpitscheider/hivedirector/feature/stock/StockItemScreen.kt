@@ -114,12 +114,11 @@ private fun HistoryRow(
     }
     Column(if (open != null) Modifier.clickable(onClick = open) else Modifier) {
         ListItem(
-            headlineContent = { Text(source) },
             supportingContent = { Text(dates.format(date)) },
             trailingContent = {
                 Text((if (quantity > 0) "+" else "") + levelText(quantity, unit), style = MaterialTheme.typography.titleSmall)
             },
-        )
+        ) { Text(source) }
         HorizontalDivider()
     }
 }

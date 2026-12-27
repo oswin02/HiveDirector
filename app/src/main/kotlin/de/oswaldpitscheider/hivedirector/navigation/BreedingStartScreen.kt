@@ -32,10 +32,9 @@ internal fun BreedingStartScreen(modules: List<BreedingModule>, onOpen: (NavKey)
         Column(Modifier.padding(padding).verticalScroll(rememberScrollState())) {
             modules.forEach { module ->
                 ListItem(
-                    headlineContent = { Text(stringResource(module.title)) },
                     trailingContent = module.count?.let { count -> { Text(count.toString()) } },
                     modifier = Modifier.clickable { onOpen(module.route) },
-                )
+                ) { Text(stringResource(module.title)) }
                 HorizontalDivider()
             }
         }

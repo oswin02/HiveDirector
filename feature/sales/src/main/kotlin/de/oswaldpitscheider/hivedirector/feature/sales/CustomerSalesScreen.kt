@@ -47,14 +47,13 @@ internal fun CustomerSalesScreen(
             items(state.sales) { row ->
                 Column(Modifier.clickable { onOpenSale(row.saleId) }) {
                     ListItem(
-                        headlineContent = { Text(row.productName ?: stringResource(R.string.sale_product_deleted)) },
                         supportingContent = {
                             Text(
                                 dates.format(row.date) + " · " + quantityText(row.jars, row.grams) + " · " +
                                     (row.batchCode?.let { stringResource(R.string.customer_sales_batch, it) } ?: stringResource(R.string.sale_batch_deleted)),
                             )
                         },
-                    )
+                    ) { Text(row.productName ?: stringResource(R.string.sale_product_deleted)) }
                     HorizontalDivider()
                 }
             }

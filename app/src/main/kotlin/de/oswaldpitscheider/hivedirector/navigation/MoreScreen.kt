@@ -54,13 +54,12 @@ internal fun MoreScreen(
 @Composable
 private fun Entry(label: Int, onClick: () -> Unit, dot: Boolean = false) {
     ListItem(
-        headlineContent = { Text(stringResource(label)) },
         trailingContent = if (dot) {
             { Badge() }
         } else {
             null
         },
         modifier = Modifier.clickable(onClick = onClick),
-    )
+    ) { Text(stringResource(label)) }
     HorizontalDivider()
 }

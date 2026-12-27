@@ -68,9 +68,8 @@ internal fun ContainerScreen(
                 FactItem(stringResource(R.string.harvest_batch_container), stringResource(R.string.harvest_container_free))
             } else {
                 ListItem(
-                    headlineContent = { Text(stringResource(R.string.harvest_container_in_use, batch.second)) },
                     modifier = Modifier.clickable { onOpenBatch(batch.first) },
-                )
+                ) { Text(stringResource(R.string.harvest_container_in_use, batch.second)) }
                 HorizontalDivider()
             }
             tasks()

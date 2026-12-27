@@ -38,10 +38,9 @@ fun FactItem(
     if (onClick == null) {
         ListItem(
             overlineContent = { Text(label) },
-            headlineContent = { Text(value) },
             trailingContent = trailing,
             modifier = modifier,
-        )
+        ) { Text(value) }
         return
     }
     Surface(
@@ -53,7 +52,6 @@ fun FactItem(
     ) {
         ListItem(
             overlineContent = { Text(label) },
-            headlineContent = { Text(value) },
             leadingContent = icon?.let {
                 { Icon(painterResource(it), contentDescription = null, modifier = Modifier.testTag(FACT_ICON_TAG)) }
             },
@@ -61,6 +59,6 @@ fun FactItem(
                 Icon(painterResource(R.drawable.ic_chevron_right), contentDescription = null, modifier = Modifier.testTag(FACT_ARROW_TAG))
             },
             colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-        )
+        ) { Text(value) }
     }
 }

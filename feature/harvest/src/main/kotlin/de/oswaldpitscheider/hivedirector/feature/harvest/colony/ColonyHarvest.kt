@@ -75,11 +75,10 @@ fun ColonyHarvest(
         state.years.forEach { FactItem(stringResource(R.string.harvest_colony_year, it.year), kilograms(it.amount)) }
         state.batches.forEach { row ->
             ListItem(
-                headlineContent = { Text(row.code) },
                 supportingContent = { Text(listOfNotNull(dates.format(row.date), row.apiaryName).joinToString(" · ")) },
                 trailingContent = { Text(kilograms(row.amount)) },
                 modifier = Modifier.clickable { onOpenBatch(row.batchId) },
-            )
+            ) { Text(row.code) }
             HorizontalDivider()
         }
         if (state.more) ShowAllButton(onShowAll)
@@ -91,10 +90,9 @@ fun ColonyHarvest(
 fun HarvestHistoryRow(entry: HarvestEntry, batch: HarvestBatch) {
     ListItem(
         overlineContent = { Text(stringResource(R.string.harvest_kind)) },
-        headlineContent = { Text(rememberDateFormatter().format(batch.date)) },
         supportingContent = { Text(batch.code) },
         trailingContent = { Text(kilograms(entry.amount)) },
-    )
+    ) { Text(rememberDateFormatter().format(batch.date)) }
 }
 
 /** HV-12: date, person (HV-25), combs and honey type, the estimate as "about … kg", and whether the honey was extracted already. */
@@ -102,7 +100,6 @@ fun HarvestHistoryRow(entry: HarvestEntry, batch: HarvestBatch) {
 private fun RemovalListItem(row: RemovalRow, date: String, modifier: Modifier) {
     ListItem(
         overlineContent = { Text(stringResource(R.string.harvest_removal_new)) },
-        headlineContent = { Text(removalSummary(row)) },
         supportingContent = {
             Text(
                 listOfNotNull(
@@ -115,7 +112,7 @@ private fun RemovalListItem(row: RemovalRow, date: String, modifier: Modifier) {
         },
         trailingContent = { removalAmount(row)?.let { Text(it) } },
         modifier = modifier,
-    )
+    ) { Text(removalSummary(row)) }
 }
 
 @Composable
@@ -134,11 +131,10 @@ fun HarvestRemovalHistoryRow(removal: HarvestRemoval, onOpen: () -> Unit) {
     val row = RemovalRow(removal.meta.id, removal.date, removal.combs, removal.amount, removal.amountEntered, removal.honeyType, removal.extractionId != null)
     ListItem(
         overlineContent = { Text(stringResource(R.string.harvest_removal_new)) },
-        headlineContent = { Text(rememberDateFormatter().format(removal.date)) },
         supportingContent = { Text(listOfNotNull(removalSummary(row), removal.honeyType).joinToString(" · ")) },
         trailingContent = { removalAmount(row)?.let { Text(it) } },
         modifier = Modifier.clickable(onClick = onOpen),
-    )
+    ) { Text(rememberDateFormatter().format(removal.date)) }
 }
 
 @Composable

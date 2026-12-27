@@ -62,8 +62,7 @@ fun ColonyFeedings(
 fun FeedingHistoryRow(feeding: Feeding, onOpen: (UUID) -> Unit) {
     ListItem(
         overlineContent = { Text(stringResource(R.string.inspections_feeding_kind)) },
-        headlineContent = { Text(rememberDateFormatter().format(feeding.date)) },
         supportingContent = { Text(feedingSummary(feeding)) },
         modifier = Modifier.clickable { onOpen(feeding.meta.id) },
-    )
+    ) { Text(rememberDateFormatter().format(feeding.date)) }
 }
