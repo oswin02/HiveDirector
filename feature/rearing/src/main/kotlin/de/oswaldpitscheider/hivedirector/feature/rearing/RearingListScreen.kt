@@ -58,10 +58,9 @@ internal fun RearingListScreen(
             LazyColumn {
                 items(state.rows, key = { it.id }) { row ->
                     ListItem(
-                        headlineContent = { Text(row.name) },
                         supportingContent = { RowDetails(row) },
                         modifier = Modifier.clickable { onOpen(row.id) },
-                    )
+                    ) { Text(row.name) }
                     HorizontalDivider()
                 }
             }

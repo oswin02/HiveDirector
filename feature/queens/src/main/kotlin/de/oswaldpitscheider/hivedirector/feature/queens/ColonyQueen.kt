@@ -63,12 +63,11 @@ fun ColonyQueen(
 private fun QueenRowItem(row: ColonyQueenRow, onOpen: (UUID) -> Unit) {
     ListItem(
         leadingContent = { QueenBadge(row.year) },
-        headlineContent = { Text(queenName(row.year, row.number)) },
         supportingContent = {
             val colour = row.colour?.let { stringResource(it.label()) }
             Text(listOfNotNull(row.line, colour, period(row.from, row.to)).joinToString(" · "))
         },
         modifier = Modifier.clickable { onOpen(row.queenId) },
-    )
+    ) { Text(queenName(row.year, row.number)) }
     HorizontalDivider()
 }

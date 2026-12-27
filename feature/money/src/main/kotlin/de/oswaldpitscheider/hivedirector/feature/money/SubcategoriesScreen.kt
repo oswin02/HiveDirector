@@ -58,7 +58,7 @@ internal fun SubcategoriesScreen(onBack: () -> Unit, viewModel: SubcategoriesVie
                 }
                 item(key = row.id) {
                     Column(Modifier.clickable { viewModel.startRenaming(row.id) }) {
-                        ListItem(headlineContent = { Text(row.name) })
+                        ListItem { Text(row.name) }
                         HorizontalDivider()
                     }
                 }

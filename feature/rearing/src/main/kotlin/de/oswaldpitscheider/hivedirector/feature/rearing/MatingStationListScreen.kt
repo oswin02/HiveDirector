@@ -45,10 +45,9 @@ internal fun MatingStationListScreen(
             LazyColumn {
                 items(state.stations, key = { it.meta.id }) { station ->
                     ListItem(
-                        headlineContent = { Text(station.name) },
                         supportingContent = { RowDetails(station) },
                         modifier = Modifier.clickable { onOpen(station.meta.id) },
-                    )
+                    ) { Text(station.name) }
                     HorizontalDivider()
                 }
             }

@@ -82,10 +82,9 @@ internal fun InspectionHistoryRowContent(row: InspectionRow, onOpen: (UUID) -> U
     val summary = summary(row)
     ListItem(
         overlineContent = { Text(stringResource(R.string.inspections_kind)) },
-        headlineContent = { Text(listOfNotNull(rememberDateFormatter().format(row.date), row.apiaryName, row.personName).joinToString(" · ")) },
         supportingContent = summary.takeIf { it.isNotEmpty() }?.let { { Text(it) } },
         modifier = Modifier.clickable { onOpen(row.id) },
-    )
+    ) { Text(listOfNotNull(rememberDateFormatter().format(row.date), row.apiaryName, row.personName).joinToString(" · ")) }
 }
 
 /** IN-10: the key values that were assessed, e.g. "Strength 4 · 6 brood frames · Queen seen". */

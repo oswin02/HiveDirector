@@ -91,14 +91,13 @@ internal fun SalesScreen(
             items(state.rows, key = { it.id }) { row ->
                 Column(Modifier.clickable { onOpen(row.id) }) {
                     ListItem(
-                        headlineContent = {
+                        supportingContent = { Text(dates.format(row.date) + " · " + pluralStringResource(R.plurals.sales_line_count, row.lineCount, row.lineCount)) },
+                        trailingContent = { Text(formatEuro(row.totalCents), style = MaterialTheme.typography.titleSmall) },
+                    ) {
                             Text(
                                 row.customerName ?: stringResource(if (row.customerDeleted) R.string.sales_customer_deleted else R.string.sales_no_customer),
                             )
-                        },
-                        supportingContent = { Text(dates.format(row.date) + " · " + pluralStringResource(R.plurals.sales_line_count, row.lineCount, row.lineCount)) },
-                        trailingContent = { Text(formatEuro(row.totalCents), style = MaterialTheme.typography.titleSmall) },
-                    )
+                        }
                     HorizontalDivider()
                 }
             }

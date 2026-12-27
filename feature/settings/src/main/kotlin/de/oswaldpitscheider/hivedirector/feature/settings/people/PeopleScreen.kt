@@ -57,7 +57,6 @@ internal fun PeopleScreen(onBack: () -> Unit, viewModel: PeopleViewModel = hiltV
             if (state.people.isEmpty()) item { EmptyMessage(stringResource(R.string.settings_people_empty)) }
             items(state.people, key = { it.id }) { row ->
                 ListItem(
-                    headlineContent = { Text(row.name) },
                     supportingContent = when {
                         row.isMe -> {
                             { Text(stringResource(R.string.settings_people_me)) }
@@ -68,7 +67,7 @@ internal fun PeopleScreen(onBack: () -> Unit, viewModel: PeopleViewModel = hiltV
                         else -> null
                     },
                     modifier = Modifier.clickable { viewModel.startEdit(row.id) },
-                )
+                ) { Text(row.name) }
                 HorizontalDivider()
             }
         }

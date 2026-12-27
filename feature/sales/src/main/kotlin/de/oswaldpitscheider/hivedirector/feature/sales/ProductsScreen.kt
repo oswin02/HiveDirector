@@ -50,7 +50,6 @@ internal fun ProductsScreen(onBack: () -> Unit, onAdd: () -> Unit, onOpen: (UUID
             items(state.items, key = { it.id }) { row ->
                 Column(Modifier.clickable { onOpen(row.id) }) {
                     ListItem(
-                        headlineContent = { Text(row.name) },
                         supportingContent = {
                             val size = row.jarGrams?.let { stringResource(R.string.products_jar, it) } ?: stringResource(R.string.products_loose)
                             val prices = if (row.retailerPriceCents != null) {
@@ -60,7 +59,7 @@ internal fun ProductsScreen(onBack: () -> Unit, onAdd: () -> Unit, onOpen: (UUID
                             }
                             Text(listOfNotNull(row.honeyType, size, prices, stringResource(R.string.products_inactive).takeIf { !row.active }).joinToString(" · "))
                         },
-                    )
+                    ) { Text(row.name) }
                     HorizontalDivider()
                 }
             }

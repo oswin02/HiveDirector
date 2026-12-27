@@ -79,19 +79,6 @@ private fun TemplateRow(
     val quickAction = stringResource(R.string.templates_quick_action)
     ListItem(
         // TP-24: a quick action carries a small bolt after its name; the mark itself is a switch in the form.
-        headlineContent = {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(template.name, modifier = Modifier.weight(1f, fill = false))
-                if (template.quickAction) {
-                    Icon(
-                        painterResource(R.drawable.ic_bolt),
-                        quickAction,
-                        tint = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.padding(start = 6.dp).size(16.dp),
-                    )
-                }
-            }
-        },
         supportingContent = { Text(stringResource(template.kind.label())) },
         trailingContent = {
             Row {
@@ -104,5 +91,17 @@ private fun TemplateRow(
             }
         },
         modifier = Modifier.clickable(onClick = onOpen),
-    )
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(template.name, modifier = Modifier.weight(1f, fill = false))
+            if (template.quickAction) {
+                Icon(
+                    painterResource(R.drawable.ic_bolt),
+                    quickAction,
+                    tint = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.padding(start = 6.dp).size(16.dp),
+                )
+            }
+        }
+    }
 }

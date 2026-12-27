@@ -43,9 +43,8 @@ internal fun HoneyStockScreen(onBack: () -> Unit, onOpenBatch: (UUID) -> Unit, v
                 val types = (state.totals.looseGramsByType.keys + state.totals.jarsByType.keys).toList()
                 items(types) { type ->
                     ListItem(
-                        headlineContent = { Text(type ?: stringResource(R.string.honey_stock_no_type)) },
                         supportingContent = { Text(stockLine(state.totals.looseGramsByType[type] ?: 0, state.totals.jarsByType[type].orEmpty(), 0)) },
-                    )
+                    ) { Text(type ?: stringResource(R.string.honey_stock_no_type)) }
                 }
                 item { HorizontalDivider() }
                 item { Text(stringResource(R.string.honey_stock_batches), style = MaterialTheme.typography.titleMedium) }
@@ -53,14 +52,13 @@ internal fun HoneyStockScreen(onBack: () -> Unit, onOpenBatch: (UUID) -> Unit, v
             items(state.rows, key = { it.batch.meta.id }) { row ->
                 Column(Modifier.clickable { onOpenBatch(row.batch.meta.id) }) {
                     ListItem(
-                        headlineContent = { Text(row.batch.code + (row.batch.honeyType?.let { " · $it" } ?: "")) },
                         supportingContent = {
                             Column {
                                 Text(stockLine(row.looseGrams, row.jars, row.unknownSizeJars))
                                 StockExplanation(row)
                             }
                         },
-                    )
+                    ) { Text(row.batch.code + (row.batch.honeyType?.let { " · $it" } ?: "")) }
                     HorizontalDivider()
                 }
             }

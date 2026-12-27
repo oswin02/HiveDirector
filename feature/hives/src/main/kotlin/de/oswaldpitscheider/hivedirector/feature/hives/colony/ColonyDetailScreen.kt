@@ -143,9 +143,8 @@ private fun ColonyDetailContent(
         colony.history.forEach { row ->
             val period = placementPeriod(row.from, row.to)
             ListItem(
-                headlineContent = { Text(row.hiveName ?: stringResource(R.string.hives_deleted_hive)) },
                 supportingContent = { Text(period) },
-            )
+            ) { Text(row.hiveName ?: stringResource(R.string.hives_deleted_hive)) }
             HorizontalDivider()
         }
         if (colony.morePlacements) ShowAllButton(onShowHistory)

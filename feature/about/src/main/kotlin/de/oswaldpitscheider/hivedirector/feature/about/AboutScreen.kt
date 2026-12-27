@@ -62,10 +62,9 @@ internal fun AboutScreen(onClose: () -> Unit, viewModel: AboutViewModel = hiltVi
             item {
                 Section(stringResource(R.string.about_license_title))
                 ListItem(
-                    headlineContent = { Text(stringResource(R.string.about_license_show)) },
                     supportingContent = { Text(stringResource(R.string.about_license_note)) },
                     modifier = Modifier.clickable { showingLicense = true },
-                )
+                ) { Text(stringResource(R.string.about_license_show)) }
                 HorizontalDivider()
                 Section(stringResource(R.string.about_libraries_title))
             }
@@ -116,11 +115,10 @@ internal fun AboutScreen(onClose: () -> Unit, viewModel: AboutViewModel = hiltVi
 private fun Header(versionName: String) {
     val context = LocalContext.current
     ListItem(
-        headlineContent = {
-            Text(context.applicationInfo.loadLabel(context.packageManager).toString(), style = MaterialTheme.typography.headlineSmall)
-        },
         supportingContent = { Text(stringResource(R.string.about_version, versionName)) },
-    )
+    ) {
+        Text(context.applicationInfo.loadLabel(context.packageManager).toString(), style = MaterialTheme.typography.headlineSmall)
+    }
     HorizontalDivider()
 }
 
@@ -152,9 +150,8 @@ private fun ErrorReportSection(errorCount: Int, onShow: () -> Unit, onDelete: ()
         return
     }
     ListItem(
-        headlineContent = { Text(pluralStringResource(R.plurals.about_report_count, errorCount, errorCount)) },
         supportingContent = { Text(stringResource(R.string.about_report_note)) },
-    )
+    ) { Text(pluralStringResource(R.plurals.about_report_count, errorCount, errorCount)) }
     Row(Modifier.padding(horizontal = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         TextButton(onClick = onShow) { Text(stringResource(R.string.about_report_show)) }
         TextButton(onClick = onDelete) { Text(stringResource(R.string.about_report_delete)) }
@@ -166,10 +163,9 @@ private fun ErrorReportSection(errorCount: Int, onShow: () -> Unit, onDelete: ()
 private fun LibraryItem(library: ThirdPartyLibrary, onClick: () -> Unit) {
     val licenses = library.licenses.joinToString { it.name }.ifEmpty { stringResource(R.string.about_library_no_license) }
     ListItem(
-        headlineContent = { Text(library.name) },
         supportingContent = { Text(listOfNotNull(library.version, licenses).joinToString(" · ")) },
         modifier = Modifier.clickable(onClick = onClick),
-    )
+    ) { Text(library.name) }
 }
 
 @Composable

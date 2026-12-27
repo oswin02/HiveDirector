@@ -57,12 +57,11 @@ internal fun FormedColoniesScreen(
                 items(state.rows, key = { it.id }) { row ->
                     val colony = row.colonyName ?: deleted
                     ListItem(
-                        headlineContent = { Text(stringResource(R.string.formation_formed_row_headline, dates.format(row.date), stringResource(row.kind.label()))) },
                         supportingContent = {
                             Text(if (row.motherId == null) colony else stringResource(R.string.formation_formed_row_from, colony, row.motherName ?: deleted))
                         },
                         modifier = Modifier.clickable { onOpen(row.id) },
-                    )
+                    ) { Text(stringResource(R.string.formation_formed_row_headline, dates.format(row.date), stringResource(row.kind.label()))) }
                     HorizontalDivider()
                 }
             }

@@ -137,7 +137,6 @@ internal fun HiveListScreen(
                             } else {
                                 null
                             },
-                            headlineContent = { Text(listOfNotNull(hive.displayName, hive.number).joinToString(" · ")) },
                             supportingContent = { Text(hive.subtitle()) },
                             modifier = Modifier.combinedClickable(
                                 onClickLabel = null,
@@ -145,7 +144,7 @@ internal fun HiveListScreen(
                                 onLongClick = { viewModel.toggleSelection(hive.id) },
                                 onClick = { if (selecting) viewModel.toggleSelection(hive.id) else onOpen(hive.id) },
                             ),
-                        )
+                        ) { Text(listOfNotNull(hive.displayName, hive.number).joinToString(" · ")) }
                         HorizontalDivider()
                     }
                 }

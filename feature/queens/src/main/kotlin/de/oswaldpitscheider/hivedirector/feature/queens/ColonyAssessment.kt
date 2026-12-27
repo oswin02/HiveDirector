@@ -49,10 +49,9 @@ fun ColonyAssessment(
         // BT-12: the exclusion from breeding, for brood diseases such as chalkbrood; set through "Add assessment".
         state.exclusion?.let { reason ->
             ListItem(
-                headlineContent = { Text(stringResource(R.string.queens_exclusion)) },
                 supportingContent = { Text(stringResource(reason.nameRes())) },
                 modifier = Modifier.clickable { excluding = true },
-            )
+            ) { Text(stringResource(R.string.queens_exclusion)) }
         }
         if (state.rows.isEmpty()) {
             Text(stringResource(R.string.queens_assessment_empty), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(vertical = 8.dp))
@@ -103,7 +102,7 @@ private fun AssessmentChoiceDialog(onDismiss: () -> Unit, onChoose: (AssessmentW
         text = {
             Column {
                 AssessmentWay.entries.forEach { way ->
-                    ListItem(headlineContent = { Text(stringResource(way.label)) }, modifier = Modifier.clickable { onChoose(way) })
+                    ListItem(modifier = Modifier.clickable { onChoose(way) }) { Text(stringResource(way.label)) }
                 }
             }
         },
@@ -136,7 +135,6 @@ private fun ExclusionDialog(current: BreedingExclusion?, onDismiss: () -> Unit, 
 internal fun AssessmentRowItem(row: AssessmentRow, colonyName: String?, onClick: ((UUID) -> Unit)?) {
     val a = row.assessment
     ListItem(
-        headlineContent = { Text(listOfNotNull(a.year.toString(), colonyName).joinToString(" · ")) },
         supportingContent = {
             val streets = a.winteringIn?.let { stringResource(R.string.queens_assessment_line_streets, it) }?.let { text ->
                 when {
@@ -155,6 +153,6 @@ internal fun AssessmentRowItem(row: AssessmentRow, colonyName: String?, onClick:
             Text(lines.joinToString("\n"))
         },
         modifier = if (onClick != null) Modifier.clickable { onClick(a.meta.id) } else Modifier,
-    )
+    ) { Text(listOfNotNull(a.year.toString(), colonyName).joinToString(" · ")) }
     HorizontalDivider()
 }

@@ -53,10 +53,9 @@ internal fun CleaningListScreen(
                 }
                 items(year.rows, key = { it.id }) { row ->
                     ListItem(
-                        headlineContent = { Text(dates.format(row.date)) },
                         supportingContent = { Text(cleaningSummary(row.cleaned, row.checked, row.agent)) },
                         modifier = Modifier.clickable { onOpen(row.id) },
-                    )
+                    ) { Text(dates.format(row.date)) }
                     HorizontalDivider()
                 }
             }

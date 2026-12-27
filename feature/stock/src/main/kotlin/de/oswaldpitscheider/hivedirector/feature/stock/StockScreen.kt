@@ -83,7 +83,6 @@ internal fun StockScreen(
 private fun StockRowItem(row: StockRow, onOpen: (UUID) -> Unit) {
     Column(Modifier.clickable { onOpen(row.id) }) {
         ListItem(
-            headlineContent = { Text(row.name) },
             supportingContent = {
                 val parts = listOfNotNull(
                     row.place?.let { stringResource(R.string.stock_place, it) },
@@ -99,7 +98,7 @@ private fun StockRowItem(row: StockRow, onOpen: (UUID) -> Unit) {
                     color = if (row.negative || row.low) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface,
                 )
             },
-        )
+        ) { Text(row.name) }
         HorizontalDivider()
     }
 }

@@ -236,14 +236,13 @@ private fun KoerungRowItem(row: QueenKoerungRow, onClick: () -> Unit) {
         null -> R.string.queens_koerung_unchecked
     }
     ListItem(
-        headlineContent = { Text(stringResource(R.string.queens_koerung_row, dates.format(row.result.date), stringResource(row.result.kind.label()))) },
         supportingContent = {
             Text(
                 listOfNotNull(stringResource(verdict), row.papers.takeIf { it > 0 }?.let { stringResource(R.string.queens_koerung_papers_count, it) }).joinToString(" · "),
             )
         },
         modifier = Modifier.clickable(onClick = onClick),
-    )
+    ) { Text(stringResource(R.string.queens_koerung_row, dates.format(row.result.date), stringResource(row.result.kind.label()))) }
     HorizontalDivider()
 }
 
@@ -252,7 +251,6 @@ private fun KoerungRowItem(row: QueenKoerungRow, onClick: () -> Unit) {
 private fun TraitRowItem(row: QueenTraitRow, onClick: (() -> Unit)?) {
     val traits = row.traits
     ListItem(
-        headlineContent = { Text("${traits.year} · ${row.colonyName ?: stringResource(R.string.queens_colony_deleted)}") },
         supportingContent = {
             val lines = listOfNotNull(
                 traits.gentleness?.let { stringResource(R.string.queens_traits_gentleness, it) },
@@ -263,6 +261,6 @@ private fun TraitRowItem(row: QueenTraitRow, onClick: (() -> Unit)?) {
             Text(lines.joinToString("\n"))
         },
         modifier = if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier,
-    )
+    ) { Text("${traits.year} · ${row.colonyName ?: stringResource(R.string.queens_colony_deleted)}") }
     HorizontalDivider()
 }

@@ -56,7 +56,6 @@ internal fun CustomersScreen(onBack: () -> Unit, onAdd: () -> Unit, onOpen: (UUI
             items(state.rows, key = { it.id }) { row ->
                 Column(Modifier.clickable { onOpen(row.id) }) {
                     ListItem(
-                        headlineContent = { Text(row.name) },
                         supportingContent = {
                             val parts = listOfNotNull(
                                 stringResource(R.string.customers_retailer_marker).takeIf { row.retailer },
@@ -66,7 +65,7 @@ internal fun CustomersScreen(onBack: () -> Unit, onAdd: () -> Unit, onOpen: (UUI
                             )
                             if (parts.isNotEmpty()) Text(parts.joinToString(" · "))
                         },
-                    )
+                    ) { Text(row.name) }
                     HorizontalDivider()
                 }
             }

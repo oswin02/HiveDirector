@@ -40,7 +40,6 @@ fun ColonyFormationSection(
             SectionTitle(stringResource(R.string.formation_section_title))
             state.origins.forEach { line ->
                 ListItem(
-                    headlineContent = { Text(stringResource(R.string.formation_section_line, stringResource(line.kind.label()), dates.format(line.date))) },
                     supportingContent = {
                         val from = when {
                             line.motherId != null -> stringResource(R.string.formation_section_from, line.motherName ?: deleted)
@@ -50,7 +49,7 @@ fun ColonyFormationSection(
                         from?.let { Text(it) }
                     },
                     modifier = Modifier.clickable { if (line.motherId != null && line.motherName != null) onOpenColony(line.motherId) else onOpenFormation(line.id) },
-                )
+                ) { Text(stringResource(R.string.formation_section_line, stringResource(line.kind.label()), dates.format(line.date))) }
                 HorizontalDivider()
             }
         }
@@ -58,10 +57,9 @@ fun ColonyFormationSection(
             SectionTitle(stringResource(R.string.formation_section_formed_title))
             state.formedFrom.forEach { line ->
                 ListItem(
-                    headlineContent = { Text(line.colonyName ?: deleted) },
                     supportingContent = { Text(stringResource(R.string.formation_section_line, stringResource(line.kind.label()), dates.format(line.date))) },
                     modifier = Modifier.clickable { onOpenColony(line.colonyId) },
-                )
+                ) { Text(line.colonyName ?: deleted) }
                 HorizontalDivider()
             }
         }

@@ -48,7 +48,6 @@ internal fun OpenRemovalsScreen(onOpen: (colonyId: UUID, id: UUID) -> Unit, onBa
                         }
                         items(group.removals, key = { it.id }) { row ->
                             ListItem(
-                                headlineContent = { Text(colonyLabel(row.colonyName)) },
                                 supportingContent = {
                                     Text(
                                         listOfNotNull(
@@ -62,7 +61,7 @@ internal fun OpenRemovalsScreen(onOpen: (colonyId: UUID, id: UUID) -> Unit, onBa
                                     row.amount?.let { Text(if (row.amountEntered) kilograms(it) else stringResource(R.string.harvest_removal_estimate, kilograms(it))) }
                                 },
                                 modifier = Modifier.clickable { onOpen(row.colonyId, row.id) },
-                            )
+                            ) { Text(colonyLabel(row.colonyName)) }
                             HorizontalDivider()
                         }
                     }

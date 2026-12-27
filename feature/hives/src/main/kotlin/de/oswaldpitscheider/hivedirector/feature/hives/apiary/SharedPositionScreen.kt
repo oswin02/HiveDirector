@@ -31,13 +31,12 @@ internal fun SharedPositionScreen(onChoose: (UUID?) -> Unit, onClose: () -> Unit
         LazyColumn(Modifier.padding(padding)) {
             item {
                 ListItem(
-                    headlineContent = { Text(stringResource(R.string.hives_shared_position_new)) },
                     modifier = Modifier.clickable { onChoose(null) },
-                )
+                ) { Text(stringResource(R.string.hives_shared_position_new)) }
                 HorizontalDivider()
             }
             items(state.apiaries, key = { it.id }) { apiary ->
-                ListItem(headlineContent = { Text(apiary.name) }, modifier = Modifier.clickable { onChoose(apiary.id) })
+                ListItem(modifier = Modifier.clickable { onChoose(apiary.id) }) { Text(apiary.name) }
                 HorizontalDivider()
             }
         }

@@ -75,7 +75,7 @@ fun <T> SearchableListDialog(label: String, options: List<Pair<T, String>>, onPi
                 SearchField(query, { query = it })
                 LazyColumn(Modifier.heightIn(max = 400.dp).padding(top = 8.dp)) {
                     items(shown, key = { it.second + it.first.hashCode() }) { (value, text) ->
-                        ListItem(headlineContent = { Text(text) }, modifier = Modifier.clickable { onPick(value) })
+                        ListItem(modifier = Modifier.clickable { onPick(value) }) { Text(text) }
                     }
                 }
             }

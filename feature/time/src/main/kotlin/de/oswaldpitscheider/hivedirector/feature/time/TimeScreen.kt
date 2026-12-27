@@ -214,13 +214,12 @@ private fun EntryRow(row: TimeRow, showPerson: Boolean, onClick: () -> Unit) {
     val entry = row.entry
     ListItem(
         overlineContent = { Text(dates.format(entry.date)) },
-        headlineContent = { Text(durationText(entry.durationMinutes) + " · " + stringResource(activityLabel(entry.activity))) },
         supportingContent = {
             val parts = listOfNotNull(row.subject, row.personName.takeIf { showPerson }, entry.notes)
             if (parts.isNotEmpty()) Text(parts.joinToString(" · "))
         },
         modifier = Modifier.clickable(onClick = onClick),
-    )
+    ) { Text(durationText(entry.durationMinutes) + " · " + stringResource(activityLabel(entry.activity))) }
     HorizontalDivider()
 }
 

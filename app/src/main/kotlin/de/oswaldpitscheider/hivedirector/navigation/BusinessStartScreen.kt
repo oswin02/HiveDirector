@@ -52,9 +52,8 @@ internal fun BusinessStartScreen(state: BusinessStartState, onOpen: (NavKey) -> 
             if (state.lowStock > 0) LowStockHint(state.lowStock, onOpen = { onOpen(StockRoute(onlyLow = true)) })
             state.entries.forEach { entry ->
                 ListItem(
-                    headlineContent = { Text(stringResource(entry.title)) },
                     modifier = Modifier.clickable { onOpen(entry.route) },
-                )
+                ) { Text(stringResource(entry.title)) }
                 HorizontalDivider()
             }
         }

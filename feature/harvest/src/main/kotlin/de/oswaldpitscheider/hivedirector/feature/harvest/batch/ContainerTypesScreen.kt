@@ -61,14 +61,13 @@ internal fun ContainerTypesScreen(onBack: () -> Unit, viewModel: ContainerTypesV
             if (state.rows.isEmpty()) item { EmptyMessage(stringResource(R.string.harvest_container_types_empty)) }
             items(state.rows, key = { it.id }) { row ->
                 ListItem(
-                    headlineContent = { Text(row.name) },
                     supportingContent = {
                         val size = row.labelSize?.let { stringResource(R.string.harvest_container_type_size, it.widthMm, it.heightMm) }
                         val count = pluralStringResource(R.plurals.harvest_container_type_containers, row.containers, row.containers)
                         Text(listOfNotNull(row.prefix, size, count).joinToString(" · "))
                     },
                     modifier = Modifier.clickable { viewModel.startEdit(row.id) },
-                )
+                ) { Text(row.name) }
                 HorizontalDivider()
             }
         }

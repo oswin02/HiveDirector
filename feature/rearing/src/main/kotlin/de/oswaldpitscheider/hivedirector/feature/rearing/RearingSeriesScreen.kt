@@ -171,10 +171,9 @@ private fun TaskSection(tasks: List<SeriesTask>, onOpen: (UUID) -> Unit) {
             task.colony?.let { seriesColonyText(it) },
         )
         ListItem(
-            headlineContent = { Text(task.title) },
             supportingContent = { Text(parts.joinToString(" · ")) },
             modifier = Modifier.clickable { onOpen(task.id) },
-        )
+        ) { Text(task.title) }
         HorizontalDivider()
     }
 }
@@ -236,7 +235,6 @@ private fun NucSection(page: SeriesPage, onAdd: () -> Unit, onOpen: (UUID) -> Un
         )
         val hive = nuc.name as? NucName.InHive
         ListItem(
-            headlineContent = { Text(nucText(nuc.name)) },
             supportingContent = { Text(parts.joinToString(" · ")) },
             trailingContent = hive?.let {
                 {
@@ -246,7 +244,7 @@ private fun NucSection(page: SeriesPage, onAdd: () -> Unit, onOpen: (UUID) -> Un
                 }
             },
             modifier = Modifier.clickable { onOpen(nuc.id) },
-        )
+        ) { Text(nucText(nuc.name)) }
         HorizontalDivider()
     }
     if (page.moreNucs) ShowAllButton(onShowAll)

@@ -91,10 +91,9 @@ internal fun ContainersScreen(
             if (!selecting) {
                 item {
                     ListItem(
-                        headlineContent = { Text(stringResource(R.string.harvest_container_types)) },
                         trailingContent = { Icon(painterResource(UiR.drawable.ic_chevron_right), contentDescription = null) },
                         modifier = Modifier.clickable(onClick = onContainerTypes),
-                    )
+                    ) { Text(stringResource(R.string.harvest_container_types)) }
                     HorizontalDivider()
                 }
             }
@@ -106,7 +105,6 @@ internal fun ContainersScreen(
                     } else {
                         null
                     },
-                    headlineContent = { Text(row.name) },
                     supportingContent = {
                         val holds = row.batchCode?.let { stringResource(R.string.harvest_container_in_use, it) } ?: stringResource(R.string.harvest_container_free)
                         // HV-29: the type, or that it was deleted (HV-28).
@@ -120,7 +118,7 @@ internal fun ContainersScreen(
                         onLongClick = { viewModel.toggleSelection(row.id) },
                         onClick = { if (selecting) viewModel.toggleSelection(row.id) else onOpen(row.id) },
                     ),
-                )
+                ) { Text(row.name) }
                 HorizontalDivider()
             }
         }

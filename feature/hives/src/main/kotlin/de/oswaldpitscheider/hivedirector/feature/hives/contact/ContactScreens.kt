@@ -65,12 +65,11 @@ internal fun ContactsScreen(
                     items(state.rows, key = { it.id }) { row ->
                         ListItem(
                             leadingContent = { Icon(painterResource(UiR.drawable.ic_person), null, tint = MaterialTheme.colorScheme.primary) },
-                            headlineContent = { Text(row.name) },
                             supportingContent = {
                                 Text(listOf(row.phone, pluralStringResource(R.plurals.hives_contact_apiaries, row.apiaries, row.apiaries)).joinToString(" · "))
                             },
                             modifier = Modifier.clickable { onOpen(row.id) },
-                        )
+                        ) { Text(row.name) }
                         HorizontalDivider()
                     }
                 }
@@ -121,9 +120,8 @@ internal fun ContactScreen(
             items(state.apiaries, key = { it.id }) { apiary ->
                 ListItem(
                     leadingContent = { Icon(painterResource(UiR.drawable.ic_location_on), null, tint = MaterialTheme.colorScheme.primary) },
-                    headlineContent = { Text(apiary.name) },
                     modifier = Modifier.clickable { onOpenApiary(apiary.id) },
-                )
+                ) { Text(apiary.name) }
             }
         }
     }

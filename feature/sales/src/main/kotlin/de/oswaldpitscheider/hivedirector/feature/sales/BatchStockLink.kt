@@ -17,8 +17,7 @@ import java.util.UUID
 fun BatchStockLink(batchId: UUID, onOpen: (UUID) -> Unit) {
     HorizontalDivider()
     ListItem(
-        headlineContent = { Text(stringResource(R.string.batch_stock_link)) },
         supportingContent = { Text(stringResource(R.string.batch_stock_link_hint)) },
         modifier = Modifier.clickable { onOpen(batchId) },
-    )
+    ) { Text(stringResource(R.string.batch_stock_link)) }
 }
