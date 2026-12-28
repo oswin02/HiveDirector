@@ -5,9 +5,22 @@ import java.time.temporal.ChronoUnit
 import kotlin.math.roundToLong
 
 /** The plants of the guide values for blooms (GD-22). */
-enum class BloomPlant { FORSYTHIA, BIRCH, CHERRY, APPLE_DANDELION }
+enum class BloomPlant {
+    LIVERLEAF, HAZEL, COLTSFOOT, GOAT_WILLOW, FORSYTHIA, WINTER_HEATH, ALPENROSE, BIRCH, CHERRY, APPLE_DANDELION
+}
 
-data class BloomGuideValue(val plant: BloomPlant, val value: Double)
+/**
+ * The sum at which a plant starts to bloom. An [approximate] value is derived, not published (GD-29). A value with a
+ * [minElevation] in metres counts only for stations at that elevation or higher and stays off their card (GD-30).
+ */
+data class BloomGuideValue(
+    val plant: BloomPlant,
+    val value: Double,
+    val approximate: Boolean = false,
+    val minElevation: Int? = null,
+) {
+    val onCard: Boolean get() = minElevation == null
+}
 
 /**
  * The estimated day a guide value is reached (GD-24 to GD-26): [date] from the mean of the earlier years, [earliest] and
@@ -19,16 +32,29 @@ data class BloomEstimate(val date: LocalDate, val earliest: LocalDate, val lates
 }
 
 /**
- * Guide values of the growing degree sum for blooms (GD-22, ADR 0102). They come from an unofficial list and are
- * constants here so that official values replace them in one place.
+ * Guide values of the growing degree sum for blooms (GD-22, ADR 0102, ADR 0131), ascending. They come from unofficial lists and
+ * are constants here so that official values replace them in one place.
  */
 object BloomGuide {
+    /** Alpenrose counts from this elevation in metres on (GD-30). */
+    private const val MOUNTAIN = 1500
+
     val VALUES: List<BloomGuideValue> = listOf(
+        BloomGuideValue(BloomPlant.LIVERLEAF, 50.0),
+        BloomGuideValue(BloomPlant.HAZEL, 65.0),
+        BloomGuideValue(BloomPlant.COLTSFOOT, 75.0),
+        BloomGuideValue(BloomPlant.GOAT_WILLOW, 120.0),
         BloomGuideValue(BloomPlant.FORSYTHIA, 200.0),
+        BloomGuideValue(BloomPlant.WINTER_HEATH, 200.0),
+        BloomGuideValue(BloomPlant.ALPENROSE, 350.0, approximate = true, minElevation = MOUNTAIN),
         BloomGuideValue(BloomPlant.BIRCH, 400.0),
         BloomGuideValue(BloomPlant.CHERRY, 500.0),
         BloomGuideValue(BloomPlant.APPLE_DANDELION, 700.0),
     )
+
+    /** GD-30: the guide values for a station at [elevation] metres, null when it is not known. */
+    fun valuesAt(elevation: Int?): List<BloomGuideValue> =
+        VALUES.filter { it.minElevation == null || (elevation != null && elevation >= it.minElevation) }
 
     /** For each plant the first day of [course] on which the sum is its guide value or more; null until then. */
     fun reachedOn(course: List<CoursePoint>): Map<BloomPlant, LocalDate?> =

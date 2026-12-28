@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import de.oswaldpitscheider.hivedirector.core.model.BloomEstimate
 import de.oswaldpitscheider.hivedirector.core.model.BloomGuide
+import de.oswaldpitscheider.hivedirector.core.model.BloomGuideValue
 import de.oswaldpitscheider.hivedirector.core.model.BloomPlant
 import de.oswaldpitscheider.hivedirector.core.model.Clock
 import de.oswaldpitscheider.hivedirector.core.model.CoursePoint
@@ -15,6 +16,7 @@ import de.oswaldpitscheider.hivedirector.core.model.weather.ChosenStations
 import de.oswaldpitscheider.hivedirector.core.model.weather.FetchOutcome
 import de.oswaldpitscheider.hivedirector.core.model.weather.FetchProgress
 import de.oswaldpitscheider.hivedirector.core.model.weather.RemovedStation
+import de.oswaldpitscheider.hivedirector.core.model.weather.StationElevations
 import de.oswaldpitscheider.hivedirector.core.model.weather.WeatherCache
 import de.oswaldpitscheider.hivedirector.core.model.weather.WeatherDownloader
 import de.oswaldpitscheider.hivedirector.core.model.weather.WeatherResult
@@ -60,9 +62,9 @@ data class StationCard(
     /** The last day the sum counts. */
     val asOf: LocalDate?,
     /** The last guide value reached (GD-17, GD-22), null before the first. */
-    val currentBloom: BloomStatus?,
+    val currentBloom: CardBloom?,
     /** The next guide value with what is to go, null once all are reached. */
-    val nextBloom: BloomStatus?,
+    val nextBloom: CardBloom?,
     val daysWithoutData: Int,
     val loading: Loading?,
     val pause: Pause?,
@@ -85,7 +87,12 @@ data class BloomStatus(
     val reachedOn: LocalDate?,
     val toGo: Double?,
     val estimate: BloomEstimate? = null,
+    /** GD-29: the value is derived, not published. */
+    val approximate: Boolean = false,
 )
+
+/** The bloom on a card (GD-17): the [plants] that share one guide value, in the order of the list. */
+data class CardBloom(val plants: List<BloomPlant>, val reachedOn: LocalDate?, val toGo: Double?, val estimate: BloomEstimate?)
 
 data class Course(
     val code: String,
@@ -270,20 +277,25 @@ class WeatherViewModel @Inject constructor(
         val lastYear = cache.year(station.code, year - 1).fetchedThrough
         val compare = comparing[station.code]
             ?: if (lastYear != null && !lastYear.isBefore(LocalDate.of(year - 1, 12, 31))) Compare.Loaded else Compare.Available
-        val bloom = bloomOf(GrowingDegreeSum.course(year, held.means, through), earlierCourses(station.code, year))
+        val onCard = BloomGuide.VALUES.filter { it.onCard }
+        val bloom = bloomOf(onCard, GrowingDegreeSum.course(year, held.means, through), earlierCourses(station.code, year))
         return StationCard(
             code = station.code,
             name = station.name,
             sum = result?.sum,
             asOf = result?.lastDay,
-            currentBloom = bloom.lastOrNull { it.reachedOn != null },
-            nextBloom = bloom.firstOrNull { it.reachedOn == null },
+            currentBloom = bloom.lastOrNull { it.reachedOn != null }?.let { cardBloom(it, bloom) },
+            nextBloom = bloom.firstOrNull { it.reachedOn == null }?.let { cardBloom(it, bloom) },
             daysWithoutData = result?.daysWithoutData ?: 0,
             loading = loading[station.code],
             pause = pauses[station.code],
             compare = compare,
         )
     }
+
+    /** GD-17: [status] with every plant of [bloom] that shares its guide value. */
+    private fun cardBloom(status: BloomStatus, bloom: List<BloomStatus>) =
+        CardBloom(bloom.filter { it.value == status.value }.map { it.plant }, status.reachedOn, status.toGo, status.estimate)
 
     private fun course(station: ChosenStation, year: Int): Course {
         val years = (year downTo year - WeatherCache.KEPT_YEARS + 1).mapNotNull { y ->
@@ -311,7 +323,9 @@ class WeatherViewModel @Inject constructor(
                 }
             }
         }
-        return Course(station.code, station.name, year, years.map { it.first }, slot, detail, bloomOf(currentPoints, earlierCourses(station.code, year)))
+        val guide = BloomGuide.valuesAt(StationElevations.of(station.code))
+        val bloom = bloomOf(guide, currentPoints, earlierCourses(station.code, year))
+        return Course(station.code, station.name, year, years.map { it.first }, slot, detail, bloom)
     }
 
     /** The courses of the earlier years held for the estimate (GD-25); years without a day are left out. */
@@ -322,21 +336,26 @@ class WeatherViewModel @Inject constructor(
         }.filter { it.isNotEmpty() }
 
     /**
-     * The guide values with the day [points] (this year's course) reached them or how much is to go, and the estimate
+     * The values of [guide] with the day [points] (this year's course) reached them or how much is to go, and the estimate
      * from the [earlier] years (GD-22 to GD-24, GD-28).
      */
-    private fun bloomOf(points: List<CoursePoint>, earlier: List<List<CoursePoint>>): List<BloomStatus> {
+    private fun bloomOf(
+        guide: List<BloomGuideValue>,
+        points: List<CoursePoint>,
+        earlier: List<List<CoursePoint>>,
+    ): List<BloomStatus> {
         val reachedOn = BloomGuide.reachedOn(points)
         val estimates = BloomGuide.estimate(points, earlier)
         val sumNow = points.lastOrNull()?.sum ?: 0.0
-        return BloomGuide.VALUES.map { guide ->
-            val day = reachedOn[guide.plant]
+        return guide.map { entry ->
+            val day = reachedOn[entry.plant]
             BloomStatus(
-                guide.plant,
-                guide.value,
+                entry.plant,
+                entry.value,
                 day,
-                toGo = if (day == null) guide.value - sumNow else null,
-                estimate = estimates[guide.plant],
+                toGo = if (day == null) entry.value - sumNow else null,
+                estimate = estimates[entry.plant],
+                approximate = entry.approximate,
             )
         }
     }

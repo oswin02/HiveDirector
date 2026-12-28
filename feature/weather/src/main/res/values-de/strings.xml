@@ -40,7 +40,15 @@
     </plurals>
     <string name="weather_bloom_title">Richtwerte für Blüten</string>
     <string name="weather_bloom_row">%1$s, %2$s: %3$s</string>
+    <string name="weather_bloom_row_approximate">%1$s, ungefährer Wert %2$s: %3$s</string>
+    <string name="weather_bloom_and">%1$s und %2$s</string>
+    <string name="weather_bloom_liverleaf">Leberblümchen (Märzenblümchen)</string>
+    <string name="weather_bloom_hazel">Haselnuss</string>
+    <string name="weather_bloom_coltsfoot">Huflattich</string>
+    <string name="weather_bloom_goat_willow">Salweide (Palmkätzchen)</string>
     <string name="weather_bloom_forsythia">Forsythie</string>
+    <string name="weather_bloom_winter_heath">Schneeheide (Erika)</string>
+    <string name="weather_bloom_alpenrose">Alpenrose</string>
     <string name="weather_bloom_birch">Birke, Vorblüte</string>
     <string name="weather_bloom_cherry">Kirsche</string>
     <string name="weather_bloom_apple_dandelion">Apfel und Löwenzahn</string>
@@ -50,7 +58,8 @@
     <string name="weather_bloom_next_estimate">Als Nächstes: %1$s, ca. %2$s</string>
     <string name="weather_bloom_to_go_estimate">Noch %1$s, ca. %2$s</string>
     <string name="weather_bloom_to_go_range">Noch %1$s, ca. %2$s (zwischen %3$s und %4$s)</string>
-    <string name="weather_bloom_note">Richtwerte aus einer inoffiziellen Liste. Südtirol, die Höhenlage und das Jahr können abweichen. Ein Datum ist der Mittelwert der früheren Jahre auf diesem Handy.</string>
+    <string name="weather_bloom_note">Richtwerte aus inoffiziellen Listen. Südtirol, die Höhenlage und das Jahr können abweichen. Ein Datum ist der Mittelwert der früheren Jahre auf diesem Handy.</string>
+    <string name="weather_bloom_note_approximate">Ungefährer Wert: Dafür gibt es keine Liste, er ist aus der üblichen Blütezeit abgeleitet.</string>
     <string name="weather_station_removed">Station entfernt</string>
     <string name="weather_undo">Rückgängig</string>
 </resources>

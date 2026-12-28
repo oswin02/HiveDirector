@@ -40,7 +40,15 @@
     </plurals>
     <string name="weather_bloom_title">Guide values for blooms</string>
     <string name="weather_bloom_row">%1$s, %2$s: %3$s</string>
+    <string name="weather_bloom_row_approximate">%1$s, approximate value %2$s: %3$s</string>
+    <string name="weather_bloom_and">%1$s and %2$s</string>
+    <string name="weather_bloom_liverleaf">Liverleaf</string>
+    <string name="weather_bloom_hazel">Hazel</string>
+    <string name="weather_bloom_coltsfoot">Coltsfoot</string>
+    <string name="weather_bloom_goat_willow">Goat willow</string>
     <string name="weather_bloom_forsythia">Forsythia</string>
+    <string name="weather_bloom_winter_heath">Winter heath</string>
+    <string name="weather_bloom_alpenrose">Alpenrose</string>
     <string name="weather_bloom_birch">Birch, early bloom</string>
     <string name="weather_bloom_cherry">Cherry</string>
     <string name="weather_bloom_apple_dandelion">Apple and dandelion</string>
@@ -50,7 +58,8 @@
     <string name="weather_bloom_next_estimate">Next: %1$s, approx. %2$s</string>
     <string name="weather_bloom_to_go_estimate">%1$s to go, approx. %2$s</string>
     <string name="weather_bloom_to_go_range">%1$s to go, approx. %2$s (between %3$s and %4$s)</string>
-    <string name="weather_bloom_note">Guide values from an unofficial list. South Tyrol, the elevation and the year can differ. A date is the mean of the earlier years on this phone.</string>
+    <string name="weather_bloom_note">Guide values from unofficial lists. South Tyrol, the elevation and the year can differ. A date is the mean of the earlier years on this phone.</string>
+    <string name="weather_bloom_note_approximate">Approximate value: no list has one, it is derived from the usual flowering time.</string>
     <string name="weather_station_removed">Station removed</string>
     <string name="weather_undo">Undo</string>
 </resources>

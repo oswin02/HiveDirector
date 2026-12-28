@@ -45,6 +45,7 @@ class WeatherViewModelTest {
 
     private val bozen = ChosenStation("89190MS", "Bozen")
     private val lana = ChosenStation("86200MS", "Lana")
+    private val schoeneben = ChosenStation("00390SF", "Graun Schöneben") // 2040 m
 
     private fun viewModel(): WeatherViewModel {
         val downloader = WeatherDownloader(source, store, clock, log, stepDays = 5) { pause(it) }
@@ -89,8 +90,8 @@ class WeatherViewModelTest {
         assertEquals("Bozen", card.name)
         assertEquals(137.5, card.sum!!, 1e-9)
         assertEquals(LocalDate.of(2026, 6, 9), card.asOf)
-        assertNull(card.currentBloom)
-        assertEquals(BloomPlant.FORSYTHIA, card.nextBloom!!.plant)
+        assertEquals(listOf(BloomPlant.GOAT_WILLOW), card.currentBloom!!.plants)
+        assertEquals(listOf(BloomPlant.FORSYTHIA, BloomPlant.WINTER_HEATH), card.nextBloom!!.plants)
         assertEquals(62.5, card.nextBloom.toGo!!, 1e-9)
         assertEquals(0, card.daysWithoutData)
     }
@@ -104,9 +105,9 @@ class WeatherViewModelTest {
         advanceUntilIdle()
 
         val card = vm.card()
-        assertEquals(BloomPlant.CHERRY, card.currentBloom!!.plant)
+        assertEquals(listOf(BloomPlant.CHERRY), card.currentBloom!!.plants)
         assertEquals(LocalDate.of(2026, 5, 3), card.currentBloom.reachedOn)
-        assertEquals(BloomPlant.APPLE_DANDELION, card.nextBloom!!.plant)
+        assertEquals(listOf(BloomPlant.APPLE_DANDELION), card.nextBloom!!.plants)
         assertEquals(12.5, card.nextBloom.toGo!!, 1e-9)
     }
 
@@ -119,9 +120,59 @@ class WeatherViewModelTest {
         advanceUntilIdle()
 
         val card = vm.card()
-        assertEquals(BloomPlant.APPLE_DANDELION, card.currentBloom!!.plant)
+        assertEquals(listOf(BloomPlant.APPLE_DANDELION), card.currentBloom!!.plants)
         assertEquals(LocalDate.of(2026, 4, 3), card.currentBloom.reachedOn)
         assertNull(card.nextBloom)
+    }
+
+    private fun cardAt(station: ChosenStation, celsius: Double, check: (StationCard) -> Unit) = runTest {
+        source.celsius = celsius
+        settings.chosenWeatherStations.value = listOf(station)
+        val vm = viewModel()
+        vm.open()
+        advanceUntilIdle()
+        check(vm.card(station.code))
+    }
+
+    @Test
+    fun `GD-17 a card before the first guide value has no current bloom`() = cardAt(bozen, 0.3) { card -> // 41.25 on 9 June
+        assertNull(card.currentBloom)
+        assertEquals(listOf(BloomPlant.LIVERLEAF), card.nextBloom!!.plants)
+        assertEquals(8.75, card.nextBloom.toGo!!, 1e-9)
+    }
+
+    @Test
+    fun `GD-17 guide values with the same value are the current bloom together`() = cardAt(bozen, 2.0) { card -> // 275 on 9 June
+        assertEquals(listOf(BloomPlant.FORSYTHIA, BloomPlant.WINTER_HEATH), card.currentBloom!!.plants)
+        assertEquals(LocalDate.of(2026, 5, 3), card.currentBloom.reachedOn)
+        assertEquals(listOf(BloomPlant.BIRCH), card.nextBloom!!.plants)
+    }
+
+    @Test
+    fun `GD-30 a card of a mountain station leaves out Alpenrose as the next bloom`() = cardAt(schoeneben, 2.0) { card ->
+        assertEquals(listOf(BloomPlant.BIRCH), card.nextBloom!!.plants) // Alpenrose at 350 would be next
+    }
+
+    @Test
+    fun `GD-30 a card of a mountain station leaves out Alpenrose as the current bloom`() = cardAt(schoeneben, 2.8) { card -> // 385 on 9 June
+        assertEquals(listOf(BloomPlant.FORSYTHIA, BloomPlant.WINTER_HEATH), card.currentBloom!!.plants)
+    }
+
+    @Test
+    fun `GD-30 the course of a mountain station lists Alpenrose as approximate, that of a valley station does not`() = runTest {
+        source.celsius = 1.0
+        settings.chosenWeatherStations.value = listOf(bozen, schoeneben)
+        val vm = viewModel()
+        vm.open()
+        advanceUntilIdle()
+
+        vm.select(schoeneben.code)
+        val mountain = vm.state.value.course!!.bloom
+        assertEquals(BloomGuide.VALUES.map { it.plant }, mountain.map { it.plant })
+        assertEquals(listOf(BloomPlant.ALPENROSE), mountain.filter { it.approximate }.map { it.plant })
+
+        vm.select(bozen.code)
+        assertFalse(vm.state.value.course!!.bloom.any { it.plant == BloomPlant.ALPENROSE })
     }
 
     private fun heldLastYear(celsius: Double) {
@@ -171,7 +222,8 @@ class WeatherViewModelTest {
 
         assertEquals(LocalDate.of(2026, 7, 10), bloom.first { it.plant == BloomPlant.FORSYTHIA }.estimate!!.date)
         // 2025 at 2 a day reaches 500 but never 700 (GD-25): no estimate for apple and dandelion.
-        assertEquals(listOf(true, true, true, false), bloom.map { it.estimate != null })
+        // Liverleaf to goat willow are reached this year already.
+        assertEquals(listOf(false, false, false, false, true, true, true, true, false), bloom.map { it.estimate != null })
     }
 
     @Test
@@ -396,10 +448,10 @@ class WeatherViewModelTest {
         vm.select(bozen.code)
         val bloom = vm.state.value.course!!.bloom
 
-        assertEquals(BloomGuide.VALUES.map { it.plant }, bloom.map { it.plant })
-        assertEquals(listOf(200.0, 400.0, 500.0, 700.0), bloom.map { it.value })
-        assertTrue(bloom.all { it.reachedOn == null })
-        assertEquals(listOf(62.5, 262.5, 362.5, 562.5), bloom.map { it.toGo })
+        assertEquals(BloomGuide.VALUES.map { it.plant } - BloomPlant.ALPENROSE, bloom.map { it.plant }) // a valley station (GD-30)
+        assertEquals(listOf(50.0, 65.0, 75.0, 120.0, 200.0, 200.0, 400.0, 500.0, 700.0), bloom.map { it.value })
+        assertEquals(listOf(true, true, true, true, false, false, false, false, false), bloom.map { it.reachedOn != null })
+        assertEquals(listOf(null, null, null, null, 62.5, 62.5, 262.5, 362.5, 562.5), bloom.map { it.toGo })
     }
 
     @Test

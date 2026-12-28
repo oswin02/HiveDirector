@@ -1,6 +1,6 @@
 # Feature – Growing Degree Sum (Grünland-Temperatursumme)
 
-As of: 2026-12-01. Status: binding, confirmed by the owner on 2026-11-28 ([ADR 0100](../07-decisions/0100-weather-data-from-the-open-data-hub-in-steps.md), [ADR 0101](../07-decisions/0101-daily-means-on-the-device-and-a-cache-of-three-years.md)). Taken up from the backlog (EXT-05) for milestone M39. Decisions of the owner on 2026-11-28: the assumed calculation holds (January × 0.5, February × 0.75, from March × 1, threshold 200 °C); the data come from the open data of the Autonomous Province of Bolzano – South Tyrol; the app calculates the daily mean itself and fetches in steps; the current year loads at once, earlier years only on demand.
+As of: 2026-12-28. Status: binding, confirmed by the owner on 2026-11-28 ([ADR 0100](../07-decisions/0100-weather-data-from-the-open-data-hub-in-steps.md), [ADR 0101](../07-decisions/0101-daily-means-on-the-device-and-a-cache-of-three-years.md)). Taken up from the backlog (EXT-05) for milestone M39. Decisions of the owner on 2026-11-28: the assumed calculation holds (January × 0.5, February × 0.75, from March × 1, threshold 200 °C); the data come from the open data of the Autonomous Province of Bolzano – South Tyrol; the app calculates the daily mean itself and fetches in steps; the current year loads at once, earlier years only on demand.
 
 The sum of the positive daily mean temperatures since 1 January, weighted in winter, is the beekeeper's guide to the start of the vegetation period and with it of the first flows. The app shows it for weather stations of South Tyrol that the beekeeper chooses. It is the second feature that goes on the internet ([ADR 0052](../07-decisions/0052-google-maps-short-links-are-looked-up-when-shared.md)) and the first that does so on its own account; every other feature works without a connection, and so does this one with what it has already fetched. Everything here belongs to the beekeeping and stays free ([ADR 0036](../07-decisions/0036-business-area-is-premium.md)).
 
@@ -44,16 +44,18 @@ A pure function in `:core:model`, tested on the JVM.
 ### The Screen
 | ID | Criterion |
 |---|---|
-| GD-17 | Per chosen station the screen shows a card with the name, the sum of this year as a plain value, the day it is as of and the current bloom: the last guide value reached (GD-22) with its day, e.g. "Apple and dandelion since <date>"; before the first one, the next: with "approx. <date>" when an estimate exists (GD-24 to GD-27), otherwise with "<n> to go". Changed on 2026-11-28 at the owner's request: no bar and no "of 200". The days without data are noted below when there are any ("3 days without data, sum may be higher"). |
+| GD-17 | Per chosen station the screen shows a card with the name, the sum of this year as a plain value, the day it is as of and the current bloom: the last guide value reached (GD-22) with its day, e.g. "Apple and dandelion since <date>"; before the first one, the next: with "approx. <date>" when an estimate exists (GD-24 to GD-27), otherwise with "<n> to go". Guide values with the same value are named together, e.g. "Forsythia and Winter heath since <date>"; Alpenrose is never on the card (GD-30). Changed on 2026-11-28 at the owner's request: no bar and no "of 200". The days without data are noted below when there are any ("3 days without data, sum may be higher"). |
 | GD-18 | Tapping a card opens its course over the year: the weighted sum per day as a line, the threshold line at 200, and the lines of earlier years, thin, when they are loaded (GD-14). Tapping a day shows its date, its daily mean and the sum on it. |
 
 ### Guide Values for Blooms
-Added on 2026-11-28 at the owner's request ([ADR 0102](../07-decisions/0102-guide-values-for-blooms-from-an-unofficial-list.md)).
+Added on 2026-11-28 at the owner's request ([ADR 0102](../07-decisions/0102-guide-values-for-blooms-from-an-unofficial-list.md)); six more plants on 2026-12-28 ([ADR 0131](../07-decisions/0131-guide-values-from-wasserburg-and-approximate-values.md)).
 
 | ID | Criterion |
 |---|---|
-| GD-22 | A pure function in `:core:model` names the guide values: forsythia at 200, birch (early bloom) at 400, cherry at 500, apple and dandelion at 700. For the course of a year it gives for each value the first day on which the sum is that value or more, or none until then. |
-| GD-23 | The course screen (GD-18) lists the guide values under the chart: the name, the value and either "Reached on <date>" or "<n> to go" for this year. A note says that they are guide values from an unofficial list and that South Tyrol, the elevation and the year can differ. A value not yet reached shows how much is to go and, when an estimate exists, the estimated date with its range (GD-28). |
+| GD-22 | A pure function in `:core:model` names the guide values, in this order: liverleaf at 50, hazel at 65, coltsfoot at 75, goat willow at 120, forsythia at 200, winter heath (Erica carnea) at 200, Alpenrose at 350 (GD-29, GD-30), birch (early bloom) at 400, cherry at 500, apple and dandelion at 700. For the course of a year it gives for each value the first day on which the sum is that value or more, or none until then. |
+| GD-23 | The course screen (GD-18) lists the guide values under the chart: the name, the value and either "Reached on <date>" or "<n> to go" for this year. A note says that they are guide values from unofficial lists and that South Tyrol, the elevation and the year can differ. A value not yet reached shows how much is to go and, when an estimate exists, the estimated date with its range (GD-28). |
+| GD-29 | A guide value that is derived and not published is approximate: at present Alpenrose. Wherever such a value is shown, words mark it, e.g. "Alpenrose, approximate value 350: …", never a colour or a sign alone; "approx." stays the mark of an estimated date (GD-27). Under a list with an approximate value a note says that no list has one and that it is derived from the usual flowering time. |
+| GD-30 | Alpenrose is shown only in the list of the course screen (GD-23), and only for a station at 1500 m or higher; never on the card of a station (GD-17). The app holds the elevation of the stations as a fixed list; a station without a known elevation does not show Alpenrose. |
 
 ### Estimate of the Next Blooms
 Added on 2026-12-01 at the owner's request ([ADR 0109](../07-decisions/0109-bloom-estimate-from-earlier-years.md)).
@@ -75,7 +77,7 @@ Added on 2026-12-01 at the owner's request ([ADR 0109](../07-decisions/0109-bloo
 
 ## Out of Scope
 - A weather forecast, and an estimate that fetches more data than the device holds (ADR 0109).
-- Guide values per plant checked against South Tyrolean observations, and the bloom of other plants (open question, see EXT-05).
+- Guide values per plant checked against South Tyrolean observations, and the bloom of other plants, ivy among them (ADR 0131; open question, see EXT-05).
 - Stations of other provinces or other data sources, a map of the stations in this milestone (specified for M40 as AM-13 to AM-17 in [map of the apiaries](apiary-map.md)).
 - Notifications at a threshold, and the sum on the apiary page.
 - Adjusting the sum for the elevation of an apiary against that of the station.

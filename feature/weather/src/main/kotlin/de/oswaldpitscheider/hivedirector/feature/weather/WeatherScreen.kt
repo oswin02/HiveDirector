@@ -176,11 +176,11 @@ private fun StationCardView(
                 Text(oneDecimal(sum), style = MaterialTheme.typography.headlineSmall)
                 val bloom = when {
                     card.currentBloom?.reachedOn != null ->
-                        stringResource(R.string.weather_bloom_since, stringResource(bloomName(card.currentBloom.plant)), dates.format(card.currentBloom.reachedOn))
+                        stringResource(R.string.weather_bloom_since, bloomNames(card.currentBloom.plants), dates.format(card.currentBloom.reachedOn))
                     card.nextBloom?.estimate != null ->
-                        stringResource(R.string.weather_bloom_next_estimate, stringResource(bloomName(card.nextBloom.plant)), dates.format(card.nextBloom.estimate.date))
+                        stringResource(R.string.weather_bloom_next_estimate, bloomNames(card.nextBloom.plants), dates.format(card.nextBloom.estimate.date))
                     card.nextBloom?.toGo != null ->
-                        stringResource(R.string.weather_bloom_next, stringResource(bloomName(card.nextBloom.plant)), oneDecimal(card.nextBloom.toGo))
+                        stringResource(R.string.weather_bloom_next, bloomNames(card.nextBloom.plants), oneDecimal(card.nextBloom.toGo))
                     else -> null
                 }
                 if (bloom != null) Text(bloom, style = MaterialTheme.typography.bodyLarge)
@@ -253,6 +253,8 @@ private fun BloomGuideView(bloom: List<BloomStatus>, dates: DateTimeFormatter) {
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Text(stringResource(R.string.weather_bloom_title), style = MaterialTheme.typography.titleMedium)
         bloom.forEach { status ->
+            // GD-29: words mark a derived value.
+            val row = if (status.approximate) R.string.weather_bloom_row_approximate else R.string.weather_bloom_row
             val toGo = oneDecimal(status.toGo ?: 0.0)
             val estimate = status.estimate
             val statusText = status.reachedOn?.let { stringResource(R.string.weather_reached, dates.format(it)) }
@@ -265,7 +267,7 @@ private fun BloomGuideView(bloom: List<BloomStatus>, dates: DateTimeFormatter) {
                     else -> stringResource(R.string.weather_bloom_to_go_estimate, toGo, dates.format(estimate.date))
                 }
             Text(
-                stringResource(R.string.weather_bloom_row, stringResource(bloomName(status.plant)), status.value.toInt().toString(), statusText),
+                stringResource(row, stringResource(bloomName(status.plant)), status.value.toInt().toString(), statusText),
                 style = MaterialTheme.typography.bodyLarge,
             )
         }
@@ -274,11 +276,29 @@ private fun BloomGuideView(bloom: List<BloomStatus>, dates: DateTimeFormatter) {
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
+        if (bloom.any { it.approximate }) {
+            Text(
+                stringResource(R.string.weather_bloom_note_approximate),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
     }
 }
 
+/** GD-17: the names of the plants that share a guide value, e.g. "Forsythia and Winter heath". */
+@Composable
+private fun bloomNames(plants: List<BloomPlant>): String =
+    plants.map { stringResource(bloomName(it)) }.reduce { all, next -> stringResource(R.string.weather_bloom_and, all, next) }
+
 private fun bloomName(plant: BloomPlant): Int = when (plant) {
+    BloomPlant.LIVERLEAF -> R.string.weather_bloom_liverleaf
+    BloomPlant.HAZEL -> R.string.weather_bloom_hazel
+    BloomPlant.COLTSFOOT -> R.string.weather_bloom_coltsfoot
+    BloomPlant.GOAT_WILLOW -> R.string.weather_bloom_goat_willow
     BloomPlant.FORSYTHIA -> R.string.weather_bloom_forsythia
+    BloomPlant.WINTER_HEATH -> R.string.weather_bloom_winter_heath
+    BloomPlant.ALPENROSE -> R.string.weather_bloom_alpenrose
     BloomPlant.BIRCH -> R.string.weather_bloom_birch
     BloomPlant.CHERRY -> R.string.weather_bloom_cherry
     BloomPlant.APPLE_DANDELION -> R.string.weather_bloom_apple_dandelion

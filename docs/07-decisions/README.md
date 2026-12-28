@@ -108,7 +108,7 @@ Each file records one decision that shaped the project, with the alternatives th
 | [0099](0099-swipe-between-colonies-and-apiaries.md) | Swipe between the colonies of a list and between the apiaries | accepted |
 | [0100](0100-weather-data-from-the-open-data-hub-in-steps.md) | Weather data from the Open Data Hub, fetched in steps | accepted |
 | [0101](0101-daily-means-on-the-device-and-a-cache-of-three-years.md) | Daily means calculated on the device, a cache of three years | accepted |
-| [0102](0102-guide-values-for-blooms-from-an-unofficial-list.md) | Guide values for blooms from an unofficial list, marked as such | accepted |
+| [0102](0102-guide-values-for-blooms-from-an-unofficial-list.md) | Guide values for blooms from an unofficial list, marked as such | accepted, extended by 0131 |
 | [0103](0103-nearest-apiary-within-500-metres.md) | The nearest apiary within 500 m is chosen by one tap, wherever an apiary is chosen | accepted |
 | [0104](0104-map-with-openstreetmap-tiles-used-lightly.md) | A map with the tiles of the OpenStreetMap server, used lightly | accepted |
 | [0105](0105-weather-stations-on-a-map-in-the-station-choice.md) | Weather stations on a map in the station choice | accepted |
@@ -162,3 +162,4 @@ What becomes easier, what becomes harder, what follows from it.
 | [0128](0128-long-absence-device-list-and-wrong-clock.md) | A device back after long absence, the device list and a wrong clock | accepted |
 | [0129](0129-dependabot-merges-minor-and-patch-updates.md) | Dependabot merges minor and patch updates by itself once the CI is green | accepted, changes 0068 and 0123 |
 | [0130](0130-support-link-to-the-website.md) | Support through one link to the website; no payments in the app | accepted |
+| [0131](0131-guide-values-from-wasserburg-and-approximate-values.md) | Guide values from Wasserburg for five plants, a derived one for Alpenrose on mountain stations | accepted, extends 0102 |

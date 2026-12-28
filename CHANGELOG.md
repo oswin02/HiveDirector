@@ -22,6 +22,7 @@ How to write entries (docs/04-architecture/tech-stack-and-build.md#release-notes
 
 - Ist die Sync-Datei beschädigt, kannst du sie auf dem Bildschirm „Synchronisation“ mit „Sync-Datei neu aufbauen“ aus den Daten dieses Handys neu schreiben. Die anderen Geräte fügen ihre Daten bei ihrer nächsten Synchronisation hinzu.
 - Liegt das Datum des Handys vor der letzten Synchronisation eines anderen Geräts, weist ein Hinweis der Synchronisation darauf hin.
+- Grünland-Temperatursumme: Neue Richtwerte für Blüten gibt es für Leberblümchen (Märzenblümchen), Haselnuss, Huflattich, Salweide (Palmkätzchen) und Schneeheide (Erika). Bei Stationen ab 1500 m Höhe zeigt der Verlauf über das Jahr auch die Alpenrose; ihr Wert ist als ungefähr gekennzeichnet.
 
 #### Behoben
 
@@ -40,6 +41,7 @@ How to write entries (docs/04-architecture/tech-stack-and-build.md#release-notes
 
 - When the sync file is damaged, "Rebuild sync file" on the "Sync" screen writes it anew from this phone's data. The other devices add their data at their next sync.
 - When the phone's date lies before the last sync of another device, a sync notice says so.
+- Growing degree sum: There are new guide values for the blooms of liverleaf, hazel, coltsfoot, goat willow and winter heath. For stations at 1500 m or higher, the course over the year also shows Alpenrose; its value is marked as approximate.
 
 #### Fixed
 
