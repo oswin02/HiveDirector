@@ -2,7 +2,7 @@
 
 Universal beekeeping app for Android: keep track of your hives, colonies, inspections, honey harvests and treatments, right at the apiary. Free and open source under the Apache License 2.0.
 
-> **Status:** version 0.41.0 is out, and the Google Play closed test is running. Colonies, hives with their types, apiaries, inspections, treatments, tasks, people, migration, the honey harvest, coloured QR labels, templates with quick actions, the position of apiaries and navigation to them, the scanner, sync, queens and breeding, the business area, the weather and the calendar all work.
+> **Status:** version 0.42.0 is out, and the Google Play closed test is running. Colonies, hives with their types, apiaries, inspections, treatments, tasks, people, migration, the honey harvest, coloured QR labels, templates with quick actions, the position of apiaries and navigation to them, the scanner, sync, queens and breeding, the business area, the weather and the calendar all work.
 
 ## For users
 
