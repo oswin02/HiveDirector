@@ -11,12 +11,18 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import dagger.hilt.android.testing.BindValue
 import dagger.hilt.android.testing.HiltAndroidRule
 import dagger.hilt.android.testing.HiltAndroidTest
 import dagger.hilt.android.testing.HiltTestApplication
+import dagger.hilt.android.testing.UninstallModules
+import de.oswaldpitscheider.hivedirector.core.data.RandomIdGenerator
+import de.oswaldpitscheider.hivedirector.core.data.di.SystemSourcesModule
+import de.oswaldpitscheider.hivedirector.core.model.Clock
 import de.oswaldpitscheider.hivedirector.core.model.Colony
 import de.oswaldpitscheider.hivedirector.core.model.CombChanges
 import de.oswaldpitscheider.hivedirector.core.model.FeedKind
+import de.oswaldpitscheider.hivedirector.core.model.IdGenerator
 import de.oswaldpitscheider.hivedirector.core.model.repository.CombChangeRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.FeedingRepository
 import de.oswaldpitscheider.hivedirector.core.model.repository.SettingsRepository
@@ -43,6 +49,8 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
 import java.time.LocalDate
+import java.time.ZoneId
+import java.util.concurrent.atomic.AtomicLong
 import javax.inject.Inject
 import de.oswaldpitscheider.hivedirector.core.ui.R as UiR
 import de.oswaldpitscheider.hivedirector.feature.hives.R as HivesR
@@ -52,6 +60,7 @@ import de.oswaldpitscheider.hivedirector.feature.templates.R as TemplatesR
 
 /** HM-41, HM-42, HM-44, HM-45: the order of the colony detail's parts, which come from several features, and "Show all". */
 @HiltAndroidTest
+@UninstallModules(SystemSourcesModule::class)
 @RunWith(AndroidJUnit4::class)
 @Config(application = HiltTestApplication::class)
 class ColonyDetailSectionsTest {
@@ -61,6 +70,21 @@ class ColonyDetailSectionsTest {
 
     @get:Rule(order = 1)
     val composeRule = createAndroidComposeRule<MainActivity>()
+
+    /** A fixed day in the middle of the year: with the real date, the feedings of "this year" (FD-10) lie in the last one in early January. */
+    private val today = LocalDate.of(2026, 6, 15)
+
+    /** Each reading is a millisecond later, so records keep their order. */
+    @BindValue
+    @JvmField
+    val clock: Clock = AtomicLong().let { readings ->
+        val start = today.atTime(10, 0).atZone(ZoneId.systemDefault()).toInstant()
+        Clock { start.plusMillis(readings.getAndIncrement()) }
+    }
+
+    @BindValue
+    @JvmField
+    val ids: IdGenerator = RandomIdGenerator
 
     @Inject
     lateinit var hives: HiveRepository
@@ -85,8 +109,6 @@ class ColonyDetailSectionsTest {
 
     @Inject
     lateinit var templates: TemplateRepository
-
-    private val today = LocalDate.now()
 
     @Before
     fun setUp() {

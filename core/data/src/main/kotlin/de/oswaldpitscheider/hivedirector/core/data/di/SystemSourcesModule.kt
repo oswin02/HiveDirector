@@ -9,7 +9,7 @@ import de.oswaldpitscheider.hivedirector.core.data.SystemClock
 import de.oswaldpitscheider.hivedirector.core.model.Clock
 import de.oswaldpitscheider.hivedirector.core.model.IdGenerator
 
-/** The system's clock and ids, apart so that the screenshot tour can replace them with fixed ones (ADR 0114). */
+/** The system's clock and ids, apart so that tests such as the screenshot tour can replace them with fixed ones (ADR 0114). */
 @Module
 @InstallIn(SingletonComponent::class)
 object SystemSourcesModule {
