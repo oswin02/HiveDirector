@@ -14,6 +14,8 @@ updates:
     groups:
       gradle-minor-and-patch:
         update-types: ["minor", "patch"]
+        # The Compose BOM often needs code changes; as its own pull request it cannot block the other updates.
+        exclude-patterns: ["androidx.compose:compose-bom"]
   - package-ecosystem: "github-actions"
     directory: "/"
     schedule:

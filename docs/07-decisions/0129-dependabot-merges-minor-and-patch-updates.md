@@ -6,7 +6,7 @@ Date: 2026-12-18. Status: accepted. Changes [ADR 0068](0068-security-tooling.md)
 Every Dependabot pull request failed in the CI, because Dependabot changes a version but not `gradle/verification-metadata.xml` (ADR 0123, consequences). Each library came as its own pull request, and each needed the owner to check out the branch, renew the checksums and merge by hand ([#305](https://github.com/oswin02/HiveDirector/issues/305)).
 
 ## Decision
-- Dependabot groups the minor and patch updates of Gradle and of GitHub Actions into one pull request per ecosystem. Major updates stay single.
+- Dependabot groups the minor and patch updates of Gradle and of GitHub Actions into one pull request per ecosystem. Major updates stay single. The Compose BOM stays single too, because its updates often need code changes and would otherwise hold back the whole group.
 - Dependabot proposes a release only after it is 7 days old (`cooldown`). Security updates are not delayed.
 - The workflow `dependabot-checksums.yml` renews the checksums in a Dependabot pull request that changes Gradle files and commits the file. The build runs in a job without secrets; a second job, which runs no build code, pushes the file with a fine-grained token of the owner (Dependabot secret `DEPENDABOT_CHECKSUM_TOKEN`, contents read and write on this repository only), so the push starts the CI again.
 - The workflow `dependabot-auto-merge.yml` turns on auto-merge (squash) for minor and patch updates. GitHub merges once the jobs `test`, `lint` and `bundle` are green.
